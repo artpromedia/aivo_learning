@@ -1,0 +1,94 @@
+{
+  "profiles": [
+    {
+      "name": "standard",
+      "request": {
+        "learnerId": "learner-generate-support-profiles",
+        "contextType": "lesson",
+        "inputSummary": "English Language Arts / Finding details in a narrative",
+        "output": {
+          "content": "A Garden on Maple Street\n\nNeighbors turned an empty lot into a garden. They watched where morning sun fell and rainwater gathered. One neighbor brought bean seeds. Another drew rows on a map and left a path for carts. The class planted lettuce near the fence for shade and tomatoes where the sun stayed longer.\n\nAt first, seeds seemed to do nothing. Each week, neighbors watered the soil and pulled weeds. They marked plant heights on a chart. After warm rain, green leaves appeared. A sign invited visitors to look and leave room for plants.\n\nBy June, the garden had flowers and ripe vegetables. Neighbors shared the harvest with a library kitchen and saved seeds for next season. Working together helped the garden grow. Their notes showed what each plant needed.\n\nQuestion: What does the author say about how neighbors cared for the garden? Name two details.",
+          "subject": "English Language Arts",
+          "topic": "Finding details in a narrative"
+        },
+        "policyMode": "block",
+        "learnerProfileSummary": {
+          "functioningLevel": "STANDARD",
+          "accommodations": []
+        }
+      }
+    },
+    {
+      "name": "switch_access",
+      "request": {
+        "learnerId": "learner-generate-support-profiles",
+        "contextType": "lesson",
+        "inputSummary": "English Language Arts / Finding details in a narrative",
+        "output": {
+          "content": "A Garden on Maple Street\n\nNeighbors turned an empty lot into a garden. They watched where morning sun fell and rainwater gathered. One neighbor brought bean seeds. Another drew rows on a map and left a path for carts. The class planted lettuce near the fence for shade and tomatoes where the sun stayed longer.\n\nAt first, seeds seemed to do nothing. Each week, neighbors watered the soil and pulled weeds. They marked plant heights on a chart. After warm rain, green leaves appeared. A sign invited visitors to look and leave room for plants.\n\nBy June, the garden had flowers and ripe vegetables. Neighbors shared the harvest with a library kitchen and saved seeds for next season. Working together helped the garden grow. Their notes showed what each plant needed.\n\nQuestion: What does the author say about how neighbors cared for the garden? Name two details.",
+          "subject": "English Language Arts",
+          "topic": "Finding details in a narrative"
+        },
+        "policyMode": "block",
+        "learnerProfileSummary": {
+          "functioningLevel": "LOW_VERBAL",
+          "accommodations": ["switch_access"]
+        }
+      }
+    },
+    {
+      "name": "eye_gaze",
+      "request": {
+        "learnerId": "learner-generate-support-profiles",
+        "contextType": "lesson",
+        "inputSummary": "English Language Arts / Finding details in a narrative",
+        "output": {
+          "content": "A Garden on Maple Street\n\nNeighbors turned an empty lot into a garden. They watched where morning sun fell and rainwater gathered. One neighbor brought bean seeds. Another drew rows on a map and left a path for carts. The class planted lettuce near the fence for shade and tomatoes where the sun stayed longer.\n\nAt first, seeds seemed to do nothing. Each week, neighbors watered the soil and pulled weeds. They marked plant heights on a chart. After warm rain, green leaves appeared. A sign invited visitors to look and leave room for plants.\n\nBy June, the garden had flowers and ripe vegetables. Neighbors shared the harvest with a library kitchen and saved seeds for next season. Working together helped the garden grow. Their notes showed what each plant needed.\n\nQuestion: What does the author say about how neighbors cared for the garden? Name two details.",
+          "subject": "English Language Arts",
+          "topic": "Finding details in a narrative"
+        },
+        "policyMode": "block",
+        "learnerProfileSummary": {
+          "functioningLevel": "NON_VERBAL",
+          "accommodations": ["eye_gaze"]
+        }
+      }
+    },
+    {
+      "name": "aac",
+      "request": {
+        "learnerId": "learner-generate-support-profiles",
+        "contextType": "lesson",
+        "inputSummary": "English Language Arts / Finding details in a narrative",
+        "output": {
+          "content": "A Garden on Maple Street\n\nNeighbors turned an empty lot into a garden. They watched where morning sun fell and rainwater gathered. One neighbor brought bean seeds. Another drew rows on a map and left a path for carts. The class planted lettuce near the fence for shade and tomatoes where the sun stayed longer.\n\nAt first, seeds seemed to do nothing. Each week, neighbors watered the soil and pulled weeds. They marked plant heights on a chart. After warm rain, green leaves appeared. A sign invited visitors to look and leave room for plants.\n\nBy June, the garden had flowers and ripe vegetables. Neighbors shared the harvest with a library kitchen and saved seeds for next season. Working together helped the garden grow. Their notes showed what each plant needed.\n\nQuestion: What does the author say about how neighbors cared for the garden? Name two details.",
+          "subject": "English Language Arts",
+          "topic": "Finding details in a narrative"
+        },
+        "policyMode": "block",
+        "learnerProfileSummary": {
+          "functioningLevel": "NON_VERBAL",
+          "accommodations": ["aac"]
+        }
+      }
+    },
+    {
+      "name": "pre_symbolic",
+      "request": {
+        "learnerId": "learner-generate-support-profiles",
+        "contextType": "lesson",
+        "inputSummary": "English Language Arts / Finding details in a narrative",
+        "output": {
+          "content": "A Garden on Maple Street\n\nNeighbors turned an empty lot into a garden. They watched where morning sun fell and rainwater gathered. One neighbor brought bean seeds. Another drew rows on a map and left a path for carts. The class planted lettuce near the fence for shade and tomatoes where the sun stayed longer.\n\nAt first, seeds seemed to do nothing. Each week, neighbors watered the soil and pulled weeds. They marked plant heights on a chart. After warm rain, green leaves appeared. A sign invited visitors to look and leave room for plants.\n\nBy June, the garden had flowers and ripe vegetables. Neighbors shared the harvest with a library kitchen and saved seeds for next season. Working together helped the garden grow. Their notes showed what each plant needed.\n\nQuestion: What does the author say about how neighbors cared for the garden? Name two details.",
+          "subject": "English Language Arts",
+          "topic": "Finding details in a narrative"
+        },
+        "policyMode": "block",
+        "learnerProfileSummary": {
+          "functioningLevel": "PRE_SYMBOLIC",
+          "accommodations": ["partner_assisted"]
+        }
+      }
+    }
+  ]
+}

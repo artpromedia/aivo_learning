@@ -1,0 +1,223 @@
+{
+ "marketing": [
+  {
+   "lcp": 908,
+   "cls": 0.002074333061061936,
+   "load": 1497.199999999255,
+   "files": [
+    "assets/bot0.webp",
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "learner.css",
+    "learner.js",
+    "lesson.html?embed=1",
+    "marketing.css",
+    "marketing.html",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 880,
+   "cls": 0.0018030216239786584,
+   "load": 1470.7999999998137,
+   "files": [
+    "assets/bot0.webp",
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "learner.css",
+    "learner.js",
+    "lesson.html?embed=1",
+    "marketing.css",
+    "marketing.html",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 1000,
+   "cls": 0.0018030216239786584,
+   "load": 1588.699999999255,
+   "files": [
+    "assets/bot0.webp",
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "learner.css",
+    "learner.js",
+    "lesson.html?embed=1",
+    "marketing.css",
+    "marketing.html",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 896,
+   "cls": 0.0018030216239786584,
+   "load": 1489,
+   "files": [
+    "assets/bot0.webp",
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "learner.css",
+    "learner.js",
+    "lesson.html?embed=1",
+    "marketing.css",
+    "marketing.html",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 884,
+   "cls": 0.002074333061061936,
+   "load": 1462.2000000001863,
+   "files": [
+    "assets/bot0.webp",
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "learner.css",
+    "learner.js",
+    "lesson.html?embed=1",
+    "marketing.css",
+    "marketing.html",
+    "review.js"
+   ]
+  }
+ ],
+ "families": [
+  {
+   "lcp": 684,
+   "cls": 0.00106699255904301,
+   "load": 1213.2999999998137,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "families.html",
+    "marketing.css",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 628,
+   "cls": 0.00106699255904301,
+   "load": 1210.0999999996275,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "families.html",
+    "marketing.css",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 612,
+   "cls": 0.00106699255904301,
+   "load": 1183.4000000003725,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "families.html",
+    "marketing.css",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 644,
+   "cls": 0.00106699255904301,
+   "load": 1193,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "families.html",
+    "marketing.css",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 640,
+   "cls": 0.00106699255904301,
+   "load": 1287.0999999996275,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "families.html",
+    "marketing.css",
+    "review.js"
+   ]
+  }
+ ],
+ "pricing": [
+  {
+   "lcp": 628,
+   "cls": 0.003051520198765319,
+   "load": 1199.3999999994412,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "marketing.css",
+    "pricing.html",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 620,
+   "cls": 0.003051520198765319,
+   "load": 1192.5,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "marketing.css",
+    "pricing.html",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 636,
+   "cls": 0.003051520198765319,
+   "load": 1206.3999999994412,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "marketing.css",
+    "pricing.html",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 632,
+   "cls": 0.003051520198765319,
+   "load": 1213,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "marketing.css",
+    "pricing.html",
+    "review.js"
+   ]
+  },
+  {
+   "lcp": 620,
+   "cls": 0.003051520198765319,
+   "load": 1161.7999999998137,
+   "files": [
+    "assets/inter-bold.woff2",
+    "assets/inter.woff2",
+    "base.css",
+    "marketing.css",
+    "pricing.html",
+    "review.js"
+   ]
+  }
+ ]
+}

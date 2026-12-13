@@ -1,0 +1,393 @@
+{
+  "browser": "Chromium 141.0.7390.0",
+  "summary": {
+    "passed": 64,
+    "failed": 0
+  },
+  "tests": [
+    {
+      "width": 390,
+      "height": 844,
+      "case": "Review catalog",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "Home and support",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "Lesson",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "Arabic lesson",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "Teen scenes",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "Talk board",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "parent",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "parent-progress",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "teacher",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "teacher-progress",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "school",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "district",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "operator",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "therapist",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "marketing",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "case": "email",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "Review catalog",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "Home and support",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "Lesson",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "Arabic lesson",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "Teen scenes",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "Talk board",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "parent",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "parent-progress",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "teacher",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "teacher-progress",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "school",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "district",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "operator",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "therapist",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "marketing",
+      "errors": []
+    },
+    {
+      "width": 834,
+      "height": 1112,
+      "case": "email",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "Review catalog",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "Home and support",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "Lesson",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "Arabic lesson",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "Teen scenes",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "Talk board",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "parent",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "parent-progress",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "teacher",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "teacher-progress",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "school",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "district",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "operator",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "therapist",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "marketing",
+      "errors": []
+    },
+    {
+      "width": 1112,
+      "height": 834,
+      "case": "email",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "Review catalog",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "Home and support",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "Lesson",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "Arabic lesson",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "Teen scenes",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "Talk board",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "parent",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "parent-progress",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "teacher",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "teacher-progress",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "school",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "district",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "operator",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "therapist",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "marketing",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "case": "email",
+      "errors": []
+    }
+  ]
+}
