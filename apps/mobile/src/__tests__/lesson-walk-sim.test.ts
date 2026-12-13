@@ -376,3 +376,43 @@ test("every Studio action kind in the registry has a working driver in drive-gen
   }
 });
 
+/**
+ * AG1-2 (run 1629 small-iPhone): mid-column and ending controls can sit over
+ * `lesson-support-fab-slot` on a 375x667 phone. Every tap in the lesson walk
+ * must centre/settle its target clear of the docked Support bar so
+ * `lesson-support-sheet` never opens.
+ */
+test("small-iPhone walk keeps every tap clear of lesson-support-fab-slot (never opens lesson-support-sheet)", () => {
+  const steps: Step[] = [
+    { kind: "choice", correct: 1 },
+    { kind: "speak" },
+    { kind: "scene" },
+    { kind: "move" },
+    { kind: "generated", options: 3, correct: 1 },
+    { kind: "generatedBoard", pieces: 3, groups: 2, key: [1, 0, 0], ladder: true },
+  ];
+  for (const mode of ["loop", "fast+loop"] as const) {
+    const run = walk({ steps, docked: true, dockedMidControl: true }, "iOS", mode);
+    assert.equal(run.failure, null, `${mode}: walk failed`);
+    assert.equal(run.screen.supportSheet, false, `${mode}: a tap hit lesson-support-fab-slot and opened Support`);
+    assert.equal(run.screen.completed, true, `${mode}: lesson completed`);
+  }
+});
+
+/**
+ * AG1-2: both lesson flows wait for `lesson-root-welcome` through the shared
+ * failure-diagnosing helper (`helpers/wait-for-lesson-welcome.yaml`) so an
+ * immediate error root or missing welcome always reaches an explicit
+ * `assertNotVisible` / `assertVisible` that dumps the screen hierarchy.
+ */
+test("both lesson flows wait for lesson-root-welcome through wait-for-lesson-welcome.yaml with explicit failure assertions", () => {
+  for (const flowFile of ["flows/learner-lesson-complete.yaml", "flows/learner-lesson-complete-recovery.yaml"]) {
+    const src = readFileSync(path.join(maestro, flowFile), "utf8");
+    assert.match(src, /file:\s*\.\.\/helpers\/wait-for-lesson-welcome\.yaml/, `${flowFile} must delegate welcome wait to wait-for-lesson-welcome.yaml`);
+  }
+  const helperSrc = readFileSync(path.join(maestro, "helpers/wait-for-lesson-welcome.yaml"), "utf8");
+  assert.match(helperSrc, /assertNotVisible:[\s\S]*?lesson-root-error-recoverable/);
+  assert.match(helperSrc, /assertVisible:[\s\S]*?lesson-root-welcome/);
+});
+
+

@@ -148,6 +148,13 @@ appId: com.aivo.mobile
                     enabled: true
                 times: 3
                 commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "grouped-board-.*-group:0"
+                      direction: DOWN
+                      timeout: 4000
+                      centerElement: true
+                      optional: true
                   - tapOn:
                       id: "grouped-board-.*-group:0"
                       index: 0
@@ -403,6 +410,13 @@ appId: com.aivo.mobile
                           id: "studio-option-3"
                           selected: true
                       commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "studio-option-4"
+                            direction: DOWN
+                            timeout: 4000
+                            centerElement: true
+                            optional: true
                         - tapOn:
                             id: "studio-option-4"
                             optional: true
@@ -417,6 +431,13 @@ appId: com.aivo.mobile
                           id: "studio-option-2"
                           selected: true
                       commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "studio-option-3"
+                            direction: DOWN
+                            timeout: 4000
+                            centerElement: true
+                            optional: true
                         - tapOn:
                             id: "studio-option-3"
                             optional: true
@@ -431,6 +452,13 @@ appId: com.aivo.mobile
                           id: "studio-option-1"
                           selected: true
                       commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "studio-option-2"
+                            direction: DOWN
+                            timeout: 4000
+                            centerElement: true
+                            optional: true
                         - tapOn:
                             id: "studio-option-2"
                             optional: true
@@ -445,6 +473,13 @@ appId: com.aivo.mobile
                           id: "studio-option-0"
                           selected: true
                       commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "studio-option-1"
+                            direction: DOWN
+                            timeout: 4000
+                            centerElement: true
+                            optional: true
                         - tapOn:
                             id: "studio-option-1"
                             optional: true
@@ -479,6 +514,7 @@ appId: com.aivo.mobile
                               id: "grouped-board-.*-group:1"
                             direction: UP
                             timeout: 6000
+                            centerElement: true
                             optional: true
                         - tapOn:
                             id: "grouped-board-.*-group:1"
