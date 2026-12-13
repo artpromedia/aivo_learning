@@ -85,7 +85,8 @@ The owner agreed on 2026-12-13 to simplify what a learner sees so that every par
    - a teen treatment (smaller, simpler, less often on screen), since a round cloud with rosy cheeks can read as young for teenagers;
    - a static, smaller form in low-stimulation mode, with no animation anywhere;
    - copy changes: no "cheering for you" tied to badges, no "14 subject tutors plus a Cloud Coach", no "infinite";
-   - confirmation of who created the character art and that Aivo holds the rights, since it becomes the face of the product.
+   - a redraw by Codex, the design lead, as a vector master character sheet (the current art is one 472 KB raster image, made with Claude Code, owner, 2026-12-13);
+   - a rights check by counsel before launch: the character is machine-made, and art without human authorship may not be protectable by copyright in some countries (the US among them), so ask whether a human illustrator's final pass or a trademark filing is needed to protect it as the face of the product.
 
 **Unchanged:** tutor keys stay as internal IDs (`nova` means math) in billing, the persona registry and existing routes; plans already bundle by subject, so billing needs no migration.
 

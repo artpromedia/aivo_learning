@@ -13,7 +13,7 @@ Production still shows V1 because V2 was never built into the apps: of V2's 33 l
 ## Your file lane
 
 - Wave 1: `design/samples/2026-12-clean/**` (static HTML and CSS, no build step, no external network requests), `design/tokens-reconciliation.md`
-- Wave 2 and 3 (after Gate A): `packages/design-tokens/**`, `packages/brand/**`, `apps/web/src/components/primitives/**`, `apps/web/src/app/globals.css`, `apps/web/src/app/design-system/**`, `apps/web/src/components/marketing/**`, `apps/web/src/app/(marketing)/**`, `apps/web/src/app/(approved-marketing)/**`, adult and admin visual layers as listed per item below, `apps/platform-admin/src/**` (visual layer), `apps/mobile/src/theme.ts`
+- Wave 2 and 3 (after Gate A): `packages/design-tokens/**`, `packages/brand/**`, `apps/web/src/components/primitives/**`, `apps/web/src/app/globals.css`, `apps/web/src/app/design-system/**`, `apps/web/src/components/marketing/**`, `apps/web/src/app/(marketing)/**`, `apps/web/src/app/(approved-marketing)/**`, adult and admin visual layers as listed per item below, `apps/platform-admin/src/**` (visual layer), `apps/mobile/src/theme.ts`, the Cloud Coach assets (`apps/web/public/assets/cloud-coach*`, `apps/mobile/assets/cloud-coach*`)
 - Not yours: `packages/learner-ui/src/CanvasInk.tsx`, `packages/scratch-pad/**`, `packages/stage-engine/**`, `packages/studio-slices/src/native/**` and the learner input surfaces (Antigravity); services and contracts (Devin). Ask before touching shared files.
 
 ## Wave 1: samples for the owner (no product code)
@@ -39,7 +39,7 @@ Build the samples below in `design/samples/2026-12-clean/`, one HTML file per su
 11. **Right-to-left and non-Latin type:** the learner Home and lesson mirrored for Arabic, logical CSS properties only, and the paired font families for scripts Fredoka and Nunito do not cover.
 12. **Outside the screen:** one email, one PDF progress report, app-store screenshots, the icon set rules and a chart palette (safe for colour-blind readers, every series distinguishable without colour).
 13. **Subjects:** the subject list, then one subject's topic areas, then one topic's skills, using real names from the skill map (`packages/skill-graphs/data/catalogue.generated.json`, `subject` and `subDomain`). Show the default set (Reading, Writing, Math, Science, Social studies, Geography, and the support areas: social-emotional learning, executive function, speech and AAC, life skills) and how an adult turns on an optional subject (coding, music, art, PE and health, world languages, engineering).
-14. **The Cloud Coach as the one character** (D10): start from `apps/web/public/assets/cloud-coach.png`. Show the pose set for its jobs (presenting, showing on the work, hint, reading aloud and listening, break, getting an adult, a quiet well done) and a small icon version; how it sits on light pages (its white body is 1.04:1 against `#F9F8FE`, so give it a tinted backdrop or an outline); its teen treatment; and its static form in low-stimulation mode. Keep the character recognisable: same shape, face and headset.
+14. **The Cloud Coach as the one character** (D10). You own the character. The current art (`apps/web/public/assets/cloud-coach.png`, one 472 KB raster image in one waving pose) was made earlier with Claude Code; redraw it as the master character sheet in vector form (SVG), refining proportions, line and colour to fit the clean direction while keeping it recognisably the same character: cloud body, face and headset. A bigger change needs the owner's approval at Gate A. The sheet shows the pose set for its jobs (presenting, showing on the work, hint, reading aloud and listening, break, getting an adult, a quiet well done), a small icon version, how it sits on light pages (the current white body is 1.04:1 against `#F9F8FE`, so give it a tinted backdrop or an outline), its teen treatment, its static form in low-stimulation mode, and its right-to-left mirroring. Note in your report how the art was made, for the rights check in D10.
 15. **Homework help:** the one conversational helper, presented by the Cloud Coach. Intake by photo, typing or a teacher's assignment, the detected subject, and guided steps that never give the answer.
 16. **Handwriting practice:** a letter-formation screen with writing lines, a start dot, direction arrows and stroke-order numbers; feedback that names one fix ("Start at the top"); a too-hard-pressure cue; a grip model with the adult's check (did it alone, with a prompt, shown how); and two printable sheets (letters with start dots, and one math page) with the adult's one-tap result. Antigravity and Devin build it from your approved sample.
 
@@ -83,6 +83,10 @@ Fix the findings from `audit/findings.md` that the V2 review found still open on
 - **F22:** seven font families in use; reduce to the approved set.
 - **F04 clean-up:** `AuthBrandPanel.tsx` is unused; delete it.
 - F04 (the claim), F09, F26 and F28 are already fixed; do not reopen them.
+
+### CX2-4 · The Cloud Coach assets
+
+Replace the raster coach with the approved vector set in `apps/web/public/assets/` and `apps/mobile/assets/`, and move the web components that show it (`grep -rl cloud-coach apps/web/src` lists about 20) to the approved poses. Antigravity moves the mobile screens (AG3-6). Keep the old file until no caller uses it.
 
 ## Wave 3: across the board (after Gate A; server-side parts after Gate B)
 
