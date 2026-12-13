@@ -1,0 +1,62 @@
+{
+  "dataset": "aivo-handwriting-ink-synthetic",
+  "version": 2,
+  "requestSchema": "aivo.handwriting-read/1",
+  "syntheticOnly": true,
+  "containsRealStudentData": false,
+  "generator": "ml/evals/handwriting_ink/generate_dataset_v2.py",
+  "caseCount": 3542,
+  "blocks": {
+    "core": 542,
+    "false_credit": 3000
+  },
+  "coreSlices": {
+    "ageBand": {
+      "3-5": 162,
+      "6-8": 258,
+      "9-12": 74,
+      "k2": 48
+    },
+    "locale": {
+      "en": 271,
+      "es": 271
+    },
+    "itemType": {
+      "decimal": 34,
+      "digit": 32,
+      "equation": 24,
+      "inline_fraction": 30,
+      "mixed_number": 22,
+      "multi_digit_arithmetic": 46,
+      "negative": 24,
+      "operator_symbols": 26,
+      "stacked_fraction": 24,
+      "worked_solution": 280
+    },
+    "writerProfile": {
+      "large": 77,
+      "left_slant": 78,
+      "slow": 77,
+      "small": 77,
+      "tremor": 77,
+      "typical": 78,
+      "young": 78
+    },
+    "canvasClass": {
+      "desktop_mouse": 178,
+      "phone_finger": 182,
+      "tablet_pen": 182
+    }
+  },
+  "coreWrittenAnswerWrong": 212,
+  "workedSolutionCodes": {
+    "added_denominators": 60,
+    "none": 140,
+    "place_value": 20,
+    "reciprocal": 20,
+    "sign_error": 40
+  },
+  "totalPoints": 414766,
+  "labelsSha256": "b12c8decc2868d272f033a78b453ec272912f6f51932076f3eeea9db2b88b2f7",
+  "requestsSha256": "d304b47bee57f29d21d1d71025921394b62d69f765540aaa2c6695f5daedec0e"
+}

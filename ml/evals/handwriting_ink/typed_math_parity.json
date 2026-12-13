@@ -1,0 +1,500 @@
+{
+  "about": "Verdicts produced by compareTypedMath in packages/scoring/src/math-equivalence.ts. The Python port (typed_math.py) and the TypeScript are both tested against this file.",
+  "cases": [
+    {
+      "response": "1/2",
+      "accepted": "1/2",
+      "expected": "equivalent"
+    },
+    {
+      "response": "0.5",
+      "accepted": "1/2",
+      "expected": "equivalent"
+    },
+    {
+      "response": "2/4",
+      "accepted": "1/2",
+      "expected": "equivalent"
+    },
+    {
+      "response": "50%",
+      "accepted": "1/2",
+      "expected": "equivalent"
+    },
+    {
+      "response": "1 1/2",
+      "accepted": "3/2",
+      "expected": "equivalent"
+    },
+    {
+      "response": "1  1/2",
+      "accepted": "1.5",
+      "expected": "equivalent"
+    },
+    {
+      "response": "-1 1/2",
+      "accepted": "-3/2",
+      "expected": "equivalent"
+    },
+    {
+      "response": "3/4",
+      "accepted": "1/2",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "5/16",
+      "accepted": "5/8",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "8/5",
+      "accepted": "5/8",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "-5/8",
+      "accepted": "5/8",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "6.25",
+      "accepted": "0.625",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "1//2",
+      "accepted": "1/2",
+      "expected": "unreadable"
+    },
+    {
+      "response": "",
+      "accepted": "1",
+      "expected": "unreadable"
+    },
+    {
+      "response": "   ",
+      "accepted": "1",
+      "expected": "unreadable"
+    },
+    {
+      "response": "abc",
+      "accepted": "1",
+      "expected": "unreadable"
+    },
+    {
+      "response": "1/0",
+      "accepted": "1",
+      "expected": "unreadable"
+    },
+    {
+      "response": "0/0",
+      "accepted": "0",
+      "expected": "unreadable"
+    },
+    {
+      "response": "1/0-1/0",
+      "accepted": "0",
+      "expected": "unreadable"
+    },
+    {
+      "response": "(-8)^(1/3)",
+      "accepted": "-2",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "unreadable"
+    },
+    {
+      "response": "2^10",
+      "accepted": "1024",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "2^10",
+      "accepted": "1024",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "2/4",
+      "accepted": "1/2",
+      "opts": {
+        "requireSimplified": true
+      },
+      "expected": "not_simplified"
+    },
+    {
+      "response": "1/2",
+      "accepted": "2/4",
+      "opts": {
+        "requireSimplified": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "-2/4",
+      "accepted": "-1/2",
+      "opts": {
+        "requireSimplified": true
+      },
+      "expected": "not_simplified"
+    },
+    {
+      "response": "3×4",
+      "accepted": "12",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "3×4",
+      "accepted": "12",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "12÷4",
+      "accepted": "3",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "12÷4",
+      "accepted": "3",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "−7",
+      "accepted": "-7",
+      "expected": "equivalent"
+    },
+    {
+      "response": "–7",
+      "accepted": "-7",
+      "expected": "equivalent"
+    },
+    {
+      "response": "+7",
+      "accepted": "7",
+      "expected": "equivalent"
+    },
+    {
+      "response": "7",
+      "accepted": 7,
+      "expected": "equivalent"
+    },
+    {
+      "response": "0.75",
+      "accepted": 0.75,
+      "expected": "equivalent"
+    },
+    {
+      "response": "3",
+      "accepted": 3,
+      "expected": "equivalent"
+    },
+    {
+      "response": ".5",
+      "accepted": "1/2",
+      "expected": "equivalent"
+    },
+    {
+      "response": "0,5",
+      "accepted": "1/2",
+      "expected": "unreadable"
+    },
+    {
+      "response": "2x+6",
+      "accepted": "2(x+3)",
+      "opts": {
+        "variables": [
+          "x"
+        ]
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "2x+6",
+      "accepted": "2x+3",
+      "opts": {
+        "variables": [
+          "x"
+        ]
+      },
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "x+y",
+      "accepted": "y+x",
+      "opts": {
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "2x3",
+      "accepted": "6",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "2x3",
+      "accepted": "6",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "2 x 3",
+      "accepted": "6",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "2x",
+      "accepted": "2",
+      "opts": {
+        "variables": []
+      },
+      "expected": "unreadable"
+    },
+    {
+      "response": "3(4)",
+      "accepted": "12",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "(2)(3)",
+      "accepted": "6",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "2(3+1)",
+      "accepted": "8",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "10%",
+      "accepted": "0.1",
+      "expected": "equivalent"
+    },
+    {
+      "response": "150%",
+      "accepted": "1.5",
+      "expected": "equivalent"
+    },
+    {
+      "response": "5%",
+      "accepted": "1/20",
+      "expected": "equivalent"
+    },
+    {
+      "response": "1/3",
+      "accepted": "0.333333333",
+      "expected": "equivalent"
+    },
+    {
+      "response": "1/3",
+      "accepted": "0.3333333333333333",
+      "expected": "equivalent"
+    },
+    {
+      "response": "4",
+      "accepted": [
+        "3",
+        "4",
+        "5"
+      ],
+      "expected": "equivalent"
+    },
+    {
+      "response": "6",
+      "accepted": [
+        "3",
+        "4",
+        "5"
+      ],
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "1/2",
+      "accepted": [
+        "x"
+      ],
+      "expected": "unreadable"
+    },
+    {
+      "response": "12",
+      "accepted": "12",
+      "expected": "equivalent"
+    },
+    {
+      "response": "012",
+      "accepted": "12",
+      "expected": "equivalent"
+    },
+    {
+      "response": "1.50",
+      "accepted": "1.5",
+      "expected": "equivalent"
+    },
+    {
+      "response": "２/４",
+      "accepted": "1/2",
+      "expected": "equivalent"
+    },
+    {
+      "response": "½",
+      "accepted": "1/2",
+      "expected": "unreadable"
+    },
+    {
+      "response": "7 3/4",
+      "accepted": "31/4",
+      "expected": "equivalent"
+    },
+    {
+      "response": "7 3/4",
+      "accepted": "7.75",
+      "expected": "equivalent"
+    },
+    {
+      "response": "3/4 7",
+      "accepted": "1",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "1/2+1/4",
+      "accepted": "3/4",
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "1/2+1/4",
+      "accepted": "3/4",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "-(3)",
+      "accepted": "-3",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "--3",
+      "accepted": "3",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "3-",
+      "accepted": "3",
+      "expected": "unreadable"
+    },
+    {
+      "response": "(3",
+      "accepted": "3",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "unreadable"
+    },
+    {
+      "response": "3)",
+      "accepted": "3",
+      "opts": {
+        "allowExpressions": true
+      },
+      "expected": "unreadable"
+    },
+    {
+      "response": "1e3",
+      "accepted": "1000",
+      "expected": "unreadable"
+    },
+    {
+      "response": "n+1",
+      "accepted": "1+n",
+      "opts": {
+        "variables": [
+          "n"
+        ]
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "N+1",
+      "accepted": "1+n",
+      "opts": {
+        "variables": [
+          "n"
+        ]
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "X+1",
+      "accepted": "1+x",
+      "opts": {
+        "variables": [
+          "x"
+        ]
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "x^2",
+      "accepted": "x*x",
+      "opts": {
+        "variables": [
+          "x"
+        ]
+      },
+      "expected": "equivalent"
+    },
+    {
+      "response": "x^2",
+      "accepted": "2x",
+      "opts": {
+        "variables": [
+          "x"
+        ]
+      },
+      "expected": "not_equivalent"
+    },
+    {
+      "response": "2/x",
+      "accepted": "2*x^-1",
+      "opts": {
+        "variables": [
+          "x"
+        ]
+      },
+      "expected": "equivalent"
+    }
+  ]
+}

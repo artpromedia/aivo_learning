@@ -158,6 +158,12 @@ jobs:
           node scripts/ci/check-handwriting-privacy.mjs
           node --test scripts/ci/__tests__/check-handwriting-privacy.test.mjs
 
+      # HW-L1-4: the handwriting evaluation scores readings with a Python port
+      # of compareTypedMath; this holds the TypeScript to the same verdicts
+      # (the ml pytest job holds the port to them).
+      - name: Handwriting eval equivalence parity
+        run: node --experimental-strip-types --test scripts/ci/__tests__/handwriting-typed-math-parity.test.mjs
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per

@@ -23,3 +23,77 @@ python3 ml/evals/handwriting_ink/score_handwriting_ink.py \
   --model-id my-owned-reader \
   --model-version 1.0.0
 ```
+
+## Version 2 (HW-L1-4)
+
+Version 1 above is kept as it is, so its scorecards stay reproducible. A new
+qualification of a reader for handwritten math uses version 2.
+
+**The set** (`generate_dataset_v2.py`) has two blocks, 3,542 cases in all:
+
+- `core`, 542 labelled cases across grade bands K-2, 3-5, 6-8 and 9-12, in
+  English and Spanish (decimal comma): digits, multi-digit arithmetic, inline
+  and stacked fractions, mixed numbers, decimals, negatives, the printed
+  `×`, `÷` and `−`, simple equations, and 280 multi-line worked solutions.
+  Every case also has a writer profile (typical, young, left-hand slant,
+  tremor, very large, very small, slow) and a canvas class (phone with a
+  finger, tablet with a pen, desktop with a mouse).
+- `false_credit`, 3,000 written answers that are wrong the way a misreading
+  could make right: confusable digits, flipped fractions, dropped signs, moved
+  decimal points and mixed numbers, 500 of each, across every locale, canvas
+  and writer pairing.
+
+Labels: the written text and its normalised form; the written final answer,
+the answer the step expects, and whether the written one is right; for worked
+solutions, which lines follow, the first line that does not, and the
+misconception code. The codes are reused from
+`packages/scoring/src/subject-checkers.ts` (`added_denominators`,
+`sign_error`, `reciprocal`, `place_value`) until the HW-DV1-4 catalogue lands.
+A break no rule explains is labelled with no code.
+
+The repository keeps only `dataset_v2.manifest.json`: counts and the SHA-256
+of the labels and of the reader requests. `--check` regenerates both and fails
+on drift, and the scorer refuses labels that do not match the manifest.
+
+**The scorer** (`score_handwriting_ink_v2.py`) reports exact match, character
+error rate, equivalence by `compareTypedMath` semantics (`typed_math.py`, held
+to the TypeScript by `typed_math_parity.json`), the no-reading rate, latency at
+p50 and p95, every slice, false-credit risk with its exact 95% upper bound, and
+for worked solutions precision and recall per code, first-break accuracy and
+the rate of `does_not_follow` on lines that follow.
+
+| Threshold | Value | Status |
+| --- | --- | --- |
+| Exact match, core | at least 0.90 | Floor (runbook) |
+| Mean character error rate, core | at most 0.08 | Floor (runbook) |
+| Exact match in every slice | at least 0.80 | Floor (runbook) |
+| False-credit upper bound (95%) | below 0.001 | Proposed for Gate H2, not in force |
+| Analysis precision per code | at least 0.95 | Proposed for Gate H2, not in force |
+
+With no false credit on all 3,212 wrong answers, the upper bound is 0.00093.
+One false credit puts it above 0.001. A set with only a few hundred wrong
+answers could not show the proposed bar at all.
+
+### What this set cannot show
+
+- Synthetic strokes do not measure accuracy on real children's handwriting. A
+  pass is necessary, not sufficient, until evaluation data under HW-D4 (c)
+  exists. Every scorecard says so in `limitations`.
+- The false-credit bound covers the near-miss kinds generated here and the
+  wrong answers in the core block, not every way a reading can go wrong.
+- Per-code precision rests on 20 to 60 worked solutions per code. It shows a
+  gross failure; it cannot establish 0.95 with confidence.
+
+### Usage
+
+```bash
+python3 ml/evals/handwriting_ink/generate_dataset_v2.py --check
+```
+
+```bash
+python3 ml/evals/handwriting_ink/generate_dataset_v2.py --write-requests /tmp/hw-v2-requests.jsonl --write-labels /tmp/hw-v2-labels.json
+```
+
+```bash
+python3 ml/evals/handwriting_ink/score_handwriting_ink_v2.py --predictions predictions.json --model-id my-owned-reader --model-version 1.0.0 --out scorecard.json
+```

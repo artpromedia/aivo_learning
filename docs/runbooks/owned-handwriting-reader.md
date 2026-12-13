@@ -81,6 +81,19 @@ runbook adds three fixed conditions on top:
   to a stored, reviewable scorecard. The service shows this id in its
   capability response and in every proposal.
 
+For handwritten math the set is version 2 of `ml/evals/handwriting_ink`
+(`generate_dataset_v2.py`, `score_handwriting_ink_v2.py`; scorecard ids
+`hw-ink-eval-v2-*`). Its floor is 0.90 exact match, 0.08 mean character error
+rate and 0.80 exact match in every slice (grade band, locale, item type, writer
+profile, canvas class). It also reports equivalence by `compareTypedMath`
+semantics, the no-reading rate, latency and false-credit risk. Two further
+thresholds are proposals for the owner at Gate H2 and are not in force until
+the owner approves them: a false-credit upper bound below 1 in 1,000, and
+analysis precision of at least 0.95 per misconception code. Version 1 stays
+reproducible for its earlier scorecards; a new qualification uses version 2.
+Synthetic strokes do not measure accuracy on real children's handwriting, and
+every scorecard says so.
+
 ## Turn on (staging first)
 
 1. Deploy the owned runtime in-cluster (or bind it behind the model-serving
