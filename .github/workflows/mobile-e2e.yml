@@ -3270,6 +3270,15 @@ jobs:
           pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
 
+      # Each failing attempt's own evidence (journal fields lastRoot,
+      # debugDir, hierarchyDigest, maestroLogTail, adbCrashLog on Android),
+      # printed as plain lines so a device-lane failure is readable from the
+      # job log alone, as the shard jobs' failure-evidence step does.
+      - name: Surface failing attempts in the job log
+        if: failure() || cancelled()
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+
       - name: Generate + validate the device certification manifest
         if: always()
         working-directory: ${{ github.workspace }}
@@ -5264,6 +5273,15 @@ jobs:
         with:
           pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
+
+      # Each failing attempt's own evidence (journal fields lastRoot,
+      # debugDir, hierarchyDigest, maestroLogTail, adbCrashLog on Android),
+      # printed as plain lines so a device-lane failure is readable from the
+      # job log alone, as the shard jobs' failure-evidence step does.
+      - name: Surface failing attempts in the job log
+        if: failure() || cancelled()
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
 
       - name: Generate + validate the device certification manifest
         if: always()
