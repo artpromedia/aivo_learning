@@ -15,7 +15,7 @@
     "lessonScriptMode": "llm_required",
     "lessonServingState": "llm_required",
     "generatedLessonsKillSwitch": false,
-    "lessonPromptVersion": "lesson-shell/2.4.0",
+    "lessonPromptVersion": "lesson-shell/2.6.0",
     "lessonModelPolicyVersion": "lesson-model-policy/1.0.0",
     "lessonSchemaVersion": "lesson-script/1"
   },

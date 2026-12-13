@@ -47,6 +47,15 @@ ACTIVITY_PLAN_VERSION = "generated-activity-plan/1"
 
 _CHOICE_CARRIERS = frozenset({"mcq", "guided", "checkin", "reflect"})
 
+# learning-svc's activity parser refuses a longer sort-group, sort-item or
+# model-part label, or a longer model-part role
+# (packages/lesson-shell/src/generated-activity-contract.ts,
+# activityContentSchema: line(40) and line(80)). The prompt states the caps so
+# a draft is not written past them; tests/test_lesson_shell_label_caps.py pins
+# these values to the parser's.
+LABEL_MAX_CHARS = 40
+ROLE_MAX_CHARS = 80
+
 # Per template: the step kind it is carried by, whether the server scores it,
 # what the slot asks the model for, and the rules that template adds.
 TEMPLATES: dict[str, dict[str, Any]] = {
@@ -74,6 +83,8 @@ TEMPLATES: dict[str, dict[str, Any]] = {
             '"activity.groups": 2 to {max_groups} groups, each {{"id": one lowercase letter a-w, "label"}}.',
             '"activity.items": 4 to {max_items} items, each {{"label", "group": a group id}}; '
             "every group gets at least one item; no label repeats.",
+            f"every group and item label is at most {LABEL_MAX_CHARS} characters: a short phrase, "
+            "number or expression, never a whole sentence or word problem.",
             'do NOT write a "scene" or "choices": the sorting surface is built from the groups and items.',
         ],
     },
@@ -141,6 +152,8 @@ TEMPLATES: dict[str, dict[str, Any]] = {
         "rules": [
             '"activity.parts": 3 to {max_parts} parts, each {{"label", "role": what that part is or does}}; '
             "no label and no role repeats.",
+            f"every part label is at most {LABEL_MAX_CHARS} characters and every role at most "
+            f"{ROLE_MAX_CHARS}.",
             'do NOT write a "scene" or "choices": the model surface is built from the parts.',
         ],
     },

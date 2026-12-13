@@ -258,8 +258,9 @@ test("invalid artifacts are refused with a typed reason and never patched", asyn
     ["a template version this build does not hold", (l) => { stubStep(l, (s) => s.kind === "manipulate").activity.template = "sort-into-groups@2"; }, /"sort-into-groups@2" is not the planned "sort-into-groups@1"/],
     ["no activity block", (l) => { delete stubStep(l, (s) => s.kind === "guided").activity; }, /step s4: no activity block/],
     ["a scene written by the model", (l) => { stubStep(l, (s) => s.kind === "manipulate").scene = { sceneId: "x" }; }, /the scene is compiled from the activity content/],
-    ["malformed content", (l) => { stubStep(l, (s) => s.kind === "manipulate").activity.groups[0].id = "x"; }, /activity content is malformed \(groups\.0\.id\)/],
+    ["malformed content", (l) => { stubStep(l, (s) => s.kind === "manipulate").activity.groups[0].id = "x"; }, /activity content is malformed \(groups\.0\.id:[a-z_]+\)/],
     ["an unknown content slot", (l) => { stubStep(l, (s) => s.kind === "manipulate").activity.answerKey = "a"; }, /activity content is malformed/],
+    ["a sort item label past the 40-character cap", (l) => { stubStep(l, (s) => s.kind === "manipulate").activity.items[0].label = "Mia ate 2/8 of a pizza and Leo ate 3/8 of it"; }, /activity content is malformed \(items\.0\.label:too_big\)/],
     ["an extra step", (l) => { l.steps.push({ id: "s9", stage: "reflect", kind: "exit", prompt: "Bye", hints: [] }); }, /lesson has 9 steps; the plan has 8/],
     ["a renamed step", (l) => { l.steps[4]!.id = "practice-1"; }, /step s5: id is "practice-1"/],
   ];
@@ -385,9 +386,10 @@ test("a cached row is re-checked on every read: an edited work contract, scene o
 test("old content versions are kept: a script written under an earlier prompt contract is neither served nor overwritten", async () => {
   const c = cell();
   // CR-E: the IEP goal summary (2.1.0) and reviewed source material (2.2.0) joined the prompt, LS4 aligned
-  // work-it-together@1 choice counts (2.3.0), objective-coverage/label rules joined (2.4.0), and DV1-3
-  // removed the legacy functioning-level label (2.5.0); the disclosure gate joined the set (/5).
-  assert.equal(LESSON_PROMPT_VERSION, "lesson-shell/2.5.0");
+  // work-it-together@1 choice counts (2.3.0), objective-coverage/label rules joined (2.4.0), the
+  // label caps were stated (2.5.0), DV1-3 removed the legacy functioning-level label (2.6.0), and the
+  // disclosure gate joined the set (/5).
+  assert.equal(LESSON_PROMPT_VERSION, "lesson-shell/2.6.0");
   assert.equal(GROUNDING_GATES_VERSION, "grounding-gates/5");
   const { store, rows } = keyedStore();
   // A row as lesson-shell/1.1.0 wrote it: the fixed sequence, keyed under that version's grounding key.
@@ -416,7 +418,7 @@ test("old content versions are kept: a script written under an earlier prompt co
   assert.deepEqual([refused.outcome, (refused as { reason?: string }).reason], ["failed", "cached_invalid"]);
   // The new row records which templates, and which versions of them, it realizes.
   const stored = rows.get(scriptGroundingKey(c));
-  assert.equal(stored.generationInputs.promptVersion, "lesson-shell/2.5.0");
+  assert.equal(stored.generationInputs.promptVersion, "lesson-shell/2.6.0");
   assert.equal(stored.generationInputs.activityPlan.version, "generated-activity-plan/1");
   assert.ok(stored.generationInputs.activityPlan.templates.every((tag: string) => /^s\d:[a-z-]+@\d+/.test(tag)));
 });

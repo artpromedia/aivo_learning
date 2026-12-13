@@ -52,9 +52,17 @@
 // the objective names, forbids answer-bearing labels, and requires the teach
 // step's worked example to reach its finished answer. Same certification note:
 // any scorecard must be sealed against THIS value.
-// DV1-3 bumped 2.4.0 → 2.5.0: prompts no longer receive the legacy
+// Label-cap alignment bumped 2.4.0 → 2.5.0 (2026-12-13): the
+// sort-into-groups and build-the-model rules now state this parser's caps
+// (labels at most 40 characters, model roles at most 80). Staging refused
+// every draft for ccss-math.4.NF.B.3d that ai-svc passed because each sort
+// item was a whole word problem (schema_invalid, items.N.label). Same
+// certification note: any scorecard must be sealed against THIS value.
+// DV1-3 bumped 2.5.0 → 2.6.0: prompts no longer receive the legacy
 // functioning-level label; support context carries the access facts.
-export const LESSON_PROMPT_VERSION = "lesson-shell/2.5.0";
+// (Written as 2.5.0 on the integration branch; renumbered when main's
+// label-cap 2.5.0 was merged in.)
+export const LESSON_PROMPT_VERSION = "lesson-shell/2.6.0";
 
 /**
  * Version of the model policy (which model class/settings may write lesson
