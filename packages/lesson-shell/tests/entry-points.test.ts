@@ -122,7 +122,11 @@ describe("@aivo/lesson-shell/client", () => {
     // their mapping onto learner-work/v1 are on the client. C8/C24: the
     // serving gate (course enrollment, evidence-form rendering) is
     // server-only too.
+    // D11-R6 renderer coverage inspects planner and template registries, so it
+    // remains server-only.
     expect(serverOnly).toEqual([
+      "ACTIVITY_TEMPLATE_COVERAGE",
+      "BAND_ACTIVITY_COVERAGE",
       "CLUB_YEARBOOK",
       "CODES_HAS_REPEAT",
       "COMPASS_REPLAN_SCHEDULE",
@@ -153,6 +157,7 @@ describe("@aivo/lesson-shell/client", () => {
       "HOMEWORK_PROGRAM_VERSIONS",
       "HOMEWORK_TEMPLATE",
       "INDEPENDENT_FORM_ROLES",
+      "LEARNER_WORK_MODE_COVERAGE",
       "LEVELS_FIRST_DROP",
       "LOANS_ANY_OVERDUE",
       "MATH_TOPIC_KINDS",
@@ -167,16 +172,22 @@ describe("@aivo/lesson-shell/client", () => {
       "PIXEL_DEBUG_TEST_TABLE_RECHECK",
       "PIXEL_DEBUG_TEST_TABLE_TRANSFER",
       "REALIZATION_REASONS",
+      "RENDERER_COVERAGE",
       "REPLAN_DEFINITIONS",
       "REPLAN_PROJECTS",
       "REPLAN_SCHEDULE_ROW_LABEL",
       "RIVER_BRIEFING",
+      "SAFE_FALLBACKS",
+      "SCENE_PRIMITIVE_COVERAGE",
+      "SCIENCE_ACTIVITY_COVERAGE",
       "SCORED_FORM_ROLES",
       "SCORED_LESSON_DEFINITIONS",
       "SCORED_LESSON_SCHEMA",
       "SELECTOR_MODEL",
       "SERVED_CONTENT_PIN_VERSION",
+      "STEP_KIND_COVERAGE",
       "STORY_STEP_SET_KINDS",
+      "STUDIO_ACTION_COVERAGE",
       "STUDIO_COPY_VARIANTS",
       "STUDIO_PRACTICE_MANIFEST",
       "STUDIO_PRACTICE_VERSION",
@@ -259,6 +270,7 @@ describe("@aivo/lesson-shell/client", () => {
       "realizeTeachingTemplate",
       "registerForGrade",
       "registerTeachingProgram",
+      "rendererCoverageProblems",
       "replanDefinition",
       "replanStimulus",
       "resolveMathTopic",

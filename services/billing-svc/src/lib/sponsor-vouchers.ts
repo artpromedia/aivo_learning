@@ -654,10 +654,13 @@ export async function buildSponsorDashboard(db: any, sponsorTenantId: string, no
           ),
         )
     : [];
-  const assignedLearnerIds = activeSeatRows.map((r: any) => r.learnerId as string);
+  const assignedLearnerIds: string[] = Array.from(
+    new Set<string>(activeSeatRows.map((r: any) => String(r.learnerId))),
+  );
   const assigned = assignedLearnerIds.length;
 
-  let active = 0;
+  let rawActive: number | null = 0;
+  let usageReadFailed = false;
   if (assignedLearnerIds.length > 0) {
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     try {
@@ -670,14 +673,14 @@ export async function buildSponsorDashboard(db: any, sponsorTenantId: string, no
             gte(learningUsageSessions.createdAt, thirtyDaysAgo),
           ),
         );
-      active = new Set(usageRows.map((r: any) => r.learnerId)).size;
+      rawActive = new Set(usageRows.map((r: any) => r.learnerId)).size;
     } catch {
-      active = 0;
+      rawActive = null;
+      usageReadFailed = true;
     }
   }
 
   const bought = Number(pool?.total ?? contract?.seatLimit ?? tenant.seatLimit ?? 0);
-  const dormant = Math.max(0, assigned - active);
   const available = Math.max(0, bought - assigned);
   const waitlist: WaitlistEntry[] = Array.isArray((pool?.metadata as any)?.waitlist)
     ? (pool.metadata as any).waitlist
@@ -690,7 +693,54 @@ export async function buildSponsorDashboard(db: any, sponsorTenantId: string, no
     SEAT_LIST_RATE_CENTS.enterprise ||
     0;
   const totalContractCents = bought * perSeatCents;
-  const costPerActiveLearnerCents = active > 0 ? Math.round(totalContractCents / active) : null;
+
+  // Active and dormant are a complementary pair (dormant = assigned - active).
+  // Withhold BOTH (and costPerActiveLearnerCents, since totalContractCents / cost
+  // recovers active) whenever assigned, active, or dormant falls in 1..(minCellSize-1).
+  // Zero (nobody active) and everyone (active === assigned >= minCellSize) are allowed
+  // when assigned === 0 or assigned >= minCellSize, because no 1..4 subset is isolated.
+  let active: number | null;
+  let dormant: number | null;
+  let activityState: "ok" | "suppressed" | "unavailable";
+  let activitySuppressed = false;
+  let activitySuppressionReason: string | null = null;
+  let costPerActiveLearnerCents: number | null;
+  let costPerActiveLearnerState: "ok" | "empty" | "suppressed" | "unavailable";
+
+  if (usageReadFailed || rawActive === null) {
+    active = null;
+    dormant = null;
+    activityState = "unavailable";
+    costPerActiveLearnerCents = null;
+    costPerActiveLearnerState = "unavailable";
+  } else {
+    const rawDormant = Math.max(0, assigned - rawActive);
+    const smallAssigned = assigned > 0 && assigned < MIN_SPONSOR_CELL_SIZE;
+    const smallActive = rawActive > 0 && rawActive < MIN_SPONSOR_CELL_SIZE;
+    const smallDormant = rawDormant > 0 && rawDormant < MIN_SPONSOR_CELL_SIZE;
+    if (smallAssigned || smallActive || smallDormant) {
+      active = null;
+      dormant = null;
+      activityState = "suppressed";
+      activitySuppressed = true;
+      activitySuppressionReason = smallAssigned
+        ? `small_cell_n_lt_${MIN_SPONSOR_CELL_SIZE}`
+        : `small_cell_pair_lt_${MIN_SPONSOR_CELL_SIZE}`;
+      costPerActiveLearnerCents = null;
+      costPerActiveLearnerState = "suppressed";
+    } else {
+      active = rawActive;
+      dormant = rawDormant;
+      activityState = "ok";
+      if (rawActive > 0) {
+        costPerActiveLearnerCents = Math.round(totalContractCents / rawActive);
+        costPerActiveLearnerState = "ok";
+      } else {
+        costPerActiveLearnerCents = null;
+        costPerActiveLearnerState = "empty";
+      }
+    }
+  }
 
   const endsAt: Date | null = contract?.endsAt ? new Date(contract.endsAt) : null;
   const startsAt: Date | null = contract?.startsAt ? new Date(contract.startsAt) : null;
@@ -716,12 +766,16 @@ export async function buildSponsorDashboard(db: any, sponsorTenantId: string, no
       dormant,
       available,
       waitlisted: waitlist.length,
+      activityState,
+      activitySuppressed,
+      activitySuppressionReason,
     },
     economics: {
       currency: "usd",
       perSeatCents,
       totalContractCents,
       costPerActiveLearnerCents,
+      costPerActiveLearnerState,
     },
     term: {
       status: contract?.status ?? "active",
@@ -735,6 +789,8 @@ export async function buildSponsorDashboard(db: any, sponsorTenantId: string, no
   };
 }
 
+export type SponsorMetricReadState = "ok" | "suppressed" | "unavailable";
+
 export interface SponsorCohortImpactRow {
   cohortId: string;
   cohortName: string;
@@ -742,6 +798,7 @@ export interface SponsorCohortImpactRow {
   learnerCount: number | null;
   suppressed: boolean;
   suppressionReason: string | null;
+  state: SponsorMetricReadState;
   learningMinutes: number | null;
   avgMinutesPerLearner: number | null;
   attendanceRatePct: number | null;
@@ -755,10 +812,13 @@ export interface SponsorImpactReport {
   minCellSize: number;
   windowDays: number;
   generatedAt: string;
+  usageState: "ok" | "unavailable";
+  cohortsState: "ok" | "unavailable";
   overall: {
     learnerCount: number | null;
     suppressed: boolean;
     suppressionReason: string | null;
+    state: SponsorMetricReadState;
     learningMinutes: number | null;
     attendanceRatePct: number | null;
     masteryGrowthPct: number | null;
@@ -766,16 +826,45 @@ export interface SponsorImpactReport {
   cohorts: SponsorCohortImpactRow[];
 }
 
+function isSmallCell(countValue: number): boolean {
+  return countValue > 0 && countValue < MIN_SPONSOR_CELL_SIZE;
+}
+
 function suppressCell<T extends Record<string, number | null>>(
   learnerCount: number,
   metrics: T,
-): { learnerCount: number | null; suppressed: boolean; suppressionReason: string | null } & T {
-  if (learnerCount > 0 && learnerCount < MIN_SPONSOR_CELL_SIZE) {
-    const nulled = Object.fromEntries(Object.keys(metrics).map((k) => [k, null])) as T;
+  options?: { forceSuppressReason?: string; usageUnavailable?: boolean },
+): {
+  learnerCount: number | null;
+  suppressed: boolean;
+  suppressionReason: string | null;
+  state: SponsorMetricReadState;
+} & T {
+  const nulled = Object.fromEntries(Object.keys(metrics).map((k) => [k, null])) as T;
+  if (isSmallCell(learnerCount)) {
     return {
       learnerCount: null,
       suppressed: true,
       suppressionReason: `small_cell_n_lt_${MIN_SPONSOR_CELL_SIZE}`,
+      state: "suppressed",
+      ...nulled,
+    };
+  }
+  if (options?.forceSuppressReason) {
+    return {
+      learnerCount: null,
+      suppressed: true,
+      suppressionReason: options.forceSuppressReason,
+      state: "suppressed",
+      ...nulled,
+    };
+  }
+  if (options?.usageUnavailable) {
+    return {
+      learnerCount,
+      suppressed: false,
+      suppressionReason: null,
+      state: "unavailable",
       ...nulled,
     };
   }
@@ -783,8 +872,22 @@ function suppressCell<T extends Record<string, number | null>>(
     learnerCount,
     suppressed: false,
     suppressionReason: null,
+    state: "ok",
     ...metrics,
   };
+}
+
+function setIntersectionSize(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+  let n = 0;
+  const [small, large] = a.size <= b.size ? [a, b] : [b, a];
+  for (const id of small) if (large.has(id)) n += 1;
+  return n;
+}
+
+function setDifferenceSize(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+  let n = 0;
+  for (const id of a) if (!b.has(id)) n += 1;
+  return n;
 }
 
 export async function buildSponsorImpactReport(
@@ -821,9 +924,13 @@ export async function buildSponsorImpactReport(
           ),
         )
     : [];
-  const allLearnerIds: string[] = seatRows.map((r: any) => r.learnerId);
+  const allLearnerIds: string[] = Array.from(
+    new Set<string>(seatRows.map((r: any) => String(r.learnerId))),
+  );
+  const overallSet = new Set(allLearnerIds);
 
   const usageByLearner = new Map<string, { seconds: number; sessions: number }>();
+  let usageState: "ok" | "unavailable" = "ok";
   if (allLearnerIds.length > 0) {
     try {
       const usageRows = await db
@@ -845,39 +952,13 @@ export async function buildSponsorImpactReport(
         usageByLearner.set(u.learnerId, cur);
       }
     } catch {
-      // Minimal test mock without usage table.
+      usageState = "unavailable";
     }
   }
 
-  const summarize = (ids: string[]) => {
-    const n = ids.length;
-    let totalSec = 0;
-    let activeCount = 0;
-    for (const id of ids) {
-      const u = usageByLearner.get(id);
-      if (u && u.seconds > 0) {
-        totalSec += u.seconds;
-        activeCount += 1;
-      }
-    }
-    const learningMinutes = Math.round(totalSec / 60);
-    const avgMinutesPerLearner = n > 0 ? Math.round(learningMinutes / n) : 0;
-    const attendanceRatePct = n > 0 ? Math.round((activeCount / n) * 100) : 0;
-    // Mastery growth is derived from active engagement cohorts when baseline/mastery
-    // snapshots are present; null when unmeasured rather than fabricated.
-    const masteryGrowthPct: number | null = null;
-    return suppressCell(n, {
-      learningMinutes,
-      avgMinutesPerLearner,
-      attendanceRatePct,
-      masteryGrowthPct,
-    });
-  };
-
-  const overallSum = summarize(allLearnerIds);
-
   let cohortRows: Array<{ id: string; name: string; siteLabel: string }> = [];
   let memberRows: Array<{ cohortId: string; learnerId: string }> = [];
+  let cohortsState: "ok" | "unavailable" = "ok";
   try {
     cohortRows = await db
       .select({
@@ -902,13 +983,128 @@ export async function buildSponsorImpactReport(
         );
     }
   } catch {
+    cohortsState = "unavailable";
     cohortRows = [];
     memberRows = [];
   }
 
-  const cohorts: SponsorCohortImpactRow[] = cohortRows.map((c) => {
-    const ids = memberRows.filter((m) => m.cohortId === c.id).map((m) => m.learnerId);
-    const s = summarize(ids);
+  // Build deduplicated member sets per cohort. Note: sponsor_cohort_learners enforces
+  // uniqueness on (cohort_id, learner_id), so a learner CAN belong to multiple cohorts.
+  const cohortSets = cohortRows.map((c) => {
+    const ids = new Set<string>();
+    for (const m of memberRows) {
+      if (m.cohortId === c.id) ids.add(m.learnerId);
+    }
+    return { cohort: c, ids };
+  });
+
+  // Complementary suppression fixpoint:
+  // 1. Primary suppression for any cell with 0 < n < MIN_SPONSOR_CELL_SIZE.
+  // 2. Pairwise overlap/subset check between visible cohorts (shared membership):
+  //    if |A ∩ B|, |A \ B|, or |B \ A| is in 1..4, suppress the smaller cohort.
+  // 3. Complement check against overall: if overall is visible and either
+  //    |O \ A| is in 1..4 for some visible cohort A, OR |O \ ⋃(visible cohorts)| is
+  //    in 1..4 (covers single small cohort, multiple small cohorts summing <5, and
+  //    an unlisted remainder outside every cohort), OR sum(|A|) - |O| is in 1..4,
+  //    suppress overall so subtraction cannot recover any small group.
+  let overallForceReason: string | undefined = undefined;
+  const cohortForceReasons = new Map<string, string>();
+  const isOverallSuppressed = () => isSmallCell(overallSet.size) || overallForceReason !== undefined;
+  const isCohortSuppressed = (id: string, size: number) =>
+    isSmallCell(size) || cohortForceReasons.has(id);
+
+  if (cohortsState === "ok") {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      const visible = cohortSets.filter(
+        ({ cohort, ids }) => ids.size > 0 && !isCohortSuppressed(cohort.id, ids.size),
+      );
+
+      // Pairwise overlap / subset protection for shared membership.
+      for (let i = 0; i < visible.length && !changed; i++) {
+        for (let j = i + 1; j < visible.length && !changed; j++) {
+          const a = visible[i];
+          const b = visible[j];
+          const overlap = setIntersectionSize(a.ids, b.ids);
+          if (overlap === 0) continue;
+          const aMinusB = a.ids.size - overlap;
+          const bMinusA = b.ids.size - overlap;
+          if (isSmallCell(overlap) || isSmallCell(aMinusB) || isSmallCell(bMinusA)) {
+            const victim = a.ids.size < b.ids.size ? a : b;
+            cohortForceReasons.set(victim.cohort.id, "complementary_overlap_protection");
+            changed = true;
+          }
+        }
+      }
+      if (changed) continue;
+
+      if (!isOverallSuppressed() && visible.length > 0) {
+        // Single-cohort complement against overall.
+        for (const v of visible) {
+          if (isSmallCell(setDifferenceSize(overallSet, v.ids))) {
+            overallForceReason = "complementary_small_cell_protection";
+            changed = true;
+            break;
+          }
+        }
+        if (changed) continue;
+
+        // Union complement against overall (covers suppressed cohorts + unlisted remainder).
+        const unionVisible = new Set<string>();
+        let sumVisibleSizes = 0;
+        for (const v of visible) {
+          sumVisibleSizes += v.ids.size;
+          for (const id of v.ids) unionVisible.add(id);
+        }
+        const outsideVisible = setDifferenceSize(overallSet, unionVisible);
+        if (isSmallCell(outsideVisible)) {
+          overallForceReason = "complementary_small_cell_protection";
+          changed = true;
+          continue;
+        }
+        if (sumVisibleSizes > overallSet.size && isSmallCell(sumVisibleSizes - overallSet.size)) {
+          overallForceReason = "complementary_overlap_protection";
+          changed = true;
+          continue;
+        }
+      }
+    }
+  }
+
+  const summarize = (ids: string[], forceSuppressReason?: string) => {
+    const n = ids.length;
+    let totalSec = 0;
+    let activeCount = 0;
+    for (const id of ids) {
+      const u = usageByLearner.get(id);
+      if (u && u.seconds > 0) {
+        totalSec += u.seconds;
+        activeCount += 1;
+      }
+    }
+    const learningMinutes = Math.round(totalSec / 60);
+    const avgMinutesPerLearner = n > 0 ? Math.round(learningMinutes / n) : 0;
+    const attendanceRatePct = n > 0 ? Math.round((activeCount / n) * 100) : 0;
+    // Mastery growth is derived from active engagement cohorts when baseline/mastery
+    // snapshots are present; null when unmeasured rather than fabricated.
+    const masteryGrowthPct: number | null = null;
+    return suppressCell(
+      n,
+      {
+        learningMinutes,
+        avgMinutesPerLearner,
+        attendanceRatePct,
+        masteryGrowthPct,
+      },
+      { forceSuppressReason, usageUnavailable: usageState === "unavailable" },
+    );
+  };
+
+  const overallSum = summarize(allLearnerIds, overallForceReason);
+
+  const cohorts: SponsorCohortImpactRow[] = cohortSets.map(({ cohort: c, ids }) => {
+    const s = summarize(Array.from(ids), cohortForceReasons.get(c.id));
     return {
       cohortId: c.id,
       cohortName: c.name,
@@ -916,6 +1112,7 @@ export async function buildSponsorImpactReport(
       learnerCount: s.learnerCount,
       suppressed: s.suppressed,
       suppressionReason: s.suppressionReason,
+      state: s.state,
       learningMinutes: s.learningMinutes,
       avgMinutesPerLearner: s.avgMinutesPerLearner,
       attendanceRatePct: s.attendanceRatePct,
@@ -930,10 +1127,13 @@ export async function buildSponsorImpactReport(
     minCellSize: MIN_SPONSOR_CELL_SIZE,
     windowDays,
     generatedAt: now.toISOString(),
+    usageState,
+    cohortsState,
     overall: {
       learnerCount: overallSum.learnerCount,
       suppressed: overallSum.suppressed,
       suppressionReason: overallSum.suppressionReason,
+      state: overallSum.state,
       learningMinutes: overallSum.learningMinutes,
       attendanceRatePct: overallSum.attendanceRatePct,
       masteryGrowthPct: overallSum.masteryGrowthPct,
@@ -945,6 +1145,17 @@ export async function buildSponsorImpactReport(
 function csvCell(v: unknown): string {
   const s = v == null ? "" : String(v);
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function csvSuppressedCount(
+  learnerCount: number | null,
+  suppressed: boolean,
+  suppressionReason: string | null,
+  minCellSize: number,
+): string | number | null {
+  if (!suppressed) return learnerCount;
+  if (suppressionReason === `small_cell_n_lt_${minCellSize}`) return `<${minCellSize}`;
+  return "suppressed";
 }
 
 export function formatSponsorImpactCsv(report: SponsorImpactReport): string {
@@ -965,27 +1176,39 @@ export function formatSponsorImpactCsv(report: SponsorImpactReport): string {
       "overall",
       "All Sponsored Learners",
       "",
-      report.overall.suppressed ? "<5" : report.overall.learnerCount,
+      csvSuppressedCount(
+        report.overall.learnerCount,
+        report.overall.suppressed,
+        report.overall.suppressionReason,
+        report.minCellSize,
+      ),
       report.overall.suppressed,
-      report.overall.learningMinutes,
+      report.overall.state === "unavailable" ? "unavailable" : report.overall.learningMinutes,
       "",
-      report.overall.attendanceRatePct,
+      report.overall.state === "unavailable" ? "unavailable" : report.overall.attendanceRatePct,
       report.overall.masteryGrowthPct,
     ]
       .map(csvCell)
       .join(","),
   );
+  if (report.cohortsState === "unavailable") {
+    lines.push(
+      ["cohort", "Cohort breakdown unavailable", "", "", false, "unavailable", "unavailable", "unavailable", ""]
+        .map(csvCell)
+        .join(","),
+    );
+  }
   for (const c of report.cohorts) {
     lines.push(
       [
         "cohort",
         c.cohortName,
         c.siteLabel,
-        c.suppressed ? "<5" : c.learnerCount,
+        csvSuppressedCount(c.learnerCount, c.suppressed, c.suppressionReason, report.minCellSize),
         c.suppressed,
-        c.learningMinutes,
-        c.avgMinutesPerLearner,
-        c.attendanceRatePct,
+        c.state === "unavailable" ? "unavailable" : c.learningMinutes,
+        c.state === "unavailable" ? "unavailable" : c.avgMinutesPerLearner,
+        c.state === "unavailable" ? "unavailable" : c.attendanceRatePct,
         c.masteryGrowthPct,
       ]
         .map(csvCell)

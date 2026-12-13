@@ -617,16 +617,20 @@ test("J1.3, J1.4 & J1.6: Foundation sponsor vouchers keep family B2C_FAMILY acco
     });
   }
 
-  // Dashboard reports seats bought/assigned/active/dormant, cost per active learner, term countdown.
+  // Dashboard reports seats bought/assigned, waitlisted, term countdown, and suppresses
+  // the active/dormant pair (4 active, 2 dormant -> both < 5) plus cost per active learner.
   const dash = await buildSponsorDashboard(db, sponsorTenantId, now);
   assert.ok(dash);
   assert.equal(dash.seats.bought, 6);
   assert.equal(dash.seats.assigned, 6);
-  assert.equal(dash.seats.active, 4);
-  assert.equal(dash.seats.dormant, 2);
+  assert.equal(dash.seats.active, null);
+  assert.equal(dash.seats.dormant, null);
+  assert.equal(dash.seats.activityState, "suppressed");
+  assert.equal(dash.seats.activitySuppressed, true);
   assert.equal(dash.seats.waitlisted, 1);
   assert.equal(dash.economics.totalContractCents, 6 * 9900);
-  assert.equal(dash.economics.costPerActiveLearnerCents, Math.round((6 * 9900) / 4));
+  assert.equal(dash.economics.costPerActiveLearnerCents, null);
+  assert.equal(dash.economics.costPerActiveLearnerState, "suppressed");
   assert.equal(dash.term.daysRemaining, 90);
 
   // Small-cell suppression in impact report: cohort A has 3 learners (<5 -> suppressed),

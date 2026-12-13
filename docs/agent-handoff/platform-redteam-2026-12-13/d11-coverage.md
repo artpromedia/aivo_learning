@@ -15,18 +15,19 @@ Devin owns the contract side and corrects this file where the code says otherwis
 | `aivo.studio-task` actions | 7 (5 reachable from a template; `model` and `observe` are not) | `packages/lesson-shell/src/generated-activity-contract.ts` `STUDIO_ACTIONS` |
 | Scene primitives | 8: manipulate, order, pads, move, speak, checkin, ink, code | `packages/content-pack/src/scene-spec.ts` |
 | Scene answer kinds | 13 | `scene-spec.ts` |
-| Band activities | 38 kinds, each with a web and a native renderer | `scene-spec.ts`, `p7-activities.ts`; web `apps/web/src/components/learner/stage/band/index.tsx`, native `apps/mobile/src/components/stage/band/BandActivityNative.tsx` |
-| Science activities | 9 kinds (11 union members), each with a web and a native renderer | `scene-spec.ts`; web `stage/band/science/index.tsx`, native `ScienceActivityNative.tsx` |
+| Band activities | 38 kinds in the shared `sceneBandActivitySchema` discriminated union; the clients derive their renderer lists separately | `scene-spec.ts`; web `apps/web/src/components/learner/stage/band/index.tsx`, native `apps/mobile/src/components/stage/band/BandActivityNative.tsx` |
+| P5 science activities | 9 kinds (11 union members) in `sceneScienceActivitySchema`, each with a web and a native renderer | `scene-spec.ts`; web `stage/band/science/index.tsx`, native `ScienceActivityNative.tsx` |
+| P4 science activity kinds | 13 kinds in the exported `P4_ACTIVITY_KINDS`; these are also members of the shared band-activity union and use its web/native renderers | `science-engine.ts`; web `WEB_BAND_RENDERERS`, native `NATIVE_BAND_RENDERERS` |
 | `learner-work/v1` response modes | 10 | `packages/lesson-shell/src/learner-work.ts` |
 | Tutors | 14, plus the `homework` shell | `packages/lesson-shell/src/registry.ts` |
 
-**Subjects.** No template has a subject field, the planner has no tutor allow-list, and scene carriers accept all 14 tutors. Every row below is therefore available to every subject unless it says otherwise: Math (Nova), Reading & Writing (Sage), Science (Spark), Social Studies (Chrono), Coding (Pixel), Speech (Echo), Feelings & SEL (Harmony), Geography (Atlas), Music (Cadence), Physical Education (Vigor), World Languages (Lingua), Engineering (Forge), Executive Function & Life Skills (Compass) and Art (Muse).
+**Subjects.** No template has a subject field. Planner defaults are selected by tutor subject family, and scene carriers are gated by the exported `SCENE_TUTORS` allow-list: `nova`, `sage`, `spark`, `chrono`, `pixel`, `echo`, `harmony`, `atlas`, `cadence`, `vigor`, `lingua`, `forge`, `compass`, `muse` (14 current tutor slugs). Template choice is not subject-scoped, subject to each template's band, role and carrier constraints: Math (Nova), Reading & Writing (Sage), Science (Spark), Social Studies (Chrono), Coding (Pixel), Speech (Echo), Feelings & SEL (Harmony), Geography (Atlas), Music (Cadence), Physical Education (Vigor), World Languages (Lingua), Engineering (Forge), Executive Function & Life Skills (Compass) and Art (Muse).
 
 **Grade bands.** Templates and scenes use three bands: `k5`, `6-8`, `9-12` (`activityBandForGrade`: grade 5 or below, or unreadable, is `k5`). The learner presentation uses four age bands (`prek2`, `g35`, `g68`, `g912`). Plain step kinds carry no band. At least eight other band or tier enums exist across packages; D11 dimension A (Pre-K to Grade 12) needs one mapping between them, which no file states today.
 
 ## Coverage matrix
 
-Generated steps always render through the generated workspaces (`GeneratedStudioWorkspace` on web, `GeneratedStudioWorkspaceNative` on mobile) whenever the step has a `studioTask` or `activity`. The renderer names in `ACTIVITY_CARRIER_CAPABILITIES` are the classic renderers, which generated steps do not reach.
+When the host supplies `generatedTask` and the served step has `studioTask`, it routes through `GeneratedStudioWorkspace` on web or `GeneratedStudioWorkspaceNative` on mobile. Otherwise, a matching `activity` projection routes through `GeneratedActivityWorkspace` on web or `GeneratedActivityWorkspaceNative` on mobile. Without the matching host projection, a stored step can fall through to the classic `StepActivity` switch. `ACTIVITY_CARRIER_CAPABILITIES` names the classic carrier components used by the planner's carrier checks; `carrierRenderProblem` validates whether a stored step has the fields needed by that classic carrier.
 
 "D11 sample" names the adaptive examples in `design/samples/2026-12-clean/adaptive-explore/examples/` that exercise the row.
 
@@ -39,14 +40,14 @@ Generated steps always render through the generated workspaces (`GeneratedStudio
 | T3 | `sort-into-groups@1` | k5, 6-8 | practice, independent check | placement, keyed | GroupedBoard | GroupedBoardNative | none (note 1) |
 | T4 | `put-in-order@1` | all | guided, practice, independent check | sequence, keyed | Studio Order (tile bank, Earlier, Later, Remove) | native Order | p5 (note 2) |
 | T5 | `draw-to-show@1` | k5, 6-8 | practice | artifact, unscored; draw, plus type, AAC, switch, partner, look | Studio Ink (sketch) | InkPad | none |
-| T6 | `find-the-evidence@1` | 6-8, 9-12 | practice, independent check | selection, keyed; needs a passage of at least 3 sentences | Studio Mark; the host shows the passage | native Mark; **no passage shown** (gap G1) | none |
+| T6 | `find-the-evidence@1` | 6-8, 9-12 | practice, independent check | selection, keyed; needs a passage of at least 3 sentences | Studio Mark; the host shows the passage | native Mark; the workspace displays the supplied stimulus unless the step visual already carries it (G1 is conditional) | none |
 | T7 | `predict-first@1` | 6-8, 9-12 | warmup | selection, unscored | Studio Mark | native Mark | none |
-| T8 | `read-the-results@1` | 6-8, 9-12 | practice, independent check | selection, keyed; needs at least 2 bars | Studio Mark; the host shows the bars | native Mark; **no bars shown** (gap G1) | none |
+| T8 | `read-the-results@1` | 6-8, 9-12 | practice, independent check | selection, keyed; needs at least 2 bars | Studio Mark; the host shows the bars | native Mark; the workspace displays the supplied stimulus unless the step visual already carries it (G1 is conditional) | none |
 | T9 | `explain-your-thinking@1` | all | practice | explanation, unscored; voice, type, tap, plus AAC, switch, partner, look | Studio Compose (voice becomes a typed field) | native Compose | p6 |
 | T10 | `build-the-model@1` | 6-8, 9-12 | practice, independent check | placement, keyed | GroupedBoard | GroupedBoardNative | none |
 | T11 | `look-back@1` | all | reflection | selection, unscored | Studio Mark | native Mark | none |
 
-### Step kinds outside the generated path
+### Step-kind renderers (classic dispatch, including carrier fallbacks)
 
 | # | Step kind | Response | Scored | Web renderer | Mobile renderer | D11 sample |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -61,7 +62,7 @@ Generated steps always render through the generated workspaces (`GeneratedStudio
 | K9 | `manipulate` | scene response | yes | StageScene, BandActivity (38) or ScienceActivity (9) | StageSceneNative, BandActivityNative or ScienceActivityNative | p0, p2, p4 (bin scenes only) |
 | K10 | `ink` | drawing, accepted, not graded | no | InkPanel | StageInkActivityNative (flag on) or InkCanvasNative | none |
 | K11 | `move` | count, accepted, not graded | no | MovePanel | MoveCard | none |
-| K12 | `pads` | echo rhythm, accepted, not graded | no | RhythmPads (echo), else OrderList | RhythmPadsNative (echo), else a fallback card (gap G3) | none |
+| K12 | `pads` | keyed echo rhythm is graded against the server-held scene answer; `answer.kind: none` is accepted ungraded | yes for keyed echo; no for `none` | RhythmPads (echo), else OrderList | RhythmPadsNative (echo), else SceneFallbackCard (gap G3) | none |
 | K13 | `story` | typed retell or choice | no | StoryStepPanel | StoryStepPanelNative | none |
 | K14 | `game` | choice on clients (the schema also allows order, scene, evidence form) | yes | GameStepPanel | GameStepPanelNative | none |
 | — | unknown kind | — | — | UnknownActivityFallback | UnknownActivityCard | — |
@@ -98,12 +99,12 @@ The samples are references, as D11 says, not the limit. CX3-1 and AG3 owe a rend
 
 | Gap | Finding | Owner | Status |
 | --- | --- | --- | --- |
-| G1 | On mobile, generated `find-the-evidence` and `read-the-results` steps carry their passage or bars as `stimulus`, but native `StudioWorkSurface` never renders it, and `StepVisualView` is mounted only inside ChoiceList (`apps/mobile/src/components/lessonShell.tsx:905`). A mobile learner may be asked about a passage or chart they cannot see. Web shows it at the host. | Antigravity | Found statically; confirm on a device first. Product bug independent of D11; highest priority in the D11 list |
+| G1 | Native generated Studio conditionally shows stimulus: `GeneratedStudioWorkspaceNative` renders `stepVisual` itself, and otherwise supplies `task.stimulus` to `StudioWorkSurface`; `hideStimulus` is true only when `stepVisual` exists (`apps/mobile/src/components/lessonShellGeneratedActivity.tsx`). Assignment-level visibility still depends on which visual the served step carries. | Antigravity | The categorical "never renders stimulus" finding is corrected; confirm assignment-level cases on a device |
 | G2 | Studio Mark is a multi-select checkbox list on web and mobile, even for single-answer keyed items. | Codex (web) and Antigravity (native), with Devin for the contract | Open |
 | G3 | Mobile does not route echo scenes on `order` steps to RhythmPads, and shows a fallback card for `pads` without echo; web shows RhythmPads and OrderList. | Antigravity | Open |
 | G4 | No renderer reads the scene `variant` (ring, bin, tile render alike). | Codex and Antigravity | Open; decide whether variants are needed |
 | G5 | `order` scenes with a band activity (literacy compose and trace) become `order` steps, and neither client's `order` case checks for a band activity. | Devin (contract), Codex and Antigravity | Open; not known whether any served lesson contains one |
-| G6 | `ACTIVITY_CARRIER_CAPABILITIES` names renderers that generated steps never reach. | Devin | Open; correct the registry or document it |
+| G6 | `ACTIVITY_CARRIER_CAPABILITIES` names classic carrier components, not the generated Studio action renderer. Planner carrier checks use this capability map; a current generated Studio task takes the workspace route, while an older stored generated step without the task projection can still use the classic carrier. | Devin | Inventory wording corrected; no behavior change |
 | G7 | With `learnerExperienceV2` off (the default), learners receive studio-task v1, including `gradeLabel`; v2 drops it. | Devin | Open; check `gradeLabel` against D11 dimension A (age-respectful presentation for older learners on foundational skills) |
 | G8 | No single mapping between the band and tier enums (template bands, age bands, scratch-pad tiers, analytics bands and others). | Devin | Open; needed for D11 dimension A |
 
@@ -112,6 +113,6 @@ The samples are references, as D11 says, not the limit. CX3-1 and AG3 owe a rend
 - The grade band of samples p1, p3 and p5 (no band field; v2 drops `gradeLabel`).
 - Whether any served lesson contains an `order` step with a band activity (G5).
 - Authored template counts per tutor and their grade spans.
-- Whether mobile shows passages or bars anywhere at runtime (G1 is a static finding).
+- Which served mobile assignments carry a `stepVisual` instead of relying on the Studio stimulus; the native workspace has a conditional display path, so source alone does not establish assignment-level visibility.
 - Whether clients behave the same with studio-task v1 and v2.
 - Whether band and science activities behave the same on web and mobile; both registries cover every kind, but the interactions were not compared.

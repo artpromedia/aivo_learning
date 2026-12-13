@@ -13,16 +13,20 @@ export interface SponsorDashboardData {
   seats: {
     bought: number;
     assigned: number;
-    active: number;
-    dormant: number;
+    active: number | null;
+    dormant: number | null;
     available: number;
     waitlisted: number;
+    activityState?: "ok" | "suppressed" | "unavailable";
+    activitySuppressed?: boolean;
+    activitySuppressionReason?: string | null;
   };
   economics: {
     currency: string;
     perSeatCents: number;
     totalContractCents: number;
     costPerActiveLearnerCents: number | null;
+    costPerActiveLearnerState?: "ok" | "empty" | "suppressed" | "unavailable";
   };
   term: {
     status: string;
@@ -39,9 +43,13 @@ export interface SponsorImpactData {
   privacyPosture: string;
   minCellSize: number;
   windowDays: number;
+  usageState?: "ok" | "unavailable";
+  cohortsState?: "ok" | "unavailable";
   overall: {
     learnerCount: number | null;
     suppressed: boolean;
+    suppressionReason?: string | null;
+    state?: "ok" | "suppressed" | "unavailable";
     learningMinutes: number | null;
     attendanceRatePct: number | null;
     masteryGrowthPct: number | null;
@@ -52,6 +60,8 @@ export interface SponsorImpactData {
     siteLabel: string;
     learnerCount: number | null;
     suppressed: boolean;
+    suppressionReason?: string | null;
+    state?: "ok" | "suppressed" | "unavailable";
     learningMinutes: number | null;
     attendanceRatePct: number | null;
     masteryGrowthPct: number | null;
@@ -221,13 +231,25 @@ export function SponsorDashboard({ tenantId }: { tenantId: string }) {
         <Card padding="md">
           <div className="text-xs font-bold uppercase text-muted">Active / dormant (30d)</div>
           <div className="mt-1 font-heading text-2xl font-bold text-ink">
-            {dashboard.seats.active} active · {dashboard.seats.dormant} dormant
+            {dashboard.seats.activityState === "unavailable"
+              ? "Unavailable"
+              : dashboard.seats.activityState === "suppressed" ||
+                  dashboard.seats.activitySuppressed ||
+                  dashboard.seats.active == null ||
+                  dashboard.seats.dormant == null
+                ? `Withheld (< ${dashboard.minCellSize} learners)`
+                : `${dashboard.seats.active} active · ${dashboard.seats.dormant} dormant`}
           </div>
         </Card>
         <Card padding="md">
           <div className="text-xs font-bold uppercase text-muted">Cost per active learner</div>
           <div className="mt-1 font-heading text-2xl font-bold text-ink">
-            {fmtUsd(dashboard.economics.costPerActiveLearnerCents)}
+            {dashboard.economics.costPerActiveLearnerState === "unavailable"
+              ? "Unavailable"
+              : dashboard.economics.costPerActiveLearnerState === "suppressed" ||
+                  dashboard.seats.activitySuppressed
+                ? "Withheld for privacy"
+                : fmtUsd(dashboard.economics.costPerActiveLearnerCents)}
           </div>
           <div className="mt-1 text-xs text-muted">
             Contract total: {fmtUsd(dashboard.economics.totalContractCents)}/mo
@@ -306,26 +328,57 @@ export function SponsorDashboard({ tenantId }: { tenantId: string }) {
                 <tr className="border-b border-default font-semibold">
                   <td className="py-2 pr-4">All sponsored learners</td>
                   <td className="py-2 pr-4">
-                    {impact.overall.suppressed ? `< ${impact.minCellSize} (suppressed)` : impact.overall.learnerCount}
+                    {impact.overall.suppressed
+                      ? impact.overall.suppressionReason === `small_cell_n_lt_${impact.minCellSize}`
+                        ? `< ${impact.minCellSize} (suppressed)`
+                        : "Withheld for privacy"
+                      : impact.overall.learnerCount ?? "Unavailable"}
                   </td>
                   <td className="py-2 pr-4">
-                    {impact.overall.suppressed ? "Suppressed" : `${impact.overall.learningMinutes ?? 0} min`}
+                    {impact.overall.suppressed
+                      ? "Suppressed"
+                      : impact.overall.state === "unavailable" || impact.overall.learningMinutes == null
+                        ? "Unavailable"
+                        : `${impact.overall.learningMinutes} min`}
                   </td>
                   <td className="py-2 pr-4">
-                    {impact.overall.suppressed ? "Suppressed" : `${impact.overall.attendanceRatePct ?? 0}%`}
+                    {impact.overall.suppressed
+                      ? "Suppressed"
+                      : impact.overall.state === "unavailable" || impact.overall.attendanceRatePct == null
+                        ? "Unavailable"
+                        : `${impact.overall.attendanceRatePct}%`}
                   </td>
                 </tr>
+                {impact.cohortsState === "unavailable" && (
+                  <tr className="border-b border-default text-muted">
+                    <td className="py-2 pr-4" colSpan={4}>
+                      Cohort breakdown is temporarily unavailable.
+                    </td>
+                  </tr>
+                )}
                 {impact.cohorts.map((c) => (
                   <tr key={c.cohortId} className="border-b border-default">
                     <td className="py-2 pr-4">{c.cohortName}</td>
                     <td className="py-2 pr-4">
-                      {c.suppressed ? `< ${impact.minCellSize} (suppressed)` : c.learnerCount}
+                      {c.suppressed
+                        ? c.suppressionReason === `small_cell_n_lt_${impact.minCellSize}`
+                          ? `< ${impact.minCellSize} (suppressed)`
+                          : "Withheld for privacy"
+                        : c.learnerCount ?? "Unavailable"}
                     </td>
                     <td className="py-2 pr-4">
-                      {c.suppressed ? "Suppressed" : `${c.learningMinutes ?? 0} min`}
+                      {c.suppressed
+                        ? "Suppressed"
+                        : c.state === "unavailable" || c.learningMinutes == null
+                          ? "Unavailable"
+                          : `${c.learningMinutes} min`}
                     </td>
                     <td className="py-2 pr-4">
-                      {c.suppressed ? "Suppressed" : `${c.attendanceRatePct ?? 0}%`}
+                      {c.suppressed
+                        ? "Suppressed"
+                        : c.state === "unavailable" || c.attendanceRatePct == null
+                          ? "Unavailable"
+                          : `${c.attendanceRatePct}%`}
                     </td>
                   </tr>
                 ))}
