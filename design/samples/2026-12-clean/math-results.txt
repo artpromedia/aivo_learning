@@ -1,0 +1,11 @@
+PASS math.html 390x844 | review bottom 698.3px | 4 display variants
+PASS math.html 834x1112 | review bottom 805.2px | 4 display variants
+PASS math.html 1112x834 | review bottom 688.7px | 4 display variants
+PASS math.html 1440x960 | review bottom 837.4px | 4 display variants
+PASS math.html 320x800 | review bottom 717.8px | 4 display variants
+PASS math-ar.html 390x844 | review bottom 711.6px | 4 display variants
+PASS math-ar.html 834x1112 | review bottom 849.2px | 4 display variants
+PASS math-ar.html 1112x834 | review bottom 732.8px | 4 display variants
+PASS math-ar.html 1440x960 | review bottom 889.9px | 4 display variants
+PASS math-ar.html 320x800 | review bottom 707.4px | 4 display variants
+PASS teen return and scene | no browser errors or external requests
