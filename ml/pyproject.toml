@@ -21,7 +21,7 @@ extend = "../pyproject.toml"
 known-first-party = ["aivo_ml"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "evals/handwriting_ink/tests"]
 pythonpath = ["src"]
 
 [tool.mypy]

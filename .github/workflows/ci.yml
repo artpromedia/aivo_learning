@@ -147,6 +147,17 @@ jobs:
       - name: Failed-attempt journal printer self-test
         run: node --test scripts/ci/__tests__/print-failed-attempts.test.mjs
 
+      # HW-L1-3 (LJ-D6, docs/privacy/handwriting.md): children's handwriting
+      # stays inside Aivo. Fails when the owned reader slot loses a guard or
+      # widens its request, a manifest turns the reader on outside the
+      # cluster or without a qualification id, stroke data reaches a log,
+      # error report or analytics call, or ai-svc (or a tutor-svc file that
+      # calls it) handles strokes or reads the homework ink store.
+      - name: Handwriting privacy check
+        run: |
+          node scripts/ci/check-handwriting-privacy.mjs
+          node --test scripts/ci/__tests__/check-handwriting-privacy.test.mjs
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per

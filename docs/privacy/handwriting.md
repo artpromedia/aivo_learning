@@ -32,7 +32,8 @@ Work on a `scratch` step is saved only on the device (`apps/web/src/components/l
 | Object store: in-cluster MinIO, buckets `aivo-staging-scratch-pad` and `aivo-prod-scratch-pad` (`infra/helm/aivo-service/values-{staging,production}-learning-svc.yaml`) | `scratch-pad/<tenant>/<learner>/<session>/vector-v1.json` and `preview.svg` per turn-in, and exports (`services/learning-svc/src/lib/scratch-pad-storage.ts:38-47`) | learning-svc | Versioned; encrypted with SSE-KMS; current objects never expire (`infra/terraform/modules/object-storage/main.tf:228-253`) | Deleted 12 months after turn-in or sooner (HW-DV1-2) |
 | math-recognizer-svc (in the cluster) | Receives strokes for a reading; stores nothing | learning-svc | Receives the learner id, the prompt and the expected answer with the full points (`services/learning-svc/src/services/scratch-pad-recognizer.ts:88-100`) | Strokes only, through `/handwriting/read` (HW-DV1-2) |
 | Owned reader runtime (Phase 2, not deployed) | Receives strokes only, never a learner id, prompt or answer (`services/math-recognizer-svc/src/services/handwriting-provider.ts:166-185`) | math-recognizer-svc | Off everywhere (`AIVO_HANDWRITING_PROVIDER: "none"`) | Must write no request to disk and log no payload (`docs/runbooks/owned-handwriting-reader.md`) |
-| tutor-svc | Shares the scratch-pad bucket for its own artifacts (`values-production-tutor-svc.yaml:79-82`) | tutor-svc | Same bucket and credential | See section 8 |
+| Object store, same buckets: homework ink (`homework-ink/1`) | One object per saved revision, `scratch-pad/<tenant>/<learner>/hw-ink-<inkId>/ink-r<n>.json`; the row in `homework_work_inks` holds only the key, a digest and the shape (`services/tutor-svc/src/lib/homework-ink.ts:1-37`, `packages/db/src/schema/homework-ink.ts`) | tutor-svc | Points in the object store only; superseded revisions are queued for deletion on save (`homework-ink.ts:282`); no recognition step; read only through tutor-svc's authenticated route for the learner's own homework session. No retention sweep: kept until erasure | Deleted 12 months after turn-in or sooner (HW-DV1-2 sub-item 8) |
+| Object store, same buckets: kindergarten artifacts | Photos (`k-photo-<id>`) and the drawing previews the scratch pad writes, read by tutor-svc (`services/tutor-svc/src/lib/k-artifact-storage.ts:2-22`) | tutor-svc (photos), the scratch pad (previews) | Photos swept after `K_PHOTO_RETENTION_DAYS` (default 90; `services/tutor-svc/src/lib/k-photo-retention.ts`); previews follow the scratch-pad rows | Unchanged by HW-D2 for photos; previews follow the scratch-pad decision |
 | web app fallback (`apps/web/src/server/db/migrations/0037_scratch_pad.sql`) | Inline vector and preview for local development | apps/web | Development only | Unchanged |
 
 No hosted model, vendor, analytics tool or error tracker is meant to receive strokes. Section 6 lists what enforces that and what does not yet.
@@ -50,6 +51,7 @@ No hosted model, vendor, analytics tool or error tracker is meant to receive str
 - No retention sweep and no delete route. `deletedAt` is read but never set (`services/learning-svc/src/services/scratch-pad-store.ts:256,605`).
 - learning-svc's own export and erase refuse any learner with scratch-pad rows (`owner_review_required:scratch_pad_sessions`; `packages/db/src/learner-lifecycle-inventory.ts:1186`).
 - data-governance's family erasure deletes the nine tables and queues the objects, for family tenants only (`services/data-governance-svc/src/services/family-owner-erasure.ts`, gated on `B2C_FAMILY`); school tenants get `school_retained`.
+- Homework ink in tutor-svc is covered by learning-svc's export and erase (`packages/db/src/learner-lifecycle-inventory.ts:540-544`); erasure queues every stored ink object for deletion (`services/learning-svc/src/services/learning-data-lifecycle.ts:389-396`). Nothing deletes it on a schedule.
 
 **Decided (HW-D2):** 12 months after turn-in, or the shorter period a school tenant sets; an erase request deletes rows and objects sooner, for every tenant type the erase path serves; export includes the work. Legal holds are respected as in `services/tutor-svc/src/lib/k-photo-retention.ts`. Work: HW-DV1-2 sub-items 3 and 4.
 
@@ -62,7 +64,7 @@ No hosted model, vendor, analytics tool or error tracker is meant to receive str
 | Audit and analytics payloads carry counts only | In code and unit-tested (`sanitizeAnalyticsPayload`, `packages/scratch-pad/src/__tests__/autosave-recognition.test.ts:161-172`) |
 | Route handlers do not log bodies | True of the scratch-pad routes; **no test** checks that coordinates stay out of logs, and the tests run with `logger: false` |
 | Logger redaction and the Sentry scrubber | Redact credentials and email keys only; **no stroke, point or answer key family** (`packages/observability/src/index.ts:17-52`, `sentry-scrub.ts`). Work: HW-DV1-2 sub-item 5 |
-| A CI check for the above | Planned: `scripts/ci/check-handwriting-privacy.mjs` (HW-L1-3) |
+| A CI check for the above | In CI (verify-static): `scripts/ci/check-handwriting-privacy.mjs` fails when the reader slot loses a guard or widens its request, a manifest turns the reader on outside the cluster or without a qualification id, a log, error-report or analytics call in a handwriting path is passed strokes or points, or ai-svc, or a tutor-svc file that calls ai-svc, handles strokes or reads the ink store. It is static: it does not see what a logger serialises at run time, so the log test in HW-DV1-2 sub-item 5 is still needed |
 
 ## 7. Consent and notice
 
@@ -77,7 +79,7 @@ No hosted model, vendor, analytics tool or error tracker is meant to receive str
 | Handwriting identifies a child | Kept only in the learner's record; relationship-based access; no export of raw points beyond what HW-D2 allows | Access fix pending (HW-DV1-2) |
 | An adult with no relationship reads a child's work | HW-D2 access rule; every access recorded | Pending (HW-DV1-2) |
 | Work kept indefinitely | 12-month sweep, per-tenant shorter periods, erase coverage | Pending (HW-DV1-2) |
-| Strokes leak through logs, error reports or analytics | Count-only analytics (in place); scrubber key families and a log test (pending); CI check (HW-L1-3) | Partly in place |
+| Strokes leak through logs, error reports or analytics | Count-only analytics (in place); CI check (in place); scrubber key families and a log test (pending, HW-DV1-2 sub-item 5) | Partly in place |
 | More data sent to the recognizer than needed | Strokes only through `/handwriting/read` | Pending (HW-DV1-2) |
 | A reader proposes the expected answer to a child who wrote something else, and the child confirms it | The reader never receives the expected answer; the evaluation measures false-credit risk on wrong written answers (HW-L1-4); the owner sets the bar at Gate H2 | Designed |
 | A model is trained or tested on learners' work | Forbidden by the privacy policy; evaluation uses synthetic, public or separately consented data only (HW-D4) | In force |
