@@ -52,7 +52,13 @@
 // the objective names, forbids answer-bearing labels, and requires the teach
 // step's worked example to reach its finished answer. Same certification note:
 // any scorecard must be sealed against THIS value.
-export const LESSON_PROMPT_VERSION = "lesson-shell/2.4.0";
+// Label-cap alignment bumped 2.4.0 → 2.5.0 (2026-12-13): the
+// sort-into-groups and build-the-model rules now state this parser's caps
+// (labels at most 40 characters, model roles at most 80). Staging refused
+// every draft for ccss-math.4.NF.B.3d that ai-svc passed because each sort
+// item was a whole word problem (schema_invalid, items.N.label). Same
+// certification note: any scorecard must be sealed against THIS value.
+export const LESSON_PROMPT_VERSION = "lesson-shell/2.5.0";
 
 /**
  * Version of the model policy (which model class/settings may write lesson
