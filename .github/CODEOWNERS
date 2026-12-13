@@ -50,3 +50,14 @@
 # Staging fixtures the flows depend on. Lane: backend and AI (Devin).
 /e2e/fixtures/                                @artpromedia
 /scripts/ops/staging-fixture-controller*      @artpromedia
+
+# The D13 render matrix (lead item L2-6): the matrix definition, the open
+# cells, the judge, the harness page and the browser runner. Lane: lead. The
+# harness page sits under the design-system routes, which are otherwise the
+# design lane's (Codex); it holds no design of its own and mounts the lesson
+# shell's activity renderers unchanged.
+/scripts/ci/render-matrix/                    @artpromedia
+/scripts/ci/render-matrix.mjs                 @artpromedia
+/scripts/ci/__tests__/render-matrix.test.mjs  @artpromedia
+/apps/web/src/app/design-system/render-matrix/  @artpromedia
+/e2e/tests/ui/render-matrix.ui.spec.ts        @artpromedia
