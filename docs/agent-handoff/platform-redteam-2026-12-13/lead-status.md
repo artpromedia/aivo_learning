@@ -2,7 +2,7 @@
 
 Read this before each work item. The lead (Claude Code) updates it whenever a wave opens or closes, an item is cancelled or reassigned, or the owner decides something.
 
-Last updated: 2026-12-13 by the lead (second lead session of the day; it took over at `2623bffb` and merged the lead's authoring branch at `fd7bf271`).
+Last updated: 2026-12-13 by the lead (third lead session of the day; it took over at `7cff6911`, merged the D14 handoff at `45043090` and opened D14 Phase A).
 
 ## Open wave
 
@@ -12,12 +12,16 @@ Wave 1 items that are still open come first, then Wave 2 in the order below. Wav
 
 **D12 and D13 are recorded** (2026-12-13): learning organised by subject with the Cloud Coach as the one character, and a design that works at every functioning level and grade. They were written on the lead's authoring branch as "D10" and "D11" and reached this branch late. Read the "D12 and D13" section below. The lead merged them here on 2026-12-13 (`fd7bf271`) and added their items to the order below.
 
+**D14 Phase A is open** (2026-12-13, from `45043090`) for Codex (CX2-5), Devin (DV2-10) and Antigravity (AG2-9): samples, a data inventory and an interaction specification for the admin dashboards rebuild, with no product code. Read the "D14" section below before you start. Phase A is one bounded delivery: do it, push, write your Phase A report, stop, then return to the wave order. A release blocker always comes first: if anything returns to you from release PR #601 or blocks a pull request to `main`, do that and say so in your report.
+
+The table was rewritten on 2026-12-13 from the three Wave 2 reports. "Reported closed" means the agent's report says so and the lead has read the commits' lanes and paths but has **not yet run the checks** (see "Lead items in Wave 2", "Wave 2 pushes not yet verified").
+
 | Agent | Order |
 | --- | --- |
-| Codex | **D11-R12 first** (the adaptive review PDF is over the 5 MiB large-file gate and blocks the pull request), then the three CX1-4 follow-ups (see "D12 and D13"), then CX2-1 to CX2-3 with the D11 logo criterion, then the D12 samples (CX1-2 items 13, 15 and 16, and the D12 parts of items 1, 2 and 10; samples only, which the owner approves before any product change that depends on them), then CX3-1 preparation in the D11 direction (see "D11"), and the handwritten-math samples (HW-CX1) on the other branch. D11-R1 is done for the design evidence; CX1-4 and CX2-4 are integrated |
-| Antigravity | The handwritten-math items (HW-AG1) on the other branch; here, D11-R11 G1 first (mobile may hide the passage or chart on generated steps), then D11-R3 and D11-R4 (the StageScene host: Cloud Coach strip, phone reflow and 64 px help targets; the mobile Cloud Coach; the mobile header logo label and the logo in the mobile lesson chrome), then D11-R5 (native D11 evidence), then AG2-8 (D13: the scanned equivalents on mobile now, the presentation fields once Devin's DV2-9 lands), then Wave 2 AG2-2, AG2-3, AG2-4 and the non-ink parts of AG2-6 and AG2-7. The six web type errors are fixed (`6b14a94b`) |
-| Devin | DV1-6b is in release PR #601. Next: the explainer length item (below), the handwritten-math Phase 1 items (HW-DV1), then D11-R6 and D11-R7 (contract side of the renderer inventory; evidence classification), then DV2-9 (D13: put the proposed change to `packages/lesson-shell/src/types.ts` in your report first; the lead agrees it before you edit that file), then the other Wave 2 DV2 items. DV2-7, DV2-8 (D12) and the band proposal in DV2-9 stay proposals until Gate B; DV2-7 now also covers D11's per-subject placement and the six-beat mapping |
-| Lead | Release PR #601 (CI green, waiting for the owner's approval to merge), integration, the D11 acceptance gates and coverage matrix, the handwritten-math lead items. L2-1, L2-2 and L2-3 are done; L2-4 is diagnosed and waits on PR #601; the L2-5 proposal is written and waits for the owner; L2-6 (the D13 render matrix in CI) is open (see "Lead items in Wave 2") |
+| Codex | **Next: CX2-5 Phase A** (the D14 samples; see "D14"). Then the parts of CX2-1 and CX2-3 your report leaves open, CX3-1 preparation in the D11 direction (see "D11"), and the handwritten-math samples (HW-CX1) on the other branch. The D12 parts of CX1-2 items 1, 2 and 10 still wait for the owner's answer on tutor names. Reported closed: D11-R12 (`5c66ba18`), the three CX1-4 follow-ups (`cff19e0a`), the CX2-1 foundation (`fd46e215`, `2675f0b7`), CX2-2 with D11-R2 (`863b91da`), CX2-3 F03 to F05 (`a558007d`), the D12 samples for items 13, 15 and 16 (`5cee3ffb`). D11-R1, CX1-4 and CX2-4 are integrated |
+| Antigravity | **Next: AG2-9 Phase A items 1 to 3** (interaction specification, gaps today, test plan; see "D14"). Item 4, the review of Codex's samples, when Codex pushes them. Then Wave 2 AG2-2, AG2-3, AG2-4 and the non-ink parts of AG2-6 and AG2-7; the presentation fields of AG2-8 once Devin's DV2-9 lands; the handwritten-math items (HW-AG1) on the other branch. Reported closed: D11-R11 G1 (`2a545e35`), D11-R3 (`a4cb8ce7`), D11-R4 (`f8561ec9`), the mobile Cloud Coach (`a8899501`), D11-R5 (`a0485205`), AG2-8 on mobile (`285b9997`). The six web type errors are fixed (`6b14a94b`) |
+| Devin | Anything that returns from release PR #601 first. Then finish D11-R6 and D11-R7, which your report shows in progress. **Then DV2-10 Phase A** (the D14 data inventory; see "D14"), ahead of DV2-9: Codex's samples and the owner's gate wait on the inventory, and DV2-9 waits on the lead's answer to your proposed type change, which the lead still owes you. Then DV2-9 and the other Wave 2 DV2 items, and the handwritten-math Phase 1 items (HW-DV1) on the other branch. DV2-7, DV2-8 (D12) and the band proposal in DV2-9 stay proposals until Gate B; DV2-7 also covers D11's per-subject placement and the six-beat mapping. Reported closed: the explainer length item (`15e8841e`) |
+| Lead | Release PR #601 (CI green, waiting for the owner's approval to merge; D0 closes on 2026-12-16). L2-7, the D14 rebuild (see "D14"). Owed and not yet done: the checks on the Wave 2 pushes `5c66ba18` to `7cff6911`, the answer to Devin's DV2-9 type change, and Codex's request to add the raw-colour check to the static checks. L2-1, L2-2 and L2-3 are done; L2-4 is diagnosed and waits on PR #601; the L2-5 proposal is written and waits for the owner; L2-6 (the D13 render matrix in CI) is open (see "Lead items in Wave 2") |
 
 ## Base
 
@@ -155,6 +159,11 @@ Pushes here start no workflow: of 88 workflows, 21 have a `push` trigger and eve
 - **Gates run locally before the pull request** (2026-12-13, on `13ad8617`): the 43 static gates of verify-static, every script self-test (3,043 tests in 236 files) and the checks above. 40 gates pass, 1 fails (the large-file gate, D11-R12) and 2 could not run here (below). Two real failures, both from integrated agent work and both missed at integration: the journey manifest's fixture revision (fixed by the lead, `9a71a119`) and the PDF size (D11-R12, Codex). **Not run here**, because the tools are not in the lead's environment: the Dockerfile build-context probe (no Docker daemon), the helm-rendered guardrail-flags gate (no helm), actionlint, gitleaks, and the typecheck, lint and test jobs. CI runs them on the pull request.
 - **The Wave pull request: one question for the owner.** This file says Wave 1 ships in its own pull request, but the branch now also holds Wave 2 work (CX2-4 in product code, the design samples, the lead's CI items). Either the pull request is the whole branch, or the lead cuts a Wave 1 branch from `main` and carries the Wave 1 commits onto it. The owner decides; the lead recommends the whole branch, because CX2-4 touches 26 web callers that Wave 1 tests already cover and a split would re-test everything twice. Before either: the staging lesson check for the Nova 4.NF cell that `c454f2c0` owes, which needs an Action run.
 - **L2-6 is open** (the D13 render matrix in CI; `LEAD-INTEGRATION.md`). It arrived with the authoring-branch merge on 2026-12-13. It starts with the cells that pass today and uses the L2-1 ledger's pattern for cells still open.
+- **L2-7 is open** (the D14 admin dashboards rebuild). Everything about it is in the "D14" section below.
+- **Wave 2 pushes not yet verified (lead, 2026-12-13, third session).** Seventeen commits reached this branch after the last lead entry (`dd1e7172`): Codex `5c66ba18`, `cff19e0a`, `fd46e215`, `863b91da`, `a558007d`, `2675f0b7`, `5cee3ffb`, `a837af82`; Antigravity `2a545e35`, `a4cb8ce7`, `f8561ec9`, `a8899501`, `a0485205`, `285b9997`, `7cff6911`; Devin `15e8841e`, `b8bff496`.
+  - Read so far: every commit carries its `Lane:` trailer. `a4cb8ce7` and `863b91da` each change `scripts/ci/check-official-logo.mjs`, a lead file, as the lead asked: each deletes its `open` marker (D11-R3 and D11-R2), and `a4cb8ce7` also registers the mobile lesson chrome as a second native header, which makes the gate stricter. One point to settle: Codex's `fd46e215` changes `apps/mobile/src/theme.ts` and a mobile test, and everything under `apps/mobile/**` is Antigravity's lane. `a558007d` changes the mobile message catalogues, which rule 7 allows for keys the item owns.
+  - Not done: the install, typechecks, test suites and the 43 static gates on the integrated head, and the review of each commit against rule 4. Until they are, "reported closed" in the order table is the agent's statement, not the lead's.
+  - Requests the lead still owes an answer to: Devin's DV2-9 type change (`report-devin-wave2.md` section 3); Codex's requests 1 to 3 (`report-codex-wave2.md`: the full suites, the raw-colour check in the static checks, the native Inter registration, which is Antigravity's lane); Antigravity's requests 1 to 3 (`report-antigravity-wave2.md`).
 - **The handwritten-math branch is behind.** `integration/handwritten-math-2026-12-13` (`e9245b12`) does not have this branch's commits after `2623bffb`. The lead merges this branch into it once the owner confirms the new lead session may push there.
 
 ## D11: adaptive exploratory learner experience
@@ -304,16 +313,87 @@ Every item below applies in addition to the existing gates. A pull request that 
 
 ## D14: admin dashboards rebuild
 
-Owner direction, 2026-12-13, recorded on the lead's authoring branch and merged here. The owner said the platform admin, district admin and partner admin dashboards can be better designed, shared recordings of two admin templates, and asked for a prompt for each agent. Nothing is scheduled by this section: the order of work is the lead's to set.
+Owner direction, 2026-12-13. The owner said the platform admin, district admin and partner admin dashboards can be better designed, shared recordings of two admin templates, and handed each agent a prompt. The direction was written on the lead's authoring branch and reached this branch on 2026-12-13 at `45043090`. Until then the prompts told each agent to stop, and they did.
 
-- **Read:** `admin-dashboards/BRIEF.md`, then the prompt for each agent in the same folder. Evidence: `evidence/admin-dashboards.md` (AD-1 to AD-18). Reference: `reference/admin-dashboards/`.
-- **Items:** Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7. Each points to its prompt.
-- **Phase A changes no product code** (samples, data inventory, interaction specification), so it can run beside the open wave. D0 keeps its priority.
-- **Gate:** the owner approves Codex's samples and answers the six choices in DECISIONS D14 before Phase B. A contract or migration change also needs Gate B.
-- **For the lead to decide:** how the rebuilt homes are held back until staging evidence exists. `AIVO_FEATURE_ORG_ADMIN_V2` is `"true"` in the base manifest, so a rebuilt district home would ship with the first deploy after it merges. `AIVO_PLATFORM_CONTROL_PLANE_V2` is set in no manifest, so operators do not see the newer platform home at all.
-- **Not checked by this review:** the dashboards were read in code and in existing screenshots. Nothing was run against staging, and no figure was traced to its service beyond the routes cited in the evidence file. Devin's inventory does that.
+- **Read:** `admin-dashboards/BRIEF.md`, then your prompt in the same folder. Evidence: `evidence/admin-dashboards.md` (AD-1 to AD-22; AD-19 to AD-22 are the lead's additions). Reference: `reference/admin-dashboards/`.
+- **Items:** Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7.
+- **Phase A is open** for all three. It changes no product code. Its place in each agent's order is in the table under "Open wave".
+- **Gate:** the owner approves Codex's samples and answers the choices in DECISIONS D14 before Phase B. A contract or migration change also needs Gate B. Phase B does not start until this file says the gate passed.
 
-**Open question for the owner: what "partner admin" means.** No console has that name. The review reads it as the sponsor console for foundations and non-profits at `/admin/sponsor`. If the owner means something else (for example the district console as a sponsor organisation sees it, or referral and research partners), the sponsor column of the brief changes and Codex is told before sampling it.
+### Lanes
+
+The lanes in BRIEF section 5 are confirmed and recorded in `SHARED-BRIEF.md` ("D14 lanes"). They extend each agent's lane for D14 only.
+
+One correction: Antigravity's new specs are named `e2e/tests/ui/admin-input-*.ui.spec.ts`. The `ui-chromium` project matches only `*.ui.spec.ts` (`e2e/playwright.config.ts:147`), so a file named `admin-input-*.spec.ts`, as the brief first said, would never run. The lead lists each new spec in a lane of `e2e.yml`; say the file names in your report.
+
+### Notes for Phase A
+
+- **Codex.**
+  1. The content table in BRIEF section 3 is a proposal until Devin's inventory lands. Start with `shell.html`, `parts.html`, `states.html` and the three patterns, which do not depend on it. Before you hand over, remove from the four homes any figure the inventory marks as having no source, and say in your report which inventory SHA you reconciled against. If the inventory is not on the branch when you finish, hand over anyway and say so: the lead reconciles before the gate.
+  2. The platform console has two shells today: `PlatformShell`, which operators see, and `ControlPlaneShell`, behind the flag in AD-19. Your prompt names `PlatformSidebar.tsx` for the destination names: use it, and say in the README which shell's list the sample shows. Which shell the rebuild replaces is settled at the gate.
+  3. For Phase B, read "How it ships" below now. The build is additive behind a flag, which changes item 3 of your Phase B list. Nothing in Phase A depends on it.
+- **Devin.**
+  1. The inventory comes first within Phase A. Push `admin-dashboards/data-inventory.md` as soon as the rows for BRIEF section 3 are done, ahead of the view-model proposal, so Codex can reconcile.
+  2. Control plane check (your item 4). `AIVO_PLATFORM_CONTROL_PLANE_V2` gates 27 files, not only the home (AD-19). Answer per surface: for the home (`CommandHome` and its `commandReaders`), sign-in, the shell, tenants, access, learners, notifications and the intel pages, say whether what it depends on is met today. The owner needs to know whether the home can be switched on alone.
+  3. Fixtures (your Phase B item 6). Say in Phase A how deterministic dashboard data will reach the two hermetic browser lanes. The web UI lane runs `apps/web` with no backing services, so every card renders `not_configured` (AD-22). The platform lane has `NEXT_PUBLIC_PLATFORM_FIXTURES`, which a production build refuses. The staging fixture controller serves staging evidence, not these lanes. Propose the smallest mechanism that a production build refuses in the same way and that needs no test to create its own data (rule 5).
+- **Antigravity.**
+  1. Spec names as corrected under "Lanes".
+  2. In the test plan, say which Playwright config each spec runs under. No workflow runs `e2e/playwright.plane.config.ts` today (AD-21), so a platform spec in that lane proves nothing in CI until the lead wires it. The lead does that in Phase B.
+  3. Item 4, the review of Codex's samples, starts when Codex's Phase A SHA is in this file's lead log.
+
+### What the lead checks when Phase A lands
+
+Each delivery is checked against BRIEF sections 4 and 7 before it reaches the owner. Sent back: an invented figure; a figure with no source in Devin's inventory; information on hover only; a chart with no table; a rise coloured green where a rise is bad; anything copied from the templates. The samples are reconciled with the inventory and with Antigravity's review notes.
+
+Then the owner gets one gate page: each sample at 390, 834, 1112 and 1440 px and in Arabic, both KPI card variants side by side, and the choices in DECISIONS D14 with a recommendation for each. If Devin's proposal needs a migration, a new table or a contract change, that part goes to Gate B and is not built until the owner approves it.
+
+### How it ships (lead decision, 2026-12-13)
+
+Staging deploys `main`, and production promotes a certified `main` commit. So whatever merges reaches production with the next promotion unless a flag holds it back, and other work (D0, release fixes) must stay free to promote.
+
+**District, school and sponsor.**
+
+- A new flag holds the rebuilt shell and homes back: `adminDashboardsV3`, environment variable `AIVO_FEATURE_ADMIN_DASHBOARDS_V3`. Off in code and in the base manifest; `"true"` only in the staging overlay. It is read through the tenant flag resolver the web app already uses (`apps/web/src/server/services/tenant-flags.ts`), so it can be switched on for one organisation at a time, and `AIVO_KILL_ADMIN_DASHBOARDS_V3` switches it off everywhere without a deploy.
+- `AIVO_FEATURE_ORG_ADMIN_V2` does not change. It stays `"true"`.
+- **Phase B is additive: with the new flag off, nothing an administrator sees or does changes.** The rebuilt shell, homes and shared parts are new files. The choice between old and new is made in four places only: `apps/web/src/app/admin/layout.tsx` (shell), `apps/web/src/app/admin/page.tsx:66` and `apps/web/src/app/admin/district/overview/page.tsx:35` (home), and `apps/web/src/app/admin/sponsor/page.tsx` (sponsor).
+- Until the removal step, the files the current path renders are left as they are: `OrgShell`, `OrgHome` and the rest of `components/admin/v2/home/`, `AdminDashboardShell`, `AdminConsoleShell`, `SponsorDashboard.tsx` and `AdminCharts.tsx`. An edit to one of them, or to a shared file such as `AdminResponsiveNav.tsx` or `AdminJumpPalette.tsx`, is allowed only if it changes nothing with the flag off. This replaces "replace the presentation in `SponsorDashboard.tsx`" in Codex's Phase B item 3: build the new sponsor home beside it.
+- The lead adds the flag (the flag package, the web and backend ConfigMaps, the parity list and the staging overlay) in the commit that opens Phase B. No other agent adds or changes a flag or a manifest.
+- At each Phase B merge the lead renders the current homes before and after on one machine and compares them, to show the flag-off path did not move.
+- Production: the flag is switched on only with the owner's approval, after the staging evidence file exists. To switch it back: the kill switch, or the override for that organisation.
+
+**Platform.**
+
+- The rebuilt home goes on the `CommandHome` path, as choice 4 recommends. But `AIVO_PLATFORM_CONTROL_PLANE_V2` is not a switch for the home. It also changes both sign-in pages, the two layouts, 20 other pages and two data modules, and `apps/platform-admin/CONTROL_PLANE.md` lists service work that remains and says not to enable it on unit tests alone (AD-19).
+- So the lead will not set that variable in any manifest for the sake of the home. After Devin's per-surface check, the owner chooses one of two routes at the gate:
+  - **Whole control plane:** set the variable in platform-admin's staging overlay, if every surface it exposes has what it depends on or shows an honest unavailable state.
+  - **Home alone:** give the home its own server-only variable, read the way `controlPlaneEnabled()` is, so `/platform` shows the rebuilt home while the rest of the control plane stays off.
+- The lead recommends the home alone, unless Devin's check shows the whole control plane is ready.
+- Either way: staging first (`infra/k8s/web/platform-admin/overlays/staging/kustomization.yaml`), production only with the owner's approval. To switch it back: unset the variable and restart the pods.
+
+### Tests and baselines (lead, Phase B)
+
+- **What exists.** 31 baseline images: 13 dashboard goldens (district, school and special education at 1440, 1100, 800 and 390 px, and district in Arabic), 9 shell goldens, 6 platform overview goldens and 3 platform shell goldens. No CI job compares any of them (AD-20, AD-21).
+- **New homes get new baselines.** Because Phase B is additive, the existing goldens stay true for the current homes, and they are deleted in the removal commit. The rebuilt district, school, sponsor and platform homes get new goldens at 390, 834, 1112 and 1440 px and in Arabic. They are created once, from the build the owner approved, in a commit that contains only baselines, with before and after in the pull request. No threshold is raised, no shot is skipped and no retry is added.
+- **They will be compared in CI.** The lead produces the new goldens in the CI renderer and adds the job that compares them, for the web lane and the platform lane. That is a new check, not a changed one.
+- **Sponsor.** `admin-dashboard-visual.ui.spec.ts` and `admin-a11y-matrix.ui.spec.ts` get sponsor rows (AD-13) when the rebuilt sponsor home exists. The hard-coded copy gate (`scripts/check-language-surface-copy.mjs`) gets the new sponsor home's files in its scope in the same integration step. Its baseline is empty, so one untranslated string fails it. Today's `SponsorDashboard.tsx` would fail it, which is AD-9.
+- **Platform.** `plane-overview.plane.spec.ts` is extended for the rebuilt home at the four widths and in Arabic once the route above is chosen, because the harness server has to run with the chosen variable set.
+- **States.** Populated, empty, partial, failed and suppressed are rendered from Devin's fixtures once the mechanism in his Phase A proposal is agreed.
+
+### One home per console
+
+The older homes (`AdminDashboardShell` on the district overview path, the older `/platform` home) and the code only they use are removed when the new homes have run in production for one release without a rollback. **Planned removal date: not set.** It follows the production date, which follows the gate. The lead records it here on the day the owner approves production.
+
+The special education lead's home is not in BRIEF section 3. It keeps today's composition unless the owner adds it at the gate.
+
+### Open with the owner
+
+- The six choices in DECISIONS D14, asked at the gate. Choice 4 now carries the lead's note on what the platform flag switches on.
+- What "partner admin" means (choice 1). No console has that name. The review reads it as the sponsor console at `/admin/sponsor`. If the owner means something else (for example the district console as a sponsor organisation sees it, or referral and research partners), the sponsor column of the brief changes and Codex is told before sampling it.
+- A device lane for Antigravity's Phase C pass: iOS Safari with VoiceOver, Android Chrome with TalkBack and a tablet with a hardware keyboard. The repository's workflows have an Android emulator and an iOS simulator for the native app, and no lane that drives a mobile browser with a screen reader. Unless the owner provides devices or a device service, the staging evidence will say exactly what was not checked on a device.
+
+### Not checked
+
+The dashboards were read in code and in existing screenshots. Nothing was run against staging, and no figure was traced to its service beyond the routes cited in the evidence file; Devin's inventory does that. AD-19 to AD-22 come from reading the code, the Playwright configs and the workflow files. No test was run for them.
 
 ## Owner decisions
 
@@ -336,7 +416,7 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 | D11 Adaptive exploratory learner experience | APPROVED BY OWNER — 2026-12-13: exploration preferred for practice, structured instruction preserved, independent checks protected, adult-confirmed access needs, subject-specific personalization, compatibility with generated lessons and mandatory official Aivo Learning branding. It does not approve D3, D7 or Gate B, production deployment, consent or privacy changes, or mastery and scoring changes. Details in `DECISIONS.md` and the "D11" section above |
 | D12 Subjects first, one guide, the tutor in homework help | Decided 2026-12-13. Recorded that day as "D10" on the lead's authoring branch by the session the owner told; merged here and renumbered. Details in `DECISIONS.md` and the "D12 and D13" section above |
 | D13 Every functioning level, every grade, any generated lesson | Owner direction 2026-12-13. Recorded that day as "D11" on the lead's authoring branch; merged here and renumbered. D11's gates apply to it. Details in `DECISIONS.md`, `evidence/d13-alignment.md` and the "D12 and D13" section above |
-| D14 Admin dashboards rebuilt | Owner direction 2026-12-13. Platform, district and school, and partner (sponsor) admin dashboards. Six choices are open for the sample gate, including what "partner admin" means. Details in `DECISIONS.md` and the "D14" section above |
+| D14 Admin dashboards rebuilt | Owner direction 2026-12-13. Platform, district and school, and partner (sponsor) admin dashboards. Phase A opened 2026-12-13. Six choices are open for the sample gate, including what "partner admin" means; none is answered yet. Details in `DECISIONS.md` and the "D14" section above |
 | LJ-D6 Reading handwriting (from `docs/redteam-learner-journeys-2026-11-28/README.md` section 5.1) | Decided 2026-12-13: approved as written. The learner turns in the ink **and** states the answer through the step's normal input (typed, number pad, choice, or spoken for learners who cannot write), and that learner-confirmed answer is what gets scored. The strokes are kept as evidence of working for adults and for process signals. Later, a qualified owned model proposes a reading for the learner to confirm. Children's handwriting is never sent to a hosted model |
 | Lanes for handwritten math (new workstream) | Set 2026-12-13. **Codex:** intelligent workspace design, recognition feedback and correction interface. **Antigravity:** web, tablet and mobile handwriting capture, stylus support and submission. **Devin:** handwriting recognition, mathematical reasoning analysis and mastery integration. **Claude Code (lead):** integration, privacy safeguards, evaluation and release verification. Handoffs written 2026-12-13 in `docs/agent-handoff/handwritten-math-2026-12-13/`; its `lead-status.md` says which phase is open for whom. AG1-4 (stop telling children the tutor reads their handwriting) stands |
 
@@ -406,3 +486,7 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-13: read the tip of every one of the 851 branches. No `devin/*`, `codex/*` or Antigravity-named branch has a commit after 2026-12-10, and Devin's, Codex's and Antigravity's newest commits are all on the two integration branches (Devin `c5999033` and `9a351dd5`; Codex `2296a195` and `0f33b3d7`; Antigravity `6b14a94b`, `0e93457a`, `3d3e709b` and `9db70a90` here, and the handwriting items on the other branch). Two other branches moved today: the lead's authoring branch `claude/laughing-ritchie-8qm4se` (next entry) and the lesson-journey lead's `ccr-586d77dd-r9ib4p` (see "Lead items in Wave 2", L2-4).
 - 2026-12-13: merged the lead's authoring branch (`a7e9c756`, merge `fd7bf271`): nine files, all in this folder. It brings D12 and D13, `evidence/d13-alignment.md` and the handoff items CX1-2 items 13 to 16, CX1-4, CX2-4, CX3-5, DV2-8, DV2-9, DV3-6, AG2-8, AG3-1, AG3-5, AG3-6 and L2-6. These are the files Codex reported missing. The merge was clean; no product, workflow or gate file changed. Five of its commits carry the tool's own attribution trailer, as 11 earlier lead commits on this branch do; commits already on the remote are not rewritten.
 - 2026-12-13: checked CX1-4 against its handoff section, now that the section is here ("D12 and D13"): seven of eleven points met, one partly, three not done; the three follow-ups for Codex cover the rest, and none blocks anything. Added the D12 and D13 items to each agent's order. The owner's open question on tutor names (D12 against the approved adaptive sample) is unanswered.
+- 2026-12-13: a third lead session took over at `7cff6911`, with the owner's instruction to run the D14 rebuild from this branch and to merge the D14 handoff here. It has pushed to this branch and to its own session branch only. It has not opened a pull request, started a workflow or touched staging.
+- 2026-12-13: merged the lead's authoring branch again (`364cc7d0`, merge `45043090`): 22 files, all in this folder (the D14 brief and prompts, `evidence/admin-dashboards.md`, the eight reference stills, DECISIONS D14 and the handoff items CX2-5, DV2-10, AG2-9 and L2-7). The merge was clean; no product, workflow or gate file changed. Before pushing, the lead parsed all 88 workflows again: 21 have a `push` trigger, each limited to `main`, `release/*` or `v*` tags, and none has a `create` or `delete` trigger. An agent had reported D14 blocked at `7cff6911` because the three files its prompt names were missing; they are present from `45043090`.
+- 2026-12-13: D14 Phase A opened and scheduled (the order table under "Open wave"; the "D14" section). Recorded there: the lanes, confirmed with one correction to the spec names; notes for each agent's Phase A; how the rebuilt homes are held back (a new web flag, off in the base manifest and on in staging only, with Phase B additive; the platform home not tied to the whole control plane flag); the plan for tests and baselines; and the removal rule. Four findings added to `evidence/admin-dashboards.md` as AD-19 to AD-22. No flag, manifest, workflow, test or product file was changed: the flag is added when Phase B opens.
+- 2026-12-13: read the 17 agent commits pushed after `dd1e7172` for lane and paths, and rewrote the order table from the three Wave 2 reports. The checks on them are not run yet (see "Wave 2 pushes not yet verified"). Release PR #601 is unchanged: open, head `d2370ece`, blocked only on the review rule, waiting for the owner.

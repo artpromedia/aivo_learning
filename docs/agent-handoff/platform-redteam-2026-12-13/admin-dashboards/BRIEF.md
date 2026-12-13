@@ -80,7 +80,7 @@ A starting proposal. Devin confirms every figure against its source in Phase A. 
 | --- | --- |
 | Codex | The design: samples, then the visual layer. `design/samples/2026-12-admin/**`; after the gate, `apps/web/src/components/admin/**` and `apps/web/src/app/admin/**` (components and page composition), `apps/platform-admin/src/components/**` and `apps/platform-admin/src/app/**` (the same), tokens and primitives already in Codex's lane |
 | Devin | The data: `services/**` read endpoints, `apps/web/src/lib/admin-dashboard/**`, `apps/platform-admin/src/lib/dashboard/**`, `apps/platform-admin/src/lib/platform-api/**`, fixtures for the dashboards |
-| Antigravity | Behaviour and input: small screens, touch, keyboard and screen readers on the three consoles; `apps/web/src/components/shell/AdminResponsiveNav.tsx`, `AdminJumpPalette.tsx`, the files under `apps/platform-admin/src/components/shell/` (behaviour, after Codex lands their structure), interaction hooks in new files, `e2e/tests/ui/admin-input-*.spec.ts`, and the one admin component in the mobile app |
+| Antigravity | Behaviour and input: small screens, touch, keyboard and screen readers on the three consoles; `apps/web/src/components/shell/AdminResponsiveNav.tsx`, `AdminJumpPalette.tsx`, the files under `apps/platform-admin/src/components/shell/` (behaviour, after Codex lands their structure), interaction hooks in new files, `e2e/tests/ui/admin-input-*.ui.spec.ts`, and the one admin component in the mobile app |
 | Lead | Flags, manifests, workflows, visual baselines, any new workspace package, pull requests, staging, release, the owner gate |
 
 Shared files: in the shell files Codex owns structure and CSS and Antigravity owns state, focus, keyboard and touch. Message catalogues follow SHARED-BRIEF rule 7: add keys for the item you own, in all ten locale files in the same commit, and do not reorder or reformat the file.
@@ -113,10 +113,19 @@ Phase A starts when the owner hands over the prompt. If it collides with an item
 1. Is "partner admin" the sponsor console at `/admin/sponsor`? Default if unanswered: yes.
 2. KPI cards: white with a small tinted icon tile (recommended, follows D1), or whole cards tinted in pastel as in one reference. Both are sampled.
 3. Charts: extend Aivo's hand-built charts (recommended), or approve a chart library.
-4. Platform console: switch on the newer home and rebuild that one (recommended), then remove the older home.
+4. Platform console: switch on the newer home and rebuild that one (recommended), then remove the older home. The flag that shows the newer home also changes sign-in, the shell and 20 other pages (AD-19), so the owner also chooses whether the home is switched on with all of that or on its own.
 5. Mobile app: the dashboards stay responsive web and the app gets no admin dashboard (default).
 6. Dark mode: not in this work (default).
 
 ## 9. Reports
 
 Each agent appends to its own report file at the end of each phase: `report-codex-admin-dashboards.md`, `report-devin-admin-dashboards.md`, `report-antigravity-admin-dashboards.md` in the handoff folder. Use the headings in `../SHARED-BRIEF.md`. State what was checked and what was not, with the command or screenshot that shows it.
+
+## 10. Lead additions (2026-12-13)
+
+The lead confirmed the lanes in section 5 and opened Phase A. Four things changed or were added. `../lead-status.md`, "D14", has the detail and is the place to look for anything newer.
+
+1. **Spec names.** Antigravity's specs are `e2e/tests/ui/admin-input-*.ui.spec.ts`. Without `.ui.` the browser project never runs them.
+2. **Phase B is additive behind a flag.** The lead adds `AIVO_FEATURE_ADMIN_DASHBOARDS_V3` when Phase B opens: off by default, on in staging only. The rebuilt shell, homes and shared parts are new files beside the current ones, and with the flag off nothing an administrator sees or does changes. The current files are removed in the removal step, not rewritten in place.
+3. **The platform flag is wider than the home** (AD-19). Devin's control plane check answers per surface, and the owner chooses at the gate whether the rebuilt home is switched on with the whole control plane or on its own.
+4. **Data for the browser tests.** The web UI lane has no dashboard data today (AD-22). Devin proposes in Phase A how fixtures reach the hermetic lanes; the visual baselines and the input specs both depend on it.

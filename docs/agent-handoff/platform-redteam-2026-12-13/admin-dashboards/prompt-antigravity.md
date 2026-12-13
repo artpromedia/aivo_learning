@@ -26,7 +26,7 @@ The mobile app has no admin dashboard and this work does not add one (BRIEF sect
 
 1. **Interaction specification.** Write `admin-dashboards/interaction-spec.md`. For each part (sidebar, rail, drawer, top bar search and palette, notifications, profile menu, KPI card, each chart kind, table with filter and sort, count tiles, board, tabs) state: the keyboard model, including focus order and where focus returns; the touch model; what a screen reader announces, and when; the layout at 390, 834, 1112 and 1440 px, at 200% zoom and at 320 CSS px wide; right-to-left behaviour; reduced motion; forced colours. Follow the established ARIA patterns for navigation, dialogs, comboboxes, tabs and tables, and name the pattern you used.
 2. **Gaps today.** Check the current shells and charts against the specification, running the apps locally only. List each gap with `file:line`.
-3. **Test plan.** List the specs you will write under `e2e/tests/ui/admin-input-*.spec.ts`: what each proves, and how you will show it fails on the base.
+3. **Test plan.** List the specs you will write under `e2e/tests/ui/admin-input-*.ui.spec.ts`: what each proves, and how you will show it fails on the base.
 4. **Review Codex's samples before the gate.** Open `design/samples/2026-12-admin/` when Codex pushes it. Check target sizes, focus visibility, reading order, the drawer, the 390 px layouts and whether any information is on hover only. Put your notes in your report under "Requests for the lead". Do not edit the samples.
 
 Commit, write the Phase A section of `report-antigravity-admin-dashboards.md` (sections as in SHARED-BRIEF), push, and stop. Tell the owner the SHA.

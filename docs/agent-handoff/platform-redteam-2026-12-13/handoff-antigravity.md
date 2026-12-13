@@ -96,7 +96,7 @@ The owner's direction D13 asks that a learner at any functioning level or grade 
 
 ### AG2-9 · Behaviour and input on the admin dashboards (D14, P1)
 
-The owner wants the platform admin, district and school admin, and partner (sponsor) admin dashboards rebuilt. You own how they behave on phones and tablets, by touch, by keyboard and with a screen reader. Your full prompt is `admin-dashboards/prompt-antigravity.md`; read `admin-dashboards/BRIEF.md` first. It extends your lane, for this work only, to the admin shell behaviour, a chart interaction layer and `e2e/tests/ui/admin-input-*.spec.ts`. Phase A is an interaction specification, the gaps today, a test plan and a review of Codex's samples. No product code before the gate. The mobile app gets no admin dashboard.
+The owner wants the platform admin, district and school admin, and partner (sponsor) admin dashboards rebuilt. You own how they behave on phones and tablets, by touch, by keyboard and with a screen reader. Your full prompt is `admin-dashboards/prompt-antigravity.md`; read `admin-dashboards/BRIEF.md` first. It extends your lane, for this work only, to the admin shell behaviour, a chart interaction layer and `e2e/tests/ui/admin-input-*.ui.spec.ts`. Phase A is an interaction specification, the gaps today, a test plan and a review of Codex's samples. No product code before the gate. The mobile app gets no admin dashboard.
 
 ## D11: adaptive exploratory learner experience (owner, 2026-12-13)
 

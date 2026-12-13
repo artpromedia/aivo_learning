@@ -44,6 +44,18 @@ The lead's authoring branch first recorded these two as "D10" and "D11". On the 
 - **D12:** learning is organised by subject, topic area and skill; the Cloud Coach is the one character learners engage with; the conversational tutor lives only in homework help; four learner destinations.
 - **D13:** every learner screen works at every functioning level and every grade, and adapts to any lesson the Aivo models generate. Build against the support profile's presentation and the access settings, the four grade registers, and the eight activity carriers, never against one lesson's content or one of the five legacy level labels. Details and gaps: `evidence/d13-alignment.md`. Learner targets stay at least 64 px (D11) even where a register's floor is lower.
 
+## D14 lanes (admin dashboards rebuild; lead, 2026-12-13)
+
+For the D14 work only, each agent's lane is extended as `admin-dashboards/BRIEF.md` section 5 says. The lead has confirmed those lanes. Outside D14, the lanes in your handoff are unchanged.
+
+- **Codex:** `design/samples/2026-12-admin/**`. After the owner's gate: components and page composition under `apps/web/src/components/admin/**`, `apps/web/src/app/admin/**`, `apps/platform-admin/src/components/**` and `apps/platform-admin/src/app/**`.
+- **Devin:** read endpoints under `services/**`, `apps/web/src/lib/admin-dashboard/**`, `apps/platform-admin/src/lib/dashboard/**`, `apps/platform-admin/src/lib/platform-api/**`, and the dashboard fixtures.
+- **Antigravity:** state, focus, keyboard and touch in the admin shell files; interaction hooks in new files; `e2e/tests/ui/admin-input-*.ui.spec.ts`; the one admin component in the mobile app. The `.ui.` in the spec name is required: the browser project runs only `*.ui.spec.ts`.
+- **Lead only:** feature flags and their defaults, Kubernetes manifests, workflows, visual baselines, any new workspace package and its build wiring, pull requests, staging and release.
+- **Shared shell files:** Codex owns structure and CSS; Antigravity owns state, focus, keyboard and touch.
+- **Gates:** rules 9 to 11 apply. No product code before the owner approves the samples. No migration, new table or contract change before Gate B.
+- **Phase B is additive behind a flag the lead adds.** With the flag off, nothing an administrator sees or does changes. Details are in `lead-status.md`, "D14", under "How it ships".
+
 ## One integration branch
 
 All three agents commit to `integration/platform-redteam-2026-12-13`. The lead creates it in Wave 0 from the base recorded in `lead-status.md` (main after PR #598 merges, or the head of `claude/busy-goldberg-upcblj` if it has not). There are no per-agent branches on the remote.

@@ -1,6 +1,6 @@
 # Admin dashboards as built (2026-12-13)
 
-Read-only review of the three dashboards the owner named, on `integration/platform-redteam-2026-12-13` at `f8561ec9`. Nothing was changed. Findings are numbered AD-1 to AD-18 so the prompts in `../admin-dashboards/` can cite them.
+Read-only review of the three dashboards the owner named, on `integration/platform-redteam-2026-12-13` at `f8561ec9`. Nothing was changed. Findings are numbered AD-1 to AD-18 so the prompts in `../admin-dashboards/` can cite them. AD-19 to AD-22 were added by the lead on 2026-12-13 at `7cff6911`, while preparing the release plan.
 
 "Partner admin" has no console of that name in the code. This review takes it to mean the sponsor console for foundations and non-profits at `/admin/sponsor`. The owner has not yet confirmed that reading (DECISIONS D14, open choice 1).
 
@@ -42,6 +42,15 @@ Read-only review of the three dashboards the owner named, on `integration/platfo
 - **AD-17 · Three chart kinds, built twice.** Neither app has a chart library. The web console draws `AdminTrendChart`, `AdminBarsChart` and `AdminDonutChart` by hand in SVG with a table alternative (`apps/web/src/components/admin/charts/AdminCharts.tsx:61`, `:133`, `:311`, `:412`). The platform console has its own copies (`apps/platform-admin/src/components/ui/charts.tsx:141`, `:257`, `:337`, and `components/dashboard/CommandChart.tsx`). The panel types allow only `trend`, `bars` and `donut` (`apps/web/src/lib/admin-dashboard/types.ts:203-221`, `apps/platform-admin/src/lib/dashboard/types.ts:110-121`). There is no sparkline, area fill, gauge or progress ring, so the cards the owner likes cannot be built from today's parts.
 - **AD-18 · Existing samples are too thin to build from.** `design/samples/2026-12-clean/district.html`, `school.html`, `operator.html` and `operator-detail.html` were made before this direction. They show three navigation items, four tiles, tables, progress bars and one donut. There is no sponsor sample.
 
+## Release and tests (added by the lead, 2026-12-13)
+
+Read at `7cff6911` in the code, the Playwright configs and the workflow files. No test was run.
+
+- **AD-19 · The platform flag is wider than the home.** `controlPlaneEnabled()` is read in 27 files under `apps/platform-admin/src`: the home (`app/platform/page.tsx:48`), both sign-in pages (`app/login/page.tsx`, `app/login/mfa/page.tsx`), the root layout, which marks the page for the control plane's styles (`app/layout.tsx:41`), the console layout, which chooses `ControlPlaneShell` over `PlatformShell` (`app/platform/layout.tsx:21`), the tenants, access, learners and notifications pages, 16 pages under `app/platform/intel/`, and two data modules (`lib/platform-api/intel.ts`, `intel-program-path.ts`). Setting `AIVO_PLATFORM_CONTROL_PLANE_V2` to show the newer home switches all of that on. `CONTROL_PLANE.md` says not to enable it on unit tests alone and lists service work that remains.
+- **AD-20 · No CI job compares a dashboard baseline.** `admin-dashboard-visual.ui.spec.ts:92` skips its goldens unless `E2E_VISUAL=1`. The spec is listed in a lane of `.github/workflows/e2e.yml`, but no workflow sets that variable, so the 13 dashboard goldens and the 9 shell goldens of `admin-visual-matrix.ui.spec.ts` are compared only when someone runs them by hand.
+- **AD-21 · No workflow runs the platform console's browser tests.** `e2e/playwright.plane.config.ts` is referenced by no workflow, so `plane-overview.plane.spec.ts`, its 6 goldens and the 3 shell goldens run only by hand. That config does not set `AIVO_PLATFORM_CONTROL_PLANE_V2`, so no browser test renders `CommandHome` at all; Five unit test files mention the flag or the home.
+- **AD-22 · The web browser lane has no dashboard data.** It runs `apps/web` with no backing services, so every card on the district, school and special education homes renders its `not_configured` state, and that is what the goldens pin (`admin-dashboard-visual.ui.spec.ts:8-10`). `apps/web/src/lib/admin-dashboard/` has no fixture source outside its unit tests. The platform console has one (`NEXT_PUBLIC_PLATFORM_FIXTURES`, `apps/platform-admin/src/lib/platform-api/client.ts:12`), which a production build refuses. A populated, empty, partial or suppressed home cannot be rendered in a web browser test today.
+
 ## What this means
 
 1. The honest-state rules are a strength and stay. The work is to show the same true figures with a clear order, direction over time and a chart in the first screen.
@@ -50,3 +59,5 @@ Read-only review of the three dashboards the owner named, on `integration/platfo
 4. The sponsor page needs the most work: shell placement, the dashboard system, translations, charts and tests (AD-8 to AD-13).
 5. The platform home needs a decision about the control plane flag before any redesign is visible to operators (AD-14).
 6. Each console should end with one home, not two (AD-4, AD-14).
+7. The rebuilt platform home needs its own way to be switched on, or the whole control plane has to be ready (AD-19).
+8. The new baselines are worth little unless a CI job compares them, and the states in BRIEF section 7 need a fixture source for the browser lanes (AD-20 to AD-22).
