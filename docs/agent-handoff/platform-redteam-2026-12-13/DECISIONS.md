@@ -77,7 +77,7 @@ The owner agreed on 2026-12-13 to simplify what a learner sees so that every par
 4. **The special-education areas are first-class:** social-emotional learning (`social`), executive function, speech and AAC, life skills (`life`) and handwriting (`writing`, sub-domain `handwriting-transcription`, 26 skills from pre-K to grade 5).
 5. **Handwriting practice:** letter formation on screen, checked against model strokes (start point, direction, stroke order, size on the lines, spacing), using pressure and tilt where the stylus reports them. No handwriting recognition is needed. Grip cannot be seen by a tablet, so it is taught with a short model and an adult's check (did it alone, with a prompt, shown how). Printable practice sheets come from the same skills, and the adult records the result in one tap. Depends on the pen fixes AG1-5 and AG2-5.
 6. **Four learner destinations:** Today, Subjects, Homework help and My work, with the Calm corner always reachable. Quizzes, rewards, play and the other extras stop being separate destinations. Projects, portfolio and voice stay off.
-7. **Subjects shown by default:** Reading, Writing, Math and Science, plus the four support areas. Coding, music, art, PE and health, world languages and engineering appear only when a parent or teacher turns them on. No content is deleted.
+7. **Subjects shown by default:** Reading, Writing, Math, Science, Social studies and Geography (owner, 2026-12-13), plus the four support areas. Coding, music, art, PE and health, world languages and engineering appear only when a parent or teacher turns them on. No content is deleted.
 
 8. **The guide is the Cloud Coach** (owner, 2026-12-13): the existing mascot (`apps/web/public/assets/cloud-coach.png`, the same file as `apps/mobile/assets/cloud-coach.png`), already shown in about 20 web components and 7 mobile screens. It is the one character a learner engages with, in lessons and in homework help; subject expertise stays behind it, and the subject tutors' characters leave learner screens. Before it carries that role it needs:
    - a pose set for the guide's jobs (presenting, showing on the work, hint, reading aloud and listening, break, getting an adult, a quiet well done) plus a small icon version, replacing the art planned for the subject tutors;
@@ -89,6 +89,5 @@ The owner agreed on 2026-12-13 to simplify what a learner sees so that every par
 
 **Unchanged:** tutor keys stay as internal IDs (`nova` means math) in billing, the persona registry and existing routes; plans already bundle by subject, so billing needs no migration.
 
-**Still open (Gate A):** whether social studies and geography are shown by default or turned on by an adult.
 
 **Consequences:** marketing stops selling "14 AI tutors" (copy and `packages/public-claims-registry`); V2's Tutors tab becomes Subjects and its tutor bubble becomes the Cloud Coach; Maestro and Playwright flows that open a tutor change with the screens.
