@@ -626,6 +626,7 @@ function Workspace(props: LessonWorkspaceScreenProps) {
                     work={session.work}
                     onChange={view.edit}
                     canObserve={canObserve}
+                    hideStimulus
                   />
                   {!beforeWork && instrument}
                   <View style={ui.row}>

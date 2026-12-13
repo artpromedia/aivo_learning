@@ -25,6 +25,7 @@ import { Action, StudioActionScanContext, type StudioActionScanWrapper } from ".
 
 export interface GeneratedWorkspaceProps {
   step: ClientStep;
+  stepVisual?: React.ReactNode;
   planVersion: number;
   revision: number;
   work?: LearnerWork | null;
@@ -340,6 +341,12 @@ function StudioEditorNative(props: GeneratedWorkspaceProps) {
   if (unsupported) return <StudioActionScanContext.Provider value={scanStudioAction}><View accessibilityRole="summary"><Text>{t("unsupported")}</Text>{resumed ? <Text>{t("savedWork")}</Text> : null}<Action testID="studio-exit" onPress={onExit}>{t("exit")}</Action></View></StudioActionScanContext.Provider>;
   return <StudioActionScanContext.Provider value={scanStudioAction}><View testID="generated-studio-workspace-native" style={{ gap: 12 }}>
     <Text>{task.prompt}</Text>
+    {props.stepVisual ? <View testID="generated-step-stimulus">{props.stepVisual}</View> : null}
+    {!props.stepVisual && grouped && task.stimulus.length > 0 ? (
+      <View testID="studio-stimulus" style={{ gap: 6 }}>
+        {task.stimulus.map((line, index) => <Text key={index}>{line}</Text>)}
+      </View>
+    ) : null}
     {textEquivalent(step) && equivalent?.prompt ? <Text>{equivalent.prompt}</Text> : null}
     {props.hostVerdict?.verdict.feedback ? <Text accessibilityLiveRegion="polite">{props.hostVerdict.verdict.feedback}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" && task.hints?.length ? <View>{task.hints.map((hint, index) => <Text key={index}>{hint}</Text>)}</View> : null}
@@ -347,7 +354,7 @@ function StudioEditorNative(props: GeneratedWorkspaceProps) {
     {chargedHint ? <Text accessibilityLiveRegion="polite">{chargedHint}</Text> : null}
     {grouped
       ? <GroupedBoardNative task={task} work={work} onChange={editWork} disabled={busy || awaitingNext} />
-      : <StudioWorkSurface studio={studio!} work={work} onChange={editWork} canObserve inputModes={inputModes as never} />}
+      : <StudioWorkSurface studio={studio!} work={work} onChange={editWork} canObserve inputModes={inputModes as never} hideStimulus={Boolean(props.stepVisual)} />}
     {draftConflict ? <View>
       <Text>{t("draftConflict")}</Text>
       {recoveryResponse && remoteRevision > accepted.current.revision ? <>
@@ -475,6 +482,7 @@ function ActivityEditorNative(props: GeneratedWorkspaceProps) {
   // a finger can tap, registered with switch scanning through the provider.
   return <StudioActionScanContext.Provider value={scanStudioAction}><View testID="generated-activity-workspace-native" style={{ gap: 10 }}>
     <Text>{step.prompt}</Text>
+    {props.stepVisual ? <View testID="generated-step-stimulus">{props.stepVisual}</View> : null}
     {activity.accessibleEquivalent.modes.includes(mode) && activity.accessibleEquivalent.prompt ? <Text>{activity.accessibleEquivalent.prompt}</Text> : null}
     {modes.length > 1 ? <View accessibilityRole="radiogroup" accessibilityLabel={t("responseModes")} style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {modes.map((item) => <Action key={item} testID={`activity-mode-${item}`} selected={mode === item} onPress={() => setMode(item)}>{t(`mode.${item}`)}</Action>)}

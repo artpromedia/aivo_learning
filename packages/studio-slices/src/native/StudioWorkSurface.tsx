@@ -477,14 +477,31 @@ export function StudioWorkSurface({
   onChange,
   canObserve = false,
   inputModes,
+  hideStimulus = false,
 }: SurfaceProps & {
   canObserve?: boolean;
   inputModes?: readonly ResponseMode[];
+  hideStimulus?: boolean;
 }) {
   const [status, setStatus] = useState('');
   useEffect(() => setStatus(''), [studio.id, studio.version]);
   const update = (patch: Partial<Work>) => onChange({ ...work, ...patch });
-  switch (studio.tool) {
+  const stimulusLines =
+    !hideStimulus && Array.isArray(studio.stimulus)
+      ? studio.stimulus.filter((line) => typeof line === 'string' && line.trim().length > 0)
+      : [];
+  const stimulusNode =
+    stimulusLines.length > 0 ? (
+      <View testID="studio-stimulus" style={s.stimulusCard}>
+        {stimulusLines.map((line, index) => (
+          <Text key={index} style={s.stimulusLine}>
+            {line}
+          </Text>
+        ))}
+      </View>
+    ) : null;
+  const renderTool = () => {
+    switch (studio.tool) {
     case 'mark':
       return (
         <View style={ui.stack}>
@@ -758,9 +775,30 @@ export function StudioWorkSurface({
           )}
         </View>
       );
-  }
+    }
+  };
+  if (!stimulusNode) return renderTool();
+  return (
+    <View style={ui.stack}>
+      {stimulusNode}
+      {renderTool()}
+    </View>
+  );
 }
 const s = StyleSheet.create({
+  stimulusCard: {
+    borderWidth: 1,
+    borderColor: rule,
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 12,
+    gap: 6,
+  },
+  stimulusLine: {
+    fontSize: 18,
+    lineHeight: 26,
+    color: ink,
+  },
   board: { gap: 2, padding: 3, borderRadius: 10, backgroundColor: '#d8dfd4' },
   boardRow: { flexDirection: 'row', gap: 2 },
   cell: {
