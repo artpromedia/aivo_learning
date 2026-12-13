@@ -258,7 +258,7 @@ export type ScratchPadScoringConstruct = "academic_equivalent" | "handwriting_st
  * G7: Explicit recourse / resolution paths when recognition is confident,
  * uncertain, unavailable, or overridden by the learner or an authorized adult.
  */
-export type ScratchPadRecourseMode = "recognized" | "confirm_interpreted" | "correct_text" | "typed_fallback" | "switch_fallback" | "rewrite_ink";
+export type ScratchPadRecourseMode = "recognized" | "confirm_interpreted" | "stated_answer" | "correct_text" | "typed_fallback" | "switch_fallback" | "rewrite_ink";
 export declare const SCRATCH_PAD_RECOURSE_OPTIONS: readonly Exclude<ScratchPadRecourseMode, "recognized">[];
 export interface ScratchPadAttemptReceipt {
     scratchPadSessionId: string;

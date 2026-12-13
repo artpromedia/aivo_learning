@@ -61,5 +61,5 @@ export declare function canRecordIncorrect(input: {
  *     and the mode default was `"scored"`).
  *   - `"none"`: `"none"`.
  */
-export declare function resolveScratchPadPolicyForWorkMode(workMode: ScratchPadWorkMode, modeDefault: ScratchPadRecognitionPolicy, recognitionEnabled: boolean): ScratchPadRecognitionPolicy;
+export declare function resolveScratchPadPolicyForWorkMode(workMode: ScratchPadWorkMode | null, modeDefault: ScratchPadRecognitionPolicy, recognitionEnabled: boolean): ScratchPadRecognitionPolicy;
 //# sourceMappingURL=recognition.d.ts.map

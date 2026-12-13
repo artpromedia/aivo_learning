@@ -41,7 +41,11 @@ import type { ConstructRole, EvidenceDimension, DimensionStatus, TaskDemand } fr
 import { taskUnderstandingSchema } from "./task-support/understanding.js";
 import { lessonTeachingSchema, workedModelSchema, type LessonTeaching } from "./teaching/wire.js";
 import { teachingSegmentSchema } from "./teaching-segment.js";
-import { expectedAnswerFormSchema, workModeSchema } from "./work-mode.js";
+import {
+  expectedAnswerFormSchema,
+  workModeSchema,
+  workTurnInSchema,
+} from "./work-mode.js";
 import type { SubjectCheckSpec } from "@aivo/scoring";
 
 // ---------------------------------------------------------------------------
@@ -1804,6 +1808,8 @@ export const answerRequestSchema = z.object({
    * lesson session, step, artifact revision, and scoring construct.
    */
   scratchPad: scratchPadAnswerSchema.optional(),
+  /** work-turn-in/1: a submitted working surface and learner-confirmed answer. */
+  workTurnIn: workTurnInSchema.optional(),
   /**
    * learner-work/v1: the learner's work this attempt submits (typed steps,
    * edits, placements, artifact references, and the confirmed source
@@ -2046,10 +2052,11 @@ export interface AnswerResponse {
    * step's criteria and the one thing to revisit (which criterion, which of
    * the learner's own marks or fields, and one cue that never states an
    * answer). For a studio task it also carries the review projection
-   * (`studio.disposition`). `workReceipt` stays the receipt; this block has
-   * no status of its own. Snapshotted on the verdict row, so a replay
-   * carries it verbatim. Absent on every other step and on verdicts
-   * persisted before the field existed.
+   * (`studio.disposition`). Turn-in steps may add `status` and `workMode` to
+   * identify whether the scratch-pad receipt was attached. `workReceipt`
+   * stays the receipt. Snapshotted on the verdict row, so a replay carries it
+   * verbatim. Absent on every other step and on verdicts persisted before the
+   * field existed.
    */
   workEvidence?: WorkEvidenceReceipt | null;
 }
@@ -2482,4 +2489,3 @@ export interface LessonCourseScope {
   /** Explicit grade-specific teaching decision and scope boundary for educators and planners. */
   gradeDecision: string;
 }
-

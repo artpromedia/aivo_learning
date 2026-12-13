@@ -35,6 +35,7 @@ import { evidenceFormSurfaceId, evidenceFormTag } from "./constructed-response.j
 import { GROUPED_BOARD_TEMPLATES, activityTemplateTag, getActivityTemplate, groupedBoardOf, groupedBoardWireOrder, groupedPlacementsFromWire } from "./generated-activity.js";
 import { LEARNER_WORK_EVIDENCE_OUTCOMES, LEARNER_WORK_RESPONSE_MODES, type LearnerWorkEvidence, type LearnerWorkResponseMode } from "./learner-work.js";
 import { STUDIO_DISPOSITIONS, STUDIO_RESPONSE_CONTRACT, studioScoringResponse, type StudioResponse } from "./studio-response.js";
+import { TURN_IN_WORK_MODES } from "./work-mode.js";
 import type { Step } from "./types.js";
 
 export const WORK_EVIDENCE_CONTRACT_VERSION = "work-evidence/v1" as const;
@@ -49,7 +50,7 @@ export type WorkEvidenceTarget = z.infer<typeof workEvidenceTargetSchema>;
 
 export const WORK_EVIDENCE_CRITERION_OUTCOMES = ["met", "not_met", "blank", "outside_rubric", "not_read"] as const;
 
-export const workEvidenceSchema = z
+const workEvidenceBlockSchema = z
   .object({
     contractVersion: z.literal(WORK_EVIDENCE_CONTRACT_VERSION),
     /** The same word as `workReceipt.evidence.outcome`. */
@@ -77,6 +78,20 @@ export const workEvidenceSchema = z
       .optional(),
   })
   .strict();
+const turnInWorkEvidenceSchema = z.object({
+  status: z.enum(["missing", "attached"]),
+  workMode: z.enum(TURN_IN_WORK_MODES),
+}).strict();
+const workEvidenceWithTurnInSchema = workEvidenceBlockSchema.extend({
+  status: z.enum(["missing", "attached"]),
+  workMode: z.enum(TURN_IN_WORK_MODES),
+}).strict();
+export const workEvidenceSchema = z.union([
+  workEvidenceBlockSchema,
+  workEvidenceWithTurnInSchema,
+  turnInWorkEvidenceSchema,
+]);
+export type WorkEvidenceBlock = z.infer<typeof workEvidenceBlockSchema>;
 export type WorkEvidenceReceipt = z.infer<typeof workEvidenceSchema>;
 
 /** Does the step carry anything this adapter binds evidence to? */

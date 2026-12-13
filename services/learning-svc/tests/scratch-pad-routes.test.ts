@@ -234,6 +234,46 @@ test("create session validates mode/template and returns adaptation", async () =
   await app.close();
 });
 
+test("bound show_work step overrides requested recognition policy; unbound retains it", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store, {
+    id: "lesson-1",
+    learnerId: LEARNER.id,
+    sessionData: {
+      lessonShell: {
+        lesson: {
+          steps: [
+            { id: "step-1", workMode: "show_work" },
+            { id: "step-legacy", workMode: "legacy_invalid" },
+          ],
+        },
+        state: { stepIndex: 0 },
+      },
+    },
+  });
+
+  const bound = await createSession(app, {
+    lessonSessionId: "lesson-1",
+    beatId: "step-1",
+    recognitionPolicy: "assistive",
+  });
+  assert.equal(bound.statusCode, 201, bound.body);
+  assert.equal(JSON.parse(bound.body).session.recognitionPolicy, "scored");
+
+  const resolvedWithoutMode = await createSession(app, {
+    lessonSessionId: "lesson-1",
+    beatId: "step-legacy",
+    recognitionPolicy: "scored",
+  });
+  assert.equal(resolvedWithoutMode.statusCode, 201, resolvedWithoutMode.body);
+  assert.equal(JSON.parse(resolvedWithoutMode.body).session.recognitionPolicy, "assistive");
+
+  const unbound = await createSession(app, { recognitionPolicy: "assistive" });
+  assert.equal(unbound.statusCode, 201, unbound.body);
+  assert.equal(JSON.parse(unbound.body).session.recognitionPolicy, "assistive");
+  await app.close();
+});
+
 test("scratch-pad request logs omit synthetic stroke coordinates and point arrays", async () => {
   const originalFetch = globalThis.fetch;
   const originalRecognizerUrl = process.env.MATH_RECOGNIZER_URL;

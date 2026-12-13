@@ -77,6 +77,7 @@ import {
   type Step,
   type StudioResponse,
   type TaskDraftRecord,
+  type WorkEvidenceBlock,
   type WorkEvidenceReceipt,
   type WorkEvidenceTarget,
 } from "@aivo/lesson-shell";
@@ -252,8 +253,8 @@ export function studioDraftWire(step: Step, record: TaskDraftRecord | null | und
 
 /* ------------------------------ The reading ------------------------------- */
 
-type CriterionLine = WorkEvidenceReceipt["criteria"][number];
-type Feedback = WorkEvidenceReceipt["feedback"];
+type CriterionLine = WorkEvidenceBlock["criteria"][number];
+type Feedback = WorkEvidenceBlock["feedback"];
 
 interface EvidenceCore {
   rubricId: string | null;
@@ -502,7 +503,7 @@ export function scoredWorkEvidence(step: Step, response: Record<string, unknown>
  * the receipt the transaction just built. `outcome` and the studio
  * `disposition` are projections of that receipt, never a second verdict.
  */
-export function workEvidenceBlock(step: Step, receipt: Pick<LearnerWorkReceipt, "status" | "reasonCode">, core: EvidenceCore, studio: boolean): WorkEvidenceReceipt {
+export function workEvidenceBlock(step: Step, receipt: Pick<LearnerWorkReceipt, "status" | "reasonCode">, core: EvidenceCore, studio: boolean): WorkEvidenceBlock {
   const task = step.studioTask;
   return {
     contractVersion: WORK_EVIDENCE_CONTRACT_VERSION,

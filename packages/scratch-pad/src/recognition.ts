@@ -170,10 +170,11 @@ export function canRecordIncorrect(input: {
  *   - `"none"`: `"none"`.
  */
 export function resolveScratchPadPolicyForWorkMode(
-  workMode: ScratchPadWorkMode,
+  workMode: ScratchPadWorkMode | null,
   modeDefault: ScratchPadRecognitionPolicy,
   recognitionEnabled: boolean,
 ): ScratchPadRecognitionPolicy {
+  if (workMode === null) return modeDefault;
   if (workMode === "none") return "none";
   if (workMode === "show_work" || workMode === "answer_by_ink") {
     return recognitionEnabled ? "scored" : "human_review";

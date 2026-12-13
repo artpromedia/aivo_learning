@@ -96,6 +96,9 @@ import {
   ATTEMPT_KEY_INVALID_MESSAGE,
   isValidAttemptKey,
   answerRequestSchema,
+  TURN_IN_WORK_MODES,
+  type TurnInWorkMode,
+  validateWorkTurnIn,
   applyAnswer,
   buildSessionSummary,
   verdictClientEventId,
@@ -1106,6 +1109,17 @@ async function readWelcomeExplainer(
 }
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
+
+function normalizeWorkTurnInText(value: string): string {
+  return value.trim().replace(/\s+/g, " ");
+}
+
+function isTurnInWorkMode(value: unknown): value is TurnInWorkMode {
+  return (
+    typeof value === "string" &&
+    (TURN_IN_WORK_MODES as readonly string[]).includes(value)
+  );
+}
 
 /**
  * IX03: the session summary on the child's OWN read (the completion
@@ -7996,6 +8010,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             },
           }
         : {}),
+      ...(body.workTurnIn ? { workTurnIn: body.workTurnIn } : {}),
       // learner-work/v1: the submitted work is part of the attempt's input.
       // The stored response names its digests (never the work itself), so a
       // retry replays and the same key with different work is refused.
@@ -8013,6 +8028,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const { lesson, state: prior } = current;
         const step = lesson.steps.find((s) => s.id === body.stepId);
         if (!step) throw new AnswerReject(404, { error: "unknown_step", stepId: body.stepId });
+        if (body.workTurnIn) {
+          const validation = validateWorkTurnIn(body.workTurnIn, step.workMode);
+          if (!validation.valid) {
+            throw new AnswerReject(422, {
+              error: "invalid_work_turn_in",
+              issues: validation.issues,
+            });
+          }
+        }
         // K-T3: typed numbers are read in the served lesson's instruction
         // language (the language its answer keys are written in), from the
         // fields the lesson already carries. English today: unchanged grading.
@@ -8373,9 +8397,38 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             });
           }
         }
+        if (body.workTurnIn && scratchPadVerified?.ok) {
+          const normalizedResolvedAnswer = normalizeWorkTurnInText(
+            scratchPadVerified.resolvedAnswer ?? "",
+          );
+          if (
+            body.workTurnIn.strokesRef.artifactRevision !==
+              scratchPadVerified.artifactRevision ||
+            (scratchPadVerified.artifactId !== null &&
+              body.workTurnIn.strokesRef.artifactId !==
+                scratchPadVerified.artifactId) ||
+            normalizeWorkTurnInText(body.workTurnIn.confirmedAnswer.text) !==
+              normalizedResolvedAnswer
+          ) {
+            throw new AnswerReject(409, { error: "turn_in_mismatch" });
+          }
+        }
+        if (
+          scratchPadVerified?.ok &&
+          scratchPadVerified.resolutionMode === "stated_answer" &&
+          body.response.text !== undefined &&
+          (typeof body.response.text !== "string" ||
+            normalizeWorkTurnInText(body.response.text) !==
+              normalizeWorkTurnInText(scratchPadVerified.resolvedAnswer ?? ""))
+        ) {
+          throw new AnswerReject(409, { error: "turn_in_answer_mismatch" });
+        }
         const scratchPadNonEquivalent = Boolean(
           scratchPadVerified?.ok && scratchPadVerified.nonEquivalentFallback,
         );
+        const turnInWorkMode = isTurnInWorkMode(step.workMode)
+          ? step.workMode
+          : null;
         const effectiveResponseForScoring: Record<string, unknown> = (() => {
           if (!scratchPadVerified?.ok || scratchPadVerified.nonEquivalentFallback) {
             return body.response;
@@ -8945,6 +8998,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                   : {}),
               }
             : {}),
+          ...(turnInWorkMode
+            ? {
+                workEvidence: {
+                  status: scratchPadVerified?.ok ? "attached" : "missing",
+                  workMode: turnInWorkMode,
+                },
+              }
+            : {}),
           ...gentleAttemptValidity("responseInterpretation" in outcome ? outcome.responseInterpretation : undefined),
         };
         // learner-work/v1: what this submission is, from the verdict the
@@ -8993,7 +9054,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const evidenceCore = withheld
           ? null
           : evidenceOutcome ?? (evidenceRead?.kind === "score" ? scoredWorkEvidence(step, effectiveResponseForScoring, outcome, { studio: studioIn !== null }) : null);
-        if (evidenceCore) verdictSnapshot.workEvidence = workEvidenceBlock(step, verdictSnapshot.workReceipt, evidenceCore, studioIn !== null);
+        if (evidenceCore) {
+          verdictSnapshot.workEvidence = {
+            ...workEvidenceBlock(step, verdictSnapshot.workReceipt, evidenceCore, studioIn !== null),
+            ...(turnInWorkMode
+              ? {
+                  status: scratchPadVerified?.ok ? "attached" : "missing",
+                  workMode: turnInWorkMode,
+                }
+              : {}),
+          };
+        }
         if (workCommit) {
           learningRouteLog.logger.info(
             { event: "learner_work.submitted", ...learnerWorkLogFields(workCtx, workCommit.record, verdictSnapshot.workReceipt.status) },
@@ -9186,7 +9257,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // (the same id as `receipt.receiptId`), on the original and on a replay.
     const answered = committed.response;
     const workEvidence =
-      answered.workEvidence?.studio && answered.receipt
+      answered.workEvidence &&
+      "studio" in answered.workEvidence &&
+      answered.workEvidence.studio &&
+      answered.receipt
         ? { ...answered.workEvidence, studio: { ...answered.workEvidence.studio, receiptId: answered.receipt.receiptId } }
         : answered.workEvidence;
     return { ...answered, ...(workEvidence ? { workEvidence } : {}), progress: freshShell ? progressFor(freshShell) : null, usage: committed.fresh ? usageSnapshot : answered.usage };

@@ -517,6 +517,7 @@ test(
           operationId: "confirm-rev2-op",
           resolutionMode: "typed_fallback",
           correctedValue: correctChoice.t,
+          inputMode: "typed",
         },
       );
       assert.equal(confirmRev2.status, 200);
@@ -535,6 +536,7 @@ test(
           operationId: "confirm-rev2-op",
           resolutionMode: "typed_fallback",
           correctedValue: correctChoice.t,
+          inputMode: "typed",
         },
       );
       assert.equal(confirmReplay.status, 200);
@@ -600,6 +602,7 @@ test(
       assert.equal(confirmedRecView.selectedAnswer, correctChoice.t);
       assert.equal(confirmedRecView.resolutionMode, "typed_fallback");
       assert.ok(confirmedRecView.correctionProvenance);
+      assert.equal(confirmedRecView.correctionProvenance.inputMode, "typed");
       assert.equal(confirmedRecView.expected, undefined);
       // Ensure no subsequent step answer keys from the lesson appear anywhere in the review response.
       const shellAfter = await storedShell(h, lessonSessionId);
@@ -678,13 +681,16 @@ test(
         `/api/learning/scratch-pad/sessions/${spSessionId}/confirm`,
         {
           recognitionId: subRes.body.recognition.recognitionId,
-          operationId: "switch-fallback-op-1",
-          resolutionMode: "switch_fallback",
+          operationId: "stated-answer-op-1",
+          resolutionMode: "stated_answer",
           correctedValue: correctChoice.t,
+          inputMode: "typed",
         },
       );
       assert.equal(confirmSwitch.status, 200);
       assert.equal(confirmSwitch.body.scoringConstruct, "handwriting_strokes_required");
+      assert.equal(confirmSwitch.body.receipt.resolutionMode, "stated_answer");
+      assert.equal(confirmSwitch.body.participationOnly, true);
 
       const answerRes = await call(
         h,
@@ -694,7 +700,7 @@ test(
         {
           stepId: checkStep.id,
           clientEventId: randomUUID(),
-          inputMode: "switch",
+          inputMode: "type",
           response: {},
           scratchPad: confirmSwitch.body.receipt,
           hintsUsed: 0,
@@ -708,6 +714,290 @@ test(
       assert.equal(answerRes.body.countsTowardMastery, false);
       assert.equal(answerRes.body.scratchPadEvidence.countsTowardMastery, false);
     } finally {
+      for (const id of reviewIds) {
+        await h.db
+          .delete(h.dbm.learningContentReviews)
+          .where(h.orm.eq(h.dbm.learningContentReviews.id, id));
+      }
+    }
+  },
+);
+
+test(
+  "G7 show_work turn-in binds the artifact, confirms typed math, and does not gate answer scoring",
+  { skip: SKIP },
+  async () => {
+    const pack = findObjectiveTeachingPackBySkill("ccss-math.3.NF.A.3a")!;
+    const reviewIds = await approvePack(pack.packId);
+    const fam = await seedFamily(h, { grade: "3", label: "g7-show-work" });
+
+    const setStep = async (sessionId: string, stepId: string, workMode: "show_work" | "scratch") => {
+      const [row] = await h.db
+        .select()
+        .from(h.dbm.lessonSessions)
+        .where(h.orm.eq(h.dbm.lessonSessions.id, sessionId));
+      const data = row.sessionData as any;
+      const step = data.lessonShell.lesson.steps.find((candidate: any) => candidate.id === stepId);
+      assert.ok(step);
+      step.workMode = workMode;
+      step.subjectCheck = { kind: "math_equivalence", accept: ["3/4"] };
+      await h.db
+        .update(h.dbm.lessonSessions)
+        .set({ sessionData: data })
+        .where(h.orm.eq(h.dbm.lessonSessions.id, sessionId));
+    };
+
+    const makeShowWorkSession = async () => {
+      const prep = await prepare(h, fam, {
+        tutorSlug: "nova",
+        objectiveGraphSkillId: "ccss-math.3.NF.A.3a",
+        startFresh: true,
+      });
+      assert.equal(prep.body.status, "ready", prep.raw.slice(0, 240));
+      const sessionId = prep.body.sessionId as string;
+      const { checkStep } = await advanceToFirstCheckStep(fam, sessionId);
+      await setStep(sessionId, checkStep.id, "show_work");
+      return { sessionId, step: checkStep };
+    };
+
+    try {
+      const { sessionId, step } = await makeShowWorkSession();
+      const created = await call(h, fam.learnerToken, "POST", "/api/learning/scratch-pad/sessions", {
+        learnerId: fam.learnerId,
+        mode: "math_grid",
+        recognitionPolicy: "assistive",
+        tutorKey: "nova",
+        subjectId: "math",
+        lessonId: sessionId,
+        lessonSessionId: sessionId,
+        beatId: step.id,
+        prompt: "Show how you found the answer.",
+      });
+      assert.equal(created.status, 201, created.raw);
+      assert.equal(created.body.session.recognitionPolicy, "scored");
+      const scratchPadSessionId = created.body.session.id as string;
+      const pageId = created.body.pageId as string;
+      const autosave = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/scratch-pad/sessions/${scratchPadSessionId}/autosave`,
+        {
+          sessionId: scratchPadSessionId,
+          pageId,
+          seq: 1,
+          strokes: [
+            {
+              id: "synthetic-show-work-stroke",
+              tool: "pen",
+              color: "#111827",
+              width: 4,
+              points: [
+                [10, 10, 0],
+                [25, 25, 20],
+              ],
+              createdAt: "2026-01-01T00:00:00.000Z",
+            },
+          ],
+          objects: [],
+          removedStrokeIds: [],
+          removedObjectIds: [],
+          clientClock: "2026-01-01T00:00:01.000Z",
+          schemaVersion: 1,
+        },
+      );
+      assert.equal(autosave.status, 200, autosave.raw);
+
+      nextRecognizerBehavior = { statusCode: 503 };
+      const submitted = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/scratch-pad/sessions/${scratchPadSessionId}/submit`,
+        {},
+      );
+      assert.equal(submitted.status, 200, submitted.raw);
+      assert.equal(submitted.body.recognition.confidenceBand, "unavailable");
+      assert.equal(submitted.body.receipt, undefined);
+      const recognitionId = submitted.body.recognition.recognitionId as string;
+
+      const missingInputMode = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/scratch-pad/sessions/${scratchPadSessionId}/confirm`,
+        {
+          recognitionId,
+          operationId: "show-work-missing-mode",
+          resolutionMode: "stated_answer",
+          correctedValue: "0.75",
+        },
+      );
+      assert.equal(missingInputMode.status, 400);
+      assert.equal(missingInputMode.body.error, "inputMode required for stated_answer");
+
+      const invalidInputMode = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/scratch-pad/sessions/${scratchPadSessionId}/confirm`,
+        {
+          recognitionId,
+          operationId: "show-work-invalid-mode",
+          resolutionMode: "stated_answer",
+          correctedValue: "0.75",
+          inputMode: "spoofed",
+        },
+      );
+      assert.equal(invalidInputMode.status, 400);
+      assert.equal(invalidInputMode.body.error, "inputMode required for stated_answer");
+
+      const confirmed = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/scratch-pad/sessions/${scratchPadSessionId}/confirm`,
+        {
+          recognitionId,
+          operationId: "show-work-stated-answer",
+          resolutionMode: "stated_answer",
+          correctedValue: "0.75",
+          inputMode: "typed",
+        },
+      );
+      assert.equal(confirmed.status, 200, confirmed.raw);
+      assert.equal(confirmed.body.receipt.resolutionMode, "stated_answer");
+      const reviewed = await call(
+        h,
+        fam.parentToken,
+        "GET",
+        `/api/learning/scratch-pad/sessions/${scratchPadSessionId}`,
+      );
+      assert.equal(reviewed.status, 200);
+      const reviewedRecognition = reviewed.body.recognition.find(
+        (entry: any) => entry.id === recognitionId,
+      );
+      assert.equal(reviewedRecognition.correctionProvenance.inputMode, "typed");
+      const [storedRecognition] = await h.db
+        .select({ resultJson: h.dbm.scratchPadRecognitionResults.resultJson })
+        .from(h.dbm.scratchPadRecognitionResults)
+        .where(h.orm.eq(h.dbm.scratchPadRecognitionResults.id, recognitionId));
+      assert.equal((storedRecognition.resultJson as any).confirmedInputMode, "typed");
+
+      const workTurnIn = {
+        contract: "work-turn-in/1",
+        workMode: "show_work",
+        strokesRef: {
+          kind: "ink",
+          artifactId: confirmed.body.receipt.artifactId,
+          artifactRevision: confirmed.body.receipt.artifactRevision,
+        },
+        confirmedAnswer: { text: " 0.75 ", inputMode: "typed" },
+        supported: false,
+      };
+      const mismatchedTurnIn = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/lesson-shell/${sessionId}/answer`,
+        {
+          stepId: step.id,
+          clientEventId: randomUUID(),
+          inputMode: "type",
+          response: { text: "0.75" },
+          scratchPad: confirmed.body.receipt,
+          workTurnIn: {
+            ...workTurnIn,
+            confirmedAnswer: { text: "1/2", inputMode: "typed" },
+          },
+          hintsUsed: 0,
+        },
+      );
+      assert.equal(mismatchedTurnIn.status, 409);
+      assert.equal(mismatchedTurnIn.body.error, "turn_in_mismatch");
+
+      const mismatchedResponse = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/lesson-shell/${sessionId}/answer`,
+        {
+          stepId: step.id,
+          clientEventId: randomUUID(),
+          inputMode: "type",
+          response: { text: "1/2" },
+          scratchPad: confirmed.body.receipt,
+          workTurnIn,
+          hintsUsed: 0,
+        },
+      );
+      assert.equal(mismatchedResponse.status, 409);
+      assert.equal(mismatchedResponse.body.error, "turn_in_answer_mismatch");
+
+      const answer = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/lesson-shell/${sessionId}/answer`,
+        {
+          stepId: step.id,
+          clientEventId: randomUUID(),
+          inputMode: "type",
+          response: { text: "0.75" },
+          scratchPad: confirmed.body.receipt,
+          workTurnIn,
+          hintsUsed: 0,
+        },
+      );
+      assert.equal(answer.status, 200, answer.raw.slice(0, 300));
+      assert.equal(answer.body.result, "correct");
+      assert.equal(answer.body.workEvidence.status, "attached");
+      assert.equal(answer.body.workEvidence.workMode, "show_work");
+      assert.notEqual(answer.body.countsTowardMastery, false);
+
+      const noReceiptSession = await makeShowWorkSession();
+      const noReceipt = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/lesson-shell/${noReceiptSession.sessionId}/answer`,
+        {
+          stepId: noReceiptSession.step.id,
+          clientEventId: randomUUID(),
+          inputMode: "type",
+          response: { text: "0.75" },
+          hintsUsed: 0,
+        },
+      );
+      assert.equal(noReceipt.status, 200, noReceipt.raw.slice(0, 300));
+      assert.equal(noReceipt.body.result, "correct");
+      assert.equal(noReceipt.body.workEvidence.status, "missing");
+      assert.equal(noReceipt.body.workEvidence.workMode, "show_work");
+
+      const scratchSession = await makeShowWorkSession();
+      await setStep(scratchSession.sessionId, scratchSession.step.id, "scratch");
+      const invalidTurnIn = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/lesson-shell/${scratchSession.sessionId}/answer`,
+        {
+          stepId: scratchSession.step.id,
+          clientEventId: randomUUID(),
+          inputMode: "type",
+          response: { text: "0.75" },
+          workTurnIn,
+          hintsUsed: 0,
+        },
+      );
+      assert.equal(invalidTurnIn.status, 422);
+      assert.equal(invalidTurnIn.body.error, "invalid_work_turn_in");
+    } finally {
+      nextRecognizerBehavior = {
+        statusCode: 200,
+        recognizedExpression: "2/4",
+        confidence: 0.96,
+      };
       for (const id of reviewIds) {
         await h.db
           .delete(h.dbm.learningContentReviews)

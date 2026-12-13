@@ -111,6 +111,8 @@ export function canRecordIncorrect(input) {
  *   - `"none"`: `"none"`.
  */
 export function resolveScratchPadPolicyForWorkMode(workMode, modeDefault, recognitionEnabled) {
+    if (workMode === null)
+        return modeDefault;
     if (workMode === "none")
         return "none";
     if (workMode === "show_work" || workMode === "answer_by_ink") {

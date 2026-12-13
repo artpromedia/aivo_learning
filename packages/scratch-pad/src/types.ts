@@ -431,6 +431,7 @@ export type ScratchPadScoringConstruct =
 export type ScratchPadRecourseMode =
   | "recognized"
   | "confirm_interpreted"
+  | "stated_answer"
   | "correct_text"
   | "typed_fallback"
   | "switch_fallback"
@@ -456,4 +457,3 @@ export interface ScratchPadAttemptReceipt {
   receiptDigest: string;
   issuedAt: string;
 }
-

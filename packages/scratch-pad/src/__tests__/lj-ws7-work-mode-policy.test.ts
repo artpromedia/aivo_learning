@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  SCRATCH_PAD_RECOURSE_OPTIONS,
   buildActivityRequest,
   resolveScratchPadPolicyForWorkMode,
 } from "../index.js";
@@ -19,6 +20,14 @@ describe("LJ WS7 scratch-pad workMode policy resolution (INK-05)", () => {
     expect(resolveScratchPadPolicyForWorkMode("scratch", "assistive", true)).toBe("assistive");
     expect(resolveScratchPadPolicyForWorkMode("scratch", "scored", true)).toBe("assistive");
     expect(resolveScratchPadPolicyForWorkMode("none", "assistive", true)).toBe("none");
+  });
+
+  it("keeps the mode default when a resolved step has no valid workMode", () => {
+    expect(resolveScratchPadPolicyForWorkMode(null, "scored", true)).toBe("scored");
+  });
+
+  it("keeps stated_answer out of client recourse menus", () => {
+    expect(SCRATCH_PAD_RECOURSE_OPTIONS).not.toContain("stated_answer");
   });
 
   it("wires workMode into buildActivityRequest so math turn-in steps produce recognitionPolicy='scored'", () => {

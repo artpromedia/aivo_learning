@@ -175,6 +175,20 @@ describe("a missed keyed criterion points to the learner's own mark", () => {
 });
 
 describe("versioned sample receipts (fixtures/work-evidence-samples.json)", () => {
+  it("accepts snapshotted scratch-pad turn-in presence alongside the existing evidence block", () => {
+    expect(
+      workEvidenceSchema.parse({
+        contractVersion: "work-evidence/v1",
+        outcome: "accepted_attempt",
+        rubricId: null,
+        criteria: [],
+        feedback: null,
+        status: "attached",
+        workMode: "show_work",
+      }),
+    ).toMatchObject({ status: "attached", workMode: "show_work" });
+  });
+
   it("every sample is a valid learner-work/v1 receipt whose evidence outcome is what its status says", () => {
     expect(SAMPLES.contract).toBe("work-evidence/v1");
     const names = Object.keys(SAMPLES.samples);
@@ -189,8 +203,8 @@ describe("versioned sample receipts (fixtures/work-evidence-samples.json)", () =
       if (receipt.status === "independent") expect(receipt.evidence!.scorer, name).not.toBeNull();
       if (body.workEvidence) {
         const evidence = workEvidenceSchema.parse(body.workEvidence);
-        expect(evidence.outcome, name).toBe(receipt.evidence!.outcome);
-        if (evidence.studio) expect(evidence.studio.disposition, name).toBe(studioDispositionOf(receipt));
+        expect("outcome" in evidence ? evidence.outcome : undefined, name).toBe(receipt.evidence!.outcome);
+        if ("studio" in evidence && evidence.studio) expect(evidence.studio.disposition, name).toBe(studioDispositionOf(receipt));
       }
     }
   });

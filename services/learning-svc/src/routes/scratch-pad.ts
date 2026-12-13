@@ -46,6 +46,7 @@ import {
   gradeBandToAgeTier,
   normalizeStrokes,
   resolveAdaptation,
+  resolveScratchPadPolicyForWorkMode,
   sanitizeAnalyticsPayload,
   validateStrokes,
   renderPreviewSvg,
@@ -61,6 +62,7 @@ import {
   type ScratchPadTemplate,
 } from "@aivo/scratch-pad";
 import { compareTypedMath } from "@aivo/scoring";
+import { CONFIRMED_ANSWER_INPUT_MODES } from "@aivo/lesson-shell";
 import { emitLessonAudit, type LessonRunAuditEventType } from "../lib/audit.js";
 import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import {
@@ -142,6 +144,7 @@ interface CreateSessionBody {
 
 const ALLOWED_RECOURSE_MODES = new Set<ScratchPadRecourseMode>([
   "confirm_interpreted",
+  "stated_answer",
   "correct_text",
   "typed_fallback",
   "switch_fallback",
@@ -172,6 +175,15 @@ function recognitionDecision(
 
 function normalizeAnswerToken(v: string): string {
   return v.normalize("NFKC").replace(/[−–]/g, "-").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function isConfirmedAnswerInputMode(
+  value: unknown,
+): value is (typeof CONFIRMED_ANSWER_INPUT_MODES)[number] {
+  return (
+    typeof value === "string" &&
+    (CONFIRMED_ANSWER_INPUT_MODES as readonly string[]).includes(value)
+  );
 }
 
 function evaluateAgainstExpected(
@@ -289,11 +301,8 @@ export function registerScratchPadRoutes(
     if (body.tutorKey && !mode.tutors.includes(body.tutorKey as any)) {
       return reply.code(400).send({ error: "mode_not_available_for_tutor" });
     }
-    const recognitionPolicy = (body.recognitionPolicy ??
+    let recognitionPolicy = (body.recognitionPolicy ??
       mode.defaultRecognitionPolicy) as ScratchPadRecognitionPolicy;
-    if (!["none", "assistive", "scored", "human_review"].includes(recognitionPolicy)) {
-      return reply.code(400).send({ error: "invalid_recognition_policy" });
-    }
 
     const profile: ScratchPadLearnerProfile = {
       ageTier: gradeBandToAgeTier(body.gradeBand),
@@ -310,6 +319,34 @@ export function registerScratchPadRoutes(
 
     const sessionId = randomUUID();
     const pageId = randomUUID();
+    const lessonSessionId = sanitizeText(body.lessonSessionId, 128);
+    const beatId = sanitizeText(body.beatId, 128);
+    if ((lessonSessionId || body.lessonId) && beatId) {
+      const itemPolicy = await resolveScratchPadItemPolicy(
+        db,
+        {
+          id: sessionId,
+          tenantId: access.tenantId,
+          learnerId: access.learnerId,
+          lessonId: sanitizeText(body.lessonId, 128),
+          mode: mode.mode,
+          skillId: sanitizeText(body.skillId, 128),
+          targetStandard: sanitizeText(body.targetStandard, 128),
+          adaptationJson: adaptationWithConstruct,
+        },
+        [{ lessonSessionId: lessonSessionId ?? undefined, beatId }],
+      );
+      if (itemPolicy.boundToLessonStep) {
+        recognitionPolicy = resolveScratchPadPolicyForWorkMode(
+          itemPolicy.workMode,
+          mode.defaultRecognitionPolicy,
+          mode.recognitionEnabled,
+        );
+      }
+    }
+    if (!["none", "assistive", "scored", "human_review"].includes(recognitionPolicy)) {
+      return reply.code(400).send({ error: "invalid_recognition_policy" });
+    }
     const session = await store.createSession({
       id: sessionId,
       tenantId: access.tenantId,
@@ -336,8 +373,8 @@ export function registerScratchPadRoutes(
         body.lessonId || body.lessonSessionId || body.beatId || body.surfaceId
           ? {
               id: randomUUID(),
-              lessonSessionId: sanitizeText(body.lessonSessionId, 128),
-              beatId: sanitizeText(body.beatId, 128),
+              lessonSessionId,
+              beatId,
               surfaceId: sanitizeText(body.surfaceId, 128),
               expectedEvidence: Array.isArray(body.expectedEvidence)
                 ? body.expectedEvidence.slice(0, 20).map((e) => sanitizeText(e, 200))
@@ -667,6 +704,7 @@ export function registerScratchPadRoutes(
         modelVersion: output.modelVersion,
         policy,
       });
+      const confidenceBand = output.providerUnavailable ? "unavailable" : result.band;
       const decision = recognitionDecision(
         policy,
         output.confidence,
@@ -674,7 +712,7 @@ export function registerScratchPadRoutes(
       );
       const recognitionId = randomUUID();
       const interpretedValue = extractInterpretedValue(output.result);
-      if (decision.usableForScoring && result.band === "recognized") {
+      if (decision.usableForScoring && confidenceBand === "recognized") {
         issuedReceipt = issueScratchPadReceipt({
           tenantId: session.tenantId,
           learnerId: session.learnerId,
@@ -707,7 +745,7 @@ export function registerScratchPadRoutes(
         recognitionType,
         resultJson: submitResultJson,
         confidence: result.confidence,
-        confidenceBand: result.band,
+        confidenceBand,
         modelVersion: output.modelVersion,
         scoringRule: output.scoringRule,
         requiresHumanReview: result.requiresHumanReview,
@@ -715,7 +753,7 @@ export function registerScratchPadRoutes(
       recognitionSummary = {
         recognitionId,
         recognitionType,
-        confidenceBand: result.band,
+        confidenceBand,
         requiresHumanReview: result.requiresHumanReview,
         nextStep: decision.nextStep,
         scoringConstruct: policyInfo.scoringConstruct,
@@ -728,7 +766,7 @@ export function registerScratchPadRoutes(
       await audit(request, "SCRATCH_PAD_RECOGNITION_RUN", session, {
         sessionId,
         recognitionType,
-        confidenceBand: result.band,
+        confidenceBand,
         requiresHumanReview: result.requiresHumanReview,
       });
     }
@@ -960,6 +998,7 @@ export function registerScratchPadRoutes(
       operationId?: string;
       resolutionMode?: string;
       correctedValue?: string;
+      inputMode?: string;
     };
     const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
     if (!loaded) return;
@@ -972,6 +1011,21 @@ export function registerScratchPadRoutes(
     if (!ALLOWED_RECOURSE_MODES.has(requestedMode)) {
       return reply.code(400).send({ error: "invalid_resolution_mode" });
     }
+    if (
+      requestedMode === "stated_answer" &&
+      !isConfirmedAnswerInputMode(body.inputMode)
+    ) {
+      return reply.code(400).send({ error: "inputMode required for stated_answer" });
+    }
+    if (
+      body.inputMode !== undefined &&
+      !isConfirmedAnswerInputMode(body.inputMode)
+    ) {
+      return reply.code(400).send({ error: "invalid_input_mode" });
+    }
+    const confirmedInputMode = isConfirmedAnswerInputMode(body.inputMode)
+      ? body.inputMode
+      : undefined;
 
     const targetRec = await store.getRecognition(body.recognitionId);
     if (!targetRec || targetRec.sessionId !== sessionId) {
@@ -983,7 +1037,8 @@ export function registerScratchPadRoutes(
     if (
       (requestedMode === "correct_text" ||
         requestedMode === "typed_fallback" ||
-        requestedMode === "switch_fallback") &&
+        requestedMode === "switch_fallback" ||
+        requestedMode === "stated_answer") &&
       !sanitizedCorrection
     ) {
       return reply.code(400).send({ error: "correctedValue required for recourse mode" });
@@ -1007,10 +1062,14 @@ export function registerScratchPadRoutes(
         const existingResolved = extractInterpretedValue(
           (existingOp.resultJson ?? {}) as Record<string, unknown>,
         );
+        const existingInputMode = (
+          (existingOp.resultJson ?? {}) as Record<string, unknown>
+        ).confirmedInputMode;
         if (
           existingOp.id !== body.recognitionId ||
           existingOp.resolutionMode !== requestedMode ||
-          existingResolved !== resolvedAnswer
+          existingResolved !== resolvedAnswer ||
+          existingInputMode !== confirmedInputMode
         ) {
           return reply.code(409).send({ error: "operation_conflict" });
         }
@@ -1075,12 +1134,14 @@ export function registerScratchPadRoutes(
         receiptDigest: null,
         resultJson: {
           ...priorResultJson,
+          ...(confirmedInputMode ? { confirmedInputMode } : {}),
           correctionProvenance: {
             resolutionMode: "rewrite_ink",
             confirmedBy: by,
             actorRole: access.relationship,
             operationId: opId,
             resolvedAt: new Date().toISOString(),
+            ...(confirmedInputMode ? { inputMode: confirmedInputMode } : {}),
           },
         },
       });
@@ -1110,7 +1171,9 @@ export function registerScratchPadRoutes(
 
     const nonEquivalentFallback =
       policyInfo.scoringConstruct === "handwriting_strokes_required" &&
-      (requestedMode === "typed_fallback" || requestedMode === "switch_fallback");
+      (requestedMode === "typed_fallback" ||
+        requestedMode === "switch_fallback" ||
+        requestedMode === "stated_answer");
 
     const receipt = issueScratchPadReceipt({
       tenantId: session.tenantId,
@@ -1129,6 +1192,7 @@ export function registerScratchPadRoutes(
     const nextResultJson: Record<string, unknown> = {
       ...priorResultJson,
       ...(resolvedAnswer !== null ? { resolvedAnswer, correctedValue: resolvedAnswer } : {}),
+      ...(confirmedInputMode ? { confirmedInputMode } : {}),
       ...(evaluatedMatch !== null || mathBound ? { match: evaluatedMatch } : {}),
       participationOnly: nonEquivalentFallback,
       correctionProvenance: {
@@ -1137,6 +1201,7 @@ export function registerScratchPadRoutes(
         actorRole: access.relationship,
         operationId: opId,
         resolvedAt: new Date().toISOString(),
+        ...(confirmedInputMode ? { inputMode: confirmedInputMode } : {}),
       },
     };
 

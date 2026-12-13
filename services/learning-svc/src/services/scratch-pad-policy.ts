@@ -32,6 +32,7 @@ import {
   type ScratchPadRecourseMode,
   type ScratchPadScoringConstruct,
 } from "@aivo/scratch-pad";
+import { WORK_MODES, type WorkMode } from "@aivo/lesson-shell";
 import type { ScratchPadAnswer } from "@aivo/lesson-shell";
 
 function receiptSecret(): string {
@@ -46,6 +47,7 @@ export interface ResolvedScratchPadItemPolicy {
   boundToLessonStep: boolean;
   lessonSessionId: string | null;
   lessonStepId: string | null;
+  workMode: WorkMode | null;
   scoringConstruct: ScratchPadScoringConstruct;
   /** Server-held expected answer strings for the bound step ONLY (never subsequent steps). */
   serverExpectedAnswers: string[];
@@ -128,6 +130,7 @@ export async function resolveScratchPadItemPolicy(
       boundToLessonStep: false,
       lessonSessionId: candidateLessonSessionId,
       lessonStepId: candidateStepId,
+      workMode: null,
       scoringConstruct: inferScoringConstruct(session, null),
       serverExpectedAnswers: [],
     };
@@ -154,6 +157,7 @@ export async function resolveScratchPadItemPolicy(
         boundToLessonStep: false,
         lessonSessionId: candidateLessonSessionId,
         lessonStepId: candidateStepId,
+        workMode: null,
         scoringConstruct: inferScoringConstruct(session, null),
         serverExpectedAnswers: [],
       };
@@ -176,6 +180,11 @@ export async function resolveScratchPadItemPolicy(
       boundToLessonStep: Boolean(boundStep),
       lessonSessionId: lessonRow.id,
       lessonStepId: resolvedStepId,
+      workMode:
+        typeof boundStep?.workMode === "string" &&
+        (WORK_MODES as readonly string[]).includes(boundStep.workMode)
+          ? (boundStep.workMode as WorkMode)
+          : null,
       scoringConstruct: inferScoringConstruct(session, boundStep),
       serverExpectedAnswers: extractStepExpectedAnswers(boundStep),
     };
@@ -184,6 +193,7 @@ export async function resolveScratchPadItemPolicy(
       boundToLessonStep: false,
       lessonSessionId: candidateLessonSessionId,
       lessonStepId: candidateStepId,
+      workMode: null,
       scoringConstruct: inferScoringConstruct(session, null),
       serverExpectedAnswers: [],
     };
@@ -282,6 +292,7 @@ export type VerifiedScratchPadReceipt =
       scoringConstruct: ScratchPadScoringConstruct;
       resolutionMode: ScratchPadRecourseMode;
       resolvedAnswer: string | null;
+      artifactId: string | null;
       artifactRevision: number;
       nonEquivalentFallback: boolean;
     }
@@ -430,13 +441,16 @@ export async function verifyScratchPadReceiptInDb(
 
   const nonEquivalentFallback =
     scoringConstruct === "handwriting_strokes_required" &&
-    (resolutionMode === "typed_fallback" || resolutionMode === "switch_fallback");
+    (resolutionMode === "typed_fallback" ||
+      resolutionMode === "switch_fallback" ||
+      resolutionMode === "stated_answer");
 
   return {
     ok: true,
     scoringConstruct,
     resolutionMode,
     resolvedAnswer,
+    artifactId: recRow.artifactId ?? null,
     artifactRevision: recRevision,
     nonEquivalentFallback,
   };
