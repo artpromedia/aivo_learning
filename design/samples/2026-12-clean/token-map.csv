@@ -1,0 +1,2029 @@
+﻿Source,Path,Old,Proposed key,Value,Disposition
+Package,/learnerStage/geometry/target,56,control.target.learner,64,Alias
+Package,/learnerStage/geometry/earlyPrimary,64,control.target.early,72,Alias
+Package,/learnerStage/geometry/header,56,control.target.stage,64,Alias
+Package,/learnerStage/geometry/actions,72,stage.geometry.actions,72,Retain
+Package,/learnerStage/geometry/gap,12,stage.geometry.gap,12,Retain
+Package,/learnerStage/geometry/inset,24,stage.geometry.inset,24,Retain
+Package,/learnerStage/geometry/compactInset,16,stage.geometry.compactInset,16,Retain
+Package,/learnerStage/geometry/wide,960,stage.geometry.wide,960,Retain
+Package,/learnerStage/geometry/tall,600,stage.geometry.tall,600,Retain
+Package,/learnerStage/geometry/workspacePercent,56,stage.geometry.workspacePercent,56,Retain
+Package,/learnerStage/geometry/coachPercent,44,stage.geometry.coachPercent,44,Retain
+Package,/learnerStage/geometry/focusWidth,3,focus.width,4,Alias
+Package,/learnerStage/geometry/focusOffset,3,focus.offset,3,Alias
+Package,/learnerStage/type/earlyPrompt,30,stage.type.earlyPrompt,30,Retain
+Package,/learnerStage/type/earlyPromptLine,36,stage.type.earlyPromptLine,36,Retain
+Package,/learnerStage/type/earlyBody,20,stage.type.earlyBody,20,Retain
+Package,/learnerStage/type/earlyBodyLine,30,stage.type.earlyBodyLine,30,Retain
+Package,/learnerStage/type/prompt,24,stage.type.prompt,24,Retain
+Package,/learnerStage/type/promptLine,32,stage.type.promptLine,32,Retain
+Package,/learnerStage/type/body,18,size.learnerBody,18,Alias
+Package,/learnerStage/type/bodyLine,27,stage.type.bodyLine,27,Retain
+Package,/learnerStage/type/control,16,size.learnerBody,18,Alias
+Package,/learnerStage/type/controlLine,24,stage.type.controlLine,24,Retain
+Package,/learnerStage/type/todayTitle,28,stage.type.todayTitle,28,Retain
+Package,/learnerStage/type/todayTitleLine,34,stage.type.todayTitleLine,34,Retain
+Package,/learnerStage/type/todayCompactTitleLine,28,stage.type.todayCompactTitleLine,28,Retain
+Package,/learnerStage/motion/press,90,motion.noTime,0,Alias
+Package,/learnerStage/motion/panel,180,motion.noTime,0,Alias
+Package,/learnerStage/motion/reduced,80,motion.noTime,0,Alias
+Package,/learnerStage/motion/easing,"cubic-bezier(.2,.8,.2,1)",stage.motion.easing,"cubic-bezier(.2,.8,.2,1)",Retain
+Package,/learnerStage/themes/light/background,#FFFAF1,access.page,#F9F8FE,Alias
+Package,/learnerStage/themes/light/card,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/learnerStage/themes/light/ink,#143F35,access.ink,#28233F,Alias
+Package,/learnerStage/themes/light/muted,#425C52,access.muted,#5D5671,Alias
+Package,/learnerStage/themes/light/accent,#6836AA,access.accent,#6331C8,Alias
+Package,/learnerStage/themes/light/accentDeep,#42256D,access.hover,#51239F,Alias
+Package,/learnerStage/themes/light/onAccent,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/learnerStage/themes/light/border,#6836AA,access.boundary,#817D94,Alias
+Package,/learnerStage/themes/light/line,#CED6C9,access.line,#E4E0EC,Alias
+Package,/learnerStage/themes/light/coach,#E9DCFA,access.soft,#F1F0F6,Alias
+Package,/learnerStage/themes/light/coachBorder,#CBB7E5,access.boundary,#817D94,Alias
+Package,/learnerStage/themes/light/modelA,#D9E9D5,access.surface,#FFFFFF,Alias
+Package,/learnerStage/themes/light/modelB,#FFD7B9,access.soft,#F1F0F6,Alias
+Package,/learnerStage/themes/light/board,#F4F7EE,access.surface,#FFFFFF,Alias
+Package,/learnerStage/themes/dark/background,#10191F,access.darkPage,#10191F,Alias
+Package,/learnerStage/themes/dark/card,#192A33,access.darkCard,#192A33,Alias
+Package,/learnerStage/themes/dark/ink,#EDF8FA,access.darkText,#EDF8FA,Alias
+Package,/learnerStage/themes/dark/muted,#B7D0D8,access.darkMuted,#B7D0D8,Alias
+Package,/learnerStage/themes/dark/accent,#C4A5FF,access.darkAction,#C4A5FF,Alias
+Package,/learnerStage/themes/dark/accentDeep,#E9DCFA,access.darkText,#EDF8FA,Alias
+Package,/learnerStage/themes/dark/onAccent,#141024,access.darkShade,#141024,Alias
+Package,/learnerStage/themes/dark/border,#C4A5FF,access.darkEdge,#B7D0D8,Alias
+Package,/learnerStage/themes/dark/line,#304652,access.darkEdge,#B7D0D8,Alias
+Package,/learnerStage/themes/dark/coach,#241D35,access.darkCard,#192A33,Alias
+Package,/learnerStage/themes/dark/coachBorder,#4B3A70,access.darkEdge,#B7D0D8,Alias
+Package,/learnerStage/themes/dark/modelA,#234033,access.darkCard,#192A33,Alias
+Package,/learnerStage/themes/dark/modelB,#4A3323,access.darkPage,#10191F,Alias
+Package,/learnerStage/themes/dark/board,#13222A,access.darkCard,#192A33,Alias
+Package,/learnerStage/themes/high-contrast/background,#000000,access.surface,#FFFFFF,Alias
+Package,/learnerStage/themes/high-contrast/card,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/learnerStage/themes/high-contrast/ink,#000000,access.darkest,#000000,Alias
+Package,/learnerStage/themes/high-contrast/muted,#000000,access.darkest,#000000,Alias
+Package,/learnerStage/themes/high-contrast/accent,#FFDD55,access.yellow,#FFDD55,Alias
+Package,/learnerStage/themes/high-contrast/accentDeep,#000000,access.darkest,#000000,Alias
+Package,/learnerStage/themes/high-contrast/onAccent,#000000,access.darkest,#000000,Alias
+Package,/learnerStage/themes/high-contrast/border,#000000,access.darkest,#000000,Alias
+Package,/learnerStage/themes/high-contrast/line,#000000,access.darkest,#000000,Alias
+Package,/learnerStage/themes/high-contrast/coach,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/learnerStage/themes/high-contrast/coachBorder,#000000,access.darkest,#000000,Alias
+Package,/learnerStage/themes/high-contrast/modelA,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/learnerStage/themes/high-contrast/modelB,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/learnerStage/themes/high-contrast/board,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/root/access/page,#F9F8FE,access.page,#F9F8FE,Alias
+Package,/root/access/ink,#28233F,access.ink,#28233F,Alias
+Package,/root/access/muted,#5D5671,access.muted,#5D5671,Alias
+Package,/root/access/accent,#6331C8,access.accent,#6331C8,Alias
+Package,/root/access/focus,#1649AD,access.focus,#1649AD,Alias
+Package,/root/access/line,#E4E0EC,access.line,#E4E0EC,Alias
+Package,/root/access/tint,{brand.50},access.tint,#F5F3FF,Alias
+Package,/root/access/surface,{card},access.surface,#FFFFFF,Alias
+Package,/root/access/card-radius,20px,radius.card,22,Alias
+Package,/root/access/field-radius,14px,radius.input,14,Alias
+Package,/root/access/button-radius,16px,radius.control,12,Alias
+Package,/root/access/adult-target,48px,control.target.primary,48,Alias
+Package,/root/access/learner-target,64px,control.target.learner,64,Alias
+Package,/root/access/card-width,482px,layout.access.width,482,Retain
+Package,/root/access/shadow,"0 3px 0 rgba(49, 33, 84, 0.035), 0 6px 16px rgba(50, 33, 84, 0.03)",elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Alias
+Package,/root/register/prek2/type-prompt,1.75rem,learner.prek2.type-prompt,28,Retain
+Package,/root/register/prek2/type-body,1.25rem,size.earlyBody,20,Alias
+Package,/root/register/prek2/type-label,1.125rem,size.learnerLabel,18,Alias
+Package,/root/register/prek2/target,4.5rem,control.target.early,72,Alias
+Package,/root/register/prek2/gap,1.5rem,learner.prek2.gap,24,Retain
+Package,/root/register/prek2/pad,1.5rem,learner.prek2.pad,24,Retain
+Package,/root/register/prek2/coach,6rem,learner.prek2.coach,96,Retain
+Package,/root/register/prek2/motion-budget,full,motion.none,none,Alias
+Package,/root/register/prek2/celebration-cap,26,motion.offCount,0,Alias
+Package,/root/register/prek2/density,spacious,learner.prek2.density,spacious,Retain
+Package,/root/register/prek2/max-choices,4,learner.prek2.max-choices,4,Retain
+Package,/root/register/g35/type-prompt,1.5rem,learner.g35.type-prompt,24,Retain
+Package,/root/register/g35/type-body,1.125rem,size.learnerBody,18,Alias
+Package,/root/register/g35/type-label,1rem,size.learnerLabel,18,Alias
+Package,/root/register/g35/target,4rem,control.target.learner,64,Alias
+Package,/root/register/g35/gap,1.25rem,learner.g35.gap,20,Retain
+Package,/root/register/g35/pad,1.25rem,learner.g35.pad,20,Retain
+Package,/root/register/g35/coach,6rem,learner.g35.coach,96,Retain
+Package,/root/register/g35/motion-budget,full,motion.none,none,Alias
+Package,/root/register/g35/celebration-cap,26,motion.offCount,0,Alias
+Package,/root/register/g35/density,comfortable,learner.g35.density,comfortable,Retain
+Package,/root/register/g35/max-choices,6,learner.g35.max-choices,6,Retain
+Package,/root/register/g68/type-prompt,1.25rem,learner.g68.type-prompt,20,Retain
+Package,/root/register/g68/type-body,1rem,size.learnerBody,18,Alias
+Package,/root/register/g68/type-label,0.875rem,size.learnerLabel,18,Alias
+Package,/root/register/g68/target,3rem,control.target.learner,64,Alias
+Package,/root/register/g68/gap,1rem,learner.g68.gap,16,Retain
+Package,/root/register/g68/pad,1rem,learner.g68.pad,16,Retain
+Package,/root/register/g68/coach,6rem,learner.g68.coach,96,Retain
+Package,/root/register/g68/motion-budget,structured,motion.none,none,Alias
+Package,/root/register/g68/celebration-cap,26,motion.offCount,0,Alias
+Package,/root/register/g68/density,structured,learner.g68.density,structured,Retain
+Package,/root/register/g68/max-choices,8,learner.g68.max-choices,8,Retain
+Package,/root/register/g912/type-prompt,1.125rem,learner.g912.type-prompt,18,Retain
+Package,/root/register/g912/type-body,1rem,size.learnerBody,18,Alias
+Package,/root/register/g912/type-label,0.875rem,size.learnerLabel,18,Alias
+Package,/root/register/g912/target,2.75rem,control.target.learner,64,Alias
+Package,/root/register/g912/gap,0.75rem,learner.g912.gap,12,Retain
+Package,/root/register/g912/pad,1rem,learner.g912.pad,16,Retain
+Package,/root/register/g912/coach,3.625rem,learner.g912.coach,58,Retain
+Package,/root/register/g912/motion-budget,quiet,motion.none,none,Alias
+Package,/root/register/g912/celebration-cap,10,motion.offCount,0,Alias
+Package,/root/register/g912/density,compact,learner.g912.density,compact,Retain
+Package,/root/register/g912/max-choices,10,learner.g912.max-choices,10,Retain
+Package,/root/brand/50,#F5F3FF,access.tint,#F5F3FF,Alias
+Package,/root/brand/100,#EDE9FE,access.soft,#F1F0F6,Retire
+Package,/root/brand/200,#DDD6FE,access.line,#E4E0EC,Retire
+Package,/root/brand/300,#C4B5FD,access.boundary,#817D94,Retire
+Package,/root/brand/400,#A78BFA,access.muted,#5D5671,Retire
+Package,/root/brand/500,#8B5CF6,access.accent,#6331C8,Retire
+Package,/root/brand/600,#7C3AED,access.mark,#7C3AED,Alias
+Package,/root/brand/700,#6D28D9,access.accent,#6331C8,Retire
+Package,/root/brand/800,#5B21B6,access.hover,#51239F,Retire
+Package,/root/brand/900,#4C1D95,access.ink,#28233F,Retire
+Package,/root/brand/wash,#F3EEFE,access.soft,#F1F0F6,Retire
+Package,/root/aivo/primary,{brand.600},access.accent,#6331C8,Alias
+Package,/root/aivo/primary-light,{brand.400},access.soft,#F1F0F6,Alias
+Package,/root/aivo/primary-dark,{brand.800},access.hover,#51239F,Alias
+Package,/root/aivo/secondary,#06B6D4,access.ink,#28233F,Alias
+Package,/root/aivo/accent,#F59E0B,access.accent,#6331C8,Alias
+Package,/root/aivo/success,#10B981,access.success,#076748,Alias
+Package,/root/aivo/warning,#F59E0B,access.warning,#92400E,Alias
+Package,/root/aivo/error,#EF4444,access.danger,#991B1B,Alias
+Package,/root/aivo/error-deep,#DC2626,access.danger,#991B1B,Alias
+Package,/root/aivo/info,#3B82F6,access.ink,#28233F,Alias
+Package,/root/aivo/bg,#FFFFFF,access.page,#F9F8FE,Alias
+Package,/root/aivo/surface,#F8FAFC,access.surface,#FFFFFF,Alias
+Package,/root/aivo/surface-hover,#F1F5F9,access.soft,#F1F0F6,Alias
+Package,/root/aivo/surface-dark,#0F172A,access.operator,#211E30,Alias
+Package,/root/action/bg,{brand.600},access.accent,#6331C8,Alias
+Package,/root/action/hover,{brand.800},access.hover,#51239F,Alias
+Package,/root/action/fg,{fg.inverse},access.onPrimary,#FFFFFF,Alias
+Package,/root/ink,#1C1733,access.ink,#28233F,Alias
+Package,/root/slate/50,#F8FAFC,access.page,#F9F8FE,Alias
+Package,/root/slate/100,#F1F5F9,access.soft,#F1F0F6,Alias
+Package,/root/slate/200,#E2E8F0,access.line,#E4E0EC,Alias
+Package,/root/slate/300,#CBD5E1,access.boundary,#817D94,Alias
+Package,/root/slate/400,#94A3B8,access.muted,#5D5671,Alias
+Package,/root/slate/500,#64748B,access.muted,#5D5671,Alias
+Package,/root/slate/600,#475569,access.muted,#5D5671,Alias
+Package,/root/slate/700,#334155,access.ink,#28233F,Alias
+Package,/root/slate/800,#1E293B,access.ink,#28233F,Alias
+Package,/root/slate/900,#0F172A,access.operator,#211E30,Alias
+Package,/root/fg/1,{slate.900},access.ink,#28233F,Alias
+Package,/root/fg/2,{slate.800},access.ink,#28233F,Alias
+Package,/root/fg/3,{slate.500},access.muted,#5D5671,Alias
+Package,/root/fg/4,{slate.400},access.muted,#5D5671,Alias
+Package,/root/fg/inverse,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/root/border/subtle,{slate.100},access.line,#E4E0EC,Alias
+Package,/root/border/default,{slate.200},access.boundary,#817D94,Alias
+Package,/root/role/parent,#7C3AED,access.ink,#28233F,Alias
+Package,/root/role/learner-avatar-bg,#7C3AED,access.operator,#211E30,Alias
+Package,/root/role/parent-wash,#EFEAFB,access.soft,#F1F0F6,Alias
+Package,/root/role/parent-support,{aivo.success},access.ink,#28233F,Alias
+Package,/root/role/teacher,#0D9488,access.ink,#28233F,Alias
+Package,/root/role/teacher-wash,#E4F6F0,access.soft,#F1F0F6,Alias
+Package,/root/role/therapist,#BE185D,access.ink,#28233F,Alias
+Package,/root/role/therapist-wash,#FCE7F3,access.soft,#F1F0F6,Alias
+Package,/root/role/caregiver,#B45309,access.ink,#28233F,Alias
+Package,/root/role/caregiver-accent,#F59E0B,access.ink,#28233F,Alias
+Package,/root/role/caregiver-wash,#FBEFD9,access.soft,#F1F0F6,Alias
+Package,/root/role/learner,#0D9488,access.ink,#28233F,Alias
+Package,/root/role/learner-wash,#E4F6F0,access.soft,#F1F0F6,Alias
+Package,/root/status/ok-fg,#0B6B61,access.success,#076748,Alias
+Package,/root/status/ok-bg,#E4F6F0,access.positiveFill,#ECFDF5,Alias
+Package,/root/status/warn-fg,#B45309,access.warning,#92400E,Alias
+Package,/root/status/warn-bg,#FEF7E6,access.warningFill,#FFFBEB,Alias
+Package,/root/status/warn-fg-strong,#D97706,access.warning,#92400E,Alias
+Package,/root/status/watch-fg,#DC2626,access.danger,#991B1B,Alias
+Package,/root/status/watch-bg,#FEECEB,access.dangerFill,#FEF2F2,Alias
+Package,/root/status/info-fg,#6D28D9,access.ink,#28233F,Alias
+Package,/root/status/info-bg,#F3EEFE,access.soft,#F1F0F6,Alias
+Package,/root/status/therapy-fg,#BE185D,access.ink,#28233F,Alias
+Package,/root/status/therapy-bg,#FCE7F3,access.soft,#F1F0F6,Alias
+Package,/root/status/locked-fg,#6F6759,access.ink,#28233F,Alias
+Package,/root/status/locked-bg,#F1ECE2,access.soft,#F1F0F6,Alias
+Package,/root/session/saved-fg,#047857,access.success,#076748,Alias
+Package,/root/session/saved-bg,#ECFDF5,access.positiveFill,#ECFDF5,Alias
+Package,/root/session/saved-border,#A7F3D0,access.boundary,#817D94,Alias
+Package,/root/session/saving-fg,#8A5A00,access.warning,#92400E,Alias
+Package,/root/session/saving-bg,#FFFBEB,access.warningFill,#FFFBEB,Alias
+Package,/root/session/saving-border,#FDE68A,access.boundary,#817D94,Alias
+Package,/root/session/offline-fg,#8A5A00,access.warning,#92400E,Alias
+Package,/root/session/offline-bg,#FFF7E6,access.warningFill,#FFFBEB,Alias
+Package,/root/session/offline-border,#F4D9A6,access.boundary,#817D94,Alias
+Package,/root/session/reconnecting-fg,#0E7490,access.ink,#28233F,Alias
+Package,/root/session/reconnecting-bg,#ECFEFF,access.soft,#F1F0F6,Alias
+Package,/root/session/reconnecting-border,#A5F3FC,access.boundary,#817D94,Alias
+Package,/root/session/resumed-fg,#5B21B6,access.ink,#28233F,Alias
+Package,/root/session/resumed-bg,#F5F3FF,access.soft,#F1F0F6,Alias
+Package,/root/session/resumed-border,#DDD6FE,access.boundary,#817D94,Alias
+Package,/root/session/complete-fg,#5B21B6,access.success,#076748,Alias
+Package,/root/session/complete-bg,#F5F3FF,access.positiveFill,#ECFDF5,Alias
+Package,/root/session/complete-border,#DDD6FE,access.boundary,#817D94,Alias
+Package,/root/journey/role-parent-fg,#5B21B6,access.ink,#28233F,Alias
+Package,/root/journey/role-parent-bg,{session.resumed-bg},access.soft,#F1F0F6,Alias
+Package,/root/journey/role-parent-border,{session.resumed-border},access.boundary,#817D94,Alias
+Package,/root/journey/role-parent-accent,{role.parent},access.ink,#28233F,Alias
+Package,/root/journey/role-teacher-fg,{focus-scope.fg},access.ink,#28233F,Alias
+Package,/root/journey/role-teacher-bg,{role.teacher-wash},access.soft,#F1F0F6,Alias
+Package,/root/journey/role-teacher-border,#A7E5D5,access.boundary,#817D94,Alias
+Package,/root/journey/role-teacher-accent,{role.teacher},access.ink,#28233F,Alias
+Package,/root/journey/role-caregiver-fg,{state.degraded-fg},access.ink,#28233F,Alias
+Package,/root/journey/role-caregiver-bg,{role.caregiver-wash},access.soft,#F1F0F6,Alias
+Package,/root/journey/role-caregiver-border,#F3E3C2,access.boundary,#817D94,Alias
+Package,/root/journey/role-caregiver-accent,{role.caregiver},access.ink,#28233F,Alias
+Package,/root/journey/role-therapist-fg,{role.therapist},access.ink,#28233F,Alias
+Package,/root/journey/role-therapist-bg,#FDF2F8,access.soft,#F1F0F6,Alias
+Package,/root/journey/role-therapist-border,#FBCFE8,access.boundary,#817D94,Alias
+Package,/root/journey/role-therapist-accent,{role.therapist},access.ink,#28233F,Alias
+Package,/root/journey/role-learner-fg,{focus-scope.fg},access.ink,#28233F,Alias
+Package,/root/journey/role-learner-bg,{role.learner-wash},access.soft,#F1F0F6,Alias
+Package,/root/journey/role-learner-border,#A7E5D5,access.boundary,#817D94,Alias
+Package,/root/journey/role-learner-accent,{role.learner},access.ink,#28233F,Alias
+Package,/root/journey/role-school-fg,#4338CA,access.ink,#28233F,Alias
+Package,/root/journey/role-school-bg,#EEF2FF,access.soft,#F1F0F6,Alias
+Package,/root/journey/role-school-border,#C7D2FE,access.boundary,#817D94,Alias
+Package,/root/journey/role-school-accent,#4338CA,access.ink,#28233F,Alias
+Package,/root/journey/status-complete-fg,{session.saved-fg},access.success,#076748,Alias
+Package,/root/journey/status-complete-bg,{session.saved-bg},access.positiveFill,#ECFDF5,Alias
+Package,/root/journey/status-complete-border,{session.saved-border},access.boundary,#817D94,Alias
+Package,/root/journey/status-progress-fg,#6D28D9,access.ink,#28233F,Alias
+Package,/root/journey/status-progress-bg,{session.resumed-bg},access.soft,#F1F0F6,Alias
+Package,/root/journey/status-progress-border,{session.resumed-border},access.boundary,#817D94,Alias
+Package,/root/journey/status-waiting-fg,#475569,access.ink,#28233F,Alias
+Package,/root/journey/status-waiting-bg,#F8FAFC,access.soft,#F1F0F6,Alias
+Package,/root/journey/status-waiting-border,#E2E8F0,access.boundary,#817D94,Alias
+Package,/root/journey/status-decision-fg,{status.warn-fg},access.warning,#92400E,Alias
+Package,/root/journey/status-decision-bg,{state.degraded-bg},access.warningFill,#FFFBEB,Alias
+Package,/root/journey/status-decision-border,#FDE68A,access.boundary,#817D94,Alias
+Package,/root/journey/status-required-fg,{fg.inverse},access.surface,#FFFFFF,Alias
+Package,/root/journey/status-required-bg,#1A1A2E,access.operator,#211E30,Alias
+Package,/root/journey/status-required-border,#1A1A2E,access.boundary,#817D94,Alias
+Package,/root/journey/status-optional-fg,#475569,access.ink,#28233F,Alias
+Package,/root/journey/status-optional-bg,#FFFFFF,access.soft,#F1F0F6,Alias
+Package,/root/journey/status-optional-border,#CBD5E1,access.boundary,#817D94,Alias
+Package,/root/journey/status-blocked-fg,{status.locked-fg},access.ink,#28233F,Alias
+Package,/root/journey/status-blocked-bg,{status.locked-bg},access.soft,#F1F0F6,Alias
+Package,/root/journey/status-blocked-border,#E4D9C2,access.boundary,#817D94,Alias
+Package,/root/journey/status-failure-fg,#B91C1C,access.danger,#991B1B,Alias
+Package,/root/journey/status-failure-bg,{state.recovery-bg},access.dangerFill,#FEF2F2,Alias
+Package,/root/journey/status-failure-border,#FECACA,access.boundary,#817D94,Alias
+Package,/root/journey/status-waived-fg,#64748B,access.ink,#28233F,Alias
+Package,/root/journey/status-waived-bg,#FFFFFF,access.soft,#F1F0F6,Alias
+Package,/root/journey/status-waived-border,#CBD5E1,access.boundary,#817D94,Alias
+Package,/root/journey/status-expired-fg,#C2410C,access.warning,#92400E,Alias
+Package,/root/journey/status-expired-bg,#FFF7ED,access.warningFill,#FFFBEB,Alias
+Package,/root/journey/status-expired-border,#FCD9A8,access.boundary,#817D94,Alias
+Package,/root/journey/canvas,{marketing.footer-surface},access.page,#F9F8FE,Alias
+Package,/root/journey/ink,#1A1A2E,access.ink,#28233F,Alias
+Package,/root/journey/coach-bg,#F6F4FD,access.soft,#F1F0F6,Alias
+Package,/root/journey/halo,#EDE9FE,access.surface,#FFFFFF,Alias
+Package,/root/journey/effort-fg,#475569,access.ink,#28233F,Alias
+Package,/root/journey/effort-bg,#F1F5F9,access.soft,#F1F0F6,Alias
+Package,/root/journey/source-bg,#F3E8FF,access.soft,#F1F0F6,Alias
+Package,/root/journey/source-outline,#A78BFA,access.boundary,#817D94,Alias
+Package,/root/learner-warm/page,#FAF7F4,access.page,#F9F8FE,Alias
+Package,/root/learner-warm/ink,#1F1B16,access.ink,#28233F,Alias
+Package,/root/learner-warm/ink-soft,#6B6459,access.muted,#5D5671,Alias
+Package,/root/learner-warm/ink-faint,#6F685C,access.muted,#5D5671,Alias
+Package,/root/learner-warm/card-border,#EFE8DF,access.line,#E4E0EC,Alias
+Package,/root/learner-warm/control-border,#E4DCD2,access.boundary,#817D94,Alias
+Package,/root/learner-warm/divider,#EDE7DF,access.line,#E4E0EC,Alias
+Package,/root/learner-warm/soft-bg,#FAF7F2,access.soft,#F1F0F6,Alias
+Package,/root/learner-warm/soft-border,#F0E9DF,access.line,#E4E0EC,Alias
+Package,/root/learner-warm/journey-bg,#F6F1EA,access.soft,#F1F0F6,Alias
+Package,/root/learner-warm/journey-border,#EDE4D8,access.boundary,#817D94,Alias
+Package,/root/learner-warm/stage-idle,#E7DFD4,access.boundary,#817D94,Alias
+Package,/root/learner-warm/dashed-idle,#DDD2C4,access.boundary,#817D94,Alias
+Package,/root/learner-warm/toast-bg,#1A1A2E,access.operator,#211E30,Alias
+Package,/root/learner-warm/calm-fg,#0E7490,access.calmAction,#3E4E65,Alias
+Package,/root/learner-warm/calm-bg,#EBF7F8,access.calmTint,#EEF2F4,Alias
+Package,/root/learner-warm/calm-border,#BFE3E8,access.boundary,#817D94,Alias
+Package,/root/learner-floor/bg,#ECFDF5,access.positiveFill,#ECFDF5,Alias
+Package,/root/learner-floor/border,#A7F3D0,access.boundary,#817D94,Alias
+Package,/root/learner-floor/fg,#065F46,access.success,#076748,Alias
+Package,/root/focus-scope/bg,#F0FDFA,access.soft,#F1F0F6,Alias
+Package,/root/focus-scope/border,#99F6E4,access.boundary,#817D94,Alias
+Package,/root/focus-scope/fg,#0F766E,access.ink,#28233F,Alias
+Package,/root/state/degraded-bg,#FFFBEB,access.warningFill,#FFFBEB,Alias
+Package,/root/state/degraded-fg,#92400E,access.warning,#92400E,Alias
+Package,/root/state/recovery-bg,#FEF2F2,access.dangerFill,#FEF2F2,Alias
+Package,/root/state/recovery-fg,#991B1B,access.danger,#991B1B,Alias
+Package,/root/lowstim/page,#EFF0F2,access.calmPage,#F5F6F6,Alias
+Package,/root/tutor/nova,#7C3AED,tutor.nova.action,#6331C8,Alias
+Package,/root/tutor/sage,{aivo.success},tutor.sage.action,#076748,Alias
+Package,/root/tutor/spark,{aivo.accent},tutor.spark.action,#835010,Alias
+Package,/root/tutor/chrono,#6366F1,tutor.chrono.action,#4338CA,Alias
+Package,/root/tutor/pixel,{aivo.secondary},tutor.pixel.action,#0E6478,Alias
+Package,/root/tutor/echo,#EC4899,tutor.echo.action,#A41B61,Alias
+Package,/root/tutor/harmony,#8B5CF6,tutor.harmony.action,#6936BA,Alias
+Package,/root/tutor/atlas,#14B8A6,tutor.atlas.action,#0F716B,Alias
+Package,/root/tutor/cadence,#D946EF,tutor.cadence.action,#93219D,Alias
+Package,/root/tutor/vigor,#22C55E,tutor.vigor.action,#166534,Alias
+Package,/root/tutor/lingua,#0EA5E9,tutor.lingua.action,#075985,Alias
+Package,/root/tutor/forge,{aivo.error},tutor.forge.action,#9F2929,Alias
+Package,/root/tutor/compass,#F97316,tutor.compass.action,#9A4010,Alias
+Package,/root/tutor/muse,#A855F7,tutor.muse.action,#7734AD,Alias
+Package,/root/dataviz/1,#0D9488,chart.series.1,#28233F,Alias
+Package,/root/dataviz/2,#7C3AED,chart.series.2,#5D5671,Alias
+Package,/root/dataviz/3,#0EA5E9,chart.series.3,#817D94,Alias
+Package,/root/dataviz/4,{aivo.accent},chart.series.4,#211E30,Alias
+Package,/root/dataviz/5,#BE185D,chart.series.5,#28233F,Alias
+Package,/root/dataviz/6,{aivo.success},chart.series.6,#5D5671,Alias
+Package,/root/workspace/canvas,#FFFFFF,access.page,#F9F8FE,Alias
+Package,/root/workspace/panel,#F6F5FB,access.surface,#FFFFFF,Alias
+Package,/root/workspace/panel-strong,#EEECF6,access.soft,#F1F0F6,Alias
+Package,/root/workspace/border,#E8E6F1,access.boundary,#817D94,Alias
+Package,/root/workspace/pill-active,#1B1A22,access.ink,#28233F,Alias
+Package,/root/workspace/pill-active-fg,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/root/workspace/pill-hover,#F0EFF6,access.soft,#F1F0F6,Alias
+Package,/root/workspace/series-primary,#7C3AED,chart.series.1,#28233F,Alias
+Package,/root/workspace/series-secondary,#DB2777,chart.series.2,#5D5671,Alias
+Package,/root/workspace/radius-panel,28px,radius.panel,22,Alias
+Package,/root/workspace/radius-card,22px,radius.card,22,Alias
+Package,/root/workspace/radius-row,16px,radius.row,12,Alias
+Package,/root/workspace-warm/canvas,{family-editorial.paper},access.page,#F9F8FE,Alias
+Package,/root/workspace-warm/panel,{family-editorial.white},access.surface,#FFFFFF,Alias
+Package,/root/workspace-warm/panel-strong,{family-editorial.sage},access.soft,#F1F0F6,Alias
+Package,/root/workspace-warm/border,{family-editorial.line},access.boundary,#817D94,Alias
+Package,/root/workspace-warm/pill-active,{family-editorial.lavender},access.ink,#28233F,Alias
+Package,/root/workspace-warm/pill-active-fg,{family-editorial.ink},access.surface,#FFFFFF,Alias
+Package,/root/workspace-warm/pill-hover,{family-editorial.sage},access.soft,#F1F0F6,Alias
+Package,/root/workspace-warm/series-primary,#7C3AED,chart.series.1,#28233F,Alias
+Package,/root/workspace-warm/series-secondary,#DB2777,chart.series.2,#5D5671,Alias
+Package,/root/workspace-warm/radius-panel,20px,radius.panel,22,Alias
+Package,/root/workspace-warm/radius-card,16px,radius.card,22,Alias
+Package,/root/workspace-warm/radius-row,10px,radius.row,12,Alias
+Package,/root/workspace-warm/fg-1,{family-editorial.ink},access.ink,#28233F,Alias
+Package,/root/workspace-warm/fg-2,{family-editorial.ink},access.ink,#28233F,Alias
+Package,/root/workspace-warm/fg-3,{family-editorial.muted},access.muted,#5D5671,Alias
+Package,/root/workspace-warm/fg-4,{family-editorial.muted},access.muted,#5D5671,Alias
+Package,/root/workspace-warm/border-subtle,{family-editorial.line},access.line,#E4E0EC,Alias
+Package,/root/workspace-warm/card,{family-editorial.white},access.surface,#FFFFFF,Alias
+Package,/root/workspace-warm/shadow-card,none,elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Alias
+Package,/root/workspace-warm/primary,{family-editorial.violet},access.adultAction,#28233F,Alias
+Package,/root/workspace-warm/primary-dark,{family-editorial.deep},access.operator,#211E30,Alias
+Package,/root/workspace-warm/primary-light,#9B78D6,access.soft,#F1F0F6,Alias
+Package,/root/workspace-warm/parent-hero-from,{family-editorial.sage},access.surface,#FFFFFF,Alias
+Package,/root/workspace-warm/parent-hero-to,{family-editorial.sage},access.surface,#FFFFFF,Alias
+Package,/root/workspace-warm/parent-hero-border,{family-editorial.line},access.line,#E4E0EC,Alias
+Package,/root/workspace-warm/parent-hero-glow,transparent,elevation.flat,none,Retire
+Package,/root/workspace-warm/focus-ring-color,{family-editorial.violet},access.focus,#1649AD,Alias
+Package,/root/workspace-warm/grad-primary-from,{family-editorial.violet},access.accent,#6331C8,Retire
+Package,/root/workspace-warm/grad-primary-to,{family-editorial.violet},access.accent,#6331C8,Retire
+Package,/root/admin/plane/50,{slate.50},access.page,#F9F8FE,Alias
+Package,/root/admin/plane/100,{slate.100},access.soft,#F1F0F6,Alias
+Package,/root/admin/plane/200,{slate.200},access.line,#E4E0EC,Alias
+Package,/root/admin/plane/300,{slate.300},access.boundary,#817D94,Alias
+Package,/root/admin/plane/400,{slate.400},access.muted,#5D5671,Alias
+Package,/root/admin/ink,{slate.900},access.ink,#28233F,Alias
+Package,/root/admin/body,{slate.700},access.ink,#28233F,Alias
+Package,/root/admin/muted,{slate.500},access.muted,#5D5671,Alias
+Package,/root/admin/faint,{slate.400},access.muted,#5D5671,Alias
+Package,/root/admin/internal,#B91C1C,access.danger,#991B1B,Alias
+Package,/root/admin/internal-wash,#FEF2F2,access.dangerFill,#FEF2F2,Alias
+Package,/root/admin/env/production,#10B981,access.success,#076748,Alias
+Package,/root/admin/env/staging,#F59E0B,access.warning,#92400E,Alias
+Package,/root/admin/env/sandbox,#0EA5E9,access.ink,#28233F,Alias
+Package,/root/admin/perm/readonly-fg,#B45309,access.warning,#92400E,Alias
+Package,/root/admin/perm/readonly-bg,#FEF7E6,access.warningFill,#FFFBEB,Alias
+Package,/root/admin/perm/narrowed-fg,#6D28D9,access.ink,#28233F,Alias
+Package,/root/admin/perm/narrowed-bg,#F3EEFE,access.soft,#F1F0F6,Alias
+Package,/root/admin/perm/denied-fg,#6F6759,access.ink,#28233F,Alias
+Package,/root/admin/perm/denied-bg,#F1ECE2,access.soft,#F1F0F6,Alias
+Package,/root/admin/perm/stepup-fg,#047857,access.success,#076748,Alias
+Package,/root/admin/perm/stepup-bg,#ECFDF5,access.positiveFill,#ECFDF5,Alias
+Package,/root/admin/perm/impersonation-fg,#B91C1C,access.danger,#991B1B,Alias
+Package,/root/admin/perm/impersonation-bg,#FEF2F2,access.dangerFill,#FEF2F2,Alias
+Package,/root/admin/perm/breakglass-fg,#B45309,access.warning,#92400E,Alias
+Package,/root/admin/perm/breakglass-bg,#FEF3C7,access.warningFill,#FFFBEB,Alias
+Package,/root/admin/audit/pending,#B45309,access.warning,#92400E,Alias
+Package,/root/admin/audit/confirmed,#047857,access.success,#076748,Alias
+Package,/root/admin/audit/delayed,#D97706,access.warning,#92400E,Alias
+Package,/root/admin/audit/failed,#B91C1C,access.danger,#991B1B,Alias
+Package,/root/admin/danger/border,#FCA5A5,access.boundary,#817D94,Alias
+Package,/root/admin/danger/wash,#FEF2F2,access.dangerFill,#FEF2F2,Alias
+Package,/root/admin/danger/confirm,#DC2626,access.danger,#991B1B,Alias
+Package,/root/admin/freshness/live,#047857,access.success,#076748,Alias
+Package,/root/admin/freshness/stale,#B45309,access.warning,#92400E,Alias
+Package,/root/admin/freshness/partial,#D97706,access.warning,#92400E,Alias
+Package,/root/admin/freshness/estimated,#6D28D9,access.ink,#28233F,Alias
+Package,/root/admin/freshness/unavailable,#64748B,access.ink,#28233F,Alias
+Package,/root/admin/status/success,#10B981,access.success,#076748,Alias
+Package,/root/admin/status/success-fg,#047857,access.success,#076748,Alias
+Package,/root/admin/status/success-bg,#ECFDF5,access.positiveFill,#ECFDF5,Alias
+Package,/root/admin/status/warning,#F59E0B,access.warning,#92400E,Alias
+Package,/root/admin/status/warning-fg,#B45309,access.warning,#92400E,Alias
+Package,/root/admin/status/warning-bg,#FEF7E6,access.warningFill,#FFFBEB,Alias
+Package,/root/admin/status/danger,#EF4444,access.danger,#991B1B,Alias
+Package,/root/admin/status/danger-fg,#B91C1C,access.danger,#991B1B,Alias
+Package,/root/admin/status/danger-bg,#FEF2F2,access.dangerFill,#FEF2F2,Alias
+Package,/root/admin/status/info,#0EA5E9,access.ink,#28233F,Alias
+Package,/root/admin/status/info-fg,#1D4ED8,access.ink,#28233F,Alias
+Package,/root/admin/status/info-bg,#EFF6FF,access.soft,#F1F0F6,Alias
+Package,/root/admin/role/super,#7C3AED,access.ink,#28233F,Alias
+Package,/root/admin/role/devops,#06B6D4,access.ink,#28233F,Alias
+Package,/root/admin/role/finance,#10B981,access.ink,#28233F,Alias
+Package,/root/admin/role/sales,#F59E0B,access.ink,#28233F,Alias
+Package,/root/admin/role/marketing,#EC4899,access.ink,#28233F,Alias
+Package,/root/admin/role/security,#EF4444,access.ink,#28233F,Alias
+Package,/root/admin/role/support,#6366F1,access.ink,#28233F,Alias
+Package,/root/admin/role/engineering,#0EA5E9,access.ink,#28233F,Alias
+Package,/root/admin/role/care,#14B8A6,access.ink,#28233F,Alias
+Package,/root/admin/chart/1,#7C3AED,chart.series.1,#28233F,Alias
+Package,/root/admin/chart/2,#0EA5E9,chart.series.2,#5D5671,Alias
+Package,/root/admin/chart/3,#10B981,chart.series.3,#817D94,Alias
+Package,/root/admin/chart/4,#F59E0B,chart.series.4,#211E30,Alias
+Package,/root/admin/chart/5,#EC4899,chart.series.5,#28233F,Alias
+Package,/root/admin/chart/6,#64748B,chart.series.6,#5D5671,Alias
+Package,/root/admin/chart/grid,#E2E8F0,access.line,#E4E0EC,Alias
+Package,/root/admin/chart/axis,#94A3B8,access.muted,#5D5671,Alias
+Package,/root/admin/row/dense,36px,admin.row.dense,44,Retain
+Package,/root/admin/row/comfortable,44px,admin.row.comfortable,44,Retain
+Package,/root/admin/row/customer,52px,admin.row.customer,52,Retain
+Package,/root/admin/table/header-size,10.5px,size.adultLabel,14,Alias
+Package,/root/admin/table/header-tracking,0.07em,admin.table.tracking,0.07em,Retain
+Package,/root/admin/table/body-size,13px,size.adultBody,16,Alias
+Package,/root/admin/table/body-size-customer,13.5px,size.adultBody,16,Alias
+Package,/root/admin/nav/plane-sidebar-w,264px,layout.admin.plane-sidebar-w,264px,Retain
+Package,/root/admin/nav/plane-rail-w,76px,layout.admin.plane-rail-w,76px,Retain
+Package,/root/admin/nav/customer-sidebar-w,256px,layout.admin.customer-sidebar-w,256px,Retain
+Package,/root/admin/nav/customer-rail-w,72px,layout.admin.customer-rail-w,72px,Retain
+Package,/root/admin/nav/customer-tablet-rail-w,88px,layout.admin.customer-tablet-rail-w,88px,Retain
+Package,/root/admin/control/rail,#0B0B0B,access.operator,#211E30,Alias
+Package,/root/admin/control/ink,#101010,access.ink,#28233F,Alias
+Package,/root/admin/control/body,#333333,access.ink,#28233F,Alias
+Package,/root/admin/control/quiet,#595959,access.muted,#5D5671,Alias
+Package,/root/admin/control/faint,#767676,access.muted,#5D5671,Alias
+Package,/root/admin/control/rule,#D9D9D9,access.boundary,#817D94,Alias
+Package,/root/admin/control/raised,#F5F5F5,access.soft,#F1F0F6,Alias
+Package,/root/admin/control/hover,#EBEBEB,access.soft,#F1F0F6,Alias
+Package,/root/admin/control/canvas,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/root/admin/control/compact,44px,admin.control.compact,44,Retain
+Package,/root/admin/control/comfortable,52px,admin.control.comfortable,52,Retain
+Package,/root/admin/workspace/canvas,#FFFFFF,access.page,#F9F8FE,Alias
+Package,/root/admin/workspace/surface,#F6F5FB,access.surface,#FFFFFF,Alias
+Package,/root/admin/workspace/surface-strong,#EEECF6,access.soft,#F1F0F6,Alias
+Package,/root/admin/workspace/surface-border,#E8E6F1,access.line,#E4E0EC,Alias
+Package,/root/admin/workspace/pill-active,#1B1A22,access.ink,#28233F,Alias
+Package,/root/admin/workspace/pill-hover,#F0EFF6,access.soft,#F1F0F6,Alias
+Package,/root/admin/workspace/series-primary,#8B5CF6,chart.series.1,#28233F,Alias
+Package,/root/admin/workspace/series-secondary,#EC4899,chart.series.2,#5D5671,Alias
+Package,/root/admin/workspace/radius-panel,28px,radius.panel,22,Alias
+Package,/root/admin/workspace/radius-card,22px,radius.card,22,Alias
+Package,/root/admin/workspace/topbar-h,72px,layout.operator.topbar,72,Retain
+Package,/root/font/display,"var(--font-fredoka), 'Fredoka', ui-rounded, system-ui, -apple-system, sans-serif",font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/root/font/body-adult,"var(--font-nunito), 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif",font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/root/font/body-learner,"var(--font-quicksand), 'Quicksand', ui-rounded, system-ui, -apple-system, sans-serif",font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/root/font/heading,{font.display},font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/root/font/body,{font.body-adult},font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/root/font/rounded,{font.body-learner},font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/root/font/mono,"var(--font-jetbrains), 'JetBrains Mono', ui-monospace, 'SF Mono', monospace",font.mono,"ui-monospace, monospace",Alias
+Package,/root/fs/xs,0.75rem,size.px14,14,Alias
+Package,/root/fs/sm,0.875rem,size.px14,14,Alias
+Package,/root/fs/base,1rem,size.px16,16,Alias
+Package,/root/fs/lg,1.125rem,size.px18,18,Alias
+Package,/root/fs/xl,1.375rem,size.px22,22,Alias
+Package,/root/fs/2xl,1.75rem,size.px28,28,Alias
+Package,/root/fs/3xl,2rem,size.px32,32,Alias
+Package,/root/fs/4xl,2.5rem,size.px40,40,Alias
+Package,/root/fs/5xl,3rem,size.px48,48,Alias
+Package,/root/fs/6xl,3.5rem,size.px56,56,Alias
+Package,/root/fs/mono,0.8125rem,size.px14,14,Alias
+Package,/root/radius/sm,0.375rem,radius.small,8,Alias
+Package,/root/radius/md,0.5rem,radius.small,8,Alias
+Package,/root/radius/lg,0.75rem,radius.control,12,Alias
+Package,/root/radius/xl,1rem,radius.input,14,Alias
+Package,/root/radius/2xl,1.5rem,radius.panel,22,Alias
+Package,/root/radius/3xl,1.5rem,radius.panel,22,Alias
+Package,/root/radius/action,9999px,radius.control,12,Alias
+Package,/root/radius/chip,9999px,radius.chip,12,Alias
+Package,/root/radius/card,1.5rem,radius.card,22,Alias
+Package,/root/radius/panel,28px,radius.panel,22,Alias
+Package,/root/radius/row,16px,radius.row,12,Alias
+Package,/root/radius/input,1rem,radius.input,14,Alias
+Package,/root/radius/pill,9999px,radius.full,9999,Alias
+Package,/root/radius/full,9999px,radius.full,9999,Alias
+Package,/root/s/xs,0.25rem,space.px4,4,Alias
+Package,/root/s/sm,0.5rem,space.px8,8,Alias
+Package,/root/s/md,1rem,space.px16,16,Alias
+Package,/root/s/lg,1.5rem,space.px24,24,Alias
+Package,/root/s/xl,2rem,space.px32,32,Alias
+Package,/root/s/2xl,3rem,space.px48,48,Alias
+Package,/root/s/3xl,4rem,space.px64,64,Alias
+Package,/root/s/4xl,6rem,space.px96,96,Alias
+Package,/root/shadow/sm,"0 1px 2px rgba(15, 23, 42, 0.05)",elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Alias
+Package,/root/shadow/md,"0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.05)",elevation.menu,"0 4px 16px rgba(33,30,48,.08)",Alias
+Package,/root/shadow/lg,"0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05)",elevation.menu,"0 4px 16px rgba(33,30,48,.08)",Alias
+Package,/root/shadow/xl,"0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04)",elevation.dialog,"0 16px 48px rgba(33,30,48,.12)",Alias
+Package,/root/shadow/2xl,"0 25px 50px -12px rgba(15, 23, 42, 0.25)",elevation.dialog,"0 16px 48px rgba(33,30,48,.12)",Alias
+Package,/root/shadow/purple,"0 25px 50px -12px rgba(88, 28, 135, 0.40)",elevation.flat,none,Retire
+Package,/root/shadow/purple-lg,"0 25px 50px -12px rgba(107, 33, 168, 0.50)",elevation.flat,none,Retire
+Package,/root/shadow/card,"0 1px 3px rgba(15, 23, 42, 0.08)",elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Alias
+Package,/root/shadow/card-warm,"0 4px 14px rgba(42, 39, 35, 0.03)",elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Alias
+Package,/root/shadow/card-cool,"0 8px 22px rgba(60, 40, 110, 0.06)",elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Alias
+Package,/root/shadow/modal,"0 25px 50px -12px rgba(15, 23, 42, 0.25)",elevation.dialog,"0 16px 48px rgba(33,30,48,.12)",Alias
+Package,/root/shadow/auth,"0 30px 70px -24px rgba(124, 58, 237, 0.30)",elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Alias
+Package,/root/shadow/selected,"0 20px 25px -5px rgba(124, 58, 237, 0.15)",elevation.flat,none,Alias
+Package,/root/ease/out,"cubic-bezier(0, 0, 0.2, 1)",motion.ease.out,"cubic-bezier(0, 0, 0.2, 1)",Retain
+Package,/root/ease/in-out,"cubic-bezier(0.4, 0, 0.2, 1)",motion.ease.in-out,"cubic-bezier(0.4, 0, 0.2, 1)",Retain
+Package,/root/dur/fast,200ms,motion.adult,150,Alias
+Package,/root/dur/base,300ms,motion.adult,150,Alias
+Package,/root/dur/slow,600ms,motion.adult,150,Alias
+Package,/root/dur/xslow,1000ms,motion.adult,150,Alias
+Package,/root/card,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/root/canvas,#FBF8F2,access.page,#F9F8FE,Alias
+Package,/root/canvas-cool,#F4F1FA,access.page,#F9F8FE,Alias
+Package,/root/grad-primary-from,{brand.600},access.accent,#6331C8,Retire
+Package,/root/grad-primary-to,{brand.700},access.accent,#6331C8,Retire
+Package,/root/auth-glow-violet,#F1EAFE,elevation.flat,none,Retire
+Package,/root/auth-glow-amber,#FFF4E0,elevation.flat,none,Retire
+Package,/root/parent-hero-glow,#E5DBFB,elevation.flat,none,Retire
+Package,/root/parent-hero-from,{brand.wash},access.surface,#FFFFFF,Alias
+Package,/root/parent-hero-to,#FBF4EA,access.surface,#FFFFFF,Alias
+Package,/root/parent-hero-border,#EFE7DB,access.line,#E4E0EC,Alias
+Package,/root/nav/sidebar-w,256px,layout.nav.sidebar-w,256px,Retain
+Package,/root/nav/sidebar-rail-w,72px,layout.nav.sidebar-rail-w,72px,Retain
+Package,/root/nav/tablet-rail-w,88px,layout.nav.tablet-rail-w,88px,Retain
+Package,/root/nav/bottom-h,60px,layout.nav.bottom-h,64,Retain
+Package,/root/nav/label-min,11px,size.adultLabel,14,Alias
+Package,/root/nav/label-min-learner,13px,size.learnerLabel,18,Alias
+Package,/root/nav/tap-min,44px,control.target.adult,44,Alias
+Package,/root/nav/tap-min-native,48px,control.target.native,48,Alias
+Package,/root/focus/ring-width,2px,focus.width,4,Alias
+Package,/root/focus/ring-offset,2px,focus.offset,3,Alias
+Package,/root/focus/ring-color,{aivo.primary},access.focus,#1649AD,Alias
+Package,/root/marketing/hero-surface,{aivo.surface-dark},access.page,#F9F8FE,Alias
+Package,/root/marketing/platform-surface,#2E1065,access.page,#F9F8FE,Alias
+Package,/root/marketing/card-selected-bg,#FBFAFF,access.soft,#F1F0F6,Alias
+Package,/root/marketing/home-hero-surface-warm,#E8EDDE,access.page,#F9F8FE,Alias
+Package,/root/marketing/footer-surface,#FBFAFE,access.surface,#FFFFFF,Alias
+Package,/root/marketing/footer-fg,#6B6383,access.muted,#5D5671,Alias
+Package,/root/hero-glow/violet,"rgba(124, 58, 237, 0.40)",elevation.flat,none,Retire
+Package,/root/hero-glow/cyan,"rgba(6, 182, 212, 0.28)",elevation.flat,none,Retire
+Package,/root/hero-glow/violet-soft,"rgba(124, 58, 237, 0.35)",elevation.flat,none,Retire
+Package,/root/hero-glow/cyan-soft,"rgba(6, 182, 212, 0.30)",elevation.flat,none,Retire
+Package,/root/hero-glow/violet-light,"rgba(167, 139, 250, 0.30)",elevation.flat,none,Retire
+Package,/root/glass/fill,"rgba(255, 255, 255, 0.10)",access.operator,#211E30,Retire
+Package,/root/glass/fill-weak,"rgba(255, 255, 255, 0.06)",access.operator,#211E30,Retire
+Package,/root/glass/fill-faint,"rgba(255, 255, 255, 0.04)",access.operator,#211E30,Retire
+Package,/root/glass/border,"rgba(255, 255, 255, 0.22)",access.boundary,#817D94,Retire
+Package,/root/glass/border-weak,"rgba(255, 255, 255, 0.14)",access.boundary,#817D94,Retire
+Package,/root/glass/border-faint,"rgba(255, 255, 255, 0.18)",access.boundary,#817D94,Retire
+Package,/root/glass/border-cta,"rgba(255, 255, 255, 0.35)",access.boundary,#817D94,Retire
+Package,/root/glass/fg,"rgba(255, 255, 255, 0.72)",access.surface,#FFFFFF,Retire
+Package,/root/glass/fg-muted,"rgba(255, 255, 255, 0.66)",access.surface,#FFFFFF,Retire
+Package,/root/glass/fg-faint,"rgba(255, 255, 255, 0.50)",access.surface,#FFFFFF,Retire
+Package,/root/glass/scrim,"rgba(15, 23, 42, 0.45)",access.scrim,#211E3070,Retire
+Package,/root/header/surface,"rgba(255, 255, 255, 0.92)",access.surface,#FFFFFF,Alias
+Package,/root/size/header-h,68px,layout.marketing.size.header-h,68px,Retain
+Package,/root/size/header-h-compact,64px,layout.marketing.size.header-h-compact,64px,Retain
+Package,/root/size/drawer-w,"min(340px, 92%)",layout.marketing.size.drawer-w,"min(340px, 92%)",Retain
+Package,/root/size/megamenu-w,"min(620px, 94%)",layout.marketing.size.megamenu-w,"min(620px, 94%)",Retain
+Package,/root/size/consent-w,"min(720px, 92%)",layout.marketing.size.consent-w,"min(720px, 92%)",Retain
+Package,/root/container/marketing-home,1200px,layout.marketing.container.marketing-home,1200px,Retain
+Package,/root/container/marketing-page,1100px,layout.marketing.container.marketing-page,1100px,Retain
+Package,/root/container/marketing-narrow,760px,layout.marketing.container.marketing-narrow,760px,Retain
+Package,/root/container/marketing-prose,820px,layout.marketing.container.marketing-prose,820px,Retain
+Package,/root/container/marketing-tour,900px,layout.marketing.container.marketing-tour,900px,Retain
+Package,/root/type/hero-h1,"clamp(30px, 4.6cqw, 58px)",layout.marketing.type.hero-h1,"clamp(30px, 4.6cqw, 58px)",Retain
+Package,/root/type/page-h1,"clamp(28px, 3.8cqw, 46px)",layout.marketing.type.page-h1,"clamp(28px, 3.8cqw, 46px)",Retain
+Package,/root/type/page-h1-compact,"clamp(24px, 3cqw, 36px)",layout.marketing.type.page-h1-compact,"clamp(24px, 3cqw, 36px)",Retain
+Package,/root/type/section-h2,"clamp(24px, 2.9cqw, 38px)",layout.marketing.type.section-h2,"clamp(24px, 2.9cqw, 38px)",Retain
+Package,/root/type/section-h2-sub,"clamp(22px, 2.6cqw, 32px)",layout.marketing.type.section-h2-sub,"clamp(22px, 2.6cqw, 32px)",Retain
+Package,/root/type/hero-body,"clamp(15px, 1.35cqw, 19px)",layout.marketing.type.hero-body,"clamp(16px, 1.35cqw, 19px)",Retain
+Package,/root/space/section-y,"clamp(48px, 6cqw, 88px)",layout.marketing.space.section-y,"clamp(48px, 6cqw, 88px)",Retain
+Package,/root/space/section-y-sub,"clamp(36px, 4cqw, 56px)",layout.marketing.space.section-y-sub,"clamp(36px, 4cqw, 56px)",Retain
+Package,/root/space/hero-y,"clamp(56px, 7cqw, 104px)",layout.marketing.space.hero-y,"clamp(56px, 7cqw, 104px)",Retain
+Package,/root/space/hero-y-sub,"clamp(44px, 5cqw, 72px)",layout.marketing.space.hero-y-sub,"clamp(44px, 5cqw, 72px)",Retain
+Package,/root/mask-stencil,#000000,access.darkest,#000000,Alias
+Package,/root/explainer/field-from,#241F38,access.operator,#211E30,Alias
+Package,/root/explainer/field-to,#1E1B2E,access.operator,#211E30,Alias
+Package,/root/explainer/control-bar,#14111F,access.darkShade,#141024,Alias
+Package,/root/explainer/control-outline,#4C4368,access.darkEdge,#B7D0D8,Alias
+Package,/root/explainer/text-muted,#8B80AB,access.darkMuted,#B7D0D8,Alias
+Package,/root/explainer/accent,#A78BFA,access.darkAction,#C4A5FF,Alias
+Package,/root/explainer/accent-text,#C4B5FD,access.darkText,#EDF8FA,Alias
+Package,/root/explainer/accent-secondary,#67E8F9,access.darkText,#EDF8FA,Alias
+Package,/root/explainer/caption-scrim,"rgba(10, 8, 20, 0.88)",access.darkest,#000000,Alias
+Package,/root/explainer/caption-text,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/root/explainer/hc-scrim,#000000,access.darkest,#000000,Alias
+Package,/root/explainer/hc-text,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/root/model-skin/plain-fill,#F8FAFC,art.model.plain-fill,#F8FAFC,Content
+Package,/root/model-skin/plain-stroke,#334155,art.model.plain-stroke,#334155,Content
+Package,/root/model-skin/cargo-fill,#E2E8F0,art.model.cargo-fill,#E2E8F0,Content
+Package,/root/model-skin/cargo-stroke,#1E293B,art.model.cargo-stroke,#1E293B,Content
+Package,/root/model-skin/orange-fill,#FED7AA,art.model.orange-fill,#FED7AA,Content
+Package,/root/model-skin/orange-stroke,#9A3412,art.model.orange-stroke,#9A3412,Content
+Package,/root/model-skin/apple-fill,#FEF3C7,art.model.apple-fill,#FEF3C7,Content
+Package,/root/model-skin/apple-stroke,#92400E,art.model.apple-stroke,#92400E,Content
+Package,/root/model-skin/apple-rim,#B45309,art.model.apple-rim,#B45309,Content
+Package,/root/model-skin/hatch,#FFFFFF,art.model.hatch,#FFFFFF,Content
+Package,/root/model-skin/label,#0F172A,art.model.label,#0F172A,Content
+Package,/root/teaching-scene/amber-200,#FDE68A,art.scene.amber-200,#FDE68A,Content
+Package,/root/teaching-scene/blue-100,#DBEAFE,art.scene.blue-100,#DBEAFE,Content
+Package,/root/teaching-scene/blue-600,#2563EB,art.scene.blue-600,#2563EB,Content
+Package,/root/teaching-scene/blue-700,#1D4ED8,art.scene.blue-700,#1D4ED8,Content
+Package,/root/teaching-scene/gray-300,#D1D5DB,art.scene.gray-300,#D1D5DB,Content
+Package,/root/teaching-scene/gray-400,#9CA3AF,art.scene.gray-400,#9CA3AF,Content
+Package,/root/teaching-scene/gray-800,#1F2937,art.scene.gray-800,#1F2937,Content
+Package,/root/teaching-scene/gray-900,#111827,art.scene.gray-900,#111827,Content
+Package,/root/teaching-scene/green-100,#DCFCE7,art.scene.green-100,#DCFCE7,Content
+Package,/root/teaching-scene/green-700,#15803D,art.scene.green-700,#15803D,Content
+Package,/root/teaching-scene/green-800,#166534,art.scene.green-800,#166534,Content
+Package,/root/teaching-scene/orange-100,#FFEDD5,art.scene.orange-100,#FFEDD5,Content
+Package,/root/teaching-scene/orange-600,#EA580C,art.scene.orange-600,#EA580C,Content
+Package,/root/teaching-scene/orange-900,#7C2D12,art.scene.orange-900,#7C2D12,Content
+Package,/root/teaching-scene/red-50,#FEF2F2,art.scene.red-50,#FEF2F2,Content
+Package,/root/teaching-scene/red-100,#FEE2E2,art.scene.red-100,#FEE2E2,Content
+Package,/root/teaching-scene/red-600,#DC2626,art.scene.red-600,#DC2626,Content
+Package,/root/teaching-scene/red-700,#B91C1C,art.scene.red-700,#B91C1C,Content
+Package,/root/teaching-scene/red-900,#7F1D1D,art.scene.red-900,#7F1D1D,Content
+Package,/root/teaching-scene/sky-100,#E0F2FE,art.scene.sky-100,#E0F2FE,Content
+Package,/root/teaching-scene/sky-200,#BAE6FD,art.scene.sky-200,#BAE6FD,Content
+Package,/root/teaching-scene/sky-500,#0EA5E9,art.scene.sky-500,#0EA5E9,Content
+Package,/root/teaching-scene/sky-700,#0369A1,art.scene.sky-700,#0369A1,Content
+Package,/root/teaching-scene/slate-200,#E2E8F0,art.scene.slate-200,#E2E8F0,Content
+Package,/root/teaching-scene/slate-300,#CBD5E1,art.scene.slate-300,#CBD5E1,Content
+Package,/root/teaching-scene/slate-400,#94A3B8,art.scene.slate-400,#94A3B8,Content
+Package,/root/teaching-scene/slate-500,#64748B,art.scene.slate-500,#64748B,Content
+Package,/root/teaching-scene/slate-600,#475569,art.scene.slate-600,#475569,Content
+Package,/root/teaching-scene/slate-700,#334155,art.scene.slate-700,#334155,Content
+Package,/root/teaching-scene/slate-800,#1E293B,art.scene.slate-800,#1E293B,Content
+Package,/root/teaching-scene/teal-50,#F0FDFA,art.scene.teal-50,#F0FDFA,Content
+Package,/root/teaching-scene/teal-700,#0F766E,art.scene.teal-700,#0F766E,Content
+Package,/root/teaching-scene/teal-900,#134E4A,art.scene.teal-900,#134E4A,Content
+Package,/root/teaching-scene/violet-100,#EDE9FE,art.scene.violet-100,#EDE9FE,Content
+Package,/root/teaching-scene/violet-200,#DDD6FE,art.scene.violet-200,#DDD6FE,Content
+Package,/root/teaching-scene/violet-300,#C4B5FD,art.scene.violet-300,#C4B5FD,Content
+Package,/root/teaching-scene/violet-600,#7C3AED,art.scene.violet-600,#7C3AED,Content
+Package,/root/teaching-scene/violet-950,#3B0764,art.scene.violet-950,#3B0764,Content
+Package,/root/teaching-scene/white,#FFFFFF,art.scene.white,#FFFFFF,Content
+Package,/root/teaching-feedback/right-bg,#ECFDF5,access.positiveFill,#ECFDF5,Alias
+Package,/root/teaching-feedback/right-fg,#064E3B,access.success,#076748,Alias
+Package,/root/teaching-feedback/hint-bg,#FFFBEB,access.warningFill,#FFFBEB,Alias
+Package,/root/teaching-feedback/hint-fg,#78350F,access.warning,#92400E,Alias
+Package,/root/teaching-feedback/info-bg,#F0F9FF,access.soft,#F1F0F6,Alias
+Package,/root/teaching-feedback/mark-bg,#FEF3C7,access.highlight,#FFE393,Alias
+Package,/root/family-editorial/paper,#FFFAF1,access.warmPage,#FFFAF1,Option
+Package,/root/family-editorial/white,#FFFFFF,access.surface,#FFFFFF,Retire
+Package,/root/family-editorial/ink,#143F35,access.warmInk,#143F35,Option
+Package,/root/family-editorial/muted,#425C52,access.warmMuted,#425C52,Option
+Package,/root/family-editorial/violet,#6836AA,access.accent,#6331C8,Retire
+Package,/root/family-editorial/deep,#42256D,access.hover,#51239F,Retire
+Package,/root/family-editorial/lavender,#E9DCFA,access.soft,#F1F0F6,Retire
+Package,/root/family-editorial/sage,#D9E9D5,access.soft,#F1F0F6,Retire
+Package,/root/family-editorial/peach,#FFD7B9,access.soft,#F1F0F6,Retire
+Package,/root/family-editorial/line,#CED6C9,access.line,#E4E0EC,Retire
+Package,/root/family-editorial/cream,#FFF3DA,access.warmPage,#FFFAF1,Retire
+Package,"/selectors/:root[lang=""zh""]/font/display","""Noto Sans SC"",""PingFang SC"",""Hiragino Sans GB"",""Microsoft YaHei"",sans-serif",font.locale.zh,"""Noto Sans SC"",""PingFang SC"",""Hiragino Sans GB"",""Microsoft YaHei"",sans-serif",Retain
+Package,"/selectors/:root[lang=""zh""]/font/body-adult","""Noto Sans SC"",""PingFang SC"",""Hiragino Sans GB"",""Microsoft YaHei"",sans-serif",font.locale.zh,"""Noto Sans SC"",""PingFang SC"",""Hiragino Sans GB"",""Microsoft YaHei"",sans-serif",Retain
+Package,"/selectors/:root[lang=""zh""]/font/body-learner","""Noto Sans SC"",""PingFang SC"",""Hiragino Sans GB"",""Microsoft YaHei"",sans-serif",font.locale.zh,"""Noto Sans SC"",""PingFang SC"",""Hiragino Sans GB"",""Microsoft YaHei"",sans-serif",Retain
+Package,"/selectors/:root[lang=""ja""]/font/display","""Noto Sans JP"",""Hiragino Sans"",""Yu Gothic"",""Meiryo"",sans-serif",font.locale.ja,"""Noto Sans JP"",""Hiragino Sans"",""Yu Gothic"",""Meiryo"",sans-serif",Retain
+Package,"/selectors/:root[lang=""ja""]/font/body-adult","""Noto Sans JP"",""Hiragino Sans"",""Yu Gothic"",""Meiryo"",sans-serif",font.locale.ja,"""Noto Sans JP"",""Hiragino Sans"",""Yu Gothic"",""Meiryo"",sans-serif",Retain
+Package,"/selectors/:root[lang=""ja""]/font/body-learner","""Noto Sans JP"",""Hiragino Sans"",""Yu Gothic"",""Meiryo"",sans-serif",font.locale.ja,"""Noto Sans JP"",""Hiragino Sans"",""Yu Gothic"",""Meiryo"",sans-serif",Retain
+Package,"/selectors/:root[lang=""ko""]/font/display","""Noto Sans KR"",""Apple SD Gothic Neo"",""Malgun Gothic"",sans-serif",font.locale.ko,"""Noto Sans KR"",""Apple SD Gothic Neo"",""Malgun Gothic"",sans-serif",Retain
+Package,"/selectors/:root[lang=""ko""]/font/body-adult","""Noto Sans KR"",""Apple SD Gothic Neo"",""Malgun Gothic"",sans-serif",font.locale.ko,"""Noto Sans KR"",""Apple SD Gothic Neo"",""Malgun Gothic"",sans-serif",Retain
+Package,"/selectors/:root[lang=""ko""]/font/body-learner","""Noto Sans KR"",""Apple SD Gothic Neo"",""Malgun Gothic"",sans-serif",font.locale.ko,"""Noto Sans KR"",""Apple SD Gothic Neo"",""Malgun Gothic"",sans-serif",Retain
+Package,"/selectors/:root[lang=""ar""]/font/display","""Noto Sans Arabic"",""Geeza Pro"",""Segoe UI"",sans-serif",font.locale.ar,"""Noto Sans Arabic"",""Geeza Pro"",""Segoe UI"",sans-serif",Retain
+Package,"/selectors/:root[lang=""ar""]/font/body-adult","""Noto Sans Arabic"",""Geeza Pro"",""Segoe UI"",sans-serif",font.locale.ar,"""Noto Sans Arabic"",""Geeza Pro"",""Segoe UI"",sans-serif",Retain
+Package,"/selectors/:root[lang=""ar""]/font/body-learner","""Noto Sans Arabic"",""Geeza Pro"",""Segoe UI"",sans-serif",font.locale.ar,"""Noto Sans Arabic"",""Geeza Pro"",""Segoe UI"",sans-serif",Retain
+Package,"/selectors/:root[lang=""hi""]/font/display","""Noto Sans Devanagari"",""Nirmala UI"",""Mangal"",sans-serif",font.locale.hi,"""Noto Sans Devanagari"",""Nirmala UI"",""Mangal"",sans-serif",Retain
+Package,"/selectors/:root[lang=""hi""]/font/body-adult","""Noto Sans Devanagari"",""Nirmala UI"",""Mangal"",sans-serif",font.locale.hi,"""Noto Sans Devanagari"",""Nirmala UI"",""Mangal"",sans-serif",Retain
+Package,"/selectors/:root[lang=""hi""]/font/body-learner","""Noto Sans Devanagari"",""Nirmala UI"",""Mangal"",sans-serif",font.locale.hi,"""Noto Sans Devanagari"",""Nirmala UI"",""Mangal"",sans-serif",Retain
+Package,"/selectors/:root[data-sensory=""standard""]/canvas",#FFFFFF,access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-sensory=""standard""]/canvas-cool",#FBFCFE,access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-sensory=""standard""]/aivo/surface",#F4F7FB,access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/50",#F7F3FC,access.tint,#F5F3FF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/100",{family-editorial.lavender},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/200",#DED1F1,access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/300",#BFA8E6,access.boundary,#817D94,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/400",#9B78D6,access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/500",#8A5FCF,access.accent,#6331C8,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/600",#7949C4,access.mark,#7C3AED,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/700",{family-editorial.violet},access.accent,#6331C8,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/800",#522C8E,access.hover,#51239F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/900",{family-editorial.deep},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/brand/wash",{family-editorial.lavender},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/50",#FAFBF7,access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/100",#F1F4EC,access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/200",#DEE3D9,access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/300",#C5CDC0,access.boundary,#817D94,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/400",#8F9C93,access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/500",#56645C,access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/600",#4A5850,access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/700",#3D554C,access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/800",#2F4A42,access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/slate/900",#203E36,access.operator,#211E30,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/aivo/bg",{family-editorial.paper},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/aivo/surface",{family-editorial.white},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/aivo/surface-hover",{family-editorial.sage},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/action/bg",{family-editorial.violet},access.accent,#6331C8,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/action/hover",{family-editorial.deep},access.hover,#51239F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/action/fg",{family-editorial.white},access.onPrimary,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/sm",6px,radius.small,8,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/md",8px,radius.small,8,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/lg",12px,radius.control,12,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/xl",12px,radius.input,14,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/2xl",12px,radius.panel,22,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/3xl",12px,radius.panel,22,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/action",999px,radius.control,12,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/chip",12px,radius.chip,12,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/card",16px,radius.card,22,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/panel",20px,radius.panel,22,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/row",10px,radius.row,12,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/input",10px,radius.input,14,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/radius/pill",999px,radius.full,9999,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/ink",{workspace-warm.fg-1},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/canvas",{family-editorial.paper},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/canvas-cool",{family-editorial.paper},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/card",{family-editorial.white},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/fg/1",{family-editorial.ink},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/fg/2",{family-editorial.ink},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/fg/3",{family-editorial.muted},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/fg/4",{family-editorial.muted},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/border/subtle",{family-editorial.line},access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/border/default",{family-editorial.line},access.boundary,#817D94,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/marketing/platform-surface",{family-editorial.ink},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/marketing/card-selected-bg",{family-editorial.lavender},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/marketing/footer-surface",{family-editorial.paper},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/marketing/footer-fg",{family-editorial.muted},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/learner-warm/page",{family-editorial.paper},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/learner-warm/ink",{family-editorial.ink},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/learner-warm/ink-soft",{family-editorial.ink},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/learner-warm/ink-faint",{family-editorial.muted},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/learner-warm/card-border",{family-editorial.line},access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/learner-warm/control-border",#E7EDDF,access.boundary,#817D94,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/learner-warm/divider",{family-editorial.line},access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/learner-warm/soft-bg",{family-editorial.sage},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/learner-warm/soft-border",#E7EDDF,access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/plane/50",{slate.50},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/plane/100",{slate.100},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/plane/200",{slate.200},access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/plane/300",{slate.300},access.boundary,#817D94,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/plane/400",{slate.400},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/ink",{slate.900},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/body",{slate.700},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/muted",{slate.500},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/faint",{slate.600},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/workspace/canvas",{family-editorial.paper},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/workspace/surface",{family-editorial.white},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/workspace/surface-strong",{family-editorial.sage},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/workspace/surface-border",{family-editorial.line},access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/workspace/pill-active",{family-editorial.ink},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]/admin/workspace/pill-hover",{family-editorial.sage},access.soft,#F1F0F6,Retire
+Package,/selectors/.theme-warm/fg/1,#1F1B16,access.ink,#28233F,Retire
+Package,/selectors/.theme-warm/fg/2,#2A2723,access.ink,#28233F,Retire
+Package,/selectors/.theme-warm/fg/3,#756E62,access.muted,#5D5671,Retire
+Package,/selectors/.theme-warm/fg/4,#78715F,access.muted,#5D5671,Retire
+Package,/selectors/.theme-warm/border/subtle,#F0EAE0,access.line,#E4E0EC,Retire
+Package,/selectors/.theme-warm/border/default,#EBE4D8,access.boundary,#817D94,Retire
+Package,/selectors/.theme-warm/aivo/surface,#FBF8F2,access.surface,#FFFFFF,Retire
+Package,/selectors/.theme-warm/aivo/surface-hover,#F4EEE2,access.soft,#F1F0F6,Retire
+Package,/selectors/.theme-warm/shadow/card,{shadow.card-warm},elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Retire
+Package,/selectors/.theme-cool/fg/1,#1C1733,access.ink,#28233F,Retire
+Package,/selectors/.theme-cool/fg/2,#2A2540,access.ink,#28233F,Retire
+Package,/selectors/.theme-cool/fg/3,#5B5470,access.muted,#5D5671,Retire
+Package,/selectors/.theme-cool/fg/4,#6B6384,access.muted,#5D5671,Retire
+Package,/selectors/.theme-cool/border/subtle,#ECE7F6,access.line,#E4E0EC,Retire
+Package,/selectors/.theme-cool/border/default,#E2DCF0,access.boundary,#817D94,Retire
+Package,/selectors/.theme-cool/card,#FFFFFF,access.surface,#FFFFFF,Retire
+Package,/selectors/.theme-cool/aivo/surface,#F4F1FB,access.surface,#FFFFFF,Retire
+Package,/selectors/.theme-cool/aivo/surface-hover,#ECE7FB,access.soft,#F1F0F6,Retire
+Package,/selectors/.theme-cool/canvas-cool,#F3F1FB,access.page,#F9F8FE,Retire
+Package,/selectors/.theme-cool/shadow/card,{shadow.card-cool},elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/fg/1",{workspace-warm.fg-1},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/fg/2",{workspace-warm.fg-2},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/fg/3",{workspace-warm.fg-3},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/fg/4",{workspace-warm.fg-4},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/border/subtle",{workspace-warm.border-subtle},access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/border/default",{workspace-warm.border},access.boundary,#817D94,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/card",{workspace-warm.panel},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/canvas",{workspace-warm.canvas},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/canvas-cool",{family-editorial.paper},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/aivo/surface",{workspace-warm.panel},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-warm/aivo/surface-hover",{workspace-warm.panel-strong},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/fg/1",{workspace-warm.fg-1},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/fg/2",{workspace-warm.fg-2},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/fg/3",{workspace-warm.fg-3},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/fg/4",{workspace-warm.fg-4},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/border/subtle",{workspace-warm.border-subtle},access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/border/default",{workspace-warm.border},access.boundary,#817D94,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/card",{workspace-warm.panel},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/canvas",{workspace-warm.canvas},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/canvas-cool",{family-editorial.paper},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/aivo/surface",{workspace-warm.panel},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-cool/aivo/surface-hover",{workspace-warm.panel-strong},access.soft,#F1F0F6,Retire
+Package,/selectors/.theme-workspace/fg/1,#1B1A22,access.ink,#28233F,Retire
+Package,/selectors/.theme-workspace/fg/2,#34313F,access.ink,#28233F,Retire
+Package,/selectors/.theme-workspace/fg/3,#5E5A6E,access.muted,#5D5671,Retire
+Package,/selectors/.theme-workspace/fg/4,#6B6680,access.muted,#5D5671,Retire
+Package,/selectors/.theme-workspace/border/subtle,#F0EEF6,access.line,#E4E0EC,Retire
+Package,/selectors/.theme-workspace/border/default,{workspace.border},access.boundary,#817D94,Retire
+Package,/selectors/.theme-workspace/card,#FFFFFF,access.surface,#FFFFFF,Retire
+Package,/selectors/.theme-workspace/canvas,{workspace.canvas},access.page,#F9F8FE,Retire
+Package,/selectors/.theme-workspace/aivo/surface,{workspace.panel},access.surface,#FFFFFF,Retire
+Package,/selectors/.theme-workspace/aivo/surface-hover,{workspace.panel-strong},access.soft,#F1F0F6,Retire
+Package,/selectors/.theme-workspace/shadow/card,"0 1px 2px rgba(27, 26, 34, 0.04)",elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/canvas",{workspace-warm.canvas},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/panel",{workspace-warm.panel},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/panel-strong",{workspace-warm.panel-strong},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/border",{workspace-warm.border},access.boundary,#817D94,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/pill-active",{workspace-warm.pill-active},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/pill-active-fg",{workspace-warm.pill-active-fg},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/pill-hover",{workspace-warm.pill-hover},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/series-primary",{workspace-warm.series-primary},chart.series.1,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/series-secondary",{workspace-warm.series-secondary},chart.series.2,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/radius-panel",{workspace-warm.radius-panel},radius.panel,22,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/radius-card",{workspace-warm.radius-card},radius.card,22,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/workspace/radius-row",{workspace-warm.radius-row},radius.row,12,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/fg/1",{workspace-warm.fg-1},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/fg/2",{workspace-warm.fg-2},access.ink,#28233F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/fg/3",{workspace-warm.fg-3},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/fg/4",{workspace-warm.fg-4},access.muted,#5D5671,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/border/subtle",{workspace-warm.border-subtle},access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/border/default",{workspace-warm.border},access.boundary,#817D94,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/card",{workspace-warm.card},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/canvas",{workspace-warm.canvas},access.page,#F9F8FE,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/aivo/surface",{workspace-warm.panel},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/aivo/surface-hover",{workspace-warm.panel-strong},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/aivo/primary",{workspace-warm.primary},access.accent,#6331C8,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/aivo/primary-dark",{workspace-warm.primary-dark},access.hover,#51239F,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/aivo/primary-light",{workspace-warm.primary-light},access.soft,#F1F0F6,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/shadow/card",{workspace-warm.shadow-card},elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/parent-hero-from",{workspace-warm.parent-hero-from},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/parent-hero-to",{workspace-warm.parent-hero-to},access.surface,#FFFFFF,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/parent-hero-border",{workspace-warm.parent-hero-border},access.line,#E4E0EC,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/parent-hero-glow",{workspace-warm.parent-hero-glow},elevation.flat,none,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/focus/ring-color",{workspace-warm.focus-ring-color},access.focus,#1649AD,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/grad-primary-from",{workspace-warm.grad-primary-from},access.accent,#6331C8,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""] .theme-workspace/grad-primary-to",{workspace-warm.grad-primary-to},access.accent,#6331C8,Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]:not([lang=""zh""]):not([lang=""ja""]):not([lang=""ko""]):not([lang=""ar""]):not([lang=""hi""])/font/display","var(--font-manrope), 'Manrope', ui-sans-serif, system-ui, sans-serif",font.latin,"Inter, system-ui, sans-serif",Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]:not([lang=""zh""]):not([lang=""ja""]):not([lang=""ko""]):not([lang=""ar""]):not([lang=""hi""])/font/heading","var(--font-manrope), 'Manrope', ui-sans-serif, system-ui, sans-serif",font.latin,"Inter, system-ui, sans-serif",Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]:not([lang=""zh""]):not([lang=""ja""]):not([lang=""ko""]):not([lang=""ar""]):not([lang=""hi""])/font/body","var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif",font.latin,"Inter, system-ui, sans-serif",Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]:not([lang=""zh""]):not([lang=""ja""]):not([lang=""ko""]):not([lang=""ar""]):not([lang=""hi""])/font/body-adult","var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif",font.latin,"Inter, system-ui, sans-serif",Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]:not([lang=""zh""]):not([lang=""ja""]):not([lang=""ko""]):not([lang=""ar""]):not([lang=""hi""])/font/body-learner","var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif",font.latin,"Inter, system-ui, sans-serif",Retire
+Package,"/selectors/:root[data-workspace-theme=""warm""]:not([lang=""zh""]):not([lang=""ja""]):not([lang=""ko""]):not([lang=""ar""]):not([lang=""hi""])/font/rounded","var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif",font.latin,"Inter, system-ui, sans-serif",Retire
+Package,"/selectors/[data-lowstim=""on""]/canvas",{lowstim.page},access.calmPage,#F5F6F6,Override
+Package,"/selectors/[data-lowstim=""on""]/canvas-cool",{lowstim.page},access.calmPage,#F5F6F6,Override
+Package,"/selectors/[data-lowstim=""on""]/aivo/surface",{lowstim.page},access.calmTint,#EEF2F4,Override
+Package,"/selectors/[data-lowstim=""on""]/aivo/surface-hover",{lowstim.page},access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-warm/canvas",#F3F2EF,access.calmPage,#F5F6F6,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-warm/canvas-cool",#F0EFF4,access.calmPage,#F5F6F6,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-warm/aivo/surface",#ECEBE7,access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-warm/aivo/surface-hover",#E6E5E0,access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-cool/canvas",#F3F2EF,access.calmPage,#F5F6F6,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-cool/canvas-cool",#F0EFF4,access.calmPage,#F5F6F6,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-cool/aivo/surface",#ECEBE7,access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-cool/aivo/surface-hover",#E6E5E0,access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-workspace/canvas",#F3F2EF,access.calmPage,#F5F6F6,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-workspace/aivo/surface",#ECEBE7,access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-sensory=""focus""] .theme-workspace/aivo/surface-hover",#E6E5E0,access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-sensory=""focus""]/canvas",#F3F2EF,access.calmPage,#F5F6F6,Override
+Package,"/selectors/:root[data-sensory=""focus""]/canvas-cool",#F0EFF4,access.calmPage,#F5F6F6,Override
+Package,"/selectors/:root[data-sensory=""focus""]/aivo/surface",#ECEBE7,access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-sensory=""focus""]/aivo/surface-hover",#E6E5E0,access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-sensory=""focus""]/shadow/card","0 0 0 1px rgba(15, 23, 42, 0.05)",elevation.flat,none,Override
+Package,"/selectors/:root[data-sensory=""focus""]/shadow/purple","0 6px 16px -10px rgba(88, 28, 135, 0.18)",elevation.flat,none,Override
+Package,"/selectors/:root[data-contrast=""high""]/border/subtle",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""]/border/default",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""]/fg/3",{slate.700},access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""]/fg/4",{slate.600},access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-workspace/border/subtle",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-workspace/border/default",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-workspace/fg/3",{slate.700},access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-workspace/fg/4",{slate.600},access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-warm/border/subtle",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-warm/border/default",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-warm/fg/3",{slate.700},access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-warm/fg/4",{slate.600},access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-cool/border/subtle",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-cool/border/default",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-cool/fg/3",{slate.700},access.darkest,#000000,Override
+Package,"/selectors/:root[data-contrast=""high""] .theme-cool/fg/4",{slate.600},access.darkest,#000000,Override
+Package,"/selectors/:root[data-workspace-theme=""warm""][data-contrast=""high""] .theme-workspace/border/subtle",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-workspace-theme=""warm""][data-contrast=""high""] .theme-workspace/border/default",#0F172A,access.darkest,#000000,Override
+Package,"/selectors/:root[data-workspace-theme=""warm""][data-contrast=""high""] .theme-workspace/fg/3",{slate.700},access.darkest,#000000,Override
+Package,"/selectors/:root[data-workspace-theme=""warm""][data-contrast=""high""] .theme-workspace/fg/4",{slate.600},access.darkest,#000000,Override
+Package,"/selectors/:root[data-workspace-theme=""warm""][data-sensory=""focus""] .theme-workspace/canvas",#F6F6F1,access.calmPage,#F5F6F6,Override
+Package,"/selectors/:root[data-workspace-theme=""warm""][data-sensory=""focus""] .theme-workspace/aivo/surface",#EEF0E8,access.calmTint,#EEF2F4,Override
+Package,"/selectors/:root[data-workspace-theme=""warm""][data-sensory=""focus""] .theme-workspace/aivo/surface-hover",#E6E9DF,access.calmTint,#EEF2F4,Override
+Package,/native/access/page,{access.page},access.page,#F9F8FE,Alias
+Package,/native/access/ink,{access.ink},access.ink,#28233F,Alias
+Package,/native/access/muted,{access.muted},access.muted,#5D5671,Alias
+Package,/native/access/accent,{access.accent},access.accent,#6331C8,Alias
+Package,/native/access/focus,{access.focus},access.focus,#1649AD,Alias
+Package,/native/access/line,{access.line},access.line,#E4E0EC,Alias
+Package,/native/access/tint,{access.tint},access.tint,#F5F3FF,Alias
+Package,/native/access/surface,{access.surface},access.surface,#FFFFFF,Alias
+Package,/native/access/cardRadius,20,radius.card,22,Alias
+Package,/native/access/fieldRadius,14,radius.input,14,Alias
+Package,/native/access/buttonRadius,16,radius.control,12,Alias
+Package,/native/access/adultTarget,48,control.target.primary,48,Alias
+Package,/native/access/learnerTarget,64,control.target.learner,64,Alias
+Package,/native/register/prek2/typePrompt,28,learner.prek2.type-prompt,28,Retain
+Package,/native/register/prek2/typeBody,20,size.earlyBody,20,Alias
+Package,/native/register/prek2/typeLabel,18,size.learnerLabel,18,Alias
+Package,/native/register/prek2/target,72,control.target.early,72,Alias
+Package,/native/register/prek2/gap,24,learner.prek2.gap,24,Retain
+Package,/native/register/prek2/pad,24,learner.prek2.pad,24,Retain
+Package,/native/register/prek2/coach,96,learner.prek2.coach,96,Retain
+Package,/native/register/prek2/motionBudget,full,motion.none,none,Alias
+Package,/native/register/prek2/celebrationCap,26,motion.offCount,0,Alias
+Package,/native/register/prek2/density,spacious,learner.prek2.density,spacious,Retain
+Package,/native/register/prek2/maxChoices,4,learner.prek2.max-choices,4,Retain
+Package,/native/register/g35/typePrompt,24,learner.g35.type-prompt,24,Retain
+Package,/native/register/g35/typeBody,18,size.learnerBody,18,Alias
+Package,/native/register/g35/typeLabel,16,size.learnerLabel,18,Alias
+Package,/native/register/g35/target,64,control.target.learner,64,Alias
+Package,/native/register/g35/gap,20,learner.g35.gap,20,Retain
+Package,/native/register/g35/pad,20,learner.g35.pad,20,Retain
+Package,/native/register/g35/coach,96,learner.g35.coach,96,Retain
+Package,/native/register/g35/motionBudget,full,motion.none,none,Alias
+Package,/native/register/g35/celebrationCap,26,motion.offCount,0,Alias
+Package,/native/register/g35/density,comfortable,learner.g35.density,comfortable,Retain
+Package,/native/register/g35/maxChoices,6,learner.g35.max-choices,6,Retain
+Package,/native/register/g68/typePrompt,20,learner.g68.type-prompt,20,Retain
+Package,/native/register/g68/typeBody,16,size.learnerBody,18,Alias
+Package,/native/register/g68/typeLabel,14,size.learnerLabel,18,Alias
+Package,/native/register/g68/target,48,control.target.learner,64,Alias
+Package,/native/register/g68/gap,16,learner.g68.gap,16,Retain
+Package,/native/register/g68/pad,16,learner.g68.pad,16,Retain
+Package,/native/register/g68/coach,96,learner.g68.coach,96,Retain
+Package,/native/register/g68/motionBudget,structured,motion.none,none,Alias
+Package,/native/register/g68/celebrationCap,26,motion.offCount,0,Alias
+Package,/native/register/g68/density,structured,learner.g68.density,structured,Retain
+Package,/native/register/g68/maxChoices,8,learner.g68.max-choices,8,Retain
+Package,/native/register/g912/typePrompt,18,learner.g912.type-prompt,18,Retain
+Package,/native/register/g912/typeBody,16,size.learnerBody,18,Alias
+Package,/native/register/g912/typeLabel,14,size.learnerLabel,18,Alias
+Package,/native/register/g912/target,44,control.target.learner,64,Alias
+Package,/native/register/g912/gap,12,learner.g912.gap,12,Retain
+Package,/native/register/g912/pad,16,learner.g912.pad,16,Retain
+Package,/native/register/g912/coach,58,learner.g912.coach,58,Retain
+Package,/native/register/g912/motionBudget,quiet,motion.none,none,Alias
+Package,/native/register/g912/celebrationCap,10,motion.offCount,0,Alias
+Package,/native/register/g912/density,compact,learner.g912.density,compact,Retain
+Package,/native/register/g912/maxChoices,10,learner.g912.max-choices,10,Retain
+Package,/native/workspace/canvas,{workspace.canvas},access.page,#F9F8FE,Alias
+Package,/native/workspace/panel,{workspace.panel},access.surface,#FFFFFF,Alias
+Package,/native/workspace/panelStrong,{workspace.panel-strong},access.soft,#F1F0F6,Alias
+Package,/native/workspace/border,{workspace.border},access.boundary,#817D94,Alias
+Package,/native/workspace/pillActive,{workspace.pill-active},access.ink,#28233F,Alias
+Package,/native/workspace/pillActiveFg,{workspace.pill-active-fg},access.surface,#FFFFFF,Alias
+Package,/native/workspace/pillHover,{slate.50},access.soft,#F1F0F6,Alias
+Package,/native/workspace/seriesPrimary,{workspace.series-primary},chart.series.1,#28233F,Alias
+Package,/native/workspace/seriesSecondary,{workspace.series-secondary},chart.series.2,#5D5671,Alias
+Package,/native/workspace/radiusPanel,28,radius.panel,22,Alias
+Package,/native/workspace/radiusCard,22,radius.card,22,Alias
+Package,/native/workspace/radiusRow,16,radius.row,12,Alias
+Package,/native/workspace/ink,#1C1733,access.ink,#28233F,Alias
+Package,/native/workspace/muted,#6B6384,access.muted,#5D5671,Alias
+Package,/native/workspace/primary,{aivo.primary},access.adultAction,#28233F,Alias
+Package,/native/workspace/actionBg,#203E36,access.adultAction,#28233F,Alias
+Package,/native/workspace/actionHover,#34594A,access.operator,#211E30,Alias
+Package,/native/workspace/actionFg,#FFFEFA,access.surface,#FFFFFF,Alias
+Package,/native/workspace/primaryDark,#3A2A6E,access.operator,#211E30,Alias
+Package,/native/workspace/primaryLight,{brand.500},access.soft,#F1F0F6,Alias
+Package,/native/workspace/card,{card},access.surface,#FFFFFF,Alias
+Package,/native/workspaceWarm/canvas,{workspace-warm.canvas},access.page,#F9F8FE,Retire
+Package,/native/workspaceWarm/panel,{workspace-warm.panel},access.surface,#FFFFFF,Retire
+Package,/native/workspaceWarm/panelStrong,{workspace-warm.panel-strong},access.soft,#F1F0F6,Retire
+Package,/native/workspaceWarm/border,{workspace-warm.border},access.boundary,#817D94,Retire
+Package,/native/workspaceWarm/pillActive,{workspace-warm.pill-active},access.ink,#28233F,Retire
+Package,/native/workspaceWarm/pillActiveFg,{workspace-warm.pill-active-fg},access.surface,#FFFFFF,Retire
+Package,/native/workspaceWarm/pillHover,{workspace-warm.pill-hover},access.soft,#F1F0F6,Retire
+Package,/native/workspaceWarm/seriesPrimary,{workspace-warm.series-primary},chart.series.1,#28233F,Retire
+Package,/native/workspaceWarm/seriesSecondary,{workspace-warm.series-secondary},chart.series.2,#5D5671,Retire
+Package,/native/workspaceWarm/radiusPanel,20,radius.panel,22,Retire
+Package,/native/workspaceWarm/radiusCard,16,radius.card,22,Retire
+Package,/native/workspaceWarm/radiusRow,10,radius.row,12,Retire
+Package,/native/workspaceWarm/ink,{workspace-warm.fg-1},access.ink,#28233F,Retire
+Package,/native/workspaceWarm/muted,{workspace-warm.fg-3},access.muted,#5D5671,Retire
+Package,/native/workspaceWarm/primary,{workspace-warm.primary},access.adultAction,#28233F,Retire
+Package,/native/workspaceWarm/primaryDark,{workspace-warm.primary-dark},access.operator,#211E30,Retire
+Package,/native/workspaceWarm/primaryLight,{workspace-warm.primary-light},access.soft,#F1F0F6,Retire
+Package,/native/workspaceWarm/card,{workspace-warm.card},access.surface,#FFFFFF,Retire
+Package,/native/journey/roleParentFg,{journey.role-parent-fg},access.ink,#28233F,Alias
+Package,/native/journey/roleParentBg,{journey.role-parent-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/roleParentBorder,{journey.role-parent-border},access.boundary,#817D94,Alias
+Package,/native/journey/roleParentAccent,{journey.role-parent-accent},access.ink,#28233F,Alias
+Package,/native/journey/roleTeacherFg,{journey.role-teacher-fg},access.ink,#28233F,Alias
+Package,/native/journey/roleTeacherBg,{journey.role-teacher-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/roleTeacherBorder,{journey.role-teacher-border},access.boundary,#817D94,Alias
+Package,/native/journey/roleTeacherAccent,{journey.role-teacher-accent},access.ink,#28233F,Alias
+Package,/native/journey/roleCaregiverFg,{journey.role-caregiver-fg},access.ink,#28233F,Alias
+Package,/native/journey/roleCaregiverBg,{journey.role-caregiver-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/roleCaregiverBorder,{journey.role-caregiver-border},access.boundary,#817D94,Alias
+Package,/native/journey/roleCaregiverAccent,{journey.role-caregiver-accent},access.ink,#28233F,Alias
+Package,/native/journey/roleTherapistFg,{journey.role-therapist-fg},access.ink,#28233F,Alias
+Package,/native/journey/roleTherapistBg,{journey.role-therapist-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/roleTherapistBorder,{journey.role-therapist-border},access.boundary,#817D94,Alias
+Package,/native/journey/roleTherapistAccent,{journey.role-therapist-accent},access.ink,#28233F,Alias
+Package,/native/journey/roleLearnerFg,{journey.role-learner-fg},access.ink,#28233F,Alias
+Package,/native/journey/roleLearnerBg,{journey.role-learner-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/roleLearnerBorder,{journey.role-learner-border},access.boundary,#817D94,Alias
+Package,/native/journey/roleLearnerAccent,{journey.role-learner-accent},access.ink,#28233F,Alias
+Package,/native/journey/roleSchoolFg,{journey.role-school-fg},access.ink,#28233F,Alias
+Package,/native/journey/roleSchoolBg,{journey.role-school-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/roleSchoolBorder,{journey.role-school-border},access.boundary,#817D94,Alias
+Package,/native/journey/roleSchoolAccent,{journey.role-school-accent},access.ink,#28233F,Alias
+Package,/native/journey/statusCompleteFg,{journey.status-complete-fg},access.success,#076748,Alias
+Package,/native/journey/statusCompleteBg,{journey.status-complete-bg},access.positiveFill,#ECFDF5,Alias
+Package,/native/journey/statusCompleteBorder,{journey.status-complete-border},access.boundary,#817D94,Alias
+Package,/native/journey/statusProgressFg,{journey.status-progress-fg},access.ink,#28233F,Alias
+Package,/native/journey/statusProgressBg,{journey.status-progress-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/statusProgressBorder,{journey.status-progress-border},access.boundary,#817D94,Alias
+Package,/native/journey/statusWaitingFg,{journey.status-waiting-fg},access.ink,#28233F,Alias
+Package,/native/journey/statusWaitingBg,{journey.status-waiting-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/statusWaitingBorder,{journey.status-waiting-border},access.boundary,#817D94,Alias
+Package,/native/journey/statusDecisionFg,{journey.status-decision-fg},access.warning,#92400E,Alias
+Package,/native/journey/statusDecisionBg,{journey.status-decision-bg},access.warningFill,#FFFBEB,Alias
+Package,/native/journey/statusDecisionBorder,{journey.status-decision-border},access.boundary,#817D94,Alias
+Package,/native/journey/statusRequiredFg,{journey.status-required-fg},access.surface,#FFFFFF,Alias
+Package,/native/journey/statusRequiredBg,{journey.status-required-bg},access.operator,#211E30,Alias
+Package,/native/journey/statusRequiredBorder,{journey.status-required-border},access.boundary,#817D94,Alias
+Package,/native/journey/statusOptionalFg,{journey.status-optional-fg},access.ink,#28233F,Alias
+Package,/native/journey/statusOptionalBg,{journey.status-optional-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/statusOptionalBorder,{journey.status-optional-border},access.boundary,#817D94,Alias
+Package,/native/journey/statusBlockedFg,{journey.status-blocked-fg},access.ink,#28233F,Alias
+Package,/native/journey/statusBlockedBg,{journey.status-blocked-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/statusBlockedBorder,{journey.status-blocked-border},access.boundary,#817D94,Alias
+Package,/native/journey/statusFailureFg,{journey.status-failure-fg},access.danger,#991B1B,Alias
+Package,/native/journey/statusFailureBg,{journey.status-failure-bg},access.dangerFill,#FEF2F2,Alias
+Package,/native/journey/statusFailureBorder,{journey.status-failure-border},access.boundary,#817D94,Alias
+Package,/native/journey/statusWaivedFg,{journey.status-waived-fg},access.ink,#28233F,Alias
+Package,/native/journey/statusWaivedBg,{journey.status-waived-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/statusWaivedBorder,{journey.status-waived-border},access.boundary,#817D94,Alias
+Package,/native/journey/statusExpiredFg,{journey.status-expired-fg},access.warning,#92400E,Alias
+Package,/native/journey/statusExpiredBg,{journey.status-expired-bg},access.warningFill,#FFFBEB,Alias
+Package,/native/journey/statusExpiredBorder,{journey.status-expired-border},access.boundary,#817D94,Alias
+Package,/native/journey/canvas,{journey.canvas},access.page,#F9F8FE,Alias
+Package,/native/journey/ink,{journey.ink},access.ink,#28233F,Alias
+Package,/native/journey/coachBg,{journey.coach-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/halo,{journey.halo},access.surface,#FFFFFF,Alias
+Package,/native/journey/effortFg,{journey.effort-fg},access.ink,#28233F,Alias
+Package,/native/journey/effortBg,{journey.effort-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/sourceBg,{journey.source-bg},access.soft,#F1F0F6,Alias
+Package,/native/journey/sourceOutline,{journey.source-outline},access.boundary,#817D94,Alias
+Package,/native/color/launchCanvas,#FBFAFE,access.page,#F9F8FE,Alias
+Package,/native/color/launchText,#211A34,access.ink,#28233F,Alias
+Package,/native/color/launchSecondaryActionText,#6530BA,access.ink,#28233F,Alias
+Package,/native/color/bg,{canvas-cool},access.page,#F9F8FE,Alias
+Package,/native/color/bgRadial,#EEE9FB,access.page,#F9F8FE,Alias
+Package,/native/color/ink,#1C1733,access.ink,#28233F,Alias
+Package,/native/color/white,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/native/color/ink2,#5B5470,access.muted,#5D5671,Alias
+Package,/native/color/muted,#6B6384,access.muted,#5D5671,Alias
+Package,/native/color/muted2,#5B5470,access.muted,#5D5671,Alias
+Package,/native/color/headerName,#3A352E,access.ink,#28233F,Alias
+Package,/native/color/card,{card},access.surface,#FFFFFF,Alias
+Package,/native/color/border,#ECE7F6,access.boundary,#817D94,Alias
+Package,/native/color/borderSoft,#E4DDF4,access.line,#E4E0EC,Alias
+Package,/native/color/divider,#F4F2FB,access.line,#E4E0EC,Alias
+Package,/native/color/primary,{aivo.primary},access.accent,#6331C8,Alias
+Package,/native/color/actionBg,{action.bg},access.accent,#6331C8,Alias
+Package,/native/color/actionHover,{action.hover},access.hover,#51239F,Alias
+Package,/native/color/actionFg,{action.fg},access.surface,#FFFFFF,Alias
+Package,/native/color/primaryLight,{brand.500},access.soft,#F1F0F6,Alias
+Package,/native/color/primaryDeep,{brand.700},access.hover,#51239F,Alias
+Package,/native/color/primaryDeeper,{brand.800},access.hover,#51239F,Alias
+Package,/native/color/primaryHighContrast,{brand.900},access.hover,#51239F,Alias
+Package,/native/color/brand50,{brand.50},access.soft,#F1F0F6,Alias
+Package,/native/color/brand100,{brand.100},access.soft,#F1F0F6,Alias
+Package,/native/color/brand200,{brand.200},access.soft,#F1F0F6,Alias
+Package,/native/color/brand300,{brand.300},access.soft,#F1F0F6,Alias
+Package,/native/color/primaryWash,{brand.wash},access.soft,#F1F0F6,Alias
+Package,/native/color/primaryWash2,#F4F1FB,access.soft,#F1F0F6,Alias
+Package,/native/color/assistantWash,#F5F3FF,access.soft,#F1F0F6,Alias
+Package,/native/color/assistantCard,#FDFCFF,access.surface,#FFFFFF,Alias
+Package,/native/color/teal,{role.teacher},access.ink,#28233F,Alias
+Package,/native/color/tealDot,{tutor.atlas},access.ink,#28233F,Alias
+Package,/native/color/tealWash,{role.teacher-wash},access.soft,#F1F0F6,Alias
+Package,/native/color/amber,{aivo.accent},access.ink,#28233F,Alias
+Package,/native/color/blue,#2563EB,access.ink,#28233F,Alias
+Package,/native/color/blueWash,#EAF4FE,access.soft,#F1F0F6,Alias
+Package,/native/color/pink,{tutor.echo},access.ink,#28233F,Alias
+Package,/native/color/green,{aivo.success},access.ink,#28233F,Alias
+Package,/native/color/slateBg,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/native/color/slateSurface,{slate.50},access.page,#F9F8FE,Alias
+Package,/native/color/slateInk,{slate.900},access.ink,#28233F,Alias
+Package,/native/color/slateInk2,{slate.700},access.muted,#5D5671,Alias
+Package,/native/color/slateMuted,{slate.500},access.muted,#5D5671,Alias
+Package,/native/color/slateMutedLight,{slate.400},access.muted,#5D5671,Alias
+Package,/native/color/slateBorder,{slate.200},access.boundary,#817D94,Alias
+Package,/native/color/slateBorderSoft,{slate.100},access.line,#E4E0EC,Alias
+Package,/native/color/badge,{aivo.error},access.ink,#28233F,Alias
+Package,/native/color/badgeInk,#FFFFFF,access.surface,#FFFFFF,Alias
+Package,/native/color/successWash,#ECFDF5,access.positiveFill,#ECFDF5,Alias
+Package,/native/color/successWashSoft,#F0FDF4,access.positiveFill,#ECFDF5,Alias
+Package,/native/color/successWashTint,#F1FBF6,access.positiveFill,#ECFDF5,Alias
+Package,/native/color/successWashCool,#EAF7EF,access.positiveFill,#ECFDF5,Alias
+Package,/native/color/successWashStrong,#DCFCE7,access.positiveFill,#ECFDF5,Alias
+Package,/native/color/successBorder,#C7F0DF,access.boundary,#817D94,Alias
+Package,/native/color/successBorderSoft,#BBF7D0,access.boundary,#817D94,Alias
+Package,/native/color/successBorderTint,#CDEBE4,access.boundary,#817D94,Alias
+Package,/native/color/successBorderStrong,#A7E5D5,access.boundary,#817D94,Alias
+Package,/native/color/successBorderMint,#A7F3D0,access.boundary,#817D94,Alias
+Package,/native/color/successAccent,#34D399,access.success,#076748,Alias
+Package,/native/color/successAccentBright,#22C55E,access.success,#076748,Alias
+Package,/native/color/successAccentTeal,#2DD4BF,access.success,#076748,Alias
+Package,/native/color/successInk,#059669,access.success,#076748,Alias
+Package,/native/color/successInkDeep,#047857,access.success,#076748,Alias
+Package,/native/color/successInkDeepest,#065F46,access.success,#076748,Alias
+Package,/native/color/successInkGreen,#15803D,access.success,#076748,Alias
+Package,/native/color/dangerWash,#FEF2F2,access.dangerFill,#FEF2F2,Alias
+Package,/native/color/dangerWashWarm,#FEECEB,access.dangerFill,#FEF2F2,Alias
+Package,/native/color/dangerWashStrong,#FEE2E2,access.dangerFill,#FEF2F2,Alias
+Package,/native/color/dangerWashRose,#FFE4E6,access.dangerFill,#FEF2F2,Alias
+Package,/native/color/dangerWashPink,#FDF2F8,access.dangerFill,#FEF2F2,Alias
+Package,/native/color/dangerBorder,#FECACA,access.boundary,#817D94,Alias
+Package,/native/color/dangerBorderStrong,#FCA5A5,access.boundary,#817D94,Alias
+Package,/native/color/dangerBorderSoft,#F6CDCD,access.boundary,#817D94,Alias
+Package,/native/color/dangerBorderWarm,#F7C9C6,access.boundary,#817D94,Alias
+Package,/native/color/dangerBorderPink,#FBCFE8,access.boundary,#817D94,Alias
+Package,/native/color/dangerAccent,#F87171,access.danger,#991B1B,Alias
+Package,/native/color/dangerAccentRose,#FB7185,access.danger,#991B1B,Alias
+Package,/native/color/dangerInk,#DC2626,access.danger,#991B1B,Alias
+Package,/native/color/dangerInkDeep,#B91C1C,access.danger,#991B1B,Alias
+Package,/native/color/dangerInkBrick,#B42318,access.danger,#991B1B,Alias
+Package,/native/color/dangerInkDeepest,#7F1D1D,access.danger,#991B1B,Alias
+Package,/native/color/dangerInkRose,#E11D48,access.danger,#991B1B,Alias
+Package,/native/color/dangerInkRoseDeep,#9F1239,access.danger,#991B1B,Alias
+Package,/native/color/dangerInkPink,#BE185D,access.danger,#991B1B,Alias
+Package,/native/color/dangerInkMagenta,#DB2777,access.danger,#991B1B,Alias
+Package,/native/color/warnWash,#FEF7E6,access.warningFill,#FFFBEB,Alias
+Package,/native/color/warnWashAmber,#FEF3C7,access.warningFill,#FFFBEB,Alias
+Package,/native/color/warnWashCream,#FFFBEB,access.warningFill,#FFFBEB,Alias
+Package,/native/color/warnWashPeach,#FFF7ED,access.warningFill,#FFFBEB,Alias
+Package,/native/color/warnWashSand,#F1ECE2,access.warningFill,#FFFBEB,Alias
+Package,/native/color/warnBorder,#FDE68A,access.boundary,#817D94,Alias
+Package,/native/color/warnBorderPeach,#FCD9A8,access.boundary,#817D94,Alias
+Package,/native/color/warnBorderSand,#F6E6BE,access.boundary,#817D94,Alias
+Package,/native/color/warnBorderTan,#F3E3C2,access.boundary,#817D94,Alias
+Package,/native/color/warnBorderGold,#F6E3B8,access.boundary,#817D94,Alias
+Package,/native/color/warnBorderGoldSoft,#F5E3B8,access.boundary,#817D94,Alias
+Package,/native/color/warnBorderStone,#E4D9C2,access.boundary,#817D94,Alias
+Package,/native/color/warnAccent,#FBBF24,access.warning,#92400E,Alias
+Package,/native/color/warnInk,#B45309,access.warning,#92400E,Alias
+Package,/native/color/warnInkStrong,#D97706,access.warning,#92400E,Alias
+Package,/native/color/warnInkBrown,#9A6A1F,access.warning,#92400E,Alias
+Package,/native/color/warnInkBronze,#8A6A1F,access.warning,#92400E,Alias
+Package,/native/color/warnInkOlive,#8A6A2C,access.success,#076748,Alias
+Package,/native/color/warnInkTaupe,#8A6D3B,access.warning,#92400E,Alias
+Package,/native/color/warnInkDeep,#92400E,access.warning,#92400E,Alias
+Package,/native/color/warnInkDeepest,#78350F,access.warning,#92400E,Alias
+Package,/native/color/infoWash,#EFF6FF,access.soft,#F1F0F6,Alias
+Package,/native/color/infoWashStrong,#DBEAFE,access.soft,#F1F0F6,Alias
+Package,/native/color/infoBorder,#CFE4FA,access.boundary,#817D94,Alias
+Package,/native/color/infoBorderSoft,#CBE4FB,access.boundary,#817D94,Alias
+Package,/native/color/infoAccent,#60A5FA,access.ink,#28233F,Alias
+Package,/native/color/infoAccentStrong,#3B82F6,access.ink,#28233F,Alias
+Package,/native/color/infoAccentSky,#0EA5E9,access.ink,#28233F,Alias
+Package,/native/color/infoInk,#1D4ED8,access.ink,#28233F,Alias
+Package,/native/color/infoInkDeep,#1E40AF,access.ink,#28233F,Alias
+Package,/native/color/infoInkOcean,#0369A1,access.ink,#28233F,Alias
+Package,/native/color/infoInkSky,#075985,access.ink,#28233F,Alias
+Package,/native/color/infoWashSky,#E0F2FE,access.soft,#F1F0F6,Alias
+Package,/native/color/warnInkOrange,#C2410C,access.warning,#92400E,Alias
+Package,/native/color/primaryWash3,#F1EEFA,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryWash4,#FAF8FE,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryWash5,#F6F1FE,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryWash6,#F1ECFD,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryWash7,#EDE7FB,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryWash8,#EFEAFA,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryWash9,#FAF5FF,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryWashDeep,#EDE9FE,access.soft,#F1F0F6,Alias
+Package,/native/color/primarySurfaceAlt,#EDE9F8,access.soft,#F1F0F6,Alias
+Package,/native/color/primarySurfaceMuted,#EDEAF7,access.muted,#5D5671,Alias
+Package,/native/color/primaryBorderSoft,#E0DAEE,access.boundary,#817D94,Alias
+Package,/native/color/primaryBorderMuted,#E6DFF6,access.boundary,#817D94,Alias
+Package,/native/color/primaryBorderTint,#E2DCF0,access.boundary,#817D94,Alias
+Package,/native/color/primaryBorderStrong,#D8D0EA,access.boundary,#817D94,Alias
+Package,/native/color/primaryBorderVivid,#D8CEF3,access.boundary,#817D94,Alias
+Package,/native/color/primaryBorderLight,#DDD6FE,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryTintSoft,#C4B5FD,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryTint,#A78BFA,access.soft,#F1F0F6,Alias
+Package,/native/color/primaryOnDark,#C9C2DC,access.darkAction,#C4A5FF,Alias
+Package,/native/color/primaryDark,#3A2A6E,access.hover,#51239F,Alias
+Package,/native/color/primaryDarker,#241848,access.hover,#51239F,Alias
+Package,/native/color/primaryDarkest,#1A1133,access.hover,#51239F,Alias
+Package,/native/color/canvasNight,#0B1026,access.operator,#211E30,Alias
+Package,/native/color/slateBorderStrong,#CBD5E1,access.boundary,#817D94,Alias
+Package,/native/color/slateLine,#E5E7EB,access.boundary,#817D94,Alias
+Package,/native/color/slateLineSoft,#EEF1F5,access.line,#E4E0EC,Alias
+Package,/native/color/strokeSoft,#D9DEE8,access.boundary,#817D94,Alias
+Package,/native/color/strokeMuted,#B7BFD0,access.boundary,#817D94,Alias
+Package,/native/color/strokeStrong,#A8B0C0,access.boundary,#817D94,Alias
+Package,/native/color/inkCoolMuted,#8A93A6,access.muted,#5D5671,Alias
+Package,/native/color/inkWarmMuted,#756E62,access.muted,#5D5671,Alias
+Package,/native/color/slateInkDeep,#1E293B,access.ink,#28233F,Alias
+Package,/native/color/slateInkMid,#475569,access.ink,#28233F,Alias
+Package,/native/color/inkNeutral,#111827,access.ink,#28233F,Alias
+Package,/native/color/scanHighlight,#FFB700,access.soft,#F1F0F6,Alias
+Package,/native/color/indigo,#6366F1,access.ink,#28233F,Alias
+Package,/native/color/indigoLight,#818CF8,access.soft,#F1F0F6,Alias
+Package,/native/color/indigoMid,#4F46E5,access.ink,#28233F,Alias
+Package,/native/color/indigoWash,#EEF0FE,access.soft,#F1F0F6,Alias
+Package,/native/color/indigoBorder,#C7D2FE,access.boundary,#817D94,Alias
+Package,/native/color/indigoDeep,#4338CA,access.ink,#28233F,Alias
+Package,/native/color/indigoDeeper,#3730A3,access.ink,#28233F,Alias
+Package,/native/color/indigoDarkest,#312E81,access.ink,#28233F,Alias
+Package,/native/color/indigoNight,#1E1B4B,access.operator,#211E30,Alias
+Package,/native/color/cyan,#0891B2,access.ink,#28233F,Alias
+Package,/native/color/cyanLight,#22D3EE,access.soft,#F1F0F6,Alias
+Package,/native/color/cyanBright,#67E8F9,access.ink,#28233F,Alias
+Package,/native/color/cyanDeep,#0E7490,access.ink,#28233F,Alias
+Package,/native/color/cyanDeeper,#155E75,access.ink,#28233F,Alias
+Package,/native/color/cyanNight,#083344,access.operator,#211E30,Alias
+Package,/native/color/cyanAccent,#06B6D4,access.ink,#28233F,Alias
+Package,/native/color/warmPage,#FAF7F4,access.page,#F9F8FE,Alias
+Package,/native/color/warmInk,#1F1B16,access.ink,#28233F,Alias
+Package,/native/color/warmInkSoft,#6B6459,access.muted,#5D5671,Alias
+Package,/native/color/warmInkFaint,#6F685C,access.muted,#5D5671,Alias
+Package,/native/color/warmCardBorder,#EFE8DF,access.line,#E4E0EC,Alias
+Package,/native/color/warmControlBorder,#E4DCD2,access.boundary,#817D94,Alias
+Package,/native/color/warmDivider,#EDE7DF,access.line,#E4E0EC,Alias
+Package,/native/color/warmSoftBg,#FAF7F2,access.soft,#F1F0F6,Alias
+Package,/native/color/warmSoftBorder,#F0E9DF,access.line,#E4E0EC,Alias
+Package,/native/color/warmJourneyBg,#F6F1EA,access.soft,#F1F0F6,Alias
+Package,/native/color/warmJourneyBorder,#EDE4D8,access.boundary,#817D94,Alias
+Package,/native/color/warmStageIdle,#E7DFD4,access.boundary,#817D94,Alias
+Package,/native/color/warmDashedIdle,#DDD2C4,access.boundary,#817D94,Alias
+Package,/native/color/toastNavy,#1A1A2E,access.operator,#211E30,Alias
+Package,/native/color/calmFg,#0E7490,access.calmAction,#3E4E65,Alias
+Package,/native/color/calmBg,#EBF7F8,access.calmTint,#EEF2F4,Alias
+Package,/native/color/calmBorder,#BFE3E8,access.boundary,#817D94,Alias
+Package,/native/color/calmBgCyan,#ECFEFF,access.calmTint,#EEF2F4,Alias
+Package,/native/color/calmBorderCyan,#A5F3FC,access.boundary,#817D94,Alias
+Package,/native/color/infoBorderBright,#BAE6FD,access.boundary,#817D94,Alias
+Package,/native/color/infoWashSkyLight,#F0F9FF,access.soft,#F1F0F6,Alias
+Package,/native/color/successAccentMint,#6EE7B7,access.success,#076748,Alias
+Package,/native/color/warnBorderBright,#FCD34D,access.boundary,#817D94,Alias
+Package,/native/color/dangerWashRoseLight,#FFF1F2,access.dangerFill,#FEF2F2,Alias
+Package,/native/color/sessionSavedFg,#047857,access.success,#076748,Alias
+Package,/native/color/sessionSavedBg,#ECFDF5,access.positiveFill,#ECFDF5,Alias
+Package,/native/color/sessionSavedBorder,#A7F3D0,access.boundary,#817D94,Alias
+Package,/native/color/sessionSavingFg,#8A5A00,access.warning,#92400E,Alias
+Package,/native/color/sessionSavingBg,#FFFBEB,access.warningFill,#FFFBEB,Alias
+Package,/native/color/sessionSavingBorder,#FDE68A,access.boundary,#817D94,Alias
+Package,/native/color/sessionOfflineFg,#8A5A00,access.warning,#92400E,Alias
+Package,/native/color/sessionOfflineBg,#FFF7E6,access.warningFill,#FFFBEB,Alias
+Package,/native/color/sessionOfflineBorder,#F4D9A6,access.boundary,#817D94,Alias
+Package,/native/color/sessionReconnectingFg,#0E7490,access.ink,#28233F,Alias
+Package,/native/color/sessionReconnectingBg,#ECFEFF,access.soft,#F1F0F6,Alias
+Package,/native/color/sessionReconnectingBorder,#A5F3FC,access.boundary,#817D94,Alias
+Package,/native/color/sessionResumedFg,#5B21B6,access.ink,#28233F,Alias
+Package,/native/color/sessionResumedBg,#F5F3FF,access.soft,#F1F0F6,Alias
+Package,/native/color/sessionResumedBorder,#DDD6FE,access.boundary,#817D94,Alias
+Package,/native/color/sessionCompleteFg,#5B21B6,access.success,#076748,Alias
+Package,/native/color/sessionCompleteBg,#F5F3FF,access.positiveFill,#ECFDF5,Alias
+Package,/native/color/sessionCompleteBorder,#DDD6FE,access.boundary,#817D94,Alias
+Package,/native/color/learnerFloorBg,{learner-floor.bg},access.positiveFill,#ECFDF5,Alias
+Package,/native/color/learnerFloorBorder,{learner-floor.border},access.boundary,#817D94,Alias
+Package,/native/color/learnerFloorFg,{learner-floor.fg},access.success,#076748,Alias
+Package,/native/color/evidenceInputBorder,#8A9698,access.boundary,#817D94,Alias
+Package,/native/color/evidenceInputInk,#1B292B,access.ink,#28233F,Alias
+Package,/native/color/evidenceActionDisabledBg,#E7EDED,access.soft,#F1F0F6,Alias
+Package,/native/color/evidenceActionBg,#E1F4F1,access.soft,#F1F0F6,Alias
+Package,/native/color/evidenceFieldBorder,#D4DDDD,access.boundary,#817D94,Alias
+Package,/native/color/modalBackdrop,#00000066,access.scrim,#211E3070,Alias
+Package,/native/color/focusScopeBg,{focus-scope.bg},access.soft,#F1F0F6,Alias
+Package,/native/color/focusScopeBorder,{focus-scope.border},access.boundary,#817D94,Alias
+Package,/native/color/focusScopeFg,{focus-scope.fg},access.ink,#28233F,Alias
+Package,/native/color/stateDegradedBg,{state.degraded-bg},access.warningFill,#FFFBEB,Alias
+Package,/native/color/stateDegradedFg,{state.degraded-fg},access.warning,#92400E,Alias
+Package,/native/color/stateRecoveryBg,{state.recovery-bg},access.dangerFill,#FEF2F2,Alias
+Package,/native/color/stateRecoveryFg,{state.recovery-fg},access.danger,#991B1B,Alias
+Package,/native/color/lowstimPage,{lowstim.page},access.calmPage,#F5F6F6,Alias
+Package,/native/color/onDarkText,#FFFFFFD9,access.darkText,#EDF8FA,Alias
+Package,/native/color/onDarkTextSoft,#FFFFFFA6,access.darkText,#EDF8FA,Alias
+Package,/native/color/onDarkTextFaint,#FFFFFF73,access.darkText,#EDF8FA,Alias
+Package,/native/color/onDarkWash,#FFFFFF1F,access.darkCard,#192A33,Alias
+Package,/native/color/onDarkBorder,#FFFFFF2E,access.darkEdge,#B7D0D8,Alias
+Package,/native/colorWarm/bg,{workspace-warm.canvas},access.page,#F9F8FE,Retire
+Package,/native/colorWarm/bgRadial,{family-editorial.paper},access.page,#F9F8FE,Retire
+Package,/native/colorWarm/ink,{workspace-warm.fg-1},access.ink,#28233F,Retire
+Package,/native/colorWarm/ink2,{workspace-warm.fg-2},access.muted,#5D5671,Retire
+Package,/native/colorWarm/white,#FFFFFF,access.surface,#FFFFFF,Retire
+Package,/native/colorWarm/muted,{workspace-warm.fg-3},access.muted,#5D5671,Retire
+Package,/native/colorWarm/muted2,{workspace-warm.fg-3},access.muted,#5D5671,Retire
+Package,/native/colorWarm/headerName,{workspace-warm.fg-1},access.ink,#28233F,Retire
+Package,/native/colorWarm/card,{family-editorial.white},access.surface,#FFFFFF,Retire
+Package,/native/colorWarm/border,{workspace-warm.border},access.boundary,#817D94,Retire
+Package,/native/colorWarm/borderSoft,{family-editorial.line},access.line,#E4E0EC,Retire
+Package,/native/colorWarm/divider,{family-editorial.line},access.line,#E4E0EC,Retire
+Package,/native/colorWarm/primary,{workspace-warm.primary},access.accent,#6331C8,Retire
+Package,/native/colorWarm/actionBg,{family-editorial.violet},access.accent,#6331C8,Retire
+Package,/native/colorWarm/actionHover,{family-editorial.deep},access.hover,#51239F,Retire
+Package,/native/colorWarm/actionFg,{family-editorial.white},access.surface,#FFFFFF,Retire
+Package,/native/colorWarm/primaryLight,{workspace-warm.primary-light},access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryDeep,{workspace-warm.primary-dark},access.hover,#51239F,Retire
+Package,/native/colorWarm/primaryDeeper,#522C8E,access.hover,#51239F,Retire
+Package,/native/colorWarm/primaryHighContrast,#3F2270,access.hover,#51239F,Retire
+Package,/native/colorWarm/brand50,#F7F3FC,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/brand100,#EFE8F8,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/brand200,#DED1F1,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/brand300,#BFA8E6,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryWash,{family-editorial.lavender},access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryWash2,#F7F9F3,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/assistantWash,{family-editorial.lavender},access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/assistantCard,{family-editorial.white},access.surface,#FFFFFF,Retire
+Package,/native/colorWarm/slateBg,{family-editorial.paper},access.surface,#FFFFFF,Retire
+Package,/native/colorWarm/slateSurface,#FAFBF7,access.page,#F9F8FE,Retire
+Package,/native/colorWarm/slateInk,{family-editorial.ink},access.ink,#28233F,Retire
+Package,/native/colorWarm/slateInk2,#3D554C,access.muted,#5D5671,Retire
+Package,/native/colorWarm/slateMuted,{family-editorial.muted},access.muted,#5D5671,Retire
+Package,/native/colorWarm/slateMutedLight,#4A5850,access.muted,#5D5671,Retire
+Package,/native/colorWarm/slateBorder,{family-editorial.line},access.boundary,#817D94,Retire
+Package,/native/colorWarm/slateBorderSoft,{family-editorial.line},access.line,#E4E0EC,Retire
+Package,/native/colorWarm/primaryWash3,#F0EAF8,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryWash4,#F7F9F3,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryWash5,#F1F4EC,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryWash6,#F0EAF8,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryWash7,#F7F9F3,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryWash8,#F1F4EC,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryWash9,#FAFBF7,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryWashDeep,#F0EAF8,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primarySurfaceAlt,#F1F4EC,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primarySurfaceMuted,#FAFBF7,access.muted,#5D5671,Retire
+Package,/native/colorWarm/primaryBorderSoft,#DEE3D9,access.boundary,#817D94,Retire
+Package,/native/colorWarm/primaryBorderMuted,#E7EDDF,access.boundary,#817D94,Retire
+Package,/native/colorWarm/primaryBorderTint,#DEE3D9,access.boundary,#817D94,Retire
+Package,/native/colorWarm/primaryBorderStrong,#C5CDC0,access.boundary,#817D94,Retire
+Package,/native/colorWarm/primaryBorderVivid,#C5CDC0,access.boundary,#817D94,Retire
+Package,/native/colorWarm/primaryBorderLight,#E7EDDF,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryTintSoft,#9B78D6,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryTint,#9B78D6,access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/primaryOnDark,#F0EAF8,access.darkAction,#C4A5FF,Retire
+Package,/native/colorWarm/primaryDark,#6336AA,access.hover,#51239F,Retire
+Package,/native/colorWarm/primaryDarker,#522C8E,access.hover,#51239F,Retire
+Package,/native/colorWarm/primaryDarkest,#3F2270,access.hover,#51239F,Retire
+Package,/native/colorWarm/canvasNight,#203E36,access.operator,#211E30,Retire
+Package,/native/colorWarm/slateBorderStrong,#C5CDC0,access.boundary,#817D94,Retire
+Package,/native/colorWarm/slateLine,#C5CDC0,access.boundary,#817D94,Retire
+Package,/native/colorWarm/slateLineSoft,#DEE3D9,access.line,#E4E0EC,Retire
+Package,/native/colorWarm/strokeSoft,#DEE3D9,access.boundary,#817D94,Retire
+Package,/native/colorWarm/strokeMuted,#8F9C93,access.boundary,#817D94,Retire
+Package,/native/colorWarm/strokeStrong,#56645C,access.boundary,#817D94,Retire
+Package,/native/colorWarm/inkCoolMuted,#56645C,access.muted,#5D5671,Retire
+Package,/native/colorWarm/inkWarmMuted,#56645C,access.muted,#5D5671,Retire
+Package,/native/colorWarm/slateInkDeep,#203E36,access.ink,#28233F,Retire
+Package,/native/colorWarm/slateInkMid,#4A5850,access.ink,#28233F,Retire
+Package,/native/colorWarm/inkNeutral,{family-editorial.ink},access.ink,#28233F,Retire
+Package,/native/colorWarm/warmPage,{workspace-warm.canvas},access.page,#F9F8FE,Retire
+Package,/native/colorWarm/warmInk,{workspace-warm.fg-1},access.ink,#28233F,Retire
+Package,/native/colorWarm/warmInkSoft,{workspace-warm.fg-2},access.muted,#5D5671,Retire
+Package,/native/colorWarm/warmInkFaint,{workspace-warm.fg-3},access.muted,#5D5671,Retire
+Package,/native/colorWarm/warmCardBorder,{workspace-warm.border},access.line,#E4E0EC,Retire
+Package,/native/colorWarm/warmControlBorder,#E7EDDF,access.boundary,#817D94,Retire
+Package,/native/colorWarm/warmDivider,{family-editorial.line},access.line,#E4E0EC,Retire
+Package,/native/colorWarm/warmSoftBg,{family-editorial.sage},access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/warmSoftBorder,#E7EDDF,access.line,#E4E0EC,Retire
+Package,/native/colorWarm/warmJourneyBg,{family-editorial.sage},access.soft,#F1F0F6,Retire
+Package,/native/colorWarm/warmJourneyBorder,{family-editorial.line},access.boundary,#817D94,Retire
+Package,/native/colorWarm/warmStageIdle,#C5CDC0,access.boundary,#817D94,Retire
+Package,/native/colorWarm/warmDashedIdle,#8F9C93,access.boundary,#817D94,Retire
+Package,/native/colorWarm/toastNavy,#203E36,access.operator,#211E30,Retire
+Package,/native/gradient/brand/0,{brand.500},access.mark,#7C3AED,Retire
+Package,/native/gradient/brand/1,{brand.600},access.mark,#7C3AED,Retire
+Package,/native/gradient/cta/0,{brand.600},access.accent,#6331C8,Retire
+Package,/native/gradient/cta/1,{brand.700},access.accent,#6331C8,Retire
+Package,/native/gradient/hero/0,#EEE9FB,access.page,#F9F8FE,Retire
+Package,/native/gradient/hero/1,{brand.wash},access.page,#F9F8FE,Retire
+Package,/native/gradient/homework/0,{role.teacher-wash},access.page,#F9F8FE,Retire
+Package,/native/gradient/homework/1,#EAF4FE,access.page,#F9F8FE,Retire
+Package,/native/gradient/journey/0,#EAF7EF,access.page,#F9F8FE,Retire
+Package,/native/gradient/journey/1,#E9F1FB,access.page,#F9F8FE,Retire
+Package,/native/gradientWarm/brand/0,{family-editorial.violet},access.mark,#7C3AED,Retire
+Package,/native/gradientWarm/brand/1,{family-editorial.violet},access.mark,#7C3AED,Retire
+Package,/native/gradientWarm/cta/0,{family-editorial.violet},access.accent,#6331C8,Retire
+Package,/native/gradientWarm/cta/1,{family-editorial.violet},access.accent,#6331C8,Retire
+Package,/native/gradientWarm/hero/0,{family-editorial.paper},access.page,#F9F8FE,Retire
+Package,/native/gradientWarm/hero/1,{family-editorial.lavender},access.page,#F9F8FE,Retire
+Package,/native/font/heading,Fredoka_700Bold,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/font/headingMd,Fredoka_600SemiBold,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/font/body,Quicksand_600SemiBold,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/font/bodyBold,Quicksand_700Bold,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/font/bodyMd,Quicksand_500Medium,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/font/adult,Nunito_600SemiBold,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/font/adultBold,Nunito_700Bold,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/font/adultExtraBold,Nunito_800ExtraBold,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/font/adultMd,Nunito_500Medium,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/font/adultRegular,Nunito_400Regular,font.latin,"Inter, system-ui, sans-serif",Alias
+Package,/native/fontWarm/heading,AivoHeading,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/fontWarm/headingMd,AivoHeading,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/fontWarm/body,AivoBody,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/fontWarm/bodyBold,AivoButton,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/fontWarm/bodyMd,AivoBody,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/fontWarm/adult,AivoBody,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/fontWarm/adultBold,AivoButton,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/fontWarm/adultExtraBold,AivoEyebrow,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/fontWarm/adultMd,AivoLabel,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/fontWarm/adultRegular,AivoBody,font.latin,"Inter, system-ui, sans-serif",Retire
+Package,/native/radius/sm,8,radius.small,8,Alias
+Package,/native/radius/md,12,radius.small,8,Alias
+Package,/native/radius/lg,16,radius.control,12,Alias
+Package,/native/radius/xl,18,radius.input,14,Alias
+Package,/native/radius/tile,18,radius.control,12,Alias
+Package,/native/radius/banner,20,radius.panel,22,Alias
+Package,/native/radius/xxl,22,radius.panel,22,Alias
+Package,/native/radius/card,24,radius.card,22,Alias
+Package,/native/radius/action,9999,radius.control,12,Alias
+Package,/native/radius/chip,9999,radius.chip,12,Alias
+Package,/native/radius/panel,28,radius.panel,22,Alias
+Package,/native/radius/row,16,radius.row,12,Alias
+Package,/native/radius/pill,9999,radius.full,9999,Alias
+Package,/native/radiusWarm/action,99,radius.control,12,Retire
+Package,/native/radiusWarm/chip,12,radius.chip,12,Retire
+Package,/native/radiusWarm/card,16,radius.card,22,Retire
+Package,/native/radiusWarm/panel,20,radius.panel,22,Retire
+Package,/native/radiusWarm/row,10,radius.row,12,Retire
+Package,/native/space/xs,6,space.px8,8,Alias
+Package,/native/space/sm,10,space.px12,12,Alias
+Package,/native/space/md,14,space.px16,16,Alias
+Package,/native/space/lg,18,space.px20,20,Alias
+Package,/native/space/xl,24,space.px24,24,Alias
+Package,/native/space/xxl,32,space.px32,32,Alias
+Package,/native/type/navLabelMin,11,size.adultLabel,14,Alias
+Package,/native/type/navLabelLearnerMin,13,size.learnerLabel,18,Alias
+Package,/native/type/bodyMinAdult,14,size.adultBody,16,Alias
+Package,/native/type/bodyMinLearner,16,size.learnerBody,18,Alias
+Package,/native/target/min,48,control.target.native,48,Alias
+Package,/native/target/tab,48,control.target.native,48,Alias
+Package,/native/target/tabLearner,56,control.target.learner,64,Alias
+Package,/native/target/simple,96,control.target.simple,96,Alias
+Package,/native/elevation/shadowColor,#3C286E,access.operator,#211E30,Alias
+Package,/native/elevation/shadowOpacity,0.07,elevation.opacity,0.06,Alias
+Package,/native/elevation/purpleShadowColor,{aivo.primary},access.operator,#211E30,Retire
+Package,/native/elevation/purpleShadowOpacity,0.3,elevation.none,0,Retire
+Package,/native/roleBadge/learner/bg,{role.learner-wash},access.soft,#F1F0F6,Alias
+Package,/native/roleBadge/learner/color,{role.learner},access.ink,#28233F,Alias
+Package,/native/roleBadge/parent/bg,{role.parent-wash},access.soft,#F1F0F6,Alias
+Package,/native/roleBadge/parent/color,{role.parent},access.ink,#28233F,Alias
+Package,/native/roleBadge/teacher/bg,{role.teacher-wash},access.soft,#F1F0F6,Alias
+Package,/native/roleBadge/teacher/color,{role.teacher},access.ink,#28233F,Alias
+Package,/native/roleBadge/caregiver/bg,{role.caregiver-wash},access.soft,#F1F0F6,Alias
+Package,/native/roleBadge/caregiver/color,{role.caregiver},access.ink,#28233F,Alias
+Package,/native/roleBadge/therapist/bg,{role.therapist-wash},access.soft,#F1F0F6,Alias
+Package,/native/roleBadge/therapist/color,{role.therapist},access.ink,#28233F,Alias
+Package,/native/roleBadge/platform_admin/bg,{role.parent-wash},access.soft,#F1F0F6,Alias
+Package,/native/roleBadge/platform_admin/color,{role.parent},access.ink,#28233F,Alias
+Package,/native/roleBadge/district_admin/bg,{role.parent-wash},access.soft,#F1F0F6,Alias
+Package,/native/roleBadge/district_admin/color,{role.parent},access.ink,#28233F,Alias
+Package,/native/roleBadge/school_admin/bg,{role.parent-wash},access.soft,#F1F0F6,Alias
+Package,/native/roleBadge/school_admin/color,{role.parent},access.ink,#28233F,Alias
+Package,/native/roleBadge/sped_lead/bg,{role.parent-wash},access.soft,#F1F0F6,Alias
+Package,/native/roleBadge/sped_lead/color,{role.parent},access.ink,#28233F,Alias
+Package,/native/roleAvatarBg/learner,{role.learner-avatar-bg},access.operator,#211E30,Alias
+Package,/native/roleAvatarBg/parent,{aivo.success},access.operator,#211E30,Alias
+Package,/native/roleAvatarBg/teacher,{role.teacher},access.operator,#211E30,Alias
+Package,/native/roleAvatarBg/caregiver,{role.caregiver-accent},access.operator,#211E30,Alias
+Package,/native/roleAvatarBg/therapist,{role.therapist},access.operator,#211E30,Alias
+Package,/native/tag/New/color,{status.ok-fg},access.ink,#28233F,Alias
+Package,/native/tag/New/bg,{status.ok-bg},access.soft,#F1F0F6,Alias
+Package,/native/tag/Live/color,{status.ok-fg},access.success,#076748,Alias
+Package,/native/tag/Live/bg,{status.ok-bg},access.positiveFill,#ECFDF5,Alias
+Package,/native/tag/On track/color,{status.ok-fg},access.success,#076748,Alias
+Package,/native/tag/On track/bg,{status.ok-bg},access.positiveFill,#ECFDF5,Alias
+Package,/native/tag/Signed/color,{status.ok-fg},access.success,#076748,Alias
+Package,/native/tag/Signed/bg,{status.ok-bg},access.positiveFill,#ECFDF5,Alias
+Package,/native/tag/Aligned/color,{status.ok-fg},access.success,#076748,Alias
+Package,/native/tag/Aligned/bg,{status.ok-bg},access.positiveFill,#ECFDF5,Alias
+Package,/native/tag/Review/color,{status.warn-fg-strong},access.warning,#92400E,Alias
+Package,/native/tag/Review/bg,{status.warn-bg},access.warningFill,#FFFBEB,Alias
+Package,/native/tag/Draft/color,{status.warn-fg},access.warning,#92400E,Alias
+Package,/native/tag/Draft/bg,{status.warn-bg},access.warningFill,#FFFBEB,Alias
+Package,/native/tag/Pending/color,{status.warn-fg},access.warning,#92400E,Alias
+Package,/native/tag/Pending/bg,{status.warn-bg},access.warningFill,#FFFBEB,Alias
+Package,/native/tag/To do/color,{status.warn-fg},access.warning,#92400E,Alias
+Package,/native/tag/To do/bg,{status.warn-bg},access.warningFill,#FFFBEB,Alias
+Package,/native/tag/Watch/color,{status.watch-fg},access.danger,#991B1B,Alias
+Package,/native/tag/Watch/bg,{status.watch-bg},access.dangerFill,#FEF2F2,Alias
+Package,/native/tag/IEP/color,{status.info-fg},access.ink,#28233F,Alias
+Package,/native/tag/IEP/bg,{status.info-bg},access.soft,#F1F0F6,Alias
+Package,/native/tag/PDF/color,{status.info-fg},access.ink,#28233F,Alias
+Package,/native/tag/PDF/bg,{status.info-bg},access.soft,#F1F0F6,Alias
+Package,/native/tag/Therapy/color,{status.therapy-fg},access.ink,#28233F,Alias
+Package,/native/tag/Therapy/bg,{status.therapy-bg},access.soft,#F1F0F6,Alias
+Package,/native/tag/Locked/color,{status.locked-fg},access.ink,#28233F,Alias
+Package,/native/tag/Locked/bg,{status.locked-bg},access.soft,#F1F0F6,Alias
+Package,/native/tagFallback/color,{aivo.primary},access.ink,#28233F,Alias
+Package,/native/tagFallback/bg,{brand.wash},access.soft,#F1F0F6,Alias
+Package,/native/iconTint/0,{brand.wash},access.soft,#F1F0F6,Alias
+Package,/native/iconTint/1,#EFF6FF,access.soft,#F1F0F6,Alias
+Package,/native/iconTint/2,{role.teacher-wash},access.soft,#F1F0F6,Alias
+Package,/native/iconTint/3,{status.warn-bg},access.soft,#F1F0F6,Alias
+Package,/native/iconTint/4,#ECFDF5,access.soft,#F1F0F6,Alias
+Package,/native/iconTint/5,{role.therapist-wash},access.soft,#F1F0F6,Alias
+Package,/native/avatarBg/0,{role.teacher},access.operator,#211E30,Alias
+Package,/native/avatarBg/1,{aivo.primary},access.operator,#211E30,Alias
+Package,/native/avatarBg/2,{tutor.lingua},access.operator,#211E30,Alias
+Package,/native/avatarBg/3,{status.warn-fg-strong},access.operator,#211E30,Alias
+Package,/native/avatarBg/4,{role.therapist},access.operator,#211E30,Alias
+Package,/native/avatarBg/5,{aivo.success},access.operator,#211E30,Alias
+Package,/native/kpi/0,{dataviz.1},chart.series.1,#28233F,Alias
+Package,/native/kpi/1,{dataviz.2},chart.series.2,#5D5671,Alias
+Package,/native/kpi/2,{dataviz.3},chart.series.3,#817D94,Alias
+Package,/native/kpi/3,{dataviz.4},chart.series.4,#211E30,Alias
+Package,/native/tutorColor/nova,{tutor.nova},tutor.nova.action,#6331C8,Alias
+Package,/native/tutorColor/sage,{tutor.sage},tutor.sage.action,#076748,Alias
+Package,/native/tutorColor/spark,{tutor.spark},tutor.spark.action,#835010,Alias
+Package,/native/tutorColor/chrono,{tutor.chrono},tutor.chrono.action,#4338CA,Alias
+Package,/native/tutorColor/pixel,{tutor.pixel},tutor.pixel.action,#0E6478,Alias
+Package,/native/tutorColor/echo,{tutor.echo},tutor.echo.action,#A41B61,Alias
+Package,/native/tutorColor/harmony,{tutor.harmony},tutor.harmony.action,#6936BA,Alias
+Package,/native/tutorColor/atlas,{tutor.atlas},tutor.atlas.action,#0F716B,Alias
+Package,/native/tutorColor/cadence,{tutor.cadence},tutor.cadence.action,#93219D,Alias
+Package,/native/tutorColor/vigor,{tutor.vigor},tutor.vigor.action,#166534,Alias
+Package,/native/tutorColor/lingua,{tutor.lingua},tutor.lingua.action,#075985,Alias
+Package,/native/tutorColor/forge,{tutor.forge},tutor.forge.action,#9F2929,Alias
+Package,/native/tutorColor/compass,{tutor.compass},tutor.compass.action,#9A4010,Alias
+Package,/native/tutorColor/muse,{tutor.muse},tutor.muse.action,#7734AD,Alias
+Package,/native/illustration/fuchsia300,#F0ABFC,art.scene.fuchsia-300,#F0ABFC,Content
+Package,/native/illustration/fuchsia500,#D946EF,art.scene.fuchsia-500,#D946EF,Content
+Package,/native/illustration/fuchsia600,#C026D3,art.scene.fuchsia-600,#C026D3,Content
+Package,/native/illustration/indigo100,#E0E7FF,art.scene.indigo-100,#E0E7FF,Content
+Package,/native/illustration/pink100,#FCE7F3,art.scene.pink-100,#FCE7F3,Content
+Package,/native/illustration/pink400,#F472B6,art.scene.pink-400,#F472B6,Content
+Package,/native/illustration/purple400,#C084FC,art.scene.purple-400,#C084FC,Content
+Package,/native/illustration/purple500,#A855F7,art.scene.purple-500,#A855F7,Content
+Package,/native/illustration/purple600,#9333EA,art.scene.purple-600,#9333EA,Content
+Package,/native/illustration/purple950,#4A044E,art.scene.purple-950,#4A044E,Content
+Package,/native/illustration/amber100,#FEF3C7,art.scene.amber-100,#FEF3C7,Content
+Package,/native/illustration/amber800,#92400E,art.scene.amber-800,#92400E,Content
+Package,/native/illustration/blue100,#DBEAFE,art.scene.blue-100,#DBEAFE,Content
+Package,/native/illustration/gray800,#1F2937,art.scene.gray-800,#1F2937,Content
+Package,/native/illustration/green100,#DCFCE7,art.scene.green-100,#DCFCE7,Content
+Package,/native/illustration/notationInk,#172033,art.scene.notation-ink,#172033,Content
+Package,/native/illustration/orange100,#FFEDD5,art.scene.orange-100,#FFEDD5,Content
+Package,/native/illustration/orange200,#FED7AA,art.scene.orange-200,#FED7AA,Content
+Package,/native/illustration/orange600,#EA580C,art.scene.orange-600,#EA580C,Content
+Package,/native/illustration/orange800,#9A3412,art.scene.orange-800,#9A3412,Content
+Package,/native/illustration/orange900,#7C2D12,art.scene.orange-900,#7C2D12,Content
+Package,/native/illustration/red100,#FEE2E2,art.scene.red-100,#FEE2E2,Content
+Package,/native/illustration/red50,#FEF2F2,art.scene.red-50,#FEF2F2,Content
+Package,/native/illustration/red600,#DC2626,art.scene.red-600,#DC2626,Content
+Package,/native/illustration/red900,#7F1D1D,art.scene.red-900,#7F1D1D,Content
+Package,/native/illustration/slate200,#E2E8F0,art.scene.slate-200,#E2E8F0,Content
+Package,/native/illustration/slate300,#CBD5E1,art.scene.slate-300,#CBD5E1,Content
+Package,/native/illustration/slate400,#94A3B8,art.scene.slate-400,#94A3B8,Content
+Package,/native/illustration/slate50,#F8FAFC,art.scene.slate-50,#F8FAFC,Content
+Package,/native/illustration/slate500,#64748B,art.scene.slate-500,#64748B,Content
+Package,/native/illustration/slate600,#475569,art.scene.slate-600,#475569,Content
+Package,/native/illustration/slate700,#334155,art.scene.slate-700,#334155,Content
+Package,/native/illustration/slate800,#1E293B,art.scene.slate-800,#1E293B,Content
+Package,/native/illustration/teal50,#F0FDFA,art.scene.teal-50,#F0FDFA,Content
+Package,/native/illustration/teal700,#0F766E,art.scene.teal-700,#0F766E,Content
+Package,/native/illustration/teal900,#134E4A,art.scene.teal-900,#134E4A,Content
+Package,/native/illustration/violet100,#EDE9FE,art.scene.violet-100,#EDE9FE,Content
+Package,/native/illustration/violet200,#DDD6FE,art.scene.violet-200,#DDD6FE,Content
+Package,/native/illustration/violet300,#C4B5FD,art.scene.violet-300,#C4B5FD,Content
+Package,/native/illustration/violet600,#7C3AED,art.scene.violet-600,#7C3AED,Content
+Package,/native/illustration/violet950,#3B0764,art.scene.violet-950,#3B0764,Content
+Package,/native/illustrationWarm/purple400,#9B78D6,art.scene.purple-400,#C084FC,Retire
+Package,/native/illustrationWarm/purple500,#8A5FCF,art.scene.purple-500,#A855F7,Retire
+Package,/native/illustrationWarm/purple600,#7949C4,art.scene.purple-600,#9333EA,Retire
+Package,/native/explainer/fieldFrom,{explainer.field-from},access.operator,#211E30,Alias
+Package,/native/explainer/fieldTo,{explainer.field-to},access.operator,#211E30,Alias
+Package,/native/explainer/controlBar,{explainer.control-bar},access.darkShade,#141024,Alias
+Package,/native/explainer/controlOutline,{explainer.control-outline},access.darkEdge,#B7D0D8,Alias
+Package,/native/explainer/textMuted,{explainer.text-muted},access.darkMuted,#B7D0D8,Alias
+Package,/native/explainer/accent,{explainer.accent},access.darkAction,#C4A5FF,Alias
+Package,/native/explainer/accentText,{explainer.accent-text},access.darkText,#EDF8FA,Alias
+Package,/native/explainer/accentSecondary,{explainer.accent-secondary},access.darkText,#EDF8FA,Alias
+Package,/native/explainer/captionScrim,{explainer.caption-scrim},access.darkest,#000000,Alias
+Package,/native/explainer/captionText,{explainer.caption-text},access.surface,#FFFFFF,Alias
+Package,/native/explainer/hcScrim,{explainer.hc-scrim},access.darkest,#000000,Alias
+Package,/native/explainer/hcText,{explainer.hc-text},access.surface,#FFFFFF,Alias
+Package,/breakpoints/phone-s,320,layout.breakpoint.phone-s,320,Retain
+Package,/breakpoints/phone-m,375,layout.breakpoint.phone-m,375,Retain
+Package,/breakpoints/phone-l,390,layout.breakpoint.phone-l,390,Retain
+Package,/breakpoints/tablet-s,768,layout.breakpoint.tablet-s,768,Retain
+Package,/breakpoints/tablet-m,820,layout.breakpoint.tablet-m,820,Retain
+Package,/breakpoints/desktop,1024,layout.breakpoint.desktop,1024,Retain
+Package,/breakpoints/wide,1280,layout.breakpoint.wide,1280,Retain
+Package,/breakpoints/max,1440,layout.breakpoint.max,1440,Retain
+Studio,/version,Gate 3 · learner design handoff,meta.studio.version,Gate 3 · learner design handoff,Reference
+Studio,/scope,A design reference for responsive prototypes. Read the base values first and apply the active shell and accessibility overrides. Prototype tutor aliases describe the review build. Resolve future identity through the existing tutor registry.,meta.studio.scope,A design reference for responsive prototypes. Read the base values first and apply the active shell and accessibility overrides. Prototype tutor aliases describe the review build. Resolve future identity through the existing tutor registry.,Reference
+Studio,/sources/0,studio.css,meta.studio.sources.0,studio.css,Reference
+Studio,/sources/1,visuals.js,meta.studio.sources.1,visuals.js,Reference
+Studio,/sources/2,gate3/roster.json,meta.studio.sources.2,gate3/roster.json,Reference
+Studio,/sources/3,gate1/scene.css,meta.studio.sources.3,gate1/scene.css,Reference
+Studio,/sources/4,gate3/app.css,meta.studio.sources.4,gate3/app.css,Reference
+Studio,/sources/5,gate3/home.css,meta.studio.sources.5,gate3/home.css,Reference
+Studio,/sources/6,gate3/primitives.css,meta.studio.sources.6,gate3/primitives.css,Reference
+Studio,/sources/7,gate3/homework.css,meta.studio.sources.7,gate3/homework.css,Reference
+Studio,/sources/8,gate3/life.css,meta.studio.sources.8,gate3/life.css,Reference
+Studio,/sources/9,gate3/more.css,meta.studio.sources.9,gate3/more.css,Reference
+Studio,/sources/10,gate3/tech.css,meta.studio.sources.10,gate3/tech.css,Reference
+Studio,/sources/11,gate3/human.css,meta.studio.sources.11,gate3/human.css,Reference
+Studio,/units/px,"CSS pixel, border-box sizing",meta.studio.units.px,"CSS pixel, border-box sizing",Reference
+Studio,/units/rem,Relative to the user’s root size,meta.studio.units.rem,Relative to the user’s root size,Reference
+Studio,/units/cqi,One percent of the nearest inline-size container,meta.studio.units.cqi,One percent of the nearest inline-size container,Reference
+Studio,/units/dvh,One percent of the dynamic viewport height,meta.studio.units.dvh,One percent of the dynamic viewport height,Reference
+Studio,/color/ink,#28233F,access.ink,#28233F,Alias
+Studio,/color/muted,#5D5671,access.muted,#5D5671,Alias
+Studio,/color/page,#F9F8FE,access.page,#F9F8FE,Alias
+Studio,/color/surface,#FFFFFF,access.surface,#FFFFFF,Alias
+Studio,/color/line,#E4E0EC,access.line,#E4E0EC,Alias
+Studio,/color/focus,#1649AD,access.focus,#1649AD,Alias
+Studio,/color/defaultAction,#6331C8,access.accent,#6331C8,Alias
+Studio,/color/defaultTint,#F5F3FF,access.tint,#F5F3FF,Alias
+Studio,/color/defaultBrand,#7C3AED,access.mark,#7C3AED,Alias
+Studio,/color/buttonLine,#DCD7E8,access.boundary,#817D94,Alias
+Studio,/color/identityDivider,#DCD8E8,access.line,#E4E0EC,Alias
+Studio,/color/dialogBackdrop,#21193A66,access.scrim,#211E3070,Alias
+Studio,/color/captionHighlight,#FFE393,access.highlight,#FFE393,Alias
+Studio,/color/highlightInk,#211838,access.highlightInk,#211838,Alias
+Studio,/color/now,var(--accent),access.ink,#28233F,Alias
+Studio,/color/later/fill,#F0EFF5,access.soft,#F1F0F6,Alias
+Studio,/color/later/text,#58516B,access.muted,#5D5671,Alias
+Studio,/color/done/fill,#DFF7EA,access.soft,#F1F0F6,Alias
+Studio,/color/done/text,#0C684F,access.success,#076748,Alias
+Studio,/color/done/check,#087452,access.success,#076748,Alias
+Studio,/color/calm/page,#F5F6F6,access.calmPage,#F5F6F6,Alias
+Studio,/color/calm/tint,#EEF2F4,access.calmTint,#EEF2F4,Alias
+Studio,/color/calm/action,#3E4E65,access.calmAction,#3E4E65,Alias
+Studio,/color/calm/brand,#4C5C77,access.calmInk,#4C5C77,Alias
+Studio,/color/calm/hero,#ECF0F3,access.calmTint,#EEF2F4,Alias
+Studio,/color/calm/heroLine,#D0D7DF,access.boundary,#817D94,Alias
+Studio,/color/tutors/nova/brand,#7C3AED,tutor.nova.brand,#7C3AED,Illustration
+Studio,/color/tutors/nova/tint,#F5F3FF,tutor.nova.tint,#F5F3FF,Alias
+Studio,/color/tutors/nova/action,#6331C8,tutor.nova.action,#6331C8,Alias
+Studio,/color/tutors/sage/brand,#10B981,tutor.sage.brand,#10B981,Illustration
+Studio,/color/tutors/sage/tint,#ECFDF5,tutor.sage.tint,#ECFDF5,Alias
+Studio,/color/tutors/sage/action,#076748,tutor.sage.action,#076748,Alias
+Studio,/color/tutors/spark/brand,#F59E0B,tutor.spark.brand,#F59E0B,Illustration
+Studio,/color/tutors/spark/tint,#FFFAEB,tutor.spark.tint,#FFFAEB,Alias
+Studio,/color/tutors/spark/action,#835010,tutor.spark.action,#835010,Alias
+Studio,/color/tutors/chrono/brand,#6366F1,tutor.chrono.brand,#6366F1,Illustration
+Studio,/color/tutors/chrono/tint,#EEF2FF,tutor.chrono.tint,#EEF2FF,Alias
+Studio,/color/tutors/chrono/action,#4338CA,tutor.chrono.action,#4338CA,Alias
+Studio,/color/tutors/pixel/brand,#06B6D4,tutor.pixel.brand,#06B6D4,Illustration
+Studio,/color/tutors/pixel/tint,#ECFEFF,tutor.pixel.tint,#ECFEFF,Alias
+Studio,/color/tutors/pixel/action,#0E6478,tutor.pixel.action,#0E6478,Alias
+Studio,/color/tutors/echo/brand,#EC4899,tutor.echo.brand,#EC4899,Illustration
+Studio,/color/tutors/echo/tint,#FDF2F8,tutor.echo.tint,#FDF2F8,Alias
+Studio,/color/tutors/echo/action,#A41B61,tutor.echo.action,#A41B61,Alias
+Studio,/color/tutors/harmony/brand,#8B5CF6,tutor.harmony.brand,#8B5CF6,Illustration
+Studio,/color/tutors/harmony/tint,#F5F3FF,tutor.harmony.tint,#F5F3FF,Alias
+Studio,/color/tutors/harmony/action,#6936BA,tutor.harmony.action,#6936BA,Alias
+Studio,/color/tutors/atlas/brand,#14B8A6,tutor.atlas.brand,#14B8A6,Illustration
+Studio,/color/tutors/atlas/tint,#F0FDFA,tutor.atlas.tint,#F0FDFA,Alias
+Studio,/color/tutors/atlas/action,#0F716B,tutor.atlas.action,#0F716B,Alias
+Studio,/color/tutors/cadence/brand,#D946EF,tutor.cadence.brand,#D946EF,Illustration
+Studio,/color/tutors/cadence/tint,#FDF4FF,tutor.cadence.tint,#FDF4FF,Alias
+Studio,/color/tutors/cadence/action,#93219D,tutor.cadence.action,#93219D,Alias
+Studio,/color/tutors/vigor/brand,#22C55E,tutor.vigor.brand,#22C55E,Illustration
+Studio,/color/tutors/vigor/tint,#F0FDF4,tutor.vigor.tint,#F0FDF4,Alias
+Studio,/color/tutors/vigor/action,#166534,tutor.vigor.action,#166534,Alias
+Studio,/color/tutors/lingua/brand,#0EA5E9,tutor.lingua.brand,#0EA5E9,Illustration
+Studio,/color/tutors/lingua/tint,#F0F9FF,tutor.lingua.tint,#F0F9FF,Alias
+Studio,/color/tutors/lingua/action,#075985,tutor.lingua.action,#075985,Alias
+Studio,/color/tutors/forge/brand,#EF4444,tutor.forge.brand,#EF4444,Illustration
+Studio,/color/tutors/forge/tint,#FFF1F1,tutor.forge.tint,#FFF1F1,Alias
+Studio,/color/tutors/forge/action,#9F2929,tutor.forge.action,#9F2929,Alias
+Studio,/color/tutors/compass/brand,#F97316,tutor.compass.brand,#F97316,Illustration
+Studio,/color/tutors/compass/tint,#FFF7ED,tutor.compass.tint,#FFF7ED,Alias
+Studio,/color/tutors/compass/action,#9A4010,tutor.compass.action,#9A4010,Alias
+Studio,/color/tutors/muse/brand,#A855F7,tutor.muse.brand,#A855F7,Illustration
+Studio,/color/tutors/muse/tint,#FAF5FF,tutor.muse.tint,#FAF5FF,Alias
+Studio,/color/tutors/muse/action,#7734AD,tutor.muse.action,#7734AD,Alias
+Studio,/color/tutors/homework/brand,#0D9488,tutor.homework.brand,#0D9488,Illustration
+Studio,/color/tutors/homework/tint,#EFFAF8,tutor.homework.tint,#EFFAF8,Alias
+Studio,/color/tutors/homework/action,#08675F,tutor.homework.action,#08675F,Alias
+Studio,/font/body/family,"Nunito, system-ui, sans-serif",font.round.body,"Nunito, system-ui, sans-serif",Option
+Studio,/font/body/weightRange/0,200,font.round.body.weightRange.0,200,Option
+Studio,/font/body/weightRange/1,1000,font.round.body.weightRange.1,1000,Option
+Studio,/font/heading/family,"Fredoka, Nunito, sans-serif",font.round.heading,"Fredoka, Nunito, sans-serif",Option
+Studio,/font/heading/weightRange/0,300,font.round.heading.weightRange.0,300,Option
+Studio,/font/heading/weightRange/1,700,font.round.heading.weightRange.1,700,Option
+Studio,/font/heading/tracking,-0.015em,font.round.heading.tracking,-0.015em,Option
+Studio,/font/readable/family,"Arial, sans-serif",font.readable,"Atkinson Hyperlegible, system-ui, sans-serif",Alias
+Studio,/font/readable/tracking,0.035em,font.readableTracking,0.03em,Alias
+Studio,/font/readable/lineHeight,1.48,font.readableLine,1.7,Alias
+Studio,/font/rootSize/regular,100%,learner.font.rootSize.regular,100%,Retain
+Studio,/font/rootSize/large,116%,learner.font.rootSize.large,116%,Retain
+Studio,/font/rootSize/xl,128%,learner.font.rootSize.xl,128%,Retain
+Studio,/type/body/font,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/body/size,1rem,size.learnerBody,18,Alias
+Studio,/type/body/weight,650,font.normal,400,Alias
+Studio,/type/body/lineHeight,1.38,learner.typography.leading,1.5,Retain
+Studio,/type/small/font,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/small/size,.94rem,size.learnerBody,18,Alias
+Studio,/type/small/weight,700,font.bold,700,Alias
+Studio,/type/small/lineHeight,1.38,learner.typography.leading,1.5,Retain
+Studio,/type/hero/font,heading,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/hero/size,"clamp(2.45rem,3.5cqi,3.15rem)",learner.type.hero.size,"clamp(2.45rem,3.5cqi,3.15rem)",Retain
+Studio,/type/hero/weight,590,font.bold,700,Alias
+Studio,/type/hero/lineHeight,1.03,learner.type.hero.lineHeight,1.03,Retain
+Studio,/type/h1/font,heading,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/h1/size,2.42rem,learner.type.h1.size,2.42rem,Retain
+Studio,/type/h1/weight,580,font.bold,700,Alias
+Studio,/type/h1/lineHeight,1.13,learner.type.h1.lineHeight,1.13,Retain
+Studio,/type/h2/font,heading,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/h2/size,1.6rem,learner.type.h2.size,1.6rem,Retain
+Studio,/type/h2/weight,580,font.bold,700,Alias
+Studio,/type/h2/lineHeight,1.13,learner.type.h2.lineHeight,1.13,Retain
+Studio,/type/h3/font,heading,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/h3/size,1.23rem,learner.type.h3.size,1.23rem,Retain
+Studio,/type/h3/weight,580,font.bold,700,Alias
+Studio,/type/h3/lineHeight,1.13,learner.type.h3.lineHeight,1.13,Retain
+Studio,/type/identity/font,heading,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/identity/size,1.53rem,learner.type.identity.size,1.53rem,Retain
+Studio,/type/identity/weight,580,font.bold,700,Alias
+Studio,/type/identity/lineHeight,1.13,learner.type.identity.lineHeight,1.13,Retain
+Studio,/type/intro/font,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/intro/size,1.26rem,learner.type.intro.size,1.26rem,Retain
+Studio,/type/intro/weight,650,font.normal,400,Alias
+Studio,/type/intro/lineHeight,1.38,learner.typography.leading,1.5,Retain
+Studio,/type/speech/font,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/speech/size,1.21rem,learner.type.speech.size,1.21rem,Retain
+Studio,/type/speech/weight,650,font.normal,400,Alias
+Studio,/type/speech/lineHeight,1.38,learner.typography.leading,1.5,Retain
+Studio,/type/primary/font,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/primary/size,1.2rem,learner.type.primary.size,1.2rem,Retain
+Studio,/type/primary/weight,850,font.bold,700,Alias
+Studio,/type/primary/lineHeight,1.2,learner.type.primary.lineHeight,1.2,Retain
+Studio,/type/start/font,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/start/size,1.36rem,learner.type.start.size,1.36rem,Retain
+Studio,/type/start/weight,850,font.bold,700,Alias
+Studio,/type/start/lineHeight,1.2,learner.type.start.lineHeight,1.2,Retain
+Studio,/type/control/font,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/control/size,1rem,size.learnerBody,18,Alias
+Studio,/type/control/weight,800,font.bold,700,Alias
+Studio,/type/control/lineHeight,1.2,learner.type.control.lineHeight,1.2,Retain
+Studio,/type/prompt/font,heading,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/prompt/size,"clamp(1.4rem,2.1cqi,1.85rem)",learner.type.prompt.size,"clamp(1.4rem,2.1cqi,1.85rem)",Retain
+Studio,/type/prompt/weight,580,font.bold,700,Alias
+Studio,/type/prompt/lineHeight,1.25,learner.type.prompt.lineHeight,1.25,Retain
+Studio,/type/activity/font,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/activity/size,1.04rem,size.learnerBody,18,Alias
+Studio,/type/activity/weight,760,font.bold,700,Alias
+Studio,/type/activity/lineHeight,1.34,learner.typography.leading,1.5,Retain
+Studio,/type/beat/font,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/type/beat/size,.96rem,size.learnerBody,18,Alias
+Studio,/type/beat/weight,700,font.bold,700,Alias
+Studio,/type/beat/lineHeight,1.38,learner.typography.leading,1.5,Retain
+Studio,/space/commonPx/0,4,space.px4,4,Alias
+Studio,/space/commonPx/1,6,space.px8,8,Alias
+Studio,/space/commonPx/2,8,space.px8,8,Alias
+Studio,/space/commonPx/3,10,space.px12,12,Alias
+Studio,/space/commonPx/4,12,space.px12,12,Alias
+Studio,/space/commonPx/5,14,space.px16,16,Alias
+Studio,/space/commonPx/6,16,space.px16,16,Alias
+Studio,/space/commonPx/7,18,space.px20,20,Alias
+Studio,/space/commonPx/8,20,space.px20,20,Alias
+Studio,/space/commonPx/9,22,space.px24,24,Alias
+Studio,/space/commonPx/10,24,space.px24,24,Alias
+Studio,/space/commonPx/11,26,space.px28,28,Alias
+Studio,/space/commonPx/12,32,space.px32,32,Alias
+Studio,/space/panelPadding,24px 26px,learner.space.panelPadding,24px,Retain
+Studio,/space/controlPadding,10px 18px,learner.space.controlPadding,10px 18px,Retain
+Studio,/space/primaryInline,32px,learner.space.primaryInline,32px,Retain
+Studio,/space/navGap,12,space.px12,12,Alias
+Studio,/space/helpGap,10,space.px8,8,Alias
+Studio,/space/homeGap,24,space.px24,24,Alias
+Studio,/space/lessonGap,22,space.px16,16,Alias
+Studio,/space/coachPadding,20,space.px20,20,Alias
+Studio,/space/coachGap,16,space.px16,16,Alias
+Studio,/space/speechPadding,8px 20px 22px,learner.space.speechPadding,8px 20px 22px,Retain
+Studio,/space/stagePadding,"clamp(17px,2.4cqi,32px)",learner.space.stagePadding,"clamp(12px, 2.4cqi, 32px)",Retain
+Studio,/space/stageGap,16,space.px16,16,Alias
+Studio,/space/pathAfter,26,space.px16,16,Alias
+Studio,/space/footerGap,14,space.px12,12,Alias
+Studio,/space/footerBlock,13px calc(13px + env(safe-area-inset-bottom)),learner.space.footerBlock,13px calc(13px + env(safe-area-inset-bottom)),Retain
+Studio,/space/focusScrollMargin,12,space.px12,12,Alias
+Studio,/space/frameScrollPadding,92px 0 115px,learner.space.frameScrollPadding,92px 0 115px,Retain
+Studio,/radiusPx/logo,6,radius.small,8,Alias
+Studio,/radiusPx/chip,12,radius.chip,12,Alias
+Studio,/radiusPx/thumbnail,16,radius.control,12,Alias
+Studio,/radiusPx/activity,17,radius.control,12,Alias
+Studio,/radiusPx/button,18,radius.learnerControl,17,Alias
+Studio,/radiusPx/planRow,20,radius.row,12,Alias
+Studio,/radiusPx/primary,22,radius.learnerControl,17,Alias
+Studio,/radiusPx/secondary,22,radius.learnerControl,17,Alias
+Studio,/radiusPx/speech,24,radius.panel,22,Alias
+Studio,/radiusPx/panel,26,radius.panel,22,Alias
+Studio,/radiusPx/hero,26,radius.panel,22,Alias
+Studio,/radiusPx/dialog,28,radius.dialog,24,Alias
+Studio,/radiusPx/round,50%,learner.radius.round,50%,Retain
+Studio,/radiusPx/teenPanel,15,radius.teenPanel,15,Alias
+Studio,/radiusPx/teenButton,14,radius.teenButton,15,Alias
+Studio,/radiusPx/teenActivity,11,radius.teenActivity,15,Alias
+Studio,/borderPx/panel,1.5,border.base,1,Retain
+Studio,/borderPx/secondary,1.5,border.base,1,Retain
+Studio,/borderPx/currentPlanRow,2.5,border.currentPlanRow,2,Retain
+Studio,/borderPx/activity,2,border.activity,2,Retain
+Studio,/borderPx/pathRing,2,border.pathRing,2,Retain
+Studio,/borderPx/pathConnector,3,border.pathConnector,2,Retain
+Studio,/borderPx/footer,1,border.base,1,Retain
+Studio,/elevation/panel,"0 3px 0 rgba(49,33,84,.035), 0 6px 16px rgba(50,33,84,.025)",elevation.card,"0 12px 38px #28233F0A, 0 2px 5px #28233F06",Alias
+Studio,/elevation/primary,"0 4px 0 color-mix(in srgb,var(--accent) 78%,black)",elevation.flat,none,Alias
+Studio,/elevation/secondary,0 2px 3px #34295306,elevation.flat,none,Alias
+Studio,/elevation/speech,0 4px 10px #30204A06,elevation.flat,none,Alias
+Studio,/elevation/activity,0 2px 2px #49366F08,elevation.flat,none,Alias
+Studio,/elevation/dialog,0 24px 80px #1B113D40,elevation.dialog,"0 16px 48px rgba(33,30,48,.12)",Alias
+Studio,/elevation/footer,0 -3px 14px #3B285304,elevation.flat,none,Alias
+Studio,/elevation/active,none,elevation.flat,none,Alias
+Studio,/elevation/calmPanelAndButtons,none,elevation.flat,none,Alias
+Studio,/motion/button/properties/0,background-color,motion.adultButton.properties.0,background-color,Retain
+Studio,/motion/button/properties/1,border-color,motion.adultButton.properties.1,border-color,Retain
+Studio,/motion/button/properties/2,box-shadow,motion.adultButton.properties.2,box-shadow,Retain
+Studio,/motion/button/durationMs,160,motion.noTime,0,Alias
+Studio,/motion/button/timing,ease,motion.adultButton.timing,ease,Retain
+Studio,/motion/reduced/animation,none,motion.none,none,Alias
+Studio,/motion/reduced/transition,none,motion.none,none,Alias
+Studio,/motion/reduced/scrollBehavior,auto,motion.scroll,auto,Alias
+Studio,/motion/calm/animation,none,motion.none,none,Alias
+Studio,/motion/calm/transition,none,motion.none,none,Alias
+Studio,/motion/automaticAdvance,false,motion.disabled,false,Alias
+Studio,/motion/learningDeadline,false,motion.disabled,false,Alias
+Studio,/interaction/targetMinPx/0,64,control.target.learner,64,Alias
+Studio,/interaction/targetMinPx/1,64,control.target.learner,64,Alias
+Studio,/interaction/startMinPx/0,206,learner.interaction.startMinPx.0,206,Retain
+Studio,/interaction/startMinPx/1,68,control.target.start,68,Retain
+Studio,/interaction/phoneStartMinHeightPx,64,control.target.learner,64,Alias
+Studio,/interaction/roundPx,64,control.target.learner,64,Alias
+Studio,/interaction/lineTargetPx/0,64,control.target.learner,64,Alias
+Studio,/interaction/lineTargetPx/1,64,control.target.learner,64,Alias
+Studio,/interaction/disabledOpacity,0.55,state.opacity,1,Alias
+Studio,/interaction/focus/outline,4px solid #1649AD,focus.outline,4px solid #1649AD,Alias
+Studio,/interaction/focus/offsetPx,3,focus.offset,3,Alias
+Studio,/interaction/focus/halo,0 0 0 3px white,focus.separator,"0 0 0 3px #FFFFFF, 0 0 0 10px #FFFFFF",Alias
+Studio,/interaction/selected,Inset accent stroke plus visible shape or words and accessible state. Selection survives a change of focus.,state.label,"Shape, text and programmatic state",Alias
+Studio,/interaction/hover,"color-mix(in srgb,var(--accent) 50%,white)",access.soft,#F1F0F6,Alias
+Studio,/interaction/primaryHover,"color-mix(in srgb,var(--accent) 89%,black)",access.hover,#51239F,Alias
+Studio,/interaction/dialogWidth,"min(860px,96vw)",learner.interaction.dialogWidth,"min(860px,96vw)",Retain
+Studio,/interaction/dialogMaxHeight,92dvh,learner.interaction.dialogMaxHeight,92dvh,Retain
+Studio,/registers/early/years,5–7,learner.registers.early.years,5–7,Retain
+Studio,/registers/early/heading,heading,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/registers/early/presentation,Simple pictures and voice. Reduce secondary text.,learner.registers.early.presentation,Simple pictures and voice. Reduce secondary text.,Retain
+Studio,/registers/middle/years,8–11,learner.registers.middle.years,8–11,Retain
+Studio,/registers/middle/heading,heading,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/registers/middle/presentation,"Short labels, named tools and a saved-work excerpt.",learner.registers.middle.presentation,"Short labels, named tools and a saved-work excerpt.",Retain
+Studio,/registers/teen/years,12+,learner.registers.teen.years,12+,Retain
+Studio,/registers/teen/heading,body,font.latin,"Inter, system-ui, sans-serif",Alias
+Studio,/registers/teen/headingWeight,850,font.bold,700,Alias
+Studio,/registers/teen/presentation,Plain diagrams and direct subject words. Omit decorative characters and badges.,learner.registers.teen.presentation,Plain diagrams and direct subject words. Omit decorative characters and badges.,Retain
+Studio,/access/presentationControls/0/id,amount,learner.access.presentationControls.0.id,amount,Reference
+Studio,/access/presentationControls/0/label,Options shown at once,learner.access.presentationControls.0.label,Options shown at once,Reference
+Studio,/access/presentationControls/0/values/1,One,learner.access.presentationControls.0.values.1,One,Reference
+Studio,/access/presentationControls/0/values/2,Two,learner.access.presentationControls.0.values.2,Two,Reference
+Studio,/access/presentationControls/0/values/3,Three,learner.access.presentationControls.0.values.3,Three,Reference
+Studio,/access/presentationControls/0/values/4,Four,learner.access.presentationControls.0.values.4,Four,Reference
+Studio,/access/presentationControls/0/values/all,All,learner.access.presentationControls.0.values.all,All,Reference
+Studio,/access/presentationControls/1/id,symbols,learner.access.presentationControls.1.id,symbols,Reference
+Studio,/access/presentationControls/1/label,Symbol support,learner.access.presentationControls.1.label,Symbol support,Reference
+Studio,/access/presentationControls/1/values/off,Words,learner.access.presentationControls.1.values.off,Words,Reference
+Studio,/access/presentationControls/1/values/on,Words + symbols,learner.access.presentationControls.1.values.on,Words + symbols,Reference
+Studio,/access/presentationControls/2/id,home,learner.access.presentationControls.2.id,home,Reference
+Studio,/access/presentationControls/2/label,Simplified home,learner.access.presentationControls.2.label,Simplified home,Reference
+Studio,/access/presentationControls/2/values/off,Off,learner.access.presentationControls.2.values.off,Off,Reference
+Studio,/access/presentationControls/2/values/on,On,learner.access.presentationControls.2.values.on,On,Reference
+Studio,/access/presentationControls/3/id,output,learner.access.presentationControls.3.id,output,Reference
+Studio,/access/presentationControls/3/label,Speech output,learner.access.presentationControls.3.label,Speech output,Reference
+Studio,/access/presentationControls/3/values/on,Speak messages,learner.access.presentationControls.3.values.on,Speak messages,Reference
+Studio,/access/presentationControls/3/values/off,Display only,learner.access.presentationControls.3.values.off,Display only,Reference
+Studio,/access/presentationControls/4/id,confirm,learner.access.presentationControls.4.id,confirm,Reference
+Studio,/access/presentationControls/4/label,Confirm before submit,learner.access.presentationControls.4.label,Confirm before submit,Reference
+Studio,/access/presentationControls/4/values/on,Ask first,learner.access.presentationControls.4.values.on,Ask first,Reference
+Studio,/access/presentationControls/4/values/off,One press,learner.access.presentationControls.4.values.off,One press,Reference
+Studio,/access/presentationControls/5/id,calm,learner.access.presentationControls.5.id,calm,Reference
+Studio,/access/presentationControls/5/label,Calm mode,learner.access.presentationControls.5.label,Calm mode,Reference
+Studio,/access/presentationControls/5/values/off,Standard,learner.access.presentationControls.5.values.off,Standard,Reference
+Studio,/access/presentationControls/5/values/on,Calm,learner.access.presentationControls.5.values.on,Calm,Reference
+Studio,/access/presentationControls/6/id,method,learner.access.presentationControls.6.id,method,Reference
+Studio,/access/presentationControls/6/label,Response method,learner.access.presentationControls.6.label,Response method,Reference
+Studio,/access/presentationControls/6/values/tap,Pick then place,learner.access.presentationControls.6.values.tap,Pick then place,Reference
+Studio,/access/presentationControls/6/values/drag,Drag,learner.access.presentationControls.6.values.drag,Drag,Reference
+Studio,/access/presentationControls/6/values/keyboard,Keyboard,learner.access.presentationControls.6.values.keyboard,Keyboard,Reference
+Studio,/access/presentationControls/6/values/scan,One switch,learner.access.presentationControls.6.values.scan,One switch,Reference
+Studio,/access/presentationControls/6/values/gaze,Eye gaze,learner.access.presentationControls.6.values.gaze,Eye gaze,Reference
+Studio,/access/presentationControls/7/id,speed,learner.access.presentationControls.7.id,speed,Reference
+Studio,/access/presentationControls/7/label,Read-aloud speed,learner.access.presentationControls.7.label,Read-aloud speed,Reference
+Studio,/access/presentationControls/7/values/0.75,Slower · 0.75×,learner.access.presentationControls.7.values.0.75,Slower · 0.75×,Reference
+Studio,/access/presentationControls/7/values/1,Usual · 1×,learner.access.presentationControls.7.values.1,Usual · 1×,Reference
+Studio,/access/presentationControls/7/values/1.2,Faster · 1.2×,learner.access.presentationControls.7.values.1.2,Faster · 1.2×,Reference
+Studio,/access/presentationControls/8/id,size,learner.access.presentationControls.8.id,size,Reference
+Studio,/access/presentationControls/8/label,Text size,learner.access.presentationControls.8.label,Text size,Reference
+Studio,/access/presentationControls/8/values/regular,Standard,learner.access.presentationControls.8.values.regular,Standard,Reference
+Studio,/access/presentationControls/8/values/large,Larger,learner.access.presentationControls.8.values.large,Larger,Reference
+Studio,/access/presentationControls/8/values/xl,Largest,learner.access.presentationControls.8.values.xl,Largest,Reference
+Studio,/access/presentationControls/9/id,font,learner.access.presentationControls.9.id,font,Reference
+Studio,/access/presentationControls/9/label,Readable font,learner.access.presentationControls.9.label,Readable font,Reference
+Studio,/access/presentationControls/9/values/standard,Studio,learner.access.presentationControls.9.values.standard,Studio,Reference
+Studio,/access/presentationControls/9/values/readable,Spaced sans serif,learner.access.presentationControls.9.values.readable,Spaced sans serif,Reference
+Studio,/access/switch/key/0,Space,learner.access.switch.key.0,Space,Reference
+Studio,/access/switch/key/1,F8,learner.access.switch.key.1,F8,Reference
+Studio,/access/switch/holdMs/0,350,learner.access.switch.holdMs.0,350,Reference
+Studio,/access/switch/holdMs/1,550,learner.access.switch.holdMs.1,550,Reference
+Studio,/access/switch/holdMs/2,900,learner.access.switch.holdMs.2,900,Reference
+Studio,/access/switch/defaultHoldMs,550,learner.access.switch.defaultHoldMs,550,Reference
+Studio,/access/switch/note,Only the deliberate activation gesture uses duration. No task has a time limit.,learner.access.switch.note,Only the deliberate activation gesture uses duration. No task has a time limit.,Reference
+Studio,/access/speech/onAtEntry,true,learner.speech.entry,Follow saved preference. No automatic speech until resolved.,Preference
+Studio,/access/speech/wordBoundary,Use when available. Retain the caption and replay control.,learner.access.speech.wordBoundary,Use when available. Retain the caption and replay control.,Reference
+Studio,/access/communication,Keep the board language and speech output independent of the lesson.,learner.access.communication,Keep the board language and speech output independent of the lesson.,Reference
+Studio,/reference,redlines.json lists derived geometry and conditional overrides.,meta.studio.reference,redlines.json lists derived geometry and conditional overrides.,Reference
+Studio,/surfaceDimensions/arrival/maxWidthPx,1040,learner.surfaceDimensions.arrival.maxWidthPx,1040,Retain
+Studio,/surfaceDimensions/arrival/paddingBlock,"clamp(18px,3cqi,38px)",learner.surfaceDimensions.arrival.paddingBlock,"clamp(18px,3cqi,38px)",Retain
+Studio,/surfaceDimensions/arrival/gapPx,20,learner.surfaceDimensions.arrival.gapPx,20,Retain
+Studio,/surfaceDimensions/arrival/mobileGapPx,14,learner.surfaceDimensions.arrival.mobileGapPx,14,Retain
+Studio,/surfaceDimensions/arrival/title,"clamp(1.8rem,3.5cqi,2.4rem)",learner.surfaceDimensions.arrival.title,"clamp(1.8rem,3.5cqi,2.4rem)",Retain
+Studio,/surfaceDimensions/arrival/intro,"clamp(1.05rem,1.65cqi,1.2rem)",learner.arrival.intro,"clamp(1.125rem,1.65cqi,1.2rem)",Retain
+Studio,/surfaceDimensions/pin/maxWidthPx,485,learner.surfaceDimensions.pin.maxWidthPx,485,Retain
+Studio,/surfaceDimensions/pin/columns,3,learner.surfaceDimensions.pin.columns,3,Retain
+Studio,/surfaceDimensions/pin/keyMinPx,64,learner.surfaceDimensions.pin.keyMinPx,64,Retain
+Studio,/surfaceDimensions/pin/keyGapPx,10,learner.surfaceDimensions.pin.keyGapPx,10,Retain
+Studio,/surfaceDimensions/pin/maskPx,41,learner.surfaceDimensions.pin.maskPx,41,Retain
+Studio,/surfaceDimensions/pin/maskRadiusPx,13,learner.surfaceDimensions.pin.maskRadiusPx,13,Retain
+Studio,/surfaceDimensions/pin/maskDotPx,15,learner.surfaceDimensions.pin.maskDotPx,15,Retain
+Studio,/surfaceDimensions/pin/maskInteractive,false,learner.surfaceDimensions.pin.maskInteractive,false,Retain
+Studio,/surfaceDimensions/settings/wide,"minmax(0,.95fr) minmax(0,1.25fr)",learner.surfaceDimensions.settings.wide,"minmax(0,.95fr) minmax(0,1.25fr)",Retain
+Studio,/surfaceDimensions/settings/stackAtPx,1030,learner.surfaceDimensions.settings.stackAtPx,1030,Retain
+Studio,/surfaceDimensions/settings/gapPx,18,learner.surfaceDimensions.settings.gapPx,18,Retain
+Studio,/surfaceDimensions/tutorGallery/tileMinPx,220,learner.surfaceDimensions.tutorGallery.tileMinPx,220,Retain
+Studio,/surfaceDimensions/tutorGallery/gapPx,14,learner.surfaceDimensions.tutorGallery.gapPx,14,Retain
+Studio,/surfaceDimensions/tutorGallery/stackAtPx,520,learner.surfaceDimensions.tutorGallery.stackAtPx,520,Retain
+Studio,/surfaceDimensions/tutorPath/width,"min(94%,840px)",learner.surfaceDimensions.tutorPath.width,"min(94%,840px)",Retain
+Studio,/surfaceDimensions/tutorPath/gapPx,16,learner.surfaceDimensions.tutorPath.gapPx,16,Retain
+Studio,/surfaceDimensions/tutorPath/radiusPx,22,learner.surfaceDimensions.tutorPath.radiusPx,22,Retain
+Studio,/surfaceDimensions/tutorPath/paddingPx,18,learner.surfaceDimensions.tutorPath.paddingPx,18,Retain
+Studio,/surfaceDimensions/tutorPath/mobilePaddingPx,14,learner.surfaceDimensions.tutorPath.mobilePaddingPx,14,Retain
+Studio,/surfaceDimensions/board/columns,4,learner.surfaceDimensions.board.columns,4,Retain
+Studio,/surfaceDimensions/board/gapPx,10,learner.surfaceDimensions.board.gapPx,10,Retain
+Studio,/surfaceDimensions/board/compactAtPx,690,learner.surfaceDimensions.board.compactAtPx,690,Retain
+Studio,/surfaceDimensions/board/compactColumns,2,learner.surfaceDimensions.board.compactColumns,2,Retain
+Studio,/surfaceDimensions/homework/maxWidthPx,760,learner.surfaceDimensions.homework.maxWidthPx,760,Retain
+Studio,/surfaceDimensions/homework/gapPx,15,learner.surfaceDimensions.homework.gapPx,15,Retain
+Studio,/surfaceDimensions/homework/groupGapPx,12,learner.surfaceDimensions.homework.groupGapPx,12,Retain
+Studio,/surfaceDimensions/homework/tileMinWidthPx,105,learner.surfaceDimensions.homework.tileMinWidthPx,105,Retain
+Studio,/surfaceDimensions/homework/tileMinHeightPx,112,learner.surfaceDimensions.homework.tileMinHeightPx,112,Retain
+Studio,/surfaceDimensions/primitive/maxWidthPx,755,learner.surfaceDimensions.primitive.maxWidthPx,755,Retain
+Studio,/surfaceDimensions/primitive/gapPx,15,learner.surfaceDimensions.primitive.gapPx,15,Retain
+Studio,/surfaceDimensions/primitive/rowGapPx,12,learner.surfaceDimensions.primitive.rowGapPx,12,Retain
+Adult,/scope,Gate A adult register. Reuse the learner theme and named roles. Adult defaults apply outside the embedded learner preview.,adultReference.scope,Gate A adult register. Reuse the learner theme and named roles. Adult defaults apply outside the embedded learner preview.,Reference
+Adult,/shared/ink,#28233F,access.ink,#28233F,Alias
+Adult,/shared/muted,#5D5671,access.muted,#5D5671,Alias
+Adult,/shared/page,#F9F8FE,access.page,#F9F8FE,Alias
+Adult,/shared/surface,#FFFFFF,access.surface,#FFFFFF,Alias
+Adult,/shared/line,#E4E0EC,access.line,#E4E0EC,Alias
+Adult,/shared/focus,#1649AD,access.focus,#1649AD,Alias
+Adult,/shared/defaultAction,#6331C8,access.accent,#6331C8,Alias
+Adult,/shared/defaultTint,#F5F3FF,access.tint,#F5F3FF,Alias
+Adult,/shared/defaultBrand,#7C3AED,access.mark,#7C3AED,Alias
+Adult,/font/family,"Nunito, system-ui, sans-serif",font.latin,"Inter, system-ui, sans-serif",Alias
+Adult,/font/weightRange/0,200,font.normal,400,Alias
+Adult,/font/weightRange/1,1000,font.bold,700,Alias
+Adult,/focus/outline,4px solid #1649AD,focus.outline,4px solid #1649AD,Alias
+Adult,/focus/offsetPx,3,focus.offset,3,Alias
+Adult,/focus/halo,0 0 0 3px white,focus.separator,"0 0 0 3px #FFFFFF, 0 0 0 10px #FFFFFF",Alias
+Adult,/adult/desktopTitlePx/0,28,adultReference.adult.desktopTitlePx.0,28,Retain
+Adult,/adult/desktopTitlePx/1,32,adultReference.adult.desktopTitlePx.1,32,Retain
+Adult,/adult/sectionPx/0,20,adultReference.adult.sectionPx.0,20,Retain
+Adult,/adult/sectionPx/1,24,adultReference.adult.sectionPx.1,24,Retain
+Adult,/adult/bodyPx,16,size.adultBody,16,Alias
+Adult,/adult/metadataPx,14,size.adultLabel,14,Alias
+Adult,/adult/buttonRadiusPx,14,radius.control,12,Alias
+Adult,/adult/cardRadiusPx,20,radius.card,22,Alias
+Adult,/adult/cardPaddingPx,24,adultReference.adult.cardPaddingPx,24,Retain
+Adult,/adult/groupGapPx,24,adultReference.adult.groupGapPx,24,Retain
+Adult,/adult/smallGroupGapPx,16,adultReference.adult.smallGroupGapPx,16,Retain
+Adult,/adult/compactPaddingPx/0,15,adultReference.adult.compactPaddingPx.0,15,Retain
+Adult,/adult/compactPaddingPx/1,20,adultReference.adult.compactPaddingPx.1,20,Retain
+Adult,/adult/minimumTargetPx,44,control.target.adult,44,Alias
+Adult,/adult/primaryHeightPx,48,control.target.primary,48,Alias
+Adult,/adult/motion,none,motion.none,none,Alias
+Adult,/adult/contentMaxPx,1160,adultReference.adult.contentMaxPx,1160,Retain
+Adult,/adult/primaryDestinationsMax,5,adultReference.adult.primaryDestinationsMax,5,Retain
+Adult,/learnerPreview/minimumTargetPx,64,control.target.learner,64,Alias
+Adult,/learnerPreview/source,Approved Studio renderer. Never inherit compact adult styling inside a learner frame.,adultReference.learnerPreview.source,Approved Studio renderer. Never inherit compact adult styling inside a learner frame.,Reference
+Frontend,/warm/--header-surface,var(--canvas),access.surface,#FFFFFF,Retire
+Frontend,/warm/--focus-ring-color,var(--action-bg),access.focus,#1649AD,Retire
+Frontend,/platform-admin/--action-bg,var(--family-editorial-violet),access.adultAction,#28233F,Retire
+Frontend,/platform-admin/--radius-md,10px,radius.control,12,Retire
+Types,/THEME_FAMILY_BY_ROLE/learner,learnerCool,register.learner,learner,Alias
+Types,/THEME_FAMILY_BY_ROLE/parent,adultWarm,register.parent,adult,Alias
+Types,/THEME_FAMILY_BY_ROLE/teacher,adultWarm,register.teacher,adult,Alias
+Types,/THEME_FAMILY_BY_ROLE/therapist,adultWarm,register.therapist,adult,Alias
+Types,/THEME_FAMILY_BY_ROLE/caregiver,adultWarm,register.caregiver,adult,Alias
+Types,/THEME_FAMILY_BY_ROLE/platform_admin,adultWarm,register.platform_admin,operator,Alias
+Types,/THEME_FAMILY_BY_ROLE/district_admin,adultWarm,register.district_admin,adult,Alias
+Types,/THEME_FAMILY_BY_ROLE/school_admin,adultWarm,register.school_admin,adult,Alias
+Types,/THEME_FAMILY_BY_ROLE/sped_lead,adultWarm,register.sped_lead,adult,Alias
+Types,/DENSITY/1/hitTarget,48,learner.density.1.hitTarget,64,Override
+Types,/DENSITY/1/motionBudget,8,learner.density.1.motionBudget,0,Override
+Types,/DENSITY/1/columns,3,learner.density.1.columns,3,Retain
+Types,/DENSITY/2/hitTarget,56,learner.density.2.hitTarget,64,Override
+Types,/DENSITY/2/motionBudget,6,learner.density.2.motionBudget,0,Override
+Types,/DENSITY/2/columns,3,learner.density.2.columns,3,Retain
+Types,/DENSITY/3/hitTarget,64,learner.density.3.hitTarget,64,Retain
+Types,/DENSITY/3/motionBudget,4,learner.density.3.motionBudget,0,Override
+Types,/DENSITY/3/columns,2,learner.density.3.columns,2,Retain
+Types,/DENSITY/4/hitTarget,80,learner.density.4.hitTarget,80,Retain
+Types,/DENSITY/4/motionBudget,2,learner.density.4.motionBudget,0,Override
+Types,/DENSITY/4/columns,1,learner.density.4.columns,1,Retain
+Types,/DENSITY/5/hitTarget,96,learner.density.5.hitTarget,96,Retain
+Types,/DENSITY/5/motionBudget,0,learner.density.5.motionBudget,0,Retain
+Types,/DENSITY/5/columns,1,learner.density.5.columns,1,Retain
