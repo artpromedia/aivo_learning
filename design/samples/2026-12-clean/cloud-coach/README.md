@@ -2,7 +2,7 @@
 
 Open [the character sheet](character-sheet.html) directly from this folder. Keep the twelve SVGs beside the page. Everything works offline with system fonts. Use the SVG links to view or edit an individual drawing. Each pose sits on the cool page at left, white at upper right and dark at lower right. At the end of the sheet, the five lesson buttons open static pose previews through native HTML popovers.
 
-Cloud Coach is the same guide in lessons and homework help. A lesson has five fixed help actions. Subject names belong to the lesson. The guide keeps its identity when the subject changes. The portraits here are proposals for owner review. Product substitution belongs to CX2-4.
+Cloud Coach is the same guide in lessons and homework help. A lesson has five fixed help actions. Subject names belong to the lesson. The guide keeps its identity when the subject changes. The owner approved this character sheet on 13 December 2026 and confirmed that Cloud Coach belongs to Aivo and that Aivo has the right to use it. The approved artwork is in `61013169592a937bf640595835918b2b29e5965c`. Product asset replacement belongs to CX2-4.
 
 ## Construction
 
@@ -75,4 +75,4 @@ Run `python verify.py` in this folder with Playwright installed and Chromium ava
 
 The reference was Aivo’s existing 673 × 689, 472,015-byte `apps/web/public/assets/cloud-coach.png`. The owner described that earlier character as machine-made. For this redraw an AI coding assistant inspected the PNG, sampled its headset colour with ImageMagick, and wrote the Bézier coordinates, ellipses, face details and pose layers directly in code. A local Node.js script expanded those hand-specified shapes into standalone SVG files. Chromium screenshots guided visual refinements. No automatic tracing, embedded raster, generated-image service, stock art, template artwork or third-party character was used. No human illustrator drew or retouched this pass. The authoring method was machine-assisted throughout. Owner direction and review are distinct from illustration authorship.
 
-The owner still needs to approve the sheet. Ask counsel to review provenance and advise on human illustration work or trademark protection before launch, as specified in D10. This sheet makes no determination about legal rights.
+The owner’s confirmation is recorded above. D10 separately calls for counsel to review the character’s protection before launch, including whether a human illustration pass or trademark filing would help.

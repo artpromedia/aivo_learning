@@ -2,9 +2,11 @@
 
 ## Cloud Coach · Gate A · 13 December 2026
 
-**CX1-2 item 14 is ready for owner review.** [Character sheet](../../../design/samples/2026-12-clean/cloud-coach/character-sheet.html) · [Vector masters, construction and colour checks](../../../design/samples/2026-12-clean/cloud-coach/README.md)
+**Owner approved CX1-2 item 14 on 13 December 2026.** The approval covers the nine Cloud Coach poses, the icon, the teen and low-stimulation treatments, and the mirrored example reviewed at `0831ddc61963e9a163dce06c22a70ed5e563d981`. The owner confirmed that Cloud Coach belongs to Aivo and that Aivo has the right to use the character.
 
-The platform integration branch started this item at `227c7ba1133390dbdb846df7785f78c00ad569fd`. The last design commit is `61013169592a937bf640595835918b2b29e5965c`. The report-only commit that contains this entry follows it. Its own SHA is in the branch history and owner handoff. This update preserves the earlier Wave 1 report below.
+[Character sheet](../../../design/samples/2026-12-clean/cloud-coach/character-sheet.html) · [Vector masters, construction and colour checks](../../../design/samples/2026-12-clean/cloud-coach/README.md)
+
+The platform integration branch started this item at `227c7ba1133390dbdb846df7785f78c00ad569fd`. The last design commit is `61013169592a937bf640595835918b2b29e5965c`. The original report followed in `0831ddc61963e9a163dce06c22a70ed5e563d981`. This follow-up records the owner’s decision. This update preserves the earlier Wave 1 report below.
 
 The integration snapshot had Wave 1 open but its copy of CX1-2 ended at item 12. The owner assigned item 14 directly. I checked D1 and D10, CX1-2 item 14 and CX1-3 against the lead handoff at `8fd0e9033e89ab9bc8fc8d7c50304995f1af8b0e`. Its clean direction and shared rules match the integration copies. No lead decisions or status files changed. I used the GitHub repository interface for the branch read and fast-forward because this workspace had no local Git checkout. All 88 workflow definitions were checked against the source snapshot. None has a push trigger for this integration branch.
 
@@ -45,7 +47,7 @@ I ran `python verify.py` with Chromium 138.0.7204.0 using the same checks in an 
 
 An AI coding assistant directly specified the curves and pose shapes after inspecting the existing Aivo raster and sampling its teal with ImageMagick. A local Node.js script reused those paths to write independent SVGs. Chromium and Playwright rendered and tested the result. No raster tracing, image generator, external art or human illustration pass was used. Retain that provenance for counsel’s D10 review.
 
-The lead can share the private Gate A sheet for owner review. Keep CX2-4 and product asset replacement pending that review. Counsel’s rights review, real switch hardware, screen-reader speech and recognition testing with learners remain open. No CI, staging, mobile or live learner behavior should change. A new product import or automatic workflow run would contradict that scope.
+**Request for the lead.** Record the owner’s Cloud Coach approval and rights confirmation in the D10 decision log. The design is approved for CX2-4 when the lead opens that work. D10 separately calls for counsel to review protection of the character before launch. Physical switch, screen-reader and learner recognition tests remain open. No CI, staging, mobile or live learner behavior should change. A new product import or automatic workflow run would contradict that scope.
 
 ---
 
