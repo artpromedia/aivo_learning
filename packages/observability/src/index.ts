@@ -22,9 +22,12 @@ const SENSITIVE_KEY_RE = /token|key|secret|password|credential|auth/i;
 const ADDRESS_KEY_RE =
   /^(to|to_?emails?|emails?|e_?mail_?address(es)?|recipients?|recipient_?emails?|cc|bcc)$/i;
 
+const STROKE_ANSWER_KEY_RE =
+  /^(strokes?|strokes_?json|payload_?json|points?|ink_?points|coordinates?|coords|expected_?answers?|correct_?answers?|answers?|typed_?answer|correct_?text|recognized_?expression|interpreted_?value|resolved_?answer)$/i;
+
 /**
  * Recursively strips any key whose name matches the sensitive-key pattern
- * or the recipient-address key family from the supplied object. The original
+ * or one of the whole-key address, stroke, or answer families. The original
  * object is not mutated.
  *
  * Thrown values are reduced by `summarizeError` (class name, SQLSTATE,
@@ -42,7 +45,11 @@ export function sanitize<T>(data: T, depth = 0): T {
   }
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
-    if (SENSITIVE_KEY_RE.test(k) || ADDRESS_KEY_RE.test(k)) {
+    if (
+      SENSITIVE_KEY_RE.test(k) ||
+      ADDRESS_KEY_RE.test(k) ||
+      STROKE_ANSWER_KEY_RE.test(k)
+    ) {
       out[k] = "[REDACTED]";
     } else {
       out[k] = sanitize(v, depth + 1);

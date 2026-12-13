@@ -7,7 +7,13 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { Writable } from "node:stream";
 import Fastify from "fastify";
+import {
+  createLogger,
+  registerObservabilityPlugin,
+  registerSafeErrorHandler,
+} from "@aivo/observability";
 import { registerScratchPadRoutes } from "../src/routes/scratch-pad.js";
 import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 import { InMemoryScratchPadStore } from "../src/services/scratch-pad-store.js";
@@ -94,8 +100,16 @@ function authAs(sub: string, role: string, tenantId: string) {
   return { sub, role, tenantId };
 }
 
-async function buildApp(store: InMemoryScratchPadStore, lessonSession?: Record<string, unknown>) {
+async function buildApp(
+  store: InMemoryScratchPadStore,
+  lessonSession?: Record<string, unknown>,
+  logger?: ReturnType<typeof createLogger>,
+) {
   const app = Fastify({ logger: false });
+  if (logger) {
+    registerObservabilityPlugin(app, "learning-svc", { logger });
+    registerSafeErrorHandler(app, logger);
+  }
   const db = dbWithLearners(lessonSession);
   // Simulated auth hook: tests set x-test-sub / x-test-role / x-test-tenant.
   app.addHook("onRequest", async (req) => {
@@ -195,6 +209,105 @@ test("create session validates mode/template and returns adaptation", async () =
   assert.ok(body.adaptation.visibleTools.length > 0);
   assert.ok(Array.isArray(body.accessibilityAlternatives));
   await app.close();
+});
+
+test("scratch-pad request logs omit synthetic stroke coordinates and point arrays", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalRecognizerUrl = process.env.MATH_RECOGNIZER_URL;
+  const lines: string[] = [];
+  const captureStream = new Writable({
+    write(chunk, _encoding, callback) {
+      lines.push(String(chunk));
+      callback();
+    },
+  });
+  const logger = createLogger("learning-svc", undefined, captureStream);
+  globalThis.fetch = (async () =>
+    new Response(
+      JSON.stringify({
+        status: "not_available",
+        reason: "provider_off",
+        confidence: 0.1,
+      }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    )) as typeof fetch;
+  process.env.MATH_RECOGNIZER_URL = "http://reader.test";
+
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store, undefined, logger);
+  try {
+    const created = await createSession(app, { recognitionPolicy: "assistive" });
+    assert.equal(created.statusCode, 201, created.body);
+    const { session, pageId } = JSON.parse(created.body);
+    const syntheticStroke = {
+      ...stroke("synthetic-log-stroke"),
+      points: [
+        { x: 987.654, y: 12.345, t: 0, pointerType: "pen" },
+        { x: 988.654, y: 13.345, t: 16, pointerType: "pen" },
+      ],
+    };
+    const autosave = await app.inject({
+      method: "POST",
+      url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+      headers: learnerHeaders,
+      payload: {
+        sessionId: session.id,
+        pageId,
+        seq: 1,
+        strokes: [syntheticStroke],
+        objects: [],
+        removedStrokeIds: [],
+        removedObjectIds: [],
+        clientClock: "2026-01-01T00:00:01.000Z",
+        schemaVersion: 1,
+      },
+    });
+    assert.equal(autosave.statusCode, 200, autosave.body);
+
+    const invalidAutosave = await app.inject({
+      method: "POST",
+      url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+      headers: learnerHeaders,
+      payload: {
+        sessionId: session.id,
+        pageId,
+        seq: 2,
+        strokes: [{ ...syntheticStroke, color: "url(evil)" }],
+        objects: [],
+        removedStrokeIds: [],
+        removedObjectIds: [],
+        clientClock: "2026-01-01T00:00:02.000Z",
+        schemaVersion: 1,
+      },
+    });
+    assert.equal(invalidAutosave.statusCode, 422);
+
+    const submitted = await app.inject({
+      method: "POST",
+      url: `/api/learning/scratch-pad/sessions/${session.id}/submit`,
+      headers: learnerHeaders,
+      payload: {},
+    });
+    assert.equal(submitted.statusCode, 200, submitted.body);
+
+    const recognized = await app.inject({
+      method: "POST",
+      url: `/api/learning/scratch-pad/sessions/${session.id}/recognize`,
+      headers: learnerHeaders,
+      payload: { recognitionType: "math_expression" },
+    });
+    assert.equal(recognized.statusCode, 200, recognized.body);
+
+    const captured = lines.join("");
+    assert.ok(captured.length > 0);
+    assert.doesNotMatch(captured, /987\.654/);
+    assert.doesNotMatch(captured, /"points"\s*:\s*\[/);
+  } finally {
+    await app.close();
+    globalThis.fetch = originalFetch;
+    if (originalRecognizerUrl === undefined) delete process.env.MATH_RECOGNIZER_URL;
+    else process.env.MATH_RECOGNIZER_URL = originalRecognizerUrl;
+  }
 });
 
 test("unauthenticated and cross-tenant callers are rejected", async () => {

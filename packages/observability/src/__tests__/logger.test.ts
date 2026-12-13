@@ -33,6 +33,21 @@ describe("sanitize()", () => {
     expect(result.credentialHash).toBe("[REDACTED]");
   });
 
+  it("redacts stroke geometry and answer keys", () => {
+    const result = sanitize({
+      strokes: [{ points: [{ x: 987.654, y: 10 }] }],
+      points: [{ x: 987.654, y: 10 }],
+      expectedAnswer: "3/4",
+      recognized_expression: "3/4",
+      safeCount: 1,
+    }) as any;
+    expect(result.strokes).toBe("[REDACTED]");
+    expect(result.points).toBe("[REDACTED]");
+    expect(result.expectedAnswer).toBe("[REDACTED]");
+    expect(result.recognized_expression).toBe("[REDACTED]");
+    expect(result.safeCount).toBe(1);
+  });
+
   it("does not mutate the original object", () => {
     const input = { token: "abc", safe: "data" };
     sanitize(input);
