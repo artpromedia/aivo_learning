@@ -1,3 +1,5 @@
+process.env.LESSON_CHOICE_SHUFFLE ??= "off";
+
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { correctAnswerFor, independentMasteryEstimate } from "@aivo/lesson-shell";
