@@ -1197,3 +1197,44 @@ test("DV1-6: a rejected re-review is not stored as a pinned reserve copy", { ski
     reviewerMode = "pass";
   }
 });
+
+test("DV1-6: a content-review-revoked source is never copied by pinned-alpha", { skip: SKIP, timeout: 120_000 }, async (t) => {
+  await useGeneratedLessons(t);
+  const fam = await e2eFamily();
+  const { mobileStagePrepareBody } = await import("../../../scripts/e2e/lesson-servability.mjs");
+  const mobileBody = mobileStagePrepareBody({ learnerId: fam.learnerId, tutorSlug: "nova" });
+  const depth = await replicaA.inject({
+    method: "POST",
+    url: "/api/__test__/lesson-reserve-depth",
+    headers: { "x-fixture-auth": FIXTURE_AUTH_TOKEN },
+    payload: mobileBody,
+  });
+  assert.equal(depth.statusCode, 200, depth.body.slice(0, 400));
+  const objectiveId = depth.json().objectiveId as string;
+  const matchingPrefix = `${objectiveId.slice(0, objectiveId.lastIndexOf("."))}.`;
+  const first = await pinAlphaRoute(fam, { copies: 1, expectObjectivePrefix: matchingPrefix });
+  assert.equal(first.statusCode, 200, JSON.stringify(first.body));
+  assert.equal(first.body.claimable, 1);
+  const [source] = await reserveItems(fam);
+  assert.ok(source);
+  assert.ok(source.qualityGateResult.reserveGateReview);
+
+  await db.update(dbm.lessonReserveItems)
+    .set({ state: "invalidated", invalidatedReason: "content_review_revoked", invalidatedAt: new Date() })
+    .where(orm.eq(dbm.lessonReserveItems.id, source.id));
+
+  generationFailure = true;
+  try {
+    const refused = await pinAlphaRoute(fam, { copies: 2, expectObjectivePrefix: matchingPrefix });
+    assert.equal(refused.statusCode, 409, JSON.stringify(refused.body));
+    assert.equal(refused.body.error, "reserve_refused");
+    assert.equal(refused.body.claimable, 0);
+    const rows = await reserveItems(fam);
+    assert.equal(rows.length, 1, "no copy of the revoked source is inserted");
+    assert.equal(rows[0]!.generationId, source.generationId);
+    assert.equal(rows[0]!.state, "invalidated");
+    assert.equal(rows[0]!.invalidatedReason, "content_review_revoked");
+  } finally {
+    generationFailure = false;
+  }
+});

@@ -1756,6 +1756,7 @@ export async function pinShellReserve(
       WHERE r.tenant_id = ${input.tenantId}::uuid AND r.learner_id = ${input.learnerId}::uuid
         AND r.tutor_slug = ${input.tutorSlug} AND r.format = 'lesson_shell'
         AND r.objective_id = ${matchInfo.match.objectiveId}
+        AND r.invalidated_reason IS DISTINCT FROM 'content_review_revoked'
         AND ${hasStoredShellReview(sql`r.quality_gate_result`)}
       ORDER BY r.created_at ASC, r.id ASC`);
     for (const row of rowsOf(res)) {

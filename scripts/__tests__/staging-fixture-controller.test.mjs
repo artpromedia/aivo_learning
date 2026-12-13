@@ -9082,7 +9082,9 @@ test("lesson.pinned_alpha: objective drift and served-gate refusals include refu
   }));
   const driftEntry = entryOf(drifted.manifest, "lesson.pinned_alpha");
   assert.equal(driftEntry.verification.status, "failed");
+  assert.match(driftEntry.verification.detail, /the pinned-alpha route refused\. objective_drift/);
   assert.match(driftEntry.verification.detail, /objective_drift \(objective ccss-math\.4\.G\.A\.1\)/);
+  assert.doesNotMatch(driftEntry.verification.detail, /the learner\.alpha\.progress lease is not held/);
   assert.match(driftEntry.verification.detail, /Mismatch counts: profile_revision_changed=2/);
 
   api.fixtures.lessonPinnedAlpha = async (input) => {

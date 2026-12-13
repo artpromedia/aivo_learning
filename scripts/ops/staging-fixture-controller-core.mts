@@ -5219,9 +5219,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           : pinned?.error
             ? ` ${pinned.error}.`
             : "";
-        const why = mutating
-          ? "the learner.alpha.progress lease is not held, so no pinned-alpha write was requested"
-          : `verb=${verb} does not request a pinned-alpha write`;
+        const why = pinned
+          ? "the pinned-alpha route refused"
+          : mutating
+            ? "the learner.alpha.progress lease is not held, so no pinned-alpha write was requested"
+            : `verb=${verb} does not request a pinned-alpha write`;
         put(
           "lesson.pinned_alpha",
           action,
