@@ -25,8 +25,15 @@ export const SCRATCH_PAD_ANALYTICS_EVENTS = [
 /** Keys that must never appear in analytics payloads (raw learner content). */
 const FORBIDDEN_KEYS = new Set([
     "strokes",
+    "inkStrokes",
     "points",
     "stroke",
+    "coordinates",
+    "x",
+    "y",
+    "pressure",
+    "tiltX",
+    "tiltY",
     "objects",
     "value",
     "text",
@@ -39,16 +46,22 @@ const FORBIDDEN_KEYS = new Set([
     "artifact",
     "preview",
     "imageData",
+    "dataUrl",
     "svg",
     "png",
+    "path",
+    "d",
+    "canvas",
     "vectorData",
 ]);
 const ALLOWED_VALUE_TYPES = new Set(["string", "number", "boolean"]);
 const MAX_STRING_LENGTH = 64;
+const SVG_PATH_RE = /^\s*M\s*-?\d+(?:\.\d+)?[\s,]+-?\d+(?:\.\d+)?(?:\s+[LQCSTHVZ]\s*-?\d+)/i;
+const DATA_IMAGE_URI_RE = /^\s*data:image\//i;
 /**
  * Defensive sanitizer applied before any event leaves the client/service.
  * Drops forbidden keys, nested structures (arrays/objects can smuggle stroke
- * data), and over-long strings (which could carry recognized text).
+ * data), SVG path strings, image data URIs, and over-long strings.
  */
 export function sanitizeAnalyticsPayload(raw) {
     const clean = {};
@@ -59,8 +72,12 @@ export function sanitizeAnalyticsPayload(raw) {
             continue;
         if (!ALLOWED_VALUE_TYPES.has(typeof value))
             continue;
-        if (typeof value === "string" && value.length > MAX_STRING_LENGTH)
-            continue;
+        if (typeof value === "string") {
+            if (value.length > MAX_STRING_LENGTH)
+                continue;
+            if (SVG_PATH_RE.test(value) || DATA_IMAGE_URI_RE.test(value))
+                continue;
+        }
         clean[key] = value;
     }
     return clean;
