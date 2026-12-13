@@ -4,10 +4,12 @@
  * Sessions own pages; pages hold merged vector snapshots (structured
  * strokes/objects, never only a flat screenshot); the stroke ledger records
  * every applied autosave payload (seq-keyed, idempotent) so work can be
- * replayed and offline clients can retry safely. Artifacts reference
- * private storage keys only — raw bytes never live in the DB or public
- * buckets. Recognition results always carry confidence + review flags so a
- * failed recognition can never silently mark a learner wrong.
+ * replayed and offline clients can retry safely. Merged page snapshots
+ * (`scratch_pad_pages.strokes_json`) and the stroke ledger
+ * (`scratch_pad_strokes.payload_json`) hold raw geometry in Postgres.
+ * Only artifacts (vector JSON and previews) live in private object storage.
+ * Recognition results always carry confidence + review flags so a failed
+ * recognition can never silently mark a learner wrong.
  *
  * Tenant + learner scoped throughout (learner-work.ts conventions: text
  * ids app-generated via randomUUID, snake_case columns, composite indexes).
