@@ -35,7 +35,6 @@ interface MockRecognizerBehavior {
   statusCode: number;
   recognizedExpression?: string;
   confidence?: number;
-  refusal?: string;
 }
 let nextRecognizerBehavior: MockRecognizerBehavior = {
   statusCode: 200,
@@ -69,9 +68,13 @@ before(async () => {
       res.writeHead(nextRecognizerBehavior.statusCode, { "content-type": "application/json" });
       res.end(
         JSON.stringify({
-          recognizedExpression: nextRecognizerBehavior.recognizedExpression ?? "",
+          status: "proposed",
+          reading: { text: nextRecognizerBehavior.recognizedExpression ?? "" },
           confidence: nextRecognizerBehavior.confidence ?? 0.5,
-          ...(nextRecognizerBehavior.refusal ? { refusal: nextRecognizerBehavior.refusal } : {}),
+          model: { id: "test-reader", version: "synthetic-1" },
+          qualificationId: "synthetic-qualification",
+          needsConfirmation: true,
+          usableForScoring: false,
         }),
       );
     });
@@ -337,6 +340,42 @@ test(
       );
       assert.equal(seq2EraseRewrite.status, 200);
 
+      nextRecognizerBehavior = {
+        statusCode: 200,
+        recognizedExpression: "2/4",
+        confidence: 0.96,
+      };
+      const proposal = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/scratch-pad/sessions/${spSessionId}/recognize`,
+        { operationId: "rec-op-proposal-1" },
+      );
+      assert.equal(proposal.status, 200);
+      assert.equal(proposal.body.decision.usableForScoring, false);
+      assert.equal(proposal.body.decision.mayMarkIncorrect, false);
+      assert.equal(proposal.body.decision.nextStep, "ask_learner_confirm");
+      assert.equal(proposal.body.receipt, undefined);
+      assert.equal(proposal.body.result.correctness, null);
+      assert.equal(proposal.body.result.needsConfirmation, true);
+      assert.equal(proposal.body.result.usableForScoring, false);
+      assert.ok(Array.isArray(proposal.body.recourseOptions));
+
+      const proposalReplay = await call(
+        h,
+        fam.learnerToken,
+        "POST",
+        `/api/learning/scratch-pad/sessions/${spSessionId}/recognize`,
+        { operationId: "rec-op-proposal-1" },
+      );
+      assert.equal(proposalReplay.status, 200);
+      assert.equal(proposalReplay.body.duplicate, true);
+      assert.equal(proposalReplay.body.decision.usableForScoring, false);
+      assert.equal(proposalReplay.body.decision.mayMarkIncorrect, false);
+      assert.equal(proposalReplay.body.decision.nextStep, "ask_learner_confirm");
+      assert.equal(proposalReplay.body.receipt, undefined);
+
       // 3. Unavailable provider (503): retains draft, never marks wrong, offers recourse.
       capturedRecognizerRequests = [];
       nextRecognizerBehavior = { statusCode: 503 };
@@ -357,11 +396,21 @@ test(
       assert.ok(Array.isArray(unavailableRec.body.recourseOptions));
       // Verify math-recognizer only received `rewritten-fraction` (erased stroke excluded!).
       assert.equal(capturedRecognizerRequests.length, 1);
-      const sentStrokes = capturedRecognizerRequests[0]!.strokes as Array<{ id: string }>;
+      const sentStrokes = capturedRecognizerRequests[0]!.strokes as Array<{
+        tool: string;
+        points: Array<{ x: number; y: number; t?: number }>;
+        id?: string;
+      }>;
+      assert.equal(capturedRecognizerRequests[0]!.subject, "math");
+      assert.equal("learnerId" in capturedRecognizerRequests[0]!, false);
+      assert.equal("prompt" in capturedRecognizerRequests[0]!, false);
+      assert.equal("expectedAnswer" in capturedRecognizerRequests[0]!, false);
       assert.deepEqual(
-        sentStrokes.map((s) => s.id),
-        ["rewritten-fraction"],
+        sentStrokes.map((s) => s.tool),
+        ["pen"],
       );
+      assert.equal("id" in sentStrokes[0]!, false);
+      assert.ok(sentStrokes[0]!.points.length > 0);
       // Verify server-authoritative item policy: client-spoofed expected is NOT echoed.
       assert.equal(unavailableRec.body.result.expected, undefined);
       assert.equal(unavailableRec.body.result.policySource, "lesson_step_server_held");

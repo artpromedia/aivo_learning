@@ -13,12 +13,22 @@ afterEach(async () => {
 });
 
 describe("POST /api/math-recognizer/recognize", () => {
-  it("returns 400 when learnerId is missing", async () => {
+  it("accepts math work when learnerId is missing", async () => {
     const response = await app.inject({
       method: "POST",
       url: "/api/math-recognizer/recognize",
       headers: { "x-service-token": "aivo-internal-dev-token" },
       payload: { subject: "math" },
+    });
+    expect(response.statusCode).toBe(200);
+  });
+
+  it("returns 400 for a non-math subject", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: { subject: "science" },
     });
     expect(response.statusCode).toBe(400);
   });

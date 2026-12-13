@@ -61,6 +61,15 @@ let storeModule: typeof import("../src/services/scratch-pad-store.js");
 let recognizerStub: Server;
 let recognizerUrl = "";
 const recognizerCalls: Array<{ url: string; token: string | undefined; body: any }> = [];
+let recognizerReply: Record<string, unknown> = {
+  status: "proposed",
+  reading: { text: "72" },
+  confidence: 0.42,
+  model: { id: "test-reader", version: "synthetic-1" },
+  qualificationId: "synthetic-qualification",
+  needsConfirmation: true,
+  usableForScoring: false,
+};
 
 function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve) => {
@@ -79,7 +88,7 @@ before(async () => {
       body: raw ? JSON.parse(raw) : null,
     });
     res.setHeader("content-type", "application/json");
-    res.end(JSON.stringify({ recognizedExpression: "72", correctness: null, confidence: 0.42, misconceptions: [] }));
+    res.end(JSON.stringify(recognizerReply));
   });
   await new Promise<void>((resolve) => recognizerStub.listen(0, "127.0.0.1", resolve));
   recognizerUrl = `http://127.0.0.1:${(recognizerStub.address() as AddressInfo).port}`;
@@ -110,7 +119,10 @@ async function buildApp() {
   return { app, store };
 }
 
-async function sessionWithInk(app: Awaited<ReturnType<typeof buildApp>>["app"]) {
+async function sessionWithInk(
+  app: Awaited<ReturnType<typeof buildApp>>["app"],
+  recognitionPolicy?: string,
+) {
   const created = await app.inject({
     method: "POST",
     url: "/api/learning/scratch-pad/sessions",
@@ -123,6 +135,7 @@ async function sessionWithInk(app: Awaited<ReturnType<typeof buildApp>>["app"]) 
       subjectId: "math",
       lessonId: "lesson-1",
       gradeBand: "3",
+      ...(recognitionPolicy ? { recognitionPolicy } : {}),
     },
   });
   assert.ok(created.statusCode === 200 || created.statusCode === 201, created.body);
@@ -240,10 +253,18 @@ test("INK-04: a submit reaches math-recognizer-svc at the URL the cluster Config
 
   assert.equal(recognizerCalls.length, 1, "one recognizer call for the turned-in ink");
   const call = recognizerCalls[0];
-  assert.equal(call.url, "/api/math-recognizer/recognize");
+  assert.equal(call.url, "/api/math-recognizer/handwriting/read");
   assert.ok(call.token, "the service token is presented");
+  assert.deepEqual(Object.keys(call.body).sort(), ["strokes", "subject"]);
   assert.equal(call.body.subject, "math");
   assert.equal(call.body.strokes.length, 2, "the active strokes are sent");
+  for (const stroke of call.body.strokes) {
+    assert.deepEqual(Object.keys(stroke).sort(), ["points", "tool"]);
+    assert.equal("id" in stroke, false);
+    for (const point of stroke.points) {
+      assert.deepEqual(Object.keys(point).sort(), ["t", "x", "y"]);
+    }
+  }
 
   const body = submit.json() as { recognition: { confidenceBand: string; nextStep: string } };
   // A proposal from the recognizer is still a proposal: the learner confirms
@@ -251,6 +272,96 @@ test("INK-04: a submit reaches math-recognizer-svc at the URL the cluster Config
   assert.notEqual(body.recognition.confidenceBand, "recognized");
   assert.notEqual(body.recognition.nextStep, "accept");
   await app.close();
+});
+
+test("INK-04: an unavailable reader is surfaced as provider-unavailable", async () => {
+  const { app } = await buildApp();
+  const sessionId = await sessionWithInk(app);
+  recognizerReply = {
+    status: "not_available",
+    reason: "provider_off",
+    needsConfirmation: true,
+    usableForScoring: false,
+  };
+  try {
+    const submit = await withEnv(
+      { NODE_ENV: "test", MATH_RECOGNIZER_URL: recognizerUrl },
+      () =>
+        app.inject({
+          method: "POST",
+          url: `/api/learning/scratch-pad/sessions/${sessionId}/submit`,
+          headers,
+          payload: {},
+        }),
+    );
+    assert.equal(submit.statusCode, 200, submit.body);
+    const body = submit.json() as {
+      recognition: { providerUnavailable: boolean; nextStep: string; recourseOptions: unknown[] };
+    };
+    assert.equal(body.recognition.providerUnavailable, true);
+    assert.ok(body.recognition.recourseOptions.length > 0);
+  } finally {
+    recognizerReply = {
+      status: "proposed",
+      reading: { text: "72" },
+      confidence: 0.42,
+      model: { id: "test-reader", version: "synthetic-1" },
+      qualificationId: "synthetic-qualification",
+      needsConfirmation: true,
+      usableForScoring: false,
+    };
+    await app.close();
+  }
+});
+
+test("INK-04: a reader proposal under scored policy still requires learner confirmation", async () => {
+  const { app } = await buildApp();
+  const sessionId = await sessionWithInk(app, "scored");
+  recognizerReply = {
+    status: "proposed",
+    reading: { text: "72" },
+    confidence: 0.96,
+    model: { id: "test-reader", version: "synthetic-1" },
+    qualificationId: "synthetic-qualification",
+    needsConfirmation: true,
+    usableForScoring: false,
+  };
+  try {
+    const submit = await withEnv(
+      { NODE_ENV: "test", MATH_RECOGNIZER_URL: recognizerUrl },
+      () =>
+        app.inject({
+          method: "POST",
+          url: `/api/learning/scratch-pad/sessions/${sessionId}/submit`,
+          headers,
+          payload: {},
+        }),
+    );
+    assert.equal(submit.statusCode, 200, submit.body);
+    const body = submit.json() as {
+      receipt?: unknown;
+      recognition: {
+        nextStep: string;
+        recourseOptions: unknown[];
+        confidenceBand: string;
+      };
+    };
+    assert.equal(body.receipt, undefined);
+    assert.equal(body.recognition.confidenceBand, "recognized");
+    assert.equal(body.recognition.nextStep, "ask_learner_confirm");
+    assert.ok(body.recognition.recourseOptions.length > 0);
+  } finally {
+    recognizerReply = {
+      status: "proposed",
+      reading: { text: "72" },
+      confidence: 0.42,
+      model: { id: "test-reader", version: "synthetic-1" },
+      qualificationId: "synthetic-qualification",
+      needsConfirmation: true,
+      usableForScoring: false,
+    };
+    await app.close();
+  }
 });
 
 test("INK-04: the service-specific name still wins, and production has no localhost default", async () => {
