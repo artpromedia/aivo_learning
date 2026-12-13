@@ -24,7 +24,7 @@ Pushes here start no workflow: of 88 workflows, 21 have a `push` trigger and eve
 
 ## Items cancelled or reassigned
 
-None.
+- **DV1-6b, the ai-svc stage (reassigned to the lead, 2026-12-13).** The release's staging certification depends on it, and a staging deploy failure is a lead item. The lead's fix is PR #600 (branch `claude/vigilant-babbage-b0yo6d`, from `main`). Devin, do not change the `deterministic_math` stage in `services/ai-svc/src/ai_svc/routing/validation.py` until #600 has merged and `main` is merged into this branch. The rest of DV1-6b stays with Devin; see "DV1-6b after PR #600" below.
 
 ## Notes for Wave 1 items
 
@@ -61,6 +61,19 @@ None.
   5. **`required-state.yaml` at `r2026-12-03.2`:** acknowledged. Manifests are produced per run, so in-flight runs are the only ones affected.
   6. **`correct: null` consumers:** Antigravity, confirm that `TutorSurfaceRenderer.tsx` and the mobile surface handle `correct: null`, `outcome` and `participation` with `receiptId: null`, and add a test if one is missing.
   7. **Reserve consumption by probes:** the served-lesson probe already calls abandon (`scripts/e2e/lesson-servability.mjs`), and the BFF forwards it since `9857f443`. The controller's own prepares (`fxc-prep-*`) are in your lane: make them abandon through the same route.
+- **DV1-6b after PR #600 (lead, 2026-12-13).**
+  - What #600 changes in the `deterministic_math` stage:
+    - A whole-number claim followed by a fraction word or "out of N" is also read as that fraction. `2/8 + 3/8 = 5 eighths` had been read as claiming 5, so true unit-fraction statements failed; this is the likeliest cause of the 4.NF.B.3d refusals.
+    - In a keyed choice list, a distractor's label `t` is not read.
+    - An equation that is itself the question (`Is 2/8 + 3/8 = 5/16?`) is not read. A question after the equation does not exempt it.
+    - Hosted-fallback drafts are read as JSON.
+    - A refusal logs `deterministic_math_statement_false` with the field path and the claim's shape. Every key is allowlisted, and no text or numbers are logged.
+    - Validation pipeline `aivo-validation/1.2.0`.
+  - The "labelled misconception passes" test from the spec is not in #600: the lesson-shell format has no field that labels a misconception, so there is nothing structural to skip. An unlabelled false equation fails, as specified.
+  - Still Devin's, for Wave 1:
+    1. **Label length.** learning-svc's parser caps sort-group, sort-item and model-part labels at 40 characters and roles at 80 (`generated-activity-contract.ts`). The `items[].label` rejections in the preflight evidence fit that cap, and the prompt does not state it. State the caps in the `sort-into-groups@1` and `build-the-model@1` rules. This rides your `LESSON_PROMPT_VERSION` bump to `lesson-shell/2.5.0` (DV1-3), which has not shipped; add a line to its comment.
+    2. **ai-svc prompt version.** DV1-3 removed the functioning-level line from the learner profile block but left `content_generation` in `services/ai-svc/src/ai_svc/prompts/versions.py` at `content-generation/2026-12-06.1`. Bump it with a dated comment covering DV1-3 and the label caps.
+    3. **Sentence-final claims are never checked.** `_ARITH_STATEMENT_RE` refuses a claim followed by "." so that it never reads `2.5` as `2`. That also skips every statement that ends a sentence (`2/8 + 3/8 = 5/16.`). Close it so a full stop that ends the sentence is accepted, with tests that keep `2.5`, `1 1/2` and `2/4` read whole. This makes the stage stricter; say so in your report so the lead can run a staging lesson check before Wave 1 ships.
 - **Answers to Antigravity's requests:**
   - A failure-evidence step for `ios-device-e2e`: done in `c1902f16`, for `android-device-e2e` too.
   - The `TutorSurfaceRenderer.tsx` path: noted. The file is `apps/web/src/components/learner/TutorSurfaceRenderer.tsx`; the handoff path was wrong.
@@ -118,3 +131,8 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
   - The lead re-ran the failed job once at 08:06 UTC (attempt 2). Generation for this cell fails intermittently; no gate was changed.
   - Attempt 2 failed the same way at 08:24 UTC. Diagnose run 23 over its converge window: 6 of 7 drafts failed `deterministic_math` (`arithmetic-statement-false`) and one passed (evidence Finding 6). No further re-runs: the release now waits on DV1-6b.
   - Release plan: when Devin pushes DV1-6b, the lead reviews it, carries only those commits onto a branch from `main`, and opens a small fix PR. With the owner's approval to merge: Deploy — Staging certifies the merge SHA, then Deploy — Production with the D9 waiver.
+- 2026-12-13: the lead took the ai-svc half of DV1-6b (see "Items cancelled or reassigned") and opened PR #600 (`bc78af82`, from `main` at `547ff0b7`).
+  - ai-svc locally: pytest 4029 passed, 24 skipped; `ruff check` clean; mypy clean.
+  - The lesson-shell prompt is unchanged, so neither prompt version moves and no reserved lesson re-keys.
+  - Merging needs the owner's approval. After merge: Deploy — Staging certifies the merge SHA, then Deploy — Production with the D9 waiver.
+- 2026-12-13: Diagnose — Identity Auth run 24 dispatched for learning-svc over 07:40 to 08:30 UTC, to see whether learning-svc's parser also refused drafts (`schema_invalid`) during Deploy — Staging #1296.
