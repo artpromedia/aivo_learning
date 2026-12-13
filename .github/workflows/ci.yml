@@ -142,6 +142,11 @@ jobs:
       - name: Lesson-request log filter self-test
         run: node --test scripts/ci/__tests__/lesson-request-filter.test.mjs
 
+      # Mobile E2E prints each failing attempt's journal evidence with this
+      # script; its tests prove typed input never reaches the job log.
+      - name: Failed-attempt journal printer self-test
+        run: node --test scripts/ci/__tests__/print-failed-attempts.test.mjs
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per

@@ -2705,11 +2705,19 @@ jobs:
         if: failure() || cancelled()
         working-directory: ${{ github.workspace }}
         run: |
+          # Each failing attempt's own evidence, recorded by the runner while
+          # the device was up (journal fields debugDir, lastRoot,
+          # hierarchyDigest, maestroLogTail, adbCrashLog). It comes first and
+          # needs no debug directory: the trail below is only the LAST debug
+          # directory's, which a later flow overwrites.
+          echo "::group::failing attempts: screen, maestro log tail and crash buffer (journal)"
+          node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+          echo "::endgroup::"
           ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
           if [ -z "$ROOT" ]; then echo "no maestro debug output"; exit 0; fi
           LOG=$(find "$ROOT" -maxdepth 1 -name 'maestro.log' -type f | head -1)
           if [ -n "$LOG" ]; then
-            echo "::group::maestro.log command trail (inputs excluded)"
+            echo "::group::maestro.log command trail of the last debug directory (inputs excluded)"
             grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
             echo "::endgroup::"
           fi
@@ -4623,11 +4631,19 @@ jobs:
         if: failure() || cancelled()
         working-directory: ${{ github.workspace }}
         run: |
+          # Each failing attempt's own evidence, recorded by the runner while
+          # the device was up (journal fields debugDir, lastRoot,
+          # hierarchyDigest, maestroLogTail, adbCrashLog). It comes first and
+          # needs no debug directory: the trail below is only the LAST debug
+          # directory's, which a later flow overwrites.
+          echo "::group::failing attempts: screen, maestro log tail and crash buffer (journal)"
+          node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+          echo "::endgroup::"
           ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
           if [ -z "$ROOT" ]; then echo "no maestro debug output"; exit 0; fi
           LOG=$(find "$ROOT" -maxdepth 1 -name 'maestro.log' -type f | head -1)
           if [ -n "$LOG" ]; then
-            echo "::group::maestro.log command trail (inputs excluded)"
+            echo "::group::maestro.log command trail of the last debug directory (inputs excluded)"
             grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
             echo "::endgroup::"
           fi
