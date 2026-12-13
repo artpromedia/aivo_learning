@@ -150,6 +150,59 @@ function nearestStrokeId(strokes: InkStroke[], p: InkPoint): string | null {
   return best?.id ?? null;
 }
 
+/**
+ * Map a client-space pointer coordinate into an SVG's viewBox coordinates.
+ * Prefers `svg.getScreenCTM().inverse()` (which accounts for preserveAspectRatio
+ * letterboxing, CSS transforms, and scroll offsets), with an exact
+ * `xMidYMid meet` fallback when `getScreenCTM()` is unavailable.
+ */
+export function mapSvgClientPoint(
+  svg: SVGSVGElement | null,
+  clientX: number,
+  clientY: number,
+  viewWidth: number,
+  viewHeight: number,
+): InkPoint {
+  if (!svg) {
+    return {
+      x: Math.max(0, Math.min(viewWidth, Math.round(clientX))),
+      y: Math.max(0, Math.min(viewHeight, Math.round(clientY))),
+    };
+  }
+  const ctm = typeof svg.getScreenCTM === "function" ? svg.getScreenCTM() : null;
+  if (ctm && typeof ctm.inverse === "function") {
+    try {
+      const inv = ctm.inverse();
+      const x = inv.a * clientX + inv.c * clientY + inv.e;
+      const y = inv.b * clientX + inv.d * clientY + inv.f;
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        return {
+          x: Math.max(0, Math.min(viewWidth, Math.round(x))),
+          y: Math.max(0, Math.min(viewHeight, Math.round(y))),
+        };
+      }
+    } catch {
+      // Non-invertible CTM: fall through to bounding-rect meet math.
+    }
+  }
+  const rect = svg.getBoundingClientRect();
+  if (!rect || rect.width <= 0 || rect.height <= 0) {
+    return {
+      x: Math.max(0, Math.min(viewWidth, Math.round(clientX - (rect?.left ?? 0)))),
+      y: Math.max(0, Math.min(viewHeight, Math.round(clientY - (rect?.top ?? 0)))),
+    };
+  }
+  const scale = Math.min(rect.width / viewWidth, rect.height / viewHeight);
+  const offsetX = rect.left + (rect.width - viewWidth * scale) / 2;
+  const offsetY = rect.top + (rect.height - viewHeight * scale) / 2;
+  const x = (clientX - offsetX) / scale;
+  const y = (clientY - offsetY) / scale;
+  return {
+    x: Math.max(0, Math.min(viewWidth, Math.round(x))),
+    y: Math.max(0, Math.min(viewHeight, Math.round(y))),
+  };
+}
+
 export function CanvasInk({
   value,
   onChange,
@@ -169,6 +222,9 @@ export function CanvasInk({
   const reducedMotion = useReducedMotion(reducedMotionFlag);
   const focusRing = useLearnerUiBaseStyle();
   const { announcement, announce } = useAnnouncer();
+
+  const [measuredWidth, setMeasuredWidth] = React.useState<number | null>(null);
+  const viewWidth = measuredWidth && measuredWidth > 0 ? measuredWidth : width;
 
   const [tool, setTool] = React.useState<CanvasInkTool>("pen-primary");
   const [cursor, setCursor] = React.useState<InkPoint>({
@@ -245,12 +301,24 @@ export function CanvasInk({
   // Pointer drawing (pen tools): drag accumulates points; a plain tap is a
   // one-point stroke rendered as a dot — tap-to-place parity by construction.
   const svgRef = React.useRef<SVGSVGElement | null>(null);
-  const pointFromEvent = (e: React.PointerEvent): InkPoint => {
-    const rect = svgRef.current?.getBoundingClientRect();
-    const x = rect ? ((e.clientX - rect.left) / (rect.width || width)) * width : e.clientX;
-    const y = rect ? ((e.clientY - rect.top) / (rect.height || height)) * height : e.clientY;
-    return { x: Math.max(0, Math.min(width, Math.round(x))), y: Math.max(0, Math.min(height, Math.round(y))) };
-  };
+  React.useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const sync = (w: number) => {
+      const rounded = Math.round(w);
+      if (rounded > 0) setMeasuredWidth(rounded);
+    };
+    const initial = el.getBoundingClientRect?.().width ?? 0;
+    if (initial > 0) sync(initial);
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) sync(entry.contentRect.width);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const pointFromEvent = (e: React.PointerEvent): InkPoint =>
+    mapSvgClientPoint(svgRef.current, e.clientX, e.clientY, viewWidth, height);
 
   const onPointerDown = (e: React.PointerEvent) => {
     const p = pointFromEvent(e);
@@ -438,7 +506,7 @@ export function CanvasInk({
       >
         <svg
           ref={svgRef}
-          viewBox={`0 0 ${width} ${height}`}
+          viewBox={`0 0 ${viewWidth} ${height}`}
           width="100%"
           height={height}
           onPointerDown={onPointerDown}
