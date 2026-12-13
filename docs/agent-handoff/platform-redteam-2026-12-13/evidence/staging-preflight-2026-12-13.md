@@ -76,6 +76,14 @@ Run 1633's probe took one stored lesson at 04:02 and did not abandon its session
 
 Run 1633 passed `seed-preflight` at 04:02, but on Android shard 1 (job 150932292855) `learner-lesson-complete` (04:39 to 04:46) and `learner-lesson-complete-recovery` (04:46 to 04:53) both failed final as product failures, without an infrastructure retry: "Assertion is false: id: lesson-root-welcome is visible". The screen hierarchy at failure shows the lesson-not-ready state: "We couldn't get this lesson ready. Your work is saved. Please try again soon." with a "Try again" button. That is the app's honest answer to the 503 above: by 04:39 the reserve held no lesson-shell lesson and fresh generation for the cell was still being refused. Android shard 2 passed.
 
+## Finding 6: the release's staging certification fails on the same refusals
+
+Deploy — Staging #1296 deployed `547ff0b7` (PR #598) and its backend smoke passed, but `journey-evidence` failed twice (08:00 UTC, and 08:24 UTC after one re-run of the failed job). Both times the fixture converge failed on `lesson.servable`: learner.alpha's next lesson for Nova, objective `ccss-math.4.NF.B.3d`, could claim 0 reviewed lessons against a floor of 2, and the 2 ready lessons in the reserve were for other cells. The last refusal each time was `lesson_generation_unavailable reason=ai_unreachable`. Every other lane passed (core 16 of 16, contract 5 of 5, Clerk 21 of 21).
+
+Diagnose — Identity Auth run 23 (ai-svc, 08:06 to 08:18 UTC, the second converge's window) shows 7 content-generation drafts, all from the hosted fallback pool at prompt version `content-generation/2026-12-06.1`. Six failed validation at `deterministic_math` with `arithmetic-statement-false`; one passed. No other stage failed.
+
+The lead checked the stage's statement grammar (`_ARITH_STATEMENT_RE`, `services/ai-svc/src/ai_svc/routing/validation.py:142`) against strings a fraction-addition lesson plausibly contains. It skips a claim followed by a full stop, but it flags a bare equation such as an incorrect choice `2/8 + 3/8 = 5/16` or a misconception line `3/8 + 2/8 = 5/16 is wrong`, because `_visible_text` flattens every string in the draft. This supports, but does not prove, the distractor and misconception hypothesis: the drafts' text is not logged. The fix is lead item DV1-6b in `lead-status.md`.
+
 ## Staging health around run 1632
 
 | Check | Result |
