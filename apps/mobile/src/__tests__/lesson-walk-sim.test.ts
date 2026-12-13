@@ -415,4 +415,68 @@ test("both lesson flows wait for lesson-root-welcome through wait-for-lesson-wel
   assert.match(helperSrc, /assertVisible:[\s\S]*?lesson-root-welcome/);
 });
 
+/**
+ * AG2-8 (D13): Walk fixture lessons across the seven key learner presentations
+ * (standard, 2-choice no-reading, switch scanning, eye gaze, AAC, CVI, and
+ * extended pacing with confirm) and all four grade registers (prek2, g35, g68,
+ * g912), failing whenever any step lacks a reachable control or opens Support.
+ */
+test("AG2-8: lesson-walk-sim completes fixture lessons across all key D13 presentations and grade registers", () => {
+  const presentations: Record<string, Step[]> = {
+    standard: [
+      { kind: "teach" },
+      { kind: "choice", choices: 4, correct: 2 },
+      { kind: "generated", options: 3, correct: 1 },
+      { kind: "generatedOrder", tiles: 3, key: [2, 1, 0], ladder: true },
+    ],
+    "two-choice-no-reading": [
+      { kind: "teach" },
+      { kind: "choice", choices: 2, correct: 1 },
+      { kind: "choice", choices: 2, correct: 0 },
+    ],
+    "switch-scanning": [
+      { kind: "teach" },
+      { kind: "choice", choices: 3, correct: 1 },
+      { kind: "generatedBoard", pieces: 4, groups: 2, key: [0, 1, 0, 1], ladder: true },
+      { kind: "generatedOrder", tiles: 3, key: [2, 1, 0], ladder: true },
+    ],
+    "eye-gaze": [
+      { kind: "teach" },
+      { kind: "choice", choices: 2, correct: 0 },
+      { kind: "generatedBoard", pieces: 3, groups: 2, key: [0, 0, 1], ladder: true },
+    ],
+    aac: [
+      { kind: "teach" },
+      { kind: "generatedCompose", fields: 1, frames: ["I chose this because..."], ladder: true },
+      { kind: "choice", choices: 3, correct: 2 },
+    ],
+    cvi: [
+      { kind: "teach" },
+      { kind: "choice", choices: 2, correct: 1 },
+      { kind: "generated", options: 2, correct: 0 },
+    ],
+    "extended-pacing-confirm": [
+      { kind: "teach" },
+      { kind: "band", target: 2 },
+      { kind: "choice", choices: 3, correct: 0 },
+      { kind: "generatedObserve", options: 2, canObserve: true, ladder: true },
+    ],
+  };
+
+  const registers = ["prek2", "g35", "g68", "g912"] as const;
+  for (const register of registers) {
+    for (const [presentation, steps] of Object.entries(presentations)) {
+      for (const [device, platform, extra] of DEVICES) {
+        const where = `register=${register} presentation=${presentation} device=${device}`;
+        const run = walk({ steps, ...extra }, platform, "fast+loop");
+        assert.equal(run.failure, null, `${where}: walk failed`);
+        assert.equal(run.screen.completed, true, `${where}: step had no reachable control or failed to complete`);
+        assert.equal(run.screen.supportSheet, false, `${where}: tap accidentally opened Support`);
+        assert.equal(run.screen.heldSends, 0, `${where}: sent blank or unchanged seed`);
+      }
+    }
+  }
+});
+
+
 

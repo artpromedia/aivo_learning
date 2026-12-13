@@ -106,7 +106,7 @@ function GroupedBoardNative(props: { task: ClientStudioTask; work: Work; onChang
           const chosen = assignment[piece.id] === group.col;
           const choose = () => props.onChange({ ...props.work, cells: groupedCells(props.task, { ...assignment, [piece.id]: group.col }) });
           return <ScanTarget key={group.id} asChild onActivate={choose} label={`${piece.label}: ${group.label}`} enabled={!props.disabled}>
-            <Pressable testID={`grouped-board-${piece.id}-${group.id}`} accessibilityRole="radio" accessibilityLabel={`${piece.label}: ${group.label}`} accessibilityState={{ checked: chosen, disabled: props.disabled }} disabled={props.disabled} onPress={choose} style={{ borderWidth: chosen ? 2 : 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, minHeight: 44, justifyContent: "center" }}>
+            <Pressable testID={`grouped-board-${piece.id}-${group.id}`} accessibilityRole="radio" accessibilityLabel={`${piece.label}: ${group.label}`} accessibilityState={{ checked: chosen, disabled: props.disabled }} disabled={props.disabled} onPress={choose} style={{ borderWidth: chosen ? 2 : 1, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, minHeight: 64, minWidth: 64, justifyContent: "center" }}>
               <Text style={{ fontWeight: chosen ? "700" : "400" }}>{group.label}</Text>
             </Pressable>
           </ScanTarget>;

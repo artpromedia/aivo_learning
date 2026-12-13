@@ -12,6 +12,7 @@ import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness
 import { AccessibilityInfo, findNodeHandle, AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
+import { mobileLessonClientCapabilities } from "@mobile/lib/learnerPresentationAdapter";
 import { C, FONT, RADIUS, TARGET, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
@@ -308,10 +309,17 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const handleIdleTrigger = React.useCallback(() => {
     setIdleCheckInOpen(true);
   }, []);
+  // AG2-8: native mobile ordering, grouped placement, and symbol equivalents are
+  // switch-scan and dwell reachable, so declare `generated_actions: true` on prepare.
+  const lessonClientCapabilities = React.useMemo(
+    () => ({ ...mobileLessonClientCapabilities(), generated_actions: true as const }),
+    [],
+  );
   const session = useLessonSession({
     presentationEnabled: stageEnabled,
     protectedJournalStorage: stageJournalStorage,
     commandId: StageCrypto.randomUUID,
+    clientCapabilities: lessonClientCapabilities,
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
     mode: sessionMode,
