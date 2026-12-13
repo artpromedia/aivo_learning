@@ -108,10 +108,21 @@
   box-shadow: none;
 }
 
-:root[data-workspace-theme="warm"] .theme-cool {
+/* The saved warm preference also wraps learners. Keep their primary action
+   violet, including Today cards inside a nested workspace. Status colours
+   and the stage's own contrast palette remain independent. */
+:root[data-workspace-theme="warm"] .theme-cool,
+:root[data-workspace-theme] :is([data-learner-shell], [data-learner-lesson-shell], [data-learner-studio-surface]),
+:root[data-workspace-theme] [data-learner-shell] .action-primary[data-primary-action] {
   --action-bg: var(--access-accent);
+  --action-bg-rgb: var(--access-accent-rgb);
+  --action-bg-alpha: var(--access-accent-alpha);
   --action-hover: var(--aivo-primary-dark);
+  --action-hover-rgb: var(--aivo-primary-dark-rgb);
+  --action-hover-alpha: var(--aivo-primary-dark-alpha);
   --action-fg: var(--fg-inverse);
+  --action-fg-rgb: var(--fg-inverse-rgb);
+  --action-fg-alpha: var(--fg-inverse-alpha);
 }
 
 :root[data-workspace-theme="warm"] :is(.shadow-xl, .shadow-2xl, .shadow-purple, .shadow-purple-lg, .shadow-purple-xl) {

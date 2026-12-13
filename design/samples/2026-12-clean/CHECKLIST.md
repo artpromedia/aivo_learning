@@ -149,3 +149,31 @@ python3 verify-math.py
 The browser runner blocks external access, checks file links and visible assets, opens the footer disclosures, inspects visible text and control geometry and saves 107 initial-viewport screenshots. It does not measure individual pixels inside artwork, composited shadows, chart hatches, every transient dialog or every combination of preferences. Keyboard tests and visual review supplement the computed checks. The public performance lab is a separate loopback test. See [marketing notes](MARKETING.md).
 
 Physical touch and switch devices, screen readers, native app behavior, email clients, native-speaker review, real account authorization, clinical validation and production performance remain outside this review. No test result here certifies live accessibility or a release.
+
+## D12 review · 13 December 2026
+
+[Phone, tablet and desktop review](d12/Aivo-D12-Review.pdf) · [Subjects](d12/subjects.html) · [Homework help](d12/homework.html) · [Handwriting](d12/handwriting.html) · [Letters](d12/letters.pdf) · [Counting](d12/numbers.pdf)
+
+Open the three HTML files from the same directory. Their shared links navigate locally. Use **Review this sample** below each surface for variations. Today and My work show scope notices. They remain outside these samples. Calm corner opens a rest dialog on each screen. No new learner Home, lesson layout or art plan is proposed here.
+
+| Check | Result |
+| --- | --- |
+| Offline Chromium 138 at 390 × 844, 834 × 1112, 1112 × 834 and 1440 × 900 | 12 of 12 surface and viewport combinations passed. 110 layouts checked, 1,660 visible controls measured, eight print renders, zero page errors or external requests. Each of the 12 combinations includes ready, empty, loading, error and offline. |
+| Brand and type | Each learner header embeds the complete official purple small PNG with the translated English label. The test verifies pixels by file digest, proportions, visibility and hit testing. Inter regular and bold are local, with the licence embedded. Learner text starts at 18 px and reviewer and adult text at 16 px. |
+| Input | Minimum 64 px on Subjects and Homework help, 72 px for the early handwriting example, 44 px for adults. All three include a 96 px personal minimum stress case. The checkbox label is the full target. The visible controls have labels, a blue focus outline and a system-colour boundary in forced colours. |
+| Colour | Text contrast on white, page and tint respectively is 14.97, 14.18 and 13.65 for ink, 6.92, 6.55 and 6.31 for muted, 7.49, 7.09 and 6.83 for violet. White on ink is 14.97 and white on violet is 7.49. The control edge is 3.97, 3.76 and 3.62. Focus is 8.11, 7.68 and 7.39. The mark on white is 5.70. Ratios are to one. |
+| Motion and status | No entrance animations. A quieter coach can replace the regular poses. Confirmation uses words or a selection mark with the pressed state. Controls remain visible without hover. |
+| Subjects, item 13 | 10 defaults and six optional subjects. All 100 included topics and 326 skill entries exercised at each width. IDs, subject, subdomain, label and summary match the catalogue. Draft and flagged entries stay out. The resulting Math list has 17 visible areas. Calculus and AP statistics have no eligible entries under this filter. |
+| Homework help, item 15 | Photo example, typed input and teacher assignment lead to a subject check. Exercise both known examples, manual subject selection, changes of source, answer requests, hints, rereading and safe text rendering. No live OCR, camera, service, assignment or conversation persistence. |
+| Handwriting, item 16 | Three strokes, lower start, undo, clear and restore, button rehearsal, pressure example, mirrored grip, independent adult observations per sheet and grip. The geometric checks apply only to the sample H. No pen sensor, recognition or submission. Both practice pages print on one US Letter sheet each with the controls removed. |
+| Matrix | [CX1-4 crosswalk](activity-sheets/README.md#where-the-other-samples-fit) explains why the subject browser, intake, conversation, grip and paper observation are outside the generated carrier matrix. See each sample’s reviewer notes for content sources. |
+
+**Keyboard and suggested switch order.** Start with Menu on narrow screens, then the four destinations when expanded, then Calm corner. Return from the dialog with Escape or Go back. Within the active view, use the following order. Tab and Shift+Tab move between controls. Enter or Space activates a button. Switch order is a design proposal pending hardware trials.
+
+- Subjects → subject card → topic → skill disclosure. Back returns focus to the previous choice. The separate adult disclosure follows the learner area.
+- Homework help → source → question or assignment → review → subject → guided prompt → hint, reread or message. Changing the source resets guidance while preserving each draft.
+- Writing → mode → model controls → check, undo and clear → button rehearsal → stroke choices. Grip → hand switch → adult observation. On paper → print → sheet selector → adult observation. Physical pen paths and button rehearsal carry different meaning.
+
+Run `python d12/verify.py --export /tmp/aivo-d12` here with Playwright, Chromium and PyMuPDF installed. The script accepts `CHROMIUM_PATH` for a local binary. It exports PNGs and both worksheets outside tracked evidence. The review combines 32 full-page captures into 16 pages, with both tablet orientations.
+
+These three English samples do not establish production authorization, localization, device access, CVI fit or availability of a generated response. The existing ten-locale carrier checks and RTL evidence are separate. The owner reviews these samples before implementation.

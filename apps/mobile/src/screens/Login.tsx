@@ -32,6 +32,7 @@ import { accountEntryEnabled } from "@mobile/accountEntry";
 import { learnerPinErrorCopy } from "@mobile/lib/learnerPinErrorCopy";
 import { ClerkAdultAuth } from "@mobile/screens/ClerkAuth";
 import { PreAuthLanguageOverlay } from "@mobile/components/LanguageSheet";
+import { CloudCoachArt } from "@mobile/components/CloudCoachArt";
 
 /**
  * Every signed-out surface carries the anonymous language control (unified-i18n
@@ -51,7 +52,6 @@ function withLanguage(node: React.ReactNode, opts?: { iconOnly?: boolean; top?: 
 }
 
 const LOGO = require("@assets/aivo-logo-purple.png");
-const CLOUD = require("@assets/cloud-coach.png");
 
 const ADULT_ROLES: { role: Role; label: string; icon: string }[] = [
   { role: "parent", label: "Parent", icon: "learners" },
@@ -440,7 +440,9 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
           <>
             <Text accessibilityRole="header" style={s.title}>{t("chooseProfile")}</Text>
             <Text style={s.subtitle}>{t("tapToStart")}</Text>
-            <Image source={CLOUD} style={s.cloud} />
+            <View style={s.cloud}>
+              <CloudCoachArt pose="wave" size={110} />
+            </View>
             <View style={s.profileGrid}>
               {learners.map((l) => (
                 <Pressable key={l.id} onPress={() => { setSelectedLearner(l); setPinError(null); setView("pin"); }} testID={`auth-learner-profile-${l.id}`} accessibilityRole="button" accessibilityLabel={t("signInAs", { role: l.firstName })} style={s.profile}>
@@ -522,7 +524,7 @@ const s = StyleSheet.create({
   or: { color: C.muted, fontWeight: "700", fontSize: 13 },
   sso: { borderWidth: 1, borderColor: C.actionBg, borderRadius: RADIUS.lg, padding: 15, alignItems: "center" },
   ssoText: { color: C.actionBg, fontWeight: "800", fontSize: 14.5 },
-  cloud: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginVertical: 8 },
+  cloud: { alignSelf: "center", marginVertical: 8 },
   profileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
   profile: { minWidth: ACCESS.learnerTarget, minHeight: ACCESS.learnerTarget, backgroundColor: ACCESS.tint, alignItems: "center", gap: 8, width: "40%", flexGrow: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16 },
   profileAvatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: C.primaryWash3, resizeMode: "cover" },
