@@ -54,6 +54,66 @@ The register follows age or enrolled grade. Use the approved placement for the p
 
 **Focus path.** Prompt playback → response field when present → visible options → previous or next group → explicit gaze selection when present → edit actions → skip where allowed → review → help, break and adult support → AAC phrases when present. Scanning follows enabled controls in document order. Dialog focus stays with the current decision. Change or Escape returns to the draft. Pressing a key, requesting help, listening and exploring are never mastery events.
 
+## Which keys already have a D11 example?
+
+[Adaptive Explore](../adaptive-explore/Aivo-Adaptive-Explore.html) supplies **107 visual matches** across the 3,584 keys. Each row below expands to every listed combination. Use `touch` and `switch` separately except for the typed draft. Both readings means `short` and `grade`. For the rows marked *age default*, use only `short` in `prek2` and both readings in `g35`, `g68` and `g912`.
+
+| Activity and load | Register and reading | Example IDs and action | Keys |
+| --- | --- | --- | ---: |
+| choose c3 | All four, both readings | `math0–2`, `reading2` answer group. `p1`, `p3` supply full-copy independent checks only. | 16 |
+| manipulate c3 | All four, both readings | `sel1` room controls. `p0`, `p2`, `p4` supply full-copy scene objects only. | 16 |
+| manipulate c4 | Age default | `math0–2` explorers or `music0` beat pads | 14 |
+| manipulate c6 | g35, g68, g912, both readings | `music1` pitch pads. Six exceeds the early register cap. | 12 |
+| check-in c3 | Age default | `sel0` three weather choices, plus Skip | 14 |
+| order c3 | Age default | [p5](../adaptive-explore/Aivo-Adaptive-Explore.html?activity=p5) swap events | 14 |
+| speak c3 | Age default | `speech3` select a clarifying question | 14 |
+| speak c2 | Age default, typing only | [p6](../adaptive-explore/Aivo-Adaptive-Explore.html?activity=p6) two sentence starters and a draft | 7 |
+
+Run `python check-overlap.py` here for the exact keys and example IDs. It opens the existing sample offline at 390 px, checks the task controls and exercises selection, scan or typing. Counts refer to one visible response group. Full placement wording maps to `grade` even when shortening changes only the cue. The [seven projected examples](../adaptive-explore/FORMATS.md) and the authored interactions demonstrate layouts. None consumes a full D13 presentation or certifies device access. A structured routine, a Reflect path label, a listening button and a communication board alone do not establish a carrier or response mode. The remaining 3,477 keys rely on these activity sheets, including the D3 waiting states.
+
+## Which keys still need a contract or an input control?
+
+Apply the following rules to every row of [the matrix](activity-matrix.csv). They are cumulative. A ready preview means that the fixture can draw the layout. It makes no claim about a learner's production plan.
+
+| Filter on the CSV | What is missing or conditional | Owner |
+| --- | --- | --- |
+| All 3,584 rows, including touch | Resolve `register` from age or enrolment separately from placement and the activity band. Supply numeric `choiceLoad`, full `readingLoad`, allowed `responseModes` and `speechRequired`. The two flags `reducedChoices` and `simplifiedCopy` cannot distinguish the four values on either axis. | DV2-9 supplies the projection. AG2-8 applies it and the register on the client. |
+| All rows with access adjustments | Deliver `minTargetPx`, `oneHanded`, `scanDelayMs`, `dwellMs`, separate `cviPresentation`, `captionsRequired` and `audioRequired`. Preserve pacing, stimulation and confirmation when composing them. | DV2-9 resolves the fields. AG2-8 sizes and positions controls, applies the timing and confirms before submission. |
+| `first_response` switch, eye_gaze, aac or partner_assisted | Honour the allowed route and deliberate confirmation, including when the learner is outside the AAC-first class. | DV2-9 for planner eligibility and AG2-8 for scan, dwell, assisted input and native equivalents. |
+| `choice_load=6` (896 rows) | Layout stress only. The contract run resolves all 42 six-choice requests to four. | DV2-9 for the actual cap. Any planner change needs D7. |
+| `reading=none` or `symbols` (896 each) | Require playable audio in the learner's language or approved symbols respectively. Keep unavailable content on hold. Pre-symbolic curriculum has its own dependency, independent of age. | DV2-9 and AG2-8 plus D3 for symbols and DV3-5 for early content. |
+
+### Which response is possible?
+
+Read this table together with the register, load and reading filters above. **Select** means activating a choice using the keyboard or the listed access method. **Equivalent** requires a matching projected control. **Hold** means no general server swap exists for that mode. Require a permitted alternative before proceeding. These distinctions apply to the [carrier and planner code](../../../../packages/lesson-shell/src/generated-activity.ts), even when a reviewer can try a simulated route.
+
+| Activity | Typing | Speech | Touch | Switch | Eye gaze | AAC | Partner |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Choose, guided, check-in, reflect | Select | Hold | Select | Select | Select | Select | Select |
+| Order, manipulate | Keyboard placement | Hold | Place | Equivalent | Equivalent | Equivalent | Equivalent |
+| Draw | Equivalent | Hold | Draw | Equivalent | Equivalent | Equivalent | Equivalent |
+| Speak | Type | Voice | Acknowledge | Equivalent | Equivalent | Equivalent | Equivalent |
+
+- The four selection carriers use `same_controls`. Keyboard selection does not create a text answer. Ordering and sorting use `choose_per_item`, drawing uses `describe`, and explanation uses `complete_frame`. A description or acknowledgement cannot establish drawing skill or speech production.
+- To keep those last four carriers, the client must support `generated_actions` for the scanned equivalent and the plan must carry it. The planner enables the path for qualifying `aac_first` plans or a guided ordering step. AG2-8 owns mobile support. Switch or gaze alone does not guarantee that path.
+- When an AAC-first plan lacks a reachable surface, the server substitutes **`choose-answer@1` (mcq)** with `alternateOf.template` and reason `access_surface_unavailable`. The same substitute applies to a missing scene carrier for manipulate or ink (`carrier_unavailable`). A missing speech path alone never authorizes that substitution. DV2-9 must resolve any remaining mismatch.
+- A fresh keyed selection for an independent check of an unscored construct has reason `unscored_construct`. Keep the original practice unscored. No review control awards credit.
+
+## Where the other samples fit
+
+Use **View design mapping** for the source of each copy slot, then run `python check-mapping.py` for the reviewer-only labels. The matrix begins when a generated step requests a response.
+
+| CX1-2 item | Relationship to the matrix |
+| --- | --- |
+| 1 Home, onboarding and 5 AAC Home | Navigation and preferences precede a step. Apply the same access settings without assigning a carrier. |
+| 2 Phone lesson and 4 teen lesson | The shell surrounds whichever row the step requests. Use g68 for an enrolled eighth grader and g912 for an enrolled ninth grader even with earlier content. The teen Home is navigation. |
+| 3 Math entry and 11 Arabic lesson | Free numerical entry and scratch work are outside the eight carriers. A generated choice uses choose, a worked selection uses guided and an assigned drawing uses draw. Arabic changes direction in the same row, with maths kept left to right. Arabic Home is navigation. |
+| 6 Family and staff, 7 school, 8 platform, 9 marketing, 12 off-screen | Adult review, public examples and exports collect no generated learner response. |
+| 10 Art and 14 Cloud Coach | Shared visual treatments across rows. Suppress decorative art in CVI and on the simplest screens. |
+| 13 Subjects | Browsing a topic or skill precedes a task. A launched activity selects its own row. |
+| 15 Homework help | Intake and conversation are separate. Only an actual generated worked selection maps to guided. |
+| 16 Letter and paper practice | Stroke order, grip and paper observation are separate from unscored draw. No inferred skill evidence. |
+
 ## Generated content and safeguards
 
 - The [passage audit](PASSAGE.md) measures 244 outputs from 61 Sage reading topics in grades 9–12. The longest body has 468 characters and 77 words. A separate synthetic stress case reaches 20 sentences of 280 characters each plus separators, 5,619 characters. Both reflow without an internal scroll trap. The independent layout uses another fictional passage, *The unwritten name*, from the same source file, lines 88–93. Neither fixture includes the generator’s answer fields.

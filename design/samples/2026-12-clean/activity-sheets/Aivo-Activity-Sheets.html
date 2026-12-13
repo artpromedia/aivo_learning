@@ -136,6 +136,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#6331c8}
 #audit{font-size:16px;color:#514b64;margin:12px 0}
 #audit summary{padding:12px 3px;font-weight:bold;min-height:48px}
 #mapping{max-width:84ch;line-height:1.55}#mapping p{margin-bottom:10px}
+#mapping .copyMap{margin-block:18px;overflow-wrap:anywhere}
+#mapping .copyMap h2{font-size:20px;margin-bottom:6px}
+#mapping .copyMap dl{margin:0}
+#mapping .copyMap [data-slot]{display:grid;grid-template-columns:12em minmax(0,1fr);gap:4px 16px;padding-block:10px;border-block-start:1px solid #d6d1e2}
+#mapping .copyMap dt{font-weight:700}
+#mapping .copyMap dd{margin:0}
+@media(max-width:680px){#mapping .copyMap [data-slot]{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:940px){
  .wrap{width:calc(100% - 32px)}
  #mast{height:80px}#logo{width:102px}
@@ -659,6 +666,7 @@ function apply(o,keep=false){
  document.body.style.setProperty('--hit',Math.max(D.target,64)+'px');
  Object.assign(main.dataset,{reg:D.band,variant:D.variant,hand:cfg.hand,phase:cfg.independent?'check':cfg.type,hold:D.hold});
  $('#mapping').replaceChildren(...notesForReview().map(t=>node('p','',t)));
+ $('#mapping').append(copySlotsForReview());
  if(D.symbols){
   const map=node('div','symbolLayout');map.setAttribute('role','list');
   for(const item of choices.slice(0,D.limit)){
@@ -667,6 +675,54 @@ function apply(o,keep=false){
   $('#mapping').append(node('p','','Symbol layout for review only. Each outlined space reserves one image and its accessible name. Before use, supply approved artwork in the learner’s vocabulary, match each item to its spoken label and keep the same response controls.'),map)
  }
  render()
+}
+function copySlotsForReview(){
+ const i=D.i,kind=['mcq','guided','checkin','reflect','order','manipulate','ink','speak'][i];
+ const map=node('section','copyMap'),list=node('dl');
+ map.append(node('h2','',names[i]+' · Copy sources'),
+  node('p','','This offline sheet uses local examples. The lesson paths below describe the matching client fields when supplied. “step” means one ClientStep in ClientLesson.steps[]. L is the selected language in this sheet. A, N and T refer to L.actions, L.notes and L.status.'),list);
+ function slot(key,label,source){
+  const row=node('div');row.dataset.slot=key;
+  row.append(node('dt','',label),node('dd','',source));list.append(row)
+ }
+ slot('activity','Activity and group label','UI label L.activities['+i+'] for step.kind = '+kind+'. The header uses the official logo and its fixed alt text.');
+ const prompt=D.text?'Local English question in title().':'Local wording from L.'+(cfg.reading==='grade'?'full':'short')+'['+i+'].';
+ slot('prompt','Direction or question',prompt+' The lesson supplies step.prompt. The composer can promote step.simplePrompt. A generated task also carries step.activity.task.goal.');
+ if(D.text){
+  slot('stimulus','Passage heading and body',cfg.independent?
+   'Separate local example from independentReading.title and independentReading.sentences[]. The check uses its own passage.':
+   'Generated reading sample from segment.model.beats[0].state.passages[]. The title and sentences[] are copied into passage.json and embedded in this sheet.');
+  slot('options','Choice labels','Local English options in apply() for this passage. A choice step supplies step.choices[].t. These six examples test the layout.')
+ }else{
+  slot('stimulus','Coastal illustration',[
+   'Local seascape and specimen art. Object names follow the choice labels.',
+   'Local art. N[21] describes the image. N[15] invites observation. L.tide[] describes the local change in water level.',
+   'Local background only. No lesson text is embedded in the art.',
+   'Local background only. No lesson text is embedded in the art.',
+   'Local pictures follow the item labels. N[4] and N[16] guide selection. The numbers show the draft order.',
+   'Local items and tray. T[8] names the tray. On a grouped board, step.scene.zones[].label names each destination.',
+   'The canvas uses L.short[6] for its accessible name. A generated ink scene carries step.scene.prompt.',
+   'Local background. If supplied, step.micLabel names the speech input and step.micSeed models the utterance.'
+  ][i]);
+  slot('options',['Objects','Observations','Check-in choices','Reflection choices','Stops','Movable objects','Point locations','Sentence starters'][i],
+   'Local labels from L.'+group+'[]. '+(i<4?'Choice labels come from step.choices[].t.':
+    i===4?'Ordered items use step.items[].t.':
+    i===5?'The client receives step.scene.sources[].label for each piece.':
+    i===6?'Point names are design copy. The optional wording for describing a drawing comes from step.activity.accessibleEquivalent.prompt.':
+    'Generated sentence frames come from step.activity.starter.parts[].text on typed parts.'))
+ }
+ slot('audio','Listen and captions','A[0–1] control local clips. Captions echo the spoken line. A lesson can supply step.readAloud. Respect step.readAloudScope when only directions may be read. This example withholds passage audio on an independent check.');
+ slot('coach','Coach and Help',D.hold?'N[12] asks for help while this activity is held.':
+  cfg.independent?'The coach steps back. Help uses N[3] for pacing only.':
+  'N['+i+'] is local guidance. N[9] follows completion. The client gets a count in step.hintCount. Scored hints require a server response.');
+ slot('support','Help, break and adult','UI controls A[2–4] and A[14]. T[9] and N[14] explain the break. N[13] asks the learner to show the screen to an adult.');
+ slot('navigation','Paging and editing','UI controls A[5–8]. The range uses the current page, choice limit and option count. A[23] labels the text field.');
+ slot('access','Access instructions','UI labels L.routes[], N[17–19], N[24], N[29] and T[10]. Switch and gaze use A[15], A[21–22], A[25] and A[28]. Number key instructions are local English copy. AAC phrases use A[30–32].');
+ slot('availability','Waiting, error and retry','UI messages T[1–5], N[10–12], N[17] and N[20]. L.support[0] marks unavailable symbols and L.support[1] requests another response method.');
+ slot('draft','Draft and replay','N[22] marks an empty draft. outcome() echoes the selection, typed text or T[7] and the stroke count. Gaze previews an option label. These values stay on the page.');
+ slot('confirmation','Review, skip and finish','UI labels A[9–13], N[8–9] and T[11]. N[19] reminds a partner to wait. A generated task declares skip availability in step.activity.responseBinding.skip.');
+ slot('evidence','Independent check','A generated practice task can point to a fresh check through step.activity.independentCheck.stepId. The check supplies its own prompt and options. This sheet sends neither exploratory actions nor confirmations to an evidence ledger.');
+ return map
 }
 function notesForReview(){
  return [D.variant+' · '+D.target+' px access minimum · '+Math.max(64,D.target)+' px control minimum · '+D.limit+' simultaneous option'+(D.limit===1?'':'s')+'.',
