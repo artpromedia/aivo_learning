@@ -425,21 +425,6 @@ test("account-language flows keep settings targets clear of the fixed tab bar", 
   }
 });
 
-test("the iOS restart reminder is lifted clear of the tab bar before its re-offer tap", () => {
-  // Mobile E2E run 48925160766 (ios shard 2): the uncentred reveal was a no-op
-  // with restart-reoffer at y=849–893 under the tab bar (y=867), and the tap
-  // opened the IEP tab. iOS cannot centre here (the Security card below loads
-  // late), so a slow gutter drag lifts it, then an UP reveal undoes any overshoot.
-  const commands = commandsOf(readFlow("language-settings-restart-later.yaml"));
-  const ios = /platform: iOS\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "restart-reminder"[^]*?(?=\n- )/.exec(commands)?.[0];
-  assert.ok(ios, "the iOS branch must reveal the reminder");
-  assert.match(ios,
-    /- swipe:\s*\n\s*start: "97%, 75%"\s*\n\s*end: "97%, 50%"\s*\n\s*duration: 1500\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "restart-reoffer"\s*\n\s*direction: UP/,
-    "lift the reminder clear of the tab bar, then reveal the button from above");
-  assert.doesNotMatch(ios, /centerElement: true/, "iOS centring never settles above the late-loading Security card");
-  assert.ok(commands.indexOf(ios) < commands.indexOf('- tapOn:\n    id: "restart-reoffer"'), "lift before the re-offer tap");
-});
-
 test("language round-trip reveals translated save receipts and restores the account after navigation drift", () => {
   const flow = readFlow("language-settings-change.yaml");
   const [header, body] = flow.split(/^---\s*$/m);

@@ -1,6 +1,9 @@
 # Staging-Only Workforce OIDC Setup Instructions (Platform Admin)
 
-This guide defines the exact staging-only workforce OIDC application and environment configuration required to verify staff sign-in in `apps/platform-admin` with `AIVO_AUTH_ENTRY_V2=true`.
+This guide defines the exact staging-only workforce OIDC application and environment configuration required to verify staff sign-in in `apps/platform-admin` with `PLATFORM_STAFF_SSO_REQUIRED=true`.
+
+> [!NOTE]
+> **Workforce SSO is not used for staff today.** On 2026-12-12 the owner chose Cloudflare Access (in front of production `admin.aivolearning.com`) plus the app's own password + MFA sign-in instead of Okta. `PLATFORM_STAFF_SSO_REQUIRED` is `"false"` on platform-admin and identity-svc, and the staging platform-admin overlay carries no `PLATFORM_SSO_*` settings. The SSO code is kept dormant. Use this guide only to re-enable workforce SSO. See `docs/security/platform-admin-access-policy.md`.
 
 > [!IMPORTANT]
 > **Staging / non-production only.** Never reuse production corporate credentials or point this application at production (`admin.aivolearning.com`). Keep all client secrets in the staging secret store (or local `.env.completeness.local`, never committed to git).
@@ -46,7 +49,7 @@ The issuer, client ID, JWKS URL, and ACR value **must match verbatim** between `
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `AIVO_AUTH_ENTRY_V2` | Yes | Set to `true` (rejects password login with HTTP `403`) |
+| `PLATFORM_STAFF_SSO_REQUIRED` | Yes | Set to `true` (rejects password login with HTTP `403`; readiness then requires the `PLATFORM_SSO_*` settings). Independent of `AIVO_AUTH_ENTRY_V2` |
 | `PLATFORM_SSO_ISSUER` | Yes | Exact HTTPS issuer URL of the test IdP |
 | `PLATFORM_SSO_CLIENT_ID` | Yes | OIDC application client ID |
 | `PLATFORM_SSO_AUTHORIZE_URL` | Yes | HTTPS OIDC authorization endpoint |
@@ -65,7 +68,7 @@ The issuer, client ID, JWKS URL, and ACR value **must match verbatim** between `
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `AIVO_AUTH_ENTRY_V2` | Yes | Set to `true` |
+| `PLATFORM_STAFF_SSO_REQUIRED` | Yes | Set to `true` (refuses `admin-login`, admin MFA and admin WebAuthn login with `workforce_sso_required`); same value as `platform-admin` |
 | `PLATFORM_SSO_ISSUER` | Yes | Must start with `https://` and match `platform-admin` |
 | `PLATFORM_SSO_CLIENT_ID` | Yes | Must match `platform-admin` |
 | `PLATFORM_SSO_JWKS_URL` | Yes | Must start with `https://` and match `platform-admin` |
@@ -100,7 +103,7 @@ For each test staff user, ensure the staging database has:
 
 Once the staging IdP and secrets are in place and you confirm it is ready:
 
-1. Verify `POST /api/auth/login` on `apps/platform-admin` still rejects password sign-in with HTTP `403` when `AIVO_AUTH_ENTRY_V2=true`.
+1. Verify `POST /api/auth/login` on `apps/platform-admin` rejects password sign-in with HTTP `403` when `PLATFORM_STAFF_SSO_REQUIRED=true`.
 2. Open `apps/platform-admin` `/login`, confirm the **Sign in with Aivo SSO** control is offered (all `missingSsoSettings()` entries satisfied), and initiate `/api/auth/sso/start`.
 3. Complete phishing-resistant authentication at the test IdP for each of the 8 synthetic staff accounts.
 4. Confirm `/api/auth/sso/callback` exchanges the code, validates the ID token and `identity-svc` `/api/auth/admin-sso-exchange`, writes the host-only platform session, and lands on an authorized staff screen displaying real role-scoped data.

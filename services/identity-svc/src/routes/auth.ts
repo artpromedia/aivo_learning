@@ -126,7 +126,7 @@ import {
   verifyLearnerPinByLearnerId,
   importLearnerPinCredential,
 } from "../services/learner-pin.js";
-import { authEntryV2 } from "../lib/auth-entry.js";
+import { authEntryV2, platformStaffSsoRequired } from "../lib/auth-entry.js";
 import { invitationContext } from "../lib/invitation-context.js";
 import { clerkEnabled } from "../lib/clerk/config.js";
 import { recordLegacyAuthUsage } from "../lib/clerk-observability.js";
@@ -971,13 +971,16 @@ function awaitingRegistrationProof(user: { provisionedBy?: string | null; emailV
 
 export async function registerAuthRoutes(app: FastifyInstance) {
   app.addHook("onRequest", async (request, reply) => {
-    if (!authEntryV2() || request.method !== "POST") return;
+    if (request.method !== "POST") return;
     const path = request.url.split("?", 1)[0];
-    if (clerkEnabled() && ["/api/auth/accept-invite", "/api/auth/join-organization"].includes(path)) {
+    if (authEntryV2() && clerkEnabled() && ["/api/auth/accept-invite", "/api/auth/join-organization"].includes(path)) {
       return reply.header("cache-control", "no-store").code(403).send({ error: "verified_invitation_required" });
     }
-    if (path === "/api/auth/admin-login" || path === "/api/auth/admin/verify-mfa" ||
-        path === "/api/auth/admin/mfa/resend" || path.startsWith("/api/auth/admin/mfa/webauthn/login/")) {
+    // Platform staff password doors close only when workforce SSO is the
+    // required staff sign-in (PLATFORM_STAFF_SSO_REQUIRED="true"). This is
+    // deliberately not tied to AIVO_AUTH_ENTRY_V2 (customer account entry).
+    if (platformStaffSsoRequired() && (path === "/api/auth/admin-login" || path === "/api/auth/admin/verify-mfa" ||
+        path === "/api/auth/admin/mfa/resend" || path.startsWith("/api/auth/admin/mfa/webauthn/login/"))) {
       return reply.header("cache-control", "no-store").code(403).send({ error: "workforce_sso_required" });
     }
   });
@@ -1309,6 +1312,17 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       },
     },
     async (req, reply) => {
+      // Control-plane door: only the platform BFF (apps/platform-admin,
+      // server-side) may call it, with the shared internal service key. The
+      // public ingress routes /api/auth/* on customer hosts to this service,
+      // so without this gate a staff password could be tested (and an MFA
+      // email triggered) from outside the Cloudflare Access edge that guards
+      // admin.aivolearning.com. Same check as /api/auth/admin/verify-mfa.
+      const providedKey = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      if (internalServiceTokenCandidates().length === 0 || !timingSafeInternalKeyMatch(providedKey)) {
+        reply.header("cache-control", "no-store");
+        return reply.status(401).send({ error: "unauthorized" });
+      }
       const { email, password } = req.body as any;
       const db = (app as any).db;
 

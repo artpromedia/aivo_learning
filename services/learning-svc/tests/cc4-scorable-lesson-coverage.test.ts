@@ -35,7 +35,7 @@ const cells = computeScorableLessonCoverage({ studioPracticeLessons: config.stud
 
 test("the matrix reads the production serving configuration it describes", () => {
   assert.equal(config.productionLessonMode, "llm_test_bridge", "production generates only through the test bridge");
-  assert.equal(config.hostedWindowUntil, "2026-12-16");
+  assert.equal(config.hostedWindowUntil, "2026-12-27");
   assert.equal(config.studioPracticeLessons, true);
   assert.equal(config.scoredLessons, false, "scored-lesson/v1 is off in the production base");
 });

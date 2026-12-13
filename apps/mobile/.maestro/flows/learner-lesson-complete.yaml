@@ -209,17 +209,6 @@ tags:
 # and with the honest walk below it is a routine outcome, so it gets the
 # same reveal.
 #
-# A HOLD IS NOT A VERDICT (mobile E2E run 48925160766, android shard 2, both
-# lesson flows): feedback-accepted is the shell's neutral card, and a held
-# answer shows it too ("This is still the starting version" on a generated
-# Studio order step). A hold does not arm awaitingNext, so it renders NO
-# Next and the root stays lesson-root-step; the walk scrolled for Next and
-# failed. The accepted reveal therefore runs only under lesson-root-feedback,
-# which lessonShellSemanticState stamps whenever awaitingNext is armed (the
-# retry phase stamps it too, but shows feedback-retry, never feedback-ok or
-# feedback-accepted). A held step keeps Send armed and the next iteration's
-# Studio helper sends again.
-#
 # NO centerElement on these reveals (P06 review, small-phone-api30 in nightly
 # 35815707186): lesson-next is the LAST control of the column, and Maestro
 # 2.8.0 can never centre the end of its scroll content — the centring check
@@ -318,17 +307,26 @@ tags:
                         id: "(lesson-next|feedback-(ok|support|accepted|retry))"
                       direction: DOWN
                       timeout: 10000
+            # A neutral verdict guarantees Next only in the FEEDBACK root. A
+            # clarification request (work-evidence/v1: an untouched starter, a blank
+            # or unfinished response) shows the same neutral card, feedback-accepted,
+            # with no Next: the step stays open for the learner to revise and send
+            # again, so the shell stays in lesson-root-step (lessonShellSemantics.ts:
+            # phase "accepted" without awaitingNext is "step"; learning-svc answers
+            # it with advance false). Exact-release 48925160766 failed every lesson
+            # lane here on that open step. feedback-ok is always in the feedback
+            # root, so its reveal is unchanged and still fails loudly without Next.
             - runFlow:
                 when:
                   visible:
-                    id: "lesson-root-feedback"
+                    id: "feedback-(ok|accepted)"
+                  notVisible:
+                    id: "lesson-next"
                 commands:
                   - runFlow:
                       when:
                         visible:
-                          id: "feedback-(ok|accepted)"
-                        notVisible:
-                          id: "lesson-next"
+                          id: "lesson-root-feedback"
                       commands:
                         - scrollUntilVisible:
                             element:

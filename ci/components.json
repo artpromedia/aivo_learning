@@ -48,6 +48,10 @@
     "parent.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
     "district.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)"
   },
+  "hostRoutingAccessGated": {
+    "_comment": "Subset of hostRouting that Cloudflare Access gates at the edge. The host-routing smoke probes these with the Cloudflare service token from CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET (GitHub secrets PLATFORM_GATE_CF_ACCESS_CLIENT_ID / _SECRET) and fails, naming the secrets, when the token is missing or Access does not accept it.",
+    "admin.aivolearning.com": "Cloudflare Access application, dashboard-managed in Zero Trust team aivolearning"
+  },
   "hostRoutingGaps": {
     "_comment": "Hosts that MUST stay dark: they have NO deployable app in this repo AND are not served by the external marketing site. The host-routing smoke gate FAILS if any answers 200 — that would mean a real app is answering for a route we do not own. Verified 2026-07-09: these return 404/308, the expected safe state.",
     "author.aivolearning.com": "web-author (no app in repo)",

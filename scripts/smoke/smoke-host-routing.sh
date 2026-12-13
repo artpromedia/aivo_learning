@@ -17,6 +17,18 @@
 #                      code never fails the gate; but the gate FAILS if one of
 #                      THIS repo's app markers answers there (a repo app wrongly
 #                      claiming a marketing host).
+#   .hostRoutingAccessGated
+#                      subset of .hostRouting that Cloudflare Access gates at the
+#                      edge (admin.aivolearning.com). Without credentials the
+#                      edge answers a 302 to the Access login before the app is
+#                      reached, so these hosts are probed with a Cloudflare
+#                      service token from CF_ACCESS_CLIENT_ID /
+#                      CF_ACCESS_CLIENT_SECRET (GitHub secrets
+#                      PLATFORM_GATE_CF_ACCESS_CLIENT_ID / _SECRET) and must
+#                      still answer 200 with the app marker and HSTS. A missing
+#                      token, or a token Access does not accept, FAILS the run
+#                      with a message naming the cause; an unauthenticated
+#                      non-200 never passes.
 #   .hostPathRedirects per-PATH canonical-host redirects: each listed path on
 #                      the host MUST answer the declared permanent status (308)
 #                      with Location = <target><path>. Also asserts the query
@@ -95,6 +107,22 @@ curl_for() { # host -> echoes extra curl args
   fi
 }
 
+# Cloudflare Access service token for the gated hosts. Handed to curl as a
+# config file on stdin (-K -), never as a command-line argument, so it does not
+# show in ps output or in shell tracing; values are never printed.
+mapfile -t ACCESS_GATED_HOSTS < <(jq -r '(.hostRoutingAccessGated // {}) | keys[] | select(. != "_comment")' "${COMPONENTS_JSON}")
+is_access_gated() { # host
+  local h
+  for h in "${ACCESS_GATED_HOSTS[@]}"; do [ "${h}" = "$1" ] && return 0; done
+  return 1
+}
+curl_cfg_quote() { local v="${1//\\/\\\\}"; printf '%s' "${v//\"/\\\"}"; }
+access_curl_config() {
+  printf 'header = "CF-Access-Client-Id: %s"\n' "$(curl_cfg_quote "${CF_ACCESS_CLIENT_ID}")"
+  printf 'header = "CF-Access-Client-Secret: %s"\n' "$(curl_cfg_quote "${CF_ACCESS_CLIENT_SECRET}")"
+}
+ACCESS_TOKEN_HINT="set the GitHub secrets PLATFORM_GATE_CF_ACCESS_CLIENT_ID and PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET (exported here as CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET) to a Cloudflare service token included in a Service Auth policy on the host's Access application (infra/cloudflare/README.md)"
+
 FAILURES=()
 PASSED=()
 
@@ -114,13 +142,31 @@ for host in "${LIVE_HOSTS[@]}"; do
   health="$(jq -r --arg c "${comp}" '(.components[]|select(.name==$c)|.health) // "/api/health"' "${COMPONENTS_JSON}")"
   url="https://${host}${health}"
 
+  access_cfg=""
+  gated=0
+  if is_access_gated "${host}"; then
+    gated=1
+    if [ -z "${CF_ACCESS_CLIENT_ID:-}" ] || [ -z "${CF_ACCESS_CLIENT_SECRET:-}" ]; then
+      FAILURES+=("${host} -> ${comp}: host is behind Cloudflare Access and no service token is configured; ${ACCESS_TOKEN_HINT}")
+      echo "FAIL ${host} (${comp}) Cloudflare Access service token missing" >&2
+      continue
+    fi
+    access_cfg="$(access_curl_config)"
+  fi
+
   body_file="$(mktemp)"; hdr_file="$(mktemp)"
-  code="$(curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" \
-    -D "${hdr_file}" -o "${body_file}" -w '%{http_code}' "${url}" || echo 000)"
+  code="$(curl -K - -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" \
+    -D "${hdr_file}" -o "${body_file}" -w '%{http_code}' "${url}" <<<"${access_cfg}" || echo 000)"
 
   if [ "${code}" != "200" ]; then
-    FAILURES+=("${host} -> ${comp}: ${url} returned ${code} (want 200; possible default-backend/404)")
-    echo "FAIL ${host} (${comp}) [${code}]" >&2
+    location="$(grep -i '^location:' "${hdr_file}" 2>/dev/null | tail -1 | sed 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r')"
+    if [ "${gated}" = "1" ] && [[ "${location}" =~ \.cloudflareaccess\.com|/cdn-cgi/access/ ]]; then
+      FAILURES+=("${host} -> ${comp}: stopped at the Cloudflare Access login (${code}); the service token is wrong, expired, revoked, or not included in a Service Auth policy on the host's Access application (infra/cloudflare/README.md)")
+      echo "FAIL ${host} (${comp}) [${code}] Cloudflare Access refused the service token" >&2
+    else
+      FAILURES+=("${host} -> ${comp}: ${url} returned ${code} (want 200; possible default-backend/404)")
+      echo "FAIL ${host} (${comp}) [${code}]" >&2
+    fi
     rm -f "${body_file}" "${hdr_file}"; continue
   fi
 
@@ -161,7 +207,7 @@ for host in "${LIVE_HOSTS[@]}"; do
     fi
   fi
 
-  echo "PASS ${host} -> ${comp} [200]${marker:+ marker=${marker}}"
+  echo "PASS ${host} -> ${comp} [200]${marker:+ marker=${marker}}$([ "${gated}" = "1" ] && printf ' (through Cloudflare Access with the service token)')"
   PASSED+=("${host}")
   rm -f "${body_file}" "${hdr_file}"
 done

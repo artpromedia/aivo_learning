@@ -166,21 +166,22 @@ tags:
                         id: "(lesson-next|feedback-(ok|support|accepted|retry))"
                       direction: DOWN
                       timeout: 10000
-            # A held answer shows feedback-accepted with no Next and the root
-            # still lesson-root-step (mobile E2E run 48925160766): reveal Next
-            # only once awaitingNext stamps lesson-root-feedback. See
-            # learner-lesson-complete.yaml, "A HOLD IS NOT A VERDICT".
+            # A neutral verdict guarantees Next only in the FEEDBACK root. A
+            # clarification request shows the same feedback-accepted card with no
+            # Next and keeps the shell in lesson-root-step (lessonShellSemantics.ts),
+            # so the reveal runs only in the feedback root. Same guard as
+            # learner-lesson-complete.yaml.
             - runFlow:
                 when:
                   visible:
-                    id: "lesson-root-feedback"
+                    id: "feedback-(ok|accepted)"
+                  notVisible:
+                    id: "lesson-next"
                 commands:
                   - runFlow:
                       when:
                         visible:
-                          id: "feedback-(ok|accepted)"
-                        notVisible:
-                          id: "lesson-next"
+                          id: "lesson-root-feedback"
                       commands:
                         - scrollUntilVisible:
                             element:

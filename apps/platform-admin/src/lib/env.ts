@@ -52,14 +52,19 @@ export const IS_PROD = process.env.NODE_ENV === "production";
  *     of a session (surfaced as the coupons "Create failed (HTTP_401)"
  *     incident), so a key-less pod half-works and must not become Ready.
  *   - INTERNAL_SERVICE_KEY — the shared internal secret this BFF presents to
- *     identity-svc's internal-key-gated platform MFA completion doors
- *     (/api/auth/admin/verify-mfa, admin/mfa/resend, admin WebAuthn — red-team
- *     rounds 3–4) and the admin-sso-exchange. Without it every platform
- *     password login dead-ends at the MFA step, so a key-less pod must never
- *     become Ready. Delivered declaratively by the web-platform-admin-secrets
+ *     identity-svc's internal-key-gated platform doors (/api/auth/admin-login
+ *     and the MFA completion doors /api/auth/admin/verify-mfa,
+ *     admin/mfa/resend and admin WebAuthn, red-team rounds 3 to 4) and the
+ *     admin-sso-exchange. Without it every platform password login fails, so
+ *     a key-less pod must never become Ready. Delivered declaratively by the web-platform-admin-secrets
  *     ExternalSecret (infra/k8s/external-secrets/{staging,production}).
- *   - CF_ACCESS_AUD — only when edge enforcement is on (CF_ACCESS_ENFORCE=true);
- *     enforcing Access without an audience would 404 every request.
+ *   - CF_ACCESS_AUD and CF_ACCESS_TEAM_DOMAIN, only when edge enforcement is
+ *     on (CF_ACCESS_ENFORCE=true). Enforcing Access without the application
+ *     audience or the team domain (whose JWKS and issuer the assertion is
+ *     checked against) would 404 every request.
+ *   - The workforce SSO settings (see missingSsoSettings), only when
+ *     PLATFORM_STAFF_SSO_REQUIRED="true". With it off, staff sign in with
+ *     email, password and MFA and the SSO settings are not needed.
  */
 export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): string[] {
   if (env.NODE_ENV !== "production") return [];
@@ -68,7 +73,10 @@ export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): st
   if (!env.PLATFORM_SESSION_KEY) missing.push("PLATFORM_SESSION_KEY");
   if (!env.JWT_PRIVATE_KEY) missing.push("JWT_PRIVATE_KEY");
   if (!env.INTERNAL_SERVICE_KEY) missing.push("INTERNAL_SERVICE_KEY");
-  if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_AUD) missing.push("CF_ACCESS_AUD");
+  if (env.CF_ACCESS_ENFORCE === "true") {
+    if (!env.CF_ACCESS_AUD?.trim()) missing.push("CF_ACCESS_AUD");
+    if (!env.CF_ACCESS_TEAM_DOMAIN?.trim()) missing.push("CF_ACCESS_TEAM_DOMAIN");
+  }
   if (staffSsoRequired(env)) missing.push(...missingSsoSettings(env));
   return [...new Set(missing)];
 }

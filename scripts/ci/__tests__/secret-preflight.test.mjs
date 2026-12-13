@@ -27,7 +27,11 @@ import {
   runPreflight,
   ROW_NAME_OVERRIDES,
   PIPELINE_ONLY_ROWS,
+  DEFAULT_MATRIX,
 } from "../secret-preflight-live.mjs";
+import { readFileSync } from "node:fs";
+
+const MATRIX_FOR_CF = JSON.parse(readFileSync(DEFAULT_MATRIX, "utf8"));
 
 /* ------------------------------ fixtures -------------------------------- */
 
@@ -209,6 +213,20 @@ test("shapeIssue: stripe key mode must match the environment", () => {
   assert.match(shapeIssue("STRIPE_SECRET_KEY", "sk_test_x", "production"), /sk_live_/);
   assert.match(shapeIssue("STRIPE_SECRET_KEY", "sk_live_x", "staging"), /sk_test_/);
   assert.equal(shapeIssue("STRIPE_SECRET_KEY", "sk_test_x", "staging"), null);
+});
+
+test("shapeIssue: CF_ACCESS_AUD must be a 64-hex Access AUD tag", () => {
+  assert.equal(shapeIssue("CF_ACCESS_AUD", "a1".repeat(32), "production"), null);
+  assert.match(shapeIssue("CF_ACCESS_AUD", "not-an-aud", "production"), /64-character hex/);
+  assert.match(shapeIssue("CF_ACCESS_AUD", "REDACTED", "production"), /placeholder/);
+});
+
+test("CF-004 (CF_ACCESS_AUD) is GitHub-owned in production, so an absent value hard-fails the full audit", () => {
+  const row = MATRIX_FOR_CF.credentials.find((r) => r.id === "CF-004");
+  assert.equal(row.githubSecretName, "CF_ACCESS_AUD");
+  assert.ok(row.requiredEnvironments.includes("production"));
+  assert.ok(!row.requiredEnvironments.includes("staging"), "staging has no Access application");
+  assert.ok(!MATRIX_FOR_CF.credentials.some((r) => r.id === "CF-005"), "Access Terraform inputs are retired");
 });
 
 test("shapeIssue: placeholders and short secrets are rejected", () => {

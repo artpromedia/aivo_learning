@@ -15,8 +15,20 @@ envFrom:
 
 env:
   WEB_APP_URL: "https://app.staging.aivolearning.com"
-  # Workforce SSO for staff (AIVO_AUTH_ENTRY_V2=true via aivo-enterprise-flags).
-  # Staging-only Okta app; must match platform-admin verbatim
+  # Staff workforce SSO is OFF: only the exact value "true" makes identity-svc
+  # refuse staff password sign-in (admin-login, admin MFA, admin WebAuthn)
+  # with workforce_sso_required. Staff sign in with email + password + MFA.
+  # Separate from AIVO_AUTH_ENTRY_V2 (customer account entry, stays on).
+  PLATFORM_STAFF_SSO_REQUIRED: "false"
+  # The PLATFORM_SSO_* settings below stay because identity-svc code other
+  # than the staff sign-in gate reads them: workforce-action-oidc.ts
+  # (privileged-action re-auth on the /api/staff/v1 workforce plane),
+  # workforce-scim.ts (also needs WORKFORCE_SCIM_ENABLED) and
+  # workforce-suspensions.ts (also needs WORKFORCE_LIFECYCLE_*). Those paths
+  # only serve workforce-SSO sessions, so with SSO off they are dormant, and
+  # keeping the settings means SSO can be re-enabled by flipping the flag.
+  # Staging-only Okta app. If SSO is re-enabled, platform-admin's staging
+  # overlay must carry the same values verbatim
   # (infra/k8s/web/platform-admin/overlays/staging/kustomization.yaml).
   # workforce-sso.ts verifies the admin SSO exchange with the issuer, client
   # id, JWKS URL and ACR; workforce-action-oidc.ts uses all of them plus the

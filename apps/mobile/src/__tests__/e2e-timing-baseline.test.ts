@@ -88,7 +88,9 @@ test("parseJobLog: attempt-1 journal samples are kept and attempt-2 flow-final s
   );
   assert.equal(r.jobStartedAt, "2026-09-23T05:00:00.0000000Z", "a BOM on the first line must not hide the job start");
   assert.equal(r.firstFlowStartedAt, "2026-09-23T05:09:12.0000000Z");
-  assert.equal(r.lastFlowEndedAt, "2026-09-23T05:10:40.169Z");
+  // b was retried, so it is not a duration sample, but it still ran on the
+  // device: teardown starts after it, not after a.
+  assert.equal(r.lastFlowEndedAt, "2026-09-23T05:20:40.201Z");
 });
 
 test("parseJobLog: marker fallback omits flows with attempt-2 markers", () => {
@@ -99,6 +101,30 @@ test("parseJobLog: marker fallback omits flows with attempt-2 markers", () => {
     x: [123, "passed"], // 05:06:27.84 → its own verdict at 05:08:30.80
     z: [157.9, "passed"], // 05:12:40.69 → its own verdict at 05:15:18.60
   });
+});
+
+test("parseJobLog: a retried LAST flow is not a sample but still ends the flow time before teardown", () => {
+  const r = parseJobLog(
+    [
+      "2026-12-12T04:00:00.0000000Z Current runner version: '2.337.0'",
+      "2026-12-12T04:05:00.0000000Z ── flow 1/2: a.yaml (attempt 1) ──",
+      "2026-12-12T04:08:00.0000000Z [Passed] a (3m 00s)",
+      "2026-12-12T04:08:01.0000000Z ── flow 2/2: b.yaml (attempt 1) ──",
+      "2026-12-12T04:11:00.0000000Z [Failed] b (2m 59s)",
+      "2026-12-12T04:11:01.0000000Z ── flow 2/2: b.yaml (attempt 2) ──",
+      "2026-12-12T04:14:00.0000000Z [Passed] b (2m 59s)",
+      "2026-12-12T04:14:01.0000000Z per-flow runner: 2 passed, 0 failed, 0 not-executed (of 2)",
+      "2026-12-12T04:14:02.0000000Z lane-result: lane=android-shard4 ok=true",
+      "2026-12-12T04:14:17.0000000Z Cleaning up orphan processes",
+    ].join("\n"),
+  );
+  assert.deepEqual(
+    r.flows.map((f: { flow: string }) => f.flow),
+    ["a"],
+  );
+  assert.equal(r.lastFlowEndedAt, "2026-12-12T04:14:00.0000000Z");
+  const baseline = buildBaseline([{ runId: 1, jobId: 11, sha: "a".repeat(40), parsed: r }]);
+  assert.equal(baseline.overhead.android.teardownSeconds, 20);
 });
 
 test("parseJobLog: marker durations stop at their verdict before gate waits and drive teardown", () => {

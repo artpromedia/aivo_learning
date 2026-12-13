@@ -96,7 +96,7 @@ describe("/login SSO availability", () => {
 
   it("uses only workforce sign-in when the rollout is enabled", async () => {
     Object.assign(process.env, SSO_ENV);
-    vi.stubEnv("AIVO_AUTH_ENTRY_V2", "true");
+    vi.stubEnv("PLATFORM_STAFF_SSO_REQUIRED", "true");
     const html = await renderLogin();
     expect(html).toContain("Continue with work sign-in");
     expect(html).not.toContain('type="password"');
@@ -104,7 +104,7 @@ describe("/login SSO availability", () => {
   });
 
   it("offers retry rather than a password when required SSO is unavailable", async () => {
-    vi.stubEnv("AIVO_AUTH_ENTRY_V2", "true");
+    vi.stubEnv("PLATFORM_STAFF_SSO_REQUIRED", "true");
     const html = await renderLogin({ error: "sso_unavailable" });
     expect(html).toContain("STF-SSO");
     expect(html).toContain("Try again");

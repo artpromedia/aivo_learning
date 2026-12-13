@@ -169,21 +169,26 @@ onFlowComplete:
                   id: "(lesson-next|feedback-(ok|support|accepted|retry))"
                 direction: DOWN
                 timeout: 10000
-      # A held answer shows feedback-accepted with no Next and the root
-      # still lesson-root-step (mobile E2E run 48925160766): reveal Next only
-      # once awaitingNext stamps lesson-root-feedback. See
-      # learner-lesson-complete.yaml, "A HOLD IS NOT A VERDICT".
+      # A neutral verdict guarantees Next only in the FEEDBACK root. A
+      # clarification request (work-evidence/v1: an untouched starter, a blank
+      # or unfinished response) shows the same neutral card, feedback-accepted,
+      # with no Next: the step stays open for the learner to revise and send
+      # again, so the shell stays in lesson-root-step (lessonShellSemantics.ts:
+      # phase "accepted" without awaitingNext is "step"; learning-svc answers
+      # it with advance false). Exact-release 48925160766 failed every lesson
+      # lane here on that open step. feedback-ok is always in the feedback
+      # root, so its reveal is unchanged and still fails loudly without Next.
       - runFlow:
           when:
             visible:
-              id: "lesson-root-feedback"
+              id: "feedback-(ok|accepted)"
+            notVisible:
+              id: "lesson-next"
           commands:
             - runFlow:
                 when:
                   visible:
-                    id: "feedback-(ok|accepted)"
-                  notVisible:
-                    id: "lesson-next"
+                    id: "lesson-root-feedback"
                 commands:
                   - scrollUntilVisible:
                       element:

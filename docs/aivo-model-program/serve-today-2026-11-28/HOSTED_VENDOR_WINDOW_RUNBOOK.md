@@ -45,6 +45,13 @@ before the end of 2026-12-16 UTC: merge it once the reminder issue opens
 most 14 days after its production deploy day. Repeat for each window until the
 owned models serve.
 
+Rollover (2026-12-13, under the 2026-12-03 decision): the last day moved from
+2026-12-16 to 2026-12-27, the latest date the 14-day limit allows on the day
+of the change. The reminder issue opens again from 2026-12-22 and the CI gate
+fails again from 2026-12-24. The next extension is due before the end of
+2026-12-27 UTC. Production keeps stopping hosted egress after 2026-12-16
+until this commit is deployed.
+
 - **Roll back (DV-1a):** remove the time-boxed keys from
   `values-production-ai-svc.yaml`, set `AIVO_LESSON_SCRIPT_MODE: "authored_only"`
   and remove the bridge lines from `values-production-learning-svc.yaml`. Under

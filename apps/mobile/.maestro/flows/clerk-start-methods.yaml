@@ -53,10 +53,24 @@ tags:
     id: "auth-clerk-password-link"
 - assertVisible:
     id: "auth-clerk-sso-link"
-# Learners never touch Clerk — the toggle back to the PIN world is on-screen.
-- assertVisible:
-    id: "auth-learner-mode"
-# SMS dark: no phone entry point, no "Continue with phone" copy.
+# SMS dark: no phone entry point, no "Continue with phone" copy. Checked
+# BEFORE the scroll below: the phone lane would render between the email CTA
+# and the password link (ClerkAuth.tsx), which are on screen here, so a
+# not-visible assert at this offset is a real check rather than a no-op.
 - assertNotVisible:
     id: "auth-clerk-phone-method"
 - assertNotVisible: "Continue with phone"
+# Learners never touch Clerk: the toggle back to the PIN world is on the start
+# screen, as the LAST button of its scrolling card (ClerkAuth.tsx). Since the
+# shared access tokens restyle (0673d08e6, larger type and targets) it sits
+# below the first viewport on the Android E2E emulator: runs 48925160766 and
+# 48926746078 (android shard 5) show the hierarchy ending at
+# auth-clerk-intent-toggle. Bring it into view the same way
+# clerk-learner-toggle.yaml does, then keep the hard assert.
+- scrollUntilVisible:
+    element:
+      id: "auth-learner-mode"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: "auth-learner-mode"

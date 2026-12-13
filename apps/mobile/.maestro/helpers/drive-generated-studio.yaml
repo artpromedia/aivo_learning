@@ -8,16 +8,10 @@
 # for all 40 iterations.
 #
 # One call makes at most one answer:
-#   order        add the second tile (studio-tile-1) first, then every other
-#                tile in the order served. The served order is never sent:
-#                the server reads it as the seed, not an answer, and holds it
-#                ("This is still the starting version", unchanged_starter in
-#                lesson-shell's studioResponseFacts). Mobile E2E run
-#                48925160766 (android shard 2, both lesson flows) added the
-#                tiles as served, was held, and stalled. After a "not yet"
-#                the order cannot be moved by contract id (Earlier and Later
-#                carry none), so the same order is sent again and the
-#                server's ladder takes the second miss to solve-together.
+#   order        add every tile (studio-tile-N), LAST served tile first
+#   board        grouped board (sort into groups): every piece into the
+#                first group (grouped-board-<piece>-group:0); after a
+#                "not yet", move the first piece to the second group
 #   mark, first  pick studio-option-0
 #   mark, again  only after the server said "not yet" (studio-revise is up)
 #                and Send is armed again: move the pick one option down,
@@ -29,12 +23,28 @@
 # Options are positional and no key is on the wire: the walk never reads an
 # option's text or names a right answer. After a right answer Send stays
 # disabled (the step waits on lesson-next), so every block stands down and
-# the caller's loop taps Next. A held answer (the shell's neutral
-# feedback-accepted card with no Next, the step root still lesson-root-step)
-# leaves Send armed, so the next call sends again; after two holds the server
-# closes the step unscored and offers Next. Scope: single-pick mark tasks and
-# order tasks; compose, sketch, board and observe tasks carry no positional
-# ids yet and are not driven here.
+# the caller's loop taps Next. Scope: single-pick mark tasks, order tasks and
+# grouped boards; compose, sketch, free boards and observe tasks carry no
+# positional ids yet and are not driven here.
+#
+# WHY AN ORDER IS BUILT BACKWARDS (exact-release 48925160766, every lane that
+# ran either lesson flow): an order equal to the served order is the task's
+# untouched seed, never an answer (studioResponseFacts `unchangedSeed` in
+# packages/lesson-shell/src/studio-response.ts). learning-svc holds it as a
+# clarification request ("This is still the starting version...",
+# work-evidence.ts `unchanged_starter`): saved, not scored, no lesson-next.
+# The old walk added the tiles in the served order, so it sent exactly the
+# seed on every pass. Built from the last tile to the first, the order is
+# never the seed (two or more tiles), and the server scores it like any
+# other answer; a miss walks its retry ladder to solve-together and Next.
+#
+# A GROUPED BOARD (mobile E2E run 48926746078): Send stays disabled until
+# every piece sits in a group (lessonShellGeneratedActivity.tsx
+# `incomplete`), so the walk must place them all; a walk that could not
+# spun the step until the flow timed out. Group ids are the board's
+# columns in order (`group:<index>`, generated-activity.ts), so
+# `-group:0` is the first group and `-group:1` the second by position.
+# The walk never reads a piece or a group label.
 #
 # Send can end the lesson column: it is revealed first (Android drops
 # off-screen nodes from the tree) and settled clear of the docked Support
@@ -46,15 +56,64 @@ appId: com.aivo.mobile
       visible:
         id: "generated-studio-workspace-native"
     commands:
-      # ── order: the second tile first, then the rest as served ────────────
-      # Tile ids are the served index and stay with the tile as others are
-      # added, so with tiles 0 and 1 both still unplaced, 1 then the rest
-      # gives 1, 0, 2, ... and never the served order.
-      - runFlow:
-          when:
+      # ── order: every tile, last served tile first ────────────────────────
+      # Tile ids keep their served position (studio-tile-<index>) while the
+      # others are added, so tapping from the highest index down builds the
+      # served order reversed: never the untouched seed (see above).
+      - repeat:
+          while:
             visible:
-              id: "studio-tile-0"
+              id: "studio-tile-.*"
+          times: 3
           commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-tile-7"
+                commands:
+                  - tapOn:
+                      id: "studio-tile-7"
+                      retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-tile-6"
+                commands:
+                  - tapOn:
+                      id: "studio-tile-6"
+                      retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-tile-5"
+                commands:
+                  - tapOn:
+                      id: "studio-tile-5"
+                      retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-tile-4"
+                commands:
+                  - tapOn:
+                      id: "studio-tile-4"
+                      retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-tile-3"
+                commands:
+                  - tapOn:
+                      id: "studio-tile-3"
+                      retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-tile-2"
+                commands:
+                  - tapOn:
+                      id: "studio-tile-2"
+                      retryTapIfNoChange: false
             - runFlow:
                 when:
                   visible:
@@ -63,15 +122,79 @@ appId: com.aivo.mobile
                   - tapOn:
                       id: "studio-tile-1"
                       retryTapIfNoChange: false
-      - repeat:
-          while:
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-tile-0"
+                commands:
+                  - tapOn:
+                      id: "studio-tile-0"
+                      retryTapIfNoChange: false
+      # ── grouped board, first try: every piece into the first group ───────
+      # Positional, like every other pick here: the n-th visible piece's
+      # first-group control. Re-choosing a piece's group changes nothing, so
+      # a pass may repeat after a scroll has brought later pieces on screen.
+      - runFlow:
+          when:
             visible:
-              id: "studio-tile-.*"
-          times: 8
+              id: "generated-grouped-board-native"
+            notVisible:
+              id: "studio-revise"
           commands:
-            - tapOn:
-                id: "studio-tile-.*"
-                retryTapIfNoChange: false
+            - repeat:
+                while:
+                  notVisible:
+                    id: "studio-send"
+                    enabled: true
+                times: 3
+                commands:
+                  - tapOn:
+                      id: "grouped-board-.*-group:0"
+                      index: 0
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "grouped-board-.*-group:0"
+                      index: 1
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "grouped-board-.*-group:0"
+                      index: 2
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "grouped-board-.*-group:0"
+                      index: 3
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "grouped-board-.*-group:0"
+                      index: 4
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "grouped-board-.*-group:0"
+                      index: 5
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "grouped-board-.*-group:0"
+                      index: 6
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "grouped-board-.*-group:0"
+                      index: 7
+                      optional: true
+                      retryTapIfNoChange: false
+                  - scrollUntilVisible:
+                      element:
+                        id: "studio-send"
+                        enabled: true
+                      direction: DOWN
+                      timeout: 4000
+                      optional: true
       # ── mark, first try ──────────────────────────────────────────────────
       # Centre the first option before reading the selection: the options are
       # a short run, so with the first centred a pick anywhere in it is in
@@ -177,6 +300,37 @@ appId: com.aivo.mobile
                         - tapOn:
                             id: "studio-option-0"
                             selected: true
+                            retryTapIfNoChange: false
+      # ── grouped board, after "not yet": move the first piece ─────────────
+      # The server's verdict is up (studio-revise) and Send is armed again:
+      # revise like a learner, one piece into the second group, then send.
+      # On a later pass the move is already made and re-choosing it is a
+      # no-op; the server's ladder ends the step at solve-together.
+      - runFlow:
+          when:
+            visible:
+              id: "generated-grouped-board-native"
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-revise"
+                commands:
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "studio-send"
+                          enabled: true
+                      commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "grouped-board-.*-group:1"
+                            direction: UP
+                            timeout: 6000
+                            optional: true
+                        - tapOn:
+                            id: "grouped-board-.*-group:1"
+                            optional: true
                             retryTapIfNoChange: false
       # ── send ─────────────────────────────────────────────────────────────
       - scrollUntilVisible:
