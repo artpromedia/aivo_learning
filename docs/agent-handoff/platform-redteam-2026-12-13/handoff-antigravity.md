@@ -85,6 +85,18 @@ Scratch-pad adaptations (larger targets, left-handed layout, high contrast) neve
 
 `e2e/tests/lj/scratchpad-turnin.spec.ts` is skipped unless `AIVO_LJ_ACCEPTANCE=1` and uses test ids no app renders; the Maestro flow is under `pending-fixture/`. Add Playwright tests that drive pen and touch through CDP on `CanvasInk` and `ScratchPadCanvas` (offset assertion), typed equivalence on the tutor and B12 surfaces (using Devin's DV1-4 function), and a 390 px keypad size check. Move the Maestro scratchpad flow out of `pending-fixture/` with real test ids once the fixture exists (ask the lead).
 
+## D11: adaptive exploratory learner experience (owner, 2026-12-13)
+
+Read `DECISIONS.md` D11 and the "D11" section of `lead-status.md`. Your D11 lane: native mobile and tablet parity, responsive layouts, input mechanisms, handwriting integration and accessibility.
+
+- **D11-R4 (web input surface).** Codex's `report-codex-wave2.md` requests 1 to 3 in `apps/web/src/components/learner/stage/StageScene.tsx`: mount `CloudCoachStrip` below the scaled artwork and remove the duplicate floating guide; reflow the phone prompt and response outside the scaled scene; make every learner action at least 64 px at 390 × 844 (the help controls are 34 px today). Keep every existing behavioural assertion, including the PNG-path assertion in `StageScene.choice.test.tsx`, migrated as Codex describes.
+- **D11-R3.** `apps/mobile/src/components/LearnerHeader.tsx:59` shows the official logo with no accessibility label. Give it the translated label, or mark it decorative only where the same header already names Aivo, with a component test.
+- **Official logo on mobile (mandatory for the mobile side of CX2-1 to CX2-3 and CX3-1).** Use the bundled `apps/mobile/assets/aivo-logo-purple.png` (and the web lane's white and dark files when a surface needs them, copied byte for byte). Never type, trace, redraw or generate it. It sits in the learner header on phone and tablet without competing with the activity.
+- **The mobile Cloud Coach (CX2-4 handover).** Wire the output of `packages/brand/scripts/cloud-coach-native.mjs` into `apps/mobile/**` as Codex's handover section describes; no new dependency.
+- **D11-R5, native evidence.** For each D11 screen: a phone with the path collapsed and expanded (six steps), a tablet in both orientations with all six visible, learner targets of at least 64 points, learner text of at least 18 points, contrast of at least 4.5:1, the official logo in the header and screen-reader labels. Put the commands and counts in your report, as Codex's checklist does for web.
+- **Input.** Switch scanning, keyboard, AAC-style choice, voice where consent allows, and handwriting as LJ-D6 allows (turn-in plus a confirmed answer). Device runs are the lead's; prove logic with unit tests and `lesson-walk-sim`.
+- **AG3** follows the D11 direction instead of the button-heavy sequential treatment wherever educational requirements permit, on Codex's components, and mounts only from the eligibility decision (AG3-3).
+
 ## Wave 3: V2 on mobile (only after Gate A, and Gate B for anything server-side)
 
 Follow `design_handoff_aivo_studio_v15/Integration/Implementation.md` slices 2, 3, 7 and 10 on native, using the tokens and components Codex lands in Wave 2:
