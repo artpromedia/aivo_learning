@@ -896,7 +896,9 @@ export function realizeGeneratedLesson(raw: unknown, plan: LessonActivityPlan, c
     }
     const content = activityContentSchema.safeParse(slots);
     if (!content.success) {
-      problems.push(`step ${slot.id}: activity content is malformed (${content.error.issues.map((issue) => issue.path.join(".") || issue.code).join(", ")})`);
+      // Each refused path with its issue code (`items.0.label:too_big`): codes and
+      // field names only, never a value, so a log line says why without the text.
+      problems.push(`step ${slot.id}: activity content is malformed (${content.error.issues.map((issue) => (issue.path.length ? `${issue.path.join(".")}:${issue.code}` : issue.code)).join(", ")})`);
       return;
     }
     if (step.scene !== undefined) problems.push(`step ${slot.id}: the scene is compiled from the activity content, not written by the model`);
