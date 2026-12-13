@@ -60,6 +60,48 @@ Every item below reads **already-stored Postgres tables** with **zero schema mig
 - **Cost:** Pure TypeScript types (zero runtime code, zero dependencies). Coordinated with lead since `packages/admin-contracts` is shared across `apps/web` and `apps/platform-admin`.
 - **Without this change:** `apps/web` and `apps/platform-admin` would have to duplicate the new comparison, direction, and panel types in two separate files, violating `BRIEF.md` rule 11 ("one type in two places").
 
+### 1.6 Platform Tenant Counts (`services/admin-svc/src/routes/platform.ts:627-634`)
+- **Change:** Add optional additive fields `tenantCounts.nonprofit`, `tenantCounts.foundation`, and `tenantCounts.sponsor` (`nonprofit + foundation`) to `GET /api/admin-svc/platform/system-health` so `B2B_NONPROFIT` and `B2B_FOUNDATION` tenants are counted explicitly instead of falling into `tenantCounts.unknown`. Keep `tenantsTotal` equal to the sum of all tenant types.
+- **Cost:** Zero extra queries (the `GROUP BY tenants.type` query already returns those rows at `platform.ts:566`).
+- **Without this change:** Sponsor organizations remain lumped into `tenantCounts.unknown` on `/platform`.
+
+---
+
+## Option 1 Design Answers (Privacy, Time Zone & Cost Measurement)
+
+### A. Trend buckets are cells (Sponsor daily/weekly series)
+- **Minimum contributing learners per bucket:** A bucket (day or week) is shown **only** when the number of distinct learners contributing usage in that bucket is `0` (empty) or `>= 5` (`MIN_SPONSOR_CELL_SIZE`). Any bucket with `1..4` distinct contributing learners returns `learningMinutes: null, attendanceRatePct: null, suppressed: true` (rendered as a gap, never zero).
+- **Complementary protection against the period total:** If the period total (`overall.learningMinutes`) is shown alongside the series and the union of learners across suppressed buckets is `1..4` (e.g., exactly one suppressed day in the window), suppress the series or withhold the period total so `overall.learningMinutes - sum(shown buckets)` cannot recover the suppressed bucket's minutes.
+- **Weekly buckets as the honest default for small sponsors:** Yes. When `overall.learnerCount < 25` (or when `> 30%` of daily buckets in the requested window would be suppressed for `< 5` active learners), default the sponsor trend to **ISO-week (UTC Monday–Sunday) buckets** (`granularity: "week"`) so small sponsors see an honest, readable series instead of a sparse row of suppressed gaps. Daily buckets (`granularity: "day"`) are used only when the sponsor is large enough to populate them without frequent `< 5` suppression.
+
+### B. Two windows (Preventing joiner/leaver isolation)
+- **Rule 1 (Either window suppressed):** If a figure is suppressed in **either** the current window `W_cur` or the prior window `W_prev`, return `comparison: { kind: "none", reason: "suppressed_small_cell" }`.
+- **Rule 2 (Joiner / leaver isolation across two windows):** Suppose `W_prev` had learner set `L_prev` (`|L_prev| = 10`) and `W_cur` has `L_cur` (`|L_cur| = 12`, with 2 learners joining and 0 leaving). Showing both exact counts (`10` and `12`) or showing a delta (`+2`) isolates the 2 joiners (and if `L_prev` and `L_cur` are stable except for 1–4 joiners/leavers, `minutes(W_cur) - minutes(W_prev)` can bound or isolate their activity).
+  - **Mitigation for Sponsor endpoints:** Compute `joined = |L_cur \ L_prev|` and `left = |L_prev \ L_cur|` on the server. Whenever `(joined > 0 && joined < 5)` OR `(left > 0 && left < 5)` **and** the metric is a learner count (`active`, `learnerCount`), suppress the comparison (`comparison: { kind: "none", reason: "suppressed_small_cell" }`) and withhold `previousValue` so a reader cannot isolate the `1..4` learners who joined or left between windows.
+
+### C. Time zone
+- **Schema reality:** `tenants` (`packages/db/src/schema/tenants.ts:4-35`) has **no** `timezone` column (only `settings: jsonb`). `users` (`packages/db/src/schema/users.ts:46`) has `timezone: varchar(64)` for per-user display formatting. All backend window boundaries (`district_mastery_daily.day`, `usage-trends`, `lesson_sessions`, `ai_usage_log`, `learning_usage_sessions`) are computed in **UTC**.
+- **Honest labeling (no migration required):**
+  1. Every period label in the view model explicitly names UTC when day boundaries are UTC (e.g., `"Last 30 days (UTC)"`, `"vs previous 30 days (UTC)"`, `"2026-11-13 – 2026-12-12 UTC"`).
+  2. Every `"As of"` line renders the exact ISO timestamp in **UTC** (or in the signed-in user's `users.timezone` with the explicit zone abbreviation, e.g., `"As of Dec 13, 14:23 CST · daily buckets in UTC"`), so an administrator in America/Chicago or Asia/Tokyo is never misled into thinking a UTC midnight bucket is their local day.
+  3. **Optional future enhancement (no migration):** Store an optional IANA zone in `tenants.settings.timezone` if districts later request local-midnight day rollups (would require re-bucketing `district_mastery_daily` and is out of scope for D14).
+
+### D. Cost measurement plan & exact Postgres indexes
+The "+5 to 15 ms" note in §1.1 is an unmeasured estimate. In Phase B, before marking any endpoint done, we will run `EXPLAIN (ANALYZE, BUFFERS)` against a seeded local Postgres instance at realistic scale (**10,000 and 100,000 rows** in `lesson_sessions`, `learning_usage_sessions`, and `ai_usage_log`; **365 rows/tenant** in `district_mastery_daily`; **5,000 rows** in `billing_coupons`) and record exact p50/p95 query times in `report-devin-admin-dashboards.md`.
+
+Exact index audit from `packages/db/src/schema/`:
+
+| Query (Option 1) | Table | Existing Drizzle Index (`packages/db/src/schema/`) | Index Fit & Phase B Action |
+| --- | --- | --- | --- |
+| District `participationTrend.previousWindow` | `district_mastery_daily` | `idx_district_mastery_daily_unique (tenant_id, day)` (`pilots.ts:73`) | **Exact composite index scan.** |
+| School `lessonActivity` current + prior window | `lesson_sessions` | `lesson_sessions_learner_started_idx (learner_id, started_at DESC)` (`learning.ts:117`) | **Exact composite index scan** (`inArray(learnerId, campusIds) AND gte(startedAt, prevSince)`). |
+| District `learners.activeInPeriod` + prior window | `lesson_sessions` | **No `(tenant_id, started_at)` index** in `learning.ts` (only `(learner_id, started_at DESC)`) | **Flagged:** Either filter via `inArray(learnerId, tenantLearnerIds)` for small tenants or measure with `EXPLAIN ANALYZE` at 100k rows; if seq-scan exceeds 25 ms, propose a `CREATE INDEX CONCURRENTLY` migration at Gate B. |
+| District `learners.newInPeriod` + prior window | `learners` | **No `(tenant_id, created_at)` index** declared in `learners.ts` | Verify live DB indexes (`\d+ learners`) + `EXPLAIN ANALYZE` in Phase B. |
+| Platform `aiPrevious24h` & `ai-costs` prior window | `ai_usage_log` | `idx_ai_usage_created (created_at)` & `idx_ai_usage_created_id (created_at, id)` (`admin.ts:167,170`) | **Exact range index scan.** |
+| Sponsor `previous30d` & `impact-report` daily/weekly series | `learning_usage_sessions` | `learning_usage_sessions_learner_week_idx (learner_id, usage_week)` (`learner-billing.ts:166`) | **Composite index scan when filtered with `gte(usageWeek, weekKey(prevSince))` + `gte(createdAt, prevSince)`.** |
+| Sponsor `vouchers` unbounded `statusCounts` | `billing_coupons` | Primary key `(code)` only (`billing.ts:410`); **no `campaign` index** | Verify `EXPLAIN ANALYZE` at 5k rows; if seq-scan exceeds 15 ms, propose `CREATE INDEX CONCURRENTLY` on `billing_coupons(campaign)` at Gate B. |
+
+
 ---
 
 ## Explicitly Out of Scope for Gate B (Deferred / Omitted)

@@ -244,6 +244,14 @@ Both apps share a single discriminated union for panel data geometry (localized 
    ```
 5. **`bars`** and **`donut`** (existing, retained for backward compatibility while `AIVO_FEATURE_ADMIN_DASHBOARDS_V3` is off).
 
+### Separate Sponsor Scope & Builder (beside District, School, and Special Education)
+
+Per owner decision (2026-12-13), the sponsor console gets its own home and read model alongside the three existing customer-admin consoles in `apps/web/src/lib/admin-dashboard/`:
+
+- **Scope:** `SponsorAdminScope = { kind: "sponsor"; tenantId: string; orgKind: "foundation" | "nonprofit"; displayName: string | null }` (distinct from `organization` / `school` / `caseload` so `sourcesForRoleAndScope` never mixes district sources into a sponsor home or sponsor sources into a district home).
+- **Sources (`sources/sponsor.ts`):** `SponsorSourceBag` with three server-side readers (`sponsorDashboard` → `GET /api/billing/sponsors/:tenantId/dashboard`, `sponsorImpact` → `GET /api/billing/sponsors/:tenantId/impact-report`, `sponsorVouchers` → `GET /api/billing/sponsors/:tenantId/vouchers`), each wrapped in the shared `AdminSourceEnvelope` so failed reads never render as zero and small-cell suppression propagates cleanly.
+- **Builder (`sponsor-builders.ts`):** `buildSponsorDashboardViewModel(bag, scope, period, readAt)` emitting the same `AdminDashboardViewModel` shape (attention items, KPIs with `KpiDirection` + `KpiComparison`, `ring` target card for seats assigned/bought, `ranked_rows` for cohort impact with `suppressed: true` rows, `stacked_bar` for vouchers by state, and voucher table).
+
 ---
 
 ## 4. Hermetic Browser Fixture Mechanism Proposal (AD-22)
@@ -315,3 +323,114 @@ There is **no** `PARTNER_ADMIN` role or `B2B_PARTNER` tenant type anywhere in th
 | **Sponsor tenant types** | `B2B_NONPROFIT`, `B2B_FOUNDATION` | `packages/db/src/schema/enums.ts:60-61`, `services/admin-svc/src/routes/district-overview.ts:263-267` | Map to `orgKind: "nonprofit"` (`programs`) and `orgKind: "foundation"` (`partnerSites`) in `district-overview.ts`. Note bug found: `services/admin-svc/src/routes/platform.ts:628-634` counts `B2B_NONPROFIT` and `B2B_FOUNDATION` in `tenantCounts.unknown` instead of a sponsor/partner bucket. |
 
 **Recommendation for Gate Choice 1:** Confirm **"partner admin" = the sponsor console at `/admin/sponsor`** for `FOUNDATION_ADMIN` and `NONPROFIT_ADMIN` (on `B2B_FOUNDATION` and `B2B_NONPROFIT` tenants, with `DISTRICT_ADMIN` / `PLATFORM_ADMIN` retaining access), while keeping `COMMUNITY_FACILITATOR` out of the admin home.
+
+---
+
+## 7. Sponsor Console (Phase A Addendum — 2026-12-13)
+
+Owner decision (2026-12-13): "Partner admin" is the sponsor console, and it gets a **separate console and home**, not the district console with different words.
+
+### 7.1 How a sponsor administrator gets in today
+
+1. **Identity mapping (`apps/web/src/lib/auth/identity.ts:25-26`):** `NONPROFIT_ADMIN` and `FOUNDATION_ADMIN` are both mapped to the lowercase web session role `"district_admin"` in `ROLE_MAP`. The raw uppercase role remains inside the signed `identity-svc` JWT (`session.accessToken`) and is only passed back transiently as `IdentityLoginOk.rawRole` during login (`identity.ts:57`).
+2. **Post-sign-in landing:**
+   - `roleHome("district_admin")` (`apps/web/src/lib/auth/roles.ts:45-48`) sends `FOUNDATION_ADMIN` and `NONPROFIT_ADMIN` to **`/admin`** (the district console home), **not** `/admin/sponsor`.
+   - Note: `apps/web/src/lib/auth/actions.ts:626` checks `if (result.rawRole?.toUpperCase() === "DISTRICT_ADMIN") redirect("/admin/district/launch/da2")`, so `NONPROFIT_ADMIN` / `FOUNDATION_ADMIN` skip the district guided-launch redirect and land on `/admin`.
+3. **What `session.role` is at `apps/web/src/app/admin/sponsor/page.tsx:10-15`:**
+   - By the time `AdminSponsorPage` runs `const role = String(session.role ?? "").toUpperCase()`, `session.role` is `"district_admin"` → `role` is `"DISTRICT_ADMIN"`.
+   - **Dead branches:** `role === "FOUNDATION_ADMIN"` (`:12`) and `role === "NONPROFIT_ADMIN"` (`:13`) can **never be true** for any real web session.
+   - **Only reachable branches:** `role === "DISTRICT_ADMIN"` (`:14`, which admits `DISTRICT_ADMIN`, `FOUNDATION_ADMIN`, and `NONPROFIT_ADMIN` alike) and `role === "PLATFORM_ADMIN"` (`:15`).
+4. **Can an ordinary school district administrator open `/admin/sponsor` today?**
+   - **Yes.** Because `admin/sponsor/page.tsx:14` admits `role === "DISTRICT_ADMIN"` with no tenant-type check, AND `services/billing-svc/src/routes/sponsor-vouchers.ts:34` (`SPONSOR_MANAGEMENT_ROLES`) includes `DISTRICT_ADMIN` with no tenant-type check, any `B2B_DISTRICT` administrator can navigate to `/admin/sponsor` and query `GET /api/billing/sponsors/:tenantId/dashboard` and `/impact-report` for their district tenant.
+
+### 7.2 Map of the district console (`v2/sections.ts`) for `B2B_FOUNDATION` / `B2B_NONPROFIT` tenants
+
+Every `district` destination in `apps/web/src/components/admin/v2/sections.ts:24-61`:
+
+| Group | Label | Path | Status for `B2B_FOUNDATION` / `B2B_NONPROFIT` | Primary read / service | Recommendation |
+| --- | --- | --- | --- | --- | --- |
+| `setup` | Guided launch | `/admin/district/launch/da2` | Does not apply (district school-rollout wizard) | `admin-svc` district launch | **Not for sponsors** |
+| `setup` | Launch readiness | `/admin/district/readiness` | Empty / district-oriented milestones | `admin-svc` readiness | **Not for sponsors** |
+| `setup` | Staff and student sign-in | `/admin/district/sso` | Works (if sponsor org uses SSO for staff) | `identity-svc` SSO config | **Stays shared** (or sponsor settings) |
+| `setup` | Automatic account provisioning | `/admin/district/scim` | Does not apply (families own B2C accounts) | `identity-svc` SCIM | **Not for sponsors** |
+| `setup` | School system integrations | `/admin/district/integrations` | Does not apply (Clever/ClassLink/OneRoster SIS) | `integration-svc` | **Not for sponsors** |
+| `setup` | Provisioning | `/admin/district/provisioning` | Does not apply (bulk district seat/school provisioning) | `admin-svc` / `tenant-svc` | **Not for sponsors** (replaced by Sponsor Seats & Vouchers) |
+| `setup` | School deployment | `/admin/district/deployment` | Does not apply (campus deployment milestones) | `admin-svc` deployments | **Not for sponsors** |
+| `setup` | Devices | `/admin/district/devices` | Empty / does not apply (district MDM fleet) | `admin-svc` devices | **Not for sponsors** |
+| `setup` | Migration | `/admin/district/migration` | Does not apply (district SIS/LMS migration) | `admin-svc` migration | **Not for sponsors** |
+| `setup` | District settings | `/admin/district/settings` | Works (org name/profile/branding) | `admin-svc` / `tenant-svc` | **Moves to sponsor console** (`/admin/sponsor/settings`) |
+| `setup` | School administrators | `/admin/district/admins` | Does not apply (campus `SCHOOL_ADMIN` assignments) | `identity-svc` school admins | **Not for sponsors** (replaced by Sponsor Facilitators) |
+| `people` | Schools | `/admin/district/schools` | Empty / misfit (sponsors use cohorts & sites, not schools) | `admin-svc` schools | **Not for sponsors** (replaced by Cohorts & Sites) |
+| `people` | Import schools | `/admin/district/schools/import` | Does not apply | `admin-svc` CSV import | **Not for sponsors** |
+| `people` | Staff and teachers | `/admin/district/staff` | Empty / misfit (sponsors have facilitators, not teachers) | `admin-svc` staff | **Not for sponsors** (replaced by Facilitators) |
+| `people` | Import teachers | `/admin/district/teachers/import` | Does not apply | `admin-svc` CSV import | **Not for sponsors** |
+| `people` | Learners | `/admin/district/learners` | **Privacy conflict** — families keep data ownership (`aggregate_only`) | `admin-svc` learners | **Not for sponsors** |
+| `people` | Add a learner | `/admin/district/learners/provision` | Does not apply (families redeem vouchers into `B2C_FAMILY`) | `identity-svc` / `admin-svc` | **Not for sponsors** (replaced by Issue Vouchers) |
+| `people` | Families | `/admin/district/families` | **Privacy conflict** (named family list) | `family-svc` / `admin-svc` | **Not for sponsors** |
+| `people` | Classrooms | `/admin/district/classrooms` | Empty / does not apply | `admin-svc` classrooms | **Not for sponsors** (replaced by Cohorts) |
+| `people` | Invitations | `/admin/district/invitations` | Partial (staff invites only; learner invites are vouchers) | `identity-svc` invites | **Stays shared** (staff/facilitator invites) |
+| `learning` | Learning overview | `/admin/district/analytics` | Empty (`district_mastery_daily` is district-scoped) | `admin-svc` analytics | **Not for sponsors** (replaced by Sponsor Impact) |
+| `learning` | Usage and licences | `/admin/district/usage` | Partial (district seat view; misses vouchers & cost/active) | `billing-svc` / `admin-svc` | **Moves to sponsor console** (`/admin/sponsor` Seats & Vouchers) |
+| `learning` | Curriculum | `/admin/district/curriculum` | Does not apply (district curriculum pacing) | `admin-svc` curriculum | **Not for sponsors** |
+| `learning` | First-assessment policies | `/admin/district/baseline-policies` | Does not apply (district baseline policy) | `assessment-svc` / `admin-svc` | **Not for sponsors** |
+| `learning` | Measurement protocols | `/admin/district/measurement` | Does not apply | `admin-svc` measurement | **Not for sponsors** |
+| `learning` | Adaptive learning | `/admin/district/adaptive` | Does not apply (district policy) | `admin-svc` adaptive | **Not for sponsors** |
+| `special-education` | District caseload | `/admin/district/sped` | Does not apply (IDEA district SPED) | `admin-svc` SPED | **Not for sponsors** |
+| `special-education` | Plans and deadlines | `/admin/district/iep` | Does not apply (IEP compliance) | `iep-svc` | **Not for sponsors** |
+| `special-education` | Interventions and tiers | `/admin/district/interventions` | Does not apply (MTSS/RTI) | `admin-svc` interventions | **Not for sponsors** |
+| `special-education` | Compliance packs | `/admin/district/compliance-packs` | Does not apply (district IDEA audit packs) | `iep-svc` / `admin-svc` | **Not for sponsors** |
+| `safety` | Safety concerns | `/admin/safety` | Empty / district-scoped moderation | `admin-svc` moderation | **Not for sponsors** |
+| `safety` | Lesson corrections | `/admin/district/corrections` | Empty / teacher-submitted corrections | `admin-svc` corrections | **Not for sponsors** |
+| `safety` | Activity and audit | `/admin/district/activity` | Works (tenant-scoped `admin_audit_log`) | `admin-svc` audit log | **Stays shared** (linked from sponsor settings) |
+| `safety` | Data exports | `/admin/district/exports` | Does not apply (district FERPA exports; sponsors export aggregate CSV) | `admin-svc` exports | **Not for sponsors** (replaced by Impact CSV export) |
+| `safety` | Compliance overview | `/admin/compliance` | Partial (org compliance controls) | `admin-svc` compliance | **Stays shared** |
+| `safety` | Data residency | `/admin/compliance/residency` | Works (tenant residency posture) | `admin-svc` compliance | **Stays shared** |
+| `safety` | Transition compliance | `/admin/compliance/transition` | Does not apply (IDEA transition) | `iep-svc` | **Not for sponsors** |
+| `safety` | Learner continuity | `/admin/continuity` | Does not apply (district transfer continuity) | `admin-svc` continuity | **Not for sponsors** |
+
+### 7.3 Telling district and sponsor administrators apart (Options, smallest first)
+
+| Dimension | Option A (Smallest): Keep web role `"district_admin"`, branch on raw JWT role / verified tenant type | Option B (Recommended): Add a single web role `"sponsor_admin"` in `apps/web` | Option C: Add two web roles `"nonprofit_admin"` & `"foundation_admin"` |
+| --- | --- | --- | --- |
+| **How it works** | Keep `ROLE_MAP` unchanged; decode raw JWT role (`readJwtRoleClaim`) or read tenant `type` (`B2B_FOUNDATION`/`B2B_NONPROFIT`) at `/admin` and redirect to `/admin/sponsor`. | Map `NONPROFIT_ADMIN` & `FOUNDATION_ADMIN` → `"sponsor_admin"` in `apps/web/src/lib/auth/identity.ts:25-26`, and add `"sponsor_admin"` to `Role` union, `roleHome` (`/admin/sponsor`), `isAdminRole`, and `isCustomerAdminRole`. | Same as Option B, with two distinct `Role` literals. |
+| **Files touched** | ~5 files (`apps/web/src/app/admin/page.tsx`, `admin/sponsor/page.tsx`, `admin/district/layout.tsx`, `v2/sections.ts`, `scope.ts`). | ~12–15 files (`contracts/types.ts`, `identity.ts`, `roles.ts`, `actions.ts`, `admin/access.ts`, `admin/sponsor/page.tsx`, `admin/sponsor/facilitators/page.tsx`, `admin/district/layout.tsx`, `v2/sections.ts`, `packages/admin-contracts/src/dashboard.ts`). | Same as Option B, with duplicate switch branches everywhere. |
+| **Route guards** | Every `/admin/district/*` and `/admin/sponsor/*` guard must check BOTH `session.role` AND JWT raw role / tenant type (easy to miss one). | Clean, static role separation: `DISTRICT_CONSOLE_ROLES = ["district_admin"]`, `SPONSOR_CONSOLE_ROLES = ["sponsor_admin"]`. Impossible for a sponsor session to enter `/admin/district/*` or a district session to enter `/admin/sponsor/*`. | Same as Option B, more boilerplate. |
+| **BFF `x-aivo-active-role` header (`bff/route.ts:90-91`)** | **Unchanged.** `readJwtRoleClaim(session.accessToken)` already reads the real JWT claim (`nonprofit_admin` / `foundation_admin`), never `session.role`. | **Unchanged.** `readJwtRoleClaim(session.accessToken)` still forwards `nonprofit_admin` / `foundation_admin` verbatim. | **Unchanged.** |
+| **Backend service role checks** | **Zero backend changes.** Services already authorize on JWT `FOUNDATION_ADMIN` / `NONPROFIT_ADMIN`. | **Zero backend changes.** Services already authorize on JWT `FOUNDATION_ADMIN` / `NONPROFIT_ADMIN`. | **Zero backend changes.** |
+| **Already-issued sessions** | Seamless (existing cookies already have `role: "district_admin"` + raw JWT with `FOUNDATION_ADMIN`/`NONPROFIT_ADMIN`). | Existing sponsor cookies with `role: "district_admin"` will hit `/admin` until refresh/re-login unless `getSession()` normalizes `role` from `readJwtRoleClaim(accessToken)` on read (1-line backward-compat shim!). | Same as Option B. |
+| **Migrations needed?** | **None.** | **None.** | **None.** |
+| **Tests needed** | Route-redirect tests for `/admin`, `/admin/district/*`, `/admin/sponsor/*` with both tenant types. | `identity.ts` role-mapping tests, `route-guard.test.ts` for `"sponsor_admin"`, `SponsorFacilitatorsPage` role test, and cookie backward-compat test. | Same as Option B × 2. |
+
+**Recommendation:** **Option B** (single `"sponsor_admin"` web role + 1-line `getSession()` JWT-claim normalization for already-issued cookies). Zero migrations, zero backend changes, and clean compile-time separation between district and sponsor route guards.
+
+### 7.4 Who is admitted to `/admin/sponsor` (Proposal only — no code changed)
+
+- **Today in web (`apps/web/src/app/admin/sponsor/page.tsx:10-16`):** Checks `role ∈ {FOUNDATION_ADMIN, NONPROFIT_ADMIN, DISTRICT_ADMIN, PLATFORM_ADMIN}` and `Boolean(session.tenantId)`. Passes `session.tenantId` to `<SponsorDashboard tenantId={session.tenantId} />`. (`SponsorFacilitatorsPage` at `apps/web/src/app/admin/sponsor/facilitators/page.tsx:10` checks `requireRole(["district_admin"])`.)
+- **Today in `billing-svc` (`services/billing-svc/src/routes/sponsor-vouchers.ts:30-45`):**
+  - `SPONSOR_MANAGEMENT_ROLES = new Set(["PLATFORM_ADMIN", "FOUNDATION_ADMIN", "NONPROFIT_ADMIN", "DISTRICT_ADMIN"])`.
+  - `ensureSponsorAdmin(user, tenantId, reply)`: if `role === "PLATFORM_ADMIN"`, returns `true` for **any** `:tenantId`; otherwise requires `SPONSOR_MANAGEMENT_ROLES.has(role) && user.tenantId === tenantId`. Does **not** verify `tenants.type IN ('B2B_FOUNDATION', 'B2B_NONPROFIT')`.
+- **Comparison with district console (`apps/web/src/app/admin/district/layout.tsx:30-36`):** District console explicitly excludes `platform_admin` so AIVO operators enter customer consoles **only via audited, time-boxed, case-referenced impersonation** (holding the customer role).
+- **Proposal:** Follow the exact same rule as `district/layout.tsx`:
+  1. **Web `/admin/sponsor/*`:** Admit **only** `sponsor_admin` (`FOUNDATION_ADMIN` / `NONPROFIT_ADMIN`, including audited impersonation sessions acting as those roles) on their own tenant. Remove direct `PLATFORM_ADMIN` and `DISTRICT_ADMIN` entry on `/admin/sponsor`.
+  2. **Service `billing-svc`:** Require `role ∈ {FOUNDATION_ADMIN, NONPROFIT_ADMIN}` AND `user.tenantId === tenantId` AND `tenant.type ∈ {'B2B_FOUNDATION', 'B2B_NONPROFIT'}` for `/api/billing/sponsors/:tenantId/*` (while keeping `PLATFORM_ADMIN` only on platform-plane `/api/billing/admin/*` routes, or via impersonation token).
+- **What would break if tightened:**
+  - Any `PLATFORM_ADMIN` directly visiting `/admin/sponsor` in `apps/web` or calling `/api/billing/sponsors/:tenantId/*` without impersonation (must use audited impersonation instead, matching `district/layout.tsx:30-36`).
+  - Any `B2B_DISTRICT` (`DISTRICT_ADMIN`) currently using sponsor vouchers (verify in production DB whether any `B2B_DISTRICT` tenant has active `billing_coupons` with `campaign = 'sponsor:' || tenantId` before removing `DISTRICT_ADMIN` from `SPONSOR_MANAGEMENT_ROLES`).
+  - Existing tests in `services/billing-svc/tests/` or E2E specs that authenticate as `PLATFORM_ADMIN` or `DISTRICT_ADMIN` against `/api/billing/sponsors/:tenantId/*` (would need to use `FOUNDATION_ADMIN` / `NONPROFIT_ADMIN`).
+
+### 7.5 Sponsor read model & figures for the other sponsor pages
+
+| Sponsor Page | Figures / Data Needed | Existing Source (service + route) or "No source" |
+| --- | --- | --- |
+| **Home (`/admin/sponsor`)** | Seats bought/assigned/available/waitlisted, active/dormant (30d, pair-suppressed), cost/active learner, term countdown, pending renewals, cohort impact (complementary-suppressed), vouchers by state | `billing-svc`: `GET /api/billing/sponsors/:tenantId/dashboard`, `GET /api/billing/sponsors/:tenantId/impact-report`, `GET /api/billing/sponsors/:tenantId/vouchers` |
+| **Seats & Vouchers (`/admin/sponsor/vouchers`)** | Seat pool (`bought`, `assigned`, `available`, `waitlisted`), voucher list (`code`, `status`, `expiresAt`, `redeemedAt`), voucher state counts, issue new vouchers, waitlist count | `billing-svc`: `GET /api/billing/sponsors/:tenantId/dashboard`, `GET /api/billing/sponsors/:tenantId/vouchers`, `POST /api/billing/sponsors/:tenantId/vouchers` *(unbounded `statusCounts` proposed in Gate B Option 1)* |
+| **Cohorts & Sites (`/admin/sponsor/cohorts`)** | Active cohorts (`id`, `name`, `siteLabel`, `status`), per-cohort suppressed impact (`learnerCount`, `learningMinutes`, `attendanceRatePct`), create/archive cohort, manage cohort learners | `family-svc`: `GET /api/family/sponsor/facilitators` (returns `cohorts[]`), `POST /api/family/sponsor/cohorts/:cohortId/learners`, `DELETE /api/family/sponsor/cohorts/:cohortId/learners/:learnerId`; `billing-svc`: `GET /api/billing/sponsors/:tenantId/impact-report` *(no dedicated archive-cohort endpoint found — **No source** for cohort archive mutation)* |
+| **Facilitators (`/admin/sponsor/facilitators`)** | Active & revoked facilitator assignments (`facilitatorName`, `facilitatorEmail`, `cohortName`, `siteLabel`, `status`, `createdAt`, `revokedAt`), invite/assign/revoke facilitator | `family-svc`: `GET /api/family/sponsor/facilitators` (`apps/web/src/components/admin/SponsorFacilitatorsConsole.tsx:49`) + invite/revoke routes in `services/family-svc/src/routes/community-facilitator.ts` |
+| **Impact (`/admin/sponsor/impact`)** | Overall & per-cohort learning minutes, attendance rate, window selector (7–365d), CSV export, daily/weekly trend | `billing-svc`: `GET /api/billing/sponsors/:tenantId/impact-report?windowDays=&format=csv` *(daily/weekly trend series proposed in Gate B Option 1; `masteryGrowthPct` = **No source**)* |
+| **Term & Renewal (`/admin/sponsor/term`)** | Contract `status`, `startsAt`, `endsAt`, `graceEndsAt`, `daysRemaining`, `perSeatCents`, `totalContractCents`, `pendingRenewalRequests`, submit renewal request | `billing-svc`: `GET /api/billing/sponsors/:tenantId/dashboard`, `POST /api/billing/sponsors/:tenantId/renewal-request` *(list of past renewal requests with dates/notes = **No source** today — `dashboard` only returns `pendingRenewalRequests` count)* |
+| **Settings (`/admin/sponsor/settings`)** | Organization name, privacy posture (`aggregate_only`, `minCellSize = 5`), SSO config, recent audit activity, data residency | `billing-svc` dashboard (`organizationName`, `privacyMode`, `minCellSize`), `admin-svc` audit log & compliance residency, `identity-svc` SSO config *(sponsor-specific notification preferences = **No source**)* |
+
+### 7.6 Platform tenant counts (`B2B_NONPROFIT` / `B2B_FOUNDATION`)
+
+`services/admin-svc/src/routes/platform.ts:627-634` currently buckets `B2B_NONPROFIT` and `B2B_FOUNDATION` into `tenantCounts.unknown`. Added to Gate B Option 1 (`../proposal-d14-dashboard-data.md` §1.6) as additive optional fields (`tenantCounts.nonprofit`, `tenantCounts.foundation`, `tenantCounts.sponsor`).
+
