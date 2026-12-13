@@ -1,5 +1,7 @@
 # Wave 1 acceptance checklist
 
+**Current learner review.** Use [Today](d12/index.html), [practice](d12/lesson.html), [Arabic Home](d12/home-ar.html), [Homework help](d12/homework.html) and [the subject gallery](adaptive-explore/Aivo-Adaptive-Explore.html). The [one-guide review](d12/Aivo-One-Guide.pdf) supersedes earlier character and navigation examples. The original 23 screens and the counts below remain historical visual references. Only Cloud Coach guides learners. See the [revised art plan](ART.md).
+
 **528 of 528 local browser cases passed** across 23 sample surfaces and the directory. Every screen was opened at 390 × 844, 834 × 1112, 1112 × 834 and 1440 × 960 CSS px. The directory is a review aid. Each of the 23 samples has ready, empty, loading, error and offline presentations. Those five states account for 460 cases. The directory adds four. The 64 remaining cases cover individual canvas, type, path, stimulation and adult-action variants. These numbers describe a static review.
 
 [All results](verification.json) · [Interaction checks](interactions.json) · [Math checks](math-results.txt) · [Token comparison](../../tokens-reconciliation.md) · [Data sources](SOURCES.md)
@@ -154,11 +156,22 @@ Physical touch and switch devices, screen readers, native app behavior, email cl
 
 [Phone, tablet and desktop review](d12/Aivo-D12-Review.pdf) · [Subjects](d12/subjects.html) · [Homework help](d12/homework.html) · [Handwriting](d12/handwriting.html) · [Letters](d12/letters.pdf) · [Counting](d12/numbers.pdf)
 
-Open the three HTML files from the same directory. Their shared links navigate locally. Use **Review this sample** below each surface for variations. Today and My work show scope notices. They remain outside these samples. Calm corner opens a rest dialog on each screen. No new learner Home, lesson layout or art plan is proposed here.
+Start at [Today](d12/index.html). Choose **Start** to try the number line or select **Subjects**, **Math**, then **Fractions and decimals**. **Today** returns to Home. Use **Review this sample** below Home for the state examples. My work shows an empty state. The math example demonstrates a reversible selection and local confirmation. The five help actions are fixed. The conversational example is confined to Homework help. The [separate gallery](adaptive-explore/README.md) previews individual activity types with the same guide. It retains its existing task-specific controls.
+
+### Home, practice and illustration review
+
+- **110 layouts passed** across 320 × 680, 390 × 844, 834 × 1112, 1112 × 834 and 1440 × 900 in offline Chromium. The two Home directions and English practice have ready, loading, empty, error, offline and quiet views. English also has rounded and reading-font variants. The test checks the official image digest and proportions, visible actions at least 64 px, focus order, accessible labels, controls and absence of gradients. No external requests or page errors occurred. The lesson activity and review button fit the first phone screen with the six-stage path collapsed.
+- **Home keyboard and switch order** follows Today → Subjects → Homework help → My work → Display → Start → Calm corner → Get my adult → Talk board. Arabic mirrors the layout. The number-line illustration and official mark retain their original direction. Arabic links lead to the English interaction samples.
+- **Lesson order** follows Today → Talk board → Calm corner → Path on phones → four points in mathematical order → Review my choice → Read it to me → Show me again → Hint → Break → Get my adult. Escape closes a dialog. The review panel also lists this sequence. Switch order is a proposal for hardware testing.
+- **Data and limits.** The Today fixture uses the existing primary title, ready state and lesson target. The stored math routing key remains internal. Fixed local practice copy and an embedded audio prompt illustrate the interaction. No generation, answer evaluation, notifications or learner storage occur. The sample shows the middle primary register, with no change to individual target requirements or younger learner floors. The [matrix crosswalk](activity-sheets/README.md#where-the-other-samples-fit) treats Home as navigation and lesson framing as separate from the activity. Here the four points represent a choice.
+- Run `python d12/check-guide.py` with Playwright and Chromium. Set `CAPTURES` to an output directory to save the first screens. The visual summary uses the four standard widths.
+
+### Subjects, Homework help and handwriting
+
 
 | Check | Result |
 | --- | --- |
-| Offline Chromium 138 at 390 × 844, 834 × 1112, 1112 × 834 and 1440 × 900 | 12 of 12 surface and viewport combinations passed. 116 layouts checked, 1,861 visible controls measured, eight print renders, zero page errors or external requests. Each of the 12 combinations includes ready, empty, loading, error and offline. |
+| Offline Chromium 138 at 390 × 844, 834 × 1112, 1112 × 834 and 1440 × 900 | 12 of 12 surface and viewport combinations passed. 116 layouts checked, 1,869 visible controls measured, eight print renders, zero page errors or external requests. Each of the 12 combinations includes ready, empty, loading, error and offline. |
 | Brand and type | Each learner header embeds the complete official purple small PNG with the translated English label. The test verifies pixels by file digest, proportions, visibility and hit testing. Inter regular and bold are local, with the licence embedded. Learner text starts at 18 px and reviewer and adult text at 16 px. |
 | Input | Minimum 64 px on Subjects and Homework help, 72 px for the early handwriting example, 44 px for adults. All three include a 96 px personal minimum stress case. The checkbox label is the full target. The visible controls have labels, a blue focus outline and a system-colour boundary in forced colours. |
 | Tablet Home reference | The three samples use a solid page (`#F9F8FE`), white cards, ink (`#28233F`), neutral selected tabs (`#F1F0F6`) and solid violet primary actions (`#6331C8`). The browser check compares the rendered fills and shadows with Home, rejects gradients and checks keyboard order through all four destinations in both tablet orientations. Quiet mode retains borders and removes the shadows. |
@@ -177,4 +190,4 @@ Open the three HTML files from the same directory. Their shared links navigate l
 
 Run `python d12/verify.py --export /tmp/aivo-d12` here with Playwright, Chromium and PyMuPDF installed. The script accepts `CHROMIUM_PATH` for a local binary. It exports PNGs and both worksheets outside tracked evidence. The review combines 32 full-page captures into 16 pages, with both tablet orientations.
 
-These three English samples do not establish production authorization, localization, device access, CVI fit or availability of a generated response. The existing ten-locale carrier checks and RTL evidence are separate. The owner reviews these samples before implementation.
+The samples do not establish production authorization, localization, device access, CVI fit or availability of a generated response. The existing ten-locale carrier checks and RTL evidence are separate. The owner reviews these samples before implementation.
