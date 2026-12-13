@@ -3673,7 +3673,7 @@
         "a11yTenFrame": "십틀: 10칸 중 {filled}칸 채움",
         "a11yTheme": "{name} 세계",
         "check": "내 답 확인하기",
-        "inkBox": "여기에서 풀어 보세요 — 답은 숫자판에 입력해 주세요",
+        "inkBox": "여기에서 풀어 보세요. 답은 숫자판에 입력해 주세요.",
         "inkFallback": "숫자판을 사용해 답을 입력해 주세요.",
         "mathExpressionLabel": "수학 답안",
         "mathExpressionHint": "3/4 같은 분수도 입력할 수 있어요",

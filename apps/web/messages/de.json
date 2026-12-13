@@ -3673,7 +3673,7 @@
         "a11yTenFrame": "Zehnerfeld: {filled} von 10 gefüllt",
         "a11yTheme": "{name}-Welt",
         "check": "Meine Antwort prüfen",
-        "inkBox": "Rechne hier vor — gib deine Antwort über das Zahlenfeld ein",
+        "inkBox": "Rechne hier vor. Gib deine Antwort über das Zahlenfeld ein.",
         "inkFallback": "Gib deine Antwort über das Zahlenfeld ein.",
         "mathExpressionLabel": "Mathe-Antwort",
         "mathExpressionHint": "Brüche wie 3/4 sind erlaubt",

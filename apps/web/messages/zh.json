@@ -3673,7 +3673,7 @@
         "a11yTenFrame": "十格阵:已填 {filled}/10",
         "a11yTheme": "{name}世界",
         "check": "检查我的答案",
-        "inkBox": "在这里演算 — 请在数字键盘上输入答案",
+        "inkBox": "在这里演算，请在数字键盘上输入答案。",
         "inkFallback": "请使用数字键盘输入你的答案。",
         "mathExpressionLabel": "数学答案",
         "mathExpressionHint": "可以输入像 3/4 这样的分数",

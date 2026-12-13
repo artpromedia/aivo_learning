@@ -3673,7 +3673,7 @@
         "a11yTenFrame": "Quadro de dez: {filled} de 10 preenchidos",
         "a11yTheme": "Mundo {name}",
         "check": "Conferir minha resposta",
-        "inkBox": "Faça seus cálculos aqui — digite sua resposta no teclado numérico",
+        "inkBox": "Faça seus cálculos aqui. Digite sua resposta no teclado numérico.",
         "inkFallback": "Use o teclado numérico para digitar sua resposta.",
         "mathExpressionLabel": "Resposta de matemática",
         "mathExpressionHint": "Frações como 3/4 são aceitas",

@@ -3727,7 +3727,7 @@
         "a11yTenFrame": "Marco de diez: {filled} de 10 llenos",
         "a11yTheme": "Mundo {name}",
         "check": "Comprobar mi respuesta",
-        "inkBox": "Resuélvelo aquí — escribe tu respuesta en el teclado numérico",
+        "inkBox": "Resuélvelo aquí. Escribe tu respuesta en el teclado numérico.",
         "inkFallback": "Usa el teclado numérico para escribir tu respuesta.",
         "mathExpressionLabel": "Respuesta de matemáticas",
         "mathExpressionHint": "Se aceptan fracciones como 3/4",

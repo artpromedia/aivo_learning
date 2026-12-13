@@ -185,6 +185,7 @@ describe("AG1-4 StageScene ink honesty (MI-01)", () => {
       const stage = json.learner.lesson.stage as Record<string, string>;
       expect(stage.inkBox, `${locale}.inkBox`).toBeTruthy();
       expect(stage.inkBox, `${locale}.inkBox must not reference {tutor} reading ink`).not.toContain("{tutor}");
+      expect(stage.inkBox, `${locale}.inkBox must not contain an em-dash`).not.toContain("—");
       expect(stage.inkFallback, `${locale}.inkFallback`).toBeTruthy();
     }
     expect(stageStrings.inkBox).not.toMatch(/reads it|read your writing/i);

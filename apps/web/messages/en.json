@@ -7785,7 +7785,7 @@
         "a11yTenFrame": "Ten frame: {filled} of 10 filled",
         "a11yTheme": "{name} world",
         "check": "Check my answer",
-        "inkBox": "Work it out here — enter your answer on the pad",
+        "inkBox": "Work it out here. Enter your answer on the pad.",
         "inkFallback": "Use the number pad to enter your answer.",
         "mathExpressionLabel": "Math answer",
         "mathExpressionHint": "Fractions like 3/4 are OK",

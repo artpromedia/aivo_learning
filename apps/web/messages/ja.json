@@ -3673,7 +3673,7 @@
         "a11yTenFrame": "10のわく:10個中{filled}個うまった",
         "a11yTheme": "{name}のせかい",
         "check": "答えをチェック",
-        "inkBox": "ここで計算してみよう — 答えは数字パッドで入力してね",
+        "inkBox": "ここで計算してみよう。答えは数字パッドで入力してね。",
         "inkFallback": "数字パッドを使って答えを入力してね。",
         "mathExpressionLabel": "算数の答え",
         "mathExpressionHint": "3/4のような分数も入力できます",

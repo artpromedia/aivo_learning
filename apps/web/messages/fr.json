@@ -3673,7 +3673,7 @@
         "a11yTenFrame": "Cadre de dix : {filled} sur 10 remplis",
         "a11yTheme": "Monde {name}",
         "check": "Vérifier ma réponse",
-        "inkBox": "Fais ton brouillon ici — entre ta réponse sur le pavé numérique",
+        "inkBox": "Fais ton brouillon ici. Entre ta réponse sur le pavé numérique.",
         "inkFallback": "Utilise le pavé numérique pour entrer ta réponse.",
         "mathExpressionLabel": "Réponse de mathématiques",
         "mathExpressionHint": "Les fractions comme 3/4 sont acceptées",
