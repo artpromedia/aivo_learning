@@ -23,7 +23,8 @@
   ],
   "dependencies": {
     "@aivo/i18n-contract": "workspace:*",
-    "@aivo/learner-ui": "workspace:*"
+    "@aivo/learner-ui": "workspace:*",
+    "@aivo/scoring": "workspace:*"
   },
   "scripts": {
     "build": "tsc",

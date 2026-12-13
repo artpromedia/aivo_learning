@@ -41,4 +41,15 @@ describe("recognizeSnapshotLocal typed text", () => {
     expect(match("math_expression", "３＋４＝７", "3+4=7", { answerLocale: "zh" })).toBe(true);
     expect(match("word", "gato", "cat", { answerLocale: "es" })).toBe(false);
   });
+
+  it("uses compareTypedMath for math_expression equivalence and returns null for unreadable input", () => {
+    expect(match("math_expression", "0.5", "1/2")).toBe(true);
+    expect(match("math_expression", "2/4", "1/2")).toBe(true);
+    expect(match("math_expression", "50%", "1/2")).toBe(true);
+    expect(match("math_expression", "1 1/2", "3/2")).toBe(true);
+    expect(match("math_expression", "3/4", "1/2")).toBe(false);
+    expect(match("math_expression", "1//2", "1/2")).toBeNull();
+    expect(match("math_expression", "٠.٥", "1/2", { answerLocale: "ar" })).toBe(true);
+  });
 });
+

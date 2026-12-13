@@ -160,3 +160,28 @@ test("the lesson-shell panel ignores a served pin: one canonical answer, no rece
   expect(onRespond).toHaveBeenCalledTimes(1);
   expect(fetchMock).not.toHaveBeenCalled();
 });
+
+test("native surface handles confirmed correct:null participation receipt with receiptId:null on submit and confirmation", async () => {
+  fetchMock
+    .mockImplementationOnce((_url, init) =>
+      Promise.resolve(
+        reply({
+          ...receipt,
+          operationId: JSON.parse(init.body).operationId,
+          verdict: "confirmed",
+          correct: null,
+          receiptId: null,
+          outcome: "participation",
+          participation: "engaged",
+          feedback: "Engagement recorded",
+        }),
+      ),
+    );
+  render(<ServedHarness step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
+  fireEvent.changeText(screen.getByTestId("lingua-answer"), "engaged work");
+  await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
+  await waitFor(() => expect(screen.getByText("participation")).toBeTruthy());
+  expect(screen.getByText("Engagement recorded")).toBeTruthy();
+  expect(screen.queryByText("unknown")).toBeNull();
+});
