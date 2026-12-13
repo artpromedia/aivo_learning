@@ -140,3 +140,43 @@ Between the lead's runs before and after the merge, a Studio choice went from 46
 ### What the agents could not check, and the lead did
 
 Codex's checkout held selected sources only, so the full typechecks and suites were not run there. They are in the table above: both typechecks are clean, and the suites and the release-gate audits found findings 2, 3 and 4. Antigravity's verification list did not include `audit:design`; it found finding 5.
+
+## Later heads: what the second session ran after this file was written
+
+The findings above are from the tree at `ac94ee19`. The third lead session checked the commits that came next and recorded findings 6 and 7 in `wave2-followup-2026-12-13.md`. This section holds only the runs that file does not have, so that the two read as one record. No new finding came from them.
+
+### On `f7a2c682` (15 commits after `ac94ee19`)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Release-gate audits | `node scripts/run-all-audits.mjs` | 67 gates, 61 pass. The same six fail as at `ac94ee19`: `learner:safety` and `audit:mutation` (finding 1), `prod:gaps` and `check:admin-e2e-wiring` (finding 3), and two that need helm or kustomize |
+| The 43 static gates | each gate's own script | 41 pass; two cannot run here (Docker, helm) |
+| Script self-tests | `node --test` over every file under `scripts/**/__tests__` | 3,808 tests. 6 fail before the policy pin, 5 after: the five are finding 1 |
+| Lesson shell (D11-R6, and the part of D11-R7 that needs no database) | `pnpm --filter @aivo/lesson-shell test`; `tsc --noEmit` | 283 files, 21,961 pass; typecheck clean |
+| Billing, the two files `81052482` touches | the service's runner on `j1-enterprise-sponsor-entitlements` and `sponsor-privacy-suppression` | 8 of 8; typecheck clean. The whole suite on a real database is in the other file |
+| Web typecheck | `pnpm --filter @aivo/web exec tsc --noEmit` | Clean |
+| Web admin suites | vitest on the admin folders, 37 files | 329 pass; 4 fail in the two safety-queue files of finding 2 |
+| Codex's D14 samples | `contrast.py`, `check.py`, `interactions.py` in `design/samples/2026-12-admin/`; syntax of its 7 scripts | 41 colour pairs, 8 first-use states and 101 layouts, 24 interactions: all pass, and they are Codex's figures. The review of the samples is the third session's |
+
+### On `d72935ec` (three Codex commits: `7f69dd57`, `fa633eb8`, `d72935ec`)
+
+Samples and Codex's report only; no product code.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| D12 samples | `python d12/verify.py --export <dir>` | 12 of 12 combinations, 116 layouts, 1,861 controls, 8 printouts, 0 errors |
+| Adaptive sample | `check.py`, `check-tutors.py`, `check-policy.py`, `contrast.py`, `check-contracts.mjs`, `check-repository.mjs` | All six exit 0 and leave the committed result files unchanged: 16 subject labels, 64 practice activities, 175 clips; 1,380 structured, 40 independent and 284 held cases; 2,556 views for contrast; 0 page errors and 0 requests off the page. `review.py` rebuilds the PDF and was not run |
+| The 43 static gates | as above | 41 pass; two cannot run here. The rebuilt PDF is 4,658,902 bytes and passes the large-file gate; the logo gate passes |
+| Rule 4 on the two changed check scripts | read the diffs | `d12/verify.py` only adds (rendered fills, gradients, shadows, destinations, focus order). `check-tutors.py` adds a subject-label check and an audit for a tutor's name in learner text, and changes one assertion: the Cloud Coach heading must be the subject, where it was the tutor's name and the subject. The owner's answer on subject names requires that change |
+
+### Codex's two claims about the learner Home, checked
+
+Codex asked for three files outside its lane so it could correct colours on the learner Home (`report-codex-wave2.md`, "Learner colour review"). The lead's answer is in `lead-status.md`, "Notes for Wave 2 items". The claims hold:
+
+- A gradient stripe at `apps/web/src/components/learner/home/MissionCard.tsx:205` and a gradient Play action at `apps/web/src/components/learner/LearnerHomeV2.tsx:797`.
+- The classic shell class at `apps/web/src/lib/theme/learner-shell-theme.ts:6` is `bg-[radial-gradient(...),#F8F7FD]`. Compiled with the app's Tailwind (3.4.19) it becomes `background-color: radial-gradient(ellipse 90% 50% at 80% -5%,#EEE9FB 0%,transparent 55%),#F8F7FD`. A gradient is not a colour, so a browser drops the declaration. The same file is on `main`. The warm class compiles to `background-color: var(--canvas)`, which is valid. Not checked: what a learner on the classic preference sees behind the shell; that needs the page in a browser with a signed-in learner.
+- The theme test asserts that the class string contains `#EEE9FB`, so it passes while the rule does nothing.
+
+### Stored screenshots
+
+Ten specs under `e2e/tests/ui/` compare 92 stored screenshots and run only with `E2E_VISUAL=1`. No workflow sets it. They were captured before the token values changed and have not been run since. They are not a gate and do not block the pull request.
