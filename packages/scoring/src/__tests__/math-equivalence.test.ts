@@ -13,12 +13,34 @@ describe("typed math equivalence", () => {
     ["–3", "-3"],
     ["‐3", "-3"],
     ["1 1/2", "3/2"],
+  ])("compares %s with %s by value", (response, accepted) => {
+    expect(compareTypedMath(response, accepted)).toEqual({ status: "equivalent" });
+  });
+
+  it.each([
     ["3x4", "12"],
     ["3×4", "12"],
     ["3·4", "12"],
     ["12÷4", "3"],
-  ])("compares %s with %s by value", (response, accepted) => {
-    expect(compareTypedMath(response, accepted)).toEqual({ status: "equivalent" });
+  ])("compares expressions %s with %s when explicitly enabled", (response, accepted) => {
+    expect(compareTypedMath(response, accepted, { allowExpressions: true })).toEqual({ status: "equivalent" });
+  });
+
+  it.each([
+    ["3x4", "12"],
+    ["3×4", "12"],
+    ["3·4", "12"],
+    ["12÷4", "3"],
+  ])("does not accept expression response %s by default", (response, accepted) => {
+    expect(compareTypedMath(response, accepted)).toEqual({ status: "not_equivalent" });
+  });
+
+  it("accepts numeric answer forms and does not restrict accepted answers", () => {
+    expect(compareTypedMath("3×4", "12")).toEqual({ status: "not_equivalent" });
+    expect(compareTypedMath("12/4", "3")).toEqual({ status: "equivalent" });
+    expect(compareTypedMath("−1/2", "-0.5")).toEqual({ status: "equivalent" });
+    expect(compareTypedMath("50%", "0.5")).toEqual({ status: "equivalent" });
+    expect(compareTypedMath("12", "3×4")).toEqual({ status: "equivalent" });
   });
 
   it("normalizes compatibility forms, symbols, and whitespace", () => {

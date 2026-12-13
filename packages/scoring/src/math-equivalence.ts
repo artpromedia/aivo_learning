@@ -1,6 +1,7 @@
 export interface TypedMathOptions {
   requireSimplified?: boolean;
   variables?: readonly string[];
+  allowExpressions?: boolean;
 }
 
 export type TypedMathVerdict =
@@ -123,7 +124,7 @@ function evaluate(tokens: Token[], scope: Readonly<Record<string, number>>): num
 }
 
 const readMixed = (text: string) =>
-  text.trim().replace(/^(-?)(\d+)\s+(\d+)\/(\d+)$/, (_m, s, w, n, d) => `${s}(${w}+${n}/${d})`);
+  text.trim().replace(/^([+-]?)(\d+)\s+(\d+)\/(\d+)$/, (_m, s, w, n, d) => `${s}(${w}+${n}/${d})`);
 
 const SAMPLE_POINTS = [-2.5, -1, 0.5, 1.75, 3, 7.25];
 
@@ -149,6 +150,11 @@ export const sameValues = (a: number[], b: number[]) => a.length === b.length &&
 export const fraction = (s: string) => /^\s*(-?\d+)\s*\/\s*(\d+)\s*$/.exec(s);
 export const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
 
+function isNumericAnswerForm(response: string, normalized: string): boolean {
+  if (response.includes("÷")) return false;
+  return /^(?:[+-]?(?:\d+(?:\.\d+)?|\.\d+)|[+-]?\d+\s*\/\s*\d+|[+-]?\d+\s+\d+\s*\/\s*\d+|[+-]?(?:\d+(?:\.\d+)?|\.\d+)%)$/.test(normalized);
+}
+
 export function isUnsimplifiedFraction(raw: string): boolean {
   const fractionParts = fraction(normalizeTypedMath(raw));
   return Boolean(
@@ -168,6 +174,13 @@ export function compareTypedMath(
   const variables = opts.variables ?? [];
   const got = valuesOf(answer, variables);
   if (!got) return { status: "unreadable" };
+  if (
+    variables.length === 0 &&
+    opts.allowExpressions !== true &&
+    !isNumericAnswerForm(response, answer)
+  ) {
+    return { status: "not_equivalent" };
+  }
 
   const answers = Array.isArray(accepted) ? accepted : [accepted];
   const expected = answers
