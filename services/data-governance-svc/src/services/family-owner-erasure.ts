@@ -35,6 +35,26 @@ async function scratchArtifacts(tx: any, scope: Scope, aliases: string[], counts
     UNION SELECT preview_storage_key FROM scratch_pad_artifacts WHERE ${children}
     UNION SELECT storage_key FROM scratch_pad_exports WHERE ${children}`),
   );
+  const pointRefs = rows(
+    await tx.execute(sql`SELECT ref FROM (
+      SELECT strokes_json AS ref FROM scratch_pad_pages WHERE ${children}
+      UNION ALL SELECT objects_json AS ref FROM scratch_pad_pages WHERE ${children}
+      UNION ALL SELECT payload_json AS ref FROM scratch_pad_strokes WHERE ${children}
+    ) point_rows
+    WHERE jsonb_typeof(ref)='object' AND ref->>'$ref' LIKE 'scratch-pad-object/%'`),
+  );
+  for (const { ref } of pointRefs) {
+    if (
+      !ref ||
+      typeof ref !== "object" ||
+      Array.isArray(ref) ||
+      ref.$ref !== "scratch-pad-object/1" ||
+      typeof ref.key !== "string"
+    ) {
+      throw Error("scratch_object_scope_unverified");
+    }
+    objects.push({ storage_key: ref.key });
+  }
   const prefixes = aliases.map((id) => "scratch-pad/" + scope.tenantId + "/" + id + "/");
   for (const { storage_key: key } of objects) {
     if (key === "") continue; // An absent optional preview/export has no backing object.

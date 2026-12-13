@@ -15,6 +15,7 @@ import {
   tutorKPhotoObjectDeletions,
 } from "@aivo/db";
 import { isValidArtifactKey, keyBelongsTo } from "../lib/scratch-pad-storage.js";
+import { isPointsRef } from "./scratch-pad-points.js";
 
 const RETENTION_BATCH_SIZE = 200;
 export const SCRATCH_PAD_RETENTION_JOB = "learning-scratch-pad-retention";
@@ -28,9 +29,17 @@ interface ScratchPadPointReference {
 function referencedObjectKey(value: unknown): string | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const reference = value as ScratchPadPointReference;
-  if (reference.$ref !== "scratch-pad-object/1") return null;
-  if (typeof reference.key !== "string") throw new Error("scratch_object_scope_unverified");
-  return reference.key;
+  if (reference.$ref !== "scratch-pad-object/1") {
+    if (
+      typeof reference.$ref === "string" &&
+      reference.$ref.startsWith("scratch-pad-object/")
+    ) {
+      throw new Error("scratch_object_scope_unverified");
+    }
+    return null;
+  }
+  if (!isPointsRef(value)) throw new Error("scratch_object_scope_unverified");
+  return value.key;
 }
 
 function validateOwnedKeys(keys: Array<string | null | undefined>, tenantId: string, learnerId: string): string[] {

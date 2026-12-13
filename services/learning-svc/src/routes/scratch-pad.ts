@@ -92,6 +92,7 @@ import {
   DrizzleScratchPadStore,
   type ScratchPadStore,
 } from "../services/scratch-pad-store.js";
+import { loadPageSnapshot } from "../services/scratch-pad-points.js";
 
 const MAX_HISTORY_LIMIT = 50;
 const PREVIEW_WIDTH = 640;
@@ -243,7 +244,7 @@ const scratchPadStorageRefusals = createCounter("learning_svc_scratch_pad_storag
  */
 function refuseWhenStorageUnconfigured(
   reply: { status: (code: number) => { send: (body: unknown) => unknown } },
-  route: "submit" | "export",
+  route: "autosave" | "submit" | "export",
   session: { id: string; tenantId: string },
 ): boolean {
   if (scratchPadStorageMode() !== "unconfigured") return false;
@@ -254,6 +255,47 @@ function refuseWhenStorageUnconfigured(
   );
   reply.status(503).send(scratchPadStorageUnconfiguredBody());
   return true;
+}
+
+async function resolveScratchPadPages(
+  pages: any[],
+  session: { id: string; tenantId: string; learnerId: string },
+): Promise<any[]> {
+  return Promise.all(
+    pages.map(async (page) => {
+      const snapshot = await loadPageSnapshot({
+        ...page,
+        sessionId: session.id,
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+      });
+      return {
+        ...page,
+        strokesJson: snapshot.strokes,
+        objectsJson: snapshot.objects,
+      };
+    }),
+  );
+}
+
+async function resolveScratchPadPagesOrRespond(
+  reply: any,
+  pages: any[],
+  session: { id: string; tenantId: string; learnerId: string },
+): Promise<any[] | null> {
+  try {
+    return await resolveScratchPadPages(pages, session);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.message === "scratch_pad_points_unavailable" ||
+        error.message === "scratch_object_scope_unverified")
+    ) {
+      reply.code(503).send({ error: "scratch_pad_points_unavailable" });
+      return null;
+    }
+    throw error;
+  }
 }
 
 export function registerScratchPadRoutes(
@@ -409,12 +451,14 @@ export function registerScratchPadRoutes(
     if (!loaded) return;
     const { session, access } = loaded;
 
-    const [pages, feedback, recognition, artifact] = await Promise.all([
+    const [storedPages, feedback, recognition, artifact] = await Promise.all([
       store.getPages(sessionId),
       store.listFeedback(sessionId),
       store.listRecognition(sessionId),
       store.latestArtifact(sessionId),
     ]);
+    const pages = await resolveScratchPadPagesOrRespond(reply, storedPages, session);
+    if (!pages) return;
 
     if (isReviewer(access)) {
       await store.insertReviewEvent({
@@ -508,6 +552,7 @@ export function registerScratchPadRoutes(
     if (session.status === "submitted" || session.status === "reviewed") {
       return reply.code(409).send({ error: "session_already_submitted" });
     }
+    if (refuseWhenStorageUnconfigured(reply, "autosave", session)) return;
     if (!autosaveAllowed(sessionId)) {
       return reply.code(429).send({ error: "autosave_rate_limited" });
     }
@@ -573,6 +618,12 @@ export function registerScratchPadRoutes(
       if (msg === "simulated_autosave_crash") {
         return reply.code(503).send({ error: "autosave_interrupted", retryable: true });
       }
+      if (
+        msg === "scratch_pad_points_unavailable" ||
+        msg === "scratch_object_scope_unverified"
+      ) {
+        return reply.code(503).send({ error: "scratch_pad_points_unavailable" });
+      }
       throw error;
     }
   };
@@ -604,11 +655,13 @@ export function registerScratchPadRoutes(
     // with its strokes, so the same submit succeeds once storage is configured.
     if (refuseWhenStorageUnconfigured(reply, "submit", session)) return;
 
-    const [pages, links, priorArtifact] = await Promise.all([
+    const [storedPages, links, priorArtifact] = await Promise.all([
       store.getPages(sessionId),
       store.getActivityLinks(sessionId),
       store.latestArtifact(sessionId),
     ]);
+    const pages = await resolveScratchPadPagesOrRespond(reply, storedPages, session);
+    if (!pages) return;
     const artifactRevision = (priorArtifact?.artifactRevision ?? 0) + 1;
     const rawSnapshot: ScratchPadCanvasSnapshot = {
       strokes: pages.flatMap((p: any) => (p.strokesJson as any[]) ?? []),
@@ -853,11 +906,13 @@ export function registerScratchPadRoutes(
       }
     }
 
-    const [pages, links, latestArtifact] = await Promise.all([
+    const [storedPages, links, latestArtifact] = await Promise.all([
       store.getPages(sessionId),
       store.getActivityLinks(sessionId),
       store.latestArtifact(sessionId),
     ]);
+    const pages = await resolveScratchPadPagesOrRespond(reply, storedPages, session);
+    if (!pages) return;
     const policyInfo = await resolveScratchPadItemPolicy(db, session, links);
     const snapshot: ScratchPadCanvasSnapshot = {
       strokes: pages.flatMap((p: any) => (p.strokesJson as any[]) ?? []),
@@ -1282,7 +1337,9 @@ export function registerScratchPadRoutes(
     let key = artifact?.previewStorageKey || "";
     let object = key ? await getScratchPadObject(key) : null;
     if (!object) {
-      const pages = await store.getPages(sessionId);
+      const storedPages = await store.getPages(sessionId);
+      const pages = await resolveScratchPadPagesOrRespond(reply, storedPages, session);
+      if (!pages) return;
       const snapshot: ScratchPadCanvasSnapshot = {
         strokes: effectiveInkStrokes(pages.flatMap((p: any) => (p.strokesJson as any[]) ?? [])),
         objects: pages.flatMap((p: any) => (p.objectsJson as any[]) ?? []),
@@ -1390,7 +1447,9 @@ export function registerScratchPadRoutes(
     if (refuseWhenStorageUnconfigured(reply, "export", session)) return;
 
     const format = body.format === "json" ? "json" : "svg";
-    const pages = await store.getPages(sessionId);
+    const storedPages = await store.getPages(sessionId);
+    const pages = await resolveScratchPadPagesOrRespond(reply, storedPages, session);
+    if (!pages) return;
     const snapshot: ScratchPadCanvasSnapshot = {
       strokes: effectiveInkStrokes(pages.flatMap((p: any) => (p.strokesJson as any[]) ?? [])),
       objects: pages.flatMap((p: any) => (p.objectsJson as any[]) ?? []),

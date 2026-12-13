@@ -15,6 +15,7 @@ import {
   scratchPadFeedback,
   scratchPadExports,
   scratchPadReviewEvents,
+  tutorKPhotoObjectDeletions,
   type ScratchPadSessionRow,
   type ScratchPadPageRow,
   type ScratchPadArtifactRow,
@@ -28,6 +29,13 @@ import {
   canonicalAutosaveDelta,
   type ScratchPadAutosavePayload,
 } from "@aivo/scratch-pad";
+import { assertScratchPadStorageConfigured } from "../lib/scratch-pad-storage.js";
+import {
+  isPointsRef,
+  loadPageSnapshot,
+  writeLedgerPayload,
+  writePageSnapshot,
+} from "./scratch-pad-points.js";
 
 export function computePayloadDigest(payload: ScratchPadAutosavePayload): string {
   return createHash("sha256").update(canonicalAutosaveDelta(payload)).digest("hex");
@@ -294,8 +302,18 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
     ledgerId: string,
     options?: { simulateMidWriteFailure?: boolean },
   ): Promise<AutosaveApplyResult> {
+    assertScratchPadStorageConfigured();
     const payloadDigest = computePayloadDigest(payload);
     return this.db.transaction(async (tx: any) => {
+      const [page] = await tx
+        .select()
+        .from(scratchPadPages)
+        .where(eq(scratchPadPages.id, payload.pageId))
+        .for("update");
+      if (!page || page.sessionId !== session.id) {
+        throw new Error("page_not_found");
+      }
+      const current = await loadPageSnapshot({ ...page, learnerId: session.learnerId });
       const [existing] = await tx
         .select({
           id: scratchPadStrokes.id,
@@ -310,13 +328,6 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
             eq(scratchPadStrokes.seq, payload.seq),
           ),
         );
-      const [page] = await tx
-        .select()
-        .from(scratchPadPages)
-        .where(eq(scratchPadPages.id, payload.pageId));
-      if (!page || page.sessionId !== session.id) {
-        throw new Error("page_not_found");
-      }
       if (existing) {
         const storedDigest =
           existing.payloadDigest ??
@@ -324,27 +335,29 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
         if (storedDigest !== payloadDigest) {
           throw new Error("autosave_seq_conflict");
         }
-        const strokes = (page.strokesJson as unknown[]) ?? [];
-        const objects = (page.objectsJson as unknown[]) ?? [];
         return {
           applied: false,
           duplicate: true,
           lastSeq: session.lastSeq,
-          strokeCount: strokes.length,
-          objectCount: objects.length,
+          strokeCount: current.strokes.length,
+          objectCount: current.objects.length,
           payloadDigest,
         };
       }
       const merged = applyAutosavePayload(
         {
-          strokes: (page.strokesJson as any[]) ?? [],
-          objects: (page.objectsJson as any[]) ?? [],
+          strokes: current.strokes as ScratchPadAutosavePayload["strokes"],
+          objects: current.objects as ScratchPadAutosavePayload["objects"],
         },
         payload,
       );
+      const [snapshotRef, ledgerRef] = await Promise.all([
+        writePageSnapshot(session, page, merged, payload.seq),
+        writeLedgerPayload(session, payload),
+      ]);
       await tx
         .update(scratchPadPages)
-        .set({ strokesJson: merged.strokes, objectsJson: merged.objects, updatedAt: new Date() })
+        .set({ strokesJson: snapshotRef, objectsJson: [], updatedAt: new Date() })
         .where(eq(scratchPadPages.id, payload.pageId));
       await tx.insert(scratchPadStrokes).values({
         id: ledgerId,
@@ -352,10 +365,25 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
         pageId: payload.pageId,
         tenantId: session.tenantId,
         seq: payload.seq,
-        payloadJson: payload,
+        payloadJson: ledgerRef,
         payloadDigest,
         strokeCount: payload.strokes.length,
       });
+      const supersededRefs = [page.strokesJson, page.objectsJson].filter(isPointsRef);
+      if (supersededRefs.length) {
+        await tx
+          .insert(tutorKPhotoObjectDeletions)
+          .values(
+            [...new Set(supersededRefs.map((ref) => ref.key))]
+              .filter((key) => key !== snapshotRef.key)
+              .map((storageKey) => ({
+                tenantId: session.tenantId,
+                storageKey,
+                reason: "superseded",
+              })),
+          )
+          .onConflictDoNothing();
+      }
       if (options?.simulateMidWriteFailure) {
         throw new Error("simulated_autosave_crash");
       }
@@ -544,6 +572,7 @@ export class InMemoryScratchPadStore implements ScratchPadStore {
   feedback: any[] = [];
   exports: any[] = [];
   reviewEvents: any[] = [];
+  objectDeletionQueue: Array<{ tenantId: string; storageKey: string; reason: string }> = [];
 
   async createSession(input: CreateSessionInput): Promise<any> {
     const now = new Date();
@@ -628,6 +657,7 @@ export class InMemoryScratchPadStore implements ScratchPadStore {
     ledgerId: string,
     options?: { simulateMidWriteFailure?: boolean },
   ): Promise<AutosaveApplyResult> {
+    assertScratchPadStorageConfigured();
     const page = this.pages.get(payload.pageId);
     if (!page || page.sessionId !== session.id) throw new Error("page_not_found");
     const payloadDigest = computePayloadDigest(payload);
@@ -636,35 +666,56 @@ export class InMemoryScratchPadStore implements ScratchPadStore {
         l.sessionId === session.id && l.pageId === payload.pageId && l.seq === payload.seq,
     );
     if (existing) {
-      if (existing.payloadDigest && existing.payloadDigest !== payloadDigest) {
+      const storedDigest =
+        existing.payloadDigest ?? computePayloadDigest(existing.payloadJson as ScratchPadAutosavePayload);
+      if (storedDigest !== payloadDigest) {
         throw new Error("autosave_seq_conflict");
       }
+      const current = await loadPageSnapshot({ ...page, learnerId: session.learnerId });
       return {
         applied: false,
         duplicate: true,
         lastSeq: session.lastSeq,
-        strokeCount: page.strokesJson.length,
-        objectCount: page.objectsJson.length,
+        strokeCount: current.strokes.length,
+        objectCount: current.objects.length,
         payloadDigest,
       };
     }
     if (options?.simulateMidWriteFailure) {
       throw new Error("simulated_autosave_crash");
     }
+    const current = await loadPageSnapshot({ ...page, learnerId: session.learnerId });
+    const supersededRefs = [page.strokesJson, page.objectsJson].filter(isPointsRef);
     const merged = applyAutosavePayload(
-      { strokes: page.strokesJson, objects: page.objectsJson },
+      {
+        strokes: current.strokes as ScratchPadAutosavePayload["strokes"],
+        objects: current.objects as ScratchPadAutosavePayload["objects"],
+      },
       payload,
     );
-    page.strokesJson = merged.strokes;
-    page.objectsJson = merged.objects;
+    const [snapshotRef, ledgerRef] = await Promise.all([
+      writePageSnapshot(session, page, merged, payload.seq),
+      writeLedgerPayload(session, payload),
+    ]);
+    page.strokesJson = snapshotRef;
+    page.objectsJson = [];
     page.updatedAt = new Date();
+    for (const ref of supersededRefs) {
+      if (ref.key !== snapshotRef.key) {
+        this.objectDeletionQueue.push({
+          tenantId: session.tenantId,
+          storageKey: ref.key,
+          reason: "superseded",
+        });
+      }
+    }
     this.ledger.push({
       id: ledgerId,
       sessionId: session.id,
       pageId: payload.pageId,
       tenantId: session.tenantId,
       seq: payload.seq,
-      payloadJson: payload,
+      payloadJson: ledgerRef,
       payloadDigest,
       strokeCount: payload.strokes.length,
     });

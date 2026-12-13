@@ -78,6 +78,12 @@ export function scratchPadStorageMode(env: NodeJS.ProcessEnv = process.env): Scr
   return nodeEnv === "production" || nodeEnv === "staging" ? "unconfigured" : "local";
 }
 
+export function assertScratchPadStorageConfigured(): void {
+  if (scratchPadStorageMode() === "unconfigured") {
+    throw new ScratchPadStorageUnconfiguredError();
+  }
+}
+
 export class ScratchPadStorageUnconfiguredError extends Error {
   readonly code = SCRATCH_PAD_STORAGE_UNCONFIGURED_CODE;
   constructor() {

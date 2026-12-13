@@ -134,7 +134,7 @@ test("scratch-pad retention applies the default, tenant period, legal holds, and
     strokesJson: {
       $ref: "scratch-pad-object/1",
       key: defaultRefKey,
-      digest: "sha256:synthetic",
+      digest: `sha256:${"c".repeat(64)}`,
       byteSize: 1,
       strokeCount: 0,
       objectCount: 0,
@@ -150,7 +150,7 @@ test("scratch-pad retention applies the default, tenant period, legal holds, and
     payloadJson: {
       $ref: "scratch-pad-object/1",
       key: ledgerRefKey,
-      digest: "sha256:synthetic",
+      digest: `sha256:${"d".repeat(64)}`,
       byteSize: 1,
       strokeCount: 0,
       objectCount: 0,
@@ -290,7 +290,7 @@ test("scratch-pad retention applies the default, tenant period, legal holds, and
     strokesJson: {
       $ref: "scratch-pad-object/1",
       key: buildArtifactKey(randomUUID(), randomUUID(), mismatchId, "page-ref.json"),
-      digest: "sha256:synthetic",
+      digest: `sha256:${"e".repeat(64)}`,
       byteSize: 1,
       strokeCount: 0,
       objectCount: 0,

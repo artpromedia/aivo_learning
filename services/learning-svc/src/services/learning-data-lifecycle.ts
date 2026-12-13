@@ -4,6 +4,7 @@ import { assertLearnerLifecycleCoverage } from "./learner-lifecycle-coverage.js"
 import { defaultExplainerMediaStorage } from "./explainer-media-storage.js";
 import { quarantineMediaStorageKey } from "./projects/media-storage.js";
 import { isValidArtifactKey, keyBelongsTo } from "../lib/scratch-pad-storage.js";
+import { isPointsRef, loadPageSnapshot } from "./scratch-pad-points.js";
 import * as s from "@aivo/db";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 
@@ -154,6 +155,21 @@ export interface LearningSubject {
   subjectId: string;
   tenantId: string | null;
   dsarId?: string | null;
+}
+
+function scratchPointKey(value: unknown): string | null {
+  if (!value || typeof value !== "object" || Array.isArray(value) || !("$ref" in value)) {
+    return null;
+  }
+  const marker = (value as { $ref?: unknown }).$ref;
+  if (marker !== "scratch-pad-object/1") {
+    if (typeof marker === "string" && marker.startsWith("scratch-pad-object/")) {
+      throw new Error("scratch_object_scope_unverified");
+    }
+    return null;
+  }
+  if (!isPointsRef(value)) throw new Error("scratch_object_scope_unverified");
+  return value.key;
 }
 
 export async function learningData(
@@ -431,12 +447,42 @@ export async function learningData(
               ),
             )
         : [];
+      const scratchPadPages = scratchPadSessionIds.length
+        ? await tx
+            .select({
+              strokesJson: s.scratchPadPages.strokesJson,
+              objectsJson: s.scratchPadPages.objectsJson,
+            })
+            .from(s.scratchPadPages)
+            .where(
+              and(
+                inArray(s.scratchPadPages.sessionId, scratchPadSessionIds),
+                eq(s.scratchPadPages.tenantId, tenantId),
+              ),
+            )
+        : [];
+      const scratchPadLedger = scratchPadSessionIds.length
+        ? await tx
+            .select({ payloadJson: s.scratchPadStrokes.payloadJson })
+            .from(s.scratchPadStrokes)
+            .where(
+              and(
+                inArray(s.scratchPadStrokes.sessionId, scratchPadSessionIds),
+                eq(s.scratchPadStrokes.tenantId, tenantId),
+              ),
+            )
+        : [];
       const candidateScratchPadKeys = [
         ...scratchPadArtifacts.flatMap((row: any) => [
           row.storageKey,
           row.previewStorageKey,
         ]),
         ...scratchPadExports.map((row: any) => row.storageKey),
+        ...scratchPadPages.flatMap((row: any) => [
+          scratchPointKey(row.strokesJson),
+          scratchPointKey(row.objectsJson),
+        ]),
+        ...scratchPadLedger.map((row: any) => scratchPointKey(row.payloadJson)),
       ];
       for (const key of candidateScratchPadKeys) {
         if (key === null || key === undefined || key === "") continue;
@@ -574,6 +620,36 @@ export async function learningData(
     for (const [name, table] of [...LEARNING_DATA, ...LEARNING_PARENTS]) {
       if (scratchPadNames.has(name)) continue;
       await collect(name, table, scope(table));
+    }
+    if (!erase) {
+      const sessions = new Map<string, any>(
+        ((bundle.scratch_pad_sessions ?? []) as Array<Record<string, any>>).map((session) => [
+          session.id,
+          session,
+        ]),
+      );
+      bundle.scratch_pad_pages = await Promise.all(
+        ((bundle.scratch_pad_pages ?? []) as Array<Record<string, any>>).map(
+          async (page) => {
+            const session = sessions.get(page.sessionId);
+            if (!session) throw new Error("scratch_object_scope_unverified");
+            const snapshot = await loadPageSnapshot({
+              ...page,
+              id: page.id,
+              sessionId: page.sessionId,
+              tenantId: session.tenantId,
+              learnerId: session.learnerId,
+              strokesJson: page.strokesJson,
+              objectsJson: page.objectsJson,
+            });
+            return {
+              ...page,
+              strokesJson: snapshot.strokes,
+              objectsJson: snapshot.objects,
+            };
+          },
+        ),
+      );
     }
 
     // Session-unique explainer disposal: delete ONLY `session_unique` assets

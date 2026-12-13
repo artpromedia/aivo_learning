@@ -15,9 +15,16 @@ import {
   registerSafeErrorHandler,
 } from "@aivo/observability";
 import { learners, learnerTeachers, lessonSessions } from "@aivo/db";
+import {
+  putScratchPadObject,
+  scratchPadStorageMode,
+} from "../src/lib/scratch-pad-storage.js";
 import { registerScratchPadRoutes } from "../src/routes/scratch-pad.js";
 import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
-import { InMemoryScratchPadStore } from "../src/services/scratch-pad-store.js";
+import {
+  computePayloadDigest,
+  InMemoryScratchPadStore,
+} from "../src/services/scratch-pad-store.js";
 
 process.env.SCRATCH_PAD_LOCAL_DIR = ".data/scratch-pad-test";
 
@@ -1084,3 +1091,195 @@ test("G7: tuple strokes, spatial erase->rewrite, re-open revision bump, seq conf
   delete process.env.AIVO_ALLOW_TEST_FAULT_INJECTION;
   await app.close();
 });
+
+test("autosave keeps points in object references and reports tampered snapshots unavailable", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app);
+  const { session, pageId } = JSON.parse(created.body);
+  const payload = {
+    sessionId: session.id,
+    pageId,
+    seq: 1,
+    strokes: [
+      {
+        ...stroke("points-only"),
+        points: [{ x: 987.654, y: 12.345, t: 0, pointerType: "pen" }],
+      },
+    ],
+    objects: [],
+    removedStrokeIds: [],
+    removedObjectIds: [],
+    clientClock: "2026-01-01T00:00:01.000Z",
+    schemaVersion: 1,
+  };
+  const saved = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload,
+  });
+  assert.equal(saved.statusCode, 200, saved.body);
+
+  const page = store.pages.get(pageId);
+  const firstRef = page.strokesJson;
+  assert.equal(firstRef.$ref, "scratch-pad-object/1");
+  assert.equal(firstRef.key.endsWith(`page-${pageId}-s1.json`), true);
+  assert.match(firstRef.digest, /^sha256:[0-9a-f]{64}$/);
+  assert.equal(firstRef.strokeCount, 1);
+  assert.equal(firstRef.objectCount, 0);
+  assert.ok(firstRef.byteSize > 0);
+  assert.deepEqual(page.objectsJson, []);
+  assert.equal(store.ledger[0].payloadJson.$ref, "scratch-pad-object/1");
+  assert.equal(
+    store.ledger[0].payloadJson.key.endsWith(`autosave-${pageId}-s1.json`),
+    true,
+  );
+  assert.doesNotMatch(JSON.stringify([page, store.ledger]), /987\.654|"points"\s*:/);
+
+  const read = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: learnerHeaders,
+  });
+  assert.equal(read.statusCode, 200, read.body);
+  assert.equal(JSON.parse(read.body).pages[0].strokesJson[0].points[0].x, 987.654);
+
+  const next = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: { ...payload, seq: 2, strokes: [] },
+  });
+  assert.equal(next.statusCode, 200, next.body);
+  assert.equal(
+    store.objectDeletionQueue.some(
+      (queued) => queued.storageKey === firstRef.key && queued.reason === "superseded",
+    ),
+    true,
+  );
+
+  await putScratchPadObject(
+    page.strokesJson.key,
+    JSON.stringify({ strokes: [], objects: [] }),
+    "application/json",
+  );
+  const tampered = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: learnerHeaders,
+  });
+  assert.equal(tampered.statusCode, 503, tampered.body);
+  assert.deepEqual(JSON.parse(tampered.body), {
+    error: "scratch_pad_points_unavailable",
+  });
+  await app.close();
+});
+
+test("legacy inline scratch-pad snapshots remain readable", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app);
+  const { session, pageId } = JSON.parse(created.body);
+  const legacy = [stroke("legacy-inline")];
+  store.pages.get(pageId).strokesJson = legacy;
+
+  const response = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: learnerHeaders,
+  });
+  assert.equal(response.statusCode, 200, response.body);
+  assert.deepEqual(JSON.parse(response.body).pages[0].strokesJson, legacy);
+  await app.close();
+});
+
+test("legacy inline ledger rows retain payload-digest replay fallback", async () => {
+  const store = new InMemoryScratchPadStore();
+  const sessionId = "legacy-session";
+  const pageId = "legacy-page";
+  const session = await store.createSession({
+    id: sessionId,
+    tenantId: LEARNER.tenantId,
+    learnerId: LEARNER.id,
+    mode: "math_grid",
+    template: "math_grid",
+    pageId,
+  });
+  const payload = {
+    sessionId,
+    pageId,
+    seq: 1,
+    strokes: [stroke("legacy-ledger")],
+    objects: [],
+    removedStrokeIds: [],
+    removedObjectIds: [],
+    clientClock: "2026-01-01T00:00:01.000Z",
+    schemaVersion: 1,
+  };
+  store.pages.get(pageId).strokesJson = payload.strokes;
+  store.ledger.push({
+    id: "legacy-ledger-row",
+    sessionId,
+    pageId,
+    tenantId: LEARNER.tenantId,
+    seq: 1,
+    payloadJson: payload,
+    payloadDigest: undefined,
+    strokeCount: payload.strokes.length,
+  });
+  assert.equal(
+    store.ledger[0].payloadDigest,
+    undefined,
+  );
+  const replay = await store.applyAutosave(session, payload as any, "replay");
+  assert.equal(replay.duplicate, true);
+  assert.equal(replay.applied, false);
+  assert.equal(replay.payloadDigest, computePayloadDigest(payload as any));
+});
+
+test(
+  "autosave refuses before writes when object storage is unconfigured",
+  {
+    skip:
+      scratchPadStorageMode({ ...process.env, NODE_ENV: "production" }) !==
+      "unconfigured",
+  },
+  async () => {
+    const store = new InMemoryScratchPadStore();
+    const app = await buildApp(store);
+    const created = await createSession(app);
+    const { session, pageId } = JSON.parse(created.body);
+    const originalNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    let response: any;
+    try {
+      response = await app.inject({
+        method: "POST",
+        url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+        headers: learnerHeaders,
+        payload: {
+          sessionId: session.id,
+          pageId,
+          seq: 1,
+          strokes: [stroke("unconfigured")],
+          objects: [],
+          removedStrokeIds: [],
+          removedObjectIds: [],
+          clientClock: "2026-01-01T00:00:01.000Z",
+          schemaVersion: 1,
+        },
+      });
+    } finally {
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+    }
+    assert.equal(response.statusCode, 503, response.body);
+    assert.equal(JSON.parse(response.body).code, "scratch_pad_storage_unconfigured");
+    assert.deepEqual(store.pages.get(pageId).strokesJson, []);
+    assert.deepEqual(store.pages.get(pageId).objectsJson, []);
+    assert.equal(store.ledger.length, 0);
+    assert.equal(store.sessions.get(session.id).lastSeq, 0);
+    await app.close();
+  },
+);

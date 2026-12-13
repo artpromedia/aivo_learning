@@ -9,7 +9,7 @@ import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Fastify from "fastify";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 
 const SKIP = dbSuiteSkip();
@@ -217,8 +217,16 @@ after(async () => {
     if (sessionIds.length > 0) {
       await db.delete(dbmod.scratchPadReviewEvents)
         .where(inArray(dbmod.scratchPadReviewEvents.sessionId, sessionIds));
+      await db.delete(dbmod.scratchPadRecognitionResults)
+        .where(inArray(dbmod.scratchPadRecognitionResults.sessionId, sessionIds));
+      await db.delete(dbmod.scratchPadFeedback)
+        .where(inArray(dbmod.scratchPadFeedback.sessionId, sessionIds));
       await db.delete(dbmod.scratchPadExports)
         .where(inArray(dbmod.scratchPadExports.sessionId, sessionIds));
+      await db.delete(dbmod.scratchPadArtifacts)
+        .where(inArray(dbmod.scratchPadArtifacts.sessionId, sessionIds));
+      await db.delete(dbmod.scratchPadStrokes)
+        .where(inArray(dbmod.scratchPadStrokes.sessionId, sessionIds));
       await db.delete(dbmod.scratchPadActivityLinks)
         .where(inArray(dbmod.scratchPadActivityLinks.sessionId, sessionIds));
       await db.delete(dbmod.scratchPadPages)
@@ -314,6 +322,162 @@ test(
     const ownerSession = await createSession(learnerUserId, "LEARNER", tenantId);
     assert.equal(ownerSession.statusCode, 201, ownerSession.body);
     const sessionId = ownerSession.json().session.id as string;
+
+    const pointsCreated = await request(
+      learnerUserId,
+      "LEARNER",
+      tenantId,
+      "POST",
+      "/api/learning/scratch-pad/sessions",
+      {
+        learnerId,
+        mode: "math_grid",
+        recognitionPolicy: "assistive",
+        prompt: "Synthetic points storage check",
+      },
+    );
+    assert.equal(pointsCreated.statusCode, 201, pointsCreated.body);
+    const pointsSessionId = pointsCreated.json().session.id as string;
+    const pointsPageId = pointsCreated.json().pageId as string;
+    sessionIds.push(pointsSessionId);
+
+    const pointsStroke = {
+      id: "synthetic-points-only",
+      tool: "pencil",
+      color: "#1f2937",
+      width: 4,
+      points: [{ x: 987.654, y: 12.345, t: 0, pointerType: "pen" }],
+      createdAt: "2026-01-01T00:00:00.000Z",
+    };
+    const autosave = await request(
+      learnerUserId,
+      "LEARNER",
+      tenantId,
+      "POST",
+      `/api/learning/scratch-pad/sessions/${pointsSessionId}/autosave`,
+      {
+        sessionId: pointsSessionId,
+        pageId: pointsPageId,
+        seq: 1,
+        strokes: [pointsStroke],
+        objects: [],
+        removedStrokeIds: [],
+        removedObjectIds: [],
+        clientClock: "2026-01-01T00:00:01.000Z",
+        schemaVersion: 1,
+      },
+    );
+    assert.equal(autosave.statusCode, 200, autosave.body);
+    const [storedPointPage] = await db
+      .select()
+      .from(dbmod.scratchPadPages)
+      .where(eq(dbmod.scratchPadPages.id, pointsPageId));
+    assert.equal((storedPointPage.strokesJson as any).$ref, "scratch-pad-object/1");
+    assert.deepEqual(storedPointPage.objectsJson, []);
+    const [storedLedger] = await db
+      .select()
+      .from(dbmod.scratchPadStrokes)
+      .where(eq(dbmod.scratchPadStrokes.pageId, pointsPageId));
+    assert.equal((storedLedger.payloadJson as any).$ref, "scratch-pad-object/1");
+    assert.match(String(storedLedger.payloadDigest), /^[0-9a-f]{64}$/);
+
+    const originalRecognizerUrl = process.env.MATH_RECOGNIZER_URL;
+    process.env.MATH_RECOGNIZER_URL = "http://127.0.0.1:1";
+    let submitted: any;
+    let recognized: any;
+    try {
+      submitted = await request(
+        learnerUserId,
+        "LEARNER",
+        tenantId,
+        "POST",
+        `/api/learning/scratch-pad/sessions/${pointsSessionId}/submit`,
+        {},
+      );
+      recognized = await request(
+        learnerUserId,
+        "LEARNER",
+        tenantId,
+        "POST",
+        `/api/learning/scratch-pad/sessions/${pointsSessionId}/recognize`,
+        { recognitionType: "math_expression" },
+      );
+    } finally {
+      if (originalRecognizerUrl === undefined) delete process.env.MATH_RECOGNIZER_URL;
+      else process.env.MATH_RECOGNIZER_URL = originalRecognizerUrl;
+    }
+    assert.equal(submitted.statusCode, 200, submitted.body);
+    assert.equal(recognized.statusCode, 200, recognized.body);
+
+    const linkedTeacherRead = await request(
+      linkedTeacherId,
+      "TEACHER",
+      tenantId,
+      "GET",
+      `/api/learning/scratch-pad/sessions/${pointsSessionId}`,
+    );
+    assert.equal(linkedTeacherRead.statusCode, 200, linkedTeacherRead.body);
+    assert.equal(
+      linkedTeacherRead.json().pages[0].strokesJson[0].points[0].x,
+      987.654,
+    );
+
+    const jsonExport = await request(
+      linkedTeacherId,
+      "TEACHER",
+      tenantId,
+      "POST",
+      `/api/learning/scratch-pad/sessions/${pointsSessionId}/export`,
+      { format: "json" },
+    );
+    assert.equal(jsonExport.statusCode, 201, jsonExport.body);
+    const jsonDownload = await request(
+      linkedTeacherId,
+      "TEACHER",
+      tenantId,
+      "GET",
+      `/api/learning/scratch-pad/sessions/${pointsSessionId}/exports/${jsonExport.json().exportId}`,
+    );
+    assert.equal(jsonDownload.statusCode, 200, jsonDownload.body);
+    const exportedPages = JSON.parse(jsonDownload.body).pages;
+    assert.equal(exportedPages[0].strokesJson[0].points[0].x, 987.654);
+    assert.deepEqual(exportedPages[0].objectsJson, []);
+    assert.doesNotMatch(jsonDownload.body, /scratch-pad-object\/1/);
+    assert.equal(
+      jsonDownload.body.includes(`page-${pointsPageId}-s1.json`),
+      false,
+    );
+    assert.equal(
+      jsonDownload.body.includes(`autosave-${pointsPageId}-s1.json`),
+      false,
+    );
+
+    const tableResult = await db.execute(sql`
+      SELECT tablename FROM pg_tables
+      WHERE schemaname='public' AND tablename LIKE 'scratch_pad_%'
+    `);
+    const tableRows = Array.isArray(tableResult) ? tableResult : tableResult.rows;
+    const storedRows: unknown[] = [];
+    for (const { tablename } of tableRows as Array<{ tablename: string }>) {
+      const result = await db.execute(sql`
+        SELECT to_jsonb(t) AS data FROM ${sql.identifier(tablename)} t
+        WHERE to_jsonb(t)->>'session_id'=${pointsSessionId}
+          OR to_jsonb(t)->>'id'=${pointsSessionId}
+      `);
+      const matches = Array.isArray(result) ? result : result.rows;
+      storedRows.push(...matches.map((row: any) => row.data));
+    }
+    const serializedRows = JSON.stringify(storedRows);
+    assert.doesNotMatch(serializedRows, /987\.654/);
+    const hasPointsArray = (value: any): boolean => {
+      if (Array.isArray(value)) return value.some(hasPointsArray);
+      if (!value || typeof value !== "object") return false;
+      return Object.entries(value).some(
+        ([key, child]) => (key === "points" && Array.isArray(child)) || hasPointsArray(child),
+      );
+    };
+    assert.equal(hasPointsArray(storedRows), false);
+
     const exported = await request(
       linkedTeacherId,
       "TEACHER",

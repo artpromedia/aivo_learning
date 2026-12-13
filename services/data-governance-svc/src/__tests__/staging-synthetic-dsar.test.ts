@@ -10,6 +10,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import {
   STAGING_SYNTHETIC_OPERATOR_ID,
   advanceSyntheticDsars,
@@ -83,7 +84,7 @@ describe.skipIf(!DB_URL)("advanceSyntheticDsars (Postgres)", () => {
       VALUES (${requestId}::uuid, ${tenantId}::uuid, ${parentId}::uuid, 'processing', 'learner')`);
     await db.execute(sql`INSERT INTO family_deletion_subjects (request_id, subject_id, subject_type, dsar_id, disposition)
       VALUES (${requestId}::uuid, ${learnerId}::uuid, 'learner', ${dsar.id}::uuid, 'erase')`);
-    return { tenantId, dsarId: dsar.id };
+    return { tenantId, dsarId: dsar.id, requestId, parentId, learnerId };
   }
 
   async function statusOf(dsarId: string): Promise<string> {
@@ -148,5 +149,117 @@ describe.skipIf(!DB_URL)("advanceSyntheticDsars (Postgres)", () => {
       { dsarId: synthetic.dsarId, outcome: "held", status: 502, reason: expect.stringContaining("partial erasure") },
     ]);
     expect(await statusOf(synthetic.dsarId)).not.toBe("fulfilled");
+  });
+
+  it("family owner erasure queues scratch-pad page and ledger references with artifacts and exports", async () => {
+    const fixture = await family({ synthetic: true });
+    const { createFamilyOwnerFetch } = await import("../services/family-owner-erasure.js");
+    const learnerUserId = randomUUID();
+    const stamp = randomUUID();
+    await db.insert((await import("@aivo/db")).users).values([
+      {
+        id: fixture.parentId,
+        tenantId: fixture.tenantId,
+        role: "PARENT",
+        name: "Synthetic family parent",
+        email: `family-parent-${stamp}@test.local`,
+      },
+      {
+        id: learnerUserId,
+        tenantId: fixture.tenantId,
+        role: "LEARNER",
+        name: "Synthetic family learner",
+        email: `family-learner-${stamp}@test.local`,
+      },
+    ] as any);
+    const dbMod = await import("@aivo/db");
+    await db.insert(dbMod.learners).values({
+      id: fixture.learnerId,
+      tenantId: fixture.tenantId,
+      userId: learnerUserId,
+      parentId: fixture.parentId,
+      name: "Synthetic family learner",
+      gradeLevel: "4",
+    } as any);
+    await db.update(dbMod.dsarRequests)
+      .set({ status: "approved", identityVerified: true })
+      .where(eq(dbMod.dsarRequests.id, fixture.dsarId));
+    await db.update(dbMod.accountDeletionRequests)
+      .set({ status: "processing", scope: "learner", billingReceipt: { synthetic: true } })
+      .where(eq(dbMod.accountDeletionRequests.id, fixture.requestId));
+
+    const sessionId = randomUUID();
+    const pageId = randomUUID();
+    const keys = [
+      `scratch-pad/${fixture.tenantId}/${fixture.learnerId}/${sessionId}/artifact.json`,
+      `scratch-pad/${fixture.tenantId}/${fixture.learnerId}/${sessionId}/preview.svg`,
+      `scratch-pad/${fixture.tenantId}/${fixture.learnerId}/${sessionId}/export.json`,
+      `scratch-pad/${fixture.tenantId}/${fixture.learnerId}/${sessionId}/page-${pageId}-s1.json`,
+      `scratch-pad/${fixture.tenantId}/${fixture.learnerId}/${sessionId}/autosave-${pageId}-s1.json`,
+    ];
+    const pointRef = (key: string) => ({
+      $ref: "scratch-pad-object/1",
+      key,
+      digest: `sha256:${"a".repeat(64)}`,
+      byteSize: 1,
+      strokeCount: 1,
+      objectCount: 0,
+    });
+    await db.insert(dbMod.scratchPadSessions).values({
+      id: sessionId,
+      tenantId: fixture.tenantId,
+      learnerId: fixture.learnerId,
+      mode: "math_grid",
+      template: "blank",
+    } as any);
+    await db.insert(dbMod.scratchPadArtifacts).values({
+      id: randomUUID(),
+      sessionId,
+      tenantId: fixture.tenantId,
+      storageKey: keys[0],
+      previewStorageKey: keys[1],
+    } as any);
+    await db.insert(dbMod.scratchPadExports).values({
+      id: randomUUID(),
+      sessionId,
+      tenantId: fixture.tenantId,
+      storageKey: keys[2],
+      requestedBy: fixture.parentId,
+      requestedByRole: "parent",
+    } as any);
+    await db.insert(dbMod.scratchPadPages).values({
+      id: pageId,
+      sessionId,
+      tenantId: fixture.tenantId,
+      strokesJson: pointRef(keys[3]),
+      objectsJson: [],
+    } as any);
+    await db.insert(dbMod.scratchPadStrokes).values({
+      id: randomUUID(),
+      sessionId,
+      pageId,
+      tenantId: fixture.tenantId,
+      seq: 1,
+      payloadJson: pointRef(keys[4]),
+      payloadDigest: "a".repeat(64),
+      strokeCount: 1,
+    } as any);
+
+    const fetchOwner = createFamilyOwnerFetch(db);
+    const result = await fetchOwner(
+      { name: "tutor-svc" } as any,
+      "/__governance/erase",
+      {
+        tenantId: fixture.tenantId,
+        subjectId: fixture.learnerId,
+        subjectType: "learner",
+        dsarId: fixture.dsarId,
+      } as any,
+    );
+    expect(result.ok).toBe(true);
+    const queued = await db.select().from(dbMod.tutorKPhotoObjectDeletions);
+    expect(queued.map((row: any) => row.storageKey)).toEqual(
+      expect.arrayContaining(keys),
+    );
   });
 });

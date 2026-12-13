@@ -199,7 +199,39 @@ test(
     const vectorKey = `scratch-pad/${tenant.id}/${user.id}/${scratchId}/synthetic-vector.json`;
     const previewKey = `scratch-pad/${tenant.id}/${user.id}/${scratchId}/synthetic-preview.svg`;
     const exportKey = `scratch-pad/${tenant.id}/${user.id}/${scratchId}/synthetic-export.svg`;
-    const scratchObjectKeys = [vectorKey, previewKey, exportKey];
+    const scratchSession = { id: scratchId, tenantId: tenant.id, learnerId: user.id };
+    const pointStrokes = [{ tool: "pencil", points: [{ x: 12, y: 34, t: 56 }] }];
+    const ledgerPayload = {
+      schemaVersion: 1,
+      sessionId: scratchId,
+      pageId: scratchPageId,
+      seq: 1,
+      strokes: pointStrokes,
+      objects: [],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:01.000Z",
+    };
+    const { writeLedgerPayload, writePageSnapshot } = await import(
+      "../src/services/scratch-pad-points.js"
+    );
+    const { computePayloadDigest } = await import(
+      "../src/services/scratch-pad-store.js"
+    );
+    const pageRef = await writePageSnapshot(
+      scratchSession,
+      { id: scratchPageId },
+      { strokes: pointStrokes, objects: [] },
+      1,
+    );
+    const ledgerRef = await writeLedgerPayload(scratchSession, ledgerPayload);
+    const scratchObjectKeys = [
+      vectorKey,
+      previewKey,
+      exportKey,
+      pageRef.key,
+      ledgerRef.key,
+    ];
     await db.insert(s.scratchPadSessions).values({
       id: scratchId,
       tenantId: tenant.id,
@@ -214,7 +246,7 @@ test(
       sessionId: scratchId,
       tenantId: tenant.id,
       pageIndex: 0,
-      strokesJson: [{ tool: "pencil", points: [{ x: 12, y: 34, t: 56 }] }],
+      strokesJson: pageRef,
       objectsJson: [],
     });
     await db.insert(s.scratchPadStrokes).values({
@@ -223,7 +255,8 @@ test(
       pageId: scratchPageId,
       tenantId: tenant.id,
       seq: 1,
-      payloadJson: { strokes: [{ x: 12, y: 34, t: 56 }] },
+      payloadJson: ledgerRef,
+      payloadDigest: computePayloadDigest(ledgerPayload as any),
       strokeCount: 1,
     });
     await db.insert(s.scratchPadActivityLinks).values({
@@ -275,12 +308,16 @@ test(
     assert.equal(scratchBundle.scratch_pad_sessions.length, 1);
     assert.equal(scratchBundle.scratch_pad_pages.length, 1);
     assert.equal(scratchBundle.scratch_pad_artifacts.length, 1);
+    assert.deepEqual(scratchBundle.scratch_pad_pages[0].strokesJson, pointStrokes);
     const bundleJson = JSON.stringify(scratchExport.bundle);
     for (const key of scratchObjectKeys) assert.equal(bundleJson.includes(key), false);
+    assert.doesNotMatch(bundleJson, /scratch-pad-object\/1/);
     assert.doesNotMatch(bundleJson, /"storageKey"|"previewStorageKey"|"storage_key"|"preview_storage_key"/);
 
     const unsafeSessionId = randomUUID();
     const unsafeKey = `scratch-pad/${tenant.id}/${randomUUID()}/${unsafeSessionId}/unsafe.json`;
+    const safeArtifactKey = `scratch-pad/${tenant.id}/${user.id}/${unsafeSessionId}/safe.json`;
+    const unsafePageId = randomUUID();
     await db.insert(s.scratchPadSessions).values({
       id: unsafeSessionId,
       tenantId: tenant.id,
@@ -292,7 +329,21 @@ test(
       id: randomUUID(),
       sessionId: unsafeSessionId,
       tenantId: tenant.id,
-      storageKey: unsafeKey,
+      storageKey: safeArtifactKey,
+    });
+    await db.insert(s.scratchPadPages).values({
+      id: unsafePageId,
+      sessionId: unsafeSessionId,
+      tenantId: tenant.id,
+      strokesJson: {
+        $ref: "scratch-pad-object/1",
+        key: unsafeKey,
+        digest: `sha256:${"b".repeat(64)}`,
+        byteSize: 1,
+        strokeCount: 1,
+        objectCount: 0,
+      },
+      objectsJson: [],
     });
     await assert.rejects(
       learningData(db, subject, true),
@@ -306,7 +357,12 @@ test(
       (await db.select().from(s.scratchPadArtifacts).where(eq(s.scratchPadArtifacts.sessionId, unsafeSessionId))).length,
       1,
     );
+    assert.equal(
+      (await db.select().from(s.scratchPadPages).where(eq(s.scratchPadPages.id, unsafePageId))).length,
+      1,
+    );
     await db.delete(s.scratchPadArtifacts).where(eq(s.scratchPadArtifacts.sessionId, unsafeSessionId));
+    await db.delete(s.scratchPadPages).where(eq(s.scratchPadPages.sessionId, unsafeSessionId));
     await db.delete(s.scratchPadSessions).where(eq(s.scratchPadSessions.id, unsafeSessionId));
     const failingDb = {
       transaction: (fn: (tx: any) => Promise<unknown>) =>
@@ -352,7 +408,7 @@ test(
     const erased = await learningData(db, subject, true);
     assert.equal(erased.counts.tutor_outcome_records, 1);
     assert.equal(erased.counts.tutor_sessions, 1);
-    assert.equal(erased.counts.scratch_pad_object_deletion_queued, 3);
+    assert.equal(erased.counts.scratch_pad_object_deletion_queued, 5);
     assert.equal(erased.counts.scratch_pad_sessions, 1);
     assert.equal(erased.counts.scratch_pad_review_events, 1);
     for (const table of [
