@@ -141,7 +141,8 @@ describe("TeacherHomeV2 primary action and partial task-feed failure", () => {
     expect(screen.getByRole("heading", { name: en.teacher.home.noClass.loadErrorTitle })).toBeTruthy();
     expect(screen.getByRole("link", { name: en.teacher.home.openStudents })).toBeTruthy();
     expect(container.querySelectorAll("[data-primary-action]")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: en.common.actions.tryAgain }).className).toContain("border");
+    const retry = screen.getByRole("button", { name: en.common.actions.tryAgain });
+    expect(retry.dataset.variant).toBe("outline");
   });
 
   it("promotes the first pending domain review to its filtered queue item", async () => {

@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import messages from "../../../../messages/en.json";
 import { resolveLearnerOutcome, type LearnerOutcomeInput, type LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
+import { expectButtonTarget, rule } from "@/components/primitives/primitiveStyles.test-utils";
 import { LearnerNextStep } from "./LearnerNextStep";
 import { LessonPhaseStrip } from "./LessonPhaseStrip";
 
@@ -39,8 +40,12 @@ describe("LearnerNextStep", () => {
       const buttons = [...el.querySelectorAll("button")];
       expect(buttons.length).toBe(actions.length);
       buttons.forEach((button, i) => {
-        expect(button.className).toContain("focus-visible:");
-        expect(button.className).toContain("motion-reduce:");
+        expectButtonTarget(button, "learner");
+        expect(rule(button, "outline")).toContain("3px solid var(--access-focus)");
+        expect(rule(button, "outline", "forced-colors: active")).toContain("3px solid Highlight");
+        expect(rule(button, "animation", "prefers-reduced-motion: reduce")).toContain("none");
+        expect(rule(button, "transition", "prefers-reduced-motion: reduce")).toContain("none");
+        expect(button.className).toContain("motion-reduce:transform-none");
         if (register === "prek" || register === "k2") {
           expect(button.className).toContain("min-h-16");
           expect(button.style.minHeight).toBe("64px");

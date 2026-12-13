@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
 import styles from "./Primitives.module.css";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { parse } from "postcss";
+import { rule } from "./primitiveStyles.test-utils";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -30,50 +28,28 @@ const items = [
   { id: "c", label: "Third" },
 ];
 const cases = [
-  ["Button", <Button loading>Send</Button>, "button"],
-  ["Card", <Card tabIndex={0}>Summary</Card>, "[data-aivo-card]"],
-  ["Badge", <Badge tone="success">Saved</Badge>, "span"],
-  ["Eyebrow", <Eyebrow>Today</Eyebrow>, "p"],
-  ["Input", <Input aria-label="Name" />, "input"],
-  ["Tabs", <Tabs items={items} value="a" onValueChange={vi.fn()} />, '[role="tab"]'],
+  ["Button", <Button key="Button" loading>Send</Button>, "button"],
+  ["Card", <Card key="Card" tabIndex={0}>Summary</Card>, "[data-aivo-card]"],
+  ["Badge", <Badge key="Badge" tone="success">Saved</Badge>, "span"],
+  ["Eyebrow", <Eyebrow key="Eyebrow">Today</Eyebrow>, "p"],
+  ["Input", <Input key="Input" aria-label="Name" />, "input"],
+  ["Tabs", <Tabs key="Tabs" items={items} value="a" onValueChange={vi.fn()} />, '[role="tab"]'],
   [
     "Modal",
-    <Modal open onClose={vi.fn()} title="Confirm">
+    <Modal key="Modal" open onClose={vi.fn()} title="Confirm">
       Body
     </Modal>,
     '[role="dialog"]',
   ],
-  ["Popover", <Popover button="More">Options</Popover>, "button"],
+  ["Popover", <Popover key="Popover" button="More">Options</Popover>, "button"],
   [
     "Toast",
-    <ToastProvider>
+    <ToastProvider key="ToastProvider">
       <Notify />
     </ToastProvider>,
     '[role="status"] > div',
   ],
 ] as const;
-
-// jsdom cannot switch system media. Match each rendered element to the actual
-// CSS module rule instead of assuming a class name on an ancestor is enough.
-function rule(target: Element, property: string, media?: string) {
-  const css = parse(
-    readFileSync(resolve(process.cwd(), "src/components/primitives/Primitives.module.css"), "utf8"),
-  );
-  const matches: string[] = [];
-  css.walkRules((r) => {
-    const group = r.parent;
-    if (media ? group?.type !== "atrule" || !group.params.includes(media) : group?.type !== "root")
-      return;
-    if (!r.selector.includes(".primitive") || !target.classList.contains(styles.primitive)) return;
-    if (property === "outline" && !r.selector.includes(":focus-visible")) return;
-    if (r.selectors.some((s) => s === ".primitive" || s === ".primitive:focus-visible")) {
-      r.walkDecls(property, (decl) => {
-        matches.push(decl.value);
-      });
-    }
-  });
-  return matches;
-}
 
 describe.each(cases)("%s", (name, element, selector) => {
   function mount() {
