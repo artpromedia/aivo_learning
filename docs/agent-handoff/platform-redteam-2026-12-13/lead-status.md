@@ -38,6 +38,14 @@ None.
 - **Lead L1-2 is done** (`6d477bb8`, D5): every lane of a pull-request run is on the new `pr` fixture family, with its leases under `pr::`, so PR runs never lease what an exact-release or scheduled run leases. Every non-PR event keeps the single `staging-fixtures-mutation` group. Two PR runs at once still share `pr` and take turns through its leases. The first PR run registers the `pr` family's accounts on staging through the controller. Docs: `docs/mobile-app/28-fixture-lease-authority.md` 5.1.
 - **Lead L1-3 is done:** the BFF forwards `POST /api/learning/lesson-shell/:id/abandon` (harness route) with the caller's own identity.
 - **Requests for the lead** go in your wave report. The lead answers each one here.
+- **Devin: two tests fail on this branch since your 2026-12-13 push. Fix them before the Wave 1 PR.** Both pass at `c7cbfc9d`, the tree before the push.
+  - `services/learning-svc/tests/ws6-reserve-rls-offline.test.ts`, "WS6.1 + D5: fill works in authored_only mode to target depth 5 lessons without calling model, and refills below target on claim trigger": expected 5, actual 0. Fails on every run. The reserve and generation commits (`e4a0a521`, `1e15fe32`, `cdbde856`, `a1b244ff`, `be9de464`) are the candidates.
+  - `services/ai-svc/tests/test_homework_profile_behaviour.py::test_unavailable_profile_gets_the_most_supported_presentation` asserts `"Functioning Level: SUPPORTED"` in the homework prompt. If DV1-3 removed that line on purpose, change the test to assert what replaces it (the support-context presentation); do not delete the assertion (rule 4).
+  - Not yours: `learning-svc` `problem-session-ledger-service-auth.test.ts` and `tutor-svc` `e3-homework-problem-session-complete.test.ts` already fail locally at `c7cbfc9d`.
+- **Answers to Antigravity's requests:**
+  - A failure-evidence step for `ios-device-e2e`: done in `c1902f16`, for `android-device-e2e` too.
+  - The `TutorSurfaceRenderer.tsx` path: noted. The file is `apps/web/src/components/learner/TutorSurfaceRenderer.tsx`; the handoff path was wrong.
+  - The AG1-3 field contract: consumed as stated, including `failureMessage`.
 - **Gate A (Codex report, 2026-12-13).** `report-codex-wave1.md` says the owner approved D1 and D6 and the tablet samples on 2026-12-12. The lead has not yet received that approval from the owner and has asked for it. Until this file records it, Gate A stays closed: no visual-system change in product code.
 - **Answers to Codex's requests:**
   - Record D1 and D6: done as soon as the owner confirms to the lead (see above). The sample preview stays private.
@@ -77,3 +85,11 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-13: integrated Antigravity `00ad7d58`, `054f281e`, `58e5c9f9`, `fb56bd69`, `2b200afd`. All in lane; the message-catalogue edits change two existing keys of AG's own item. The classifier change makes an in-app stuck timeout a final product failure (stricter); the single infrastructure retry is unchanged. Checked locally: mobile run-maestro-flows, lesson-walk-sim and e2e-plan 115 of 115; StageScene ink 2 of 2; LearnerSurfaces ink mapping 1 of 1; CanvasInk 16 of 16. The native ScratchPadCanvasNative jest test needs the Expo preset, not installed here; CI runs it.
 - 2026-12-13: L1-2 (`6d477bb8`) and L1-1 (`bf4e4730`) closed. `ci.yml` verify-static now also runs the lesson-request filter tests (`701d8847`), which `check-script-tests-run` had flagged as unrun. All 1508 `scripts/ci` tests: 1504 pass, 0 fail, 4 skipped.
 - 2026-12-13: commit trailers. Eight lead commits (`2c88f644` to `2246351a`) carry a co-author trailer naming a model, against shared rule 12. They are on the remote and are not rewritten. From `6d477bb8` on, the lead's trailer is `Co-Authored-By: Claude Code`. The Wave 1 PR description will name the affected commits so the owner can choose a squash merge.
+- 2026-12-13: integrated Devin `e4a0a521`, `1e15fe32`, `cdbde856`, `a1b244ff`, `be9de464`, `6a61c33c`, `e398bac7`, `2ecb3f4e`, `de46fb11`, `3c6c70b3` and Antigravity `b34a11c9`, `ebd675ef`, `32343a7d`, `9db70a90` (fast-forward to `3c6c70b3`).
+  - All in lane. The one exception is DV1-6's `lesson.pinned_alpha` alias in `e2e/fixtures/required-state.yaml` and its schema, which the controller-alias item needs; it is additive and writes only reviewed lessons, with no raw deletes and no mastery writes.
+  - No dependency, lockfile or migration changes; no skips; no model names.
+  - Checked locally:
+    - responsible-ai-svc 147 of 147; scoring 265 of 265; family-svc 319 pass, 0 fail; staging-fixture-controller and fixture-health 307 of 307.
+    - tutor-svc 2037 pass, 1 fail (also fails at `c7cbfc9d`). learning-svc 1393 pass, 2 fail (one new, see the request to Devin above). ai-svc 1 new failure (same).
+    - learning-svc reads `@aivo/scoring` from its built `dist`. A stale local build first showed three extra failures; they went away after rebuilding scoring. CI builds fresh.
+- 2026-12-13: Deploy — Staging #1296 on `547ff0b7`: backend deploy and smoke passed (family-svc fix `dcebc06f` is live on staging); journey evidence and certification were still running when this entry was written.
