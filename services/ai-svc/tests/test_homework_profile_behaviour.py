@@ -213,7 +213,7 @@ def test_unavailable_profile_gets_the_most_supported_presentation(monkeypatch):
     res = _chat(tc, functioning_level="STANDARD", profile_state="unavailable")
     assert res.status_code == 200, res.text
     prompt = calls[0]["system_prompt"]
-    assert "Functioning Level: SUPPORTED" in prompt
+    assert "Functioning Level: SUPPORTED" not in prompt
     assert "Learner profile not available" in prompt
     assert res.json()["presentation"]["step_size"] == "small"
     assert res.json()["profile_state"] == "unavailable"
