@@ -684,6 +684,13 @@ export interface MobileScratchpadTurnInPayload {
   uploadDeferred?: boolean;
 }
 
+export interface MobileScratchpadTurnInFeedback {
+  verdict: "correct" | "incorrect" | "needs_review";
+  support: "supported" | "independent";
+  message: string;
+  scratchPadSessionId: string;
+}
+
 export function HomeworkScratchpadSheet({
   learnerId,
   assignmentId,
@@ -693,6 +700,7 @@ export function HomeworkScratchpadSheet({
   workMode = "scratch",
   turnInEnabled = false,
   turnInClient,
+  feedback = null,
   contextText,
   acceptsStrokes = false,
   submitsAnswer = true,
@@ -709,6 +717,7 @@ export function HomeworkScratchpadSheet({
   workMode?: ScratchPadWorkMode;
   turnInEnabled?: boolean;
   turnInClient?: ScratchPadTurnInClient;
+  feedback?: MobileScratchpadTurnInFeedback | null;
   contextText?: string | null;
   acceptsStrokes?: boolean;
   submitsAnswer?: boolean;
@@ -1004,25 +1013,36 @@ export function HomeworkScratchpadSheet({
           </View>
 
           {mode === "draw" ? (
-            <TypedStagePointer
-              testID="turnin-canvas"
-              enabled
-              onSample={handleDrawSample}
-              style={s.scratchCanvas}
-              onLayout={(e: LayoutChangeEvent) =>
-                setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })
-              }
-              accessibilityLabel={t("title")}
-            >
-              <Svg width={size.w} height={size.h}>
-                {strokes.map((st, i) => (
-                  <Path key={i} d={st.d} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                ))}
-                {live ? (
-                  <Path d={live} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                ) : null}
-              </Svg>
-            </TypedStagePointer>
+            <View style={{ gap: 4 }}>
+              <TypedStagePointer
+                testID="turnin-canvas"
+                enabled
+                onSample={handleDrawSample}
+                style={s.scratchCanvas}
+                onLayout={(e: LayoutChangeEvent) =>
+                  setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })
+                }
+                accessibilityLabel={t("title")}
+              >
+                <Svg width={size.w} height={size.h}>
+                  {strokes.map((st, i) => (
+                    <Path key={i} d={st.d} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  ))}
+                  {live ? (
+                    <Path d={live} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  ) : null}
+                </Svg>
+              </TypedStagePointer>
+              {showWorkTurnIn ? (
+                <Text
+                  testID="turnin-stroke-count"
+                  accessibilityValue={{ text: String(strokes.length) }}
+                  style={{ fontSize: 1, height: 1, opacity: 0.01, color: C.ink }}
+                >
+                  {String(strokes.length)}
+                </Text>
+              ) : null}
+            </View>
           ) : mode === "keyboard" ? (
             <View style={{ gap: 10, marginVertical: 8 }} testID="scratchpad-keyboard-panel">
               <TextInput
@@ -1117,6 +1137,24 @@ export function HomeworkScratchpadSheet({
               >
                 <Text style={s.scratchDoneText}>{tLesson("scratchpadTurnIn.submit")}</Text>
               </Pressable>
+            </View>
+          ) : null}
+
+          {feedback ? (
+            <View
+              testID="turnin-feedback"
+              accessibilityLiveRegion="polite"
+              accessibilityValue={{ text: `${feedback.verdict}:${feedback.support}:${feedback.scratchPadSessionId}` }}
+              style={{
+                marginVertical: 8,
+                padding: 12,
+                borderWidth: 1,
+                borderColor: C.border,
+                borderRadius: RADIUS.md,
+                backgroundColor: "#fff",
+              }}
+            >
+              <Text style={s.scratchNote}>{feedback.message}</Text>
             </View>
           ) : null}
 

@@ -273,6 +273,10 @@ tags:
             # 47560151551): answer it by its positional contract ids.
             - runFlow:
                 file: ../helpers/drive-generated-studio.yaml
+            # A SHOW_WORK TURN-IN STEP (HW-AG1-5, decision LJ-D6): draw work,
+            # tap Turn in, state the answer, and confirm.
+            - runFlow:
+                file: ../helpers/drive-show-work-turnin.yaml
             # REVEAL THE STEP'S CONTROL (run 39670593949, ios small-iphone):
             # header content above the roadmap (Why-this-lesson, co-learning)
             # can push a step's answers below the fold on a 375×667 phone; every

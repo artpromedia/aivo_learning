@@ -1,0 +1,62 @@
+# Drive a show_work / answer_by_ink turn-in step (HW-AG1-5, decision LJ-D6).
+#
+# When `work-capture` is visible on an open step, draw a stroke on
+# `turnin-canvas`, tap `turnin-submit`, then confirm a learner answer through
+# `turnin-answer` and `turnin-confirm` (the confirmed answer is what is scored;
+# strokes stay evidence). Settling keeps column-ending buttons clear of the
+# docked Support bar on small iPhones.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      visible:
+        id: "work-capture"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "turnin-canvas"
+          commands:
+            - swipe:
+                from:
+                  id: "turnin-canvas"
+                direction: RIGHT
+                duration: 250
+            - scrollUntilVisible:
+                element:
+                  id: "turnin-submit"
+                direction: DOWN
+                timeout: 4000
+                optional: true
+            - runFlow:
+                file: settle-docked-lesson-control.yaml
+            - tapOn:
+                id: "turnin-submit"
+                enabled: true
+                optional: true
+                retryTapIfNoChange: false
+      - runFlow:
+          when:
+            visible:
+              id: "turnin-answer"
+          commands:
+            - tapOn:
+                id: "turnin-answer"
+                retryTapIfNoChange: false
+            - eraseText: 20
+            # typing-guard-exempt: short learner answer in turnin-answer; turnin-confirm stays disabled until non-empty
+            - inputText: "12"
+            - hideKeyboard
+            - scrollUntilVisible:
+                element:
+                  id: "turnin-confirm"
+                direction: DOWN
+                timeout: 4000
+                optional: true
+            - runFlow:
+                file: settle-docked-lesson-control.yaml
+            - tapOn:
+                id: "turnin-confirm"
+                enabled: true
+                optional: true
+                retryTapIfNoChange: false

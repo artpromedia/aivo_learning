@@ -205,6 +205,21 @@ appId: com.aivo.mobile
                       file: drive-teaching-studio.yaml
                   - evalScript: '${output.lwActed = true}'
 
+      # A show_work turn-in step (HW-AG1-5, decision LJ-D6): draw on
+      # turnin-canvas, turn in, then confirm the stated answer.
+      - runFlow:
+          when:
+            true: '${output.lwActed != true}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "work-capture"
+                commands:
+                  - runFlow:
+                      file: drive-show-work-turnin.yaml
+                  - evalScript: '${output.lwActed = true}'
+
       # A verdict whose Next sits below the fold (Android drops off-screen
       # nodes): bring it into the tree; the next pass taps it.
       - runFlow:

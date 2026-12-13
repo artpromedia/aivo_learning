@@ -8,10 +8,10 @@
 #
 # PENDING, like the other files in this directory: it lives in pending-fixture/
 # so config.yaml, the Mobile E2E flow selector, the journey-group map and the
-# testID audit do not pick it up. The testIDs below do not exist yet; the
-# mobile pad host and turn-in UI (Codex lane) add them, and the turn-in route
-# (Devin lane) must be on staging. Then move this file into flows/, add it to
-# a journey group in scripts/e2e-journey-groups.mjs, and run the mobile lane.
+# testID audit do not pick it up. The mobile pad (`HomeworkScratchpadSheet`)
+# now renders all work-capture / turnin-* testIDs below (HW-AG1-3, HW-AG1-5);
+# promotion out of pending-fixture/ into flows/ (and scripts/e2e-journey-groups.mjs)
+# awaits the staging fixture (MAESTRO_LJ_TURNIN_*) and server switch (HW-DV1-3).
 # The same ids are used as data-testid on web (e2e/tests/lj/scratchpad-turnin.spec.ts).
 #
 # testID contract:

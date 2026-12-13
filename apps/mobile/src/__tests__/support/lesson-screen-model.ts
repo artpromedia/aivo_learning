@@ -74,6 +74,13 @@ export type Step =
    * and `studio-model-record`.
    */
   | { kind: "generatedModel"; quantities: number; ladder?: boolean }
+  /**
+   * HW-AG1-5 (LJ-D6): a show_work math step with turn-in enabled:
+   * `work-capture` wraps `turnin-canvas`, `turnin-stroke-count`, `turnin-submit`,
+   * then `turnin-answer` and `turnin-confirm` after upload, followed by
+   * `turnin-feedback` and `lesson-next`.
+   */
+  | { kind: "showWork"; answer?: string }
   | { kind: "unknown" }
   | { kind: "error" };
 
@@ -125,6 +132,8 @@ export class LessonScreen implements Screen {
   observeNote = "";
   modelCounts = new Map<number, number>();
   modelRecorded = false;
+  turnInSubmitted = false;
+  turnInAnswer = "";
   focusedInput: string | null = null;
   holds = 0;
   /** clarification holds over the whole lesson (never reset) */
@@ -190,6 +199,7 @@ export class LessonScreen implements Screen {
       this.composeFields = new Map();
       this.observeReport = ""; this.observeOption = null; this.observeSupport = ""; this.observeNote = "";
       this.modelCounts = new Map(); this.modelRecorded = false;
+      this.turnInSubmitted = false; this.turnInAnswer = "";
       this.focusedInput = null;
       this.enter();
     }, now);
@@ -402,6 +412,26 @@ export class LessonScreen implements Screen {
         }
         break;
       }
+      case "showWork": {
+        const open = this.phase === "ask" || this.phase === "retry";
+        out.push({ id: "work-capture", y: 150 });
+        if (open && !this.turnInSubmitted) {
+          out.push(
+            { id: "turnin-canvas", enabled: true, y: 210 },
+            { id: "turnin-stroke-count", text: String(this.inkStrokes), y: 240 },
+          );
+          push(this.ending("turnin-submit", this.inkStrokes > 0));
+        } else if (open && this.turnInSubmitted) {
+          out.push({ id: "turnin-answer", enabled: true, text: this.turnInAnswer, y: 260 });
+          push(this.ending("turnin-confirm", this.turnInAnswer.trim().length > 0));
+        }
+        if (this.phase === "feedback") {
+          out.push({ id: "turnin-feedback", text: "Nice work!", y: 400 }, { id: "feedback-ok", y: 420 });
+          push(this.ending("lesson-next"));
+          if (this.opts.finishArmed && lastFeedback) out.push({ id: "lesson-finish-armed", y: 10 });
+        }
+        break;
+      }
       case "unknown":
         out.push({ id: "lesson-some-new-control", y: 300 });
         break;
@@ -489,11 +519,18 @@ export class LessonScreen implements Screen {
     if (id === "ink-pad" && this.step?.kind === "generatedSketch") {
       this.inkStrokes += 1;
     }
+    if (id === "turnin-canvas" && this.step?.kind === "showWork") {
+      this.inkStrokes += 1;
+    }
   }
   inputText(text: string, now: number) {
     this.settle(now);
     const id = this.focusedInput;
     if (!id) { this.wasted.push("inputText (no focused input)"); return; }
+    if (id === "turnin-answer") {
+      this.turnInAnswer += text;
+      return;
+    }
     if (id === "studio-sketch-description") {
       this.descriptionText += text;
       return;
@@ -528,6 +565,7 @@ export class LessonScreen implements Screen {
     this.settle(now);
     const id = this.focusedInput;
     if (!id) return;
+    if (id === "turnin-answer") this.turnInAnswer = "";
     if (id === "studio-sketch-description") this.descriptionText = "";
     const compose = /^studio-compose-field-(\d+)$/.exec(id);
     if (compose) this.composeFields.set(Number(compose[1]), "");
@@ -713,6 +751,14 @@ export class LessonScreen implements Screen {
       if (this.phase === "misconception" && (id === "teaching-claim-yes" || id === "teaching-claim-no")) { this.phase = "claimed"; return; }
       if (this.phase === "claimed" && id === "teaching-reteach") return go("reteach");
       if (this.phase === "done" && id === "teaching-done") return this.later(latency, () => this.enter("handback"), now);
+    }
+    if (step.kind === "showWork" && (this.phase === "ask" || this.phase === "retry")) {
+      if (id === "turnin-canvas") { this.inkStrokes += 1; return; }
+      if (id === "turnin-submit" && this.inkStrokes > 0) { this.turnInSubmitted = true; return; }
+      if (id === "turnin-answer") { this.focusedInput = id; return; }
+      if (id === "turnin-confirm" && this.turnInAnswer.trim().length > 0) {
+        return this.later(latency, () => this.enter("feedback"), now);
+      }
     }
     this.wasted.push(id);
   }

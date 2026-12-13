@@ -86,6 +86,12 @@ describe("HW-AG1-3 HomeworkScratchpadSheet show_work turn-in", () => {
         workMode="show_work"
         turnInEnabled
         turnInClient={turnInClient}
+        feedback={{
+          verdict: "correct",
+          support: "independent",
+          message: "Nice reasoning!",
+          scratchPadSessionId: "sp-m1",
+        }}
         onTurnIn={onTurnIn}
         onClose={jest.fn()}
         hitTarget={48}
@@ -93,6 +99,7 @@ describe("HW-AG1-3 HomeworkScratchpadSheet show_work turn-in", () => {
     );
 
     expect(tree.getByTestId("work-capture")).toBeTruthy();
+    expect(tree.getByTestId("turnin-stroke-count").props.children).toBe("0");
     expect(mockState.onPointerSample).toBeInstanceOf(Function);
 
     act(() => {
@@ -103,6 +110,8 @@ describe("HW-AG1-3 HomeworkScratchpadSheet show_work turn-in", () => {
         nativeEvent: { phase: "up", pointerId: 1, pointerType: "pen", samples: [{ x: 90, y: 20, tMs: 130, pressure: 0.6 }] },
       });
     });
+
+    expect(tree.getByTestId("turnin-stroke-count").props.children).toBe("1");
 
     await act(async () => {
       fireEvent.press(tree.getByTestId("turnin-submit"));
@@ -132,6 +141,10 @@ describe("HW-AG1-3 HomeworkScratchpadSheet show_work turn-in", () => {
         uploadDeferred: false,
       }),
     );
+    const feedback = tree.getByTestId("turnin-feedback");
+    expect(feedback).toBeTruthy();
+    expect(feedback.props.accessibilityValue?.text).toBe("correct:independent:sp-m1");
+    expect(tree.getByText("Nice reasoning!")).toBeTruthy();
   });
 
   it("offers no turnin-submit on scratch steps and makes zero network calls", () => {

@@ -25,6 +25,7 @@ const FILES = [
   "helpers/walk-lesson-fast.yaml",
   "helpers/drive-teaching-studio.yaml",
   "helpers/drive-generated-studio.yaml",
+  "helpers/drive-show-work-turnin.yaml",
   "helpers/settle-docked-lesson-control.yaml",
   "helpers/submit-lesson-band.yaml",
 ];
@@ -414,5 +415,33 @@ test("both lesson flows wait for lesson-root-welcome through wait-for-lesson-wel
   assert.match(helperSrc, /assertNotVisible:[\s\S]*?lesson-root-error-recoverable/);
   assert.match(helperSrc, /assertVisible:[\s\S]*?lesson-root-welcome/);
 });
+
+/**
+ * HW-AG1-5: the lesson walk can turn in handwritten work on a `show_work`
+ * step (draw on `turnin-canvas`, tap `turnin-submit`, state the answer in
+ * `turnin-answer`, confirm via `turnin-confirm`, and advance past
+ * `turnin-feedback` via `lesson-next`) on every device form factor.
+ */
+test("the lesson walk completes a show_work turn-in step across every device form factor", () => {
+  const steps: Step[] = [
+    { kind: "teach" },
+    { kind: "showWork", answer: "12" },
+    { kind: "choice", correct: 0 },
+  ];
+  for (const mode of ["loop", "fast+loop"] as const) {
+    for (const [device, platform, extra] of DEVICES) {
+      const where = `showWork ${mode} on ${device}`;
+      const run = walk({ steps, ...extra }, platform, mode);
+      assert.equal(run.failure, null, where);
+      assert.equal(run.screen.completed, true, `${where}: completed`);
+      assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+      assert.deepEqual(run.screen.wasted, [], `${where}: wasted taps`);
+      assert.ok(run.sim.trail.some((t) => t.includes("turnin-canvas")), `${where}: drew on turnin-canvas`);
+      assert.ok(run.sim.taps.includes("turnin-submit"), `${where}: tapped turnin-submit`);
+      assert.ok(run.sim.taps.includes("turnin-confirm"), `${where}: tapped turnin-confirm`);
+    }
+  }
+});
+
 
 
