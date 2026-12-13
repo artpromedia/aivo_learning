@@ -27,10 +27,12 @@ None.
 
 ## Notes for Wave 1 items
 
-- **DV1-6 (Devin).** The lead's staging log evidence for requests `lsp-03d2545861c2` and `lsp-2676ce4568f3` will be in `evidence/staging-preflight-2026-12-13.md`. Until then, three facts from the job logs:
-  - Run 1633 (PR #599, same SHA `5e2b44de`) passed the same served-lesson gate at 04:02 UTC: 2 stored lessons ready after 1 s, content `generated`, but "probe session NOT abandoned". The probe abandons through `/api/bff/learning/api/learning/lesson-shell/:id/abandon`, and the BFF allowlist has no abandon entry (lead item L1-3).
-  - Runs 1634 (04:06) and 1632 (04:07) then started with 0 stored lessons. One became ready after 320 s and 193 s respectively, and the prepare still refused it as "made for another key" before fresh generation failed (`schema_invalid` at `step:s5.activity.content`; `ai_unreachable`).
-  - `services/learning-svc/src/routes/lesson-shell.ts` (about line 5462) says the hub fills only a learner with no stored rows at all, and a refusal schedules a refill keyed exactly as its claim. The hub-triggered fill and the prepare's claim key are the first pair to compare.
+- **DV1-6 (Devin).** The staging log evidence is in `evidence/staging-preflight-2026-12-13.md`. In short:
+  - `ai_unreachable` was ai-svc refusing the bridge model's draft at validation stage `deterministic_math` (`arithmetic-statement-false`, `services/ai-svc/src/ai_svc/routing/validation.py:438-467`). ai-svc and the bridge were up.
+  - `schema_invalid` was learning-svc's activity parser rejecting `items[].label` at steps s5 and s7.
+  - For cell 4.NF.B.3d, no draft passed both checks between 03:55 and 04:16 UTC.
+  - The stored lessons had been consumed by run 1633's probe (never abandoned; the BFF has no abandon route, lead item L1-3) and by a fixture-controller prepare. The "other key" is either format (studio-format fills counted by the hub) or objective (4.MD.B.4 fills against a 4.NF.B.3d prepare); the evidence lists what each would predict.
+  - The ai-svc and learning-svc observability gaps at the end of the evidence file are in your lane. They are not Wave 1 items unless you need them for DV1-6.
 - **Antigravity AG1-3 and lead L1-1** share the journal fields for the failing attempt's log. Antigravity writes the runner side; the lead changes `.github/workflows/mobile-e2e.yml`.
 - **Requests for the lead** go in your wave report. The lead answers each one here.
 
@@ -54,4 +56,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 ## Lead log
 
 - 2026-12-13: integration branch opened at `3718045a`; Wave 1 open.
-- 2026-12-13: Diagnose — Identity Auth extended with learning-svc, ai-svc and a lesson-request trace (allowlisted fields only), to pull staging logs for the two refused gate requests.
+- 2026-12-13: Diagnose — Identity Auth extended with learning-svc, ai-svc and a lesson-request trace (allowlisted fields only). Runs 18 to 21 read staging for the two refused gate requests; evidence committed as `evidence/staging-preflight-2026-12-13.md`.
