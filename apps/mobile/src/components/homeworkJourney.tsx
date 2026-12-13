@@ -29,10 +29,17 @@
  *     graded — which is exactly what the homeworkHelper.scratch copy claims.
  */
 import * as React from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Text, TextInput } from "./ApprovedType";
 import Svg, { Path } from "react-native-svg";
 import type { HomeworkHintStepSpec, HomeworkItemState } from "@aivo/lesson-shell/client";
+import {
+  MAX_POINTS_PER_STROKE,
+  MAX_STROKES_PER_PAGE,
+  simplifyPoints,
+  type ScratchPadPoint,
+  type ScratchPadPointerType,
+} from "@aivo/scratch-pad";
 import type { HomeworkChatMessage } from "@/lib/contracts/types";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
@@ -41,6 +48,8 @@ import { formatMessage } from "@mobile/i18n-format";
 import type { HomeworkChatFailure, HomeworkHelperNextStep } from "@mobile/lib/homeworkHelper";
 import { StudioSymbolField } from "../../../../packages/studio-slices/src/native/StudioSymbolField";
 import { applyWordPrediction, predictWords } from "@/lib/a11y/wordPrediction";
+import { TypedStagePointer } from "../../modules/stage-pointer/src/StagePointer";
+import type { StagePointerEvent } from "./learner-stage/pointerInputNative";
 
 /* ------------------------------------------------------------------ */
 /* Copy helper — web useHomeworkCopy parity                            */
@@ -520,7 +529,18 @@ export function HomeworkBreakOverlayNative({
 /* Scratchpad sheet (W3 §5.13) — on-device, never graded               */
 /* ------------------------------------------------------------------ */
 
-type Stroke = { d: string };
+export type Stroke = { d: string; points?: ScratchPadPoint[] };
+
+function pathFromPoints(points: readonly ScratchPadPoint[]): string {
+  if (points.length === 0) return "";
+  return `M ${Math.round(points[0].x)} ${Math.round(points[0].y)}` +
+    points.slice(1).map((p) => ` L ${Math.round(p.x)} ${Math.round(p.y)}`).join("");
+}
+
+function normalizeSheetPointerType(raw: string): ScratchPadPointerType {
+  if (raw === "pen" || raw === "touch" || raw === "mouse") return raw;
+  return "touch";
+}
 
 export function mobileScratchpadFilename(args: {
   learnerId?: string;
@@ -681,9 +701,73 @@ export function HomeworkScratchpadSheet({
     [learnerId, assignmentId, assignmentVersion, questionNumber],
   );
 
-  const point = (e: GestureResponderEvent) => {
-    const { locationX, locationY } = e.nativeEvent;
-    return `${Math.round(locationX)} ${Math.round(locationY)}`;
+  const livePointsRef = React.useRef<ScratchPadPoint[]>([]);
+  const activePointerIdRef = React.useRef<number | null>(null);
+  const strokeStartRef = React.useRef<number>(0);
+
+  const handleDrawSample = (event: StagePointerEvent) => {
+    if (event.phase === "cancel") {
+      activePointerIdRef.current = null;
+      livePointsRef.current = [];
+      setLive(null);
+      return;
+    }
+    const valid = event.samples.filter(
+      (sample) => Number.isFinite(sample.x) && Number.isFinite(sample.y) && Number.isFinite(sample.tMs),
+    );
+    const pointerType = normalizeSheetPointerType(event.pointerType);
+    const toPoint = (sample: StagePointerEvent["samples"][number]): ScratchPadPoint => {
+      const pt: ScratchPadPoint = {
+        x: Math.round(sample.x * 100) / 100,
+        y: Math.round(sample.y * 100) / 100,
+        t: Math.max(0, Math.round(sample.tMs - strokeStartRef.current)),
+        pointerType,
+      };
+      if (typeof sample.pressure === "number" && Number.isFinite(sample.pressure) && sample.pressure > 0) {
+        pt.pressure = Math.min(1, Math.round(sample.pressure * 1000) / 1000);
+      }
+      if (typeof sample.tiltX === "number" && Number.isFinite(sample.tiltX) && sample.tiltX !== 0) {
+        pt.tiltX = Math.round(sample.tiltX);
+      }
+      if (typeof sample.tiltY === "number" && Number.isFinite(sample.tiltY) && sample.tiltY !== 0) {
+        pt.tiltY = Math.round(sample.tiltY);
+      }
+      return pt;
+    };
+
+    if (event.phase === "down") {
+      if (valid.length === 0) return;
+      if (activePointerIdRef.current !== null && activePointerIdRef.current !== event.pointerId) return;
+      activePointerIdRef.current = event.pointerId;
+      strokeStartRef.current = valid[0].tMs;
+      livePointsRef.current = valid.slice(0, MAX_POINTS_PER_STROKE).map(toPoint);
+      setLive(pathFromPoints(livePointsRef.current));
+      return;
+    }
+
+    if (activePointerIdRef.current !== event.pointerId) return;
+
+    for (const sample of valid) {
+      if (livePointsRef.current.length >= MAX_POINTS_PER_STROKE) break;
+      livePointsRef.current.push(toPoint(sample));
+    }
+    setLive(pathFromPoints(livePointsRef.current));
+
+    if (event.phase === "up") {
+      const thinned = simplifyPoints(livePointsRef.current.slice(0, MAX_POINTS_PER_STROKE), 1.5);
+      activePointerIdRef.current = null;
+      livePointsRef.current = [];
+      setLive(null);
+      if (thinned.length > 0) {
+        const d = pathFromPoints(thinned);
+        setStrokes((prev) => {
+          if (prev.length >= MAX_STROKES_PER_PAGE) return prev;
+          const next = [...prev, { d, points: thinned }];
+          persist(next);
+          return next;
+        });
+      }
+    }
   };
 
   const composedText = mode === "aac" ? aacText.trim() : typedWork.trim();
@@ -772,27 +856,14 @@ export function HomeworkScratchpadSheet({
           </View>
 
           {mode === "draw" ? (
-            <View
+            <TypedStagePointer
+              testID="turnin-canvas"
+              enabled
+              onSample={handleDrawSample}
               style={s.scratchCanvas}
               onLayout={(e: LayoutChangeEvent) =>
                 setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })
               }
-              onStartShouldSetResponder={() => true}
-              onMoveShouldSetResponder={() => true}
-              onResponderGrant={(e) => setLive(`M ${point(e)}`)}
-              onResponderMove={(e) => setLive((d) => (d ? `${d} L ${point(e)}` : d))}
-              onResponderRelease={() => {
-                setLive((d) => {
-                  if (d && d.includes("L")) {
-                    setStrokes((prev) => {
-                      const next = [...prev, { d }];
-                      persist(next);
-                      return next;
-                    });
-                  }
-                  return null;
-                });
-              }}
               accessibilityLabel={t("title")}
             >
               <Svg width={size.w} height={size.h}>
@@ -803,7 +874,7 @@ export function HomeworkScratchpadSheet({
                   <Path d={live} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
                 ) : null}
               </Svg>
-            </View>
+            </TypedStagePointer>
           ) : mode === "keyboard" ? (
             <View style={{ gap: 10, marginVertical: 8 }} testID="scratchpad-keyboard-panel">
               <TextInput
