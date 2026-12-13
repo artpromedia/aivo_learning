@@ -1,0 +1,65 @@
+{
+  "browser": "138.0.7204.0",
+  "viewports": {
+    "390": {
+      "layouts": 1275,
+      "targets": 9728,
+      "smallest": 64,
+      "texts": 15318,
+      "font": 18
+    },
+    "834": {
+      "layouts": 1275,
+      "targets": 9728,
+      "smallest": 64,
+      "texts": 15318,
+      "font": 18
+    },
+    "1112": {
+      "layouts": 1275,
+      "targets": 9728,
+      "smallest": 64,
+      "texts": 15318,
+      "font": 18
+    },
+    "1440": {
+      "layouts": 1275,
+      "targets": 9728,
+      "smallest": 64,
+      "texts": 15318,
+      "font": 18
+    },
+    "320": {
+      "layouts": 1275,
+      "targets": 9728,
+      "smallest": 64,
+      "texts": 15318,
+      "font": 18
+    }
+  },
+  "checks": {
+    "catalog": 2,
+    "interactions": 712,
+    "spokenKeys": 32,
+    "passages": 12,
+    "independent": 20,
+    "localAudio": 10,
+    "audio": 4,
+    "forcedColors": 8
+  },
+  "decodedClips": 140,
+  "contrast": {
+    "#6331c8 / #f4f1ff": 6.73,
+    "#5830ae / #ffffff": 8.58,
+    "#28233f / #ffffff": 14.97,
+    "#55486b / #f1edf9": 7.22,
+    "#4f229f / #f2edff": 8.89,
+    "#ffffff / #6331c8": 7.49,
+    "#42375e / #f4f1fc": 9.71,
+    "#28233f / #f2effb": 13.2,
+    "#ffffff / #14111d": 18.62,
+    "#14111d / #ffffff": 18.62
+  },
+  "errors": 0,
+  "externalRequests": 0
+}

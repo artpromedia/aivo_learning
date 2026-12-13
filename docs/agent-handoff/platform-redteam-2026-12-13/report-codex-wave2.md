@@ -2,6 +2,63 @@
 
 13 December 2026 | Design lane | D11-R1 complete in the design evidence | CX2-4 partial across platforms
 
+## CX1-4 · D11 activity design addendum, 13 December 2026
+
+**Owner addendum covered in design evidence.** [Start with the interactive sheets](../../../design/samples/2026-12-clean/activity-sheets/Aivo-Activity-Sheets.html) or [review 61 captures across 16 pages](../../../design/samples/2026-12-clean/activity-sheets/Aivo-Activity-Review.pdf). The [matrix](../../../design/samples/2026-12-clean/activity-sheets/activity-matrix.csv) covers 3,584 unique activity, register, load, reading and input combinations with zero blank cells. All eight activities have a design for all four registers. The [character sheet](../../../design/samples/2026-12-clean/cloud-coach/character-sheet.html#cvi) includes the one-object CVI exercise.
+
+Started at `2623bffb11451e24d61ec6bf92041b974125c7c4`. The design commit `2296a195d846bf933add8643d8b0d0b35fcc55fd` builds on `f66e685e93d63b43a3bf219270922ee5e865cbd7`, preserving the lead’s intervening changes. The report follows in its own commit. Resolve its SHA with the integration log command below. I read DECISIONS D11, the shared rules, the lead status, the available handoff and d11-coverage. The named `evidence/d11-alignment.md` and a CX1-4 section in `handoff-codex.md` were absent on the integration branch at the reviewed revisions. I used the owner’s written addendum for CX1-4. Any additional acceptance criteria in the missing materials remain unverified.
+
+### What changed
+
+All paths below are under `design/samples/2026-12-clean/`. No product, workflow, catalogue, dependency, service, scoring or data changes.
+
+| File | Evidence |
+| --- | --- |
+| activity-sheets/Aivo-Activity-Sheets.html | Offline, responsive sheets for choose, guided, check-in, reflect, order, manipulate, draw and speak. The register follows age or enrolled grade. Placement and access remain separately configurable. |
+| activity-sheets/activity-matrix.csv | 3,584 links, including 2,688 interactive variants and 896 gated symbol variants. All 128 nonreading keyboard combinations have spoken number keys. |
+| activity-sheets/README.md | Per-activity mapping, access behavior, assessment boundaries, controls and instructions to reproduce the results. |
+| activity-sheets/Aivo-Activity-Review.pdf | One page per activity with all four registers, tablet overview, phone stress cases, ten locales and four CVI states. |
+| activity-sheets/review.py | Rebuilds the PDF from the local samples and checks the logo source. |
+| activity-sheets/matrix.py | Generates and checks the CSV and exercises each variant and its modifiers. |
+| activity-sheets/matrix-results.json | Link, register, control and rendering counts. |
+| activity-sheets/verify.py | Checks layout, contrast, sizes, interactions, local audio, withholding, RTL, forced colours and network isolation. |
+| activity-sheets/results.json | Browser counts and measured text contrast pairs. |
+| activity-sheets/verify-contract.mjs | Checks presentation fields, carriers, floors and actual planner limits against built packages. |
+| activity-sheets/contract-results.json | Grade, content and plan results. |
+| activity-sheets/PASSAGE.md | Source selection, coverage and limits for the longest generated high-school passage. |
+| activity-sheets/passage.json | Public stimulus only, six fictional sentences and title. |
+| activity-sheets/verify-passage.mjs | Enumerates the responsive reading source pool without exposing an answer. |
+| activity-sheets/passage-counts.json | Counts for 61 topics and 244 generated segments. |
+| cloud-coach/cvi.svg | A 903-byte still figure with one high-contrast silhouette, written as SVG geometry. |
+| cloud-coach/character-sheet.html | Plain dark, white and canvas options. Help replaces the circle. The choice remains on return. |
+| cloud-coach/verify.py | Checks official brand bytes, contrast, keyboard use, forced colours, stepping aside and restoration at five sizes. |
+| cloud-coach/README.md | Rights, construction, background contrast and review guidance. |
+
+### Checks and baseline
+
+I used a partial checkout, the locally built source subset and offline Chromium 138.0.7204.0. The existing 14-tutor HTML matched base blob `c7906e56240ef65900b29274833210072e71d50d`. The new sample folder did not exist. Testing the new checks against that earlier HTML under the expected filename produced three failures before the new presentation contract was present. The original character sheet passed its original 128 checks. The extended check failed at the absent CVI file. The new lead logo check initially found that the CVI preview used a generic banner. It now has a dedicated learner header.
+
+| Command or check | Baseline | Final |
+| --- | --- | --- |
+| `python matrix.py` | Missing contract, 1 failed | 3,584 row links, 12,544 grade mappings, 161,280 modifier cases and 7,168 DOM renders passed, 0 failed |
+| `python verify.py` | Missing contract, 1 failed | 6,375 layouts, 48,640 target measurements, 76,590 text measurements, 800 counted assertions and 140 decoded English clips passed. Zero page errors, external requests or failures. |
+| `node verify-contract.mjs` | Missing contract, 1 failed | 8 carriers, 14 grades, 42 register and content pairs, 98 target calculations and 168 plans passed, 0 failed |
+| `node verify-passage.mjs` | No previous fixture | 244 generated segments, 28 distinct bodies. Exact maximum matched, 0 failures. |
+| `python review.py` | No previous sheets | 16 pages, 61 captures, 0 failures. Inspected the rendered output. |
+| `python ../cloud-coach/verify.py` | Extended verifier, 13 passed and 1 failed before stopping | 208 passed, 0 failed |
+| Lead’s `checkEvidence` export from `scripts/ci/check-official-logo.mjs` | New gate arrived during review | Adaptive, activity and character sheets passed, 3 passed and 0 failed. The product-wide job was outside this partial checkout. |
+
+The 390 × 844 phone supports six options, or two at 72 px. The 834 × 1112 and 1112 × 834 tablets, 1440 × 900 desktop and extra 320 × 686 phone all passed after increasing Arabic line spacing. The lowest measured learner text contrast was 6.73:1. Minimum rendered controls measured 64 px and text 18 px. The register formula remains the larger of the learner minimum and the register floor, with extra space to meet the D11 control threshold. The longest measured Sage body was 468 characters, 77 words. A separate synthetic 5,619-character case also passed. The sample uses the official 640 × 258 purple logo file unchanged on the sheets and as the PDF source. All 16 rendered pages contain the full logo.
+
+### Requests for the lead and remaining gaps
+
+1. Reconcile the owner’s addendum with the missing alignment file and handoff section when available. Reproduce the [commands and controls](../../../design/samples/2026-12-clean/activity-sheets/README.md) before accepting the design evidence. Keep production decisions separate.
+2. The contract supports six choices, but all 42 requests for six in the current planner resolved to four. Keep six as a layout stress case pending any approved planner decision. Missing required resources pause the response. D3 stays open. Symbol rows show reserved layout space to the reviewer and a waiting state to the learner.
+3. Request native parity and physical switch, gaze, screen reader, AAC and partner trials. Validate individual CVI preferences and the ten locales with learners and language reviewers. The offline samples use English audio, simulated switch and gaze, text AAC, and speech rehearsal without recording. The English reading stimulus keeps its language inside translated controls.
+4. Check full production equivalents, response permissions, item freshness, evidence classification and Virtual Brain integration separately. No real submission, mastery inference, device capture, grading, learner service or automatic accommodation change was attempted.
+
+**Predicted impact.** No change to product CI behavior, staging or Mobile E2E. The new logo checker should discover the two new learner headers and accept the official embedded image. A failure naming either header would contradict the local evidence. Existing open product header items are untouched. Of 88 workflow files, 87 still matched the audited snapshot and the changed CI file retained the same main-only push trigger. No pull request, workflow run or deployment was initiated.
+
 ## Integration record
 
 - Started from `4e0f3c24f3b52e8e3179b0c1b4720dda9d996295` on `integration/platform-redteam-2026-12-13`.
