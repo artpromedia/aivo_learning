@@ -76,7 +76,10 @@ revision: r2026-11-29.1
 # binding follows it; the validator now enforces the equality
 # (scripts/ci/journey-manifest-lib.mjs, code fixture-revision-mismatch) so no
 # new evidence can inherit a stale fixture identity again.
-fixtureRevision: r2026-12-03.1
+# r2026-12-03.2: required state gained the lesson.pinned_alpha alias (a
+# reviewed generated lesson pinned for learner.alpha after lesson.servable).
+# No journey here names the alias, so only the binding moves.
+fixtureRevision: r2026-12-03.2
 requiredRoles: [public, parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
 
 journeys:
