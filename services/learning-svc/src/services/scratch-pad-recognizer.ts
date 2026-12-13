@@ -66,6 +66,7 @@ export interface RecognizeSnapshotOutput {
   modelVersion: string;
   scoringRule: string;
   providerUnavailable?: boolean;
+  requiresConfirmation?: boolean;
 }
 
 async function recognizeMathInk(
@@ -78,7 +79,7 @@ async function recognizeMathInk(
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2500);
-    const response = await fetch(`${mathRecognizerUrl}/api/math-recognizer/recognize`, {
+    const response = await fetch(`${mathRecognizerUrl}/api/math-recognizer/handwriting/read`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -86,14 +87,10 @@ async function recognizeMathInk(
         "x-internal-service": "learning-svc",
       },
       body: JSON.stringify({
-        learnerId: input.learnerId,
         subject: "math",
-        prompt: input.prompt,
-        expectedAnswer: Array.isArray(input.expected) ? input.expected[0] : input.expected,
         // Send only active post-erasure stroke geometry (never erased strokes
         // or raw eraser tool paths, and never log coordinates).
         strokes: activeInk.map((s) => ({
-          id: s.id,
           tool: s.tool,
           points: s.points.map((p) => ({ x: p.x, y: p.y, t: p.t })),
         })),
@@ -116,40 +113,42 @@ async function recognizeMathInk(
       };
     }
     const body = (await response.json()) as {
-      recognizedExpression?: string;
-      correctness?: boolean;
-      confidence?: number;
-      misconceptions?: unknown[];
-      feedbackHint?: string;
-      refused?: boolean;
+      status: "proposed" | "not_available";
+      reading?: { text?: string };
+      confidence: number;
+      model?: { id: string; version: string };
+      reason?: string;
     };
-    if (body.refused) {
+    if (body.status === "not_available") {
       return {
         result: {
-          kind: "ink_provider_refused",
+          kind: "ink_provider_unavailable",
           inkStrokes: activeInk.length,
-          recognizedExpression: body.recognizedExpression ?? null,
-          correctness: null,
-          hint: "Please confirm what you wrote or enter your answer directly.",
+          providerStatus: body.reason,
+          hint: "Handwriting recognizer is temporarily unavailable; confirm or enter your answer directly.",
         },
-        confidence: 0.15,
+        confidence: 0.1,
         modelVersion: "math-recognizer-svc",
-        scoringRule: "provider_refused_requires_recourse",
+        scoringRule: "provider_unavailable_requires_recourse",
         providerUnavailable: true,
       };
     }
     return {
       result: {
         kind: "math_expression",
-        recognizedExpression: body.recognizedExpression ?? null,
-        correctness: body.correctness ?? null,
-        misconceptions: body.misconceptions ?? [],
-        feedbackHint: body.feedbackHint ?? null,
+        recognizedExpression: body.reading?.text ?? null,
+        correctness: null,
+        needsConfirmation: true,
+        usableForScoring: false,
         inkStrokes: activeInk.length,
       },
-      confidence: typeof body.confidence === "number" ? body.confidence : 0.4,
-      modelVersion: "math-recognizer-svc",
-      scoringRule: "math_recognizer_expression_match",
+      confidence:
+        typeof body.confidence === "number" && Number.isFinite(body.confidence)
+          ? Math.min(1, Math.max(0, body.confidence))
+          : 0,
+      modelVersion: body.model ? `${body.model.id}@${body.model.version}` : "owned-reader",
+      scoringRule: "owned_reader_proposal_requires_confirmation",
+      requiresConfirmation: true,
     };
   } catch {
     return {
@@ -193,4 +192,3 @@ export async function recognizeSnapshot(
     scoringRule: local.scoringRule,
   };
 }
-

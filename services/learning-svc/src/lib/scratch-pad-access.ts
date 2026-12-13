@@ -1,25 +1,51 @@
 /**
  * Per-learner ownership scope for scratch pad routes.
  *
- * Mirrors homework-svc/lib/learner-access.ts (relationship-aware, not just
- * tenant-match) because scratch pad artifacts are sensitive learner work:
- * the caller must be the learner, the parent of record, a tenant-scoped
- * staff role, or an internal service. The resolved relationship is returned
- * so routes can ledger adult review access separately from learner access.
+ * Scratch pad artifacts are sensitive learner work, so access follows the
+ * canonical learner relationship resolver rather than tenant membership.
  */
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { eq, or } from "drizzle-orm";
-import { learners } from "@aivo/db";
+import {
+  learners,
+  resolveLearnerAccess,
+  type LearnerRelationship,
+} from "@aivo/db";
+import { emitLessonAudit } from "./audit.js";
+import { learnersInCallerClasses } from "../services/classroom/authority.js";
 
-const TENANT_SCOPED_ROLES = new Set([
-  "teacher",
-  "caregiver",
-  "therapist",
-  "district_admin",
-  "sped_lead",
-  "admin",
+const SUPPORT_ACTOR_ROLES = new Set([
   "school_admin",
+  "sped_lead",
+  "district_admin",
+  "sponsor_admin",
+  "nonprofit_admin",
+  "foundation_admin",
+  "platform_admin",
+  "platform_support",
 ]);
+
+const SUPPORT_RELATIONSHIPS = new Set<LearnerRelationship>([
+  "school_admin",
+  "sped_lead",
+  "district_admin",
+  "sponsor_admin",
+  "platform_support",
+]);
+
+const SCRATCH_PAD_RELATIONSHIP: Partial<Record<LearnerRelationship, ScratchPadRelationship>> = {
+  self: "learner",
+  guardian: "parent",
+  teacher: "teacher",
+  therapist: "therapist",
+  case_manager: "staff",
+  school_admin: "admin",
+  sped_lead: "admin",
+  district_admin: "admin",
+  sponsor_admin: "admin",
+  platform_support: "admin",
+  service: "service",
+};
 
 export type ScratchPadRelationship =
   | "learner"
@@ -37,6 +63,7 @@ export interface ScratchPadAccess {
   actorId: string;
   actorRole: string;
   relationship: ScratchPadRelationship;
+  supportReason?: string;
 }
 
 interface Claims {
@@ -52,30 +79,6 @@ function readClaims(request: FastifyRequest): Claims {
     role: typeof auth.role === "string" ? auth.role : undefined,
     tenantId: typeof auth.tenantId === "string" ? auth.tenantId : undefined,
   };
-}
-
-function relationshipFor(
-  claims: Claims,
-  learner: { id: string; userId: string; parentId: string },
-): ScratchPadRelationship | null {
-  const role = String(claims.role || "").toLowerCase();
-  if (role === "service") return "service";
-  if (role === "platform_admin") return "admin";
-  // Learner sessions carry the LEARNER PROFILE id as `sub` (web PIN login and
-  // mobile both mint sub = learners.id — see apps/web special-needs service and
-  // apps/mobile/src/auth.ts), while auth-account-backed learners carry
-  // learners.userId. Accept either; matching only userId 403'd every real
-  // learner device session.
-  if (claims.sub === learner.userId || claims.sub === learner.id) return "learner";
-  if (claims.sub === learner.parentId) return "parent";
-  if (TENANT_SCOPED_ROLES.has(role)) {
-    if (role === "teacher") return "teacher";
-    if (role === "therapist") return "therapist";
-    if (role === "caregiver") return "caregiver";
-    if (role === "district_admin" || role === "school_admin" || role === "admin") return "admin";
-    return "staff";
-  }
-  return null;
 }
 
 export async function requireScratchPadAccess(
@@ -104,6 +107,9 @@ export async function requireScratchPadAccess(
       userId: learners.userId,
       parentId: learners.parentId,
       tenantId: learners.tenantId,
+      schoolId: learners.schoolId,
+      districtId: learners.districtId,
+      districtReleasedAt: learners.districtReleasedAt,
     })
     .from(learners)
     .where(or(eq(learners.id, rawLearnerId), eq(learners.userId, rawLearnerId)))
@@ -113,22 +119,80 @@ export async function requireScratchPadAccess(
     return null;
   }
   const role = String(claims.role || "").toLowerCase();
-  const relationship = relationshipFor(claims, learner);
-  if (!relationship) {
-    reply.code(403).send({ error: "Forbidden" });
-    return null;
-  }
-  // Tenant scope: staff/admin (except platform_admin/service) must belong to
-  // the learner's tenant.
-  if (
-    relationship !== "service" &&
-    role !== "platform_admin" &&
-    relationship !== "learner" &&
-    relationship !== "parent"
-  ) {
-    if (!claims.tenantId || claims.tenantId !== learner.tenantId) {
-      reply.code(403).send({ error: "Forbidden: tenant mismatch" });
+  const supportReasonHeader = request.headers["x-support-reason"];
+  const supportReason = Array.isArray(supportReasonHeader)
+    ? supportReasonHeader[0]?.trim()
+    : supportReasonHeader?.trim();
+  let relationship: ScratchPadRelationship | undefined;
+
+  if (role === "service") {
+    relationship = "service";
+  } else if (claims.sub === learner.userId || claims.sub === learner.id) {
+    relationship = "learner";
+  } else {
+    const decision = await resolveLearnerAccess(db, {
+      actorId: claims.sub,
+      actorRole: role || undefined,
+      actorTenantId: claims.tenantId,
+      learnerId: learner.id,
+      supportReason: supportReason || undefined,
+    });
+
+    if (
+      (SUPPORT_ACTOR_ROLES.has(role) ||
+        (decision.relationship && SUPPORT_RELATIONSHIPS.has(decision.relationship))) &&
+      !supportReason
+    ) {
+      reply.code(403).send({ error: "support_reason_required" });
       return null;
+    }
+
+    if (
+      !decision.allow &&
+      decision.reason === "no_active_relationship" &&
+      decision.learner &&
+      role === "teacher"
+    ) {
+      const viaClass = await learnersInCallerClasses(
+        db,
+        {
+          sub: claims.sub,
+          role: role.toUpperCase(),
+          tenantId: claims.tenantId ?? null,
+          isService: false,
+          serviceName: null,
+        },
+        [learner.id],
+      ).catch(() => new Set<string>());
+      if (viaClass.has(learner.id)) relationship = "teacher";
+    }
+
+    if (!relationship && decision.allow && decision.relationship) {
+      relationship = SCRATCH_PAD_RELATIONSHIP[decision.relationship];
+    }
+
+    if (!relationship) {
+      reply.code(403).send({ error: "Forbidden" });
+      return null;
+    }
+
+    if (SUPPORT_RELATIONSHIPS.has(decision.relationship!)) {
+      await emitLessonAudit({
+        db,
+        request,
+        eventType: "LEARNER_SUPPORT_ACCESS",
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        resourceType: "learner_scope",
+        resourceId: learner.id,
+        details: {
+          route: request.url,
+          method: request.method,
+          action: "scratch_pad_access",
+          supportReason,
+          relationship: decision.relationship,
+        },
+      });
     }
   }
   return {
@@ -137,6 +201,7 @@ export async function requireScratchPadAccess(
     actorId: claims.sub,
     actorRole: role || "unknown",
     relationship,
+    ...(supportReason ? { supportReason } : {}),
   };
 }
 

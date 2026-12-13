@@ -46,10 +46,21 @@ const SENSITIVE_KEY_FAMILIES = [
   "birth",
   "address",
   "phone",
+  "stroke",
+  "answer",
 ] as const;
 
 /** Short keys that must match exactly (substring would over-fire wildly). */
-const SENSITIVE_EXACT_KEYS = new Set(["dob", "ssn", "pin"]);
+const SENSITIVE_EXACT_KEYS = new Set([
+  "dob",
+  "ssn",
+  "pin",
+  "points",
+  "point",
+  "coords",
+  "coordinates",
+  "ink",
+]);
 
 function isSensitiveKey(key: string): boolean {
   const lower = key.toLowerCase();

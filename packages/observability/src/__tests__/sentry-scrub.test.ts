@@ -65,6 +65,34 @@ describe("scrubSentryEvent — the COPPA boundary", () => {
     expect(event.breadcrumbs?.[0]?.data).toEqual({ displayName: "[scrubbed]", x: 1 });
   });
 
+  it("redacts stroke geometry and answer fields including request headers", () => {
+    const event = scrubSentryEvent({
+      request: {
+        headers: {
+          strokes: "synthetic strokes",
+          points: "synthetic points",
+          coordinates: "synthetic coordinates",
+          ink: "synthetic ink",
+        },
+      },
+      contexts: {
+        work: {
+          strokePayload: [{ points: [{ x: 987.654, y: 10 }] }],
+          answer: "3/4",
+          resolvedAnswer: "3/4",
+        },
+      },
+    });
+    const work = event.contexts?.work as Record<string, unknown>;
+    expect(event.request?.headers?.strokes).toBe("[scrubbed]");
+    expect(event.request?.headers?.points).toBe("[scrubbed]");
+    expect(event.request?.headers?.coordinates).toBe("[scrubbed]");
+    expect(event.request?.headers?.ink).toBe("[scrubbed]");
+    expect(work.strokePayload).toBe("[scrubbed]");
+    expect(work.answer).toBe("[scrubbed]");
+    expect(work.resolvedAnswer).toBe("[scrubbed]");
+  });
+
   it("never returns null — scrubbed events still deliver", () => {
     expect(scrubSentryEvent({})).toBeTruthy();
   });

@@ -48,8 +48,8 @@ export function registerRecognizeRoutes(
     { preHandler: requireServiceToken },
     async (request, reply) => {
       const body = request.body;
-      if (!body || !body.learnerId || body.subject !== "math") {
-        return reply.code(400).send({ error: "learnerId and subject='math' are required" });
+      if (!body || body.subject !== "math") {
+        return reply.code(400).send({ error: "subject='math' is required" });
       }
       if (!resolution.provider) {
         // Fail closed: a requested-but-unregistered provider never silently

@@ -15,8 +15,17 @@ import { useFocusTrap } from "@aivo/overlay-kit";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { CanvasInk, type CanvasInkLabels, type CanvasInkValue } from "@aivo/learner-ui";
+import {
+  canOfferScratchPadTurnIn,
+  convertInkStrokesToScratchPadStrokes,
+  createScratchPadTurnInController,
+  type ScratchPadAttemptReceipt,
+  type ScratchPadTurnInClient,
+  type ScratchPadWorkMode,
+} from "@aivo/scratch-pad";
 import { CommunicationBoard } from "@aivo/studio-slices/web/access";
 import { cn } from "@/lib/cn";
+import * as api from "@/lib/api";
 import { FOCUS_RING } from "./identity";
 import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 import { WordPredictionBar } from "@/components/learner/access/WordPredictionBar";
@@ -27,16 +36,88 @@ function storageKey(sessionId: string): string {
   return `aivo.lesson-scratchpad.v1.${sessionId}`;
 }
 
+function defaultWebTurnInClient(): ScratchPadTurnInClient {
+  return {
+    async createSession(input) {
+      const res = await api.createScratchPadSession(input.learnerId, {
+        mode: "math_scratch",
+        template: "math_grid",
+        prompt: input.prompt ?? "",
+        lessonId: input.lessonSessionId,
+        lessonSessionId: input.lessonSessionId,
+        stepId: input.stepId,
+        workMode: input.workMode,
+      });
+      if (res.status === "success" && res.data?.session?.id) {
+        return { sessionId: res.data.session.id, pageId: res.data.pageId };
+      }
+      return null;
+    },
+    async autosave(spSessionId, payload) {
+      const res = await api.autosaveScratchPad(
+        spSessionId,
+        payload as unknown as Record<string, unknown>,
+      );
+      return { accepted: res.status === "success" };
+    },
+    async submit(spSessionId) {
+      const res = await api.submitScratchPad(spSessionId);
+      if (res.status !== "success" || !res.data?.submitted) {
+        return { submitted: false };
+      }
+      const data = res.data as unknown as {
+        submitted: boolean;
+        artifactId?: string | null;
+        artifactRevision?: number;
+        recognition?: { recognitionId?: string } | null;
+        receipt?: ScratchPadAttemptReceipt | null;
+      };
+      return {
+        submitted: true,
+        artifactId: data.artifactId ?? null,
+        artifactRevision: data.artifactRevision ?? 1,
+        recognitionId: data.recognition?.recognitionId ?? null,
+        receipt: data.receipt ?? null,
+      };
+    },
+    async confirm(spSessionId, recognitionId, opts) {
+      const res = await api.confirmScratchPadRecognition(spSessionId, recognitionId, opts);
+      if (res.status !== "success" || !res.data?.confirmed) {
+        return { confirmed: false };
+      }
+      return { confirmed: true, receipt: res.data.receipt ?? null };
+    },
+  };
+}
+
+export interface ScratchpadTurnInFeedback {
+  verdict: "correct" | "incorrect" | "needs_review";
+  support: "supported" | "independent";
+  message: string;
+  scratchPadSessionId: string;
+}
+
 export interface ScratchpadTurnInPayload {
   /** Learner-entered text (typed or AAC); null for stroke-only turn-in on ink steps. */
   text: string | null;
   inputMode: "type" | "switch" | "aac";
   strokes: CanvasInkValue["strokes"];
   aacSymbols?: Array<{ id: string; label: string }>;
+  /** HW-AG1-3: durable scratch-pad session and signed receipt when turned in on show_work / answer_by_ink. */
+  workMode?: ScratchPadWorkMode;
+  scratchPadSessionId?: string | null;
+  scratchPadReceipt?: ScratchPadAttemptReceipt | null;
+  uploadDeferred?: boolean;
 }
 
 export function ScratchpadOverlay({
   sessionId,
+  learnerId,
+  stepId,
+  workMode = "scratch",
+  turnInEnabled = false,
+  turnInClient,
+  feedback = null,
   reducedMotion,
   contextText,
   acceptsStrokes = false,
@@ -45,6 +126,15 @@ export function ScratchpadOverlay({
   onClose,
 }: {
   sessionId: string;
+  learnerId?: string;
+  stepId?: string;
+  workMode?: ScratchPadWorkMode;
+  /** HW-AG1-3 / rule H7: server-controlled switch (defaults off until HW-DV1-3 enables it). */
+  turnInEnabled?: boolean;
+  /** Optional injected client for hermetic tests; defaults to BFF scratch-pad client. */
+  turnInClient?: ScratchPadTurnInClient;
+  /** Optional judged feedback rendered after confirmation (LJ-D6). */
+  feedback?: ScratchpadTurnInFeedback | null;
   reducedMotion: boolean;
   /** Optional current step prompt for word prediction context. */
   contextText?: string | null;
@@ -52,13 +142,20 @@ export function ScratchpadOverlay({
   acceptsStrokes?: boolean;
   /** True when onTurnIn submits a step answer; false when it only prefills chat. */
   submitsAnswer?: boolean;
-  /** AT7 / AG5: keyboard, switch, or AAC turn-in for scratch-pad work. */
+  /** AT7 / AG5 + HW-AG1-3: keyboard, switch, AAC, or show_work ink turn-in. */
   onTurnIn?: (payload: ScratchpadTurnInPayload) => void;
   onClose: () => void;
 }) {
   const t = useTranslations("learner.lesson");
-  const submitLabel = submitsAnswer ? t("scratchpadTurnIn.submit") : t("scratchpadTurnIn.sendToChat");
-  const submittedLabel = submitsAnswer ? t("scratchpadTurnIn.turnedIn") : t("scratchpadTurnIn.sentToChat");
+  const showWorkTurnIn = canOfferScratchPadTurnIn(workMode, turnInEnabled);
+  const submitLabel =
+    showWorkTurnIn || submitsAnswer
+      ? t("scratchpadTurnIn.submit")
+      : t("scratchpadTurnIn.sendToChat");
+  const submittedLabel =
+    showWorkTurnIn || submitsAnswer
+      ? t("scratchpadTurnIn.turnedIn")
+      : t("scratchpadTurnIn.sentToChat");
   const dialogRef = useFocusTrap<HTMLDivElement>({ active: true, onClose });
   const [value, setValue] = React.useState<CanvasInkValue>(() => {
     try {
@@ -72,6 +169,25 @@ export function ScratchpadOverlay({
   const [typedWork, setTypedWork] = React.useState("");
   const [aacSequence, setAacSequence] = React.useState<Array<{ id: string; label: string }>>([]);
   const [submittedNotice, setSubmittedNotice] = React.useState(false);
+  const [awaitingConfirm, setAwaitingConfirm] = React.useState(false);
+  const [confirmedAnswer, setConfirmedAnswer] = React.useState("");
+  const [turnInBusy, setTurnInBusy] = React.useState(false);
+  const [uploadDeferredNotice, setUploadDeferredNotice] = React.useState(false);
+
+  const clientRef = React.useRef<ScratchPadTurnInClient | null>(null);
+  if (!clientRef.current) clientRef.current = turnInClient ?? defaultWebTurnInClient();
+  const controllerRef = React.useRef<ReturnType<typeof createScratchPadTurnInController> | null>(null);
+  if (!controllerRef.current) {
+    controllerRef.current = createScratchPadTurnInController({
+      learnerId: learnerId ?? "",
+      lessonSessionId: sessionId,
+      stepId,
+      workMode,
+      turnInEnabled,
+      prompt: contextText ?? undefined,
+      client: clientRef.current,
+    });
+  }
 
   const handleChange = (next: CanvasInkValue) => {
     setValue(next);
@@ -105,11 +221,54 @@ export function ScratchpadOverlay({
         text: text || null,
         inputMode,
         strokes: value.strokes,
+        workMode,
         ...(aacSequence.length > 0 ? { aacSymbols: aacSequence } : {}),
       });
       setSubmittedNotice(true);
     },
-    [aacSequence, acceptsStrokes, onTurnIn, turnInMode, typedWork, value.strokes],
+    [aacSequence, acceptsStrokes, onTurnIn, turnInMode, typedWork, value.strokes, workMode],
+  );
+
+  const handleWorkTurnInUpload = React.useCallback(async () => {
+    if (!showWorkTurnIn || turnInBusy || value.strokes.length === 0) return;
+    setTurnInBusy(true);
+    setUploadDeferredNotice(false);
+    try {
+      const converted = convertInkStrokesToScratchPadStrokes(value.strokes);
+      const result = await controllerRef.current!.uploadWork(converted);
+      if (!result.ok) {
+        setUploadDeferredNotice(true);
+      }
+      // Always proceed to normal-input answer confirmation (never block child on upload failure).
+      setAwaitingConfirm(true);
+    } finally {
+      setTurnInBusy(false);
+    }
+  }, [showWorkTurnIn, turnInBusy, value.strokes]);
+
+  const handleWorkTurnInConfirm = React.useCallback(
+    async (viaSwitch = false) => {
+      if (!onTurnIn || !confirmedAnswer.trim() || turnInBusy) return;
+      setTurnInBusy(true);
+      try {
+        const inputMode: ScratchpadTurnInPayload["inputMode"] =
+          turnInMode === "aac" ? "aac" : viaSwitch ? "switch" : "type";
+        const outcome = await controllerRef.current!.confirmStatedAnswer(confirmedAnswer, inputMode);
+        onTurnIn({
+          text: outcome.confirmedAnswer,
+          inputMode: outcome.inputMode,
+          strokes: value.strokes,
+          workMode,
+          scratchPadSessionId: outcome.scratchPadSessionId,
+          scratchPadReceipt: outcome.scratchPadReceipt,
+          uploadDeferred: outcome.uploadDeferred,
+        });
+        setSubmittedNotice(true);
+      } finally {
+        setTurnInBusy(false);
+      }
+    },
+    [confirmedAnswer, onTurnIn, turnInBusy, turnInMode, value.strokes, workMode],
   );
 
   const drawTabTarget = useLearnerAccessTarget(
@@ -146,7 +305,9 @@ export function ScratchpadOverlay({
         aria-modal="true"
         role="dialog"
         aria-label={t("scratchpadTitle")}
-        data-testid="lesson-scratchpad-dialog"
+        data-testid={showWorkTurnIn ? "work-capture" : "lesson-scratchpad-dialog"}
+        data-work-mode={workMode}
+        data-step-id={stepId}
         className="relative max-h-[92vh] w-[min(780px,94vw)] overflow-y-auto rounded-lg bg-card p-4 shadow-modal"
       >
         <div className="mb-2 flex items-center gap-3">
@@ -233,6 +394,7 @@ export function ScratchpadOverlay({
             saved
             reducedMotion={reducedMotion}
             height={360}
+            canvasTestId="turnin-canvas"
             labels={{
               surface: t("canvasInk.surface"),
               penPrimary: t("canvasInk.penPrimary"),
@@ -295,6 +457,55 @@ export function ScratchpadOverlay({
           </div>
         )}
 
+        {showWorkTurnIn && awaitingConfirm && (
+          <div className="mt-3 space-y-2 rounded-lg border border-default bg-surface p-3">
+            {uploadDeferredNotice && (
+              <p role="status" className="text-xs font-semibold text-ink-soft">
+                {t("scratchpadNote")}
+              </p>
+            )}
+            <label className="block space-y-1">
+              <span className="text-sm font-bold text-ink">{t("stage.mathExpressionLabel")}</span>
+              <input
+                type="text"
+                data-testid="turnin-answer"
+                value={confirmedAnswer}
+                onChange={(e) => setConfirmedAnswer(e.currentTarget.value)}
+                placeholder={t("stage.mathExpressionHint")}
+                className={cn(
+                  "min-h-[44px] w-full rounded-md border border-default bg-card px-3 py-2 text-base font-bold text-ink",
+                  FOCUS_RING,
+                )}
+              />
+            </label>
+            <button
+              type="button"
+              data-testid="turnin-confirm"
+              disabled={!confirmedAnswer.trim() || turnInBusy}
+              onClick={() => void handleWorkTurnInConfirm(false)}
+              className={cn(
+                "inline-flex min-h-[48px] items-center rounded-pill bg-action px-5 text-sm font-extrabold text-on-accent disabled:opacity-50",
+                FOCUS_RING,
+              )}
+            >
+              {t("scratchpadTurnIn.submit")}
+            </button>
+          </div>
+        )}
+
+        {feedback && (
+          <div
+            role="status"
+            data-testid="turnin-feedback"
+            data-verdict={feedback.verdict}
+            data-support={feedback.support}
+            data-scratch-pad-session-id={feedback.scratchPadSessionId}
+            className="mt-3 rounded-lg border border-default bg-surface p-3 text-sm font-bold text-ink"
+          >
+            {feedback.message}
+          </div>
+        )}
+
         {submittedNotice && (
           <p role="status" data-testid="scratchpad-turn-in-status" className="mt-2 text-sm font-bold text-ink">
             {submittedLabel}
@@ -306,7 +517,21 @@ export function ScratchpadOverlay({
             {t("scratchpadNote")}
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            {onTurnIn && (
+            {showWorkTurnIn && turnInMode === "draw" && (
+              <button
+                type="button"
+                data-testid="turnin-submit"
+                disabled={value.strokes.length === 0 || turnInBusy}
+                onClick={() => void handleWorkTurnInUpload()}
+                className={cn(
+                  "inline-flex min-h-[48px] items-center rounded-pill bg-action px-5 text-sm font-extrabold text-on-accent disabled:opacity-50",
+                  FOCUS_RING,
+                )}
+              >
+                {t("scratchpadTurnIn.submit")}
+              </button>
+            )}
+            {onTurnIn && !(showWorkTurnIn && turnInMode === "draw") && (
               <button
                 ref={turnInTarget.ref}
                 type="button"

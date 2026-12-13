@@ -7,7 +7,14 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { Writable } from "node:stream";
 import Fastify from "fastify";
+import {
+  createLogger,
+  registerObservabilityPlugin,
+  registerSafeErrorHandler,
+} from "@aivo/observability";
+import { learners, learnerTeachers, lessonSessions } from "@aivo/db";
 import { registerScratchPadRoutes } from "../src/routes/scratch-pad.js";
 import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 import { InMemoryScratchPadStore } from "../src/services/scratch-pad-store.js";
@@ -15,13 +22,13 @@ import { InMemoryScratchPadStore } from "../src/services/scratch-pad-store.js";
 process.env.SCRATCH_PAD_LOCAL_DIR = ".data/scratch-pad-test";
 
 const LEARNER = {
-  id: "learner-1",
+  id: "00000000-0000-4000-8000-000000000001",
   userId: "user-learner-1",
   parentId: "user-parent-1",
   tenantId: "tenant-1",
 };
 const OTHER_LEARNER = {
-  id: "learner-2",
+  id: "00000000-0000-4000-8000-000000000002",
   userId: "user-learner-2",
   parentId: "user-parent-2",
   tenantId: "tenant-2",
@@ -57,24 +64,42 @@ function dbWithLearners(lessonSession?: Record<string, unknown>) {
   const rows = [LEARNER, OTHER_LEARNER];
   return {
     select: () => ({
-      from: () => ({
-        where: (clause: any) => ({
-          limit: async () => {
-            const params = collectStringParams(clause);
-            if (lessonSession && params.has(String(lessonSession.id))) return [lessonSession];
-            const match = rows.find((r) => params.has(r.id) || params.has(r.userId));
-            return match
-              ? [
-                  {
+      from: (table: unknown) => ({
+        where: (clause: any) => {
+          const params = collectStringParams(clause);
+          const matchingRows = () => {
+            if (table === lessonSessions) {
+              return lessonSession && params.has(String(lessonSession.id)) ? [lessonSession] : [];
+            }
+            if (table === learners) {
+              const match = rows.find((r) => params.has(r.id) || params.has(r.userId));
+              return match
+                ? [{
                     id: match.id,
                     userId: match.userId,
                     parentId: match.parentId,
                     tenantId: match.tenantId,
-                  },
-                ]
-              : [];
-          },
-        }),
+                    schoolId: null,
+                    districtId: null,
+                    districtReleasedAt: null,
+                  }]
+                : [];
+            }
+            if (
+              table === learnerTeachers &&
+              params.has(LEARNER.id) &&
+              params.has("user-teacher-1")
+            ) {
+              return [{ id: "synthetic-accepted-teacher-link" }];
+            }
+            return [];
+          };
+          return {
+            limit: async () => matchingRows(),
+            then: (resolve: (rows: unknown[]) => unknown, reject: (error: unknown) => unknown) =>
+              Promise.resolve(matchingRows()).then(resolve, reject),
+          };
+        },
       }),
     }),
     insert: () => ({ values: async () => {} }),
@@ -94,8 +119,16 @@ function authAs(sub: string, role: string, tenantId: string) {
   return { sub, role, tenantId };
 }
 
-async function buildApp(store: InMemoryScratchPadStore, lessonSession?: Record<string, unknown>) {
+async function buildApp(
+  store: InMemoryScratchPadStore,
+  lessonSession?: Record<string, unknown>,
+  logger?: ReturnType<typeof createLogger>,
+) {
   const app = Fastify({ logger: false });
+  if (logger) {
+    registerObservabilityPlugin(app, "learning-svc", { logger });
+    registerSafeErrorHandler(app, logger);
+  }
   const db = dbWithLearners(lessonSession);
   // Simulated auth hook: tests set x-test-sub / x-test-role / x-test-tenant.
   app.addHook("onRequest", async (req) => {
@@ -131,6 +164,10 @@ const teacherHeaders = {
   "x-test-tenant": "tenant-1",
   "content-type": "application/json",
 };
+const unrelatedTeacherHeaders = {
+  ...teacherHeaders,
+  "x-test-sub": "user-teacher-unrelated",
+};
 const strangerHeaders = {
   "x-test-sub": "user-stranger",
   "x-test-role": "PARENT",
@@ -158,7 +195,7 @@ async function createSession(app: any, overrides: Record<string, unknown> = {}) 
     url: "/api/learning/scratch-pad/sessions",
     headers: learnerHeaders,
     payload: {
-      learnerId: "learner-1",
+      learnerId: LEARNER.id,
       mode: "math_grid",
       prompt: "Show your work for 47 + 25.",
       tutorKey: "nova",
@@ -197,6 +234,105 @@ test("create session validates mode/template and returns adaptation", async () =
   await app.close();
 });
 
+test("scratch-pad request logs omit synthetic stroke coordinates and point arrays", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalRecognizerUrl = process.env.MATH_RECOGNIZER_URL;
+  const lines: string[] = [];
+  const captureStream = new Writable({
+    write(chunk, _encoding, callback) {
+      lines.push(String(chunk));
+      callback();
+    },
+  });
+  const logger = createLogger("learning-svc", undefined, captureStream);
+  globalThis.fetch = (async () =>
+    new Response(
+      JSON.stringify({
+        status: "not_available",
+        reason: "provider_off",
+        confidence: 0.1,
+      }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    )) as typeof fetch;
+  process.env.MATH_RECOGNIZER_URL = "http://reader.test";
+
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store, undefined, logger);
+  try {
+    const created = await createSession(app, { recognitionPolicy: "assistive" });
+    assert.equal(created.statusCode, 201, created.body);
+    const { session, pageId } = JSON.parse(created.body);
+    const syntheticStroke = {
+      ...stroke("synthetic-log-stroke"),
+      points: [
+        { x: 987.654, y: 12.345, t: 0, pointerType: "pen" },
+        { x: 988.654, y: 13.345, t: 16, pointerType: "pen" },
+      ],
+    };
+    const autosave = await app.inject({
+      method: "POST",
+      url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+      headers: learnerHeaders,
+      payload: {
+        sessionId: session.id,
+        pageId,
+        seq: 1,
+        strokes: [syntheticStroke],
+        objects: [],
+        removedStrokeIds: [],
+        removedObjectIds: [],
+        clientClock: "2026-01-01T00:00:01.000Z",
+        schemaVersion: 1,
+      },
+    });
+    assert.equal(autosave.statusCode, 200, autosave.body);
+
+    const invalidAutosave = await app.inject({
+      method: "POST",
+      url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+      headers: learnerHeaders,
+      payload: {
+        sessionId: session.id,
+        pageId,
+        seq: 2,
+        strokes: [{ ...syntheticStroke, color: "url(evil)" }],
+        objects: [],
+        removedStrokeIds: [],
+        removedObjectIds: [],
+        clientClock: "2026-01-01T00:00:02.000Z",
+        schemaVersion: 1,
+      },
+    });
+    assert.equal(invalidAutosave.statusCode, 422);
+
+    const submitted = await app.inject({
+      method: "POST",
+      url: `/api/learning/scratch-pad/sessions/${session.id}/submit`,
+      headers: learnerHeaders,
+      payload: {},
+    });
+    assert.equal(submitted.statusCode, 200, submitted.body);
+
+    const recognized = await app.inject({
+      method: "POST",
+      url: `/api/learning/scratch-pad/sessions/${session.id}/recognize`,
+      headers: learnerHeaders,
+      payload: { recognitionType: "math_expression" },
+    });
+    assert.equal(recognized.statusCode, 200, recognized.body);
+
+    const captured = lines.join("");
+    assert.ok(captured.length > 0);
+    assert.doesNotMatch(captured, /987\.654/);
+    assert.doesNotMatch(captured, /"points"\s*:\s*\[/);
+  } finally {
+    await app.close();
+    globalThis.fetch = originalFetch;
+    if (originalRecognizerUrl === undefined) delete process.env.MATH_RECOGNIZER_URL;
+    else process.env.MATH_RECOGNIZER_URL = originalRecognizerUrl;
+  }
+});
+
 test("unauthenticated and cross-tenant callers are rejected", async () => {
   const store = new InMemoryScratchPadStore();
   const app = await buildApp(store);
@@ -205,7 +341,7 @@ test("unauthenticated and cross-tenant callers are rejected", async () => {
     method: "POST",
     url: "/api/learning/scratch-pad/sessions",
     headers: { "content-type": "application/json" },
-    payload: { learnerId: "learner-1", mode: "free_draw", prompt: "draw" },
+    payload: { learnerId: LEARNER.id, mode: "free_draw", prompt: "draw" },
   });
   assert.equal(anon.statusCode, 401);
 
@@ -218,6 +354,13 @@ test("unauthenticated and cross-tenant callers are rejected", async () => {
     headers: strangerHeaders,
   });
   assert.equal(stranger.statusCode, 403);
+
+  const unrelatedTeacher = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: unrelatedTeacherHeaders,
+  });
+  assert.equal(unrelatedTeacher.statusCode, 403);
 
   const strangerPreview = await app.inject({
     method: "GET",
@@ -422,7 +565,7 @@ test("bound math scratch-pad confirmation accepts an equivalent typed answer", a
   const store = new InMemoryScratchPadStore();
   const app = await buildApp(store, {
     id: "lesson-1",
-    learnerId: "learner-1",
+    learnerId: LEARNER.id,
     sessionData: {
       lessonShell: {
         lesson: { steps: [{ id: "step-1", answer: "1/2" }] },
@@ -585,7 +728,7 @@ test("history returns sessions with feedback summaries; export streams", async (
 
   const history = await app.inject({
     method: "GET",
-    url: "/api/learning/scratch-pad/learners/learner-1/history",
+    url: `/api/learning/scratch-pad/learners/${LEARNER.id}/history`,
     headers: parentHeaders,
   });
   assert.equal(history.statusCode, 200);
@@ -608,11 +751,12 @@ test("history returns sessions with feedback summaries; export streams", async (
   });
   assert.equal(stream.statusCode, 200);
   assert.match(stream.body, /<svg/);
+  assert.equal(store.reviewEvents.some((event) => event.action === "export_downloaded"), true);
 
   // Lesson listing scoped by learner.
   const lesson = await app.inject({
     method: "GET",
-    url: "/api/learning/scratch-pad/lessons/lesson-1?learnerId=learner-1",
+    url: `/api/learning/scratch-pad/lessons/lesson-1?learnerId=${LEARNER.id}`,
     headers: teacherHeaders,
   });
   assert.equal(lesson.statusCode, 200);

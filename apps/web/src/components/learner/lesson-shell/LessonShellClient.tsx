@@ -29,7 +29,7 @@ import { LiteracyLanguageLessonNote } from "@/components/i18n/LiteracyLanguageNo
 import { readsAnotherLanguage, showsLiteracyLanguageInLesson } from "@/lib/literacy/literacy-language";
 import { X } from "lucide-react";
 import { StudioLearnerAccess } from "../studio/StudioLearnerAccess";
-import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
+import { inferDefaultWorkModeForStep, isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { cn } from "@/lib/cn";
@@ -2076,13 +2076,26 @@ export function LessonShellClient({
       {!stageEnabled && scratchOpen && view.sessionId && (
         <ScratchpadOverlay
           sessionId={view.sessionId}
+          learnerId={learnerId}
+          stepId={step.id}
+          workMode={inferDefaultWorkModeForStep(tutorSlug as Parameters<typeof inferDefaultWorkModeForStep>[0], step).workMode}
+          turnInEnabled={Boolean((step as { scratchPadTurnInEnabled?: boolean }).scratchPadTurnInEnabled)}
           reducedMotion={reducedMotion}
           contextText={promptText || null}
           acceptsStrokes={step.kind === "ink"}
           submitsAnswer={step.kind === "ink" || step.kind === "speak" || step.kind === "intake"}
           onTurnIn={(payload) => {
             setScratchOpen(false);
-            if (step.kind === "ink") {
+            if (payload.text && (payload.workMode === "show_work" || payload.workMode === "answer_by_ink")) {
+              void view.answer(
+                {
+                  text: payload.text,
+                  ...(payload.scratchPadReceipt ? { scratchPad: payload.scratchPadReceipt } : {}),
+                  ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                },
+                payload.inputMode,
+              );
+            } else if (step.kind === "ink") {
               void view.answer(
                 {
                   sceneResponse: {

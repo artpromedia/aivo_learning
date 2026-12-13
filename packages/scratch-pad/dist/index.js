@@ -11,6 +11,7 @@ export { AUTOSAVE_SCHEMA_VERSION, MAX_AUTOSAVE_BYTES, initialAutosaveCursor, bui
 export { SCRATCH_PAD_ANALYTICS_EVENTS, sanitizeAnalyticsPayload, isScratchPadAnalyticsEvent, } from "./analytics.js";
 export { renderPreviewSvg } from "./preview-svg.js";
 export { recognizeSnapshotLocal, LOCAL_RECOGNITION_MODEL_VERSION, } from "./local-recognition.js";
+export { canOfferScratchPadTurnIn, convertInkStrokesToScratchPadStrokes, createScratchPadTurnInController, } from "./turn-in.js";
 export { TUTOR_COVERAGE_MATRIX, useCasesForTutor } from "./coverage-matrix.js";
 export { gradeBandToAgeTier } from "./grade-band.js";
 //# sourceMappingURL=index.js.map

@@ -6,8 +6,7 @@ export interface InkStrokePoint {
 
 export interface InkStrokeLike {
   id?: string;
-  /** Full point arrays, or a privacy-minimized point count (what
-   * learning-svc's scratch-pad delegation actually sends). */
+  /** Full geometry is accepted on the owned-reader route; a point count is a minimized input. */
   points: InkStrokePoint[] | number;
   tool?: string;
 }

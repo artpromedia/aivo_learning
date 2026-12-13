@@ -154,6 +154,22 @@ function correctnessFrom(result: Record<string, unknown>): boolean | null {
   return null;
 }
 
+function recognitionDecision(
+  policy: ScratchPadRecognitionPolicy,
+  confidence: number,
+  requiresConfirmation = false,
+) {
+  const decision = decideRecognitionOutcome(policy, confidence);
+  return requiresConfirmation
+    ? {
+        ...decision,
+        usableForScoring: false,
+        mayMarkIncorrect: false,
+        nextStep: "ask_learner_confirm" as const,
+      }
+    : decision;
+}
+
 function normalizeAnswerToken(v: string): string {
   return v.normalize("NFKC").replace(/[−–]/g, "-").replace(/\s+/g, " ").trim().toLowerCase();
 }
@@ -651,7 +667,11 @@ export function registerScratchPadRoutes(
         modelVersion: output.modelVersion,
         policy,
       });
-      const decision = decideRecognitionOutcome(policy, output.confidence);
+      const decision = recognitionDecision(
+        policy,
+        output.confidence,
+        output.requiresConfirmation,
+      );
       const recognitionId = randomUUID();
       const interpretedValue = extractInterpretedValue(output.result);
       if (decision.usableForScoring && result.band === "recognized") {
@@ -701,7 +721,7 @@ export function registerScratchPadRoutes(
         scoringConstruct: policyInfo.scoringConstruct,
         interpretedValue,
         providerUnavailable: Boolean(output.providerUnavailable),
-        ...(result.band !== "recognized"
+        ...(result.band !== "recognized" || output.requiresConfirmation
           ? { recourseOptions: [...SCRATCH_PAD_RECOURSE_OPTIONS] }
           : {}),
       };
@@ -770,8 +790,10 @@ export function registerScratchPadRoutes(
         if (existingOp.recognitionType !== recognitionType) {
           return reply.code(409).send({ error: "operation_conflict" });
         }
-        const decision = decideRecognitionOutcome(policy, existingOp.confidence);
         const rawRes = (existingOp.resultJson ?? {}) as Record<string, unknown>;
+        const isProposal =
+          existingOp.scoringRule === "owned_reader_proposal_requires_confirmation";
+        const decision = recognitionDecision(policy, existingOp.confidence, isProposal);
         return {
           recognitionId: existingOp.id,
           duplicate: true,
@@ -783,7 +805,7 @@ export function registerScratchPadRoutes(
           interpretedValue: extractInterpretedValue(rawRes),
           decision,
           result: rawRes,
-          ...(existingOp.confidenceBand !== "recognized"
+          ...(existingOp.confidenceBand !== "recognized" || isProposal
             ? {
                 draftRetained: true,
                 recourseOptions: [...SCRATCH_PAD_RECOURSE_OPTIONS],
@@ -825,7 +847,11 @@ export function registerScratchPadRoutes(
       modelVersion: output.modelVersion,
       policy,
     });
-    const decision = decideRecognitionOutcome(policy, output.confidence);
+    const decision = recognitionDecision(
+      policy,
+      output.confidence,
+      output.requiresConfirmation,
+    );
     const recognitionId = randomUUID();
     const artifactRevision = latestArtifact?.artifactRevision ?? 1;
     const interpretedValue = extractInterpretedValue(output.result);
@@ -902,7 +928,10 @@ export function registerScratchPadRoutes(
       });
     }
 
-    const needsRecourse = result.band !== "recognized" || Boolean(output.providerUnavailable);
+    const needsRecourse =
+      result.band !== "recognized" ||
+      Boolean(output.providerUnavailable) ||
+      Boolean(output.requiresConfirmation);
 
     return {
       recognitionId,
@@ -1362,7 +1391,7 @@ export function registerScratchPadRoutes(
       };
       const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
       if (!loaded) return;
-      const { session } = loaded;
+      const { session, access } = loaded;
       const exportRow = await store.getExport(sessionId, exportId);
       if (!exportRow) return reply.code(404).send({ error: "export_not_found" });
       if (!keyBelongsTo(exportRow.storageKey, session.tenantId, session.learnerId)) {
@@ -1370,6 +1399,22 @@ export function registerScratchPadRoutes(
       }
       const object = await getScratchPadObject(exportRow.storageKey);
       if (!object) return reply.code(404).send({ error: "export_not_found" });
+      if (isReviewer(access)) {
+        await store.insertReviewEvent({
+          id: randomUUID(),
+          sessionId,
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          actorType: access.relationship,
+          actorId: access.actorId,
+          action: "export_downloaded",
+        });
+        await audit(request, "SCRATCH_PAD_REVIEW_ACCESSED", session, {
+          sessionId,
+          actorRole: access.relationship,
+          action: "export_downloaded",
+        });
+      }
       reply.header("content-type", object.contentType);
       reply.header("cache-control", "private, no-store");
       return reply.send(object.body);

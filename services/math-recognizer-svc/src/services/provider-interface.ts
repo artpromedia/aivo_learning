@@ -2,7 +2,7 @@ import type { InkStrokeLike } from "./stroke-feature-extractor.js";
 import type { StepVerificationEntry, VerificationVerdict } from "./verification.js";
 
 export interface RecognizeInput {
-  learnerId: string;
+  learnerId?: string;
   problemSessionId?: string;
   subject: "math";
   skillCode?: string;
