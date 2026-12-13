@@ -246,6 +246,33 @@ describe("BFF proxy — allowlisted calls are unchanged", () => {
     expect(headers.get("authorization")).toBe(`Bearer ${fakeBearer(PARENT)}`);
   });
 
+  it("L1-3: the probe's lesson abandon forwards with the learner's own identity", async () => {
+    const SESSION = "0b6f1c9e-2d4a-4e8b-9f3c-5a7d1e2b4c6f";
+    const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    const learnerToken = `${b64({ alg: "none", typ: "JWT" })}.${b64({ sub: LEARNER, tenantId: TENANT, role: "LEARNER", exp: 9_999_999_999 })}.sig`;
+    const { sealSession } = await import("../../lib/auth/cookie-crypto");
+    const parentCookie = currentCookie;
+    currentCookie = await sealSession({ userId: LEARNER, role: "learner", tenantId: TENANT, accessToken: learnerToken });
+    try {
+      const res = await call("POST", "learning", ["api", "learning", "lesson-shell", SESSION, "abandon"], "{}");
+      expect(res.status).toBe(200);
+      expect(upstream).toHaveBeenCalledTimes(1);
+      const [target, init] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+      expect(target).toBe(`http://learning_svc_url.internal/api/learning/lesson-shell/${SESSION}/abandon`);
+      expect(init.method).toBe("POST");
+      const headers = init.headers as Headers;
+      expect(headers.get("x-aivo-user")).toBe(LEARNER);
+      expect(headers.get("x-aivo-active-role")).toBe("learner");
+      expect(headers.get("authorization")).toBe(`Bearer ${learnerToken}`);
+    } finally {
+      currentCookie = parentCookie;
+    }
+    // Only POST, and nothing below it.
+    upstream.mockClear();
+    await expectDenied(await call("GET", "learning", ["api", "learning", "lesson-shell", SESSION, "abandon"]));
+    await expectDenied(await call("POST", "learning", ["api", "learning", "lesson-shell", SESSION, "abandon", "all"], "{}"));
+  });
+
   it("an unconfigured service still answers 503 so callers keep their fallback", async () => {
     delete process.env.LEARNING_SVC_URL;
     const res = await call("GET", "learning", ["api", "learning", "progress", LEARNER]);
