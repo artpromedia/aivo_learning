@@ -60,7 +60,7 @@ The teacher and parent work pages: the work as written, the step prompt, the lea
 
 ### HW-CX1-6 · Checklist and report
 
-Add the handwriting checks to a `CHECKLIST.md` in the new folder and pass every sample against it: contrast pairs listed, 64 px learner and 44 px adult targets, writing area height on a 390 × 844 phone stated and justified, tools reachable without covering the writing in both handednesses, keyboard and switch order drawn, right-to-left mirrors the layout but not the mathematics, no colour-only status, no hover-only control, nothing in the samples reads or sends a drawing. Write `report-codex-handwriting-phase1.md` in this folder with screenshots at each width. The lead publishes a private preview for the owner at Gate H1.
+Add the handwriting checks to a `CHECKLIST.md` in the new folder and pass every sample against it: contrast pairs listed, 64 px learner and 44 px adult targets, writing area height on a 390 × 844 phone stated and justified, tools reachable without covering the writing in both handednesses, keyboard and switch order drawn, right-to-left mirrors the layout but not the mathematics, no colour-only status, no hover-only control, nothing in the samples reads or sends a drawing. Write `report-codex-phase1.md` in this folder with screenshots at each width. The lead publishes a private preview for the owner at Gate H1.
 
 ## Phase 1b: build (after Gate H1)
 

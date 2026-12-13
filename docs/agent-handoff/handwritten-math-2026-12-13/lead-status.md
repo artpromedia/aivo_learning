@@ -6,17 +6,29 @@ Last updated: 2026-12-13 by the lead.
 
 ## Branch
 
-**Open: `integration/handwritten-math-2026-12-13`** (the owner agreed on 2026-12-13). This copy, on the platform branch, is not updated again. Read `lead-status.md` on the handwritten-math branch for the open phases and every later decision.
+| | Value |
+| --- | --- |
+| Branch | `integration/handwritten-math-2026-12-13` |
+| Created | 2026-12-13, from `integration/platform-redteam-2026-12-13` at `227c7ba1`, with the owner's agreement |
+| Line numbers in the handoffs | Cite `9c35559d`. Follow the code where it differs (shared rule 8) |
+| Workflows | None starts on a push here: every `push` trigger in the 88 workflows is limited to `main`, `release/*` or `v*` tags, and none has a `create` or `delete` trigger (checked 2026-12-13) |
+
+- Start: `git fetch origin integration/handwritten-math-2026-12-13`, then `git switch -c integration/handwritten-math-2026-12-13 --track origin/integration/handwritten-math-2026-12-13`.
+- Push small and often to this branch only. Never `--force` or `--force-with-lease`. If a push is rejected, `git pull --rebase origin integration/handwritten-math-2026-12-13`, re-run your checks, push again.
+- `HW-` items go on this branch. Platform items (from `docs/agent-handoff/platform-redteam-2026-12-13/`) stay on `integration/platform-redteam-2026-12-13`. Never commit the same change to both.
+- The lead merges the platform branch into this one whenever it moves. Pull before each work item.
+- Reports: `report-<agent>-phase<N>.md` in this folder on this branch, with the sections the shared brief lists.
 
 ## Open phase
 
-| Agent | Phase | Opens when |
+| Agent | Phase | Notes |
 | --- | --- | --- |
-| Codex | Phase 1 (samples only) | The branch is named above |
-| Antigravity | Not open | The branch is named and your platform Wave 1 items are closed |
-| Devin | Not open | The branch is named and your platform Wave 1 items are closed |
+| Codex | **Phase 1 open** (HW-CX1-1 to HW-CX1-6) | Samples only, no product code. Follow the Gate A direction as it stands |
+| Antigravity | **Phase 1 open** (HW-AG1-1 to HW-AG1-5) | First finish the two platform follow-ups the platform `lead-status.md` gives you, on the platform branch: `compareTypedMath` in `packages/scratch-pad/src/local-recognition.ts` with a test, and confirming that `TutorSurfaceRenderer.tsx` and the mobile surface handle `correct: null`. Turn-in stays behind Devin's switch (HW-DV1-3); until that exists, build against a stubbed switch in tests |
+| Devin | **Phase 1 open** (HW-DV1-1 to HW-DV1-4) | Any platform request from the lead comes first. HW-DV1-2 sub-item 6 (row-level security) is a proposal only. The switch in HW-DV1-3 defaults off and no manifest sets it |
+| Lead | Phase 1 (HW-L1-1 to HW-L1-4) | |
 
-Gate A (the visual system) and Gate B (scoring and mastery) from the platform waves still apply. Gates H1, H2 and H3 are closed.
+Gate A (the visual system) and Gate B (scoring and mastery) from the platform waves still apply. Gates H1, H2 and H3 are closed. Nothing from this branch reaches `main` except through a pull request the lead opens with the owner's approval.
 
 ## Owner decisions
 
@@ -41,3 +53,4 @@ None yet.
 ## Lead log
 
 - 2026-12-13: the owner approved LJ-D6 and set the lanes. The lead surveyed the capture, recognition, privacy, mastery and evaluation code and wrote this folder.
+- 2026-12-13: the owner agreed to a separate branch. The lead opened `integration/handwritten-math-2026-12-13` from `227c7ba1` and opened Phase 1 for Codex, Antigravity and Devin.
