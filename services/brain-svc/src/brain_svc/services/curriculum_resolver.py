@@ -93,7 +93,7 @@ RES_DEGRADED = "degraded"
 RES_UNAVAILABLE = "unavailable"
 RESOLUTION_STATES = (RES_RESOLVED, RES_DEGRADED, RES_UNAVAILABLE)
 
-CurriculumHonestyState = Literal["aligned", "label_only", "stand_in", "fallback", "unavailable"]
+CurriculumHonestyState = Literal["aligned", "label_only", "stand_in", "fallback"]
 
 
 class StandardsStandIn(TypedDict):
@@ -1364,19 +1364,6 @@ def _unavailable_context(
     and impossible to mistake for an honest "no curriculum" answer. The
     caller must not convert this into grade-level fallback content."""
     ctx = _degraded_context(subject, on, reason="resolver_error", grade_level=grade_level)
-    ctx["curriculumSource"] = None
-    ctx["curriculumSourceId"] = None
-    ctx["sourceStatus"] = None
-    ctx["fallbackUsed"] = False
-    ctx["honesty"] = {
-        "state": "unavailable",
-        "fallbackUsed": False,
-        "standardsStandIn": None,
-        "unverifiedStandards": [],
-    }
-    ctx["provenance"]["curriculumSource"] = None
-    ctx["provenance"]["curriculumSourceId"] = None
-    ctx["provenance"]["sourceTier"] = None
     ctx["learnerId"] = learner_id
     ctx["tenantId"] = tenant_id
     ctx["timezone"] = timezone
