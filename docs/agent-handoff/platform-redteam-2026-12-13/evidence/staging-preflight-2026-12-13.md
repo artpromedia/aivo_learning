@@ -72,6 +72,10 @@ Gap: a third learning-svc pod was replaced at about 04:45 and its earlier logs a
 
 Run 1633's probe took one stored lesson at 04:02 and did not abandon its session. The probe abandons through `/api/bff/learning/api/learning/lesson-shell/:id/abandon`, and `apps/web/src/lib/services/bff-allowlist.ts` has no abandon entry (lead item L1-3). A fixture-controller prepare claimed the second at 04:05:20. With fresh generation failing for this cell, nothing replaced them before the next two runs' gates. Three runs on one fixture learner at once is the D5 problem.
 
+## Finding 5: run 1633's lesson flows met the same fault on devices
+
+Run 1633 passed `seed-preflight` at 04:02, but on Android shard 1 (job 150932292855) `learner-lesson-complete` (04:39 to 04:46) and `learner-lesson-complete-recovery` (04:46 to 04:53) both failed final as product failures, without an infrastructure retry: "Assertion is false: id: lesson-root-welcome is visible". The screen hierarchy at failure shows the lesson-not-ready state: "We couldn't get this lesson ready. Your work is saved. Please try again soon." with a "Try again" button. That is the app's honest answer to the 503 above: by 04:39 the reserve held no lesson-shell lesson and fresh generation for the cell was still being refused. Android shard 2 passed.
+
 ## Staging health around run 1632
 
 | Check | Result |
