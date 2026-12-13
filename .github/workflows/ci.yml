@@ -170,6 +170,18 @@ jobs:
           node --test scripts/ci/__tests__/check-official-logo.test.mjs
           node scripts/ci/check-official-logo.mjs
 
+      # Mobile E2E known-failure ledger (apps/mobile/.maestro/known-failures.json):
+      # each flow known to fail, with a tracked issue or pull request, an
+      # owner and an expiry date. Here the ledger must be well formed and
+      # name only flows that exist. An entry past its expiry is a warning
+      # here and a failure of the Mobile E2E run (its verdict job), so an
+      # unrelated pull request is not blocked by it. The ledger never passes
+      # a failing flow: it only labels failures in the job summary.
+      - name: Mobile E2E known-failure ledger
+        run: |
+          node --test scripts/ci/__tests__/mobile-e2e-known-failures.test.mjs
+          node scripts/ci/mobile-e2e-known-failures.mjs validate --structure-only
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per

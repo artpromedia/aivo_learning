@@ -2692,6 +2692,22 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # Known-failure ledger (apps/mobile/.maestro/known-failures.json). Sorts
+      # this lane's failures into "in the ledger" and "new" in the job
+      # summary, so a new failure stands out in a run that is already red, and
+      # names ledger entries whose flow passed here. Text only: it changes no
+      # result, retries nothing and always exits 0. A commit that predates
+      # the ledger has no such script and the step says so.
+      - name: Label known failures in the job summary
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ ! -f scripts/ci/mobile-e2e-known-failures.mjs ]; then
+            echo "This commit predates the known-failure ledger; nothing is labelled."
+            exit 0
+          fi
+          node scripts/ci/mobile-e2e-known-failures.mjs label "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+
       # Belt to the artifact's braces: artifact archives are not retrievable
       # from every operator context (API-scoped sessions can read JOB LOGS but
       # not artifact downloads), so on failure the load-bearing evidence is
@@ -3269,6 +3285,22 @@ jobs:
         with:
           pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
+
+      # Known-failure ledger (apps/mobile/.maestro/known-failures.json). Sorts
+      # this lane's failures into "in the ledger" and "new" in the job
+      # summary, so a new failure stands out in a run that is already red, and
+      # names ledger entries whose flow passed here. Text only: it changes no
+      # result, retries nothing and always exits 0. A commit that predates
+      # the ledger has no such script and the step says so.
+      - name: Label known failures in the job summary
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ ! -f scripts/ci/mobile-e2e-known-failures.mjs ]; then
+            echo "This commit predates the known-failure ledger; nothing is labelled."
+            exit 0
+          fi
+          node scripts/ci/mobile-e2e-known-failures.mjs label "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
 
       # Each failing attempt's own evidence (journal fields lastRoot,
       # debugDir, hierarchyDigest, maestroLogTail, adbCrashLog on Android),
@@ -4631,6 +4663,22 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
+      # Known-failure ledger (apps/mobile/.maestro/known-failures.json). Sorts
+      # this lane's failures into "in the ledger" and "new" in the job
+      # summary, so a new failure stands out in a run that is already red, and
+      # names ledger entries whose flow passed here. Text only: it changes no
+      # result, retries nothing and always exits 0. A commit that predates
+      # the ledger has no such script and the step says so.
+      - name: Label known failures in the job summary
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ ! -f scripts/ci/mobile-e2e-known-failures.mjs ]; then
+            echo "This commit predates the known-failure ledger; nothing is labelled."
+            exit 0
+          fi
+          node scripts/ci/mobile-e2e-known-failures.mjs label "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+
       - name: Surface Maestro failure evidence in the job log
         # The iOS twin of the Android step — same digest, same scrubbed
         # source, after the upload; plus the simulator log's network-error
@@ -5274,6 +5322,22 @@ jobs:
           pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
 
+      # Known-failure ledger (apps/mobile/.maestro/known-failures.json). Sorts
+      # this lane's failures into "in the ledger" and "new" in the job
+      # summary, so a new failure stands out in a run that is already red, and
+      # names ledger entries whose flow passed here. Text only: it changes no
+      # result, retries nothing and always exits 0. A commit that predates
+      # the ledger has no such script and the step says so.
+      - name: Label known failures in the job summary
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ ! -f scripts/ci/mobile-e2e-known-failures.mjs ]; then
+            echo "This commit predates the known-failure ledger; nothing is labelled."
+            exit 0
+          fi
+          node scripts/ci/mobile-e2e-known-failures.mjs label "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+
       # Each failing attempt's own evidence (journal fields lastRoot,
       # debugDir, hierarchyDigest, maestroLogTail, adbCrashLog on Android),
       # printed as plain lines so a device-lane failure is readable from the
@@ -5659,3 +5723,16 @@ jobs:
           else
             echo "Certification verified for $RELEASE_SHA (platforms: $PLATFORMS, suite: $SUITE)." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+
+      # Known-failure ledger: an entry past its expiry date fails the run, so
+      # a "known" failure cannot stay known for ever. This is the last step
+      # and runs always, so it changes nothing about the steps above; it can
+      # only add a failure. A commit that predates the ledger has no entries.
+      - name: Known-failure ledger has no entry past its expiry
+        if: always()
+        run: |
+          if [ ! -f scripts/ci/mobile-e2e-known-failures.mjs ]; then
+            echo "This commit predates the known-failure ledger; there is no entry to check."
+            exit 0
+          fi
+          node scripts/ci/mobile-e2e-known-failures.mjs validate

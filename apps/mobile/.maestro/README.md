@@ -376,3 +376,43 @@ content rather than being blocked. Their real consoles are the web-only
 non-existent screens would fake coverage; if those surfaces ever ship on mobile, add
 `login-school-admin` / `login-district-admin` flows here following the
 `helpers/adult-sign-in.yaml` pattern.
+
+## Known-failure ledger
+
+`known-failures.json` lists each flow that is known to fail in Mobile E2E, so a new
+failure stands out in a run that is already red. It never passes a failing flow, takes
+a flow out of a lane or retries anything: a flow in the ledger still fails its lane
+and the run.
+
+Each entry has:
+
+| Field | Meaning |
+| --- | --- |
+| `flow` | The flow's file name without `.yaml`. The file must exist under `flows/`. |
+| `platforms` | Optional: `android`, `ios` or both. Left out, the entry covers both. |
+| `message` | Optional: text the failure message must contain. A failure of the same flow with a different message is reported as new. |
+| `cause` | One or two sentences on why it fails. |
+| `issue` | The GitHub issue or pull request that tracks the fix. |
+| `owner` | Who is fixing it. |
+| `added`, `expires` | Dates as `yyyy-mm-dd`. An entry runs at most 30 days. |
+
+What reads it (`scripts/ci/mobile-e2e-known-failures.mjs`):
+
+- Every shard and device job of `mobile-e2e.yml` writes a section to its job summary:
+  new failures first, then failures the ledger covers with their cause, link, owner and
+  expiry, then flows that were never executed, then entries whose flow passed in that
+  lane and can be removed. A lane with nothing to report writes nothing.
+- The `mobile-e2e-verdict` job fails the run when an entry is past its expiry date.
+  Fix the flow and remove the entry, or renew it in a reviewed commit that says why it
+  still fails.
+- `ci.yml` (`verify-static`) fails a pull request when the ledger is malformed or names
+  a flow that does not exist. There an entry past expiry is a warning only, so it does
+  not block unrelated changes.
+
+Add an entry only for a failure seen in a run, with the run named in `cause`. Remove
+it as soon as the flow passes on every platform the entry names.
+
+```bash
+node scripts/ci/mobile-e2e-known-failures.mjs validate
+node scripts/ci/mobile-e2e-known-failures.mjs label path/to/journal.jsonl --summary summary.md
+```
