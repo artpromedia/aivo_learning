@@ -1,0 +1,65 @@
+# Shared brief: platform red-team waves (Codex, Devin, Antigravity)
+
+Read this file in full before your own handoff file. Claude Code is the lead agent. It is the only agent that runs git operations against shared refs other than the integration branch, the only agent that opens pull requests, and the only agent that starts GitHub Actions or touches staging. You own code changes committed to the shared integration branch and a written report per wave. The findings and evidence are in `README.md` and `evidence/` in this folder. The approved design ("V2") is `design_handoff_aivo_studio_v15/`.
+
+## Roles
+
+| Agent | Lane | Can push to | Can open PRs | Can run Actions or touch staging |
+| --- | --- | --- | --- | --- |
+| Claude Code (lead) | Integration, CI and workflows, infra, release, BFF allowlist, process | Its lead branch, and the integration branch | Yes, the only one | Yes, with owner approval for production |
+| Codex (design lead) | Design samples, then the V2 design system and web learner, adult, marketing and admin surfaces | Integration branch only | No | No |
+| Devin | Backend, AI/ML, scoring, safety, fixtures | Integration branch only | No | No |
+| Antigravity | Mobile app, learner input (ink, keypad, scratch pad), Maestro flows and runner | Integration branch only | No | No |
+
+## Hard rules
+
+1. **No pull requests, by anyone but the lead.** Do not run `gh pr create`, open a PR or a draft PR in any UI, call the pulls API, or accept a tool's offer to "create a pull request" when you finish. Your delivery is commits pushed to the integration branch. The lead opens the only PR for each wave.
+2. **No GitHub Actions.** Do not dispatch, re-run, cancel, enable or edit-to-trigger any workflow (`gh workflow run`, `gh run rerun`, the Actions UI, the REST API). Do not push to `main`, `release/*`, any tag, or the lead's branch. Do not add or change a workflow trigger. The only remote ref you may write is the integration branch named below. A push there starts no workflow: every `push` trigger in `.github/workflows` is limited to `main`, `release/*` or `v*` tags. If you find that has changed, stop and tell the lead before pushing.
+3. **No staging or production writes.** Do not run Playwright or Maestro against `staging.aivolearning.com`, do not call staging fixture routes, do not lease fixtures, and do not touch Clerk, Cloudflare, Vault or any cloud account. You have no credentials for them and must not ask for any.
+4. **Never weaken a gate.** No `test.skip`, `test.fixme`, `.only`, removed assertions, loosened selectors, lowered journey counts, added retries or longer polls used as a fix, or flows removed from a plan or certification manifest. Do not turn a feature flag off to make a test pass. Do not bypass, stub or shortcut the red-team review, the responsible-AI evaluator, consent, MFA or answer withholding in product code, for tests or otherwise. If a test is checking broken product behaviour, fix the product.
+5. **Tests never create their own prerequisites.** Staging fixtures come from the staging fixture controller (`scripts/ops/staging-fixture-controller*`). A spec or flow refuses to run against an unverified alias; it does not retry a prerequisite into existence.
+6. **Learner safety and privacy.** Never expose answer keys, grades, placement rationale, diagnoses or scores in a learner projection. Never send new learner data to a vendor. Use fictional data only. No real names, emails or tokens in code, logs, tests, screenshots or commits.
+7. **Stay in your file lane.** Your handoff lists the paths you own. If a fix needs a file outside it, stop, write the exact change under "Requests for the lead" in your report, and move on. Shared message catalogues (`apps/web/messages/*.json`, `apps/mobile` catalogues) may be edited by any lane for keys your work item owns; add keys, do not reorder or reformat the file.
+8. **Verify before you change.** Every finding cites `file:line` at base `8771b9f1` (main) unless it says otherwise. Re-read the code first. If it differs, follow the code and say so in your report.
+9. **No new runtime dependencies and no schema migrations** unless your handoff says so for that item, and then only after the lead confirms the owner approved it.
+10. **Design changes need the design gate.** No agent changes the visual system (tokens, type, colours, component look) in product code before the owner approves Codex's samples (Gate A). Behaviour, accessibility and copy fixes may use existing tokens before Gate A.
+11. **Backend extensions need the backend gate.** New activity template IDs or versions, a new eligibility contract, planner budget changes, scoring or mastery changes, provider or model changes and production flag changes each need an owner decision (Gate B, see `DECISIONS.md`). Write a proposal; do not build it until the lead records approval.
+12. **Commits.** Conventional Commits, enforced by commitlint: `type(scope): subject`, lower-case subject, header under 100 characters. One commit per work item where possible. No AI model name or identifier in commits, code or docs. End every commit body with a trailer naming your lane: `Lane: codex`, `Lane: devin` or `Lane: antigravity`.
+
+## One integration branch
+
+All three agents commit to `integration/platform-redteam-2026-12-13`. The lead creates it in Wave 0 from the base recorded in `lead-status.md` (main after PR #598 merges, or the head of `claude/busy-goldberg-upcblj` if it has not). There are no per-agent branches on the remote.
+
+- Start: `git fetch origin integration/platform-redteam-2026-12-13` then `git switch -c integration/platform-redteam-2026-12-13 --track origin/integration/platform-redteam-2026-12-13`.
+- Push small and often: `git push origin integration/platform-redteam-2026-12-13`. Never `--force`, never `--force-with-lease`, never rewrite or squash commits that are already on the remote, yours or anyone's.
+- If a push is rejected because another agent pushed first: `git pull --rebase origin integration/platform-redteam-2026-12-13`, re-run your verification, push again. If the rebase conflicts in a file outside your lane, abort it and report under "Requests for the lead"; do not resolve another lane's file.
+- Never revert, amend or "fix up" another agent's or the lead's commit, even if it breaks your tests. Report it.
+- Pull before each work item. The lead pushes its own items to this branch too.
+- Work only on the wave the lead has opened. `lead-status.md` on the integration branch says which wave is open and which items are cancelled or reassigned. If it is unclear, stop and ask the person who started you.
+
+## Environment setup (repo root)
+
+```bash
+corepack enable
+pnpm install --frozen-lockfile
+pnpm turbo build --filter="./packages/*"
+```
+
+`apps/mobile` sits outside the pnpm workspace: `cd apps/mobile && npm ci`. `docs/ci/run-ci-locally.md` lists the local equivalent of each CI job. Record the baseline result of every command in your handoff's verification list on the untouched base before you change anything. A failure that also happens on the base is not yours to fix; prove it and list it.
+
+## Tests you must add
+
+Every item you close needs a hermetic test that fails on the base and passes with your commits. State in your report how you confirmed it fails on the base. A staging spec or Maestro flow change alone is not proof, because nobody can run it before merge; pair it with a unit or simulation test (for example `apps/mobile/src/__tests__/lesson-walk-sim.test.ts`).
+
+## Your report (one per wave)
+
+Commit `docs/agent-handoff/platform-redteam-2026-12-13/report-<agent>-wave<N>.md` on the integration branch and push. Sections:
+
+1. The SHA you started from and the SHA of your last commit on the integration branch.
+2. Per work item: status (closed, partial, not done), what changed (one line per file), the test that proves it, what you could not verify.
+3. Commands run, with exact pass and fail counts, baseline and final.
+4. Requests for the lead (cross-lane edits, decisions, anything needing staging).
+5. Predicted behaviour: for each item that affects CI, staging or Mobile E2E, what the next run should show, and what would show instead if your diagnosis is wrong.
+6. New gaps you found and did not fix.
+
+Then stop. Tell the person who started you the SHA of your last commit. Do not open a pull request, do not offer one, and do not start any workflow.

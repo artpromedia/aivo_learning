@@ -1,0 +1,62 @@
+# Owner decisions
+
+The lead records each answer here with its date. Agents treat an open decision as a stop: build the parts that do not depend on it and say what waits.
+
+| ID | Decision | Status | Blocks |
+| --- | --- | --- | --- |
+| D0 | Production release before the hosted-vendor window closes | Open, urgent (before 2026-12-16) | Wave 0 |
+| D1 | Visual system | Direction given 2026-12-12; variants chosen at Gate A | Codex Wave 2 onward |
+| D2 | Serving model and data agreement for 2027 | Open | Devin DV2-6, production AI |
+| D3 | AAC symbol licence | Open, needs legal review | Pre-symbolic and AAC work |
+| D4 | Crisis resources by locale and clinical sign-off | Open | Devin DV2-5 |
+| D5 | Mobile E2E fixture isolation for PR runs | Open | Lead Wave 1 |
+| D6 | Phone lesson layout deviates from V2 | Open, decided at Gate A | Codex CX1-2, Antigravity AG3-2 |
+| D7 | V2 backend extensions (Gate B) | Open, after Devin's DV2-7 proposal | Devin Wave 3, V2 rollout |
+| D8 | Branch and pull-request clean-up policy | Open | Lead Wave 2 |
+| D9 | Web-only production promotions while mobile evidence is red | Open | Lead Wave 0 and 1 |
+
+## D0 · Release before 2026-12-16
+
+On `main`, `infra/helm/aivo-service/values-production-ai-svc.yaml` sets `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-16"`. After that date production ai-svc stops using the hosted model and lessons fall back to authored templates. `claude/busy-goldberg-upcblj` (PR #598) moves the date to 2026-12-27 and carries the production host-routing fixes from #596 and #597. The lead needs the owner's approval to merge PR #598 and run Deploy — Production before 2026-12-16. The 11-day extension only buys time for D2.
+
+## D1 · Visual system
+
+**Direction given (2026-12-12):** keep Aivo's colours (violet) and make the platform as clean as the reference in `reference/clean-direction/`: neutral canvas, white cards, one accent used sparingly, one restrained type system, generous space. This supersedes the forest-green palette of the Gate 1 proposal (`design/proposal.md`) unless the owner says otherwise.
+
+**Still to choose at Gate A, from Codex's samples:**
+
+- Learner type: V2's Fredoka headings and Nunito body, or one neutral sans across the platform.
+- Adult primary buttons: ink (`#28233F`) with violet kept for brand moments, or violet.
+- Whether to license the reference template. Without a licence, agents use it as reference only and copy none of its assets, copy or layouts.
+
+## D2 · Serving model for 2027
+
+Production lesson generation runs on a hosted test bridge with a dated window, no owned or fine-tuned model, and no sealed evaluation scorecard (`evidence/special-ed.md`, SE-02, SE-04). Options: a contracted hosted vendor under a signed data-processing agreement and parental consent covering learner data; a self-hosted model; or authored templates only. Needs the owner and legal counsel. Devin's evaluation harness (DV2-6) measures whichever is chosen.
+
+## D3 · AAC symbol licence
+
+Learners who communicate with symbols get no symbols today (SE-07). Candidate sets: Mulberry Symbols (published under CC BY-SA, which allows commercial use with attribution and share-alike), ARASAAC (CC BY-NC-SA, non-commercial, so legal review is needed before use in a paid product), or a commercial licence such as SymbolStix or PCS. Licence terms must be confirmed by counsel before any symbol ships.
+
+## D4 · Crisis resources
+
+`CRISIS_RESOURCES` is an empty list (SE-15), so a learner who discloses distress gets no locale-appropriate help line. The owner provides an approved list per supported locale (ten in the web catalogue), names the clinician who signs it off, and sets a review date. Devin wires it in DV2-5; no agent invents numbers.
+
+## D5 · Mobile E2E fixture isolation
+
+Three Mobile E2E runs (#1632 PR #598, #1633 integration branch, #1634 scheduled `main`) ran at once and contended for the same fixture leases. Options: set `MOBILE_E2E_FIXTURE_FAMILIES=split` so PR lanes use their own fixture family (more staging capacity), or serialise PR lanes behind the exact-release lane (longer queues). Recommendation: split for PR lanes, and one concurrency group for exact-release and scheduled runs.
+
+## D6 · Phone lesson layout
+
+On a 390 × 844 phone, V2's lesson puts the activity below the fold. Fixing it means collapsing the six-beat path on phones, which changes an approved design. Codex samples the fix (CX1-2 item 2); the owner approves or rejects it at Gate A.
+
+## D7 · V2 backend extensions (Gate B)
+
+V2 needs server changes before it can be switched on for any learner: an eligibility decision, 18 new template IDs, a cap of two selection-type slots per lesson (32 of 44 stored plans exceed it), the "Spark" band and "Muse" scoring. Devin writes the proposal in DV2-7; the owner approves it before Devin's Wave 3.
+
+## D8 · Branch and pull-request clean-up
+
+The repository has 847 remote branches and 42 open pull requests, the oldest from July. Proposal from the lead in Wave 2: close pull requests with no activity for 60 days after a comment that names the replacement, delete branches whose pull requests merged, and keep one integration branch per handoff. Closing pull requests is visible to everyone, so it waits for the owner's yes.
+
+## D9 · Web-only promotions while mobile evidence is red
+
+Deploy — Production #125 passed `verify-mobile-evidence` through an emergency waiver (`require_mobile=false`, "Web/backend-only promotion approved by @artpromedia; no store release in this candidate"). Decide whether that waiver stays allowed for web and backend releases until Mobile E2E is green, and for how long. No store release ships under the waiver.
