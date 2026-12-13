@@ -51,12 +51,15 @@ const calls = (existsSync(countFile) ? Number(readFileSync(countFile, "utf8")) :
 writeFileSync(countFile, String(calls));
 const green = '<?xml version="1.0"?><testsuite tests="1" failures="0"><testcase name="' + stem + '"/></testsuite>';
 appendFileSync(process.argv[1].replace(/fake-maestro\\.mjs$/, "order.log"), stem + "\\n");
-const writeDebugLog = (text) => {
+const writeDebugLog = (text, hierarchy = null) => {
   const root = process.env.MAESTRO_TEST_DEBUG_ROOT;
   if (!root) return;
-  const dir = join(root, new Date().toISOString().replace(/[:.]/g, "-") + "-" + calls);
+  const dir = join(root, new Date().toISOString().replace(/[:.]/g, "-") + "-" + stem + "-" + calls);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "maestro.log"), text);
+  if (hierarchy) {
+    writeFileSync(join(dir, "screen-hierarchy-01.json"), JSON.stringify(hierarchy));
+  }
 };
 if (stem === "acceptance-probe") {
   if (!existsSync(flow) || basename(join(flow, "..")) !== "acceptance") process.exit(1);
@@ -71,7 +74,11 @@ if (stem === "envprobe") {
   writeFileSync(out, green); process.exit(0);
 }
 const red = '<?xml version="1.0"?><testsuite tests="1" failures="1"><testcase name="' + stem + '"><failure message="Assertion is false: Calm Space is visible"/></testcase></testsuite>';
-if (stem === "pass" || stem === "pass2" || stem.startsWith("writer")) { writeFileSync(out, green); process.exit(0); }
+if (stem === "pass" || stem === "pass2" || stem.startsWith("writer")) {
+  writeDebugLog("Running flow " + stem + "\\nonCommandFinished: pass");
+  writeFileSync(out, green);
+  process.exit(0);
+}
 if (stem === "product-fail") { writeDebugLog("ConnectException: Failed to connect to /127.0.0.1:56118\\nConnection refused"); writeFileSync(out, red); process.exit(1); }
 if (stem === "launch-flaky") {
   if (calls >= 2) { writeFileSync(out, green); process.exit(0); }
@@ -81,6 +88,20 @@ if (stem === "launch-flaky") {
 }
 if (stem === "infra-flaky") { if (calls >= 2) { writeFileSync(out, green); process.exit(0); } console.error("MaestroDriverStartupException: device offline"); process.exit(1); }
 if (stem === "infra-dead") { console.error("adb: no devices"); process.exit(1); }
+if (stem === "no-verdict-fail") {
+  writeDebugLog("Running flow no-verdict-fail attempt " + calls + "\\nInputting text 1234\\nERROR: driver exited without writing junit on attempt " + calls);
+  process.exit(1);
+}
+if (stem === "stuck-walk") {
+  writeDebugLog(
+    "Running flow stuck-walk\\nInputting text 9876\\nonCommandStart: tapOn studio-send\\nwaiting on lesson-root-step",
+    {
+      attributes: { "resource-id": "lesson-root-step", text: "Draw a square with 100 small boxes" },
+      children: [{ attributes: { "resource-id": "ink-pad", accessibilityText: "Scratch pad" }, children: [] }],
+    },
+  );
+  setTimeout(() => process.exit(0), 120000);
+}
 if (stem === "hang") { setTimeout(() => process.exit(0), 120000); }
 `,
   );
@@ -92,7 +113,7 @@ function setup() {
   const dir = mkdtempSync(join(tmpdir(), "runner-"));
   const flowsDir = join(dir, "flows");
   mkdirSync(flowsDir);
-  for (const f of ["pass", "product-fail", "launch-flaky", "infra-flaky", "infra-dead", "hang", "pass2", "writer1", "writer2", "envprobe"]) {
+  for (const f of ["pass", "product-fail", "launch-flaky", "infra-flaky", "infra-dead", "no-verdict-fail", "stuck-walk", "hang", "pass2", "writer1", "writer2", "envprobe"]) {
     writeFileSync(join(flowsDir, `${f}.yaml`), "appId: com.aivo.mobile\n---\n- launchApp\n");
   }
   return {
@@ -118,6 +139,7 @@ function baseOpts(s: ReturnType<typeof setup>) {
     maestroBin: process.execPath, // node
     perFlowTimeoutSeconds: 5,
     log: silent,
+    captureCrashLog: () => null,
   };
 }
 
@@ -587,3 +609,99 @@ test("Maestro never receives the fixture-control credentials the gate needs", as
   assert.equal(seen.stagingPw, null);
   assert.equal(seen.parentEmail, "parent@example.com", "flow inputs still reach Maestro");
 });
+
+test("AG1-3 classifyAttempt: timed-out walk with step hierarchies is product-failure; no hierarchy or adb loss stays infrastructure", () => {
+  const red = '<testsuite><testcase name="x"><failure message="Assertion is false"/></testcase></testsuite>';
+  const contam = '<testsuite><testcase name="x"><failure message="normalize-auth-state failed"/></testcase></testsuite>';
+  const green = '<testsuite><testcase name="x"/></testsuite>';
+  assert.equal(classifyAttempt({ exitCode: 0, timedOut: false, junitText: green, logText: "", hasStepHierarchy: true }), "passed");
+  assert.equal(classifyAttempt({ exitCode: 1, timedOut: false, junitText: red, logText: "", hasStepHierarchy: true }), "product-failure");
+  assert.equal(classifyAttempt({ exitCode: 1, timedOut: false, junitText: contam, logText: "", hasStepHierarchy: true }), "state-contamination");
+  // Stuck walk: timed out with no JUnit, but produced step hierarchies → reached the app and got stuck.
+  assert.equal(
+    classifyAttempt({ exitCode: null, timedOut: true, junitText: null, logText: "", hasStepHierarchy: true }),
+    "product-failure",
+  );
+  // Genuine infrastructure: timed out with NO step hierarchies (app never reached).
+  assert.equal(
+    classifyAttempt({ exitCode: null, timedOut: true, junitText: null, logText: "", hasStepHierarchy: false }),
+    "infrastructure",
+  );
+  // Genuine infrastructure: adb lost mid-run even after earlier hierarchies existed.
+  assert.equal(
+    classifyAttempt({ exitCode: null, timedOut: true, junitText: null, logText: "adb: no devices", hasStepHierarchy: true }),
+    "infrastructure",
+  );
+});
+
+test("AG1-3 stuck walk with step hierarchies fails FINAL on attempt 1 (no retry) with lastRoot, maestroLogTail, hierarchyDigest and adbCrashLog", async () => {
+  const s = setup();
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["stuck-walk.yaml", "pass.yaml"],
+      perFlowTimeoutSeconds: 2,
+      maestroDebugRoot: s.debugRoot,
+      env: { ...process.env, MAESTRO_TEST_DEBUG_ROOT: s.debugRoot },
+      captureCrashLog: () => "FATAL EXCEPTION: main\njava.lang.IllegalStateException: synthetic crash",
+    }),
+  );
+
+  assert.equal(r.ok, false);
+  assert.equal(r.failed, 1);
+  assert.equal(r.passed, 1, "subsequent flow still runs after a stuck walk fails final");
+  assert.equal(readFileSync(join(s.dir, "calls-stuck-walk.count"), "utf8"), "1", "stuck walk must NEVER be retried");
+
+  const journal = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const attempt = journal.find((e) => e.kind === "attempt" && e.flow === "stuck-walk.yaml");
+  const final = journal.find((e) => e.kind === "flow-final" && e.flow === "stuck-walk.yaml");
+  assert.equal(attempt.classification, "product-failure");
+  assert.equal(attempt.lastRoot, "lesson-root-step");
+  assert.equal(final.classification, "product-failure");
+  assert.equal(final.attempts, 1);
+  assert.equal(final.failureMessage, "product-failure: stuck at lesson-root-step");
+  assert.equal(final.lastRoot, "lesson-root-step");
+  assert.match(String(final.hierarchyDigest ?? ""), /lesson-root-step/);
+  assert.match(String(final.debugDir ?? ""), /stuck-walk-1/);
+  assert.match(String(final.maestroLogTail ?? ""), /waiting on lesson-root-step/);
+  assert.doesNotMatch(String(final.maestroLogTail ?? ""), /Inputting text/, "PIN/input trace lines must never land in journal");
+  assert.match(String(final.adbCrashLog ?? ""), /FATAL EXCEPTION: main/);
+
+  const junit = readFileSync(s.mergedJunitPath, "utf8");
+  assert.match(junit, /product-failure: stuck at lesson-root-step/);
+});
+
+test("AG1-3 failing attempt journal records THAT attempt's own maestro.log tail and crash log even when a later flow passes", async () => {
+  const s = setup();
+  let crashCall = 0;
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["no-verdict-fail.yaml", "pass.yaml"],
+      perFlowTimeoutSeconds: 5,
+      maestroDebugRoot: s.debugRoot,
+      env: { ...process.env, MAESTRO_TEST_DEBUG_ROOT: s.debugRoot },
+      captureCrashLog: () => `crash-snapshot-${++crashCall}`,
+    }),
+  );
+
+  assert.equal(r.ok, false);
+  assert.equal(r.failed, 1);
+  assert.equal(r.passed, 1);
+  assert.equal(readFileSync(join(s.dir, "calls-no-verdict-fail.count"), "utf8"), "2", "no-verdict infra still retries once");
+
+  const journal = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const failAttempts = journal.filter((e) => e.kind === "attempt" && e.flow === "no-verdict-fail.yaml");
+  assert.equal(failAttempts.length, 2);
+  assert.match(String(failAttempts[0].debugDir ?? ""), /no-verdict-fail-1/);
+  assert.match(String(failAttempts[0].maestroLogTail ?? ""), /driver exited without writing junit on attempt 1/);
+  assert.doesNotMatch(String(failAttempts[0].maestroLogTail ?? ""), /Inputting text/);
+  assert.equal(failAttempts[0].adbCrashLog, "crash-snapshot-1");
+
+  assert.match(String(failAttempts[1].debugDir ?? ""), /no-verdict-fail-2/);
+  assert.match(String(failAttempts[1].maestroLogTail ?? ""), /driver exited without writing junit on attempt 2/);
+  assert.equal(failAttempts[1].adbCrashLog, "crash-snapshot-2");
+
+  const final = journal.find((e) => e.kind === "flow-final" && e.flow === "no-verdict-fail.yaml");
+  assert.match(String(final.maestroLogTail ?? ""), /driver exited without writing junit on attempt 2/);
+  assert.equal(final.adbCrashLog, "crash-snapshot-2");
+});
+
