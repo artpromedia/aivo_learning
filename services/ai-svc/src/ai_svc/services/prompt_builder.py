@@ -425,7 +425,7 @@ def build_tutor_system_prompt(
         HOMEWORK_GENERAL_PERSONA if tutor_sku == HOMEWORK_GENERAL_SKU else {}
     )
     adaptation = tutor_adaptation(
-        brain_context.get("access_plan"), brain_context.get("support_context")
+        functioning_level, brain_context.get("access_plan"), brain_context.get("support_context")
     )
 
     # An explicit (valid) locale (UI override) wins; otherwise honour the
@@ -1307,7 +1307,7 @@ def build_content_generation_prompt(
     )
 
     adaptation = tutor_adaptation(
-        brain_context.get("access_plan"), brain_context.get("support_context")
+        functioning_level, brain_context.get("access_plan"), brain_context.get("support_context")
     )
     normalized_locale = _normalize_locale(locale)
     language_name = LANGUAGE_NAMES.get(normalized_locale, LANGUAGE_NAMES[DEFAULT_LOCALE])

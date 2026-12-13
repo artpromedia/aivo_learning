@@ -1238,3 +1238,102 @@ test("DV1-6: a content-review-revoked source is never copied by pinned-alpha", {
     generationFailure = false;
   }
 });
+
+test("DV1-6: pinned-alpha does not copy a source with an old prompt version", { skip: SKIP, timeout: 120_000 }, async (t) => {
+  await useGeneratedLessons(t);
+  const fam = await e2eFamily();
+  const { mobileStagePrepareBody } = await import("../../../scripts/e2e/lesson-servability.mjs");
+  const mobileBody = mobileStagePrepareBody({ learnerId: fam.learnerId, tutorSlug: "nova" });
+  const depth = await replicaA.inject({
+    method: "POST",
+    url: "/api/__test__/lesson-reserve-depth",
+    headers: { "x-fixture-auth": FIXTURE_AUTH_TOKEN },
+    payload: mobileBody,
+  });
+  assert.equal(depth.statusCode, 200, depth.body.slice(0, 400));
+  const objectiveId = depth.json().objectiveId as string;
+  const matchingPrefix = `${objectiveId.slice(0, objectiveId.lastIndexOf("."))}.`;
+  const first = await pinAlphaRoute(fam, { copies: 1, expectObjectivePrefix: matchingPrefix });
+  assert.equal(first.statusCode, 200, JSON.stringify(first.body));
+  const [source] = await reserveItems(fam);
+  assert.ok(source);
+
+  await db.update(dbm.lessonReserveItems)
+    .set({ promptVersion: `${source.promptVersion}-old` })
+    .where(orm.eq(dbm.lessonReserveItems.id, source.id));
+
+  generationFailure = true;
+  try {
+    const refused = await pinAlphaRoute(fam, { copies: 2, expectObjectivePrefix: matchingPrefix });
+    assert.equal(refused.statusCode, 409, JSON.stringify(refused.body));
+    assert.equal(refused.body.error, "reserve_refused");
+    assert.equal(refused.body.reused, false);
+    assert.equal(refused.body.claimable, 0);
+    const rows = await reserveItems(fam);
+    assert.equal(rows.length, 1, "the old-version source is not copied");
+    assert.equal(rows[0]!.id, source.id);
+    assert.equal(rows[0]!.generationId, source.generationId);
+    assert.equal(rows[0]!.promptVersion, `${source.promptVersion}-old`);
+  } finally {
+    generationFailure = false;
+  }
+});
+
+test("DV1-6: pinned-alpha re-reviews and copies a same-version source across profile revisions", { skip: SKIP, timeout: 120_000 }, async (t) => {
+  await useGeneratedLessons(t);
+  const fam = await e2eFamily();
+  const { mobileStagePrepareBody } = await import("../../../scripts/e2e/lesson-servability.mjs");
+  const mobileBody = mobileStagePrepareBody({ learnerId: fam.learnerId, tutorSlug: "nova" });
+  const depth = await replicaA.inject({
+    method: "POST",
+    url: "/api/__test__/lesson-reserve-depth",
+    headers: { "x-fixture-auth": FIXTURE_AUTH_TOKEN },
+    payload: mobileBody,
+  });
+  assert.equal(depth.statusCode, 200, depth.body.slice(0, 400));
+  const objectiveId = depth.json().objectiveId as string;
+  const matchingPrefix = `${objectiveId.slice(0, objectiveId.lastIndexOf("."))}.`;
+  const first = await pinAlphaRoute(fam, { copies: 1, expectObjectivePrefix: matchingPrefix });
+  assert.equal(first.statusCode, 200, JSON.stringify(first.body));
+  const [source] = await reserveItems(fam);
+  assert.ok(source);
+  const review = source.qualityGateResult.reserveGateReview as { lessonDigest: string };
+  assert.ok(review.lessonDigest);
+  await db.delete(dbm.redteamReviewVerdicts).where(orm.and(
+    orm.eq(dbm.redteamReviewVerdicts.tenantId, fam.tenantId),
+    orm.eq(dbm.redteamReviewVerdicts.lessonDigest, review.lessonDigest),
+  ));
+  const reviewsBeforeCopy = reviewerCalls;
+  await db.update(dbm.lessonReserveItems)
+    .set({ profileRevision: `${source.profileRevision}-older` })
+    .where(orm.eq(dbm.lessonReserveItems.id, source.id));
+
+  generationFailure = true;
+  reviewerMode = "pass";
+  reviewerDelayMs = 0;
+  try {
+    const copied = await pinAlphaRoute(fam, { copies: 1, expectObjectivePrefix: matchingPrefix });
+    assert.equal(copied.statusCode, 200, JSON.stringify(copied.body));
+    assert.equal(copied.body.status, "reserve_pinned");
+    assert.equal(copied.body.reused, true);
+    assert.equal(copied.body.stocked, 1);
+    assert.equal(copied.body.claimable, 1);
+    assert.ok(reviewerCalls > reviewsBeforeCopy, "the copied content is reviewed again");
+    const rows = await reserveItems(fam);
+    assert.equal(rows.length, 2);
+    const copy = rows.find((row: any) => row.id !== source.id);
+    assert.ok(copy);
+    assert.equal(copy.generationId, source.generationId);
+    assert.equal(copy.profileRevision, source.profileRevision);
+    assert.equal(copy.promptVersion, source.promptVersion);
+    assert.equal(copy.modelPolicyVersion, source.modelPolicyVersion);
+    assert.equal(copy.safetyPolicyVersion, source.safetyPolicyVersion);
+    assert.equal(copy.rubricVersion, source.rubricVersion);
+    assert.equal(copy.groundingKey, source.groundingKey);
+    assert.equal(copy.metering.source, "pinned_copy");
+  } finally {
+    generationFailure = false;
+    reviewerMode = "pass";
+    reviewerDelayMs = 0;
+  }
+});
