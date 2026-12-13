@@ -5,15 +5,16 @@ The lead records each answer here with its date. Agents treat an open decision a
 | ID | Decision | Status | Blocks |
 | --- | --- | --- | --- |
 | D0 | Production release before the hosted-vendor window closes | Decided 2026-12-13 (see D0) | Wave 0 |
-| D1 | Visual system | Direction given 2026-12-12; variants chosen at Gate A | Codex Wave 2 onward |
+| D1 | Visual system | Decided 2026-12-13 at Gate A (see D1) | Codex Wave 2 onward |
 | D2 | Serving model and data agreement for 2027 | Open | Devin DV2-6, production AI |
 | D3 | AAC symbol licence | Open, needs legal review | Pre-symbolic and AAC work |
 | D4 | Crisis resources by locale and clinical sign-off | Open | Devin DV2-5 |
 | D5 | Mobile E2E fixture isolation for PR runs | Decided 2026-12-13: split | Lead Wave 1 |
-| D6 | Phone lesson layout deviates from V2 | Open, decided at Gate A | Codex CX1-2, Antigravity AG3-2 |
+| D6 | Phone lesson layout deviates from V2 | Decided 2026-12-13 at Gate A (see D6) | Codex CX1-2, Antigravity AG3-2 |
 | D7 | V2 backend extensions (Gate B) | Open, after Devin's DV2-7 proposal | Devin Wave 3, V2 rollout |
 | D8 | Branch and pull-request clean-up policy | Open | Lead Wave 2 |
 | D9 | Web-only production promotions while mobile evidence is red | Decided 2026-12-13 (see D9) | Lead Wave 0 and 1 |
+| D10 | Cloud Coach character | Decided 2026-12-13 (see D10) | Codex CX2-4 |
 
 ## D0 · Release before 2026-12-16
 
@@ -33,6 +34,14 @@ On `main`, `infra/helm/aivo-service/values-production-ai-svc.yaml` sets `AIVO_HO
 - Learner type: V2's Fredoka headings and Nunito body, or one neutral sans across the platform. Fredoka and Nunito cover Latin only, so Arabic and other scripts need a paired family either way.
 - Adult primary buttons: ink (`#28233F`) with violet kept for brand moments, or violet.
 - Whether to license the reference template. Without a licence, agents use it as reference only and copy none of its assets, copy or layouts.
+
+**Owner's answer (2026-12-13, Gate A).** The owner approved Gate A, including D1, in a message to the lead, confirming the approval Codex reported from 2026-12-12. The approved treatments are the ones in `report-codex-wave1.md` ("Owner decisions") and the samples in `design/samples/2026-12-clean/`:
+
+- Palette: cool white page, white cards, violet-tinted ink. Forest ink on cream is not the default.
+- Learner type: Inter by default. Fredoka and Nunito stay available as the rounded option for younger readers, and the reading and low-stimulation settings work on their own. Arabic and other non-Latin scripts still need a paired family (CX2-1).
+- Adult primary action: ink (`#28233F`). Violet is kept for brand moments and at most one other place per screen, the most important task or the selected item.
+- Colours: learner Start `#6331C8`, the mark `#7C3AED`, adult actions `#28233F`, focus `#1649AD`.
+- Template: not licensed. The original Aivo treatment is used, and no template assets, layouts, testimonials or logos are imported.
 
 ## D2 · Serving model for 2027
 
@@ -56,6 +65,8 @@ Three Mobile E2E runs (#1632 PR #598, #1633 integration branch, #1634 scheduled 
 
 On a 390 × 844 phone, V2's lesson puts the activity below the fold. Fixing it means collapsing the six-beat path on phones, which changes an approved design. Codex samples the fix (CX1-2 item 2); the owner approves or rejects it at Gate A.
 
+**Owner's answer (2026-12-13, Gate A).** Approved: on phones the lesson shows the current step and collapses the path behind an expandable control, and all six steps remain available. Tablets show all six steps. In Codex's samples the collapsed path gains 32 px in English and 37 px in Arabic.
+
 ## D7 · V2 backend extensions (Gate B)
 
 V2 needs server changes before it can be switched on for any learner: an eligibility decision, 18 new template IDs, a cap of two selection-type slots per lesson (32 of 44 stored plans exceed it), the "Spark" band and "Muse" scoring. Devin writes the proposal in DV2-7; the owner approves it before Devin's Wave 3.
@@ -69,3 +80,9 @@ The repository has 847 remote branches and 42 open pull requests, the oldest fro
 Deploy — Production #125 passed `verify-mobile-evidence` through an emergency waiver (`require_mobile=false`, "Web/backend-only promotion approved by @artpromedia; no store release in this candidate"). Decide whether that waiver stays allowed for web and backend releases until Mobile E2E is green, and for how long. No store release ships under the waiver.
 
 **Owner's answer (2026-12-13).** Allowed for web and backend-only promotions until the first green exact-release Mobile E2E run, and never after 2027-01-10. No store release ships under it. Each run that uses it records this decision in `mobile_waiver_reason`.
+
+## D10 · Cloud Coach character
+
+Codex redrew Aivo's Cloud Coach as vector artwork (CX1-2 item 14, which the owner assigned to Codex directly): nine poses, the icon, the teen and low-stimulation treatments, and a mirrored lesson example. The artwork is in `design/samples/2026-12-clean/cloud-coach/` at `61013169`, and the reviewed sheet at `0831ddc6`. The design notes record that the drawing was machine-assisted, with no human illustrator, and ask for counsel to review protection of the character (a human illustration pass, a trademark filing) before launch.
+
+**Owner's answer (2026-12-13).** The owner approved the character sheet and confirmed that Aivo owns the Cloud Coach character and has the right to use it across the platform. Codex may put it into the product (CX2-4) and coordinates the mobile side with Antigravity. The counsel review the design notes ask for is not settled by this answer. It is recorded as open and does not block CX2-4 on the integration branch.
