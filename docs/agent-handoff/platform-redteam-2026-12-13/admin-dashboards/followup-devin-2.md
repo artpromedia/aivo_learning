@@ -2,7 +2,7 @@
 
 Hand this whole file to Devin. Corrected the same day after the lead's review of the sponsor privacy fix: an earlier version of this file called that fix "what was asked for". It is not accepted as closing the item.
 
-**Lead note, added 2026-12-13 when Gate B was recorded.** `lead-status.md` now records the approval and opens Phase B, so the wait under "When to start" is over. Read "D14", "Phase B is open" there first. It differs from this file in three places, and it holds where they differ: the sponsor fix at `810524821` is not accepted as closing the leak, so the privacy rule is rebuilt before any new sponsor field (finding 7); the learner names leave the rebuilt homes behind the flag, not today's builders in place (item 5 below); and no index is approved.
+**Lead note, added 2026-12-13 when Gate B was recorded.** `lead-status.md` now records the approval and opens Phase B, so the wait under "When to start" is over. Read "D14", "Phase B is open" there first. It differs from this file in two places, and it holds where they differ: the learner names leave the rebuilt homes behind the flag, and today's builders keep the view model they give with the flag off (item 5 below edits them in place); and no index is approved under Option 1. It also fixes the order inside Option 1: the rebuilt privacy rule (item 4) is accepted by the lead before any new sponsor field of 1.4 is added.
 
 ---
 
