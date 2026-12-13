@@ -6,7 +6,16 @@ Last updated: 2026-12-13 by the lead.
 
 ## Open wave
 
-**Wave 1 is open** for Codex, Devin and Antigravity, as written in your handoff files. Gate A and Gate B are closed: no visual-system change in product code (rule 10) and no backend extension (rule 11) until this file records the owner's approval.
+**Wave 2 is open** (2026-12-13) for Codex, Devin and Antigravity, as written in your handoff files. **Gate A is open:** the owner approved the visual system (D1), the phone lesson layout (D6) and the Cloud Coach character (D10), so Wave 2 visual work may change product code within the approved treatments in `DECISIONS.md`. **Gate B is still closed:** no backend extension (rule 11) until this file records D7.
+
+Wave 1 items that are still open come first, then Wave 2 in the order below. Wave 1 ships in its own pull request, as before.
+
+| Agent | Order |
+| --- | --- |
+| Codex | CX2-4 (Cloud Coach in the product; see "Notes for Wave 2 items"), CX2-1 to CX2-3, and the handwritten-math samples (HW-CX1) on the other branch |
+| Antigravity | The six web type errors (Wave 1, below), then the handwritten-math items (HW-AG1) and Wave 2 AG2-2, AG2-3, AG2-4 and the non-ink parts of AG2-6 and AG2-7 (AG2-1, AG2-5 and the ink parts moved to the handwritten-math handoff). Take the mobile side of CX2-4 when Codex hands it over |
+| Devin | The rest of DV1-6b (Wave 1), then the handwritten-math Phase 1 items (HW-DV1) as the owner set them, then Wave 2 DV2 items. DV2-7 stays a proposal until Gate B |
+| Lead | Integration and release, the handwritten-math lead items, then L2-1 to L2-5 |
 
 ## Base
 
@@ -87,6 +96,11 @@ Pushes here start no workflow: of 88 workflows, 21 have a `push` trigger and eve
   - Pass the phone and tablet geometry to the native lane: Antigravity may read `design/samples/2026-12-clean/` as reference now, including the Arabic landscape entry. Applying it in product code waits for Gate A.
   - D3 stays open pending symbol rights and review.
 
+## Notes for Wave 2 items
+
+- **CX2-4 (Codex): Cloud Coach in the product.** Authorized by the owner on 2026-12-13 (D10). Replace Aivo's Cloud Coach raster with the approved vector artwork from `design/samples/2026-12-clean/cloud-coach/`. Prefer replacing the asset behind the paths callers already use (`apps/web/public/assets/cloud-coach.png` and its web callers; `apps/mobile/assets/cloud-coach.png` on mobile), so code changes stay small. Codex owns the artwork, `packages/brand/**` and the web assets, and may make one-line asset changes in web callers outside Antigravity's input surfaces. Everything under `apps/mobile/**` is Antigravity's lane: Codex hands over the mobile-ready files and says which screens use them, and Antigravity wires them in. Say in both reports who changed which files, so nobody edits the same file at once. Keep the alt text and the reduced-motion and low-stimulation treatments from the sheet. Screenshots at 390, 834 and 1440 px for web, and a phone and a tablet for mobile, in your report.
+- **Antigravity: the web type errors come first.** They are a Wave 1 item (see "Antigravity: web type errors in two Wave 1 tests" below) and block the Wave 1 pull request.
+
 ## Owner decisions
 
 The full text is in `DECISIONS.md`. Dates are when the owner answered.
@@ -94,15 +108,16 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 | ID | Status |
 | --- | --- |
 | D0 Release before 2026-12-16 | Decided 2026-12-13: merge #598 after run 1633 via admin bypass, then staging certification, then Deploy — Production. #598 merged 2026-12-13 05:35 UTC (`547ff0b7`) |
-| D1 Visual system | Direction given 2026-12-12 (clean, Aivo violet). Codex reports owner approval of the variants on 2026-12-12; awaiting the owner's confirmation to the lead |
+| D1 Visual system | Decided 2026-12-13 at Gate A, confirmed by the owner to the lead: cool white page, white cards, violet-tinted ink; Inter by default with the rounded option kept; ink adult actions; no template licence. Details in `DECISIONS.md` |
 | D2 Serving model for 2027 | Open |
 | D3 AAC symbol licence | Open |
 | D4 Crisis resources | Open |
 | D5 Mobile E2E fixture isolation | Decided 2026-12-13: split PR lanes; one group for exact-release and scheduled |
-| D6 Phone lesson layout | Open, at Gate A. Codex reports owner approval on 2026-12-12; awaiting the owner's confirmation to the lead |
+| D6 Phone lesson layout | Decided 2026-12-13 at Gate A: phones show the current step with the path collapsed; all six steps stay available |
 | D7 V2 backend extensions (Gate B) | Open, after DV2-7 |
 | D8 Branch and PR clean-up | Open |
 | D9 Web-only promotions while mobile evidence is red | Decided 2026-12-13: allowed for web/backend only, until the first green exact-release run, never after 2027-01-10 |
+| D10 Cloud Coach character | Decided 2026-12-13: the owner approved the character sheet (`61013169`, reviewed at `0831ddc6`) and confirmed that Aivo owns the character and has the right to use it across the platform. Counsel's review of its protection, asked for in the design notes, stays open and does not block CX2-4 |
 | PR #600 (release hotfix) | Approved 2026-12-13: merge with all three commits, including the `lesson-shell/2.5.0` re-key. Merged as `b0172b18` |
 | LJ-D6 Reading handwriting (from `docs/redteam-learner-journeys-2026-11-28/README.md` section 5.1) | Decided 2026-12-13: approved as written. The learner turns in the ink **and** states the answer through the step's normal input (typed, number pad, choice, or spoken for learners who cannot write), and that learner-confirmed answer is what gets scored. The strokes are kept as evidence of working for adults and for process signals. Later, a qualified owned model proposes a reading for the learner to confirm. Children's handwriting is never sent to a hosted model |
 | Lanes for handwritten math (new workstream) | Set 2026-12-13. **Codex:** intelligent workspace design, recognition feedback and correction interface. **Antigravity:** web, tablet and mobile handwriting capture, stylus support and submission. **Devin:** handwriting recognition, mathematical reasoning analysis and mastery integration. **Claude Code (lead):** integration, privacy safeguards, evaluation and release verification. Handoffs written 2026-12-13 in `docs/agent-handoff/handwritten-math-2026-12-13/`; its `lead-status.md` says which phase is open for whom. AG1-4 (stop telling children the tutor reads their handwriting) stands |
@@ -154,3 +169,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-13: integrated Antigravity `3d3e709b` (local recognition uses `compareTypedMath`) and `0e93457a` (`correct: null` receipts are participation or unreadable, never independent), which closes follow-ups 3 and 6. Codex also pushed `61013169`, `0831ddc6` and `1aa79b4c` (Cloud Coach character sheet, CX1-2 item 14; design files and its report only). No migrations, no skips, no third-party dependencies; the lockfile change is the workspace link only. Checked locally: `pnpm install --frozen-lockfile` passes; scratch-pad 94 of 94 tests, typecheck clean, and the committed `dist/` matches a fresh build; web `surfaceScoring` and `TutorSurfaceRenderer.nullCorrect` 48 of 48. The mobile `surface-scoring` component test was not run here (the mobile app installs separately); CI runs it on the pull request.
 - 2026-12-13: Codex's report says the owner approved the Cloud Coach sheet and confirmed that Aivo owns the character and may use it. The lead has not recorded this as an owner decision, because it reached the lead only through an agent's report. Waiting for the owner to confirm it to the lead. CX2-4 stays closed until then.
 - 2026-12-13: the web typecheck finds six errors in two Antigravity Wave 1 test files (`fb56bd69`, `b34a11c9`). Returned to Antigravity with the details above. The lead's earlier integration ran those tests with vitest, which does not typecheck; for web test changes the lead now also runs the web typecheck.
+- 2026-12-13: the owner approved Gate A in a message to the lead, including D1, D6 and D10, and confirmed that Aivo owns the Cloud Coach character and has the right to use it across the platform. This confirms what Codex reported. Recorded in `DECISIONS.md` (D1, D6, new D10) and here. Wave 2 is open for all three agents, Gate A is open, and Codex is authorized to do CX2-4 with Antigravity taking the mobile side. Gate B stays closed.
