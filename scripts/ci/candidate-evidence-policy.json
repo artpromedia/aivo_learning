@@ -680,6 +680,7 @@
                 "tests/d07-d08-studio-prepare-gates.integration.test.ts": 2,
                 "tests/d1-project-capabilities-auth.test.ts": 4,
                 "tests/d10-plan-brain-state-seq-pin.test.ts": 2,
+                "tests/d11-exploration-evidence.test.ts": 1,
                 "tests/d2-summaries-month.test.ts": 4,
                 "tests/db-certification-gate.test.ts": 3,
                 "tests/discovery-release-learning-surfaces.integration.test.ts": 3,

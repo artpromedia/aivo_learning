@@ -1,5 +1,33 @@
 # Wave 2 · Design foundation and learner experience
 
+## Learner colour review · 13 December 2026
+
+Starting SHA `10554190ed4b0087bd7f29c7589a278406d07279`. Design evidence commit `7f69dd57939abf49390a36b7ec1bc3daad4c11e9`. A report-only commit follows. [Updated review, 16 pages](../../../design/samples/2026-12-clean/d12/Aivo-D12-Review.pdf).
+
+The approved Home sample renders a solid `#6331C8` Start action in both tablet orientations. The visible depth comes from a soft shadow. I compared the rendered original CSS with the learner samples. The three D12 samples already had solid fills. The differences were the tint of secondary controls, selected tabs, shadows and the portrait header.
+
+| File in design/samples/2026-12-clean | Change |
+| --- | --- |
+| d12/subjects.html | Neutral icon tiles and selected tab. All four destinations fit at 834 px. |
+| d12/homework.html | Neutral source controls and prompt backgrounds. The primary action uses the Home shadow. |
+| d12/handwriting.html | Neutral tools and choice labels. The header, panels and primary action match the same reference. |
+| d12/verify.py | Check rendered fills, gradients, shadows, visible destinations and keyboard focus order. |
+| d12/Aivo-D12-Review.pdf | Refreshed 32 browser captures and retained all 16 official page marks. Same page text, 3,067,783 bytes. |
+| CHECKLIST.md | Recorded measurements, contrast ratios and the reference treatment. |
+
+### Local verification
+
+- `python d12/verify.py --export <output>` passed all 12 combinations before the change, with 110 layouts, 1,660 controls and eight printouts. The new check failed on the original Subjects icon colours. With the changes, all 12 combinations passed with 116 layouts, 1,861 controls, eight printouts and zero page errors or external requests. Tested offline in Chromium at 390, 834, 1112 and 1440 px. Quiet mode removes decorative shadows.
+- The token package baseline passed 76 tests in nine files. No tokens changed. `node scripts/ci/check-no-large-weights.mjs` passed its self-test and found zero violations in the local sparse checkout. No allowlist change.
+
+### Requests for the lead
+
+The existing web Home has a gradient stripe in `apps/web/src/components/learner/home/MissionCard.tsx` and a gradient Play action in `apps/web/src/components/learner/LearnerHomeV2.tsx`. In the classic preference, the compiled background-colour rule from `apps/web/src/lib/theme/learner-shell-theme.ts` is invalid and Chromium leaves the shell transparent. Please assign those paths and their adjacent MissionCard, LearnerHomeV2 and LearnerAppShell theme tests for a colour-only correction. Remove the stripe, use the card shadow, use the solid learner accent for primary actions and apply the canvas token under both saved preferences.
+
+The owner has a separate local patch for review. Three focused web suites passed 42 tests on the base. Running the updated tests on the base gave 41 passes and three expected failures. The patch passed 44 tests and 16 offline browser combinations using the rendered components and compiled styles. The existing mission action in this fixture is 56 px tall. The patch leaves that sizing issue for the target-size pass. No signed-in, native or staging verification took place.
+
+This commit changes static evidence only. No change is expected in deployed screens, mobile journeys or the outstanding integration findings. Items 1, 2 and 10 remain on hold. A return of the previous tints or gradient backgrounds in the three samples should fail the local check.
+
 ## Delivery on 13 December 2026
 
 **Review the [32 screen captures](../../../design/samples/2026-12-clean/d12/Aivo-D12-Review.pdf)** or open [Subjects](../../../design/samples/2026-12-clean/d12/subjects.html), [Homework help](../../../design/samples/2026-12-clean/d12/homework.html) and [Handwriting practice](../../../design/samples/2026-12-clean/d12/handwriting.html) locally in the same folder. The [letters](../../../design/samples/2026-12-clean/d12/letters.pdf) and [counting](../../../design/samples/2026-12-clean/d12/numbers.pdf) sheets print separately. [D11 review](../../../design/samples/2026-12-clean/adaptive-explore/Aivo-Adaptive-Design.pdf) retains 24 pages and 84 captures.

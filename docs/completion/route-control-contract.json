@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 406,
+        "routes": 407,
         "apis": 309,
         "controls": 794
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 507,
+      "routes": 508,
       "apis": 339,
       "screens": 119,
       "controls": 1874
@@ -2551,6 +2551,12 @@
         {
           "route": "/design-system/learning-patterns",
           "file": "apps/web/src/app/design-system/learning-patterns/page.tsx",
+          "persona": "internal",
+          "controls": []
+        },
+        {
+          "route": "/design-system/render-matrix",
+          "file": "apps/web/src/app/design-system/render-matrix/page.tsx",
           "persona": "internal",
           "controls": []
         },

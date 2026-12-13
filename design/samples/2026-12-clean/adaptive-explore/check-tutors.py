@@ -19,6 +19,19 @@ with sync_playwright() as pl:
     image=base64.b64decode(ev("$('#logo').src.split(',')[1]"),validate=True)
     report['logo_blob']=hashlib.sha1(b'blob '+str(len(image)).encode()+b'\0'+image).hexdigest()
     assert report['logo_blob']=='1c1c13199ebf8c9240888e23f54384d86eda5a62'
+    # Assert against fixed subject names, including the two routes shared by a single internal key.
+    report["subject_labels"]=ev(r"""()=>{
+      const names = ['SEL','Speech','Math','Reading','Writing','Science','History','Geography','Coding','STEM','Music','Creative arts','PE','Languages','Life skills','Executive function'];
+      const list = (sel) => [...$(sel).options].map(o=>o.text);
+      for(const sel of ['#subject','#area']){
+        const actual=list(sel);
+        if(actual.length!==16 || names.some((n,i)=>n!==actual[i] || $(sel).options[i].value!==keys[i]))throw Error(sel+' expected subjects only: '+actual.join(', '));
+      }
+      if(document.title!=='Explore subjects · Aivo Learning')throw Error('Title must identify the subject explorer');
+      const examples=list('#example');
+      for(const n of ['SEL','Speech'])if(examples.filter(t=>t.startsWith(n+' · ')).length!==3)throw Error(n+' previews');
+      return names.length;
+    }""")
     report.update(ev("""()=>{
       const test=(b,what)=>{if(!b)throw Error(what)};
       const routes=new Set(keys.map(k=>tutors[k][2]));
@@ -29,6 +42,21 @@ with sync_playwright() as pl:
       });
       test(new Set(ids).size===64,'skills');
       const counts={};
+      const guideNames=new Set(Object.values(tutors).map(t=>t[0]));
+      const hasName=text=>text.replaceAll('Compass directions','').split(/[^A-Za-z]+/).some(word=>guideNames.has(word));
+      test(!hasName($('#settings').textContent),'review settings contain a persona name');
+      const audit=el=>{
+        const text=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+        while(text.nextNode()){
+          const node=text.currentNode;
+          if(!node.parentElement.closest('style,script')&&hasName(node.textContent))throw Error('persona text: '+node.textContent.slice(0,70));
+        }
+        for(const node of el.querySelectorAll('[aria-label],[title],[alt],[placeholder],[aria-description]')){
+          for(const attr of ['aria-label','title','alt','placeholder','aria-description']){
+            if(hasName(node.getAttribute(attr)||''))throw Error('persona in '+attr);
+          }
+        }
+      };
       for(const mode of Object.keys(modes)) {
         counts[mode]=0;
         for(const grade of grades)for(const id of ids){
@@ -37,12 +65,17 @@ with sync_playwright() as pl:
           test(render(id)&&active===id&&p.grade===grade&&p.kind===mode&&
              $('#challenge').value===id&&$('#subject').value===k&&
              view.el.dataset.route===tutors[k][2]&&audioFiles[view.prompt],id+' route');
+          const subject=tutors[k][1];
+          test($('#subject').getAttribute('aria-label')==='Subject · '+subject &&
+               $('.world').getAttribute('aria-label')===subject+' exploration' &&
+               view.el.getAttribute('aria-label')===subject,id+' accessible subject labels');
+          audit(view.el);
           const cause=mode==='pre_symbolic';
           test(view.phase===(cause?'hold':'explore')&&!$('.use-answer'),id+' phase');
           if(cause)test(root.querySelectorAll('.world button').length===1&&
             $('.cause-word').textContent===causeWords[k]&&!$('.hint,.answer-buttons,.question'),id+' hold');
           else{
-            test($('.coach h2').textContent===tutors[k].slice(0,2).join(' · ')&&
+            test($('.coach h2').textContent===subject&&
               $('.question h1').textContent===view.prompt&&$('.coach p').textContent,id+' prompt');
             if(p.brief)test(view.prompt===short[k][tasks[id].level],id+' short');
             if(p.point||p.unknown)test(root.querySelectorAll('.speakbar button').length===4,id+' communication');
@@ -132,6 +165,9 @@ with sync_playwright() as pl:
     }""")
     assert report['speech_samples']==15
     pg.set_viewport_size(dict(width=390,height=844))
+    pg.wait_for_function("$('#subject').options[15].text==='Planning'")
+    assert ev("""()=>keys.every((k,i)=>$('#subject').options[i].text===
+      (k==='executive'?'Planning':k==='creative'?'Art':tutors[k][1])&&$('#area').options[i].text===tutors[k][1])""")
     report['p0_initial_phone_controls']=ev("""()=>{
       let n=0;
       for(const key of ['sel','speech'])for(let i=0;i<4;i++){

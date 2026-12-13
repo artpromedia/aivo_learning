@@ -182,6 +182,21 @@ jobs:
           node --test scripts/ci/__tests__/mobile-e2e-known-failures.test.mjs
           node scripts/ci/mobile-e2e-known-failures.mjs validate --structure-only
 
+      # Render matrix for owner direction D13 (lead item L2-6): every generated
+      # activity, in every grade register, for every key learner presentation
+      # (scripts/ci/render-matrix/matrix.json). Here the matrix must agree
+      # with the design tokens and the generated-activity contract, keep the
+      # 64 px floor of D11 and every required presentation, and the open-cells
+      # ledger must be well formed. The cells themselves are measured in a
+      # browser by the render-matrix lane of the E2E workflow, where a failure
+      # outside the ledger, an unmeasured cell or an entry past its expiry
+      # fails the lane. An expired entry is a warning here, so an unrelated
+      # pull request is not blocked twice. Pure Node, no browser.
+      - name: Render matrix definition and open cells (D13)
+        run: |
+          node --test scripts/ci/__tests__/render-matrix.test.mjs
+          node scripts/ci/render-matrix.mjs validate --structure-only
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per
@@ -278,6 +293,15 @@ jobs:
       # if an identifier is truncated and shown as somebody's name.
       - name: Design-system + identity gate
         run: pnpm ci:design-system
+
+      # CX2-1: the files already moved to the shared tokens must not take a
+      # raw hex colour again. The list of adopted files is in the script and
+      # only grows; a file is added when it moves to tokens, never removed to
+      # let a literal back in.
+      - name: Raw colours in files moved to tokens (CX2-1)
+        run: |
+          node --test packages/design-tokens/scripts/check-raw-colours.test.mjs
+          node packages/design-tokens/scripts/check-raw-colours.mjs
 
       - name: Subject-screen coverage gate
         run: pnpm subject:coverage

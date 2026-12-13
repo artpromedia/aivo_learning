@@ -54,4 +54,41 @@ Git & file-lane checks run:
 3. **Sponsor tenant types misclassified as `unknown` on Platform `system-health`:** `services/admin-svc/src/routes/platform.ts:628-634` buckets `B2B_NONPROFIT` and `B2B_FOUNDATION` into `tenantCounts.unknown`. Worth adding an explicit `sponsor` bucket or documenting alongside `customer-orgs` in Phase B.
 4. **Named learners in school/SPED home queue rows:** `apps/web/src/lib/admin-dashboard/school-builders.ts:340` and `sped-builders.ts:327` emit `learnerName` on home queue rows, which conflicts with `BRIEF.md` rule 9 ("No named learner on a home"). Flagged in §4 item 6 above.
 5. **Sponsor voucher list 200-row cap:** `listSponsorVouchers` (`services/billing-svc/src/lib/sponsor-vouchers.ts:210-259`) returns `LIMIT 200` rows without an unbounded state-count summary, so `Vouchers by state` would undercount sponsors with >200 vouchers without the additive `statusCounts` field in Gate B Option 1.
+
+---
+
+## 7. Sponsor Privacy Fix (`fix(billing)` — `810524821`)
+
+Shipped ahead of Phase B under `SHARED-BRIEF.md` rule 10 (live privacy bug fix, zero migrations, zero new dependencies).
+
+- **Commit SHA:** `810524821` (`fix(billing): enforce sponsor complementary suppression and unavailable states`)
+- **Files changed:**
+  - `services/billing-svc/src/lib/sponsor-vouchers.ts`
+  - `services/billing-svc/tests/j1-enterprise-sponsor-entitlements.test.ts`
+  - `services/billing-svc/tests/sponsor-privacy-suppression.test.ts` (new hermetic proof suite)
+  - `apps/web/src/components/admin/SponsorDashboard.tsx` (extended lane for this item only)
+- **Verification (exact counts):**
+  - **Baseline (`ae0afb647`):** `node --test --import tsx tests/j1-enterprise-sponsor-entitlements.test.ts` → **3 pass, 0 fail** (and 4 of the 5 new tests in `sponsor-privacy-suppression.test.ts` fail against base).
+  - **Final (`810524821`):** `node --test --import tsx tests/j1-enterprise-sponsor-entitlements.test.ts tests/sponsor-privacy-suppression.test.ts` → **8 pass, 0 fail**; `pnpm --filter @aivo/billing-svc exec tsc --noEmit` → **exit 0 (0 errors)**.
+- **Rules implemented:**
+  - **Active/dormant pair & cost:** Withholds `seats.active = null`, `seats.dormant = null`, and `economics.costPerActiveLearnerCents = null` (with `activityState: "suppressed"`, `activitySuppressed: true`, `costPerActiveLearnerState: "suppressed"`) whenever `assigned`, `active`, or `dormant` is in `1..4`.
+  - **Zero & everyone rule:** `assigned === 0` returns `0 active / 0 dormant` (`activityState: "ok"`, `costPerActiveLearnerState: "empty"`). When `assigned >= 5`, `active === 0` (`dormant === assigned`) and `dormant === 0` (`active === assigned`) are allowed because no `1..4` subset is isolated.
+  - **Impact report & CSV complementary suppression:** Confirmed `sponsor_cohort_learners` allows shared membership (`uniqueIndex` is on `(cohort_id, learner_id)`, `packages/db/src/schema/community-facilitator.ts:96-98`). Added a fixpoint complementary-suppression pass protecting: (1) single small cohorts, (2) multiple small cohorts summing `< 5`, (3) small unlisted remainders outside every cohort (`overall \ ⋃(visible cohorts)`), and (4) shared-membership overlaps/differences (`|A ∩ B|`, `|A \ B|`, `|B \ A|` in `1..4`). CSV mirrors JSON (`<5` for primary small-cell suppression, `suppressed` for complementary suppression, `unavailable` for failed reads).
+  - **Failed reads are never zero:** Usage query failure in `buildSponsorDashboard` returns `active: null, dormant: null, activityState: "unavailable", costPerActiveLearnerCents: null, costPerActiveLearnerState: "unavailable"`. Usage or cohort query failure in `buildSponsorImpactReport` returns `usageState: "unavailable"` / `cohortsState: "unavailable"` with `null` metrics and `"unavailable"` in CSV.
+  - **Additive contract:** No fields removed or renamed; numeric fields become `null` (never `0` or true values) so an un-updated client cannot display a false zero or leaked number.
+- **What a sponsor with fewer than 5 assigned learners now sees in `SponsorDashboard.tsx`:**
+  - **Seats bought / assigned:** `{assigned} / {bought}` (seat pool contract figures remain visible).
+  - **Active / dormant (30d):** `Withheld (< 5 learners)` (never `0` or `"null"`).
+  - **Cost per active learner:** `Withheld for privacy` (contract total remains shown below).
+  - **Funder impact report:** `All sponsored learners` shows `< 5 (suppressed)` and `Suppressed` for minutes and attendance; complementary-suppressed rows show `Withheld for privacy`; failed reads show `Unavailable` / `Cohort breakdown is temporarily unavailable.`
+
+---
+
+## 8. Phase A Addendum (Separate Sponsor Console & Option 1 Answers)
+
+- **Files updated:**
+  - `docs/agent-handoff/platform-redteam-2026-12-13/admin-dashboards/data-inventory.md` (updated §3 with `SponsorAdminScope` / `SponsorSourceBag` / `sponsor-builders.ts`; added §7 "Sponsor console" covering §7.1–§7.6: sign-in mapping & dead branches, 38-row district-section map, role-separation options, admission proposal, sponsor page read model, and platform tenant counts).
+  - `docs/agent-handoff/platform-redteam-2026-12-13/proposal-d14-dashboard-data.md` (added §1.6 explicit sponsor tenant counts in `system-health`, plus Option 1 design answers for trend-bucket cells/weekly default, two-window joiner/leaver protection, UTC time zone labeling, and Phase B `EXPLAIN ANALYZE` cost measurement with exact Drizzle index audit).
+- **Product code touched in addendum:** none.
+
 6. **Sponsor failed reads become zero (prompt rule "a failed read never becomes zero"):** `buildSponsorDashboard` sets `active = 0` when the `learning_usage_sessions` read throws (`services/billing-svc/src/lib/sponsor-vouchers.ts:674-676`), so a failed read reports every assigned seat as dormant and `costPerActiveLearnerCents` as `null`. `buildSponsorImpactReport` swallows the same read (`:847-849`), so learning minutes and attendance read as `0`, and swallows the cohort read (`:904-906`), so the cohort breakdown reads as empty. Neither response carries a state that tells the client the figure failed. **Phase B:** these reads must surface `failed`/`partial` through the sponsor source and builder, with a builder test per state; until then the samples must not treat a zero active count or an empty cohort list from this endpoint as a true zero.

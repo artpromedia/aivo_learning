@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "about": "Cells of the D13 render matrix that are known to fail, each with the work item that fixes it, an owner and an expiry at most 30 days out. A failure not listed here fails the run. An entry never passes a cell: it only keeps a known failure from hiding a new one. See scripts/ci/render-matrix/README.md.",
+  "entries": [
+    {
+      "rule": "tier",
+      "tier": "mobile",
+      "cause": "The mobile lesson walk added for AG2-8 walks seven hand-written step lists. The register and the presentation are labels in its loop, not inputs to the walk, and it measures no target. No mobile cell is measured until a mobile runner takes its lessons from the contract fixture and writes one result for each cell.",
+      "item": "D13-R3",
+      "owner": "Antigravity",
+      "added": "2026-12-13",
+      "expires": "2027-01-12"
+    },
+    {
+      "rule": "target-size",
+      "surface": "work",
+      "template": "*",
+      "presentation": "*",
+      "register": "*",
+      "viewport": "*",
+      "cause": "The learner-work renderer draws its buttons 44 px tall and reads no register: the shared generated button sets a 44 px minimum. The floor is 64 px (D11), and 72 px for pre-K to grade 2.",
+      "item": "D13-R1",
+      "owner": "Codex",
+      "added": "2026-12-13",
+      "expires": "2027-01-12"
+    },
+    {
+      "rule": "target-size",
+      "surface": "studio",
+      "template": [
+        "choose-answer@1",
+        "work-it-together@1",
+        "sort-into-groups@1",
+        "put-in-order@1",
+        "find-the-evidence@1",
+        "predict-first@1",
+        "read-the-results@1",
+        "build-the-model@1",
+        "look-back@1"
+      ],
+      "presentation": "*",
+      "register": "*",
+      "viewport": "*",
+      "cause": "The Studio renderer draws its buttons 44 px tall and its choices 49.8 px tall, and reads no register. The floor is 64 px (D11), and 72 px for pre-K to grade 2.",
+      "item": "D13-R1",
+      "owner": "Codex",
+      "added": "2026-12-13",
+      "expires": "2027-01-12"
+    },
+    {
+      "rule": "target-size",
+      "surface": "studio",
+      "template": [
+        "draw-to-show@1",
+        "explain-your-thinking@1"
+      ],
+      "presentation": "*",
+      "register": "prek2",
+      "viewport": "*",
+      "cause": "The Studio's drawing and writing tools are 66.6 px: over the 64 px floor, under the 72 px floor of pre-K to grade 2, because the renderer reads no register.",
+      "item": "D13-R1",
+      "owner": "Codex",
+      "added": "2026-12-13",
+      "expires": "2027-01-12"
+    },
+    {
+      "rule": "target-size",
+      "detail": "dwell-area",
+      "surface": "studio",
+      "template": [
+        "choose-answer@1",
+        "work-it-together@1",
+        "find-the-evidence@1",
+        "predict-first@1",
+        "read-the-results@1",
+        "look-back@1"
+      ],
+      "presentation": "eye-gaze",
+      "register": "*",
+      "viewport": "*",
+      "cause": "Under eye gaze a Studio choice starts a dwell only on its 20.7 px checkbox, not on the 324 px wide choice the learner sees: the checkbox, not its label, is registered as the dwell target.",
+      "item": "D13-R2",
+      "owner": "Antigravity",
+      "added": "2026-12-13",
+      "expires": "2027-01-12"
+    }
+  ]
+}

@@ -4,41 +4,41 @@
 
 ## Start with SEL and Speech
 
-1. **Harmony opens first.** Choose a sky, clear it by choosing it again or press **Skip**. Changing activities clears the check-in. Visit the reading corner to adjust light, sound and clutter in the illustration. Rehearse an invitation or a boundary about sharing a photo. No photo is taken, no mood is inferred and no choice is scored.
-2. **Select Speech.** Compare the start of *seal*, *eel* and *wheel*. Tap syllables, build a request or ask a clarifying question. **Hear request** plays a fixed local example. A learner can also point or use scanning. Echo never listens to the learner, estimates pronunciation or treats silence as a failed attempt.
+1. **SEL opens first.** Choose a sky, clear it by choosing it again or press **Skip**. Changing activities clears the check-in. Visit the reading corner to adjust light, sound and clutter in the illustration. Rehearse an invitation or a boundary about sharing a photo. No photo is taken, no mood is inferred and no choice is scored.
+2. **Select Speech.** Compare the start of *seal*, *eel* and *wheel*. Tap syllables, build a request or ask a clarifying question. **Hear request** plays a fixed local example. A learner can also point or use scanning. The sample never records the learner, estimates pronunciation or treats silence as a failed attempt.
 3. **Use Preview** to choose a grade, access mode, subject and skill, then select **Try lesson**. Larger screens also have a direct activity selector. Try the same activity in Pre-K and grade 11. The grade changes its presentation. Changing a subject’s practice skill leaves the other subjects alone.
 
 The lead recorded owner approval of [D11](../../../../docs/agent-handoff/platform-redteam-2026-12-13/DECISIONS.md) on 13 December 2026. Exploration is preferred for practice. A structured plan takes precedence. Independent checks stay separate and keep access supports. No release, assessment or data-policy decision is implied.
 
-## Fourteen tutors, sixteen subject routes
+## One Cloud Coach across 16 subject areas
 
-Sage covers reading and writing. Compass covers life skills and executive function. The other twelve tutors each have one route. The local design uses the [tutor roster](../../../../packages/brand/src/tutors.ts) and [subject routing table](../../../../packages/lesson-shell/src/renderable-lesson-contract.ts). All 16 share the same Cloud Coach. Tutor names identify the subject expertise.
+Learners choose a subject and an activity. Cloud Coach is the one guide. The subject appears in the heading, in the chooser and in the accessible name for the board. The legacy [registry](../../../../packages/brand/src/tutors.ts) still supplies 14 internal identities for the [16 subject routes](../../../../packages/lesson-shell/src/renderable-lesson-contract.ts). The preview exposes all routes for review. The [Subjects sample](../d12/subjects.html) demonstrates how the adult selects optional subjects.
 
-| PDF | Tutor | Subject route | Four practice choices |
-| --- | --- | --- | --- |
-| 3 | Harmony | SEL · `sel` | Weather check-in, Sensory choices, Joining a group, Sharing boundaries |
-| 4 | Echo | Speech · `speech_language` | Sound contrasts, Syllable beats, Making a request, Clarifying a plan |
-| 5 | Nova | Math · `math` | Counting, Equal groups, Ratios, Linear models |
-| 6 | Sage | Reading · `reading` | Rhyming, Compound words, Inference, Compare sources |
-| 7 | Sage | Writing · `writing` | Sentence parts, Vivid verbs, Tone, Write for an audience |
-| 8 | Spark | Science · `science` | Light direction, Angles, Proportions, Shadow scale |
-| 9 | Chrono | History · `social_studies` | Everyday objects, Change over time, Layers of evidence, Source reliability |
-| 10 | Atlas | Geography · `geography` | Land and water, Compass directions, Elevation, Route trade-offs |
-| 11 | Pixel | Coding · `coding` | Movement sequences, Repeat loops, Conditional rules, Route optimization |
-| 12 | Forge | STEM · `stem_engineering` | Direction of rotation, Gear ratios, Idler gears, Compound gear trains |
-| 13 | Cadence | Music · `music` | Steady beat, Repeating motifs, Offbeats, Chord inversions |
-| 14 | Muse | Creative arts · `creative_arts` | Shape and color, Repeating patterns, Mirror composition, Rotational symmetry |
-| 15 | Vigor | PE · `pe_health` | Aim a pass, Ball travel, Pass patterns, Open space |
-| 16 | Lingua | Languages · `world_languages` | Market words, Quantities, Polite requests, Changing plans |
-| 17 | Compass | Life skills · `life_skills` | Packing for the weather, Planning time, Picnic budget, Saving for later |
-| 18 | Compass | Executive function · `executive_function` | Focus space, Memory tools, Task order, Flexible planning |
+| PDF | Subject route | Four practice choices |
+| --- | --- | --- |
+| 3 | SEL · `sel` | Weather check-in, Sensory choices, Joining a group, Sharing boundaries |
+| 4 | Speech · `speech_language` | Sound contrasts, Syllable beats, Making a request, Clarifying a plan |
+| 5 | Math · `math` | Counting, Equal groups, Ratios, Linear models |
+| 6 | Reading · `reading` | Rhyming, Compound words, Inference, Compare sources |
+| 7 | Writing · `writing` | Sentence parts, Vivid verbs, Tone, Write for an audience |
+| 8 | Science · `science` | Light direction, Angles, Proportions, Shadow scale |
+| 9 | History · `social_studies` | Everyday objects, Change over time, Layers of evidence, Source reliability |
+| 10 | Geography · `geography` | Land and water, Compass directions, Elevation, Route trade-offs |
+| 11 | Coding · `coding` | Movement sequences, Repeat loops, Conditional rules, Route optimization |
+| 12 | STEM · `stem_engineering` | Direction of rotation, Gear ratios, Idler gears, Compound gear trains |
+| 13 | Music · `music` | Steady beat, Repeating motifs, Offbeats, Chord inversions |
+| 14 | Creative arts · `creative_arts` | Shape and color, Repeating patterns, Mirror composition, Rotational symmetry |
+| 15 | PE · `pe_health` | Aim a pass, Ball travel, Pass patterns, Open space |
+| 16 | Languages · `world_languages` | Market words, Quantities, Polite requests, Changing plans |
+| 17 | Life skills · `life_skills` | Packing for the weather, Planning time, Picnic budget, Saving for later |
+| 18 | Executive function · `executive_function` | Focus space, Memory tools, Task order, Flexible planning |
 
 ## How the preview adapts
 
 - **Age and grade.** Four presentations cover Pre-K through grade 2, grades 3–5, grades 6–8 and grades 9–12. Earlier grades use shorter prompts and larger targets. High school learners have a smaller coach and task-specific hints when they request one in full-language practice. The phone path opens to Get Ready, Learn, Try Together, Practice, Show What You Know and Reflect.
 - **Academic functioning.** The reviewer selects each subject’s concept separately. No skill is locked to an age, and the grade labels on PDF pages 3–18 only describe the captures. The 64 activities illustrate design patterns. They do not define a complete curriculum, qualification scale or automated placement rule.
 - **Communication and access.** Independent exploration, guided exploration, short directions, point or select, and cause and effect are available for all subjects. A sixth setting previews an unknown profile. In cause and effect, one responding object replaces the regular task. It cannot complete the held objective. The word board uses text and optional audio. D3 still governs licensed AAC symbols.
-- **Sensory and motor supports.** Preview offers quiet scenes, larger text, contrast, Atkinson Hyperlegible and switch scanning. Vigor accepts imagined and seated activity. Audio examples are optional, stored locally and independent of microphone access.
+- **Sensory and motor supports.** Preview offers quiet scenes, larger text, contrast, Atkinson Hyperlegible and switch scanning. PE accepts imagined and seated activity. Audio examples are optional, stored locally and independent of microphone access.
 
 ## Compare the plans
 
