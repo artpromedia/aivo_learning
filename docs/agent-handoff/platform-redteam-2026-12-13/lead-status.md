@@ -92,4 +92,8 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
     - responsible-ai-svc 147 of 147; scoring 265 of 265; family-svc 319 pass, 0 fail; staging-fixture-controller and fixture-health 307 of 307.
     - tutor-svc 2037 pass, 1 fail (also fails at `c7cbfc9d`). learning-svc 1393 pass, 2 fail (one new, see the request to Devin above). ai-svc 1 new failure (same).
     - learning-svc reads `@aivo/scoring` from its built `dist`. A stale local build first showed three extra failures; they went away after rebuilding scoring. CI builds fresh.
-- 2026-12-13: Deploy — Staging #1296 on `547ff0b7`: backend deploy and smoke passed (family-svc fix `dcebc06f` is live on staging); journey evidence and certification were still running when this entry was written.
+- 2026-12-13: Deploy — Staging #1296 on `547ff0b7`:
+  - Backend deploy and smoke passed; the family-svc fix `dcebc06f` is live on staging.
+  - `journey-evidence` failed at 08:00 UTC, so `certify` and the exact-release Mobile E2E dispatch were skipped.
+  - Lanes: core 16 of 16, contract 5 of 5, Clerk 21 of 21; the fixture lane failed because converge failed on `lesson.servable`. learner.alpha's next lesson for Nova (objective `ccss-math.4.NF.B.3d`) could claim 0 reviewed lessons, below the floor of 2; the 2 ready lessons in the reserve were for other cells. The last refusal was `lesson_generation_unavailable reason=ai_unreachable`. This is the same fault as the preflight evidence and DV1-6.
+  - The lead re-ran the failed job once at 08:06 UTC (attempt 2). Generation for this cell fails intermittently; no gate was changed.
