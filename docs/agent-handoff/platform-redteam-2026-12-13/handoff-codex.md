@@ -8,7 +8,7 @@ You are the design lead. Nothing visual changes in product code until the owner 
 
 ## The design problem in one paragraph
 
-Production still shows V1 because V2 was never built into the apps: `learnerExperienceV2` defaults false, the mobile production build disables the Studio, and the adult experience flag is off in the web configmap. V2 itself is strong for learners and parents but leaves three gaps: on a 390 × 844 phone the lesson header, support row, six-beat path and tutor bubble take about three quarters of the height and the activity starts below the fold; it has no answer-entry design for typed or handwritten math; and it explicitly excludes the public website, the school admin console and the platform control plane. Two token systems also compete: V2 (violet, Fredoka and Nunito) and the Gate 1 proposal in `design/proposal.md` (forest green, Manrope and DM Sans). On 2026-12-12 the owner asked for a cleaner, cooler look that keeps Aivo's colours, and shared the reference in `reference/clean-direction/`. Your samples answer all of this in one visual system.
+Production still shows V1 because V2 was never built into the apps: of V2's 33 learner states only the sign-in and PIN screens exist in the V2 look, while the marketing site already shows a V2-style lesson demo, so visitors meet V2 before signing in and V1 after (`evidence/v2-ux.md` sections 1 and 2). V2 itself is strong for learners and parents but leaves three gaps: on a 390 × 844 phone the lesson header, support row, six-beat path and tutor bubble take about three quarters of the height and the activity starts below the fold; it has no answer-entry design for typed or handwritten math; and it explicitly excludes the public website, the school admin console and the platform control plane. Four colour systems compete: V2 (action `#6331C8`, Fredoka and Nunito), the canonical tokens (`#7C3AED`), the live warm theme on web and mobile (cream page, forest ink, action `#6836AA`, Manrope and DM Sans), and the Gate 1 proposal in `design/proposal.md` (forest action). V2's art is mostly briefs (480 assets specified, finished art for about 4 worlds and 3 tutors), and its teen register changes only the copy. On 2026-12-12 the owner asked for a cleaner, cooler look that keeps Aivo's colours, and shared the reference in `reference/clean-direction/`. Your samples answer all of this in one visual system.
 
 ## Your file lane
 
@@ -20,7 +20,7 @@ Production still shows V1 because V2 was never built into the apps: `learnerExpe
 
 ### CX1-1 · Token reconciliation (D1)
 
-Write `design/tokens-reconciliation.md`: one token source, with the owner's choices laid out. The owner has asked to keep Aivo's colours, which are violet (`#7C3AED` on `main`; V2 accent `#6331C8`, ink `#28233F`, muted `#5D5671`, page `#F9F8FE`). Treat Gate 1's forest palette as superseded unless the owner says otherwise, and say which Gate 1 ideas survive (for example its contrast and spacing work). Map every V2 token and every token in `packages/design-tokens` to the new set, list each contrast pair with its computed ratio, and list what is deleted. Define the "monochrome plus violet" usage rule from the clean direction: how many places on a screen may carry violet, and which.
+Write `design/tokens-reconciliation.md`: one token source, with the owner's choices laid out. The owner has asked to keep Aivo's colours, which are violet (`#7C3AED` on `main`; V2 accent `#6331C8`, ink `#28233F`, muted `#5D5671`, page `#F9F8FE`). Treat Gate 1's forest palette as superseded unless the owner says otherwise, and say which Gate 1 ideas survive (for example its contrast and spacing work). Start from the V2 review's recommendation (`evidence/v2-ux.md` section 3.3): build the single source from the `root.access` group in `packages/design-tokens/tokens.json`, which already matches V2; V2 action `#6331C8` for the interface and `#7C3AED` for the logo; V2's blue focus ring; a tint and action colour per tutor, including the Homework tutor; an adult register and an operator theme for platform admin. Map every V2 token and every token in `packages/design-tokens` to the new set, list each contrast pair with its computed ratio (including non-text pairs: V2's borders and seven tutor colours are below 3:1), and list what is deleted. Show the forest-ink-on-cream variant if D1 keeps it open. Define the "monochrome plus violet" usage rule from the clean direction: how many places on a screen may carry violet, and which.
 
 ### CX1-2 · Static samples
 
@@ -29,12 +29,15 @@ Build the samples below in `design/samples/2026-12-clean/`, one HTML file per su
 1. **Learner Home**, in the clean direction: one dominant Start in violet, neutral canvas, white cards. Two variants of the learner type: V2's Fredoka and Nunito, and one neutral sans across the platform (D1).
 2. **Phone lesson layout fix:** the activity visible without scrolling on 390 × 844, with the beat path collapsed and support reachable (V2's Calm corner, Get my adult, Talk board).
 3. **Math answer entry:** a labelled answer field with a format hint; a keypad with 0 to 9, `/`, `.`, `−`, parentheses, fraction template and backspace (64 px keys for learners); a "work it out" pad with honest copy, no claim that the tutor reads handwriting; a confirm step that shows "Couldn't read it" and lets the learner type the answer; tap-to-place on a number line; the switch-scan order drawn on the sample. Antigravity builds this in Wave 2 (AG2-2) from your approved sample.
-4. **Teen register:** the same Home and lesson for a 14-year-old, without childish styling.
+4. **Teen register:** the same Home and lesson for a 14-year-old, with its own worlds and art direction, not V2's robot, sandwich and train worlds with older copy.
 5. **Pre-symbolic and AAC learner Home:** symbols with labels, one choice at a time, no text-heavy cards (placeholder symbols until the licence in D3 is decided).
 6. **Parent, teacher and therapist:** home and one learner's progress view. Keep V2's did-it-alone, prompted and shown-how bars and its rule that AI proposals need an adult's decision.
 7. **District and school admin console** (V2 does not cover it): overview with KPI tiles, a roster table with empty and error states, one settings form.
 8. **Platform admin** (V2 does not cover it): one operator dashboard and one detail page. Look at `apps/platform-admin/CONTROL_PLANE.md` for what it does.
-9. **Marketing:** home, pricing and families pages in the clean direction. Use only claims that exist in `packages/public-claims-registry`; no logo wall unless the owner gives real customers. Name the product "Aivo" consistently. Set a performance budget (for example, largest contentful paint under 2.5 s on a mid-range phone) and say how the page meets it.
+9. **Marketing:** home, pricing and families pages in the clean direction. The lesson demo on the public pages (`apps/web/src/components/gate3/`) must show what a learner actually gets after signing in. Use only claims that exist in `packages/public-claims-registry`; no logo wall unless the owner gives real customers. Name the product "Aivo" consistently. Set a performance budget (for example, largest contentful paint under 2.5 s on a mid-range phone) and say how the page meets it; the V2 review measured a 347 KB HTML response with 42 scripts on the current home page (audit F01).
+10. **Art plan:** the illustration and tutor style in the clean direction, the minimum asset set for the Nova "Count to five" pilot, and an estimate of the rest of V2's 480 specified assets.
+11. **Right-to-left and non-Latin type:** the learner Home and lesson mirrored for Arabic, logical CSS properties only, and the paired font families for scripts Fredoka and Nunito do not cover.
+12. **Outside the screen:** one email, one PDF progress report, app-store screenshots, the icon set rules and a chart palette (safe for colour-blind readers, every series distinguishable without colour).
 
 ### CX1-3 · Acceptance checklist for the samples
 
@@ -66,7 +69,14 @@ Rebuild `apps/web/src/components/primitives` (Button, Card, Badge, Input, Tabs, 
 
 ### CX2-3 · Carried audit fixes
 
-Fix the open findings from `audit/findings.md` that live in your lane and that the V2 review confirms are still open (see `evidence/v2-ux.md`). Name each finding ID in the commit body.
+Fix the findings from `audit/findings.md` that the V2 review found still open on `main` (`evidence/v2-ux.md` section 6), and name each finding ID in the commit body:
+
+- **F03:** "Sign in to AIVO" remains in `apps/web/messages/access/en.json:2`, `seo.ts` and about 60 mobile strings; use "Aivo".
+- **F05:** the internal evidence page is in the customer admin navigation (`apps/web/src/components/admin/v2/sections.ts:62`, `apps/web/src/components/shell/nav-config.tsx:161`). Move it out of customer navigation; ask the lead if access control changes.
+- **F06 and F07:** hex literals in TSX files (1,819) and the competing violets; move touched files to tokens and propose the ratchet to the lead.
+- **F22:** seven font families in use; reduce to the approved set.
+- **F04 clean-up:** `AuthBrandPanel.tsx` is unused; delete it.
+- F04 (the claim), F09, F26 and F28 are already fixed; do not reopen them.
 
 ## Wave 3: across the board (after Gate A; server-side parts after Gate B)
 

@@ -9,7 +9,7 @@ Scope: marketing website, platform web, mobile app, admin consoles, the AI lesso
 | Can the platform, as built, serve special-education and neurodiverse learners with AI lessons individualised to their profiles? | **Not yet.** The profile reaches the prompt, but the safety evaluator refuses lessons for the learners who most need adaptation, lesson results never reach IEP goals, IEP accommodation changes do not propagate, and production generation runs on a hosted bridge whose window closes on 2026-12-16. |
 | Can a learner solve math with a stylus, a finger or by typing? | **Typing and tapping, yes, with limits. Handwriting, no.** Ink is captured but never read or scored, while the screen tells the child the tutor reads it. There is no fraction, decimal or negative entry on the pad, and pen strokes land away from the pen tip on tablets. V2's direct-manipulation tasks (tap, drag, place) work well for finger, stylus and switch. |
 | Is the V2 design user-friendly, viable and market-ready? | **Viable and strong for learners and parents; not market-ready.** It was never built into the apps, it leaves the phone lesson activity below the fold, it has no math answer-entry design, it excludes the marketing site and both admin consoles, and the backend cannot yet serve its templates. |
-| Why does production still show V1? | Production deployed `8771b9f1`, but V2 exists only as a design handoff: `learnerExperienceV2` defaults false, the production mobile build disables the Studio, and the adult experience flag is off. No flag can switch on screens that were never built. |
+| Why does production still show V1? | Production deployed `8771b9f1`, but the V2 learner screens were never built: 2 of V2's 33 learner states exist on each platform, and both are the sign-in and PIN screens. The marketing site already shows a V2-style lesson demo, so visitors see V2 before signing in and V1 after. No flag can switch on screens that do not exist. |
 | How do we make the next Mobile E2E run pass? | Fix, in this order: the staging served-lesson gate (today's runs 1632 and 1634 died there), the transient-learner reap, the undrivable lesson tasks, the curriculum-sources backend, and the runner's handling of stuck walks. Then run one lane at a time. Section 5 has the plan. |
 
 ## 2. Special-education and neurodiverse learners
@@ -41,21 +41,38 @@ Full report: `evidence/math-input.md` (MI-01 to MI-19).
 
 ## 4. Design: V2 review and how to fix it
 
-**Why production shows V1, per surface.** Web learner: V2 not built; `learnerExperienceV2` false. Mobile: the production EAS profiles disable the Studio (`EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`), and the Learner Stage is off (`AIVO_FEATURE_LEARNER_STAGE_V1=false`). Adult web: the adult experience flag is off in the web configmap. The V2 handoff itself says it is not wired (`design_handoff_aivo_studio_v15/Integration/Evidence.md`).
+Full report: `evidence/v2-ux.md` (findings R01 to R27, the 33-state map, the token table and the prior audit's status).
 
-**What V2 gets right.** The learner Home has one dominant Start. Lessons show six visible beats and use direct manipulation, with at most two selection-type tasks. Learner targets are 64 px. Calm corner, Get my adult and the Talk board are always reachable. The parent view is the strongest part: did-it-alone, prompted and shown-how bars, a data-table alternative to charts, and AI proposals that wait for a parent's decision.
+**Why production shows V1, per surface (production config at `8771b9f1`):**
+
+| Surface | State |
+| --- | --- |
+| Sign-in, PIN, profile | Built to V2 and live (`AIVO_AUTH_ENTRY_V2: "true"`); the font is DM Sans instead of Nunito |
+| Marketing site | Shows a V2-style "Share a sandwich" lesson demo (`apps/web/src/components/gate3/`, V2 violet `#6331C8`) on the platform and institutions pages |
+| Learner Home and Today | Not built. `TodayGate.tsx` shows the legacy screens, or an earlier redesign behind `AIVO_FEATURE_LEARNER_STAGE_V1`, which is `"false"`. No Plan entry exists |
+| Studio lesson | An earlier "Unified Learning Studio" host exists, styled in slate and indigo, not V2. It is off in production web and `"false"` in the production mobile profiles (`apps/mobile/eas.json`); on in staging and preview |
+| `learnerExperienceV2` | Changes only how a Studio task is projected to the learner (`packages/lesson-shell/src/answer-key.ts:273-286`). It is set in no manifest, and the CI flag guard misses it (`scripts/ci/check-web-feature-flags.mjs:139` matches `flags.` but not `enterpriseFeatureFlags.`) |
+| Parent, teacher, therapist | Old design. `AIVO_FEATURE_ADULT_EXPERIENCE_V2: "false"`, and it only restyles one link |
+| School and district admin | The org-admin v2 shell is live (`AIVO_FEATURE_ORG_ADMIN_V2: "true"`), closest to V2 but with hard-coded colours |
+| Platform admin | Control plane v2 is built but no manifest turns it on |
+
+Counted against V2's 33 learner states: on web 2 built to V2, 6 partial (they behave like V2 but look old: preferences, settings, recognition, Calm corner, Get my adult, Talk board), 24 old, 1 missing; on mobile 2, 6, 22 and 3 missing. None of V2's 72 adult surfaces is built in the V2 look.
+
+**What V2 gets right.** One dominant Start on the learner Home. Honest states, with no timers, streaks or reward animation. Lessons in six visible beats using direct manipulation, with at most two selection-type tasks. 64 px learner targets. A support ladder with Calm corner, Get my adult and the Talk board always reachable. A blue focus ring. Text contrast that passes everywhere (5.6 to 13.3:1). The parent view is the strongest part: did-it-alone, prompted and shown-how bars, a data-table alternative to charts, and AI proposals that wait for a parent's decision.
 
 **What stops it being market-ready:**
 
-1. **Not built.** Every V2 screen still has to be implemented on web and mobile; the backend needs 18 new template IDs, an eligibility decision and a selection cap that 32 of 44 stored plans exceed. The handoff's production certificate shows 28 holds and 3 of 24 passing.
-2. **Phone lesson layout.** On 390 × 844, the header, support row, six-beat path and tutor bubble take about three quarters of the height; the task starts below the fold behind the sticky footer.
-3. **No answer entry** for typed or handwritten math.
-4. **Scope gaps.** V2 excludes the public website, the school admin console and the platform control plane.
-5. **Two token systems.** V2 (violet, Fredoka, Nunito) and the Gate 1 proposal in `design/proposal.md` (forest green, Manrope, DM Sans) compete.
-6. **Sample data in the prototype** ("Alex", invented lessons) has to become real data with empty, loading, error and offline states.
-7. **Unverified in the prototype:** "Continue" looked enabled before the learner acted; adult review chrome has targets under 44 px.
+1. **Not built, and the backend cannot serve it yet.** V2 needs 29 activity templates (the 11 existing ones at new versions plus 18 new IDs, 9 with no example), an eligibility decision, and a two-selection cap that 32 of 44 stored plans exceed. The handoff's production certificate shows 28 holds and 3 of 24 passing.
+2. **The art is mostly briefs.** 480 assets and 79 bindings are specified; finished art exists for about 4 worlds and 3 tutors.
+3. **No math answer entry.** V2 has keypads only for the PIN, although `main` already has a number pad.
+4. **Phone lesson layout.** On 390 × 844, the header, support row, six-beat path and tutor bubble take about three quarters of the height; the task starts below the fold. Five always-visible support controls add load, and switch users face long scan paths.
+5. **The teen register is copy only:** the same robot, sandwich and train worlds as for young children.
+6. **Accessibility gaps in the design itself:** borders at 1.3 to 1.4:1 and 7 tutor colours below 3:1 fail non-text contrast; right-to-left is undesigned (35 physical against 7 logical CSS properties); Fredoka and Nunito cover Latin only; speech is on at entry; the fixed 12-message Talk board is weaker than the learner-specific one already in the repo.
+7. **Structure that will confuse:** six beats over the server's eight slots and six stages, an "Extra" beat that reads as optional, 28 parent views under a five-destination cap, Get my adult with no school routing, and a therapist "propose a change" action that family-svc does not accept today.
+8. **Scope gaps.** V2 excludes the public website, the school admin console and the platform control plane, and has no design for email, PDF reports, app-store screenshots, icons, illustration or a chart palette.
+9. **Four colour systems compete.** V2 (action `#6331C8`, Fredoka and Nunito), the canonical tokens (`#7C3AED`), the live warm theme on web and mobile (cream `#FFFAF1`, forest ink `#143F35`, action `#6836AA`, Manrope and DM Sans), and the Gate 1 proposal (forest action). The repo holds 1,819 hex literals in TSX files.
 
-**How to fix it.** Codex leads. On 2026-12-12 the owner asked for a cleaner look that keeps Aivo's colours and shared a reference (`reference/clean-direction/`). Aivo's violet drops into the reference's single accent slot, so the direction is "monochrome plus violet": neutral canvas, white cards, one accent used sparingly, one restrained type system. Learner surfaces keep V2's rules (64 px targets, 18 px text, labelled icons, no motion). Codex samples every surface, including the ones V2 left out; the owner approves at Gate A; then the approved system goes into one token source and is applied everywhere (`handoff-codex.md`, `DECISIONS.md` D1 and D6).
+**How to fix it.** Codex leads. On 2026-12-12 the owner asked for a cleaner look that keeps Aivo's colours and shared a reference (`reference/clean-direction/`). Violet is the action colour in three of the four systems and drops into the reference's single accent slot, so the direction is "monochrome plus violet": neutral canvas, white cards, one accent used sparingly, one restrained type system. Learner surfaces keep V2's rules (64 px targets, 18 px text, labelled icons, no motion). Codex samples every surface, including those V2 left out, plus the art plan, the teen register, math entry and right-to-left; the owner approves at Gate A; the approved system then becomes one token source applied everywhere (`handoff-codex.md`, `DECISIONS.md` D1 and D6).
 
 ## 5. Mobile E2E: why it fails and what makes the next run pass
 
@@ -91,6 +108,7 @@ Nobody can promise a green run, because the suite tests a live staging system. W
 - **Dated risk.** Production hosted generation stops after 2026-12-16 unless PR #598 or an equivalent ships (D0).
 - **Staging.** Deploy — Staging succeeded in 2 of the last 25 runs, and one run deployed a branch. Exact-release Mobile E2E depends on staging serving the release SHA.
 - **Scale of the machinery.** 88 workflows (about 32,900 lines; `mobile-e2e.yml` alone is 5,469). 847 remote branches (288 from Devin, 260 from Claude, 20 from Codex, 18 from Copilot, 9 integration, 3 from Antigravity). 42 open pull requests, the oldest from July (D8).
+- **Flag guard gap.** The web feature-flag CI guard does not see flags read through `enterpriseFeatureFlags.`, so `learnerExperienceV2` can change without the check noticing (lead L2-3).
 - **Safe for agents.** No workflow triggers on a push to an integration branch (checked by parsing every workflow's `on.push`), so agent pushes there start nothing.
 
 ## 7. Waves

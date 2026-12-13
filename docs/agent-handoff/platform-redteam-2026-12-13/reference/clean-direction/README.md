@@ -23,13 +23,14 @@ The owner shared a screen recording of a third-party SaaS template ("Avero", an 
 
 | Slot in the reference | Aivo value | Contrast (computed) |
 | --- | --- | --- |
-| Single accent | Brand violet `#7C3AED` (`primary` in `packages/design-tokens`); `#6331C8` (V2 accent) for small violet text | 5.7:1 on white, 5.4:1 on `#F9F8FE`; `#6331C8` 7.5:1 |
+| Single accent | V2 violet `#6331C8` for buttons, links, selection and the featured state; brand violet `#7C3AED` (`primary` in `packages/design-tokens`) for the logo and brand marks | `#6331C8` 7.5:1 on white; `#7C3AED` 5.7:1 on white, 5.4:1 on `#F9F8FE` |
+| Focus ring | V2 blue `#1649AD`, the only non-violet hue in the interface besides status colours | to be listed by Codex |
 | Near-black primary button | V2 ink `#28233F` (violet-tinted near-black), white label | 15.0:1 |
 | Muted text | V2 muted `#5D5671` | 6.9:1 on white |
 | Canvas | V2 page `#F9F8FE` (keeps a trace of violet) | n/a |
 | Success, warning, error | Existing semantic tokens (for example green `#076748`, 6.9:1), always with an icon and text | per token |
 
-This keeps Aivo's colours exactly: the reference's one accent slot is violet already, so Aivo violet drops into it. What changes is how much colour each screen carries, not which colours exist.
+This keeps Aivo's violet: the reference's one accent slot is a blue-violet already, so Aivo violet drops into it. What changes is how much colour each screen carries. One part needs the owner's word (DECISIONS D1): today's live warm theme also uses a cream page (`#FFFAF1`) and forest-green ink (`#143F35`); the table above follows V2 instead. If the owner counts forest and cream as Aivo's colours, Codex samples a variant with forest ink on cream and the same restraint.
 
 Proposal for Codex to sample at Gate A (owner chooses): on adult surfaces, ink primary buttons with violet reserved for brand moments, selection and the featured state; on learner surfaces, the one dominant action ("Start") in violet so children recognise it.
 

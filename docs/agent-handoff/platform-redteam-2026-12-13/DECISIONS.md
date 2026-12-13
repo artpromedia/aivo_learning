@@ -23,9 +23,12 @@ On `main`, `infra/helm/aivo-service/values-production-ai-svc.yaml` sets `AIVO_HO
 
 **Direction given (2026-12-12):** keep Aivo's colours (violet) and make the platform as clean as the reference in `reference/clean-direction/`: neutral canvas, white cards, one accent used sparingly, one restrained type system, generous space. This supersedes the forest-green palette of the Gate 1 proposal (`design/proposal.md`) unless the owner says otherwise.
 
+**What "our colours" covers.** Violet is the action colour in V2 (`#6331C8`), the canonical tokens (`#7C3AED`) and the live warm theme (`#6836AA`). The live warm theme that production web and mobile show today also uses a cream page (`#FFFAF1`) and forest-green ink (`#143F35`) with Manrope and DM Sans (`packages/design-tokens/tokens.json:42-46`). The V2 review recommends V2's action `#6331C8` for interface use, `#7C3AED` for the logo only, V2's blue focus ring (`#1649AD`), and one token source built from the `root.access` group in `tokens.json`, which already matches V2 (`evidence/v2-ux.md` section 3.3).
+
 **Still to choose at Gate A, from Codex's samples:**
 
-- Learner type: V2's Fredoka headings and Nunito body, or one neutral sans across the platform.
+- Whether the forest ink and cream page of today's warm theme are part of "our colours" to keep, or give way to V2's violet-tinted ink (`#28233F`) and near-white page (`#F9F8FE`) as in the clean direction.
+- Learner type: V2's Fredoka headings and Nunito body, or one neutral sans across the platform. Fredoka and Nunito cover Latin only, so Arabic and other scripts need a paired family either way.
 - Adult primary buttons: ink (`#28233F`) with violet kept for brand moments, or violet.
 - Whether to license the reference template. Without a licence, agents use it as reference only and copy none of its assets, copy or layouts.
 

@@ -65,7 +65,7 @@ When Codex's Wave 1 samples are on the integration branch, publish a private pre
 
 - **L2-1 · Known-failure ledger.** A tracked file listing each known failing flow with an issue link, owner and expiry date. The run still fails; the ledger only labels the failure in the job summary so a new failure stands out. A ledger entry past its expiry fails the run.
 - **L2-2 · CODEOWNERS** for `apps/mobile/.maestro/**`, the Studio and stage packages, and the lesson-shell, so a product change that breaks a flow gets reviewed by the flow's owner.
-- **L2-3 · Flag-change check.** When a production flag that changes a learner surface changes (for example `EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`, `learnerExperienceV2`, `AIVO_FEATURE_LEARNER_STAGE_V1`), CI requires the matching flows or evidence to change in the same PR.
+- **L2-3 · Flag-change check.** When a production flag that changes a learner surface changes (for example `EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`, `learnerExperienceV2`, `AIVO_FEATURE_LEARNER_STAGE_V1`), CI requires the matching flows or evidence to change in the same PR. Fix the web flag guard first: `scripts/ci/check-web-feature-flags.mjs:139` matches `flags.<key>` but not `enterpriseFeatureFlags.<key>`, so it does not see `learnerExperienceV2`.
 - **L2-4 · Staging deploy and journey evidence.** Fix the recurring Deploy — Staging failure and the stale journey evidence it leaves.
 - **L2-5 · Branch and PR clean-up proposal (D8).** Write the list of PRs and branches the policy would close, send it to the owner, and act only on approval.
 - Integrate Wave 2 from all three agents and ship it the same way as Wave 1. Present Devin's Gate B proposal (DV2-7) to the owner and record D7.
