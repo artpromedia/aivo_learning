@@ -18,6 +18,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D11 | Adaptive exploratory learner experience | APPROVED BY OWNER — 2026-12-13 (see D11) | Codex CX2-1 to CX2-3 and CX3-1, Antigravity AG3 and the mobile logo, Devin DV2-7 and DV3 contracts |
 | D12 | Learning organised by subject; the Cloud Coach as the one character; the AI tutor only in homework help | Decided 2026-12-13 (see D12) | Codex CX1-2 items 1, 2 and 13 to 16 and CX3-5, Devin DV2-8 (Gate B) and DV3-6, Antigravity AG3-1, AG3-5 and AG3-6 |
 | D13 | The design works at every functioning level and every grade, and adapts to any lesson the Aivo models generate | Owner direction 2026-12-13 (see D13) | Every agent; Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6 |
+| D14 | The platform admin, district and school admin, and partner (sponsor) admin dashboards are rebuilt | Owner direction 2026-12-13 (see D14); six choices open for the gate | Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7 |
 
 ## D0 · Release before 2026-12-16
 
@@ -168,3 +169,22 @@ What it means in the platform's terms (`evidence/d13-alignment.md`):
 - **Generated lessons** are served by designing per carrier (choose, guided, check-in, reflect, order, manipulate, draw, speak) and per Studio task, so any lesson built from the template contract renders. A new activity design names its template and carrier so the generator can fill it and the server can check it.
 
 What has to change for it to hold: lessons must stop being refused for low-verbal, non-verbal and pre-symbolic learners (DV1-1, done on the integration branch in `8f680887`); the apps must be told the full presentation (DV2-9, AG2-8); the design must cover the whole matrix (CX1-4); and CI must check that every carrier renders across registers and key presentations (L2-6).
+
+## D14 · Admin dashboards rebuilt (owner direction, 2026-12-13)
+
+The owner said the platform admin, district admin and partner admin dashboards can be better designed, shared screen recordings of two third-party admin templates they like, and asked for a prompt for each of the four agents to rebuild the dashboards.
+
+**What it means.** Each home shows the state of the organisation in the first screen: what needs attention, four figures with their change over time, one large chart and one target. The consoles share one shell (grouped sidebar that collapses to a rail, a top bar with search, notifications and profile), one set of card and chart parts, and three page patterns (queue, pipeline, settings). What Aivo already does right stays: no invented figures, a failed read never shows zero, every figure names its source and time, and what needs attention comes first. The templates are reference only under D1.
+
+**Where it is written.** The target, rules, lanes, phases and the definition of done are in `admin-dashboards/BRIEF.md`. The prompts are `admin-dashboards/prompt-codex.md`, `prompt-devin.md`, `prompt-antigravity.md` and `prompt-claude-code.md`. The stills are in `reference/admin-dashboards/`. The review of today's dashboards is `evidence/admin-dashboards.md` (AD-1 to AD-18).
+
+**How it runs.** Phase A is samples (Codex), a data inventory (Devin) and an interaction specification (Antigravity), with no product code. The owner then approves the samples at a gate, as SHARED-BRIEF rule 10 requires. A contract or migration change also needs Gate B. Phase B builds; Phase C verifies and releases. D0 and the open wave keep their priority.
+
+**Open choices, asked at the gate.** The lead records each answer here.
+
+1. Is "partner admin" the sponsor console for foundations and non-profits at `/admin/sponsor`? No console is named "partner" in the code. Default: yes.
+2. KPI cards: white with a small tinted icon tile (recommended, follows D1), or whole cards tinted in pastel as in one reference.
+3. Charts: extend Aivo's hand-built charts (recommended), or approve a chart library as a new runtime dependency.
+4. Platform console: switch on the newer home (`AIVO_PLATFORM_CONTROL_PLANE_V2`, set in no manifest today) and rebuild that one (recommended), then remove the older home.
+5. Mobile app: the dashboards stay responsive web and the app gets no admin dashboard (default).
+6. Dark mode: not in this work (default).

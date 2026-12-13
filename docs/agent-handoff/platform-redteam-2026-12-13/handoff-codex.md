@@ -108,6 +108,10 @@ Fix the findings from `audit/findings.md` that the V2 review found still open on
 
 Replace the raster coach with the approved vector set in `apps/web/public/assets/` and `apps/mobile/assets/`, and move the web components that show it (`grep -rl cloud-coach apps/web/src` lists about 20) to the approved poses. Antigravity moves the mobile screens (AG3-6). Keep the old file until no caller uses it.
 
+### CX2-5 · Admin dashboards rebuild (D14, P1)
+
+The owner wants the platform admin, district and school admin, and partner (sponsor) admin dashboards rebuilt, with two admin templates as the reference. Your full prompt is `admin-dashboards/prompt-codex.md`; read `admin-dashboards/BRIEF.md` first. Phase A is samples in `design/samples/2026-12-admin/` with no product code: the shell, four homes, three page patterns, every part and every state, with two KPI card variants for the owner to choose between. The owner approves them at a gate before Phase B. CX3-4 (district, school and platform admin restyled) is then built from these samples, not from the four admin samples in `design/samples/2026-12-clean/`.
+
 ## D11: adaptive exploratory learner experience (owner, 2026-12-13)
 
 Read `DECISIONS.md` D11 and the "D11" section of `lead-status.md`. Your D11 lane: the design system, official branding, reusable web activity components, adaptive presentation and accessibility.
