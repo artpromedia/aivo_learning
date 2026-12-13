@@ -1057,3 +1057,21 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - `edede4c5`: the Studio order walk.
   - `6854a97b`: the iOS restart reminder.
 - **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-13 06:20 UTC, main 547ff0b7: the mobile E2E fixes landed from another session; mine are superseded
+
+- **What landed.** Main `547ff0b7` (#598, another lead session) includes `dcebc06f`. It fixes the same two failures as my `edede4c5` and `6854a97b`, with a different implementation, and adds fixes for flows I only reported:
+  - Studio order: tiles go in reverse served order, so the starting order is never sent. The helper also drives generated grouped boards, and the three lesson walks reveal Next only in the feedback root.
+  - `language-settings-restart-later` (iOS): an optional, time-limited centring of `restart-reoffer`, then an UP reveal.
+  - `iep-lifecycle`: the flow asserts the new saved card and taps `iep-create-canonical-continue` before waiting for `iep-living-root`.
+  - `clerk-start-methods`: the flow scrolls to `auth-learner-mode` before asserting it.
+  - family-svc `e2e-learner-remove`: it deletes from a dependent table only when a row exists. Runtime roles have no DELETE on `learner_intervener_assignments`, so every transient learner removal failed with 42501.
+- **Lead branch.** Merged main into `ccr-586d77dd-r9ib4p` (`2e540fe7`). All seven conflicted mobile files take main's version, and my flow-contract test for the restart reminder is dropped with them, so there is one implementation.
+  - The branch now differs from main only by the readiness rotation fix (`lesson-readiness.ts`, `lesson-shell.ts`, `readiness-recent-rotation.test.ts`) and this board.
+  - Checks: mobile `npm test` 1598/1598, `lesson-walk-sim` 14/14, `audit-maestro-flows` and `lint-maestro-tags` OK. In learning-svc on local Postgres 16: `readiness-recent-rotation` 4/4, `b01-lesson-readiness-decision` 9/9, and main's changed `cc4-scorable-lesson-coverage` 6/6, `lesson-mode-rendered-helm` 9/9 and `lesson-promotion-rendered-helm` 8/8. Main changed no learning-svc source.
+- **Still open.**
+  - Device-lane lesson starts not served (entry of 2026-12-12 07:45): `dcebc06f` does not touch reserve stocking, so the proposal stands and still needs a mobile E2E run to verify.
+  - `parent-curriculum-sources-plans`: not addressed on main.
+- **Main's CI on `547ff0b7`.** Security & Supply-Chain failed in `actions-security` because GitHub returned 408 while zizmor listed `actions/setup-python` branches. That is transient, not a finding, and I have not re-run it.
+  - Build & Publish 49072344495 was queued at 06:15; I am watching it and the staging deploy after it.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
