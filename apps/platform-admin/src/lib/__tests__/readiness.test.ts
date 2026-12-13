@@ -31,7 +31,7 @@ describe("missingRequiredSecrets", () => {
   });
 
   it("requires workforce SSO configuration before a rollout pod can receive traffic", () => {
-    const missing = missingRequiredSecrets({ NODE_ENV: "production", AIVO_AUTH_ENTRY_V2: "true" });
+    const missing = missingRequiredSecrets({ NODE_ENV: "production", PLATFORM_STAFF_SSO_REQUIRED: "true" });
     expect(missing).toContain("PLATFORM_SSO_AUTHORIZE_URL");
     expect(missing).toContain("WORKFORCE_PHISHING_RESISTANT_ACR");
     expect(missing).toContain("JWT_PUBLIC_KEY");
@@ -99,13 +99,61 @@ describe("missingRequiredSecrets", () => {
     expect(
       missingRequiredSecrets({ ...base, CF_ACCESS_ENFORCE: "true" } as unknown as NodeJS.ProcessEnv),
     ).toContain("CF_ACCESS_AUD");
-    // Enforcement on WITH AUD → ready.
+    // Enforcement on WITH AUD and team domain → ready.
     expect(
       missingRequiredSecrets({
         ...base,
         CF_ACCESS_ENFORCE: "true",
         CF_ACCESS_AUD: "aud-tag",
+        CF_ACCESS_TEAM_DOMAIN: "team.cloudflareaccess.com",
       } as unknown as NodeJS.ProcessEnv),
     ).toEqual([]);
+  });
+
+  it("requires CF_ACCESS_TEAM_DOMAIN when edge enforcement is on, and neither Access setting when it is off", () => {
+    const base = {
+      NODE_ENV: "production",
+      COOKIE_SECRET: REAL,
+      PLATFORM_SESSION_KEY: "a-real-platform-session-key",
+      JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
+      INTERNAL_SERVICE_KEY: "a-real-shared-internal-secret",
+    } as unknown as NodeJS.ProcessEnv;
+    expect(
+      missingRequiredSecrets({ ...base, CF_ACCESS_ENFORCE: "true", CF_ACCESS_AUD: "aud-tag" } as unknown as NodeJS.ProcessEnv),
+    ).toEqual(["CF_ACCESS_TEAM_DOMAIN"]);
+    expect(
+      missingRequiredSecrets({ ...base, CF_ACCESS_ENFORCE: "true", CF_ACCESS_AUD: "  ", CF_ACCESS_TEAM_DOMAIN: "t" } as unknown as NodeJS.ProcessEnv),
+    ).toEqual(["CF_ACCESS_AUD"]);
+    // Staging shape: enforcement off, no Access settings at all.
+    expect(missingRequiredSecrets({ ...base, CF_ACCESS_ENFORCE: "false" } as unknown as NodeJS.ProcessEnv)).toEqual([]);
+  });
+
+  it("requires the workforce SSO settings ONLY when PLATFORM_STAFF_SSO_REQUIRED is \"true\"", () => {
+    const base = {
+      NODE_ENV: "production",
+      COOKIE_SECRET: REAL,
+      PLATFORM_SESSION_KEY: "a-real-platform-session-key",
+      JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
+      INTERNAL_SERVICE_KEY: "a-real-shared-internal-secret",
+    } as unknown as NodeJS.ProcessEnv;
+    // Customer auth entry v2 on, staff SSO flag unset: password + MFA staff
+    // sign-in, no SSO settings needed.
+    expect(missingRequiredSecrets({ ...base, AIVO_AUTH_ENTRY_V2: "true" } as unknown as NodeJS.ProcessEnv)).toEqual([]);
+    for (const value of ["false", "TRUE", "1", ""]) {
+      expect(
+        missingRequiredSecrets({ ...base, PLATFORM_STAFF_SSO_REQUIRED: value } as unknown as NodeJS.ProcessEnv),
+      ).toEqual([]);
+    }
+    const missing = missingRequiredSecrets({ ...base, PLATFORM_STAFF_SSO_REQUIRED: "true" } as unknown as NodeJS.ProcessEnv);
+    for (const key of [
+      "PLATFORM_SSO_AUTHORIZE_URL",
+      "PLATFORM_SSO_TOKEN_URL",
+      "PLATFORM_SSO_CLIENT_ID",
+      "PLATFORM_SSO_JWKS_URL",
+      "PLATFORM_SSO_ISSUER",
+      "WORKFORCE_PHISHING_RESISTANT_ACR",
+    ]) {
+      expect(missing).toContain(key);
+    }
   });
 });

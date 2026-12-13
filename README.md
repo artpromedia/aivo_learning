@@ -147,7 +147,7 @@ How the pieces fit:
 - **Shared contracts live in `packages/*`** — tutor identity, navigation, design tokens, states, locales, permissions — so every surface consumes one registry. Duplicating any of these lists is a review-blocking defect.
 - **The browser never calls a service directly.** The web app's route handlers form a BFF; one proxy seam (`apps/web/src/app/api/bff/[svc]`) forwards to configured service URLs (`apps/web/src/lib/services/registry.ts`) and returns 503 when a service is unconfigured, letting local development fall back to the in-process backend.
 - **Mobile shares contracts without duplicating business rules**: `apps/mobile` sits outside the pnpm workspace but aliases contract packages directly and calls the same `/api/**` handlers as the web app.
-- **Platform Admin is isolated** end to end — separate app, cookie, audience-pinned session, image, pipeline, and Cloudflare Access — with the role split enforced in `@aivo/security`.
+- **Platform Admin is isolated** end to end: separate app, cookie, audience-pinned session, image, pipeline, and Cloudflare Access at the edge (dashboard-managed, verified again by the app), with the role split enforced in `@aivo/security`.
 - **Synchronous and event-driven communication coexist**: HTTP through the BFF and typed clients ([`packages/api-client`](packages/api-client), committed OpenAPI specs) plus NATS messaging — a durable JetStream event transport in the web tier and core NATS pub/sub for service realtime buses, typed in [`packages/events`](packages/events).
 - **Canonical inventories**: [ci/components.json](ci/components.json) for deployable components and host routing; [docs/journey-inventory.json](docs/journey-inventory.json) for user journeys and controls.
 
@@ -162,7 +162,7 @@ How the pieces fit:
 | [`apps/platform-admin`](apps/platform-admin) | Isolated internal control plane (Next.js) |
 | [`services`](services) | 32 backend service directories (Fastify TypeScript and FastAPI Python; see [`ci/components.json`](ci/components.json) for the 38 deployable components) |
 | [`packages`](packages) | 73 shared `@aivo/*` packages: contracts, registries, domain engines, UI/design, platform tooling |
-| [`infra`](infra) | Helm chart, Kustomize overlays, Terraform (cluster, secrets, storage), Cloudflare Access, monitoring, backup |
+| [`infra`](infra) | Helm chart, Kustomize overlays, Terraform (cluster, secrets, storage), Cloudflare edge cache rule, monitoring, backup |
 | [`ci`](ci) | [`components.json`](ci/components.json) deployment inventory and its schema |
 | [`scripts`](scripts) | Dev stack, environment checks, release auditors, CI gates, migration tooling |
 | [`e2e`](e2e) | Standalone Playwright suite (API, browser UI, staging journey evidence) |
@@ -222,7 +222,7 @@ Update the canonical source; never create a parallel registry. CI gates diff sev
 | Orchestration | Kubernetes (k3s), Helm, Kustomize | chart [`infra/helm/aivo-service`](infra/helm/aivo-service); kubectl 1.30 / kustomize 5.6 pinned in CI |
 | Registry | GHCR | `ghcr.io/artpromedia`, immutable `sha-<commit>` tags |
 | CI/CD | GitHub Actions | 85 workflows in [`.github/workflows`](.github/workflows) |
-| Edge controls | Cloudflare Zero Trust Access (Terraform) | [`infra/cloudflare`](infra/cloudflare) |
+| Edge controls | Cloudflare DNS/CDN proxy and Platform Admin cache-bypass rule (Terraform); Cloudflare Zero Trust Access application for Platform Admin (dashboard-managed) | [`infra/cloudflare`](infra/cloudflare) |
 | Mobile delivery | EAS build/update | [`apps/mobile/eas.json`](apps/mobile/eas.json) |
 
 ## Prerequisites
@@ -400,7 +400,7 @@ Current pass/fail state for any commit is visible in [GitHub Actions](https://gi
 
 - **RBAC** — 19 roles and a wire-stable permission enum in [`packages/security`](packages/security), enforced in three layers: navigation filtering (UX only), per-route JWT authorization, and data-scope checks. A separate per-relationship learner permission catalogue gates sensitive categories.
 - **Tenancy** — the unit of tenancy is the organization or family; learners are federated units with their own brain, credential, and access grants. Isolation combines Postgres **RLS** (`withTenantContext`) with fail-closed per-learner grant resolution. See [docs/enterprise/tenancy-and-rbac.md](docs/enterprise/tenancy-and-rbac.md).
-- **Platform/customer separation** — disjoint role sets for the internal control plane vs. enterprise admin, enforced at the door and per-resource; Platform Admin sits behind Cloudflare Access with its own audience-pinned session, WebAuthn-capable **step-up authentication** for high-risk operations (impersonation, tenant suspension, billing mutation), and independent backend authorization.
+- **Platform/customer separation**: disjoint role sets for the internal control plane vs. enterprise admin, enforced at the door and per-resource; Platform Admin sits behind Cloudflare Access (Zero Trust team `aivolearning`, One-time PIN, staff email allowlist, managed in the Cloudflare dashboard; the app verifies the Access JWT in production) and then requires password plus MFA through identity-svc (Okta workforce SSO is not used for staff), with its own audience-pinned session, WebAuthn-capable **step-up authentication** for high-risk operations (impersonation, tenant suspension, billing mutation), and independent backend authorization.
 - **Audit** — append-only audit events with hash-chain verification (`packages/db` audit modules, `services/audit-svc`), covering lifecycle transitions, admin operations, and impersonation.
 - **Data governance** — consent, residency, retention, and deletion workflows through `services/data-governance-svc` and the residency/compliance API surfaces; production fixture prevention and no-demo-data gates run in the release auditors.
 - **Secrets** — no secrets in the repo; deployed credentials flow through GitHub environment secrets and External Secrets/Vault (see [Environment configuration](#environment-configuration)); `gitleaks` and secret-preflight workflows run in CI.
@@ -425,7 +425,7 @@ Related decisions: [ADR 0007 (canonical IEP and therapist data)](docs/adr/0007-c
 - **Staging** deploys automatically after artifacts publish: Kustomize overlays for the web apps, the shared [`aivo-service` Helm chart](infra/helm/aivo-service) for backend services, followed by in-cluster smoke tests and exact-SHA Playwright journey evidence; success stamps a `staging-certified-<sha>` marker on the images.
 - **Production** is dispatch-only promotion: the same digests are verified against the staging certification and the manifest, then deployed — no rebuild. A [Rollback workflow](.github/workflows/rollback.yml) redeploys prior digests.
 - The cluster is **k3s** with CloudNativePG, NATS, MinIO, External Secrets, and Vault managed under [`infra/`](infra); health checks bind to the shared service `PORT` contract.
-- **Platform Admin ships separately** — its own image, pipeline, overlays, and Cloudflare Access policy ([runbook](docs/runbooks/platform-admin-deployment.md)).
+- **Platform Admin ships separately**: its own image, pipeline and overlays, behind a dashboard-managed Cloudflare Access application ([runbook](docs/runbooks/platform-admin-deployment.md)).
 - **Mobile** is delivered through **EAS**: pushes to `main` publish over-the-air JS/asset updates; native binaries are built and store-submitted via dispatch workflows, and OTA cannot change native code ([apps/mobile/DEPLOYMENT.md](apps/mobile/DEPLOYMENT.md)).
 - The public marketing origin (root domain and several role-branded hosts) is served **outside this repository**; `ci/components.json` records live, external, and deliberately dark hosts, and smoke tests enforce that routing.
 

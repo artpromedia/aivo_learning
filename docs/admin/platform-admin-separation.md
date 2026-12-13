@@ -9,7 +9,7 @@ control plane** at `https://admin.aivolearning.com`.
 Companion docs:
 - Host-to-route matrix → [`admin-host-routing.md`](./admin-host-routing.md)
 - Route + dependency inventory → [`platform-admin-route-inventory.json`](./platform-admin-route-inventory.json)
-- Cloudflare Access + origin protection → [`../security/platform-admin-access-policy.md`](../security/platform-admin-access-policy.md)
+- Cloudflare Access (dashboard-managed) + origin protection → [`../security/platform-admin-access-policy.md`](../security/platform-admin-access-policy.md)
 - Deployment runbook → [`../runbooks/platform-admin-deployment.md`](../runbooks/platform-admin-deployment.md)
 - Rollback runbook → [`../runbooks/platform-admin-rollback.md`](../runbooks/platform-admin-rollback.md)
 - Production certification → [`platform-admin-certification.md`](./platform-admin-certification.md)
@@ -85,9 +85,11 @@ enforced at both the door (claims validation) and per-resource (RBAC).
 ## 5. Security chain (defense-in-depth)
 
 ```
-Cloudflare Access (edge identity, MFA, default-deny, logging, instant revoke)
-  → app authentication (isolated platform session, audience-pinned)
-    → MFA / step-up (high-risk operations)
+Cloudflare Access (edge identity: One-time PIN to a listed staff email,
+                   default-deny, logging, instant revoke; dashboard-managed)
+  → app verifies Cf-Access-Jwt-Assertion (production) + host allowlist
+  → app authentication (password via identity-svc, isolated audience-pinned session)
+    → MFA at sign-in (forced for platform roles; staff should enroll TOTP or a passkey) / step-up (high-risk operations)
       → application RBAC (@aivo/security permissions)
         → resource-level policy (tenant-target validation)
           → backend authorization (admin-svc /api/platform-admin, independent)
@@ -96,7 +98,9 @@ Cloudflare Access (edge identity, MFA, default-deny, logging, instant revoke)
 
 No single layer is trusted alone. Cloudflare Access is **not** the only authz
 layer; the app re-verifies identity, role, audience, MFA, and permissions, and
-the backend re-checks permissions on every call.
+the backend re-checks permissions on every call. One-time PIN is not a second
+factor: the app's MFA is. Okta workforce SSO is not used for staff
+(`PLATFORM_STAFF_SSO_REQUIRED` off, code kept dormant); see the access policy §0.
 
 ## 6. Cookie & session isolation (§10)
 
@@ -206,7 +210,7 @@ real today.
 | Platform nav absent | `nav-config.tsx` (entries removed) |
 | Platform API client not bundled | platform consoles/components removed; 30 dead platform fns pruned from `lib/api`; boundary gate |
 | District/school cannot authenticate into platform | `validatePlatformClaims` role gate + `claims.test.ts` |
-| CF Access + app RBAC | `cf-access.ts`, `requirePlatform`, infra/cloudflare |
+| CF Access + app RBAC | dashboard-managed Access application, `cf-access.ts`, `requirePlatform` |
 | Direct-origin bypass blocked | host allowlist + NetworkPolicy + CF-IP ingress allowlist + AOP |
 | Cookies/sessions isolated | §6 above |
 | High-risk step-up + enhanced audit | `step-up.ts`, `audit.ts`, `HIGH_RISK_OPERATIONS` |
@@ -232,7 +236,8 @@ All four originally-deferred items are now implemented:
   incidents), platform support (tickets/escalation), and global content
   (library/review) are now real BFF-wired consoles, matching the other consoles.
 - **Cloudflare operator steps — SCRIPTED.** `infra/cloudflare/apply.sh`
-  (init→fmt→validate→plan/apply, prints AUD + AOP reminder) and
+  (init→fmt→validate→plan/apply for the cache-bypass ruleset, prints the AOP
+  reminder; the Access application is dashboard-managed) and
   `scripts/verify-platform-origin-protection.sh` (executable §6 origin-bypass +
   host-routing assertions). The actual `apply` against the live zone and enabling
   Authenticated Origin Pulls remain operator-run with Cloudflare credentials —

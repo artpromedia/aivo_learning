@@ -50,6 +50,11 @@
       "description": "Hosts served by an EXTERNAL origin (the *.aivolearning.com marketing site), not by this repo. A 200 is expected; the gate only FAILS if one of this repo's app markers answers for the host.",
       "additionalProperties": true
     },
+    "hostRoutingAccessGated": {
+      "type": "object",
+      "description": "Subset of hostRouting gated by Cloudflare Access at the edge. The host-routing smoke probes these hosts with a Cloudflare service token (CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET) and fails when it is missing or refused.",
+      "additionalProperties": true
+    },
     "hostRoutingGaps": {
       "type": "object",
       "description": "Hosts with NO deployable app in this repo AND not served externally — they must stay dark. The host-routing gate FAILS if any of these are reachable as live.",

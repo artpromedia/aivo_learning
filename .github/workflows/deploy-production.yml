@@ -1344,6 +1344,10 @@ jobs:
       manifest-artifact: release-manifest
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      # The host-routing step probes admin.aivolearning.com, which Cloudflare
+      # Access gates; it needs the same service token as platform-login-gate.
+      PLATFORM_GATE_CF_ACCESS_CLIENT_ID: ${{ secrets.PLATFORM_GATE_CF_ACCESS_CLIENT_ID }}
+      PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET: ${{ secrets.PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET }}
 
   # ---------------------------------------------------------------------------
   # platform-login-gate (admin sign-in outage, 2026-09): INDEPENDENT
@@ -1355,6 +1359,14 @@ jobs:
   # cluster, no kubeconfig, no mutation beyond the fixtures' own session rows
   # (logged out at the end). Missing fixtures fail unless the repo variable
   # PLATFORM_LOGIN_GATE_WAIVER is 'pending-fixture-provisioning' (loud).
+  # Cloudflare Access gates admin.aivolearning.com, so the runner presents a
+  # Cloudflare service token (PLATFORM_GATE_CF_ACCESS_CLIENT_ID/SECRET). The
+  # token must be included in a Service Auth policy on the dashboard-managed
+  # admin Access application (infra/cloudflare/README.md).
+  # A missing token fails this job by name, and it is checked before the
+  # fixture waiver, so the waiver covers fixtures only, never the token. The
+  # same token also lets smoke-backend's host-routing check reach the admin
+  # host (reusable-smoke.yml).
   # ---------------------------------------------------------------------------
   platform-login-gate:
     needs: smoke-backend
@@ -1368,6 +1380,7 @@ jobs:
       PLATFORM_LOGIN_GATE_LABEL: production
       CF_ACCESS_CLIENT_ID: ${{ secrets.PLATFORM_GATE_CF_ACCESS_CLIENT_ID }}
       CF_ACCESS_CLIENT_SECRET: ${{ secrets.PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET }}
+      PLATFORM_LOGIN_GATE_REQUIRE_CF_ACCESS: "true"
       PLATFORM_GATE_ADMIN_EMAIL: ${{ vars.PRODUCTION_PLATFORM_GATE_ADMIN_EMAIL }}
       PLATFORM_GATE_ADMIN_PASSWORD: ${{ secrets.PRODUCTION_PLATFORM_GATE_ADMIN_PASSWORD }}
       PLATFORM_GATE_ADMIN_TOTP_SECRET: ${{ secrets.PRODUCTION_PLATFORM_GATE_ADMIN_TOTP_SECRET }}
@@ -1386,6 +1399,19 @@ jobs:
           node-version-file: .nvmrc
       - name: Operator password + MFA + session gate (public production host)
         run: |
+          # The service token is checked first: the fixture waiver below never
+          # excuses a missing token.
+          missing_token=""
+          [ -n "${CF_ACCESS_CLIENT_ID}" ] || missing_token="${missing_token} PLATFORM_GATE_CF_ACCESS_CLIENT_ID"
+          [ -n "${CF_ACCESS_CLIENT_SECRET}" ] || missing_token="${missing_token} PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET"
+          if [ -n "${missing_token}" ]; then
+            echo "::error title=Cloudflare Access service token missing::GitHub secret(s)${missing_token} not set. admin.aivolearning.com is behind Cloudflare Access, so the gate cannot reach the app without a service token that a Service Auth policy on the admin application allows. See infra/cloudflare/README.md."
+            {
+              echo "## Platform login gate (production): FAIL"
+              echo "Cloudflare Access service token not configured: missing${missing_token}."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           if [ -z "${PLATFORM_GATE_ADMIN_PASSWORD}" ] || [ -z "${PLATFORM_GATE_SUPPORT_PASSWORD}" ] || [ -z "${PLATFORM_GATE_DISTRICT_PASSWORD}" ]; then
             if [ "${GATE_WAIVER}" = "pending-fixture-provisioning" ]; then
               echo "::warning title=Platform login gate WAIVED::production operator fixtures are not provisioned; operator sign-in was NOT independently confirmed in production."

@@ -16,11 +16,14 @@ Legend: **AUTO** = automated test in this repo · **GATE** = CI/boundary gate ·
 ## Platform Admin access
 | Check | Status | Evidence |
 |---|---|---|
-| No Cloudflare Access → blocked at edge | CODE/MANUAL | CF Access default-deny; `cf-access.ts` app backstop |
-| User outside group denied | CODE/MANUAL | Access allow policy = group membership |
-| Approved admin passes edge | MANUAL | runbook |
+| No Cloudflare Access → blocked at edge | CODE/MANUAL | dashboard-managed Access application (default deny); `cf-access.ts` app backstop with `CF_ACCESS_ENFORCE=true` in production |
+| Email not on the Access Allow policy denied | MANUAL | dashboard Allow policy (staff email list, One-time PIN); runbook |
+| Approved staff email passes edge | MANUAL | runbook (private window) |
+| Pod with enforcement on but no `CF_ACCESS_AUD` not served | AUTO | `/api/ready` not-ready; `readiness.test.ts` |
+| Staff sign in with password + MFA, not Okta | CODE/AUTO | identity-svc `admin-login` (platform roles MFA-forced); `PLATFORM_STAFF_SSO_REQUIRED` off; `readiness.test.ts`, `login-contract.test.ts` |
 | App still requires app auth | AUTO | `requirePlatform` + `claims.test.ts` |
-| MFA required | AUTO/CODE | `validatePlatformClaims` (`mfa-required`); Access `auth_method=mfa` |
+| MFA required | AUTO/CODE | `validatePlatformClaims` (`mfa-required`); identity-svc `roleForcesMfa` for platform roles. Access One-time PIN is not a second factor |
+| Spoofed `x-aivo-cf-*` header dropped | AUTO | middleware `stripEdgeIdentityHeaders`; `redteam-2026-11-04.test.ts` |
 | Platform admin reaches `/platform` | CODE | `platform/layout.tsx` guard |
 | District/School/SPED cannot reach `/platform` | AUTO | `claims.test.ts` (role gate) |
 | Parent/learner/teacher/caregiver/therapist cannot reach `/platform` | AUTO | `claims.test.ts` |
@@ -95,13 +98,25 @@ Legend: **AUTO** = automated test in this repo · **GATE** = CI/boundary gate ·
 - ✅ Origin-bypass + host-routing checks are now an executable script:
   `scripts/verify-platform-origin-protection.sh`.
 - ✅ Cloudflare apply is wrapped + validated: `infra/cloudflare/apply.sh`
-  (`init` → `fmt -check` → `validate` → `plan`/`apply`).
+  (`init` → `fmt -check` → `validate` → `plan`/`apply`). It manages only the
+  cache-bypass ruleset; the Access application is managed in the Cloudflare
+  dashboard.
 
 ## Outstanding — operator-gated (require live Cloudflare credentials / cluster)
 These mutate external systems and must be run by an operator with credentials:
-1. `infra/cloudflare/apply.sh apply` against the live zone, then enable
-   Authenticated Origin Pulls for `admin.aivolearning.com`; copy the printed AUD
-   into `web-platform-admin-secrets`.
-2. Run `scripts/verify-platform-origin-protection.sh` (with `ORIGIN_IP`) from a
-   non-Cloudflare host post-deploy — the scripted form of the §6 checks.
-3. Confirm Cloudflare Access logs + application audit logs flowing in staging.
+1. Copy the AUD tag of the dashboard Access application into Vault
+   `aivo-prod/platform-admin` (`CF_ACCESS_AUD`) and the production GitHub
+   secret `CF_ACCESS_AUD`. Until it is delivered, production `/api/ready`
+   stays not-ready.
+2. Create the Cloudflare service token and Service Auth policy for the deploy
+   smoke and store `PLATFORM_GATE_CF_ACCESS_CLIENT_ID` /
+   `PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET`
+   (`docs/runbooks/platform-admin-deployment.md`).
+3. `infra/cloudflare/apply.sh apply` against the live zone for the cache rule
+   (review the plan and the Zero Trust dashboard for stale Access resources first,
+   `infra/cloudflare/README.md`),
+   then enable Authenticated Origin Pulls for `admin.aivolearning.com`.
+4. Run `scripts/verify-platform-origin-protection.sh` (with `ORIGIN_IP`) from a
+   non-Cloudflare host post-deploy, the scripted form of the §6 checks.
+5. Confirm Cloudflare Access logs and application audit logs show staff
+   sign-ins in production (staging has no Access application).

@@ -369,12 +369,17 @@ async function verifyLearnerPinSignIn(browser, learner) {
 }
 
 async function verifyPlatformAdmin(browser) {
-  // 1. Confirm password login is rejected with HTTP 403 under AIVO_AUTH_ENTRY_V2=true
+  // 1. Confirm password login is NOT refused by the workforce SSO gate. Staff
+  //    sign in with email + password + MFA; only PLATFORM_STAFF_SSO_REQUIRED
+  //    ="true" (unset in the local stack) makes the BFF answer 403
+  //    STAFF_SSO_REQUIRED. AIVO_AUTH_ENTRY_V2 no longer controls staff sign-in.
   const pwRes = await fetch(`${ADMIN_URL}/api/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ email: "cmp-staff-sys@example.com", password: PASSWORD }),
   });
+  const pwBody = await pwRes.json().catch(() => ({}));
+  const ssoGateRefused = pwRes.status === 403 && pwBody?.error === "STAFF_SSO_REQUIRED";
 
   // 2. Load /login in real browser
   const context = await browser.newContext();
@@ -386,9 +391,10 @@ async function verifyPlatformAdmin(browser) {
     return {
       app: "apps/platform-admin",
       loginHttp: resp?.status() ?? null,
-      passwordLoginRejectedHttp: pwRes.status,
-      ok: (resp?.status() ?? 0) === 200 && pwRes.status === 403 && bodyText.length > 20,
-      authenticatedStaffStatus: "Unverified (workforce SSO not configured)",
+      passwordLoginHttp: pwRes.status,
+      passwordLoginRefusedBySsoGate: ssoGateRefused,
+      ok: (resp?.status() ?? 0) === 200 && !ssoGateRefused && bodyText.length > 20,
+      authenticatedStaffStatus: "Unverified (password + MFA sign-in not driven by this probe)",
       bodySnippet: bodyText.slice(0, 220),
     };
   } finally {

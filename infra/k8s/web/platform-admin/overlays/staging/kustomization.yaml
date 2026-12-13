@@ -26,7 +26,10 @@ patches:
         name: web-platform-admin-config
       data:
         PLATFORM_ADMIN_ALLOWED_HOSTS: "staging-admin.aivolearning.com,admin-staging.aivolearning.com,web-platform-admin.aivo-staging.svc.cluster.local"
-        CF_ACCESS_TEAM_DOMAIN: "aivo.cloudflareaccess.com"
+        # Staging has NO Cloudflare Access application, so CF_ACCESS_ENFORCE
+        # stays "false" (base). Turning it on here would 404 every request.
+        # The team domain is set only so the value matches production.
+        CF_ACCESS_TEAM_DOMAIN: "aivolearning.cloudflareaccess.com"
         ADMIN_SVC_URL: "http://admin-svc.aivo-staging.svc.cluster.local:3000"
         ASSESSMENT_SVC_URL: "http://assessment-svc.aivo-staging.svc.cluster.local:3000"
         AUDIT_SVC_URL: "http://audit-svc.aivo-staging.svc.cluster.local:3000"
@@ -40,20 +43,9 @@ patches:
         STATUS_PAGE_SVC_URL: "http://status-page-svc.aivo-staging.svc.cluster.local:3000"
         TUTOR_SVC_URL: "http://tutor-svc.aivo-staging.svc.cluster.local:3000"
         SENTRY_ENVIRONMENT: "platform-admin-staging"
-        # Workforce SSO (AIVO_AUTH_ENTRY_V2=true in the base). /api/ready
-        # refuses readiness until every setting in
-        # src/lib/auth/sso-config.ts SSO_REQUIRED_ENV is present, so these
-        # are required, not optional. Staging-only Okta app (default custom
-        # authorization server); setup guide:
-        # docs/qa/completeness/workforce-oidc-setup.md. Issuer, client id,
-        # JWKS URL and ACR must match identity-svc verbatim
-        # (infra/helm/aivo-service/values-staging-identity-svc.yaml). The
-        # client secret is not here: it comes from web-platform-admin-secrets.
-        # Okta returns the requested acr_values value in the token, and
-        # "phr" is its phishing-resistant level (passkey / FIDO2 WebAuthn).
-        PLATFORM_SSO_ISSUER: "https://trial-7047755.okta.com/oauth2/default"
-        PLATFORM_SSO_CLIENT_ID: "0oa1apkknh5AUDVz0698"
-        PLATFORM_SSO_AUTHORIZE_URL: "https://trial-7047755.okta.com/oauth2/default/v1/authorize"
-        PLATFORM_SSO_TOKEN_URL: "https://trial-7047755.okta.com/oauth2/default/v1/token"
-        PLATFORM_SSO_JWKS_URL: "https://trial-7047755.okta.com/oauth2/default/v1/keys"
-        WORKFORCE_PHISHING_RESISTANT_ACR: "phr"
+        # Staff workforce SSO (Okta) is off (PLATFORM_STAFF_SSO_REQUIRED
+        # "false" in the base), so no PLATFORM_SSO_* settings are set here and
+        # the sign-in page offers no SSO button. To re-enable: set the flag to
+        # "true" and add the PLATFORM_SSO_* settings and
+        # WORKFORCE_PHISHING_RESISTANT_ACR (they must match identity-svc,
+        # infra/helm/aivo-service/values-staging-identity-svc.yaml).

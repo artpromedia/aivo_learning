@@ -9,16 +9,20 @@ ingress host routing.
 | Path | Result |
 |---|---|
 | `/` | 200 → redirect to `/platform` |
-| `/login`, `/login/mfa` | 200 (internal login surface) |
+| `/login`, `/login/mfa` | 200 (internal login surface: email + password, then MFA through identity-svc) |
 | `/platform/**` | 200 for authorized platform staff; per-route RBAC otherwise → `/platform/denied` |
-| `/health`, `/api/health` | 200 (deployment marker; CF-Access-exempt) |
+| `/health`, `/api/health` | 200 (deployment marker; exempt from the app's host, route and Access checks; the Cloudflare Access edge still gates the public host) |
 | `/api/**` | server routes (BFF/auth), session-guarded |
 | `/district/**`, `/school/**` | **404 (non-disclosing)** |
 | consumer routes, `/signup`, `/checkout`, `/onboarding`, legacy `/admin/**` | **404 (non-disclosing)** |
 | unknown / forged `Host` | **404 (non-disclosing)** before any route runs |
 
-Edge enforcement: `apps/platform-admin/src/middleware.ts` (host allowlist →
-route allowlist → Cloudflare Access verify → security headers). Pure logic
+Edge enforcement: Cloudflare Access (dashboard-managed application, team
+`aivolearning`) gates the public host first. Then
+`apps/platform-admin/src/middleware.ts` runs (strip client-sent `x-aivo-cf-*`
+headers → host allowlist → route allowlist → same-origin gate → Cloudflare
+Access assertion verify when `CF_ACCESS_ENFORCE=true`, production only →
+security headers). Pure logic
 covered by `host.test.ts` + `routes.test.ts`.
 
 ## `district.aivolearning.com` → `web-admin` (apps/web)

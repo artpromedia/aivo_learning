@@ -8,8 +8,10 @@
 #   - WAF (ModSecurity/OWASP CRS) enabled.
 #   - Authenticated control-plane HTML/API is never cached at the edge (§15);
 #     Cloudflare cache rules must also bypass this host (see access-policy doc).
-# Cloudflare Access (edge identity) is configured at the Cloudflare layer
-# (infra/cloudflare/) — this ingress is the origin it routes to.
+# Cloudflare Access (edge identity) gates this host. The Access application is
+# managed in the Cloudflare Zero Trust dashboard (team "aivolearning"), not in
+# Terraform; infra/cloudflare/ holds only the cache-bypass ruleset. This
+# ingress is the origin Access routes to, and the app verifies the Access JWT.
 #
 # Keep the Cloudflare IP ranges in sync with https://www.cloudflare.com/ips/
 # (also enforce Authenticated Origin Pulls for cryptographic origin verification;

@@ -39,7 +39,15 @@ patches:
         name: web-platform-admin-config
       data:
         PLATFORM_ADMIN_ALLOWED_HOSTS: "admin.aivolearning.com,web-platform-admin.aivo-prod.svc.cluster.local"
-        CF_ACCESS_TEAM_DOMAIN: "aivo.cloudflareaccess.com"
+        # Cloudflare Access (dashboard-managed application for
+        # admin.aivolearning.com, Zero Trust team "aivolearning"). The
+        # middleware verifies Cf-Access-Jwt-Assertion against this team's
+        # JWKS and CF_ACCESS_AUD (Vault aivo-prod/platform-admin, delivered by
+        # the web-platform-admin-secrets ExternalSecret). /api/ready refuses
+        # readiness while enforcement is on and CF_ACCESS_AUD is missing, so a
+        # rollout without the AUD stalls instead of 404ing every request.
+        CF_ACCESS_TEAM_DOMAIN: "aivolearning.cloudflareaccess.com"
+        CF_ACCESS_ENFORCE: "true"
         ADMIN_SVC_URL: "http://admin-svc.aivo-prod.svc.cluster.local:3000"
         ASSESSMENT_SVC_URL: "http://assessment-svc.aivo-prod.svc.cluster.local:3000"
         AUDIT_SVC_URL: "http://audit-svc.aivo-prod.svc.cluster.local:3000"

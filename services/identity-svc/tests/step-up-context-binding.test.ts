@@ -291,6 +291,7 @@ test(
       const login = await app.inject({
         method: "POST",
         url: "/api/auth/admin-login",
+        headers: { "x-internal-key": "aivo-internal-dev-key" },
         payload: { email: user.email, password: PASSWORD },
       });
       const { mfaToken } = login.json() as any;
@@ -318,6 +319,7 @@ test(
       const login2 = await app.inject({
         method: "POST",
         url: "/api/auth/admin-login",
+        headers: { "x-internal-key": "aivo-internal-dev-key" },
         payload: { email: user.email, password: PASSWORD },
       });
       const { mfaToken: mfaToken2 } = login2.json() as any;

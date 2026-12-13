@@ -25,13 +25,27 @@ for an authorized operator. **Confirm `web-admin` is untouched:**
 
 Disable the control plane at the edge without touching the customer app:
 
-1. **Cloudflare Access** → set the application policy to **deny everyone** (flip
-   `cloudflare_zero_trust_access_policy.deny_everyone_else` to precedence 1, or
-   disable the allow policy) and `terraform apply`. Effective immediately.
+1. **Cloudflare Access** (dashboard-managed, team `aivolearning`): in Zero
+   Trust > Access controls > Applications > `admin.aivolearning.com`, remove
+   the affected addresses from the Allow policy, or disable the Allow policy
+   to lock out every staff member. Effective for new Access sessions
+   immediately. Terraform does not manage this application, so do not use
+   `terraform apply` for it.
 2. Or scale the Deployment to zero: `kubectl -n aivo-prod scale deploy/web-platform-admin --replicas=0`.
-3. Revoke active Access sessions: Cloudflare Zero Trust → Access → revoke
-   users/sessions; remove members from the `AIVO Platform Admins` group.
-4. Rotate `PLATFORM_SESSION_KEY` and the CF service token if compromise suspected.
+3. Revoke active Access sessions in the Zero Trust dashboard (users or
+   application sessions), and deactivate the affected staff users in
+   identity-svc so their app sessions end too.
+4. Rotate `PLATFORM_SESSION_KEY` if compromise is suspected. If the deploy
+   smoke service token may be exposed, revoke it in Access controls > Service
+   credentials, create a new one, update the Service Auth policy and the
+   GitHub secrets `PLATFORM_GATE_CF_ACCESS_CLIENT_ID` /
+   `PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET`.
+
+To take the app-side Access check out of the path (for example a wrong
+`CF_ACCESS_AUD` that 404s every request), set `CF_ACCESS_ENFORCE: "false"` in
+`infra/k8s/web/platform-admin/overlays/production/kustomization.yaml` and roll
+the deployment. The Cloudflare edge still gates the host; fix the AUD and turn
+enforcement back on.
 
 ## Routing rollback (revert the host split — last resort)
 
@@ -52,7 +66,7 @@ kubectl -n aivo-prod edit ingress aivo-web-ingress   # add host rule (see git hi
 |---|---|
 | App crash / 5xx after deploy | `rollout undo` (fast) |
 | Bad UI/logic, image-specific | pin known-good tag |
-| Edge policy too permissive | Cloudflare deny + revoke |
+| Edge policy too permissive | tighten the Allow policy in the dashboard + revoke sessions |
 | Suspected credential/session compromise | deny + scale 0 + rotate keys |
 | Host topology broken | routing rollback (temporary) + fix forward |
 

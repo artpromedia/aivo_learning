@@ -13,7 +13,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import crypto from "node:crypto";
-import { base32Decode, runGate, totp } from "../platform-login-gate.mjs";
+import { base32Decode, cfAccessHeaders, isCloudflareAccessBlock, runGate, totp } from "../platform-login-gate.mjs";
 
 const SECRET = "JBSWY3DPEHPK3PXP";
 const NOW = 1_790_000_000_000;
@@ -46,6 +46,12 @@ function fixtureBff(mode = "ok") {
     req.on("end", () => {
       const body = raw ? JSON.parse(raw) : {};
       const cookies = Object.fromEntries((req.headers.cookie ?? "").split("; ").filter(Boolean).map((c) => c.split("=")));
+      if (mode === "accessWall") {
+        // Cloudflare Access in front of the host: every path redirects to the
+        // team login, the app is never reached.
+        res.writeHead(302, { location: "https://team.cloudflareaccess.com/cdn-cgi/access/login/admin.example.test" });
+        return res.end();
+      }
       if (req.url === "/api/health") {
         res.writeHead(200, { "content-type": "application/json" });
         return res.end(JSON.stringify({ status: "ok", marker: "platform-admin" }));
@@ -158,4 +164,43 @@ test("report details never carry passwords, TOTP secrets or cookie values", asyn
   for (const secret of ["pw-admin", "pw-support", "pw-district", SECRET, "sessV4lue9f3", "chalV4lue7a1", totp(SECRET, NOW)]) {
     assert.ok(!text.includes(secret), `leaked ${secret}`);
   }
+});
+
+test("fails with a named cause when Cloudflare Access stops the runner at its login", async () => {
+  const out = await withServer("accessWall", (ctx) => runGate(ctx, ENV));
+  assert.equal(out.ok, false);
+  assert.match(out.error, /stopped at the Cloudflare Access login/);
+  assert.match(out.error, /Service Auth policy/);
+});
+
+test("detects the Access login shapes and nothing else", () => {
+  const r = (status, headers = {}, extra = {}) => ({ status, headers, json: undefined, text: "", ...extra });
+  assert.equal(isCloudflareAccessBlock(r(302, { location: "https://team.cloudflareaccess.com/cdn-cgi/access/login/x" })), true);
+  assert.equal(isCloudflareAccessBlock(r(302, { location: "/cdn-cgi/access/login/x" })), true);
+  assert.equal(isCloudflareAccessBlock(r(403, {}, { text: "<html>Forbidden. Cloudflare Access</html>" })), true);
+  assert.equal(isCloudflareAccessBlock(r(307, { location: "/login" })), false);
+  assert.equal(isCloudflareAccessBlock(r(403, {}, { json: { error: "ROLE_NOT_AUTHORIZED" }, text: "Cloudflare Access" })), false);
+  assert.equal(isCloudflareAccessBlock(r(502, {}, { text: "error code: 502" })), false);
+});
+
+test("service token: both values send both headers", () => {
+  const out = cfAccessHeaders({ CF_ACCESS_CLIENT_ID: "id-value", CF_ACCESS_CLIENT_SECRET: "secret-value", PLATFORM_LOGIN_GATE_REQUIRE_CF_ACCESS: "true" });
+  assert.deepEqual(out, { headers: { "cf-access-client-id": "id-value", "cf-access-client-secret": "secret-value" } });
+});
+
+test("service token: required but absent fails naming both GitHub secrets", () => {
+  const out = cfAccessHeaders({ PLATFORM_LOGIN_GATE_REQUIRE_CF_ACCESS: "true" });
+  assert.match(out.error, /PLATFORM_GATE_CF_ACCESS_CLIENT_ID/);
+  assert.match(out.error, /PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET/);
+});
+
+test("service token: only one value set always fails and never echoes the value", () => {
+  const out = cfAccessHeaders({ CF_ACCESS_CLIENT_ID: "id-value" });
+  assert.match(out.error, /PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET/);
+  assert.doesNotMatch(out.error, /PLATFORM_GATE_CF_ACCESS_CLIENT_ID\)/);
+  assert.doesNotMatch(out.error, /id-value/);
+});
+
+test("service token: not required and absent sends no headers (staging port-forward)", () => {
+  assert.deepEqual(cfAccessHeaders({}), { headers: {} });
 });

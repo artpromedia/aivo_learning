@@ -95,8 +95,13 @@ It then lists what it **cannot** mint. You must supply these into
 | `TWILIO_*` | only if `SMS_PROVIDER=twilio` |
 
 platform-admin reads a **separate** secret, `web-platform-admin-secrets`
-(`CF_ACCESS_AUD`, `PLATFORM_SESSION_KEY`, `JWT_PUBLIC_KEY`). `CF_ACCESS_AUD` comes
-from `terraform output platform_admin_access_aud`.
+(`CF_ACCESS_AUD`, `PLATFORM_SESSION_KEY`, `JWT_PUBLIC_KEY` and the rest of the
+production ExternalSecret). `CF_ACCESS_AUD` is the AUD tag of the Cloudflare
+Access application, which is managed in the Zero Trust dashboard (team
+`aivolearning`). Copy it from the dashboard into Vault `aivo-prod/platform-admin`
+before the ExternalSecret is applied, and into the production GitHub secret
+`CF_ACCESS_AUD`. Production sets `CF_ACCESS_ENFORCE: "true"`, so `/api/ready`
+stays not-ready until it arrives. See `docs/runbooks/platform-admin-deployment.md`.
 
 ---
 

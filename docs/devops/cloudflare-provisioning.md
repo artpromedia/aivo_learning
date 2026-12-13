@@ -1,22 +1,23 @@
 # Cloudflare & Routing — Provisioning Checklist
 
 > DNS, Access, origin TLS, and host routing for `aivolearning.com`. The zone and
-> hostnames **already exist** — Terraform in `infra/cloudflare/` attaches an Access
-> application + policies to the existing zone and **must not recreate it**. Template:
+> hostnames **already exist**. Terraform in `infra/cloudflare/` attaches only the
+> Platform Admin cache-bypass ruleset to the existing zone and **must not recreate
+> it**. The Cloudflare Access application for `admin.aivolearning.com` is managed in
+> the Zero Trust dashboard (team `aivolearning`), not in Terraform. Template:
 > [`cloudflare-secrets-template.md`](./cloudflare-secrets-template.md).
 
 ## Credentials & IDs
 
 | Name | Type | Where | Purpose |
 |---|---|---|---|
-| `CLOUDFLARE_API_TOKEN` | secret | GitHub repo (plan) + production Env (apply) | Access+Zone edit |
+| `CLOUDFLARE_API_TOKEN` | secret | GitHub repo (plan) + production Env (apply) | Zone edit (Access edit only for a one-off apply that removes stale Access resources from state, see `infra/cloudflare/README.md`) |
 | `CLOUDFLARE_ACCOUNT_ID` | variable | GitHub Variable / TF var | account target |
 | `cloudflare_zone_id` | config | TF var | existing `aivolearning.com` zone (do not recreate) |
-| `idp_id` | config | TF var | approved AIVO IdP |
-| `platform_admin_idp_group_id` | config | TF var | Platform-Admins IdP group |
-| `CF_ACCESS_AUD` | secret (output) | `terraform output platform_admin_access_aud` → K8s `web-platform-admin-secrets` | origin verifies Access JWT |
+| `CF_ACCESS_AUD` | secret | AUD tag copied from the dashboard Access application → Vault `aivo-prod/platform-admin` → K8s `web-platform-admin-secrets`; also the production GitHub secret `CF_ACCESS_AUD` | origin verifies Access JWT |
+| `CF_ACCESS_TEAM_DOMAIN` | config | platform-admin overlays: `aivolearning.cloudflareaccess.com` | JWKS and issuer for the Access JWT |
+| `PLATFORM_GATE_CF_ACCESS_CLIENT_ID` / `_SECRET` | secret | production GitHub Environment | service token for the deploy smoke (Service Auth policy on the admin application) |
 | `cloudflare-origin-tls` | secret | K8s Secret per namespace | origin cert for Full-strict TLS |
-| `break_glass_emails`, `require_device_posture`, `device_posture_rule_ids`, `allowed_country_codes` | config | TF vars | optional Access hardening |
 
 ## Required hostnames → backend
 
@@ -26,7 +27,7 @@
 | `app.aivolearning.com` | web-learner (apps/web; parent/teacher/therapist/caregiver/learner surfaces) | ✅ | primary app |
 | `parent.` `teacher.` `therapist.` | role surfaces of `app.` | n/a | **not separate hosts** in code; ghost if advertised |
 | `district.aivolearning.com` | district & school admin app (web-admin) | **ghost** | app **not built yet** |
-| `admin.aivolearning.com` | web-platform-admin | ✅ | **Cloudflare Access + host allowlist + NetworkPolicy** |
+| `admin.aivolearning.com` | web-platform-admin | ✅ | **Cloudflare Access (dashboard-managed) + host allowlist + NetworkPolicy** |
 | `help.aivolearning.com` | web-help-center | ✅ | |
 | `status.aivolearning.com` | 301 → help.aivolearning.com/status | ✅ | `infra/k8s/overlays/hetzner/status-ingress.yaml`; DNS: proxied CNAME `status` → `help.aivolearning.com` |
 | `api.aivolearning.com` | backend `/api/v1/*` | ✅ | rate-limited, CORS-scoped |
@@ -46,13 +47,21 @@
 2. **TLS:** SSL mode **Full (strict)**; issue an **Origin CA cert** → store as
    `cloudflare-origin-tls` K8s Secret; enable **Authenticated Origin Pulls** so the
    origin refuses traffic that didn't transit Cloudflare.
-3. **Access (platform-admin):** `cd infra/cloudflare && terraform init && terraform
-   plan …` (review: nothing under the existing zone destroyed) → `terraform apply` →
-   `terraform output platform_admin_access_aud` → set `CF_ACCESS_AUD` in K8s.
-4. **WAF / rate limits:** ModSecurity+OWASP CRS on web ingress; API rate limit
-   (50 rps/IP). Optional geo allowlist / device posture via TF vars.
-5. **Verify:**
-   - `curl -I https://admin.aivolearning.com` → redirected to Access login.
+3. **Access (platform-admin):** the owner created the Access application in the
+   Zero Trust dashboard (team `aivolearning`, One-time PIN, Allow policy listing
+   staff emails). Copy its AUD tag into Vault `aivo-prod/platform-admin`
+   (`CF_ACCESS_AUD`) and the production GitHub secret `CF_ACCESS_AUD`. Add a
+   service token and a Service Auth policy for the deploy smoke. Steps:
+   `docs/runbooks/platform-admin-deployment.md`.
+4. **Cache rule (platform-admin):** `infra/cloudflare/apply.sh plan` (review:
+   nothing under the existing zone destroyed; see `infra/cloudflare/README.md` if
+   the plan destroys stale Access resources, and check the Zero Trust dashboard
+   for Access leftovers from earlier Terraform applies) → `apply.sh apply`.
+5. **WAF / rate limits:** ModSecurity+OWASP CRS on web ingress; API rate limit
+   (50 rps/IP).
+6. **Verify:**
+   - `curl -I https://admin.aivolearning.com` → redirected to the
+     `aivolearning.cloudflareaccess.com` login.
    - `curl` to the **origin IP** without the CF client cert → refused (AOP works).
    - `bash scripts/smoke/smoke-host-routing.sh --env production` → live hosts 200 +
      HSTS; ghost routes do **not** answer as live.

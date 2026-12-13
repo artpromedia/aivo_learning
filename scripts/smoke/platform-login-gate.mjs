@@ -28,7 +28,23 @@
  * Optional:
  *   PLATFORM_LOGIN_GATE_HOST       Host header override (must be allowlisted).
  *   PLATFORM_LOGIN_GATE_LABEL      Environment label for the report (staging|production).
- *   CF_ACCESS_CLIENT_ID/SECRET     Cloudflare Access service token for the public host.
+ *   CF_ACCESS_CLIENT_ID/SECRET     Cloudflare Access service token for the public host
+ *                                  (deploy-production.yml maps the GitHub secrets
+ *                                  PLATFORM_GATE_CF_ACCESS_CLIENT_ID/SECRET). Sent as
+ *                                  cf-access-client-id/-secret only when BOTH are set;
+ *                                  setting only one is a failure.
+ *   PLATFORM_LOGIN_GATE_REQUIRE_CF_ACCESS
+ *                                  "true" when the target host sits behind Cloudflare
+ *                                  Access (production admin host). The gate then fails
+ *                                  before any request unless both service-token values
+ *                                  are set, naming the missing GitHub secrets.
+ *
+ * Cloudflare Access: an unauthenticated runner is stopped at the Access login
+ * (a redirect to <team>.cloudflareaccess.com or /cdn-cgi/access/). The gate
+ * detects that shape and fails with a message that says so, instead of an
+ * opaque "expected 200, got 302". The service token must be listed in a
+ * Service Auth policy on the admin Access application; see
+ * infra/cloudflare/README.md.
  * Fixtures (dedicated synthetic accounts, TOTP-enrolled; never real people):
  *   PLATFORM_GATE_ADMIN_EMAIL / _PASSWORD / _TOTP_SECRET     role PLATFORM_ADMIN
  *   PLATFORM_GATE_SUPPORT_EMAIL / _PASSWORD / _TOTP_SECRET   role SUPPORT
@@ -143,6 +159,51 @@ function envelopeProblems(res) {
   return p;
 }
 
+// ── Cloudflare Access ──────────────────────────────────────────────────────
+export const CF_ACCESS_GITHUB_SECRETS = {
+  id: "PLATFORM_GATE_CF_ACCESS_CLIENT_ID",
+  secret: "PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET",
+};
+
+/**
+ * Service-token headers for a host behind Cloudflare Access. Returns
+ * `{ headers }` or `{ error }`; never echoes a token value.
+ */
+export function cfAccessHeaders(env) {
+  const id = env.CF_ACCESS_CLIENT_ID || "";
+  const secret = env.CF_ACCESS_CLIENT_SECRET || "";
+  const required = env.PLATFORM_LOGIN_GATE_REQUIRE_CF_ACCESS === "true";
+  const missing = [];
+  if (!id) missing.push(`CF_ACCESS_CLIENT_ID (GitHub secret ${CF_ACCESS_GITHUB_SECRETS.id})`);
+  if (!secret) missing.push(`CF_ACCESS_CLIENT_SECRET (GitHub secret ${CF_ACCESS_GITHUB_SECRETS.secret})`);
+  if (missing.length === 0) return { headers: { "cf-access-client-id": id, "cf-access-client-secret": secret } };
+  if (missing.length === 1 || required) {
+    return {
+      error:
+        `Cloudflare Access service token not configured: missing ${missing.join(" and ")}. ` +
+        "The admin host is behind Cloudflare Access, so an unauthenticated runner stops at the Access login. " +
+        "Create a service token (Zero Trust > Access controls > Service credentials), add a Service Auth policy " +
+        "that includes it to the admin.aivolearning.com application, and store its Client ID and Client Secret " +
+        "in those secrets.",
+    };
+  }
+  return { headers: {} };
+}
+
+/** True when the response is Cloudflare Access refusing or redirecting to its login. */
+export function isCloudflareAccessBlock(res) {
+  const location = String(res.headers?.location ?? "");
+  if (res.status >= 300 && res.status < 400 && /\.cloudflareaccess\.com|\/cdn-cgi\/access\//i.test(location)) return true;
+  if ((res.status === 401 || res.status === 403) && res.json === undefined) {
+    return /cloudflareaccess\.com|\/cdn-cgi\/access\/|Cloudflare Access/i.test(String(res.text ?? ""));
+  }
+  return false;
+}
+
+const ACCESS_BLOCK_MESSAGE =
+  "stopped at the Cloudflare Access login: the service token is missing, wrong, revoked, or not included in a " +
+  "Service Auth policy on the admin.aivolearning.com Access application";
+
 // ── checks ─────────────────────────────────────────────────────────────────
 export async function checkOperator(ctx, label, { email, password, totpSecret }) {
   const steps = [];
@@ -154,6 +215,7 @@ export async function checkOperator(ctx, label, { email, password, totpSecret })
 
   const login = await call({ method: "POST", path: "/api/auth/login", body: { email, password } });
   const loginProblems = envelopeProblems(login);
+  if (isCloudflareAccessBlock(login)) return fail("password", ACCESS_BLOCK_MESSAGE, login);
   if (login.status !== 200) return fail("password", `expected 200, got ${login.status}`, login);
   if (loginProblems.length) return fail("password", loginProblems.join("; "), login);
   if (login.json.next !== "/login/mfa") return fail("password", "platform operators must be sent to MFA (next=/login/mfa)", login);
@@ -225,6 +287,11 @@ export async function runGate(ctx, env) {
   let marker = "unknown";
   try {
     const health = await request(ctx.base, { method: "GET", path: "/api/health", hostHeader: ctx.hostHeader, extraHeaders: ctx.extraHeaders });
+    // A health 200 never counts, but an Access login wall here means no
+    // check can reach the app: stop with a message that names the cause.
+    if (isCloudflareAccessBlock(health)) {
+      return { ok: false, results: [], marker, error: `GET /api/health ${ACCESS_BLOCK_MESSAGE} [${shape(health)}]` };
+    }
     if (health.json && typeof health.json.marker === "string") marker = health.json.marker;
   } catch {
     // informational only
@@ -266,6 +333,12 @@ function report(label, base, outcome) {
 async function main() {
   const label = process.env.PLATFORM_LOGIN_GATE_LABEL || "unlabelled";
   let base = process.env.PLATFORM_LOGIN_GATE_BASE_URL || "";
+  const access = cfAccessHeaders(process.env);
+  if (access.error) {
+    report(label, base || "(port-forward)", { ok: false, results: [], error: access.error });
+    process.exitCode = 1;
+    return;
+  }
   let portForward = null;
   if (!base) {
     const ns = process.env.PROBE_NAMESPACE;
@@ -286,11 +359,7 @@ async function main() {
       }
     }
   }
-  const extraHeaders = {};
-  if (process.env.CF_ACCESS_CLIENT_ID && process.env.CF_ACCESS_CLIENT_SECRET) {
-    extraHeaders["cf-access-client-id"] = process.env.CF_ACCESS_CLIENT_ID;
-    extraHeaders["cf-access-client-secret"] = process.env.CF_ACCESS_CLIENT_SECRET;
-  }
+  const extraHeaders = access.headers;
   const ctx = { base, hostHeader: process.env.PLATFORM_LOGIN_GATE_HOST || undefined, extraHeaders, now: () => Date.now() };
   try {
     const outcome = await runGate(ctx, process.env);

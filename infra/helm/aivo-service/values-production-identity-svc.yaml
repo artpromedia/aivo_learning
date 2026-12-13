@@ -23,6 +23,10 @@ envFrom:
 
 env:
   WEB_APP_URL: "https://app.aivolearning.com"
+  # Staff workforce SSO is OFF: staff sign in with email + password + MFA
+  # through admin-login. Only the exact value "true" turns the
+  # workforce_sso_required refusal on (and then needs PLATFORM_SSO_*).
+  PLATFORM_STAFF_SSO_REQUIRED: "false"
 
 readinessProbe:
   httpGet:

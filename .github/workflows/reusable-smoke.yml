@@ -66,6 +66,12 @@ on:
       KUBE_CONFIG:
         description: "kubeconfig for in-cluster smoke (raw YAML or base64-encoded, optional)"
         required: false
+      PLATFORM_GATE_CF_ACCESS_CLIENT_ID:
+        description: "Cloudflare Access service token Client ID for the Access-gated hosts (ci/components.json hostRoutingAccessGated). The production host-routing step fails, naming this secret, when it is missing."
+        required: false
+      PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET:
+        description: "Cloudflare Access service token Client Secret (pair of PLATFORM_GATE_CF_ACCESS_CLIENT_ID)."
+        required: false
 
 permissions:
   contents: read
@@ -172,6 +178,12 @@ jobs:
           ENVIRONMENT: ${{ inputs.environment }}
           NAMESPACE: ${{ inputs.namespace }}
           BASE_URL: ${{ inputs.base-url }}
+          # Cloudflare Access gates admin.aivolearning.com at the edge; the
+          # script presents this service token for hostRoutingAccessGated hosts
+          # (via a curl config on stdin, never argv) and fails naming
+          # PLATFORM_GATE_CF_ACCESS_CLIENT_ID/SECRET when it is missing.
+          CF_ACCESS_CLIENT_ID: ${{ secrets.PLATFORM_GATE_CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET }}
         run: |
           set -euo pipefail
           # Probes the public hostRouting hosts from this runner (they resolve

@@ -558,7 +558,7 @@
     "k8s_deployment": "web-platform-admin",
     "ingress_host": "admin.aivolearning.com",
     "required": true,
-    "notes": "Internal control plane. kustomize image name aivo/web-platform-admin. Cloudflare Access (MFA) + CF-IP whitelist; never cached. ci.yml admin:separation gate keeps it isolated from web-learner."
+    "notes": "Internal control plane. kustomize image name aivo/web-platform-admin. Cloudflare Access (dashboard-managed app, team aivolearning; One-time PIN at the edge, app password + MFA behind it) + CF-IP whitelist; never cached. ci.yml admin:separation gate keeps it isolated from web-learner."
   },
   {
     "component": "mobile",

@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # =============================================================================
-# infra/cloudflare/apply.sh — operator wrapper to apply the Platform Admin
-# Cloudflare Access IaC (§5/§15). Requires Cloudflare credentials; this is an
-# operator-run step (it mutates the live Cloudflare zone), not a CI default.
+# infra/cloudflare/apply.sh: operator wrapper to apply the Platform Admin
+# Cloudflare edge IaC (cache-bypass ruleset, §15). Requires Cloudflare
+# credentials; this is an operator-run step (it mutates the live Cloudflare
+# zone), not a CI default.
+#
+# The Cloudflare Access application for admin.aivolearning.com is managed in
+# the Zero Trust dashboard (team "aivolearning"), not by this root.
 #
 # Required env:
-#   CLOUDFLARE_API_TOKEN  — Access + Zone edit scope
+#   CLOUDFLARE_API_TOKEN: Zone edit scope (plus Access edit scope only if the
+#                         plan shows stale Access resources still in state that
+#                         must be destroyed; see README.md)
 #   TF_VAR_cloudflare_account_id, TF_VAR_cloudflare_zone_id
-#   TF_VAR_idp_id + TF_VAR_platform_admin_idp_group_id, OR
-#   CLOUDFLARE_PLATFORM_ADMIN_EMAILS / TF_VAR_platform_admin_emails (JSON array)
-#   Optional: TF_VAR_break_glass_emails (JSON array)
 #
 # Usage:  infra/cloudflare/apply.sh plan   # review (default)
 #         infra/cloudflare/apply.sh apply  # apply after reviewing the plan
@@ -21,23 +24,6 @@ ACTION="${1:-plan}"
 : "${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN}"
 : "${TF_VAR_cloudflare_account_id:?set TF_VAR_cloudflare_account_id}"
 : "${TF_VAR_cloudflare_zone_id:?set TF_VAR_cloudflare_zone_id}"
-export TF_VAR_idp_id="${TF_VAR_idp_id:-${CLOUDFLARE_ACCESS_IDP_ID:-}}"
-export TF_VAR_platform_admin_idp_group_id="${TF_VAR_platform_admin_idp_group_id:-${CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID:-}}"
-export TF_VAR_platform_admin_emails="${TF_VAR_platform_admin_emails:-${CLOUDFLARE_PLATFORM_ADMIN_EMAILS:-[]}}"
-export TF_VAR_break_glass_emails="${TF_VAR_break_glass_emails:-[]}"
-
-command -v jq >/dev/null || { echo "jq not installed" >&2; exit 1; }
-for name in TF_VAR_platform_admin_emails TF_VAR_break_glass_emails; do
-  if ! jq -e 'type == "array" and all(.[]; type == "string" and test("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))' <<< "${!name}" >/dev/null; then
-    echo "Error: ${name} must be a JSON array of non-empty email addresses." >&2
-    exit 1
-  fi
-done
-if [[ -z "${TF_VAR_idp_id//[[:space:]]/}" || -z "${TF_VAR_platform_admin_idp_group_id//[[:space:]]/}" ]] &&
-  ! jq -e -s 'add | length > 0' <(printf '%s\n' "$TF_VAR_platform_admin_emails" "$TF_VAR_break_glass_emails") >/dev/null; then
-  echo "Error: configure an IdP + admin group or a platform admin / break-glass email allowlist." >&2
-  exit 1
-fi
 
 command -v terraform >/dev/null || { echo "terraform not installed"; exit 1; }
 
@@ -50,13 +36,19 @@ case "$ACTION" in
     terraform plan -input=false -out tfplan
     echo
     echo "Review the plan above. NOTHING under the existing zone/DNS should be"
-    echo "destroyed or recreated. Then run: $0 apply"
+    echo "destroyed or recreated, and nothing should be created under"
+    echo "cloudflare_zero_trust_access_* (the Access app is dashboard-managed)."
+    echo "This root has no remote backend: the plan uses the local terraform.tfstate"
+    echo "in this directory, if any. A destroy of cloudflare_zero_trust_access_* is"
+    echo "only expected if that local state came from an apply of an earlier"
+    echo "revision of this root. Compare each application id in the plan with the"
+    echo "dashboard app; if one matches, run 'terraform state rm <address>' for it"
+    echo "instead of letting apply destroy it. Access resources an earlier CI apply"
+    echo "created are in no state: find and delete them in the dashboard"
+    echo "(README.md, 'Stale Access resources from earlier revisions'). Then run: $0 apply"
     ;;
   apply)
     terraform apply -input=false tfplan
-    echo
-    echo "Access AUD (set as CF_ACCESS_AUD in web-platform-admin-secrets):"
-    terraform output -raw platform_admin_access_aud
     echo
     echo "NEXT (manual, §6): enable Authenticated Origin Pulls for"
     echo "admin.aivolearning.com (Cloudflare → SSL/TLS → Origin Server →"

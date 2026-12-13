@@ -91,7 +91,13 @@ spec:
       ports:
         - protocol: TCP
           port: 3000
-    # Outbound HTTPS for Cloudflare Access JWKS verification (cdn-cgi/access/certs).
+    # Outbound HTTPS. REQUIRED for Cloudflare Access: the middleware fetches the
+    # team JWKS from https://aivolearning.cloudflareaccess.com/cdn-cgi/access/certs
+    # (CF_ACCESS_TEAM_DOMAIN) to verify Cf-Access-Jwt-Assertion. Cloudflare
+    # serves that host from anycast addresses that change, and a NetworkPolicy
+    # cannot match a hostname, so this rule allows TCP 443 to any address.
+    # Without it every request 404s once CF_ACCESS_ENFORCE is "true". Do not
+    # remove or narrow it to fixed IPs.
     - to:
         - ipBlock: { cidr: 0.0.0.0/0 }
       ports:

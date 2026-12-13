@@ -73,7 +73,7 @@
 | `STAGING_/PRODUCTION_KUBE_CONFIG` | GitHub Env secrets | Platform | secret-preflight (base64) | cannot deploy |
 | `ghcr-pull-secret` | each namespace | Platform | pods pull images | ImagePullBackOff |
 | `cloudflare-origin-tls` + DNS + Full-strict TLS | K8s + Cloudflare | Platform | `smoke-host-routing` | TLS/ingress down |
-| `CF_ACCESS_AUD` (platform-admin) | K8s `web-platform-admin-secrets` | Platform | admin login via Access | admin origin unprotected |
+| `CF_ACCESS_AUD` (platform-admin) | dashboard Access application AUD → Vault `aivo-prod/platform-admin` → K8s `web-platform-admin-secrets` | Platform | `/api/ready` 200 with `CF_ACCESS_ENFORCE=true` | production platform-admin pods never become Ready |
 | Required provider keys for enabled features | Vault | feature owners | env:check | degraded/feature-off |
 
 ## P1 — Required before production launch
@@ -88,7 +88,7 @@
 | Backups: `BACKUP_BUCKET`+`AWS_*`+`KMS_KEY_ID` | `backup-dr-secrets` | DBA | restore-verify CronJob green | no DR |
 | Sentry DSNs (per surface+env) | K8s / build | Platform | events arrive | no error tracking |
 | Out-of-band paging (`PAGERDUTY_/OPSGENIE_*`) | `ops-alerts-direct-paging` | Platform | test page | blind when cluster paging down |
-| Cloudflare Access apply + AOP | Terraform + dashboard | Platform | origin refuses non-CF | origin-bypass risk |
+| Cloudflare Access (dashboard-managed application) + AOP | Cloudflare dashboard | Platform | private-window check; origin refuses non-CF | origin-bypass risk |
 | Production smoke creds / host routing | CI | Platform | `smoke-all`,`smoke-host-routing` | undetected bad deploy |
 | Support/sales email routing | ConfigMap + provider | Comms | inbound test | lost customer mail |
 | **5th staging server provisioned & isolated** | Hetzner + k3s | Platform | `infra:staging-readiness` | no safe pre-prod gate |
