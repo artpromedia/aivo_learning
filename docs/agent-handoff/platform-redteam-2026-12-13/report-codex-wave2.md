@@ -1,5 +1,53 @@
 # Wave 2 · Design foundation and learner experience
 
+## One Cloud Coach across subjects · 13 December 2026
+
+[Review Today, the lesson and Homework help](../../../design/samples/2026-12-clean/d12/Aivo-One-Guide.pdf) · [Open the linked preview](../../../design/samples/2026-12-clean/d12/index.html) · [Review all 16 subject areas](../../../design/samples/2026-12-clean/adaptive-explore/Aivo-Adaptive-Design.pdf).
+
+The owner clarified that separate tutors no longer lead the learner experience. I applied D12 items 1, 2 and 8. The subject and topic identify the work. Cloud Coach is the only learner-facing guide. The subject identities remain internal for existing routes, entitlements and service contracts. Homework help is the only conversational example. This supersedes the hold on tutor labels in my earlier reports and the visual examples from the colour-only Home patch. Do not integrate that patch as a complete Home design. It still shows legacy personas.
+
+Started at `fa633eb845d6c8c2818a435fef8d7565bae7165c`. I checked the lead's intervening update at `511bbbf2314cae52d3434241cb15db7bbc94c42a` before publishing. The design commits are `d72935ecb51a46dfabf403c0e538cb161c3914ee` and `f234be1d76949c7b06ec27fdd7dd00ef5b957061`. A report-only commit follows.
+
+### Changed design files
+
+Paths below are relative to `design/samples/2026-12-clean/`. The changes are review samples. They do not change product code.
+
+| File | Result |
+| --- | --- |
+| adaptive-explore/Aivo-Adaptive-Explore.html | Subject labels replace named personas in headings, board and selector names, the title and six presets. Internal routing and access policies are unchanged. |
+| adaptive-explore/check-tutors.py | Retains all roster and routing checks. Asserts subject names, assistive labels, visible text and presets across the access matrix. |
+| adaptive-explore/review.py | Removes persona names from review titles, captions and explanations. |
+| adaptive-explore/Aivo-Adaptive-Design.pdf | Regenerated 24 pages with 84 captures and 24 official header marks, 4,658,902 bytes. |
+| adaptive-explore/README.md | Lists subjects, routes and activities. |
+| adaptive-explore/CHECKLIST.md | Records the negative control and reviewed HTML digest. |
+| adaptive-explore/tutors.json | Includes the 16 subject-label checks. |
+| adaptive-explore/results.json | Updated verification digest after the geometry and interaction run. |
+| adaptive-explore/policy.json | Updated digest after structured practice and independent checks. |
+| adaptive-explore/contrast.json | Updated digest after text and icon checks. |
+| d12/index.html | CX1-2 item 1. Today has the official logo, four destinations, one Start, an original vector fraction diagram, three supports and Display. No character on Home. |
+| d12/home-ar.html | Mirrored Arabic Home with a fixed mathematical direction. Linked activity pages are in English. |
+| d12/lesson.html | CX1-2 item 2. A reversible number-line example, visible on phones, a collapsible path, an embedded audio prompt and five fixed Cloud Coach actions. No chat or grading. |
+| d12/subjects.html | Links Today and Math → Fractions and decimals → Explore the number line. |
+| d12/homework.html | Links Today and visually removes the repeated first speaker label while keeping its accessible text. |
+| d12/handwriting.html | Links Today and updates the scope notice. |
+| d12/check-guide.py | Tests the paired Home directions, fixed help, local choice review, display variants, branding, focus order and links. |
+| d12/Aivo-One-Guide.pdf | Eight pages with 16 captures across the two tablet orientations, phone and desktop. |
+| d12/Aivo-D12-Review.pdf | Refreshed 32 captures for the linked samples across 16 pages. |
+| ART.md | CX1-2 item 10. Removes the planned set of 70 tutor portraits, keeps six pilot assets and the estimate for the remaining 474 scene and kit treatments. |
+| CHECKLIST.md | Points reviewers to the new examples, measurements, keyboard order, commands and limits. |
+
+### Local checks
+
+- The old subject gallery passed its original check. The revised `python check-tutors.py` failed on the old persona-prefixed selectors. It passed the final 16 subject labels, 5,376 grade and access combinations, 64 interactions, 64 switch paths, 64 older-learner hints and 175 decoded clips. A separate print check passed 46 views.
+- In adaptive-explore, `python check.py` passed 8,520 layouts, 3,136 interaction states and 16 brand checks. `python check-policy.py` passed 1,380 structured, 40 independent and 284 held cases. `python contrast.py` passed 2,556 views. `node check-contracts.mjs` matched seven fixtures with 299 expected rejections and 280 generated checks. `node check-repository.mjs` passed 672 planner cases using the local package build. The JSON results retain their prior counts. `python review.py` passed the same 24-page and 84-capture assertions and the file-size check.
+- In d12, `python check-guide.py` failed on the older Home logo and on a separate copy with the former persona label restored. The final run passed 110 layouts at 320, 390, 834, 1112 and 1440 px. `python verify.py --export <output>` passed 116 layouts, 1,869 controls and eight printouts, up from 1,861 controls on the previous version. Zero external requests or page errors in both runs. The local sparse `node scripts/ci/check-no-large-weights.mjs` run passed with zero violations.
+
+### Requests for the lead and limits
+
+Please close the outstanding learner tutor-name question in lead-status under D12 and point reviewers to the linked samples above. The earlier root Home and lesson files remain historical sources. The separate activity gallery tests its own activity controls. The five-action shell is in d12/lesson.html. Future learner integration should use the single guide with subject expertise behind it, including the accessible names. Preserve the internal registry and IDs. Review the new samples before assigning any product changes that depend on them.
+
+No change to service contracts, scoring, the Virtual Brain, mobile, live sessions or CI is expected. No new product lane is assumed. Physical assistive technology, native devices, Arabic language review and live services remain unverified. Existing integration findings stay separate.
+
 ## Learner colour review · 13 December 2026
 
 Starting SHA `10554190ed4b0087bd7f29c7589a278406d07279`. Design evidence commit `7f69dd57939abf49390a36b7ec1bc3daad4c11e9`. A report-only commit follows. [Updated review, 16 pages](../../../design/samples/2026-12-clean/d12/Aivo-D12-Review.pdf).
