@@ -972,10 +972,11 @@ export async function countClaimableShellReserve(db: any, ctx: ShellReserveConte
   return withReserveTenantContext(db, m.tenantId, async (tx) => {
     const rows = await readyRows(tx, m);
     const store = await readyStoreRows(tx, m);
+    const mismatchRows = await readyStoreMismatchReasons(tx, m);
     return {
       claimable: rows.filter((item) => validateShellReserveItem(item, ctx.cell) !== null).length,
       readyTotal: store.length,
-      mismatch: reasonCounts(store.filter((row) => row.mismatchReason !== null).map((row) => ({ reason: row.mismatchReason }))),
+      mismatch: reasonCounts(mismatchRows.filter((row) => row.reason !== null)),
     };
   });
 }
@@ -1172,19 +1173,23 @@ async function readyRows(tx: any, m: ReserveMatch): Promise<ReserveItem[]> {
  * objective: the school days already taken (a lookahead row takes a later
  * day, so it is claimed later and expires later) and the store's total depth.
  */
-async function readyStoreRows(tx: any, m: ReserveMatch): Promise<Array<{ planDay: string; objectiveId: string; mismatchReason: string | null }>> {
+async function readyStoreRows(tx: any, m: Pick<ReserveMatch, "tenantId" | "learnerId" | "tutorSlug" | "format">): Promise<Array<{ planDay: string; objectiveId: string }>> {
   const res = await tx.execute(sql`
-    SELECT r.plan_day, r.objective_id,
-      CASE WHEN ${mismatchCondition(m)} THEN ${mismatchReasonCase(m)} ELSE NULL END AS mismatch_reason
+    SELECT r.plan_day, r.objective_id FROM lesson_reserve_items r
+     WHERE r.state = 'ready' AND r.expires_at > now()
+       AND r.tenant_id = ${m.tenantId}::uuid AND r.learner_id = ${m.learnerId}::uuid
+       AND r.tutor_slug = ${m.tutorSlug} AND r.format = ${m.format}`);
+  return rowsOf(res).map((r) => ({ planDay: dateOnly(r.plan_day), objectiveId: String(r.objective_id) }));
+}
+
+async function readyStoreMismatchReasons(tx: any, m: ReserveMatch): Promise<Array<{ reason: string | null }>> {
+  const res = await tx.execute(sql`
+    SELECT CASE WHEN ${mismatchCondition(m)} THEN ${mismatchReasonCase(m)} ELSE NULL END AS reason
       FROM lesson_reserve_items r
      WHERE r.state = 'ready' AND r.expires_at > now()
        AND r.tenant_id = ${m.tenantId}::uuid AND r.learner_id = ${m.learnerId}::uuid
        AND r.tutor_slug = ${m.tutorSlug} AND r.format = ${m.format}`);
-  return rowsOf(res).map((r) => ({
-    planDay: dateOnly(r.plan_day),
-    objectiveId: String(r.objective_id),
-    mismatchReason: r.mismatch_reason == null ? null : String(r.mismatch_reason),
-  }));
+  return rowsOf(res).map((r) => ({ reason: r.reason == null ? null : String(r.reason) }));
 }
 
 function clampTarget(target: number | undefined): number {
