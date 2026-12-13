@@ -65,23 +65,33 @@ function inkFixture(tenantId: string, learnerId: string, updatedAt: Date) {
   };
 }
 
-test("homework ink retention queues expired objects and skips recent and held work", { skip: SKIP }, async () => {
+test("homework ink retention tracks tenant and learner holds separately", { skip: SKIP }, async () => {
   const now = new Date("2026-12-15T00:00:00.000Z");
   const defaultTenant = randomUUID();
   const defaultLearner = randomUUID();
   const shortTenant = randomUUID();
   const heldTenant = randomUUID();
+  const learnerHoldTenant = randomUUID();
   const heldLearner = randomUUID();
 
-  await db.insert(retentionPolicies).values({
-    tenantId: shortTenant,
-    dataClass: HANDWRITING_DATA_CLASSES.homeworkInk,
-    retentionDays: 30,
-    disposition: "purge",
-    legalHold: false,
-  });
+  await db.insert(retentionPolicies).values([
+    {
+      tenantId: shortTenant,
+      dataClass: HANDWRITING_DATA_CLASSES.homeworkInk,
+      retentionDays: 30,
+      disposition: "purge",
+      legalHold: false,
+    },
+    {
+      tenantId: heldTenant,
+      dataClass: HANDWRITING_DATA_CLASSES.homeworkInk,
+      retentionDays: 30,
+      disposition: "purge",
+      legalHold: true,
+    },
+  ]);
   await db.insert(legalHolds).values({
-    tenantId: heldTenant,
+    tenantId: learnerHoldTenant,
     scopeType: "learner",
     scopeId: heldLearner,
     reason: "homework ink retention test",
@@ -92,12 +102,13 @@ test("homework ink retention queues expired objects and skips recent and held wo
   const retained = inkFixture(defaultTenant, defaultLearner, monthsBefore(now, 1));
   const shortExpired = inkFixture(shortTenant, randomUUID(), daysBefore(now, 31));
   const shortRetained = inkFixture(shortTenant, randomUUID(), daysBefore(now, 29));
-  const held = inkFixture(heldTenant, heldLearner, monthsBefore(now, 13));
-  const rows = [expired, retained, shortExpired, shortRetained, held];
+  const tenantHeld = inkFixture(heldTenant, randomUUID(), monthsBefore(now, 13));
+  const learnerHeld = inkFixture(learnerHoldTenant, heldLearner, monthsBefore(now, 13));
+  const rows = [expired, retained, shortExpired, shortRetained, tenantHeld, learnerHeld];
   await db.insert(homeworkWorkInks).values(rows);
 
   const stats = await sweepHomeworkInkRetention(db, now, {});
-  assert.deepEqual(stats, { expired: 2, skipped: 1 });
+  assert.deepEqual(stats, { expired: 2, held: 2, skipped: 0 });
 
   const remaining = await db
     .select({ id: homeworkWorkInks.id })
@@ -105,7 +116,7 @@ test("homework ink retention queues expired objects and skips recent and held wo
     .where(inArray(homeworkWorkInks.id, rows.map((row) => row.id)));
   assert.deepEqual(
     new Set(remaining.map((row: { id: string }) => row.id)),
-    new Set([retained.id, shortRetained.id, held.id]),
+    new Set([retained.id, shortRetained.id, tenantHeld.id, learnerHeld.id]),
   );
 
   const queued = await db
@@ -134,7 +145,8 @@ test("homework ink retention queues expired objects and skips recent and held wo
   };
   const sweep = await runKPhotoRetentionSweep(db, store, now, {});
   assert.equal(sweep.inkExpired, 1);
-  assert.equal(sweep.inkSkipped, 1);
+  assert.equal(sweep.inkHeld, 2);
+  assert.equal(sweep.inkSkipped, 0);
   assert.ok(deletedKeys.includes(integrated.storageKey));
   assert.equal((await db.select().from(homeworkWorkInks).where(eq(homeworkWorkInks.id, integrated.id))).length, 0);
 });

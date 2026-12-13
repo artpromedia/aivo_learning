@@ -12,6 +12,7 @@ const RETENTION_BATCH_SIZE = 200;
 
 export interface HomeworkInkRetentionStats {
   expired: number;
+  held: number;
   skipped: number;
 }
 
@@ -33,6 +34,7 @@ export async function sweepHomeworkInkRetention(
   ];
 
   let expired = 0;
+  let held = 0;
   let skipped = 0;
   let cursor: { updatedAt: Date; id: string } | null = null;
 
@@ -69,7 +71,7 @@ export async function sweepHomeworkInkRetention(
 
     for (const row of rows) {
       if (heldTenants.has(row.tenantId)) {
-        skipped++;
+        held++;
         continue;
       }
       try {
@@ -105,7 +107,8 @@ export async function sweepHomeworkInkRetention(
           await tx.delete(homeworkWorkInks).where(eq(homeworkWorkInks.id, locked.id));
           return { held: false, expired: true };
         });
-        if (result.held || !result.expired) skipped++;
+        if (result.held) held++;
+        else if (!result.expired) skipped++;
         else expired++;
       } catch {
         skipped++;
@@ -113,5 +116,5 @@ export async function sweepHomeworkInkRetention(
     }
   }
 
-  return { expired, skipped };
+  return { expired, held, skipped };
 }

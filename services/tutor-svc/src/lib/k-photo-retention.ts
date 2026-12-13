@@ -110,6 +110,7 @@ export interface KPhotoSweepStats extends KPhotoDrainStats {
   /** Rows the sweep could not tombstone this pass (e.g. a subject under an erasure fence). */
   skipped: number;
   inkExpired: number;
+  inkHeld: number;
   inkSkipped: number;
 }
 
@@ -141,7 +142,14 @@ export async function runKPhotoRetentionSweep(
   }
   const ink = await sweepHomeworkInkRetention(db, now, env);
   const drained = await drainKPhotoObjectDeletions(db, store, { now });
-  return { expired, skipped, inkExpired: ink.expired, inkSkipped: ink.skipped, ...drained };
+  return {
+    expired,
+    skipped,
+    inkExpired: ink.expired,
+    inkHeld: ink.held,
+    inkSkipped: ink.skipped,
+    ...drained,
+  };
 }
 
 export interface KPhotoSweepLog {
@@ -162,7 +170,15 @@ export async function startKPhotoRetentionSweep(db: any, store: KArtifactStore, 
     log: log as never,
     run: async () => {
       const stats = await runKPhotoRetentionSweep(db, store);
-      if (stats.expired || stats.inkExpired || stats.deleted || stats.failed || stats.skipped || stats.inkSkipped) {
+      if (
+        stats.expired ||
+        stats.inkExpired ||
+        stats.inkHeld ||
+        stats.deleted ||
+        stats.failed ||
+        stats.skipped ||
+        stats.inkSkipped
+      ) {
         log.info({ job: K_PHOTO_RETENTION_JOB, ...stats }, "k photo retention sweep");
       }
       return {
