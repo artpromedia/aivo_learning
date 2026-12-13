@@ -789,6 +789,7 @@ jobs:
             scripts/ci/__tests__/write-kubeconfig.test.mjs \
             scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
             scripts/e2e/__tests__/lesson-servability.test.mjs \
+            scripts/e2e/__tests__/staging-fixture-health.test.mjs \
             scripts/focus/__tests__/check-certification-evidence.test.mjs \
             scripts/ops/__tests__/focus-production-readback.test.mjs \
             scripts/ops/__tests__/seed-staging-personas-lj.test.mjs \
