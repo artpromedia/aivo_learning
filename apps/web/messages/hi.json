@@ -3675,6 +3675,8 @@
         "check": "मेरा उत्तर जाँचो",
         "inkBox": "यहाँ रफ़ काम करो — अपना उत्तर नंबर पैड पर दर्ज करो",
         "inkFallback": "अपना उत्तर दर्ज करने के लिए नंबर पैड का उपयोग करो।",
+        "mathExpressionLabel": "गणित का उत्तर",
+        "mathExpressionHint": "3/4 जैसे भिन्न स्वीकार्य हैं",
         "ladderNudge": "हल्का इशारा",
         "ladderShowMe": "मुझे दिखाओ",
         "ladderStrategy": "एक तरकीब",

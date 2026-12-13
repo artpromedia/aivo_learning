@@ -3675,6 +3675,8 @@
         "check": "答えをチェック",
         "inkBox": "ここで計算してみよう — 答えは数字パッドで入力してね",
         "inkFallback": "数字パッドを使って答えを入力してね。",
+        "mathExpressionLabel": "算数の答え",
+        "mathExpressionHint": "3/4のような分数も入力できます",
         "ladderNudge": "ちょっとしたコツ",
         "ladderShowMe": "見せて",
         "ladderStrategy": "作戦",

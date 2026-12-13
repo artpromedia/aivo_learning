@@ -7787,6 +7787,8 @@
         "check": "Check my answer",
         "inkBox": "Work it out here — enter your answer on the pad",
         "inkFallback": "Use the number pad to enter your answer.",
+        "mathExpressionLabel": "Math answer",
+        "mathExpressionHint": "Fractions like 3/4 are OK",
         "ladderNudge": "A nudge",
         "ladderShowMe": "Show me",
         "ladderStrategy": "A strategy",

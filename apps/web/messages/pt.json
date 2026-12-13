@@ -3675,6 +3675,8 @@
         "check": "Conferir minha resposta",
         "inkBox": "Faça seus cálculos aqui — digite sua resposta no teclado numérico",
         "inkFallback": "Use o teclado numérico para digitar sua resposta.",
+        "mathExpressionLabel": "Resposta de matemática",
+        "mathExpressionHint": "Frações como 3/4 são aceitas",
         "ladderNudge": "Um empurrãozinho",
         "ladderShowMe": "Me mostre",
         "ladderStrategy": "Uma estratégia",

@@ -171,7 +171,10 @@ function ChoiceGrid({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
 }
 
 function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
+  const tStage = useTranslations("learner.lesson.stage");
   const [value, setValue] = React.useState("");
+  const inputId = React.useId();
+  const hintId = `${inputId}-hint`;
   return (
     <SurfaceFrame beat={beat}>
       <form
@@ -182,11 +185,16 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
           if (trimmed) onCapture({ kind: "math", value: trimmed });
         }}
       >
-        <label className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary/5 px-3 text-sm font-bold text-primary-dark">
+        <label
+          htmlFor={inputId}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary/5 px-3 text-sm font-bold text-primary-dark"
+        >
           <Hash className="size-4" aria-hidden />
-          <span className="sr-only">Math answer</span>
+          <span className="sr-only">{tStage("mathExpressionLabel")}</span>
         </label>
         <input
+          id={inputId}
+          aria-describedby={hintId}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           disabled={disabled}
@@ -195,6 +203,9 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
           placeholder="2/4"
         />
         <SubmitButton disabled={disabled || !value.trim()} />
+        <p id={hintId} className="w-full text-xs text-muted">
+          {tStage("mathExpressionHint")}
+        </p>
       </form>
     </SurfaceFrame>
   );

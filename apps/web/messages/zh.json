@@ -3675,6 +3675,8 @@
         "check": "检查我的答案",
         "inkBox": "在这里演算 — 请在数字键盘上输入答案",
         "inkFallback": "请使用数字键盘输入你的答案。",
+        "mathExpressionLabel": "数学答案",
+        "mathExpressionHint": "可以输入像 3/4 这样的分数",
         "ladderNudge": "小提示",
         "ladderShowMe": "示范给我看",
         "ladderStrategy": "一个方法",

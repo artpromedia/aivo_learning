@@ -3675,6 +3675,8 @@
         "check": "تحقّق من إجابتي",
         "inkBox": "حلّها هنا — أدخل إجابتك على لوحة الأرقام",
         "inkFallback": "استخدم لوحة الأرقام لإدخال إجابتك.",
+        "mathExpressionLabel": "إجابة الرياضيات",
+        "mathExpressionHint": "الكسور مثل 3/4 مقبولة",
         "ladderNudge": "دفعة صغيرة",
         "ladderShowMe": "أرِني",
         "ladderStrategy": "استراتيجية",

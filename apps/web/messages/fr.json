@@ -3675,6 +3675,8 @@
         "check": "Vérifier ma réponse",
         "inkBox": "Fais ton brouillon ici — entre ta réponse sur le pavé numérique",
         "inkFallback": "Utilise le pavé numérique pour entrer ta réponse.",
+        "mathExpressionLabel": "Réponse de mathématiques",
+        "mathExpressionHint": "Les fractions comme 3/4 sont acceptées",
         "ladderNudge": "Un coup de pouce",
         "ladderShowMe": "Montre-moi",
         "ladderStrategy": "Une stratégie",
