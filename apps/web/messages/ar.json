@@ -5318,6 +5318,8 @@
         "keyboardPlaceholder": "اكتب عملك لتسليمه...",
         "submit": "تسليم العمل",
         "turnedIn": "تم إرسال عملك.",
+        "sendToChat": "إرسال إلى الدردشة",
+        "sentToChat": "تم الإرسال إلى الدردشة.",
         "drawingFallback": "رسم من المسودة"
       }
     },

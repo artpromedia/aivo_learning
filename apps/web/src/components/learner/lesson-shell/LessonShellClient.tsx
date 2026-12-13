@@ -2079,6 +2079,7 @@ export function LessonShellClient({
           reducedMotion={reducedMotion}
           contextText={promptText || null}
           acceptsStrokes={step.kind === "ink"}
+          submitsAnswer={step.kind === "ink" || step.kind === "speak" || step.kind === "intake"}
           onTurnIn={(payload) => {
             setScratchOpen(false);
             if (step.kind === "ink") {

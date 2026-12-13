@@ -5372,6 +5372,8 @@
         "keyboardPlaceholder": "Escribe tu trabajo para entregar...",
         "submit": "Entregar trabajo",
         "turnedIn": "Tu trabajo fue enviado.",
+        "sendToChat": "Enviar al chat",
+        "sentToChat": "Enviado al chat.",
         "drawingFallback": "Dibujo del bloc"
       }
     },

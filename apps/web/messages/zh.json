@@ -5318,6 +5318,8 @@
         "keyboardPlaceholder": "输入要提交的内容……",
         "submit": "提交作答",
         "turnedIn": "你的作答已发送。",
+        "sendToChat": "发送到聊天",
+        "sentToChat": "已发送到聊天。",
         "drawingFallback": "草稿本绘图"
       }
     },

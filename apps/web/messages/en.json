@@ -9430,6 +9430,8 @@
         "keyboardPlaceholder": "Type your work to turn in...",
         "submit": "Turn in work",
         "turnedIn": "Your work was sent.",
+        "sendToChat": "Send to chat",
+        "sentToChat": "Sent to chat.",
         "drawingFallback": "Scratchpad drawing"
       }
     },

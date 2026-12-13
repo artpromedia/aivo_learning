@@ -5318,6 +5318,8 @@
         "keyboardPlaceholder": "Tippe deine Arbeit zum Abgeben...",
         "submit": "Arbeit abgeben",
         "turnedIn": "Deine Arbeit wurde gesendet.",
+        "sendToChat": "An den Chat senden",
+        "sentToChat": "An den Chat gesendet.",
         "drawingFallback": "Zeichnung aus dem Notizfeld"
       }
     },

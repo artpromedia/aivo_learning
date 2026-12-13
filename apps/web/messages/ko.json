@@ -5318,6 +5318,8 @@
         "keyboardPlaceholder": "제출할 내용을 입력하세요...",
         "submit": "제출하기",
         "turnedIn": "풀이가 전송되었어요.",
+        "sendToChat": "채팅으로 보내기",
+        "sentToChat": "채팅으로 보냈어요.",
         "drawingFallback": "연습장 그림"
       }
     },

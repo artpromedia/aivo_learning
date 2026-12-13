@@ -1745,6 +1745,11 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         assignmentId={session.sessionId}
         contextText={session.step?.prompt ?? null}
         acceptsStrokes={session.step?.kind === "ink"}
+        submitsAnswer={
+          session.step?.kind === "ink" ||
+          session.step?.kind === "speak" ||
+          session.step?.kind === "intake"
+        }
         onTurnIn={(payload) => {
           setScratchOpen(false);
           if (session.step?.kind === "ink") {

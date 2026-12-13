@@ -5318,6 +5318,8 @@
         "keyboardPlaceholder": "提出する内容を入力してください...",
         "submit": "提出する",
         "turnedIn": "提出が送信されました。",
+        "sendToChat": "チャットに送る",
+        "sentToChat": "チャットに送りました。",
         "drawingFallback": "メモの図"
       }
     },

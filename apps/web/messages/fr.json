@@ -5318,6 +5318,8 @@
         "keyboardPlaceholder": "Écris ton travail à rendre...",
         "submit": "Rendre le travail",
         "turnedIn": "Ton travail a été envoyé.",
+        "sendToChat": "Envoyer dans le chat",
+        "sentToChat": "Envoyé dans le chat.",
         "drawingFallback": "Dessin du brouillon"
       }
     },

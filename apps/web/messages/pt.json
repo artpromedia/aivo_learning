@@ -5318,6 +5318,8 @@
         "keyboardPlaceholder": "Digite sua resposta para entregar...",
         "submit": "Entregar trabalho",
         "turnedIn": "Seu trabalho foi enviado.",
+        "sendToChat": "Enviar para o chat",
+        "sentToChat": "Enviado para o chat.",
         "drawingFallback": "Desenho do rascunho"
       }
     },
