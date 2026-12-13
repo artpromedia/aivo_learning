@@ -11,8 +11,8 @@ Work item: `AG2-9` (behaviour and input on the admin dashboards)
 ### 1. Commits
 
 - **Starting SHA (base on `integration/platform-redteam-2026-12-13`):** `ac94ee19` (`docs(handoff): open d14 phase a and record its order, lanes and release plan`)
-- **Phase A specification commit:** `105b4992` (`docs(admin-dashboards): add d14 interaction spec, gap audit and test plan`)
-- **Last commit on `integration/platform-redteam-2026-12-13`:** this report commit (`docs(handoff): add antigravity d14 phase a report`)
+- **Phase A specification commit:** `12057b67` (`docs(admin-dashboards): add d14 interaction spec, gap audit and test plan`)
+- **Last commit on `integration/platform-redteam-2026-12-13`:** this report commit (`docs(handoff): update rebased spec sha in d14 phase a report`)
 - **Product code changed:** None (Phase A is specification, gap audit, and test plan only; no visual tokens, product components, flags, workflows, dependencies, or migrations changed).
 
 ### 2. Per work item
