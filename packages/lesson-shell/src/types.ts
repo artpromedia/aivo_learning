@@ -42,6 +42,7 @@ import { taskUnderstandingSchema } from "./task-support/understanding.js";
 import { lessonTeachingSchema, workedModelSchema, type LessonTeaching } from "./teaching/wire.js";
 import { teachingSegmentSchema } from "./teaching-segment.js";
 import {
+  WORK_TURN_IN_CONTRACT,
   expectedAnswerFormSchema,
   workModeSchema,
   workTurnInSchema,
@@ -776,6 +777,7 @@ export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "mastery
   hintCount?: number;
   /** Whether an "another way" representation is authored (served on request, charged). */
   hasAnotherWay?: boolean;
+  turnIn?: { offered: true; contract: typeof WORK_TURN_IN_CONTRACT };
 };
 
 export type ClientLesson = Omit<Lesson, "steps"> & { steps: ClientStep[] };

@@ -329,6 +329,50 @@ test("prepare, resume and GET serve a keyless lesson while the stored row keeps 
   assert.deepEqual(keyLeaks(await storedLesson(sessionId)), storedLeaks);
 });
 
+test("handwriting turn-in projection is opt-in and kill-switchable", { skip: SKIP }, async () => {
+  const flagEnv = process.env.AIVO_FEATURE_HANDWRITING_TURN_IN_V1;
+  const killEnv = process.env.AIVO_KILL_HANDWRITING_TURN_IN_V1;
+  try {
+    delete process.env.AIVO_FEATURE_HANDWRITING_TURN_IN_V1;
+    delete process.env.AIVO_KILL_HANDWRITING_TURN_IN_V1;
+
+    const fam = await seedFamily();
+    const off = await prepare(fam);
+    assert.equal(off.body.status, "ready", JSON.stringify(off.body));
+    assert.ok(off.body.lesson.steps.every((step: any) => !Object.hasOwn(step, "turnIn")));
+    const offGet = await getSession(fam, off.body.sessionId);
+    assert.equal(offGet.status, 200);
+    assert.ok(offGet.body.lesson.steps.every((step: any) => !Object.hasOwn(step, "turnIn")));
+
+    process.env.AIVO_FEATURE_HANDWRITING_TURN_IN_V1 = "true";
+    const enabled = await prepare(fam, { startFresh: true });
+    assert.equal(enabled.body.status, "ready", JSON.stringify(enabled.body));
+    const offered = enabled.body.lesson.steps.filter((step: any) => step.workMode === "show_work");
+    assert.ok(offered.length > 0, "prepared lesson includes show_work steps");
+    assert.ok(offered.every((step: any) => step.turnIn?.offered === true));
+    assert.ok(
+      enabled.body.lesson.steps
+        .filter((step: any) => step.workMode !== "show_work")
+        .every((step: any) => !Object.hasOwn(step, "turnIn")),
+    );
+    const enabledGet = await getSession(fam, enabled.body.sessionId);
+    assert.equal(enabledGet.status, 200);
+    const enabledGetShowWork = enabledGet.body.lesson.steps.filter((step: any) => step.workMode === "show_work");
+    assert.ok(enabledGetShowWork.length > 0, "GET lesson includes show_work steps");
+    assert.ok(enabledGetShowWork.every((step: any) => step.turnIn?.offered === true));
+
+    process.env.AIVO_KILL_HANDWRITING_TURN_IN_V1 = "true";
+    const killed = await prepare(fam, { startFresh: true });
+    assert.equal(killed.body.status, "ready", JSON.stringify(killed.body));
+    assert.ok(killed.body.lesson.steps.every((step: any) => !Object.hasOwn(step, "turnIn")));
+  } finally {
+    if (flagEnv === undefined) delete process.env.AIVO_FEATURE_HANDWRITING_TURN_IN_V1;
+    else process.env.AIVO_FEATURE_HANDWRITING_TURN_IN_V1 = flagEnv;
+    if (killEnv === undefined) delete process.env.AIVO_KILL_HANDWRITING_TURN_IN_V1;
+    else process.env.AIVO_KILL_HANDWRITING_TURN_IN_V1 = killEnv;
+  }
+});
+
 test("the session list serves the shell lesson keyless to the learner's own token; the stored row keeps every key", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const prep = await prepare(fam);

@@ -26,6 +26,7 @@ import { expandedSources, expandedZones, shortestCodePlan, type SceneResponse } 
 import { projectSceneForClient, type SceneProjectionOptions } from "@aivo/content-pack/scene-client";
 import { correctChoiceIndexes, effectiveScaffolds, type RawAnswer } from "./score.js";
 import { STEP_SERVER_HELD_COPY_FIELDS, type AnswerReveal, type ClientLesson, type ClientStep, type Lesson, type LessonShellState, type Step } from "./types.js";
+import { WORK_TURN_IN_CONTRACT } from "./work-mode.js";
 import { teachingWireOf, type TeachingWire } from "./teaching-runtime.js";
 import { learnerStudioTask, GROUPED_BOARD_TEMPLATES, groupedBoardWireOrder, groupedPlacementsToWire, maskGroupedBoardScene, projectActivityForClient } from "./generated-activity-contract.js";
 
@@ -266,7 +267,7 @@ export function correctAnswerFor(step: Step): RawAnswer {
  * the one flag): the projection runs at every wire exit where the profile
  * is known — prepare, resume, GET, the session list, `replacementSteps`.
  */
-export type ClientProjectionOptions = SceneProjectionOptions;
+export type ClientProjectionOptions = SceneProjectionOptions & { showWorkTurnIn?: boolean };
 
 /** Use one projection policy for prepare, resume, session reads and replacement
  * steps. Rollback leaves existing V1 cache and draft identities untouched. */
@@ -408,12 +409,16 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
     // generated-activity/v1: the rubric is server-held; the rest of the
     // work contract is what a client mounts its workspace from.
     activity,
+    turnIn: _turnIn,
     ...rest
-  } = step;
+  } = step as Step & { turnIn?: unknown };
   // The ladder UI counts the rungs the SERVER will serve (the step's own,
   // else its scene's — see `effectiveScaffolds`).
   const served = effectiveScaffolds({ hints, anotherWay, feedbackRight: undefined, scene });
   const projected: ClientStep = { ...rest, hintCount: served.hints.length, hasAnotherWay: Boolean(served.anotherWay) };
+  if (opts.showWorkTurnIn === true && step.workMode === "show_work") {
+    projected.turnIn = { offered: true, contract: WORK_TURN_IN_CONTRACT };
+  }
   // `misconception` is server-held with `correct`: naming the misconception a
   // choice shows would mark that choice as not the key.
   if (_subjectCheck) projected.subjectResponseKind = _subjectCheck.kind;

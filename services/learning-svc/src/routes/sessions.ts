@@ -17,6 +17,8 @@ import {
 import { deriveCompletionId } from "@aivo/tutor-surface-protocol";
 import { canTeach } from "@aivo/db";
 import { emitLessonAudit } from "../lib/audit.js";
+import { projectionOptionsFor } from "../lib/lesson-projection.js";
+import { resolveLearningTenantFlags } from "../lib/tenant-flags.js";
 import {
   generateLessonContent,
   getSubjectForTutor,
@@ -2390,6 +2392,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
 
     const access = await requireLearnerAccess(request, reply, db, learnerId);
     if (!access) return;
+    const showWorkTurnIn = (await resolveLearningTenantFlags(db, access.tenantId)).handwritingTurnInV1;
 
     const sessions = await db
       .select()
@@ -2423,7 +2426,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const lesson = shell?.lesson;
       const projected =
         shell && lesson && Array.isArray(lesson.steps)
-          ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) })
+          ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+              lesson,
+              projectionOptionsFor(shell.renderProfile, showWorkTurnIn),
+            )
           : null;
       const lessonShell = !shell
         ? null

@@ -45,6 +45,7 @@ import {
 import { representationSteps } from "../services/representation-step.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { resolveLearningTenantFlags } from "../lib/tenant-flags.js";
 import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
@@ -445,6 +446,7 @@ export function registerLessonRepresentationRoutes(
       }
       const scope = await loadScope(request, reply, sessionId, "write");
       if (!scope) return;
+      const showWorkTurnIn = (await resolveLearningTenantFlags(db, scope.tenantId)).handwritingTurnInV1;
       // Attribution: who asked (D01 requestedBy vocabulary). The learner's
       // own token is "learner"; any authorized adult in the circle is
       // "adult" — recorded on the durable receipt and the adult explanation.
@@ -655,6 +657,7 @@ export function registerLessonRepresentationRoutes(
         outcome.presentation,
         scope.shell.renderProfile,
         enterpriseFeatureFlags.learnerExperienceV2,
+        showWorkTurnIn,
       );
       const delivery = {
         revisionId: randomUUID(),

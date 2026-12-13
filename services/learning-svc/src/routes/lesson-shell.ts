@@ -303,7 +303,8 @@ import {
   workEvidenceBlock,
   type WorkEvidenceReading,
 } from "../services/work-evidence.js";
-import { isTenantFlagEnabled } from "../lib/tenant-flags.js";
+import { isTenantFlagEnabled, resolveLearningTenantFlags } from "../lib/tenant-flags.js";
+import { projectionOptionsFor } from "../lib/lesson-projection.js";
 import {
   ADJUST_EVENT_TYPE,
   ATTEMPT_EVENT_TYPE,
@@ -2325,6 +2326,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const access = await requireLearnerAccess(request, reply, db, body.learnerId, "write");
     if (!access) return;
     const tenantId = access.tenantId;
+    const showWorkTurnIn = (await resolveLearningTenantFlags(db, tenantId)).handwritingTurnInV1;
     const learnerId = body.learnerId;
     // Generated-lesson reserve: the reserve filler drives THIS route in-process
     // (internal service identity + `reserveFill`) so a reserve lesson is
@@ -2475,7 +2477,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               await servePolicyFor(),
               { locale: replaySession.locale },
             ),
-            replaySession.shell.renderProfile,
+            projectionOptionsFor(replaySession.shell.renderProfile, showWorkTurnIn),
           ),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
@@ -2697,7 +2699,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             await servePolicyFor(),
             { locale: wholeLearnerSessionLocale(existingShell.lesson, (existing as any).qualityGateResult) },
           ),
-          existingShell.renderProfile,
+          projectionOptionsFor(existingShell.renderProfile, showWorkTurnIn),
         ),
         renderProfile: existingShell.renderProfile,
         shellState: pickShellState(existingShell.state),
@@ -3577,7 +3579,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               await servePolicyFor(),
               { locale: wholeLearnerSessionLocale(resumed.lesson, (row as any).qualityGateResult) },
             ),
-            resumed.renderProfile,
+            projectionOptionsFor(resumed.renderProfile, showWorkTurnIn),
           ),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
@@ -7502,7 +7504,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           await servePolicyFor(),
           { locale: wholeLearnerSessionLocale(composed.lesson, (session as any)?.qualityGateResult) },
         ),
-        servedRenderProfile,
+        projectionOptionsFor(servedRenderProfile, showWorkTurnIn),
       ),
       stepIndex: 0,
       renderProfile: servedRenderProfile,
@@ -7765,6 +7767,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const access = await requireLearnerAccess(request, reply, db, learnerId, "read");
     if (!access) return;
     const tenantId = access.tenantId;
+    const showWorkTurnIn = (await resolveLearningTenantFlags(db, tenantId)).handwritingTurnInV1;
 
     const rawKey =
       request.headers["idempotency-key"] ??
@@ -7887,7 +7890,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           await servePolicyFor(),
           { locale: wholeLearnerSessionLocale(existingShell.lesson, (existing as any).qualityGateResult) },
         ),
-        existingShell.renderProfile,
+        projectionOptionsFor(existingShell.renderProfile, showWorkTurnIn),
       ),
       renderProfile: existingShell.renderProfile,
       shellState: pickShellState(existingShell.state),
@@ -7920,6 +7923,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    const showWorkTurnIn = (await resolveLearningTenantFlags(db, access.tenantId)).handwritingTurnInV1;
     if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
       return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
     }
@@ -8070,21 +8074,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           if (priorAttempt.stepId && priorAttempt.stepId !== step.id) {
             throw new AnswerReject(409, { error: ANSWER_KEY_REUSED, attemptKey, stepId: step.id });
           }
-          return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
+          return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest, showWorkTurnIn);
         }
         // 2. Legacy rows (pre-C04): the state names this key as applied but the
         //    receipt rows were lost (best-effort inserts). Replay the stored
         //    verdict and write the missing rows from it — never re-score.
         if (prior.applied[step.id] === attemptKey) {
-          return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
+          return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest, showWorkTurnIn);
         }
         if (prior.completedAt) {
-          return legacyReplay(tx, scope, current, step);
+          return legacyReplay(tx, scope, current, step, showWorkTurnIn);
         }
         if (lesson.steps[prior.stepIndex]?.id !== step.id) {
           // Stale client cursor: replay the stored outcome if this step was
           // already answered under another key, otherwise reject the skip.
-          if (prior.applied[step.id]) return legacyReplay(tx, scope, current, step);
+          if (prior.applied[step.id]) return legacyReplay(tx, scope, current, step, showWorkTurnIn);
           throw new AnswerReject(409, { error: "step_out_of_order", expectedStepId: lesson.steps[prior.stepIndex]?.id ?? null });
         }
 
@@ -8748,7 +8752,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           practice,
           skipped: passReason ? { reason: passReason } : null,
         });
-        if (appliedRaw.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
+        if (appliedRaw.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest, showWorkTurnIn);
         // task-support@v1: the verdict's own targeted feedback (miss #1) and a
         // solve-together reveal (miss #2) are assistance the NEXT attempt's
         // evidence must account for — recorded in the durable ledger now.
@@ -9196,7 +9200,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                   await withholdWholeLearnerStepListResolved(tx, replacementSteps, servePolicy, {
                     locale: wholeLearnerSessionLocale(nextLesson, locked.qualityGateResult),
                   }),
-                  current.renderProfile,
+                  projectionOptionsFor(current.renderProfile, showWorkTurnIn),
                 )
               : null,
             usage: null,
@@ -9534,6 +9538,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    const showWorkTurnIn = (await resolveLearningTenantFlags(db, access.tenantId)).handwritingTurnInV1;
     if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
       return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
     }
@@ -9588,7 +9593,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                         await wholeLearnerServePolicy(tx, { tenantId: access.tenantId, learnerId: row.learnerId }),
                         { locale: wholeLearnerSessionLocale(shellData.lesson, locked.qualityGateResult) },
                       ),
-                      shellData.renderProfile,
+                      projectionOptionsFor(shellData.renderProfile, showWorkTurnIn),
                     )
                   : null,
               learnerMessage: decision.learnerMessage,
@@ -9709,7 +9714,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                   await wholeLearnerServePolicy(tx, { tenantId: access.tenantId, learnerId: row.learnerId }),
                   { locale: wholeLearnerSessionLocale(shellData.lesson, locked.qualityGateResult) },
                 ),
-                shellData.renderProfile,
+                projectionOptionsFor(shellData.renderProfile, showWorkTurnIn),
               )
             : null,
           learnerMessage: disposition === "refused" ? "Let's keep going — I'll find another way in a moment." : decision.learnerMessage,
@@ -11593,6 +11598,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       accessPlan: accessPlan as never,
       whyLessonPanelEnabled: await isTenantFlagEnabled(db, access.tenantId, "whyLessonPanel"),
     });
+    const showWorkTurnIn = (await resolveLearningTenantFlags(db, access.tenantId)).handwritingTurnInV1;
     return {
       sessionId: row.id,
       status: row.status,
@@ -11605,7 +11611,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           await wholeLearnerServePolicy(db, { tenantId: access.tenantId, learnerId: row.learnerId }),
           { locale: wholeLearnerSessionLocale(shellData.lesson, (row as any).qualityGateResult) },
         ),
-        shellData.renderProfile,
+        projectionOptionsFor(shellData.renderProfile, showWorkTurnIn),
       ),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
@@ -12101,6 +12107,7 @@ async function replayCommittedAttempt(
   step: Step,
   attemptKey: string,
   inputDigest: string | null,
+  showWorkTurnIn: boolean,
 ): Promise<AnswerCommit> {
   const { lesson, state } = current;
   const appliedHere = state.applied[step.id] === attemptKey;
@@ -12201,7 +12208,7 @@ async function replayCommittedAttempt(
             await wholeLearnerServePolicy(tx, { tenantId: scope.tenantId, learnerId: scope.learnerId }),
             { locale: wholeLearnerSessionLocale(lesson, null) },
           ),
-          current.renderProfile,
+          projectionOptionsFor(current.renderProfile, showWorkTurnIn),
         )
       : null;
   return {
@@ -12568,9 +12575,10 @@ async function legacyReplay(
   scope: AnswerScope,
   current: ShellSessionData["lessonShell"],
   step: Step,
+  showWorkTurnIn: boolean,
 ): Promise<AnswerCommit> {
   const appliedKey = current.state.applied[step.id];
-  if (appliedKey) return replayCommittedAttempt(tx, scope, current, step, appliedKey, null);
+  if (appliedKey) return replayCommittedAttempt(tx, scope, current, step, appliedKey, null, showWorkTurnIn);
   return { fresh: false, state: null, response: { ...duplicateAnswerResponse(current, step.id), receipt: null, replayed: true } };
 }
 
