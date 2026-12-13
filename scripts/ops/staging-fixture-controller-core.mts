@@ -1192,6 +1192,7 @@ export interface ControllerApi {
       input: { learnerId: string; tutorSlug: string; mode?: "lesson" | "homework"; startFresh?: boolean },
     ): Promise<{ sessionId: string }>;
     complete(session: Session, sessionId: string): Promise<{ sessionId: string; status: string }>;
+    abandon?(session: Session, sessionId: string): Promise<{ ok: boolean }>;
   };
   /**
    * tutor-svc through the BFF — the SAME reads the Tutors screen renders the
@@ -5092,6 +5093,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       let depth = await api.fixtures.lessonReserveDepth({ learnerId: alphaId, tutorSlug });
       let action: FixtureEntry["action"] = "reused";
       let lastRefusal: string | null = null;
+      let prepareSessionNotAbandoned = false;
       if (depth.claimable < LESSON_SERVABLE_FLOOR && mutating && mayWrite("lesson.servable") && api.lessonShell) {
         action = "reset";
         try {
@@ -5102,7 +5104,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               await api.family.grantThirdPartyAiConsent(session, alphaId, `staging-fixture-controller:${opts.namespace}:lesson-servable`);
             }
           }
-          await api.lessonShell.prepare(session, { learnerId: alphaId, tutorSlug, mode: "lesson", startFresh: true });
+          const prepared = await api.lessonShell.prepare(session, { learnerId: alphaId, tutorSlug, mode: "lesson", startFresh: true });
+          if (prepared.sessionId && api.lessonShell.abandon) {
+            try {
+              prepareSessionNotAbandoned = !(await api.lessonShell.abandon(session, prepared.sessionId)).ok;
+            } catch {
+              prepareSessionNotAbandoned = true;
+            }
+          }
         } catch (err) {
           // A refusal still asks for a refill of the plan it refused, so the
           // wait below is not skipped; the refusal is reported if it fails.
@@ -5120,13 +5129,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const counts = { claimable, readyTotal, readyLessons: claimable };
       const mismatch = Object.entries(depth.mismatch ?? {}).map(([reason, count]) => `${reason}=${count}`).join(", ");
       const mismatchDetail = mismatch ? ` Mismatch counts: ${mismatch}.` : "";
+      const prepareAbandonDetail = prepareSessionNotAbandoned ? " Prepare session NOT abandoned." : "";
       if (claimable >= LESSON_SERVABLE_FLOOR) {
         put(
           "lesson.servable",
           action,
           verified(
             `${claimable} reviewed lesson(s) learner.alpha's next lesson start for tutor "${tutorSlug}"${cell} can claim ` +
-              `(floor ${LESSON_SERVABLE_FLOOR}; ${readyTotal} ready in the reserve)`,
+              `(floor ${LESSON_SERVABLE_FLOOR}; ${readyTotal} ready in the reserve)${prepareAbandonDetail}`,
           ),
           { tutorSlug, learnerId: alphaId },
           counts,
@@ -5146,7 +5156,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             `learner.alpha's next lesson start for tutor "${tutorSlug}"${cell} can claim ${claimable} reviewed lesson(s), below the floor of ` +
               `${LESSON_SERVABLE_FLOOR} (${readyTotal} ready in the reserve, the rest for other cells); ${why}.${probe}${mismatchDetail} ` +
               "A journey that opens a lesson would depend on a live generation and its review. " +
-              "This is the lesson pipeline's outcome, not the journey's.",
+              `This is the lesson pipeline's outcome, not the journey's.${prepareAbandonDetail}`,
           ),
           { tutorSlug, learnerId: alphaId },
           counts,

@@ -2227,6 +2227,10 @@ export function buildLiveApi(
         }
         return { sessionId: j.sessionId, status: j.status };
       },
+      async abandon(session, sessionId) {
+        const r = await req("POST", `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/abandon`, {}, session);
+        return { ok: r.status === 200 || r.status === 204 };
+      },
     },
     learning: {
       async adaptiveDomains(session, learnerId) {

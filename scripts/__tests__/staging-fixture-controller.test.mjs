@@ -5907,12 +5907,19 @@ test("Mobile E2E #596: a 403 is NOT trusted when learner.alpha's team read fails
 
 test("Deploy-Staging #917: Focus entitlement reads the web envelope; lesson-shell convergence goes through learning-svc and names gate states", async () => {
   const seen = [];
+  const abandonRequests = [];
+  const abandonStatuses = [204, 200, 500];
   const realFetch = globalThis.fetch;
   let prepareBody = { status: "ready", sessionId: "s-1" };
   globalThis.fetch = async (url, init) => {
     const u = String(url);
     seen.push(`${init?.method ?? "GET"} ${u.slice(BASE.length)}`);
     const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+    if (u.endsWith("/api/bff/learning/api/learning/lesson-shell/s%2F1/abandon")) {
+      abandonRequests.push({ method: init?.method, path: u.slice(BASE.length), body: JSON.parse(String(init?.body ?? "{}")) });
+      const status = abandonStatuses.shift();
+      return status === 204 ? new Response(null, { status }) : json({}, status);
+    }
     if (u.endsWith("/api/parent/learners/l-1/focus/entitlement")) {
       return json({ status: "success", data: { resolution: { granted: true, decision: "granted", source: "contract" } } });
     }
@@ -5948,6 +5955,14 @@ test("Deploy-Staging #917: Focus entitlement reads the web envelope; lesson-shel
     assert.deepEqual(await live.family.focusEntitlement(parent, "l-1"), { granted: true, decision: "granted", source: "contract" });
     assert.deepEqual(await live.lessonShell.prepare(parent, { learnerId: "l-1", tutorSlug: "nova" }), { sessionId: "s-1" });
     assert.deepEqual(await live.lessonShell.complete(parent, "s-1"), { sessionId: "s-1", status: "COMPLETED" });
+    assert.deepEqual(await live.lessonShell.abandon(parent, "s/1"), { ok: true });
+    assert.deepEqual(await live.lessonShell.abandon(parent, "s/1"), { ok: true });
+    assert.deepEqual(await live.lessonShell.abandon(parent, "s/1"), { ok: false });
+    assert.deepEqual(abandonRequests, [
+      { method: "POST", path: "/api/bff/learning/api/learning/lesson-shell/s%2F1/abandon", body: {} },
+      { method: "POST", path: "/api/bff/learning/api/learning/lesson-shell/s%2F1/abandon", body: {} },
+      { method: "POST", path: "/api/bff/learning/api/learning/lesson-shell/s%2F1/abandon", body: {} },
+    ]);
     assert.equal((await live.lessonShell.summaries(parent, "l-1"))[0].sessionId, "s-1");
     prepareBody = { status: "baseline_required" };
     await assert.rejects(() => live.lessonShell.prepare(parent, { learnerId: "l-1", tutorSlug: "nova" }), /prepare failed: HTTP 200 baseline_required/);
@@ -8874,6 +8889,106 @@ test("lesson.servable: an empty reserve is refilled through one ordinary lesson 
   assert.equal(waited.waitSeconds, 360);
   const opened = calls.lessonShellPrepare.at(-1);
   assert.deepEqual({ tutorSlug: opened.tutorSlug, mode: opened.mode, startFresh: opened.startFresh }, { tutorSlug: "nova", mode: "lesson", startFresh: true });
+});
+
+test("lesson.servable: abandons its prepare session before waiting for reserve depth", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 2 } } });
+  const order = [];
+  const abandoned = [];
+  let servableStarted = false;
+  const realDepth = api.fixtures.lessonReserveDepth;
+  api.fixtures.lessonReserveDepth = async (input) => {
+    const depth = await realDepth(input);
+    if (input.atLeast === undefined) {
+      servableStarted = true;
+      order.push("depth-initial");
+    } else {
+      order.push("depth-wait");
+    }
+    return depth;
+  };
+  const realPrepare = api.lessonShell.prepare;
+  api.lessonShell.prepare = async (session, input) => {
+    const prepared = await realPrepare(session, input);
+    if (!servableStarted) return prepared;
+    order.push("prepare");
+    return { ...prepared, sessionId: "servable-prepare-session" };
+  };
+  api.lessonShell.abandon = async (_session, sessionId) => {
+    abandoned.push(sessionId);
+    order.push(`abandon:${sessionId}`);
+    return { ok: true };
+  };
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-abandon-order", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "verified");
+  assert.deepEqual(abandoned, ["servable-prepare-session"]);
+  assert.equal(order.filter((event) => event.startsWith("abandon:")).length, 1);
+  assert.ok(order.indexOf("abandon:servable-prepare-session") < order.indexOf("depth-wait"), order.join(" -> "));
+});
+
+test("lesson.servable: an abandon failure annotates detail without changing either verdict", async () => {
+  const run = async (reserveDepthAfterRefill, abandonResult) => {
+    const { api } = makeFakeApi({
+      capabilities: { fixtures: true },
+      seed: { state: { reserveDepth: 0, reserveDepthAfterRefill } },
+    });
+    api.lessonShell.abandon = async () => {
+      if (abandonResult === "throw") throw new Error("abandon transport failed");
+      return { ok: abandonResult };
+    };
+    const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+    const result = await runController(...opts("converge", api, {
+      env,
+      platform: "web",
+      namespace: `web-515151-abandon-${reserveDepthAfterRefill}-${String(abandonResult)}`,
+      only: WEB_LANE_ALIASES,
+    }));
+    return entryOf(result.manifest, "lesson.servable").verification;
+  };
+
+  for (const [reserveDepth, expectedStatus] of [[2, "verified"], [1, "failed"]]) {
+    const abandoned = await run(reserveDepth, true);
+    const notAbandoned = await run(reserveDepth, false);
+    assert.equal(abandoned.status, expectedStatus);
+    assert.equal(notAbandoned.status, abandoned.status);
+    assert.doesNotMatch(abandoned.detail, /Prepare session NOT abandoned\./);
+    assert.match(notAbandoned.detail, /Prepare session NOT abandoned\./);
+  }
+
+  const thrown = await run(2, "throw");
+  assert.equal(thrown.status, "verified");
+  assert.match(thrown.detail, /Prepare session NOT abandoned\./);
+});
+
+test("lesson.servable: a refused prepare has no session to abandon", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 1 } } });
+  const realDepth = api.fixtures.lessonReserveDepth;
+  let servableStarted = false;
+  api.fixtures.lessonReserveDepth = async (input) => {
+    if (input.atLeast === undefined) servableStarted = true;
+    return realDepth(input);
+  };
+  const realPrepare = api.lessonShell.prepare;
+  api.lessonShell.prepare = async (session, input) => {
+    if (servableStarted) {
+      throw new Error("lesson-shell prepare failed: HTTP 503 lesson_gate_failed (failedGates: objective_drift) [requestId=req-515156]");
+    }
+    return realPrepare(session, input);
+  };
+  let abandonCalls = 0;
+  api.lessonShell.abandon = async () => {
+    abandonCalls += 1;
+    return { ok: true };
+  };
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-refused-prepare", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /last refusal: lesson_gate_failed objective_drift \[requestId=req-515156\]/);
+  assert.doesNotMatch(entry.verification.detail, /Prepare session NOT abandoned\./);
+  assert.equal(abandonCalls, 0);
 });
 
 test("lesson.servable: a reserve that stays below the floor fails the alias by name, with the lesson start's own refusal", async () => {
