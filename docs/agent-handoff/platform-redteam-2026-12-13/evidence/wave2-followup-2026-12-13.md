@@ -107,3 +107,38 @@ Two "<5" cohorts beside a visible total (North 6, East and West withheld, total 
    - The three `catch` blocks log the error without learner identifiers.
 3. **A contract change and an edit outside the lane, recorded and not undone.** The commit changes a response shape and the CSV, which is a contract change. It edits `SponsorDashboard.tsx`, which is Codex's file in D14 and on the lead's list of current-path files to leave alone. **Added later the same day:** both were asked for. `admin-dashboards/followup-devin-1.md`, written on the lead's authoring branch and handed to Devin by the owner, told Devin to fix the gaps before Phase B, said rule 10 allowed it and that nothing in it was on the rule 11 list, and extended Devin's lane to that page for that item only. The lead had not seen that file when this was first written. So neither is counted against the commit. The lead's reading stays: a privacy or safety fix to the current path does not wait for Phase B, and the only caller was changed in the same commit, so the page and the service agree. A further change to a sponsor response is written into the proposal file first, and the lane extension is spent (see `lead-status.md`, D14). The words the commit adds to the page are English only, as the rest of that page is today; the rebuilt sponsor home carries them in ten locales.
 4. **For the owner.** The sponsor console in production today is the page before this commit: active and dormant counts at any size, and a failed read shown as zero. This commit improves that and is not on `main`. It reaches staging and production only through the lead's pull request, with the findings above still open unless the rule is rebuilt first.
+
+## The rule as written before the build (`e6d6fa53`): the lead's check
+
+Devin wrote the rebuilt rule and its response shape into `proposal-d14-dashboard-data.md` (section 1.4a) before building it, as asked. **Not accepted yet: one hole, and the test described there would not find it.** Nothing in 1.4a is built until the next version is in the proposal file.
+
+**How it was checked.** `evidence/sponsor-disclosure-model.py` is a model of the rule as 1.4a words it, and of a reader who knows who is in which cohort (a sponsor does), knows the rule, and uses everything on the page together: the figures, which figures are missing, and whether a minutes figure is zero. For one layout it takes every way the learners could be active, runs the rule on each, and groups the ways that publish the same thing; the reader cannot tell those apart. It reports a leak when, in a group, a known set of learners has 1 to 4 active or 1 to 4 inactive in every way of the group. What a reader may learn about a set of 5 or more is unchanged from the rule: nobody is active, everybody is, or at least 5 are and at least 5 are not. Run it with `python3 sponsor-disclosure-model.py` for the two examples and `python3 sponsor-disclosure-model.py search` for the search (about four minutes for each rule).
+
+**What holds.** Who is counted (7b). The row rule for counts and minutes, by regions and in id order (7a, 7f, 7g): taken alone it is sound. Failed reads (7c) and the log line. The response shape is additive, and today's page draws a withheld rate or an empty cohort as "Unavailable" (`SponsorDashboard.tsx:338-349`, `:370-381`): the wrong word, and no number.
+
+**The hole: minutes and rates are decided apart.** A row keeps its minutes when its rate is withheld. Minutes say whether anyone in the row is active, and with the total's rate that gives back what the rate rule withheld.
+
+| # | Layout | Published by the rule as written | What the reader works out |
+| --- | --- | --- | --- |
+| 1 | 12 seats. Cohort C1 has 5 learners, none active. Of the 7 in no cohort, 5 are active | C1: 5 learners, 0 minutes, rate withheld. Total: 12 learners, 5 active | Nobody in C1 is active, so the 5 active learners are among the other 7: **2 of those 7 are inactive** |
+| 2 | 25 seats, five cohorts of 5, one active learner in each | Every cohort: its minutes, above zero, rate withheld. Total: 25 learners, 5 active | Five cohorts with someone active and 5 active in all: one in each. **Each cohort's minutes are one learner's minutes** |
+
+Withholding a row's minutes with its rate is not enough either. Which rates are withheld depends on who is active, the order is fixed, and the reader can run the rule: in example 2 "every cohort withheld, 5 active in all" has one arrangement only.
+
+**What the search found.** Layouts of two cohorts with each of the four regions holding 0, 1, 4, 5, 6 or 10 learners (1,295 layouts), and of three cohorts with regions of 0 or 5 learners and at most five regions in use (218 layouts), every way of being active in each.
+
+| Rule | Two cohorts | Three cohorts | Example 2 |
+| --- | --- | --- | --- |
+| As written in 1.4a | 945 layouts leak | 182 leak | leaks |
+| Minutes withheld with the rate, same loop | 5 leak | 0 | leaks |
+| Every cohort's usage or none: cohort minutes and rates are all published when every region passes the pair test, and none is when one fails; the total follows its own pair test | 0 | 0 | 0 |
+| The longest run of cohorts in id order whose regions all pass | 0 | 0 | 0 |
+
+The model treats a minutes figure as zero or not zero and nothing finer. It is a model of the text, not of code, and the last two rows are small searches, not proofs.
+
+**What the lead asks for.**
+
+1. **One decision for a row's usage.** Minutes, the average and the rate of a row are published together or withheld together. The count stays under the row rule.
+2. **A rule whose pattern of withheld rows does not give the counts back.** "Every cohort's usage or none" is the simplest that passed here and is the one the lead will accept without more argument; the total is still never withheld for a cohort's sake. Devin may propose another, with the same test.
+3. **The test is the reader above, not sums and differences layer by layer.** For each layout, enumerate every number of active learners in every region, including none; call the function as a black box; group by everything the response and the CSV would show, with the states and reasons; fail as described under "How it was checked". 1.4a's three activity patterns leave out "nobody active", and its oracle checks count rows and rate rows separately, which is why it would pass both examples. Minimum coverage: the 1,295 two-cohort layouts above; every three-cohort layout with regions of 0 or 5 (255 layouts, about 5.8 million calls); the two examples by name; the seven of finding 7.
+4. **Reading twice also applies to the total.** A seat assigned to a learner who already has usage in the window adds that learner's minutes to the total on the next read. The option for the owner says what a newly seated learner's usage counts from.
