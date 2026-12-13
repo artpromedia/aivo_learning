@@ -1,7 +1,7 @@
 import { capPoints, createGestureArbiter, inputPointer, normalizedPoint, type ContentBounds, type InputMode, type PointerSample, type StagePoint } from "@aivo/stage-runtime/learner";
 
 /** Native adapter contract, supplied by the local Expo view, never inferred from pressure. */
-export interface StagePointerEvent { phase: "down" | "move" | "up" | "cancel"; pointerId: number; pointerType: string; eraser?: boolean; samples: Array<{ x: number; y: number; tMs: number; pressure?: number }> }
+export interface StagePointerEvent { phase: "down" | "move" | "up" | "cancel"; pointerId: number; pointerType: string; eraser?: boolean; samples: Array<{ x: number; y: number; tMs: number; pressure?: number; tiltX?: number; tiltY?: number }> }
 export function createNativePointerInput(options: {
   bounds(): ContentBounds; enabled(): boolean; id(): string;
   start(id: string): void; frame(points: readonly StagePoint[]): void;

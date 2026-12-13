@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Pressable, StyleSheet, LayoutChangeEvent, GestureResponderEvent } from "react-native";
+import { View, Pressable, StyleSheet, LayoutChangeEvent } from "react-native";
 import { Text, TextInput } from "./ApprovedType";
 import Svg, { Path, Line, Circle, Text as SvgText } from "react-native-svg";
 import {
@@ -11,16 +11,22 @@ import {
   initialAutosaveCursor,
   describeSnapshot,
   computeStrokeStats,
+  simplifyPoints,
+  MAX_POINTS_PER_STROKE,
+  MAX_STROKES_PER_PAGE,
   type AutosaveCursor,
   type ScratchPadAutosavePayload,
   type ScratchPadCanvasSnapshot,
   type ScratchPadPoint,
+  type ScratchPadPointerType,
   type ScratchPadStroke,
   type ScratchPadTemplate,
 } from "@aivo/scratch-pad";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
+import { TypedStagePointer } from "../../modules/stage-pointer/src/StagePointer";
+import type { StagePointerEvent } from "./learner-stage/pointerInputNative";
 
 const CANVAS_W = 800;
 const CANVAS_H = 500;
@@ -60,6 +66,11 @@ export function mapNativePointToViewBox(
  * or losing connectivity never loses or duplicates strokes. Tools are
  * SwitchScan targets; a typed alternative is always available.
  */
+function normalizeNativePointerType(raw: string): ScratchPadPointerType {
+  if (raw === "pen" || raw === "touch" || raw === "mouse") return raw;
+  return "touch";
+}
+
 export interface ScratchPadCanvasNativeProps {
   sessionId: string;
   pageId: string;
@@ -71,6 +82,7 @@ export interface ScratchPadCanvasNativeProps {
   ) => void;
   disabled?: boolean;
   reducedMotion?: boolean;
+  canvasTestId?: string;
 }
 
 export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
@@ -87,31 +99,47 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
   const viewBoxW = layout.width > 1 ? Math.round(layout.width) : CANVAS_W;
   const viewBoxH = layout.height > 1 ? Math.round(layout.height) : CANVAS_H;
 
+  const layoutRef = React.useRef({ width: 1, height: 1, viewBoxW: CANVAS_W, viewBoxH: CANVAS_H });
+  layoutRef.current = { width: layout.width, height: layout.height, viewBoxW, viewBoxH };
+
   const stateRef = React.useRef(state);
   stateRef.current = state;
+  const liveStrokeRef = React.useRef<ScratchPadStroke | null>(null);
+  const activePointerIdRef = React.useRef<number | null>(null);
   const strokeStart = React.useRef(0);
   const pointsRef = React.useRef<ScratchPadPoint[]>([]);
   const cursorRef = React.useRef<AutosaveCursor>(initialAutosaveCursor());
   const pendingRef = React.useRef<ScratchPadAutosavePayload | null>(null);
 
-  const toCanvas = (event: GestureResponderEvent): ScratchPadPoint => {
-    const { locationX, locationY } = event.nativeEvent;
-    const force = (event.nativeEvent as { force?: number }).force;
+  const sampleToCanvas = (
+    sample: StagePointerEvent["samples"][number],
+    pointerType: ScratchPadPointerType,
+  ): ScratchPadPoint => {
+    const cur = layoutRef.current;
     const mapped = mapNativePointToViewBox(
-      locationX,
-      locationY,
-      Math.max(1, layout.width),
-      Math.max(1, layout.height),
-      viewBoxW,
-      viewBoxH,
+      sample.x,
+      sample.y,
+      Math.max(1, cur.width),
+      Math.max(1, cur.height),
+      cur.viewBoxW,
+      cur.viewBoxH,
     );
-    return {
+    const point: ScratchPadPoint = {
       x: mapped.x,
       y: mapped.y,
-      t: Math.round(Date.now() - strokeStart.current),
-      pressure: typeof force === "number" && force > 0 ? Math.min(1, force) : undefined,
-      pointerType: "touch",
+      t: Math.max(0, Math.round(sample.tMs - strokeStart.current)),
+      pointerType,
     };
+    if (typeof sample.pressure === "number" && Number.isFinite(sample.pressure) && sample.pressure > 0) {
+      point.pressure = Math.min(1, Math.round(sample.pressure * 1000) / 1000);
+    }
+    if (typeof sample.tiltX === "number" && Number.isFinite(sample.tiltX) && sample.tiltX !== 0) {
+      point.tiltX = Math.round(sample.tiltX);
+    }
+    if (typeof sample.tiltY === "number" && Number.isFinite(sample.tiltY) && sample.tiltY !== 0) {
+      point.tiltY = Math.round(sample.tiltY);
+    }
+    return point;
   };
 
   const flush = React.useCallback(async () => {
@@ -151,33 +179,18 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
     return () => clearInterval(interval);
   }, [flush]);
 
-  const startStroke = (event: GestureResponderEvent) => {
-    if (props.disabled) return;
-    strokeStart.current = Date.now();
-    const first = toCanvas(event);
-    pointsRef.current = [first];
-    setLiveStroke({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      tool: state.tool.strokeTool,
-      color: state.tool.strokeTool === "eraser" ? "#ffffff" : state.tool.color,
-      width: state.tool.width,
-      points: [first],
-      createdAt: new Date().toISOString(),
-    });
-  };
-
-  const moveStroke = (event: GestureResponderEvent) => {
-    if (!liveStroke) return;
-    pointsRef.current.push(toCanvas(event));
-    setLiveStroke({ ...liveStroke, points: [...pointsRef.current] });
-  };
-
-  const endStroke = () => {
-    if (!liveStroke) return;
-    const finished = { ...liveStroke, points: [...pointsRef.current] };
+  const commitActiveStroke = () => {
+    const active = liveStrokeRef.current;
+    liveStrokeRef.current = null;
+    activePointerIdRef.current = null;
     setLiveStroke(null);
+    const rawPoints = pointsRef.current;
     pointsRef.current = [];
-    if (finished.points.length === 0) return;
+    if (!active || rawPoints.length === 0) return;
+    const finished: ScratchPadStroke = {
+      ...active,
+      points: simplifyPoints(rawPoints.slice(0, MAX_POINTS_PER_STROKE), 1.5),
+    };
     if (finished.tool === "eraser") {
       const erased = new Set<string>();
       const r2 = Math.max(12, finished.width) ** 2;
@@ -196,7 +209,69 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
       for (const id of erased) dispatch({ type: "stroke_erased", strokeId: id });
       return;
     }
+    if (stateRef.current.strokes.length >= MAX_STROKES_PER_PAGE) return;
     dispatch({ type: "stroke_completed", stroke: finished });
+  };
+
+  const handlePointerSample = (event: StagePointerEvent) => {
+    if (props.disabled) return;
+    if (event.phase === "cancel") {
+      liveStrokeRef.current = null;
+      activePointerIdRef.current = null;
+      pointsRef.current = [];
+      setLiveStroke(null);
+      return;
+    }
+    const validSamples = event.samples.filter(
+      (sample) => Number.isFinite(sample.x) && Number.isFinite(sample.y) && Number.isFinite(sample.tMs),
+    );
+    if (validSamples.length === 0) {
+      if (event.phase === "up" && activePointerIdRef.current === event.pointerId) {
+        commitActiveStroke();
+      }
+      return;
+    }
+
+    const pointerType = normalizeNativePointerType(event.pointerType);
+
+    if (event.phase === "down") {
+      if (liveStrokeRef.current && activePointerIdRef.current !== event.pointerId) return;
+      strokeStart.current = validSamples[0].tMs;
+      const mapped = validSamples
+        .slice(0, MAX_POINTS_PER_STROKE)
+        .map((sample) => sampleToCanvas(sample, pointerType));
+      const strokeTool = event.eraser ? "eraser" : stateRef.current.tool.strokeTool;
+      const stroke: ScratchPadStroke = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        tool: strokeTool,
+        color: strokeTool === "eraser" ? "#ffffff" : stateRef.current.tool.color,
+        width: stateRef.current.tool.width,
+        points: mapped,
+        createdAt: new Date().toISOString(),
+      };
+      activePointerIdRef.current = event.pointerId;
+      pointsRef.current = mapped;
+      liveStrokeRef.current = stroke;
+      setLiveStroke(stroke);
+      return;
+    }
+
+    if (!liveStrokeRef.current || activePointerIdRef.current !== event.pointerId) return;
+
+    for (const sample of validSamples) {
+      if (pointsRef.current.length >= MAX_POINTS_PER_STROKE) break;
+      pointsRef.current.push(sampleToCanvas(sample, pointerType));
+    }
+    const updated: ScratchPadStroke = {
+      ...liveStrokeRef.current,
+      points: [...pointsRef.current],
+    };
+    liveStrokeRef.current = updated;
+    setLiveStroke(updated);
+
+    if (event.phase === "up") {
+      commitActiveStroke();
+    }
   };
 
   const saveTyped = () => {
@@ -353,14 +428,11 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
         </View>
       ) : null}
 
-      <View
+      <TypedStagePointer
+        testID={props.canvasTestId ?? "turnin-canvas"}
+        enabled={!props.disabled}
+        onSample={handlePointerSample}
         onLayout={(event: LayoutChangeEvent) => setLayout(event.nativeEvent.layout)}
-        onStartShouldSetResponder={() => !props.disabled}
-        onMoveShouldSetResponder={() => !props.disabled}
-        onResponderGrant={startStroke}
-        onResponderMove={moveStroke}
-        onResponderRelease={endStroke}
-        onResponderTerminate={endStroke}
         accessible
         accessibilityLabel={describeSnapshot({ strokes: state.strokes, objects: state.objects })}
         style={s.canvasWrap}
@@ -404,7 +476,7 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
             ),
           )}
         </Svg>
-      </View>
+      </TypedStagePointer>
 
       <View style={s.statusRow}>
         <Text style={s.saveText} accessibilityLiveRegion="polite">

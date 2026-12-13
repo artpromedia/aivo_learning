@@ -42,10 +42,17 @@ import {
 } from "./internal/styles.js";
 
 export type InkColor = "primary" | "secondary";
+export type InkPointerType = "touch" | "pen" | "mouse";
 
 export interface InkPoint {
   x: number;
   y: number;
+  /** Milliseconds since stroke start (matches ScratchPadPoint.t). */
+  t?: number;
+  pressure?: number;
+  tiltX?: number;
+  tiltY?: number;
+  pointerType?: InkPointerType;
 }
 
 export interface InkStroke {
@@ -124,9 +131,15 @@ export interface CanvasInkProps {
   reducedMotion?: boolean;
   /** Truthful unavailable state — composes UnavailableCard, no fake canvas. */
   unavailable?: UnavailableCardProps;
+  /** Optional data-testid placed on the SVG drawing canvas (e.g. "turnin-canvas"). */
+  canvasTestId?: string;
   className?: string;
   style?: React.CSSProperties;
 }
+
+export const MAX_INK_POINTS_PER_STROKE = 4000;
+export const MAX_INK_STROKES_PER_PAGE = 2000;
+export const INK_THIN_MIN_DISTANCE = 1.5;
 
 const ERASE_RADIUS = 24;
 const CURSOR_STEP = 10;
@@ -150,6 +163,35 @@ function nearestStrokeId(strokes: InkStroke[], p: InkPoint): string | null {
   return best?.id ?? null;
 }
 
+function normalizePointerType(raw: unknown): InkPointerType {
+  return raw === "pen" || raw === "touch" || raw === "mouse" ? raw : "mouse";
+}
+
+/**
+ * Drop consecutive interior points closer than `minDistance` canvas units while
+ * always preserving the stroke's first and last points and capping at
+ * `MAX_INK_POINTS_PER_STROKE`.
+ */
+export function thinInkPoints(points: InkPoint[], minDistance = INK_THIN_MIN_DISTANCE): InkPoint[] {
+  if (points.length <= 2) return points;
+  const minD2 = minDistance * minDistance;
+  const kept: InkPoint[] = [points[0]];
+  let last = points[0];
+  for (let i = 1; i < points.length - 1; i++) {
+    const p = points[i];
+    const dx = p.x - last.x;
+    const dy = p.y - last.y;
+    if (dx * dx + dy * dy >= minD2) {
+      kept.push(p);
+      last = p;
+      if (kept.length >= MAX_INK_POINTS_PER_STROKE - 1) break;
+    }
+  }
+  const tail = points[points.length - 1];
+  if (tail !== last) kept.push(tail);
+  return kept.slice(0, MAX_INK_POINTS_PER_STROKE);
+}
+
 /**
  * Map a client-space pointer coordinate into an SVG's viewBox coordinates.
  * Prefers `svg.getScreenCTM().inverse()` (which accounts for preserveAspectRatio
@@ -163,10 +205,11 @@ export function mapSvgClientPoint(
   viewWidth: number,
   viewHeight: number,
 ): InkPoint {
+  const round2 = (n: number) => Math.round(n * 100) / 100;
   if (!svg) {
     return {
-      x: Math.max(0, Math.min(viewWidth, Math.round(clientX))),
-      y: Math.max(0, Math.min(viewHeight, Math.round(clientY))),
+      x: round2(Math.max(0, Math.min(viewWidth, clientX))),
+      y: round2(Math.max(0, Math.min(viewHeight, clientY))),
     };
   }
   const ctm = typeof svg.getScreenCTM === "function" ? svg.getScreenCTM() : null;
@@ -177,8 +220,8 @@ export function mapSvgClientPoint(
       const y = inv.b * clientX + inv.d * clientY + inv.f;
       if (Number.isFinite(x) && Number.isFinite(y)) {
         return {
-          x: Math.max(0, Math.min(viewWidth, Math.round(x))),
-          y: Math.max(0, Math.min(viewHeight, Math.round(y))),
+          x: round2(Math.max(0, Math.min(viewWidth, x))),
+          y: round2(Math.max(0, Math.min(viewHeight, y))),
         };
       }
     } catch {
@@ -188,8 +231,8 @@ export function mapSvgClientPoint(
   const rect = svg.getBoundingClientRect();
   if (!rect || rect.width <= 0 || rect.height <= 0) {
     return {
-      x: Math.max(0, Math.min(viewWidth, Math.round(clientX - (rect?.left ?? 0)))),
-      y: Math.max(0, Math.min(viewHeight, Math.round(clientY - (rect?.top ?? 0)))),
+      x: round2(Math.max(0, Math.min(viewWidth, clientX - (rect?.left ?? 0)))),
+      y: round2(Math.max(0, Math.min(viewHeight, clientY - (rect?.top ?? 0)))),
     };
   }
   const scale = Math.min(rect.width / viewWidth, rect.height / viewHeight);
@@ -198,9 +241,15 @@ export function mapSvgClientPoint(
   const x = (clientX - offsetX) / scale;
   const y = (clientY - offsetY) / scale;
   return {
-    x: Math.max(0, Math.min(viewWidth, Math.round(x))),
-    y: Math.max(0, Math.min(viewHeight, Math.round(y))),
+    x: round2(Math.max(0, Math.min(viewWidth, x))),
+    y: round2(Math.max(0, Math.min(viewHeight, y))),
   };
+}
+
+function nowMs(): number {
+  return typeof performance !== "undefined" && typeof performance.now === "function"
+    ? performance.now()
+    : Date.now();
 }
 
 export function CanvasInk({
@@ -215,6 +264,7 @@ export function CanvasInk({
   registerScanTarget,
   reducedMotion: reducedMotionFlag,
   unavailable,
+  canvasTestId,
   className,
   style,
 }: CanvasInkProps) {
@@ -232,8 +282,11 @@ export function CanvasInk({
     y: Math.round(height / 2),
   });
   const [draft, setDraft] = React.useState<InkStroke | null>(null);
+  const [lastPointerType, setLastPointerType] = React.useState<InkPointerType | null>(null);
   const draftRef = React.useRef<InkStroke | null>(null);
   const drawingRef = React.useRef(false);
+  const activePointerIdRef = React.useRef<number | null>(null);
+  const strokeStartRef = React.useRef<number>(0);
 
   // Undo history: snapshots of the value BEFORE each change this surface
   // emitted. Controlled parents that echo the value back keep this coherent.
@@ -259,8 +312,14 @@ export function CanvasInk({
     (p: InkPoint) => {
       const v = valueRef.current;
       if (tool === "pen-primary" || tool === "pen-secondary") {
+        if (v.strokes.length >= MAX_INK_STROKES_PER_PAGE) return;
         const color: InkColor = tool === "pen-primary" ? "primary" : "secondary";
-        commit({ ...v, strokes: [...v.strokes, { id: nextStrokeId(), color, points: [p] }] });
+        const pt: InkPoint = {
+          ...p,
+          t: p.t ?? 0,
+          pointerType: p.pointerType ?? "mouse",
+        };
+        commit({ ...v, strokes: [...v.strokes, { id: nextStrokeId(), color, points: [pt] }] });
         announce(labels.announceMarkPlaced);
       } else if (tool === "eraser") {
         const hit = nearestStrokeId(v.strokes, p);
@@ -317,17 +376,60 @@ export function CanvasInk({
     return () => ro.disconnect();
   }, []);
 
-  const pointFromEvent = (e: React.PointerEvent): InkPoint =>
-    mapSvgClientPoint(svgRef.current, e.clientX, e.clientY, viewWidth, height);
+  const pointFromRaw = (
+    raw: {
+      clientX: number;
+      clientY: number;
+      pointerType?: string;
+      pressure?: number;
+      tiltX?: number;
+      tiltY?: number;
+    },
+    fallbackPointerType: InkPointerType,
+    tMs: number,
+  ): InkPoint => {
+    const base = mapSvgClientPoint(svgRef.current, raw.clientX, raw.clientY, viewWidth, height);
+    const pointerType = raw.pointerType
+      ? normalizePointerType(raw.pointerType)
+      : fallbackPointerType;
+    const pt: InkPoint = {
+      x: base.x,
+      y: base.y,
+      t: Math.max(0, Math.round(tMs)),
+      pointerType,
+    };
+    if (typeof raw.pressure === "number" && Number.isFinite(raw.pressure) && raw.pressure > 0) {
+      pt.pressure = Math.min(1, Math.round(raw.pressure * 1000) / 1000);
+    }
+    if (typeof raw.tiltX === "number" && Number.isFinite(raw.tiltX) && raw.tiltX !== 0) {
+      pt.tiltX = Math.round(raw.tiltX);
+    }
+    if (typeof raw.tiltY === "number" && Number.isFinite(raw.tiltY) && raw.tiltY !== 0) {
+      pt.tiltY = Math.round(raw.tiltY);
+    }
+    return pt;
+  };
 
   const onPointerDown = (e: React.PointerEvent) => {
-    const p = pointFromEvent(e);
-    setCursor(p);
+    const pointerType = normalizePointerType(e.pointerType);
+    strokeStartRef.current = nowMs();
+    const p = pointFromRaw(e, pointerType, 0);
+    setCursor({ x: p.x, y: p.y });
+    setLastPointerType(pointerType);
     if (tool === "eraser" || tool === "answer-box") {
       applyToolAt(p);
       return;
     }
+    if (valueRef.current.strokes.length >= MAX_INK_STROKES_PER_PAGE) return;
+    if (typeof e.currentTarget.setPointerCapture === "function" && Number.isFinite(e.pointerId)) {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Synthetic events without an active browser pointer id cannot be captured.
+      }
+    }
     drawingRef.current = true;
+    activePointerIdRef.current = Number.isFinite(e.pointerId) ? e.pointerId : null;
     const color: InkColor = tool === "pen-primary" ? "primary" : "secondary";
     const stroke: InkStroke = { id: nextStrokeId(), color, points: [p] };
     draftRef.current = stroke;
@@ -335,20 +437,44 @@ export function CanvasInk({
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (!drawingRef.current || !draftRef.current) return;
-    const p = pointFromEvent(e);
-    const next: InkStroke = { ...draftRef.current, points: [...draftRef.current.points, p] };
+    if (
+      activePointerIdRef.current !== null &&
+      Number.isFinite(e.pointerId) &&
+      e.pointerId !== activePointerIdRef.current
+    ) {
+      return;
+    }
+    const fallbackType = draftRef.current.points[0]?.pointerType ?? normalizePointerType(e.pointerType);
+    const native = e.nativeEvent as PointerEvent | undefined;
+    const coalesced =
+      native && typeof native.getCoalescedEvents === "function"
+        ? native.getCoalescedEvents()
+        : null;
+    const samples = coalesced && coalesced.length > 0 ? coalesced : [e];
+    const elapsed = Math.max(0, nowMs() - strokeStartRef.current);
+    const nextPoints = [...draftRef.current.points];
+    for (const raw of samples) {
+      if (nextPoints.length >= MAX_INK_POINTS_PER_STROKE) break;
+      nextPoints.push(pointFromRaw(raw, fallbackType, elapsed));
+    }
+    const next: InkStroke = { ...draftRef.current, points: nextPoints };
     draftRef.current = next;
     setDraft(next);
   };
   const finishStroke = () => {
     if (!drawingRef.current) return;
     drawingRef.current = false;
+    activePointerIdRef.current = null;
     const d = draftRef.current;
     draftRef.current = null;
     setDraft(null);
     if (d) {
-      commit({ ...valueRef.current, strokes: [...valueRef.current.strokes, d] });
-      announce(labels.announceMarkPlaced);
+      const thinned: InkStroke = { ...d, points: thinInkPoints(d.points) };
+      const existing = valueRef.current.strokes;
+      if (existing.length < MAX_INK_STROKES_PER_PAGE) {
+        commit({ ...valueRef.current, strokes: [...existing, thinned] });
+        announce(labels.announceMarkPlaced);
+      }
     }
   };
 
@@ -506,12 +632,16 @@ export function CanvasInk({
       >
         <svg
           ref={svgRef}
+          data-testid={canvasTestId}
+          data-stroke-count={value.strokes.length}
+          data-last-pointer-type={lastPointerType ?? undefined}
           viewBox={`0 0 ${viewWidth} ${height}`}
           width="100%"
           height={height}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={finishStroke}
+          onPointerCancel={finishStroke}
           onPointerLeave={finishStroke}
           aria-hidden
         >

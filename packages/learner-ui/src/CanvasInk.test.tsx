@@ -327,7 +327,7 @@ describe("AG1-5 CanvasInk pointer-to-viewBox mapping (MI-02)", () => {
       for (const probe of probes) {
         tapCanvas(probe.clientX, probe.clientY);
         const point = latest.strokes[latest.strokes.length - 1]?.points[0];
-        expect(point, `width=${containerW} client=(${probe.clientX},${probe.clientY})`).toEqual(probe.expected);
+        expect(point, `width=${containerW} client=(${probe.clientX},${probe.clientY})`).toMatchObject(probe.expected);
       }
     }
   });
