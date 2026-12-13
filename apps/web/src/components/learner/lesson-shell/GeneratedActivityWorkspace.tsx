@@ -3,11 +3,17 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CommunicationBoard } from "@aivo/studio-slices/web";
-import { GeneratedButton, GeneratedControlScope, generatedMode } from "./GeneratedAccessControls";
+import {
+  GeneratedButton,
+  GeneratedControlScope,
+  generatedMode,
+  generatedWorkspaceProps,
+  type GeneratedTargetSettings,
+} from "./GeneratedAccessControls";
 import type { AnswerRequest, ClientStep, LearnerWork, ResponseMethod } from "@aivo/lesson-shell/client";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 
-export interface GeneratedActivityWorkspaceProps {
+export interface GeneratedActivityWorkspaceProps extends GeneratedTargetSettings {
   step: ClientStep;
   responseMethod?: ResponseMethod | null;
   planVersion: number;
@@ -152,7 +158,7 @@ export function GeneratedActivityWorkspace(props: GeneratedActivityWorkspaceProp
     }
   };
   return (
-    <section className="space-y-3" data-testid="generated-activity-workspace">
+    <section {...generatedWorkspaceProps(props)} className="space-y-3" data-testid="generated-activity-workspace">
       <p>{props.step.prompt}</p>
       {equivalent.modes.includes(mode) && equivalent.prompt ? <p>{equivalent.prompt}</p> : null}
       <GeneratedControlScope disabled={blocked}>

@@ -2,7 +2,13 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { GeneratedButton, GeneratedControlScope, generatedMode } from "./GeneratedAccessControls";
+import {
+  GeneratedButton,
+  GeneratedControlScope,
+  generatedMode,
+  generatedWorkspaceProps,
+  type GeneratedTargetSettings,
+} from "./GeneratedAccessControls";
 import { StudioWorkSurface } from "@aivo/studio-slices/web";
 import { emptyWork, hasWork } from "@aivo/studio-slices/core";
 import type { WorkspaceStudio, Work } from "@aivo/studio-slices/core";
@@ -28,7 +34,7 @@ export interface GeneratedStudioSaved {
   response: StudioResponse;
 }
 
-export interface GeneratedStudioTaskProps {
+export interface GeneratedStudioTaskProps extends GeneratedTargetSettings {
   step: ClientStep;
   task: ClientStudioTask;
   planVersion: number;
@@ -314,7 +320,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
 
   if (props.conflict && !freshAfterChange) {
     return (
-      <section data-testid="generated-studio-changed" className="rounded-xl border p-4">
+      <section {...generatedWorkspaceProps(props)} data-testid="generated-studio-changed" className="rounded-xl border p-4">
         <p>{t("changedStep")}</p>
         {props.work ? <pre>{JSON.stringify(props.work.parts)}</pre> : null}
         <GeneratedButton type="button" onClick={() => {
@@ -328,7 +334,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
   }
   if (unsupported) {
     return (
-      <section data-testid="generated-studio-unsupported" className="rounded-xl border p-4">
+      <section {...generatedWorkspaceProps(props)} data-testid="generated-studio-unsupported" className="rounded-xl border p-4">
         <p>{t("unsupported")}</p>
         {initialResponse ? <p>{t("savedWork")}</p> : null}
         <GeneratedButton type="button" onClick={props.onExit}>{t("exit")}</GeneratedButton>
@@ -342,7 +348,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
   });
   const feedback = props.hostVerdict?.verdict.feedback;
   return (
-    <section className="space-y-3" data-testid="generated-studio-workspace">
+    <section {...generatedWorkspaceProps(props)} className="space-y-3" data-testid="generated-studio-workspace">
       <p>{props.task.prompt}</p>
       {feedback ? <p role="status" aria-live="polite">{feedback}</p> : null}
       {props.step.activity?.responseBinding.scoring === "unscored" && props.task.hints?.length ? <details><summary>{t("hints")}</summary>{props.task.hints.map((hint, index) => <p key={index}>{hint}</p>)}</details> : null}
