@@ -12,6 +12,16 @@ Each JSON file contains one fictional activity as it reaches the display adapter
 | [p5 · A letter by sea](examples/p5-letter.json) | `s5`, `practice`, `order`, `generated-activity/v1`, `put-in-order` v1 | `order` action. Select two events to exchange their positions. |
 | [p6 · Shadows on the trail](examples/p6-shadows.json) | `s5`, `practice`, `speak`, `generated-activity/v1`, `explain-your-thinking` v1 | `compose` action. Use the typed path with optional sentence starters. No microphone access. |
 
+## How the subject designs relate to generated lessons
+
+The [subject table](README.md) lists four authored interactions per route. The HTML routes these by a local skill choice, not by inferring the lesson goal from the tutor. The 64 designs are separate from these seven projected examples. No new template, grading rule or serving contract is introduced.
+
+The [repository test](check-repository.mjs) compares every sample route with `ALL_16_SUBJECT_CHECK_ROUTING` and the six UI modes with `domainLevelForMode`. It then calls the existing planner for each route, grade and planner access class. All 672 configurations retained the target and grade band, two practice slots and one distinct independent check. The inputs use fictional subject names as objective text. The planner consumes the tutor slug and objective, not a canonical subject parameter. This verifies plan shape only. It does not exercise 672 deployed journeys or certify the availability of a renderer.
+
+The planner accepts `PK` for Pre-K. The reviewer uses `PRE_K`. The planner bands are K–5, 6–8 and 9–12. The preview uses four presentation bands and six UI settings, including an unknown profile. Planner classes are `standard`, `reduced_choices` and `aac_first`. No implicit one-to-one conversion is assumed.
+
+For SEL, a skipped check-in or a private preference cannot become evidence of mastery. For Speech, playing a model or pointing to text provides no evidence of vocal production. If a generated lesson requires a different modality or a specific assessment, the host must use its approved equivalent or preserve the draft and request support. A different objective must never be substituted. See the lead’s [D11 coverage matrix](../../../../docs/agent-handoff/platform-redteam-2026-12-13/d11-coverage.md) for the remaining renderer work.
+
 ## Where each format applies
 
 - **Scenes.** The schema names the source format SceneSpec v1. The client payload has no version field. This sample supports one bin, two to four text items and either placement or two to three numeric choices between 0 and 99. It excludes reduced choice sets. A host must preserve approved accommodations and route unsupported inputs to an appropriate renderer.

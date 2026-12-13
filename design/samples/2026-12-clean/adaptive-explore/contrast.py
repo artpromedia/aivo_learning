@@ -88,7 +88,7 @@ enhanced => {
       scenes++;
       inspectView(root);
       if (p.cause) continue;
-      const control=root.querySelector('.math-scout,.reading-tile,.card-tile,.writing-part');
+      const control=root.querySelector('.math-scout,.reading-tile,.card-tile,.writing-part,.lab .world button:not([aria-pressed=true])');
       if (control)control.click();
       const choice=root.querySelector('.answer-buttons button');
       if (choice)choice.click();
@@ -104,7 +104,7 @@ enhanced => {
     inspectView(pause);
     shut(pause);
   }
-  if(scenes!==138 || !icons || !texts) errors.add('missing cases');
+  if(scenes!==426 || !icons || !texts) errors.add('missing cases');
   return {scenes,texts,icons,minSize,pairs:Object.fromEntries(pairs),
           manual:Object.fromEntries(manual),errors:[...errors]};
 }

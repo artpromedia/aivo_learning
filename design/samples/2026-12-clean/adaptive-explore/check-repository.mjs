@@ -35,6 +35,48 @@ const {
   snapshotAnswer,
   padInput,
 } = await built('stage-engine/dist/scene-engine.js');
+const { ALL_16_SUBJECT_CHECK_ROUTING: routes } = await built('lesson-shell/dist/renderable-lesson-contract.js');
+const { domainLevelForMode } = await built('lesson-shell/dist/workbench/domain-variant.js');
+const preview = readFileSync(new URL('Aivo-Adaptive-Explore.html', import.meta.url), 'utf8');
+const roster = JSON.parse(preview.match(/const tutors=([\s\S]+?);/)[1]);
+const assigned = Object.values(roster).map(([name, , subject]) => [subject, name.toLowerCase()]);
+assert.equal(assigned.length, 16);
+assert.equal(new Set(assigned.map(([, slug]) => slug)).size, 14);
+assert.deepEqual(Object.fromEntries(assigned),
+  Object.fromEntries(Object.values(routes).map(({subject,tutorSlug}) => [subject,tutorSlug])));
+const access = ['standard','supported','low_verbal','non_verbal','pre_symbolic','safe_unknown'];
+assert.deepEqual(access.map(domainLevelForMode), ['STANDARD','SUPPORTED','LOW_VERBAL','NON_VERBAL','PRE_SYMBOLIC','SUPPORTED']);
+// Probe planner compatibility, separately from the two full exercise fixtures.
+// UI access settings are not interchangeable with planner access classes.
+const { ACTIVITY_ACCESS_CLASSES, activityGradeNumber } = await built('lesson-shell/dist/generated-activity.js');
+assert.deepEqual([...ACTIVITY_ACCESS_CLASSES], ['standard', 'reduced_choices', 'aac_first']);
+const plannerGrades=['PK','K',...Array.from({length:12},(_,i)=>String(i+1))];
+let plannerCases=0;
+for(const [subject,tutorSlug] of assigned) {
+  for(const [i,gradeTarget] of plannerGrades.entries()) for(const accessClass of ACTIVITY_ACCESS_CLASSES) {
+    assert.equal(activityGradeNumber(gradeTarget),i-1);
+    const plan=planLessonActivities({
+      tutorSlug,gradeTarget,deliveryLevel:gradeTarget,accessClass,accessibleActions:true,
+      seed:3,objectiveTexts:[subject.replaceAll('_',' ')],
+    });
+    assert.equal(plan.band,i<7?'k5':i<10?'6-8':'9-12');
+    assert.equal(plan.gradeGoal.gradeTarget,gradeTarget);
+    assert.equal(plan.accessClass,accessClass);
+    assert.equal(plan.slots.length,8);
+    const checks=plan.slots.filter(s=>s.role==='independent_check');
+    assert.equal(checks.length,1);
+    assert.equal(checks[0].id,plan.checkSlotId);
+    assert.equal(checks[0].stage,'show');
+    const practice=plan.slots.filter(s=>s.role==='practice');
+    assert.equal(practice.length,2);
+    for(const s of practice) {
+      assert.notEqual(s.id,plan.checkSlotId);
+      assert.equal(s.stage,'practice');
+    }
+    plannerCases++;
+  }
+}
+assert.equal(plannerCases,672);
 const dir = new URL('./examples/', import.meta.url);
 const fixtures = readdirSync(dir)
   .filter((n) => n.endsWith('.json'))
@@ -384,6 +426,7 @@ assert.deepEqual(
 );
 console.log(
   JSON.stringify({
+    plannerCases, subjectRoutes: assigned.length, tutors: 14, accessModes: access.length,
     fixtureMatches: fixtures.length,
     sceneConfigurations: boards,
     activityPlans: examples.length,

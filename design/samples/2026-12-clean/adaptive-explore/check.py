@@ -5,6 +5,7 @@ Requires Python 3.10+, Playwright and Chromium. Use a Playwright installation
 or set CHROMIUM_PATH to an installed Chromium. No web server is needed.
 The browser runs offline. Only synthetic interactions are used.
 """
+import base64
 import hashlib
 import json
 import os
@@ -132,8 +133,8 @@ def matrix(page, layout, stats):
         if result["issues"]:
             stats["issues"] = list(result["issues"].items())[:8]
             raise AssertionError(f"{key} at {width}x{height}")
-        require(result["count"] == (23 * 6 * len(grades) if layout else 448), "case count")
-    require(sum(rows.values()) == (2760 if layout else 3136), key)
+        require(result["count"] == (71 * 6 * len(grades) if layout else 448), "case count")
+    require(sum(rows.values()) == (8520 if layout else 3136), key)
 
 
 def interactions(page, stats):
@@ -152,7 +153,7 @@ def interactions(page, stats):
 
     require(ev("""minima => {
       const knownGrades = ['PRE_K','K',...Array.from({length:12}, (_,i)=>String(i+1))];
-      return Object.keys(tasks).length===23 && grades.length===14 &&
+      return Object.keys(tasks).length===71 && grades.length===14 &&
         Object.keys(modes).length===6 && grades.every((g,i)=>g===knownGrades[i] &&
           Object.keys(minima).every(m=>{
             const x=profile(g,m);
@@ -367,10 +368,58 @@ def phone(page, stats):
     measured["modes"] = len(MODE_MIN)
 
 
+def learner_header(page, stats):
+    """D11-R1. Match the original file, even when verifying an exported sample."""
+    repository = Path(os.environ.get("AIVO_REPO_ROOT") or HTML.parents[4])
+    filename = "apps/web/public/assets/aivo-logo-purple-sm.png"
+    source = repository / filename
+    expected = "1c1c13199ebf8c9240888e23f54384d86eda5a62"
+    logo = page.locator("header#learner-header > img#logo")
+    require(logo.count() == 1, "official learner header image required")
+    require(logo.get_attribute("alt") == "Aivo Learning", "complete brand alt text")
+    require(page.evaluate("""() => {
+      const el=document.querySelector('header#learner-header');
+      return el && el.children.length===1 && !el.textContent.trim()
+        && !el.closest('aside,nav,[role=toolbar]') && !el.contains(document.querySelector('#options'))
+        && !document.querySelector('.brand') &&
+        ['::before','::after'].every(p=>getComputedStyle(el,p).content==='none');
+    }"""), "typed brand or misplaced logo")
+    prefix="data:image/png;base64,"
+    src=logo.get_attribute('src') or ''
+    require(src.startswith(prefix), "standalone PNG")
+    data=base64.b64decode(src[len(prefix):],validate=True)
+    digest=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+    require(digest == expected, "image differs from pinned Aivo logo")
+    if source.is_file():
+        require(source.read_bytes() == data, "image differs from repository asset")
+    elif os.environ.get("AIVO_REPO_ROOT") or (repository / "apps/web").is_dir():
+        raise AssertionError("missing logo in repository")
+    measured = stats["logo"] = dict(asset=filename, blob=digest,
+                                 comparison="bytes and pin" if source.is_file() else "pin", viewports={})
+    for w,h in LAYOUTS[:4]:
+        page.set_viewport_size(dict(width=w,height=h))
+        for activity in ('sel0','speech0','math0','p1'):
+            require(page.evaluate("id=>render(id)",activity),"logo view")
+            require(logo.is_visible(), "hidden logo")
+            require(logo.evaluate("""img=>{
+              const r=img.getBoundingClientRect(),a=getComputedStyle(img);
+              return img.naturalWidth===640 && img.naturalHeight===258 &&
+                Math.abs(r.height-r.width*258/640)<0.1 && r.width>=80 &&
+                r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
+                a.opacity==='1' && a.filter==='none' && a.transform==='none' &&
+                document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===img &&
+                r.right<=document.querySelector('#subject').getBoundingClientRect().left;
+            }"""), "logo obscured, recolored or distorted")
+        measured["viewports"][f"{w}x{h}"]=4
+
+
 def lesson_path(page, stats):
     # D6. The phone shows the current step by default. The whole sequence
     # is reachable on demand and visible in both tablet orientations.
     def require_six():
+        require(page.locator("#beats li").all_text_contents() ==
+                ["Get Ready", "Learn", "Try Together", "Practice", "Show What You Know", "Reflect"],
+                "all product stages in order")
         require(page.locator("#beats li:visible").count() == 6, "all six steps visible")
         require(page.locator("#beats [aria-current=step]:visible").count() == 1,
                 "current step")
@@ -420,7 +469,7 @@ def main(stats):
     stats["page_errors"] = 0
 
     def request(req):
-        if req.url != HTML.as_uri() and not req.url.startswith(("data:", "blob:")):
+        if req.url != HTML.as_uri() + "?activity=math0"  and not req.url.startswith(("data:", "blob:")):
             stats["off_page_requests"] += 1
 
     def error(_):
@@ -432,11 +481,11 @@ def main(stats):
         context = browser.new_context(offline=True, service_workers="block",
                                       viewport={"width": 390, "height": 844})
         context.on("request", request)
-        for test in (lesson_path, interactions, phone, "layouts", "states"):
+        for test in (learner_header, lesson_path, interactions, phone, "layouts", "states"):
             page = context.new_page()
             page.on("pageerror", error)
             page.set_default_timeout(2600)
-            page.goto(HTML.as_uri())
+            page.goto(HTML.as_uri() + "?activity=math0")
             page.evaluate("document.fonts.ready")
             if callable(test):
                 test(page, stats)

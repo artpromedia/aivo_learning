@@ -63,7 +63,7 @@ def inspect(page):
                     require(phase == "check", "check was treated as practice")
                     require(ev("""()=>{
                       const confirm=$('.use-answer');
-                      if(!confirm.disabled || $('.hint') || $('#beats [aria-current]').textContent!=='Show')return false;
+                      if(!confirm.disabled || $('.hint') || $('#beats [aria-current]').textContent!=='Show What You Know')return false;
                       const b=confirm.getBoundingClientRect();
                       if(Math.min(b.width,b.height)<p.target)return false;
                       $('.card-tile').click();
@@ -88,6 +88,7 @@ def inspect(page):
                     require(phase == "structured" and element(".coach h2").inner_text() == "Try this"
                             and cue.inner_text() and not element(".use-answer").count(),
                             "structured practice cue")
+                    require(element("#beats [aria-current]").text_content()=="Practice", "practice stage")
                     stats["structured_cases"] += 1
                 require(ev("document.documentElement.scrollWidth<=innerWidth+1"),
                         "out of bounds")
@@ -109,7 +110,7 @@ def inspect(page):
       samples[1]=old;return refused;
     }"""), "unbound mark input must not default to practice")
     require((stats["structured_cases"],stats["independent_cases"],stats["held_cases"]) ==
-            (420,40,92), "phase coverage")
+            (1380,40,284), "phase coverage")
 
 
 with sync_playwright() as pw:
