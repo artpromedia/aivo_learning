@@ -4,20 +4,22 @@ The lead records each answer here with its date. Agents treat an open decision a
 
 | ID | Decision | Status | Blocks |
 | --- | --- | --- | --- |
-| D0 | Production release before the hosted-vendor window closes | Open, urgent (before 2026-12-16) | Wave 0 |
+| D0 | Production release before the hosted-vendor window closes | Decided 2026-12-13 (see D0) | Wave 0 |
 | D1 | Visual system | Direction given 2026-12-12; variants chosen at Gate A | Codex Wave 2 onward |
 | D2 | Serving model and data agreement for 2027 | Open | Devin DV2-6, production AI |
 | D3 | AAC symbol licence | Open, needs legal review | Pre-symbolic and AAC work |
 | D4 | Crisis resources by locale and clinical sign-off | Open | Devin DV2-5 |
-| D5 | Mobile E2E fixture isolation for PR runs | Open | Lead Wave 1 |
+| D5 | Mobile E2E fixture isolation for PR runs | Decided 2026-12-13: split | Lead Wave 1 |
 | D6 | Phone lesson layout deviates from V2 | Open, decided at Gate A | Codex CX1-2, Antigravity AG3-2 |
 | D7 | V2 backend extensions (Gate B) | Open, after Devin's DV2-7 proposal | Devin Wave 3, V2 rollout |
 | D8 | Branch and pull-request clean-up policy | Open | Lead Wave 2 |
-| D9 | Web-only production promotions while mobile evidence is red | Open | Lead Wave 0 and 1 |
+| D9 | Web-only production promotions while mobile evidence is red | Decided 2026-12-13 (see D9) | Lead Wave 0 and 1 |
 
 ## D0 · Release before 2026-12-16
 
 On `main`, `infra/helm/aivo-service/values-production-ai-svc.yaml` sets `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-16"`. After that date production ai-svc stops using the hosted model and lessons fall back to authored templates. `claude/busy-goldberg-upcblj` (PR #598) moves the date to 2026-12-27 and carries the production host-routing fixes from #596 and #597. The lead needs the owner's approval to merge PR #598 and run Deploy — Production before 2026-12-16. The 11-day extension only buys time for D2.
+
+**Owner's answer (2026-12-13).** Merge PR #598 after Mobile E2E run 1633 (the only device run on its SHA) finishes, through the owner's admin bypass of the one-review rule (all ten required checks green; the owner's account authored the PR and cannot approve it). Staging redeploys `main`; once staging certifies the merge SHA, the lead runs Deploy — Production and verifies the ai-svc date, `smoke-host-routing` and post-rollout evidence. The owner confirmed both operator steps from PR #598 are done: `CF_ACCESS_AUD` in Vault `aivo-prod/platform-admin`, and the GitHub secrets `CF_ACCESS_AUD`, `PLATFORM_GATE_CF_ACCESS_CLIENT_ID` and `PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET`.
 
 ## D1 · Visual system
 
@@ -48,6 +50,8 @@ Learners who communicate with symbols get no symbols today (SE-07). Candidate se
 
 Three Mobile E2E runs (#1632 PR #598, #1633 integration branch, #1634 scheduled `main`) ran at once and contended for the same fixture leases. Options: set `MOBILE_E2E_FIXTURE_FAMILIES=split` so PR lanes use their own fixture family (more staging capacity), or serialise PR lanes behind the exact-release lane (longer queues). Recommendation: split for PR lanes, and one concurrency group for exact-release and scheduled runs.
 
+**Owner's answer (2026-12-13).** Split: PR lanes use their own fixture family (`MOBILE_E2E_FIXTURE_FAMILIES=split`); exact-release and scheduled runs share one concurrency group (lead L1-2).
+
 ## D6 · Phone lesson layout
 
 On a 390 × 844 phone, V2's lesson puts the activity below the fold. Fixing it means collapsing the six-beat path on phones, which changes an approved design. Codex samples the fix (CX1-2 item 2); the owner approves or rejects it at Gate A.
@@ -63,3 +67,5 @@ The repository has 847 remote branches and 42 open pull requests, the oldest fro
 ## D9 · Web-only promotions while mobile evidence is red
 
 Deploy — Production #125 passed `verify-mobile-evidence` through an emergency waiver (`require_mobile=false`, "Web/backend-only promotion approved by @artpromedia; no store release in this candidate"). Decide whether that waiver stays allowed for web and backend releases until Mobile E2E is green, and for how long. No store release ships under the waiver.
+
+**Owner's answer (2026-12-13).** Allowed for web and backend-only promotions until the first green exact-release Mobile E2E run, and never after 2027-01-10. No store release ships under it. Each run that uses it records this decision in `mobile_waiver_reason`.

@@ -34,6 +34,8 @@ None.
   - The stored lessons had been consumed by run 1633's probe (never abandoned; the BFF has no abandon route, lead item L1-3) and by a fixture-controller prepare. The "other key" is either format (studio-format fills counted by the hub) or objective (4.MD.B.4 fills against a 4.NF.B.3d prepare); the evidence lists what each would predict.
   - The ai-svc and learning-svc observability gaps at the end of the evidence file are in your lane. They are not Wave 1 items unless you need them for DV1-6.
 - **Antigravity AG1-3 and lead L1-1** share the journal fields for the failing attempt's log. Antigravity writes the runner side; the lead changes `.github/workflows/mobile-e2e.yml`.
+- **Lead L1-1** waits for the journal field names Antigravity's AG1-3 defines (the failing attempt's log tail and crash log are captured while the device is up; the workflow step runs after the emulator has gone). Name them in your report.
+- **Lead L1-3 is done:** the BFF forwards `POST /api/learning/lesson-shell/:id/abandon` (harness route) with the caller's own identity.
 - **Requests for the lead** go in your wave report. The lead answers each one here.
 
 ## Owner decisions
@@ -42,18 +44,20 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 
 | ID | Status |
 | --- | --- |
-| D0 Release before 2026-12-16 | Asked 2026-12-13; open |
+| D0 Release before 2026-12-16 | Decided 2026-12-13: merge #598 after run 1633 via admin bypass, then staging certification, then Deploy — Production |
 | D1 Visual system | Direction given 2026-12-12 (clean, Aivo violet); variants at Gate A |
 | D2 Serving model for 2027 | Open |
 | D3 AAC symbol licence | Open |
 | D4 Crisis resources | Open |
-| D5 Mobile E2E fixture isolation | Open |
+| D5 Mobile E2E fixture isolation | Decided 2026-12-13: split PR lanes; one group for exact-release and scheduled |
 | D6 Phone lesson layout | Open, at Gate A |
 | D7 V2 backend extensions (Gate B) | Open, after DV2-7 |
 | D8 Branch and PR clean-up | Open |
-| D9 Web-only promotions while mobile evidence is red | Asked 2026-12-13; open |
+| D9 Web-only promotions while mobile evidence is red | Decided 2026-12-13: allowed for web/backend only, until the first green exact-release run, never after 2027-01-10 |
 
 ## Lead log
 
 - 2026-12-13: integration branch opened at `3718045a`; Wave 1 open.
+- 2026-12-13: owner decided D0, D5 and D9 (recorded in `DECISIONS.md`).
+- 2026-12-13: L1-3 closed (BFF abandon harness route and test).
 - 2026-12-13: Diagnose — Identity Auth extended with learning-svc, ai-svc and a lesson-request trace (allowlisted fields only). Runs 18 to 21 read staging for the two refused gate requests; evidence committed as `evidence/staging-preflight-2026-12-13.md`.
