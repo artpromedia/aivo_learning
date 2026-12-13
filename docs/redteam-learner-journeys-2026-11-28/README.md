@@ -222,6 +222,8 @@ The product owner accepted all five recommendations on 2026-11-28. They are bind
 
 LJ-D6 and LJ-D7 shape WS6 and WS7. Until they are recorded, agents build the parts that do not depend on them (STU-01, storage, schema, pad UI).
 
+**LJ-D6 decided (2026-12-13).** The owner approved LJ-D6 as written above. It is recorded in `docs/agent-handoff/platform-redteam-2026-12-13/lead-status.md` and governs the handwritten-math workstream. LJ-D7 is still open.
+
 ## 6. LJ wave plan: seven workstreams, four agents, one lead
 
 ### 6.1 Lanes: who owns which paths

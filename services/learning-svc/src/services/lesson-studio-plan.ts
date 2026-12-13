@@ -66,7 +66,6 @@ import {
   createLearnerContextResolver,
   type GenerationLearnerContext,
   type LoadGovernedIepGoalsDeps,
-  functioningLevelSupports,
 } from "./generation-learner-context.js";
 import {
   LESSON_STUDIO_DENY_SENSITIVE,
@@ -859,7 +858,6 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
         subject: planRecord.subject,
         lookup,
         accessPlan: access,
-        functioningLevel,
         activeAccommodations: governed.plannerInputs.activeAccommodations,
         resolveInterestTheme: options.resolveInterestTheme ?? defaultResolveInterestTheme,
         learnerNames: [learnerRow.name],
@@ -932,7 +930,6 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
       ...themeSupports,
       ...(planRecord.supports ?? []),
       ...goalSupports,
-      ...functioningLevelSupports(approvedLevel),
     ]),
   ].slice(0, 18);
   const readingGrade = gradeOf(access.readingDemand) ?? targetGrade;

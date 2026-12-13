@@ -92,10 +92,8 @@ onFlowComplete:
 # The app's own prepare budget (120 s: a 25 s server hold, then 2 s polls);
 # see learner-lesson-complete.yaml for the run that failed a served lesson
 # at 30 s.
-- extendedWaitUntil:
-    visible:
-      id: "lesson-root-welcome"
-    timeout: 120000
+- runFlow:
+    file: ../helpers/wait-for-lesson-welcome.yaml
 # A session an earlier run abandoned greets this one as a resume offer —
 # decline it by its contract id so THIS run finishes a fresh lesson, then
 # reveal Start (helpers/reveal-lesson-start.yaml: scheduled run 43552889692
@@ -169,6 +167,15 @@ onFlowComplete:
                   id: "(lesson-next|feedback-(ok|support|accepted|retry))"
                 direction: DOWN
                 timeout: 10000
+      # A neutral verdict guarantees Next only in the FEEDBACK root. A
+      # clarification request (work-evidence/v1: an untouched starter, a blank
+      # or unfinished response) shows the same neutral card, feedback-accepted,
+      # with no Next: the step stays open for the learner to revise and send
+      # again, so the shell stays in lesson-root-step (lessonShellSemantics.ts:
+      # phase "accepted" without awaitingNext is "step"; learning-svc answers
+      # it with advance false). Exact-release 48925160766 failed every lesson
+      # lane here on that open step. feedback-ok is always in the feedback
+      # root, so its reveal is unchanged and still fails loudly without Next.
       - runFlow:
           when:
             visible:
@@ -176,11 +183,16 @@ onFlowComplete:
             notVisible:
               id: "lesson-next"
           commands:
-            - scrollUntilVisible:
-                element:
-                  id: "lesson-next"
-                direction: DOWN
-                timeout: 10000
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-root-feedback"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-next"
+                      direction: DOWN
+                      timeout: 10000
       - runFlow:
           when:
             visible:
@@ -198,18 +210,37 @@ onFlowComplete:
             notVisible:
               id: "lesson-finish-armed"
           commands:
+            # iOS phones report column-ending controls clipped behind the docked
+            # Support bar as visible; settle lesson-next before tapping it, and
+            # settle again after it so the next step's advance/attest control is
+            # also clear of the bar before it is tapped in the same pass.
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-next"
+                file: ../helpers/settle-docked-lesson-control.yaml
             - tapOn:
                 id: "lesson-next"
                 optional: true
                 retryTapIfNoChange: false
-            # iOS phones report a Teach advance clipped behind the docked
-            # Support bar as visible; settle it above the bar before tapping.
             - runFlow:
                 file: ../helpers/settle-docked-lesson-control.yaml
             - tapOn:
                 id: "lesson-advance"
                 optional: true
                 retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-choice-0"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-choice-0"
+                      direction: DOWN
+                      timeout: 5000
+                      centerElement: true
+                      optional: true
             - tapOn:
                 id: "lesson-choice-0"
                 optional: true
@@ -250,10 +281,24 @@ onFlowComplete:
                               id: "(lesson-choice-1|lesson-scene-attest|band-check)"
                             direction: UP
                             timeout: 10000
+                        - runFlow:
+                            when:
+                              visible:
+                                id: "lesson-choice-1"
+                            commands:
+                              - scrollUntilVisible:
+                                  element:
+                                    id: "lesson-choice-1"
+                                  direction: UP
+                                  timeout: 5000
+                                  centerElement: true
+                                  optional: true
                         - tapOn:
                             id: "lesson-choice-1"
                             optional: true
                             retryTapIfNoChange: false
+                        - runFlow:
+                            file: ../helpers/settle-docked-lesson-control.yaml
                         - tapOn:
                             id: "lesson-scene-attest"
                             optional: true

@@ -337,6 +337,7 @@ appId: com.aivo.mobile
                         id: "lesson-choice-1"
                       direction: UP
                       timeout: 5000
+                      centerElement: true
                       optional: true
                   - tapOn:
                       id: "lesson-choice-1"

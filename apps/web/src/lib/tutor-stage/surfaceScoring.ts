@@ -46,6 +46,8 @@ const receiptSchema = z.object({
   receiptId: id.nullable(), correct: z.boolean().nullable(), score: z.number().finite(),
   feedback: z.string(), misconceptions: z.array(z.string()), mode,
   verdict: z.enum(["confirmed", "needs_confirmation"]),
+  outcome: z.enum(["scored", "unreadable", "participation"]).optional(),
+  participation: z.enum(["engaged", "none"]).optional(),
   // Not live B05 authority until the server implements the ledger join.
   supportEvidence: z.object({ state: z.enum(["independent", "supported", "insufficient", "unrecorded"]), ledgerVersion: z.number().int().nonnegative() }).optional(),
   servedSurfaceId: servedSurfaceIdSchema, operationId: id, originalReceiptId: id.optional(),
@@ -58,12 +60,13 @@ export function parseSurfaceReceipt(raw: unknown, binding: ServedSurface): Surfa
   if (r.surfaceId !== binding.surfaceId || r.learnerId !== binding.learnerId || r.sessionId !== (binding.sessionId ?? null)) return null;
   if (r.servedSurfaceId !== binding.servedSurfaceId) return null;
   if (r.verdict === "needs_confirmation" && r.correct !== null) return null;
-  if (r.verdict === "confirmed" && r.correct === null) return null;
+  if (r.verdict === "confirmed" && r.correct === null && r.outcome !== "participation" && r.outcome !== "unreadable") return null;
   return r;
 }
 
 export function receiptEvidence(receipt: SurfaceReceipt): "needs_confirmation" | "ux_only" | "participation" | "independent" | "supported" | "insufficient" {
   if (receipt.verdict === "needs_confirmation") return "needs_confirmation";
+  if (receipt.outcome === "participation") return "participation";
   if (!receipt.receiptId) return "ux_only";
   if (receipt.originalReceiptId) return "participation";
   const support = receipt.supportEvidence?.state;
@@ -161,6 +164,15 @@ export async function sendSurfaceOperation(operation: SurfaceOperation, recover 
     payload = parsed.data.receipt;
   }
   const receipt = parseSurfaceReceipt(payload, b);
-  if (!receipt || receipt.operationId !== operation.id || (operation.originalReceiptId && (receipt.originalReceiptId !== operation.originalReceiptId || receipt.verdict !== "confirmed" || !receipt.receiptId || receipt.receiptId === operation.originalReceiptId))) return { status: "unknown" };
+  if (
+    !receipt ||
+    receipt.operationId !== operation.id ||
+    (operation.originalReceiptId && (
+      receipt.originalReceiptId !== operation.originalReceiptId ||
+      receipt.verdict !== "confirmed" ||
+      (receipt.correct !== null && !receipt.receiptId) ||
+      (receipt.receiptId !== null && receipt.receiptId === operation.originalReceiptId)
+    ))
+  ) return { status: "unknown" };
   return { status: "receipt", receipt };
 }

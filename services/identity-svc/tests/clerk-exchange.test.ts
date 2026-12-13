@@ -2467,9 +2467,16 @@ test("email-first customer admins need signed second factor proof and legacy reg
       assert.equal(known.statusCode, 410);
       assert.equal(known.statusCode, unknown.statusCode);
       assert.deepEqual(known.json(), unknown.json());
-      const staff = await app.inject({ method: "POST", url: "/api/auth/admin-login", payload: { email: user.email, password: "test" } });
-      assert.equal(staff.statusCode, 403);
-      assert.equal(staff.json().error, "workforce_sso_required");
+      // Customer auth entry v2 alone no longer closes the platform staff
+      // password door; only PLATFORM_STAFF_SSO_REQUIRED="true" does.
+      const staff = await app.inject({ method: "POST", url: "/api/auth/admin-login", headers: { "x-internal-key": "aivo-internal-dev-key" }, payload: { email: user.email, password: "test" } });
+      assert.equal(staff.statusCode, 401);
+      assert.notEqual(staff.json().error, "workforce_sso_required");
+      await withFlags({ PLATFORM_STAFF_SSO_REQUIRED: "true" }, async () => {
+        const sso = await app.inject({ method: "POST", url: "/api/auth/admin-login", headers: { "x-internal-key": "aivo-internal-dev-key" }, payload: { email: user.email, password: "test" } });
+        assert.equal(sso.statusCode, 403);
+        assert.equal(sso.json().error, "workforce_sso_required");
+      });
     } finally {
       await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
       await teardown(app, db);

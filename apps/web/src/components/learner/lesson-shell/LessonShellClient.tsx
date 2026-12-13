@@ -797,7 +797,7 @@ export function LessonShellClient({
     return (
       <ShellStateRoot uiState={uiState} access={access}>
       <div role="status" className="mx-auto max-w-md px-6 py-16 text-center">
-        <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-20 w-auto motion-safe:animate-floaty" />
+        <img src={lowStimulation ? "/assets/cloud-coach/quiet.svg" : presentationHandle.ageBand === "g912" ? "/assets/cloud-coach/teen.svg" : "/assets/cloud-coach/presenting.svg"} alt="" aria-hidden className="mx-auto h-20 w-auto" />
         <h2 className="mt-4 font-heading  font-bold text-ink">{t("states.loadingTitle", { tutor: tutor.name })}</h2>
         <p className="mt-1  font-bold text-muted">{t("states.loadingSub")}</p>
         <div className="mt-7 space-y-3" aria-hidden>
@@ -2079,6 +2079,7 @@ export function LessonShellClient({
           reducedMotion={reducedMotion}
           contextText={promptText || null}
           acceptsStrokes={step.kind === "ink"}
+          submitsAnswer={step.kind === "ink" || step.kind === "speak" || step.kind === "intake"}
           onTurnIn={(payload) => {
             setScratchOpen(false);
             if (step.kind === "ink") {

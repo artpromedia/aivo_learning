@@ -251,10 +251,39 @@ describe("POST /api/tutor/surface-submit — receipts derive from SERVER-HELD tr
       },
     });
     assert.equal(res.statusCode, 200, res.body);
-    const reply = res.json() as { correct: boolean; receiptId: string | null };
-    assert.equal(reply.correct, true, "UX scoring still runs");
+    const reply = res.json() as { correct: boolean | null; receiptId: string | null; outcome: string };
+    assert.equal(reply.correct, null, "process work carries no correctness verdict");
+    assert.equal(reply.outcome, "participation");
     assert.equal(reply.receiptId, null, "no served spec → no receipt");
     assert.equal(receiptInserts.length, 0, "nothing persisted that could back evidence");
+  });
+
+  it("a served process submission is participation-only and mints no receipt", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const processSurface = {
+      ...SERVED_SURFACE_ROW,
+      scoring: { mode: "process" },
+    };
+    const app = makeApp(
+      makeFakeDb({ receiptInserts, servedSurfaceRows: [processSurface] }),
+      NAMED_SERVICE,
+    );
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: {
+        ...payload(""),
+        surface: { id: "surf-1", type: "scratchpad", scoring: { mode: "process" } },
+        response: { surfaceId: "surf-1", inkStrokes: [{}] },
+      },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(res.json().correct, null);
+    assert.equal(res.json().outcome, "participation");
+    assert.equal(res.json().participation, "engaged");
+    assert.equal(res.json().score, 0.5);
+    assert.equal(res.json().receiptId, null);
+    assert.equal(receiptInserts.length, 0);
   });
 
   it("a client-supplied answer key on an unserved surface scores for UX but mints no receipt", async () => {
@@ -470,4 +499,3 @@ describe("POST /api/tutor/surface-submit — C1 pair-by-pair drag_drop & match r
     assert.equal(receiptInserts[0]!.score, 0.5);
   });
 });
-

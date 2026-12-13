@@ -334,6 +334,22 @@
       "lane": "ios-shard5",
       "profile": "ios",
       "flows": 6
+    },
+    {
+      "runId": 48925160766,
+      "jobId": 150484189032,
+      "sha": "8771b9f1a2de0dd5bbf902fa3867b87250166149",
+      "lane": "android-shard1",
+      "profile": "android",
+      "flows": 1
+    },
+    {
+      "runId": 48926746078,
+      "jobId": 150561942016,
+      "sha": "8771b9f1a2de0dd5bbf902fa3867b87250166149",
+      "lane": "android-shard1",
+      "profile": "android",
+      "flows": 1
     }
   ],
   "derivations": {
@@ -432,7 +448,7 @@
       ]
     },
     "android": {
-      "setupSeconds": 300,
+      "setupSeconds": 320,
       "teardownSeconds": 30,
       "samples": [
         {
@@ -488,6 +504,18 @@
           "jobId": 107041748628,
           "setupSeconds": 279,
           "teardownSeconds": 18
+        },
+        {
+          "runId": 48925160766,
+          "jobId": 150484189032,
+          "setupSeconds": 293,
+          "teardownSeconds": 14
+        },
+        {
+          "runId": 48926746078,
+          "jobId": 150561942016,
+          "setupSeconds": 314,
+          "teardownSeconds": 15
         }
       ]
     },
@@ -3304,6 +3332,27 @@
             "runId": 35815707186,
             "jobId": 107041748555,
             "seconds": 167.6,
+            "status": "passed",
+            "source": "journal"
+          }
+        ]
+      },
+      "teacher-curriculum-revision-publish": {
+        "planSeconds": 475,
+        "maxObservedSeconds": 430.4,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 48925160766,
+            "jobId": 150484189032,
+            "seconds": 430.4,
+            "status": "passed",
+            "source": "journal"
+          },
+          {
+            "runId": 48926746078,
+            "jobId": 150561942016,
+            "seconds": 387.4,
             "status": "passed",
             "source": "journal"
           }

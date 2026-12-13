@@ -212,37 +212,41 @@ export function registerReceiptConfirmationRoute(app: FastifyInstance, db: any):
       });
 
       const persist = async (handle: any) => {
-        const [confirmation] = await handle
-          .insert(tutorScoringReceipts)
-          .values({
-            tenantId: original.tenantId,
-            learnerId: original.learnerId,
-            sessionId: original.sessionId,
-            tutorKey: original.tutorKey,
-            surfaceId: original.surfaceId,
-            segmentId: original.segmentId,
-            scoringMode: (servedRow.scoring as SurfaceScoringSpec).mode,
-            activityId: original.activityId,
-            contentPackId: original.contentPackId,
-            contentPackVersion: original.contentPackVersion,
-            correct: result.correct,
-            verdict: "confirmed",
-            score: typeof result.score === "number" ? result.score : null,
-            responseDigest: createHash("sha256")
-              .update(JSON.stringify({ interpretation, rubricScores: rubricScores ?? null }))
-              .digest("hex"),
-            servedSurfaceId: original.servedSurfaceId,
-            confirmsReceiptId: original.id,
-            confirmedBy: String(auth.sub ?? "").slice(0, 128),
-            confirmedByRole: String(auth.role ?? "").slice(0, 32),
-          })
-          .returning();
+        let confirmationId: string | null = null;
+        if (result.correct !== null) {
+          const [confirmation] = await handle
+            .insert(tutorScoringReceipts)
+            .values({
+              tenantId: original.tenantId,
+              learnerId: original.learnerId,
+              sessionId: original.sessionId,
+              tutorKey: original.tutorKey,
+              surfaceId: original.surfaceId,
+              segmentId: original.segmentId,
+              scoringMode: (servedRow.scoring as SurfaceScoringSpec).mode,
+              activityId: original.activityId,
+              contentPackId: original.contentPackId,
+              contentPackVersion: original.contentPackVersion,
+              correct: result.correct,
+              verdict: "confirmed",
+              score: typeof result.score === "number" ? result.score : null,
+              responseDigest: createHash("sha256")
+                .update(JSON.stringify({ interpretation, rubricScores: rubricScores ?? null }))
+                .digest("hex"),
+              servedSurfaceId: original.servedSurfaceId,
+              confirmsReceiptId: original.id,
+              confirmedBy: String(auth.sub ?? "").slice(0, 128),
+              confirmedByRole: String(auth.role ?? "").slice(0, 32),
+            })
+            .returning();
+          confirmationId = confirmation?.id ?? null;
+        }
         const payload: Record<string, unknown> = {
           surfaceId: original.surfaceId,
           learnerId: original.learnerId,
           sessionId: original.sessionId,
           tutorKey: original.tutorKey,
-          receiptId: confirmation.id,
+          receiptId: confirmationId,
           originalReceiptId: original.id,
           servedSurfaceId: original.servedSurfaceId,
           operationId,
@@ -251,6 +255,8 @@ export function registerReceiptConfirmationRoute(app: FastifyInstance, db: any):
           feedback: result.feedback,
           misconceptions: result.misconceptions,
           mode: result.mode,
+          outcome: result.outcome,
+          ...(result.participation ? { participation: result.participation } : {}),
           verdict: "confirmed",
         };
         await handle.insert(tutorSurfaceOperations).values({
@@ -258,7 +264,7 @@ export function registerReceiptConfirmationRoute(app: FastifyInstance, db: any):
           learnerId: original.learnerId,
           operationId,
           bodyHash,
-          receiptId: confirmation.id,
+          receiptId: confirmationId,
           response: payload,
         });
         return payload;

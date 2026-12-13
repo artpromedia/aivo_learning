@@ -159,6 +159,9 @@ on:
       # the iOS shards and the device lanes get families of their own and
       # start as soon as their build is ready. `default` follows the
       # repository variable MOBILE_E2E_FIXTURE_FAMILIES (shared when unset).
+      # On a pull request the configured mode does not apply: every lane
+      # group of a pull-request run is on the `pr` family (plan job, step
+      # `families`).
       fixture_families:
         description: "Account families: default = the MOBILE_E2E_FIXTURE_FAMILIES variable; shared = lanes take turns; split = iOS shards and device lanes get their own families and run side by side"
         type: choice
@@ -173,6 +176,12 @@ on:
 # platform jobs are ALSO serialized within a run via `needs`):
 #   • PRs keep their own per-ref group with cancellation (smoke plus flows
 #     impacted by eligible mobile changes; superseded pushes shouldn't queue).
+#     The group only supersedes a PR's own older run. What keeps PR lanes
+#     away from release fixtures is the `pr` fixture family (owner decision
+#     D5, 2026-12-13): every lane group of a pull-request run signs in as
+#     the `pr` family and keeps its leases under `pr::`, so a PR run never
+#     leases what an exact-release or scheduled run leases. PR runs share
+#     that family with each other and arbitrate through its leases.
 #   • Every OTHER event (nightly, post-deploy, dispatch) shares ONE
 #     "staging-fixtures-mutation" group WITHOUT cancellation: those runs
 #     mutate the same staging seed, so two of them must never converge
@@ -273,12 +282,15 @@ jobs:
       # checkout pins it, and the release-verification step proves staging
       # actually serves it.
       release_sha: ${{ steps.release.outputs.sha }}
-      # Which fixture family each lane group signs in as. The Android shards
-      # are always on the family a deployment already has (`shared`). The
-      # other groups are `shared` too, or on a family of their own: `ios` for
-      # the iOS shards, `android-dev` / `ios-dev` for the device lanes
-      # (`none` = that group is not in the run). Decided here, in the
-      # secretless job, so no value can be withheld as a possible secret.
+      # Which fixture family each lane group signs in as. On every event but
+      # a pull request the Android shards, and seed-preflight's own converge,
+      # are on the family a deployment already has (`shared`); the other
+      # groups are `shared` too, or on a family of their own: `ios` for the
+      # iOS shards, `android-dev` / `ios-dev` for the device lanes (`none` =
+      # that group is not in the run). On a pull request every group is on
+      # `pr`. Decided here, in the secretless job, so no value can be
+      # withheld as a possible secret.
+      android_family: ${{ steps.families.outputs.android_family }}
       ios_family: ${{ steps.families.outputs.ios_family }}
       android_device_family: ${{ steps.families.outputs.android_device_family }}
       ios_device_family: ${{ steps.families.outputs.ios_device_family }}
@@ -434,11 +446,19 @@ jobs:
       #   split   the iOS shards on `ios` (when Android runs too: alone they
       #           have nothing to overlap with), the Android device lanes on
       #           `android-dev`, the iOS device lanes on `ios-dev`.
-      # An unknown value is an error, never a silent `shared`.
+      #   pr      every lane group on `pr`, serialized exactly as in shared.
+      #           Only a pull_request event selects it, and every
+      #           pull_request event does, in place of the configured shared
+      #           or split: a PR run never signs in as an account an
+      #           exact-release or scheduled run uses (owner decision D5).
+      # An unknown value is an error on every event (the planner refuses it
+      # too), never a silent `shared`; `pr` is not a value the variable or the
+      # input can select.
       - name: Decide the fixture families for this run
         id: families
         working-directory: ${{ github.workspace }}
         env:
+          EVENT: ${{ github.event_name }}
           RUN_ANDROID: ${{ steps.plan.outputs.run_android }}
           RUN_IOS: ${{ steps.plan.outputs.run_ios }}
           DEVICE_MATRIX: ${{ steps.plan.outputs.device_matrix }}
@@ -449,6 +469,11 @@ jobs:
             shared|split) ;;
             *) echo "::error title=Unknown fixture family mode::MOBILE_E2E_FIXTURE_FAMILIES / fixture_families must be shared or split (got a different value)."; exit 1 ;;
           esac
+          if [ "$EVENT" = "pull_request" ]; then
+            echo "Pull request: every lane group of this run is on the pr fixture family and the lanes take turns; the configured $mode mode does not apply."
+            mode=pr
+          fi
+          android=shared
           ios=shared
           android_dev=none
           ios_dev=none
@@ -461,15 +486,24 @@ jobs:
             if [ "$android_dev" = "shared" ]; then android_dev="android-dev"; fi
             if [ "$ios_dev" = "shared" ]; then ios_dev="ios-dev"; fi
           fi
+          if [ "$mode" = "pr" ]; then
+            # One family for the whole run: the groups take turns on it as
+            # they do on `shared`, so nothing here is a separate family.
+            android=pr
+            ios=pr
+            if [ "$android_dev" = "shared" ]; then android_dev=pr; fi
+            if [ "$ios_dev" = "shared" ]; then ios_dev=pr; fi
+          fi
           separate=false
           if [ "$ios" = "ios" ] || [ "$android_dev" = "android-dev" ] || [ "$ios_dev" = "ios-dev" ]; then separate=true; fi
           {
+            echo "android_family=$android"
             echo "ios_family=$ios"
             echo "android_device_family=$android_dev"
             echo "ios_device_family=$ios_dev"
             echo "separate_families=$separate"
           } >> "$GITHUB_OUTPUT"
-          echo "Fixture families: mode=$mode; iOS shards \`$ios\`, Android device lanes \`$android_dev\`, iOS device lanes \`$ios_dev\`." >> "$GITHUB_STEP_SUMMARY"
+          echo "Fixture families: mode=$mode; Android shards \`$android\`, iOS shards \`$ios\`, Android device lanes \`$android_dev\`, iOS device lanes \`$ios_dev\`." >> "$GITHUB_STEP_SUMMARY"
 
       # The executed test plan travels with the run (P06 "test-plan digest"):
       # the cert jobs embed it in each certification manifest and refuse one
@@ -892,6 +926,55 @@ jobs:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
         run: node scripts/e2e/fixture-route-diagnose.mjs
 
+      # ── The pull-request family (owner decision D5) ───────────────────────
+      # On a pull request every lane group of the run, this job's converge
+      # included, is on the `pr` fixture family (plan output android_family).
+      # Its accounts are exported here, before the first sign-in or
+      # controller call of this job: the env.FAMILY_* names lead every
+      # account chain below, and FIXTURE_FAMILY=pr keeps every lease this job
+      # takes under `pr::`, apart from an exact-release or scheduled run's
+      # leases. The collaboration recipient is then derived from the family's
+      # parent, and the manifest this job converges is published as
+      # journey-fixture-manifest-pr-<run>-<attempt>, the artifact every lane
+      # of the run adopts. On every other event the step does not run, the
+      # names are empty and the secret chains apply as before. A fork PR
+      # never reaches it: it has no secrets, and detect skipped its lanes.
+      - name: Resolve the run's fixture family (masked)
+        if: >-
+          needs.plan.outputs.android_family != 'shared' &&
+          (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
+        working-directory: ${{ github.workspace }}
+        env:
+          FAMILY: ${{ needs.plan.outputs.android_family }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_IOS_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL }}
+          MAESTRO_IOS_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD }}
+          MAESTRO_IOS_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_IOS_CAREGIVER_EMAIL }}
+          MAESTRO_IOS_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_IOS_CAREGIVER_PASSWORD }}
+          MAESTRO_IOS_TEACHER_EMAIL: ${{ secrets.MAESTRO_IOS_TEACHER_EMAIL }}
+          MAESTRO_IOS_TEACHER_PASSWORD: ${{ secrets.MAESTRO_IOS_TEACHER_PASSWORD }}
+          MAESTRO_IOS_THERAPIST_EMAIL: ${{ secrets.MAESTRO_IOS_THERAPIST_EMAIL }}
+          MAESTRO_IOS_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_IOS_THERAPIST_PASSWORD }}
+          # Addresses the shared family's lanes sign in as: a separate family
+          # must be none of them (compared by address, never printed).
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
+          MAESTRO_ACTIVATION_EMAIL: ${{ secrets.MAESTRO_ACTIVATION_EMAIL }}
+          MAESTRO_ANDROID_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
+          MAESTRO_ANDROID_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL }}
+          MAESTRO_ANDROID_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL }}
+          MAESTRO_ANDROID_THERAPIST_EMAIL: ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL }}
+          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
+        # Masked values derived from THIS run's secret store; never fork data.
+        run: node scripts/ci/fixture-family.mjs --family "$FAMILY" --mode export # zizmor: ignore[github-env]
+
       # ── The collaboration recipient, resolved ONCE for this run ───────────
       # Everything downstream — this job's converge and semantic health, and
       # (independently, from the same module) each device shard — addresses
@@ -911,27 +994,31 @@ jobs:
           SUITE: ${{ needs.plan.outputs.suite }}
           ANDROID_SELECTED_FLOWS: ${{ needs.plan.outputs.android_selected_flows }}
           IOS_SELECTED_FLOWS: ${{ needs.plan.outputs.ios_selected_flows }}
-          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
-          MAESTRO_ANDROID_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD }}
-          MAESTRO_IOS_COLLAB_EMAIL: ${{ secrets.MAESTRO_IOS_COLLAB_EMAIL }}
-          MAESTRO_IOS_COLLAB_PASSWORD: ${{ secrets.MAESTRO_IOS_COLLAB_PASSWORD }}
-          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL }}
-          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD }}
-          E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
-          E2E_STAGING_COLLAB_PASSWORD: ${{ secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_ANDROID_COLLAB_EMAIL || '' }}
+          MAESTRO_ANDROID_COLLAB_PASSWORD: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_ANDROID_COLLAB_PASSWORD || '' }}
+          MAESTRO_IOS_COLLAB_EMAIL: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_IOS_COLLAB_EMAIL || '' }}
+          MAESTRO_IOS_COLLAB_PASSWORD: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_IOS_COLLAB_PASSWORD || '' }}
+          MAESTRO_COLLAB_EMAIL: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_COLLAB_EMAIL || '' }}
+          MAESTRO_COLLAB_PASSWORD: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_COLLAB_PASSWORD || '' }}
+          E2E_STAGING_COLLAB_EMAIL: ${{ needs.plan.outputs.android_family == 'shared' && secrets.E2E_STAGING_COLLAB_EMAIL || '' }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ needs.plan.outputs.android_family == 'shared' && secrets.E2E_STAGING_COLLAB_PASSWORD || '' }}
           # Keep credential pairs intact. The resolver selects the source for this platform.
-          MAESTRO_ANDROID_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
-          MAESTRO_ANDROID_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD }}
-          MAESTRO_IOS_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL }}
-          MAESTRO_IOS_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD }}
+          MAESTRO_ANDROID_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
+          MAESTRO_ANDROID_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD }}
+          MAESTRO_IOS_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_IOS_PARENT_EMAIL }}
+          MAESTRO_IOS_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_IOS_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
-          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
-          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ env.FAMILY_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_TEACHER_EMAIL: ${{ env.FAMILY_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_THERAPIST_EMAIL: ${{ env.FAMILY_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
-        # Masked values from THIS run's secret store, never fork data.
+        # Masked values from THIS run's secret store, never fork data. On the
+        # `pr` family no configured collaboration pair applies (they belong
+        # to the family a deployment already has): the recipient is derived
+        # from the pr family's parent, as for any family without secrets of
+        # its own.
         run: | # zizmor: ignore[github-env]
           set -euo pipefail
           # The collaboration flows are android-tagged; the shared converge
@@ -987,23 +1074,27 @@ jobs:
       # variable fallback behind it. Concurrency with other runs is arbitrated
       # by the exclusive fixture leases (atomic CAS + TTL in the shared
       # fixture-lease store), with a bounded wait — a per-ref GitHub
-      # concurrency group can never isolate globally shared fixtures.
+      # concurrency group can never isolate globally shared fixtures. A PR
+      # converges the `pr` family (exported above; its accounts lead every
+      # chain below), so its leases sit under `pr::` and never meet an
+      # exact-release or scheduled run's; two PR runs still arbitrate through
+      # the pr family's leases with the same bounded wait.
       - name: Converge staging fixtures (provision + reset + verify, blocking)
         if: >-
           github.event_name != 'pull_request' ||
           github.event.pull_request.head.repo.full_name == github.repository
         env:
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
-          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
-          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
-          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ env.FAMILY_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ env.FAMILY_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ env.FAMILY_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ env.FAMILY_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
           MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
-          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
-          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ env.FAMILY_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ env.FAMILY_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
           # The collaboration invitation this converge mints is addressed to
           # the EXACT account the device lane signs in as (resolved above),
           # instead of an address the controller derives on its own.
@@ -1048,10 +1139,10 @@ jobs:
         if: cancelled() || failure()
         working-directory: ${{ github.workspace }}
         env:
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           SUITE: ${{ needs.plan.outputs.suite }}
@@ -1060,10 +1151,19 @@ jobs:
           ANDROID_SELECTED_FLOWS: ${{ needs.plan.outputs.android_selected_flows }}
           IOS_SELECTED_FLOWS: ${{ needs.plan.outputs.ios_selected_flows }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          RUN_FAMILY: ${{ needs.plan.outputs.android_family }}
         run: |
           set -euo pipefail
           if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::notice title=Preflight lease release best-effort::FIXTURE_AUTH_TOKEN is unavailable; cleanup was skipped."
+            exit 0
+          fi
+          # On a named run family the leases were taken under its key space
+          # by its accounts. If the family was never exported, nothing was
+          # leased under it, and releasing as the unnamed family would act on
+          # accounts this run never used.
+          if [ "$RUN_FAMILY" != "shared" ] && [ "${FIXTURE_FAMILY:-}" != "$RUN_FAMILY" ]; then
+            echo "::notice title=Preflight lease release best-effort::the $RUN_FAMILY family was never resolved; nothing to release."
             exit 0
           fi
           platforms=""
@@ -1142,7 +1242,7 @@ jobs:
           github.event.pull_request.head.repo.full_name == github.repository)
         uses: actions/upload-artifact@v4
         with:
-          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          name: journey-fixture-manifest-${{ needs.plan.outputs.android_family != 'shared' && format('{0}-', needs.plan.outputs.android_family) || '' }}${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/journey-fixture-manifest.json
             ${{ runner.temp }}/journey-fixture-audit.jsonl
@@ -1169,14 +1269,14 @@ jobs:
           # fixture and wrong about the blast radius).
           REQUIRED_FIXTURES: ${{ steps.detect.outputs.required_fixtures }}
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
-          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
-          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
-          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
-          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
-          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ env.FAMILY_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ env.FAMILY_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ env.FAMILY_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ env.FAMILY_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ env.FAMILY_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ env.FAMILY_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
           # The collaboration recipient this run converged — proven to
           # AUTHENTICATE here, before a device spends 25 minutes discovering
           # it cannot. Same resolved pair the converge addressed the
@@ -1809,6 +1909,47 @@ jobs:
           persist-credentials: false # no git operations after checkout
 
 
+      # FIXTURE FAMILY OF A PULL REQUEST (owner decision D5). On a pull
+      # request every lane group of the run is on the `pr` family (plan output
+      # android_family), and so are these shards: every account the job signs
+      # in as comes from this step (the env.FAMILY_* names lead each chain
+      # below), FIXTURE_FAMILY makes every controller call of the job keep its
+      # leases under `pr::`, and the job adopts the pr family's manifest. On
+      # every other event the step does not run, the names are empty, and the
+      # secret chains apply as before. A fork PR never runs this job.
+      - name: Resolve this lane's fixture family (masked)
+        if: needs.plan.outputs.android_family != 'shared'
+        working-directory: ${{ github.workspace }}
+        env:
+          FAMILY: ${{ needs.plan.outputs.android_family }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_IOS_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL }}
+          MAESTRO_IOS_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD }}
+          MAESTRO_IOS_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_IOS_CAREGIVER_EMAIL }}
+          MAESTRO_IOS_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_IOS_CAREGIVER_PASSWORD }}
+          MAESTRO_IOS_TEACHER_EMAIL: ${{ secrets.MAESTRO_IOS_TEACHER_EMAIL }}
+          MAESTRO_IOS_TEACHER_PASSWORD: ${{ secrets.MAESTRO_IOS_TEACHER_PASSWORD }}
+          MAESTRO_IOS_THERAPIST_EMAIL: ${{ secrets.MAESTRO_IOS_THERAPIST_EMAIL }}
+          MAESTRO_IOS_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_IOS_THERAPIST_PASSWORD }}
+          # Addresses the shared family's lanes sign in as: a separate family
+          # must be none of them (compared by address, never printed).
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
+          MAESTRO_ACTIVATION_EMAIL: ${{ secrets.MAESTRO_ACTIVATION_EMAIL }}
+          MAESTRO_ANDROID_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
+          MAESTRO_ANDROID_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL }}
+          MAESTRO_ANDROID_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL }}
+          MAESTRO_ANDROID_THERAPIST_EMAIL: ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL }}
+          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
+        # Masked values derived from THIS run's secret store; never fork data.
+        run: node scripts/ci/fixture-family.mjs --family "$FAMILY" --mode export # zizmor: ignore[github-env]
+
       # School-affiliation journey fixtures — same derivation as
       # seed-preflight (defaults + per-run learner names), ambient job env so
       # the maestro step's credential-only env block never shadows them.
@@ -1847,11 +1988,13 @@ jobs:
       # checksum each block device execution in seconds — before the emulator
       # boots. There is NO static-ID fallback on any lane: the repo-variable
       # path is retired (it validated stale shared IDs and consumed mutable
-      # state). Fork PRs never reach this job at all.
+      # state). Fork PRs never reach this job at all. On a pull request the
+      # manifest is the pr family's (journey-fixture-manifest-pr-<run>-...),
+      # the family this job resolved above.
       - name: Download the journey-fixture manifest (canonical authority)
         uses: actions/download-artifact@v4
         with:
-          name: journey-fixture-manifest-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
+          name: journey-fixture-manifest-${{ needs.plan.outputs.android_family != 'shared' && format('{0}-', needs.plan.outputs.android_family) || '' }}${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
       - name: Adopt the manifest (fail-closed integrity + ownership, export resolved env)
         working-directory: ${{ github.workspace }}
@@ -1955,12 +2098,12 @@ jobs:
           # step below uses). If a platform-specific parent ever diverges from
           # the one the shared converge seeded, this step FAILS loudly on a
           # non-exact roster instead of re-arming a different family's state.
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
-          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ env.FAMILY_TEACHER_EMAIL || secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ env.FAMILY_TEACHER_PASSWORD || secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
           # MAESTRO_PRO_SUBJECT is deliberately NOT declared here. The subject
           # the flow taps is AMBIENT job env from the manifest-adoption step —
           # the value the canonical converge actually resolved — and a
@@ -2015,22 +2158,25 @@ jobs:
         working-directory: ${{ github.workspace }}
         env:
           SHARD_FLOWS: ${{ matrix.shard.flows }}
-          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
-          MAESTRO_ANDROID_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD }}
-          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL }}
-          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD }}
-          E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
-          E2E_STAGING_COLLAB_PASSWORD: ${{ secrets.E2E_STAGING_COLLAB_PASSWORD }}
-          MAESTRO_ANDROID_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
-          MAESTRO_ANDROID_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD }}
+          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_ANDROID_COLLAB_EMAIL || '' }}
+          MAESTRO_ANDROID_COLLAB_PASSWORD: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_ANDROID_COLLAB_PASSWORD || '' }}
+          MAESTRO_COLLAB_EMAIL: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_COLLAB_EMAIL || '' }}
+          MAESTRO_COLLAB_PASSWORD: ${{ needs.plan.outputs.android_family == 'shared' && secrets.MAESTRO_COLLAB_PASSWORD || '' }}
+          E2E_STAGING_COLLAB_EMAIL: ${{ needs.plan.outputs.android_family == 'shared' && secrets.E2E_STAGING_COLLAB_EMAIL || '' }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ needs.plan.outputs.android_family == 'shared' && secrets.E2E_STAGING_COLLAB_PASSWORD || '' }}
+          MAESTRO_ANDROID_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
+          MAESTRO_ANDROID_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
-          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
-          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ env.FAMILY_CAREGIVER_EMAIL || secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_TEACHER_EMAIL: ${{ env.FAMILY_TEACHER_EMAIL || secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_THERAPIST_EMAIL: ${{ env.FAMILY_THERAPIST_EMAIL || secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
         # Masked before the write; values come from this run's secret store.
+        # On the `pr` family no configured collaboration pair applies: the
+        # recipient is derived from the family's parent, the same address
+        # seed-preflight converged for this run.
         run: | # zizmor: ignore[github-env]
           set -euo pipefail
           if [ "$(node apps/mobile/scripts/e2e-shard-fixtures.mjs --flows "$SHARD_FLOWS" --needs collab-credentials)" != "true" ]; then
@@ -2047,10 +2193,10 @@ jobs:
           # The collaboration-invite lease rotates through the REAL parent
           # product route, which needs the parent session — same credential
           # sourcing as the seed-preflight converge step (MAESTRO_* first).
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
           # The re-minted invitation is addressed to the account this shard's
           # Maestro step signs in as — the resolver's answer, not a second
           # derivation inside the controller.
@@ -2149,8 +2295,8 @@ jobs:
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           FIXTURE_AUTH_TOKEN: ${{ matrix.shard.exclusiveFlows != '' && secrets.FIXTURE_AUTH_TOKEN || '' }}
-          E2E_STAGING_PARENT_EMAIL: ${{ matrix.shard.exclusiveFlows != '' && (secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL) || '' }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ matrix.shard.exclusiveFlows != '' && (secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD) || '' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ matrix.shard.exclusiveFlows != '' && (env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL) || '' }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ matrix.shard.exclusiveFlows != '' && (env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD) || '' }}
           # Seed identities — mirrored into the flows' ${MAESTRO_*} placeholders
           # (Maestro injects MAESTRO_-prefixed environment variables).
           # ONLY credentials are declared here. The PIN digits and every
@@ -2159,14 +2305,14 @@ jobs:
           # even an empty one — OVERRIDES GITHUB_ENV, so declaring an
           # identifier here would silently shadow the canonical manifest
           # value with a stale repo var (gap D).
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
-          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_ANDROID_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
-          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
-          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
-          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
-          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_ANDROID_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ env.FAMILY_CAREGIVER_EMAIL || secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ env.FAMILY_CAREGIVER_PASSWORD || secrets.MAESTRO_ANDROID_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ env.FAMILY_TEACHER_EMAIL || secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ env.FAMILY_TEACHER_PASSWORD || secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ env.FAMILY_THERAPIST_EMAIL || secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ env.FAMILY_THERAPIST_PASSWORD || secrets.MAESTRO_ANDROID_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
           MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
           MAESTRO_COLLAB_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_COLLAB_INVITE_TOKEN }}
           # The account the invitation above is addressed to — resolved by
@@ -2293,8 +2439,8 @@ jobs:
         working-directory: ${{ github.workspace }}
         env:
           LEDGER_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
         run: |
           [ -f "$RUNNER_TEMP/maestro-report/journal.jsonl" ] || exit 0
           node scripts/e2e/verify-lesson-completion-ledger.mjs \
@@ -2315,10 +2461,10 @@ jobs:
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
           SHARD_ID: ${{ matrix.shard.id }}
           LEASE_EXCLUSIVE: ${{ matrix.shard.leaseResources }}
           LEASE_SHARED: ${{ matrix.shard.sharedLeaseResources }}
@@ -2402,17 +2548,17 @@ jobs:
         env:
           # For the post-scrub literal check (check-pin-exposure --artifacts).
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
-          SCRUB_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-          SCRUB_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          SCRUB_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          SCRUB_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
           SCRUB_VALUES: |-
-            ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-            ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
-            ${{ secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
-            ${{ secrets.MAESTRO_ANDROID_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
-            ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
-            ${{ secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
-            ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
-            ${{ secrets.MAESTRO_ANDROID_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
+            ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+            ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+            ${{ env.FAMILY_CAREGIVER_EMAIL || secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+            ${{ env.FAMILY_CAREGIVER_PASSWORD || secrets.MAESTRO_ANDROID_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
+            ${{ env.FAMILY_TEACHER_EMAIL || secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+            ${{ env.FAMILY_TEACHER_PASSWORD || secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
+            ${{ env.FAMILY_THERAPIST_EMAIL || secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+            ${{ env.FAMILY_THERAPIST_PASSWORD || secrets.MAESTRO_ANDROID_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
             ${{ secrets.MAESTRO_LEARNER_PIN }}
             ${{ env.LEASED_MAESTRO_INVITE_TOKEN }}
             ${{ env.LEASED_MAESTRO_COLLAB_INVITE_TOKEN }}
@@ -2559,11 +2705,19 @@ jobs:
         if: failure() || cancelled()
         working-directory: ${{ github.workspace }}
         run: |
+          # Each failing attempt's own evidence, recorded by the runner while
+          # the device was up (journal fields debugDir, lastRoot,
+          # hierarchyDigest, maestroLogTail, adbCrashLog). It comes first and
+          # needs no debug directory: the trail below is only the LAST debug
+          # directory's, which a later flow overwrites.
+          echo "::group::failing attempts: screen, maestro log tail and crash buffer (journal)"
+          node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+          echo "::endgroup::"
           ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
           if [ -z "$ROOT" ]; then echo "no maestro debug output"; exit 0; fi
           LOG=$(find "$ROOT" -maxdepth 1 -name 'maestro.log' -type f | head -1)
           if [ -n "$LOG" ]; then
-            echo "::group::maestro.log command trail (inputs excluded)"
+            echo "::group::maestro.log command trail of the last debug directory (inputs excluded)"
             grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
             echo "::endgroup::"
           fi
@@ -2638,6 +2792,9 @@ jobs:
           name: android-app-${{ github.run_id }}-${{ needs.android-e2e.outputs.app_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/app
 
+      # Not on pull requests (their shards adopt the pr family's manifest).
+      # On every other event the Android shards are on the unnamed family,
+      # and this is that family's artifact.
       - name: Download the journey-fixture manifest (fixture version evidence)
         if: github.event_name != 'pull_request'
         continue-on-error: true
@@ -3113,6 +3270,15 @@ jobs:
           pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
 
+      # Each failing attempt's own evidence (journal fields lastRoot,
+      # debugDir, hierarchyDigest, maestroLogTail, adbCrashLog on Android),
+      # printed as plain lines so a device-lane failure is readable from the
+      # job log alone, as the shard jobs' failure-evidence step does.
+      - name: Surface failing attempts in the job log
+        if: failure() || cancelled()
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+
       - name: Generate + validate the device certification manifest
         if: always()
         working-directory: ${{ github.workspace }}
@@ -3509,7 +3675,9 @@ jobs:
   # the release under test: a gate is part of the lane definition, like this
   # file.
   #
-  # ios-turn: the iOS shards, behind the Android shards.
+  # ios-turn: the iOS shards, behind the Android shards. On a pull request
+  # both are on the `pr` family, a whole-run family, so the gate waits
+  # exactly as on the shared family.
   ios-turn:
     needs: [plan, seed-preflight]
     if: >-
@@ -3659,11 +3827,13 @@ jobs:
           persist-credentials: false
 
       # SEPARATE FIXTURE FAMILY (job `ios-turn`). When the plan puts this job's
-      # lanes on a family of their own, every account the job signs in as
-      # comes from this step (the env.FAMILY_* names lead each chain below),
-      # and FIXTURE_FAMILY makes every controller call of the job keep its
-      # leases under the family's own keys. On the shared family the step does
-      # not run, the names are empty, and the secret chains apply as before.
+      # lanes on a family of their own, or, on a pull request, on the `pr`
+      # family every lane group of the run shares (they still take turns
+      # there), every account the job signs in as comes from this step (the
+      # env.FAMILY_* names lead each chain below), and FIXTURE_FAMILY makes
+      # every controller call of the job keep its leases under the family's
+      # own keys. On the shared family the step does not run, the names are
+      # empty, and the secret chains apply as before.
       - name: Resolve this lane's fixture family (masked)
         if: needs.plan.outputs.ios_family != 'shared'
         working-directory: ${{ github.workspace }}
@@ -3964,8 +4134,8 @@ jobs:
         working-directory: ${{ github.workspace }}
         env:
           SHARD_FLOWS: ${{ matrix.shard.flows }}
-          MAESTRO_IOS_COLLAB_EMAIL: ${{ secrets.MAESTRO_IOS_COLLAB_EMAIL }}
-          MAESTRO_IOS_COLLAB_PASSWORD: ${{ secrets.MAESTRO_IOS_COLLAB_PASSWORD }}
+          MAESTRO_IOS_COLLAB_EMAIL: ${{ (needs.plan.outputs.ios_family == 'shared' || needs.plan.outputs.ios_family == 'ios') && secrets.MAESTRO_IOS_COLLAB_EMAIL || '' }}
+          MAESTRO_IOS_COLLAB_PASSWORD: ${{ (needs.plan.outputs.ios_family == 'shared' || needs.plan.outputs.ios_family == 'ios') && secrets.MAESTRO_IOS_COLLAB_PASSWORD || '' }}
           MAESTRO_COLLAB_EMAIL: ${{ needs.plan.outputs.ios_family == 'shared' && secrets.MAESTRO_COLLAB_EMAIL || '' }}
           MAESTRO_COLLAB_PASSWORD: ${{ needs.plan.outputs.ios_family == 'shared' && secrets.MAESTRO_COLLAB_PASSWORD || '' }}
           E2E_STAGING_COLLAB_EMAIL: ${{ needs.plan.outputs.ios_family == 'shared' && secrets.E2E_STAGING_COLLAB_EMAIL || '' }}
@@ -3980,6 +4150,11 @@ jobs:
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
         # Masked before the write; values come from this run's secret store.
+        # The shared collaboration pairs belong to the family a deployment
+        # already has, so a separate family never receives them. The iOS pair
+        # is the shared family's or the `ios` family's (MAESTRO_IOS_*), never
+        # the `pr` family's: on a pull request the recipient is derived from
+        # the pr family's parent.
         run: | # zizmor: ignore[github-env]
           set -euo pipefail
           if [ "$(node apps/mobile/scripts/e2e-shard-fixtures.mjs --flows "$SHARD_FLOWS" --needs collab-credentials)" != "true" ]; then
@@ -4465,11 +4640,19 @@ jobs:
         if: failure() || cancelled()
         working-directory: ${{ github.workspace }}
         run: |
+          # Each failing attempt's own evidence, recorded by the runner while
+          # the device was up (journal fields debugDir, lastRoot,
+          # hierarchyDigest, maestroLogTail, adbCrashLog). It comes first and
+          # needs no debug directory: the trail below is only the LAST debug
+          # directory's, which a later flow overwrites.
+          echo "::group::failing attempts: screen, maestro log tail and crash buffer (journal)"
+          node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+          echo "::endgroup::"
           ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
           if [ -z "$ROOT" ]; then echo "no maestro debug output"; exit 0; fi
           LOG=$(find "$ROOT" -maxdepth 1 -name 'maestro.log' -type f | head -1)
           if [ -n "$LOG" ]; then
-            echo "::group::maestro.log command trail (inputs excluded)"
+            echo "::group::maestro.log command trail of the last debug directory (inputs excluded)"
             grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
             echo "::endgroup::"
           fi
@@ -5090,6 +5273,15 @@ jobs:
         with:
           pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
+
+      # Each failing attempt's own evidence (journal fields lastRoot,
+      # debugDir, hierarchyDigest, maestroLogTail, adbCrashLog on Android),
+      # printed as plain lines so a device-lane failure is readable from the
+      # job log alone, as the shard jobs' failure-evidence step does.
+      - name: Surface failing attempts in the job log
+        if: failure() || cancelled()
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
 
       - name: Generate + validate the device certification manifest
         if: always()

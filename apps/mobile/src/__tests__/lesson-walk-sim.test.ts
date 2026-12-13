@@ -187,6 +187,79 @@ test("the loop answers a generated Studio mark step by position and moves its pi
   }
 });
 
+/**
+ * Exact-release 48925160766 (every lane that ran a lesson flow): a generated
+ * Studio "order" step. The walk added the tiles in the served order, which
+ * is the task's untouched seed; learning-svc held it as a clarification
+ * request (feedback-accepted, no Next, the step still open) and the loop's
+ * reveal, which took feedback-accepted for an armed Next, failed with
+ * "No visible element found: id: lesson-next". The walk now builds the
+ * order from the last tile to the first, so it never sends the seed.
+ */
+test("the loop answers a generated Studio order step without sending the untouched seed", () => {
+  const cases: [Step, number][] = [
+    // run 48925160766's step: three tiles served as a rotation of the key
+    [{ kind: "generatedOrder", tiles: 3, key: [2, 0, 1], ladder: true }, 2],
+    // the reversed served order is right: one Send
+    [{ kind: "generatedOrder", tiles: 3, key: [2, 1, 0], ladder: true }, 1],
+    [{ kind: "generatedOrder", tiles: 5, key: [1, 0, 2, 3, 4], ladder: true }, 2],
+  ];
+  for (const [step, sends] of cases) {
+    for (const mode of ["loop", "fast+loop"] as const) {
+      for (const [device, platform, extra] of DEVICES) {
+        const where = `${JSON.stringify(step)} ${mode} on ${device}`;
+        const run = walk({ steps: [{ kind: "teach" }, step, { kind: "choice", correct: 0 }], ...extra }, platform, mode);
+        assert.equal(run.failure, null, where);
+        assert.equal(run.screen.completed, true, `${where}: completed`);
+        assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+        assert.equal(run.screen.heldSends, 0, `${where}: the served order (the seed) was sent`);
+        assert.equal(run.sim.taps.filter((id) => id === "studio-send").length, sends, `${where}: Sends`);
+      }
+    }
+  }
+});
+
+test("a clarification hold (feedback-accepted on an open step) is walked through, not mistaken for an armed Next", () => {
+  // One tile: any order is the served order, so the server holds it twice and
+  // closes the step unscored on the third send (MAX_CLARIFICATION_HOLDS).
+  for (const mode of ["loop", "fast+loop"] as const) {
+    for (const [device, platform, extra] of DEVICES) {
+      const where = `${mode} on ${device}`;
+      const run = walk({ steps: [{ kind: "teach" }, { kind: "generatedOrder", tiles: 1, key: [0] }, { kind: "choice", correct: 0 }], ...extra }, platform, mode);
+      assert.equal(run.failure, null, where);
+      assert.equal(run.screen.completed, true, `${where}: completed`);
+      assert.equal(run.screen.heldSends, 3, `${where}: two holds, then the step closed unscored`);
+    }
+  }
+});
+
+/**
+ * Mobile E2E run 48926746078 (android shard 2, iOS shard 2): a generated
+ * grouped board ("Sort each problem into the right group") held both lesson
+ * flows until the per-flow timeout. Send stays disabled until every piece
+ * is placed, and the walk placed none.
+ */
+test("the loop answers a generated grouped board by position and revises one piece after a not-yet", () => {
+  const cases: [Step, number][] = [
+    [{ kind: "generatedBoard", pieces: 4, groups: 2, key: [0, 0, 0, 0], ladder: true }, 1],
+    [{ kind: "generatedBoard", pieces: 6, groups: 2, key: [1, 0, 1, 0, 0, 1], ladder: true }, 2],
+    // the revision (first piece into the second group) is the right answer
+    [{ kind: "generatedBoard", pieces: 4, groups: 2, key: [1, 0, 0, 0], ladder: true }, 2],
+  ];
+  for (const [step, sends] of cases) {
+    for (const mode of ["loop", "fast+loop"] as const) {
+      for (const [device, platform, extra] of DEVICES) {
+        const where = `${JSON.stringify(step)} ${mode} on ${device}`;
+        const run = walk({ steps: [{ kind: "teach" }, step, { kind: "choice", correct: 0 }], ...extra }, platform, mode);
+        assert.equal(run.failure, null, where);
+        assert.equal(run.screen.completed, true, `${where}: completed`);
+        assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+        assert.equal(run.sim.taps.filter((id) => id === "studio-send").length, sends, `${where}: Sends`);
+      }
+    }
+  }
+});
+
 test("a state the fast path does not know costs time, never the lesson: it stops and hands over", () => {
   for (const [device, platform, extra] of DEVICES) {
     const run = walk({ steps: [{ kind: "teach" }, { kind: "unknown" }, { kind: "teach" }], ...extra }, platform, "fast");
@@ -244,3 +317,102 @@ test("a multi-hop band retry on a docked iOS phone pulls top-clipped controls ba
     }
   }
 });
+
+/**
+ * AG1-1: Enumerate EVERY Studio action kind from the canonical registry
+ * (`packages/lesson-shell/src/generated-activity-contract.ts` STUDIO_ACTIONS)
+ * and prove `drive-generated-studio.yaml` completes every single one — mark,
+ * order, model, compose, sketch, board (grouped + free board), and observe —
+ * without sending blank/unchanged seeds and without opening Support.
+ */
+test("every Studio action kind in the registry has a working driver in drive-generated-studio.yaml", () => {
+  const contractPath = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../../../../packages/lesson-shell/src/generated-activity-contract.ts",
+  );
+  const contractSource = readFileSync(contractPath, "utf8");
+  const match = /export const STUDIO_ACTIONS\s*=\s*\[([^\]]+)\]\s*as const/.exec(contractSource);
+  assert.ok(match, "STUDIO_ACTIONS registry must be defined in generated-activity-contract.ts");
+  const registryActions = [...match[1]!.matchAll(/"([a-z]+)"/g)].map((m) => m[1]!);
+  assert.ok(registryActions.length >= 7, `expected at least 7 Studio actions, got ${registryActions.join(", ")}`);
+
+  const stepsByAction: Record<string, Step[]> = {
+    mark: [{ kind: "generated", options: 3, correct: 1 }],
+    order: [{ kind: "generatedOrder", tiles: 3, key: [2, 1, 0], ladder: true }],
+    model: [{ kind: "generatedModel", quantities: 2, ladder: true }],
+    compose: [{ kind: "generatedCompose", fields: 2, frames: ["First I noticed...", "Then I checked..."], ladder: true }],
+    sketch: [
+      { kind: "generatedSketch", hasBoard: false, hasDescription: true, ladder: true },
+      { kind: "generatedSketch", hasBoard: true, hasDescription: true, ladder: true },
+    ],
+    board: [
+      { kind: "generatedBoard", pieces: 4, groups: 2, key: [0, 1, 0, 1], ladder: true },
+      { kind: "generatedFreeBoard", pieces: 2, ladder: true },
+    ],
+    observe: [
+      { kind: "generatedObserve", options: 2, canObserve: true, ladder: true },
+      { kind: "generatedObserve", options: 0, canObserve: false, ladder: true },
+    ],
+  };
+
+  for (const action of registryActions) {
+    const scenarios = stepsByAction[action];
+    assert.ok(scenarios && scenarios.length > 0, `Studio action "${action}" has no driver test case in lesson-walk-sim`);
+    for (const step of scenarios) {
+      for (const [device, platform, extra] of DEVICES) {
+        const where = `action=${action} ${JSON.stringify(step)} on ${device}`;
+        const run = walk({ steps: [{ kind: "teach" }, step, { kind: "choice", correct: 0 }], ...extra }, platform, "fast+loop");
+        assert.equal(run.failure, null, where);
+        assert.equal(run.screen.completed, true, `${where}: completed`);
+        assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+        assert.equal(run.screen.heldSends, 0, `${where}: sent blank or unchanged seed`);
+        assert.ok(run.sim.taps.includes("studio-send"), `${where}: must submit via studio-send`);
+        if (step.kind === "generatedSketch") {
+          assert.ok(run.sim.trail.some((t) => t.includes("ink-pad")), `${where}: sketch must draw on ink-pad`);
+          assert.ok(run.sim.trail.some((t) => t.startsWith("inputText")), `${where}: sketch must also enter learner description`);
+        }
+      }
+    }
+  }
+});
+
+/**
+ * AG1-2 (run 1629 small-iPhone): mid-column and ending controls can sit over
+ * `lesson-support-fab-slot` on a 375x667 phone. Every tap in the lesson walk
+ * must centre/settle its target clear of the docked Support bar so
+ * `lesson-support-sheet` never opens.
+ */
+test("small-iPhone walk keeps every tap clear of lesson-support-fab-slot (never opens lesson-support-sheet)", () => {
+  const steps: Step[] = [
+    { kind: "choice", correct: 1 },
+    { kind: "speak" },
+    { kind: "scene" },
+    { kind: "move" },
+    { kind: "generated", options: 3, correct: 1 },
+    { kind: "generatedBoard", pieces: 3, groups: 2, key: [1, 0, 0], ladder: true },
+  ];
+  for (const mode of ["loop", "fast+loop"] as const) {
+    const run = walk({ steps, docked: true, dockedMidControl: true }, "iOS", mode);
+    assert.equal(run.failure, null, `${mode}: walk failed`);
+    assert.equal(run.screen.supportSheet, false, `${mode}: a tap hit lesson-support-fab-slot and opened Support`);
+    assert.equal(run.screen.completed, true, `${mode}: lesson completed`);
+  }
+});
+
+/**
+ * AG1-2: both lesson flows wait for `lesson-root-welcome` through the shared
+ * failure-diagnosing helper (`helpers/wait-for-lesson-welcome.yaml`) so an
+ * immediate error root or missing welcome always reaches an explicit
+ * `assertNotVisible` / `assertVisible` that dumps the screen hierarchy.
+ */
+test("both lesson flows wait for lesson-root-welcome through wait-for-lesson-welcome.yaml with explicit failure assertions", () => {
+  for (const flowFile of ["flows/learner-lesson-complete.yaml", "flows/learner-lesson-complete-recovery.yaml"]) {
+    const src = readFileSync(path.join(maestro, flowFile), "utf8");
+    assert.match(src, /file:\s*\.\.\/helpers\/wait-for-lesson-welcome\.yaml/, `${flowFile} must delegate welcome wait to wait-for-lesson-welcome.yaml`);
+  }
+  const helperSrc = readFileSync(path.join(maestro, "helpers/wait-for-lesson-welcome.yaml"), "utf8");
+  assert.match(helperSrc, /assertNotVisible:[\s\S]*?lesson-root-error-recoverable/);
+  assert.match(helperSrc, /assertVisible:[\s\S]*?lesson-root-welcome/);
+});
+
+

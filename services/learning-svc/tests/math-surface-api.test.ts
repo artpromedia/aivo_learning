@@ -202,7 +202,7 @@ test("authorization: a learner resolves only their own task; a linked adult may;
   assert.equal(missing.json().code, "learnerId_required");
 });
 
-test("equivalent rational forms are accepted (1/2, 2/4, 0.5, .5, 3/6 as a tick); wrong and unreadable answers are incorrect; the key never appears", { skip: SKIP }, async () => {
+test("equivalent rational forms are accepted (1/2, 2/4, 0.5, .5, 3/6 as a tick); readable wrong answers are incorrect; the key never appears", { skip: SKIP }, async () => {
   const w = await seedWorld({ gradeLevel: "4" });
   const cases: Array<[Record<string, unknown>, "correct" | "incorrect", string]> = [
     [{ expr: "1/2" }, "correct", "fraction"],
@@ -213,8 +213,6 @@ test("equivalent rational forms are accepted (1/2, 2/4, 0.5, .5, 3/6 as a tick);
     [{ tickLabel: "1/2" }, "correct", "tick"],
     [{ tickLabel: "2/3" }, "incorrect", "tick"],
     [{ expr: "0.6" }, "incorrect", "decimal"],
-    [{ expr: "one half" }, "incorrect", "unreadable"],
-    [{ expr: "1/0" }, "incorrect", "unreadable"],
   ];
   for (const [response, verdict, form] of cases) {
     const opened = (await resolveTask(w)).json();
@@ -234,6 +232,64 @@ test("equivalent rational forms are accepted (1/2, 2/4, 0.5, .5, 3/6 as a tick);
     const res = await answer(opened.attemptId, k2.learnerJwt, { taskId: opened.task.taskId, taskVersion: opened.taskVersion, response: { expr } });
     assert.equal(res.json().verdict, verdict, `K-2 ${expr}`);
   }
+});
+
+test("unreadable math input stays open without incorrect evidence and permits a readable retry", { skip: SKIP }, async () => {
+  const w = await seedWorld({ gradeLevel: "4" });
+  const opened = (await resolveTask(w)).json();
+  const { mathSurfaceAttempts, surfaceSubmissions } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+
+  for (const expr of ["one half", "1/0"]) {
+    const unreadable = await answer(opened.attemptId, w.learnerJwt, {
+      taskId: opened.task.taskId,
+      taskVersion: opened.taskVersion,
+      response: { expr },
+    });
+    assert.equal(unreadable.statusCode, 200, unreadable.body);
+    assert.equal(unreadable.json().verdict, "unreadable");
+    assert.equal(unreadable.json().retryable, true);
+  }
+
+  const [openRow] = await db
+    .select()
+    .from(mathSurfaceAttempts)
+    .where(eq(mathSurfaceAttempts.id, opened.attemptId));
+  assert.equal(openRow.status, "open");
+  assert.equal(openRow.response, null);
+  assert.equal(openRow.verdict, null);
+  assert.equal(openRow.evidence, null);
+
+  const beforeRetry = await db
+    .select()
+    .from(surfaceSubmissions)
+    .where(and(eq(surfaceSubmissions.learnerId, w.learnerId), eq(surfaceSubmissions.surface, "math")));
+  assert.equal(
+    beforeRetry.filter((row: any) => row.payload?.attemptId === opened.attemptId).length,
+    0,
+  );
+
+  const retry = await answer(opened.attemptId, w.learnerJwt, {
+    taskId: opened.task.taskId,
+    taskVersion: opened.taskVersion,
+    response: { expr: "0.5" },
+  });
+  assert.equal(retry.statusCode, 201, retry.body);
+  assert.equal(retry.json().verdict, "correct");
+  const [answeredRow] = await db
+    .select()
+    .from(mathSurfaceAttempts)
+    .where(eq(mathSurfaceAttempts.id, opened.attemptId));
+  assert.equal(answeredRow.status, "answered");
+  assert.equal(answeredRow.verdict, "correct");
+
+  const afterRetry = await db
+    .select()
+    .from(surfaceSubmissions)
+    .where(and(eq(surfaceSubmissions.learnerId, w.learnerId), eq(surfaceSubmissions.surface, "math")));
+  const attemptEvidence = afterRetry.filter((row: any) => row.payload?.attemptId === opened.attemptId);
+  assert.equal(attemptEvidence.length, 1);
+  assert.equal(attemptEvidence[0].correct, 1);
 });
 
 test("the answer is bound to the attempt: wrong task id 409 task_mismatch, stale version 409 stale_task_version, malformed 400, other learner's attempt 404, second answer 409", { skip: SKIP }, async () => {

@@ -3673,8 +3673,10 @@
         "a11yTenFrame": "십틀: 10칸 중 {filled}칸 채움",
         "a11yTheme": "{name} 세계",
         "check": "내 답 확인하기",
-        "inkBox": "여기에 답을 써 보세요 — {tutor}가 읽어요",
-        "inkFallback": "글씨를 잘 읽지 못했어요 — 확실하게 숫자판도 눌러 주세요.",
+        "inkBox": "여기에서 풀어 보세요 — 답은 숫자판에 입력해 주세요",
+        "inkFallback": "숫자판을 사용해 답을 입력해 주세요.",
+        "mathExpressionLabel": "수학 답안",
+        "mathExpressionHint": "3/4 같은 분수도 입력할 수 있어요",
         "ladderNudge": "살짝 힌트",
         "ladderShowMe": "보여 줘",
         "ladderStrategy": "전략 하나",
@@ -5316,6 +5318,8 @@
         "keyboardPlaceholder": "제출할 내용을 입력하세요...",
         "submit": "제출하기",
         "turnedIn": "풀이가 전송되었어요.",
+        "sendToChat": "채팅으로 보내기",
+        "sentToChat": "채팅으로 보냈어요.",
         "drawingFallback": "연습장 그림"
       }
     },

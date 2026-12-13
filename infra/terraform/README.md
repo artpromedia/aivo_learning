@@ -6,8 +6,9 @@ depend on: PostgreSQL, Redis, NATS/JetStream, S3-compatible object storage +
 SSE-KMS, Vault (deployment + auth + KV v2 + transit), External Secrets
 Operator, and the `k8s-secret-store` ClusterSecretStore.
 
-Cloudflare Access/DNS stays in [`infra/cloudflare`](../cloudflare/) — this
-tree never touches the zone.
+Cloudflare edge settings (the platform-admin cache-bypass ruleset) stay in
+[`infra/cloudflare`](../cloudflare/); the Cloudflare Access application is
+managed in the Zero Trust dashboard. This tree never touches the zone.
 
 ## Explicit platform decisions
 

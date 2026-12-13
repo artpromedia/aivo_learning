@@ -1,0 +1,40 @@
+{
+  "sceneId": "stage-mix",
+  "tutor": "cadence",
+  "band": "k5",
+  "theme": "space",
+  "skill": "instrument-families",
+  "primitive": "manipulate",
+  "variant": "bin",
+  "prompt": "Build a band. Try the instruments in any order.",
+  "greet": "Tap an instrument to add it to the stage. Tap it again to take it off.",
+  "sources": [
+    {
+      "label": "Drum",
+      "category": "item",
+      "text": true
+    },
+    {
+      "label": "Flute",
+      "category": "item",
+      "text": true
+    },
+    {
+      "label": "Cello",
+      "category": "item",
+      "text": true
+    }
+  ],
+  "zones": [
+    {
+      "accepts": "*",
+      "capacity": 3,
+      "label": "Stage",
+      "bin": true
+    }
+  ],
+  "scaffolds": [],
+  "answer": {
+    "kind": "placement"
+  }
+}

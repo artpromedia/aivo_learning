@@ -1,0 +1,46 @@
+{
+  "sceneId": "shore-shells",
+  "tutor": "nova",
+  "band": "k5",
+  "theme": "ocean",
+  "skill": "group-counting",
+  "primitive": "manipulate",
+  "variant": "bin",
+  "prompt": "How many shells are on the beach?",
+  "greet": "Tap a shell to put it in your basket. Tap again to take it out.",
+  "sources": [
+    {
+      "label": "Clam",
+      "category": "item",
+      "text": true
+    },
+    {
+      "label": "Conch",
+      "category": "item",
+      "text": true
+    },
+    {
+      "label": "Whelk",
+      "category": "item",
+      "text": true
+    }
+  ],
+  "zones": [
+    {
+      "accepts": "*",
+      "capacity": 3,
+      "label": "Basket",
+      "bin": true
+    }
+  ],
+  "scaffolds": [],
+  "answer": {
+    "kind": "choice",
+    "options": [
+      2,
+      3,
+      4
+    ],
+    "question": "How many shells?"
+  }
+}

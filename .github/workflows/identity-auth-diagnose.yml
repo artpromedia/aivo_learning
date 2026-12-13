@@ -27,13 +27,30 @@ on:
       service:
         description: "Deployment whose logs to inspect"
         type: choice
-        options: [identity-svc, web-platform-admin, comms-svc, web-learner, assessment-svc, family-svc]
+        options: [identity-svc, web-platform-admin, comms-svc, web-learner, assessment-svc, family-svc, learning-svc, ai-svc]
         default: identity-svc
       # Optional. When set, request lines answered 400 or above whose path
       # matches this pattern are printed too (a refused invitation is a 4xx,
       # not an error entry). Letters, digits and / _ - . only.
       path_contains:
         description: "Also print 4xx/5xx request lines whose path contains this text (optional)"
+        type: string
+        default: ""
+      # Optional (2026-12-13, Mobile E2E runs 1632 and 1634). Lesson prepare
+      # request ids the served-lesson gate prints (lsp-...), comma-separated.
+      # learning-svc and ai-svc only: prints the lines that name an id, and
+      # the lesson, reserve and generation lines and warnings around them,
+      # through an allowlist (scripts/ci/diagnose-identity/lesson-request-filter.mjs).
+      request_ids:
+        description: "learning-svc / ai-svc: lesson request ids to trace, comma-separated (optional)"
+        type: string
+        default: ""
+      from:
+        description: "learning-svc / ai-svc: also print lesson lines from this UTC time (ISO, optional)"
+        type: string
+        default: ""
+      to:
+        description: "learning-svc / ai-svc: ... until this UTC time (ISO, optional)"
         type: string
         default: ""
 
@@ -56,6 +73,9 @@ jobs:
       SINCE: ${{ inputs.since }}
       SERVICE: ${{ inputs.service }}
       PATH_CONTAINS: ${{ inputs.path_contains }}
+      REQUEST_IDS: ${{ inputs.request_ids }}
+      WINDOW_FROM: ${{ inputs.from }}
+      WINDOW_TO: ${{ inputs.to }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -111,6 +131,37 @@ jobs:
             echo "${OUT}"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # learning-svc writes its generator and reserve lines through one
+      # module-level logger, so only lesson_shell.prepare_trace carries the
+      # request id; the filter prints what was logged around it. Values are
+      # printed for allowlisted keys only (ids, codes, timings, verdicts);
+      # other keys are named, never shown.
+      - name: 2b — lesson request trace (learning-svc and ai-svc)
+        if: ${{ (inputs.service == 'learning-svc' || inputs.service == 'ai-svc') && (inputs.request_ids != '' || inputs.from != '') }}
+        run: |
+          set -euo pipefail
+          node --test scripts/ci/__tests__/lesson-request-filter.test.mjs
+          for v in "${WINDOW_FROM}" "${WINDOW_TO}"; do
+            if [ -n "${v}" ] && ! printf '%s' "${v}" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$'; then
+              echo "::error title=Bad window::'${v}' is not a UTC ISO time such as 2026-12-13T04:05:00Z."
+              exit 1
+            fi
+          done
+          set +e +o pipefail
+          OUT="$(kubectl -n "${NAMESPACE}" logs -l "app.kubernetes.io/instance=${SERVICE}" --all-containers --prefix --timestamps --since="${SINCE}" --tail=-1 --max-log-requests=20 2>&1 \
+                 | env "DIAG_SERVICE=${SERVICE}" "DIAG_REQUEST_IDS=${REQUEST_IDS}" "DIAG_FROM=${WINDOW_FROM}" "DIAG_TO=${WINDOW_TO}" node scripts/ci/diagnose-identity/lesson-request-filter.mjs)"
+          rc=$?
+          set -e
+          echo "${OUT}"
+          {
+            echo '### 2b. lesson request trace'
+            echo 'Lines that name a request id are marked *; lesson, reserve and generation lines and warnings inside the window are marked -. Values only for allowlisted keys.'
+            echo '```'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "${rc}"
 
       # A NOT NULL failure on a column the code leaves to its database default
       # cannot be read from the log (it carries neither the column nor the

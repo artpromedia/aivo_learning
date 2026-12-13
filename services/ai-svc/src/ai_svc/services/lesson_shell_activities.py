@@ -47,6 +47,15 @@ ACTIVITY_PLAN_VERSION = "generated-activity-plan/1"
 
 _CHOICE_CARRIERS = frozenset({"mcq", "guided", "checkin", "reflect"})
 
+# learning-svc's activity parser refuses a longer sort-group, sort-item or
+# model-part label, or a longer model-part role
+# (packages/lesson-shell/src/generated-activity-contract.ts,
+# activityContentSchema: line(40) and line(80)). The prompt states the caps so
+# a draft is not written past them; tests/test_lesson_shell_label_caps.py pins
+# these values to the parser's.
+LABEL_MAX_CHARS = 40
+ROLE_MAX_CHARS = 80
+
 # Per template: the step kind it is carried by, whether the server scores it,
 # what the slot asks the model for, and the rules that template adds.
 TEMPLATES: dict[str, dict[str, Any]] = {
@@ -74,6 +83,8 @@ TEMPLATES: dict[str, dict[str, Any]] = {
             '"activity.groups": 2 to {max_groups} groups, each {{"id": one lowercase letter a-w, "label"}}.',
             '"activity.items": 4 to {max_items} items, each {{"label", "group": a group id}}; '
             "every group gets at least one item; no label repeats.",
+            f"every group and item label is at most {LABEL_MAX_CHARS} characters: a short phrase, "
+            "number or expression, never a whole sentence or word problem.",
             'do NOT write a "scene" or "choices": the sorting surface is built from the groups and items.',
         ],
     },
@@ -141,6 +152,8 @@ TEMPLATES: dict[str, dict[str, Any]] = {
         "rules": [
             '"activity.parts": 3 to {max_parts} parts, each {{"label", "role": what that part is or does}}; '
             "no label and no role repeats.",
+            f"every part label is at most {LABEL_MAX_CHARS} characters and every role at most "
+            f"{ROLE_MAX_CHARS}.",
             'do NOT write a "scene" or "choices": the model surface is built from the parts.',
         ],
     },
@@ -884,6 +897,11 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
         "- a choice or tile label is only the answer term itself: never pack the definition, rule or "
         'comparison the task asks the learner to apply into a label ("Acute angle (smaller than a '
         'square corner)" hands over the answer).',
+        "- write an equation only where it is true. The one exception is the label \"t\" of a choice "
+        'that is not marked correct, in a step that has a correct choice: that wrong answer may be a '
+        "false equation. Everywhere else (the correct choice, a prediction or reflection choice, a hint, "
+        '"why", feedback, teaching text) never write a false equation, not even to say it is wrong: '
+        'describe the mistake in words ("adding the bottom numbers too").',
         "- a hint never gives the answer; hints ≤ 3.",
         "- a worked example in the teach step is carried through to its finished answer; never stop "
         'at "what should we do next?".',
@@ -901,7 +919,7 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
-# ── Learner profile (generation-learner-context/2) ───────────────────────────
+# ── Learner profile (generation-learner-context/3) ───────────────────────────
 #
 # learning-svc builds this block from governed sources only (the governing
 # profile outcome, the access plan resolved from it, the interest constraint
@@ -919,10 +937,12 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
 # and a statement that reads like an instruction to a model is not rendered
 # at all. Nothing else in the prompt depends on its content.
 
-LEARNER_CONTEXT_VERSION = "generation-learner-context/2"
-# A learning-svc build that predates the goal summary still sends /1. It is
-# read as before; a /1 context may not carry a goal summary.
-LEARNER_CONTEXT_VERSIONS = frozenset({"generation-learner-context/1", LEARNER_CONTEXT_VERSION})
+LEARNER_CONTEXT_VERSION = "generation-learner-context/3"
+LEARNER_CONTEXT_VERSIONS = frozenset({
+    "generation-learner-context/1",
+    "generation-learner-context/2",
+    LEARNER_CONTEXT_VERSION,
+})
 
 GOAL_SUMMARY_VERSION = "iep-goal-summary/1"
 # The same caps learning-svc applies (iep-goal-summary.ts). A context beyond
@@ -1324,9 +1344,6 @@ def build_learner_profile_block(
         f"read-aloud {'available' if supports.get('audioSupport') else 'not relied on'}, "
         f"visual support {_data(supports.get('visualSupport'), 20)}.",
     ]
-    level = ctx.get("functioningLevel")
-    if isinstance(level, str) and 0 < len(level) <= 40:
-        lines.append(f"- Functioning level: {_data(level, 40)}.")
     active = accommodations["active"][:12]
     if active:
         lines.append("- Accommodations in force: " + ", ".join(_data(a, 60) for a in active) + ".")

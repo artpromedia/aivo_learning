@@ -26,10 +26,23 @@ Read this file in full before your own handoff file. Claude Code is the lead age
 11. **Backend extensions need the backend gate.** New activity template IDs or versions, a new eligibility contract, planner budget changes, scoring or mastery changes, provider or model changes and production flag changes each need an owner decision (Gate B, see `DECISIONS.md`). Write a proposal; do not build it until the lead records approval.
 12. **Commits.** Conventional Commits, enforced by commitlint: `type(scope): subject`, lower-case subject, header under 100 characters. One commit per work item where possible. No AI model name or identifier in commits, code or docs. End every commit body with a trailer naming your lane: `Lane: codex`, `Lane: devin` or `Lane: antigravity`.
 
-## Owner directions every agent follows
+## Learner experience rules (D11, owner, 2026-12-13)
 
-- **D10:** learning is organised by subject, topic area and skill; the Cloud Coach is the one character learners engage with; the conversational tutor lives only in homework help; four learner destinations.
-- **D11:** every learner screen works at every functioning level and every grade, and adapts to any lesson the Aivo models generate. Build against the support profile's presentation and the access settings, the four grade registers, and the eight activity carriers, never against one lesson's content or one of the five legacy level labels. Details and gaps: `evidence/d11-alignment.md`.
+These apply to every learner-facing change on web, tablet and mobile. The decision is `DECISIONS.md` D11; the remediation items, gates and order are in `lead-status.md`.
+
+- **Official branding only.** The learner header shows the official Aivo Learning logo from the repository's asset files, unchanged in symbol, typography, colour and proportion, with alt text. Never type, trace, redraw or generate it, in product code, prototypes or evidence.
+- **Exploration is never evidence.** Instructional exposure, exploration, participation, guided practice, supported practice, independent assessment and confirmed responses stay distinct. A tap, draft, preview or access request never counts as a wrong answer. Only authorized learning evidence updates mastery. Independent checks stay fresh and separate from coached practice, with access supports still available.
+- **Adults confirm access needs.** Communication needs and accommodations come from adults with the learner and their educational plan. The Virtual Brain may recommend a change for human review; it never removes a required accommodation and never infers a disability-related need from performance, age or reading level.
+- **No single academic level.** Academic functioning is per subject, skill and concept, and is independent of age and grade presentation and of access needs.
+- **No activity without a renderer.** A generated activity reaches a learner only through a validated renderer or a safe fallback that keeps the objective. Never reduce the objective silently.
+- **D11 opens nothing else.** It does not approve D3, D7 or Gate B, production deployment, consent or privacy changes, or mastery and scoring changes.
+
+## Owner directions every agent follows (D12 and D13, owner, 2026-12-13)
+
+The lead's authoring branch first recorded these two as "D10" and "D11". On the integration branch D10 is the Cloud Coach character and D11 is the rules above, so they are D12 and D13. D11's rules and gates apply to both.
+
+- **D12:** learning is organised by subject, topic area and skill; the Cloud Coach is the one character learners engage with; the conversational tutor lives only in homework help; four learner destinations.
+- **D13:** every learner screen works at every functioning level and every grade, and adapts to any lesson the Aivo models generate. Build against the support profile's presentation and the access settings, the four grade registers, and the eight activity carriers, never against one lesson's content or one of the five legacy level labels. Details and gaps: `evidence/d13-alignment.md`. Learner targets stay at least 64 px (D11) even where a register's floor is lower.
 
 ## One integration branch
 

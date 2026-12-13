@@ -47,6 +47,7 @@ let logs: string[] = [];
 beforeEach(() => {
   vi.clearAllMocks();
   process.env.IDENTITY_SVC_URL = "http://identity-svc:3000";
+  vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
   vi.stubGlobal("fetch", fetchMock);
   logs = [];
   vi.spyOn(console, "info").mockImplementation((l: unknown) => void logs.push(String(l)));
@@ -86,7 +87,7 @@ function lastLog(): Record<string, unknown> {
 
 describe("POST /api/auth/login — envelope contract", () => {
   it("requires workforce SSO before parsing or sending a password when the rollout is enabled", async () => {
-    vi.stubEnv("AIVO_AUTH_ENTRY_V2", "true");
+    vi.stubEnv("PLATFORM_STAFF_SSO_REQUIRED", "true");
     const r = req();
     const parse = vi.spyOn(r, "json");
     const { res, body } = await call(r);
@@ -96,6 +97,17 @@ describe("POST /api/auth/login — envelope contract", () => {
     expect(parse).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(writePlatformSession).not.toHaveBeenCalled();
+  });
+
+  it("keeps password login when customer auth entry v2 is on but staff SSO is not required", async () => {
+    vi.stubEnv("AIVO_AUTH_ENTRY_V2", "true");
+    vi.stubEnv("PLATFORM_STAFF_SSO_REQUIRED", "");
+    fetchMock.mockResolvedValueOnce(upstream({ mfaPending: true, mfaToken: "mfa_tok", mfaMethod: "totp" }));
+    const { res, body } = await call();
+    expectEnvelope(res, body);
+    expect(body.error).not.toBe("STAFF_SSO_REQUIRED");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0]![0])).toContain("/api/auth/admin-login");
   });
 
   it("identity 401 → 401 INVALID_CREDENTIALS (generic, same as unknown account)", async () => {
@@ -176,6 +188,23 @@ describe("POST /api/auth/login — envelope contract", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(lastLog()).toMatchObject({ cause: "IDENTITY_UNCONFIGURED" });
     expectEnvelope(res, body);
+  });
+
+  it("INTERNAL_SERVICE_KEY unset → 503 UNAVAILABLE, cause IDENTITY_UNCONFIGURED, no upstream call", async () => {
+    vi.stubEnv("INTERNAL_SERVICE_KEY", "");
+    const { res, body } = await call();
+    expect(res.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(lastLog()).toMatchObject({ cause: "IDENTITY_UNCONFIGURED" });
+    expectEnvelope(res, body);
+  });
+
+  it("presents the internal service key to identity-svc admin-login", async () => {
+    fetchMock.mockResolvedValueOnce(upstream({ mfaPending: true, mfaToken: "t", mfaMethod: "totp" }, 200));
+    await call();
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("http://identity-svc:3000/api/auth/admin-login");
+    expect((init.headers as Record<string, string>)["x-internal-key"]).toBe("test-internal-key");
   });
 
   it.each([

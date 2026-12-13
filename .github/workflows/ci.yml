@@ -134,6 +134,19 @@ jobs:
       - name: Dockerfile build-context gate self-test
         run: node --test scripts/ci/__tests__/check-docker-build-context.test.mjs
 
+      # The lesson-request log filter (Diagnose — Identity Auth step 2b) prints
+      # staging log fields to a job summary through an allowlist. Its tests
+      # prove nothing outside the allowlist is printed; they run here so a
+      # change that breaks them cannot merge green (the diagnose workflow is
+      # dispatch-only). Pure Node, no network.
+      - name: Lesson-request log filter self-test
+        run: node --test scripts/ci/__tests__/lesson-request-filter.test.mjs
+
+      # Mobile E2E prints each failing attempt's journal evidence with this
+      # script; its tests prove typed input never reaches the job log.
+      - name: Failed-attempt journal printer self-test
+        run: node --test scripts/ci/__tests__/print-failed-attempts.test.mjs
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per
@@ -776,6 +789,7 @@ jobs:
             scripts/ci/__tests__/write-kubeconfig.test.mjs \
             scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
             scripts/e2e/__tests__/lesson-servability.test.mjs \
+            scripts/e2e/__tests__/staging-fixture-health.test.mjs \
             scripts/focus/__tests__/check-certification-evidence.test.mjs \
             scripts/ops/__tests__/focus-production-readback.test.mjs \
             scripts/ops/__tests__/seed-staging-personas-lj.test.mjs \
@@ -784,6 +798,7 @@ jobs:
             scripts/smoke/__tests__/platform-login-gate.test.mjs \
             scripts/smoke/__tests__/smoke-all-held.test.mjs \
             scripts/smoke/__tests__/smoke-app-links.test.mjs \
+            scripts/smoke/__tests__/smoke-host-routing-access.test.mjs \
             scripts/smoke/__tests__/smoke-store-listings.test.mjs
           python3 -m unittest scripts/ci/__tests__/test_agent_certification_access.py
 

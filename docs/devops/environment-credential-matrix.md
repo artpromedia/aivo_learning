@@ -58,7 +58,7 @@
 | **AI providers** | Anthropic, OpenAI, Azure speech, LoRA | Vault `ai-common-secrets` | `OPENAI_API_BASE_URL` injection, transcript master key |
 | **Billing** | Stripe (test/live), prices, alt providers | Vault `secret/billing/*` | test/live key vs env mismatch |
 | **Comms** | Postmark/Mailgun email, Twilio SMS, APNs/FCM push | Vault `secret/comms/*` | live delivery from staging |
-| **Cloudflare** | API token, account/zone, Access AUD, origin TLS | GitHub secret/var + Terraform + K8s | `CF_ACCESS_AUD` (missing) |
+| **Cloudflare** | API token, account/zone, Access AUD, origin TLS, deploy-smoke service token | GitHub secret/var + Terraform (cache ruleset only) + Vault/K8s | `CF_ACCESS_AUD` (missing) |
 | **Kubernetes** | kubeconfigs, GHCR pull secret | GitHub Environment secrets; K8s Secret | prod kubeconfig isolation |
 | **Observability** | Sentry, PagerDuty/Opsgenie, Slack | K8s Secrets + GitHub secrets | out-of-band paging keys |
 | **Security/compliance** | audit signing, backup/KMS, transcript & MFA encryption | Vault | audit log integrity, backup encryption |
@@ -190,8 +190,12 @@ secrets), set on the per-env build:**
 
 **Runtime (server-side) for web / platform-admin / help-center:** `DATABASE_URL`,
 `SUPPORT_SVC_URL`/`COMMS_SVC_URL`/`AUDIT_SVC_URL` (help-center), and the
-platform-admin isolation set: `CF_ACCESS_AUD`, `CF_ACCESS_TEAM_DOMAIN`,
-`CF_ACCESS_ENFORCE`, `PLATFORM_SESSION_KEY`, `PLATFORM_ADMIN_ALLOWED_HOSTS`,
+platform-admin isolation set: `CF_ACCESS_AUD`, `CF_ACCESS_TEAM_DOMAIN`
+(`aivolearning.cloudflareaccess.com`), `CF_ACCESS_ENFORCE` (`"true"` in the
+production overlay only; staging has no Access application),
+`PLATFORM_STAFF_SSO_REQUIRED` (`"false"`: staff sign in with email + password +
+MFA; only `"true"` turns Okta workforce SSO on and then needs `PLATFORM_SSO_*`),
+`PLATFORM_SESSION_KEY`, `PLATFORM_ADMIN_ALLOWED_HOSTS`,
 `PLATFORM_SESSION_AUDIENCE`/`ISSUER`, `SENTRY_DSN`/`SENTRY_ENVIRONMENT`.
 
 **Runtime, public, server-read (NOT baked, NOT secret) — ConfigMap
@@ -225,17 +229,17 @@ environment must travel this runtime path. Unset store URLs render nothing
 
 | Variable | Where | Notes |
 |---|---|---|
-| `CLOUDFLARE_API_TOKEN` | GitHub repo secret (plan) + production Environment secret (apply) | Access+Zone scope |
+| `CLOUDFLARE_API_TOKEN` | GitHub repo secret (plan) + production Environment secret (apply) | Zone scope (cache ruleset); Access scope only to destroy stale Access resources a plan shows in state |
 | `CLOUDFLARE_ACCOUNT_ID` | GitHub Variable | same across envs |
 | `cloudflare_zone_id` | Terraform var | existing zone — never recreate |
-| `idp_id`, `platform_admin_idp_group_id` | Terraform var | Access policy for admins |
-| `CF_ACCESS_AUD` | K8s `web-platform-admin-secrets` | from `terraform output platform_admin_access_aud` — **MISSING, P0/P1** |
+| `CF_ACCESS_AUD` | Vault `aivo-prod/platform-admin` → ESO → K8s `web-platform-admin-secrets`; production GitHub Environment secret (secret preflight) | AUD tag of the dashboard-managed Access application (Zero Trust team `aivolearning`); write Vault before the ExternalSecret that lists it is applied. **MISSING, P0/P1** |
+| `PLATFORM_GATE_CF_ACCESS_CLIENT_ID` / `PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET` | production GitHub Environment secrets | Cloudflare Access service token for the deploy-time platform login gate; must be included in a Service Auth policy on the admin application (`infra/cloudflare/README.md`). Missing values fail the production deploy's `platform-login-gate` job by name |
 | `cloudflare-origin-tls` (cert+key) | K8s Secret per ns | enable Authenticated Origin Pulls |
 
 Required hosts and their routing are in
 [`cloudflare-provisioning.md`](./cloudflare-provisioning.md) and
 [`server-inventory.md`](./server-inventory.md) §4. Confirmed split:
-`admin.aivolearning.com → web-platform-admin` (Access-gated) vs
+`admin.aivolearning.com → web-platform-admin` (Access-gated; the Access application is managed in the Cloudflare dashboard, not Terraform) vs
 `district.aivolearning.com → district/school-admin app` (**not yet built**).
 
 ## 12. Kubernetes & deployment

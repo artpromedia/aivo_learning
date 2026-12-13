@@ -1,8 +1,8 @@
 # Runbook: the owned handwriting reader (`AIVO_HANDWRITING_PROVIDER`)
 
-INK-04, decision LJ-D6 (recommendation recorded in
-`docs/redteam-learner-journeys-2026-11-28/README.md`, still open when this was
-written). Every step here is a human step. Nothing in the repository deploys a
+INK-04, decision LJ-D6 (text in
+`docs/redteam-learner-journeys-2026-11-28/README.md` section 5.1; approved by
+the owner on 2026-12-13). Every step here is a human step. Nothing in the repository deploys a
 model, flips the flag or changes a secret.
 
 ## What it is

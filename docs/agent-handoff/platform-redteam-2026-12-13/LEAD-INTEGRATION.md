@@ -34,7 +34,7 @@ Create `integration/platform-redteam-2026-12-13` from `main` after PR #598 merge
 
 ### L0-5 · Collect decisions
 
-Send the owner D1 to D9 from `DECISIONS.md` and record the answers. D10 (subjects first, one guide in lessons, the tutor only in homework help) was decided on 2026-12-13; copy it into `lead-status.md` so every agent sees it. D0 and D9 are needed now; D1 variants and D6 come at Gate A; D7 comes after Devin's DV2-7.
+Send the owner D1 to D9 from `DECISIONS.md` and record the answers. D12 (subjects first, one guide in lessons, the tutor only in homework help) was decided on 2026-12-13; copy it into `lead-status.md` so every agent sees it. D0 and D9 are needed now; D1 variants and D6 come at Gate A; D7 comes after Devin's DV2-7.
 
 ## Wave 1: honest input, safe generation, a suite that can go green
 
@@ -68,15 +68,15 @@ When Codex's Wave 1 samples are on the integration branch, publish a private pre
 - **L2-3 · Flag-change check.** When a production flag that changes a learner surface changes (for example `EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`, `learnerExperienceV2`, `AIVO_FEATURE_LEARNER_STAGE_V1`), CI requires the matching flows or evidence to change in the same PR. Fix the web flag guard first: `scripts/ci/check-web-feature-flags.mjs:139` matches `flags.<key>` but not `enterpriseFeatureFlags.<key>`, so it does not see `learnerExperienceV2`.
 - **L2-4 · Staging deploy and journey evidence.** Fix the recurring Deploy — Staging failure and the stale journey evidence it leaves.
 - **L2-5 · Branch and PR clean-up proposal (D8).** Write the list of PRs and branches the policy would close, send it to the owner, and act only on approval.
-- **L2-6 · Render matrix in CI (D11).** A check that keeps the owner's direction D11 true after the agents finish: fixture lessons that cover every v1 template and carrier, rendered for each register (`prek2`, `g35`, `g68`, `g912`) and for key presentations (standard; two choices with no reading; switch scanning; eye gaze; AAC; CVI with low stimulation; extended pacing with confirm before submit). Web runs through Playwright with axe at 390 px and 1280 px; mobile runs through `lesson-walk-sim`. A step with no reachable control, a target below the larger of the register floor and `minTargetPx`, horizontal scrolling at 390 px, or a new axe violation fails the run. Start it with the cells that pass today and grow it as DV2-9 and AG2-8 land; keep a known-failure entry (L2-1) for each cell still open.
-- Integrate Wave 2 from all three agents and ship it the same way as Wave 1. Present Devin's Gate B proposals (DV2-7 for V2, DV2-8 for D10, and the band proposal in DV2-9 for D11) to the owner and record the answers under D7, D10 and D11.
+- **L2-6 · Render matrix in CI (D13).** A check that keeps the owner's direction D13 true after the agents finish: fixture lessons that cover every v1 template and carrier, rendered for each register (`prek2`, `g35`, `g68`, `g912`) and for key presentations (standard; two choices with no reading; switch scanning; eye gaze; AAC; CVI with low stimulation; extended pacing with confirm before submit). Web runs through Playwright with axe at 390 px and 1280 px; mobile runs through `lesson-walk-sim`. A step with no reachable control, a target below the larger of the register floor and `minTargetPx`, horizontal scrolling at 390 px, or a new axe violation fails the run. Start it with the cells that pass today and grow it as DV2-9 and AG2-8 land; keep a known-failure entry (L2-1) for each cell still open.
+- Integrate Wave 2 from all three agents and ship it the same way as Wave 1. Present Devin's Gate B proposals (DV2-7 for V2, DV2-8 for D12, and the band proposal in DV2-9 for D13) to the owner and record the answers under D7, D12 and D13.
 
 ## Wave 3: V2 on staging
 
 - Enable V2 for staging fixture learners only through the server eligibility decision (DV3-1); no client flag or query parameter.
 - Prove the Nova "Count to five" pilot (`design_handoff_aivo_studio_v15/Integration/Implementation.md`): `place-on-a-line@1`, `put-in-order@2`, `sort-into-groups@2`, `look-back@2` served, walked and scored on staging.
 - Add the V2 Maestro flows Antigravity writes to the plan and certification manifest.
-- Integrate the D10 work (Devin DV3-6, Codex CX3-5, Antigravity AG3-1, AG3-5 and AG3-6), apply the claims-registry changes Codex sends for the end of "14 AI tutors", and confirm old `/learner/path/[tutorId]` and `/learner/stage/[tutorId]` links still resolve.
+- Integrate the D12 work (Devin DV3-6, Codex CX3-5, Antigravity AG3-1, AG3-5 and AG3-6), apply the claims-registry changes Codex sends for the end of "14 AI tutors", and confirm old `/learner/path/[tutorId]` and `/learner/stage/[tutorId]` links still resolve.
 - Re-run the production certificate on staging (the V2 evidence recorded 28 holds and 3 of 24 passing) and report the delta.
 
 ## Wave 4: production (owner approval at each step)

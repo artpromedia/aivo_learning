@@ -270,6 +270,24 @@ test("the Android recipient resolver receives the same credential sources in det
     assert.notEqual(start, -1, name);
     return WORKFLOW.slice(start, WORKFLOW.indexOf("\n      - ", start + 1));
   };
+  // Detection checks presence only, so it reads every source as configured.
+  // Seeding and the shard resolve the recipient of the Android shards' family:
+  // on the unnamed family the configured sources exactly as detection reads
+  // them; on a pull request's `pr` family no configured collaboration pair
+  // (each pair is blanked whole) and the family's own parent pair, so the
+  // recipient is derived from it. Both halves of a pair always take the same
+  // form, so halves of different credential pairs are never coalesced.
+  const forms = {
+    detect: (key) => `${key}: \${{ secrets.${key} }}\n`,
+    familyCollab: (key) => `${key}: \${{ needs.plan.outputs.android_family == 'shared' && secrets.${key} || '' }}\n`,
+    familyParent: (key, field) => `${key}: \${{ env.FAMILY_PARENT_${field} || secrets.${key} }}\n`,
+  };
+  const expected = (stage, role, prefix) => {
+    if (stage === "Validate required fixtures for the selected flows") return forms.detect;
+    if (role === "COLLAB") return forms.familyCollab;
+    if (prefix === "MAESTRO_ANDROID") return forms.familyParent;
+    return forms.detect; // the shared parent sources, behind the family's MAESTRO_ANDROID_PARENT_*
+  };
   const stages = [
     "Validate required fixtures for the selected flows",
     "Resolve the collaboration recipient (masked)",
@@ -279,12 +297,14 @@ test("the Android recipient resolver receives the same credential sources in det
     const yaml = step(stage);
     for (const role of ["COLLAB", "PARENT"]) {
       for (const prefix of ["MAESTRO_ANDROID", "MAESTRO", "E2E_STAGING"]) {
+        const form = expected(stage, role, prefix);
         for (const field of ["EMAIL", "PASSWORD"]) {
           const key = `${prefix}_${role}_${field}`;
           assert.ok(
-            yaml.includes(`${key}: \${{ secrets.${key} }}\n`),
+            yaml.includes(form(key, field)),
             `${stage} must pass ${key} without coalescing halves of different credential pairs`,
           );
+          assert.equal(yaml.split(`\n          ${key}: `).length, 2, `${stage} passes ${key} exactly once`);
         }
       }
     }

@@ -36,7 +36,7 @@ export function BreakOverlay({ onResume, onEndSave, saving, returnPoint, breakSy
     >
       {/* Keyframes exist only when motion is allowed → static under reduced motion. */}
       <style>{`@media (prefers-reduced-motion: no-preference){@keyframes lessonShellBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}}`}</style>
-      <img src="/assets/cloud-coach.png" alt="" aria-hidden className="h-20 w-auto motion-safe:animate-floaty" />
+      <img src="/assets/cloud-coach/break.svg" alt="" aria-hidden className="h-20 w-auto" />
       <div
         className="grid size-44 place-items-center rounded-full border border-white/80 bg-white/70 shadow-card"
         style={{ animation: "lessonShellBreathe 8s ease-in-out infinite" }}

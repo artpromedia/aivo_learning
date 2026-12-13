@@ -27,11 +27,14 @@ Run:  PYTHONPATH=services/brain-svc/src pytest services/brain-svc/tests/test_cur
 from __future__ import annotations
 
 import asyncio
+import time
 from types import SimpleNamespace
 
 from brain_svc.services.curriculum_resolver import (
     DM_HOMESCHOOL_ADAPTIVE,
     DM_HYBRID_HOME,
+    LESSON_CATALOGUE_BUDGET_SECONDS,
+    RES_UNAVAILABLE,
     SRC_DISTRICT,
     SRC_GRADE_FALLBACK,
     SRC_HOMESCHOOL_FRAMEWORK,
@@ -223,6 +226,83 @@ def _resolve(db, subject="math", on="2025-10-01"):
 
 
 # =====================================================================
+def test_slow_catalogue_validation_is_bounded_without_dropping_assignment_source():
+    db = FakeDB(
+        learner=_learner(),
+        plan=_plan(),
+        current_week=_week(),
+        assignments=[_assignment()],
+    )
+    validator_calls = []
+
+    async def slow_validate(proposed, **_):
+        validator_calls.append(list(proposed))
+        await asyncio.sleep(6)
+        return SimpleNamespace(accepted=list(proposed), rejected=[], catalogue_available=True)
+
+    started = time.monotonic()
+    context = _run(
+        resolve_curriculum_context(
+            db,
+            "L1",
+            "math",
+            on_date="2025-10-01",
+            fetch_units=_no_units,
+            validate_codes=slow_validate,
+        )
+    )
+    elapsed = time.monotonic() - started
+
+    assert (
+        validator_calls
+        and context.get("curriculumSource") == SRC_SCHOOL
+        and context.get("degradationReason") == "standard_validation_unavailable"
+        and context.get("resolutionState") != "unavailable"
+        and elapsed < 3.5
+    ), (
+        f"elapsed={elapsed:.2f}s calls={len(validator_calls)} "
+        f"source={context.get('curriculumSource')} "
+        f"reason={context.get('degradationReason')} "
+        f"state={context.get('resolutionState')}"
+    )
+
+
+def test_slow_catalogue_units_make_homeschool_lesson_unavailable_not_grade_fallback():
+    db = FakeDB(
+        learner=_learner(schooling_mode="homeschool", school_id=None,
+                         district_id=None, district_name=None),
+    )
+    fetch_calls = []
+
+    async def slow_units(subject, band, **_):
+        fetch_calls.append((subject, band))
+        await asyncio.sleep(6)
+        return [{"title": "Fractions", "grade_band": "4", "topics": ["halves"]}]
+
+    async def no_jurisdiction(*_args, **_kwargs):
+        return {"status": "not_mapped"}
+
+    started = time.monotonic()
+    context = _run(resolve_curriculum_context(
+        db,
+        "L1",
+        "math",
+        on_date="2025-10-01",
+        requested_activity="lesson",
+        fetch_units=slow_units,
+        validate_codes=_accept_all,
+        fetch_jurisdiction=no_jurisdiction,
+    ))
+    elapsed = time.monotonic() - started
+
+    assert fetch_calls
+    assert context["resolutionState"] == RES_UNAVAILABLE
+    assert context["failedOperation"] == "catalogue_budget_exceeded"
+    assert context["degradationReason"] != "no_catalogue_units_for_grade"
+    assert context["retryable"] is True
+    assert elapsed < LESSON_CATALOGUE_BUDGET_SECONDS + 0.5, f"elapsed={elapsed:.2f}s"
+
+
 # Pure selection core — subject/date/status filtering must be provable
 # offline (this is the function the orchestration delegates to).
 # =====================================================================

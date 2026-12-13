@@ -31,7 +31,6 @@ import {
   STAGE_HEIGHT,
   STAGE_WIDTH,
   STAGE_THEME_KEYS,
-  StubInkAssessor,
   applyVerdict,
   fitStageScale,
   getThemePack,
@@ -160,7 +159,6 @@ export interface StageSceneProps {
 }
 
 const RING_COLORS = ["#A78BFA", "#67E8F9"];
-const inkAssessor = new StubInkAssessor();
 
 export function StageScene({
   scene,
@@ -566,16 +564,6 @@ export function StageScene({
 
   const runCheck = () => {
     if (awaitingNext || submittingRef.current || state.phase !== "working") return;
-    // Ink-only answers go to the assessor first (ADR-003 stub → pad ask).
-    if (state.entry === "" && strokesRef.current.length > 0 && scene.answer.kind !== "placement") {
-      void inkAssessor.assess({ strokes: strokesRef.current, png: null }).then((assessment) => {
-        if (assessment.confidence < 0.5 || assessment.value == null) {
-          setState((s) => setCoach(s, t("inkFallback")));
-          sound.cue("soft");
-        }
-      });
-      return;
-    }
     const outcome = snapshotAnswer(state);
     setState(outcome.state);
     touchIdle();
@@ -655,7 +643,7 @@ export function StageScene({
     void requestHelp(rung);
   };
 
-  const checkDisabled = state.entry === "" && strokesRef.current.length === 0 && scene.answer.kind !== "placement";
+  const checkDisabled = state.entry === "" && scene.answer.kind !== "placement";
   // Choice answers render as option chips ("number pad or choice chips" —
   // scene-spec). REDUCED CHOICES RULE (design §5): with the reducedChoices
   // render flag on and the scene serving `answer.reduced`, only that
@@ -929,7 +917,7 @@ export function StageScene({
           )}
 
           {/* answer dock */}
-          {state.phase === "working" && scene.answer.kind !== "placement" && (
+          {state.phase === "working" && scene.answer.kind !== "placement" && (choiceAnswer || scale * 46 >= 44) && (
             <div className="absolute z-20 flex w-[264px] flex-col gap-2.5 rounded-lg p-3.5" style={{ right: 16, top: 66, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", opacity: inkOn ? 0.35 : 1, transition: "opacity .3s" }}>
               <div className="flex items-center justify-between gap-2">
                 <span className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-slate-500">{t("myAnswer")}</span>
@@ -977,6 +965,10 @@ export function StageScene({
                         setState((s) => padInput(s, key));
                       }}
                       className={cn("h-[46px] rounded-lg border border-slate-100 bg-white font-heading text-xl font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
+                      style={{
+                        minHeight: Math.max(46, Math.ceil(44 / scale)),
+                        minWidth: Math.max(44, Math.ceil(44 / scale)),
+                      }}
                     >
                       {key === "del" ? "⌫" : key}
                     </button>
@@ -1088,7 +1080,7 @@ export function StageScene({
               touchIdle();
               emitEvent("stage_ink_strokes", { strokeCount: strokes.length });
             }}
-            answerBoxLabel={t("inkBox", { tutor: tutor.name })}
+            answerBoxLabel={t("inkBox")}
             targetScale={scale}
             disabled={state.phase !== "working"}
           />
@@ -1178,6 +1170,46 @@ export function StageScene({
           )}
         </div>
       </div>
+      {state.phase === "working" && scene.answer.kind !== "placement" && !choiceAnswer && scale * 46 < 44 && (
+        <div
+          data-testid="stage-external-pad"
+          className="mt-3 flex flex-col gap-2.5 rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm"
+          style={{ opacity: inkOn ? 0.45 : 1, transition: "opacity .3s" }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-slate-600">{t("myAnswer")}</span>
+            <span className="grid h-10 min-w-[60px] place-items-center rounded-lg border-2 border-slate-200 bg-slate-50 px-2.5 font-heading text-2xl font-bold text-slate-900" role="status">
+              {state.entry === "" ? "—" : state.entry}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-label={key === "del" ? t("a11yDelete") : key}
+                onClick={() => {
+                  sound.cue("tap");
+                  setState((s) => padInput(s, key));
+                }}
+                className={cn("min-h-[48px] min-w-[44px] rounded-lg border border-slate-200 bg-white font-heading text-xl font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
+                style={{ minHeight: 48, minWidth: 44 }}
+              >
+                {key === "del" ? "⌫" : key}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={checkDisabled || awaitingNext}
+            onClick={runCheck}
+            className={cn("min-h-[48px] rounded-pill font-heading text-lg font-semibold text-white", FOCUS_RING)}
+            style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)", opacity: checkDisabled ? 0.55 : 1 }}
+          >
+            {t("check")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

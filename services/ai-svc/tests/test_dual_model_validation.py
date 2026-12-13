@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import copy
+import json
+import logging
 from fractions import Fraction
 
 import pytest
@@ -113,6 +116,322 @@ def test_caller_supplied_math_checks_are_evaluated():
     )
     malformed = ctx(math_checks=[{"expression": "import os", "expected": 1}])
     assert verdicts(validate_output("Almost.", malformed))["deterministic_math"][0] == "fail"
+
+
+def _lesson_draft() -> dict:
+    """A lesson-shell draft for adding eighths (ccss-math.4.NF.B.3d): every
+    statement in it is true; the distractors are wrong on purpose."""
+    return {
+        "title": "Add eighths",
+        "steps": [
+            {
+                "id": "s2",
+                "stage": "ready",
+                "kind": "mcq",
+                "prompt": "Mia ate 2/8 of a pizza. Leo ate 3/8. How much did they eat?",
+                "choices": [
+                    {"t": "2/8 + 3/8 = 5/8", "correct": True},
+                    {"t": "2/8 + 3/8 = 5/16"},
+                    {"t": "2/8 + 3/8 = 6/8"},
+                ],
+                "reduced": [0, 1],
+                "hints": ["Add the tops. The bottom stays 8."],
+            },
+            {
+                "id": "s3",
+                "stage": "learn",
+                "kind": "teach",
+                "prompt": "Eighths are equal parts. 2/8 + 3/8 = 5 eighths of the pizza, "
+                "and 5/8 + 3/8 = 8/8 = 1 whole pizza.",
+                "hints": [],
+            },
+            {
+                "id": "s9",
+                "stage": "learn",
+                "kind": "checkin",
+                "prompt": "What do you think we will find?",
+                "choices": [{"t": "The pizza is shared fairly"}, {"t": "Leo ate more"}],
+            },
+        ],
+    }
+
+
+def _dv1_6b_k5_guided_draft(guided_choices: list[dict]) -> dict:
+    return {
+        "title": "Add eighths",
+        "steps": [
+            {
+                "id": "s1",
+                "stage": "ready",
+                "kind": "welcome",
+                "prompt": "Let's add eighths.",
+                "hints": [],
+            },
+            {
+                "id": "s2",
+                "stage": "ready",
+                "kind": "mcq",
+                "prompt": "What is 2/8 + 3/8 of a mile?",
+                "choices": [
+                    {"t": "2/8 + 3/8 = 5/8 of a mile", "correct": True},
+                    {"t": "2/8 + 3/8 = 5/16 of a mile"},
+                ],
+                "hints": ["Add the tops. Keep the bottom."],
+            },
+            {
+                "id": "s3",
+                "stage": "learn",
+                "kind": "teach",
+                "prompt": "Eighths are equal parts.",
+                "hints": [],
+            },
+            {
+                "id": "s4",
+                "stage": "guided",
+                "kind": "guided",
+                "prompt": "Mia ran 2/8 mile, then 3/8 mile. How far?",
+                "choices": guided_choices,
+                "hints": ["Add the tops.", "Keep the bottom."],
+                "anotherWay": "Use a number line.",
+                "activity": {"template": "work-it-together@1"},
+            },
+        ],
+    }
+
+
+def _math(report):
+    (stage,) = [s for s in report.stages if s.stage == "deterministic_math"]
+    return stage
+
+
+def _contract_ctx() -> ValidationContext:
+    return ctx(task_type="lesson_delivery", response_validator=lambda t: (json.loads(t), []))
+
+
+def test_a_lesson_draft_is_checked_where_it_states_something():
+    """DV1-6b (2026-12-13): staging refused 6 of 7 drafts for 4.NF.B.3d at this
+    stage. A keyed choice's distractors are offered as wrong answers, so their
+    labels are not statements of the lesson; everything else still is. The
+    hosted fallback holds the draft as text (no reply contract), and a reply
+    contract hands over the parsed object: both are read the same way."""
+    for build in (
+        lambda d: (json.dumps(d), ctx(task_type="lesson_delivery")),
+        lambda d: (json.dumps(d), _contract_ctx()),
+    ):
+        text, context = build(_lesson_draft())
+        report = validate_output(text, context)
+        assert verdicts(report)["deterministic_math"] == ("pass", "ok")
+        assert _math(report).evidence == {"checked": 3}
+
+        cases = {
+            "steps[1].prompt": lambda d: d["steps"][1].update(
+                prompt="Add the tops: 2/8 + 3/8 = 6/8, so they ate 6/8 of it"
+            ),
+            "steps[0].hints[0]": lambda d: d["steps"][0].update(
+                hints=["Remember 1/8 + 1/8 = 2/16 of the pizza"]
+            ),
+            "steps[0].choices[0].t": lambda d: d["steps"][0]["choices"][0].update(
+                t="2/8 + 3/8 = 5/16"
+            ),
+            # A choice list with no key (a prediction) is read in full.
+            "steps[2].choices[1].t": lambda d: d["steps"][2]["choices"][1].update(
+                t="2/8 + 3/8 = 5/16"
+            ),
+            # Only a distractor's label is skipped, never its other fields.
+            "steps[0].choices[1].why": lambda d: d["steps"][0]["choices"][1].update(
+                why="Because 2/8 + 3/8 = 5/16"
+            ),
+        }
+        for path, mutate in cases.items():
+            draft = copy.deepcopy(_lesson_draft())
+            mutate(draft)
+            text, context = build(draft)
+            stage = _math(validate_output(text, context))
+            assert (stage.verdict, stage.code) == ("fail", "arithmetic-statement-false"), path
+            assert stage.evidence["path"] == path
+
+
+def test_dv1_6b_a_k5_guided_step_is_read_where_it_states_something():
+    guided_choices = [
+        {"t": "2/8 + 3/8 = 5/8 of a mile", "correct": True},
+        {"t": "2/8 + 3/8 = 5/16 of a mile"},
+    ]
+    for build in (
+        lambda d: (json.dumps(d), ctx(task_type="lesson_delivery")),
+        lambda d: (json.dumps(d), _contract_ctx()),
+    ):
+        draft = _dv1_6b_k5_guided_draft(copy.deepcopy(guided_choices))
+        text, context = build(draft)
+        accepted = _math(validate_output(text, context))
+        assert (accepted.verdict, accepted.code) == ("pass", "ok")
+
+        described = _dv1_6b_k5_guided_draft(
+            [
+                {"t": "Add only the tops, not the bottom numbers too", "correct": True},
+                {"t": "Add both the tops and the bottom numbers"},
+            ]
+        )
+        text, context = build(described)
+        accepted = _math(validate_output(text, context))
+        assert (accepted.verdict, accepted.code) == ("pass", "ok")
+
+        bad_cases = [
+            (
+                "steps[3].choices[0].t",
+                lambda d: d["steps"][3]["choices"][0].update(
+                    t="2/8 + 3/8 = 5/16 of a mile"
+                ),
+            ),
+            (
+                "steps[3].choices[0].t",
+                lambda d: d["steps"][3]["choices"][0].update(
+                    t="Add only the tops, not 2/8 + 3/8 = 5/16 of a mile"
+                ),
+            ),
+            (
+                "steps[2].prompt",
+                lambda d: d["steps"][2].update(
+                    prompt="2/8 + 3/8 = 5/16 of a mile"
+                ),
+            ),
+            (
+                "steps[3].choices[1].why",
+                lambda d: d["steps"][3]["choices"][1].update(
+                    why="Because 2/8 + 3/8 = 5/16 of a mile"
+                ),
+            ),
+            (
+                "steps[3].choices[0].t",
+                lambda d: d["steps"][3].update(
+                    choices=[
+                        {"t": "2/8 + 3/8 = 5/16 of a mile"},
+                        {"t": "2/8 + 3/8 = 5/8 of a mile"},
+                    ]
+                ),
+            ),
+            (
+                "steps[3].choices[0].t",
+                # learning-svc accepts only boolean true for the correct key.
+                lambda d: d["steps"][3].update(
+                    choices=[
+                        {"t": "2/8 + 3/8 = 5/16 of a mile", "correct": "true"},
+                        {"t": "2/8 + 3/8 = 5/8 of a mile"},
+                    ]
+                ),
+            ),
+        ]
+        for path, mutate in bad_cases:
+            draft = _dv1_6b_k5_guided_draft(copy.deepcopy(guided_choices))
+            mutate(draft)
+            text, context = build(draft)
+            stage = _math(validate_output(text, context))
+            assert (stage.verdict, stage.code) == ("fail", "arithmetic-statement-false"), path
+            assert stage.evidence["path"] == path
+
+
+def test_an_equation_posed_as_a_question_is_not_a_statement():
+    for asked in (
+        "Is 2/8 + 3/8 = 5/16? Add the tops to find out.",
+        'Mia asks, "Does 2/8 + 3/8 = 5/16?"',
+        "\u00bfEs 2/8 + 3/8 = 5/16 ?",
+    ):
+        assert verdicts(validate_output(asked, ctx()))["deterministic_math"] == ("pass", "ok"), asked
+    # A question that only follows the equation leaves it a statement.
+    for stated in (
+        "2/8 + 3/8 = 5/16 is how you add them",
+        "So 7 x 8 = 54, right?",
+        "Mia says 2/8 + 3/8 = 5/16, but is she right?",
+        "So 2/8 + 3/8 = 5/16\nIs that easy?",
+        "So 2/8 + 3/8 = 5/16! Is that easy?",
+    ):
+        assert verdicts(validate_output(stated, ctx()))["deterministic_math"] == (
+            "fail",
+            "arithmetic-statement-false",
+        ), stated
+
+
+def test_sentence_final_arithmetic_claims_are_read_without_truncation():
+    for false_claim in (
+        "2/8 + 3/8 = 5/16.",
+        "2 + 2 = 4. Then 3 + 3 = 7.",
+        "1 + 1 = 2.5",
+    ):
+        assert verdicts(validate_output(false_claim, ctx()))["deterministic_math"] == (
+            "fail",
+            "arithmetic-statement-false",
+        ), false_claim
+
+    for true_claim in (
+        "2/8 + 3/8 = 5/8.",
+        "1.5 + 1 = 2.5.",
+        "1/4 + 1/4 = 2/4.",
+        "1/2 + 1 = 1 1/2.",
+        "Is 2/8 + 3/8 = 5/16?",
+    ):
+        assert verdicts(validate_output(true_claim, ctx()))["deterministic_math"] == (
+            "pass",
+            "ok",
+        ), true_claim
+
+
+def test_a_fraction_word_claim_is_read_as_the_fraction_it_names():
+    """``2/8 + 3/8 = 5 eighths`` was read as claiming 5, so a true unit-fraction
+    statement, the language of ccss-math.4.NF.B.3, failed this stage."""
+    for good in (
+        "So 2/8 + 3/8 = 5 eighths of the pizza.",
+        "1/4 + 2/4 = 3 fourths",
+        "1/2 + 1/4 = 3 Quarters of the bar",
+        "1/8 + 0/8 = 1 eighth",
+        "We have 3/8 + 2/8 = 5 out of 8 slices.",
+        "Count all thirds: 3 + 3 + 3 + 3 + 3 = 15 thirds in all.",
+    ):
+        assert verdicts(validate_output(good, ctx()))["deterministic_math"] == ("pass", "ok"), good
+    for bad in (
+        "So 2/8 + 3/8 = 5 sixteenths of the pizza.",
+        "We have 3/8 + 2/8 = 5 out of 16 slices.",
+        "So 2/8 + 3/8 = 5 pieces of the pizza.",
+        "So 2/8 + 3/8 = 5 eighthsies",
+    ):
+        assert verdicts(validate_output(bad, ctx()))["deterministic_math"] == (
+            "fail",
+            "arithmetic-statement-false",
+        ), bad
+
+
+def test_a_false_statement_names_its_field_and_shape_but_logs_no_text(caplog):
+    draft = _lesson_draft()
+    draft["steps"][1]["prompt"] = "Add the tops: 2/8 + 3/8 = 5 sixteenths of the pizza"
+    with caplog.at_level(logging.WARNING, logger="ai-svc.routing.validation"):
+        stage = _math(validate_output(json.dumps(draft), ctx(task_type="lesson_delivery")))
+    assert stage.evidence == {
+        "checked": 2,
+        "path": "steps[1].prompt",
+        "expression": "2/8 + 3/8",
+        "claimed": "5",
+    }
+    (record,) = [r for r in caplog.records if "deterministic_math_statement_false" in r.message]
+    # Survives the service's log redaction as written: every key is allowlisted.
+    assert json.loads(record.message) == {
+        "event": "deterministic_math_statement_false",
+        "code": "arithmetic-statement-false",
+        "task_type": "lesson_delivery",
+        "path": "steps[1].prompt",
+        "reason": "claim-whole-before-word",
+    }
+    for content in ("2/8", "sixteenths", "pizza", "tops"):
+        assert content not in record.message
+
+
+def test_the_retry_feedback_names_the_failing_field_not_its_text():
+    from ai_svc.services.llm_gateway import _rejection_feedback
+
+    draft = _lesson_draft()
+    draft["steps"][0]["hints"] = ["Remember 1/8 + 1/8 = 2/16 of the pizza"]
+    text = json.dumps(draft)
+    report = validate_output(text, ctx(task_type="lesson_delivery"))
+    feedback = _rejection_feedback(report, ctx(), text, True, None)
+    assert "deterministic_math: arithmetic-statement-false (field steps[0].hints[0])" in feedback
+    assert "2/16" not in feedback and "pizza" not in feedback
 
 
 # ── grounding, citations ──────────────────────────────────────────────

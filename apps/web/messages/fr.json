@@ -3673,8 +3673,10 @@
         "a11yTenFrame": "Cadre de dix : {filled} sur 10 remplis",
         "a11yTheme": "Monde {name}",
         "check": "Vérifier ma réponse",
-        "inkBox": "Écris ta réponse ici — {tutor} la lit",
-        "inkFallback": "Je n'ai pas bien lu ton écriture — tape aussi sur le pavé numérique, pour être sûr.",
+        "inkBox": "Fais ton brouillon ici — entre ta réponse sur le pavé numérique",
+        "inkFallback": "Utilise le pavé numérique pour entrer ta réponse.",
+        "mathExpressionLabel": "Réponse de mathématiques",
+        "mathExpressionHint": "Les fractions comme 3/4 sont acceptées",
         "ladderNudge": "Un coup de pouce",
         "ladderShowMe": "Montre-moi",
         "ladderStrategy": "Une stratégie",
@@ -5316,6 +5318,8 @@
         "keyboardPlaceholder": "Écris ton travail à rendre...",
         "submit": "Rendre le travail",
         "turnedIn": "Ton travail a été envoyé.",
+        "sendToChat": "Envoyer dans le chat",
+        "sentToChat": "Envoyé dans le chat.",
         "drawingFallback": "Dessin du brouillon"
       }
     },

@@ -179,7 +179,7 @@ for (const environment of ["staging", "production"] as const) {
 
     const rendered = render(environment);
     const env = effectiveEnv(rendered);
-    // Both shared environments run the time-boxed test bridge (production through 2026-12-16).
+    // Both shared environments run the time-boxed test bridge (production through 2026-12-27).
     const expectedMode = "llm_test_bridge";
     // What the tool read from the source files is the environment Helm gives the pod.
     assert.deepEqual(pin.servingEnv.source, servingEnv(env));

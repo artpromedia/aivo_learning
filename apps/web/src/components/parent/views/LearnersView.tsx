@@ -19,7 +19,7 @@ const AVATAR: Record<string, string> = {
   liam: "/assets/avatar-noah.png",
   maya: "/assets/avatar-maya.png",
 };
-const avatarFor = (l: Learner) => l.avatarUrl ?? AVATAR[l.id] ?? "/assets/cloud-coach.png";
+const avatarFor = (l: Learner) => l.avatarUrl ?? AVATAR[l.id] ?? "/assets/cloud-coach/icon.svg";
 
 export function LearnersView() {
   const t = useTranslations("parent.learners");

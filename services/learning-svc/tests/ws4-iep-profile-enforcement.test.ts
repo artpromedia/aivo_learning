@@ -656,7 +656,6 @@ test("WS4.6: expanded per-learner PII denylist redacts preferred names, nickname
       subject: "Mathematics",
       lookup: APPROVED_LOOKUP,
       accessPlan: BASE_ACCESS_PLAN,
-      functioningLevel: "STANDARD",
       activeAccommodations: ["read_aloud"],
       resolveInterestTheme: async () => "JJ and Mateo rockets",
       learnerNames: [denylist.legalName],

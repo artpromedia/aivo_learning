@@ -1477,6 +1477,9 @@ importers:
       '@aivo/learner-ui':
         specifier: workspace:*
         version: link:../learner-ui
+      '@aivo/scoring':
+        specifier: workspace:*
+        version: link:../scoring
     devDependencies:
       '@types/node':
         specifier: ^22.0.0

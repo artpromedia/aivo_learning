@@ -128,6 +128,7 @@ test(
       const login = await app.inject({
         method: "POST",
         url: "/api/auth/admin-login",
+        headers: { "x-internal-key": INTERNAL_KEY },
         payload: { email: user.email, password: PASSWORD },
       });
       assert.equal(login.statusCode, 200, login.body);
@@ -244,6 +245,7 @@ test(
       const login = await app.inject({
         method: "POST",
         url: "/api/auth/admin-login",
+        headers: { "x-internal-key": INTERNAL_KEY },
         payload: { email: platform.user.email, password: PASSWORD },
       });
       const { mfaToken } = login.json() as any;
@@ -407,6 +409,7 @@ test(
         const login = await app.inject({
           method: "POST",
           url: "/api/auth/admin-login",
+          headers: { "x-internal-key": INTERNAL_KEY },
           payload: { email: platform.user.email, password: PASSWORD },
         });
         const { mfaToken } = login.json() as any;

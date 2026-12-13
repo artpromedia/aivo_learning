@@ -69,7 +69,7 @@ Source of truth: `ci/components.json` (`hostRouting` = live, `hostRoutingGaps` =
 |---|---|---|
 | `app.aivolearning.com` | **web-learner** (apps/web — learner/parent/teacher/therapist/caregiver **surfaces**) | LIVE (app exists) |
 | `help.aivolearning.com` | **web-help-center** (apps/help-center) | LIVE (app exists) |
-| `admin.aivolearning.com` | **web-platform-admin** (apps/platform-admin) — Cloudflare Access + host allowlist + NetworkPolicy | LIVE (app exists) |
+| `admin.aivolearning.com` | **web-platform-admin** (apps/platform-admin): Cloudflare Access (dashboard-managed) + host allowlist + NetworkPolicy | LIVE (app exists) |
 | `api.aivolearning.com` | backend services (`/api/v1/*`) | LIVE (ingress) |
 | `ws.aivolearning.com` | realtime/websocket (messaging, notifications) | LIVE (ingress) |
 | `aivolearning.com`, `www` | web-marketing | **GHOST — no app in repo** |

@@ -3673,8 +3673,10 @@
         "a11yTenFrame": "إطار العشرة: امتلأ {filled} من 10",
         "a11yTheme": "عالم {name}",
         "check": "تحقّق من إجابتي",
-        "inkBox": "اكتب إجابتك هنا — {tutor} يقرؤها",
-        "inkFallback": "لم أستطع قراءة خطك جيدًا — اضغط لوحة الأرقام أيضًا لأتأكد.",
+        "inkBox": "حلّها هنا — أدخل إجابتك على لوحة الأرقام",
+        "inkFallback": "استخدم لوحة الأرقام لإدخال إجابتك.",
+        "mathExpressionLabel": "إجابة الرياضيات",
+        "mathExpressionHint": "الكسور مثل 3/4 مقبولة",
         "ladderNudge": "دفعة صغيرة",
         "ladderShowMe": "أرِني",
         "ladderStrategy": "استراتيجية",
@@ -5316,6 +5318,8 @@
         "keyboardPlaceholder": "اكتب عملك لتسليمه...",
         "submit": "تسليم العمل",
         "turnedIn": "تم إرسال عملك.",
+        "sendToChat": "إرسال إلى الدردشة",
+        "sentToChat": "تم الإرسال إلى الدردشة.",
         "drawingFallback": "رسم من المسودة"
       }
     },

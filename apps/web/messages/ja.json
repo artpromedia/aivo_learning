@@ -3673,8 +3673,10 @@
         "a11yTenFrame": "10のわく:10個中{filled}個うまった",
         "a11yTheme": "{name}のせかい",
         "check": "答えをチェック",
-        "inkBox": "ここに答えを書いてね — {tutor}が読むよ",
-        "inkFallback": "字がうまく読めなかったよ — 数字パッドもタップしてね。",
+        "inkBox": "ここで計算してみよう — 答えは数字パッドで入力してね",
+        "inkFallback": "数字パッドを使って答えを入力してね。",
+        "mathExpressionLabel": "算数の答え",
+        "mathExpressionHint": "3/4のような分数も入力できます",
         "ladderNudge": "ちょっとしたコツ",
         "ladderShowMe": "見せて",
         "ladderStrategy": "作戦",
@@ -5316,6 +5318,8 @@
         "keyboardPlaceholder": "提出する内容を入力してください...",
         "submit": "提出する",
         "turnedIn": "提出が送信されました。",
+        "sendToChat": "チャットに送る",
+        "sentToChat": "チャットに送りました。",
         "drawingFallback": "メモの図"
       }
     },

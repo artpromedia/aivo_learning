@@ -165,4 +165,62 @@ describe("real submit/recovery and adult confirmation", () => {
     const confirm = makeConfirmationOperation(binding, parseSurfaceReceipt(receipt, binding)!, "x", "c")!;
     expect(await sendSurfaceOperation(confirm)).toEqual({ status: "unknown" });
   });
+  it("accepts confirmed correct:null receipts for participation and unreadable outcomes with null receiptId", async () => {
+    const participation = {
+      ...receipt,
+      verdict: "confirmed" as const,
+      correct: null,
+      receiptId: null,
+      outcome: "participation" as const,
+      participation: "engaged" as const,
+    };
+    const unreadable = {
+      ...receipt,
+      verdict: "confirmed" as const,
+      correct: null,
+      receiptId: null,
+      outcome: "unreadable" as const,
+    };
+    const bareConfirmedNull = { ...receipt, verdict: "confirmed" as const, correct: null, receiptId: null };
+
+    const parsedParticipation = parseSurfaceReceipt(participation, binding);
+    expect(parsedParticipation).not.toBeNull();
+    expect(parsedParticipation?.outcome).toBe("participation");
+    expect(parsedParticipation?.participation).toBe("engaged");
+    expect(receiptEvidence(parsedParticipation!)).toBe("participation");
+
+    const parsedUnreadable = parseSurfaceReceipt(unreadable, binding);
+    expect(parsedUnreadable).not.toBeNull();
+    expect(parsedUnreadable?.outcome).toBe("unreadable");
+    expect(receiptEvidence(parsedUnreadable!)).toBe("ux_only");
+
+    expect(parseSurfaceReceipt(bareConfirmedNull, binding)).toBeNull();
+
+    const confirmedParticipation = {
+      ...participation,
+      operationId: "c",
+      originalReceiptId: "receipt-1",
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(participation)))
+      .mockResolvedValueOnce(new Response(JSON.stringify(confirmedParticipation)))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ contractVersion: "surface-operation.v1", operationId: "c", status: "confirmed", receipt: confirmedParticipation })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const submitOp = makeSurfaceOperation(binding, { answer: "engaged" }, "op-1")!;
+    expect(await sendSurfaceOperation(submitOp)).toMatchObject({
+      status: "receipt",
+      receipt: { correct: null, receiptId: null, outcome: "participation", participation: "engaged" },
+    });
+
+    const confirmOp = makeConfirmationOperation(binding, parseSurfaceReceipt(receipt, binding)!, "adult read", "c")!;
+    expect(await sendSurfaceOperation(confirmOp)).toMatchObject({
+      status: "receipt",
+      receipt: { originalReceiptId: "receipt-1", correct: null, receiptId: null, outcome: "participation" },
+    });
+    expect(await sendSurfaceOperation(confirmOp, true)).toMatchObject({
+      status: "receipt",
+      receipt: { originalReceiptId: "receipt-1", correct: null, receiptId: null, outcome: "participation" },
+    });
+  });
 });

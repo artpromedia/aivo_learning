@@ -574,7 +574,8 @@ seed_field observability OPSGENIE_DIRECT_API_KEY operator prod-only
 # --- platform-admin (CF-004) ------------------------------------------------------------
 ensure_doc platform-admin
 put_doc_metadata platform-admin "Platform/DevOps" "CF-004"
-# CF_ACCESS_AUD: terraform -chdir=infra/cloudflare output platform_admin_access_aud
+# CF_ACCESS_AUD: AUD tag of the dashboard-managed Cloudflare Access application for
+# admin.aivolearning.com (Zero Trust team "aivolearning"; not Terraform-managed).
 seed_field platform-admin CF_ACCESS_AUD operator prod-only
 seed_field platform-admin PLATFORM_SESSION_KEY hex32 required
 

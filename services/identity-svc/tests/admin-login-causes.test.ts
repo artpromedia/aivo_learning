@@ -144,7 +144,7 @@ async function login(app: any, email: string, password: string, requestId: strin
   return app.inject({
     method: "POST",
     url: "/api/auth/admin-login",
-    headers: { "x-request-id": requestId },
+    headers: { "x-request-id": requestId, "x-internal-key": "aivo-internal-dev-key" },
     payload: { email, password },
   });
 }

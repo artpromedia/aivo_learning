@@ -118,3 +118,61 @@ test("an E2E learner is removed with every row that references it; a real learne
     await app.close();
   }
 });
+
+// Runs 48925160766 / 48926746078: on staging every transient learner removal
+// failed with "42501 permission denied for table learner_intervener_assignments".
+// 0499 grants the runtime roles SELECT, INSERT and a column UPDATE on that table
+// and never DELETE (the rows are the record of who had access). The sweep issued
+// a DELETE on every referencing table, and Postgres checks the privilege even
+// when no row matches, so a learner with no assignment could not be removed.
+// Here the sweep runs as app_runtime inside the tenant context, as the route
+// does on a runtime-role connection.
+test("the sweep removes a learner on the runtime role when a referencing table it may not delete from holds no row for it", { skip: SKIP }, async (t) => {
+  const { app, db } = await bootstrap();
+  const { tenants, users, learners } = await import("@aivo/db");
+  const { eq, sql } = await import("drizzle-orm");
+  const { sweepDependents } = await import("../src/routes/test-helpers.js");
+  const [priv] = (await db.execute(
+    sql`select exists (select 1 from pg_roles where rolname = 'app_runtime') as has_role,
+               to_regclass('public.learner_intervener_assignments') is not null as has_table`,
+  )) as Array<{ has_role: boolean; has_table: boolean }>;
+  if (!priv.has_role || !priv.has_table) {
+    await app.close();
+    return t.skip("app_runtime or learner_intervener_assignments is not present in this database");
+  }
+  const [grant] = (await db.execute(
+    sql`select has_table_privilege('app_runtime', 'learner_intervener_assignments', 'DELETE') as deletes`,
+  )) as Array<{ deletes: boolean }>;
+  assert.equal(grant.deletes, false, "0499: the runtime role never deletes intervener assignments");
+
+  const stamp = Date.now();
+  const [tenant] = await db.insert(tenants).values({ name: `rm-rt-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+  try {
+    const [parent] = await db
+      .insert(users)
+      .values({ tenantId: tenant.id, name: "Remove Parent", role: "PARENT", email: `rm-rt-parent-${stamp}@test.local` } as any)
+      .returning();
+    const transient = await seedLearner(db, tenant.id, parent.id, "Ctl1a2 E2E");
+    const swept = await db.transaction(async (tx: any) => {
+      await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${tenant.id}'`));
+      await tx.execute(sql.raw("SET LOCAL ROLE app_runtime"));
+      const counts = await sweepDependents(tx, "public", "learners", "id", [transient.id]);
+      await tx.delete(learners).where(eq(learners.id, transient.id));
+      return counts;
+    });
+    assert.equal(swept.learner_intervener_assignments, undefined);
+    assert.deepEqual(
+      { sensory: swept.sensory_profiles, states: swept.brain_states, snapshots: swept.brain_state_snapshots },
+      { sensory: 1, states: 1, snapshots: 1 },
+    );
+    assert.equal((await db.select().from(learners).where(eq(learners.id, transient.id))).length, 0);
+  } finally {
+    await db.execute(sql`delete from brain_state_snapshots where learner_id in (select id from learners where tenant_id = ${tenant.id})`);
+    await db.execute(sql`delete from brain_states where tenant_id = ${tenant.id}`);
+    await db.execute(sql`delete from sensory_profiles where learner_id in (select id from learners where tenant_id = ${tenant.id})`);
+    await db.delete(learners).where(eq(learners.tenantId, tenant.id));
+    await db.delete(users).where(eq(users.tenantId, tenant.id));
+    await db.delete(tenants).where(eq(tenants.id, tenant.id));
+    await app.close();
+  }
+});

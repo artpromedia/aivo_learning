@@ -60,6 +60,18 @@ class TestFunctioningLevelAdaptations:
         assert "STANDARD" not in prompt or "Socratic" in prompt or "15-20" in prompt
 
 
+def test_legacy_functioning_level_label_is_not_rendered_in_prompts():
+    context = {"support_context": {"speech_optional": True}}
+    non_verbal_tutor = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, "NON_VERBAL")
+    non_verbal_lesson = build_content_generation_prompt(
+        "Math", "Comparing numbers", "4", "4", "NON_VERBAL", context
+    )
+
+    assert "functioning level" not in non_verbal_tutor.lower()
+    assert "functioning level" not in non_verbal_lesson[0].lower()
+    assert "functioning level" not in non_verbal_lesson[1].lower()
+
+
 @pytest.fixture
 def learner_support_parity():
     parity_path = (

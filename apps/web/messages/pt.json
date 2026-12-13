@@ -3673,8 +3673,10 @@
         "a11yTenFrame": "Quadro de dez: {filled} de 10 preenchidos",
         "a11yTheme": "Mundo {name}",
         "check": "Conferir minha resposta",
-        "inkBox": "Escreva sua resposta aqui — {tutor} lê",
-        "inkFallback": "Não consegui ler bem sua letra — toque também no teclado numérico, para eu ter certeza.",
+        "inkBox": "Faça seus cálculos aqui — digite sua resposta no teclado numérico",
+        "inkFallback": "Use o teclado numérico para digitar sua resposta.",
+        "mathExpressionLabel": "Resposta de matemática",
+        "mathExpressionHint": "Frações como 3/4 são aceitas",
         "ladderNudge": "Um empurrãozinho",
         "ladderShowMe": "Me mostre",
         "ladderStrategy": "Uma estratégia",
@@ -5316,6 +5318,8 @@
         "keyboardPlaceholder": "Digite sua resposta para entregar...",
         "submit": "Entregar trabalho",
         "turnedIn": "Seu trabalho foi enviado.",
+        "sendToChat": "Enviar para o chat",
+        "sentToChat": "Enviado para o chat.",
         "drawingFallback": "Desenho do rascunho"
       }
     },

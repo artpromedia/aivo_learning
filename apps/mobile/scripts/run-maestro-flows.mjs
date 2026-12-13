@@ -121,15 +121,18 @@ export const CONTAMINATION_SIGNATURES = [/normalize-auth-state/i];
  * Classify one finished attempt.
  *  - "passed"              exit 0 and a failure-free JUnit; a timed-out
  *                          teardown after that verdict is still a pass.
- *  - "product-failure"     a JUnit with failure/error nodes exists — the flow
- *    reached the app and an assertion said no. FINAL, never retried.
+ *  - "product-failure"     a JUnit with failure/error nodes exists, OR the
+ *                          attempt timed out after reaching the app and
+ *                          producing step hierarchies (stuck walk). FINAL,
+ *                          never retried.
  *  - "state-contamination" the failure fired inside the normalize-auth-state
  *    contract — residue from an earlier flow, not this flow's product verdict.
  *    FINAL like a product failure (never auto-retried: the leak must be fixed).
- *  - "infrastructure"      no verdict was produced (missing/empty JUnit,
- *    timeout kill before evidence, or an infra signature in the log).
+ *  - "infrastructure"      no verdict was produced and the flow did not get
+ *    stuck inside the app (missing/empty JUnit with no step hierarchies,
+ *    timeout kill before reaching the app, or an infra signature in the log).
  */
-export function classifyAttempt({ exitCode, junitText, logText, debugLogText }) {
+export function classifyAttempt({ exitCode, timedOut = false, junitText, logText, debugLogText, hasStepHierarchy = false }) {
   const hasVerdict = typeof junitText === "string" && /<testcase[\s>]/.test(junitText);
   const hasFailure = hasVerdict && /<(failure|error)[\s>/]/.test(junitText);
   if (hasFailure) {
@@ -152,27 +155,224 @@ export function classifyAttempt({ exitCode, junitText, logText, debugLogText }) 
   if (typeof logText === "string" && INFRA_SIGNATURES.some((re) => re.test(logText))) {
     return "infrastructure";
   }
-  return "infrastructure"; // no verdict of any kind → not a product signal
+  if (typeof debugLogText === "string" && LAUNCH_INFRA_SIGNATURES.some((re) => re.test(debugLogText))) {
+    return "infrastructure";
+  }
+  if (timedOut && hasStepHierarchy) {
+    // Timed out after reaching the app and emitting step hierarchies: the walk
+    // got stuck in the product (not a dead driver/emulator), so record it final
+    // and never burn another full timeout retrying it.
+    return "product-failure";
+  }
+  return "infrastructure"; // no verdict and no in-app hierarchy → infrastructure
 }
 
-export function readAttemptDebugLog(root, startedAtMs) {
-  if (!Number.isFinite(startedAtMs)) return "";
+const PIN_OR_SECRET_LINE = /(MAESTRO_LEARNER_PIN(?:_D[1-4])?\s*[:=]\s*|PASSWORD\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)/gi;
+
+/**
+ * Return a bounded, PIN-safe tail of a Maestro attempt's `maestro.log`.
+ * Strips `Inputting text` trace lines (which can carry single-digit PIN taps)
+ * and redacts PIN/password key-value pairs before anything lands in journal.jsonl.
+ */
+export function sanitizeMaestroLogTail(text, maxLines = 80, maxChars = 8192) {
+  if (typeof text !== "string" || text.trim().length === 0) return null;
+  const safeLines = text
+    .split(/\r?\n/)
+    .filter((line) => line.length > 0 && !/Inputting text/i.test(line))
+    .map((line) => line.replace(PIN_OR_SECRET_LINE, "$1[REDACTED]"));
+  if (safeLines.length === 0) return null;
+  const tail = safeLines.slice(-maxLines).join("\n");
+  return tail.length > maxChars ? tail.slice(-maxChars) : tail;
+}
+
+const ROOT_PRIORITY_PATTERNS = [
+  /^lesson-support-sheet$/,
+  /^lesson-root-/,
+  /^teaching-studio-/,
+  /^generated-studio-workspace-native$/,
+  /^learner-session-complete$/,
+  /^auth-(?:signed-(?:in|out)-root|pin-screen|legacy-screen|clerk-.*)$/,
+  /^shell-body-/,
+  /-root(?:$|-)/,
+];
+
+/**
+ * Extract the most diagnostic screen root identifier from a Maestro hierarchy JSON tree.
+ */
+export function extractLastRootFromHierarchy(node) {
+  if (!node || typeof node !== "object") return null;
+  const ids = [];
+  const visit = (n) => {
+    if (!n || typeof n !== "object") return;
+    const attrs = n.attributes && typeof n.attributes === "object" ? n.attributes : {};
+    const rawId = attrs["resource-id"] || attrs.accessibilityIdentifier || "";
+    if (typeof rawId === "string" && rawId && !rawId.startsWith("com.")) {
+      ids.push(rawId);
+    } else if (
+      typeof attrs.accessibilityText === "string" &&
+      /^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(attrs.accessibilityText)
+    ) {
+      ids.push(attrs.accessibilityText);
+    }
+    if (Array.isArray(n.children)) {
+      for (const child of n.children) visit(child);
+    }
+  };
+  visit(node);
+  if (ids.length === 0) return null;
+  for (const pattern of ROOT_PRIORITY_PATTERNS) {
+    const hit = ids.find((id) => pattern.test(id));
+    if (hit) return hit;
+  }
+  return ids[0];
+}
+
+/**
+ * Render a compact indented text + id digest from a Maestro hierarchy JSON tree.
+ */
+export function formatHierarchyDigest(node, maxLines = 60, maxChars = 4096) {
+  if (!node || typeof node !== "object") return null;
+  const lines = [];
+  const visit = (n, depth = 0) => {
+    if (!n || typeof n !== "object" || lines.length >= maxLines) return;
+    const attrs = n.attributes && typeof n.attributes === "object" ? n.attributes : {};
+    let label = attrs.text || attrs.accessibilityText || attrs.hintText || "";
+    const ident = attrs["resource-id"] || attrs.accessibilityIdentifier || "";
+    if (ident && !String(ident).startsWith("com.")) {
+      label = label ? `${label} #${ident}` : `#${ident}`;
+    }
+    if (label) {
+      lines.push(`${"  ".repeat(Math.min(depth, 10))}${String(label).replace(/\s+/g, " ").slice(0, 110)}`);
+    }
+    if (Array.isArray(n.children)) {
+      for (const child of n.children) visit(child, depth + 1);
+    }
+  };
+  visit(node, 0);
+  if (lines.length === 0) return null;
+  const joined = lines.join("\n");
+  return joined.length > maxChars ? joined.slice(0, maxChars) : joined;
+}
+
+function findHierarchyFiles(dir) {
+  const found = [];
+  const walk = (current) => {
+    let entries;
+    try {
+      entries = readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const full = join(current, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile() && /hierarchy/i.test(entry.name) && entry.name.endsWith(".json")) {
+        try {
+          found.push({ path: full, mtimeMs: statSync(full).mtimeMs });
+        } catch {
+          // ignore races
+        }
+      }
+    }
+  };
+  walk(dir);
+  found.sort((a, b) => b.mtimeMs - a.mtimeMs || b.path.localeCompare(a.path));
+  return found;
+}
+
+/**
+ * Inspect THIS attempt's Maestro debug directory under `root`: returns its path,
+ * raw & sanitized `maestro.log`, and the latest step hierarchy's root + digest.
+ */
+export function readAttemptDebugArtifacts(root, startedAtMs, { excludeDirs } = {}) {
+  const empty = {
+    debugDir: null,
+    debugLogText: "",
+    maestroLogTail: null,
+    hasStepHierarchy: false,
+    lastRoot: null,
+    hierarchyDigest: null,
+  };
+  if (!Number.isFinite(startedAtMs)) return empty;
   try {
     const newest = readdirSync(root, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => {
         const path = join(root, entry.name);
+        if (excludeDirs && excludeDirs.has(path)) return null;
         try {
           return { path, mtimeMs: statSync(path).mtimeMs };
         } catch {
           return null;
         }
       })
-      .filter((entry) => entry !== null && entry.mtimeMs >= startedAtMs)
-      .sort((a, b) => b.mtimeMs - a.mtimeMs)[0];
-    return newest ? readFileSync(join(newest.path, "maestro.log"), "utf8") : "";
+      .filter((entry) => entry !== null && entry.mtimeMs >= startedAtMs - 10)
+      .sort((a, b) => b.mtimeMs - a.mtimeMs || b.path.localeCompare(a.path))[0];
+    if (!newest) return empty;
+    const logFile = join(newest.path, "maestro.log");
+    const debugLogText = existsSync(logFile) ? readFileSync(logFile, "utf8") : "";
+    const maestroLogTail = sanitizeMaestroLogTail(debugLogText);
+    const hierarchyFiles = findHierarchyFiles(newest.path);
+    let hasStepHierarchy = false;
+    let lastRoot = null;
+    let hierarchyDigest = null;
+    for (const file of hierarchyFiles) {
+      try {
+        const parsed = JSON.parse(readFileSync(file.path, "utf8"));
+        if (parsed && typeof parsed === "object") {
+          hasStepHierarchy = true;
+          lastRoot = extractLastRootFromHierarchy(parsed) ?? "unknown";
+          hierarchyDigest = formatHierarchyDigest(parsed);
+          break;
+        }
+      } catch {
+        // try older hierarchy file if the newest was truncated by SIGKILL
+      }
+    }
+    return {
+      debugDir: newest.path,
+      debugLogText,
+      maestroLogTail,
+      hasStepHierarchy,
+      lastRoot,
+      hierarchyDigest,
+    };
   } catch {
-    return "";
+    return empty;
+  }
+}
+
+export function readAttemptDebugLog(root, startedAtMs) {
+  return readAttemptDebugArtifacts(root, startedAtMs).debugLogText;
+}
+
+/**
+ * Capture the Android crash ring buffer while the emulator/device is still up.
+ * Returns null gracefully when `adb` is unavailable (e.g. iOS lanes) or empty.
+ */
+export function captureAdbCrashLog(maxLines = 80, maxChars = 8192) {
+  try {
+    const devices = spawnSync("adb", ["devices"], {
+      encoding: "utf8",
+      timeout: 1500,
+    });
+    if (devices.error || devices.status !== 0 || typeof devices.stdout !== "string") return null;
+    if (!/\tdevice\b/.test(devices.stdout)) return null;
+    const res = spawnSync("adb", ["logcat", "-b", "crash", "-d"], {
+      encoding: "utf8",
+      timeout: 3000,
+    });
+    if (res.error || res.status !== 0 || typeof res.stdout !== "string") return null;
+    const lines = res.stdout
+      .split(/\r?\n/)
+      .map((l) => l.trimEnd())
+      .filter((l) => l.length > 0 && !/^-+\s*beginning of crash/i.test(l));
+    if (lines.length === 0) return null;
+    const tail = lines.slice(-maxLines).join("\n");
+    return tail.length > maxChars ? tail.slice(-maxChars) : tail;
+  } catch {
+    return null;
   }
 }
 
@@ -350,6 +550,8 @@ export async function runFlows(opts) {
      * at the gate (e2e-plan.mjs mainBudgetSeconds).
      */
     mainBudgetSeconds = null,
+    /** Collector for Android crash ring buffer captured immediately after a failed attempt. */
+    captureCrashLog = captureAdbCrashLog,
   } = opts;
   validateExclusiveFlows(flows, exclusiveFlows);
   if (exclusiveSegmentBudgetSeconds !== null && (!Number.isFinite(exclusiveSegmentBudgetSeconds) || exclusiveSegmentBudgetSeconds < 0)) {
@@ -361,6 +563,7 @@ export async function runFlows(opts) {
   const firstExclusive = exclusiveFlows.length > 0 ? flows.length - exclusiveFlows.length : -1;
   const childEnv = maestroEnv(env);
   let gateAttempted = false;
+  const claimedDebugDirs = new Set();
 
   mkdirSync(reportDir, { recursive: true });
   writeFileSync(journalPath, "");
@@ -480,9 +683,36 @@ export async function runFlows(opts) {
       });
       const junitText = existsSync(junitPath) ? readFileSync(junitPath, "utf8") : null;
       const logText = existsSync(logPath) ? readFileSync(logPath, "utf8") : "";
-      const debugLogText = readAttemptDebugLog(maestroDebugRoot, Date.parse(res.startedAt));
-      const classification = classifyAttempt({ ...res, junitText, logText, debugLogText });
-      journal({ kind: "attempt", flow, attempt, ...res, classification, junit: junitText ? junitPath : null });
+      const artifacts = readAttemptDebugArtifacts(maestroDebugRoot, Date.parse(res.startedAt), {
+        excludeDirs: claimedDebugDirs,
+      });
+      if (artifacts.debugDir) claimedDebugDirs.add(artifacts.debugDir);
+      const classification = classifyAttempt({
+        ...res,
+        junitText,
+        logText,
+        debugLogText: artifacts.debugLogText,
+        hasStepHierarchy: artifacts.hasStepHierarchy,
+      });
+      const failureEvidence =
+        classification === "passed"
+          ? {}
+          : {
+              debugDir: artifacts.debugDir,
+              lastRoot: artifacts.lastRoot,
+              hierarchyDigest: artifacts.hierarchyDigest,
+              maestroLogTail: artifacts.maestroLogTail,
+              adbCrashLog: typeof captureCrashLog === "function" ? captureCrashLog() : null,
+            };
+      journal({
+        kind: "attempt",
+        flow,
+        attempt,
+        ...res,
+        classification,
+        junit: junitText ? junitPath : null,
+        ...failureEvidence,
+      });
 
       if (classification === "passed") {
         if (res.timedOut) {
@@ -494,15 +724,25 @@ export async function runFlows(opts) {
         break;
       }
       if (classification === "product-failure" || classification === "state-contamination") {
-        // An assertion verdict exists — final, NEVER retried. A
-        // state-contamination verdict is equally final: retrying would only
+        // An assertion verdict or in-app stuck timeout exists — final, NEVER retried.
+        // A state-contamination verdict is equally final: retrying would only
         // re-trip on the same residue and hide the flow that leaked it.
+        const junitMessage = extractFailureMessage(junitText);
+        const failureMessage =
+          junitMessage ??
+          (res.timedOut && artifacts.hasStepHierarchy
+            ? `product-failure: stuck at ${artifacts.lastRoot ?? "unknown"}`
+            : classification);
+        log(
+          `::error title=Product failure on ${flow}::${failureMessage}${artifacts.debugDir ? ` (debugDir=${artifacts.debugDir})` : ""}`,
+        );
         final = {
           flow,
           status: "failed",
           classification,
           attempts: attempt,
-          failureMessage: extractFailureMessage(junitText),
+          failureMessage,
+          ...failureEvidence,
           ...res,
         };
         break;
@@ -515,6 +755,7 @@ export async function runFlows(opts) {
           classification,
           attempts: attempt,
           failureMessage: `infrastructure failure persisted across ${attempt} attempts (exit ${res.exitCode}${res.timedOut ? ", timed out" : ""})`,
+          ...failureEvidence,
           ...res,
         };
       } else {

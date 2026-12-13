@@ -1099,6 +1099,11 @@ export const HARNESS_ROUTES: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/health" },
     // scripts/e2e/verify-lesson-completion-ledger.mjs
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/completion-receipt" },
+    // scripts/e2e/lesson-servability.mjs: the served-lesson probe archives the
+    // session it prepared, so the stored lesson it took is not held open for
+    // the flows that follow (Mobile E2E run 1633 left one open). learning-svc
+    // requires write access to the session's learner.
+    { method: "POST", pattern: "/api/learning/lesson-shell/:param/abandon" },
   ],
   // e2e/tests/staging/parent-write-journeys.spec.ts (baseline prerequisite self-heal)
   assessment: [{ method: "POST", pattern: "/api/assessments/parent" }],

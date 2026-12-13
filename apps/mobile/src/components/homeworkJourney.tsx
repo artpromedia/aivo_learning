@@ -604,6 +604,7 @@ export function HomeworkScratchpadSheet({
   questionNumber = 1,
   contextText,
   acceptsStrokes = false,
+  submitsAnswer = true,
   onTurnIn,
   onActivity,
   onClose,
@@ -615,6 +616,7 @@ export function HomeworkScratchpadSheet({
   questionNumber?: number;
   contextText?: string | null;
   acceptsStrokes?: boolean;
+  submitsAnswer?: boolean;
   onTurnIn?: (payload: MobileScratchpadTurnInPayload) => void;
   onActivity?: () => void;
   onClose: () => void;
@@ -622,6 +624,8 @@ export function HomeworkScratchpadSheet({
 }) {
   const { t, msg } = useHomeworkMsg("homeworkHelper.scratch");
   const tLesson = useTranslations("learner.lesson");
+  const submitLabel = submitsAnswer ? tLesson("scratchpadTurnIn.submit") : tLesson("scratchpadTurnIn.sendToChat");
+  const submittedLabel = submitsAnswer ? tLesson("scratchpadTurnIn.turnedIn") : tLesson("scratchpadTurnIn.sentToChat");
   const [strokes, setStrokes] = React.useState<Stroke[]>([]);
   const [live, setLive] = React.useState<string | null>(null);
   const [size, setSize] = React.useState({ w: 1, h: 1 });
@@ -863,7 +867,7 @@ export function HomeworkScratchpadSheet({
 
           {submittedNotice ? (
             <Text style={s.scratchNote} testID="scratchpad-turn-in-status" accessibilityLiveRegion="polite">
-              {tLesson("scratchpadTurnIn.turnedIn")}
+              {submittedLabel}
             </Text>
           ) : null}
 
@@ -872,7 +876,7 @@ export function HomeworkScratchpadSheet({
             {onTurnIn ? (
               <ScanTarget
                 onActivate={() => submitTurnIn(true)}
-                label={tLesson("scratchpadTurnIn.submit")}
+                label={submitLabel}
                 enabled={canTurnIn}
               >
                 <Pressable
@@ -885,7 +889,7 @@ export function HomeworkScratchpadSheet({
                     { minHeight: Math.max(48, hitTarget), opacity: canTurnIn ? 1 : 0.5 },
                   ]}
                 >
-                  <Text style={s.scratchDoneText}>{tLesson("scratchpadTurnIn.submit")}</Text>
+                  <Text style={s.scratchDoneText}>{submitLabel}</Text>
                 </Pressable>
               </ScanTarget>
             ) : null}

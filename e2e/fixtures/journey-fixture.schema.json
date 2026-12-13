@@ -235,6 +235,7 @@
               "notification.destination_rows",
               "session.completed_alpha",
               "lesson.servable",
+              "lesson.pinned_alpha",
               "focus.entitlement",
               "learner.alpha.entry_check",
               "resource.article",

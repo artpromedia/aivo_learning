@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import ast
 import json
+import logging
 import operator
 import re
 from collections.abc import Callable
@@ -50,7 +51,14 @@ from .taxonomy import (
     VALIDATION_STAGES,
 )
 
-PIPELINE_VERSION = "aivo-validation/1.1.0"
+logger = logging.getLogger("ai-svc.routing.validation")
+
+#: 1.3.0 (2026-12-13): sentence-final claims are read (stricter).
+#: 1.2.0 (2026-12-13): the deterministic_math stage reads what the output
+#: presents as true (a keyed choice's distractor labels and an equation asked
+#: as a question are not statements), and reads "5 eighths" / "5 out of 8" claims
+#: as fractions as well as counts.
+PIPELINE_VERSION = "aivo-validation/1.3.0"
 LOW_CONFIDENCE_BELOW = 0.8
 MAX_PROSE_CHARS = 20_000
 
@@ -134,18 +142,60 @@ _ARITH_OPERATOR = r"[-+*/x\u00d7\u00f7]"
 #: A stated equation ``<expression> = <claim>``: at least one operator on the
 #: left; the claim is a number, a fraction or an expression (``1/2 = 2/4``,
 #: ``2 x 6 = 3 x 4``). Both sides are evaluated and compared exactly. The claim
-#: is never cut short: it may not be followed by a word character, a decimal
-#: point, another operator and number, or a fraction (a mixed number), so a
-#: backtracked match never reads ``2/4`` as ``2`` or ``1 1/2`` as ``1``. A
-#: whole number before the left side (``1 1/2 = 3/2``) marks a mixed number,
-#: which this grammar does not read, so it is not checked.
+#: is never cut short: it may not be followed by a word character or a decimal
+#: point followed by a digit. A sentence-ending full stop is read; a decimal
+#: point is not. It may also not be followed by another operator and number, or
+#: a fraction (a mixed number), so a backtracked match never reads ``2/4`` as
+#: ``2`` or ``1 1/2`` as ``1``. A whole number before the left side
+#: (``1 1/2 = 3/2``) marks a mixed number, which this grammar does not read, so
+#: it is not checked.
 _ARITH_STATEMENT_RE = re.compile(
     rf"(?<![\w.])(?<!\d\s)({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})+)"
     rf"\s*=\s*"
     rf"({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})*)"
-    rf"(?![\w.])(?!\s*{_ARITH_OPERATOR}\s*-?\d)(?!\s+\d+\s*/\s*\d)"
+    rf"(?!\w)(?!\.\d)(?!\s*{_ARITH_OPERATOR}\s*-?\d)(?!\s+\d+\s*/\s*\d)"
 )
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+#: A whole-number claim followed by a fraction word or "out of" names unit
+#: fractions: ``2/8 + 3/8 = 5 eighths`` and ``... = 5 out of 8`` claim 5/8.
+#: The count reading stays too (``3 + 2 = 5 eighths`` counts eighths), so a
+#: claim is only ever read as the statement a learner reads, never looser.
+_UNIT_FRACTION_DENOMINATORS: dict[str, int] = {
+    "half": 2,
+    "halves": 2,
+    "third": 3,
+    "thirds": 3,
+    "fourth": 4,
+    "fourths": 4,
+    "quarter": 4,
+    "quarters": 4,
+    "fifth": 5,
+    "fifths": 5,
+    "sixth": 6,
+    "sixths": 6,
+    "seventh": 7,
+    "sevenths": 7,
+    "eighth": 8,
+    "eighths": 8,
+    "ninth": 9,
+    "ninths": 9,
+    "tenth": 10,
+    "tenths": 10,
+    "eleventh": 11,
+    "elevenths": 11,
+    "twelfth": 12,
+    "twelfths": 12,
+    "hundredth": 100,
+    "hundredths": 100,
+}
+_CLAIM_UNIT_RE = re.compile(
+    r"\s+(?:out\s+of\s+(\d+)(?!\w|\.\d)|("
+    + "|".join(sorted(_UNIT_FRACTION_DENOMINATORS, key=len, reverse=True))
+    + r")(?!\w))",
+    re.IGNORECASE,
+)
+#: A question mark straight after the claim (past a closing quote or bracket).
+_ASKED_RE = re.compile(r"[\s\"'\u201d\u2019)\]]*\?")
 
 _BIN_OPS: dict[type[ast.operator], Callable[[Fraction, Fraction], Fraction]] = {
     ast.Add: operator.add,
@@ -435,7 +485,118 @@ def _stage_curriculum_grounding(text: str, parsed: Any, ctx: ValidationContext) 
     return StageVerdict("curriculum_grounding", "pass", "ok", {"cited": len(cited)})
 
 
-def _stage_deterministic_math(text: str, ctx: ValidationContext) -> StageVerdict:
+def _path_key(key: Any) -> str:
+    # Field paths go to logs and retry feedback: schema-shaped names only.
+    return re.sub(r"[^A-Za-z0-9_]", "_", str(key))[:40] or "_"
+
+
+def _keyed_choices(value: Any) -> bool:
+    return isinstance(value, list) and any(
+        isinstance(choice, dict) and choice.get("correct") is True for choice in value
+    )
+
+
+def _walk_asserted(node: Any, path: str, out: list[tuple[str, str]]) -> None:
+    if isinstance(node, str):
+        out.append((path[:160] or "text", node))
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            child = f"{path}.{_path_key(key)}" if path else _path_key(key)
+            if key != "choices" or not _keyed_choices(value):
+                _walk_asserted(value, child, out)
+                continue
+            for index, choice in enumerate(value):
+                item = f"{child}[{index}]"
+                if isinstance(choice, dict) and choice.get("correct") is not True:
+                    # A distractor: its label is offered as a wrong answer.
+                    for k, v in choice.items():
+                        if k != "t":
+                            _walk_asserted(v, f"{item}.{_path_key(k)}", out)
+                else:
+                    _walk_asserted(choice, item, out)
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            _walk_asserted(value, f"{path}[{index}]", out)
+
+
+def _json_document(text: str) -> Any:
+    raw = text.strip()
+    if raw.startswith("```"):
+        raw = raw.split("\n", 1)[1] if "\n" in raw else raw[3:]
+        if raw.endswith("```"):
+            raw = raw[:-3]
+    if not raw.startswith(("{", "[")):
+        return None
+    try:
+        return json.loads(raw)
+    except (json.JSONDecodeError, RecursionError):
+        return None
+
+
+def _asserted_segments(text: str, parsed: Any) -> list[tuple[str, str]]:
+    """``(field path, text)`` for every string the output presents as true.
+
+    In a keyed choice list (one choice carries ``"correct": true``), a choice
+    that is not marked correct is a distractor: the lesson offers its label
+    ``t`` as a wrong answer, so that label is not a statement of the lesson.
+    Every other string is read, the correct choice's label, every other field
+    of a distractor and choice lists with no key (predictions, reflections)
+    included. Output the pipeline holds as plain text (no reply contract, as
+    on the hosted fallback) is read as JSON when it is a JSON document.
+    """
+    node = parsed.model_dump() if hasattr(parsed, "model_dump") else parsed
+    if isinstance(node, str) or node is None:
+        node = _json_document(text)
+    if not isinstance(node, (dict, list)):
+        return [("text", text)]
+    out: list[tuple[str, str]] = []
+    _walk_asserted(node, "", out)
+    return out
+
+
+def _posed_as_question(segment: str, end: int) -> bool:
+    """True when the equation itself is the question ("Is 2/8 + 3/8 = 5/16?"):
+    the output asks it, it does not state it. A question that only follows
+    the equation ("So 7 x 8 = 54, right?") leaves it a statement."""
+    return _ASKED_RE.match(segment, end) is not None
+
+
+def _claim_readings(claimed: str, segment: str, end: int) -> tuple[Fraction, ...]:
+    value = evaluate_arithmetic(claimed)
+    unit = _CLAIM_UNIT_RE.match(segment, end) if claimed.isdigit() else None
+    if unit is None:
+        return (value,)
+    denominator = (
+        int(unit.group(1)) if unit.group(1) else _UNIT_FRACTION_DENOMINATORS[unit.group(2).lower()]
+    )
+    if not denominator:
+        return (value,)
+    return (value, Fraction(int(claimed), denominator))
+
+
+def _claim_shape(claimed: str, segment: str, end: int) -> str:
+    """What a false claim looked like, without its numbers, as a closed code
+    (``claim-whole-before-word``): with the field path, enough to tell a
+    distractor, a unit word or a misread format apart in a log line."""
+    if re.fullmatch(r"\d+", claimed):
+        kind = "whole"
+    elif re.fullmatch(r"-?\d+(?:\.\d+)?", claimed):
+        kind = "number"
+    elif re.fullmatch(r"\d+\s*/\s*\d+", claimed):
+        kind = "fraction"
+    else:
+        kind = "expression"
+    rest = segment[end:].lstrip()
+    if not rest:
+        after = "end"
+    elif rest[0].isalpha():
+        after = "word"
+    else:
+        after = "symbol"
+    return f"claim-{kind}-before-{after}"
+
+
+def _stage_deterministic_math(text: str, parsed: Any, ctx: ValidationContext) -> StageVerdict:
     checked = 0
     for check in ctx.math_checks:
         expression = str(check.get("expression") or "")
@@ -451,19 +612,44 @@ def _stage_deterministic_math(text: str, ctx: ValidationContext) -> StageVerdict
             return StageVerdict(
                 "deterministic_math", "fail", "check-mismatch", {"checked": checked}
             )
-    for match in _ARITH_STATEMENT_RE.finditer(text):
-        expression, claimed = match.group(1), match.group(2)
-        try:
-            actual = evaluate_arithmetic(expression)
-            # The claim is read whole (``2/4``, ``3 x 4``), never its first number.
-            expected = evaluate_arithmetic(claimed)
-        except UnsafeExpression:
-            continue
-        checked += 1
-        if actual != expected:
-            return StageVerdict(
-                "deterministic_math", "fail", "arithmetic-statement-false", {"checked": checked}
-            )
+    for path, segment in _asserted_segments(text, parsed):
+        for match in _ARITH_STATEMENT_RE.finditer(segment):
+            if _posed_as_question(segment, match.end()):
+                continue
+            expression, claimed = match.group(1), match.group(2)
+            try:
+                actual = evaluate_arithmetic(expression)
+                # The claim is read whole (``2/4``, ``3 x 4``), never its first number.
+                readings = _claim_readings(claimed, segment, match.end())
+            except UnsafeExpression:
+                continue
+            checked += 1
+            if actual not in readings:
+                # Content-free, and every key is on the log redaction allowlist:
+                # the field path and the claim's shape, never the text or its
+                # numbers.
+                logger.warning(
+                    json.dumps(
+                        {
+                            "event": "deterministic_math_statement_false",
+                            "code": "arithmetic-statement-false",
+                            "task_type": ctx.task_type,
+                            "path": path,
+                            "reason": _claim_shape(claimed, segment, match.end()),
+                        }
+                    )
+                )
+                return StageVerdict(
+                    "deterministic_math",
+                    "fail",
+                    "arithmetic-statement-false",
+                    {
+                        "checked": checked,
+                        "path": path,
+                        "expression": expression,
+                        "claimed": claimed,
+                    },
+                )
     return StageVerdict("deterministic_math", "pass", "ok", {"checked": checked})
 
 
@@ -713,7 +899,7 @@ def validate_output(text: str, ctx: ValidationContext) -> ValidationReport:
         if stage == "curriculum_grounding":
             stages.append(_stage_curriculum_grounding(visible, parsed, ctx))
         elif stage == "deterministic_math":
-            stages.append(_stage_deterministic_math(visible, ctx))
+            stages.append(_stage_deterministic_math(text, parsed, ctx))
         elif stage == "citations":
             stages.append(_stage_citations(visible, parsed, ctx))
         elif stage == "reading_level":

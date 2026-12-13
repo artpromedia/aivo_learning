@@ -1476,7 +1476,12 @@ def _rejection_feedback(
             if errors:
                 reasons.append("reply contract: " + "; ".join(str(e) for e in errors))
                 continue
-        reasons.append(f"{stage.stage}: {stage.code}")
+        reason = f"{stage.stage}: {stage.code}"
+        path = stage.evidence.get("path") if isinstance(stage.evidence, dict) else None
+        if stage.stage == "deterministic_math" and isinstance(path, str):
+            # The field, never its text: the path holds schema names only.
+            reason += f" (field {path})"
+        reasons.append(reason)
     if not schema_ok:
         reasons.append("reply was not valid JSON for the requested format")
     if finish_reason in {"length", "max_tokens"}:

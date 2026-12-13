@@ -118,9 +118,9 @@ Nobody can promise a green run, because the suite tests a live staging system. W
 | 0 | Release before 2026-12-16; unblock staging preflight; open the integration branch; collect decisions | Read | Read | Read |
 | 1 | Integrate; workflow logging and concurrency; abandon route; ship; exact-release run; Gate A preview | Token reconciliation and samples of every surface (no product code) | Evaluator fixes, false-positive suite, level out of prompt and key, answer equivalence, curriculum resolver, pinned lesson | Drivers for every task kind, runner classification, honest ink copy, ink mapping, pad size and labels |
 | Gate A | Owner approves Codex's samples | | | |
-| 2 | Known-failure ledger, code owners, flag-change check, staging deploy, branch clean-up proposal; Gate B | One token source, core components, carried audit fixes | Skill refs to IEP, accommodation events, presentation by level, carried support fields, crisis resources, evaluation harness, Gate B proposals for V2 and D10 | Work mode and confirm, math keypad, first-then and timer, mobile pacing, pen and palm, adaptations, input tests |
+| 2 | Known-failure ledger, code owners, flag-change check, staging deploy, branch clean-up proposal; Gate B | One token source, core components, carried audit fixes | Skill refs to IEP, accommodation events, presentation by level, carried support fields, crisis resources, evaluation harness, Gate B proposals for V2 and D12 | Work mode and confirm, math keypad, first-then and timer, mobile pacing, pen and palm, adaptations, input tests |
 | Gate B | Owner approves V2 backend extensions | | | |
-| 3 | V2 and D10 on staging, Nova pilot proof, V2 flows, certificate rerun | Web learner V2 with subjects and help actions, adult web, marketing, admin consoles, print view | Eligibility, pilot templates, selection cap, speech consent, subject-first projections, letter-formation check, printable sheets | Mobile four destinations, Studio with the guide, handwriting practice, flows |
+| 3 | V2 and D12 on staging, Nova pilot proof, V2 flows, certificate rerun | Web learner V2 with subjects and help actions, adult web, marketing, admin consoles, print view | Eligibility, pilot templates, selection cap, speech consent, subject-first projections, letter-formation check, printable sheets | Mobile four destinations, Studio with the guide, handwriting practice, flows |
 | 4 | Production cohort, Studio in production EAS, store release, certificate | | | |
 
 ## 8. Prompts to hand each agent
@@ -158,15 +158,15 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D11 |
+| `DECISIONS.md` | Owner decisions D0 to D13 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
-| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, and the D11 alignment check |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, and the D13 alignment check |
 
-## 10. Product direction decided on 2026-12-13 (D10)
+## 10. Product direction decided on 2026-12-13 (D12)
 
 The owner asked whether 14 tutors add value to the learner. They do not, as presented: the 14 tutors are the 14 subjects with a character on each, learner paths are keyed by tutor, the tutor chats inside lessons, and the learner navigation has 10 items. The structure the owner described already exists underneath, in the skill map (4,691 skills; for example 19 math topic areas, 10 science branches, 16 reading areas, the five social-emotional competencies, and 26 handwriting skills from pre-K to grade 5).
 
-Decided (details in `DECISIONS.md` D10):
+Decided (details in `DECISIONS.md` D12):
 
 - Direct learning by subject, topic area and skill; no tutor characters outside homework help.
 - One guide in every lesson, with fixed help actions (Read it to me, Show me again, Hint, Break, Get my adult) instead of chat. The guide is the existing Cloud Coach mascot, the one character in lessons and homework help; it needs a pose set, a backdrop on light pages, a teen treatment and confirmed rights to the art.
@@ -178,7 +178,9 @@ Decided (details in `DECISIONS.md` D10):
 
 Where it lands: Codex samples it at Gate A (CX1-2 items 1, 2 and 13 to 16), Devin proposes the server side at Gate B (DV2-8) and builds it in Wave 3 (DV3-6), Antigravity builds the mobile side and handwriting practice (AG3-1, AG3-5, AG3-6), and the lead integrates it and updates the public claims.
 
-## 11. Every functioning level, every grade, any generated lesson (D11)
+## 11. Every functioning level, every grade, any generated lesson (D13)
+
+Sections 10 and 11 were written on the lead's authoring branch, where these two directions were numbered D10 and D11. On the integration branch D10 is the Cloud Coach character and D11 is the adaptive exploratory learner experience (`DECISIONS.md`, `lead-status.md`), so they are D12 and D13 here.
 
 The owner directed on 2026-12-13 that the design work for learners at every functioning level and in every grade, and adapt to whatever lesson the Aivo models generate. The platform already has the right parts for this: the server describes a learner's needs as a presentation (choice load, reading load, response modes, pacing, stimulation, CVI and more, plus access settings such as minimum target size), generated lessons come from a closed set of 11 templates drawn on 8 carriers, and the tokens define four grade registers. Three things stop it holding today:
 
@@ -186,4 +188,4 @@ The owner directed on 2026-12-13 that the design work for learners at every func
 - The apps are not told the presentation. They receive on-off switches, so web and mobile never read the choice-load number or the reading-load level, and the minimum target size reaches one web file and no mobile file (Devin DV2-9 projects it; Antigravity AG2-8 applies it).
 - The design has no matrix for it. V2 never designed the pre-symbolic or non-verbal states, the choice and reading loads, or pre-K (Codex CX1-4 designs every carrier against the presentation dimensions and the four registers, with stress cases from generated content).
 
-The lead adds a render matrix to CI (L2-6) so it stays true. The full check, with nine gaps and the evidence for each, is in `evidence/d11-alignment.md`.
+The lead adds a render matrix to CI (L2-6) so it stays true. The full check, with nine gaps and the evidence for each, is in `evidence/d13-alignment.md`.

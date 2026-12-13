@@ -3673,8 +3673,10 @@
         "a11yTenFrame": "十格阵:已填 {filled}/10",
         "a11yTheme": "{name}世界",
         "check": "检查我的答案",
-        "inkBox": "把答案写在这里 — {tutor}会读",
-        "inkFallback": "我没看清你写的字 — 也点一下数字键盘,让我确认。",
+        "inkBox": "在这里演算 — 请在数字键盘上输入答案",
+        "inkFallback": "请使用数字键盘输入你的答案。",
+        "mathExpressionLabel": "数学答案",
+        "mathExpressionHint": "可以输入像 3/4 这样的分数",
         "ladderNudge": "小提示",
         "ladderShowMe": "示范给我看",
         "ladderStrategy": "一个方法",
@@ -5316,6 +5318,8 @@
         "keyboardPlaceholder": "输入要提交的内容……",
         "submit": "提交作答",
         "turnedIn": "你的作答已发送。",
+        "sendToChat": "发送到聊天",
+        "sentToChat": "已发送到聊天。",
         "drawingFallback": "草稿本绘图"
       }
     },

@@ -22,7 +22,7 @@
  * model and compares walks under the same rules. Only a device proves the
  * screen model.
  */
-export type Selector = { id?: string; text?: string; enabled?: boolean; selected?: boolean; below?: Selector; above?: Selector };
+export type Selector = { id?: string; text?: string; enabled?: boolean; selected?: boolean; index?: number; below?: Selector; above?: Selector };
 export type Element = { id?: string; text?: string; enabled?: boolean; selected?: boolean; y?: number };
 
 export interface Screen {
@@ -30,8 +30,12 @@ export interface Screen {
   elements(now: number): Element[];
   tap(element: Element, now: number): void;
   /** One scroll gesture of the lesson column. */
-  scroll(direction: "UP" | "DOWN", now: number): void;
+  scroll(direction: "UP" | "DOWN", now: number, opts?: { center?: boolean; selector?: Selector }): void;
   swipe(now: number, direction?: "UP" | "DOWN"): void;
+  swipeOn?(element: Element, direction: string, now: number): void;
+  inputText?(text: string, now: number): void;
+  eraseText?(count: number, now: number): void;
+  hideKeyboard?(now: number): void;
 }
 
 export interface SimOptions {
@@ -110,6 +114,7 @@ export class MaestroSim {
       ...(s.text !== undefined ? { text: this.text(s.text) } : {}),
       ...(s.enabled !== undefined ? { enabled: Boolean(s.enabled) } : {}),
       ...(s.selected !== undefined ? { selected: Boolean(s.selected) } : {}),
+      ...(s.index !== undefined ? { index: Number(s.index) } : {}),
       ...(s.below !== undefined ? { below: this.selector(s.below) } : {}),
       ...(s.above !== undefined ? { above: this.selector(s.above) } : {}),
     };
@@ -126,13 +131,14 @@ export class MaestroSim {
     if (selector.below && !belowAnchor) return null;
     const aboveAnchor = selector.above ? all.find((e) => this.matches(e, selector.above!, full)) : null;
     if (selector.above && !aboveAnchor) return null;
+    // `index` picks the n-th match in tree order, as Maestro's does.
     return (
-      all.find(
+      all.filter(
         (e) =>
           this.matches(e, selector, full) &&
           (!belowAnchor || (e.y ?? 0) > (belowAnchor.y ?? 0)) &&
           (!aboveAnchor || (e.y ?? 0) < (aboveAnchor.y ?? 0)),
-      ) ?? null
+      )[selector.index ?? 0] ?? null
     );
   }
   private matches(e: Element, s: Selector, full: (p: string, v: string | undefined) => boolean): boolean {
@@ -201,7 +207,15 @@ export class MaestroSim {
   // ── commands ───────────────────────────────────────────────────────────────
   /** Returns whether the command mutated the device (Maestro's `mutating`). */
   run(raw: unknown): boolean {
-    if (typeof raw === "string") throw new Error(`simulator does not model command ${raw}`);
+    if (typeof raw === "string") {
+      if (raw === "hideKeyboard") {
+        this.now += 150;
+        this.opts.screen.hideKeyboard?.(this.now);
+        this.trail.push("hideKeyboard");
+        return true;
+      }
+      throw new Error(`simulator does not model command ${raw}`);
+    }
     const [name, body] = Object.entries(raw as Record<string, unknown>)[0]!;
     const b = (body ?? {}) as Record<string, unknown>;
     switch (name) {
@@ -223,13 +237,38 @@ export class MaestroSim {
         this.opts.screen.tap(element, this.now);
         return true;
       }
+      case "inputText": {
+        const value = this.text(body);
+        this.now += 250;
+        this.opts.screen.inputText?.(value, this.now);
+        this.trail.push(`inputText ${value.length}ch`);
+        return true;
+      }
+      case "eraseText": {
+        const count = Number(body ?? 1);
+        this.now += 100;
+        this.opts.screen.eraseText?.(count, this.now);
+        this.trail.push(`eraseText ${count}`);
+        return true;
+      }
+      case "hideKeyboard": {
+        this.now += 150;
+        this.opts.screen.hideKeyboard?.(this.now);
+        this.trail.push("hideKeyboard");
+        return true;
+      }
       case "scrollUntilVisible": {
         const selector = this.selector(b.element);
         const optional = b.optional === true;
+        const center = b.centerElement === true;
         const deadline = this.now + Number(b.timeout ?? 20_000);
         for (;;) {
           this.now += this.readMs;
-          if (this.matchNow(selector)) {
+          const found = this.matchNow(selector);
+          if (found) {
+            if (center) {
+              this.opts.screen.scroll(String(b.direction ?? "DOWN") as "UP" | "DOWN", this.now, { center: true, selector });
+            }
             this.trail.push(`scrolled to ${selector.id ?? selector.text}`);
             return true;
           }
@@ -239,12 +278,24 @@ export class MaestroSim {
           }
           // A scroll that never finds its element throws before Maestro marks
           // the command mutating, so the gestures do not restart the window.
-          this.opts.screen.scroll(String(b.direction ?? "DOWN") as "UP" | "DOWN", this.now);
+          this.opts.screen.scroll(String(b.direction ?? "DOWN") as "UP" | "DOWN", this.now, { center, selector });
           this.now += 1000;
         }
       }
       case "swipe": {
         this.now += Number(b.duration ?? 400) + 300;
+        if (b.from !== undefined) {
+          const selector = this.selector(b.from);
+          const optional = b.optional === true;
+          const element = this.find(selector, this.adjusted(optional ? OPTIONAL_LOOKUP_MS : LOOKUP_MS));
+          if (!element) {
+            if (optional) return false;
+            throw new FlowFailed(`Element not found for swipe: ${JSON.stringify(selector)}`);
+          }
+          this.opts.screen.swipeOn?.(element, String(b.direction ?? "RIGHT"), this.now);
+          this.trail.push(`swipe ${element.id ?? element.text}`);
+          return true;
+        }
         const startY = Number(String(b.start ?? "").split(",")[1]?.replace(/[^0-9.-]/g, "") ?? NaN);
         const endY = Number(String(b.end ?? "").split(",")[1]?.replace(/[^0-9.-]/g, "") ?? NaN);
         const dir = Number.isFinite(startY) && Number.isFinite(endY) ? (endY > startY ? "UP" : "DOWN") : "DOWN";

@@ -7785,8 +7785,10 @@
         "a11yTenFrame": "Ten frame: {filled} of 10 filled",
         "a11yTheme": "{name} world",
         "check": "Check my answer",
-        "inkBox": "Write your answer here, {tutor} reads it",
-        "inkFallback": "I couldn't quite read your writing, tap the number pad too, so I'm sure.",
+        "inkBox": "Work it out here — enter your answer on the pad",
+        "inkFallback": "Use the number pad to enter your answer.",
+        "mathExpressionLabel": "Math answer",
+        "mathExpressionHint": "Fractions like 3/4 are OK",
         "ladderNudge": "A nudge",
         "ladderShowMe": "Show me",
         "ladderStrategy": "A strategy",
@@ -9428,6 +9430,8 @@
         "keyboardPlaceholder": "Type your work to turn in...",
         "submit": "Turn in work",
         "turnedIn": "Your work was sent.",
+        "sendToChat": "Send to chat",
+        "sentToChat": "Sent to chat.",
         "drawingFallback": "Scratchpad drawing"
       }
     },

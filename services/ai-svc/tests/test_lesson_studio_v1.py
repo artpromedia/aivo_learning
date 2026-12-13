@@ -348,18 +348,24 @@ def test_the_canonical_messages_pass_the_gateway_s_pre_egress_identifier_screen(
 #: added three contract rules on purpose (cover every action the objective
 #: names, a label is only the answer term, a worked example is finished);
 #: CX2 then reworded the system prompt to separate teaching from access mode.
+#: Re-recorded on 2026-12-13 when the sort-into-groups and build-the-model
+#: rules began stating learning-svc's label caps (40 characters, roles 80):
+#: the two default-plan user pins change; the fixture plan has neither
+#: template, and every system pin is unchanged. Re-recorded again for DV1-6b's
+#: false-equation rule; all LESSON_SHELL user pins change, and system pins
+#: remain unchanged.
 LESSON_SHELL_PINS = {
     "builder_default_plan": (
         "69c303be8fd7e54171abb63cbf89ed8bfed040ba6c889bb9aed2955770a37698",
-        "0d86db285dd8ac047fa3c21051858cb615b8548865f01849c22740d3ce3b03d0",
+        "c9ec128e835c038c2f315ee92f04698a19b7e61100f0e3460ed3637f71f78d85",
     ),
     "route_default_plan": (
         "147619bb80f501cf990e19bff488c9b53415d88bc4c18c169226208c431d62ef",
-        "507286904515cf07863fc410751a7a32d81bf8e581abee764a4aa4d246bbc3dd",
+        "3e766f882d0ba716e46f5a6c7b43c06608dd238b6f04c96b848ebc9ddcfca8f7",
     ),
     "route_fixture_plan": (
         "34c276be7e6102cc77907e78b73b5de8f63101dcfc0cb66fa639103fca63e56f",
-        "136b53c0e67d0a8bb78a539fdcb389f5b5d7b9ee5039f9b443233e5d02566798",
+        "bb993d3258e4580270eb605905ec184d6f0dffd284e5d3a6af52ba15cae7a151",
     ),
 }
 

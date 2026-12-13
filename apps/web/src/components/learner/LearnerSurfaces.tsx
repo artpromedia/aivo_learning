@@ -119,15 +119,68 @@ export function rulerSegment(a: [number, number], b: [number, number]): RulerSeg
   return { d: `M ${a[0]} ${a[1]} L ${ex} ${ey}`, units, labelAt: [(a[0] + ex) / 2, (a[1] + ey) / 2 - 8] };
 }
 
+/** Map client pointer coordinates into an SVG viewBox via getScreenCTM().inverse() with xMidYMid meet fallback. */
+export function mapInkSvgClientPoint(
+  svg: SVGSVGElement,
+  clientX: number,
+  clientY: number,
+  viewWidth: number,
+  viewHeight: number,
+): [number, number] {
+  const ctm = typeof svg.getScreenCTM === "function" ? svg.getScreenCTM() : null;
+  if (ctm && typeof ctm.inverse === "function") {
+    try {
+      const inv = ctm.inverse();
+      const x = inv.a * clientX + inv.c * clientY + inv.e;
+      const y = inv.b * clientX + inv.d * clientY + inv.f;
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        return [
+          Math.max(0, Math.min(viewWidth, x)),
+          Math.max(0, Math.min(viewHeight, y)),
+        ];
+      }
+    } catch {
+      // Fall through to bounding-rect meet calculation.
+    }
+  }
+  const r = svg.getBoundingClientRect();
+  if (!r || r.width <= 0 || r.height <= 0) return [0, 0];
+  const scale = Math.min(r.width / viewWidth, r.height / viewHeight);
+  const offsetX = r.left + (r.width - viewWidth * scale) / 2;
+  const offsetY = r.top + (r.height - viewHeight * scale) / 2;
+  return [
+    Math.max(0, Math.min(viewWidth, (clientX - offsetX) / scale)),
+    Math.max(0, Math.min(viewHeight, (clientY - offsetY) / scale)),
+  ];
+}
+
 function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
   const t = useTranslations("learner.surfaces");
   const [tool, setTool] = React.useState<string>("pen");
   const [strokes, setStrokes] = React.useState<{ d: string; tool: string }[]>([]);
+  const [viewWidth, setViewWidth] = React.useState<number>(600);
+  const svgRef = React.useRef<SVGSVGElement | null>(null);
   const drawing = React.useRef<string | null>(null);
   const rulerStart = React.useRef<[number, number] | null>(null);
   const [rulerLive, setRulerLive] = React.useState<RulerSegment | null>(null);
   const inkStrokes = strokes.filter((s) => s.tool !== "erase").length;
   const style = (tk: string) => (tk === "hi" ? { stroke: "#FCD34D", width: 14, opacity: 0.5 } : tk === "erase" ? { stroke: "#F7F8FB", width: 18, opacity: 1 } : { stroke: "var(--brand-600)", width: 5, opacity: 1 });
+
+  React.useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const sync = (w: number) => {
+      const rounded = Math.round(w);
+      if (rounded > 0) setViewWidth(rounded);
+    };
+    const initial = el.getBoundingClientRect?.().width ?? 0;
+    if (initial > 0) sync(initial);
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) sync(entry.contentRect.width);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   function cancelGesture() {
     rulerStart.current = null;
@@ -135,8 +188,7 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
     setRulerLive(null);
   }
   function xy(e: React.PointerEvent<SVGSVGElement>): [number, number] {
-    const r = e.currentTarget.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * 600, ((e.clientY - r.top) / r.height) * 300];
+    return mapInkSvgClientPoint(e.currentTarget, e.clientX, e.clientY, viewWidth, 300);
   }
   function pt(e: React.PointerEvent<SVGSVGElement>) {
     const [x, y] = xy(e);
@@ -154,7 +206,7 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
           ))}
           <button type="button" onClick={() => setStrokes((s) => s.slice(0, -1))} className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-primary/5 px-3 py-2 text-sm font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Undo2 className="size-4" aria-hidden /> {t("ink.undo")}</button>
         </div>
-        <svg viewBox="0 0 600 300" role="img" aria-label={t("ink.canvasLabel", { count: strokes.length })}
+        <svg ref={svgRef} viewBox={`0 0 ${viewWidth} 300`} role="img" aria-label={t("ink.canvasLabel", { count: strokes.length })}
           className="h-[300px] w-full touch-none select-none [background:repeating-linear-gradient(transparent,transparent_39px,#EEF1F6_39px,#EEF1F6_40px)]"
           onDragStart={(e) => e.preventDefault()}
           onPointerDown={(e) => {

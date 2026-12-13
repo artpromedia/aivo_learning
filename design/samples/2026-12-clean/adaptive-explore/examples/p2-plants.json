@@ -1,0 +1,46 @@
+{
+  "sceneId": "greenhouse",
+  "tutor": "spark",
+  "band": "6-8",
+  "theme": "dinosaurs",
+  "skill": "growth-data",
+  "primitive": "manipulate",
+  "variant": "bin",
+  "prompt": "Each plant started at 2 cm. Which one grew the most?",
+  "greet": "Tap a height to keep it for comparison. Tap it again to put it back.",
+  "sources": [
+    {
+      "label": "A · 4 cm",
+      "category": "item",
+      "text": true
+    },
+    {
+      "label": "B · 8 cm",
+      "category": "item",
+      "text": true
+    },
+    {
+      "label": "C · 6 cm",
+      "category": "item",
+      "text": true
+    }
+  ],
+  "zones": [
+    {
+      "accepts": "*",
+      "capacity": 3,
+      "label": "Heights",
+      "bin": true
+    }
+  ],
+  "scaffolds": [],
+  "answer": {
+    "kind": "choice",
+    "options": [
+      4,
+      6,
+      8
+    ],
+    "question": "Its height in cm?"
+  }
+}
