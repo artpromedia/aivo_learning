@@ -4326,7 +4326,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // shed instructional prompts, never the approved access in force.
       if (adaptivePlan) adaptivePlan = { ...adaptivePlan, accessPlan: applyRequiredSupportFloor(adaptivePlan.accessPlan, earlySupports) };
       // C9: what a generated lesson is told about THIS learner
-      // (generation-learner-context/2): the governed profile outcome, the
+      // (generation-learner-context/3): the governed profile outcome, the
       // floored access plan, the active accommodations, the interest
       // constraint engine's theme, the learner's IEP goal links and (CR-E)
       // the de-identified statement of the few goals relevant to the
@@ -4341,7 +4341,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             subject: identity.subject,
             lookup: governedLookup,
             accessPlan: adaptivePlan.accessPlan,
-            functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
             activeAccommodations: governed.plannerInputs.activeAccommodations,
             resolveInterestTheme: () => resolveHomeworkInterestTheme({ approvedTheme, tenantId, learnerId, tutorSlug, enrolledGrade: adaptation.gradeLevel ?? null }),
             learnerNames: [learnerRow.name],

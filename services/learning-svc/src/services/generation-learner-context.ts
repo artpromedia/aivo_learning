@@ -1,11 +1,10 @@
 /**
- * generation-learner-context/2: what a generated lesson is told about the
+ * generation-learner-context/3: what a generated lesson is told about the
  * learner it is written for.
  *
- * Before this, the lesson-script request carried the learner's access plan
- * and functioning level and nothing else from the profile: no IEP link, no
- * interest, no active accommodation beyond the required ones. The context
- * built here is the one object generation reads the learner from. It is:
+ * The legacy functioning-level field remains on the request wire for
+ * compatibility. The context built here is the one object generation reads
+ * learner support from. It is:
  *
  *   - GOVERNED. Every field comes from a source the prepare route already
  *     holds under the existing rules: the typed governing-profile lookup
@@ -84,8 +83,8 @@ import {
 
 export { buildLearnerPiiDenylistTerms, redactTextWithLearnerDenylist, type LearnerPiiDenylist };
 
-// /2 (order CR-E) adds `iep.goalSummary`. ai-svc reads /2 and still reads /1.
-export const GENERATION_LEARNER_CONTEXT_VERSION = "generation-learner-context/2" as const;
+// /2 added `iep.goalSummary`; /3 removes the legacy functioning-level label.
+export const GENERATION_LEARNER_CONTEXT_VERSION = "generation-learner-context/3" as const;
 
 /** One IEP goal's links: where it sits. */
 export interface IepGoalLink {
@@ -118,7 +117,6 @@ export type GovernedIepLinks =
 export interface GenerationLearnerContext {
   version: typeof GENERATION_LEARNER_CONTEXT_VERSION;
   profileStatus: "approved" | "none_on_file";
-  functioningLevel: string;
   response: { mode: AccessPlan["responseMode"] };
   reading: { readingDemand: string; languageComplexity: string };
   supports: {
@@ -376,7 +374,7 @@ function domainLabel(domain: string): string {
 export interface BuildGenerationLearnerContextInput {
   lookup: PlannableLookup;
   accessPlan: AccessPlan;
-  functioningLevel: string;
+  functioningLevel?: string;
   /** Brain ∪ required accommodation tokens (`governedPlanningInputs().plannerInputs.activeAccommodations`). */
   activeAccommodations: readonly string[];
   interestTheme: string | null;
@@ -420,7 +418,6 @@ export function buildGenerationLearnerContext(input: BuildGenerationLearnerConte
   const body: Omit<GenerationLearnerContext, "fingerprint"> = {
     version: GENERATION_LEARNER_CONTEXT_VERSION,
     profileStatus: lookup.status,
-    functioningLevel: input.functioningLevel,
     response: { mode: plan.responseMode },
     reading: { readingDemand: plan.readingDemand, languageComplexity: plan.languageComplexity },
     supports: {
@@ -572,7 +569,6 @@ export interface LearnerContextResolverInput {
   subject: string;
   lookup: PlannableLookup;
   accessPlan: AccessPlan;
-  functioningLevel: string;
   activeAccommodations: readonly string[];
   /** The governed interest decision (tutor-svc's constraint engine); null when no theme may be used. */
   resolveInterestTheme: () => Promise<string | null>;
@@ -627,20 +623,10 @@ export function createLearnerContextResolver(db: unknown, input: LearnerContextR
     return buildGenerationLearnerContext({
       lookup: input.lookup,
       accessPlan: input.accessPlan,
-      functioningLevel: input.functioningLevel,
       activeAccommodations: input.activeAccommodations,
       interestTheme,
       iep,
       lesson: { subject: input.subject, skillCode: lesson.skillCode, standardCodes: lesson.standardCodes },
     });
   };
-}
-
-/**
- * S13: the learner's functioning level as a studio support line (the vendored
- * model kit's context has no field for it). STANDARD or unknown adds nothing.
- */
-export function functioningLevelSupports(level: string | undefined): string[] {
-  if (!level || level === "STANDARD") return [];
-  return [`Learner functioning level: ${level}. Design every step for how this learner responds.`];
 }

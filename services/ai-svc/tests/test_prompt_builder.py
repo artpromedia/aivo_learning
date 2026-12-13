@@ -39,18 +39,21 @@ class TestFunctioningLevelAdaptations:
         assert "Socratic" in prompt
         assert "Simpler language" not in prompt
 
-    def test_low_verbal_does_not_imply_picture_only_choices(self):
-        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "LOW_VERBAL")
+    def test_speech_optional_does_not_imply_picture_only_choices(self):
+        context = {"support_context": {"speech_optional": True}}
+        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, "LOW_VERBAL")
         assert "Accept AAC or typed responses" in prompt
         assert "2-choice" not in prompt
 
     def test_non_verbal_uses_direct_access_by_default(self):
-        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "NON_VERBAL")
+        context = {"support_context": {"speech_optional": True}}
+        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, "NON_VERBAL")
         assert "Interaction Mode: direct_access" in prompt
         assert "partner_assisted" not in prompt
 
-    def test_legacy_pre_symbolic_generates_learner_activity_and_adult_guide(self):
-        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "PRE_SYMBOLIC")
+    def test_early_learning_stage_generates_learner_activity_and_adult_guide(self):
+        context = {"support_context": {"early_learning_stage": "intentional"}}
+        prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, "PRE_SYMBOLIC")
         assert "learner-facing early-learning activity" in prompt
         assert "short adult facilitation guide" in prompt
 
@@ -58,6 +61,24 @@ class TestFunctioningLevelAdaptations:
         prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "UNKNOWN_LEVEL")
         # Should not crash and should default to STANDARD style
         assert "STANDARD" not in prompt or "Socratic" in prompt or "15-20" in prompt
+
+
+def test_legacy_functioning_level_does_not_change_either_prompt():
+    context = {"support_context": {"speech_optional": True}}
+    standard_tutor = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, "STANDARD")
+    non_verbal_tutor = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, "NON_VERBAL")
+    standard_lesson = build_content_generation_prompt(
+        "Math", "Comparing numbers", "4", "4", "STANDARD", context
+    )
+    non_verbal_lesson = build_content_generation_prompt(
+        "Math", "Comparing numbers", "4", "4", "NON_VERBAL", context
+    )
+
+    assert standard_tutor == non_verbal_tutor
+    assert standard_lesson == non_verbal_lesson
+    assert "functioning level" not in non_verbal_tutor.lower()
+    assert "functioning level" not in non_verbal_lesson[0].lower()
+    assert "functioning level" not in non_verbal_lesson[1].lower()
 
 
 @pytest.fixture

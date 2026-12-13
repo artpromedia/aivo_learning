@@ -901,7 +901,7 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
-# ── Learner profile (generation-learner-context/2) ───────────────────────────
+# ── Learner profile (generation-learner-context/3) ───────────────────────────
 #
 # learning-svc builds this block from governed sources only (the governing
 # profile outcome, the access plan resolved from it, the interest constraint
@@ -919,10 +919,12 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
 # and a statement that reads like an instruction to a model is not rendered
 # at all. Nothing else in the prompt depends on its content.
 
-LEARNER_CONTEXT_VERSION = "generation-learner-context/2"
-# A learning-svc build that predates the goal summary still sends /1. It is
-# read as before; a /1 context may not carry a goal summary.
-LEARNER_CONTEXT_VERSIONS = frozenset({"generation-learner-context/1", LEARNER_CONTEXT_VERSION})
+LEARNER_CONTEXT_VERSION = "generation-learner-context/3"
+LEARNER_CONTEXT_VERSIONS = frozenset({
+    "generation-learner-context/1",
+    "generation-learner-context/2",
+    LEARNER_CONTEXT_VERSION,
+})
 
 GOAL_SUMMARY_VERSION = "iep-goal-summary/1"
 # The same caps learning-svc applies (iep-goal-summary.ts). A context beyond
@@ -1324,9 +1326,6 @@ def build_learner_profile_block(
         f"read-aloud {'available' if supports.get('audioSupport') else 'not relied on'}, "
         f"visual support {_data(supports.get('visualSupport'), 20)}.",
     ]
-    level = ctx.get("functioningLevel")
-    if isinstance(level, str) and 0 < len(level) <= 40:
-        lines.append(f"- Functioning level: {_data(level, 40)}.")
     active = accommodations["active"][:12]
     if active:
         lines.append("- Accommodations in force: " + ", ".join(_data(a, 60) for a in active) + ".")

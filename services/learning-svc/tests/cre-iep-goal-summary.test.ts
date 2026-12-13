@@ -309,8 +309,8 @@ const TOUCH_PLAN: AccessPlan = {
   estimatedSessionLengthMinutes: 20, scaffoldLevel: "light",
 };
 
-function contextFor(iep: GovernedIepLinks, lookup: typeof APPROVED | typeof NONE_ON_FILE = APPROVED): GenerationLearnerContext {
-  return buildGenerationLearnerContext({ lookup, accessPlan: TOUCH_PLAN, functioningLevel: "STANDARD", activeAccommodations: lookup.status === "approved" ? ["read_aloud"] : [], interestTheme: null, iep, lesson: LESSON });
+function contextFor(iep: GovernedIepLinks, lookup: typeof APPROVED | typeof NONE_ON_FILE = APPROVED, functioningLevel = "STANDARD"): GenerationLearnerContext {
+  return buildGenerationLearnerContext({ lookup, accessPlan: TOUCH_PLAN, functioningLevel, activeAccommodations: lookup.status === "approved" ? ["read_aloud"] : [], interestTheme: null, iep, lesson: LESSON });
 }
 
 function contractFor(required: string[]) {
@@ -370,8 +370,26 @@ function keyedStore() {
 const GOAL = "Given a ratio table, the learner will find the unit rate with 80 percent accuracy.";
 const withGoal = (statement: string | null): GovernedIepLinks => ({ state: "in_force", goals: [{ domain: "Math", standardRefs: ["6.RP.A.2"], skillRefs: [], statement }] });
 
+test("legacy functioning levels do not affect the generation-context fingerprint", () => {
+  const iep: GovernedIepLinks = { state: "not_read" };
+  const standard = contextFor(iep, NONE_ON_FILE, "STANDARD");
+  const nonVerbal = contextFor(iep, NONE_ON_FILE, "NON_VERBAL");
+  assert.equal(standard.fingerprint, nonVerbal.fingerprint);
+  assert.equal(Object.hasOwn(standard, "functioningLevel"), false);
+  assert.deepEqual(standard, nonVerbal);
+});
+
+test("legacy functioning levels do not affect the script grounding key", () => {
+  const iep: GovernedIepLinks = { state: "not_read" };
+  const standard = contextFor(iep, NONE_ON_FILE, "STANDARD");
+  const nonVerbal = contextFor(iep, NONE_ON_FILE, "NON_VERBAL");
+  const standardCell = cellFor(standard, []);
+  const nonVerbalCell = { ...cellFor(nonVerbal, []), functioningLevel: "NON_VERBAL" };
+  assert.equal(scriptGroundingKey(standardCell), scriptGroundingKey(nonVerbalCell));
+});
+
 test("a learner with no IEP is unchanged: no goal field, no key part, the shared cell", () => {
-  assert.equal(GENERATION_LEARNER_CONTEXT_VERSION, "generation-learner-context/2");
+  assert.equal(GENERATION_LEARNER_CONTEXT_VERSION, "generation-learner-context/3");
   for (const iep of [{ state: "not_read" }, { state: "none" }] as GovernedIepLinks[]) {
     const context = contextFor(iep, NONE_ON_FILE);
     assert.deepEqual(context.iep, iep);

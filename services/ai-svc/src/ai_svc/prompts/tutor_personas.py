@@ -256,22 +256,16 @@ EARLY_COMMUNICATION_STAGES = frozenset({
 
 
 def tutor_adaptation(
-    functioning_level: str,
     access_plan: dict | None,
     support_context: dict | None,
 ) -> dict[str, str]:
     """Use the subject's actual early-learning target and access methods."""
-    if isinstance(support_context, dict):
-        stage = support_context.get("early_learning_stage")
-        early_learning = isinstance(stage, str) and stage in EARLY_COMMUNICATION_STAGES
-    else:
-        early_learning = functioning_level == "PRE_SYMBOLIC"
+    stage = support_context.get("early_learning_stage") if isinstance(support_context, dict) else None
+    early_learning = isinstance(stage, str) and stage in EARLY_COMMUNICATION_STAGES
 
     if early_learning:
         adaptation = FUNCTIONING_LEVEL_ADAPTATIONS["PRE_SYMBOLIC"]
-    elif functioning_level in {"LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"} or (
-        isinstance(support_context, dict) and support_context.get("speech_optional") is True
-    ):
+    elif isinstance(support_context, dict) and support_context.get("speech_optional") is True:
         adaptation = FUNCTIONING_LEVEL_ADAPTATIONS["NON_VERBAL"]
     else:
         adaptation = FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"]

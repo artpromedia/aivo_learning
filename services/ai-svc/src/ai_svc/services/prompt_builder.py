@@ -425,7 +425,7 @@ def build_tutor_system_prompt(
         HOMEWORK_GENERAL_PERSONA if tutor_sku == HOMEWORK_GENERAL_SKU else {}
     )
     adaptation = tutor_adaptation(
-        functioning_level, brain_context.get("access_plan"), brain_context.get("support_context")
+        brain_context.get("access_plan"), brain_context.get("support_context")
     )
 
     # An explicit (valid) locale (UI override) wins; otherwise honour the
@@ -444,7 +444,6 @@ def build_tutor_system_prompt(
 
     layer2_parts = [
         "\n## Learner Context",
-        f"- Functioning Level: {functioning_level} (legacy label only)",
         f"- Interaction Mode: {adaptation['interaction_mode']}",
         f"- Session Length: {adaptation['session_length']}",
         f"- Teaching Method: {adaptation['method']}",
@@ -656,8 +655,7 @@ def _build_surface_tool_protocol_block() -> str:
         "return structured surface commands. Use structured JSON only. "
         "Never return raw HTML or raw SVG. Always include accessibility alt "
         "text and a keyboard alternative. Choose surfaces based on subject, "
-        "task, functioning level, accommodations, and learner process "
-        "profile.\n\n"
+        "task, access needs, accommodations, and learner process profile.\n\n"
         "Subject rules:\n"
         "- Geometry requires geometry_workspace.\n"
         "- Computation requiring work requires scratchpad.\n"
@@ -1309,7 +1307,7 @@ def build_content_generation_prompt(
     )
 
     adaptation = tutor_adaptation(
-        functioning_level, brain_context.get("access_plan"), brain_context.get("support_context")
+        brain_context.get("access_plan"), brain_context.get("support_context")
     )
     normalized_locale = _normalize_locale(locale)
     language_name = LANGUAGE_NAMES.get(normalized_locale, LANGUAGE_NAMES[DEFAULT_LOCALE])
@@ -1455,7 +1453,7 @@ Generate 5 practice problems as JSON:
         subject_block = build_subject_activity_block(subject, plan, topic=resolved_topic)
         if subject_block:
             user_prompt_parts.append(subject_block)
-        # generation-learner-context/2: the governed, de-identified profile,
+        # generation-learner-context/3: the governed, de-identified profile,
         # the IEP links and the bounded goal summary the lesson is written
         # for. Supports and context only; the objective stays the
         # grade-target objective. Never logged.
