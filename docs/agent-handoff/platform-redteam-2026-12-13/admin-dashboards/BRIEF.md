@@ -6,7 +6,7 @@ For Codex, Devin, Antigravity and the lead. Read this, then your own prompt in t
 
 On 2026-12-13 the owner said the platform admin, district admin and partner admin dashboards can be better designed, shared recordings of two admin templates they like, and asked for these dashboards to be rebuilt. The stills and what they show are in `../reference/admin-dashboards/`. The review of today's dashboards is in `../evidence/admin-dashboards.md` (findings AD-1 to AD-18).
 
-"Partner admin" is read here as the sponsor console for foundations and non-profits at `/admin/sponsor`. The owner confirms or corrects that at the gate (section 8, choice 1).
+"Partner admin" is the sponsor console for foundations and non-profits. The owner confirmed that on 2026-12-13 and added that it needs a separate dashboard: see section 11.
 
 ## 2. What is wrong today, in six lines
 
@@ -25,7 +25,7 @@ What is right today and stays: figures are never invented, a failed read never s
 
 - **Sidebar:** grouped destinations, each an icon and a label, groups collapsible, the current item a tinted pill. On wide screens it can collapse to an icon rail. Under 1112 px it is a drawer. A short "Pinned" group at the top holds the pages this person chose.
 - **Top bar:** sidebar control, a visible "Search or jump to…" field that opens the existing palette (Ctrl or ⌘ and K), notifications with a count, help, profile menu. The organisation or tenant name and the person's role are always visible.
-- Sponsor administrators get the same shell with their own home as the first item, not a link under "Billing".
+- Sponsor administrators get their own console: the same shell parts with their own navigation and their own home. They are no longer sent to the district console (section 11).
 
 ### Home (a 12-column grid at 1440 px)
 
@@ -110,7 +110,7 @@ Phase A starts when the owner hands over the prompt. If it collides with an item
 
 ## 8. Open choices for the owner (asked at the gate)
 
-1. Is "partner admin" the sponsor console at `/admin/sponsor`? Default if unanswered: yes.
+1. Is "partner admin" the sponsor console at `/admin/sponsor`? **Decided 2026-12-13: yes, with a separate dashboard (section 11).**
 2. KPI cards: white with a small tinted icon tile (recommended, follows D1), or whole cards tinted in pastel as in one reference. Both are sampled.
 3. Charts: extend Aivo's hand-built charts (recommended), or approve a chart library.
 4. Platform console: switch on the newer home and rebuild that one (recommended), then remove the older home. The flag that shows the newer home also changes sign-in, the shell and 20 other pages (AD-19), so the owner also chooses whether the home is switched on with all of that or on its own.
@@ -129,3 +129,22 @@ The lead confirmed the lanes in section 5 and opened Phase A. Four things change
 2. **Phase B is additive behind a flag.** The lead adds `AIVO_FEATURE_ADMIN_DASHBOARDS_V3` when Phase B opens: off by default, on in staging only. The rebuilt shell, homes and shared parts are new files beside the current ones, and with the flag off nothing an administrator sees or does changes. The current files are removed in the removal step, not rewritten in place.
 3. **The platform flag is wider than the home** (AD-19). Devin's control plane check answers per surface, and the owner chooses at the gate whether the rebuilt home is switched on with the whole control plane or on its own.
 4. **Data for the browser tests.** The web UI lane has no dashboard data today (AD-22). Devin proposes in Phase A how fixtures reach the hermetic lanes; the visual baselines and the input specs both depend on it.
+
+## 11. Owner answer (2026-12-13): the sponsor console is a separate dashboard
+
+The owner confirmed that "partner admin" is the sponsor console and said it needs a separate dashboard.
+
+**Today.** A foundation or non-profit administrator has no console of their own. Both sponsor roles are mapped to the district web role (`apps/web/src/lib/auth/identity.ts:25-26`), so they sign in to the district console with different words (`apps/web/src/app/admin/district/layout.tsx:38-39`), and `/admin/sponsor` is one page behind a link labelled "Billing" (`apps/web/src/components/shell/nav-config.tsx:149`).
+
+**Target.** A sponsor console with its own navigation, its own home (the sponsor column of section 3) and its own pages, built from the shared shell and parts. A starting list of destinations, to be confirmed against Devin's map: Home; Seats and vouchers; Cohorts and sites; Facilitators; Impact; Term and renewal; Settings.
+
+**What changes for each agent.**
+
+| Agent | Change |
+| --- | --- |
+| Codex | Sample the sponsor console as its own console: its own sidebar and home, not the district sidebar with other words. A page with no data source in Devin's map is left out |
+| Devin | Phase A addendum (`followup-devin-1.md`): how sponsor administrators get in today, which district pages they use, the options for telling the two kinds of administrator apart, and who is admitted. The sponsor home gets its own builder and scope |
+| Antigravity | The sponsor console is a fourth shell to specify and test, with the same behaviour as the others |
+| Lead | Telling the consoles apart changes who can open what. It is decided by the owner from Devin's proposal before Phase B, and it ships behind the Phase B flag with its own tests |
+
+**Not decided yet.** Who is admitted to the sponsor console (today the page also admits the district role and platform operators), and which district pages sponsor administrators keep.

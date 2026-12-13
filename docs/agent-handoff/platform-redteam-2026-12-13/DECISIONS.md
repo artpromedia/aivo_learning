@@ -18,7 +18,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D11 | Adaptive exploratory learner experience | APPROVED BY OWNER — 2026-12-13 (see D11) | Codex CX2-1 to CX2-3 and CX3-1, Antigravity AG3 and the mobile logo, Devin DV2-7 and DV3 contracts |
 | D12 | Learning organised by subject; the Cloud Coach as the one character; the AI tutor only in homework help | Decided 2026-12-13 (see D12) | Codex CX1-2 items 1, 2 and 13 to 16 and CX3-5, Devin DV2-8 (Gate B) and DV3-6, Antigravity AG3-1, AG3-5 and AG3-6 |
 | D13 | The design works at every functioning level and every grade, and adapts to any lesson the Aivo models generate | Owner direction 2026-12-13 (see D13) | Every agent; Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6 |
-| D14 | The platform admin, district and school admin, and partner (sponsor) admin dashboards are rebuilt | Owner direction 2026-12-13 (see D14); six choices open for the gate | Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7 |
+| D14 | The platform admin, district and school admin, and partner (sponsor) admin dashboards are rebuilt | Owner direction 2026-12-13 (see D14); choice 1 decided 2026-12-13, five choices open for the gate | Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7 |
 
 ## D0 · Release before 2026-12-16
 
@@ -156,6 +156,8 @@ The owner agreed on 2026-12-13 to simplify what a learner sees so that every par
 
 **Consequences:** marketing stops selling "14 AI tutors" (copy and `packages/public-claims-registry`); V2's Tutors tab becomes Subjects and its tutor bubble becomes the Cloud Coach; Maestro and Playwright flows that open a tutor change with the screens.
 
+**Owner answer, 2026-12-13: subject names only.** Asked whether learner screens should show subject names only or keep a tutor's name beside the subject, the owner answered "subject names only". Item 1 stands as written. A sample or screen that heads a learner screen with a tutor's name (for example "Nova · Math") is changed to the subject, and a check that requires a roster of subject tutors on learner screens is changed with it. A tutor appears by name only in homework help.
+
 ## D13 · Every functioning level, every grade, any generated lesson (owner direction, 2026-12-13)
 
 **Numbering and how it relates to D11.** The lead's authoring branch (`claude/laughing-ritchie-8qm4se`, commit `ef95fa16`) recorded this direction as "D11". It was renumbered D13 when that branch was merged here, because D11 on this branch is the adaptive exploratory learner experience. The two fit together: D11 approves the design direction and names the three dimensions of adaptation; D13 is the check of the platform behind them, and it adds four work items that D11's remediation list does not have (Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6). D11's acceptance gates apply to all D13 work, and D13 approves nothing that D11 does not: D3, D7 and Gate B stay separate. Where the two differ, D11 holds until the owner says otherwise. The case that matters today: the token registers put the target floor at 48 px for grades 6 to 8 and 44 px for grades 9 to 12, below D11's 64 px gate, so learner targets stay at least 64 px unless the owner approves a lower floor from Codex's CX1-4 matrix.
@@ -182,7 +184,7 @@ The owner said the platform admin, district admin and partner admin dashboards c
 
 **Open choices, asked at the gate.** The lead records each answer here.
 
-1. Is "partner admin" the sponsor console for foundations and non-profits at `/admin/sponsor`? No console is named "partner" in the code. Default: yes.
+1. Is "partner admin" the sponsor console for foundations and non-profits at `/admin/sponsor`? **Decided 2026-12-13: yes, and it gets a separate dashboard.** The owner's words: "yes partner admin is the sponsor console … and we need to make a separate dashboard for it." Sponsor administrators get their own console and home. Today they do not have one: both sponsor roles are mapped to the district web role (`apps/web/src/lib/auth/identity.ts:25-26`), so they work in the district console with different words, and `/admin/sponsor` is a single page behind a "Billing" link. What that changes is in `admin-dashboards/BRIEF.md` section 11. How the web app tells a sponsor administrator from a district administrator, which district pages move, and who is admitted are proposed by Devin (`admin-dashboards/followup-devin-1.md`) and decided by the owner before Phase B, because they change who can open what.
 2. KPI cards: white with a small tinted icon tile (recommended, follows D1), or whole cards tinted in pastel as in one reference.
 3. Charts: extend Aivo's hand-built charts (recommended), or approve a chart library as a new runtime dependency.
 4. Platform console: switch on the newer home (`AIVO_PLATFORM_CONTROL_PLANE_V2`, set in no manifest today) and rebuild that one (recommended), then remove the older home.
