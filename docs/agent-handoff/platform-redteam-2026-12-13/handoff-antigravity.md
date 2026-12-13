@@ -94,6 +94,10 @@ The owner's direction D13 asks that a learner at any functioning level or grade 
 - **Apply the registers** (`--register-*` tokens, today only in the web stage kit and band activities) to the lesson shell on web and to mobile, following Codex's approved matrix (CX1-4); until the owner approves that matrix, use the existing token values. D11's gate holds meanwhile: learner targets stay at least 64 px even where a register's floor is lower.
 - **Test across presentations.** Extend `lesson-walk-sim` to walk each fixture lesson once per key presentation (standard, two choices with no reading, switch scanning, eye gaze, AAC, CVI, extended pacing with confirm) and each register, failing when a step has no reachable control. Add Playwright checks for the web input surfaces at 390 px and 1280 px.
 
+### AG2-9 · Behaviour and input on the admin dashboards (D14, P1)
+
+The owner wants the platform admin, district and school admin, and partner (sponsor) admin dashboards rebuilt. You own how they behave on phones and tablets, by touch, by keyboard and with a screen reader. Your full prompt is `admin-dashboards/prompt-antigravity.md`; read `admin-dashboards/BRIEF.md` first. It extends your lane, for this work only, to the admin shell behaviour, a chart interaction layer and `e2e/tests/ui/admin-input-*.spec.ts`. Phase A is an interaction specification, the gaps today, a test plan and a review of Codex's samples. No product code before the gate. The mobile app gets no admin dashboard.
+
 ## D11: adaptive exploratory learner experience (owner, 2026-12-13)
 
 Read `DECISIONS.md` D11 and the "D11" section of `lead-status.md`. Your D11 lane: native mobile and tablet parity, responsive layouts, input mechanisms, handwriting integration and accessibility.

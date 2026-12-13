@@ -127,6 +127,10 @@ The owner's direction D13 needs the screens to adapt to every functioning level 
 - **One functioning-level type.** The legacy level is defined in six packages (`brand`, `tutor-sdk`, `aivo-intelligence-contracts`, `tutor-surface-protocol`, `level-transforms`, `stage-ui`). Keep the definition in `packages/aivo-intelligence-contracts` and have the others import it; the four outside your lane go through the lead. No behaviour may branch on the label where a presentation dimension exists (DV2-3 removes the ones that lower demand).
 - **Proposal only (Gate B): activity bands and registers.** Activity templates use `k5`, `6-8` and `9-12`, with no pre-K band, and an unreadable grade falls to `k5`; the tokens use four registers. In `proposal-d13-bands.md`, say how a template's band maps to a register, whether `k5` splits into pre-K to 2 and 3 to 5, and what an early-learning band means for the generator, linked to DV3-5. New template versions need Gate B (shared rule 11).
 
+### DV2-10 · The data behind the admin dashboards (D14, P1)
+
+The owner wants the platform admin, district and school admin, and partner (sponsor) admin dashboards rebuilt. The design depends on figures that show a change over time, and no dashboard figure carries an earlier period today (`apps/web/src/lib/admin-dashboard/district-builders.ts:88` sets it to `undefined`). Your full prompt is `admin-dashboards/prompt-devin.md`; read `admin-dashboards/BRIEF.md` first. Phase A is a data inventory, a view-model proposal, a check of the control plane dependencies and, where a contract or table must change, a Gate B proposal. No product code before the gate.
+
 ## D11: adaptive exploratory learner experience (owner, 2026-12-13)
 
 Read `DECISIONS.md` D11 and the "D11" section of `lead-status.md`. Your D11 lane: validated generated-lesson contracts, learner-specific academic placement, evidence classification, authorized Virtual Brain integration and assessment integrity. Gate B is still closed: anything below that changes scoring, mastery, eligibility or templates is a proposal under D7 until the lead records approval.

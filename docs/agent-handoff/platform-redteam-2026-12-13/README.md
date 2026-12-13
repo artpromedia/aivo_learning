@@ -158,9 +158,11 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D13 |
+| `DECISIONS.md` | Owner decisions D0 to D14 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
-| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, and the D13 alignment check |
+| `reference/admin-dashboards/` | The owner's admin dashboard references (D14), and what they mean for Aivo |
+| `admin-dashboards/` | The admin dashboards rebuild (D14): the shared brief and one prompt for each agent |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, and the admin dashboards review |
 
 ## 10. Product direction decided on 2026-12-13 (D12)
 
@@ -189,3 +191,22 @@ The owner directed on 2026-12-13 that the design work for learners at every func
 - The design has no matrix for it. V2 never designed the pre-symbolic or non-verbal states, the choice and reading loads, or pre-K (Codex CX1-4 designs every carrier against the presentation dimensions and the four registers, with stress cases from generated content).
 
 The lead adds a render matrix to CI (L2-6) so it stays true. The full check, with nine gaps and the evidence for each, is in `evidence/d13-alignment.md`.
+
+## 12. Admin dashboards rebuild (D14)
+
+On 2026-12-13 the owner asked for the platform admin, district admin and partner (sponsor) admin dashboards to be rebuilt, with recordings of two admin templates as the reference.
+
+**Today.** The district and school home opens with prose and closed sections, with no chart in the first screen. No figure on any of the three dashboards shows a change over time, because no source returns an earlier period. The chart parts stop at trend, bars and donut and exist twice. The sponsor page is one English-only component with four numbers. The platform console's newer home is built and switched on nowhere. The evidence is in `evidence/admin-dashboards.md`.
+
+**The target.** One shell, a home that shows what needs attention, four figures with their direction, one chart and one target in the first screen, and three page patterns, all without giving up honest states. It is described in `admin-dashboards/BRIEF.md`.
+
+**Prompts.** Unlike the waves, this work has its own prompt for each agent. Hand each file over whole:
+
+| Agent | Prompt |
+| --- | --- |
+| Codex | `admin-dashboards/prompt-codex.md` |
+| Devin | `admin-dashboards/prompt-devin.md` |
+| Antigravity | `admin-dashboards/prompt-antigravity.md` |
+| Claude Code (lead) | `admin-dashboards/prompt-claude-code.md` |
+
+Phase A (samples, data inventory, interaction specification) changes no product code. The owner approves the samples and answers six choices (DECISIONS D14) before anything is built.

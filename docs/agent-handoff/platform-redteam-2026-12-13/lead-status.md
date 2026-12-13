@@ -302,6 +302,19 @@ Every item below applies in addition to the existing gates. A pull request that 
 
 **Open question for the owner: tutor names on learner screens.** D12 says a learner sees the subject ("Math: Fractions"), not a tutor's name, and that the subject tutors' characters leave learner screens. Codex's adaptive sample at `8b6baa64` shows the tutor's name beside the subject in the Cloud Coach heading, and `check-tutors.py` requires that heading and a 14-tutor roster. The lead has asked the owner which holds. Until the owner answers, this is not a work item for anyone: Codex keeps the sample as it is.
 
+## D14: admin dashboards rebuild
+
+Owner direction, 2026-12-13, recorded on the lead's authoring branch and merged here. The owner said the platform admin, district admin and partner admin dashboards can be better designed, shared recordings of two admin templates, and asked for a prompt for each agent. Nothing is scheduled by this section: the order of work is the lead's to set.
+
+- **Read:** `admin-dashboards/BRIEF.md`, then the prompt for each agent in the same folder. Evidence: `evidence/admin-dashboards.md` (AD-1 to AD-18). Reference: `reference/admin-dashboards/`.
+- **Items:** Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7. Each points to its prompt.
+- **Phase A changes no product code** (samples, data inventory, interaction specification), so it can run beside the open wave. D0 keeps its priority.
+- **Gate:** the owner approves Codex's samples and answers the six choices in DECISIONS D14 before Phase B. A contract or migration change also needs Gate B.
+- **For the lead to decide:** how the rebuilt homes are held back until staging evidence exists. `AIVO_FEATURE_ORG_ADMIN_V2` is `"true"` in the base manifest, so a rebuilt district home would ship with the first deploy after it merges. `AIVO_PLATFORM_CONTROL_PLANE_V2` is set in no manifest, so operators do not see the newer platform home at all.
+- **Not checked by this review:** the dashboards were read in code and in existing screenshots. Nothing was run against staging, and no figure was traced to its service beyond the routes cited in the evidence file. Devin's inventory does that.
+
+**Open question for the owner: what "partner admin" means.** No console has that name. The review reads it as the sponsor console for foundations and non-profits at `/admin/sponsor`. If the owner means something else (for example the district console as a sponsor organisation sees it, or referral and research partners), the sponsor column of the brief changes and Codex is told before sampling it.
+
 ## Owner decisions
 
 The full text is in `DECISIONS.md`. Dates are when the owner answered.
@@ -323,6 +336,7 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 | D11 Adaptive exploratory learner experience | APPROVED BY OWNER — 2026-12-13: exploration preferred for practice, structured instruction preserved, independent checks protected, adult-confirmed access needs, subject-specific personalization, compatibility with generated lessons and mandatory official Aivo Learning branding. It does not approve D3, D7 or Gate B, production deployment, consent or privacy changes, or mastery and scoring changes. Details in `DECISIONS.md` and the "D11" section above |
 | D12 Subjects first, one guide, the tutor in homework help | Decided 2026-12-13. Recorded that day as "D10" on the lead's authoring branch by the session the owner told; merged here and renumbered. Details in `DECISIONS.md` and the "D12 and D13" section above |
 | D13 Every functioning level, every grade, any generated lesson | Owner direction 2026-12-13. Recorded that day as "D11" on the lead's authoring branch; merged here and renumbered. D11's gates apply to it. Details in `DECISIONS.md`, `evidence/d13-alignment.md` and the "D12 and D13" section above |
+| D14 Admin dashboards rebuilt | Owner direction 2026-12-13. Platform, district and school, and partner (sponsor) admin dashboards. Six choices are open for the sample gate, including what "partner admin" means. Details in `DECISIONS.md` and the "D14" section above |
 | LJ-D6 Reading handwriting (from `docs/redteam-learner-journeys-2026-11-28/README.md` section 5.1) | Decided 2026-12-13: approved as written. The learner turns in the ink **and** states the answer through the step's normal input (typed, number pad, choice, or spoken for learners who cannot write), and that learner-confirmed answer is what gets scored. The strokes are kept as evidence of working for adults and for process signals. Later, a qualified owned model proposes a reading for the learner to confirm. Children's handwriting is never sent to a hosted model |
 | Lanes for handwritten math (new workstream) | Set 2026-12-13. **Codex:** intelligent workspace design, recognition feedback and correction interface. **Antigravity:** web, tablet and mobile handwriting capture, stylus support and submission. **Devin:** handwriting recognition, mathematical reasoning analysis and mastery integration. **Claude Code (lead):** integration, privacy safeguards, evaluation and release verification. Handoffs written 2026-12-13 in `docs/agent-handoff/handwritten-math-2026-12-13/`; its `lead-status.md` says which phase is open for whom. AG1-4 (stop telling children the tutor reads their handwriting) stands |
 
