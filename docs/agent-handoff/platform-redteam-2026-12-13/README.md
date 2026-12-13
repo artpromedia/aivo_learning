@@ -158,9 +158,9 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D10 |
+| `DECISIONS.md` | Owner decisions D0 to D11 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
-| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, and the D11 alignment check |
 
 ## 10. Product direction decided on 2026-12-13 (D10)
 
@@ -177,3 +177,13 @@ Decided (details in `DECISIONS.md` D10):
 - Billing keeps the tutor keys as internal IDs, so no billing migration.
 
 Where it lands: Codex samples it at Gate A (CX1-2 items 1, 2 and 13 to 16), Devin proposes the server side at Gate B (DV2-8) and builds it in Wave 3 (DV3-6), Antigravity builds the mobile side and handwriting practice (AG3-1, AG3-5, AG3-6), and the lead integrates it and updates the public claims.
+
+## 11. Every functioning level, every grade, any generated lesson (D11)
+
+The owner directed on 2026-12-13 that the design work for learners at every functioning level and in every grade, and adapt to whatever lesson the Aivo models generate. The platform already has the right parts for this: the server describes a learner's needs as a presentation (choice load, reading load, response modes, pacing, stimulation, CVI and more, plus access settings such as minimum target size), generated lessons come from a closed set of 11 templates drawn on 8 carriers, and the tokens define four grade registers. Three things stop it holding today:
+
+- Lessons are refused for low-verbal, non-verbal and pre-symbolic learners by the responsible-AI check (Devin DV1-1, already P0).
+- The apps are not told the presentation. They receive on-off switches, so web and mobile never read the choice-load number or the reading-load level, and the minimum target size reaches one web file and no mobile file (Devin DV2-9 projects it; Antigravity AG2-8 applies it).
+- The design has no matrix for it. V2 never designed the pre-symbolic or non-verbal states, the choice and reading loads, or pre-K (Codex CX1-4 designs every carrier against the presentation dimensions and the four registers, with stress cases from generated content).
+
+The lead adds a render matrix to CI (L2-6) so it stays true. The full check, with nine gaps and the evidence for each, is in `evidence/d11-alignment.md`.

@@ -15,6 +15,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D8 | Branch and pull-request clean-up policy | Open | Lead Wave 2 |
 | D9 | Web-only production promotions while mobile evidence is red | Open | Lead Wave 0 and 1 |
 | D10 | Learning organised by subject; the Cloud Coach as the one character; the AI tutor only in homework help | **Decided 2026-12-13** | Codex Gate A samples, Devin DV2-8 (Gate B), Antigravity AG3-5 |
+| D11 | The design works at every functioning level and every grade, and adapts to any lesson the Aivo models generate | **Owner direction 2026-12-13** | Every agent; Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6 |
 
 ## D0 · Release before 2026-12-16
 
@@ -92,3 +93,16 @@ The owner agreed on 2026-12-13 to simplify what a learner sees so that every par
 
 
 **Consequences:** marketing stops selling "14 AI tutors" (copy and `packages/public-claims-registry`); V2's Tutors tab becomes Subjects and its tutor bubble becomes the Cloud Coach; Maestro and Playwright flows that open a tutor change with the screens.
+
+## D11 · Every functioning level, every grade, any generated lesson (owner direction, 2026-12-13)
+
+The owner's direction to Codex, in summary: the design must work for learners at every functioning level and in every grade, so that each of them can still use it, and it must adapt to the lessons the Aivo learning models generate.
+
+What it means in the platform's terms (`evidence/d11-alignment.md`):
+
+- **Functioning levels** are served through the learner's support profile and its presentation (`presentationFor`): choice load 2, 3, 4 or 6; reading load none, symbols, short or grade; response modes typing, speech, touch, switch, eye gaze, AAC and partner-assisted; pacing; low stimulation; CVI presentation; captions; audio; confirm before submit; plus the access settings (minimum target size, one-handed use, scan and dwell timing). The five legacy labels are combinations of these.
+- **Grades** are served through the four registers (pre-K to 2, grades 3 to 5, 6 to 8, 9 to 12). The register follows the learner's age or enrolled grade; the content level follows the placement; target size is the larger of the register floor and the learner's own minimum.
+- **Generated lessons** are served by designing per carrier (choose, guided, check-in, reflect, order, manipulate, draw, speak) and per Studio task, so any lesson built from the template contract renders. A new activity design names its template and carrier so the generator can fill it and the server can check it.
+
+What has to change for it to hold: lessons must stop being refused for low-verbal, non-verbal and pre-symbolic learners (DV1-1); the apps must be told the full presentation (DV2-9, AG2-8); the design must cover the whole matrix (CX1-4); and CI must check that every carrier renders across registers and key presentations (L2-6).
+

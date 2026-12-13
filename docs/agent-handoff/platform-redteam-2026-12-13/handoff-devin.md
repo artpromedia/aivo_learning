@@ -1,6 +1,6 @@
 # Handoff: Devin (backend, AI/ML, scoring, safety, fixtures)
 
-Read `SHARED-BRIEF.md` first, then `README.md` sections 2 and 4, and the evidence in `evidence/special-ed.md`, `evidence/math-input.md` and `evidence/mobile-e2e.md`. Work only on the wave the lead has opened in `lead-status.md`. Base and finding line numbers are `main` at `8771b9f1`.
+Read `SHARED-BRIEF.md` first, then `README.md` sections 2 and 4, the evidence in `evidence/special-ed.md`, `evidence/math-input.md` and `evidence/mobile-e2e.md`, and `DECISIONS.md` D10 and D11 with `evidence/d11-alignment.md`. Work only on the wave the lead has opened in `lead-status.md`. Base and finding line numbers are `main` at `8771b9f1`.
 
 ## Why this lane matters
 
@@ -19,6 +19,8 @@ You own these paths. Anything else goes under "Requests for the lead".
 ## Wave 1: stop the harm, unblock Mobile E2E
 
 ### DV1-1 · Remove the functioning-level rules that refuse lessons (SE-01, P0)
+
+This is also the first blocker for the owner's direction D11: no design can serve a learner who receives no lesson.
 
 `services/responsible-ai-svc/src/services/profile-adherence-evaluator.ts:20-39` refuses any output over 600 characters for `LOW_VERBAL` and `PRE_SYMBOLIC`, and any output containing "say" or "speak" for `NON_VERBAL`. It measures `JSON.stringify` of the whole lesson. The level is the deprecated, access-derived label (switch maps to LOW_VERBAL, eye gaze to NON_VERBAL), so a switch user who reads at grade level gets no generated lesson. Codes become HIGH and blocking in `escalation-policy.ts:19-23,56-75`. Callers in block mode: `services/ai-svc/src/ai_svc/routes/generate.py:702-711` (Lesson Shell), `:1497-1506` (Studio), `:2187-2196` (tutor chat), `services/tutor-svc/src/routes/chat.ts:192,208`. The guardrail flag is on in `infra/k8s/base/enterprise/feature-flags-configmap.yaml:78` (do not change it).
 
@@ -116,13 +118,22 @@ The owner decided D10 on 2026-12-13 (`DECISIONS.md`). Write `proposal-d10-subjec
 
 Do not build any of it until the lead records Gate B approval.
 
+### DV2-9 · One presentation contract for the clients (D11, P1)
+
+The owner's direction D11 needs the screens to adapt to every functioning level and grade, but the clients are told too little (`evidence/d11-alignment.md`, gaps G2 to G4). The lesson shell sends `RenderProfile` (`packages/lesson-shell/src/types.ts:800-850`: on-off switches such as `reducedChoices` and `simplifiedCopy`), not the presentation the server already computes with `presentationFor`. Web and mobile never read the choice-load number or the reading-load level; `minTargetPx` reaches one web file and no mobile file; `oneHanded` reaches none.
+
+- **Project the presentation.** Add to the shell and Today projections, additively, the learner's `LearnerPresentation` (choice load, reading load, response modes, speech required, pacing, stimulation, CVI presentation, captions, audio, confirm before submit), the access fields the screen needs (`minTargetPx`, `oneHanded`, `scanDelayMs`, `dwellMs`, primary input), and a register (`prek2`, `g35`, `g68`, `g912`) resolved from age or enrolled grade, never from placement. Keep `RenderProfile` and derive it from the same source so old clients behave as today. `packages/lesson-shell/src/types.ts` is shared: agree the change with the lead before editing it. Tests: one projection per fixture profile (standard, switch, eye gaze, AAC, pre-symbolic, low vision with CVI, a 15-year-old on early content), each asserting the fields and the register.
+- **Scanned equivalents beyond `aac_first`.** The planner gives order, manipulate, draw and speak their scanned equivalents only for the `aac_first` access class or a guided ordering step (`packages/lesson-shell/src/generated-activity.ts:574-581`). Say whether switch and eye-gaze learners in other access classes should get them too, and test the answer with those fixture learners.
+- **One functioning-level type.** The legacy level is defined in six packages (`brand`, `tutor-sdk`, `aivo-intelligence-contracts`, `tutor-surface-protocol`, `level-transforms`, `stage-ui`). Keep the definition in `packages/aivo-intelligence-contracts` and have the others import it; the four outside your lane go through the lead. No behaviour may branch on the label where a presentation dimension exists (DV2-3 removes the ones that lower demand).
+- **Proposal only (Gate B): activity bands and registers.** Activity templates use `k5`, `6-8` and `9-12`, with no pre-K band, and an unreadable grade falls to `k5`; the tokens use four registers. In `proposal-d11-bands.md`, say how a template's band maps to a register, whether `k5` splits into pre-K to 2 and 3 to 5, and what an early-learning band means for the generator, linked to DV3-5. New template versions need Gate B (shared rule 11).
+
 ## Wave 3: V2 backend (only after Gate B)
 
 - **DV3-1** Build the approved eligibility decision from DV2-7.
 - **DV3-2** Nova pilot templates, one registered version at a time: `place-on-a-line@1`, `put-in-order@2`, `sort-into-groups@2`, `look-back@2` ("Count to five"). Each needs the closed registry entry in `packages/lesson-shell` (coordinate the file with the lead), schema and asset validation, allowed tutor and band, the generator schema in ai-svc, a deterministic keyed check, feedback, a safe learner projection, negative tests for invalid and unsupported versions. Never expose the answer key. Old clients must still render supported versions.
 - **DV3-3** The selection-demand cap (at most two of eight slots are selection-type, counted after access substitutions) in the planner, with the replay from `design_handoff_aivo_studio_v15/Tools/check-planner.mjs` showing the before and after counts (32 of 44 stored plans exceed two today).
 - **DV3-4** Speech-capture consent backend so speech practice can hear the child once the owner turns it on (SE-14).
-- **DV3-5** Pre-symbolic path proposal (SE-06): early-learning graph, trial records, placement that is not "enrolled grade". Proposal first.
+- **DV3-5** Pre-symbolic path proposal (SE-06): early-learning graph, trial records, placement that is not "enrolled grade". Proposal first. Under D11 this is what the lowest functioning level renders; until it exists, Codex's pre-symbolic samples have no generated content behind them.
 - **DV3-6** Build the approved parts of DV2-8 (D10): subject-first projections with old-route compatibility, subject visibility, the single lesson guide, the help actions, the letter-formation check, adult-observed evidence and printable-sheet generation. One commit per contract, each with negative tests.
 
 ## Verification

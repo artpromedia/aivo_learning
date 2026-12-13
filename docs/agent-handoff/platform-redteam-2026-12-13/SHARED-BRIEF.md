@@ -26,6 +26,11 @@ Read this file in full before your own handoff file. Claude Code is the lead age
 11. **Backend extensions need the backend gate.** New activity template IDs or versions, a new eligibility contract, planner budget changes, scoring or mastery changes, provider or model changes and production flag changes each need an owner decision (Gate B, see `DECISIONS.md`). Write a proposal; do not build it until the lead records approval.
 12. **Commits.** Conventional Commits, enforced by commitlint: `type(scope): subject`, lower-case subject, header under 100 characters. One commit per work item where possible. No AI model name or identifier in commits, code or docs. End every commit body with a trailer naming your lane: `Lane: codex`, `Lane: devin` or `Lane: antigravity`.
 
+## Owner directions every agent follows
+
+- **D10:** learning is organised by subject, topic area and skill; the Cloud Coach is the one character learners engage with; the conversational tutor lives only in homework help; four learner destinations.
+- **D11:** every learner screen works at every functioning level and every grade, and adapts to any lesson the Aivo models generate. Build against the support profile's presentation and the access settings, the four grade registers, and the eight activity carriers, never against one lesson's content or one of the five legacy level labels. Details and gaps: `evidence/d11-alignment.md`.
+
 ## One integration branch
 
 All three agents commit to `integration/platform-redteam-2026-12-13`. The lead creates it in Wave 0 from the base recorded in `lead-status.md` (main after PR #598 merges, or the head of `claude/busy-goldberg-upcblj` if it has not). There are no per-agent branches on the remote.

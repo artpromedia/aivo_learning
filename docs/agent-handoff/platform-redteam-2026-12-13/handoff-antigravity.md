@@ -1,6 +1,6 @@
 # Handoff: Antigravity (mobile app, learner input, Maestro flows and runner)
 
-Read `SHARED-BRIEF.md` first, then `README.md` sections 3, 5 and 6, and the evidence in `evidence/math-input.md` and `evidence/mobile-e2e.md`. Work only on the wave the lead has opened in `lead-status.md`. Base and finding line numbers are `main` at `8771b9f1`, plus commit `dcebc06f` from `claude/busy-goldberg-upcblj` (PR #598) for the Maestro files it changed.
+Read `SHARED-BRIEF.md` first, then `README.md` sections 3, 5 and 6, the evidence in `evidence/math-input.md` and `evidence/mobile-e2e.md`, and `DECISIONS.md` D10 and D11 with `evidence/d11-alignment.md`. Work only on the wave the lead has opened in `lead-status.md`. Base and finding line numbers are `main` at `8771b9f1`, plus commit `dcebc06f` from `claude/busy-goldberg-upcblj` (PR #598) for the Maestro files it changed.
 
 ## Why this lane matters
 
@@ -84,6 +84,15 @@ Scratch-pad adaptations (larger targets, left-handed layout, high contrast) neve
 ### AG2-7 · Tests that draw and type (MI-15, P2)
 
 `e2e/tests/lj/scratchpad-turnin.spec.ts` is skipped unless `AIVO_LJ_ACCEPTANCE=1` and uses test ids no app renders; the Maestro flow is under `pending-fixture/`. Add Playwright tests that drive pen and touch through CDP on `CanvasInk` and `ScratchPadCanvas` (offset assertion), typed equivalence on the tutor and B12 surfaces (using Devin's DV1-4 function), and a 390 px keypad size check. Move the Maestro scratchpad flow out of `pending-fixture/` with real test ids once the fixture exists (ask the lead).
+
+### AG2-8 · Input that adapts to every level and grade (D11, P1)
+
+The owner's direction D11 asks that a learner at any functioning level or grade can use every lesson the models generate (`evidence/d11-alignment.md`, gaps G2, G5 and G6). Today the apps cannot apply most of the learner's presentation. Order, manipulate, draw and speak are not scan-reachable in the v1 table (`ACTIVITY_CARRIER_CAPABILITIES`); scanned equivalents exist when a client declares the `generated_actions` renderer capability (`packages/lesson-shell/src/support-wire.ts:44-48`). Web declares it (`apps/web/src/lib/lesson-shell/clientCapabilities.ts:34`); no file under `apps/mobile/src` mentions it.
+
+- **Read the presentation.** Once Devin's DV2-9 projects it, apply it on mobile and in your web input surfaces: target size as the larger of the register floor and `minTargetPx`; one-handed layouts with controls in reach; scan delay and dwell time from the access settings rather than constants; reading load `none` and `symbols` with audio and pictures first and the read-aloud on by default; CVI presentation (plain ground, one item in focus, no clutter); and layouts that hold 2, 3, 4 or 6 choices without scrolling on a 390 px phone. Before DV2-9 lands, use the existing `RenderProfile` switches and leave the new fields behind a single adapter, so the swap is one change.
+- **Scanned equivalents on mobile.** Mobile already renders `accessibleEquivalent` (`apps/mobile/src/components/lessonShellGeneratedActivity.tsx`). Confirm whether it declares `generated_actions` on prepare; if not, declare it once every equivalent (ordering, grouped placement, symbol response) is reachable by switch scanning and dwell on native, with a test per equivalent. Where a v1 plan has no equivalent, test that the server's alternate appears for switch, eye-gaze and AAC fixture learners. The web lesson-shell files (`GeneratedAccessControls.tsx`, `OrderList.tsx`) are outside your lane; ask the lead if a web change is needed.
+- **Apply the registers** (`--register-*` tokens, today only in the web stage kit and band activities) to the lesson shell on web and to mobile, following Codex's approved matrix (CX1-4); before Gate A, use the existing token values.
+- **Test across presentations.** Extend `lesson-walk-sim` to walk each fixture lesson once per key presentation (standard, two choices with no reading, switch scanning, eye gaze, AAC, CVI, extended pacing with confirm) and each register, failing when a step has no reachable control. Add Playwright checks for the web input surfaces at 390 px and 1280 px.
 
 ## Wave 3: V2 on mobile (only after Gate A, and Gate B for anything server-side)
 
