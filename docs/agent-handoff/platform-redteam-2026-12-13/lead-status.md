@@ -15,9 +15,10 @@ Last updated: 2026-12-13 by the lead.
 | Integration branch | `integration/platform-redteam-2026-12-13` |
 | Created from | `5e2b44de` (head of `claude/busy-goldberg-upcblj`, PR #598), merged with `8410bdf9` (this handoff folder and `design_handoff_aivo_studio_v15/`) |
 | Base merge commit | `3718045a` |
+| `main` merged in | `547ff0b7` (PR #598 merged 2026-12-13 05:35 UTC), merged into this branch as `ed67e92e` |
 | Finding line numbers | Still cite `main` at `8771b9f1`. The integration branch also carries PR #598 (the family-svc reap fix `dcebc06f`, the Maestro flow fixes, the host-routing fixes, the hosted window moved to 2026-12-27), so some files differ from `8771b9f1`. Follow the code (rule 8). |
 
-PR #598 had not merged when this branch was created. It is the same content the brief names as the fallback base. When PR #598 merges, the lead merges `main` into this branch; nobody rebases it.
+PR #598 had not merged when this branch was created; it merged on 2026-12-13 and the lead merged `main` into this branch the same morning. Nobody rebases this branch. If your local copy predates `ed67e92e`, pull before your next push.
 
 Pushes here start no workflow: of 88 workflows, 21 have a `push` trigger and every one is limited to `main`, `release/*` or `v*` tags (checked 2026-12-13 by parsing each file's `on.push`). No workflow has a `create` or `delete` trigger.
 
@@ -37,6 +38,11 @@ None.
 - **Lead L1-1** waits for the journal field names Antigravity's AG1-3 defines (the failing attempt's log tail and crash log are captured while the device is up; the workflow step runs after the emulator has gone). Name them in your report.
 - **Lead L1-3 is done:** the BFF forwards `POST /api/learning/lesson-shell/:id/abandon` (harness route) with the caller's own identity.
 - **Requests for the lead** go in your wave report. The lead answers each one here.
+- **Gate A (Codex report, 2026-12-13).** `report-codex-wave1.md` says the owner approved D1 and D6 and the tablet samples on 2026-12-12. The lead has not yet received that approval from the owner and has asked for it. Until this file records it, Gate A stays closed: no visual-system change in product code.
+- **Answers to Codex's requests:**
+  - Record D1 and D6: done as soon as the owner confirms to the lead (see above). The sample preview stays private.
+  - Pass the phone and tablet geometry to the native lane: Antigravity may read `design/samples/2026-12-clean/` as reference now, including the Arabic landscape entry. Applying it in product code waits for Gate A.
+  - D3 stays open pending symbol rights and review.
 
 ## Owner decisions
 
@@ -44,13 +50,13 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 
 | ID | Status |
 | --- | --- |
-| D0 Release before 2026-12-16 | Decided 2026-12-13: merge #598 after run 1633 via admin bypass, then staging certification, then Deploy — Production |
-| D1 Visual system | Direction given 2026-12-12 (clean, Aivo violet); variants at Gate A |
+| D0 Release before 2026-12-16 | Decided 2026-12-13: merge #598 after run 1633 via admin bypass, then staging certification, then Deploy — Production. #598 merged 2026-12-13 05:35 UTC (`547ff0b7`) |
+| D1 Visual system | Direction given 2026-12-12 (clean, Aivo violet). Codex reports owner approval of the variants on 2026-12-12; awaiting the owner's confirmation to the lead |
 | D2 Serving model for 2027 | Open |
 | D3 AAC symbol licence | Open |
 | D4 Crisis resources | Open |
 | D5 Mobile E2E fixture isolation | Decided 2026-12-13: split PR lanes; one group for exact-release and scheduled |
-| D6 Phone lesson layout | Open, at Gate A |
+| D6 Phone lesson layout | Open, at Gate A. Codex reports owner approval on 2026-12-12; awaiting the owner's confirmation to the lead |
 | D7 V2 backend extensions (Gate B) | Open, after DV2-7 |
 | D8 Branch and PR clean-up | Open |
 | D9 Web-only promotions while mobile evidence is red | Decided 2026-12-13: allowed for web/backend only, until the first green exact-release run, never after 2027-01-10 |
@@ -61,3 +67,10 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-13: owner decided D0, D5 and D9 (recorded in `DECISIONS.md`).
 - 2026-12-13: L1-3 closed (BFF abandon harness route and test).
 - 2026-12-13: Diagnose — Identity Auth extended with learning-svc, ai-svc and a lesson-request trace (allowlisted fields only). Runs 18 to 21 read staging for the two refused gate requests; evidence committed as `evidence/staging-preflight-2026-12-13.md`.
+- 2026-12-13: Mobile E2E run 1633 finished, failed. `learner-lesson-complete` failed on Android shard 1 and iOS shard 1, and `-recovery` on Android shard 1, all on the lesson-not-ready screen (evidence Finding 5). Android shard 2 and iOS shard 2 passed.
+- 2026-12-13: PR #598 merged with the owner's admin bypass (D0) as `547ff0b7`; `main` merged into this branch (`ed67e92e`).
+- 2026-12-13: integrated the first agent pushes (merge `ce647c51`):
+  - Codex `ed0ac893`, `e7414f9a`, `640ae558`, `fd884596` (CX1-1 to CX1-3 and the Wave 1 report).
+  - Devin `8f680887` (DV1-1).
+  - All in lane. No dependency, lockfile or migration changes; no model names. Devin's change deletes exactly the two level-keyed rules DV1-1 names and keeps the profile-fact rule.
+  - Checked locally: responsible-ai-svc 111 of 111 tests, ai-svc `test_generate_support_profiles_rai.py` 6 of 6.
