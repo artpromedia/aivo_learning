@@ -1253,6 +1253,9 @@
           "tests/lesson-shell-worked-example-practice.test.ts",
           "tests/lesson-shell-d01-practice-on-wire.test.ts"
         ],
+        "d11-exploration-evidence": [
+          "tests/d11-exploration-evidence.test.ts"
+        ],
         "free-plan-weekly-usage-ledger": [
           "tests/usage-ledger.test.ts",
           "tests/lesson-shell.test.ts"
@@ -1907,6 +1910,11 @@
         },
         {
           "file": "tests/lesson-shell-c03-probe-verify1-mastery-after.test.ts",
+          "shard": 2,
+          "minCases": 1
+        },
+        {
+          "file": "tests/d11-exploration-evidence.test.ts",
           "shard": 2,
           "minCases": 1
         },
