@@ -130,6 +130,81 @@ function cueDurationFor(text: string, msPerWord: number): number {
   return Math.max(MIN_CUE_DURATION_MS, Math.round(words * msPerWord));
 }
 
+const MAX_NARRATION_CUE_CHARS = 220;
+const MAX_SCENE_CUES = 6;
+
+function packCueUnits(units: string[]): string[] {
+  const cues: string[] = [];
+  let current = "";
+  for (const unit of units) {
+    if (!current) {
+      current = unit;
+    } else if (current.length + 1 + unit.length <= MAX_NARRATION_CUE_CHARS) {
+      current += ` ${unit}`;
+    } else {
+      cues.push(current);
+      current = unit;
+    }
+  }
+  if (current) cues.push(current);
+  return cues;
+}
+
+function splitLongSentence(sentence: string): string[] {
+  const cues: string[] = [];
+  let current = "";
+  for (const clause of sentence.split(/(?<=[,;])\s+/)) {
+    const units = clause.length > MAX_NARRATION_CUE_CHARS ? packCueUnits(clause.split(" ")) : [clause];
+    for (const unit of units) {
+      if (!current) {
+        current = unit;
+      } else if (current.length + 1 + unit.length <= MAX_NARRATION_CUE_CHARS) {
+        current += ` ${unit}`;
+      } else {
+        cues.push(current);
+        current = unit;
+      }
+    }
+  }
+  if (current) cues.push(current);
+  return cues;
+}
+
+function narrationCues(text: string): string[] {
+  if (text.length <= MAX_NARRATION_CUE_CHARS) return [text];
+  const trimmed = text.trim();
+  if (trimmed.length <= MAX_NARRATION_CUE_CHARS) return [trimmed];
+
+  const normalized = trimmed.replace(/\s+/g, " ");
+  const units = normalized.split(/(?<=[.!?])\s+/).flatMap((sentence) =>
+    sentence.length > MAX_NARRATION_CUE_CHARS ? splitLongSentence(sentence) : [sentence],
+  );
+  return packCueUnits(units);
+}
+
+function fitDescription(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const normalized = text.trim().replace(/\s+/g, " ");
+  if (normalized.length <= max) return normalized;
+
+  let fitted = "";
+  for (const sentence of normalized.split(/(?<=[.!?])\s+/)) {
+    const candidate = fitted ? `${fitted} ${sentence}` : sentence;
+    if (candidate.length > max) break;
+    fitted = candidate;
+  }
+  if (fitted) return fitted;
+
+  const firstSentence = normalized.split(/(?<=[.!?])\s+/)[0] ?? normalized;
+  let prefix = "";
+  for (const word of firstSentence.split(" ")) {
+    const candidate = prefix ? `${prefix} ${word}` : word;
+    if (candidate.length > max - 1) break;
+    prefix = candidate;
+  }
+  return prefix ? `${prefix}…` : "…";
+}
+
 interface SceneDraft {
   id: string;
   kind: ExplainerScene["kind"];
@@ -146,27 +221,35 @@ interface SceneDraft {
   narratedStepId?: string;
 }
 
-function finalizeScene(draft: SceneDraft, msPerWord: number, settle: number): ExplainerScene {
-  let at = 0;
-  const cues = draft.texts.map((text) => {
-    const durationMs = cueDurationFor(text, msPerWord);
-    const cue = { atMs: at, durationMs, text };
-    at += durationMs;
-    return cue;
+function finalizeScene(draft: SceneDraft, msPerWord: number, settle: number): ExplainerScene[] {
+  const cueTexts = draft.texts.flatMap(narrationCues);
+  const parts: string[][] = [];
+  for (let i = 0; i < cueTexts.length; i += MAX_SCENE_CUES) {
+    parts.push(cueTexts.slice(i, i + MAX_SCENE_CUES));
+  }
+
+  return parts.map((texts, partIndex) => {
+    let at = 0;
+    const cues = texts.map((text) => {
+      const durationMs = cueDurationFor(text, msPerWord);
+      const cue = { atMs: at, durationMs, text };
+      at += durationMs;
+      return cue;
+    });
+    return {
+      id: partIndex === 0 ? draft.id : `${draft.id}-${partIndex + 1}`,
+      kind: draft.kind,
+      label: draft.label,
+      durationMs: at + settle,
+      cues,
+      onScreenText: draft.onScreenText,
+      ...(draft.visual ? { visual: draft.visual } : {}),
+      motionLevel: draft.motionLevel,
+      accessibilityDescription: draft.accessibilityDescription,
+      lessonFactRefs: draft.lessonFactRefs,
+      ...(partIndex === 0 && draft.narratedStepId ? { narratedStepId: draft.narratedStepId } : {}),
+    };
   });
-  return {
-    id: draft.id,
-    kind: draft.kind,
-    label: draft.label,
-    durationMs: at + settle,
-    cues,
-    onScreenText: draft.onScreenText,
-    ...(draft.visual ? { visual: draft.visual } : {}),
-    motionLevel: draft.motionLevel,
-    accessibilityDescription: draft.accessibilityDescription,
-    lessonFactRefs: draft.lessonFactRefs,
-    ...(draft.narratedStepId ? { narratedStepId: draft.narratedStepId } : {}),
-  };
 }
 
 /** Trim to a whole clause that fits, or return null (never mid-word cuts). */
@@ -229,7 +312,10 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     onScreenText: lesson.title.length <= 60 ? [lesson.title] : [],
     visual: { type: "tutor", emoji: tutor.emoji },
     motionLevel: "gentle",
-    accessibilityDescription: `${tutor.name} the tutor waves hello. The lesson title reads: ${lesson.title}.`,
+    accessibilityDescription: fitDescription(
+      `${tutor.name} the tutor waves hello. The lesson title reads: ${lesson.title}.`,
+      400,
+    ),
     lessonFactRefs: ["title"],
   });
 
@@ -242,7 +328,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     onScreenText: [],
     visual: { type: "goalCard", text: lesson.byEnd },
     motionLevel: "gentle",
-    accessibilityDescription: `A goal card with a check mark. It reads: ${lesson.byEnd}`,
+    accessibilityDescription: fitDescription(`A goal card with a check mark. It reads: ${lesson.byEnd}`, 400),
     lessonFactRefs: ["byEnd"],
     optionalCueIndexes: [1],
   });
@@ -261,7 +347,10 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
       onScreenText: [],
       visual: { type: "chips", items },
       motionLevel: "gentle",
-      accessibilityDescription: `Things you already know, shown as check marks: ${items.join(", ")}.`,
+      accessibilityDescription: fitDescription(
+        `Things you already know, shown as check marks: ${items.join(", ")}.`,
+        400,
+      ),
       lessonFactRefs: items.map((_, i) => `already[${i}]`),
       optionalCueIndexes: [2],
     });
@@ -275,8 +364,10 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
   const conceptIntro = pick(profile, teach.prompt, teach.simplePrompt);
   const chunks = (teach.chunks ?? []).slice(0, 4);
   const conceptVisual = visualOf(teach);
-  const conceptDescription =
-    describeVisual(conceptVisual) ?? `${teach.title ?? "The big idea"}: ${conceptIntro}`;
+  const conceptDescription = fitDescription(
+    describeVisual(conceptVisual) ?? `${teach.title ?? "The big idea"}: ${conceptIntro}`,
+    400,
+  );
   const conceptTexts = [conceptIntro, ...chunks];
   const conceptVocab = (teach.vocab ?? []).slice(0, 3);
 
@@ -336,8 +427,10 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
       onScreenText: [],
       visual: workedVisual,
       motionLevel: "standard",
-      accessibilityDescription:
+      accessibilityDescription: fitDescription(
         describeVisual(workedVisual) ?? `A worked example, solved step by step: ${worked.prompt}`,
+        400,
+      ),
       lessonFactRefs: [workedRef],
       optionalCueIndexes: worked.feedbackRight ? [3] : [],
       // C03: the narrated key. This step's later attempt is guided practice
@@ -393,7 +486,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
       texts: ["Careful — here's a common mix-up.", hintSeed],
       onScreenText: [],
       motionLevel: "gentle",
-      accessibilityDescription: `A watch-out card. It reads: ${hintSeed}`,
+      accessibilityDescription: fitDescription(`A watch-out card. It reads: ${hintSeed}`, 400),
       lessonFactRefs: [worked?.hints?.[0] ? `steps[${lesson.steps.indexOf(worked!)}].hints[0]` : `${teachRef}.hints[0]`],
     });
   } else {
@@ -423,7 +516,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
       onScreenText: [],
       visual: { type: "keyIdeas", items: keyIdeas },
       motionLevel: "gentle",
-      accessibilityDescription: `Key ideas to remember: ${keyIdeas.join(" · ")}`,
+      accessibilityDescription: fitDescription(`Key ideas to remember: ${keyIdeas.join(" · ")}`, 400),
       lessonFactRefs: [teachRef],
       optionalCueIndexes: [2],
     });
@@ -439,7 +532,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     onScreenText: [],
     visual: { type: "tutor", emoji: tutor.emoji },
     motionLevel: "gentle",
-    accessibilityDescription: `${tutor.name} points forward toward the first lesson stage.`,
+    accessibilityDescription: fitDescription(`${tutor.name} points forward toward the first lesson stage.`, 400),
     lessonFactRefs: ["nextUp"],
   });
 
@@ -463,7 +556,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     : drafts;
 
   // ---- Timeline assembly + duration policy (clamp 75–110s) ----------------
-  let scenes = woven.map((d) => finalizeScene(d, msPerWord, settle));
+  let scenes = woven.flatMap((d) => finalizeScene(d, msPerWord, settle));
   let total = scenes.reduce((a, s) => a + s.durationMs, 0);
 
   if (total > EXPLAINER_MAX_DURATION_MS) {
@@ -474,13 +567,13 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
       ...d,
       texts: d.texts.filter((_, i) => !(d.optionalCueIndexes ?? []).includes(i)),
     }));
-    scenes = trimmed.map((d) => finalizeScene(d, msPerWord, settle));
+    scenes = trimmed.flatMap((d) => finalizeScene(d, msPerWord, settle));
     total = scenes.reduce((a, s) => a + s.durationMs, 0);
   }
   if (total > EXPLAINER_MAX_DURATION_MS) {
     // Flex rule 2: tighten settles down to 60% before giving up.
     const tightSettle = Math.round(settle * 0.6);
-    scenes = woven.map((d) => finalizeScene(d, msPerWord, tightSettle));
+    scenes = woven.flatMap((d) => finalizeScene(d, msPerWord, tightSettle));
     total = scenes.reduce((a, s) => a + s.durationMs, 0);
   }
   if (total < EXPLAINER_MIN_DURATION_MS) {
@@ -541,9 +634,10 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
   // ---- Gates: schema (strict), then the learner-safety audit --------------
   const parsed = explainerScriptSchema.safeParse(script);
   if (!parsed.success) {
+    const issuePath = parsed.error.issues[0]?.path.join(".") ?? "unknown";
     throw new ExplainerComposeError(
       "schema_invalid",
-      `composed script failed schema validation: ${parsed.error.issues[0]?.message ?? "invalid"}`,
+      `composed script failed schema validation at ${issuePath}`,
     );
   }
   try {
