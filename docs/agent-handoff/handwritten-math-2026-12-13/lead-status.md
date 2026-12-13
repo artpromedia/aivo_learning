@@ -23,12 +23,12 @@ Last updated: 2026-12-13 by the lead.
 
 | Agent | Phase | Notes |
 | --- | --- | --- |
-| Codex | **Phase 1 open** (HW-CX1-1 to HW-CX1-6) | Samples only, no product code. Follow the Gate A direction as it stands |
+| Codex | **Phase 1 open** (HW-CX1-1 to HW-CX1-6) | Samples only, no product code. Use the treatments the owner approved at Gate A on 2026-12-13 (`DECISIONS.md` D1 and D6 on the platform branch). Gate A opening does not open HW-CX2: that waits for Gate H1 |
 | Antigravity | **Phase 1 open** (HW-AG1-1 to HW-AG1-5) | The two platform follow-ups are done (`3d3e709b`, `0e93457a`) and merged into this branch. Start with HW-AG1-1. Turn-in stays behind Devin's switch (HW-DV1-3); until that exists, build against a stubbed switch in tests |
 | Devin | **Phase 1 open** (HW-DV1-1 to HW-DV1-4) | Any platform request from the lead comes first. HW-DV1-2 sub-item 6 (row-level security) is a proposal only. The switch in HW-DV1-3 defaults off and no manifest sets it |
 | Lead | Phase 1 (HW-L1-1 to HW-L1-4) | HW-L1-2 done (`docs/privacy/handwriting.md`). HW-L1-3 done: the privacy check runs in verify-static. HW-L1-1 and HW-L1-4 open |
 
-Gate A (the visual system) and Gate B (scoring and mastery) from the platform waves still apply. Gates H1, H2 and H3 are closed. Nothing from this branch reaches `main` except through a pull request the lead opens with the owner's approval.
+Gate A (the visual system) is open since 2026-12-13; Gate B (scoring and mastery) from the platform waves is still closed. Gates H1, H2 and H3 are closed. Nothing from this branch reaches `main` except through a pull request the lead opens with the owner's approval.
 
 ## Owner decisions
 
@@ -69,3 +69,4 @@ None yet.
 - 2026-12-13: merged the platform branch at `72fc8da9` into this branch (Antigravity's two follow-ups, Codex's Cloud Coach sheet, the fixture-health CI fix).
 - 2026-12-13: HW-L1-3. Added `scripts/ci/check-handwriting-privacy.mjs` and its tests to verify-static, and the handwriting ink eval tests to the ml pytest run (`ml/pyproject.toml` testpaths). While writing the check the lead found a second handwriting store the privacy record had missed: tutor-svc homework ink. It already keeps points in the object store only and is covered by export and erase, but nothing deletes it on a schedule. Recorded in `docs/privacy/handwriting.md` and added to HW-DV1-2 as sub-item 8. Checked locally: the check finds nothing on this branch (51 files) and its self-test catches every planted case; its tests 16 of 16; `check-script-tests-run` 233 of 233; the ink eval tests 3 of 3.
 - 2026-12-13: integrated Antigravity `4fe7d0ff` (HW-AG1-1: one point shape with time, pointer type, pressure and tilt across CanvasInk, the native pad and the homework sheet; the stage-pointer native view is now mounted). In lane, no dependency or migration, no skips. One existing assertion went from `toEqual` to `toMatchObject` because points now carry more fields; it still checks x and y exactly, and the new capture tests check the added fields. Checked locally: learner-ui 1,842 of 1,842 tests, typecheck clean; the web typecheck shows no new errors (its six existing errors come from two platform Wave 1 tests and are returned to Antigravity on the platform branch); the privacy check is clean. The native capture test was not run here (the mobile app installs separately); CI runs it.
+- 2026-12-13: the owner approved Gate A (D1, D6, D10) on the platform branch. Codex's handwriting samples now follow the approved treatments. Gates H1 to H3 are unchanged.
