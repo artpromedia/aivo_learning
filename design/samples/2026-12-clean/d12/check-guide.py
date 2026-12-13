@@ -21,7 +21,9 @@ def inspect(file,query=''):
     page.goto((root/file).as_uri()+query)
     page.evaluate('document.fonts.ready')
     assert not errors,errors
-    logo=page.locator('#learner-header img')
+    header=page.locator('header#learner-header')
+    assert header.count()==1 and header.evaluate('e=>e.childElementCount===1 && !e.textContent.trim()'),(file,'logo only')
+    logo=header.locator(':scope > img')
     assert logo.is_visible() and logo.get_attribute('alt')=='Aivo Learning'
     assert hashlib.sha256(base64.b64decode(logo.get_attribute('src').split(',')[1])).hexdigest()==brand
     assert not forbidden.search(page.inner_text('body')+' '+page.title())
@@ -34,7 +36,7 @@ def inspect(file,query=''):
             if(!r.width)continue;
             if(r.width<63.95||r.height<63.95||r.x<-.1||r.right>innerWidth+.1||el.scrollWidth>el.clientWidth+1||parseFloat(getComputedStyle(el).fontSize)<18)bad.push(el.innerText);
         }
-        const logo=document.querySelector('header img'), r=logo.getBoundingClientRect();
+        const logo=document.querySelector('header#learner-header > img'), r=logo.getBoundingClientRect();
         if(r.width<72||Math.abs(r.width/r.height-640/258)>.01||document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)!==logo)bad.push('brand');
         if([...document.querySelectorAll('*')].some(e=>getComputedStyle(e).backgroundImage.includes('gradient(')))bad.push('gradient');
         return bad
@@ -101,19 +103,19 @@ with sync_playwright() as pw:
                         assert page.inner_text('#title')=='Please wait.'
                     page.click('#close')
                 assert page.locator('[aria-pressed=true]').get_attribute('aria-label')=='Point A'
-                page.click('header a')
+                page.click('.lesson-bar > a[href^="index.html"]')
                 assert page.url.endswith('index.html')
                 continue
             ar=name=='home-ar.html'
             snapshot('arabic' if ar else 'home')
-            assert page.locator('header nav > *').all_inner_texts()==(['اليوم','المواد','مساعدة الواجبات','أعمالي'] if ar else ['Today','Subjects','Homework help','My work'])
-            assert page.locator('header img').evaluate('(e)=>e.getBoundingClientRect().left>innerWidth/2')==ar
+            assert page.locator('.home-top > nav > *').all_inner_texts()==(['اليوم','المواد','مساعدة الواجبات','أعمالي'] if ar else ['Today','Subjects','Homework help','My work'])
+            assert page.locator('header#learner-header > img').evaluate('(e)=>e.getBoundingClientRect().left>innerWidth/2')==ar
             assert page.locator('#start').evaluate("e=>getComputedStyle(e).backgroundColor==='rgb(99, 49, 200)'")
             assert page.locator('.lead').evaluate("e=>getComputedStyle(e).backgroundColor==='rgb(255, 255, 255)'")
             assert page.evaluate("getComputedStyle(document.body).backgroundColor==='rgb(249, 248, 254)'")
             assert not page.locator('.lead img').count()
             assert page.locator('.meta').inner_text()==('الرياضيات · الكسور' if ar else 'Math · Fractions')
-            for control in page.locator('header nav > *,.preferences button,#start,[data-help]').all():
+            for control in page.locator('.home-top > nav > *,.preferences button,#start,[data-help]').all():
                 page.keyboard.press('Tab')
                 assert control.evaluate('e=>document.activeElement===e')
             for sel in ['[data-help=talk]','[data-help=adult]','[data-help=calm]','[data-panel=display]','[data-panel=work]']:
@@ -133,7 +135,7 @@ with sync_playwright() as pw:
         page.click('[data-subject=math]')
         page.click('[data-topic=fractions-decimals]')
         page.click('a[href="lesson.html"]')
-        page.click('header a')
+        page.click('.lesson-bar > a[href^="index.html"]')
         page.click('a[href="homework.html"]')
         snapshot('homework')
         page.click('#hw-review')
