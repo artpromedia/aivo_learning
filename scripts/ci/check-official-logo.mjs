@@ -90,7 +90,10 @@ export const LEARNER_HEADERS = [
   {
     file: "apps/mobile/src/components/LearnerHeader.tsx",
     platform: "native",
-    open: "D11-R3 (Antigravity): the logo has no accessibility label",
+  },
+  {
+    file: "apps/mobile/src/components/lessonShellW2.tsx",
+    platform: "native",
   },
 ];
 

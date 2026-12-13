@@ -11,6 +11,7 @@ import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/lear
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { AccessibilityInfo, findNodeHandle, AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { Text } from "../components/ApprovedType";
+import { AivoWordmark } from "@mobile/components/AivoWordmark";
 import { C, FONT, RADIUS, TARGET, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
@@ -1896,10 +1897,13 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   );
   const screen = stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
     breadcrumb: (
-      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: STAGE.themes[stagePreferences.theme].muted }}>
-        {activeTutor?.subject ?? tutorName}
-        {session.lesson?.title ? `  /  ${session.lesson.title}` : ""}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <AivoWordmark testID="lesson-stage-chrome-logo" style={{ width: 72, height: 22 }} />
+        <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: STAGE.themes[stagePreferences.theme].muted, flexShrink: 1 }} numberOfLines={1}>
+          {activeTutor?.subject ?? tutorName}
+          {session.lesson?.title ? `  /  ${session.lesson.title}` : ""}
+        </Text>
+      </View>
     ),
     phaseTrack: <StagePhaseTrackNative stageIndex={session.stageIndex} theme={stagePreferences.theme} />,
     prompt: <Text accessibilityRole="header" style={{ fontFamily: "Manrope_700Bold", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
