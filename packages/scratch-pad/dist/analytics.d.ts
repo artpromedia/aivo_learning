@@ -38,7 +38,7 @@ export interface ScratchPadAnalyticsPayload {
 /**
  * Defensive sanitizer applied before any event leaves the client/service.
  * Drops forbidden keys, nested structures (arrays/objects can smuggle stroke
- * data), and over-long strings (which could carry recognized text).
+ * data), SVG path strings, image data URIs, and over-long strings.
  */
 export declare function sanitizeAnalyticsPayload(raw: Record<string, unknown>): Record<string, string | number | boolean>;
 export declare function isScratchPadAnalyticsEvent(name: string): name is ScratchPadAnalyticsEvent;

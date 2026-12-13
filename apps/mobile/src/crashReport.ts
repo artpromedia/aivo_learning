@@ -139,6 +139,39 @@ export async function restorePersistedReports(): Promise<void> {
   }
 }
 
+function redactBracketedArrayFields(text: string): string {
+  const fieldRe = /"?(?:strokes|inkStrokes|points|coordinates)"?\s*:\s*\[/gi;
+  let out = "";
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+  while ((match = fieldRe.exec(text)) !== null) {
+    out += text.slice(cursor, match.index);
+    let depth = 1;
+    let i = match.index + match[0].length;
+    while (i < text.length && depth > 0) {
+      if (text[i] === "[") depth += 1;
+      else if (text[i] === "]") depth -= 1;
+      i += 1;
+    }
+    out += '"strokes":[redacted]';
+    cursor = i;
+    fieldRe.lastIndex = i;
+  }
+  return cursor === 0 ? text : out + text.slice(cursor);
+}
+
+/**
+ * HW-AG1-4 (rule H1): Strip serialized stroke arrays, coordinate pairs, SVG
+ * path strings, and base64 image data URIs before any crash report leaves the device.
+ */
+export function scrubHandwritingFromCrashText(text: string): string {
+  if (!text) return text;
+  return redactBracketedArrayFields(text)
+    .replace(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/gi, "[redacted-image]")
+    .replace(/\{\s*"?x"?\s*:\s*-?\d+(?:\.\d+)?\s*,\s*"?y"?\s*:\s*-?\d+(?:\.\d+)?[^}]{0,256}\}/gi, "{redacted-point}")
+    .replace(/\bM\s*-?\d+(?:\.\d+)?[\s,]+-?\d+(?:\.\d+)?(?:\s+[LQCSTHVZ][\s\d.,-]{1,64}){1,128}/gi, "[redacted-path]");
+}
+
 function buildReport(
   error: unknown,
   opts: { scope: string; fatal: boolean; componentStack?: string | null },
@@ -152,8 +185,8 @@ function buildReport(
     : jsStack;
   return sanitizeClientErrorReport({
     name: err.name,
-    message: err.message,
-    stack,
+    message: scrubHandwritingFromCrashText(err.message),
+    stack: scrubHandwritingFromCrashText(stack),
     scope: opts.scope,
     screen: currentScreen,
     role: currentRole,
