@@ -134,7 +134,7 @@ with sync_playwright() as pl:
   pg.evaluate('async()=>{await document.fonts.ready;await Promise.all(Array.from(document.images).map(i=>i.decode()));document.activeElement.blur();scrollTo(0,0)}')
   assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1 && $('#learner-header img').naturalWidth===640")
   shots[name]=out/(name+'.jpg')
-  pg.screenshot(path=str(shots[name]),type='jpeg',quality=89,full_page=True)
+  pg.screenshot(path=str(shots[name]),type='jpeg',quality=77,full_page=True)
   print(name,flush=True)
  for k in series:
   for i in range(4):
@@ -236,7 +236,9 @@ with sync_playwright() as pl:
    return [i+1,Math.floor(top-Math.max(...[...row.children].map(c=>rect(c).bottom))),section.scrollWidth];
  })""")
  assert all(gap>=5 and w<=1440 for i,gap,w in bounds),bounds
+ assert len(pages)==24 and len(shots)==84, (len(pages),len(shots))
  pg.pdf(path=str(pdf),print_background=True,prefer_css_page_size=True,tagged=True,outline=True)
+ assert pdf.stat().st_size<5*1024*1024, pdf.stat().st_size
  b.close()
 print(f'{len(pages)} pages, {len(shots)} captures')
 print(pdf)
