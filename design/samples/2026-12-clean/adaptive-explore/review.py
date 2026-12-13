@@ -67,22 +67,22 @@ def figure(name,label,desc,style=''):
 
 # Each row has a specific learning question and four independent, reversible activities.
 series={
- 'sel':('Harmony','Social and emotional learning','A learner can skip the check-in, arrange a reading corner, practice an invitation or ask a friend to keep a photo private. A sky choice has no score or inferred meaning.'),
- 'speech':('Echo','Speech and communication','Listen to a word, tap its syllables, construct a request or ask for clarification. Every activity works by pointing. The sample never opens a microphone or judges pronunciation.'),
- 'math':('Nova','Mathematics','Count explorers in any order, combine packs or compare the crystals collected by pairs of cells. The rover graph lets learners move time forward and backward.'),
- 'reading':('Sage','Reading','Choose a lantern to compare sounds, build a word or uncover a clue. At the ferry pier, open two accounts at once to check whether their details agree.'),
- 'writing':('Sage','Writing','Revisit any part of a sentence. Changes in movement and tone appear in the harbor. A ferry notice gives the writer a reason to be precise about the reader, time and action.'),
- 'science':('Spark','Science','Move one variable at a time and watch the shadow respond. In the projection experiment, vary the card, screen or light distance and inspect the resulting scale.'),
- 'history':('Chrono','Social studies','Examine a fictional port through objects, changing crossings, layers of soil and accounts of a departure. The learner chooses which evidence to inspect first.'),
- 'geography':('Atlas','Geography','Revisit a place on the same island to study landforms, directions and height. Compare a ridge, a bridge and a coastal route using distance and climbing effort.'),
- 'coding':('Pixel','Coding and computational thinking','Change a command and inspect the route through a reef. Try a loop, compare one rule on two maps or trade distance against the energy required for a journey.'),
- 'stem':('Forge','Engineering','Choose a wheel and observe the direction of its partner. Then change tooth counts and compare how intermediate gears or linked shafts affect the output.'),
- 'music':('Cadence','Music and rhythm','Place sounds and rests, vary pitch and explore the spaces between beats. The keyboard shows how moving one note changes the position of a chord.'),
- 'creative':('Muse','Creative arts','Build a botanical print from shapes. Try a border, move a fold line or vary the angle between motifs. A learner can return to any choice without restarting.'),
- 'pe':('Vigor','Physical education','Explore a pass by choosing where the ball goes and how it travels. A seated or imagined route is available throughout. No movement capture is used.'),
- 'languages':('Lingua','World languages','Try a Spanish market exchange with an English gloss. Vary the fruit, quantity and wording. When an item runs out, change the request and see how the sentence changes.'),
- 'life':('Compass','Life skills','Pack for the weather, choose what fits before the bus or try a purchase. The running balance lets learners change their minds without a penalty or a countdown.'),
- 'executive':('Compass','Executive function','Explore a workspace, pack from a picture list and rearrange tasks for an exhibition. A rainy day changes the plan. Learners can compare new locations without time pressure.')
+ 'sel':('Social and emotional learning','A learner can skip the check-in, arrange a reading corner, practice an invitation or ask a friend to keep a photo private. A sky choice has no score or inferred meaning.'),
+ 'speech':('Speech and communication','Listen to a word, tap its syllables, construct a request or ask for clarification. Every activity works by pointing. The sample never opens a microphone or judges pronunciation.'),
+ 'math':('Mathematics','Count explorers in any order, combine packs or compare the crystals collected by pairs of cells. The rover graph lets learners move time forward and backward.'),
+ 'reading':('Reading','Choose a lantern to compare sounds, build a word or uncover a clue. At the ferry pier, open two accounts at once to check whether their details agree.'),
+ 'writing':('Writing','Revisit any part of a sentence. Changes in movement and tone appear in the harbor. A ferry notice gives the writer a reason to be precise about the reader, time and action.'),
+ 'science':('Science','Move one variable at a time and watch the shadow respond. In the projection experiment, vary the card, screen or light distance and inspect the resulting scale.'),
+ 'history':('Social studies','Examine a fictional port through objects, changing crossings, layers of soil and accounts of a departure. The learner chooses which evidence to inspect first.'),
+ 'geography':('Geography','Revisit a place on the same island to study landforms, directions and height. Compare a ridge, a bridge and a coastal route using distance and climbing effort.'),
+ 'coding':('Coding and computational thinking','Change a command and inspect the route through a reef. Try a loop, compare one rule on two maps or trade distance against the energy required for a journey.'),
+ 'stem':('Engineering','Choose a wheel and observe the direction of its partner. Then change tooth counts and compare how intermediate gears or linked shafts affect the output.'),
+ 'music':('Music and rhythm','Place sounds and rests, vary pitch and explore the spaces between beats. The keyboard shows how moving one note changes the position of a chord.'),
+ 'creative':('Creative arts','Build a botanical print from shapes. Try a border, move a fold line or vary the angle between motifs. A learner can return to any choice without restarting.'),
+ 'pe':('Physical education','Explore a pass by choosing where the ball goes and how it travels. A seated or imagined route is available throughout. No movement capture is used.'),
+ 'languages':('World languages','Try a Spanish market exchange with an English gloss. Vary the fruit, quantity and wording. When an item runs out, change the request and see how the sentence changes.'),
+ 'life':('Life skills','Pack for the weather, choose what fits before the bus or try a purchase. The running balance lets learners change their minds without a penalty or a countdown.'),
+ 'executive':('Executive function','Explore a workspace, pack from a picture list and rearrange tasks for an exhibition. A rainy day changes the plan. Learners can compare new locations without time pressure.')
 }
 clicks={
  'sel':('.hrm-option', [[],[0,1],[0],[2]]),
@@ -164,26 +164,26 @@ with sync_playwright() as pl:
  b.close()
 
 f=figure
-page('D11   /   Owner review','','',[
+page('Subjects   /   Owner review','','',[
  """<div class="panel"><p class="eyebrow">PRE-K TO GRADE 12</p>
  <h1>Room to explore</h1>
  <p>At the lake, a learner can choose a sky or skip the question. At the aquarium, a learner can build a request without speaking.</p>
- <p>Each of the <b>14 tutors</b> shares the Cloud Coach and the same access tools. The activity changes with the subject and the skill being practiced.</p>
+ <p><b>Cloud Coach</b> is the one guide across subjects. The activity changes with the skill. Each learner can choose how to respond.</p>
  <h2>Find your way</h2>
  <p>Pages 2–4 &nbsp; SEL and Speech<br>Pages 5–18 &nbsp; Other subjects<br>Pages 19–24 &nbsp; Access and assessment</p></div>""",
- f('welcome','Harmony · Optional check-in','Tablet, grade 3'),
- f('speech2','Echo · Making a request','Phone, grade 7')],
+ f('welcome','SEL · Optional check-in','Tablet, grade 3'),
+ f('speech2','Speech · Making a request','Phone, grade 7')],
  '16 subject areas   /   64 practice activities   /   Offline prototype',True)
 page('Priority review   /   SEL and Speech','The learner decides how to respond',
- 'Both activities can be completed by pointing. A weather choice carries only the meaning the learner gives it. Echo can play a sample sentence without recording the learner.',[
- f('weather','Harmony · Private check-in','Grade 10, point or select'),
- f('request','Echo · Build a request','Grade 8, point or select'),
+ 'Both activities can be completed by pointing. A weather choice carries only the meaning the learner gives it. Cloud Coach can play a sample sentence without recording the learner.',[
+ f('weather','SEL · Private check-in','Grade 10, point or select'),
+ f('request','Speech · Build a request','Grade 8, point or select'),
  panel(('Try the sky','Select another sky or choose <b>Skip</b>. Leaving the check-in clears the selection. The preview sends nothing.'),
        ('Try a request','Change either part of the sentence. Choose <b>Hear request</b> or simply show the text.'),
        ('What counts','No feeling, speech rating or level of mastery is inferred. There is no microphone input.'))],
  'Tablet 834 × 1112   /   Larger controls and a communication row')
-for i,(k,(person,area,info)) in enumerate(series.items()):
- page(('Priority review' if i<2 else 'Practice')+'   /   '+person,area,info,
+for i,(k,(area,info)) in enumerate(series.items()):
+ page(('Priority review' if i<2 else 'Practice')+'   /   Cloud Coach',area,info,
       [f(k+str(j),titles[k+str(j)],'Grade '+str(g)) for j,g in enumerate([1,4,7,11])],
       'Phone 390 × 844   /   Grades shown are examples. Each skill is available at every grade.')
 page('Learner settings','Keep the skill and change the presentation',
