@@ -43,7 +43,50 @@ def contrast(a,b):
     lo,hi = sorted((luminance(a),luminance(b)))
     return (hi+.05)/(lo+.05)
 
+def check_surface(page):
+    """Compare the rendered surfaces with the approved tablet Home."""
+    issues=page.evaluate("""() => {
+       const errors=[];
+       const white='rgb(255, 255, 255)', ink='rgb(40, 35, 63)', canvas='rgb(249, 248, 254)',
+             soft='rgb(241, 240, 246)', violet='rgb(99, 49, 200)';
+       const visible = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+       const items = selector => [...document.querySelectorAll(selector)].filter(visible);
+       const paint=(selector,fill,text,shadow)=>{
+         for (const el of items(selector)) {
+           const s=getComputedStyle(el);
+           if (s.backgroundImage!=='none' || s.backgroundColor!==fill || (text && s.color!==text) ||
+               (shadow && s.boxShadow!==shadow)) errors.push([selector,s.backgroundImage,s.backgroundColor,s.color,s.boxShadow]);
+         }
+       };
+       const quiet=document.documentElement.hasAttribute('data-quiet');
+       // Let the current browser serialize the alpha values from the reference CSS.
+       const probe=document.createElement('span');
+       document.body.append(probe);
+       function shadow(value) {
+         probe.style.boxShadow=value;
+         return quiet?'none':getComputedStyle(probe).boxShadow;
+       }
+       const card=shadow('0 12px 38px #28233F0A, 0 2px 5px #28233F06');
+       const action=shadow('0 4px 10px #28233F1C');
+       probe.remove();
+       paint('html',canvas,ink);
+       paint('.pen-tools button[aria-pressed=true],.hw-tabs [aria-pressed=true]',soft,ink);
+       if (innerWidth >=834 && getComputedStyle(document.querySelector('.shellbar')).borderRadius!=='32px')
+         errors.push('tablet header corners');
+       paint('.shellbar, .panel, .sub-grid button',white,null,card);
+       paint('.shellbar [aria-current],.sub-glyph',soft,ink,'none');
+       paint('#sample .primary:not(.adult .primary)',violet,white,action);
+       if (innerWidth >= 834 && (items('#destinations > *').length!==4 || items('#destinations [aria-current=page]').length!==1))
+         errors.push('tablet and desktop must show four destinations with one current page');
+       for (const el of items('html,body,.shellbar,main,main *:not(svg *)')){
+          if (getComputedStyle(el).backgroundImage.includes('gradient(')) errors.push(['gradient',el.id||el.className]);
+       }
+       return errors;
+    }""")
+    assert not issues, (page.url,issues[:3])
+
 def audit(page):
+    check_surface(page)
     result = page.evaluate("""() => {
       const bad = [], colours = new Set();
       let count=0;
@@ -168,6 +211,13 @@ def run(page,key):
         page.click('.menu-toggle')
         shot(page,'menu-'+key)
         page.click('.menu-toggle')
+    if page.viewport_size["width"] >= 834:
+        for i in range(1,5):
+            page.keyboard.press("Tab")
+            assert page.locator(f"#destinations > :nth-child({i}):focus-visible").count() == 1
+        page.keyboard.press("Tab")
+        assert page.locator(".pause:focus-visible").count() == 1
+        audit(page)
     page.click('.pause')
     assert page.locator('dialog[open]').count()==1
     page.keyboard.press("Escape")
