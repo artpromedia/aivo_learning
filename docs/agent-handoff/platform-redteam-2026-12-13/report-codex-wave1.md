@@ -1,5 +1,56 @@
 # Aivo design review · Wave 1
 
+## Cloud Coach · Gate A · 13 December 2026
+
+**Owner approved CX1-2 item 14 on 13 December 2026.** The approval covers the nine Cloud Coach poses, the icon, the teen and low-stimulation treatments, and the mirrored example reviewed at `0831ddc61963e9a163dce06c22a70ed5e563d981`. The owner confirmed that Cloud Coach belongs to Aivo and that Aivo has the right to use the character.
+
+[Character sheet](../../../design/samples/2026-12-clean/cloud-coach/character-sheet.html) · [Vector masters, construction and colour checks](../../../design/samples/2026-12-clean/cloud-coach/README.md)
+
+The platform integration branch started this item at `227c7ba1133390dbdb846df7785f78c00ad569fd`. The last design commit is `61013169592a937bf640595835918b2b29e5965c`. The original report followed in `0831ddc61963e9a163dce06c22a70ed5e563d981`. This follow-up records the owner’s decision. This update preserves the earlier Wave 1 report below.
+
+The integration snapshot had Wave 1 open but its copy of CX1-2 ended at item 12. The owner assigned item 14 directly. I checked D1 and D10, CX1-2 item 14 and CX1-3 against the lead handoff at `8fd0e9033e89ab9bc8fc8d7c50304995f1af8b0e`. Its clean direction and shared rules match the integration copies. No lead decisions or status files changed. I used the GitHub repository interface for the branch read and fast-forward because this workspace had no local Git checkout. All 88 workflow definitions were checked against the source snapshot. None has a push trigger for this integration branch.
+
+### Files and evidence
+
+The drawing set lives under `design/samples/2026-12-clean/cloud-coach/`. Each SVG is a self-contained vector master with no embedded raster, text, animation, external fonts or network access.
+
+| Drawing | Bytes | Purpose |
+| --- | ---: | --- |
+| wave.svg | 4,001 | Neutral greeting |
+| presenting.svg | 4,025 | Introduce the task |
+| pointing.svg | 4,151 | Show a step, mirrored for RTL on the sheet |
+| hint.svg | 4,137 | Thinking pose |
+| reading.svg | 5,007 | Read aloud |
+| listening.svg | 4,149 | Listen |
+| break.svg | 3,548 | Calm pause |
+| adult.svg | 4,468 | Get a trusted adult |
+| well-done.svg | 3,854 | Quiet acknowledgement |
+| icon.svg | 1,149 | Head-only icon at 24, 32 and 48 px |
+| teen.svg | 2,965 | Compact, less rounded treatment |
+| quiet.svg | 3,177 | Low-stimulation form |
+
+- `character-sheet.html` shows every pose and variant on all three surfaces, a directional mirror and a fractions lesson. Five labelled 68 px or larger controls open local examples. There is no lesson chat, audio playback, learner data or adult notification.
+- `README.md` lists the construction, colour mappings, provenance, exact artwork sizes, test setup and deferred rights review.
+- `verify.py` checks the offline page and assets. `shots/` contains the following six captures.
+
+| Viewport | Complete sheet | Lesson detail |
+| --- | --- | --- |
+| 390 × 844 | [Phone](../../../design/samples/2026-12-clean/cloud-coach/shots/sheet-390.png) | [Help controls](../../../design/samples/2026-12-clean/cloud-coach/shots/lesson-390.png) |
+| 834 × 1112 | [Tablet](../../../design/samples/2026-12-clean/cloud-coach/shots/sheet-834.png) | [Help controls](../../../design/samples/2026-12-clean/cloud-coach/shots/lesson-834.png) |
+| 1440 × 960 | [Desktop](../../../design/samples/2026-12-clean/cloud-coach/shots/sheet-1440.png) | [Help controls](../../../design/samples/2026-12-clean/cloud-coach/shots/lesson-1440.png) |
+
+The 4.4-unit outer contour uses `#736689`. Its non-text contrast is **4.98:1** on `#F9F8FE`, **5.26:1** on `#FFFFFF` and **3.54:1** on `#14111D`. The smallest asset uses its own 1.4-unit contour on a 24 × 24 grid. All twelve SVGs total 44,631 bytes. The original 472,015-byte PNG remains at blob `a03f6ae12e7923c0073d26fd01418b698ec5c736`.
+
+### Verification and requests for the lead
+
+I ran `python verify.py` with Chromium 138.0.7204.0 using the same checks in an empty copy of the absent baseline directory and then in the sample folder. The baseline exited 1 with 0 passed and 13 missing files. The final run exited 0 with 128 passed and 0 failed. Checks include safe static SVGs, framing, file caps, three-surface contrast, responsive layouts, the five keyboard previews and focus return at all three sizes, mirrored poses, offline requests, forced colours and motion. The existing platform suite and product builds were outside this isolated art task.
+
+An AI coding assistant directly specified the curves and pose shapes after inspecting the existing Aivo raster and sampling its teal with ImageMagick. A local Node.js script reused those paths to write independent SVGs. Chromium and Playwright rendered and tested the result. No raster tracing, image generator, external art or human illustration pass was used. Retain that provenance for counsel’s D10 review.
+
+**Request for the lead.** Record the owner’s Cloud Coach approval and rights confirmation in the D10 decision log. The design is approved for CX2-4 when the lead opens that work. D10 separately calls for counsel to review protection of the character before launch. Physical switch, screen-reader and learner recognition tests remain open. No CI, staging, mobile or live learner behavior should change. A new product import or automatic workflow run would contradict that scope.
+
+---
+
 **The owner approved the design recommendations and tablet samples on December 12, 2026, Chicago time.** [Browse the screens](../../../design/samples/2026-12-clean/index.html) or see [acceptance evidence](../../../design/samples/2026-12-clean/CHECKLIST.md). Only the Wave 1 sample files, token reconciliation and this report are included. The lead owns the shared decision and wave records.
 
 ## 1. Baseline and delivery
