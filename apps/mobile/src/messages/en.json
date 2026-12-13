@@ -3895,7 +3895,7 @@
       "resumeAt": "Resume at question {number} of {total}.",
       "readDraft": "Read your saved draft to return to the exact question.",
       "howUsedTitle": "How your observations will be used",
-      "consentBody": "You are answering about {name} for this {source, select, district {school} other {family}} discovery round. Your submission includes your name, role and time of submission. The coordinator can review it and AIVO can use it to plan discovery. Other respondents and the learner do not see your individual responses here.",
+      "consentBody": "You are answering about {name} for this {source, select, district {school} other {family}} discovery round. Your submission includes your name, role and time of submission. The coordinator can review it and Aivo can use it to plan discovery. Other respondents and the learner do not see your individual responses here.",
       "resumeAtThisQuestion": "Resume at this question",
       "beginAssessment": "Begin assessment",
       "declineNote": "Declining leaves this request on the coordinator’s board. They can remove or replace it.",

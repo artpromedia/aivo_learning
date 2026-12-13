@@ -3895,7 +3895,7 @@
       "resumeAt": "从第 {number} 题继续（共 {total} 题）。",
       "readDraft": "查看你已保存的草稿，回到当时所在的题目。",
       "howUsedTitle": "你的观察将如何被使用",
-      "consentBody": "你正在为这次{source, select, district {学校} other {家庭}}探索轮次回答关于 {name} 的问题。你的提交会包含你的姓名、角色和提交时间。协调员可以查看，AIVO 会用它来规划探索。其他受访者和学习者在这里看不到你的个人回答。",
+      "consentBody": "你正在为这次{source, select, district {学校} other {家庭}}探索轮次回答关于 {name} 的问题。你的提交会包含你的姓名、角色和提交时间。协调员可以查看，Aivo 会用它来规划探索。其他受访者和学习者在这里看不到你的个人回答。",
       "resumeAtThisQuestion": "从这道题继续",
       "beginAssessment": "开始评估",
       "declineNote": "拒绝后，此请求仍会保留在协调员的看板上，协调员可以移除或替换它。",

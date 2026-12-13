@@ -3895,7 +3895,7 @@
       "resumeAt": "Retome na pergunta {number} de {total}.",
       "readDraft": "Leia seu rascunho salvo para voltar à pergunta exata.",
       "howUsedTitle": "Como suas observações serão usadas",
-      "consentBody": "Você está respondendo sobre {name} para esta rodada de descoberta {source, select, district {da escola} other {da família}}. Seu envio inclui seu nome, sua função e o horário do envio. O coordenador pode revisá-lo, e a AIVO pode usá-lo para planejar a descoberta. Os outros respondentes e o aluno não veem suas respostas individuais aqui.",
+      "consentBody": "Você está respondendo sobre {name} para esta rodada de descoberta {source, select, district {da escola} other {da família}}. Seu envio inclui seu nome, sua função e o horário do envio. O coordenador pode revisá-lo, e a Aivo pode usá-lo para planejar a descoberta. Os outros respondentes e o aluno não veem suas respostas individuais aqui.",
       "resumeAtThisQuestion": "Retomar nesta pergunta",
       "beginAssessment": "Começar avaliação",
       "declineNote": "Recusar deixa esta solicitação no painel do coordenador. Ele pode removê-la ou substituí-la.",

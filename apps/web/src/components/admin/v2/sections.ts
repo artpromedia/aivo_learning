@@ -59,7 +59,6 @@ const destinations: readonly Entry[] = [
   ["district", "safety", "Data residency", "/admin/compliance/residency"],
   ["district", "safety", "Transition compliance", "/admin/compliance/transition"],
   ["district", "safety", "Learner continuity", "/admin/continuity"],
-  ["district", "safety", "Evidence", "/admin/evidence"],
   ["school", "setup", "Guided launch", "/admin/school/launch/sa1"],
   ["school", "setup", "School integrations", "/admin/school/integrations"],
   ["school", "setup", "School notifications", "/admin/school/notifications"],

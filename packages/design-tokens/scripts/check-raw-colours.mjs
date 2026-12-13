@@ -28,6 +28,13 @@ export const adopted = [
   "apps/web/src/components/primitives/Primitives.module.css",
   "apps/web/src/components/learner/lesson-shell/LessonHeader.tsx",
   "apps/web/src/components/learner/lesson-shell/LessonHeader.test.tsx",
+  "apps/web/src/lib/seo.ts",
+  "apps/web/src/components/shell/nav-config.tsx",
+  "apps/web/src/components/admin/v2/sections.ts",
+  "apps/web/src/components/brand/access-brand.test.ts",
+  "apps/platform-admin/src/app/login/__tests__/brand-panel.test.ts",
+  "apps/web/src/components/admin/shell/__tests__/admin-rail-nav.test.tsx",
+  "apps/web/src/lib/__tests__/seo-structured-data.test.ts",
 ];
 
 export function check(files, root = fileURLToPath(new URL("../../../", import.meta.url))) {

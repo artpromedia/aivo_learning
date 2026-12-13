@@ -3895,7 +3895,7 @@
       "resumeAt": "Reanuda en la pregunta {number} de {total}.",
       "readDraft": "Lee tu borrador guardado para volver a la pregunta exacta.",
       "howUsedTitle": "Cómo se usarán tus observaciones",
-      "consentBody": "Estás respondiendo sobre {name} para esta ronda de descubrimiento {source, select, district {escolar} other {familiar}}. Tu envío incluye tu nombre, tu rol y la hora del envío. El coordinador puede revisarlo y AIVO puede usarlo para planificar el descubrimiento. Los demás informantes y el estudiante no ven aquí tus respuestas individuales.",
+      "consentBody": "Estás respondiendo sobre {name} para esta ronda de descubrimiento {source, select, district {escolar} other {familiar}}. Tu envío incluye tu nombre, tu rol y la hora del envío. El coordinador puede revisarlo y Aivo puede usarlo para planificar el descubrimiento. Los demás informantes y el estudiante no ven aquí tus respuestas individuales.",
       "resumeAtThisQuestion": "Reanudar en esta pregunta",
       "beginAssessment": "Empezar la evaluación",
       "declineNote": "Rechazar deja esta solicitud en el tablero del coordinador. Puede eliminarla o reemplazarla.",

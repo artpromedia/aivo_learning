@@ -3895,7 +3895,7 @@
       "resumeAt": "Fortsetzen bei Frage {number} von {total}.",
       "readDraft": "Lesen Sie Ihren gespeicherten Entwurf, um genau zu dieser Frage zurückzukehren.",
       "howUsedTitle": "Wie Ihre Beobachtungen verwendet werden",
-      "consentBody": "Sie antworten über {name} für diese Entdeckungsrunde der {source, select, district {Schule} other {Familie}}. Ihre Einreichung umfasst Ihren Namen, Ihre Rolle und den Zeitpunkt der Einreichung. Die koordinierende Person kann sie prüfen, und AIVO kann sie nutzen, um die Entdeckung zu planen. Andere Befragte und der Lernende sehen Ihre einzelnen Antworten hier nicht.",
+      "consentBody": "Sie antworten über {name} für diese Entdeckungsrunde der {source, select, district {Schule} other {Familie}}. Ihre Einreichung umfasst Ihren Namen, Ihre Rolle und den Zeitpunkt der Einreichung. Die koordinierende Person kann sie prüfen, und Aivo kann sie nutzen, um die Entdeckung zu planen. Andere Befragte und der Lernende sehen Ihre einzelnen Antworten hier nicht.",
       "resumeAtThisQuestion": "Bei dieser Frage fortsetzen",
       "beginAssessment": "Einschätzung beginnen",
       "declineNote": "Bei einer Ablehnung bleibt diese Anfrage auf dem Board der koordinierenden Person. Sie kann sie entfernen oder ersetzen.",
