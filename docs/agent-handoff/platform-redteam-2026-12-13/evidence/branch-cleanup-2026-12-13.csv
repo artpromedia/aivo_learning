@@ -1,0 +1,852 @@
+branch,class,pull_request,base,tip
+agent/codex/learner-journeys,no pull request: owner decides,,,01f3d1bd37c1
+agent/fix-email-and-learner-pin,"merged into main, tip unchanged: delete",42,main,6a667055e534
+agent/production-readiness-e2e,open pull request: keep,6,main,43ace299e888
+antigravity/choice-shell,no pull request: owner decides,,,47aed8a138b6
+antigravity/mobile-e2e-bug3-bug4-handoff-scroll,no pull request: owner decides,,,203940d1eb4c
+antigravity/mobile-launch-rt-store-design,no pull request: owner decides,,,1ff59730e026
+ccr-20a508a2-wsuxzw,no pull request: owner decides,,,70385d3562d3
+ccr-586d77dd-r9ib4p,"merged, but the branch has moved since: owner decides",568,main,0f92b4f456ff
+ccr-ecadec0d-o88v9d,"merged, but the branch has moved since: owner decides",566,main,783c4cb06d1a
+chore/omniedu-9b-signed-snapshot,open pull request: keep,481,main,7cb5d90098ad
+chore/pin-inference-image-f6034b74,"merged into main, tip unchanged: delete",308,main,298e18030994
+chore/session1-serving-evidence,"merged into main, tip unchanged: delete",120,main,a66a935e09a3
+chore/staging-fallback-opus-5,"merged into main, tip unchanged: delete",343,main,ca29fc64f1cd
+chore/staging-gateway-tutor-runtime,"merged into main, tip unchanged: delete",348,main,0c4360c8aca1
+ci/affected-only,open pull request: keep,527,main,d16275df448f
+ci/completeness-persona-cache,no pull request: owner decides,,,dd2671194ba3
+ci/completeness-seed-trust,no pull request: owner decides,,,eae6867eb7a6
+ci/video-image-supply-chain-lane,"merged into main, tip unchanged: delete",554,main,6c2c30ad880b
+claude/3pm-enterprise-design-67rhgs,no pull request: owner decides,,,bdb0dc6291b8
+claude/adaptive-agentic-lesson-runtime-76vtm9,no pull request: owner decides,,,9172e20b742d
+claude/adaptive-lesson-shell-tutors-3ufoab,no pull request: owner decides,,,adae42a88004
+claude/admin-control-panel-complete-2c6tzt,no pull request: owner decides,,,52252a37bd4b
+claude/admin-designs-implementation-4fy1jk,no pull request: owner decides,,,7b827b4da688
+claude/admiring-darwin-c0vacn,no pull request: owner decides,,,3112309fe9df
+claude/admiring-edison-9m9bif,no pull request: owner decides,,,1915c731c113
+claude/affectionate-clarke-7below,"no pull request, tip already in main: delete",,,712a559065f2
+claude/affectionate-franklin-lcpkit,no pull request: owner decides,,,0fe767a31937
+claude/affectionate-noether-5p2i2c,"merged into main, tip unchanged: delete",545,main,2d13b00b3ee6
+claude/affectionate-wozniak-jo6u6v,no pull request: owner decides,,,8df6124a2198
+claude/aivo-adaptive-engine-final-closure,no pull request: owner decides,,,d3f40e5b60c0
+claude/aivo-adaptive-learning-journey-ekly36,no pull request: owner decides,,,265b6e481ba4
+claude/aivo-adaptive-learning-validation-otkylh,no pull request: owner decides,,,cfdc63e95c87
+claude/aivo-ali-redteam-foundation-qjhdob,no pull request: owner decides,,,bfc79f258a86
+claude/aivo-ali-secure-intake-training,"merged into main, tip unchanged: delete",92,main,efd75456a61d
+claude/aivo-cicd-pipeline-design-9dx1ah,no pull request: owner decides,,,d8b885e9e675
+claude/aivo-compliance-audit-jrte0r,"merged into main, tip unchanged: delete",51,main,00fb6b340e6c
+claude/aivo-dual-model-routing-uuqtyl,no pull request: owner decides,,,2ade1eb189d0
+claude/aivo-educore-open-weight-production-6qq6b8,no pull request: owner decides,,,70b974a5e1cd
+claude/aivo-enterprise-readiness-sweep-qi2z7m,no pull request: owner decides,,,54322399b584
+claude/aivo-focus-cross-platform-production-nkpuvv,"merged into main, tip unchanged: delete",23,main,af8a458f67e4
+claude/aivo-focus-release-safety-jrz2p7,no pull request: owner decides,,,5cd4a591e5e1
+claude/aivo-iep-agent-district-replacement-umt8wz,no pull request: owner decides,,,1390ed989018
+claude/aivo-iep-lifecycle-omj5iv,no pull request: owner decides,,,2fe7ad0212a6
+claude/aivo-language-preferences-authority-fm39qd,no pull request: owner decides,,,aaecb4a1dd1d
+claude/aivo-learning-design-handoff-mlnxpc,no pull request: owner decides,,,b04d1245e703
+claude/aivo-learning-e2e-remediation-6hwnyv,no pull request: owner decides,,,ba4f6082562f
+claude/aivo-learning-prod-readiness-uvuazq,no pull request: owner decides,,,26e8dd6fc51a
+claude/aivo-learning-release-2hat7s,no pull request: owner decides,,,858c13256bae
+claude/aivo-main-brain-production-5arv9v,no pull request: owner decides,,,091ac8e6026c
+claude/aivo-mobile-parity-audit-i1qm0a,no pull request: owner decides,,,2a5b73799e68
+claude/aivo-model-training-operationalization,no pull request: owner decides,,,20e761120ed9
+claude/aivo-pad-screen-lock-legacy-347apc,"merged into main, tip unchanged: delete",21,main,cdb5e7cd681c
+claude/aivo-pad-screen-locking-wtlyov,no pull request: owner decides,,,4f5142094193
+claude/aivo-platform-red-team-l7lwfa,no pull request: owner decides,,,344ed0255db0
+claude/aivo-privacy-analytics-system-ok561g,"merged, but the branch has moved since: owner decides",94,main,4aee014b4c7b
+claude/aivo-production-deployment-71s0lw,"merged, but the branch has moved since: owner decides",109,main,d4a8c12c80f8
+claude/aivo-production-readiness-8iwsok,no pull request: owner decides,,,cfe3c22aea42
+claude/aivo-production-readiness-ahwu5y,no pull request: owner decides,,,f360f29a1ccb
+claude/aivo-production-readiness-qa-dpvzkm,no pull request: owner decides,,,d7148d7607d1
+claude/aivo-production-readiness-rs1cf6,"merged into main, tip unchanged: delete",41,main,ff2a113fa5b8
+claude/aivo-production-readiness-wu2owh,"merged into main, tip unchanged: delete",13,main,3e441efe6698
+claude/aivo-production-readiness-xst95h,"merged into main, tip unchanged: delete",9,main,6a94568405e6
+claude/aivo-production-readiness-y261fq,no pull request: owner decides,,,fbfd92d2c367
+claude/aivo-react-native-productionize-g97u3m,no pull request: owner decides,,,0fefbd2bbfa2
+claude/aivo-scratch-pad-system-ky52n7,no pull request: owner decides,,,3d613dc13971
+claude/aivo-subapps-e2e-fix-09ksv1,no pull request: owner decides,,,53a8bd532cd0
+claude/aivo-syllabus-sync-holiday-learning-om64uh,no pull request: owner decides,,,b91581fb39b0
+claude/aivo-video-generation-model-frznbd,"merged into main, tip unchanged: delete",553,main,638aa408b81f
+claude/all-tutors-agentic-adaptive-engine,no pull request: owner decides,,,c9af59da954b
+claude/amazing-knuth-6ei94l,"merged into main, tip unchanged: delete",130,main,d6cafab7ac0a
+claude/apple-app-store-rejection-1a7z90,"merged into main, tip unchanged: delete",81,main,f3d68bbe1fd8
+claude/assessment-learning-profile-pipeline-hci4a4,no pull request: owner decides,,,ee14fa3f120b
+claude/attached-prompt-impl-i1ccrt,no pull request: owner decides,,,b0f095755d46
+claude/awesome-faraday-oaru2a,no pull request: owner decides,,,0001e58cf19f
+claude/awesome-fermat-ase720,"merged, but the branch has moved since: owner decides",141,main,f05867a8f2b7
+claude/awesome-goldberg-kxfzxo,base of an open pull request: keep,,,10d0d881dbe8
+claude/baseline-startup-bug-gosp4l,no pull request: owner decides,,,e1a8850df753
+claude/beautiful-pascal-shbklt,"merged into main, tip unchanged: delete",482,main,bde6c74189e8
+claude/bk-f1-client-bundles,"merged into main, tip unchanged: delete",399,main,17036e5b5ecf
+claude/bk-f2-readable-skills,"merged into main, tip unchanged: delete",391,main,f0b4285ea447
+claude/bk-f3-discovery-areas,"merged into main, tip unchanged: delete",392,main,5cca0c1054d4
+claude/bk-f4-item-bank-paging,"merged into main, tip unchanged: delete",395,main,56aad970011a
+claude/blissful-cannon-pb4zab,no pull request: owner decides,,,bec6fe5ea61f
+claude/bold-archimedes-6wmlu8,no pull request: owner decides,,,0cb82906acab
+claude/bold-hamilton-ghwdas,no pull request: owner decides,,,cedf87712d41
+claude/bold-hawking-chu9c2,"no pull request, tip already in main: delete",,,21430a8b6373
+claude/busy-allen-d8gv25,no pull request: owner decides,,,84f971b42e5d
+claude/busy-bardeen-dhbb37,no pull request: owner decides,,,8210d33348f0
+claude/busy-goldberg-upcblj,"merged into main, tip unchanged: delete",598,main,5e2b44deaa60
+claude/busy-keller-s1fhjz,no pull request: owner decides,,,d2bbdf490cbd
+claude/busy-ride-8rg9wt,no pull request: owner decides,,,777dd35bfdc0
+claude/busy-turing-dsfbt1,no pull request: owner decides,,,b3cb68561c51
+claude/canonicalize-tenant-school-scope-qy2cxi,"merged into main, tip unchanged: delete",90,main,2603c56fdac8
+claude/care-team-baseline-readiness-635258,no pull request: owner decides,,,0f3bca9ce9e1
+claude/cc02-pod-qualification-tests-lcc2fr,no pull request: owner decides,,,bc097ffc0d5b
+claude/certifi-ghsa-6q48,"merged into main, tip unchanged: delete",260,main,358e055111a8
+claude/charming-pasteur-fm2wzq,no pull request: owner decides,,,ee5862455126
+claude/charming-volta-mj5hk4,"merged into main, tip unchanged: delete",383,main,df66c6d81714
+claude/cicd-consolidation-audit-fdkia8,no pull request: owner decides,,,aa9c802803cc
+claude/clerk-aivo-auth-migration-dvflg3,"merged into main, tip unchanged: delete",59,main,f011639cbf45
+claude/clerk-auth-rendering-issue-25fj4j,no pull request: owner decides,,,8439ee537bdc
+claude/clerk-email-code-unavailable-l18p6c,no pull request: owner decides,,,b5b038171744
+claude/clerk-session-exchange-500-ctzltq,no pull request: owner decides,,,83fbfef3cbcc
+claude/clever-edison-amymqo,pull request closed without merging: owner decides,540,main,ef5ed4e6be06
+claude/clever-newton-ye9yh7,no pull request: owner decides,,,e1d8ca45f63e
+claude/clever-noether-0y58v7,no pull request: owner decides,,,96af3c6872d9
+claude/confident-darwin-jmjtv1,no pull request: owner decides,,,42d45a5fa1f0
+claude/confident-ride-wml7sg,no pull request: owner decides,,,a01d27ba2fd0
+claude/confident-turing-aa7rbp,no pull request: owner decides,,,13c22fb35869
+claude/cool-dirac-sci3yr,no pull request: owner decides,,,f9f60ab169a6
+claude/cool-edison-wow7jt,no pull request: owner decides,,,5d2afd6b289a
+claude/cool-rubin-65mu82,no pull request: owner decides,,,f35c52e0e446
+claude/customer-admin-dashboard-v2-tpp6ju,"merged into main, tip unchanged: delete",28,main,d48863d18c5b
+claude/dashboard-oauth-login-issue-emjkk1,no pull request: owner decides,,,a13a4a8aabe9
+claude/dazzling-bardeen-dtg2wr,no pull request: owner decides,,,6aac4719795e
+claude/dazzling-brown-k0twq8,no pull request: owner decides,,,b8b39b002daa
+claude/dazzling-goodall-nkw0aa,no pull request: owner decides,,,8191df6f83a6
+claude/dazzling-ride-p3bilg,no pull request: owner decides,,,75fb3350ab52
+claude/design-handoff-implementation-x03ov0,no pull request: owner decides,,,2f7be8121ed0
+claude/district-admin-completion-standard-wyseo4,no pull request: owner decides,,,9cbeae841cc9
+claude/district-admin-dashboard-1o3z1t,no pull request: owner decides,,,d7987ed776e5
+claude/district-admin-outage-fix-8kgrh9,no pull request: owner decides,,,02b75e855a5c
+claude/dreamy-johnson-dtc00k,no pull request: owner decides,,,92c1e76e1a72
+claude/e2e-fixtures-ci-reliability-ppwe16,no pull request: owner decides,,,b3f0bd5b0ac8
+claude/e2e-teacher-locale-isolation-tvshfy,"merged, but the branch has moved since: owner decides",111,main,68ab98d48b5c
+claude/elegant-darwin-0nyris,"merged into main, tip unchanged: delete",126,main,cf08e14d0a64
+claude/eloquent-cannon-gs96rr,no pull request: owner decides,,,d4546962dbf4
+claude/engineering-handoff-impl-n9v1zp,no pull request: owner decides,,,57a8e6a7703c
+claude/enterprise-saas-admin-tenancy-koxf4e,no pull request: owner decides,,,c9088550514b
+claude/epic-gauss-zfiaoj,no pull request: owner decides,,,a17070402633
+claude/epic-ritchie-3erfb5,no pull request: owner decides,,,1777b07cdb0e
+claude/failed-deployment-upgrades-8jybav,no pull request: owner decides,,,90441f24f447
+claude/fervent-planck-rndsb5,"merged, but the branch has moved since: owner decides",538,main,f77c5e954dab
+claude/fervent-thompson-90mq4f,no pull request: owner decides,,,53d45cd0e85e
+claude/festive-mayer-ihamy7,no pull request: owner decides,,,3c004fc3f415
+claude/festive-sagan-acjzfh,no pull request: owner decides,,,ad8b34bc3335
+claude/fix-learner-goals-staging-collision,"merged into main, tip unchanged: delete",259,main,3638504fdbc2
+claude/fix-this-999spb,no pull request: owner decides,,,c8bf3e291ddc
+claude/fix-this-fz48dp,no pull request: owner decides,,,251a67235773
+claude/fixes-4om3qk,no pull request: owner decides,,,51b8a5fc9b24
+claude/focused-pasteur-pcoz8x,no pull request: owner decides,,,97da40e3d48f
+claude/funny-babbage-5i7cx8,no pull request: owner decides,,,d0c219cf9208
+claude/funny-feynman-mogycf,"merged into main, tip unchanged: delete",225,main,23caac7f28ee
+claude/gallant-albattani-y64d93,no pull request: owner decides,,,73d90823459b
+claude/gallant-lovelace-oesmo8,no pull request: owner decides,,,2830e8fe6c5b
+claude/gallant-ritchie-2fl7ai,no pull request: owner decides,,,d3b763058432
+claude/gen-ed-curriculum-alignment-k71izz,no pull request: owner decides,,,906d486e4ed7
+claude/gifted-bohr-vy4jvy,no pull request: owner decides,,,4ddfe9491bd4
+claude/gifted-mayer-63eglx,no pull request: owner decides,,,3d09115c57e6
+claude/gifted-wozniak-edpybu,"merged into main, tip unchanged: delete",397,main,8ec569ffce7d
+claude/global-curriculum-authority-sync-fs5s27,no pull request: owner decides,,,2d6779f1a07f
+claude/gracious-hamilton-1w75si,no pull request: owner decides,,,c5966acd5f6d
+claude/gracious-volta-6te7d6,no pull request: owner decides,,,687ae3ed5644
+claude/great-bardeen-kqpn14,"merged, but the branch has moved since: owner decides",359,main,831a9d147a2e
+claude/great-euler-3ullc8,"no pull request, tip already in main: delete",,,9fe8e0c0f005
+claude/great-gauss-jsxy8l,no pull request: owner decides,,,ffa167650e77
+claude/great-meitner-mfh4va,no pull request: owner decides,,,3794dc34182b
+claude/great-planck-cxakwf,no pull request: owner decides,,,684440d48a70
+claude/great-ritchie-s5hfka,"merged into main, tip unchanged: delete",543,main,ef7ded10cb32
+claude/great-thompson-mflh6v,no pull request: owner decides,,,c82cf591ddf4
+claude/handoff-implementation-a6d7oi,"merged into main, tip unchanged: delete",103,main,eeeac83c40bb
+claude/happy-einstein-dmx4l3,no pull request: owner decides,,,b169578bd0e0
+claude/happy-hamilton-9c8u8f,"merged into main, tip unchanged: delete",266,main,c0888ac5a616
+claude/homework-capture-policy,"merged into another branch, tip unchanged: delete after checking the base",256,claude/integration-2026-10-20,f1806424c7ea
+claude/hosted-vendor-window-2026-12-16,"merged into main, tip unchanged: delete",534,main,9c0e716e1dec
+claude/implement-prompts-2uba3c,"merged into main, tip unchanged: delete",102,main,d0828227cdc6
+claude/implement-prompts-fb1u9u,no pull request: owner decides,,,51e0d1880601
+claude/integration-2026-10-20,"merged into main, tip unchanged: delete",254,main,f2916a81ee25
+claude/integration-2026-10-21,"merged into main, tip unchanged: delete",261,main,ee7e316aa85c
+claude/intel-ops-console,"merged into main, tip unchanged: delete",33,main,2c1b197c7f5d
+claude/intelligent-wright-7vxy9r,no pull request: owner decides,,,df0b2e5c9c7b
+claude/jolly-newton-4z013h,"merged, but the branch has moved since: owner decides",40,main,863c1ded2453
+claude/jolly-rubin-332lda,no pull request: owner decides,,,97de07fb2903
+claude/keen-tesla-xf944p,no pull request: owner decides,,,15aa90dedcee
+claude/kt-learning-curve-diagnostics,no pull request: owner decides,,,4cf0c35e4228
+claude/kt0-locale-certification,"merged into main, tip unchanged: delete",390,main,93e0642a3122
+claude/kt1-content-variants,"merged into main, tip unchanged: delete",388,main,5a6c53675668
+claude/kt2-translation-pipeline,"merged into main, tip unchanged: delete",393,main,b4d2797c4a3d
+claude/kt3-language-services,"merged into main, tip unchanged: delete",398,main,84057f7bb300
+claude/kt4-placement-locales,"merged into main, tip unchanged: delete",394,main,ae66e1bdb0ec
+claude/landing-page-video-downloads-3kku7s,no pull request: owner decides,,,dd74ad37d20c
+claude/laughing-meitner-j22xo2,no pull request: owner decides,,,10f42bc02486
+claude/laughing-meitner-oqf6rz,no pull request: owner decides,,,ae872dc1e62f
+claude/laughing-ritchie-8qm4se,no pull request: owner decides,,,a7e9c75615fc
+claude/learner-district-zip-matching-3irfs5,no pull request: owner decides,,,eb5d376c9ebc
+claude/loving-cori-h6zaiy,"merged into main, tip unchanged: delete",542,main,1f76c149c88e
+claude/lucid-bardeen-0nttga,no pull request: owner decides,,,ed7e6679bf3a
+claude/lucid-mendel-4wy4tp,no pull request: owner decides,,,6243ca0d1b4e
+claude/mobile-app-store-remediation-8tko57,no pull request: owner decides,,,8a9b61b40579
+claude/mobile-e2e-failures-a6sk6o,no pull request: owner decides,,,2a89058a719c
+claude/mobile-e2e-fixture-defects-hv6gyx,"merged into main, tip unchanged: delete",68,main,05210cc56c8d
+claude/mobile-e2e-fixture-lifecycle-yzi1oa,no pull request: owner decides,,,e35ec40afda6
+claude/mobile-e2e-fixture-secrets-rinnz9,no pull request: owner decides,,,5e11de3b148b
+claude/mobile-fixes-bghnlv,no pull request: owner decides,,,9a1064c78f37
+claude/mobile-school-affiliation-fix-n04gj1,"merged into main, tip unchanged: delete",65,main,752c45d2df0d
+claude/modest-fermat-ao0gzj,no pull request: owner decides,,,5e5a230fd115
+claude/modest-ritchie-cr6mu4,"merged into main, tip unchanged: delete",127,main,57fa20fe281b
+claude/multi-learner-household-billing-5q8u6j,no pull request: owner decides,,,4cc433d4fbe3
+claude/new-session-2bh96d,no pull request: owner decides,,,4a575f025d28
+claude/new-session-2sqgnu,no pull request: owner decides,,,35af881b98b9
+claude/new-session-4i1kjm,"merged, but the branch has moved since: owner decides",468,main,788fd94d3fd6
+claude/new-session-94tzg7,no pull request: owner decides,,,71c98230ead3
+claude/new-session-bghnlv,"merged, but the branch has moved since: owner decides",444,main,1d3752928176
+claude/new-session-ftvl6b,no pull request: owner decides,,,dca343eab048
+claude/new-session-nn3otn,no pull request: owner decides,,,55f2aa97b3bc
+claude/new-session-qaur63,no pull request: owner decides,,,f7743e7fa7cb
+claude/new-session-twf6vb,no pull request: owner decides,,,c5287fc3d3e7
+claude/nice-goodall-seves7,no pull request: owner decides,,,24ad140ca187
+claude/nifty-einstein-ux83y8,no pull request: owner decides,,,d50afecbeb60
+claude/onboarding-defects-red-team-b29afc,"merged into main, tip unchanged: delete",72,main,0f87e6d1713b
+claude/onboarding-dob-grade,"merged into main, tip unchanged: delete",380,main,0d7dce620323
+claude/online-login-issue-40xt1m,no pull request: owner decides,,,c5097f7706bc
+claude/p4-p8-backend,pull request closed without merging: owner decides,368,devin/1793724060-redesign-p4-p8-subject-screens,636cef55937c
+claude/parent-home-ui-gaps-7k3271,no pull request: owner decides,,,e4a2be53ddc1
+claude/parent-trial-subscriptions-lymw8b,no pull request: owner decides,,,5d7bfbe990b1
+claude/peaceful-franklin-eywvfq,no pull request: owner decides,,,0e6abbd7d058
+claude/pensive-franklin-h36g2q,no pull request: owner decides,,,dc17e20290b0
+claude/pensive-mccarthy-tzsdke,no pull request: owner decides,,,1c65395e9ed3
+claude/personalized-lesson-explainer-1ftwos,"merged into main, tip unchanged: delete",30,main,3074c9f99dfe
+claude/phone-social-auth-t19bk7,no pull request: owner decides,,,5e1aba4d1d7b
+claude/platform-admin-command-center-v2-a3crrf,no pull request: owner decides,,,05ded5d1da40
+claude/platform-admin-implementation-v5lr4e,no pull request: owner decides,,,ca05fd82cad0
+claude/platform-views-coupon-pilot-03csxv,no pull request: owner decides,,,da30fd76a94c
+claude/playstore-submission-issues-8r272l,no pull request: owner decides,,,10dbff66c7a7
+claude/practical-brahmagupta-cwdwf1,no pull request: owner decides,,,a39088de0fa6
+claude/practical-noether-rrkl0n,no pull request: owner decides,,,0a73a681c074
+claude/production-readiness-no-go-m24vi4,no pull request: owner decides,,,037e31ecdc70
+claude/prompt-design-implementation-0cgeey,no pull request: owner decides,,,13682aa8a994
+claude/prompt-implementation-0yh86y,no pull request: owner decides,,,5f29f5aeca37
+claude/prompt-implementation-kw09an,no pull request: owner decides,,,97a2e8ba0bb1
+claude/prompt-implementation-q7mqt1,no pull request: owner decides,,,39a0a5ba0dda
+claude/prompt-implementation-testing-8eal4n,"merged into main, tip unchanged: delete",106,main,1703f91ce392
+claude/quirky-euler-p3slxb,no pull request: owner decides,,,27a0b4cc0202
+claude/redteam-feedback-plan-0i83xk,"merged into main, tip unchanged: delete",80,main,7f9002d7f9f3
+claude/relaxed-ptolemy-675l8d,no pull request: owner decides,,,a204f3aa8972
+claude/relaxed-ride-mdvfwu,no pull request: owner decides,,,950174871fcf
+claude/release-gate-i18n-audit-trail,"merged into main, tip unchanged: delete",39,main,fdca9ffe880b
+claude/root-readme-onboarding-fe3zwx,no pull request: owner decides,,,1d0da5b11d48
+claude/runpod-setup-pf5xpc,no pull request: owner decides,,,292029847daf
+claude/serene-lovelace-e4b19g,"merged into main, tip unchanged: delete",128,main,c57c7c266da8
+claude/serene-ptolemy-02srkv,open pull request: keep,374,main,7f166d80a9b1
+claude/session-1h3vn0,no pull request: owner decides,,,fc2d2b9700dc
+claude/sleepy-albattani-o58zaw,no pull request: owner decides,,,d74e2d1d773c
+claude/sleepy-allen-qqafgt,no pull request: owner decides,,,49f8a6ab3041
+claude/sleepy-babbage-2xmfoa,"merged into main, tip unchanged: delete",456,main,4bae34abd5d4
+claude/sleepy-mccarthy-u0c5pi,no pull request: owner decides,,,83b8d1663a49
+claude/sleepy-mendel-t9dvd3,no pull request: owner decides,,,38790c7385e6
+claude/staging-1284-journey-fixes-179678641323272,no pull request: owner decides,,,dbb62d6ef765
+claude/staging-journey-retest-phase,"merged into main, tip unchanged: delete",38,main,97508ba08f58
+claude/tender-johnson-gpd3e1,no pull request: owner decides,,,cda05506e097
+claude/tender-newton-6mf5c3,no pull request: owner decides,,,9e3982ef3ac3
+claude/trusting-ramanujan-euqnvk,"merged into main, tip unchanged: delete",573,main,89efd6fb7d9e
+claude/tutor-implementation-e2e-k12-ra8xda,no pull request: owner decides,,,bb25837baf99
+claude/unified-i18n-system-hvgg9b,no pull request: owner decides,,,a38efe752860
+claude/unzip-handoff-implementation-c7irh3,no pull request: owner decides,,,3acee322a632
+claude/unzip-implement-llro1d,no pull request: owner decides,,,4fd36384e968
+claude/unzip-implement-txc1wq,no pull request: owner decides,,,191c82e35d19
+claude/unzip-implementation-650no5,no pull request: owner decides,,,17defd92ee46
+claude/upbeat-hamilton-9v886i,no pull request: owner decides,,,94f52b6bfcd7
+claude/upbeat-ptolemy-t0pjk0,open pull request: keep,536,main,10f6eca0a356
+claude/vibrant-edison-47shr3,no pull request: owner decides,,,fe2f381076d0
+claude/vigilant-babbage-b0yo6d,open pull request: keep,601,main,d2370ece7af5
+claude/vigilant-bohr-2lzjev,no pull request: owner decides,,,510da608c11c
+claude/vigilant-bohr-5mqgyh,no pull request: owner decides,,,2bca0c9888e7
+claude/vigilant-cori-mths6s,no pull request: owner decides,,,dc25d6b2d697
+claude/web-mobile-parity-9a7htm,no pull request: owner decides,,,fc114db189a2
+claude/whole-learner-policy-api,no pull request: owner decides,,,bff6f9f79d9f
+claude/whole-learner-policy-api-on-main,no pull request: owner decides,,,0a53b58cf48b
+claude/wizardly-cori-c68vxt,no pull request: owner decides,,,255dca5c8902
+claude/wizardly-einstein-3brs3b,"merged into main, tip unchanged: delete",400,main,7bd1618ffe09
+claude/wonderful-mendel-xj8tmg,no pull request: owner decides,,,2142b3904380
+claude/workflow-service-failures-41sgpu,no pull request: owner decides,,,c721246dfa7a
+claude/youthful-edison-iy99x8,no pull request: owner decides,,,207bba641d1a
+claude/youthful-hamilton-8iueeu,"merged into main, tip unchanged: delete",121,main,b10e3c2e26ea
+claude/youthful-hamilton-p5rju3,no pull request: owner decides,,,ede7fc54a274
+claude/zealous-davinci-vvobk5,"merged into main, tip unchanged: delete",569,main,172c5b067b0a
+claude/zealous-newton-ujjtlo,no pull request: owner decides,,,c0bb80e909a2
+claude/zen-bohr-y8c1zs,no pull request: owner decides,,,97859c339859
+claude/zen-curie-rxuemn,"merged into main, tip unchanged: delete",249,main,0f34a0d000b8
+claude/zen-galileo-rg8mhj,no pull request: owner decides,,,1860d901dbda
+codex/anthropic-fallback-20261030,"merged into main, tip unchanged: delete",333,main,7f172ea75be6
+codex/audit-current-implementation-and-setup,"merged into main, tip unchanged: delete",31,main,fda9488bc3ee
+codex/auth-launch-access,"merged into main, tip unchanged: delete",504,main,5736d281e383
+codex/billing-test-filter-scope,"merged into main, tip unchanged: delete",513,main,4b7dfedb61b1
+codex/ci-db-certification-runtime,"merged into main, tip unchanged: delete",511,main,68fca8b29146
+codex/dashboard-backend-a204f3a,pull request closed without merging: owner decides,291,claude/relaxed-ptolemy-675l8d,a0b636196546
+codex/fix-baseline-assessment-display-issues,"merged into main, tip unchanged: delete",1,main,3aa2c905a144
+codex/fix-certification-safety-validation,"merged into main, tip unchanged: delete",354,main,7794851bafe6
+codex/fix-ci-e2e-release-gates,"merged into main, tip unchanged: delete",519,main,2f52349dc014
+codex/k12-curriculum-timeout,"merged into main, tip unchanged: delete",520,main,769d9a3d404d
+codex/launch-backend-a0b6361,pull request closed without merging: owner decides,293,codex/dashboard-backend-a204f3a,b560307b2180
+codex/launch-completion-b560307,pull request closed without merging: owner decides,295,codex/launch-backend-a0b6361,7ad218850eb0
+codex/learner-dead-links,no pull request: owner decides,,,d78d7731db0a
+codex/mobile-e2e-bug5-ios-gate,no pull request: owner decides,,,15270763290c
+codex/next-stage-n1-n6-4ea04d25,"merged into main, tip unchanged: delete",250,main,5924fb0cbaf6
+codex/opt-in-family-trials-30-days,"merged, but the branch has moved since: owner decides",485,main,1babc082d9d5
+codex/phase-b-llm-required-prep,no pull request: owner decides,,,ed45b0572415
+codex/phase-b-pin-flip,no pull request: owner decides,,,dcf9df2cbac7
+codex/pr4-production-readiness-e2e,"merged into main, tip unchanged: delete",5,main,2bf7876342f1
+codex/staging-test-bridge-vault,open pull request: keep,521,main,cbfd230c7e75
+copilot/fix-agent-eval-job,"merged into main, tip unchanged: delete",32,main,84a521ad95b7
+copilot/fix-api-e2e-job,"merged into main, tip unchanged: delete",53,main,cd312a9926ff
+copilot/fix-certification-inputs-job,"merged into main, tip unchanged: delete",14,main,506c0be66d80
+copilot/fix-certify-github-actions-job,"merged into main, tip unchanged: delete",15,main,e5a5cdd805e2
+copilot/fix-certify-github-actions-job-again,"merged into main, tip unchanged: delete",19,main,f1358f13181f
+copilot/fix-deploy-backend-job,"merged into main, tip unchanged: delete",12,main,004a647b53a4
+copilot/fix-deploy-github-actions-job,"merged into main, tip unchanged: delete",2,main,a895acd60892
+copilot/fix-failing-github-actions-job,"merged into main, tip unchanged: delete",63,main,fc2a6bdc9e75
+copilot/fix-github-actions-job-realinfra,"merged into main, tip unchanged: delete",52,main,e46f914e8732
+copilot/fix-github-actions-job-verify,open pull request: keep,17,main,c6f4ca173c5f
+copilot/fix-github-actions-verify-job,"merged into main, tip unchanged: delete",16,main,051d4938e0d5
+copilot/fix-github-actions-verify-job-again,"merged into main, tip unchanged: delete",18,main,d845d0e4b4cd
+copilot/fix-kube-policy-job,"merged into main, tip unchanged: delete",3,main,2a5c792186b8
+copilot/fix-native-build-validation,"merged into main, tip unchanged: delete",11,main,f7603dcfab12
+copilot/fix-publish-scorecard-secret,open pull request: keep,20,main,1d2c25c2534a
+copilot/fix-verify-promotion-job,"merged into main, tip unchanged: delete",4,main,fd0a4ae19862
+copilot/fix-verify-promotion-job-again,"merged into main, tip unchanged: delete",91,main,195371d9e8e6
+copilot/restore-production-pg15-journal,"merged into main, tip unchanged: delete",202,main,da64889d6dbd
+curriculum/k12-2-wave-2,"merged into main, tip unchanged: delete",384,main,aacc32e9576e
+curriculum/k12-2-wave2-20261105,open pull request: keep,385,main,ffeb96e6159a
+curriculum/k12-3-grade-4-items,"merged into main, tip unchanged: delete",402,main,0794e194771c
+curriculum/k12-4-wave-0-coverage,"merged into main, tip unchanged: delete",403,main,9ad58a8d7aa7
+curriculum/k12-4-wave-1-nova-3-5,"merged into main, tip unchanged: delete",404,main,71e13701a3f9
+curriculum/k12-4-wave-2-pixel-3-5,"merged into main, tip unchanged: delete",405,main,52d8f6c6c26b
+curriculum/k12-4-wave-2-sage-3-5,"merged into main, tip unchanged: delete",406,main,0fccfd4ee326
+curriculum/k12-4-wave-2-spark-3-5,"merged into main, tip unchanged: delete",407,main,e926d0dc90af
+curriculum/k12-4-wave-3-atlas-3-5,no pull request: owner decides,,,73eb48e02ed1
+curriculum/k12-4-wave-3-cadence-3-5,no pull request: owner decides,,,f6bdfd1ec60d
+curriculum/k12-4-wave-3-compass-3-5,no pull request: owner decides,,,0fed62a97ed2
+curriculum/k12-4-wave-3-harmony-3-5,no pull request: owner decides,,,7ada20345a78
+curriculum/k12-4-wave-3-lingua-3-5,no pull request: owner decides,,,b3ea04de9b94
+curriculum/k12-4-wave-3-muse-3-5,no pull request: owner decides,,,37ce783b3fba
+curriculum/k12-4-wave-3-vigor-3-5,no pull request: owner decides,,,1d27a3191e4a
+curriculum/k12-4-wave-5-atlas-9-12,"merged into main, tip unchanged: delete",414,main,91fd1d9cfb71
+curriculum/k12-4-wave-5-cadence-9-12,"merged into main, tip unchanged: delete",415,main,82a3af2e74ca
+curriculum/k12-4-wave-5-chrono-9-12,"merged into main, tip unchanged: delete",418,main,7d41e6b5ebdf
+curriculum/k12-4-wave-5-compass-9-12,"merged into main, tip unchanged: delete",421,main,d9b60f2b2496
+curriculum/k12-4-wave-5-forge-9-12,"merged into main, tip unchanged: delete",419,main,f2dc3f7cfeae
+curriculum/k12-4-wave-5-harmony-9-12,"merged into main, tip unchanged: delete",413,main,6b0ba16ebc00
+curriculum/k12-4-wave-5-lingua-9-12,"merged into main, tip unchanged: delete",420,main,8fcad27e47f4
+curriculum/k12-4-wave-5-muse-9-12,"merged into main, tip unchanged: delete",417,main,5a864d6d7e2f
+curriculum/k12-4-wave-5-nova-9-12,"merged into main, tip unchanged: delete",409,main,3f60987b4c43
+curriculum/k12-4-wave-5-pixel-9-12,"merged into main, tip unchanged: delete",412,main,116f00724a53
+curriculum/k12-4-wave-5-sage-9-12,"merged into main, tip unchanged: delete",410,main,dc99d815490e
+curriculum/k12-4-wave-5-spark-9-12,"merged into main, tip unchanged: delete",411,main,885f4270584a
+curriculum/k12-4-wave-5-vigor-9-12,"merged into main, tip unchanged: delete",416,main,41bdaf22d470
+devin/1790349073-journey-gap-closure,"merged into main, tip unchanged: delete",129,main,9a3c128410c1
+devin/1790389826-ui-e2e-cold-compile,"merged into main, tip unchanged: delete",131,main,17ef095093c8
+devin/1790412251-ci-test-timeouts-v2,"merged into main, tip unchanged: delete",132,main,81bd34b651c0
+devin/1790412948-transient-reap-refusal-warns,"merged into main, tip unchanged: delete",133,main,59eb72ed99e4
+devin/1790522583-focus-guard-card-lifecycle,"merged into main, tip unchanged: delete",142,main,865f6cc01d76
+devin/1790539678-mobile-collab-fixture-path,"merged into main, tip unchanged: delete",143,main,c8927768abdd
+devin/1790543813-lesson-completion-engagement-23502,"merged, but the branch has moved since: owner decides",144,main,56a033b1c0c9
+devin/1790561537-mobile-e2e-green,"merged into main, tip unchanged: delete",145,main,559af8270e6e
+devin/1790608188-mobile-e2e-postdeploy,"merged into main, tip unchanged: delete",146,main,ea8d237a5d3c
+devin/1790637811-mobile-invite-canonical-resolve,"merged into main, tip unchanged: delete",147,main,71c934bf4b7b
+devin/1790641958-legacy-debris-exact-names,"merged into main, tip unchanged: delete",149,main,83394d9e6fbf
+devin/1790643761-verify-email-canonical-outbox,"merged into main, tip unchanged: delete",148,main,0c9b6a467145
+devin/1790646709-lms-district-connect,"merged into main, tip unchanged: delete",150,main,710c89448fa9
+devin/1790649888-invite-accept-cta-testid,"merged into main, tip unchanged: delete",151,main,ddd82a30fad1
+devin/1790652675-lease-no-hold-and-wait,"merged into main, tip unchanged: delete",152,main,5905b8a9056d
+devin/1790672282-nightly-flow-fixes,pull request closed without merging: owner decides,153,main,8bfeb835bf1a
+devin/1790672993-nightly-flow-fixes-v2,"merged into main, tip unchanged: delete",154,main,aefc3b2df9c3
+devin/1790696907-mobile-scoring-alias,"merged into main, tip unchanged: delete",155,main,80c3b581cd52
+devin/1790705975-platform-login-contract,"merged into main, tip unchanged: delete",156,main,aa481ab50826
+devin/1790715240-ai-svc-tracer-type,pull request closed without merging: owner decides,157,main,26835be4533d
+devin/1790716113-rbac-billing-flow-floor,"merged into main, tip unchanged: delete",158,main,d03ce1bafade
+devin/1790716973-ai-svc-tracing-mypy,"merged into main, tip unchanged: delete",159,main,2c3f1088389e
+devin/1790726566-platform-admin-redesign,"merged into main, tip unchanged: delete",160,main,4e5965e0bfee
+devin/1790729388-plane-overview-role-payload,"merged into main, tip unchanged: delete",161,main,4b9c9c2fad5a
+devin/1790732072-customer-workspace-redesign,"merged into main, tip unchanged: delete",162,main,3e7b13da84f0
+devin/1790734460-pin-fastapi-below-0142,"merged into main, tip unchanged: delete",163,main,ebc62985b9c5
+devin/1790748633-marketing-makeover,"merged into main, tip unchanged: delete",164,main,5c09266fcfce
+devin/1790779320-release-submit-retry,"merged into main, tip unchanged: delete",165,main,ccb98ffee28b
+devin/1790807435-auto-release-evidence,"merged into main, tip unchanged: delete",167,main,0325ac9920a9
+devin/1790808287-mobile-fingerprint-release,"merged into main, tip unchanged: delete",168,main,60f0032f5215
+devin/1790854316-mobile-e2e-full-suite-fixes,"merged into main, tip unchanged: delete",169,main,94ff570ee058
+devin/1790894097-teacher-classroom-fixture-500,"merged into main, tip unchanged: delete",170,main,b81ffb039bfb
+devin/1790908063-classroom-pg-diagnostics,"merged into main, tip unchanged: delete",171,main,6c5755a116e6
+devin/1790940568-classroom-data-counts,"merged into main, tip unchanged: delete",172,main,6779b5037bda
+devin/1790947791-classrooms-tenant-id,"merged into main, tip unchanged: delete",173,main,c4166cb68b67
+devin/1790954101-classrooms-not-null-heal,"merged into main, tip unchanged: delete",174,main,927a555bc46e
+devin/1790967680-mobile-e2e-705-flow-fixes,"merged into main, tip unchanged: delete",175,main,19b5680cfd6b
+devin/1791028501-fixture-readiness-bff-careteam-env,"merged into main, tip unchanged: delete",176,main,8caa958a8bd8
+devin/1791041406-baseline-canonical-access-values,"merged into main, tip unchanged: delete",177,main,600e1967471a
+devin/1791056805-mobile-e2e-offscreen-readiness-link,"merged into main, tip unchanged: delete",178,main,4d296eff1340
+devin/1791060945-ios-launch-infra-retry,"merged into main, tip unchanged: delete",179,main,7c0a29cfed51
+devin/1791062037-teacher-caseload-diagnose,"merged into main, tip unchanged: delete",180,main,a5027f40c053
+devin/1791084889-care-team-revoke-iep-eligibility,"merged into main, tip unchanged: delete",181,main,ac753d488985
+devin/1791141296-verdict-device-cert-path,"merged into main, tip unchanged: delete",182,main,10a0eab9218b
+devin/1791141779-dock-lesson-support,"merged into main, tip unchanged: delete",183,main,63008928539e
+devin/1791168348-ios-typing-guard,"merged into main, tip unchanged: delete",184,main,5ef932044cdc
+devin/1791198605-supersede-mobile-e2e,"merged into main, tip unchanged: delete",185,main,24fb57ff9ac1
+devin/1791224193-ios-rewarm-after-reboot,"merged into main, tip unchanged: delete",186,main,6f476ecee4af
+devin/1791242513-webapp-debian-security-upgrade,"merged into main, tip unchanged: delete",187,main,04aba2563320
+devin/1791284414-maestro-field-verified-typing,"merged into main, tip unchanged: delete",188,main,3a93987e7e7a
+devin/1791318874-ios-warmup-pin-env,"merged into main, tip unchanged: delete",189,main,9dda4eea41ee
+devin/1791322222-shell-quote-cve,"merged into main, tip unchanged: delete",190,main,96c7266e96fe
+devin/1791338589-plan-hang-retry-reserve,"merged into main, tip unchanged: delete",191,main,a40748347b0c
+devin/1791372240-ios-school-name-uncontrolled,"merged into main, tip unchanged: delete",192,main,63d193935a3b
+devin/1791458079-learner-chip-header-occlusion,"merged into main, tip unchanged: delete",193,main,08e26c16deb8
+devin/1791484640-pin-login-lost-connection-retry,"merged into main, tip unchanged: delete",194,main,f58922f7d85a
+devin/1791544067-ios-uncontrolled-typed-inputs,"merged into main, tip unchanged: delete",195,main,8d00433d71ab
+devin/1791545462-rerun-failed-shards,"merged into main, tip unchanged: delete",196,main,1d37167e361b
+devin/1791545796-pr-impacted-flows,"merged into main, tip unchanged: delete",197,main,4bdbc1624855
+devin/1791567493-quiz-take-cold-compile,"merged into main, tip unchanged: delete",198,main,0139e7217e1c
+devin/1791572697-pin-leak-test-flake,"merged into main, tip unchanged: delete",199,main,297749ade1da
+devin/1791666293-signal-safe-stop,"merged into main, tip unchanged: delete",200,main,5b782d365e99
+devin/1791719130-carry-forward-evidence-path,"merged into main, tip unchanged: delete",201,main,a071d994e677
+devin/1791801135-device-lane-budget-and-mastery,"merged into main, tip unchanged: delete",205,main,33a6845a1424
+devin/1791833045-unsubmitted-signin-retype,"merged into main, tip unchanged: delete",206,main,256d7a1fdfe9
+devin/1791852016-scrub-digit-boundary,"merged into main, tip unchanged: delete",207,main,b59c6f8010c5
+devin/1791902484-p02-restore-drill,pull request closed without merging: owner decides,209,main,2a3daeb52941
+devin/1791902601-exact-commit-launch-ledger,pull request closed without merging: owner decides,210,main,df012bc93509
+devin/1791902729-mobile-learner-restore-race,pull request closed without merging: owner decides,208,main,61bdf0645a74
+devin/1791906877-p04-host-auth-traceability,pull request closed without merging: owner decides,211,main,d9b1816ad18f
+devin/1791908317-p05-model-route-qualification,pull request closed without merging: owner decides,212,main,2af4c7eb02f4
+devin/1791913737-p09-ops-drill-producers,pull request closed without merging: owner decides,214,main,68aa84b3be3a
+devin/1791913772-p06-coverage-evidence,pull request closed without merging: owner decides,213,main,a7956272f23b
+devin/1791917501-p08-accessibility-focus,pull request closed without merging: owner decides,215,main,055394fe72d0
+devin/1791921213-p07-real-journey-producers,pull request closed without merging: owner decides,216,main,0194072579c0
+devin/1791930111-p10-launch-integration,"merged into main, tip unchanged: delete",217,main,77cf4ab5be2a
+devin/1792004888-docker-context-mobile-test-plan,"merged into main, tip unchanged: delete",218,main,b2b54ed53212
+devin/1792013388-adaptive-contract,no pull request: owner decides,,,36a4d7e96b84
+devin/1792015420-adaptive-content,no pull request: owner decides,,,2d4b7470e2bd
+devin/1792017012-adaptive-recovery,no pull request: owner decides,,,a456cc745048
+devin/1792018603-adaptive-measurement,no pull request: owner decides,,,128c1918389b
+devin/1792020465-adaptive-progression,no pull request: owner decides,,,8089a2ba52f2
+devin/1792023280-staging-marketing-origins,"merged into main, tip unchanged: delete",219,main,4d31f3867298
+devin/1792033200-adaptive-design-handoff,no pull request: owner decides,,,8617dc1ceb72
+devin/1792079000-aivo-design-closure,"merged into main, tip unchanged: delete",220,main,604b5e820c7b
+devin/1792105585-pin-axe-core,"merged into main, tip unchanged: delete",221,main,7f98e31e8058
+devin/1792106651-capability-certification,"merged into main, tip unchanged: delete",222,main,264fd80f4224
+devin/1792107887-j17-independent,"merged into main, tip unchanged: delete",223,main,e66a1592c747
+devin/1792108071-truthful-lane-summary,"merged into main, tip unchanged: delete",224,main,bbf6808bedc5
+devin/1792119601-product-success-f1-ui,pull request closed without merging: owner decides,226,main,4c4a1c69e19e
+devin/1792123975-product-success-f1-ui-v2,"merged into main, tip unchanged: delete",227,main,4e6d784a2468
+devin/1792129376-product-success-f1b-learner,"merged into main, tip unchanged: delete",228,main,eedc848e9941
+devin/1792135130-product-success-f2a-continuity,"merged into main, tip unchanged: delete",229,main,1c9b096f7ed5
+devin/1792136623-product-success-f2c-platform-continuity,"merged into main, tip unchanged: delete",230,main,b09aba9db7f8
+devin/1792137572-product-success-f3-content-sufficiency,"merged into main, tip unchanged: delete",231,main,93e807663a64
+devin/1792139484-product-success-f5-support-cases,"merged into main, tip unchanged: delete",232,main,fc6ca9742273
+devin/1792141753-product-success-f6-service-cost,"merged into main, tip unchanged: delete",233,main,5411771d799a
+devin/1792142615-product-success-f7-deployments,"merged into main, tip unchanged: delete",234,main,a47dfffff1f0
+devin/1792148362-product-success-backend-gaps,pull request closed without merging: owner decides,235,claude/funny-feynman-mogycf,a8703e8784fa
+devin/1792152175-mobile-auditory-rhythm,no pull request: owner decides,,,e18539ed1b53
+devin/1792152400-aivo-integration,"merged into main, tip unchanged: delete",236,main,d0e141526553
+devin/1792203312-tutor-entitlement-unlock,"merged into main, tip unchanged: delete",237,main,4adc106c65f9
+devin/1792262751-therapist-notes-selector,"merged into main, tip unchanged: delete",240,main,e0eb90cb2d84
+devin/1792325785-entry-check-fixture-reset,"merged into main, tip unchanged: delete",241,main,6746a020aed5
+devin/1792366958-research-export-raw-value-assert,"merged into main, tip unchanged: delete",243,main,b3225da9fcda
+devin/1792427179-adaptive-teaching-frontend,pull request closed without merging: owner decides,245,main,c386e92211f8
+devin/1792429095-phone-tablet-stable-layout,pull request closed without merging: owner decides,246,devin/1792427179-adaptive-teaching-frontend,9451657c2b58
+devin/1792430389-session-end-progress-honesty,pull request closed without merging: owner decides,247,devin/1792429095-phone-tablet-stable-layout,5abc3138d0c2
+devin/1792441981-f2-closure-and-states,pull request closed without merging: owner decides,248,devin/1792430389-session-end-progress-honesty,61b18b106545
+devin/1792456720-preflight-wait-staging-deploy,"merged into main, tip unchanged: delete",252,main,ef6a14ccee79
+devin/1792460956-next-stage-frontend,pull request closed without merging: owner decides,251,codex/next-stage-n1-n6-4ea04d25,7d5eff599e19
+devin/1792466749-learning-experience-frontend,pull request closed without merging: owner decides,253,devin/1792460956-next-stage-frontend,1fc5c59b7a56
+devin/1792515300-homework-dictation-capture-policy,"merged into another branch, tip unchanged: delete after checking the base",255,claude/integration-2026-10-20,6b87cd110438
+devin/1792522433-marketing-admin-ux,"merged into main, tip unchanged: delete",257,main,0ccda402368d
+devin/1792610030-ipad-portrait-stage-roadmap,"merged into main, tip unchanged: delete",262,main,2885cd244a77
+devin/1792614361-expo-asset-sdk54-patch,"merged into main, tip unchanged: delete",263,main,32d9522a7ade
+devin/1792628031-lesson-answers-above-fold,"merged into main, tip unchanged: delete",264,main,4d4f44082823
+devin/1792639254-comprehension-language-frontend,pull request closed without merging: owner decides,265,claude/happy-hamilton-9c8u8f,7ec94f34e099
+devin/1792689303-profile-visibility-frontend,"merged into another branch, tip unchanged: delete after checking the base",267,claude/gallant-lovelace-oesmo8,e91075f44f34
+devin/1792721512-commercial-frontend,"merged into main, tip unchanged: delete",268,main,1890e797b127
+devin/1792807227-homework-redteam-frontend,"merged into another branch, tip unchanged: delete after checking the base",272,claude/focused-pasteur-pcoz8x,92fb149762fb
+devin/1792845403-homework-round2-frontend,"merged into another branch, tip unchanged: delete after checking the base",273,claude/focused-pasteur-pcoz8x,91cdbe62607c
+devin/1792934177-fx05-onboarding-grade-iep,pull request closed without merging: owner decides,282,claude/upbeat-hamilton-9v886i,2ba4c79a3614
+devin/1792934967-fx03-level-vocabulary,pull request closed without merging: owner decides,283,claude/upbeat-hamilton-9v886i,8377ad6ded97
+devin/1792935359-fx02-level-path-rewards,pull request closed without merging: owner decides,284,devin/1792934967-fx03-level-vocabulary,86d0bc24ac40
+devin/1792935991-fx01-baseline-result,pull request closed without merging: owner decides,285,devin/1792935359-fx02-level-path-rewards,ff28a5f102d2
+devin/1792936466-fx04-tutor-readiness-intake,pull request closed without merging: owner decides,286,devin/1792935991-fx01-baseline-result,6365d1c1d8b1
+devin/1792939257-onboarding-stepper-360,pull request closed without merging: owner decides,287,claude/upbeat-hamilton-9v886i,911242a23121
+devin/1792982888-fx-relaxed-base,no pull request: owner decides,,,d9974ac17888
+devin/1792983015-fx09-help-guides,pull request closed without merging: owner decides,288,devin/1792982888-fx-relaxed-base,185fd178660b
+devin/1792983829-fx10-zip-onboarding,pull request closed without merging: owner decides,290,devin/1792982888-fx-relaxed-base,b8412184272d
+devin/1792990000-fx07-class-chip-binding,pull request closed without merging: owner decides,289,devin/1792982888-fx-relaxed-base,6153d139442e
+devin/1793057062-d3-platform-confirm,"merged into main, tip unchanged: delete",292,main,7a1f9f1c7905
+devin/1793058982-dashboard-frontend,"merged into main, tip unchanged: delete",294,main,90a103abb382
+devin/1793132069-aivo-shop,"merged into main, tip unchanged: delete",298,main,1d40fe602791
+devin/1793133390-warm-workspace-theme,"merged into main, tip unchanged: delete",299,main,eef78f2ef4ca
+devin/1793159289-shop-visual-language,pull request closed without merging: owner decides,300,devin/1793133390-warm-workspace-theme,5b8a02349235
+devin/1793187909-shop-and-warm-theme,"merged into main, tip unchanged: delete",301,main,9badc1e870c2
+devin/1793233398-shop-deploy,"merged into main, tip unchanged: delete",306,main,caa62a5036fe
+devin/1793271620-shop-staging-host,"merged into main, tip unchanged: delete",309,main,1471029d453d
+devin/1793328510-d05-completion-review,"merged into main, tip unchanged: delete",324,main,d3d9851dbac2
+devin/1793328655-d00-coverage-register,"merged into main, tip unchanged: delete",323,main,b8f36e40e493
+devin/1793329292-d06-honest-readiness-notify,"merged into main, tip unchanged: delete",325,main,65b11bd5bf4a
+devin/1793329426-d01-readiness-ui,"merged into main, tip unchanged: delete",326,main,43bf0112da18
+devin/1793330369-d03-homework-correction,"merged into main, tip unchanged: delete",328,main,32ba166d1436
+devin/1793330942-d04-target-language-audio,"merged into main, tip unchanged: delete",329,main,b5416845b2c2
+devin/1793332910-d02-native-band-manipulatives,"merged into main, tip unchanged: delete",330,main,23ff493294e8
+devin/1793335424-redteam-d01-profile-teaching,no pull request: owner decides,,,91a8e91f8f16
+devin/1793335426-redteam-d02,no pull request: owner decides,,,83abedc35e44
+devin/1793335430-redteam-d03,no pull request: owner decides,,,2f3cd5c0afa7
+devin/1793336092-redteam-d04-admin-access,no pull request: owner decides,,,c1b50aa83156
+devin/1793336234-redteam-d05,no pull request: owner decides,,,4b8ae3298c11
+devin/1793337062-backend-redteam-integrated,pull request closed without merging: owner decides,332,claude/fervent-thompson-90mq4f,8cbb2cc9cb0d
+devin/1793338206-redteam-d01-native-interest,no pull request: owner decides,,,41abc2fe4110
+devin/1793338223-redteam-d04-reconcile,no pull request: owner decides,,,fab92f5f0522
+devin/1793338244-redteam-d05-followup,no pull request: owner decides,,,cb81902be0e6
+devin/1793338300-redteam-d02-b05-reconcile,no pull request: owner decides,,,2f52f73c8340
+devin/1793358796-d04-operator-lifecycle,no pull request: owner decides,,,24bc4b272e2c
+devin/1793358801-d01-representations,no pull request: owner decides,,,9406d7870e1f
+devin/1793358801-d02-effective-availability,no pull request: owner decides,,,0ab2e4388f5c
+devin/1793358805-d05-content-compliance-privacy,no pull request: owner decides,,,773640ed4bdd
+devin/1793360500-d02-scoring,no pull request: owner decides,,,3502d64464a2
+devin/1793362824-d03-engagement,no pull request: owner decides,,,44a52789761b
+devin/1793364438-redteam-frontend-integration,no pull request: owner decides,,,b6f5e671ce0a
+devin/1793375800-claude-handoff-reconciled,no pull request: owner decides,,,0c3c39e83b04
+devin/1793386571-aivo-consolidated,"merged into main, tip unchanged: delete",334,main,e69acade4533
+devin/1793393228-integration-followup,"merged into main, tip unchanged: delete",336,main,55ceebf187f7
+devin/1793393705-dv-capacity-recovery,"merged into main, tip unchanged: delete",335,main,4bc4ab0d30e4
+devin/1793504024-d10-support-recovery,"merged into main, tip unchanged: delete",355,main,bd5e13d94a19
+devin/1793533859-d06-pad-refund-truth,"merged into main, tip unchanged: delete",356,main,ce731fed0feb
+devin/1793542187-identity-origin-deploy,"merged into main, tip unchanged: delete",357,main,842a1ff40e84
+devin/1793543667-enquiry-browser-readiness,"merged into main, tip unchanged: delete",358,main,7da98fe18ea1
+devin/1793640755-claude-addendum-frontend,no pull request: owner decides,,,143f61f83f83
+devin/1793645056-handoff-release-gate,no pull request: owner decides,,,1017060c82a2
+devin/1793661972-redesign-market-ready,"merged into main, tip unchanged: delete",360,main,9aded71648df
+devin/1793666255-tutor-availability-band-codes,"merged into main, tip unchanged: delete",361,main,fa4adf006891
+devin/1793676084-mobile-clerk-jest-hang,"merged into main, tip unchanged: delete",362,main,3003a53b47bf
+devin/1793676167-redesign-inner-subject-screens,"merged into main, tip unchanged: delete",364,main,c0df6f096b72
+devin/1793676243-backend-359-on-main,no pull request: owner decides,,,3845cf726f8c
+devin/1793683434-redesign-pr3-shared-primitives,pull request closed without merging: owner decides,365,devin/1793676167-redesign-inner-subject-screens,c53cbc335a83
+devin/1793724060-redesign-p4-p8-subject-screens,pull request closed without merging: owner decides,366,devin/1793683434-redesign-pr3-shared-primitives,d421944d5b6f
+devin/1793724544-learner-pin-test-flake,"merged into main, tip unchanged: delete",370,main,f69fa22c321d
+devin/1793733271-whole-learner-policy-screens,pull request closed without merging: owner decides,367,devin/1793724060-redesign-p4-p8-subject-screens,d2cce1dda519
+devin/1793804526-mobile-e2e-redesign-flows,"merged into main, tip unchanged: delete",371,main,be0784cd46ef
+devin/1793805441-mobile-e2e-staging-handoff,no pull request: owner decides,,,e04fcb9b9ad2
+devin/1793805925-marketing-footer-columns,"merged into main, tip unchanged: delete",372,main,faa1aad5fcde
+devin/1793810270-learner-create-retry-key,"merged into main, tip unchanged: delete",373,main,f14a228f532c
+devin/1793829853-marketing-header-nav-center,"merged into main, tip unchanged: delete",376,main,faffefa54568
+devin/1793831084-fix1-subject-screens-copy,"merged into main, tip unchanged: delete",375,main,4871ce6e3668
+devin/1793836807-parent-session-review-warm,pull request closed without merging: owner decides,377,main,e14ae0b03f20
+devin/1793838625-e2e-turbopack,"merged into main, tip unchanged: delete",378,main,464d42f084cf
+devin/1793847218-onboarding-part-a,"merged into main, tip unchanged: delete",379,main,b30dcd6fc14a
+devin/1793879904-onboarding-part-b,"merged into main, tip unchanged: delete",382,main,35297df84352
+devin/1793975364-fe-s1-lesson-fallbacks,"merged into main, tip unchanged: delete",386,main,abc0ebb0a658
+devin/1793976032-fe-s3-subject-vocabulary,"merged into main, tip unchanged: delete",387,main,ddc0e1cb2938
+devin/1793978955-fe-t1-lesson-locales,"merged into main, tip unchanged: delete",389,main,8e745f5899af
+devin/1793981010-fd1-discovery-next-steps,"merged into main, tip unchanged: delete",396,main,bcec64bef4a7
+devin/1793991673-fd2-discovery-journeys,"merged into another branch, tip unchanged: delete after checking the base",401,claude/gifted-wozniak-edpybu,e4b38188c128
+devin/1794058126-tx1-listing-copy,pull request closed without merging: owner decides,423,main,ea979ac1a85b
+devin/1794058143-sa3-ipad-panels,pull request closed without merging: owner decides,424,main,9dd5063122e4
+devin/1794058155-sa1-app-icons,pull request closed without merging: owner decides,422,main,fce486b3869c
+devin/1794058420-sa2-iphone-panels,pull request closed without merging: owner decides,425,main,9d83e9711d9b
+devin/1794061200-store-submission-consolidated,"merged into main, tip unchanged: delete",426,main,96d2170af47c
+devin/1794111535-classroom-screen-wiring,"merged into main, tip unchanged: delete",427,main,4142f785d158
+devin/1794171994-security-model,pull request closed without merging: owner decides,428,main,20ac2b48f142
+devin/1794172079-comms-user-tenant-scope,pull request closed without merging: owner decides,430,main,5c91caa4efe6
+devin/1794172088-billing-district-admin-tenant-scope,pull request closed without merging: owner decides,431,main,b655bd9b1a1c
+devin/1794172094-baseline-learner-access,pull request closed without merging: owner decides,433,main,0e192c3d5f8f
+devin/1794172099-homework-parent-admin-fence,pull request closed without merging: owner decides,429,main,1119f377c561
+devin/1794172100-quiz-submit-learner-idor,pull request closed without merging: owner decides,434,main,08fdd205e8fa
+devin/1794172165-family-consent-ownership,pull request closed without merging: owner decides,432,main,f0ced76c0bed
+devin/1794198658-teaching-first-studio,no pull request: owner decides,,,826d4abf2021
+devin/1794228384-parent-journey-fixes,pull request closed without merging: owner decides,435,main,af342de998d4
+devin/1794323489-executive-workspace,"merged into main, tip unchanged: delete",437,main,025283edea15
+devin/1794335004-sca-be-authoring,no pull request: owner decides,,,4d24a61507c9
+devin/1794335004-sca-be-ingestion,no pull request: owner decides,,,0e555fcb9822
+devin/1794335004-sca-be-parent-sources,no pull request: owner decides,,,bb8b6ec40b88
+devin/1794335004-sca-be-serving,no pull request: owner decides,,,d98c2376061e
+devin/1794335004-sca-be-weekly,no pull request: owner decides,,,75911a07c3bd
+devin/1794335004-sca-native-parent,no pull request: owner decides,,,b00c84ce5267
+devin/1794335004-sca-native-teacher,no pull request: owner decides,,,e51b7be28113
+devin/1794335004-sca-web-parent,no pull request: owner decides,,,ba626acdf80b
+devin/1794335004-sca-web-teacher,no pull request: owner decides,,,f6504138c55c
+devin/1794335004-syllabus-classroom-alignment,no pull request: owner decides,,,0fa74f168dc4
+devin/1794393352-studio-owner-dispatch,"merged into main, tip unchanged: delete",438,main,b8cd7cfc204f
+devin/1794410510-iep-client-canonical,"merged into main, tip unchanged: delete",439,main,6e8b0b615ba4
+devin/1794428207-onboarding-discovery-ui,"merged into main, tip unchanged: delete",440,main,20e7a9fee0a9
+devin/1794570897-mobile-e2e-balance-band-care-team,"merged into main, tip unchanged: delete",442,main,1ccd44c12cd4
+devin/1794843470-learner-experience,"merged into main, tip unchanged: delete",450,main,95a0eb909fe4
+devin/1794873757-learner-stage-v1,"merged into main, tip unchanged: delete",452,main,fcb20cda8d15
+devin/1795013547-learner-journey-frontend,"merged into main, tip unchanged: delete",459,main,7c6866f024c8
+devin/1795051825-grade-learner-experience,"merged into main, tip unchanged: delete",464,main,1e0ca5a79a1e
+devin/1795061610-grade-learner-followups,"merged into main, tip unchanged: delete",465,main,7205e0d484e8
+devin/1795279709-design-remediation,no pull request: owner decides,,,5cae7641fa9a
+devin/1795520074-studio-slices-mount,no pull request: owner decides,,,b7fd701f2fe4
+devin/1795520189-b1-homework-example-cards,"merged into main, tip unchanged: delete",493,main,92fa1d778083
+devin/1795520193-b4-reading-answer-ids,"merged into main, tip unchanged: delete",494,main,2aecb47cdd62
+devin/1795520196-b5-empty-map-itinerary,"merged into main, tip unchanged: delete",495,main,55efbdade006
+devin/1795522766-b6-domain-inputs-match-scorer,"merged into main, tip unchanged: delete",496,main,bef7e05e1311
+devin/1795523370-b7-pixel-output-binding,"merged into main, tip unchanged: delete",497,main,55f4423df133
+devin/1795523840-b19-unchanged-writing-draft,"merged into main, tip unchanged: delete",498,main,8e9b0eb7e108
+devin/1795523843-b20-atlas-hints-one-at-a-time,"merged into main, tip unchanged: delete",499,main,0e6837392610
+devin/1795532985-learner-experience-integration,no pull request: owner decides,,,176e9f2ba531
+devin/1795543158-studio-slices-served,no pull request: owner decides,,,8db886411d4a
+devin/1795617191-missing-screens,no pull request: owner decides,,,dc14bb13c0f4
+devin/1795624181-b2-homework-confirmation,no pull request: owner decides,,,fde9f311ad0a
+devin/1795626300-b3-homework-workbench,no pull request: owner decides,,,7510a2f4f077
+devin/1795630015-b9-kindergarten-draw-voice,no pull request: owner decides,,,0be07b7b1168
+devin/1795633707-b11-generated-lesson-workspace,no pull request: owner decides,,,9d0c1f155f8e
+devin/b03-denial-remap,"merged into another branch, tip unchanged: delete after checking the base",280,claude/modest-fermat-ao0gzj,1ec7c951ae60
+devin/b03-support-reason,"merged into another branch, tip unchanged: delete after checking the base",279,claude/modest-fermat-ao0gzj,76aa4b078bf0
+devin/b05-accept-invite,"merged into another branch, tip unchanged: delete after checking the base",281,claude/modest-fermat-ao0gzj,79e4334f61a0
+devin/design-admin-web,no pull request: owner decides,,,ebac07db05fe
+devin/design-help-center,no pull request: owner decides,,,771d4c33cbd5
+devin/design-ledgers,no pull request: owner decides,,,e76147eef585
+devin/design-native,no pull request: owner decides,,,cd9a205350da
+devin/design-platform-admin,no pull request: owner decides,,,5a307567472a
+devin/design-public-nav,no pull request: owner decides,,,827670d87cfb
+devin/design-shop,no pull request: owner decides,,,96f82788172c
+devin/e2e-pr1-iep-backend,no pull request: owner decides,,,f5dd4280bd2f
+devin/e2e-pr2-iep-client,no pull request: owner decides,,,71b3f04245a4
+devin/f01-error-boundaries-loading,"merged into another branch, tip unchanged: delete after checking the base",274,claude/modest-fermat-ao0gzj,051abb74f51c
+devin/f02-api-timeouts,"merged into another branch, tip unchanged: delete after checking the base",275,claude/modest-fermat-ao0gzj,14dff00ff7b9
+devin/f04-marketing-claims,"merged into another branch, tip unchanged: delete after checking the base",277,claude/modest-fermat-ao0gzj,5f16020dabc1
+devin/f06-portal-hardening,"merged into another branch, tip unchanged: delete after checking the base",276,claude/modest-fermat-ao0gzj,b87fa196a756
+devin/f08-billing-i18n,"merged into another branch, tip unchanged: delete after checking the base",278,claude/modest-fermat-ao0gzj,ce48d255d8ca
+devin/journey-e2e,no pull request: owner decides,,,fd3c9f788955
+devin/learner-stage-p04,no pull request: owner decides,,,c9836bb2e88f
+devin/learner-stage-p05,no pull request: owner decides,,,bba403fa241c
+devin/learner-stage-p06,no pull request: owner decides,,,f893b0f137a5
+devin/learner-stage-p07,no pull request: owner decides,,,0d57e1fb40ee
+devin/mobile-e2e-bug2-iep-canonical,no pull request: owner decides,,,756d5cf17b58
+devin/mobile-launch-rt-learner-loop,no pull request: owner decides,,,480768fab16d
+devin/teaching-atlas,no pull request: owner decides,,,1cfc7ab56825
+devin/teaching-batch-1,no pull request: owner decides,,,e01b1dffc973
+devin/teaching-cadence,no pull request: owner decides,,,29afa89560b3
+devin/teaching-chrono,no pull request: owner decides,,,c9e87143a58c
+devin/teaching-combined,no pull request: owner decides,,,c4f627a3d1a5
+devin/teaching-compass,no pull request: owner decides,,,13598723b697
+devin/teaching-echo,no pull request: owner decides,,,de9cff57d9cb
+devin/teaching-forge,no pull request: owner decides,,,72fd75527a06
+devin/teaching-harmony,no pull request: owner decides,,,6f9572120f6d
+devin/teaching-lingua,no pull request: owner decides,,,4f56d7612066
+devin/teaching-muse,no pull request: owner decides,,,b185077967c9
+devin/teaching-pixel,no pull request: owner decides,,,7c0ef7a78f1f
+devin/teaching-sage,no pull request: owner decides,,,b23ebde34c18
+devin/teaching-spark,no pull request: owner decides,,,637b5ea92485
+devin/teaching-vigor,no pull request: owner decides,,,600ca303030c
+docs/platform-admin-gate-p1-05f14d46,"merged into main, tip unchanged: delete",575,main,702a499f23ca
+docs/redteam-handoff-2026-11-27,open pull request: keep,506,release/completeness,8927303bb5a7
+e2e/ios-scheme-twins,no pull request: owner decides,,,befd4ed2f348
+e2e/web-journey-specs,no pull request: owner decides,,,fb9a0f5bd345
+evidence/tutor-edu-eval-serving-0002,open pull request: keep,350,main,3235b4d00b9e
+feat/account-access-redesign,"merged into main, tip unchanged: delete",571,main,712a559065f2
+feat/case-study-iep-ell-spotlight,no pull request: owner decides,,,f43b537f506d
+feat/cert-anthropic-interim,"merged into main, tip unchanged: delete",352,main,a9af06e495bc
+feat/control-plane-b1,open pull request: keep,581,feat/control-plane-b4,9816f09337b7
+feat/control-plane-b10a,open pull request: keep,578,main,6733796637d9
+feat/control-plane-b10b,open pull request: keep,587,feat/control-plane-b3,8d8a44a61502
+feat/control-plane-b10d,open pull request: keep,582,feat/control-plane-b1,20d717688f78
+feat/control-plane-b10e,open pull request: keep,583,feat/control-plane-b10d,e725dbf2f6e3
+feat/control-plane-b10f,open pull request: keep,584,feat/control-plane-b10e,19dab2fd14db
+feat/control-plane-b10g,open pull request: keep,585,feat/control-plane-b10f,0ab0af57f01a
+feat/control-plane-b10i,open pull request: keep,588,feat/control-plane-b10b,14eb61e5ebee
+feat/control-plane-b2,open pull request: keep,579,feat/control-plane-b10a,3ef679c284ae
+feat/control-plane-b3,open pull request: keep,586,feat/control-plane-b10g,512f053ff395
+feat/control-plane-b4,open pull request: keep,580,feat/control-plane-b2,4f1954f02547
+feat/control-plane-b7,open pull request: keep,589,feat/control-plane-b10i,6e8aaea199c2
+feat/control-plane-b8,open pull request: keep,590,main,09d6d4f11bef
+feat/curriculum-wave1-k-g1-g2,open pull request: keep,474,fix/redteam-audit-remediation-2026-11-19,5b5e8e7d5654
+feat/curriculum-wave2-g3-g5,open pull request: keep,476,feat/curriculum-wave1-k-g1-g2,adbc088f3095
+feat/curriculum-wave3-g6-g8,open pull request: keep,477,feat/curriculum-wave2-g3-g5,f779111aff9a
+feat/curriculum-wave4-g9-g12,open pull request: keep,479,feat/curriculum-wave3-g6-g8,7fe924b3b196
+feat/discovery-school-proctoring,no pull request: owner decides,,,2d74662aef3d
+feat/enable-web-browser-focus-staging,"merged into main, tip unchanged: delete",539,main,10bf2883d4ff
+feat/evaluation-suite-v2-signing,"merged into main, tip unchanged: delete",303,main,551f4b1fa24c
+feat/family-offer-marketing-e2e,"merged into main, tip unchanged: delete",483,main,bb64f8282a8d
+feat/grade-curriculum-224-matrix-and-assessment,no pull request: owner decides,,,a0e13b94b922
+feat/infra0-staging-platform-works,open pull request: keep,508,release/completeness,f360368b4a3c
+feat/investor-case-study-parent-testimonials,no pull request: owner decides,,,8fdf18d61c5a
+feat/model-stack-curriculum-inventory-evals,"merged into main, tip unchanged: delete",466,main,e03a0d46fded
+feat/org-admin-redesign,"merged into main, tip unchanged: delete",574,main,9933fe6345c0
+feat/pin-inference-fff30b90,"merged into main, tip unchanged: delete",341,main,f351e935b5b3
+feat/platform-admin-integration-remediation,"merged into main, tip unchanged: delete",447,main,de6c4259c97d
+feat/platform-control-plane-contracts,"merged into main, tip unchanged: delete",576,main,3486d2bd8c91
+feat/platform-control-plane-next,"merged into main, tip unchanged: delete",577,main,80e76acc436e
+feat/production-flag-blockers-e2e,"merged into main, tip unchanged: delete",455,main,7c5bb7bf5b09
+feat/reasoner-serverless-qualification,"merged into main, tip unchanged: delete",310,main,b3cfe8a68320
+feat/redteam-and-k12-9-100pct-coverage,"merged into main, tip unchanged: delete",480,main,04968e611443
+feat/runpod-activation-safeguards,"merged into main, tip unchanged: delete",302,main,e65ab17da5e8
+feat/runpod-dual-model-connect,"merged into main, tip unchanged: delete",297,main,7fe6af43d862
+feat/runpod-omniedu-live-workflow,"merged into main, tip unchanged: delete",470,main,29cee15c33e8
+feat/runpod-omniedu-model-stack,"merged into main, tip unchanged: delete",469,main,86bf0ba62897
+feat/serverless-funded-controls,"merged into main, tip unchanged: delete",311,main,9d18c0083ad0
+feat/serverless-qualification-controls,"merged into main, tip unchanged: delete",307,main,09616fdc3184
+feat/serverless-volume-artifacts,"merged into main, tip unchanged: delete",315,main,9dcb8aab52fc
+feat/session2-hopper-w8a8,no pull request: owner decides,,,aa49440540c6
+feat/snapshot-inventory,"merged into main, tip unchanged: delete",312,main,d04bfc8e3cd1
+feat/t0-anthropic-test-bridge,open pull request: keep,507,release/completeness,58a0e2118813
+fix/admin-saas-authority-repairs,no pull request: owner decides,,,56949f94da22
+fix/agent-cert-internal-eval-smoke,"merged into main, tip unchanged: delete",321,main,3943435f01aa
+fix/ai-svc-explicit-route-controls,"merged into main, tip unchanged: delete",488,main,5ac833d5c03f
+fix/anthropic-agent-validation-retry,"merged into main, tip unchanged: delete",353,main,ef6fa0abb3bc
+fix/baseline-profile-progress-iep-audit,no pull request: owner decides,,,e0147b6ebd1b
+fix/cert-installer-internal-eval,"merged into main, tip unchanged: delete",331,main,9be82401f67f
+fix/cert-smoke-import,"merged into main, tip unchanged: delete",327,main,0a890d32f309
+fix/certification-owned-boot,"merged into main, tip unchanged: delete",296,main,1bee12b73374
+fix/certification-synthetic-turns,"merged into main, tip unchanged: delete",314,main,22302ec8966f
+fix/clerk-exchange-log-resolution-throw,no pull request: owner decides,,,bc06d546c1c0
+fix/cloudflare-platform-admin-otp,"merged into main, tip unchanged: delete",509,main,183dcf3e90bc
+fix/collaboration-fixture-seat-isolation,"merged into main, tip unchanged: delete",271,main,b6e178b98d95
+fix/cross-spawn-cve-2026-137199,"merged into main, tip unchanged: delete",530,main,d8f748eaaf32
+fix/db-0366-binding-invariants-reassert,"merged into main, tip unchanged: delete",340,main,3120feb359ca
+fix/device-lane-curriculum,open pull request: keep,451,main,9bb7a97b7970
+fix/e2e-ix03-weekend-pacing,"merged into main, tip unchanged: delete",344,main,2f9eb490602f
+fix/e2e-today-captures-cold-compile,"merged into main, tip unchanged: delete",166,main,7da3ea6a4e86
+fix/focus-eas-extensions,"merged into main, tip unchanged: delete",369,main,acd8776e3c12
+fix/gateway-ships-eval-suite-registry,"merged into main, tip unchanged: delete",349,main,f7dd03ea268d
+fix/generated-lesson-participation-and-redteam-projection,"merged into main, tip unchanged: delete",529,main,0ed6fa2419e6
+fix/homework-teaching-studio-audit,no pull request: owner decides,,,ff5d165afb84
+fix/identity-support-consent-db-clock,"merged into main, tip unchanged: delete",351,main,8eeb2b458f12
+fix/inference-image-vllm-0.32,"merged into main, tip unchanged: delete",316,main,7efd3fdf47d5
+fix/inference-image-vllm-033-security,"merged into main, tip unchanged: delete",514,main,4629ea789307
+fix/ix03-homework-reply-contract,"merged into main, tip unchanged: delete",408,main,180c50ebe985
+fix/learning-hung-call-timeout-assertion,"merged into main, tip unchanged: delete",490,main,0402be58439b
+fix/lesson-gen-token-budget,"merged into main, tip unchanged: delete",526,main,a89af4e8bef0
+fix/lesson-journey-e2e-ag,no pull request: owner decides,,,ffcaaa7205d7
+fix/lesson-journey-e2e-codex,no pull request: owner decides,,,5c8023dd5376
+fix/lesson-journey-e2e-devin,"no pull request, tip already in main: delete",,,1f923dd335e4
+fix/lesson-prepare-compatibility,"merged into main, tip unchanged: delete",503,main,8531f4608cb1
+fix/lesson-shell-objective-coverage,open pull request: keep,549,main,ec3eb9960875
+fix/lesson-video-ag,no pull request: owner decides,,,1b94f467529e
+fix/lesson-video-devin,no pull request: owner decides,,,ab16b3602c94
+fix/lesson-video-runpod-provisioning,"merged into main, tip unchanged: delete",555,main,1e495d14d692
+fix/main-ci-after-g1-g9-integration,pull request closed without merging: owner decides,462,main,429b3471436b
+fix/migration-safe-runner,open pull request: keep,502,main,42caaea35fbb
+fix/ml-validate-timeout-headroom,"merged into main, tip unchanged: delete",491,main,8de7e5ed6fff
+fix/mobile-beta-teacher-seat,"merged into main, tip unchanged: delete",486,main,4fb4c119d00f
+fix/mobile-e2e-curriculum-and-lease-waits,open pull request: keep,457,main,a8376d0e48fb
+fix/mobile-pedagogy-source-alias,"merged into main, tip unchanged: delete",244,main,5b94b65c2d8d
+fix/model-binding-invariants-reassert,"merged into main, tip unchanged: delete",313,main,ded0a034d02c
+fix/model-serving-prod-db-egress,"merged into main, tip unchanged: delete",446,main,0669a660ec46
+fix/nova-objective-drift,"merged into main, tip unchanged: delete",572,main,e8a4947933d8
+fix/omniedu-review-snapshot-intake,"merged into main, tip unchanged: delete",478,main,ce1e96d4a04c
+fix/omniedu-single-file-snapshot-key,pull request closed without merging: owner decides,472,main,7313d5587139
+fix/omniedu-stream-review-findings,"merged into main, tip unchanged: delete",475,main,cb9733bac7ca
+fix/onboarding-invites-baseline,"merged into main, tip unchanged: delete",445,main,255e7b533c30
+fix/p11-restore-chain-deploy-es-workflow-ids,"merged into main, tip unchanged: delete",443,main,d048fe169f23
+fix/prod-billing-apple-id-explainer-worker,"merged into main, tip unchanged: delete",541,main,db88c0a255ac
+fix/production-restore-bootstrap-20261011,"merged into main, tip unchanged: delete",204,main,435154641b93
+fix/production-restore-drill-20261011,"merged into main, tip unchanged: delete",203,main,aaddeed9ec90
+fix/reconcile-0471-redteam-verdict-basis,"merged into main, tip unchanged: delete",537,main,c2eb200f3d26
+fix/redteam-audit-remediation-2026-11-19,base of an open pull request: keep,,,e377b7eead42
+fix/redteam-projection-transfer,"merged into main, tip unchanged: delete",532,main,76ff0e4e6016
+fix/redteam-review-consent-and-schema,"merged into main, tip unchanged: delete",524,main,883a67090eb0
+fix/release-e2e-blockers,"merged into main, tip unchanged: delete",269,main,14d206b76f45
+fix/repo-rename-aivo-learning,"merged into main, tip unchanged: delete",487,main,96d635bcad06
+fix/reserve-bind-tenant-context,"merged into main, tip unchanged: delete",546,main,767551920608
+fix/runpod-omniedu-streaming-acquire,"merged into main, tip unchanged: delete",471,main,549353cc7a39
+fix/runpod-registry-auth-guard,"merged into main, tip unchanged: delete",489,main,b13dfb3aed7c
+fix/runpod-serverless-v2-shutdown,"merged into main, tip unchanged: delete",512,main,771cf0f4f772
+fix/serverless-readback-sxm,"merged into main, tip unchanged: delete",345,main,3cffa482c21a
+fix/snapshot-inventory-safe-provider-code,"merged into main, tip unchanged: delete",318,main,ee8d26143347
+fix/snapshot-path-model-cache,"merged into main, tip unchanged: delete",319,main,1348feb03d66
+fix/snapshot-transfer-retries,"merged into main, tip unchanged: delete",320,main,c456a67556af
+fix/special-needs-ag,"no pull request, tip already in main: delete",,,fa3d0fe994d2
+fix/special-needs-codex,no pull request: owner decides,,,b8f52fc2ef0e
+fix/special-needs-devin,"no pull request, tip already in main: delete",,,a1324f61d73a
+fix/staging-1251-evidence,open pull request: keep,522,main,d3d3f11b32ae
+fix/staging-1260-prepare-recovery-and-diagnostics,"merged into main, tip unchanged: delete",531,main,c606d715f8d6
+fix/staging-ai-pillow-13,pull request closed without merging: owner decides,558,main,e00be451a683
+fix/staging-ai-pillow-conventional,"merged into main, tip unchanged: delete",560,main,1ce1a3b49970
+fix/staging-balancer-egress-allowlist,"merged into main, tip unchanged: delete",339,main,09c41e798d50
+fix/staging-drift-probe,pull request closed without merging: owner decides,557,main,0f86b855547f
+fix/staging-drift-probe-conventional,"merged into main, tip unchanged: delete",559,main,41ab6946521e
+fix/staging-fixture-readiness,pull request closed without merging: owner decides,305,main,7323bff71f98
+fix/staging-learner-district-compatibility,open pull request: keep,304,main,02a39622a1d9
+fix/staging-migration-compatibility,"merged into main, tip unchanged: delete",258,main,1df18c4e345b
+fix/staging-migration-identity,open pull request: keep,561,main,81d1116c76be
+fix/staging-redteam-prepare,"merged into main, tip unchanged: delete",528,main,b36e05ccbacf
+fix/staging-serverless-balancer-deploy,open pull request: keep,346,main,c0266988b267
+fix/staging-web-subject-convergence,"merged into main, tip unchanged: delete",239,main,70dd0dfa17b7
+fix/tutor-acquisition-bound-serving-eval,"merged into main, tip unchanged: delete",347,main,fd53d05b0986
+fix/tutor-learner-entitlement-snapshot,"merged into main, tip unchanged: delete",238,main,b231dc7083f5
+fix/www-pricing-canonical-first,"merged into main, tip unchanged: delete",597,main,b4d31af4aed1
+focus/antigravity,"no pull request, tip already in main: delete",,,0842440f0062
+focus/devin,"no pull request, tip already in main: delete",,,ef1552224d65
+hotfix/dv-1-guard,protected: keep,,,e3fc1d4d21e8
+hotfix/dv-1a-rollback,protected: keep,,,86affb9eefa4
+hotfix/dv-1b-extension,protected: keep,,,624ef7e9c1a5
+integrate/commercial-release-readiness,"merged into main, tip unchanged: delete",270,main,9c4c991611db
+integrate/platform-admin-studio-20261115,"merged into main, tip unchanged: delete",448,main,5da9f0934329
+integrate/prod-launch-candidate,"merged into main, tip unchanged: delete",449,main,f745cea1dea2
+integration/aivo-launch-readiness,open pull request: keep,523,fix/staging-1251-evidence,10431cc0b840
+integration/certification-320-321,"merged into main, tip unchanged: delete",322,main,d402a0685848
+integration/e2e-model-ci-fe8c7d,"merged into main, tip unchanged: delete",518,main,e05c18d7f0b8
+integration/followups-2026-12-11,"merged into main, tip unchanged: delete",599,main,5e2b44deaa60
+integration/handwritten-math-2026-12-13,current integration branch: keep,,,e9245b12411e
+integration/merge-all-20261030,no pull request: owner decides,,,22b4fe916569
+integration/platform-redteam-2026-12-13,current integration branch: keep,,,13ad8617aaaf
+integration/runpod-serverless-312-316,"merged into main, tip unchanged: delete",317,main,4fe72a0cabf6
+integration/staging-1282-journey-evidence,no pull request: owner decides,,,172c5b067b0a
+integration/staging-candidate-69a73f59,no pull request: owner decides,,,c8364055d65f
+integration/staging-evidence-2026-12-11,no pull request: owner decides,,,8e92228bc9a0
+l10n/machine-translation,"merged, but the branch has moved since: owner decides",570,main,af0b8e18619d
+main,protected: keep,,,b0172b18a4ee
+ops/model-scope-waiver-593,"merged into main, tip unchanged: delete",594,main,0dc287f702a4
+ops/prod-workforce-sso,"merged into main, tip unchanged: delete",596,main,1e52d6d008ce
+ops/serve-today-20261128,"merged into main, tip unchanged: delete",510,main,7323d66167a1
+perf/mobile-e2e-shard-balance-and-binary-cache,"merged into another branch, tip unchanged: delete after checking the base",458,fix/mobile-e2e-curriculum-and-lease-waits,612765b6ef28
+release/completeness,protected: keep,,,cb8b5cee0c2e
+release/e2e-closure,protected: keep,,,7fe7eabdc38b
+release/market-ready,protected: keep,,,20433c25895a
+seed/k12-2-math,no pull request: owner decides,,,21423c9711d6
+seed/k12-2-reading,no pull request: owner decides,,,f847bb91a470
+seed/k12-2-science,no pull request: owner decides,,,d6ac0f7b2a1c
+seed/k12-2-sel,no pull request: owner decides,,,0230906eac83
+seed/k12-2-social-studies,no pull request: owner decides,,,4e0829d40dea
+seed/k12-2-writing,no pull request: owner decides,,,29f9c708a980
+staging,no pull request: owner decides,,,38659c1b1b53
+store/screenshots-2026-11,open pull request: keep,501,claude/awesome-goldberg-kxfzxo,2c6220dc0753
+twf6vb-integration,no pull request: owner decides,,,c5287fc3d3e7
+wip/antigravity-lj-ws1,no pull request: owner decides,,,7538700d2de7
+wip/antigravity-lj-ws2,no pull request: owner decides,,,63c5b19fbce7
+wip/antigravity-lj-ws3,no pull request: owner decides,,,12cb5de2e867
+wip/antigravity-lj-ws4,no pull request: owner decides,,,c9993e086ca4
+wip/antigravity-lj-ws5,no pull request: owner decides,,,4433104caaa0
+wip/antigravity-lj-ws6,no pull request: owner decides,,,0d71a895edbc
+wip/antigravity-lj-ws7,no pull request: owner decides,,,af0a3ce39dd2
+wip/antigravity/A,no pull request: owner decides,,,9b09674cfded
+wip/ci-trim/codex-planner,no pull request: owner decides,,,f5588992e7de
+wip/ci-trim/devin-evidence-carry,no pull request: owner decides,,,21cec06a91d4
+wip/claude-code/B,no pull request: owner decides,,,e748195f202e
+wip/claude-code/B3,no pull request: owner decides,,,35669b7d294a
+wip/claude-code/n-10a,no pull request: owner decides,,,6a9690cbe3ae
+wip/claude-lj-ws1,no pull request: owner decides,,,8c7cbdcf4fa3
+wip/claude-lj-ws2,no pull request: owner decides,,,f9bd4c09b3cb
+wip/claude-lj-ws3,no pull request: owner decides,,,bdd08b8a644d
+wip/claude-lj-ws4,no pull request: owner decides,,,fb57fb4d7d9f
+wip/claude-lj-ws5,no pull request: owner decides,,,2f753f3fd2aa
+wip/claude-lj-ws5-api-client,no pull request: owner decides,,,848f3e45affb
+wip/claude-lj-ws6,no pull request: owner decides,,,cffb9913754d
+wip/claude-lj-ws7,no pull request: owner decides,,,4cba18bfb0a0
+wip/claude-phase1,no pull request: owner decides,,,a806c8b24797
+wip/codex-phase1,no pull request: owner decides,,,9f4c5a8dd7a8
+wip/codex/cx-1,no pull request: owner decides,,,fd4dffefabed
+wip/codex/cx-2,no pull request: owner decides,,,d060e7a0780b
+wip/codex/cx-3,no pull request: owner decides,,,279ed8c76573
+wip/codex/cx-4,no pull request: owner decides,,,d05b1064f7b8
+wip/codex/cx-5,no pull request: owner decides,,,71a404d0daa3
+wip/codex/n10-health-sha,no pull request: owner decides,,,ca02e3fa28b0
+wip/devin-lj-ws6,no pull request: owner decides,,,f471ddf07a80
+wip/devin-phase1,no pull request: owner decides,,,a4be63b3cdb0
+wip/devin/C,no pull request: owner decides,,,b7670710f7ab
+wip/devin/dv-1-guard,no pull request: owner decides,,,e3fc1d4d21e8
+wip/devin/dv-1a-rollback,no pull request: owner decides,,,86affb9eefa4
+wip/devin/dv-1b-extension,no pull request: owner decides,,,624ef7e9c1a5
+wip/devin/dv-4-candidate-tooling,no pull request: owner decides,,,132c8edafd63
+worktree-agent-a10ca9603c73b14e6,no pull request: owner decides,,,5c543c28ad3b
+worktree-agent-a28826bdd8608da47,no pull request: owner decides,,,794cab6e118a
+worktree-agent-a3848fda7fc51b840,no pull request: owner decides,,,ab70a0f5ea8c
+worktree-agent-a80cf7bd8f15240f5,no pull request: owner decides,,,3f24cc6f1423
+worktree-agent-abdd80e82f67b6554,no pull request: owner decides,,,acccbb677c96
+worktree-agent-ac964d1d83e4a4ceb,no pull request: owner decides,,,1f7f5d9f1818
+worktree-agent-aededccda8d732227,no pull request: owner decides,,,f5ebeb22c289
