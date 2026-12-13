@@ -51,6 +51,15 @@
   letter-spacing: -0.02em;
 }
 
+/* Existing stage and gallery styles reference the old loader variables.
+   Resolve them again where the learner changes the body and heading faces. */
+:root,
+[data-learner-type="rounded"],
+[data-learner-reading-surface="dyslexia"] {
+  --font-manrope: var(--font-heading);
+  --font-dm-sans: var(--font-body);
+}
+
 /* Old shells include font-rounded on every learner. The reading preference,
    not the shell class or motion setting, now opts into rounded type. */
 [data-learner-shell],

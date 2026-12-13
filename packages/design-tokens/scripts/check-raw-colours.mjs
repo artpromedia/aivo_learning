@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const adopted = [
   "apps/web/src/app/globals.css",
+  "apps/web/src/app/layout.tsx",
   "apps/platform-admin/src/app/control-plane.css",
   "apps/platform-admin/src/app/globals.css",
   "apps/platform-admin/src/app/layout.tsx",

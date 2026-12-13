@@ -22,6 +22,37 @@ describe("Shared client treatments", () => {
     expect(faces).not.toMatch(/https?:/);
   });
 
+  it("limits the web root to the optional learner faces and monospace", () => {
+    const layout = app("web/src/app/layout.tsx");
+    const sources = [...layout.matchAll(/["']\.\/fonts\/([^"']+)\.woff2["']/g)].map((match) => match[1]);
+    expect(sources.sort()).toEqual([
+      "atkinson-hyperlegible-400",
+      "atkinson-hyperlegible-700",
+      "fredoka",
+      "jetbrains-mono",
+      "nunito",
+    ]);
+    for (const name of ["fredoka", "nunito", "jetbrains", "atkinsonHyperlegible"]) {
+      expect(layout).toContain(`${name}.variable`);
+    }
+    expect(layout).not.toMatch(/(?:manrope|dmSans|quicksand)\.variable/);
+  });
+
+  it("resolves legacy stage font variables at the root and inside reading preferences", () => {
+    const rules = web.replace(/\/\*[\s\S]*?\*\//g, "").split("}");
+    for (const selector of [
+      ":root",
+      '[data-learner-type="rounded"]',
+      '[data-learner-reading-surface="dyslexia"]',
+    ]) {
+      const declarations = rules
+        .filter((rule) => rule.split("{")[0]?.split(",").some((part) => part.trim() === selector))
+        .join("\n");
+      expect(declarations).toContain("--font-manrope: var(--font-heading)");
+      expect(declarations).toContain("--font-dm-sans: var(--font-body)");
+    }
+  });
+
   it("keeps rounded and reading options separate from learner motion settings", () => {
     expect(web).toContain("[data-learner-type=\"rounded\"]");
     expect(web).toContain("--font-heading: var(--font-rounded-heading)");
