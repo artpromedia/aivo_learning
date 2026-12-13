@@ -24,6 +24,7 @@ let learnerId: string;
 let learnerUserId: string;
 let guardianId: string;
 let secondGuardianId: string;
+let caregiverId: string;
 let unrelatedTeacherId: string;
 let linkedTeacherId: string;
 let classRosterTeacherId: string;
@@ -128,6 +129,7 @@ before(async () => {
 
   guardianId = await mkUser(tenantId, "PARENT", "guardian");
   secondGuardianId = await mkUser(tenantId, "PARENT", "second-guardian");
+  caregiverId = await mkUser(tenantId, "CAREGIVER", "caregiver");
   learnerUserId = await mkUser(tenantId, "LEARNER", "learner");
   unrelatedTeacherId = await mkUser(tenantId, "TEACHER", "unrelated-teacher");
   linkedTeacherId = await mkUser(tenantId, "TEACHER", "linked-teacher");
@@ -174,6 +176,14 @@ before(async () => {
     invitedBy: guardianId,
     acceptedAt: new Date(),
   } as any);
+  await db.insert(dbmod.learnerCaregivers).values({
+    tenantId,
+    learnerId,
+    caregiverEmail: `scratch-access-caregiver-${stamp}@test.local`,
+    caregiverUserId: caregiverId,
+    invitedBy: guardianId,
+    status: "ACCEPTED",
+  } as any);
   await db.insert(dbmod.learnerTeachers).values({
     tenantId,
     learnerId,
@@ -218,6 +228,7 @@ after(async () => {
     }
     if (learnerId) {
       await db.delete(dbmod.learnerParents).where(eq(dbmod.learnerParents.learnerId, learnerId));
+      await db.delete(dbmod.learnerCaregivers).where(eq(dbmod.learnerCaregivers.learnerId, learnerId));
       await db.delete(dbmod.learnerTeachers).where(eq(dbmod.learnerTeachers.learnerId, learnerId));
       await db.delete(dbmod.caseloadAssignments).where(eq(dbmod.caseloadAssignments.learnerId, learnerId));
       if (schoolAdminId) {
@@ -269,6 +280,9 @@ test(
 
     const secondGuardian = await createSession(secondGuardianId, "PARENT", tenantId);
     assert.equal(secondGuardian.statusCode, 201, secondGuardian.body);
+
+    const caregiver = await createSession(caregiverId, "CAREGIVER", tenantId);
+    assert.equal(caregiver.statusCode, 403);
 
     const unsupportedAdmin = await createSession(schoolAdminId, "SCHOOL_ADMIN", tenantId);
     assert.equal(unsupportedAdmin.statusCode, 403);

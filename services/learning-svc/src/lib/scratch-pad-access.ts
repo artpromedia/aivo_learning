@@ -36,7 +36,6 @@ const SUPPORT_RELATIONSHIPS = new Set<LearnerRelationship>([
 const SCRATCH_PAD_RELATIONSHIP: Partial<Record<LearnerRelationship, ScratchPadRelationship>> = {
   self: "learner",
   guardian: "parent",
-  caregiver: "caregiver",
   teacher: "teacher",
   therapist: "therapist",
   case_manager: "staff",
