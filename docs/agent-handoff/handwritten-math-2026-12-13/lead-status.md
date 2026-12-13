@@ -37,7 +37,7 @@ Gate A (the visual system) and Gate B (scoring and mastery) from the platform wa
 | LJ-D6 Reading handwriting | Decided 2026-12-13: approved as written (README section 1) |
 | Lanes | Set 2026-12-13: Codex workspace design, recognition feedback and correction interface; Antigravity capture, stylus support and submission; Devin recognition, reasoning analysis and mastery integration; Claude Code integration, privacy safeguards, evaluation and release verification |
 | HW-D1 Which owned reader | Open |
-| HW-D2 Keeping turned-in handwriting | **Decided 2026-12-13.** Turned-in handwriting is kept for 12 months after turn-in, then deleted; an erase request deletes it sooner. Access is relationship-based: the learner, every guardian on the account, and adults with a roster or caseload relationship to the learner. No tenant-wide reading; admin access only for support, with an audit record. Not part of this answer, so still open: whether a school tenant may set a shorter period, and whether raw points leave Postgres for the object store only |
+| HW-D2 Keeping turned-in handwriting | **Decided 2026-12-13.** Turned-in handwriting is kept for 12 months after turn-in, then deleted; an erase request deletes it sooner. Access is relationship-based: the learner, every guardian on the account, and adults with a roster or caseload relationship to the learner. No tenant-wide reading; admin access only for support, with an audit record. Also decided the same day: a school tenant may set a shorter period (never longer than 12 months), and raw points are kept in the object store only, with the database holding a reference and digest |
 | HW-D3 Consent and notice | Open, needs counsel |
 | HW-D4 Evaluation data | Open, needs counsel |
 | HW-D5 Mastery (Gate B) | Open |
@@ -48,7 +48,10 @@ Gate A (the visual system) and Gate B (scoring and mastery) from the platform wa
 
 ## Notes for Phase 1 items
 
-- **HW-DV1-2 (Devin), after HW-D2.** Sub-item 2: build the access rule exactly as recorded above. Sub-item 4: the retention period is 12 months after turn-in; keep it as configuration and set this value where the service reads its defaults, with a test that a turn-in older than 12 months is swept and a newer one is not. Do not build a per-school period or move raw points out of Postgres until this file records those answers.
+- **HW-DV1-2 (Devin), after HW-D2.** Build all of HW-D2 as recorded above:
+  - Sub-item 2: the access rule exactly as recorded.
+  - Sub-item 4: retention of 12 months after turn-in as configuration, with this value where the service reads its defaults, and a per-tenant shorter period read from the tenant's existing settings mechanism (refuse or clamp anything over 12 months). Tests: a turn-in older than the tenant's period is swept and a newer one is not; a tenant value over 12 months is refused or clamped. No admin-console control in this item; name the setting in your report.
+  - Raw points to the object store only: new writes keep points only in the object store, and `scratch_pad_pages.strokes_json` and `scratch_pad_strokes.payload_json` hold a reference and digest (`payload_digest` exists since migration 0421). Reads that need points fetch them from the store through the same access check. Build it without a schema change if the existing columns allow it. If it needs a migration, do not write one: describe it in `proposal-scratch-pad-storage.md` in this folder and stop that part; the lead takes it to the owner (shared rule 9). Moving existing rows is a dry-run backfill script that you write and never run against any environment. Tests: a new turn-in leaves no coordinates in Postgres; a reviewer with access still sees the work; export and erase cover the objects.
 - **HW-CX1-5 (Codex).** The adult review shows "Kept until" the turn-in date plus 12 months.
 
 ## Answers to requests
@@ -60,3 +63,4 @@ None yet.
 - 2026-12-13: the owner approved LJ-D6 and set the lanes. The lead surveyed the capture, recognition, privacy, mastery and evaluation code and wrote this folder.
 - 2026-12-13: the owner agreed to a separate branch. The lead opened `integration/handwritten-math-2026-12-13` from `227c7ba1` and opened Phase 1 for Codex, Antigravity and Devin.
 - 2026-12-13: the owner decided HW-D2: 12 months after turn-in, relationship-based access. Per-school periods and the storage form are still open.
+- 2026-12-13: the owner decided the two open parts of HW-D2: school tenants may set a shorter period, and raw points move to the object store only. A schema migration for the storage change, if one is needed, still goes to the owner as a proposal.
