@@ -266,3 +266,23 @@ describe("runtime host overrides", () => {
     expect(locationOf(res).host).toBe(CANONICAL_APP_HOST);
   });
 });
+
+describe("next.config redirects leave www hosts to the middleware", () => {
+  // Next applies config redirects before middleware; a www deep link must first
+  // be canonicalized onto the apex, or /pricing would redirect while staying on www.
+  const hostMatches = (value: string, host: string) => new RegExp(`^${value}$`).test(host);
+
+  it("every config redirect skips both www hosts and still applies on the apex", async () => {
+    const { default: nextConfig } = await import("../../../../next.config.mjs");
+    const redirects = (await nextConfig.redirects?.()) ?? [];
+    const pricing = redirects.find((r) => r.source === "/pricing" && !r.has);
+    expect(pricing?.destination).toBe("/families/pricing");
+    for (const rule of redirects) {
+      const hostExclusions = (rule.missing ?? []).filter((m) => m.type === "host");
+      for (const host of ["www.aivolearning.com", "staging-www.aivolearning.com"]) {
+        expect(hostExclusions.some((m) => hostMatches(m.value!, host)), `${rule.source} on ${host}`).toBe(true);
+      }
+      expect(hostExclusions.some((m) => hostMatches(m.value!, "aivolearning.com"))).toBe(false);
+    }
+  });
+});

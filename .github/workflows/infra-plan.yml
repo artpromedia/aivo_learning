@@ -1,6 +1,6 @@
 name: Infra Plan
 
-# PR-safe Terraform plan for infrastructure-as-code (Cloudflare Access / DNS, and
+# PR-safe Terraform plan for infrastructure-as-code (Cloudflare edge settings, and
 # any infra/terraform/** modules). This workflow PLANS ONLY — it never applies.
 #   - init runs with -backend=false so a PR plan cannot touch remote state.
 #   - fmt -check + validate are blocking.
@@ -97,9 +97,23 @@ jobs:
           set -euo pipefail
           terraform validate
 
-      - name: Test Cloudflare authentication modes (mock provider)
+      - name: Test Cloudflare edge ruleset (mock provider)
         if: ${{ matrix.dir == 'infra/cloudflare' }}
         run: terraform test -no-color
+
+      # The Cloudflare Access application for admin.aivolearning.com is managed
+      # in the Zero Trust dashboard (team "aivolearning"). Declaring any Access
+      # resource here would let an apply create a duplicate application or
+      # overwrite the dashboard settings (infra/cloudflare/README.md).
+      - name: Refuse Terraform-managed Cloudflare Access resources
+        if: ${{ matrix.dir == 'infra/cloudflare' }}
+        run: |
+          set -euo pipefail
+          if grep -REn --include='*.tf' -e '^[[:space:]]*(resource|data)[[:space:]]+"?cloudflare_(zero_trust_)?access_' -e '^[[:space:]]*to[[:space:]]*=[[:space:]]*cloudflare_(zero_trust_)?access_' . ; then
+            echo "::error title=Access is dashboard-managed::infra/cloudflare must not declare Cloudflare Access resources. Manage the Access application and policies in the Zero Trust dashboard."
+            exit 1
+          fi
+          echo "No Cloudflare Access resources declared."
 
       # infra/terraform roots are CLUSTER-BOUND (kubernetes/helm/vault/minio
       # providers): a real plan needs live cluster + Vault credentials that PR
@@ -124,9 +138,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
-          TF_VAR_idp_id: ${{ secrets.CLOUDFLARE_ACCESS_IDP_ID }}
-          TF_VAR_platform_admin_idp_group_id: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID }}
-          TF_VAR_platform_admin_emails: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_EMAILS || '[]' }}
         run: |
           set -euo pipefail
           # This job plans with -backend=false (PR-safe, no remote state), so
@@ -137,13 +148,6 @@ jobs:
           [ -z "${CLOUDFLARE_API_TOKEN}" ] && { echo "::error title=Missing CLOUDFLARE_API_TOKEN::Repo secret required for a PR plan (provider auth)."; fail=1; }
           [ -z "${TF_VAR_cloudflare_account_id}" ] && { echo "::error title=Missing CLOUDFLARE_ACCOUNT_ID::Repo secret required for a PR plan."; fail=1; }
           [ -z "${TF_VAR_cloudflare_zone_id}" ] && { echo "::error title=Missing CLOUDFLARE_ZONE_ID::Repo secret required for a PR plan."; fail=1; }
-          if ! jq -e 'type == "array" and all(.[]; type == "string" and test("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))' <<< "${TF_VAR_platform_admin_emails}" >/dev/null; then
-            echo "::error title=Invalid CLOUDFLARE_PLATFORM_ADMIN_EMAILS::Must be a JSON array of non-empty email addresses."
-            fail=1
-          elif [[ -z "${TF_VAR_idp_id//[[:space:]]/}" || -z "${TF_VAR_platform_admin_idp_group_id//[[:space:]]/}" ]] && ! jq -e 'length > 0' <<< "${TF_VAR_platform_admin_emails}" >/dev/null; then
-            echo "::error title=Missing admin authentication::Set CLOUDFLARE_ACCESS_IDP_ID + CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID or CLOUDFLARE_PLATFORM_ADMIN_EMAILS."
-            fail=1
-          fi
           [ "${fail}" -eq 0 ] || exit 1
 
       - name: terraform plan (no apply)
@@ -154,9 +158,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
-          TF_VAR_idp_id: ${{ secrets.CLOUDFLARE_ACCESS_IDP_ID }}
-          TF_VAR_platform_admin_idp_group_id: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID }}
-          TF_VAR_platform_admin_emails: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_EMAILS || '[]' }}
           # env-indirected: matrix values never expand inside the script.
           TF_DIR: ${{ matrix.dir }}
         run: |

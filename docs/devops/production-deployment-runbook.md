@@ -172,8 +172,11 @@
    - `GET /health` 200 on every service Deployment (read-only probe).
    - Host-routing gate: each `hostRouting` host (`app`/`help`/`admin`.aivolearning.com)
      resolves to a ready backend; **no `hostRoutingGaps` host is live** (architecture §6).
-   - `admin.aivolearning.com` enforces Cloudflare Access (expect 403 without an
-     authorized session) and is not cached.
+   - `admin.aivolearning.com` enforces Cloudflare Access (expect a redirect to the
+     `aivolearning.cloudflareaccess.com` login without an Access session) and is
+     not cached. The `platform-login-gate` job reaches the app with a Cloudflare
+     service token (`PLATFORM_GATE_CF_ACCESS_CLIENT_ID` / `_SECRET`) and fails,
+     naming the secret, when either is missing.
    - Identity read path (e.g. token introspection / public JWKS) returns 200.
    - No POST/PUT/DELETE against real data in smoke.
 

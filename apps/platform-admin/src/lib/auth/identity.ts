@@ -121,6 +121,10 @@ export async function platformLogin(
 ): Promise<IdentityLoginResult> {
   const url = baseUrl();
   if (!url) return { ok: false, status: 503, error: "IDENTITY_UNCONFIGURED" };
+  // admin-login is internal-key-gated in identity-svc (like the admin MFA
+  // doors below), so it cannot be reached from the public customer hosts.
+  const internalKey = process.env.INTERNAL_SERVICE_KEY;
+  if (!internalKey) return { ok: false, status: 503, error: "IDENTITY_UNCONFIGURED" };
   let res: Response;
   try {
     // /api/auth/admin-login is the staff-only login surface. The public
@@ -133,6 +137,7 @@ export async function platformLogin(
       method: "POST",
       headers: {
         "content-type": "application/json",
+        "x-internal-key": internalKey,
         ...(opts.requestId ? { "x-request-id": opts.requestId } : {}),
       },
       body: JSON.stringify({ email: input.email, password: input.password }),

@@ -26,6 +26,10 @@ on:
           - infra/terraform/envs/staging
           - infra/terraform/envs/production
         required: true
+      allow_stale_access_destroy:
+        description: "infra/cloudflare only: allow the apply to destroy stale Cloudflare Access resources still in Terraform state (review the listed ids against the dashboard app first; see infra/cloudflare/README.md)"
+        type: boolean
+        default: false
 
 concurrency:
   # Never run two applies against the same environment at once.
@@ -48,9 +52,6 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
-      TF_VAR_idp_id: ${{ secrets.CLOUDFLARE_ACCESS_IDP_ID }}
-      TF_VAR_platform_admin_idp_group_id: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID }}
-      TF_VAR_platform_admin_emails: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_EMAILS || '[]' }}
       TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
       # Cluster-bound roots (infra/terraform/**) — cluster + Vault + MinIO
       # credentials. Empty for the Cloudflare root; the preflight below only
@@ -63,6 +64,7 @@ jobs:
       # env-indirected: inputs never expand inside scripts.
       TF_DIRECTORY: ${{ inputs.directory }}
       TARGET_ENVIRONMENT: ${{ inputs.environment }}
+      ALLOW_STALE_ACCESS_DESTROY: ${{ inputs.allow_stale_access_destroy }}
     steps:
       - name: Preflight — required credentials (fail closed)
         # Runs before checkout, so the job's default working-directory does not exist yet.
@@ -76,13 +78,6 @@ jobs:
               # Checked via the job-level env mapping (never expanded into the script).
               [ -z "${TF_VAR_cloudflare_account_id}" ] && { echo "::error title=Missing CLOUDFLARE_ACCOUNT_ID::Required to apply."; fail=1; }
               [ -z "${TF_VAR_cloudflare_zone_id}" ] && { echo "::error title=Missing CLOUDFLARE_ZONE_ID::Required to apply."; fail=1; }
-              if ! jq -e 'type == "array" and all(.[]; type == "string" and test("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))' <<< "${TF_VAR_platform_admin_emails}" >/dev/null; then
-                echo "::error title=Invalid CLOUDFLARE_PLATFORM_ADMIN_EMAILS::Must be a JSON array of non-empty email addresses."
-                fail=1
-              elif [[ -z "${TF_VAR_idp_id//[[:space:]]/}" || -z "${TF_VAR_platform_admin_idp_group_id//[[:space:]]/}" ]] && ! jq -e 'length > 0' <<< "${TF_VAR_platform_admin_emails}" >/dev/null; then
-                echo "::error title=Missing admin authentication::Set CLOUDFLARE_ACCESS_IDP_ID + CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID or CLOUDFLARE_PLATFORM_ADMIN_EMAILS."
-                fail=1
-              fi
               ;;
             infra/terraform/envs/*)
               # Hard env<->root separation: the staging root can only bind the
@@ -118,6 +113,8 @@ jobs:
         with:
           terraform_wrapper: false
 
+      # infra/terraform/envs/* configure a remote backend. infra/cloudflare has
+      # none, so for that root this init uses local state on the runner.
       - name: terraform init (real backend)
         run: |
           set -euo pipefail
@@ -134,6 +131,51 @@ jobs:
           terraform plan -input=false -no-color -out=tfplan
           terraform show -no-color tfplan | tail -c 60000 >> "$GITHUB_STEP_SUMMARY"
 
+      # The Environment approval above happens before this plan exists, so the
+      # Cloudflare root guards its own plan. The Access application for
+      # admin.aivolearning.com is managed in the Zero Trust dashboard (team
+      # "aivolearning"): this root must never create or change an Access
+      # resource. infra/cloudflare has no remote backend, so this job plans from
+      # empty, ephemeral state and the destroy branch below cannot fire today;
+      # Access resources created by earlier CI applies are in no state and are
+      # cleaned up in the dashboard (infra/cloudflare/README.md). The destroy
+      # branch is a safety net for when a backend is added: it lists any Access
+      # destroy and refuses it unless the operator re-runs with
+      # allow_stale_access_destroy after checking the ids against the dashboard
+      # app. Also because of the ephemeral state, every apply plans the
+      # cache-bypass ruleset as a create, which fails once it exists.
+      - name: Guard Cloudflare Access resources in the plan
+        if: ${{ inputs.directory == 'infra/cloudflare' }}
+        run: |
+          set -euo pipefail
+          terraform show -json tfplan > tfplan.json
+          access='select(.type | test("^cloudflare_(zero_trust_)?access_"))'
+          changed="$(jq -r ".resource_changes[]? | ${access} | select(.change.actions != [\"no-op\"] and .change.actions != [\"delete\"]) | \"\(.address) \(.change.actions | join(\"+\"))\"" tfplan.json)"
+          destroyed="$(jq -r ".resource_changes[]? | ${access} | select(.change.actions == [\"delete\"]) | \"\(.address) id=\(.change.before.id // \"?\") domain=\(.change.before.domain // \"-\")\"" tfplan.json)"
+          rm -f tfplan.json
+          if [ -n "${changed}" ]; then
+            echo "::error title=Access is dashboard-managed::The plan creates or changes Cloudflare Access resources. Refusing to apply."
+            printf '%s\n' "${changed}"
+            exit 1
+          fi
+          if [ -n "${destroyed}" ]; then
+            {
+              echo "## Stale Cloudflare Access resources in Terraform state"
+              echo "This plan destroys the following. Compare each id with the dashboard application for admin.aivolearning.com; if one is the dashboard app, run terraform state rm for it instead (infra/cloudflare/README.md)."
+              echo '```'
+              printf '%s\n' "${destroyed}"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' "${destroyed}"
+            if [ "${ALLOW_STALE_ACCESS_DESTROY}" != "true" ]; then
+              echo "::error title=Stale Access resources would be destroyed::Review the list above, then re-run with allow_stale_access_destroy=true to remove them, or terraform state rm them to keep them."
+              exit 1
+            fi
+            echo "allow_stale_access_destroy=true: destroying the stale Access resources listed above."
+          else
+            echo "The plan creates, changes and destroys no Cloudflare Access resources."
+          fi
+
       - name: terraform apply (post-approval, fail closed)
         run: |
           set -euo pipefail
@@ -147,25 +189,16 @@ jobs:
           echo "::group::terraform outputs"
           terraform output || true
           echo "::endgroup::"
-          # If the module exposes the Platform Admin Access AUD, surface it. Absence
-          # is not fatal (module may not define it), but a present-but-empty value is.
-          if terraform output -raw platform_admin_access_aud >/dev/null 2>&1; then
-            aud="$(terraform output -raw platform_admin_access_aud)"
-            if [ -z "${aud}" ]; then
-              echo "::error title=Empty AUD::platform_admin_access_aud resolved empty after apply."
-              exit 1
-            fi
-            echo "platform_admin_access_aud present (set CF_ACCESS_AUD from this)."
-          fi
 
       - name: Verify configured hosts respond (best-effort, env-separated)
         env:
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
-          # Production-only public host check. Cloudflare Access protects admin, so a
-          # 200/302/403/401 all prove the edge is routing; only a connection failure
-          # or 5xx is a hard fail.
+          # Production-only public host check. Cloudflare Access (dashboard-managed
+          # application in team "aivolearning") protects admin, so an unauthenticated
+          # probe gets a redirect to the Access login. A 200/302/403/401 all prove
+          # the edge is routing; only a connection failure or 5xx is a hard fail.
           if [ "${ENVIRONMENT}" != "production" ]; then
             echo "Non-production apply: skipping public host probe."
             exit 0

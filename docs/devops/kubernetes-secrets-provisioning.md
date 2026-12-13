@@ -102,7 +102,7 @@ ENVIRONMENT=production bash scripts/ci/secret-preflight.sh  # semantic + LIVE
 |---|---|
 | `aivo-enterprise-flags` | feature flags (`AIVO_FEATURE_*`, `DISTRICT_ENTERPRISE_MODE`, `SIS_SYNC`, `LTI_13`, …) |
 | `aivo-svc-urls` | in-cluster `*_SVC_URL` service discovery |
-| `web-platform-admin-config` | `NODE_ENV`, `PLATFORM_ADMIN_ALLOWED_HOSTS`, `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_ENFORCE`, `PLATFORM_SESSION_AUDIENCE/ISSUER`, `*_SVC_URL`, `SENTRY_ENVIRONMENT` |
+| `web-platform-admin-config` | `NODE_ENV`, `PLATFORM_ADMIN_ALLOWED_HOSTS`, `CF_ACCESS_TEAM_DOMAIN` (`aivolearning.cloudflareaccess.com`), `CF_ACCESS_ENFORCE` (`"true"` in production only), `PLATFORM_STAFF_SSO_REQUIRED` (`"false"`), `PLATFORM_SESSION_AUDIENCE/ISSUER`, `*_SVC_URL`, `SENTRY_ENVIRONMENT` |
 | `hetzner-production-config` | `NODE_ENV`, `LOG_LEVEL`, `LOG_FORMAT`, `ENABLE_METRICS`, `ENABLE_TRACING` |
 | `aivo-web-flags` | web-learner rollout switches (`AUTH_PROVIDER`, `NEXT_PUBLIC_AUTH_PROVIDER`, `CLERK_*`, `WEB_TEST_MODE`, `AIVO_DEPLOY_ENV`) — kustomize `infra/k8s/web/base/feature-flags-configmap.yaml` + per-overlay patches |
 | `aivo-app-links-env` (optional envFrom) | PUBLIC runtime values materialized by `reusable-deploy.yml` from GitHub Variables — `NEXT_PUBLIC_APPLE_TEAM_ID`, `ANDROID_SIGNING_FINGERPRINTS` (app-links routes), `AIVO_APP_STORE_URL`, `AIVO_PLAY_STORE_URL` (store actions; unset = absent, fail closed). Never hand-applied, never Vault. |

@@ -20,6 +20,10 @@ const skipBuildChecks = process.env.NEXT_SKIP_BUILD_CHECKS === "1";
 // Builds whose directory is thrown away afterwards (CI) set NEXT_BUILD_CACHE=off.
 // See the `webpack` hook below for what that saves.
 const persistBuildCache = process.env.NEXT_BUILD_CACHE !== "off";
+// www hosts must reach the middleware, which canonicalizes them onto the apex
+// (lib/auth/canonical-host). Next applies these redirects BEFORE middleware, so
+// without this a www deep link such as /pricing would redirect while staying on www.
+const NOT_WWW_HOST = { type: "host", value: "(?:staging-)?www\\.aivolearning\\.com" };
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -123,7 +127,7 @@ const nextConfig = {
       // the admin navigation (scripts/check-admin-e2e-wiring.mjs), and the
       // district console is not a platform-admin nav entry.
       { source: "/admin/district", destination: "/admin/district/overview", permanent: false },
-    ];
+    ].map((redirect) => ({ ...redirect, missing: [...(redirect.missing ?? []), NOT_WWW_HOST] }));
   },
   async rewrites() {
     return [

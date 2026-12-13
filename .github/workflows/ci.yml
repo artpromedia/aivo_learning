@@ -784,6 +784,7 @@ jobs:
             scripts/smoke/__tests__/platform-login-gate.test.mjs \
             scripts/smoke/__tests__/smoke-all-held.test.mjs \
             scripts/smoke/__tests__/smoke-app-links.test.mjs \
+            scripts/smoke/__tests__/smoke-host-routing-access.test.mjs \
             scripts/smoke/__tests__/smoke-store-listings.test.mjs
           python3 -m unittest scripts/ci/__tests__/test_agent_certification_access.py
 

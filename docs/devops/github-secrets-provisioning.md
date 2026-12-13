@@ -42,7 +42,7 @@
 |---|---|---|
 | `PRODUCTION_KUBE_CONFIG` | secret | base64 kubeconfig scoped to `aivo-prod` |
 | `PRODUCTION_DATABASE_URL` | secret | production Postgres DSN |
-| `CLOUDFLARE_API_TOKEN` | secret | Terraform **apply** (Access+Zone edit) |
+| `CLOUDFLARE_API_TOKEN` | secret | Terraform **apply** for `infra/cloudflare` (Zone edit; Access edit only for a one-off apply that destroys stale Access resources still in state; the Access application is dashboard-managed) |
 | `TF_API_TOKEN` | secret | Terraform Cloud apply |
 | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL` | variable | production public URLs (baked into prod image) |
 | `ANTHROPIC_API_KEY` | secret | production runtime AI key |

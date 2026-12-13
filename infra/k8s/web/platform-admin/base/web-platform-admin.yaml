@@ -8,7 +8,7 @@
 # Never deploy the floating :latest placeholder — the deploy workflow overwrites
 # it with a digest and fails closed if it cannot.
 #
-# The Cloudflare-Access restricted ingress and NetworkPolicy live in
+# The Cloudflare-restricted ingress and NetworkPolicy live in
 # infra/k8s/overlays/hetzner/{platform-admin-ingress,platform-admin-networkpolicy}.yaml
 # and are applied by the infra layer (infra-deploy), not by this app rollout.
 # The runtime Secret web-platform-admin-secrets is delivered from Vault via the
@@ -18,8 +18,10 @@
 # tokens; without it every backend call 401s from minute 15 of a session) — are
 # REQUIRED (optional:false): a pod must fail closed rather
 # than boot and then 500 every MFA/login request (the 2026-07-18 outage). Edge
-# secrets that only some overlays deliver (CF_ACCESS_AUD — production only, until
-# the Access app is provisioned) stay optional so staging does not CrashLoop.
+# secrets that only some overlays deliver (CF_ACCESS_AUD: production only, the
+# AUD tag of the dashboard-managed Cloudflare Access application) stay optional
+# so staging does not CrashLoop; production readiness requires CF_ACCESS_AUD
+# because the production overlay turns enforcement on.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -44,19 +46,24 @@ data:
   NODE_ENV: "production"
   PORT: "3000"
   DEPLOYMENT_MARKER: "platform-admin"
-  # Workforce-only SSO. ON for launch (decision D1, 2026-12-05), in lockstep
-  # with aivo-web-flags and identity. Deploy only after the workforce IdP and
-  # a provisioned staff operator have been verified (account-entry-v2-release.md
-  # step 2); until then hold the deploy, not the flag.
+  # Customer account entry v2, kept in lockstep with aivo-web-flags and
+  # identity-svc (flag-parity). platform-admin code does not read it; staff
+  # sign-in is controlled by PLATFORM_STAFF_SSO_REQUIRED below.
   AIVO_AUTH_ENTRY_V2: "true"
-  # Cloudflare Access enforcement is OFF until the Access application actually
-  # fronts the admin host: infra/cloudflare terraform is unapplied, no
-  # CF_ACCESS_AUD exists, and with enforce=true the middleware fail-closed
-  # 404s EVERY page/api request that lacks a Cf-Access-Jwt-Assertion — which
-  # is all of them (outage shipped 2026-07-18, first deploy carrying the
-  # middleware). App-level auth (login + MFA + signed platform sessions)
-  # remains the enforced boundary. Flip to "true" per-overlay ONLY after the
-  # Access app is provisioned and CF_ACCESS_AUD is delivered to the pod.
+  # Staff workforce SSO (Okta) is OFF: staff sign in with email + password +
+  # MFA (an enrolled passkey or TOTP; otherwise an emailed code) through
+  # identity-svc admin-login. Only the exact
+  # value "true" turns workforce SSO on (and then needs the PLATFORM_SSO_*
+  # settings in the overlay); identity-svc reads the same flag. This is
+  # separate from AIVO_AUTH_ENTRY_V2, which drives customer account entry.
+  PLATFORM_STAFF_SSO_REQUIRED: "false"
+  # Cloudflare Access enforcement defaults OFF. With enforce=true the
+  # middleware fail-closed 404s EVERY page/api request that lacks a valid
+  # Cf-Access-Jwt-Assertion (outage shipped 2026-07-18 when it was on with no
+  # Access app in front). Only the production overlay turns it on: the
+  # dashboard-managed Access application (team "aivolearning") fronts
+  # admin.aivolearning.com and CF_ACCESS_AUD is delivered from Vault. Staging
+  # has no Access application and must stay "false".
   CF_ACCESS_ENFORCE: "false"
   PLATFORM_SESSION_AUDIENCE: "aivo:platform-admin"
   PLATFORM_SESSION_ISSUER: "aivo:identity-svc"
@@ -147,9 +154,10 @@ spec:
             # token endpoint for a confidential client; a public PKCE client
             # has none, so the ref is optional. The non-secret SSO settings
             # (issuer, client id, endpoints, ACR) are per-environment ConfigMap
-            # values in the overlay. Staging delivers this key from the
-            # aivo-staging/platform-admin Vault doc; production has no
-            # workforce IdP configured yet.
+            # values in the overlay. Staff SSO is not required
+            # (PLATFORM_STAFF_SSO_REQUIRED="false"); production still delivers
+            # the PLATFORM_SSO_* settings for the workforce console, and the
+            # ref stays optional so an overlay without them keeps booting.
             - name: PLATFORM_SSO_CLIENT_SECRET
               valueFrom:
                 secretKeyRef: { name: web-platform-admin-secrets, key: PLATFORM_SSO_CLIENT_SECRET, optional: true }
@@ -160,8 +168,8 @@ spec:
           #
           # Readiness points at /api/ready (NOT /api/health): it 503s when a
           # required runtime secret (COOKIE_SECRET / PLATFORM_SESSION_KEY /
-          # JWT_PRIVATE_KEY / INTERNAL_SERVICE_KEY, and CF_ACCESS_AUD when
-          # enforcement is on) is missing, so a mis-provisioned pod never
+          # JWT_PRIVATE_KEY / INTERNAL_SERVICE_KEY, and CF_ACCESS_AUD and
+          # CF_ACCESS_TEAM_DOMAIN when enforcement is on) is missing, so a mis-provisioned pod never
           # joins the Service and never 500s live login/MFA traffic.
           # Liveness/startup stay on the static /api/health so a missing-secret
           # pod is not restart-looped (a restart cannot supply the secret).

@@ -81,11 +81,11 @@ describe("shared staff cookie and credential handoff",()=>{
     expect(ownerRequests).toEqual(["https://settings-owner.test/api/admin-svc/platform-config"]);
   });
   it("requires legacy staff sessions to re-enter through SSO while the rollout is enabled", async () => {
-    vi.stubEnv("AIVO_AUTH_ENTRY_V2", "true");
+    vi.stubEnv("PLATFORM_STAFF_SSO_REQUIRED", "true");
     jar.set(SESSION.cookieName, await sealPlatformSession(base));
     expect(await readPlatformSession()).toBeNull();
     expect(await readWorkforceSession()).toBeNull();
-    vi.stubEnv("AIVO_AUTH_ENTRY_V2", "false");
+    vi.stubEnv("PLATFORM_STAFF_SSO_REQUIRED", "false");
     expect((await readPlatformSession())?.userId).toBe(staffId);
   });
   it("preserves ordinary legacy login and its RS256 refresh without admitting it to workforce owners",async()=>{

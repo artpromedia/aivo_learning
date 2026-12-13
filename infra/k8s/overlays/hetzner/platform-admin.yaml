@@ -40,8 +40,12 @@
 #                          admin/verify-mfa + admin WebAuthn doors
 #   JWT_PUBLIC_KEY         verify identity-svc tokens                (optional)
 #   SENTRY_DSN             control-plane Sentry project              (optional)
-#   CF_ACCESS_AUD          re-add to the ExternalSecret only once the Access
-#                          app exists (see that file's comment)      (optional)
+#   CF_ACCESS_AUD          AUD tag of the dashboard-managed Cloudflare
+#                          Access app (Vault aivo-prod/platform-admin).
+#                          The Deployment ref is optional, but readiness
+#                          requires it because the production overlay sets
+#                          CF_ACCESS_ENFORCE="true"
+#                          (team domain aivolearning.cloudflareaccess.com)
 # CI proves delivery statically: scripts/ci/check-eso-secret-delivery.mjs.
 #
 # Do not add Kubernetes resources back to this file. Applying it must be a no-op.

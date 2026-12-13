@@ -3,38 +3,44 @@
 > Copy-paste shapes for Cloudflare/Terraform credentials. Replace `REDACTED` in your
 > shell only. See [`cloudflare-provisioning.md`](./cloudflare-provisioning.md).
 
-## Terraform apply (platform-admin Access)
+## Terraform apply (platform-admin cache-bypass ruleset)
+
+The Cloudflare Access application for `admin.aivolearning.com` is managed in
+the Zero Trust dashboard (team `aivolearning`), not by Terraform. This root
+only manages the cache-bypass ruleset. See `infra/cloudflare/README.md`.
 
 ```bash
 cd infra/cloudflare
-export CLOUDFLARE_API_TOKEN=REDACTED            # Access + Zone edit scope
+export CLOUDFLARE_API_TOKEN=REDACTED            # Zone edit scope
 
 terraform init
 terraform plan \
   -var cloudflare_account_id=REDACTED \
-  -var cloudflare_zone_id=REDACTED \
-  -var idp_id=REDACTED \
-  -var platform_admin_idp_group_id=REDACTED
-# Review: NOTHING under the existing zone/DNS may be destroyed or recreated.
+  -var cloudflare_zone_id=REDACTED
+# Review: NOTHING under the existing zone/DNS may be destroyed or recreated,
+# and nothing may be created under cloudflare_zero_trust_access_*.
 
 terraform apply \
   -var cloudflare_account_id=REDACTED \
-  -var cloudflare_zone_id=REDACTED \
-  -var idp_id=REDACTED \
-  -var platform_admin_idp_group_id=REDACTED
-
-# Feed the Access AUD to the platform-admin pod (K8s Secret), never committed:
-terraform output -raw platform_admin_access_aud   # -> CF_ACCESS_AUD
+  -var cloudflare_zone_id=REDACTED
 ```
 
-## Optional hardening vars
+## Cloudflare Access values (dashboard, never committed)
 
-```hcl
-# terraform.tfvars (do not commit real values)
-break_glass_emails       = ["REDACTED@aivolearning.com"]   # keep minimal; audited
-require_device_posture   = false
-device_posture_rule_ids  = []
-allowed_country_codes    = []                               # e.g. ["US","CA"]
+```bash
+REPO=artpromedia/aivo-learning-enterprise-ready
+# AUD tag: Zero Trust dashboard > Access controls > Applications >
+# admin.aivolearning.com > Overview > Application Audience (AUD) Tag.
+# Each command below reads the value from stdin (paste, then Ctrl-D), so it
+# never lands in shell history.
+vault kv patch secret/aivo-prod/platform-admin CF_ACCESS_AUD=-   # ESO -> web-platform-admin-secrets
+gh secret set CF_ACCESS_AUD --repo "$REPO" --env production       # secret preflight
+
+# Service token for the deploy-time platform login gate (Access controls >
+# Service credentials > Service tokens), included in a Service Auth policy on
+# the admin application:
+gh secret set PLATFORM_GATE_CF_ACCESS_CLIENT_ID     --repo "$REPO" --env production
+gh secret set PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET --repo "$REPO" --env production
 ```
 
 ## Origin TLS (Cloudflare Origin CA → K8s)

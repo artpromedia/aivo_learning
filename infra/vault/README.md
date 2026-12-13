@@ -33,7 +33,7 @@ are relative to the mount, e.g. `aivo-prod/billing`.
 | `integration` | `LTI_SESSION_SECRET`, `CLEVER_CLIENT_ID`, `CLEVER_CLIENT_SECRET`, `CLASSLINK_CLIENT_ID`, `CLASSLINK_CLIENT_SECRET` | ID-014/015, INT-021 | vault-seed-paths.sh (LTI generated; provider OAuth operator-supplied) |
 | `security` | `AUDIT_LOG_SIGNING_KEY` | SEC-001 | vault-seed-paths.sh (generated: `openssl rand -hex 32`, HMAC-SHA256 signing) |
 | `observability` | `SENTRY_DSN`, `PAGERDUTY_DIRECT_ROUTING_KEY`, `OPSGENIE_DIRECT_API_KEY` | OBS-001/002/003 | vault-seed-paths.sh (operator-supplied) |
-| `platform-admin` | `CF_ACCESS_AUD`, `PLATFORM_SESSION_KEY` | CF-004 | vault-seed-paths.sh (AUD from `terraform -chdir=infra/cloudflare output platform_admin_access_aud`; session key generated) |
+| `platform-admin` | `CF_ACCESS_AUD`, `PLATFORM_SESSION_KEY` | CF-004 | vault-seed-paths.sh (AUD tag copied from the dashboard-managed Cloudflare Access application, Zero Trust team `aivolearning`; session key generated) |
 | `storage/avatar` | `AVATAR_S3_ACCESS_KEY_ID`, `AVATAR_S3_SECRET_ACCESS_KEY` | STORE-002/003 | **terraform** (modules/object-storage) |
 | `storage/dgov` | `DGOV_EXPORT_S3_ACCESS_KEY_ID`, `DGOV_EXPORT_S3_SECRET_ACCESS_KEY` | DGOV-002 | **terraform** |
 | `storage/app-shared` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | STORE-009/005 (creds), AI-020 evidence upload | **terraform** |

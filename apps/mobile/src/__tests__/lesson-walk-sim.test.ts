@@ -187,6 +187,79 @@ test("the loop answers a generated Studio mark step by position and moves its pi
   }
 });
 
+/**
+ * Exact-release 48925160766 (every lane that ran a lesson flow): a generated
+ * Studio "order" step. The walk added the tiles in the served order, which
+ * is the task's untouched seed; learning-svc held it as a clarification
+ * request (feedback-accepted, no Next, the step still open) and the loop's
+ * reveal, which took feedback-accepted for an armed Next, failed with
+ * "No visible element found: id: lesson-next". The walk now builds the
+ * order from the last tile to the first, so it never sends the seed.
+ */
+test("the loop answers a generated Studio order step without sending the untouched seed", () => {
+  const cases: [Step, number][] = [
+    // run 48925160766's step: three tiles served as a rotation of the key
+    [{ kind: "generatedOrder", tiles: 3, key: [2, 0, 1], ladder: true }, 2],
+    // the reversed served order is right: one Send
+    [{ kind: "generatedOrder", tiles: 3, key: [2, 1, 0], ladder: true }, 1],
+    [{ kind: "generatedOrder", tiles: 5, key: [1, 0, 2, 3, 4], ladder: true }, 2],
+  ];
+  for (const [step, sends] of cases) {
+    for (const mode of ["loop", "fast+loop"] as const) {
+      for (const [device, platform, extra] of DEVICES) {
+        const where = `${JSON.stringify(step)} ${mode} on ${device}`;
+        const run = walk({ steps: [{ kind: "teach" }, step, { kind: "choice", correct: 0 }], ...extra }, platform, mode);
+        assert.equal(run.failure, null, where);
+        assert.equal(run.screen.completed, true, `${where}: completed`);
+        assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+        assert.equal(run.screen.heldSends, 0, `${where}: the served order (the seed) was sent`);
+        assert.equal(run.sim.taps.filter((id) => id === "studio-send").length, sends, `${where}: Sends`);
+      }
+    }
+  }
+});
+
+test("a clarification hold (feedback-accepted on an open step) is walked through, not mistaken for an armed Next", () => {
+  // One tile: any order is the served order, so the server holds it twice and
+  // closes the step unscored on the third send (MAX_CLARIFICATION_HOLDS).
+  for (const mode of ["loop", "fast+loop"] as const) {
+    for (const [device, platform, extra] of DEVICES) {
+      const where = `${mode} on ${device}`;
+      const run = walk({ steps: [{ kind: "teach" }, { kind: "generatedOrder", tiles: 1, key: [0] }, { kind: "choice", correct: 0 }], ...extra }, platform, mode);
+      assert.equal(run.failure, null, where);
+      assert.equal(run.screen.completed, true, `${where}: completed`);
+      assert.equal(run.screen.heldSends, 3, `${where}: two holds, then the step closed unscored`);
+    }
+  }
+});
+
+/**
+ * Mobile E2E run 48926746078 (android shard 2, iOS shard 2): a generated
+ * grouped board ("Sort each problem into the right group") held both lesson
+ * flows until the per-flow timeout. Send stays disabled until every piece
+ * is placed, and the walk placed none.
+ */
+test("the loop answers a generated grouped board by position and revises one piece after a not-yet", () => {
+  const cases: [Step, number][] = [
+    [{ kind: "generatedBoard", pieces: 4, groups: 2, key: [0, 0, 0, 0], ladder: true }, 1],
+    [{ kind: "generatedBoard", pieces: 6, groups: 2, key: [1, 0, 1, 0, 0, 1], ladder: true }, 2],
+    // the revision (first piece into the second group) is the right answer
+    [{ kind: "generatedBoard", pieces: 4, groups: 2, key: [1, 0, 0, 0], ladder: true }, 2],
+  ];
+  for (const [step, sends] of cases) {
+    for (const mode of ["loop", "fast+loop"] as const) {
+      for (const [device, platform, extra] of DEVICES) {
+        const where = `${JSON.stringify(step)} ${mode} on ${device}`;
+        const run = walk({ steps: [{ kind: "teach" }, step, { kind: "choice", correct: 0 }], ...extra }, platform, mode);
+        assert.equal(run.failure, null, where);
+        assert.equal(run.screen.completed, true, `${where}: completed`);
+        assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+        assert.equal(run.sim.taps.filter((id) => id === "studio-send").length, sends, `${where}: Sends`);
+      }
+    }
+  }
+});
+
 test("a state the fast path does not know costs time, never the lesson: it stops and hands over", () => {
   for (const [device, platform, extra] of DEVICES) {
     const run = walk({ steps: [{ kind: "teach" }, { kind: "unknown" }, { kind: "teach" }], ...extra }, platform, "fast");

@@ -29,6 +29,22 @@ export type Step =
    * answer, as it does for shell choices.
    */
   | { kind: "generated"; options: number; correct: number; ladder?: boolean }
+  /**
+   * A generated Studio "order" task (StudioWorkSurface order tool): add tiles
+   * (studio-tile-<served index>), Send. `key` is the right order as served
+   * indexes. An order equal to the served order is the untouched seed
+   * (studio-response.ts `unchangedSeed`): learning-svc holds it as a
+   * clarification request (work-evidence.ts `unchanged_starter`), which
+   * shows the neutral feedback-accepted card with NO Next and keeps the
+   * step open; after two holds the next send closes the step unscored.
+   */
+  | { kind: "generatedOrder"; tiles: number; key: number[]; ladder?: boolean }
+  /**
+   * A generated grouped board (GroupedBoardNative): each piece takes one
+   * group (grouped-board-<piece>-group:<index>); Send stays disabled until
+   * every piece is placed. `key[piece]` is the piece's right group.
+   */
+  | { kind: "generatedBoard"; pieces: number; groups: number; key: number[]; ladder?: boolean }
   | { kind: "unknown" }
   | { kind: "error" };
 
@@ -47,7 +63,7 @@ export interface ModelOptions {
 }
 
 type Phase =
-  | "ask" | "retry" | "feedback" | "attested"
+  | "ask" | "retry" | "hold" | "feedback" | "attested"
   | "model" | "guided" | "misconception" | "claimed" | "reteach" | "fresh" | "done" | "handback";
 
 const SLOT_Y = 600;
@@ -64,6 +80,14 @@ export class LessonScreen implements Screen {
   /** generated Studio: the options picked now, and every pick already sent */
   picked = new Set<number>();
   sent: string[] = [];
+  /** generated order / grouped board: the work on screen, and the holds so far */
+  ordered: number[] = [];
+  placed = new Map<number, number>();
+  holds = 0;
+  /** clarification holds over the whole lesson (never reset) */
+  heldSends = 0;
+  /** the neutral or support card a closed generated step shows */
+  verdict: "feedback-ok" | "feedback-support" | "feedback-accepted" = "feedback-ok";
   completed = false;
   supportSheet = false;
   /** taps that landed on a control that could not act */
@@ -114,6 +138,7 @@ export class LessonScreen implements Screen {
       this.index += 1;
       this.attempts = 0; this.beat = 0; this.parts = new Set(); this.solved = false; this.hinted = false; this.increments = 0;
       this.picked = new Set(); this.sent = [];
+      this.ordered = []; this.placed = new Map(); this.holds = 0; this.verdict = "feedback-ok";
       this.enter();
     }, now);
   }
@@ -137,7 +162,9 @@ export class LessonScreen implements Screen {
     if (this.completed) return [{ id: "lesson-root-completed", y: 0 }, { text: "You did it! 🎉", y: 100 }, { id: "lesson-complete-done", y: 500 }];
     if (this.supportSheet) return [{ id: "lesson-support-sheet", y: 0 }];
     if (this.pending || !this.step) return [{ id: "lesson-root-completing", y: 0 }];
-    out.push({ id: "lesson-root-step", y: 0 });
+    // lessonShellSemantics.ts: an armed Next or a scored verdict is the
+    // FEEDBACK root; an open step (a clarification hold included) is "step".
+    out.push({ id: this.phase === "feedback" || this.phase === "retry" ? "lesson-root-feedback" : "lesson-root-step", y: 0 });
     if (this.opts.docked) out.push({ id: "lesson-phone-column", y: 74 }, { id: "lesson-support-fab-slot", y: SLOT_Y });
     const push = (e: Element | null) => { if (e) out.push(e); };
     const step = this.step;
@@ -210,6 +237,34 @@ export class LessonScreen implements Screen {
         if (this.phase === "retry") out.push({ id: "feedback-retry", y: 420 });
         push(this.ending("studio-send", open && this.picked.size > 0));
         if (this.phase === "feedback") {
+          push(this.ending("lesson-next"));
+          if (this.opts.finishArmed && lastFeedback) out.push({ id: "lesson-finish-armed", y: 10 });
+        }
+        break;
+      }
+      case "generatedOrder":
+      case "generatedBoard": {
+        const open = this.phase === "ask" || this.phase === "retry" || this.phase === "hold";
+        out.push({ id: "generated-studio-workspace-native", y: 150 });
+        let ready: boolean;
+        if (step.kind === "generatedOrder") {
+          for (let i = 0; i < step.tiles; i += 1) if (!this.ordered.includes(i)) out.push({ id: `studio-tile-${i}`, enabled: open, y: 180 });
+          ready = this.ordered.length > 0;
+        } else {
+          out.push({ id: "generated-grouped-board-native", y: 190 });
+          for (let p = 0; p < step.pieces; p += 1) {
+            for (let g = 0; g < step.groups; g += 1) {
+              out.push({ id: `grouped-board-piece:p${p}-group:${g}`, enabled: open, selected: this.placed.get(p) === g, y: 200 + p * 40 + g * 10 });
+            }
+          }
+          ready = this.placed.size === step.pieces;
+        }
+        if (this.phase !== "ask") out.push({ id: "studio-revise", y: 460 });
+        if (this.phase === "retry") out.push({ id: "feedback-retry", y: 420 });
+        if (this.phase === "hold") out.push({ id: "attempt-sync-saved", y: 400 }, { id: "feedback-accepted", y: 420 });
+        push(this.ending("studio-send", open && ready));
+        if (this.phase === "feedback") {
+          out.push({ id: this.verdict, y: 420 });
           push(this.ending("lesson-next"));
           if (this.opts.finishArmed && lastFeedback) out.push({ id: "lesson-finish-armed", y: 10 });
         }
@@ -343,6 +398,28 @@ export class LessonScreen implements Screen {
         this.attempts += 1;
         const right = this.picked.size === 1 && this.picked.has(step.correct);
         return this.later(latency, () => this.enter(right || (step.ladder && this.attempts > 1) ? "feedback" : "retry"), now);
+      }
+    }
+    if ((step.kind === "generatedOrder" || step.kind === "generatedBoard") && (this.phase === "ask" || this.phase === "retry" || this.phase === "hold")) {
+      const tile = /^studio-tile-(\d+)$/.exec(id);
+      const cell = /^grouped-board-piece:p(\d+)-group:(\d+)$/.exec(id);
+      if (step.kind === "generatedOrder" && tile && !this.ordered.includes(Number(tile[1]))) { this.ordered.push(Number(tile[1])); return; }
+      if (step.kind === "generatedBoard" && cell) { this.placed.set(Number(cell[1]), Number(cell[2])); return; }
+      const ready = step.kind === "generatedOrder" ? this.ordered.length > 0 : this.placed.size === step.pieces;
+      if (id === "studio-send" && ready) {
+        if (step.kind === "generatedOrder" && this.ordered.length === step.tiles && this.ordered.every((v, i) => v === i)) {
+          // The untouched seed: held twice, then closed unscored (MAX_CLARIFICATION_HOLDS).
+          const close = this.holds >= 2;
+          this.holds += 1;
+          this.heldSends += 1;
+          return this.later(latency, () => { this.verdict = "feedback-accepted"; this.enter(close ? "feedback" : "hold"); }, now);
+        }
+        this.attempts += 1;
+        const right = step.kind === "generatedOrder"
+          ? this.ordered.length === step.key.length && this.ordered.every((v, i) => v === step.key[i])
+          : step.key.every((g, p) => this.placed.get(p) === g);
+        const advance = right || (step.ladder === true && this.attempts > 1);
+        return this.later(latency, () => { this.verdict = right ? "feedback-ok" : "feedback-support"; this.enter(advance ? "feedback" : "retry"); }, now);
       }
     }
     if (step.kind === "studio") {
