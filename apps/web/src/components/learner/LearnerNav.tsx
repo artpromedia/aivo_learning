@@ -120,7 +120,7 @@ export function LearnerNav({
         style={{ borderRight: "1px solid var(--learner-warm-divider)" }}
       >
         {showMascot && (
-          <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mb-1 h-[42px] w-auto" />
+          <img src="/assets/cloud-coach/icon.svg" alt="" aria-hidden className="mb-1 h-[42px] w-auto" />
         )}
         {tabs.map((d) => {
           const active = activeId === d.id;

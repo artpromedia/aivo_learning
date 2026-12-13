@@ -1070,7 +1070,7 @@ function LegacyAdaptiveBaselineRunner({
       <header className="relative z-40 flex flex-wrap items-center justify-between gap-3 border-b border-default bg-surface px-4 py-3 sm:px-8">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="inline-flex min-h-[36px] items-center gap-2 rounded-sm border border-subtle bg-card px-3 py-1.5 text-sm font-bold text-ink">
-            <img src="/assets/cloud-coach.png" alt="" className="w-[26px]" aria-hidden /> Discovery
+            <img src="/assets/cloud-coach/icon.svg" alt="" className="w-[26px]" aria-hidden /> Discovery
           </span>
           {connectionLost && (
             <span
@@ -1356,7 +1356,7 @@ function LegacyAdaptiveBaselineRunner({
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
         <div data-testid="baseline-waiting" className="max-w-[560px] rounded-lg bg-white px-9 py-10 ">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
+          <img src="/assets/cloud-coach/quiet.svg" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
           <h1 className="font-heading text-[clamp(26px,4vw,34px)] font-semibold text-ink">{tw("title")}</h1>
           <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-muted">{tw("body")}</p>
           <button
@@ -1400,7 +1400,7 @@ function LegacyAdaptiveBaselineRunner({
     }
     const assentCard = (
       <div className="max-w-[640px] rounded-lg bg-white p-9 ">
-        <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
+        <img src="/assets/cloud-coach/wave.svg" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
         <h1 className="font-heading text-[clamp(26px,4vw,38px)] font-semibold text-ink">
           {t("assentTitle", { name })}
         </h1>
@@ -1726,7 +1726,7 @@ function LegacyAdaptiveBaselineRunner({
   if (phase === "unsupported") {
     const unsupportedCard = (
       <div className="max-w-[520px] rounded-lg bg-white px-9 py-10 ">
-        <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
+        <img src="/assets/cloud-coach/adult.svg" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
         <h1 className="font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-ink">
           {t("unsupportedTitle", { name })}
         </h1>
@@ -1799,7 +1799,7 @@ function LegacyAdaptiveBaselineRunner({
     const WORKED = [t("exitWorkedOwn"), t("exitWorkedTogether"), t("exitWorkedBreaks"), t("exitWorkedRead")];
     const exitTicketCard = (
       <div className="w-full max-w-[640px] rounded-lg bg-white p-9 ">
-        <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[84px]" aria-hidden />
+        <img src="/assets/cloud-coach/listening.svg" alt="" className="mx-auto mb-4 w-[84px]" aria-hidden />
         <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-ink">
           {t("exitTitle", { name })}
         </h1>
@@ -2040,7 +2040,7 @@ function LegacyAdaptiveBaselineRunner({
       ) : (
         <header className="flex flex-wrap items-center justify-between gap-2.5 px-6 py-5 sm:px-8">
           <span className="flex items-center gap-2.5 rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
-            <img src="/assets/cloud-coach.png" alt="" className="w-[30px]" aria-hidden /> Discovery
+            <img src="/assets/cloud-coach/icon.svg" alt="" className="w-[30px]" aria-hidden /> Discovery
           </span>
           <div className="flex flex-wrap items-center gap-2.5">
             {readAloud !== "off" && !readAloudBlocked && item?.prompt && (
@@ -2345,7 +2345,7 @@ function LegacyAdaptiveBaselineRunner({
               data-testid="baseline-breather-view"
               className="w-full max-w-[520px] rounded-lg bg-white p-8 text-center"
             >
-              <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-3 w-[84px]" aria-hidden />
+              <img src="/assets/cloud-coach/quiet.svg" alt="" className="mx-auto mb-3 w-[84px]" aria-hidden />
               <h2 className="font-heading text-2xl font-semibold text-ink">Take your time</h2>
               <p className="mx-auto mt-2 max-w-sm text-lg leading-relaxed text-muted">
                 Take a slow breath in, rest your eyes, or stretch. Nothing is timed and nothing is marked wrong while you rest.
@@ -2373,7 +2373,7 @@ function LegacyAdaptiveBaselineRunner({
             </div>
           ) : (
             <div className="w-full max-w-[520px] rounded-lg bg-white p-8 text-center ">
-              <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-3 w-[84px]" aria-hidden />
+              <img src="/assets/cloud-coach/break.svg" alt="" className="mx-auto mb-3 w-[84px]" aria-hidden />
               <h2 className="font-heading text-2xl font-semibold text-ink">{t("breakTitle")}</h2>
               <p className="mx-auto mt-2 max-w-sm text-lg leading-relaxed text-muted">
                 {t("breakBody")}

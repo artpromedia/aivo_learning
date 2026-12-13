@@ -280,3 +280,34 @@ section[data-testid^="literacy-"] button[aria-pressed="true"]::before {
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* Cloud Coach. Keep the reserved image box stable as preferences change. */
+img:is([src^="/assets/cloud-coach/"], [src="/assets/cloud-coach.png"]) {
+  animation: none !important;
+}
+img:is([src^="/assets/cloud-coach/"], [src="/assets/cloud-coach.png"]):dir(rtl) {
+  scale: -1 1;
+}
+.aivo-access-learner[data-calm="true"] img[src^="/assets/cloud-coach/"] {
+  display: none;
+}
+img:is([src="/assets/cloud-coach/quiet.svg"], [src="/assets/cloud-coach/teen.svg"]) {
+  transform: scale(.8);
+}
+:is([data-low-stimulation="true"], [data-lowstim="on"], [data-photosensitive="true"], [data-learner-stage][data-quiet="true"])
+  img:is([src^="/assets/cloud-coach/"], [src="/assets/cloud-coach.png"]):not([src$="/icon.svg"]) {
+  content: url("/assets/cloud-coach/quiet.svg");
+  transform: scale(.8);
+}
+
+/* The existing stage owns its input and still requests the PNG fallback. */
+[data-stage-phase] img[src="/assets/cloud-coach.png"] {
+  content: url("/assets/cloud-coach/presenting.svg");
+}
+[data-stage-phase][data-register="g912"] img[src="/assets/cloud-coach.png"] {
+  content: url("/assets/cloud-coach/teen.svg");
+  transform: scale(.8);
+}
+[data-stage-phase] :has(> img[src="/assets/cloud-coach.png"]) {
+  animation: none !important;
+}

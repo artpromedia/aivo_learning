@@ -470,7 +470,7 @@ export default function AddLearnerPage() {
           </div>
         ) : (
           <div className="rounded-3xl border border-default bg-card px-8 py-9 text-center shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
-            <img src="/assets/cloud-coach.png" alt="" className="ph-mask mx-auto mb-1 h-[140px] w-auto" aria-hidden />
+            <img src="/assets/cloud-coach/wave.svg" alt="" className="ph-mask mx-auto mb-1 h-[140px] w-auto" aria-hidden />
             <h1 className="font-heading text-2xl font-bold text-ink">
               {ta("doneTitle", { name: savedName ?? name.trim() })}
             </h1>

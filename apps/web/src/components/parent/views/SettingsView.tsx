@@ -278,7 +278,7 @@ function FamilyOverviewCard() {
           const active = l.status === "active";
           return (
             <div key={l.id} className="flex items-center gap-3.5 rounded-lg border border-subtle px-3.5 py-3">
-              <img src={l.avatarUrl ?? AV[l.id] ?? "/assets/cloud-coach.png"} alt="" className="size-10 rounded-full object-cover" />
+              <img src={l.avatarUrl ?? AV[l.id] ?? "/assets/cloud-coach/icon.svg"} alt="" className="size-10 rounded-full object-cover" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-extrabold text-ink">{l.firstName} {l.lastName}</div>
                 <div className="text-xs text-muted">{unknownPlacementText(tMeta, l) ?? tl("ageGrade", { age: l.age, grade: learnerGradeText(tMeta, l) ?? "" })}</div>

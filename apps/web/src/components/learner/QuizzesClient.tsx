@@ -42,7 +42,7 @@ export function QuizzesClient() {
           <ChevronLeft className="size-4" aria-hidden /> {t("back")}
         </Link>
         <div className="hidden items-center gap-3 sm:flex">
-          <img src="/assets/cloud-coach.png" alt="" className="h-12 w-auto" aria-hidden />
+          <img src="/assets/cloud-coach/icon.svg" alt="" className="h-12 w-auto" aria-hidden />
           <div className="rounded-[14px_14px_14px_2px] border border-subtle bg-white px-4 py-2.5 text-sm font-semibold text-muted">{t("coach")}</div>
         </div>
       </div>
