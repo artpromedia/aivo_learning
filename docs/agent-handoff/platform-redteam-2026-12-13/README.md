@@ -118,9 +118,9 @@ Nobody can promise a green run, because the suite tests a live staging system. W
 | 0 | Release before 2026-12-16; unblock staging preflight; open the integration branch; collect decisions | Read | Read | Read |
 | 1 | Integrate; workflow logging and concurrency; abandon route; ship; exact-release run; Gate A preview | Token reconciliation and samples of every surface (no product code) | Evaluator fixes, false-positive suite, level out of prompt and key, answer equivalence, curriculum resolver, pinned lesson | Drivers for every task kind, runner classification, honest ink copy, ink mapping, pad size and labels |
 | Gate A | Owner approves Codex's samples | | | |
-| 2 | Known-failure ledger, code owners, flag-change check, staging deploy, branch clean-up proposal; Gate B | One token source, core components, carried audit fixes | Skill refs to IEP, accommodation events, presentation by level, carried support fields, crisis resources, evaluation harness, Gate B proposal | Work mode and confirm, math keypad, first-then and timer, mobile pacing, pen and palm, adaptations, input tests |
+| 2 | Known-failure ledger, code owners, flag-change check, staging deploy, branch clean-up proposal; Gate B | One token source, core components, carried audit fixes | Skill refs to IEP, accommodation events, presentation by level, carried support fields, crisis resources, evaluation harness, Gate B proposals for V2 and D10 | Work mode and confirm, math keypad, first-then and timer, mobile pacing, pen and palm, adaptations, input tests |
 | Gate B | Owner approves V2 backend extensions | | | |
-| 3 | V2 on staging, Nova pilot proof, V2 flows, certificate rerun | Web learner V2, adult web, marketing, admin consoles | Eligibility, pilot templates, selection cap, speech consent, pre-symbolic proposal | Mobile V2 Home, Studio, eligibility mount, flows |
+| 3 | V2 and D10 on staging, Nova pilot proof, V2 flows, certificate rerun | Web learner V2 with subjects and help actions, adult web, marketing, admin consoles, print view | Eligibility, pilot templates, selection cap, speech consent, subject-first projections, letter-formation check, printable sheets | Mobile four destinations, Studio with the guide, handwriting practice, flows |
 | 4 | Production cohort, Studio in production EAS, store release, certificate | | | |
 
 ## 8. Prompts to hand each agent
@@ -158,6 +158,22 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D9 |
+| `DECISIONS.md` | Owner decisions D0 to D10 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
 | `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX |
+
+## 10. Product direction decided on 2026-12-13 (D10)
+
+The owner asked whether 14 tutors add value to the learner. They do not, as presented: the 14 tutors are the 14 subjects with a character on each, learner paths are keyed by tutor, the tutor chats inside lessons, and the learner navigation has 10 items. The structure the owner described already exists underneath, in the skill map (4,691 skills; for example 19 math topic areas, 10 science branches, 16 reading areas, the five social-emotional competencies, and 26 handwriting skills from pre-K to grade 5).
+
+Decided (details in `DECISIONS.md` D10):
+
+- Direct learning by subject, topic area and skill; no tutor characters outside homework help.
+- One guide in every lesson, with fixed help actions (Read it to me, Show me again, Hint, Break, Get my adult) instead of chat.
+- The conversational AI tutor only in homework help, as one helper that detects the subject.
+- Social-emotional learning, executive function, speech and AAC, life skills and handwriting as first-class areas.
+- Handwriting practice that checks letter formation against model strokes, a grip model with an adult's check, and printable sheets with a one-tap result. A tablet cannot see grip, and no handwriting recognition is needed.
+- Four learner destinations (Today, Subjects, Homework help, My work) and the Calm corner; optional subjects shown only when an adult turns them on; no content deleted.
+- Billing keeps the tutor keys as internal IDs, so no billing migration.
+
+Where it lands: Codex samples it at Gate A (CX1-2 items 1, 2 and 13 to 16), Devin proposes the server side at Gate B (DV2-8) and builds it in Wave 3 (DV3-6), Antigravity builds the mobile side and handwriting practice (AG3-1, AG3-5, AG3-6), and the lead integrates it and updates the public claims.

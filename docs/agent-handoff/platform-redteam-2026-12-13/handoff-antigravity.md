@@ -89,9 +89,11 @@ Scratch-pad adaptations (larger targets, left-handed layout, high contrast) neve
 
 Follow `design_handoff_aivo_studio_v15/Integration/Implementation.md` slices 2, 3, 7 and 10 on native, using the tokens and components Codex lands in Wave 2:
 
-- **AG3-1** Learner Home, Plan, Tutors and My work in `apps/mobile/src/screens/LearnerHome.tsx` and the navigation registry, bound to real Today data. Empty, preparing, retry and offline states; no invented lessons, estimates or badges. Mobile also lacks V2's Exit and Back to my adult states (`evidence/v2-ux.md` section 2.1); add them.
+- **AG3-1** The four learner destinations decided in D10 (Today, Subjects, Homework help, My work, with the Calm corner always reachable; this replaces V2's Plan and Tutors tabs) in `apps/mobile/src/screens/LearnerHome.tsx` and the shared navigation registry (`packages/nav-registry`, read by `apps/mobile/src/nav.ts`), bound to real Today data. Empty, preparing, retry and offline states; no invented lessons, estimates or badges. Mobile also lacks V2's Exit and Back to my adult states (`evidence/v2-ux.md` section 2.1); add them.
 - **AG3-2** The Studio frame in `TutorStage.tsx` (tutor stage) and `StudioSequence.tsx` (assigned sequence via `apps/mobile/src/lib/studioSlices/api.ts`), keeping objective, focus and completion rules. The activity must be visible above the fold on a 390 × 844 phone (the V2 prototype pushes it below; use Codex's approved fix).
 - **AG3-3** Mount V2 only from the server eligibility decision (DV3-1). No client flag or query parameter authorises it.
+- **AG3-5** Handwriting practice on web and native from Codex's approved sample and Devin's DV3-6 check (D10): writing lines, start dot, direction arrows, stroke capture with pressure and tilt where the stylus reports them, one named fix per attempt, and the grip model with the adult's check. Needs AG1-5 and AG2-5 first. Unit-test stroke capture with recorded pen and touch traces.
+- **AG3-6** In lessons, the single guide and the five help actions replace the tutor chat in `TutorStage.tsx` (D10); homework help keeps the conversational helper.
 - **AG3-4** Update every Maestro flow that touches a changed screen in the same commit, with new stable test ids, and extend `lesson-walk-sim` for the new templates Devin lands.
 
 ## Verification

@@ -14,6 +14,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D7 | V2 backend extensions (Gate B) | Open, after Devin's DV2-7 proposal | Devin Wave 3, V2 rollout |
 | D8 | Branch and pull-request clean-up policy | Open | Lead Wave 2 |
 | D9 | Web-only production promotions while mobile evidence is red | Open | Lead Wave 0 and 1 |
+| D10 | Learning organised by subject; one guide in lessons; the AI tutor only in homework help | **Decided 2026-12-13** | Codex Gate A samples, Devin DV2-8 (Gate B), Antigravity AG3-5 |
 
 ## D0 · Release before 2026-12-16
 
@@ -63,3 +64,23 @@ The repository has 847 remote branches and 42 open pull requests, the oldest fro
 ## D9 · Web-only promotions while mobile evidence is red
 
 Deploy — Production #125 passed `verify-mobile-evidence` through an emergency waiver (`require_mobile=false`, "Web/backend-only promotion approved by @artpromedia; no store release in this candidate"). Decide whether that waiver stays allowed for web and backend releases until Mobile E2E is green, and for how long. No store release ships under the waiver.
+
+## D10 · Subjects first, one guide, the tutor in homework help (decided 2026-12-13)
+
+The owner agreed on 2026-12-13 to simplify what a learner sees so that every part of it adds learning value. Today the 14 "tutors" are the 14 subjects with a character on each (`packages/billing-entitlements/src/tutors.ts`), learner paths are keyed by tutor (`/learner/path/[tutorId]`), the tutor chats inside lessons, and the learner navigation has 10 items.
+
+**Decided:**
+
+1. **Direct learning is organised by subject, then topic area, then skill,** using the skill map that already exists (`packages/skill-graphs/data/catalogue.generated.json`, fields `subject` and `subDomain`: for example 19 math topic areas and 10 science branches). The learner sees "Math: Fractions", not a tutor's name. The AI keeps adapting every lesson to the learner's profile behind the scenes.
+2. **One consistent guide in every lesson,** not 14 personalities. It reads aloud, models, hints and gives feedback. There is no free chat in lessons; help is a closed set of actions: Read it to me, Show me again, Hint, Break, Get my adult.
+3. **The conversational AI tutor lives only in homework help:** one helper that detects the subject (it exists at `/learner/homework`), with the no-answers guardrails unchanged.
+4. **The special-education areas are first-class:** social-emotional learning (`social`), executive function, speech and AAC, life skills (`life`) and handwriting (`writing`, sub-domain `handwriting-transcription`, 26 skills from pre-K to grade 5).
+5. **Handwriting practice:** letter formation on screen, checked against model strokes (start point, direction, stroke order, size on the lines, spacing), using pressure and tilt where the stylus reports them. No handwriting recognition is needed. Grip cannot be seen by a tablet, so it is taught with a short model and an adult's check (did it alone, with a prompt, shown how). Printable practice sheets come from the same skills, and the adult records the result in one tap. Depends on the pen fixes AG1-5 and AG2-5.
+6. **Four learner destinations:** Today, Subjects, Homework help and My work, with the Calm corner always reachable. Quizzes, rewards, play and the other extras stop being separate destinations. Projects, portfolio and voice stay off.
+7. **Subjects shown by default:** Reading, Writing, Math and Science, plus the four support areas. Coding, music, art, PE and health, world languages and engineering appear only when a parent or teacher turns them on. No content is deleted.
+
+**Unchanged:** tutor keys stay as internal IDs (`nova` means math) in billing, the persona registry and existing routes; plans already bundle by subject, so billing needs no migration.
+
+**Still open (Gate A):** whether social studies and geography are shown by default or turned on by an adult, and the guide's name and look.
+
+**Consequences:** marketing stops selling "14 AI tutors" (copy and `packages/public-claims-registry`); V2's Tutors tab becomes Subjects and its tutor bubble becomes the guide; Maestro and Playwright flows that open a tutor change with the screens.

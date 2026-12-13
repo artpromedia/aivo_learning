@@ -8,7 +8,7 @@ You are the design lead. Nothing visual changes in product code until the owner 
 
 ## The design problem in one paragraph
 
-Production still shows V1 because V2 was never built into the apps: of V2's 33 learner states only the sign-in and PIN screens exist in the V2 look, while the marketing site already shows a V2-style lesson demo, so visitors meet V2 before signing in and V1 after (`evidence/v2-ux.md` sections 1 and 2). V2 itself is strong for learners and parents but leaves three gaps: on a 390 × 844 phone the lesson header, support row, six-beat path and tutor bubble take about three quarters of the height and the activity starts below the fold; it has no answer-entry design for typed or handwritten math; and it explicitly excludes the public website, the school admin console and the platform control plane. Four colour systems compete: V2 (action `#6331C8`, Fredoka and Nunito), the canonical tokens (`#7C3AED`), the live warm theme on web and mobile (cream page, forest ink, action `#6836AA`, Manrope and DM Sans), and the Gate 1 proposal in `design/proposal.md` (forest action). V2's art is mostly briefs (480 assets specified, finished art for about 4 worlds and 3 tutors), and its teen register changes only the copy. On 2026-12-12 the owner asked for a cleaner, cooler look that keeps Aivo's colours, and shared the reference in `reference/clean-direction/`. Your samples answer all of this in one visual system.
+Production still shows V1 because V2 was never built into the apps: of V2's 33 learner states only the sign-in and PIN screens exist in the V2 look, while the marketing site already shows a V2-style lesson demo, so visitors meet V2 before signing in and V1 after (`evidence/v2-ux.md` sections 1 and 2). V2 itself is strong for learners and parents but leaves three gaps: on a 390 × 844 phone the lesson header, support row, six-beat path and tutor bubble take about three quarters of the height and the activity starts below the fold; it has no answer-entry design for typed or handwritten math; and it explicitly excludes the public website, the school admin console and the platform control plane. Four colour systems compete: V2 (action `#6331C8`, Fredoka and Nunito), the canonical tokens (`#7C3AED`), the live warm theme on web and mobile (cream page, forest ink, action `#6836AA`, Manrope and DM Sans), and the Gate 1 proposal in `design/proposal.md` (forest action). V2's art is mostly briefs (480 assets specified, finished art for about 4 worlds and 3 tutors), and its teen register changes only the copy. On 2026-12-12 the owner asked for a cleaner, cooler look that keeps Aivo's colours, and shared the reference in `reference/clean-direction/`. Your samples answer all of this in one visual system. On 2026-12-13 the owner also decided how learning is organised (`DECISIONS.md` D10): subjects, topic areas and skills instead of tutor characters, one guide in lessons with fixed help actions instead of chat, the conversational tutor only in homework help, four learner destinations, and handwriting practice with printable sheets. Every learner sample follows D10.
 
 ## Your file lane
 
@@ -26,8 +26,8 @@ Write `design/tokens-reconciliation.md`: one token source, with the owner's choi
 
 Build the samples below in `design/samples/2026-12-clean/`, one HTML file per surface, each at 390, 834 and 1440 px, plus one Arabic right-to-left version of the learner Home. Use real data shapes from the codebase (field names and states from `packages/ui-state-contracts` and the Today projection), not V2's hard-coded learner "Alex" or invented lessons. Every sample shows its empty, loading, error and offline state.
 
-1. **Learner Home**, in the clean direction: one dominant Start in violet, neutral canvas, white cards. Two variants of the learner type: V2's Fredoka and Nunito, and one neutral sans across the platform (D1).
-2. **Phone lesson layout fix:** the activity visible without scrolling on 390 × 844, with the beat path collapsed and support reachable (V2's Calm corner, Get my adult, Talk board).
+1. **Learner Home**, in the clean direction: one dominant Start in violet, neutral canvas, white cards. Four destinations only (Today, Subjects, Homework help, My work) with the Calm corner always reachable (D10); no tutor characters on Home. Two variants of the learner type: V2's Fredoka and Nunito, and one neutral sans across the platform (D1).
+2. **Phone lesson layout fix:** the activity visible without scrolling on 390 × 844, with the beat path collapsed and support reachable (V2's Calm corner, Get my adult, Talk board). The single guide replaces V2's tutor bubble, and the five help actions (Read it to me, Show me again, Hint, Break, Get my adult) replace any chat (D10).
 3. **Math answer entry:** a labelled answer field with a format hint; a keypad with 0 to 9, `/`, `.`, `−`, parentheses, fraction template and backspace (64 px keys for learners); a "work it out" pad with honest copy, no claim that the tutor reads handwriting; a confirm step that shows "Couldn't read it" and lets the learner type the answer; tap-to-place on a number line; the switch-scan order drawn on the sample. Antigravity builds this in Wave 2 (AG2-2) from your approved sample.
 4. **Teen register:** the same Home and lesson for a 14-year-old, with its own worlds and art direction, not V2's robot, sandwich and train worlds with older copy.
 5. **Pre-symbolic and AAC learner Home:** symbols with labels, one choice at a time, no text-heavy cards (placeholder symbols until the licence in D3 is decided).
@@ -35,9 +35,13 @@ Build the samples below in `design/samples/2026-12-clean/`, one HTML file per su
 7. **District and school admin console** (V2 does not cover it): overview with KPI tiles, a roster table with empty and error states, one settings form.
 8. **Platform admin** (V2 does not cover it): one operator dashboard and one detail page. Look at `apps/platform-admin/CONTROL_PLANE.md` for what it does.
 9. **Marketing:** home, pricing and families pages in the clean direction. The lesson demo on the public pages (`apps/web/src/components/gate3/`) must show what a learner actually gets after signing in. Use only claims that exist in `packages/public-claims-registry`; no logo wall unless the owner gives real customers. Name the product "Aivo" consistently. Set a performance budget (for example, largest contentful paint under 2.5 s on a mid-range phone) and say how the page meets it; the V2 review measured a 347 KB HTML response with 42 scripts on the current home page (audit F01).
-10. **Art plan:** the illustration and tutor style in the clean direction, the minimum asset set for the Nova "Count to five" pilot, and an estimate of the rest of V2's 480 specified assets.
+10. **Art plan:** the illustration and guide style in the clean direction, the minimum asset set for the Nova "Count to five" pilot, and an estimate of the rest of V2's 480 specified assets.
 11. **Right-to-left and non-Latin type:** the learner Home and lesson mirrored for Arabic, logical CSS properties only, and the paired font families for scripts Fredoka and Nunito do not cover.
 12. **Outside the screen:** one email, one PDF progress report, app-store screenshots, the icon set rules and a chart palette (safe for colour-blind readers, every series distinguishable without colour).
+13. **Subjects:** the subject list, then one subject's topic areas, then one topic's skills, using real names from the skill map (`packages/skill-graphs/data/catalogue.generated.json`, `subject` and `subDomain`). Show the default set (Reading, Writing, Math, Science, and the support areas: social-emotional learning, executive function, speech and AAC, life skills) and how an adult turns on an optional subject. Show social studies and geography both ways so the owner can decide (D10, still open).
+14. **The guide:** one character used in every lesson. Show how it presents, models a worked example, gives a hint, reads aloud and responds to a break. Offer two or three looks and names for the owner to choose (D10, still open).
+15. **Homework help:** the one conversational helper. Intake by photo, typing or a teacher's assignment, the detected subject, and guided steps that never give the answer.
+16. **Handwriting practice:** a letter-formation screen with writing lines, a start dot, direction arrows and stroke-order numbers; feedback that names one fix ("Start at the top"); a too-hard-pressure cue; a grip model with the adult's check (did it alone, with a prompt, shown how); and two printable sheets (letters with start dots, and one math page) with the adult's one-tap result. Antigravity and Devin build it from your approved sample.
 
 ### CX1-3 · Acceptance checklist for the samples
 
@@ -52,6 +56,7 @@ Include `design/samples/2026-12-clean/CHECKLIST.md` and check every sample again
 - Right-to-left Home mirrors correctly, including the beat path and keypad.
 - No fabricated people, numbers, testimonials or customer logos.
 - Low-stimulation and dyslexia-font variants of the learner Home and the lesson.
+- Learner samples follow D10: no tutor names or characters outside homework help, help inside lessons is the five fixed actions, four learner destinations.
 
 ### Gate A
 
@@ -82,7 +87,8 @@ Fix the findings from `audit/findings.md` that the V2 review found still open on
 
 - **CX3-1** Web learner V2 surfaces with the approved look, following V2 slices 2 to 7, mounted only from the server eligibility decision (Devin's DV3-1). Coordinate with Antigravity, who builds the native side.
 - **CX3-2** Parent, teacher and therapist web on the new components.
-- **CX3-3** Marketing site rebuild from the approved samples, within the performance budget, claims from the registry only.
+- **CX3-3** Marketing site rebuild from the approved samples, within the performance budget, claims from the registry only. Replace the "14 AI tutors" positioning with subjects adapted to each learner (D10); send the claims-registry changes to the lead.
+- **CX3-5** Web learner navigation, subject browser, lesson help actions and homework help per D10, and a print view for the practice sheets (print stylesheet, no learner data beyond the first name), from the approved samples and Devin's DV3-6 contracts.
 - **CX3-4** District and school admin, and platform admin, restyled from the approved samples.
 - Every changed screen keeps its test ids, or you update the Playwright and Maestro flows that use them in the same commit and tell the lead.
 

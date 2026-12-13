@@ -103,6 +103,19 @@ Regulation supports (first-then, visual timer, movement break, quiet space, choi
 
 Read `design_handoff_aivo_studio_v15/Integration/Implementation.md` section 2. `learnerExperienceV2` already exists (`packages/feature-flags/src/enterprise-flags.ts`, default false) and is read by `apps/web/src/server/services/lesson-shell/store.ts` and `services/learning-svc/src/routes/sessions.ts`. Write `proposal-v2-eligibility.md` in this folder: one server decision per authenticated learner and client capability, carried on the existing signed-in bootstrap if possible, failing closed to the current experience, stable for the length of an activity. Include the contract, old-client behaviour and tests. The flag is a global environment variable read once at startup and is set in no manifest, so it cannot target a learner or tenant today. In the same proposal, cover the other server questions V2 raises (`evidence/v2-ux.md` sections 2 and 4): how V2's six beats map onto the eight server slots and six stages, the 29 templates (11 existing at new versions and 18 new IDs, 9 with no example), the two-selection cap against the 32 of 44 stored plans that exceed it, and the therapist "propose a change" action that family-svc does not accept today. Do not build it until Gate B.
 
+### DV2-8 · Proposal only: subjects first, one guide, the tutor in homework help (D10, Gate B)
+
+The owner decided D10 on 2026-12-13 (`DECISIONS.md`). Write `proposal-d10-subjects-first.md` in this folder covering the server side, with contracts, migration of existing data, old-client behaviour and tests:
+
+- **Subject-first learner projections.** Today and a new subject browser keyed by subject and topic area from the skill map (`packages/skill-graphs`, `subject` and `subDomain`) rather than `tutorId` (today `packages/stage-runtime/src/learner/today.ts` and `packages/tutor-surface-protocol/src/today-v1.ts` route by tutor). Tutor keys stay as internal IDs; `/learner/path/[tutorId]` and `/learner/stage/[tutorId]` keep resolving for old clients and links.
+- **Subject visibility.** The default set (Reading, Writing, Math, Science, social-emotional learning, executive function, speech and AAC, life skills), an adult's per-learner toggle for optional subjects, and whether IEP goals turn a subject on. Say where it is stored; a schema change needs approval (shared rule 9).
+- **One guide in lessons.** One persona for the lesson path in place of 14, and how lesson generation stops naming a subject tutor. Homework help keeps subject detection and the tutor-svc modes.
+- **Help actions instead of chat in lessons.** A closed set (Read it to me, Show me again, Hint, Break, Get my adult), each mapped to what exists: the hint ladder, read-aloud, replaying the worked example, the break flow, and the get-my-adult alert. Answer withholding and the responsible-AI checks stay as they are.
+- **Handwriting evidence.** A deterministic letter-formation check that compares the learner's strokes with model strokes (start point, direction, order, proportions on the lines, spacing), with pressure and tilt carried in the ink receipt where present; no handwriting recognition. Adult-observed results (did it alone, with a prompt, shown how) for grip and printed sheets recorded in the evidence ledger with that provenance, and how much weight they carry in mastery.
+- **Printable sheets.** Generated from a skill and the learner's supports, deterministic, carrying no learner data beyond an optional first name, and linked to the adult's one-tap result.
+
+Do not build any of it until the lead records Gate B approval.
+
 ## Wave 3: V2 backend (only after Gate B)
 
 - **DV3-1** Build the approved eligibility decision from DV2-7.
@@ -110,6 +123,7 @@ Read `design_handoff_aivo_studio_v15/Integration/Implementation.md` section 2. `
 - **DV3-3** The selection-demand cap (at most two of eight slots are selection-type, counted after access substitutions) in the planner, with the replay from `design_handoff_aivo_studio_v15/Tools/check-planner.mjs` showing the before and after counts (32 of 44 stored plans exceed two today).
 - **DV3-4** Speech-capture consent backend so speech practice can hear the child once the owner turns it on (SE-14).
 - **DV3-5** Pre-symbolic path proposal (SE-06): early-learning graph, trial records, placement that is not "enrolled grade". Proposal first.
+- **DV3-6** Build the approved parts of DV2-8 (D10): subject-first projections with old-route compatibility, subject visibility, the single lesson guide, the help actions, the letter-formation check, adult-observed evidence and printable-sheet generation. One commit per contract, each with negative tests.
 
 ## Verification
 
