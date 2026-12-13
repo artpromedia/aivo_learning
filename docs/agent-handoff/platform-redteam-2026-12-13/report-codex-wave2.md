@@ -6,7 +6,7 @@
 
 - Started from `4e0f3c24f3b52e8e3179b0c1b4720dda9d996295` on `integration/platform-redteam-2026-12-13`.
 - Product commit `2ef63b0686923c5ce5f01d990eabdce1542d66b5`, based on `4acc7f9d73cdc6ecf0d59075b93977dec077dd95`. The intervening change concerned the lead's reserve-fill diagnosis. The reporting commit follows the product commit. Resolve the report's own revision with `git log -1 --format=%H -- docs/agent-handoff/platform-redteam-2026-12-13/report-codex-wave2.md`.
-- The lead opened Gate A for D1, D6 and D10. Gate B remains closed. All mobile wiring and the web input host belong to Antigravity. This report covers the Cloud Coach request only. CX2-1 through CX2-3 and handwritten work are separate items.
+- The lead opened Gate A for D1, D6 and D10. Gate B remains closed. All mobile wiring and the web input host belong to Antigravity. The original product work covers Cloud Coach. The adaptive practice follow-up below is design evidence only. CX2-1 through CX2-3 and handwritten work are separate items.
 - The GitHub connector supplied pinned source files and performed an expected-head fast-forward. The workspace had a partial source tree. The 88 workflow definitions matched the reviewed blob hashes. The 21 push triggers were limited to main, release branches or version tags. No PR, workflow dispatch, staging or production action.
 
 ## What changed
@@ -15,9 +15,9 @@
 
 **Mobile handoff is ready.** A deterministic generator provides the approved offline drawings to the mobile lane. No files under `apps/mobile` changed. Device captures and screen wiring are pending.
 
-**Exploration is the owner's direction for all learner activities.** Keep the problem visible and give the learner room to manipulate objects, compare alternatives and return to a previous idea. Use one short question with read-aloud, a large subject-specific workspace, a compact response or observation area and one Cloud Coach below the activity. Start with the smallest useful set of controls. A learner can work before asking for help. Avoid a persistent step counter, mandatory tour, extra confirmation for a reversible edit or a wall of locked help buttons. Retain the required submit, break, adult help, alternate input and accessibility paths. Only verified evidence can establish completion.
+**The owner prefers exploration for practice, with structured plans honored and independent checks separate.** This clarification was received on 13 December 2026. The earlier statement applied the preference too broadly. The lead owns the formal D11 decision. Keep the problem visible and give the learner room to manipulate objects, compare alternatives and return to a previous idea. Use one short question with read-aloud, a large subject-specific workspace, a compact response or observation area and one Cloud Coach below the activity. Start with the smallest useful set of controls. A learner can work before asking for help. Avoid a persistent step counter, mandatory tour, extra confirmation for a reversible edit or a wall of locked help buttons. Retain the required submit, break, adult help, alternate input and accessibility paths. Only verified evidence can establish completion.
 
-The concept review supplied separately to the owner lets a reviewer choose one skill independently for each subject. It uses fictional, local activities. Automatic placement, scoring and Virtual Brain writes remain outside that preview. Use an approved per-concept learning assignment for the challenge and the learner's presentation preferences for language, sensory load and input. An older learner working on a foundational concept should keep age-respectful presentation. Never display a placement reason, grade, diagnosis, score or answer key. Trying several possibilities, requesting a hint or moving slowly is insufficient evidence of a misconception. Keep exploration separate from an intentional answer.
+The [interactive review](../../../design/samples/2026-12-clean/adaptive-explore/README.md) lets a reviewer choose one skill independently for each subject. It uses fictional, local activities. Automatic placement, scoring and Virtual Brain writes remain outside that preview. Use an approved per-concept learning assignment for the challenge and the learner's presentation preferences for language, sensory load and input. An older learner working on a foundational concept should keep age-respectful presentation. Never display a placement reason, grade, diagnosis, score or answer key. Trying several possibilities, requesting a hint or moving slowly is insufficient evidence of a misconception. Keep exploration separate from an intentional answer.
 
 | Subject | Learner can start anywhere | Examples of variation by skill |
 | --- | --- | --- |
@@ -26,6 +26,27 @@ The concept review supplied separately to the owner lets a reviewer choose one s
 | Science | Move the sun or change the pole and inspect the shadow | Direction, sun angle, proportions |
 | Writing | Revise a phrase and see its effect on a harbor scene | Sentence parts, vivid verbs, tone |
 | Music | Change a beat and play or watch the pattern | Steady beat, repeating motifs, offbeats |
+
+## Adaptive practice evidence, 13 December 2026
+
+**Design evidence complete. Product rollout pending.** The review began at `6b14a94be05bea2c7308d539bd554b7dfff0c54b`. It incorporates the intervening branch changes through `9a351dd53b424f25b72a75c2e205a8ae062bb40c` without changing them. The design commit is `8b0b2156b9a66b39e314ee96098d73de05d77335`. The reporting commit follows it. Resolve its own SHA with the log command in the integration record above.
+
+- [Standalone HTML](../../../design/samples/2026-12-clean/adaptive-explore/Aivo-Adaptive-Explore.html) and [eight-page PDF](../../../design/samples/2026-12-clean/adaptive-explore/Aivo-Adaptive-Design.pdf) show exploration, a plan preference for one cue at a time, and a separate independent check with reversible local confirmation. Page 6 shows three complete 390 × 844 layouts. Page 7 shows the expanded phone path and a 1440 px desktop view. Pages 1 to 3 show 834 × 1112 and 1112 × 834 tablets.
+- [README](../../../design/samples/2026-12-clean/adaptive-explore/README.md) gives the phase, access and evidence rules and identifies the illustration and voice sources. [FORMATS](../../../design/samples/2026-12-clean/adaptive-explore/FORMATS.md) maps each of the seven files under [examples](../../../design/samples/2026-12-clean/adaptive-explore/examples) to its format and version. There are three scenes, two Studio tasks and two practice projections from fictional eight-step drafts. No live generator or full server projection was exercised.
+- [CHECKLIST](../../../design/samples/2026-12-clean/adaptive-explore/CHECKLIST.md) records exact rerun commands, contrast pairs, keyboard and switch order, browser coverage and known limitations. Run the following commands inside the sample directory with the prerequisites listed there.
+
+| Command | Evidence file | Final local result |
+| --- | --- | --- |
+| `python check.py` | [results.json](../../../design/samples/2026-12-clean/adaptive-explore/results.json) | 2,760 layouts, 3,136 post-interaction states, 18 path cases, 84 grade and mode mappings, 184 phone control measurements. Zero failures, page errors or external requests. |
+| `python check-policy.py` | [policy.json](../../../design/samples/2026-12-clean/adaptive-explore/policy.json) | 420 structured cases, 40 independent checks and 92 held cases. All nine footer targets visible in the three reference phone views. Zero failures. |
+| `python contrast.py` | [contrast.json](../../../design/samples/2026-12-clean/adaptive-explore/contrast.json) | 828 configurations, 36 pairs, minimum 6.39:1, text at least 18 px. Zero failures. |
+| `node check-contracts.mjs` | [contracts.json](../../../design/samples/2026-12-clean/adaptive-explore/contracts.json) | Seven projections matched the HTML, 299 invalid cases rejected, 280 generated checks passed, one novel scene and 14 additional rejection checks passed. Zero failures. |
+| `node check-repository.mjs` | [repository.json](../../../design/samples/2026-12-clean/adaptive-explore/repository.json) | Seven fixtures, 24 scene configurations, two activity plans and 16 step schemas passed with local package builds. Zero failures. |
+| `python review.py` | [PDF](../../../design/samples/2026-12-clean/adaptive-explore/Aivo-Adaptive-Design.pdf) | Eight pages rendered, 15 embedded captures inspected. Zero failures. |
+
+**Baseline.** All six commands failed against the absent sample on the untouched base. The earlier HTML passed the two original matrices. Against that same HTML the expanded test suite rejected the missing phone toggle and missing structured practice control. The original 34 px help target was a separate product-host finding. The reviewed sample measures at least 64 × 64 CSS px. The host still needs its own implementation and device checks.
+
+**Requests for the lead.** Record the owner’s practice preference under D11. Adults confirm access and communication needs with the learner and their plan. Any proposed changes need human review. The Virtual Brain does not assign accommodations here. D3 stays open for licensed AAC symbols. D7 and Gate B remain prerequisites for new automatic assignment and eligibility. Keep the application work in CX3-1 after its foundations. Coordinate the product phone host with the input owner. Check that teaching help or prior exposure never becomes independent evidence. These static files should have no effect on CI triggers, staging, Mobile E2E, the reserve gate or production. No workflow, service, product, mobile or decision file changed in this follow-up.
 
 ## Web evidence
 
