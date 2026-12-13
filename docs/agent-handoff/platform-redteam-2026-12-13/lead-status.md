@@ -13,7 +13,7 @@ Wave 1 items that are still open come first, then Wave 2 in the order below. Wav
 | Agent | Order |
 | --- | --- |
 | Codex | D11-R1 (the official logo in the adaptive sample and its PDF), then CX2-1 to CX2-3 with the D11 logo criterion, then CX3-1 preparation in the D11 direction (see "D11"), and the handwritten-math samples (HW-CX1) on the other branch. CX2-4 is integrated |
-| Antigravity | The handwritten-math items (HW-AG1) on the other branch; here, D11-R2 to D11-R4 (the StageScene host: Cloud Coach strip, phone reflow and 64 px help targets; the mobile Cloud Coach; the mobile header logo label), then D11-R5 (native D11 evidence), then Wave 2 AG2-2, AG2-3, AG2-4 and the non-ink parts of AG2-6 and AG2-7. The six web type errors are fixed (`6b14a94b`) |
+| Antigravity | The handwritten-math items (HW-AG1) on the other branch; here, D11-R11 G1 first (mobile may hide the passage or chart on generated steps), then D11-R3 and D11-R4 (the StageScene host: Cloud Coach strip, phone reflow and 64 px help targets; the mobile Cloud Coach; the mobile header logo label), then D11-R5 (native D11 evidence), then Wave 2 AG2-2, AG2-3, AG2-4 and the non-ink parts of AG2-6 and AG2-7. The six web type errors are fixed (`6b14a94b`) |
 | Devin | DV1-6b is in release PR #601. Next: the explainer length item (below), the handwritten-math Phase 1 items (HW-DV1), then D11-R6 and D11-R7 (contract side of the renderer inventory; evidence classification), then Wave 2 DV2 items. DV2-7 stays a proposal until Gate B and now also covers D11's per-subject placement and the six-beat mapping |
 | Lead | Release PR #601, integration, the D11 acceptance gates and coverage matrix, the handwritten-math lead items, then L2-1 to L2-5 |
 
@@ -129,7 +129,7 @@ Pushes here start no workflow: of 88 workflows, 21 have a `push` trigger and eve
 
 ## D11: adaptive exploratory learner experience
 
-The owner approved D11 on 2026-12-13; the decision text is in `DECISIONS.md`. This section holds the lead's evidence review, the remediation items, the acceptance gates and the order of work. The coverage matrix the owner asked for is `d11-coverage.md` in this folder, which the lead adds in the commit after this entry.
+The owner approved D11 on 2026-12-13; the decision text is in `DECISIONS.md`. This section holds the lead's evidence review, the remediation items, the acceptance gates and the order of work. The coverage matrix the owner asked for is `d11-coverage.md` in this folder.
 
 ### Evidence review (lead, 2026-12-13)
 
@@ -162,6 +162,7 @@ Each failed or missing verification is an item. None of them weakens a gate.
 | D11-R8 | The sample's path says Start, Watch, Together, My turn, Extra, Show (V2's six beats). The product's stages are `ready`, `learn`, `guided`, `practice`, `show`, `reflect` (`LESSON_STAGES`), shown as Get Ready, Learn, Try Together, Practice, Show What You Know, Reflect, and every lesson must have a reflect step. The sample has no Reflect and an "Extra" beat. | Codex with Devin (DV2-7) | Until Gate B, product surfaces show the product's stages and labels. DV2-7 already asks how V2's beats map onto the six stages; it now answers for D11 too |
 | D11-R9 | The adaptive sample is English only, has no right-to-left check, no math keypad and no end-to-end voice, AAC, switch or partner path. | Codex (RTL and copy), Antigravity (keypad, switch, device input) | Covered in CX3-1 and AG3 acceptance; device runs by the lead before any learner rollout |
 | D11-R10 | No AAC symbols; text only. | Owner (D3) | D3 decided. No symbol set is added before then |
+| D11-R11 | `d11-coverage.md` gaps G1 to G8. G1 comes first: on mobile, generated `find-the-evidence` and `read-the-results` steps may show no passage or chart, because native `StudioWorkSurface` never renders the task's `stimulus` (found statically, not yet on a device). | As listed in `d11-coverage.md` | G1: Antigravity confirms on a device or simulator and fixes it with a native test that fails today; the others as each row says |
 
 ### Acceptance gates for D11 work
 
@@ -185,7 +186,7 @@ Every item below applies in addition to the existing gates. A pull request that 
 
 1. **Now (no further approval):**
    - Codex: D11-R1, then CX2-1, CX2-2 (including a learner header component that carries the official logo), CX2-3.
-   - Antigravity: D11-R3, D11-R4, the mobile Cloud Coach (CX2-4 handover), then D11-R5.
+   - Antigravity: D11-R11 G1, then D11-R3, D11-R4, the mobile Cloud Coach (CX2-4 handover), then D11-R5.
    - Devin: D11-R6 (contract side) and D11-R7, and the D11 parts of the DV2-7 proposal.
    - Lead: `d11-coverage.md`, the acceptance gates above in each review, and a CI check for the logo once D11-R1 gives it a script.
 2. **After CX2-1 and CX2-2: CX3-1 preparation.** Codex builds the reusable web activity components for the existing step kinds and scene kinds in the D11 direction, on the design-system route with tests, without mounting them in learner lessons. Antigravity builds the native counterparts in step.
@@ -268,3 +269,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-13: release PR #601 opened from `main` with DV1-6b only (`d2370ece`, `content-generation/2026-12-13.4`). Waiting for CI and the owner's approval to merge.
 - 2026-12-13: the owner approved D11. Recorded in `DECISIONS.md` and in the "D11" section above, with the lead's reproduction of Codex's six checks (all matched), ten remediation items, the acceptance gates and the order of work. The handoffs and `SHARED-BRIEF.md` carry the D11 rules and assignments.
 - 2026-12-13: corrected two statements in the DV1-6b notes (the misconception field exists; Devin cannot measure the staging refusal rate).
+- 2026-12-13: added `d11-coverage.md`: 11 templates and 14 response-taking step kinds mapped to their web and mobile renderers, response modes, subjects and bands, the samples' coverage (3 of 11 templates, 3 of 7 studio actions) and eight gaps. The lead spot-checked the step kinds, the template list, the Mark control and the mobile visual path against the code. G1 (mobile may not show the passage or chart on generated evidence and results steps) goes to Antigravity first.
