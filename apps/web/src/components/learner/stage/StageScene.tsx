@@ -31,7 +31,6 @@ import {
   STAGE_HEIGHT,
   STAGE_WIDTH,
   STAGE_THEME_KEYS,
-  StubInkAssessor,
   applyVerdict,
   fitStageScale,
   getThemePack,
@@ -160,7 +159,6 @@ export interface StageSceneProps {
 }
 
 const RING_COLORS = ["#A78BFA", "#67E8F9"];
-const inkAssessor = new StubInkAssessor();
 
 export function StageScene({
   scene,
@@ -566,16 +564,6 @@ export function StageScene({
 
   const runCheck = () => {
     if (awaitingNext || submittingRef.current || state.phase !== "working") return;
-    // Ink-only answers go to the assessor first (ADR-003 stub → pad ask).
-    if (state.entry === "" && strokesRef.current.length > 0 && scene.answer.kind !== "placement") {
-      void inkAssessor.assess({ strokes: strokesRef.current, png: null }).then((assessment) => {
-        if (assessment.confidence < 0.5 || assessment.value == null) {
-          setState((s) => setCoach(s, t("inkFallback")));
-          sound.cue("soft");
-        }
-      });
-      return;
-    }
     const outcome = snapshotAnswer(state);
     setState(outcome.state);
     touchIdle();
@@ -655,7 +643,7 @@ export function StageScene({
     void requestHelp(rung);
   };
 
-  const checkDisabled = state.entry === "" && strokesRef.current.length === 0 && scene.answer.kind !== "placement";
+  const checkDisabled = state.entry === "" && scene.answer.kind !== "placement";
   // Choice answers render as option chips ("number pad or choice chips" —
   // scene-spec). REDUCED CHOICES RULE (design §5): with the reducedChoices
   // render flag on and the scene serving `answer.reduced`, only that
@@ -1088,7 +1076,7 @@ export function StageScene({
               touchIdle();
               emitEvent("stage_ink_strokes", { strokeCount: strokes.length });
             }}
-            answerBoxLabel={t("inkBox", { tutor: tutor.name })}
+            answerBoxLabel={t("inkBox")}
             targetScale={scale}
             disabled={state.phase !== "working"}
           />

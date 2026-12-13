@@ -34,12 +34,12 @@ appId: com.aivo.mobile
       - runFlow:
           when:
             visible:
-              id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done|studio-send)"
+              id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done|studio-send)"
           commands:
             - repeat:
                 while:
                   visible:
-                    id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done|studio-send)"
+                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done|studio-send)"
                     below:
                       id: "lesson-support-fab-slot"
                 times: 8
@@ -53,6 +53,6 @@ appId: com.aivo.mobile
                 end: "97%, 45%"
                 duration: 1500
             - assertNotVisible:
-                id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done|studio-send)"
+                id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done|studio-send)"
                 below:
                   id: "lesson-support-fab-slot"
