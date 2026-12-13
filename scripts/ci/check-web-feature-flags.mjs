@@ -27,12 +27,32 @@
  * tests and the enterprise ConfigMap were all correct in isolation. Only the
  * pod's rendered environment was wrong. This guard closes that gap in CI.
  *
+ * What counts as a read (flagKeysReadIn, pinned by
+ * __tests__/check-web-feature-flags.test.mjs). Until 2026-12-13 only
+ * `flags.<key>` and the env-var name counted, so the four reads of
+ * `enterpriseFeatureFlags.learnerExperienceV2` in the lesson-shell server code
+ * were invisible and that flag was in no ConfigMap (platform red-team README
+ * section 6, lead item L2-3). A flag is read when the file:
+ *   1. names its env var;
+ *   2. reads `flags.<key>` (the name every page gives the resolved object
+ *      and passes it down under; the original rule, unchanged);
+ *   3. reads `<holder>.<key>`, `<holder>?.<key>` or `<holder>["<key>"]`, or
+ *      destructures `{ <key> } = <holder>`, where a holder is
+ *        - `enterpriseFeatureFlags` (the package's resolved constant),
+ *        - a call to one of FLAG_PRODUCERS, read directly, or
+ *        - any name the file assigns such a call to, or declares with the
+ *          type EnterpriseFeatureFlags.
+ *
+ * The scan is textual. It errs toward counting a read: a flag declared in the
+ * map without need costs one line, a flag missing from it is dark in
+ * production.
+ *
  * Usage:
  *   node scripts/ci/check-web-feature-flags.mjs        # verify (exit 1 on drift)
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { readListedDir, readListedFile } from "./listed-files.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -59,6 +79,105 @@ const ENTERPRISE_FLAGS_MAP = path.join(
 const problems = [];
 function fail(msg) {
   problems.push(msg);
+}
+
+/** Functions and methods in apps/web that return the resolved enterprise flags. */
+export const FLAG_PRODUCERS = ["resolveEnterpriseFlags", "resolveWebTenantFlags", "resolveForTenant"];
+
+/** The package's resolved constant: always a holder of the resolved flags. */
+export const FLAG_HOLDERS = ["enterpriseFeatureFlags"];
+
+const IDENT = "[A-Za-z_$][\\w$]*";
+
+/** Index just past the `)` that closes the `(` at `open`, or -1. */
+function closingParen(text, open) {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === "(") depth++;
+    else if (text[i] === ")" && --depth === 0) return i + 1;
+  }
+  return -1;
+}
+
+/** True when `rest` starts with a read of `key`: `.key`, `?.key` or `["key"]`. */
+function readsKeyAt(rest, key) {
+  return new RegExp(`^\\s*(?:\\??\\.\\s*${key}\\b|\\[\\s*["'\`]${key}["'\`]\\s*\\])`).test(rest);
+}
+
+/** True when a destructuring list `a, key: local, c = 1` takes `key`. */
+function namesKey(list, key) {
+  return new RegExp(`(?:^|[\\s,])${key}\\s*(?:[:,=]|$)`).test(list.trim());
+}
+
+/**
+ * The enterprise flag keys one source file reads.
+ *
+ * @param {string} text source of a non-test file under apps/web/src
+ * @param {Map<string, string>} flagEnvVars flag key -> env var
+ * @returns {Set<string>} the keys read
+ */
+export function flagKeysReadIn(text, flagEnvVars) {
+  const read = new Set();
+  for (const [key, envVar] of flagEnvVars) {
+    if (text.includes(envVar)) read.add(key);
+  }
+  // A key the file never spells cannot be read by name.
+  const keys = [...flagEnvVars.keys()].filter((key) => !read.has(key) && text.includes(key));
+  if (keys.length === 0) return read;
+
+  // The original rule, kept as it was: `flags.<key>` on anything named `flags`,
+  // whether or not this file shows where it came from (pages pass the resolved
+  // object down under that name). It does not take `flags?.<key>`: an optional
+  // `flags` is a fetched payload, resolved by the service that answered.
+  for (const key of keys) {
+    if (new RegExp(`\\bflags\\.${key}\\b`).test(text)) read.add(key);
+  }
+
+  const holders = new Set(FLAG_HOLDERS);
+
+  // Names declared with the resolved type: `let x: EnterpriseFeatureFlags`,
+  // a parameter or a prop of that type.
+  const typed = new RegExp(`(${IDENT})\\??\\s*:\\s*(?:Readonly<|Partial<)?EnterpriseFeatureFlags\\b`, "g");
+  for (const m of text.matchAll(typed)) holders.add(m[1]);
+
+  // Every call of a producer: read directly, destructured, or assigned to a name.
+  for (const producer of FLAG_PRODUCERS) {
+    for (const call of text.matchAll(new RegExp(`\\b${producer}\\s*\\(`, "g"))) {
+      const end = closingParen(text, call.index + call[0].length - 1);
+      if (end === -1) continue;
+      // `(await producer(...)).key`: the wrapper's `)` sits before the read.
+      const after = text.slice(end).replace(/^(?:\s*\))+/, "");
+      for (const key of keys) if (readsKeyAt(after, key)) read.add(key);
+      // Step back over the callee chain (`await getOverrideResolver().`) to
+      // what the call's value is assigned to.
+      const before = text
+        .slice(0, call.index)
+        .replace(/(?:[\w$.]|\(\s*\))*$/, "")
+        .replace(/\bawait\s+$/, "");
+      const destructured = /\{([^{}]*)\}\s*(?::[^=;]+)?=\s*$/.exec(before);
+      if (destructured) {
+        for (const key of keys) if (namesKey(destructured[1], key)) read.add(key);
+        continue;
+      }
+      const assigned = new RegExp(`(${IDENT})\\s*(?::[^=;]+)?=\\s*$`).exec(before);
+      if (assigned) holders.add(assigned[1]);
+    }
+  }
+
+  for (const holder of holders) {
+    const name = holder.replace(/\$/g, "\\$");
+    // `x.key`, `x?.key`, `x["key"]`; `props.x.key` counts, `myx.key` does not.
+    const member = (key) =>
+      new RegExp(`(?<![\\w$])${name}\\s*(?:\\??\\.\\s*${key}\\b|\\[\\s*["'\`]${key}["'\`]\\s*\\])`);
+    // `{ key } = x` and `{ key: local } = await x`, but not `= x(...)`.
+    const unpacked = new RegExp(`\\{([^{}]*)\\}\\s*=\\s*(?:await\\s+)?${name}\\b(?!\\s*[\\w$(])`, "g");
+    const unpackedLists = [...text.matchAll(unpacked)].map((m) => m[1]);
+    for (const key of keys) {
+      if (read.has(key)) continue;
+      if (member(key).test(text) || unpackedLists.some((list) => namesKey(list, key))) read.add(key);
+    }
+  }
+  return read;
 }
 
 /** flagKey -> ENV_VAR, parsed from the single source of truth. */
@@ -115,73 +234,69 @@ function parseConfigMapData(file) {
   return data;
 }
 
-const flagEnvVars = parseFlagEnvVars();
-const webFiles = walk(WEB_SRC);
-
 // Tests deliberately drive flags through injected sources rather than the pod
 // environment, so they must not force a production ConfigMap entry.
 const isTestFile = (f) =>
   f.includes(`${path.sep}__tests__${path.sep}`) || /\.(test|spec)\.tsx?$/.test(f);
 
-/**
- * Which enterprise flags does apps/web read? Two shapes, both counted:
- *   1. `flags.<key>` on a resolveEnterpriseFlags() result.
- *   2. a direct `process.env.AIVO_FEATURE_*` / env-var string reference
- *      (e.g. districtEnterpriseModeEnabled's var, referenced by name).
- */
-const required = new Map(); // ENV_VAR -> Set<sourceFile>
-for (const file of webFiles) {
-  if (isTestFile(file)) continue;
-  const text = readListedFile(file);
-  if (text === null) continue; // listed, then removed: nothing to scan
-  const rel = path.relative(repoRoot, file);
-  for (const [key, envVar] of flagEnvVars) {
-    const readsAsFlagKey = new RegExp(`\\bflags\\.${key}\\b`).test(text);
-    const readsAsEnvVar = text.includes(envVar);
-    if (readsAsFlagKey || readsAsEnvVar) {
+function main() {
+  const flagEnvVars = parseFlagEnvVars();
+  const webFiles = walk(WEB_SRC);
+
+  // Which enterprise flags does apps/web read? See flagKeysReadIn.
+  const required = new Map(); // ENV_VAR -> Set<sourceFile>
+  for (const file of webFiles) {
+    if (isTestFile(file)) continue;
+    const text = readListedFile(file);
+    if (text === null) continue; // listed, then removed: nothing to scan
+    const rel = path.relative(repoRoot, file);
+    for (const key of flagKeysReadIn(text, flagEnvVars)) {
+      const envVar = flagEnvVars.get(key);
       if (!required.has(envVar)) required.set(envVar, new Set());
       required.get(envVar).add(rel);
     }
   }
-}
 
-const webData = parseConfigMapData(WEB_FLAGS_MAP);
-const entData = parseConfigMapData(ENTERPRISE_FLAGS_MAP);
+  const webData = parseConfigMapData(WEB_FLAGS_MAP);
+  const entData = parseConfigMapData(ENTERPRISE_FLAGS_MAP);
 
-for (const [envVar, files] of [...required].sort()) {
-  if (!webData.has(envVar)) {
-    const where = [...files].sort().slice(0, 3).join(", ");
-    fail(
-      `${envVar} is read by the web server (${where}) but is NOT in aivo-web-flags ` +
-        `(${path.relative(repoRoot, WEB_FLAGS_MAP)}).\n` +
-        `        web pods envFrom aivo-web-flags only — a flag missing there resolves to its\n` +
-        `        code default (false) in production, silently disabling the feature.`,
-    );
-    continue;
+  for (const [envVar, files] of [...required].sort()) {
+    if (!webData.has(envVar)) {
+      const where = [...files].sort().slice(0, 3).join(", ");
+      fail(
+        `${envVar} is read by the web server (${where}) but is NOT in aivo-web-flags ` +
+          `(${path.relative(repoRoot, WEB_FLAGS_MAP)}).\n` +
+          `        web pods envFrom aivo-web-flags only — a flag missing there resolves to its\n` +
+          `        code default (false) in production, silently disabling the feature.`,
+      );
+      continue;
+    }
+    // When both maps declare it, the values must agree — otherwise the platform
+    // decision recorded in aivo-enterprise-flags and the behaviour web actually
+    // gets diverge, which is the same class of silent drift.
+    if (entData.has(envVar) && entData.get(envVar) !== webData.get(envVar)) {
+      fail(
+        `${envVar} disagrees between ConfigMaps: aivo-web-flags="${webData.get(envVar)}" vs ` +
+          `aivo-enterprise-flags="${entData.get(envVar)}". Keep them in lockstep.`,
+      );
+    }
   }
-  // When both maps declare it, the values must agree — otherwise the platform
-  // decision recorded in aivo-enterprise-flags and the behaviour web actually
-  // gets diverge, which is the same class of silent drift.
-  if (entData.has(envVar) && entData.get(envVar) !== webData.get(envVar)) {
-    fail(
-      `${envVar} disagrees between ConfigMaps: aivo-web-flags="${webData.get(envVar)}" vs ` +
-        `aivo-enterprise-flags="${entData.get(envVar)}". Keep them in lockstep.`,
-    );
-  }
-}
 
-if (problems.length > 0) {
-  console.error("FAIL: web feature-flag ConfigMap drift\n");
-  for (const p of problems) console.error(`  - ${p}`);
-  console.error(
-    `\n  Fix: add the flag to the data: block of ${path.relative(repoRoot, WEB_FLAGS_MAP)}.`,
+  if (problems.length > 0) {
+    console.error("FAIL: web feature-flag ConfigMap drift\n");
+    for (const p of problems) console.error(`  - ${p}`);
+    console.error(
+      `\n  Fix: add the flag to the data: block of ${path.relative(repoRoot, WEB_FLAGS_MAP)}.`,
+    );
+    process.exit(1);
+  }
+
+  console.log(
+    `OK: ${required.size} enterprise flag(s) read by apps/web are all mounted into aivo-web-flags.`,
   );
-  process.exit(1);
+  for (const [envVar] of [...required].sort()) {
+    console.log(`  - ${envVar}="${webData.get(envVar)}"`);
+  }
 }
 
-console.log(
-  `OK: ${required.size} enterprise flag(s) read by apps/web are all mounted into aivo-web-flags.`,
-);
-for (const [envVar] of [...required].sort()) {
-  console.log(`  - ${envVar}="${webData.get(envVar)}"`);
-}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

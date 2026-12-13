@@ -255,8 +255,13 @@ jobs:
       # ADAPTIVE_BASELINE_V2 (adaptive baseline never advertised) and
       # DISTRICT_ENTERPRISE_MODE (/admin/district walled off). Only the pod's
       # rendered environment shows it, so no source scanner can.
+      # The self-test pins what counts as a read. Until 2026-12-13 only
+      # `flags.<key>` did, so `enterpriseFeatureFlags.learnerExperienceV2`
+      # was read by the lesson-shell server code and declared in no map.
       - name: Web feature-flag ConfigMap reachability gate
-        run: pnpm ci:web-feature-flags
+        run: |
+          node --test scripts/ci/__tests__/check-web-feature-flags.test.mjs
+          pnpm ci:web-feature-flags
 
       # Shared web+backend capabilities must resolve identically on both
       # sides: values declared in both ConfigMaps must agree, shared flags

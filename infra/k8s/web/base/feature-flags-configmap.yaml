@@ -196,6 +196,13 @@ data:
   AIVO_FEATURE_LEARNER_VOICE: "false"
   # Preserve the default until the adult workspace rollout is enabled.
   AIVO_FEATURE_ADULT_EXPERIENCE_V2: "false"
+  # Learner experience v2 (the grade-free Studio task projection). The web
+  # lesson-shell routes and learning-svc both read it, and until 2026-12-13 it
+  # was in no map because the reachability gate did not see
+  # `enterpriseFeatureFlags.<key>` reads. Declared at its code default so the
+  # "off" is a recorded decision. Turning it on is an owner decision (Gate B)
+  # and happens in this map and aivo-enterprise-flags together.
+  AIVO_FEATURE_LEARNER_EXPERIENCE_V2: "false"
   # ON for launch (decision D1, 2026-12-05): account entry v2 ships, together
   # with identity (infra/k8s/base/enterprise) and platform-admin. Deploy only
   # after steps 1-2 of docs/auth/account-entry-v2-release.md (migrations, Clerk

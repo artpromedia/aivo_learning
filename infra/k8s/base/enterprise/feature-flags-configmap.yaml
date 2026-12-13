@@ -256,6 +256,10 @@ data:
   # speech-eval-svc, integration-svc, iep-svc) never split-brain from aivo-web-flags.
   AIVO_FEATURE_LEARNER_STAGE_V1: "false"
   AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false"
+  # Learner experience v2: learning-svc and the web lesson-shell routes project
+  # the same lesson, so both must resolve one value. Off (the code default)
+  # until the owner decides otherwise at Gate B. Mirrors aivo-web-flags.
+  AIVO_FEATURE_LEARNER_EXPERIENCE_V2: "false"
   AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "false"
   AIVO_FEATURE_EDFI_SEDM_61: "false"
   # Identity's account-entry routes follow the web and workforce rollout.
