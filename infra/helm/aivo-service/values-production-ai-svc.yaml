@@ -71,7 +71,7 @@ env:
   # this only until AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL (inclusive, UTC, at
   # most 14 days ahead): afterwards ai-svc refuses to boot with these settings
   # and the running pods stop bridge, speech and (D1) legacy-fallback egress.
-  # Current last day 2026-12-16 (extended on 2026-12-02 from 2026-12-05).
+  # Current last day 2026-12-27 (extended on 2026-12-13 from 2026-12-16).
   # Rollover (owner decision 2026-12-03): until the owned models are qualified
   # for learner serving, extend this date before it passes, one reviewed
   # release at a time, at most 14 days ahead of the deploy day
@@ -80,7 +80,7 @@ env:
   # without the window the legacy fallback above is inert: set it to "false".
   AIVO_TEST_BRIDGE_ENABLED: "true"
   AIVO_TEST_BRIDGE_MODEL: "claude-opus-5-5"
-  AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-16"
+  AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-27"
   SPEECH_BUDDY_TTS_PROVIDER: "openai"
   SPEECH_BUDDY_STT_PROVIDER: "whisper"
   # Owned-first timeout, one value per surface (serving plan A7, E2E-12): how
