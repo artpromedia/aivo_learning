@@ -1,0 +1,559 @@
+{
+  "version": "Gate 3 · learner design handoff",
+  "scope": "A design reference for responsive prototypes. Read the base values first and apply the active shell and accessibility overrides. Prototype tutor aliases describe the review build. Resolve future identity through the existing tutor registry.",
+  "sources": [
+    "studio.css",
+    "visuals.js",
+    "gate3/roster.json",
+    "gate1/scene.css",
+    "gate3/app.css",
+    "gate3/home.css",
+    "gate3/primitives.css",
+    "gate3/homework.css",
+    "gate3/life.css",
+    "gate3/more.css",
+    "gate3/tech.css",
+    "gate3/human.css"
+  ],
+  "units": {
+    "px": "CSS pixel, border-box sizing",
+    "rem": "Relative to the user’s root size",
+    "cqi": "One percent of the nearest inline-size container",
+    "dvh": "One percent of the dynamic viewport height"
+  },
+  "color": {
+    "ink": "#28233F",
+    "muted": "#5D5671",
+    "page": "#F9F8FE",
+    "surface": "#FFFFFF",
+    "line": "#E4E0EC",
+    "focus": "#1649AD",
+    "defaultAction": "#6331C8",
+    "defaultTint": "#F5F3FF",
+    "defaultBrand": "#7C3AED",
+    "buttonLine": "#DCD7E8",
+    "identityDivider": "#DCD8E8",
+    "dialogBackdrop": "#21193A66",
+    "captionHighlight": "#FFE393",
+    "highlightInk": "#211838",
+    "now": "var(--accent)",
+    "later": {
+      "fill": "#F0EFF5",
+      "text": "#58516B"
+    },
+    "done": {
+      "fill": "#DFF7EA",
+      "text": "#0C684F",
+      "check": "#087452"
+    },
+    "calm": {
+      "page": "#F5F6F6",
+      "tint": "#EEF2F4",
+      "action": "#3E4E65",
+      "brand": "#4C5C77",
+      "hero": "#ECF0F3",
+      "heroLine": "#D0D7DF"
+    },
+    "tutors": {
+      "nova": {
+        "brand": "#7C3AED",
+        "tint": "#F5F3FF",
+        "action": "#6331C8"
+      },
+      "sage": {
+        "brand": "#10B981",
+        "tint": "#ECFDF5",
+        "action": "#076748"
+      },
+      "spark": {
+        "brand": "#F59E0B",
+        "tint": "#FFFAEB",
+        "action": "#835010"
+      },
+      "chrono": {
+        "brand": "#6366F1",
+        "tint": "#EEF2FF",
+        "action": "#4338CA"
+      },
+      "pixel": {
+        "brand": "#06B6D4",
+        "tint": "#ECFEFF",
+        "action": "#0E6478"
+      },
+      "echo": {
+        "brand": "#EC4899",
+        "tint": "#FDF2F8",
+        "action": "#A41B61"
+      },
+      "harmony": {
+        "brand": "#8B5CF6",
+        "tint": "#F5F3FF",
+        "action": "#6936BA"
+      },
+      "atlas": {
+        "brand": "#14B8A6",
+        "tint": "#F0FDFA",
+        "action": "#0F716B"
+      },
+      "cadence": {
+        "brand": "#D946EF",
+        "tint": "#FDF4FF",
+        "action": "#93219D"
+      },
+      "vigor": {
+        "brand": "#22C55E",
+        "tint": "#F0FDF4",
+        "action": "#166534"
+      },
+      "lingua": {
+        "brand": "#0EA5E9",
+        "tint": "#F0F9FF",
+        "action": "#075985"
+      },
+      "forge": {
+        "brand": "#EF4444",
+        "tint": "#FFF1F1",
+        "action": "#9F2929"
+      },
+      "compass": {
+        "brand": "#F97316",
+        "tint": "#FFF7ED",
+        "action": "#9A4010"
+      },
+      "muse": {
+        "brand": "#A855F7",
+        "tint": "#FAF5FF",
+        "action": "#7734AD"
+      },
+      "homework": {
+        "brand": "#0D9488",
+        "tint": "#EFFAF8",
+        "action": "#08675F"
+      }
+    }
+  },
+  "font": {
+    "body": {
+      "family": "Nunito, system-ui, sans-serif",
+      "weightRange": [
+        200,
+        1000
+      ]
+    },
+    "heading": {
+      "family": "Fredoka, Nunito, sans-serif",
+      "weightRange": [
+        300,
+        700
+      ],
+      "tracking": "-0.015em"
+    },
+    "readable": {
+      "family": "Arial, sans-serif",
+      "tracking": "0.035em",
+      "lineHeight": 1.48
+    },
+    "rootSize": {
+      "regular": "100%",
+      "large": "116%",
+      "xl": "128%"
+    }
+  },
+  "type": {
+    "body": {
+      "font": "body",
+      "size": "1rem",
+      "weight": 650,
+      "lineHeight": 1.38
+    },
+    "small": {
+      "font": "body",
+      "size": ".94rem",
+      "weight": 700,
+      "lineHeight": 1.38
+    },
+    "hero": {
+      "font": "heading",
+      "size": "clamp(2.45rem,3.5cqi,3.15rem)",
+      "weight": 590,
+      "lineHeight": 1.03
+    },
+    "h1": {
+      "font": "heading",
+      "size": "2.42rem",
+      "weight": 580,
+      "lineHeight": 1.13
+    },
+    "h2": {
+      "font": "heading",
+      "size": "1.6rem",
+      "weight": 580,
+      "lineHeight": 1.13
+    },
+    "h3": {
+      "font": "heading",
+      "size": "1.23rem",
+      "weight": 580,
+      "lineHeight": 1.13
+    },
+    "identity": {
+      "font": "heading",
+      "size": "1.53rem",
+      "weight": 580,
+      "lineHeight": 1.13
+    },
+    "intro": {
+      "font": "body",
+      "size": "1.26rem",
+      "weight": 650,
+      "lineHeight": 1.38
+    },
+    "speech": {
+      "font": "body",
+      "size": "1.21rem",
+      "weight": 650,
+      "lineHeight": 1.38
+    },
+    "primary": {
+      "font": "body",
+      "size": "1.2rem",
+      "weight": 850,
+      "lineHeight": 1.2
+    },
+    "start": {
+      "font": "body",
+      "size": "1.36rem",
+      "weight": 850,
+      "lineHeight": 1.2
+    },
+    "control": {
+      "font": "body",
+      "size": "1rem",
+      "weight": 800,
+      "lineHeight": 1.2
+    },
+    "prompt": {
+      "font": "heading",
+      "size": "clamp(1.4rem,2.1cqi,1.85rem)",
+      "weight": 580,
+      "lineHeight": 1.25
+    },
+    "activity": {
+      "font": "body",
+      "size": "1.04rem",
+      "weight": 760,
+      "lineHeight": 1.34
+    },
+    "beat": {
+      "font": "body",
+      "size": ".96rem",
+      "weight": 700,
+      "lineHeight": 1.38
+    }
+  },
+  "space": {
+    "commonPx": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      32
+    ],
+    "panelPadding": "24px 26px",
+    "controlPadding": "10px 18px",
+    "primaryInline": "32px",
+    "navGap": 12,
+    "helpGap": 10,
+    "homeGap": 24,
+    "lessonGap": 22,
+    "coachPadding": 20,
+    "coachGap": 16,
+    "speechPadding": "8px 20px 22px",
+    "stagePadding": "clamp(17px,2.4cqi,32px)",
+    "stageGap": 16,
+    "pathAfter": 26,
+    "footerGap": 14,
+    "footerBlock": "13px calc(13px + env(safe-area-inset-bottom))",
+    "focusScrollMargin": 12,
+    "frameScrollPadding": "92px 0 115px"
+  },
+  "radiusPx": {
+    "logo": 6,
+    "chip": 12,
+    "thumbnail": 16,
+    "activity": 17,
+    "button": 18,
+    "planRow": 20,
+    "primary": 22,
+    "secondary": 22,
+    "speech": 24,
+    "panel": 26,
+    "hero": 26,
+    "dialog": 28,
+    "round": "50%",
+    "teenPanel": 15,
+    "teenButton": 14,
+    "teenActivity": 11
+  },
+  "borderPx": {
+    "panel": 1.5,
+    "secondary": 1.5,
+    "currentPlanRow": 2.5,
+    "activity": 2,
+    "pathRing": 2,
+    "pathConnector": 3,
+    "footer": 1
+  },
+  "elevation": {
+    "panel": "0 3px 0 rgba(49,33,84,.035), 0 6px 16px rgba(50,33,84,.025)",
+    "primary": "0 4px 0 color-mix(in srgb,var(--accent) 78%,black)",
+    "secondary": "0 2px 3px #34295306",
+    "speech": "0 4px 10px #30204A06",
+    "activity": "0 2px 2px #49366F08",
+    "dialog": "0 24px 80px #1B113D40",
+    "footer": "0 -3px 14px #3B285304",
+    "active": "none",
+    "calmPanelAndButtons": "none"
+  },
+  "motion": {
+    "button": {
+      "properties": [
+        "background-color",
+        "border-color",
+        "box-shadow"
+      ],
+      "durationMs": 160,
+      "timing": "ease"
+    },
+    "reduced": {
+      "animation": "none",
+      "transition": "none",
+      "scrollBehavior": "auto"
+    },
+    "calm": {
+      "animation": "none",
+      "transition": "none"
+    },
+    "automaticAdvance": false,
+    "learningDeadline": false
+  },
+  "interaction": {
+    "targetMinPx": [
+      64,
+      64
+    ],
+    "startMinPx": [
+      206,
+      68
+    ],
+    "phoneStartMinHeightPx": 64,
+    "roundPx": 64,
+    "lineTargetPx": [
+      64,
+      64
+    ],
+    "disabledOpacity": 0.55,
+    "focus": {
+      "outline": "4px solid #1649AD",
+      "offsetPx": 3,
+      "halo": "0 0 0 3px white"
+    },
+    "selected": "Inset accent stroke plus visible shape or words and accessible state. Selection survives a change of focus.",
+    "hover": "color-mix(in srgb,var(--accent) 50%,white)",
+    "primaryHover": "color-mix(in srgb,var(--accent) 89%,black)",
+    "dialogWidth": "min(860px,96vw)",
+    "dialogMaxHeight": "92dvh"
+  },
+  "registers": {
+    "early": {
+      "years": "5–7",
+      "heading": "heading",
+      "presentation": "Simple pictures and voice. Reduce secondary text."
+    },
+    "middle": {
+      "years": "8–11",
+      "heading": "heading",
+      "presentation": "Short labels, named tools and a saved-work excerpt."
+    },
+    "teen": {
+      "years": "12+",
+      "heading": "body",
+      "headingWeight": 850,
+      "presentation": "Plain diagrams and direct subject words. Omit decorative characters and badges."
+    }
+  },
+  "access": {
+    "presentationControls": [
+      {
+        "id": "amount",
+        "label": "Options shown at once",
+        "values": {
+          "1": "One",
+          "2": "Two",
+          "3": "Three",
+          "4": "Four",
+          "all": "All"
+        }
+      },
+      {
+        "id": "symbols",
+        "label": "Symbol support",
+        "values": {
+          "off": "Words",
+          "on": "Words + symbols"
+        }
+      },
+      {
+        "id": "home",
+        "label": "Simplified home",
+        "values": {
+          "off": "Off",
+          "on": "On"
+        }
+      },
+      {
+        "id": "output",
+        "label": "Speech output",
+        "values": {
+          "on": "Speak messages",
+          "off": "Display only"
+        }
+      },
+      {
+        "id": "confirm",
+        "label": "Confirm before submit",
+        "values": {
+          "on": "Ask first",
+          "off": "One press"
+        }
+      },
+      {
+        "id": "calm",
+        "label": "Calm mode",
+        "values": {
+          "off": "Standard",
+          "on": "Calm"
+        }
+      },
+      {
+        "id": "method",
+        "label": "Response method",
+        "values": {
+          "tap": "Pick then place",
+          "drag": "Drag",
+          "keyboard": "Keyboard",
+          "scan": "One switch",
+          "gaze": "Eye gaze"
+        }
+      },
+      {
+        "id": "speed",
+        "label": "Read-aloud speed",
+        "values": {
+          "0.75": "Slower · 0.75×",
+          "1": "Usual · 1×",
+          "1.2": "Faster · 1.2×"
+        }
+      },
+      {
+        "id": "size",
+        "label": "Text size",
+        "values": {
+          "regular": "Standard",
+          "large": "Larger",
+          "xl": "Largest"
+        }
+      },
+      {
+        "id": "font",
+        "label": "Readable font",
+        "values": {
+          "standard": "Studio",
+          "readable": "Spaced sans serif"
+        }
+      }
+    ],
+    "switch": {
+      "key": [
+        "Space",
+        "F8"
+      ],
+      "holdMs": [
+        350,
+        550,
+        900
+      ],
+      "defaultHoldMs": 550,
+      "note": "Only the deliberate activation gesture uses duration. No task has a time limit."
+    },
+    "speech": {
+      "onAtEntry": true,
+      "wordBoundary": "Use when available. Retain the caption and replay control."
+    },
+    "communication": "Keep the board language and speech output independent of the lesson."
+  },
+  "reference": "redlines.json lists derived geometry and conditional overrides.",
+  "surfaceDimensions": {
+    "arrival": {
+      "maxWidthPx": 1040,
+      "paddingBlock": "clamp(18px,3cqi,38px)",
+      "gapPx": 20,
+      "mobileGapPx": 14,
+      "title": "clamp(1.8rem,3.5cqi,2.4rem)",
+      "intro": "clamp(1.05rem,1.65cqi,1.2rem)"
+    },
+    "pin": {
+      "maxWidthPx": 485,
+      "columns": 3,
+      "keyMinPx": 64,
+      "keyGapPx": 10,
+      "maskPx": 41,
+      "maskRadiusPx": 13,
+      "maskDotPx": 15,
+      "maskInteractive": false
+    },
+    "settings": {
+      "wide": "minmax(0,.95fr) minmax(0,1.25fr)",
+      "stackAtPx": 1030,
+      "gapPx": 18
+    },
+    "tutorGallery": {
+      "tileMinPx": 220,
+      "gapPx": 14,
+      "stackAtPx": 520
+    },
+    "tutorPath": {
+      "width": "min(94%,840px)",
+      "gapPx": 16,
+      "radiusPx": 22,
+      "paddingPx": 18,
+      "mobilePaddingPx": 14
+    },
+    "board": {
+      "columns": 4,
+      "gapPx": 10,
+      "compactAtPx": 690,
+      "compactColumns": 2
+    },
+    "homework": {
+      "maxWidthPx": 760,
+      "gapPx": 15,
+      "groupGapPx": 12,
+      "tileMinWidthPx": 105,
+      "tileMinHeightPx": 112
+    },
+    "primitive": {
+      "maxWidthPx": 755,
+      "gapPx": 15,
+      "rowGapPx": 12
+    }
+  }
+}

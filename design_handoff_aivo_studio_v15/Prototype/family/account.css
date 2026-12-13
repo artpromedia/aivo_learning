@@ -1,0 +1,65 @@
+.fa-area { overflow-wrap: anywhere }
+.fa-area :is(.fa-section,.fa-read) { display: grid; gap: 16px; align-content: start; min-width: 0 }
+.fa-area :is(.fa-section,.fa-read) > :is(button,.pale) { justify-self: start }
+.fa-area .avatar { flex-shrink: 0 }
+.fa-area .fa-plan,.fa-area .fa-guide-end { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px }
+.fa-area .fa-plan { padding: 18px; border-radius: 16px; background: var(--tint) }
+.fa-area .fa-plan h3 { font-size: 1.4rem; margin: 5px 0 3px }
+.fa-area .fa-plan button { color: var(--accent) }
+.fa-area .fa-history { border-top: 1px solid var(--line); padding-top: 6px }
+.fa-area summary { color: var(--accent); min-height: 44px; padding: 11px 0; border-radius: 8px }
+.fa-area .fa-history p { color: var(--muted); margin: 6px 0 }
+.fa-area .fa-navs { display: grid; min-width: 0 }
+.fa-area .fa-nav { gap: 14px; width: 100%; justify-content: start; text-align: start; background: transparent; border: 0; border-radius: 0; padding: 15px 4px }
+.fa-area .fa-nav + .fa-nav,.fa-area .fa-setting + .fa-setting { border-top: 1px solid var(--line) }
+.fa-area .fa-nav:hover { background: var(--tint); color: var(--accent) }
+.fa-area .fa-nav svg:first-child { color: var(--accent) }
+.fa-area .fa-nav svg:last-child { margin-inline-start: auto }
+.fa-area .fa-nav:dir(rtl) svg:last-child { transform: scaleX(-1) }
+.fa-area :is(.fa-nav,.fa-setting,.fa-choice) .subtle { display: block; margin-top: 4px; font-weight: 600; line-height: 1.4 }
+.fa-area .fa-setting { display: flex; gap: 8px 16px; flex-wrap: wrap; min-height: 44px; align-items: center; justify-content: space-between; padding-block: 14px }
+.fa-area .fa-setting:first-child { padding-top: 4px }
+.fa-area .fa-setting > span { flex: 1 0 min(100%, 204px) }
+.fa-area select { width: min(100%, 221px); font-size: .95rem }
+.fa-area .fa-hint { padding-block: 6px 18px }
+.fa-area .fa-save { display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: .94rem }
+.fa-area .fa-save button { font-size: 1rem }
+.fa-area .fa-save > [role=status]:empty { display: none }
+.fa-area .fa-note { display: flex; gap: 10px; align-items: start; font-size: .94rem }
+.fa-area .fa-note svg { color: var(--accent); margin-top: 2px }
+.fa-area .fa-note p { margin: 0 }
+.fa-area .fa-options { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; min-width: 0 }
+.fa-area .fa-choice { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; min-height: 44px; cursor: pointer }
+.fa-area .fa-choice:has(:checked) { background: var(--tint); border-color: var(--accent) }
+.fa-area .fa-choice:hover { border-color: var(--accent) }
+.fa-area .fa-choice input { flex: none; margin: 2px 0 }
+.fa-area .fa-facts { margin: 0 }
+.fa-area .fa-facts > div { display: flex; gap: 4px 16px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.fa-area dt { flex: 1 1 130px; color: var(--muted) }
+.fa-area dd { flex: 2 1 180px; margin: 0; font-weight: 800 }
+.fa-area .fa-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px }
+.fa-area .fa-actions > :is(button,.asbtn) { flex: 1 1 152px; min-height: 48px; text-align: center }
+.fa-area .fa-guides { display: grid; gap: 22px; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.fa-area .fa-guide-end { grid-column: 1/-1 }
+.fa-area .fa-guides .fa-section { grid-template-rows: auto auto 1fr auto }
+.fa-area ol { padding-inline-start: 1.35em }
+.fa-area li + li { margin-block-start: 8px }
+.fa-area li::marker { color: var(--accent); font-weight: 850 }
+.fa-area [data-fa-error] { border-inline-start: 3px solid var(--accent); padding-inline-start: 12px; font-weight: 800 }
+@media(max-width: 870px) {
+  .fa-area .dash { grid-template-columns: minmax(0,1.3fr) minmax(275px,1fr); gap: 16px }
+  .fa-area .fa-setting select { width: 100% }
+}
+@media(max-width: 740px) {
+  .fa-area .fa-guides { grid-template-columns: minmax(0,1fr); gap: 16px }
+  .fa-area :is(.fa-section,.fa-read) { gap: 14px }
+  .fa-area .fa-plan { padding: 15px }
+  .fa-area .fa-nav { padding: 13px 2px }
+  .fa-area .fa-setting select { flex: 1 1 206px }
+  .fa-area .fa-actions { width: 100% }
+  .fa-area .fa-guide-end .fa-actions > * { flex: 1 1 126px }
+}
+@media(max-width: 460px) {
+  .fa-area .fa-actions > :is(button,.asbtn) { flex-basis: 100% }
+  .fa-area :is(.fa-plan,.fa-section,.fa-save) > button:not(.linklike) { width: 100% }
+}

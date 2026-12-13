@@ -1,0 +1,8 @@
+﻿Design value,Learner,Adult
+Type,"Fredoka headings. Nunito body at 16 px. Main title 2.42 rem, section title 1.6 rem.","Nunito. Page title 28/32 px, section 20/24 px, body 16 px and metadata 14 px."
+Touch targets,At least 64 × 64 px. Start is at least 206 × 68 px on larger screens.,Primary actions are 48 px tall. Compact controls are at least 44 × 44 px.
+Spacing,Home gap 24 px. Lesson gap 22 px. Panel padding 24 × 26 px.,24 px between groups and 24 px inside a card on desktop. Narrow layouts use 16 px gaps and 15–20 px padding. Stack columns on narrow screens.
+Corners,"26 px panels, 18 px buttons and 22 px primary actions. Teen controls use 14 px corners.",20 px cards use the learner plan row radius. Buttons use the 14 px teen radius.
+Depth and motion,Soft panel shadow. Buttons change color or shadow over 160 ms. Calm and reduced motion remove transitions.,"White cards keep the same soft shadow and a visible border. No motion, celebration effects or performing characters."
+Focus and selection,4 px blue outline with a 3 px white gap. The selected item keeps its label or mark.,Same 4 px #1649AD outline and 3 px offset. Keyboard focus and selection stay distinct.
+Tutor identity,"The character, caption and lesson colors identify the tutor. The teen view omits decorative figures.","Name, subject and the same accessible accent identify the tutor. Character art stays inside the learner preview."

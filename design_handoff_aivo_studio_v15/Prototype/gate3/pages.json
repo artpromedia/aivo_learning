@@ -1,0 +1,68 @@
+{
+  "Arrival": {
+    "signin": "Sign in",
+    "pin": "Practice PIN",
+    "interests": "Interests",
+    "meet": "Meet tutors",
+    "preferences": "My choices",
+    "discovery": "Discovery",
+    "entry": "Entry check"
+  },
+  "Home and choosing": {
+    "home": "Home",
+    "world": "My world",
+    "plan": "Plan",
+    "tutors": "Tutors",
+    "tutorpath": "Tutor path"
+  },
+  "Studio": {
+    "nova": "Nova",
+    "sage": "Sage",
+    "spark": "Spark",
+    "chrono": "Chrono",
+    "pixel": "Pixel",
+    "echo": "Echo",
+    "harmony": "Harmony",
+    "atlas": "Atlas",
+    "cadence": "Cadence",
+    "vigor": "Vigor",
+    "lingua": "Lingua",
+    "forge": "Forge",
+    "compass": "Compass",
+    "muse": "Muse"
+  },
+  "More math": {
+    "arraymath": "Equal rows",
+    "mapsmath": "Grid routes",
+    "datamath": "Picture graphs"
+  },
+  "Learning": {
+    "homework": "Homework",
+    "review": "Review check",
+    "classwork": "Classwork",
+    "quiz": "Teacher quiz",
+    "project": "My project",
+    "enrich": "Enrichment",
+    "voice": "Voice practice"
+  },
+  "After learning": {
+    "completion": "Completion",
+    "work": "My work",
+    "portfolio": "Portfolio",
+    "downloads": "Downloads",
+    "rewards": "Collection"
+  },
+  "Support and leaving": {
+    "calmroom": "Calm corner",
+    "adult": "Get my adult",
+    "board": "Talk board",
+    "break": "Break",
+    "stuck": "Help ladder",
+    "checkin": "Check-in",
+    "end": "End early",
+    "settings": "Settings",
+    "supports": "My supports",
+    "exit": "Exit",
+    "handback": "Hand back"
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "repository": "artpromedia/aivo_learning",
+  "commit": "968c65146efb15f83afe0ce67d05d1ebb1875392",
+  "verification": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/sign-in-design-verification.md",
+  "scope": "Original repository Chromium screenshots of sign-in components rendered in isolation with fictional inputs. Phone images are browser captures. Provider buttons reflect fixture capabilities. These images cannot establish live availability, device rendering or authenticated outcomes.",
+  "screenshots": [
+    {
+      "file": "access/before/customer-desktop.png",
+      "label": "Customer sign-in · desktop",
+      "locale": "en",
+      "viewport": [
+        1440,
+        900
+      ],
+      "imageSize": [
+        1440,
+        955
+      ],
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/design-screens/customer-desktop.png",
+      "gitBlobSha": "76c4150a147903a3979b1aaa924796cdac6b01fe",
+      "hashVerified": true
+    },
+    {
+      "file": "access/before/customer-desktop-mismatch.png",
+      "label": "Password mismatch · desktop",
+      "locale": "en",
+      "viewport": [
+        1440,
+        900
+      ],
+      "imageSize": [
+        1440,
+        900
+      ],
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/design-screens/customer-desktop-mismatch.png",
+      "gitBlobSha": "3424d1bfa6ad749c2ee8079d2999b434fef82f30",
+      "hashVerified": true
+    },
+    {
+      "file": "access/before/customer-phone.png",
+      "label": "Customer sign-in · phone web",
+      "locale": "en",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        390,
+        907
+      ],
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/design-screens/customer-phone.png",
+      "gitBlobSha": "4cfb99cdf0951ad372a20d14394d552252499bcf",
+      "hashVerified": true
+    },
+    {
+      "file": "access/before/customer-phone-mismatch.png",
+      "label": "Password mismatch · phone web",
+      "locale": "en",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        390,
+        844
+      ],
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/design-screens/customer-phone-mismatch.png",
+      "gitBlobSha": "b2f2be6ff91f80f9508e1280211da0b9ae0ebde8",
+      "hashVerified": true
+    },
+    {
+      "file": "access/before/customer-rtl.png",
+      "label": "Customer sign-in · Arabic, phone web",
+      "locale": "ar",
+      "viewport": [
+        390,
+        844
+      ],
+      "imageSize": [
+        390,
+        955
+      ],
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/design-screens/customer-rtl.png",
+      "gitBlobSha": "0d8e97e5cfa0a390227ffe5d870b9737c670172a",
+      "hashVerified": true
+    },
+    {
+      "file": "access/before/staff-en.png",
+      "label": "Staff SSO · desktop",
+      "locale": "en",
+      "viewport": [
+        1280,
+        830
+      ],
+      "imageSize": [
+        1280,
+        830
+      ],
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/design-screens/staff-en.png",
+      "gitBlobSha": "b30d4c22904cd34f931808b3a1eac550b476fa16",
+      "hashVerified": true
+    },
+    {
+      "file": "access/before/staff-ar.png",
+      "label": "Staff SSO · Arabic, phone web",
+      "locale": "ar",
+      "viewport": [
+        390,
+        830
+      ],
+      "imageSize": [
+        390,
+        830
+      ],
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/design-screens/staff-ar.png",
+      "gitBlobSha": "deab59883aa950621e09852eed4ff0bdca3f55ff",
+      "hashVerified": true
+    }
+  ],
+  "coverage": "No additional confirmed captures of invitation, verification, recovery, security, learner PIN or native mobile views in the reviewed sources. Label any approximation as a source-based reconstruction. Do not display an unrelated sign-in screenshot as evidence of one of these screens.",
+  "references": [
+    {
+      "surface": "Customer and staff",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/sign-in-design-verification.md#L1-L34",
+      "notes": "Warm canvas #FFFAF1. Customer heading #143F35 in 32px Manrope, body DM Sans, labels #3D554C, primary #6836AA, secondary #7949C4. Field 48px inside 50px wrapper. Provider actions 52px with 12px gaps. Staff headings #203E36 at 22px. Staff action and language control 48px. Native launch #FBFAFE."
+    },
+    {
+      "surface": "Warm theme",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/design-tokens/tokens.json#L852-L912",
+      "notes": "Warm theme overrides use card radius 16px, input radius 10px, pill radius 999px."
+    },
+    {
+      "surface": "Customer frame",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AuthScreenShell.tsx#L19-L33",
+      "notes": "1040px maximum overall, 440px main, 480px aside from large width."
+    },
+    {
+      "surface": "Auth card",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AuthCard.tsx#L15-L24",
+      "notes": "Use rounded-card, bg-card, white border, shadow-auth, p-7 and sm:p-9."
+    },
+    {
+      "surface": "Invitation",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessInvitation.tsx#L171-L228",
+      "notes": "Language control, centered 440px wide brand and card. Warning and retry for temporary service issues. Invitation summary or embedded AccessEntry."
+    },
+    {
+      "surface": "Recovery",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/RecoveryScreen.tsx#L42-L72",
+      "notes": "Centered heading and subtitle. Stacked 64px minimum option rows with 1.5px border, 40px icon well and two text lines. Dashed help panel."
+    },
+    {
+      "surface": "Code entry",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/OtpInput.tsx#L52-L89",
+      "notes": "One text input laid over visual slots, h-14 w-11 sm:w-12, 1.5px border, active primary ring."
+    },
+    {
+      "surface": "Verification",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/MfaScreen.tsx#L165-L199",
+      "notes": "Centered heading and subtitle with error banner."
+    },
+    {
+      "surface": "Account security",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/SecurityCenter.tsx#L174-L354",
+      "notes": "Centered max-w-2xl. Heading, supporting text, separated sections. Method rows with size-5 icons and inline bordered forms."
+    },
+    {
+      "surface": "Learner picker and PIN",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/LearnerProfileForm.tsx#L237-L440",
+      "notes": "92px profile radio tiles. Existing PIN, school badge and add-profile routes. Three-column PIN pad with max width 280px."
+    },
+    {
+      "surface": "Native PIN pad",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/components/PinPad.tsx#L83-L93",
+      "notes": "72-unit square keys, 24-unit bold numerals, 16-unit dots, variable-length Done button with minimum height 48."
+    },
+    {
+      "surface": "Native launch",
+      "source": "https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/launch/LaunchSurface.tsx#L54-L64",
+      "notes": "24-unit title, 17-unit detail and controls. Minimum action height 48 units."
+    }
+  ]
+}

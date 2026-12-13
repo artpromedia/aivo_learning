@@ -1,0 +1,14 @@
+.recoverPanel .rcChoices,.recoverPanel .rcLine{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#panel.recoverPanel .rcRow{display:grid;grid-template-columns:22px minmax(0,1fr) 18px;gap:12px;text-align:start;align-items:center;min-height:60px;padding:13px 15px;white-space:normal;border-color:var(--line);color:var(--ink);font-weight:750;border-radius:14px;line-height:1.35;width:100%}
+.recoverPanel .rcRow>svg,.recoverPanel .rcRow .flip{color:var(--accent)}.recoverPanel .rcRow small,.recoverPanel .rcLine small{display:block;color:var(--muted);font-size:.91rem;font-weight:620;margin-block-start:4px}
+.recoverPanel .rcLine,.recoverPanel .rcBadge{border-radius:14px;padding:14px;background:var(--soft)}
+.recoverPanel .rcBadge{text-align:center;font-weight:750}
+.recoverPanel .rcLine{gap:2px;justify-items:start}
+.recoverPanel .rcPhone{display:grid;gap:12px}
+.recoverPanel .rcPhone:has(select){grid-template-columns:minmax(108px,1fr) minmax(0,1.65fr);align-items:end}
+.recoverPanel [hidden]{display:none!important}
+#panel.recoverPanel button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+#panel.recoverPanel button.primary{min-height:54px}
+.recoverPanel .rcChoices>button:hover{background:var(--tint)}
+.recoverPanel .control input.password{padding-inline-end:56px}
+@media(max-width:410px){.recoverPanel .rcPhone:has(select){grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,9 @@
+#panel .scRoles{border:0;padding:0;min-width:0;margin:0}
+#panel .scRoles legend{font-size:.97rem;font-weight:790;margin-block-end:7px}
+#panel .scRoles>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px}
+#panel .scRoles label{align-items:center;gap:8px;padding:10px;min-height:48px}
+#panel .scRoles input{margin:0;width:19px;height:19px;accent-color:var(--accent)}
+#panel .scRoles label:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+#panel .scOption .flip{flex:none;margin-inline-start:auto}
+#panel .scLearner .primary{min-height:64px}
+#panel .steps[hidden],#panel [data-sch-error][hidden]{display:none}

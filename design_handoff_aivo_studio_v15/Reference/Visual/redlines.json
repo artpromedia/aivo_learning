@@ -1,0 +1,282 @@
+{
+  "name": "Learner app and Studio shell",
+  "unit": "CSS px unless marked",
+  "basis": "Derived from the approved shell plus the active Studio rules. Widths use the available inline size inside the frame, excluding scrollbar and reviewer chrome. Numbers assume the regular middle register, one line per control, zero safe-area inset and no scrollbar. Round once after layout. Vertical sections grow with content. A zero minimum means intrinsic height. Web is a fluid example. Other frames use their review maxima.",
+  "rules": {
+    "home": "Center min(1260px, 100% - 8cqi). Over 1150px use 1.85fr and minmax(355px,1fr) with a 24px gap. Up to 1150px use 1.65fr and minmax(332px,1fr) with an 18px gap. Stack through 960px.",
+    "lesson": "Cap the lesson wrapper at 1240px, grid at 1170px and beat path at 900px. Over 960px share the width after a 22px gap between minmax(225px,29fr) and minmax(0,71fr). Through 960px stack with 16px gap.",
+    "inputs": "Use actual frame width for container rules and the embedded viewport for media rules. Never multiply target sizes by preview zoom."
+  },
+  "breakpoints": [
+    {
+      "maxWidth": 1180,
+      "change": "Compact logo and adult control. Keep the accessible name."
+    },
+    {
+      "maxWidth": 1150,
+      "change": "Move to 94% wrap. Reduce Home gap to 18px."
+    },
+    {
+      "maxWidth": 1010,
+      "change": "Place the four app destinations below the identity. No app navigation during a lesson."
+    },
+    {
+      "maxWidth": 960,
+      "change": "92% wrap. Stack tutor and stage. Lay out the plan in three columns. Let stage height follow the activity."
+    },
+    {
+      "maxWidth": 720,
+      "change": "74px identity row. App navigation and support icons sit above their words. The lesson promise moves beneath the controls. Stage padding becomes 16px by 10px."
+    },
+    {
+      "maxWidth": 690,
+      "change": "Two columns on the communication board. Keep all beat labels visible. Limit tutor art to 64px."
+    },
+    {
+      "maxWidth": 660,
+      "change": "Footer switches to a compact three-action row. Keep actions reachable over wrapped lines."
+    },
+    {
+      "maxWidth": 540,
+      "change": "For large or readable text, arrange six beat labels as two rows of three."
+    },
+    {
+      "maxWidth": 500,
+      "change": "93% main wrap. Home plan stacks. World control gets a row. Two-column work shelf."
+    },
+    {
+      "maxWidth": 375,
+      "change": "Use two rows of three beats across all text settings."
+    },
+    {
+      "maxWidth": 365,
+      "change": "Tighten navigation spacing. Preserve target sizes and text."
+    },
+    {
+      "maxWidth": 355,
+      "change": "Stack work shelf into one column."
+    },
+    {
+      "maxHeight": 515,
+      "change": "Release sticky support and footer bars into ordinary flow so that the scene remains usable."
+    }
+  ],
+  "frames": [
+    {
+      "id": "web",
+      "name": "Web",
+      "width": 1440,
+      "height": 960,
+      "fluid": true,
+      "header": {
+        "identityRowMinHeight": 82,
+        "logoWidth": 126,
+        "nav": "Inline beside identity",
+        "lessonPromise": "Beside the logo",
+        "helpControlMinHeight": 64,
+        "helpRowPaddingBlock": 8,
+        "helpGap": 10
+      },
+      "home": {
+        "wrap": 1260,
+        "outerGutter": 90.0,
+        "hero": 802.32,
+        "plan": 433.68,
+        "gap": 24,
+        "layout": "columns",
+        "planLayout": "Vertical list",
+        "mainTopPadding": 22,
+        "startMinHeight": 68,
+        "heroMinHeight": 366
+      },
+      "lesson": {
+        "wrap": 1240,
+        "grid": 1170,
+        "outerGutter": 135.0,
+        "tutor": 332.92,
+        "stage": 815.08,
+        "gap": 22,
+        "layout": "columns",
+        "coachMinHeight": 335,
+        "characterMaxWidth": 150,
+        "stagePaddingInline": 32,
+        "stagePaddingBlock": 32,
+        "stageMinHeight": 340,
+        "stageContentGap": 16,
+        "pathMax": 900,
+        "markerDiameter": 40,
+        "pathAfter": 26,
+        "speechSize": "1.21rem"
+      },
+      "footer": {
+        "gap": 14,
+        "paddingBlock": 13,
+        "bottomSafeArea": "Add the device bottom inset",
+        "baseMinHeightIncludingTopBorder": 91,
+        "targetMin": 64
+      }
+    },
+    {
+      "id": "landscape",
+      "name": "Tablet landscape",
+      "width": 1100,
+      "height": 820,
+      "fluid": false,
+      "header": {
+        "identityRowMinHeight": 82,
+        "logoWidth": 108,
+        "nav": "Inline beside identity",
+        "lessonPromise": "Beside the logo",
+        "helpControlMinHeight": 64,
+        "helpRowPaddingBlock": 8,
+        "helpGap": 10
+      },
+      "home": {
+        "wrap": 1034.0,
+        "outerGutter": 33.0,
+        "hero": 632.6,
+        "plan": 383.4,
+        "gap": 18,
+        "layout": "columns",
+        "planLayout": "Vertical list",
+        "mainTopPadding": 22,
+        "startMinHeight": 68,
+        "heroMinHeight": 310
+      },
+      "lesson": {
+        "wrap": 1034.0,
+        "grid": 1034.0,
+        "outerGutter": 33.0,
+        "tutor": 293.48,
+        "stage": 718.52,
+        "gap": 22,
+        "layout": "columns",
+        "coachMinHeight": 335,
+        "characterMaxWidth": 150,
+        "stagePaddingInline": 26.4,
+        "stagePaddingBlock": 26.4,
+        "stageMinHeight": 340,
+        "stageContentGap": 16,
+        "pathMax": 900,
+        "markerDiameter": 40,
+        "pathAfter": 26,
+        "speechSize": "1.21rem"
+      },
+      "footer": {
+        "gap": 14,
+        "paddingBlock": 13,
+        "bottomSafeArea": "Add the device bottom inset",
+        "baseMinHeightIncludingTopBorder": 91,
+        "targetMin": 64
+      }
+    },
+    {
+      "id": "portrait",
+      "name": "Tablet portrait",
+      "width": 820,
+      "height": 1180,
+      "fluid": false,
+      "header": {
+        "identityRowMinHeight": 82,
+        "logoWidth": 108,
+        "nav": "Second row with icons beside labels",
+        "lessonPromise": "Beside the logo",
+        "helpControlMinHeight": 64,
+        "helpRowPaddingBlock": 8,
+        "helpGap": 10
+      },
+      "home": {
+        "wrap": 754.4,
+        "outerGutter": 32.8,
+        "hero": 754.4,
+        "plan": 754.4,
+        "gap": 20,
+        "layout": "stack",
+        "planLayout": "Three columns",
+        "mainTopPadding": 22,
+        "startMinHeight": 68,
+        "heroMinHeight": 300
+      },
+      "lesson": {
+        "wrap": 754.4,
+        "grid": 754.4,
+        "outerGutter": 32.8,
+        "tutor": 754.4,
+        "stage": 754.4,
+        "gap": 16,
+        "layout": "stack",
+        "coachMinHeight": 0,
+        "characterMaxWidth": 96,
+        "stagePaddingInline": 19.68,
+        "stagePaddingBlock": 19.68,
+        "stageMinHeight": 0,
+        "stageContentGap": 13,
+        "pathMax": 754.4,
+        "markerDiameter": 40,
+        "pathAfter": 18,
+        "speechSize": "1.12rem"
+      },
+      "footer": {
+        "gap": 9,
+        "paddingBlock": 13,
+        "bottomSafeArea": "Add the device bottom inset",
+        "baseMinHeightIncludingTopBorder": 91,
+        "targetMin": 64
+      }
+    },
+    {
+      "id": "phone",
+      "name": "Phone",
+      "width": 394,
+      "height": 852,
+      "fluid": false,
+      "header": {
+        "identityRowMinHeight": 74,
+        "logoWidth": 88,
+        "nav": "Second row with icons above labels",
+        "lessonPromise": "Below controls",
+        "helpControlMinHeight": 64,
+        "helpRowPaddingBlock": 8,
+        "helpGap": 6
+      },
+      "home": {
+        "wrap": 366.42,
+        "outerGutter": 13.79,
+        "hero": 366.42,
+        "plan": 366.42,
+        "gap": 14,
+        "layout": "stack",
+        "planLayout": "Vertical list",
+        "mainTopPadding": 13,
+        "startMinHeight": 64,
+        "heroMinHeight": 385
+      },
+      "lesson": {
+        "wrap": 366.42,
+        "grid": 366.42,
+        "outerGutter": 13.79,
+        "tutor": 366.42,
+        "stage": 366.42,
+        "gap": 16,
+        "layout": "stack",
+        "coachMinHeight": 0,
+        "characterMaxWidth": 64,
+        "stagePaddingInline": 10,
+        "stagePaddingBlock": 16,
+        "stageMinHeight": 0,
+        "stageContentGap": 12,
+        "pathMax": 366.42,
+        "markerDiameter": 34,
+        "pathAfter": 16,
+        "speechSize": "1.03rem"
+      },
+      "footer": {
+        "gap": 5,
+        "paddingBlock": 9,
+        "bottomSafeArea": "9px block padding overrides the base inset in this prototype. Verify the bottom safe area on native devices.",
+        "baseMinHeightIncludingTopBorder": 83,
+        "targetMin": 64
+      }
+    }
+  ]
+}

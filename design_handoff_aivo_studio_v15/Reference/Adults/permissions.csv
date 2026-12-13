@@ -1,0 +1,109 @@
+﻿Category,Information,Parent,Caregiver,Teacher,Therapist,Boundary
+Identity and access,Learner name and picture,Sees,Sees,Sees,Sees,"Only the minimum identity needed to choose among active, authorized learners. Use initials when no picture is available."
+Identity and access,Preferred name and communication language,Sees,Sees a summary,Sees a summary,Sees a summary,Share how to address the learner. Exclude unrelated profile details.
+Identity and access,"School, class and enrollment",Sees,Never,Sees a summary,Sees only if granted,Teachers see only the class they teach. A provider needs the relevant assignment.
+Identity and access,Birth date and home address,Sees,Never,Never,Never,"Keep exact identifiers out of rosters, exports by default and switchers."
+Identity and access,Age register and language for lessons,Sees,Never,Sees a summary,Sees only if granted,Age drives presentation. Subject placement and access method cannot change it.
+Identity and access,Active learner preview,Sees,Sees only if granted,Sees only if granted,Sees only if granted,"Fetch the same learner-safe screen in read-only mode. No grade, decision notes or protected content."
+Identity and access,"Learner PIN, passwords and sign-in tokens",Never,Never,Never,Never,Never display stored credentials. An authorized reset has its own review.
+Identity and access,"My role, scope and access end date",Sees,Sees,Sees,Sees,Show only the current relationship. A pending invitation grants no learner access.
+Identity and access,Learner data after access ends,Never,Never,Never,Never,"No name, card, counts, cached preview or deep link. Recheck scope before any further read."
+Learning and evidence,This week’s activity and support needs,Sees,Sees a summary,Sees a summary,Sees a summary,Describe observed events only. Silence does not establish how a learner feels.
+Learning and evidence,Discovery progress and readiness,Sees,Sees only if granted,Sees only if granted,Sees only if granted,Report the actual stage. Do not infer a result while processing or awaiting approval.
+Learning and evidence,Family intake and reported needs,Sees,Sees only if granted,Never,Sees only if granted,Requires both assessment access and clinical clearance. Keep parent reports separate from measurements.
+Learning and evidence,Measured baseline by subject,Sees,Never,Sees a summary,Sees only if granted,Show staff only instructional findings needed for their assigned work.
+Learning and evidence,Learning profile draft and source disagreements,Sees,Never,Never,Sees only if granted,Limit clinical details to an authorized reviewer. Show who must decide.
+Learning and evidence,Approved learning profile,Sees,Sees a summary,Sees a summary,Sees a summary,"Only the current, released instructions for each person. Exclude private source records."
+Learning and evidence,Working level and grade-level goal,Sees,Sees only if granted,Sees,Sees only if granted,Show both per subject only to authorized adults. Do not expose either in learner previews.
+Learning and evidence,What the learner did alone,Sees,Sees only if granted,Sees,Sees only if granted,Use measured attempts for the assigned skill. Missing evidence means “Not measured yet.”
+Learning and evidence,What the learner did with a prompt,Sees,Sees only if granted,Sees,Sees only if granted,Show prompted work separately. Never count it as independent.
+Learning and evidence,What the learner was shown how to do,Sees,Sees only if granted,Sees,Sees only if granted,"A model is evidence of support, not independent performance."
+Learning and evidence,Skills remembered later,Sees,Sees only if granted,Sees,Sees only if granted,Require a later observation of the same skill. Keep observation dates visible.
+Learning and evidence,Skills recovered after a break,Sees,Sees only if granted,Sees,Sees only if granted,Distinguish recall from a skill that returned after practice. Show gaps in evidence.
+Learning and evidence,Proposed changes and supporting evidence,Sees,Sees only if granted,Sees only if granted,Sees only if granted,"Show only evidence the reviewer may read. Label the proposal, decision maker and next step."
+Learning and evidence,Decision status and effective changes,Sees,Sees a summary,Sees a summary,Sees a summary,Show permitted people the outcome relevant to their work. A proposal never changes settings by itself.
+Learning and evidence,Lesson corrections and next steps,Sees,Sees only if granted,Sees a summary,Sees only if granted,Identify the affected lesson and correction. Keep internal reviews private.
+Work and teaching,Today’s plan and next lesson,Sees,Sees only if granted,Sees,Sees only if granted,Show only activities within the relationship. Class plans exclude other learners’ details.
+Work and teaching,Learner work and saved drafts,Sees,Sees only if granted,Sees,Sees only if granted,"Restrict work to the permitted subject, session or assignment. Exclude hidden metadata."
+Work and teaching,Studio replay and support ladder,Sees,Sees only if granted,Sees,Sees only if granted,Replay the learner’s actions and assistance at each step. Exclude answer keys and private notes.
+Work and teaching,Assisted or co-learning session,Sees,Sees only if granted,Sees only if granted,Sees only if granted,Participating in a session does not grant access to the full work history.
+Work and teaching,Care tasks and completion,Sees,Sees only if granted,Never,Sees only if granted,A caregiver sees only assigned tasks. Providers need a role in that task.
+Work and teaching,Homework and helper steps,Sees,Sees only if granted,Sees only if granted,Sees only if granted,Show the learner’s work and hints. Exclude the solution key and unrelated uploads.
+Work and teaching,Original homework photo or recording,Sees,Sees only if granted,Never,Sees only if granted,Use a specific media grant. A shared result does not include the raw upload.
+Work and teaching,"Class assignments, quizzes and due dates",Sees,Sees only if granted,Sees,Sees only if granted,Teachers see work in their classes. Sharing a task does not share the class roster.
+Work and teaching,Returned submissions and gradebook,Sees,Sees only if granted,Sees,Sees only if granted,A family sees its learner only. Unreleased grades stay out of family summaries.
+Work and teaching,Unreleased marking and review queue,Never,Never,Sees,Never,Restricted to the assigned teacher and authorized class. Exclude draft marks from learner views.
+Work and teaching,Identifiable class roster and live group status,Never,Never,Sees,Never,Only the supervising teacher sees classmates and who needs help across the class.
+Work and teaching,"Syllabus, weekly plan and coverage",Sees a summary,Never,Sees,Never,A parent sees published objectives for this learner. Private planning remains with the teacher.
+Work and teaching,Draft teaching suggestions,Never,Never,Sees,Never,Only the assigned planner sees the draft. A teacher must decide before use.
+Work and teaching,"Projects, portfolio and recognition",Sees,Sees only if granted,Sees only if granted,Sees only if granted,Show permitted artifacts and evidence of effort. No peer comparison.
+Work and teaching,Calendar and appointments,Sees,Sees only if granted,Sees only if granted,Sees only if granted,Show only shared dates. Do not reveal private appointment titles or attendee details.
+Work and teaching,Family holiday plan and home breaks,Sees,Sees only if granted,Never,Never,Share only with a caregiver who has schedule access. Return-to-learning evidence is separate.
+Supports and communication,Number of choices and symbol support,Sees,Sees only if granted,Sees a summary,Sees only if granted,View the applied settings for this session. Fewer choices cannot lower the skill.
+Supports and communication,Simplified home and calm mode,Sees,Sees only if granted,Sees a summary,Sees only if granted,Show the current learner view only. A classroom summary omits home preferences.
+Supports and communication,"Speech output, reading speed and captions",Sees,Sees only if granted,Sees a summary,Sees only if granted,Preserve explicit preferences. No recording access is implied.
+Supports and communication,Response method and confirmation,Sees,Sees only if granted,Sees a summary,Sees only if granted,"Show drag, tap, keyboard, switch or gaze as used. Keep the same learning goal."
+Supports and communication,Text size and readable font,Sees,Sees only if granted,Sees a summary,Sees only if granted,Preview the current display without changing the saved setting.
+Supports and communication,Interest world,Sees,Sees only if granted,Sees a summary,Sees only if granted,Show the current theme only. Do not infer a diagnosis or skill from it.
+Supports and communication,Talk board messages and order,Sees,Sees only if granted,Sees only if granted,Sees only if granted,Share the enabled board for use. Editing and publishing require separate authority.
+Supports and communication,Talk board language,Sees,Sees only if granted,Sees only if granted,Sees only if granted,The learner’s communication language may differ from the lesson language.
+Supports and communication,Private talk board history,Never,Never,Never,Never,No general transcript of what the learner selected. A sent help request has its own route.
+Supports and communication,Topics to avoid and private reasons,Sees,Never,Never,Never,Apply exclusions quietly. Do not show the list to other adults or in learner previews.
+Supports and communication,Family screen-time and Focus settings,Sees,Never,Never,Never,Only the authorized family account sees home rules. School session controls are separate.
+Supports and communication,How to help during a task,Sees,Sees only if granted,Sees a summary,Sees only if granted,"Show the applicable instructions. Omit diagnoses, clinical history and who requested a support."
+Supports and communication,Response to an active support,Sees,Sees only if granted,Sees,Sees only if granted,Compare like activities. Clearly separate measured effects from an adult’s account.
+Plans and consent,Individualized education program (IEP) and versions,Sees,Never,Sees only if granted,Sees only if granted,Show the family its permitted plan in its language. Professionals see only explicitly shared sections.
+Plans and consent,IEP goals and progress,Sees,Sees only if granted,Sees a summary,Sees only if granted,Show the goals relevant to the adult’s work. A goal does not unlock the full plan.
+Plans and consent,Classroom accommodations and 504 supports,Sees,Sees only if granted,Sees,Sees only if granted,A teacher sees what to provide for the assigned learner. Keep the clinical reason private.
+Plans and consent,Record of supports provided in class,Sees,Never,Sees,Sees only if granted,Show authorized recipients the action and date. Do not infer delivery from a plan.
+Plans and consent,Outside provider plan and accommodations,Sees,Sees only if granted,Sees only if granted,Sees only if granted,A family may record an external plan. Share only the approved support details.
+Plans and consent,Input requests and submitted contributions,Sees,Never,Sees only if granted,Sees only if granted,Route to the named contributor. Never expose another person’s private draft.
+Plans and consent,Meeting dates and shared preparation,Sees,Sees only if granted,Sees only if granted,Sees only if granted,An invitation to a meeting does not grant document access.
+Plans and consent,Draft changes and evidence for review,Sees,Never,Sees only if granted,Sees only if granted,"Show relevant reviewers only. No automatic activation, eligibility or placement decisions."
+Plans and consent,Family notices and translated legal documents,Sees,Never,Never,Never,Offer the family’s language and the source version. Require a review before a legal action.
+Plans and consent,"Family consent, refusal and signature records",Sees,Never,Never,Never,Only an authorized decision maker sees the family record. Preserve equal choices and version history.
+Plans and consent,Plan effective date and implementation status,Sees,Never,Sees a summary,Sees only if granted,Show staff only what is approved and in effect. Omit signatures and reasons for refusal.
+Plans and consent,Transition plan and learner’s own views,Sees,Never,Sees only if granted,Sees only if granted,Share approved goals and contributions only with the assigned transition team.
+Plans and consent,Family requests and private meeting notes,Sees,Never,Never,Never,Separate personal preparation from formally shared input.
+Therapy and observations,Adult reports linked to a goal,Sees,Sees only if granted,Sees a summary,Sees only if granted,"Always label the reporter, source and date. Do not merge an adult report into a measured result."
+Therapy and observations,Request for a caregiver observation,Sees,Sees only if granted,Never,Never,Only the recipient sees the request and their own draft. School input uses a different route.
+Therapy and observations,Reported or documented diagnosis,Sees,Sees only if granted,Never,Sees only if granted,A caregiver needs explicit parent authorization and clinical scope. A therapist needs clinical scope. No list or preview may reveal it.
+Therapy and observations,Sensory needs and clinical support profile,Sees,Sees only if granted,Never,Sees only if granted,Use the protected detail view. A teacher sees only how to implement approved supports.
+Therapy and observations,Therapy provider and assigned discipline,Sees,Never,Never,Sees only if granted,Restrict to current authorized relationships. A class or family link does not imply caseload access.
+Therapy and observations,"Therapy goals, measures and linked plan goals",Sees,Sees only if granted,Sees a summary,Sees only if granted,Share only authorized goals. A link cannot reveal an otherwise restricted plan.
+Therapy and observations,Therapy session plan and progress notes,Sees a summary,Never,Never,Sees only if granted,Families receive a released summary. Clinical notes require the assigned provider’s permission.
+Therapy and observations,"Trials, task steps and prompting detail",Sees a summary,Never,Never,Sees only if granted,"A family summary keeps independent, prompted and modeled work separate. Clinicians see permitted trial records."
+Therapy and observations,Speech targets and non-speaking alternatives,Sees,Sees only if granted,Sees only if granted,Sees only if granted,Share practice instructions only when assigned. Recordings require separate permission.
+Therapy and observations,"Movement, access and sensory strategies",Sees,Sees only if granted,Sees a summary,Sees only if granted,Share approved instructions for the setting. Keep assessment notes private.
+Therapy and observations,Approved behavior support strategies,Sees,Sees only if granted,Sees a summary,Sees only if granted,Limit instructions to each person’s task. Aivo never recommends restraint or seclusion.
+Therapy and observations,Behavior observations and incident records,Sees only if granted,Never,Never,Sees only if granted,"Restrict the before, during and after account. A protected safety case always leaves this view."
+Therapy and observations,Professional session reports,Sees a summary,Never,Never,Sees only if granted,A family may see a released report summary. Only authorized practitioners see working notes.
+Therapy and observations,Private provider drafts and discipline tools,Never,Never,Never,Sees only if granted,Only the assigned professional with the required grant. End access when the assignment ends.
+Help and safety,Learner asks for an adult,Sees only if granted,Never,Sees only if granted,Never,Only a routed parent or supervising teacher sees this request in these roles. Never broadcast to the team.
+Help and safety,Learner stops responding,Sees only if granted,Never,Sees only if granted,Never,Describe the observed pause. Only designated recipients are notified. Do not infer a medical cause.
+Help and safety,Learner says they feel sick,Sees only if granted,Never,Sees only if granted,Never,Show the request only to routed recipients. A school nurse can be a separate recipient.
+Help and safety,Who was told and when,Sees only if granted,Never,Sees only if granted,Never,Show confirmed recipients and delivery times within scope. A queued message is not a receipt.
+Help and safety,"Response, handoff and closure",Sees only if granted,Never,Sees only if granted,Never,Only an authorized responder sees the case state. Receipt alone does not mean someone helped.
+Help and safety,Protected safety disclosure and raw evidence,Never,Never,Never,Never,These four ordinary roles grant no access. Only a separately authorized safeguarding role may use the protected route.
+Help and safety,Family request for protected records,Sees only if granted,Never,Never,Never,A verified parent may request review by the records custodian. A request never reveals an excerpt.
+Help and safety,Diagnosis or safety detail in an ordinary alert,Never,Never,Never,Never,"Exclude from every list, notification, preview, email subject and shared digest."
+Team and messages,People helping this learner,Sees,Sees a summary,Sees a summary,Sees a summary,Show only relevant names and roles. Omit other relationships and private contact details.
+Team and messages,"Family invitations, grants and access history",Sees,Never,Never,Never,A verified parent manages family access. Never disclose other grants to an invitee.
+Team and messages,School support assignments,Never,Never,Sees,Never,Only assigned teachers with school authority see this roster. It cannot change family permissions.
+Team and messages,My invitation and its scope,Sees,Sees,Sees,Sees,"Before acceptance, show the role and invitation terms only. No learner name or identifier."
+Team and messages,Threads I can read and their audience,Sees,Sees,Sees,Sees,Only current participants with the appropriate communication permission. Display who can read each thread.
+Team and messages,Threads where I am not a participant,Never,Never,Never,Never,"Omit titles, excerpts, unread counts, search results and attachments."
+Team and messages,Shared files and attachments,Sees,Sees only if granted,Sees only if granted,Sees only if granted,Recheck both thread membership and file permission on every open or download.
+Team and messages,My own delivery preferences,Sees,Sees,Sees,Sees,A person manages their own channels only. A preference never creates access.
+Team and messages,Relevant resources and support requests,Sees,Sees only if granted,Sees only if granted,Sees only if granted,Show only shared materials and requests the current adult may read.
+Reports and sharing,Weekly learning digest,Sees,Sees only if granted,Sees only if granted,Sees only if granted,Use role-specific evidence and plain language. Omit diagnoses and protected safety records.
+Reports and sharing,Subject and goal progress reports,Sees,Sees only if granted,Sees,Sees only if granted,"Include the plain summary, accessible data table, reporting dates and evidence source."
+Reports and sharing,Printable report and download,Sees,Sees only if granted,Sees only if granted,Sees only if granted,"Check export authority separately. Review the learner, scope and destination before confirmation."
+Reports and sharing,Recipient list for a shared report,Sees,Never,Sees only if granted,Sees only if granted,Only an authorized sender sees permitted recipients. Confirm sharing and recheck access at retrieval.
+Reports and sharing,Class-level reports with multiple learners,Never,Never,Sees,Never,Limit to the teacher’s current assigned class. A family receives its own learner’s report.
+Reports and sharing,Caseload reports with multiple clients,Never,Never,Never,Sees only if granted,Restrict to the provider’s active assignments. Never show one client to another family.
+Account and privacy,"Family plan, billing and payment history",Sees,Never,Never,Never,Only the authorized payer sees family subscription details. Never expose payment credentials.
+Account and privacy,AI service consent and withdrawal history,Sees,Never,Never,Never,Only the authorized family decision maker sees these records. A prior consent is not proof of current permission.
+Account and privacy,Family privacy inventory and export request,Sees,Never,Never,Never,Show only data the requester can lawfully access. Require review and confirmation.
+Account and privacy,Deletion request and retained records,Sees,Never,Never,Never,Explain the scope and any retained records. A request is not a completed deletion.
+Account and privacy,Data outside this relationship or organization,Never,Never,Never,Never,"Reject cross-learner, cross-team and cross-organization requests. Never rely on a hidden control."

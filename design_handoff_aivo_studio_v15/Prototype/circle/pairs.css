@@ -1,0 +1,23 @@
+body{background:var(--page)}
+main{width:min(100%,1700px);margin:auto;padding:20px 24px 30px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+h1{font-size:clamp(1.5rem,2.6vw,2rem)}
+h2{font-size:1.1rem}
+.filters,[role=group],.panelTitle{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.filters,.panelTitle{justify-content:space-between}
+.filters{gap:12px 20px}
+[role=group] button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+[role=group] button[aria-pressed=true]::after{content:'✓';font-weight:900}
+#story{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);padding:14px 18px;border-radius:16px}
+#story svg{flex-shrink:0;color:var(--accent)}
+#story strong{display:block;margin-bottom:2px}
+#story p,#note{font-size:.95rem;color:var(--muted)}
+.pairGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+section{min-width:0}
+.panelTitle{margin-block-end:8px}
+.panelTitle button{min-height:44px;padding:8px 12px;font-size:.9rem}
+.pairFrame{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 3px 0 rgba(49,33,84,.035),0 6px 16px rgba(50,33,84,.025)}
+iframe{display:block;background:white;border:0;width:100%;height:clamp(680px,80vh,940px)}
+.pairGrid[data-large]{grid-template-columns:minmax(0,1fr)}
+.pairGrid[data-large=adult] section:last-child,.pairGrid[data-large=child] section:first-child{display:none}
+@media(max-width:850px){main{padding:14px;gap:14px}.pairGrid{grid-template-columns:minmax(0,1fr)}iframe{height:clamp(620px,85vh,840px)}.panelTitle{margin-block-end:6px}}
+@media(max-width:540px){main{padding:12px 10px}#roles,#people{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%}#roles button,#people button{padding:8px;gap:6px;font-size:.94rem}#story{align-items:flex-start;padding:12px;gap:8px}.panelTitle h2{font-size:1rem}.panelTitle button{font-size:.87rem}.pairFrame{border-radius:14px}iframe{height:700px}}

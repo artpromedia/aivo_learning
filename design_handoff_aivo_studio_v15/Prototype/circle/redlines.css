@@ -1,0 +1,65 @@
+body{background:var(--page)}
+main{display:grid;gap:20px;max-width:1480px;padding:28px clamp(12px,2.5vw,36px) 40px;margin-inline:auto}
+header,.controls,.group,.deviceTop,.deviceTitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.deviceTop,.controls{justify-content:space-between}
+.eyebrow{color:var(--accent);font-size:.93rem;font-weight:850;margin-block-end:6px}
+.intro{max-width:82ch;margin-block-start:-7px;color:var(--muted)}
+.controls{align-items:end;gap:14px 22px}
+.controls h2,.controls label{font-size:.94rem;color:var(--muted);font-weight:820}
+.controls label,.controls>div,.rules{display:grid;gap:9px}
+.group{gap:6px}
+button[aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.controls select{color:var(--ink)}
+.compare{display:grid;grid-template-columns:minmax(285px, .88fr) minmax(300px,1fr) minmax(330px,1.38fr);gap:16px;align-items:stretch}
+.compare.single{grid-template-columns:minmax(0,1fr)}
+.device{display:flex;flex-direction:column;gap:14px;min-width:0;padding:17px}
+.deviceTitle{align-items:center;gap:8px}
+.deviceTitle svg{color:var(--accent)}
+.deviceTitle h2{font-size:1.12rem}
+.dim{color:var(--muted);font-size:.9rem;font-weight:750;font-variant-numeric:tabular-nums}
+.device[hidden]{display:none}
+.stage{position:relative;background:#f0eef7;border:1px solid var(--line);border-radius:14px;padding:14px 8px;display:grid;place-items:center;overflow:hidden}
+.framebox{position:relative;flex:none;outline:1px solid #cec7dd;background:white;box-shadow:0 2px 7px #29115514}
+.framebox iframe{display:block;position:absolute;inset:0 auto auto 0;transform-origin:top left;border:0;max-width:none;pointer-events:none}
+.framebox .guide{position:absolute;pointer-events:none;outline:2px dashed var(--accent);background:rgba(99,49,200,.055)}
+.guide span{position:absolute;top:0;left:0;transform:translate(-25%,-25%);width:22px;height:22px;background:var(--accent);color:white;border-radius:50%;font-size:.82rem;display:grid;place-items:center;font-weight:850;box-shadow:0 0 0 2px white}
+.framebox .guide[hidden]{display:none}
+.metrics{display:grid;align-content:start;gap:6px}
+.metrics button{display:grid;grid-template-columns:23px minmax(0,1fr) auto;gap:9px;width:100%;font-size:.93rem;padding:7px 9px;text-align:start;border-radius:11px;line-height:1.26}
+.metrics b{background:#ece7fa;color:#5224a9;width:23px;height:23px;border-radius:50%;display:grid;place-items:center}
+.metrics button[aria-pressed=true] b{background:var(--accent);color:white}
+.metrics strong{font-variant-numeric:tabular-nums;font-size:.91rem;text-align:end}
+.device>p{font-size:.9rem;color:var(--muted)}
+.device>a{margin-block-start:auto;align-self:start}
+.single .device{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,310px);grid-template-rows:auto auto 1fr auto;align-items:start;column-gap:22px}
+.single .device[hidden]{display:none}
+.single .deviceTop{grid-column:1/-1}
+.single .stage{grid-column:1;grid-row:2/5}
+.single .device>a{margin-block-start:0;justify-self:start}
+.rules{gap:14px}
+.rule{display:grid;gap:16px;grid-template-columns:minmax(120px,180px) minmax(0,1fr);border-block-start:1px solid var(--line);padding-block:13px}
+.rule:last-child{padding-block-end:0}
+.rule strong{color:var(--accent)}
+.tokens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.tokens p{margin-block-start:8px;color:var(--muted)}
+.subtle{min-height:1.5em}
+@media(max-width:1040px){
+ .compare{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compare:not(.single) .device:last-child{grid-column:1/-1}
+ .tokens{grid-template-columns:1fr}
+}
+@media(max-width:730px){
+ main{padding-block-start:18px;gap:16px}
+ .compare{grid-template-columns:minmax(0,1fr)}
+ .single .device{display:flex}.single .device[hidden]{display:none}
+ .controls{display:grid;gap:14px}.controls select{width:100%}
+ .device{padding:13px}
+ .rule{grid-template-columns:1fr;gap:4px}
+ .group button{padding-inline:11px}
+ .deviceTitle{gap:5px}
+ .controls .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .controls button{font-size:.91rem}
+ .controls button svg{display:none}
+ h1{font-size:1.65rem}
+}
+@media(max-width:355px){.metrics button{font-size:.86rem;gap:5px}.metrics strong{font-size:.83rem}.controls button{padding-inline:6px}}

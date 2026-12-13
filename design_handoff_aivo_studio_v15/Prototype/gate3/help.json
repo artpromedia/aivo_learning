@@ -1,0 +1,826 @@
+{
+  "nova": {
+    "s2": [
+      "Look at the whole before you cut.",
+      "Compare the spaces on each side of your cut.",
+      "On another strip, I count the spaces from each end.",
+      "On a strip with six spaces, I fold the ends together. Three spaces on each side make two equal parts."
+    ],
+    "s4": [
+      "Look at the six spaces.",
+      "Count spaces between cuts, including both ends of the strip.",
+      "On a different bar, I count from the left edge to my first cut.",
+      "I use a bar with eight spaces. One cut after four spaces gives me two equal lengths."
+    ],
+    "s5": [
+      "Look at the ends of the whole.",
+      "Compare the length of each part with the first one.",
+      "I mark a short length on another strip. I repeat that length.",
+      "I divide a six-space strip into thirds. I cut after two spaces and again after two more. All three lengths match."
+    ],
+    "s6": [
+      "Count the people and the pieces.",
+      "Compare each share with the next one.",
+      "I give one counter to each person in a different group.",
+      "I share six counters between two people. I give each person one at a time until each has three."
+    ],
+    "s7": [
+      "Look at the line from zero to one.",
+      "Count the spaces between the marks.",
+      "On another line I trace one of two equal spaces.",
+      "My other line has two equal spaces from zero to one. I mark the end of the first space to show one half."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "sage": {
+    "s2": [
+      "Read or listen to the whole passage.",
+      "Notice what both people are doing.",
+      "In another passage, I read about a new ramp and a wider door.",
+      "I mark “The library made the entrance easier to use.” A new ramp and a wider door both support that idea."
+    ],
+    "s4": [
+      "Read the first sentence again.",
+      "Look for what the leaves do.",
+      "In another passage I look for a detail about how a coat keeps me dry.",
+      "I mark “The outer layer stops rain from reaching my shirt.” It explains how the coat keeps me dry."
+    ],
+    "s5": [
+      "Read each sentence at your own pace.",
+      "Look for the sentences that give one example.",
+      "In another text, “Boats carry people” is a broad idea.",
+      "I put “Boats carry people” with main ideas. I put “A ferry takes Pat to work” with details."
+    ],
+    "s6": [
+      "Look at the sentences first.",
+      "Find the action that includes the other two.",
+      "In my example, two details describe travel on a river.",
+      "I put “People cross the river” under Main idea. I place “Some take a ferry” and “Others walk across a bridge” under Details."
+    ],
+    "s7": [
+      "Read or listen to the entire passage.",
+      "Look for a sentence that connects both changes.",
+      "I read about benches and drinking fountains in another park.",
+      "I mark “The park added places for visitors to rest.” Both the benches and drinking fountains support that idea."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "harmony": {
+    "s2": [
+      "You can pause or pass.",
+      "Look at the places on the body map.",
+      "On a different map, I notice my shoulders feel tight.",
+      "I put a worried feeling near my shoulders on my map. Someone else might put it in a different place."
+    ],
+    "s4": [
+      "Take time to look at the scene.",
+      "Find a place Sam could use.",
+      "On my page, I choose a place by the window.",
+      "I move my pause card to the window seat. There I can ask for time to rest."
+    ],
+    "s5": [
+      "You can wait or pass.",
+      "Look at what Sam could use.",
+      "In my scene, I choose to sit near someone I know.",
+      "I move a rest card to a bench near a friend. That is one way I can ask for quiet time."
+    ],
+    "s6": [
+      "You can look at all three cards.",
+      "Notice where the card starts.",
+      "In another example, I take a book off the shelf.",
+      "I take a book off the shelf. I read it. Then I put it back on the shelf."
+    ],
+    "s7": [
+      "Take time to read or hear each step.",
+      "Think about what Sam can reach at the start.",
+      "In another example, I find a folded mat.",
+      "I unfold a mat. I lay it flat. Then I sit on it. Each action makes the next one possible."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "spark": {
+    "s2": [
+      "Take time to look at the water.",
+      "Look at the top of the water and the bottom of the tank.",
+      "For another test I picture a leaf falling onto water.",
+      "I expect a dry leaf to stay on top. I place my leaf at the surface. Then I observe what happens."
+    ],
+    "s4": [
+      "Look at one record.",
+      "Find the position after the test.",
+      "I see a different card. A metal nut went to the bottom.",
+      "A metal nut reached the bottom. I move that record to Sank. A cork stayed at the surface. Its record goes to Floated."
+    ],
+    "s5": [
+      "Check how many tests each object had.",
+      "Find half of the number of tests. Compare each count to that number.",
+      "I have six tests in another experiment. Half of six is three.",
+      "In six tests a cup floated four times. Four is more than three. I move the cup to More than half. A sample with three floats goes to Half or fewer."
+    ],
+    "s6": [
+      "Imagine a new object beside the tank.",
+      "What can you observe only after the object settles?",
+      "When I measure a toy car, I start by letting it roll.",
+      "I let a car roll. I wait until it stops. Then I record its final position."
+    ],
+    "s7": [
+      "Check what each number counts.",
+      "Look for the smallest count, including zero.",
+      "In another test, a paper boat floated once. A wooden block floated three times.",
+      "I compare one float with three floats. One is the smaller count. I mark the paper boat in that test."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "pixel": {
+    "s2": [
+      "Look at the start and finish.",
+      "Find the open cells beside the start.",
+      "On a different grid, I try a single move. I trace where it ends.",
+      "On my grid I need to move one cell left and one up. The space above me is blocked. I go left first. Then I go up."
+    ],
+    "s4": [
+      "Look at the start and finish.",
+      "Find the open cells beside the start.",
+      "On a different grid, I try a single move. I trace where it ends.",
+      "On my grid I need to move one cell left and one up. The space above me is blocked. I go left first. Then I go up."
+    ],
+    "s5": [
+      "Look at the start and finish.",
+      "Find the open cells beside the start.",
+      "On a different grid, I try a single move. I trace where it ends.",
+      "On my grid I need to move one cell left and one up. The space above me is blocked. I go left first. Then I go up."
+    ],
+    "s6": [
+      "Look at where the cursor starts.",
+      "Trace the commands until a move leaves the clear path.",
+      "On another grid I check a move that points at a wall.",
+      "On my grid, the exit is one cell below me. A right move hits a wall. I swap it for down. The cursor reaches the exit."
+    ],
+    "s7": [
+      "Look at where the cursor starts.",
+      "Trace the commands until a move leaves the clear path.",
+      "On another grid I check a move that points at a wall.",
+      "On my grid, the exit is one cell below me. A right move hits a wall. I swap it for down. The cursor reaches the exit."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "atlas": {
+    "s2": [
+      "Find the starting landmark.",
+      "North is up. East is right. South is down. West is left.",
+      "On another map, I put my finger on a store. I want a place to the west.",
+      "My cafe is one cell west of the store. I start at the store. I move one cell left. I put the pin there."
+    ],
+    "s4": [
+      "Find the starting landmark.",
+      "North is up. East is right. South is down. West is left.",
+      "On another map, I put my finger on a store. I want a place to the west.",
+      "My cafe is one cell west of the store. I start at the store. I move one cell left. I put the pin there."
+    ],
+    "s5": [
+      "Find the start and end first.",
+      "Look for open edges beside your current place.",
+      "On my map a pond blocks a direct route. I look for a clear place beside it.",
+      "A pond is between me and the gate to the east. I go north, east twice and south. I reach the gate in four moves."
+    ],
+    "s6": [
+      "Find the start and end first.",
+      "Look for open edges beside your current place.",
+      "On my map a pond blocks a direct route. I look for a clear place beside it.",
+      "A pond is between me and the gate to the east. I go north, east twice and south. I reach the gate in four moves."
+    ],
+    "s7": [
+      "Find the start and end first.",
+      "Look for open edges beside your current place.",
+      "On my map a pond blocks a direct route. I look for a clear place beside it.",
+      "A pond is between me and the gate to the east. I go north, east twice and south. I reach the gate in four moves."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "forge": {
+    "s2": [
+      "Imagine the parts on a table.",
+      "Think about when a result is available.",
+      "For a toy car, I first fit the wheels.",
+      "I fit the wheels. I roll the car. Then I record how far it went."
+    ],
+    "s4": [
+      "Look at the supports on the bridge.",
+      "Compare the total with the load goal.",
+      "On another bridge I have two supports worth one unit each. I need at least three units.",
+      "My model needs three units. Two one-unit supports give two. I replace one with a two-unit support. The new total is three."
+    ],
+    "s5": [
+      "Look at the supports on the bridge.",
+      "Compare the total with the load goal.",
+      "On another bridge I have two supports worth one unit each. I need at least three units.",
+      "My model needs three units. Two one-unit supports give two. I replace one with a two-unit support. The new total is three."
+    ],
+    "s6": [
+      "Look at the supports on the bridge.",
+      "Compare the total with the load goal.",
+      "On another bridge I have two supports worth one unit each. I need at least three units.",
+      "My model needs three units. Two one-unit supports give two. I replace one with a two-unit support. The new total is three."
+    ],
+    "s7": [
+      "Look at the supports on the bridge.",
+      "Compare the total with the load goal.",
+      "On another bridge I have two supports worth one unit each. I need at least three units.",
+      "My model needs three units. Two one-unit supports give two. I replace one with a two-unit support. The new total is three."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "cadence": {
+    "s2": [
+      "Look at the pattern. You can go at your own pace.",
+      "Match one place at a time. Look for a silent beat.",
+      "In another pattern I start with a clap. I place a clap in the first space.",
+      "I copy tap, rest, clap, tap. I use one space for each sound. The rest takes the second space."
+    ],
+    "s4": [
+      "Look at the pattern. You can go at your own pace.",
+      "Match one place at a time. Look for a silent beat.",
+      "In another pattern I start with a clap. I place a clap in the first space.",
+      "I copy tap, rest, clap, tap. I use one space for each sound. The rest takes the second space."
+    ],
+    "s5": [
+      "Look at the pattern. You can go at your own pace.",
+      "Match one place at a time. Look for a silent beat.",
+      "In another pattern I start with a clap. I place a clap in the first space.",
+      "I copy tap, rest, clap, tap. I use one space for each sound. The rest takes the second space."
+    ],
+    "s6": [
+      "Look at all four spaces.",
+      "Find a beat where you want silence.",
+      "In my pattern I put a rest at the start.",
+      "My pattern starts with a rest. Then I add a tap, a knock and a clap. You can put the tiles in another order."
+    ],
+    "s7": [
+      "Look at the pattern. You can go at your own pace.",
+      "Match one place at a time. Look for a silent beat.",
+      "In another pattern I start with a clap. I place a clap in the first space.",
+      "I copy tap, rest, clap, tap. I use one space for each sound. The rest takes the second space."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "chrono": {
+    "s2": [
+      "Look at each year.",
+      "Compare the last digits when the first three match.",
+      "On another timeline, I compare 1991 with 1993.",
+      "I put 1991 first. Then I place 1993. A marker for 1995 comes after both."
+    ],
+    "s4": [
+      "Read the year at each end.",
+      "Count one year per space.",
+      "I start a different timeline at 1990. The next mark is 1991.",
+      "On a line from 1990 to 1994 I mark 1993. I count three spaces from the 1990 mark."
+    ],
+    "s5": [
+      "Find the year on each card.",
+      "Compare each year with the next. Some years are missing.",
+      "I put an event from 1980 before one from 1985.",
+      "My three dates are 1985, 1980 and 1988. I order them as 1980, 1985 and 1988. My timeline can skip years."
+    ],
+    "s6": [
+      "Read the whole record.",
+      "Look for a problem the move could solve.",
+      "In another town, a bus stop had no shade.",
+      "The town added a roof. I mark the words about a lack of shade. They explain why the town made that change."
+    ],
+    "s7": [
+      "Read or listen to the three sentences.",
+      "Find the need that the new stop met.",
+      "In my example, library visitors had nowhere to leave their bikes.",
+      "The town added bike racks. I mark the sentence about having nowhere to leave bikes. It explains why the racks were needed."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "echo": {
+    "s2": [
+      "Listen again if you like.",
+      "Notice the first tile in the example.",
+      "I start a different word with the m sound.",
+      "I make the word mat. I put m first, then a, then t. I play my word."
+    ],
+    "s4": [
+      "You can replay the word.",
+      "Look at the first part of the word.",
+      "I find the start of the word milk.",
+      "I build milk. I put m at the start. I add i, l and k."
+    ],
+    "s5": [
+      "You can try the word again.",
+      "Check the end of the strip.",
+      "I listen to the end of gum.",
+      "I build gum from g, u and m. I hear m after the other sounds."
+    ],
+    "s6": [
+      "You can go one word at a time.",
+      "Check the beginning and the end.",
+      "I compare mat and rim.",
+      "I place mat under m first and rim under m last."
+    ],
+    "s7": [
+      "Look at the whole word.",
+      "Compare the two ends of each word.",
+      "I listen to the start of me and the end of them.",
+      "I put me under m first and them under m last."
+    ],
+    "s8": [
+      "Take time to look at your work.",
+      "Find one part to remember.",
+      "I choose a spot in my drawing.",
+      "On my page I mark a line I want to keep. I can write about it or leave the mark."
+    ]
+  },
+  "vigor": {
+    "s2": [
+      "You can watch for as long as you like.",
+      "Look at the position of the hands.",
+      "I watch someone rest their hands.",
+      "I watch hands resting on a desk. Then the fingers spread. I can see the change."
+    ],
+    "s4": [
+      "You can watch the whole routine.",
+      "Notice the low and high positions.",
+      "I look at a hand resting on a table.",
+      "A hand starts on a table, lifts to wave and comes back to the table."
+    ],
+    "s5": [
+      "Take time to read the actions.",
+      "Find the starting position.",
+      "I start a wave with one hand at rest.",
+      "I lift a hand, wave and lower it to rest."
+    ],
+    "s6": [
+      "You can pause on any picture.",
+      "Look for the direction of the palms.",
+      "I watch a hand turn toward me.",
+      "The hand turns toward me, opens and comes to rest. I watch each change."
+    ],
+    "s7": [
+      "You can read each card again.",
+      "Find the two cards that show rest.",
+      "I start another routine with a resting hand.",
+      "I start at rest, lift one hand, wave, then return to rest."
+    ],
+    "s8": [
+      "Take time to look at your work.",
+      "Find one part to remember.",
+      "I choose a spot in my drawing.",
+      "On my page I mark a line I want to keep. I can write about it or leave the mark."
+    ]
+  },
+  "lingua": {
+    "s2": [
+      "You can hear the greeting again.",
+      "Look at where the space is.",
+      "I find the first part of Buenas tardes.",
+      "I put Buenas before tardes. Buenas tardes means good afternoon."
+    ],
+    "s4": [
+      "You can replay the phrase.",
+      "Notice the two words for please.",
+      "I start my order with té.",
+      "I build Té, por favor. That means tea, please."
+    ],
+    "s5": [
+      "You can read both requests first.",
+      "Look at the first word on each card.",
+      "I choose a request for juice.",
+      "I move Un jugo, por favor to the counter to ask for juice there."
+    ],
+    "s6": [
+      "Read all the pieces.",
+      "Look for the drink.",
+      "I start another order with leche.",
+      "I put leche, por and favor in that order. It means milk, please."
+    ],
+    "s7": [
+      "Read or listen to the cards.",
+      "Look for the phrase with a drink.",
+      "I begin a different order with Buenos días.",
+      "I arrange Buenos días, Un té, por favor and Muchas gracias to greet, order tea and thank the server."
+    ],
+    "s8": [
+      "Take time to look at your work.",
+      "Find one part to remember.",
+      "I choose a spot in my drawing.",
+      "On my page I mark a line I want to keep. I can write about it or leave the mark."
+    ]
+  },
+  "compass": {
+    "s2": [
+      "You can read each card first.",
+      "Look at how the bag starts.",
+      "I have a closed case.",
+      "I open my case. Then I put a pencil inside."
+    ],
+    "s4": [
+      "Read one card at a time.",
+      "Look for words that say what to do.",
+      "I need paper to write a note.",
+      "Paper is a supply. Writing the note is an action. I put them in separate groups."
+    ],
+    "s5": [
+      "You can move a card again.",
+      "Find the card that gets the book ready.",
+      "I look for my lunch box before I pack it.",
+      "I find the lunch box. I place it inside the bag. Then I zip the bag."
+    ],
+    "s6": [
+      "Look at the places first.",
+      "Find an action that uses the return desk.",
+      "I sort my swimming plans by place.",
+      "I put packing a towel under Home. I put checking in under Pool."
+    ],
+    "s7": [
+      "Read each card before moving it.",
+      "Look at where the task begins.",
+      "I start a school trip by packing my lunch.",
+      "I pack my lunch at home. I go to school. At lunch I unpack my food and eat."
+    ],
+    "s8": [
+      "Take time to look at your work.",
+      "Find one part to remember.",
+      "I choose a spot in my drawing.",
+      "On my page I mark a line I want to keep. I can write about it or leave the mark."
+    ]
+  },
+  "muse": {
+    "s2": [
+      "You can look at the palette first.",
+      "Each shape has a name.",
+      "On my page, I choose a yellow mark.",
+      "I put a yellow mark in one corner and an orange mark beside it."
+    ],
+    "s4": [
+      "There is no time limit.",
+      "Find two shapes you want to use.",
+      "I put a blue mark in the top row.",
+      "I put a teal mark beside my blue one. I repeat that pair below it."
+    ],
+    "s5": [
+      "Look at the names of the shapes.",
+      "Find two neighbouring spaces.",
+      "I try a warm square on one side.",
+      "I place a cool arch beside my warm square. I can move the arch by changing the spaces."
+    ],
+    "s6": [
+      "You can leave some spaces empty.",
+      "Choose a place for your first shape.",
+      "I start with a warm shape in the middle.",
+      "I place a warm shape in the middle and cool shapes around it. I mark my favourite detail."
+    ],
+    "s7": [
+      "You can look at each action first.",
+      "Find the action that uses two shapes already on the page.",
+      "In my example I start with a yellow triangle.",
+      "I place the triangle. I add a teal diamond beside it. Then I mark both shapes."
+    ],
+    "s8": [
+      "Take time to look at your work.",
+      "Find one part to remember.",
+      "I choose a spot in my drawing.",
+      "On my page I mark a line I want to keep. I can write about it or leave the mark."
+    ]
+  },
+  "arraymath": {
+    "s2": [
+      "Look at the two rows.",
+      "Check which row has fewer objects.",
+      "I place one object in each of three rows.",
+      "I deal six objects across three rows. I go across twice. Each row has two objects."
+    ],
+    "s4": [
+      "Look at the rows.",
+      "Compare the number of objects in each row.",
+      "I share eight counters between two rows. I put one in each row.",
+      "I add one counter to each of two rows four times. Both rows have four. All eight counters are in rows."
+    ],
+    "s5": [
+      "Find zero on the line.",
+      "Count spaces from zero. The first space is one row.",
+      "On a different line, two objects fill each row. One row takes me to two.",
+      "With two objects per row, I start at zero. I move to two, then four. Two full rows have four objects."
+    ],
+    "s6": [
+      "Read or hear the cards.",
+      "Find the place for the first row.",
+      "For two rows of five, I start by showing five.",
+      "I show five in one row. I show five more in the next. I put ten in the total space."
+    ],
+    "s7": [
+      "Think about one row first.",
+      "Compare two totals. Check how many objects one row adds.",
+      "In my example, a row has five. I put five first.",
+      "I count three rows of five. One row has five. Two rows have ten. Three rows have fifteen. I place five, ten, fifteen."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "mapsmath": {
+    "s2": [
+      "Find the gate.",
+      "Look at the square to the right of a landmark.",
+      "On my map I start at a tree. I move one square up.",
+      "North is up. I start at a tree and move up one square. I leave the pin in that new square."
+    ],
+    "s4": [
+      "Find the desk on the map.",
+      "East goes right. North goes up.",
+      "On another grid, I move one square west from a bench.",
+      "From my bench I move left one square and down one square. I mark the end of these two moves."
+    ],
+    "s5": [
+      "Find the start and finish.",
+      "Look for open squares that share a side.",
+      "On my grid, I move up one square to avoid a block.",
+      "My finish is two squares to the left. The middle square is blocked. I go up, left twice and down. That takes four moves."
+    ],
+    "s6": [
+      "Read the first pin’s directions.",
+      "Check the starting landmark again when you change pins.",
+      "On my map I start one pin at a tree. I move two squares up.",
+      "My first pin goes two squares above a tree. My next pin starts at a seat. I put it one square to the right of that seat."
+    ],
+    "s7": [
+      "Find both stops.",
+      "Check which stop you need to reach first.",
+      "On a different grid, I take one move to reach my first stop.",
+      "My first stop is above the start. My next stop is two squares to the right. The finish is one above that. I move up, right, right and up."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "datamath": {
+    "s2": [
+      "Find the zero mark.",
+      "Each space shows two more votes.",
+      "On another scale each space shows five votes. I start at zero.",
+      "On a scale marked in fives, I count five, ten. I place the ten-vote marker two spaces from zero."
+    ],
+    "s4": [
+      "Check the number on each card.",
+      "Compare the first two numbers. Find the smaller one.",
+      "I have a different survey with three, seven and two votes. I put two first.",
+      "My totals are three, seven and two. I arrange them as two, three, seven. Each number is larger than the one before."
+    ],
+    "s5": [
+      "Look at each bar.",
+      "Find the bar that reaches the largest number.",
+      "In my chart there are bars for two trips. One reaches three votes.",
+      "My chart shows three votes for a walk and five for a swim. Five is more than three. I mark the swim bar."
+    ],
+    "s6": [
+      "Look at the two vote counts.",
+      "Count from the smaller total to the larger total. Mark that distance from zero.",
+      "On another survey I compare two votes and six votes. I count from two.",
+      "My totals are two and six. The gap is four votes. I mark four by moving two spaces of two from zero."
+    ],
+    "s7": [
+      "Look at the club names.",
+      "Find the bar whose end is closest to zero.",
+      "In my survey, one group has five votes. Another has three. I compare them.",
+      "My chart shows five votes for drawing and three votes for chess. Three is fewer than five. I mark the chess bar."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "discovery": {
+    "s2": [
+      "Look at the two rows.",
+      "Check which row has fewer objects.",
+      "I place one object in each of three rows.",
+      "I deal six objects across three rows. I go across twice. Each row has two objects."
+    ],
+    "s4": [
+      "Look at the six spaces.",
+      "Count spaces between cuts, including both ends of the strip.",
+      "On a different bar, I count from the left edge to my first cut.",
+      "I use a bar with eight spaces. One cut after four spaces gives me two equal lengths."
+    ],
+    "s5": [
+      "Find the start and finish.",
+      "Look for open squares that share a side.",
+      "On my grid, I move up one square to avoid a block.",
+      "My finish is two squares to the left. The middle square is blocked. I go up, left twice and down. That takes four moves."
+    ]
+  },
+  "entry": {
+    "s2": [
+      "Look at the whole before you cut.",
+      "Compare the spaces on each side of your cut.",
+      "On another strip, I count the spaces from each end.",
+      "On a strip with six spaces, I fold the ends together. Three spaces on each side make two equal parts."
+    ]
+  },
+  "review": {
+    "s4": [
+      "Look at the rows.",
+      "Compare the number of objects in each row.",
+      "I share eight counters between two rows. I put one in each row.",
+      "I add one counter to each of two rows four times. Both rows have four. All eight counters are in rows."
+    ],
+    "s5": [
+      "Find zero on the line.",
+      "Count spaces from zero. The first space is one row.",
+      "On a different line, two objects fill each row. One row takes me to two.",
+      "With two objects per row, I start at zero. I move to two, then four. Two full rows have four objects."
+    ]
+  },
+  "classwork": {
+    "s2": [
+      "Read or listen to the whole passage.",
+      "Notice what both people are doing.",
+      "In another passage, I read about a new ramp and a wider door.",
+      "I mark “The library made the entrance easier to use.” A new ramp and a wider door both support that idea."
+    ],
+    "s5": [
+      "Read each sentence at your own pace.",
+      "Look for the sentences that give one example.",
+      "In another text, “Boats carry people” is a broad idea.",
+      "I put “Boats carry people” with main ideas. I put “A ferry takes Pat to work” with details."
+    ]
+  },
+  "quiz": {
+    "s7": [
+      "Read or listen to the entire passage.",
+      "Look for a sentence that connects both changes.",
+      "I read about benches and drinking fountains in another park.",
+      "I mark “The park added places for visitors to rest.” Both the benches and drinking fountains support that idea."
+    ]
+  },
+  "project": {
+    "s2": [
+      "You can look at the palette first.",
+      "Each shape has a name.",
+      "On my page, I choose a yellow mark.",
+      "I put a yellow mark in one corner and an orange mark beside it."
+    ],
+    "s4": [
+      "There is no time limit.",
+      "Find two shapes you want to use.",
+      "I put a blue mark in the top row.",
+      "I put a teal mark beside my blue one. I repeat that pair below it."
+    ],
+    "s5": [
+      "Look at the names of the shapes.",
+      "Find two neighbouring spaces.",
+      "I try a warm square on one side.",
+      "I place a cool arch beside my warm square. I can move the arch by changing the spaces."
+    ],
+    "s6": [
+      "You can leave some spaces empty.",
+      "Choose a place for your first shape.",
+      "I start with a warm shape in the middle.",
+      "I place a warm shape in the middle and cool shapes around it. I mark my favourite detail."
+    ],
+    "s7": [
+      "You can look at each action first.",
+      "Find the action that uses two shapes already on the page.",
+      "In my example I start with a yellow triangle.",
+      "I place the triangle. I add a teal diamond beside it. Then I mark both shapes."
+    ],
+    "s8": [
+      "Take time to look at your work.",
+      "Find one part to remember.",
+      "I choose a spot in my drawing.",
+      "On my page I mark a line I want to keep. I can write about it or leave the mark."
+    ]
+  },
+  "voice": {
+    "s2": [
+      "Listen again if you like.",
+      "Notice the first tile in the example.",
+      "I start a different word with the m sound.",
+      "I make the word mat. I put m first, then a, then t. I play my word."
+    ],
+    "s4": [
+      "You can replay the word.",
+      "Look at the first part of the word.",
+      "I find the start of the word milk.",
+      "I build milk. I put m at the start. I add i, l and k."
+    ],
+    "s5": [
+      "You can try the word again.",
+      "Check the end of the strip.",
+      "I listen to the end of gum.",
+      "I build gum from g, u and m. I hear m after the other sounds."
+    ],
+    "s6": [
+      "You can go one word at a time.",
+      "Check the beginning and the end.",
+      "I compare mat and rim.",
+      "I place mat under m first and rim under m last."
+    ],
+    "s7": [
+      "Look at the whole word.",
+      "Compare the two ends of each word.",
+      "I listen to the start of me and the end of them.",
+      "I put me under m first and them under m last."
+    ],
+    "s8": [
+      "Take time to look at your work.",
+      "Find one part to remember.",
+      "I choose a spot in my drawing.",
+      "On my page I mark a line I want to keep. I can write about it or leave the mark."
+    ]
+  },
+  "enrich": {
+    "s2": [
+      "You can look at the palette first.",
+      "Each shape has a name.",
+      "On my page, I choose a yellow mark.",
+      "I put a yellow mark in one corner and an orange mark beside it."
+    ],
+    "s4": [
+      "There is no time limit.",
+      "Find two shapes you want to use.",
+      "I put a blue mark in the top row.",
+      "I put a teal mark beside my blue one. I repeat that pair below it."
+    ],
+    "s5": [
+      "Look at the names of the shapes.",
+      "Find two neighbouring spaces.",
+      "I try a warm square on one side.",
+      "I place a cool arch beside my warm square. I can move the arch by changing the spaces."
+    ],
+    "s6": [
+      "You can leave some spaces empty.",
+      "Choose a place for your first shape.",
+      "I start with a warm shape in the middle.",
+      "I place a warm shape in the middle and cool shapes around it. I mark my favourite detail."
+    ],
+    "s7": [
+      "You can look at each action first.",
+      "Find the action that uses two shapes already on the page.",
+      "In my example I start with a yellow triangle.",
+      "I place the triangle. I add a teal diamond beside it. Then I mark both shapes."
+    ],
+    "s8": [
+      "Take time to look at your work.",
+      "Find one part to remember.",
+      "I choose a spot in my drawing.",
+      "On my page I mark a line I want to keep. I can write about it or leave the mark."
+    ]
+  }
+}

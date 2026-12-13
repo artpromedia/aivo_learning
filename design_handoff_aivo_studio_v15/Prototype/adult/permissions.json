@@ -1,0 +1,974 @@
+[
+  {
+    "group": "Identity and access",
+    "label": "Learner name and picture",
+    "parent": "see",
+    "caregiver": "see",
+    "teacher": "see",
+    "therapist": "see",
+    "note": "Only the minimum identity needed to choose among active, authorized learners. Use initials when no picture is available."
+  },
+  {
+    "group": "Identity and access",
+    "label": "Preferred name and communication language",
+    "parent": "see",
+    "caregiver": "summary",
+    "teacher": "summary",
+    "therapist": "summary",
+    "note": "Share how to address the learner. Exclude unrelated profile details."
+  },
+  {
+    "group": "Identity and access",
+    "label": "School, class and enrollment",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Teachers see only the class they teach. A provider needs the relevant assignment."
+  },
+  {
+    "group": "Identity and access",
+    "label": "Birth date and home address",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Keep exact identifiers out of rosters, exports by default and switchers."
+  },
+  {
+    "group": "Identity and access",
+    "label": "Age register and language for lessons",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Age drives presentation. Subject placement and access method cannot change it."
+  },
+  {
+    "group": "Identity and access",
+    "label": "Active learner preview",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Fetch the same learner-safe screen in read-only mode. No grade, decision notes or protected content."
+  },
+  {
+    "group": "Identity and access",
+    "label": "Learner PIN, passwords and sign-in tokens",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Never display stored credentials. An authorized reset has its own review."
+  },
+  {
+    "group": "Identity and access",
+    "label": "My role, scope and access end date",
+    "parent": "see",
+    "caregiver": "see",
+    "teacher": "see",
+    "therapist": "see",
+    "note": "Show only the current relationship. A pending invitation grants no learner access."
+  },
+  {
+    "group": "Identity and access",
+    "label": "Learner data after access ends",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "No name, card, counts, cached preview or deep link. Recheck scope before any further read."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "This week’s activity and support needs",
+    "parent": "see",
+    "caregiver": "summary",
+    "teacher": "summary",
+    "therapist": "summary",
+    "note": "Describe observed events only. Silence does not establish how a learner feels."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Discovery progress and readiness",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Report the actual stage. Do not infer a result while processing or awaiting approval."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Family intake and reported needs",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "Requires both assessment access and clinical clearance. Keep parent reports separate from measurements."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Measured baseline by subject",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Show staff only instructional findings needed for their assigned work."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Learning profile draft and source disagreements",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "Limit clinical details to an authorized reviewer. Show who must decide."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Approved learning profile",
+    "parent": "see",
+    "caregiver": "summary",
+    "teacher": "summary",
+    "therapist": "summary",
+    "note": "Only the current, released instructions for each person. Exclude private source records."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Working level and grade-level goal",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Show both per subject only to authorized adults. Do not expose either in learner previews."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "What the learner did alone",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Use measured attempts for the assigned skill. Missing evidence means “Not measured yet.”"
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "What the learner did with a prompt",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Show prompted work separately. Never count it as independent."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "What the learner was shown how to do",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "A model is evidence of support, not independent performance."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Skills remembered later",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Require a later observation of the same skill. Keep observation dates visible."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Skills recovered after a break",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Distinguish recall from a skill that returned after practice. Show gaps in evidence."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Proposed changes and supporting evidence",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Show only evidence the reviewer may read. Label the proposal, decision maker and next step."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Decision status and effective changes",
+    "parent": "see",
+    "caregiver": "summary",
+    "teacher": "summary",
+    "therapist": "summary",
+    "note": "Show permitted people the outcome relevant to their work. A proposal never changes settings by itself."
+  },
+  {
+    "group": "Learning and evidence",
+    "label": "Lesson corrections and next steps",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Identify the affected lesson and correction. Keep internal reviews private."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Today’s plan and next lesson",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Show only activities within the relationship. Class plans exclude other learners’ details."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Learner work and saved drafts",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Restrict work to the permitted subject, session or assignment. Exclude hidden metadata."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Studio replay and support ladder",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Replay the learner’s actions and assistance at each step. Exclude answer keys and private notes."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Assisted or co-learning session",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Participating in a session does not grant access to the full work history."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Care tasks and completion",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "A caregiver sees only assigned tasks. Providers need a role in that task."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Homework and helper steps",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Show the learner’s work and hints. Exclude the solution key and unrelated uploads."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Original homework photo or recording",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "Use a specific media grant. A shared result does not include the raw upload."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Class assignments, quizzes and due dates",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Teachers see work in their classes. Sharing a task does not share the class roster."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Returned submissions and gradebook",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "A family sees its learner only. Unreleased grades stay out of family summaries."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Unreleased marking and review queue",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "see",
+    "therapist": "never",
+    "note": "Restricted to the assigned teacher and authorized class. Exclude draft marks from learner views."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Identifiable class roster and live group status",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "see",
+    "therapist": "never",
+    "note": "Only the supervising teacher sees classmates and who needs help across the class."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Syllabus, weekly plan and coverage",
+    "parent": "summary",
+    "caregiver": "never",
+    "teacher": "see",
+    "therapist": "never",
+    "note": "A parent sees published objectives for this learner. Private planning remains with the teacher."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Draft teaching suggestions",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "see",
+    "therapist": "never",
+    "note": "Only the assigned planner sees the draft. A teacher must decide before use."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Projects, portfolio and recognition",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Show permitted artifacts and evidence of effort. No peer comparison."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Calendar and appointments",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Show only shared dates. Do not reveal private appointment titles or attendee details."
+  },
+  {
+    "group": "Work and teaching",
+    "label": "Family holiday plan and home breaks",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Share only with a caregiver who has schedule access. Return-to-learning evidence is separate."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Number of choices and symbol support",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "View the applied settings for this session. Fewer choices cannot lower the skill."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Simplified home and calm mode",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Show the current learner view only. A classroom summary omits home preferences."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Speech output, reading speed and captions",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Preserve explicit preferences. No recording access is implied."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Response method and confirmation",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Show drag, tap, keyboard, switch or gaze as used. Keep the same learning goal."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Text size and readable font",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Preview the current display without changing the saved setting."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Interest world",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Show the current theme only. Do not infer a diagnosis or skill from it."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Talk board messages and order",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Share the enabled board for use. Editing and publishing require separate authority."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Talk board language",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "The learner’s communication language may differ from the lesson language."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Private talk board history",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "No general transcript of what the learner selected. A sent help request has its own route."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Topics to avoid and private reasons",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Apply exclusions quietly. Do not show the list to other adults or in learner previews."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Family screen-time and Focus settings",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Only the authorized family account sees home rules. School session controls are separate."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "How to help during a task",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Show the applicable instructions. Omit diagnoses, clinical history and who requested a support."
+  },
+  {
+    "group": "Supports and communication",
+    "label": "Response to an active support",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Compare like activities. Clearly separate measured effects from an adult’s account."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Individualized education program (IEP) and versions",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Show the family its permitted plan in its language. Professionals see only explicitly shared sections."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "IEP goals and progress",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Show the goals relevant to the adult’s work. A goal does not unlock the full plan."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Classroom accommodations and 504 supports",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "A teacher sees what to provide for the assigned learner. Keep the clinical reason private."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Record of supports provided in class",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Show authorized recipients the action and date. Do not infer delivery from a plan."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Outside provider plan and accommodations",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "A family may record an external plan. Share only the approved support details."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Input requests and submitted contributions",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Route to the named contributor. Never expose another person’s private draft."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Meeting dates and shared preparation",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "An invitation to a meeting does not grant document access."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Draft changes and evidence for review",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Show relevant reviewers only. No automatic activation, eligibility or placement decisions."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Family notices and translated legal documents",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Offer the family’s language and the source version. Require a review before a legal action."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Family consent, refusal and signature records",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Only an authorized decision maker sees the family record. Preserve equal choices and version history."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Plan effective date and implementation status",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Show staff only what is approved and in effect. Omit signatures and reasons for refusal."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Transition plan and learner’s own views",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Share approved goals and contributions only with the assigned transition team."
+  },
+  {
+    "group": "Plans and consent",
+    "label": "Family requests and private meeting notes",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Separate personal preparation from formally shared input."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Adult reports linked to a goal",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Always label the reporter, source and date. Do not merge an adult report into a measured result."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Request for a caregiver observation",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Only the recipient sees the request and their own draft. School input uses a different route."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Reported or documented diagnosis",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "A caregiver needs explicit parent authorization and clinical scope. A therapist needs clinical scope. No list or preview may reveal it."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Sensory needs and clinical support profile",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "Use the protected detail view. A teacher sees only how to implement approved supports."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Therapy provider and assigned discipline",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "Restrict to current authorized relationships. A class or family link does not imply caseload access."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Therapy goals, measures and linked plan goals",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Share only authorized goals. A link cannot reveal an otherwise restricted plan."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Therapy session plan and progress notes",
+    "parent": "summary",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "Families receive a released summary. Clinical notes require the assigned provider’s permission."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Trials, task steps and prompting detail",
+    "parent": "summary",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "A family summary keeps independent, prompted and modeled work separate. Clinicians see permitted trial records."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Speech targets and non-speaking alternatives",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Share practice instructions only when assigned. Recordings require separate permission."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Movement, access and sensory strategies",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Share approved instructions for the setting. Keep assessment notes private."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Approved behavior support strategies",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "summary",
+    "therapist": "grant",
+    "note": "Limit instructions to each person’s task. Aivo never recommends restraint or seclusion."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Behavior observations and incident records",
+    "parent": "grant",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "Restrict the before, during and after account. A protected safety case always leaves this view."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Professional session reports",
+    "parent": "summary",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "A family may see a released report summary. Only authorized practitioners see working notes."
+  },
+  {
+    "group": "Therapy and observations",
+    "label": "Private provider drafts and discipline tools",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "Only the assigned professional with the required grant. End access when the assignment ends."
+  },
+  {
+    "group": "Help and safety",
+    "label": "Learner asks for an adult",
+    "parent": "grant",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "never",
+    "note": "Only a routed parent or supervising teacher sees this request in these roles. Never broadcast to the team."
+  },
+  {
+    "group": "Help and safety",
+    "label": "Learner stops responding",
+    "parent": "grant",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "never",
+    "note": "Describe the observed pause. Only designated recipients are notified. Do not infer a medical cause."
+  },
+  {
+    "group": "Help and safety",
+    "label": "Learner says they feel sick",
+    "parent": "grant",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "never",
+    "note": "Show the request only to routed recipients. A school nurse can be a separate recipient."
+  },
+  {
+    "group": "Help and safety",
+    "label": "Who was told and when",
+    "parent": "grant",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "never",
+    "note": "Show confirmed recipients and delivery times within scope. A queued message is not a receipt."
+  },
+  {
+    "group": "Help and safety",
+    "label": "Response, handoff and closure",
+    "parent": "grant",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "never",
+    "note": "Only an authorized responder sees the case state. Receipt alone does not mean someone helped."
+  },
+  {
+    "group": "Help and safety",
+    "label": "Protected safety disclosure and raw evidence",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "These four ordinary roles grant no access. Only a separately authorized safeguarding role may use the protected route."
+  },
+  {
+    "group": "Help and safety",
+    "label": "Family request for protected records",
+    "parent": "grant",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "A verified parent may request review by the records custodian. A request never reveals an excerpt."
+  },
+  {
+    "group": "Help and safety",
+    "label": "Diagnosis or safety detail in an ordinary alert",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Exclude from every list, notification, preview, email subject and shared digest."
+  },
+  {
+    "group": "Team and messages",
+    "label": "People helping this learner",
+    "parent": "see",
+    "caregiver": "summary",
+    "teacher": "summary",
+    "therapist": "summary",
+    "note": "Show only relevant names and roles. Omit other relationships and private contact details."
+  },
+  {
+    "group": "Team and messages",
+    "label": "Family invitations, grants and access history",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "A verified parent manages family access. Never disclose other grants to an invitee."
+  },
+  {
+    "group": "Team and messages",
+    "label": "School support assignments",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "see",
+    "therapist": "never",
+    "note": "Only assigned teachers with school authority see this roster. It cannot change family permissions."
+  },
+  {
+    "group": "Team and messages",
+    "label": "My invitation and its scope",
+    "parent": "see",
+    "caregiver": "see",
+    "teacher": "see",
+    "therapist": "see",
+    "note": "Before acceptance, show the role and invitation terms only. No learner name or identifier."
+  },
+  {
+    "group": "Team and messages",
+    "label": "Threads I can read and their audience",
+    "parent": "see",
+    "caregiver": "see",
+    "teacher": "see",
+    "therapist": "see",
+    "note": "Only current participants with the appropriate communication permission. Display who can read each thread."
+  },
+  {
+    "group": "Team and messages",
+    "label": "Threads where I am not a participant",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Omit titles, excerpts, unread counts, search results and attachments."
+  },
+  {
+    "group": "Team and messages",
+    "label": "Shared files and attachments",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Recheck both thread membership and file permission on every open or download."
+  },
+  {
+    "group": "Team and messages",
+    "label": "My own delivery preferences",
+    "parent": "see",
+    "caregiver": "see",
+    "teacher": "see",
+    "therapist": "see",
+    "note": "A person manages their own channels only. A preference never creates access."
+  },
+  {
+    "group": "Team and messages",
+    "label": "Relevant resources and support requests",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Show only shared materials and requests the current adult may read."
+  },
+  {
+    "group": "Reports and sharing",
+    "label": "Weekly learning digest",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Use role-specific evidence and plain language. Omit diagnoses and protected safety records."
+  },
+  {
+    "group": "Reports and sharing",
+    "label": "Subject and goal progress reports",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "see",
+    "therapist": "grant",
+    "note": "Include the plain summary, accessible data table, reporting dates and evidence source."
+  },
+  {
+    "group": "Reports and sharing",
+    "label": "Printable report and download",
+    "parent": "see",
+    "caregiver": "grant",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Check export authority separately. Review the learner, scope and destination before confirmation."
+  },
+  {
+    "group": "Reports and sharing",
+    "label": "Recipient list for a shared report",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "grant",
+    "therapist": "grant",
+    "note": "Only an authorized sender sees permitted recipients. Confirm sharing and recheck access at retrieval."
+  },
+  {
+    "group": "Reports and sharing",
+    "label": "Class-level reports with multiple learners",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "see",
+    "therapist": "never",
+    "note": "Limit to the teacher’s current assigned class. A family receives its own learner’s report."
+  },
+  {
+    "group": "Reports and sharing",
+    "label": "Caseload reports with multiple clients",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "grant",
+    "note": "Restrict to the provider’s active assignments. Never show one client to another family."
+  },
+  {
+    "group": "Account and privacy",
+    "label": "Family plan, billing and payment history",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Only the authorized payer sees family subscription details. Never expose payment credentials."
+  },
+  {
+    "group": "Account and privacy",
+    "label": "AI service consent and withdrawal history",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Only the authorized family decision maker sees these records. A prior consent is not proof of current permission."
+  },
+  {
+    "group": "Account and privacy",
+    "label": "Family privacy inventory and export request",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Show only data the requester can lawfully access. Require review and confirmation."
+  },
+  {
+    "group": "Account and privacy",
+    "label": "Deletion request and retained records",
+    "parent": "see",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Explain the scope and any retained records. A request is not a completed deletion."
+  },
+  {
+    "group": "Account and privacy",
+    "label": "Data outside this relationship or organization",
+    "parent": "never",
+    "caregiver": "never",
+    "teacher": "never",
+    "therapist": "never",
+    "note": "Reject cross-learner, cross-team and cross-organization requests. Never rely on a hidden control."
+  }
+]

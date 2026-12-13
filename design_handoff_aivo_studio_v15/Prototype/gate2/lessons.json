@@ -1,0 +1,1014 @@
+{
+  "nova": {
+    "tutor": "nova",
+    "identity": {
+      "name": "Nova",
+      "subject": "Math",
+      "room": "Math workspace",
+      "color": "#7C3AED",
+      "scoring": "graded"
+    },
+    "title": "Equal parts of a whole",
+    "goal": "Make equal parts and locate a unit fraction on a number line.",
+    "skill": "3.NF.A.2",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 7,
+    "product": "My fraction line",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore one whole.",
+        "tutorLines": [
+          "We can split a whole into equal parts. We can show one part on a line."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "world.whole",
+            "kit.fractions.piece",
+            "kit.number-line.line"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at one whole.",
+            "tutorLines": [
+              "We can make equal parts."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the whole and the scale.",
+            "tutorLines": [
+              "You will divide a whole and show a unit fraction on a number line."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "split-into-parts",
+        "prompt": "Cut the whole into two equal parts.",
+        "tutorLines": [
+          "Make one cut. Compare the lengths on both sides."
+        ],
+        "scene": {
+          "whole": "world.whole",
+          "parts": 2,
+          "intervals": 4
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make two equal parts.",
+            "tutorLines": [
+              "Make one cut. Look at both sides."
+            ]
+          },
+          "teen": {
+            "prompt": "Divide the whole into halves.",
+            "tutorLines": [
+              "Place one cut so the two lengths match."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch one half move to a line.",
+        "tutorLines": [
+          "The end of one part tells me where to mark the line."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "This bar is one whole. It reaches from 0 to 1.",
+              "assetId": "kit.fractions.bar",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I split the bar into two equal parts. I take one half.",
+              "assetId": "kit.fractions.piece",
+              "action": "move",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I start at 0. I trace the length of one half. The end is halfway to 1.",
+              "assetId": "kit.number-line.line",
+              "action": "trace",
+              "fromZone": 1,
+              "toZone": 3
+            }
+          ],
+          "zones": [
+            "kit.fractions.bar",
+            "kit.fractions.piece",
+            "kit.fractions.piece",
+            "kit.number-line.line"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch one half.",
+            "tutorLines": [
+              "I start at zero."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow the distance from zero.",
+            "tutorLines": [
+              "A unit fraction measures the length of one equal part."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "split-into-parts",
+        "prompt": "Cut the bar into three equal parts.",
+        "tutorLines": [
+          "The bar has six small spaces. Count how many fit in each part."
+        ],
+        "scene": {
+          "whole": "kit.fractions.bar",
+          "parts": 3,
+          "intervals": 6
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make three equal parts.",
+            "tutorLines": [
+              "Count the spaces in each part."
+            ]
+          },
+          "teen": {
+            "prompt": "Divide the six-space strip into thirds.",
+            "tutorLines": [
+              "Use two cuts. Compare the lengths of the three sections."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "split-into-parts",
+        "prompt": "Cut the whole into four equal parts.",
+        "tutorLines": [
+          "Each equal part will be one fourth of this whole."
+        ],
+        "scene": {
+          "whole": "world.whole",
+          "parts": 4,
+          "intervals": 8
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make four equal parts.",
+            "tutorLines": [
+              "Each part is one fourth."
+            ]
+          },
+          "teen": {
+            "prompt": "Partition the whole into fourths.",
+            "tutorLines": [
+              "Place the cuts so each section covers the same distance."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "share-out",
+        "prompt": "Share all four pieces equally.",
+        "tutorLines": [
+          "These pieces came from one whole. Give each person the same amount."
+        ],
+        "scene": {
+          "piece": "kit.fractions.piece",
+          "count": 4,
+          "source": "one-whole",
+          "destinations": [
+            {
+              "id": "a",
+              "label": "Kai",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Jo",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "c",
+              "label": "Lin",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "d",
+              "label": "Ari",
+              "assetId": "world.zone"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Share all four pieces.",
+            "tutorLines": [
+              "Give each person the same amount."
+            ]
+          },
+          "teen": {
+            "prompt": "Distribute the four pieces equally.",
+            "tutorLines": [
+              "Each piece is one fourth of the original whole. Use every piece."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "place-on-a-line",
+        "prompt": "Place ⅓ on the number line.",
+        "tutorLines": [
+          "Move the marker to one third. Start at zero."
+        ],
+        "scene": {
+          "axis": "kit.number-line.line",
+          "left": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "right": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "intervals": 3,
+          "unit": "whole",
+          "markers": [
+            {
+              "id": "a",
+              "label": "⅓",
+              "assetId": "kit.number-line.marker"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Place ⅓ on the line.",
+            "tutorLines": [
+              "Find one third. Start at zero."
+            ]
+          },
+          "teen": {
+            "prompt": "Plot ⅓ on the number line.",
+            "tutorLines": [
+              "Use the interval from zero to one as the whole."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a place you want to show.",
+        "tutorLines": [
+          "Look at your number line. Choose a part you want to remember."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.number-line.marker",
+          "frames": [
+            "I placed my marker"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark your work.",
+            "tutorLines": [
+              "Show a place on your line."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark part of your number line.",
+            "tutorLines": [
+              "Choose a placement you would like to explain or revisit."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "sage": {
+    "tutor": "sage",
+    "identity": {
+      "name": "Sage",
+      "subject": "Reading and Writing",
+      "room": "Reading room",
+      "color": "#10B981",
+      "scoring": "graded"
+    },
+    "title": "Find the main idea",
+    "goal": "Identify a main idea and show how details support it.",
+    "skill": "RI.3.2",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 6,
+    "product": "My marked passage",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the reading tools.",
+        "tutorLines": [
+          "We will mark the main idea. Then we will find details that support it."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.passage.panel",
+            "kit.passage.highlight",
+            "kit.passage.sentence"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at the text.",
+            "tutorLines": [
+              "We can mark the main idea."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the passage tools.",
+            "tutorLines": [
+              "Use evidence in a short passage to identify its main idea."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "highlight-in-passage",
+        "prompt": "Mark the sentence that gives the main idea.",
+        "tutorLines": [
+          "Read all three sentences. Mark both parts of the sentence that covers the whole passage."
+        ],
+        "scene": {
+          "claim": "Find the sentence about the whole garden project.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "Our class",
+            "cares for a garden.",
+            "Mina waters",
+            "the beans.",
+            "Jules pulls weeds",
+            "near the carrots."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the main idea.",
+            "tutorLines": [
+              "Mark both parts of one sentence."
+            ]
+          },
+          "teen": {
+            "prompt": "Highlight the main idea.",
+            "tutorLines": [
+              "Mark both phrases of the sentence that accounts for the details."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch me connect details to an idea.",
+        "tutorLines": [
+          "I look for a sentence that explains both details."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I read this passage. “Birds use many materials for nests. Some bring grass. Others collect twigs.”",
+              "assetId": "kit.passage.panel",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "“Some bring grass” tells me about one material. “Others collect twigs” gives another detail.",
+              "assetId": "kit.passage.sentence",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I mark “Birds use many materials for nests.” That sentence covers both grass and twigs.",
+              "assetId": "kit.passage.highlight",
+              "action": "group",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.passage.panel",
+            "kit.passage.sentence",
+            "kit.passage.highlight"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch me mark the idea.",
+            "tutorLines": [
+              "I look for two details."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow the evidence.",
+            "tutorLines": [
+              "I check that the main idea accounts for each detail."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "highlight-in-passage",
+        "prompt": "Mark the detail that explains how the plants cool the room.",
+        "tutorLines": [
+          "Read the main idea first. Then mark both parts of the detail that explains it."
+        ],
+        "scene": {
+          "claim": "Find what the leaves do to keep the room cool.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "The plants on our roof",
+            "help keep the room cool.",
+            "Their leaves block sunlight",
+            "before it reaches the roof.",
+            "The garden has",
+            "six kinds of plants."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark how plants help.",
+            "tutorLines": [
+              "Find what the leaves do. Mark the whole sentence."
+            ]
+          },
+          "teen": {
+            "prompt": "Highlight the evidence that explains the cooling effect.",
+            "tutorLines": [
+              "Mark both phrases of the sentence that connects the plants to a cooler room."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "sort-into-groups",
+        "prompt": "Sort the sentences into main ideas and details.",
+        "tutorLines": [
+          "A main idea covers the topic. A detail gives one example."
+        ],
+        "scene": {
+          "groups": [
+            {
+              "id": "a",
+              "label": "Main ideas",
+              "assetId": "kit.passage.panel"
+            },
+            {
+              "id": "b",
+              "label": "Details",
+              "assetId": "kit.passage.panel"
+            }
+          ],
+          "items": [
+            {
+              "label": "Mina waters the beans.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "label": "Students care for the garden.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "label": "Birds use many nest materials.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "label": "One bird brings grass.",
+              "assetId": "kit.passage.sentence"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Sort the sentences.",
+            "tutorLines": [
+              "Move each sentence to Main ideas or Details."
+            ]
+          },
+          "teen": {
+            "prompt": "Separate the main ideas from supporting details.",
+            "tutorLines": [
+              "Check whether each sentence covers a topic or gives a specific example."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "teach-it-back",
+        "prompt": "Arrange the sentences to show Jo the main idea.",
+        "tutorLines": [
+          "Put the main idea in one space. Use the other space for details. You can show your idea without speaking."
+        ],
+        "scene": {
+          "listener": "world.character2",
+          "situation": "Jo knows one detail. Show how two details support the main idea.",
+          "pieces": [
+            {
+              "id": "a",
+              "label": "The team fills water bowls.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "id": "b",
+              "label": "The team cares for the dogs.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "id": "c",
+              "label": "The team walks the dogs.",
+              "assetId": "kit.passage.sentence"
+            }
+          ],
+          "places": [
+            {
+              "id": "a",
+              "label": "Main idea",
+              "assetId": "kit.passage.panel"
+            },
+            {
+              "id": "b",
+              "label": "Details",
+              "assetId": "kit.passage.panel"
+            }
+          ],
+          "frames": [
+            "The details show"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show Jo the idea.",
+            "tutorLines": [
+              "Move the main idea and the details."
+            ]
+          },
+          "teen": {
+            "prompt": "Build an explanation for Jo.",
+            "tutorLines": [
+              "Organize the main idea and its evidence. Use the pieces alone or add your own words."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "highlight-in-passage",
+        "prompt": "Mark the main idea in this new passage.",
+        "tutorLines": [
+          "Mark both parts of the sentence that explains why the students made these changes."
+        ],
+        "scene": {
+          "claim": "Find the main idea about the school windows.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "Students painted dots",
+            "on the windows.",
+            "They hung cords",
+            "in front of the glass.",
+            "Our school helps birds",
+            "see windows and avoid them."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the main idea.",
+            "tutorLines": [
+              "Find why the students made changes. Mark the whole sentence."
+            ]
+          },
+          "teen": {
+            "prompt": "Highlight the main idea of this passage.",
+            "tutorLines": [
+              "Mark both phrases of the sentence that explains the purpose of the changes."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a part of your work to keep.",
+        "tutorLines": [
+          "Look at the passage you marked. Show one part you want to remember."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.passage.highlight",
+          "frames": [
+            "The words I marked show"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark a part to keep.",
+            "tutorLines": [
+              "Show a part of your work."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a passage detail to revisit.",
+            "tutorLines": [
+              "Choose an example from your work that you want to discuss later."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "harmony": {
+    "tutor": "harmony",
+    "identity": {
+      "name": "Harmony",
+      "subject": "Feelings and SEL",
+      "room": "Calm corner",
+      "color": "#8B5CF6",
+      "scoring": "gentle"
+    },
+    "title": "Notice a feeling and make a plan",
+    "goal": "Notice a possible feeling, choose a support and arrange its steps.",
+    "skill": "SEL.self-management",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 5,
+    "product": "My support plan",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore Sam’s scene.",
+        "tutorLines": [
+          "We can notice how Sam might feel. Then we can try ways to help."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "world.character1",
+            "kit.feelings.body",
+            "kit.feelings.calm"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Meet Sam.",
+            "tutorLines": [
+              "We can help Sam."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore Sam’s situation.",
+            "tutorLines": [
+              "Notice a possible feeling and choose a strategy that might help."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "act-in-scene",
+        "prompt": "Put a possible feeling on Sam’s body map.",
+        "tutorLines": [
+          "A bell rings. Sam’s heart beats fast. Show where Sam might notice a feeling. You can also pass."
+        ],
+        "scene": {
+          "setting": "kit.feelings.body",
+          "actor": "world.character1",
+          "places": [
+            {
+              "id": "a",
+              "label": "Chest",
+              "assetId": "kit.feelings.marker"
+            },
+            {
+              "id": "b",
+              "label": "Hands",
+              "assetId": "kit.feelings.marker"
+            }
+          ],
+          "actions": [
+            {
+              "id": "a",
+              "label": "Worried",
+              "assetId": "kit.feelings.tense"
+            },
+            {
+              "id": "b",
+              "label": "Excited",
+              "assetId": "kit.feelings.smile"
+            }
+          ],
+          "turns": 1
+        },
+        "registers": {
+          "early": {
+            "prompt": "Put a feeling on the map.",
+            "tutorLines": [
+              "Sam hears a bell. Sam’s heart beats fast. You can pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Map one possible feeling for Sam.",
+            "tutorLines": [
+              "A bell rings and Sam’s heart beats faster. Place a feeling where Sam might notice it. You can pass."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch me try one way to rest.",
+        "tutorLines": [
+          "I can notice a feeling and choose what to do."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I hear a loud sound. I notice my hands are tight.",
+              "assetId": "kit.feelings.body",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I may feel worried. I can check what my hands feel like.",
+              "assetId": "kit.feelings.tense",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I open my hands and rest them on my lap. I notice how that feels.",
+              "assetId": "kit.feelings.calm",
+              "action": "move",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.feelings.body",
+            "kit.feelings.tense",
+            "kit.feelings.calm"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch my hands.",
+            "tutorLines": [
+              "I can let my hands rest."
+            ]
+          },
+          "teen": {
+            "prompt": "Observe one way to respond.",
+            "tutorLines": [
+              "I notice tension and decide what to try."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "act-in-scene",
+        "prompt": "Move a support to a place for Sam.",
+        "tutorLines": [
+          "Sam notices tight hands. Choose something Sam could try. You can pass."
+        ],
+        "scene": {
+          "setting": "world.backdrop",
+          "actor": "world.character1",
+          "places": [
+            {
+              "id": "a",
+              "label": "By a seat",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Near a friend",
+              "assetId": "world.zone"
+            }
+          ],
+          "actions": [
+            {
+              "id": "a",
+              "label": "Rest hands",
+              "assetId": "kit.feelings.calm"
+            },
+            {
+              "id": "b",
+              "label": "Ask for a pause",
+              "assetId": "kit.steps.card"
+            }
+          ],
+          "turns": 1
+        },
+        "registers": {
+          "early": {
+            "prompt": "Help Sam rest.",
+            "tutorLines": [
+              "Sam’s hands feel tight. Put a support in a place. You can pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Choose a support and where to use it.",
+            "tutorLines": [
+              "Sam notices tension in both hands. Try a strategy in the scene, or pass."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "act-in-scene",
+        "prompt": "Show what Sam could try when it gets noisy.",
+        "tutorLines": [
+          "People are talking at once. Sam feels worried. Move one strategy to a place. You can also pass."
+        ],
+        "scene": {
+          "setting": "world.backdrop",
+          "actor": "world.character1",
+          "places": [
+            {
+              "id": "a",
+              "label": "At the table",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Beside an adult",
+              "assetId": "world.zone"
+            }
+          ],
+          "actions": [
+            {
+              "id": "a",
+              "label": "Use headphones",
+              "assetId": "kit.feelings.calm"
+            },
+            {
+              "id": "b",
+              "label": "Ask for a break",
+              "assetId": "kit.steps.card"
+            }
+          ],
+          "turns": 1
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make a plan for Sam.",
+            "tutorLines": [
+              "It is noisy. Move a support to a place. You can pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Place a strategy in the scene.",
+            "tutorLines": [
+              "Several people are speaking at once. Sam feels worried. Show where Sam could use a support, or pass."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "put-in-order",
+        "prompt": "Arrange the steps for using a break card.",
+        "tutorLines": [
+          "Sam’s card is in a pocket. Show how Sam uses the card and puts it away."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Show the card to an adult",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Put the card back in the pocket",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Take the card out of the pocket",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Put the steps in order.",
+            "tutorLines": [
+              "Sam’s card is in a pocket. Show how to use it."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the break card routine.",
+            "tutorLines": [
+              "Sam keeps the card in a pocket. Arrange the actions from getting the card to putting it away."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "put-in-order",
+        "prompt": "Arrange the steps for using headphones.",
+        "tutorLines": [
+          "Sam wants less noise. The headphones are in a closed case. Show how Sam puts them on."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Put on the headphones",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Open the case",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Take the headphones out",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Put the steps in order.",
+            "tutorLines": [
+              "The headphones are in a closed case. Help Sam put them on."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the actions for using headphones.",
+            "tutorLines": [
+              "Sam wants to reduce the noise. Arrange the steps from a closed case to wearing the headphones."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark one step in your plan.",
+        "tutorLines": [
+          "You can point to a step you want to remember. You can also pass."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.feelings.marker",
+          "frames": [
+            "One action I could try is"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark a step.",
+            "tutorLines": [
+              "Show one step or pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a step worth keeping.",
+            "tutorLines": [
+              "Choose an action you may want to use later. You can pass."
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
