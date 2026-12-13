@@ -1,6 +1,7 @@
 """Offline Cloud Coach review. Use Python 3.10+, Playwright and a Chromium executable."""
 from pathlib import Path
 import os
+import hashlib
 import shutil
 from xml.etree import ElementTree as ET
 from collections import Counter
@@ -14,8 +15,10 @@ DIR = Path(__file__).resolve().parent
 CHROME = os.getenv('CHROMIUM') or shutil.which('chromium')
 POSES = 'wave presenting pointing hint reading listening break adult well-done'.split()
 ART = [name + '.svg' for name in POSES + ['icon','teen','quiet']]
+CVI = 'cvi.svg'
+LOGO_SHA256 = '3b7eb36dc8e24deee1d8587ba08ca77f33d1480cb56b0b0f0a32b97f350f1ed5'
 PAGES = ['character-sheet.html']
-SIZES = [(390,844),(834,1112),(1440,960)]
+SIZES = [(320,686),(390,844),(834,1112),(1112,834),(1440,960)]
 count = Counter()
 errors=[]
 def test(group, value, why):
@@ -24,7 +27,7 @@ def test(group, value, why):
     else:
         errors.append(group+' / '+why)
         print('FAIL',errors[-1])
-for file in ART+PAGES:
+for file in ART+[CVI]+PAGES:
     test('presence',(DIR/file).is_file(),file)
 if errors:
     print('Baseline',count['presence'],'passed,',len(errors),'missing')
@@ -86,7 +89,7 @@ AUDIT=r"""async ({expected})=>{
     return '#FFFFFF';
  };
  const colorSet=['#F9F8FE','#FFFFFF','#14111D'].sort().join(',');
- const imgFile=e=>decodeURIComponent(new URL(e.currentSrc||e.src).pathname.split('/').pop());
+ const imgFile=e=>e.src.startsWith('data:')?'inline image':decodeURIComponent(new URL(e.currentSrc||e.src).pathname.split('/').pop());
  const imgs=all('img'); for(const im of imgs) im.loading='eager';
  await Promise.all(imgs.map(im=>im.decode().catch(()=>false)));
  await document.fonts.ready;
@@ -133,12 +136,104 @@ AUDIT=r"""async ({expected})=>{
 def luminance(token):
     values=[int(token[i:i+2],16)/255 for i in (0,2,4)]
     return sum(w*(a/12.92 if a<=.04045 else ((a+.055)/1.055)**2.4) for a,w in zip(values,(.2126,.7152,.0722)))
-safe=[file for file in ART if semantic(file)]
+safe=[file for file in ART+[CVI] if semantic(file)]
 for color in ("F9F8FE","FFFFFF","14111D"):
     a,b=sorted((luminance("736689"),luminance(color)))
     ratio=(b+.05)/(a+.05)
     test('contrast',ratio>=3 and all('stroke="#736689"' in (DIR/name).read_text() for name in ART),color)
     print(color,round(ratio,3))
+cvi_source=(DIR/CVI).read_text()
+for first,second in [('14111D','FFFFFF'),('14111D','F9F8FE'),('14111D','42C8C1'),('6331C8','FFFFFF')]:
+    a,b=sorted((luminance(first),luminance(second)))
+    ratio=(b+.05)/(a+.05)
+    test('cviContrast',ratio>=7 and all('#'+v in cvi_source for v in [first,second] if v!='F9F8FE'),first+'/'+second)
+    print('CVI',first,second,round(ratio,3))
+
+def trial(page,width):
+    logos=page.locator('.official')
+    data=logos.first.get_attribute('src')
+    good=logos.count()==3 and data.startswith('data:image/png;base64,')
+    good=good and hashlib.sha256(base64.b64decode(data.split(',')[1])).hexdigest()==LOGO_SHA256
+    good=good and logos.evaluate_all("""els=>els.every(e=>e.src===els[0].src &&
+        e.alt==='Aivo Learning' && e.naturalWidth===640 && e.naturalHeight===258)""")
+    size_ok="""e=>{const r=e.getBoundingClientRect();return r.width>=80 &&
+        Math.abs(r.height-r.width*258/640)<1 && e.checkVisibility({checkVisibilityCSS:true})}"""
+    test('logo',good and logos.first.evaluate(size_ok) and logos.nth(1).evaluate(size_ok),f'{width} original logo, proportions and name')
+    for choice,color in [('canvas','rgb(249, 248, 254)'),('white','rgb(255, 255, 255)'),('dark','rgb(20, 17, 29)')]:
+        page.locator('#cvi-'+choice).check()
+        plain=page.locator('.figure-stage').evaluate("""(stage,color)=>{
+            const s=getComputedStyle(stage),im=stage.firstElementChild;
+            return s.backgroundColor===color && s.backgroundImage==='none' &&
+              stage.childElementCount===1 && im.getAttribute('src')==='cvi.svg' && im.alt.length>0 &&
+              im.checkVisibility({checkVisibilityCSS:true}) && im.width<=stage.clientWidth &&
+              stage.scrollWidth<=stage.clientWidth && document.documentElement.scrollWidth<=innerWidth;
+        }""",color)
+        test('plain',plain,f'{width} {choice} ground')
+    trigger=page.locator('.try-focus')
+    trigger.focus()
+    page.keyboard.press('Enter')
+    view=page.locator('#focus-trial')
+    circle=view.get_by_role('checkbox',name='Circle outline')
+    switch=view.locator('summary')
+    images=page.locator('img[src$=".svg"]:visible')
+    focused='e=>e===document.activeElement && e.matches(":focus-visible")'
+    test('logo',logos.last.evaluate(size_ok),f'{width} learner logo')
+    bounds="""view=>{
+        const visible=[...view.querySelectorAll('button,summary,input')].filter(e=>e.checkVisibility());
+        return visible.length===(view.querySelector('details').open?2:3) &&
+          visible.every(e=>{
+            const r=e.getBoundingClientRect();
+            return Math.min(r.width,r.height)>=72 && r.left>=0 && r.top>=0 &&
+              r.bottom<=innerHeight && r.right<=innerWidth && e.scrollWidth<=e.clientWidth+1;
+          }) && view.scrollHeight<=view.clientHeight && view.scrollWidth<=view.clientWidth &&
+            !document.getAnimations().length && getComputedStyle(view).backgroundColor==='rgb(20, 17, 29)';
+    }"""
+    close=view.get_by_role('button',name='Close preview')
+    closes=close.evaluate(focused)
+    page.keyboard.press('Tab')
+    task=closes and circle.is_visible() and circle.evaluate(focused) and not circle.is_checked() and images.count()==0
+    task=task and not view.locator('.trial-help').is_visible() and switch.inner_text()=='Ask Cloud Coach'
+    test('taskOnly',task and view.evaluate(bounds),f'{width} task, 72px controls and no coach')
+    page.keyboard.press('Space')
+    page.keyboard.press('Tab')
+    page.keyboard.press('Enter')
+    help_only=images.count()==1 and images.first.get_attribute('src')==CVI
+    help_only=help_only and switch.evaluate(focused) and switch.inner_text()=='Back to the circle'
+    help_only=help_only and not view.locator('.trial-response').is_visible()
+    test('coachOnly',help_only and view.evaluate(bounds),f'{width} no task competing with help')
+    page.keyboard.press('Enter')
+    back=circle.is_visible() and circle.is_checked() and images.count()==0 and switch.evaluate(focused)
+    page.keyboard.press('Escape')
+    test('resume',back and not view.is_visible() and trigger.evaluate(focused),f'{width} state and focus return')
+    # Closing in the help state must leave a focusable path back to the task on reopen.
+    for key in ('Enter','Tab','Tab','Enter','Escape','Enter'):
+        page.keyboard.press(key)
+    resume=close.evaluate(focused) and not circle.is_visible() and images.count()==1
+    page.keyboard.press('Tab')
+    page.keyboard.press('Enter')
+    resume=resume and circle.is_visible() and circle.is_checked() and images.count()==0
+    page.keyboard.press('Escape')
+    test('reopen',resume and trigger.evaluate(focused),f'{width} help reopen and restore')
+    page.emulate_media(forced_colors='active',reduced_motion='reduce')
+    page.keyboard.press('Enter')
+    page.keyboard.press('Tab')
+    contrast=circle.evaluate('''e=>{
+        const style=getComputedStyle(e);
+        return e.checked && style.backgroundColor!==style.borderColor &&
+          style.backgroundColor===getComputedStyle(e.closest('[popover]')).backgroundColor &&
+          parseFloat(style.outlineWidth)>=3;
+    }''')
+    page.keyboard.press('Space')
+    solid=circle.evaluate('e=>!e.checked && getComputedStyle(e).backgroundColor===getComputedStyle(e).borderColor')
+    page.keyboard.press('Tab')
+    page.keyboard.press('Enter')
+    single=images.count()==1 and not circle.is_visible() and not page.evaluate('document.getAnimations().length')
+    test('forcedTrial',contrast and solid and single and switch.evaluate(focused),f'{width} forced colours')
+    page.keyboard.press('Enter')
+    page.keyboard.press('Escape')
+    page.emulate_media(forced_colors='none',reduced_motion='no-preference')
+
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=CHROME,args=['--disable-gpu'])
     print('Chromium',browser.version)
@@ -200,12 +295,14 @@ with sync_playwright() as pw:
             page.emulate_media(forced_colors='active',reduced_motion='reduce')
             high=page.evaluate("""() => {
               const items=Array.from(document.querySelectorAll('.card,.lesson button'));
-              return matchMedia('(forced-colors: active)').matches && items.length===19 &&
+              return matchMedia('(forced-colors: active)').matches && items.length===20 &&
+               document.querySelectorAll('.card:not(.cvi-grid),.lesson button').length===19 &&
                items.every(e=>{const s=getComputedStyle(e);return parseFloat(s.borderWidth)>=1 && s.borderColor!==s.backgroundColor;}) &&
                document.getAnimations().length===0 && document.documentElement.scrollWidth<=innerWidth;
             }""")
             test('forcedColors',high,f'{width} borders, motion or overflow')
             page.emulate_media(forced_colors='none',reduced_motion='no-preference')
+            trial(page,width)
     browser.close()
 test('offline',not blocked,'blocked request schemes '+str(set(blocked)))
 print('Passed',sum(count.values()),dict(count),'Failed',len(errors))
