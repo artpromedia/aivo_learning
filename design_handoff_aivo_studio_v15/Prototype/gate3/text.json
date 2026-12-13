@@ -1,0 +1,2858 @@
+{
+  "locales": {
+    "en": {
+      "name": "English",
+      "voice": "en-US",
+      "direction": "ltr"
+    },
+    "es": {
+      "name": "Español",
+      "voice": "es-ES",
+      "direction": "ltr"
+    },
+    "fr": {
+      "name": "Français",
+      "voice": "fr-FR",
+      "direction": "ltr"
+    },
+    "de": {
+      "name": "Deutsch",
+      "voice": "de-DE",
+      "direction": "ltr"
+    },
+    "pt": {
+      "name": "Português",
+      "voice": "pt-BR",
+      "direction": "ltr"
+    },
+    "zh": {
+      "name": "中文",
+      "voice": "zh-CN",
+      "direction": "ltr"
+    },
+    "ja": {
+      "name": "日本語",
+      "voice": "ja-JP",
+      "direction": "ltr"
+    },
+    "ko": {
+      "name": "한국어",
+      "voice": "ko-KR",
+      "direction": "ltr"
+    },
+    "ar": {
+      "name": "العربية",
+      "voice": "ar",
+      "direction": "rtl"
+    },
+    "hi": {
+      "name": "हिन्दी",
+      "voice": "hi-IN",
+      "direction": "ltr"
+    }
+  },
+  "localeSource": "packages/i18n-contract/src/index.ts",
+  "unit": "Unicode code points after substitution. Reject longer generated copy before showing it. Never crop or silently shorten learner input.",
+  "targets": {
+    "early": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+    "middle": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+    "teen": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence."
+  },
+  "notes": "These are layout samples. Short and typical use the selected language. Exact boundaries use full English fixtures. The Arabic comparison runs right to left. Native-language editorial review remains outstanding. Grade-specific source texts and personal entries are preserved. Word targets are English editing guidance. Use language-specific equivalents for other scripts.",
+  "strings": {
+    "start": {
+      "en": "Start",
+      "es": "Empezar",
+      "fr": "Commencer",
+      "de": "Starten",
+      "pt": "Começar",
+      "zh": "开始",
+      "ja": "始める",
+      "ko": "시작",
+      "ar": "ابدأ",
+      "hi": "शुरू करें"
+    },
+    "show": {
+      "en": "Show",
+      "es": "Mostrar",
+      "fr": "Montrer",
+      "de": "Zeigen",
+      "pt": "Mostrar",
+      "zh": "展示",
+      "ja": "見せる",
+      "ko": "보여 주기",
+      "ar": "اعرض",
+      "hi": "दिखाएँ"
+    },
+    "watch": {
+      "en": "Watch",
+      "es": "Observar",
+      "fr": "Observer",
+      "de": "Ansehen",
+      "pt": "Observar",
+      "zh": "观察",
+      "ja": "見る",
+      "ko": "보기",
+      "ar": "شاهد",
+      "hi": "देखें"
+    },
+    "together": {
+      "en": "Together",
+      "es": "Juntos",
+      "fr": "Ensemble",
+      "de": "Zusammen",
+      "pt": "Juntos",
+      "zh": "一起做",
+      "ja": "一緒に",
+      "ko": "함께",
+      "ar": "معًا",
+      "hi": "साथ में"
+    },
+    "turn": {
+      "en": "My turn",
+      "es": "Mi turno",
+      "fr": "À moi",
+      "de": "Ich bin dran",
+      "pt": "Minha vez",
+      "zh": "轮到我",
+      "ja": "自分の番",
+      "ko": "내 차례",
+      "ar": "دوري",
+      "hi": "मेरी बारी"
+    },
+    "extra": {
+      "en": "Extra",
+      "es": "Más",
+      "fr": "En plus",
+      "de": "Mehr",
+      "pt": "Mais",
+      "zh": "更多",
+      "ja": "もう少し",
+      "ko": "더 보기",
+      "ar": "المزيد",
+      "hi": "और"
+    },
+    "now": {
+      "en": "Now",
+      "es": "Ahora",
+      "fr": "Maintenant",
+      "de": "Jetzt",
+      "pt": "Agora",
+      "zh": "现在",
+      "ja": "今",
+      "ko": "지금",
+      "ar": "الآن",
+      "hi": "अभी"
+    },
+    "home": {
+      "en": "Home",
+      "es": "Inicio",
+      "fr": "Accueil",
+      "de": "Startseite",
+      "pt": "Início",
+      "zh": "首页",
+      "ja": "ホーム",
+      "ko": "홈",
+      "ar": "الرئيسية",
+      "hi": "होम"
+    },
+    "plan": {
+      "en": "Plan",
+      "es": "Plan",
+      "fr": "Programme",
+      "de": "Plan",
+      "pt": "Plano",
+      "zh": "计划",
+      "ja": "予定",
+      "ko": "계획",
+      "ar": "الخطة",
+      "hi": "योजना"
+    },
+    "tutors": {
+      "en": "Tutors",
+      "es": "Tutores",
+      "fr": "Tuteurs",
+      "de": "Lernbegleitung",
+      "pt": "Tutores",
+      "zh": "导师",
+      "ja": "先生",
+      "ko": "선생님",
+      "ar": "المعلمون",
+      "hi": "शिक्षक"
+    },
+    "mywork": {
+      "en": "My work",
+      "es": "Mi trabajo",
+      "fr": "Mes travaux",
+      "de": "Meine Arbeiten",
+      "pt": "Meus trabalhos",
+      "zh": "我的作品",
+      "ja": "自分の作品",
+      "ko": "내 작품",
+      "ar": "أعمالي",
+      "hi": "मेरा काम"
+    },
+    "help": {
+      "en": "Help",
+      "es": "Ayuda",
+      "fr": "Aide",
+      "de": "Hilfe",
+      "pt": "Ajuda",
+      "zh": "帮助",
+      "ja": "助けて",
+      "ko": "도움",
+      "ar": "مساعدة",
+      "hi": "मदद"
+    },
+    "helpme": {
+      "en": "I need help",
+      "es": "Necesito ayuda",
+      "fr": "J’ai besoin d’aide",
+      "de": "Ich brauche Hilfe",
+      "pt": "Preciso de ajuda",
+      "zh": "我需要帮助",
+      "ja": "手伝ってください",
+      "ko": "도움이 필요해요",
+      "ar": "أحتاج إلى مساعدة",
+      "hi": "मुझे मदद चाहिए"
+    },
+    "break": {
+      "en": "I need a break",
+      "es": "Necesito un descanso",
+      "fr": "Je veux faire une pause",
+      "de": "Ich brauche eine Pause",
+      "pt": "Preciso de uma pausa",
+      "zh": "我需要休息",
+      "ja": "休みたいです",
+      "ko": "쉬고 싶어요",
+      "ar": "أحتاج إلى استراحة",
+      "hi": "मुझे थोड़ा आराम चाहिए"
+    },
+    "stuck": {
+      "en": "I’m stuck",
+      "es": "Necesito una pista",
+      "fr": "Je suis bloqué",
+      "de": "Ich komme nicht weiter",
+      "pt": "Preciso de uma dica",
+      "zh": "我遇到困难了",
+      "ja": "わかりません",
+      "ko": "어려워요",
+      "ar": "أجد صعوبة",
+      "hi": "मुझे संकेत चाहिए"
+    },
+    "save": {
+      "en": "Save",
+      "es": "Guardar",
+      "fr": "Enregistrer",
+      "de": "Speichern",
+      "pt": "Salvar",
+      "zh": "保存",
+      "ja": "保存する",
+      "ko": "저장",
+      "ar": "احفظ",
+      "hi": "सहेजें"
+    },
+    "savework": {
+      "en": "Save my work",
+      "es": "Guardar mi trabajo",
+      "fr": "Enregistrer mon travail",
+      "de": "Meine Arbeit speichern",
+      "pt": "Salvar meu trabalho",
+      "zh": "保存我的作品",
+      "ja": "作品を保存する",
+      "ko": "내 작품 저장",
+      "ar": "احفظ عملي",
+      "hi": "मेरा काम सहेजें"
+    },
+    "continue": {
+      "en": "Continue",
+      "es": "Continuar",
+      "fr": "Continuer",
+      "de": "Weiter",
+      "pt": "Continuar",
+      "zh": "继续",
+      "ja": "続ける",
+      "ko": "계속하기",
+      "ar": "تابع",
+      "hi": "जारी रखें"
+    },
+    "next": {
+      "en": "Next up",
+      "es": "Lo que sigue",
+      "fr": "Ensuite",
+      "de": "Als Nächstes",
+      "pt": "A seguir",
+      "zh": "接下来",
+      "ja": "次の予定",
+      "ko": "다음 활동",
+      "ar": "التالي",
+      "hi": "अगला काम"
+    },
+    "again": {
+      "en": "Read again",
+      "es": "Leer de nuevo",
+      "fr": "Relire",
+      "de": "Noch einmal vorlesen",
+      "pt": "Ler de novo",
+      "zh": "再读一遍",
+      "ja": "もう一度読む",
+      "ko": "다시 읽기",
+      "ar": "اقرأ مجددًا",
+      "hi": "फिर से पढ़ें"
+    },
+    "sound": {
+      "en": "Sound",
+      "es": "Sonido",
+      "fr": "Son",
+      "de": "Ton",
+      "pt": "Som",
+      "zh": "声音",
+      "ja": "音声",
+      "ko": "소리",
+      "ar": "الصوت",
+      "hi": "आवाज़"
+    },
+    "math": {
+      "en": "Math",
+      "es": "Matemáticas",
+      "fr": "Mathématiques",
+      "de": "Mathematik",
+      "pt": "Matemática",
+      "zh": "数学",
+      "ja": "算数",
+      "ko": "수학",
+      "ar": "الرياضيات",
+      "hi": "गणित"
+    },
+    "subject": {
+      "en": "Reading and Writing",
+      "es": "Lectura y escritura",
+      "fr": "Lecture et écriture",
+      "de": "Lesen und Schreiben",
+      "pt": "Leitura e escrita",
+      "zh": "阅读与写作",
+      "ja": "読み書き",
+      "ko": "읽기와 쓰기",
+      "ar": "القراءة والكتابة",
+      "hi": "पढ़ना और लिखना"
+    },
+    "room": {
+      "en": "Math workspace",
+      "es": "Espacio de matemáticas",
+      "fr": "Atelier de mathématiques",
+      "de": "Mathe-Arbeitsraum",
+      "pt": "Espaço de matemática",
+      "zh": "数学学习区",
+      "ja": "算数の学習室",
+      "ko": "수학 활동실",
+      "ar": "مساحة الرياضيات",
+      "hi": "गणित की कार्यशाला"
+    },
+    "desk": {
+      "en": "Homework desk",
+      "es": "Mesa de tareas",
+      "fr": "Bureau des devoirs",
+      "de": "Hausaufgabenbereich",
+      "pt": "Mesa de tarefas",
+      "zh": "作业区",
+      "ja": "宿題デスク",
+      "ko": "숙제 공간",
+      "ar": "مكتب الواجبات",
+      "hi": "गृहकार्य की मेज़"
+    },
+    "promise": {
+      "en": "We take math one small step at a time.",
+      "es": "Aprendemos matemáticas paso a paso.",
+      "fr": "Nous avançons pas à pas en maths.",
+      "de": "Wir lernen Mathe Schritt für Schritt.",
+      "pt": "Aprendemos matemática passo a passo.",
+      "zh": "我们一步一步学数学。",
+      "ja": "算数を一歩ずつ学びます。",
+      "ko": "수학을 한 단계씩 배워요.",
+      "ar": "نتعلم الرياضيات خطوة خطوة.",
+      "hi": "हम एक बार में गणित का एक कदम सीखते हैं।"
+    },
+    "hi": {
+      "en": "Hi, Sam.",
+      "es": "Hola, Sam.",
+      "fr": "Bonjour, Sam.",
+      "de": "Hallo, Sam.",
+      "pt": "Olá, Sam.",
+      "zh": "小明，你好。",
+      "ja": "サムさん、こんにちは。",
+      "ko": "샘, 안녕하세요.",
+      "ar": "مرحبًا يا سام.",
+      "hi": "नमस्ते, सैम।"
+    },
+    "greeting": {
+      "en": "Hi, Sam. You can start with me.",
+      "es": "Hola, Sam. Puedes empezar conmigo.",
+      "fr": "Bonjour, Sam. Tu peux commencer avec moi.",
+      "de": "Hallo, Sam. Du kannst mit mir anfangen.",
+      "pt": "Olá, Sam. Você pode começar comigo.",
+      "zh": "小明，你好。我们可以一起开始。",
+      "ja": "サムさん、こんにちは。一緒に始めましょう。",
+      "ko": "샘, 안녕하세요. 함께 시작해요.",
+      "ar": "مرحبًا يا سام. يمكنك البدء معي.",
+      "hi": "नमस्ते, सैम। तुम मेरे साथ शुरू कर सकते हो।"
+    },
+    "greetTeen": {
+      "en": "Sam, your reading activity is ready.",
+      "es": "Sam, tu actividad de lectura está lista.",
+      "fr": "Sam, ton activité de lecture est prête.",
+      "de": "Sam, deine Leseaufgabe ist bereit.",
+      "pt": "Sam, sua atividade de leitura está pronta.",
+      "zh": "小明，阅读任务已准备好。",
+      "ja": "サムさん、読解の課題を始められます。",
+      "ko": "샘, 읽기 활동이 준비됐어요.",
+      "ar": "سام، نشاط القراءة جاهز.",
+      "hi": "सैम, पढ़ने का काम तैयार है।"
+    },
+    "piece": {
+      "en": "One part",
+      "es": "Una parte",
+      "fr": "Une partie",
+      "de": "Ein Teil",
+      "pt": "Uma parte",
+      "zh": "一份",
+      "ja": "一つ分",
+      "ko": "한 조각",
+      "ar": "جزء واحد",
+      "hi": "एक भाग"
+    },
+    "title": {
+      "en": "Divide a whole into equal parts",
+      "es": "Divide un entero en partes iguales",
+      "fr": "Partager un tout en parts égales",
+      "de": "Ein Ganzes in gleiche Teile teilen",
+      "pt": "Dividir um inteiro em partes iguais",
+      "zh": "把一个整体平均分",
+      "ja": "全体を等しく分ける",
+      "ko": "전체를 똑같이 나누기",
+      "ar": "قسّم الكل إلى أجزاء متساوية",
+      "hi": "एक पूरे को बराबर भागों में बाँटें"
+    },
+    "teenTitle": {
+      "en": "Unit fractions on a number line",
+      "es": "Fracciones unitarias en una recta",
+      "fr": "Fractions unitaires sur une droite",
+      "de": "Stammbrüche am Zahlenstrahl",
+      "pt": "Frações unitárias na reta numérica",
+      "zh": "数轴上的单位分数",
+      "ja": "数直線上の単位分数",
+      "ko": "수직선 위의 단위분수",
+      "ar": "كسور الوحدة على خط الأعداد",
+      "hi": "संख्या रेखा पर इकाई भिन्न"
+    },
+    "one": {
+      "en": "One",
+      "es": "Uno",
+      "fr": "Un",
+      "de": "Eins",
+      "pt": "Um",
+      "zh": "一",
+      "ja": "一",
+      "ko": "하나",
+      "ar": "واحد",
+      "hi": "एक"
+    },
+    "unit": {
+      "en": "Equal parts",
+      "es": "Partes iguales",
+      "fr": "Parts égales",
+      "de": "Gleiche Teile",
+      "pt": "Partes iguais",
+      "zh": "等份",
+      "ja": "等しい部分",
+      "ko": "같은 크기의 부분",
+      "ar": "أجزاء متساوية",
+      "hi": "बराबर भाग"
+    },
+    "shortAct": {
+      "en": "Move a piece.",
+      "es": "Mueve una pieza.",
+      "fr": "Déplace une pièce.",
+      "de": "Bewege ein Teil.",
+      "pt": "Mova uma peça.",
+      "zh": "移动一块。",
+      "ja": "一つ動かして。",
+      "ko": "한 조각을 옮겨요.",
+      "ar": "حرّك قطعة.",
+      "hi": "एक टुकड़ा खिसकाएँ।"
+    },
+    "act": {
+      "en": "Move one piece into each tray.",
+      "es": "Pon una pieza en cada bandeja.",
+      "fr": "Place une pièce dans chaque bac.",
+      "de": "Lege ein Teil auf jedes Tablett.",
+      "pt": "Coloque uma peça em cada bandeja.",
+      "zh": "在每个盘子里放一块。",
+      "ja": "それぞれのトレーに一つずつ置いてください。",
+      "ko": "쟁반마다 한 조각씩 놓아요.",
+      "ar": "ضع قطعة واحدة في كل صينية.",
+      "hi": "हर थाली में एक टुकड़ा रखें।"
+    },
+    "actTeen": {
+      "en": "Distribute the pieces equally among the trays.",
+      "es": "Reparte las piezas por igual entre las bandejas.",
+      "fr": "Répartis les pièces à parts égales entre les plateaux.",
+      "de": "Verteile die Teile gleichmäßig auf die Tabletts.",
+      "pt": "Distribua as peças igualmente entre as bandejas.",
+      "zh": "把各块平均分到托盘里。",
+      "ja": "各トレーに同じ数ずつ配ってください。",
+      "ko": "쟁반에 조각을 똑같이 나누어 놓으세요.",
+      "ar": "وزّع القطع بالتساوي على الصواني.",
+      "hi": "टुकड़ों को सभी थालियों में बराबर बाँटें।"
+    },
+    "shortModel": {
+      "en": "Watch me.",
+      "es": "Mira cómo lo hago.",
+      "fr": "Regarde.",
+      "de": "Schau zu.",
+      "pt": "Veja como faço.",
+      "zh": "看我做。",
+      "ja": "見てください。",
+      "ko": "잘 봐요.",
+      "ar": "شاهد ما أفعله.",
+      "hi": "मुझे देखें।"
+    },
+    "model": {
+      "en": "I place one piece in each tray.",
+      "es": "Pongo una pieza en cada bandeja.",
+      "fr": "Je place une pièce dans chaque bac.",
+      "de": "Ich lege ein Teil auf jedes Tablett.",
+      "pt": "Coloco uma peça em cada bandeja.",
+      "zh": "我在每个盘子里放一块。",
+      "ja": "トレーに一つずつ置きます。",
+      "ko": "쟁반마다 한 조각씩 놓을게요.",
+      "ar": "أضع قطعة واحدة في كل صينية.",
+      "hi": "मैं हर थाली में एक टुकड़ा रखता हूँ।"
+    },
+    "modelTeen": {
+      "en": "I compare the number of pieces in each tray.",
+      "es": "Comparo cuántas piezas hay en cada bandeja.",
+      "fr": "Je compare le nombre de pièces dans chaque bac.",
+      "de": "Ich vergleiche die Anzahl der Teile auf jedem Tablett.",
+      "pt": "Comparo o número de peças em cada bandeja.",
+      "zh": "我比较各托盘里的块数。",
+      "ja": "各トレーの個数を比べます。",
+      "ko": "각 쟁반에 있는 조각 수를 비교해요.",
+      "ar": "أقارن عدد القطع في كل صينية.",
+      "hi": "मैं हर थाली में टुकड़ों की संख्या की तुलना करता हूँ।"
+    },
+    "didShort": {
+      "en": "You moved one piece.",
+      "es": "Moviste una pieza.",
+      "fr": "Tu as déplacé une pièce.",
+      "de": "Du hast ein Teil bewegt.",
+      "pt": "Você moveu uma peça.",
+      "zh": "你移动了一块。",
+      "ja": "一つ動かしました。",
+      "ko": "한 조각을 옮겼어요.",
+      "ar": "حرّكت قطعة واحدة.",
+      "hi": "आपने एक टुकड़ा खिसकाया।"
+    },
+    "did": {
+      "en": "You placed one piece in each tray.",
+      "es": "Pusiste una pieza en cada bandeja.",
+      "fr": "Tu as posé une pièce dans chaque bac.",
+      "de": "Du hast auf jedes Tablett ein Teil gelegt.",
+      "pt": "Você colocou uma peça em cada bandeja.",
+      "zh": "你在每个盘子里放了一块。",
+      "ja": "各トレーに一つずつ置きました。",
+      "ko": "쟁반마다 한 조각씩 놓았어요.",
+      "ar": "وضعت قطعة واحدة في كل صينية.",
+      "hi": "आपने हर थाली में एक टुकड़ा रखा।"
+    },
+    "why": {
+      "en": "Each tray has the same number of pieces.",
+      "es": "Cada bandeja tiene la misma cantidad de piezas.",
+      "fr": "Chaque bac contient autant de pièces.",
+      "de": "Auf jedem Tablett liegen gleich viele Teile.",
+      "pt": "Cada bandeja tem o mesmo número de peças.",
+      "zh": "每个盘子里的块数相同。",
+      "ja": "どのトレーも同じ数になりました。",
+      "ko": "각 쟁반의 조각 수가 같아요.",
+      "ar": "في كل صينية العدد نفسه من القطع.",
+      "hi": "हर थाली में एक ही संख्या में टुकड़े हैं।"
+    },
+    "wait": {
+      "en": "Take your time.",
+      "es": "Tómate tu tiempo.",
+      "fr": "Prends ton temps.",
+      "de": "Lass dir Zeit.",
+      "pt": "Faça no seu ritmo.",
+      "zh": "慢慢来。",
+      "ja": "ゆっくりで大丈夫です。",
+      "ko": "천천히 해요.",
+      "ar": "خذ وقتك.",
+      "hi": "आराम से करें।"
+    },
+    "pause": {
+      "en": "You can pause and look again.",
+      "es": "Puedes hacer una pausa y mirar de nuevo.",
+      "fr": "Tu peux faire une pause et regarder à nouveau.",
+      "de": "Du kannst eine Pause machen und noch einmal hinsehen.",
+      "pt": "Você pode fazer uma pausa e olhar de novo.",
+      "zh": "你可以先停一下，再看一遍。",
+      "ja": "休んでからもう一度見てもいいです。",
+      "ko": "잠시 쉬고 다시 봐도 돼요.",
+      "ar": "يمكنك التوقف ثم النظر مرة أخرى.",
+      "hi": "आप रुककर दोबारा देख सकते हैं।"
+    },
+    "cue": {
+      "en": "Look at the empty tray.",
+      "es": "Mira la bandeja vacía.",
+      "fr": "Regarde le bac vide.",
+      "de": "Schau auf das leere Tablett.",
+      "pt": "Olhe a bandeja vazia.",
+      "zh": "看看空盘子。",
+      "ja": "空のトレーを見てください。",
+      "ko": "빈 쟁반을 보세요.",
+      "ar": "انظر إلى الصينية الفارغة.",
+      "hi": "खाली थाली देखें।"
+    },
+    "teacher": {
+      "en": "From my teacher",
+      "es": "De mi docente",
+      "fr": "De mon professeur",
+      "de": "Von meiner Lehrkraft",
+      "pt": "Do meu professor",
+      "zh": "老师布置的",
+      "ja": "先生から",
+      "ko": "선생님 과제",
+      "ar": "من معلمي",
+      "hi": "शिक्षक से"
+    },
+    "ready": {
+      "en": "Ready",
+      "es": "Listo",
+      "fr": "Prêt",
+      "de": "Bereit",
+      "pt": "Pronto",
+      "zh": "准备好了",
+      "ja": "準備完了",
+      "ko": "준비됨",
+      "ar": "جاهز",
+      "hi": "तैयार"
+    },
+    "continueWork": {
+      "en": "Continue from your last step.",
+      "es": "Sigue desde el último paso.",
+      "fr": "Reprends à ta dernière étape.",
+      "de": "Mach beim letzten Schritt weiter.",
+      "pt": "Continue da última etapa.",
+      "zh": "从上一步继续。",
+      "ja": "前の手順から続けましょう。",
+      "ko": "마지막 단계부터 이어서 해요.",
+      "ar": "تابع من الخطوة الأخيرة.",
+      "hi": "अपने पिछले चरण से काम जारी रखें।"
+    },
+    "shortRead": {
+      "en": "Rain fell.",
+      "es": "Llovió.",
+      "fr": "Il a plu.",
+      "de": "Es regnete.",
+      "pt": "Choveu.",
+      "zh": "下雨了。",
+      "ja": "雨が降った。",
+      "ko": "비가 왔다.",
+      "ar": "هطل المطر.",
+      "hi": "बारिश हुई।"
+    },
+    "read": {
+      "en": "Rain filled the pond. Birds came to drink.",
+      "es": "La lluvia llenó el estanque. Los pájaros vinieron a beber.",
+      "fr": "La pluie a rempli la mare. Des oiseaux sont venus boire.",
+      "de": "Regen füllte den Teich. Vögel kamen zum Trinken.",
+      "pt": "A chuva encheu a lagoa. Os pássaros vieram beber.",
+      "zh": "雨水注满了池塘。鸟儿来喝水。",
+      "ja": "雨で池がいっぱいになり、鳥が水を飲みに来た。",
+      "ko": "빗물이 연못을 채웠다. 새들이 물을 마시러 왔다.",
+      "ar": "ملأ المطر البركة. جاءت الطيور لتشرب.",
+      "hi": "बारिश से तालाब भर गया। पक्षी पानी पीने आए।"
+    },
+    "readTeen": {
+      "en": "After the rain, the pond supplied water for birds and deer.",
+      "es": "Después de la lluvia, el estanque dio agua a aves y ciervos.",
+      "fr": "Après la pluie, la mare a fourni de l’eau aux oiseaux et aux cerfs.",
+      "de": "Nach dem Regen bot der Teich Vögeln und Rehen Wasser.",
+      "pt": "Depois da chuva, a lagoa forneceu água para aves e veados.",
+      "zh": "雨后，池塘为鸟和鹿提供了水源。",
+      "ja": "雨のあと、池は鳥やシカの水飲み場になった。",
+      "ko": "비가 내린 뒤 연못은 새와 사슴의 식수원이 되었다.",
+      "ar": "بعد المطر، وفّرت البركة الماء للطيور والغزلان.",
+      "hi": "बारिश के बाद तालाब ने पक्षियों और हिरणों को पानी उपलब्ध कराया।"
+    },
+    "readAct": {
+      "en": "Mark the main idea.",
+      "es": "Marca la idea principal.",
+      "fr": "Marque l’idée principale.",
+      "de": "Markiere die Hauptaussage.",
+      "pt": "Marque a ideia principal.",
+      "zh": "标出主旨。",
+      "ja": "要点に印を付けてください。",
+      "ko": "중심 생각을 표시해요.",
+      "ar": "حدّد الفكرة الرئيسة.",
+      "hi": "मुख्य विचार पर निशान लगाएँ।"
+    },
+    "evidence": {
+      "en": "Mark the lines that show why birds visit the pond.",
+      "es": "Marca las líneas que muestran por qué las aves van al estanque.",
+      "fr": "Marque les lignes qui expliquent pourquoi les oiseaux viennent à la mare.",
+      "de": "Markiere die Zeilen, die zeigen, warum Vögel zum Teich kommen.",
+      "pt": "Marque as linhas que mostram por que as aves visitam a lagoa.",
+      "zh": "标出说明鸟为什么来到池塘的句子。",
+      "ja": "鳥が池に来る理由がわかる文に印を付けてください。",
+      "ko": "새들이 연못에 오는 까닭이 나타난 문장에 표시하세요.",
+      "ar": "حدّد الجمل التي توضّح سبب مجيء الطيور إلى البركة.",
+      "hi": "उन पंक्तियों पर निशान लगाएँ जो बताती हैं कि पक्षी तालाब पर क्यों आते हैं।"
+    },
+    "reading": {
+      "en": "Reading",
+      "es": "Lectura",
+      "fr": "Lecture",
+      "de": "Lesen",
+      "pt": "Leitura",
+      "zh": "阅读",
+      "ja": "読解",
+      "ko": "읽기",
+      "ar": "القراءة",
+      "hi": "पठन"
+    },
+    "main": {
+      "en": "The main idea",
+      "es": "La idea principal",
+      "fr": "L’idée principale",
+      "de": "Die Hauptaussage",
+      "pt": "A ideia principal",
+      "zh": "主旨",
+      "ja": "要点",
+      "ko": "중심 생각",
+      "ar": "الفكرة الرئيسة",
+      "hi": "मुख्य विचार"
+    },
+    "frame": {
+      "en": "I noticed…",
+      "es": "Noté…",
+      "fr": "J’ai remarqué…",
+      "de": "Mir ist aufgefallen…",
+      "pt": "Eu notei…",
+      "zh": "我注意到……",
+      "ja": "気づいたことは…",
+      "ko": "내가 알아챈 점은…",
+      "ar": "لاحظت…",
+      "hi": "मैंने देखा…"
+    },
+    "details": {
+      "en": "The passage describes…",
+      "es": "El texto describe…",
+      "fr": "Le texte décrit…",
+      "de": "Der Text beschreibt…",
+      "pt": "O texto descreve…",
+      "zh": "这段话描述了……",
+      "ja": "この文章では…",
+      "ko": "이 글은 …을 설명한다.",
+      "ar": "تصف الفقرة…",
+      "hi": "अनुच्छेद में बताया गया है…"
+    },
+    "feeling": {
+      "en": "Quiet space",
+      "es": "Lugar tranquilo",
+      "fr": "Espace calme",
+      "de": "Ruhebereich",
+      "pt": "Lugar tranquilo",
+      "zh": "安静的地方",
+      "ja": "静かな場所",
+      "ko": "조용한 곳",
+      "ar": "مكان هادئ",
+      "hi": "शांत जगह"
+    },
+    "move": {
+      "en": "Move to a quiet space",
+      "es": "Ir a un lugar tranquilo",
+      "fr": "Aller dans un endroit calme",
+      "de": "An einen ruhigen Ort gehen",
+      "pt": "Ir para um lugar tranquilo",
+      "zh": "去安静的地方",
+      "ja": "静かな場所に移る",
+      "ko": "조용한 곳으로 이동하기",
+      "ar": "الانتقال إلى مكان هادئ",
+      "hi": "शांत जगह पर जाएँ"
+    },
+    "message": {
+      "en": "I need a quieter place.",
+      "es": "Necesito un lugar más tranquilo.",
+      "fr": "J’ai besoin d’un endroit plus calme.",
+      "de": "Ich brauche einen ruhigeren Ort.",
+      "pt": "Preciso de um lugar mais tranquilo.",
+      "zh": "我需要一个更安静的地方。",
+      "ja": "もっと静かな場所が必要です。",
+      "ko": "더 조용한 곳이 필요해요.",
+      "ar": "أحتاج إلى مكان أكثر هدوءًا.",
+      "hi": "मुझे एक शांत जगह चाहिए।"
+    },
+    "problem": {
+      "en": "Share 12 tiles equally among 3 trays.",
+      "es": "Reparte 12 fichas por igual entre 3 bandejas.",
+      "fr": "Répartis 12 jetons également entre 3 plateaux.",
+      "de": "Verteile 12 Plättchen gleichmäßig auf 3 Tabletts.",
+      "pt": "Divida 12 fichas igualmente entre 3 bandejas.",
+      "zh": "把12个方块平均放到3个盘子里。",
+      "ja": "12枚のタイルを3つのトレーに同じ数ずつ分けます。",
+      "ko": "타일 12개를 쟁반 3개에 똑같이 나눠 놓으세요.",
+      "ar": "وزّع ١٢ قطعة بالتساوي على ٣ صوانٍ.",
+      "hi": "12 टाइलें 3 थालियों में बराबर बाँटें।"
+    },
+    "sick": {
+      "en": "I feel sick",
+      "es": "Me siento mal",
+      "fr": "Je me sens malade",
+      "de": "Mir ist schlecht",
+      "pt": "Estou me sentindo mal",
+      "zh": "我不舒服",
+      "ja": "気分が悪いです",
+      "ko": "몸이 아파요",
+      "ar": "أشعر بالمرض",
+      "hi": "मेरी तबीयत खराब है"
+    },
+    "recover": {
+      "en": "I can’t read the photo. Type the problem here.",
+      "es": "No puedo leer la foto. Escribe la tarea aquí.",
+      "fr": "Je ne peux pas lire la photo. Écris la consigne ici.",
+      "de": "Ich kann das Foto nicht lesen. Tippe die Aufgabe hier ein.",
+      "pt": "Não consigo ler a foto. Digite a tarefa aqui.",
+      "zh": "看不清照片。请在这里输入题目。",
+      "ja": "写真を読み取れません。ここに問題を入力してください。",
+      "ko": "사진을 읽을 수 없어요. 여기에 문제를 입력해 주세요.",
+      "ar": "لا أستطيع قراءة الصورة. اكتب المسألة هنا.",
+      "hi": "मैं फ़ोटो नहीं पढ़ सकता। सवाल यहाँ लिखें।"
+    },
+    "refuse": {
+      "en": "I can show a similar example. You can try your own next step.",
+      "es": "Puedo mostrarte un ejemplo parecido. Luego tú puedes intentar el siguiente paso.",
+      "fr": "Je peux montrer un exemple semblable. Tu peux ensuite essayer l’étape suivante.",
+      "de": "Ich kann ein ähnliches Beispiel zeigen. Dann kannst du den nächsten Schritt probieren.",
+      "pt": "Posso mostrar um exemplo parecido. Depois você pode tentar a próxima etapa.",
+      "zh": "我可以演示一个类似的例子。然后你可以自己试下一步。",
+      "ja": "似た例を見せます。次の手順は自分で試せます。",
+      "ko": "비슷한 예를 보여 줄게요. 다음 단계는 직접 해 볼 수 있어요.",
+      "ar": "يمكنني عرض مثال مشابه. ثم يمكنك تجربة الخطوة التالية بنفسك.",
+      "hi": "मैं ऐसा ही एक उदाहरण दिखा सकता हूँ। फिर आप अगला कदम खुद आज़मा सकते हैं।"
+    },
+    "work": {
+      "en": "My fraction model",
+      "es": "Mi modelo de fracciones",
+      "fr": "Mon modèle de fractions",
+      "de": "Mein Bruchmodell",
+      "pt": "Meu modelo de frações",
+      "zh": "我的分数模型",
+      "ja": "分数のモデル",
+      "ko": "나의 분수 모형",
+      "ar": "نموذج الكسور الخاص بي",
+      "hi": "मेरा भिन्न मॉडल"
+    },
+    "helped": {
+      "en": "I used a hint to compare the trays.",
+      "es": "Usé una pista para comparar las bandejas.",
+      "fr": "J’ai utilisé un indice pour comparer les plateaux.",
+      "de": "Ich habe mit einem Hinweis die Tabletts verglichen.",
+      "pt": "Usei uma dica para comparar as bandejas.",
+      "zh": "我借助提示比较了盘子。",
+      "ja": "ヒントを使ってトレーを比べました。",
+      "ko": "힌트를 보고 쟁반을 비교했어요.",
+      "ar": "استخدمت تلميحًا لمقارنة الصواني.",
+      "hi": "मैंने थालियों की तुलना करने के लिए संकेत लिया।"
+    },
+    "nova": {
+      "en": "Nova",
+      "es": "Nova",
+      "fr": "Nova",
+      "de": "Nova",
+      "pt": "Nova",
+      "zh": "诺娃",
+      "ja": "ノヴァ",
+      "ko": "노바",
+      "ar": "نوفا",
+      "hi": "नोवा"
+    },
+    "harmony": {
+      "en": "Harmony",
+      "es": "Harmony",
+      "fr": "Harmony",
+      "de": "Harmony",
+      "pt": "Harmony",
+      "zh": "哈莫尼",
+      "ja": "ハーモニー",
+      "ko": "하모니",
+      "ar": "هارموني",
+      "hi": "हार्मनी"
+    },
+    "world": {
+      "en": "Trains",
+      "es": "Trenes",
+      "fr": "Trains",
+      "de": "Züge",
+      "pt": "Trens",
+      "zh": "火车",
+      "ja": "電車",
+      "ko": "기차",
+      "ar": "القطارات",
+      "hi": "रेलगाड़ियाँ"
+    },
+    "nature": {
+      "en": "Nature",
+      "es": "Naturaleza",
+      "fr": "Nature",
+      "de": "Natur",
+      "pt": "Natureza",
+      "zh": "自然",
+      "ja": "自然",
+      "ko": "자연",
+      "ar": "الطبيعة",
+      "hi": "प्रकृति"
+    },
+    "minute": {
+      "en": "About 7 minutes",
+      "es": "Unos 7 minutos",
+      "fr": "Environ 7 minutes",
+      "de": "Etwa 7 Minuten",
+      "pt": "Cerca de 7 minutos",
+      "zh": "大约7分钟",
+      "ja": "約7分",
+      "ko": "약 7분",
+      "ar": "نحو ٧ دقائق",
+      "hi": "लगभग 7 मिनट"
+    },
+    "done": {
+      "en": "Done",
+      "es": "Hecho",
+      "fr": "Terminé",
+      "de": "Fertig",
+      "pt": "Concluído",
+      "zh": "完成",
+      "ja": "完了",
+      "ko": "완료",
+      "ar": "تمّ",
+      "hi": "पूरा हुआ"
+    },
+    "finish": {
+      "en": "You can rest now.",
+      "es": "Ya puedes descansar.",
+      "fr": "Tu peux te reposer.",
+      "de": "Du kannst dich ausruhen.",
+      "pt": "Você pode descansar.",
+      "zh": "现在可以休息了。",
+      "ja": "休んでもいいですよ。",
+      "ko": "이제 쉬어도 돼요.",
+      "ar": "يمكنك أن تستريح الآن.",
+      "hi": "अब आप आराम कर सकते हैं।"
+    },
+    "moveMark": {
+      "en": "Move the marker.",
+      "es": "Mueve la ficha.",
+      "fr": "Déplace le repère.",
+      "de": "Verschiebe die Marke.",
+      "pt": "Mova o marcador.",
+      "zh": "移动标记。",
+      "ja": "印を動かしてください。",
+      "ko": "표시를 옮겨요.",
+      "ar": "حرّك العلامة.",
+      "hi": "निशान खिसकाएँ।"
+    },
+    "parts": {
+      "en": "Two equal parts",
+      "es": "Dos partes iguales",
+      "fr": "Deux parts égales",
+      "de": "Zwei gleiche Teile",
+      "pt": "Duas partes iguais",
+      "zh": "两个相等的部分",
+      "ja": "同じ大きさの二つの部分",
+      "ko": "크기가 같은 두 부분",
+      "ar": "جزآن متساويان",
+      "hi": "दो बराबर भाग"
+    },
+    "group": {
+      "en": "Details",
+      "es": "Detalles",
+      "fr": "Détails",
+      "de": "Details",
+      "pt": "Detalhes",
+      "zh": "细节",
+      "ja": "詳しい情報",
+      "ko": "세부 내용",
+      "ar": "تفاصيل",
+      "hi": "विवरण"
+    },
+    "storydetail": {
+      "en": "Birds came to drink",
+      "es": "Aves que vinieron a beber",
+      "fr": "Oiseaux venus boire",
+      "de": "Vögel kamen zum Trinken",
+      "pt": "Aves vieram beber",
+      "zh": "鸟来喝水",
+      "ja": "水を飲みに来た鳥",
+      "ko": "물을 마시러 온 새",
+      "ar": "طيور جاءت لتشرب",
+      "hi": "पानी पीने आए पक्षी"
+    },
+    "take": {
+      "en": "Take a break",
+      "es": "Descansar",
+      "fr": "Faire une pause",
+      "de": "Pause machen",
+      "pt": "Fazer uma pausa",
+      "zh": "休息一下",
+      "ja": "休む",
+      "ko": "쉬기",
+      "ar": "خذ استراحة",
+      "hi": "आराम करें"
+    },
+    "drawing": {
+      "en": "Draw or type a step.",
+      "es": "Dibuja o escribe un paso.",
+      "fr": "Dessine ou écris une étape.",
+      "de": "Zeichne oder tippe einen Schritt.",
+      "pt": "Desenhe ou digite uma etapa.",
+      "zh": "画出或输入一个步骤。",
+      "ja": "手順を一つ描くか入力してください。",
+      "ko": "한 단계를 그리거나 입력하세요.",
+      "ar": "ارسم خطوة أو اكتبها.",
+      "hi": "एक चरण बनाएं या लिखें।"
+    },
+    "photo": {
+      "en": "Photo",
+      "es": "Foto",
+      "fr": "Photo",
+      "de": "Foto",
+      "pt": "Foto",
+      "zh": "照片",
+      "ja": "写真",
+      "ko": "사진",
+      "ar": "صورة",
+      "hi": "फ़ोटो"
+    },
+    "retake": {
+      "en": "Retake photo",
+      "es": "Repetir la foto",
+      "fr": "Reprendre la photo",
+      "de": "Foto erneut aufnehmen",
+      "pt": "Tirar outra foto",
+      "zh": "重新拍照",
+      "ja": "写真を撮り直す",
+      "ko": "다시 촬영",
+      "ar": "أعد التقاط الصورة",
+      "hi": "फिर से फ़ोटो लें"
+    },
+    "prepare": {
+      "en": "Your activity is being prepared.",
+      "es": "Estamos preparando tu actividad.",
+      "fr": "Ton activité est en préparation.",
+      "de": "Deine Aufgabe wird vorbereitet.",
+      "pt": "Sua atividade está sendo preparada.",
+      "zh": "正在准备你的活动。",
+      "ja": "課題を準備しています。",
+      "ko": "활동을 준비 중이에요.",
+      "ar": "يجري إعداد نشاطك.",
+      "hi": "आपका काम तैयार हो रहा है।"
+    },
+    "later": {
+      "en": "Later",
+      "es": "Después",
+      "fr": "Plus tard",
+      "de": "Später",
+      "pt": "Mais tarde",
+      "zh": "稍后",
+      "ja": "あとで",
+      "ko": "나중에",
+      "ar": "لاحقًا",
+      "hi": "बाद में"
+    },
+    "self": {
+      "en": "I placed the pieces.",
+      "es": "Coloqué las piezas.",
+      "fr": "J’ai placé les pièces.",
+      "de": "Ich habe die Teile verteilt.",
+      "pt": "Coloquei as peças.",
+      "zh": "我放好了这些块。",
+      "ja": "自分で置きました。",
+      "ko": "조각을 직접 옮겼어요.",
+      "ar": "وضعت القطع بنفسي.",
+      "hi": "मैंने टुकड़े रखे।"
+    },
+    "board": {
+      "en": "Talk board",
+      "es": "Tablero de comunicación",
+      "fr": "Tableau de communication",
+      "de": "Kommunikationstafel",
+      "pt": "Prancha de comunicação",
+      "zh": "沟通板",
+      "ja": "コミュニケーションボード",
+      "ko": "의사소통판",
+      "ar": "لوحة التواصل",
+      "hi": "संवाद पट्ट"
+    },
+    "steps": {
+      "en": "Steps",
+      "es": "Pasos",
+      "fr": "Étapes",
+      "de": "Schritte",
+      "pt": "Passos",
+      "zh": "步骤",
+      "ja": "手順",
+      "ko": "단계",
+      "ar": "خطوات",
+      "hi": "चरण"
+    },
+    "eyes": {
+      "en": "Look.",
+      "es": "Mira.",
+      "fr": "Regarde.",
+      "de": "Schau.",
+      "pt": "Olhe.",
+      "zh": "看。",
+      "ja": "見よう。",
+      "ko": "봐요.",
+      "ar": "انظر.",
+      "hi": "देखें।"
+    },
+    "moveOne": {
+      "en": "Move.",
+      "es": "Mueve.",
+      "fr": "Déplace.",
+      "de": "Bewege.",
+      "pt": "Mova.",
+      "zh": "移动。",
+      "ja": "動かす。",
+      "ko": "옮겨요.",
+      "ar": "حرّك.",
+      "hi": "खिसकाएँ।"
+    },
+    "hello": {
+      "en": "Hello.",
+      "es": "Hola.",
+      "fr": "Bonjour.",
+      "de": "Hallo.",
+      "pt": "Olá.",
+      "zh": "你好。",
+      "ja": "こんにちは。",
+      "ko": "안녕하세요.",
+      "ar": "مرحبًا.",
+      "hi": "नमस्ते।"
+    },
+    "listen": {
+      "en": "Listen.",
+      "es": "Escucha.",
+      "fr": "Écoute.",
+      "de": "Hör zu.",
+      "pt": "Escute.",
+      "zh": "听。",
+      "ja": "聞いて。",
+      "ko": "들어요.",
+      "ar": "استمع.",
+      "hi": "सुनें।"
+    },
+    "partsOnly": {
+      "en": "Parts",
+      "es": "Partes",
+      "fr": "Parts",
+      "de": "Teile",
+      "pt": "Partes",
+      "zh": "部分",
+      "ja": "部分",
+      "ko": "부분",
+      "ar": "أجزاء",
+      "hi": "भाग"
+    },
+    "mark": {
+      "en": "Mark a line.",
+      "es": "Marca una línea.",
+      "fr": "Marque une ligne.",
+      "de": "Markiere eine Zeile.",
+      "pt": "Marque uma linha.",
+      "zh": "标出一行。",
+      "ja": "一行に印を付けよう。",
+      "ko": "한 줄에 표시해요.",
+      "ar": "ضع علامة على سطر.",
+      "hi": "एक पंक्ति पर निशान लगाएँ।"
+    },
+    "quiet": {
+      "en": "Quiet",
+      "es": "Silencio",
+      "fr": "Calme",
+      "de": "Ruhe",
+      "pt": "Silêncio",
+      "zh": "安静",
+      "ja": "静かに",
+      "ko": "조용히",
+      "ar": "هدوء",
+      "hi": "शांति"
+    },
+    "rest": {
+      "en": "Rest.",
+      "es": "Descansa.",
+      "fr": "Repose-toi.",
+      "de": "Ruhe dich aus.",
+      "pt": "Descanse.",
+      "zh": "休息。",
+      "ja": "休もう。",
+      "ko": "쉬어요.",
+      "ar": "استرح.",
+      "hi": "आराम करें।"
+    },
+    "pair": {
+      "en": "One each.",
+      "es": "Uno para cada uno.",
+      "fr": "Un par personne.",
+      "de": "Je eins.",
+      "pt": "Um para cada.",
+      "zh": "每人一个。",
+      "ja": "一つずつ。",
+      "ko": "하나씩.",
+      "ar": "واحد لكل شخص.",
+      "hi": "एक-एक।"
+    },
+    "blankTray": {
+      "en": "Empty tray",
+      "es": "Bandeja vacía",
+      "fr": "Bac vide",
+      "de": "Leeres Tablett",
+      "pt": "Bandeja vazia",
+      "zh": "空盘子",
+      "ja": "空のトレー",
+      "ko": "빈 쟁반",
+      "ar": "صينية فارغة",
+      "hi": "खाली थाली"
+    },
+    "equal": {
+      "en": "Same amount.",
+      "es": "La misma cantidad.",
+      "fr": "Même quantité.",
+      "de": "Gleiche Menge.",
+      "pt": "Mesma quantidade.",
+      "zh": "数量相同。",
+      "ja": "同じ量。",
+      "ko": "같은 양.",
+      "ar": "الكمية نفسها.",
+      "hi": "समान मात्रा।"
+    },
+    "oneMoved": {
+      "en": "You moved it.",
+      "es": "La moviste.",
+      "fr": "Tu l’as déplacée.",
+      "de": "Du hast es bewegt.",
+      "pt": "Você moveu a peça.",
+      "zh": "你移动了它。",
+      "ja": "動かしました。",
+      "ko": "옮겼어요.",
+      "ar": "حرّكتها.",
+      "hi": "आपने इसे खिसकाया।"
+    },
+    "write": {
+      "en": "Write it.",
+      "es": "Escríbelo.",
+      "fr": "Écris-le.",
+      "de": "Schreib es auf.",
+      "pt": "Escreva.",
+      "zh": "写下来。",
+      "ja": "書いてみよう。",
+      "ko": "적어요.",
+      "ar": "اكتبها.",
+      "hi": "इसे लिखें।"
+    },
+    "try": {
+      "en": "Try again.",
+      "es": "Intenta otra vez.",
+      "fr": "Réessaie.",
+      "de": "Versuche es erneut.",
+      "pt": "Tente de novo.",
+      "zh": "再试一次。",
+      "ja": "もう一度試そう。",
+      "ko": "다시 해 봐요.",
+      "ar": "حاول مرة أخرى.",
+      "hi": "फिर से कोशिश करें।"
+    }
+  },
+  "fields": [
+    {
+      "id": "line",
+      "name": "Tutor caption",
+      "max": 160,
+      "style": "coach",
+      "short": "eyes",
+      "typical": "model",
+      "early": "shortModel",
+      "teen": "modelTeen",
+      "limit": "I move the same number of pieces on each tray. Compare the trays. Follow each row from left to right. You can count the pieces on each tray to see what changed.",
+      "paths": [
+        "steps[].tutorLines[]",
+        "steps[].registers.*.tutorLines[]",
+        "homework.copy.*[][1]",
+        "homework.routes.*.guide",
+        "homework.problems.*.guide",
+        "homework.guide",
+        "homework.feedback"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "prompt",
+      "name": "Stage instruction",
+      "max": 200,
+      "style": "prompt",
+      "short": "moveOne",
+      "typical": "act",
+      "early": "shortAct",
+      "teen": "actTeen",
+      "limit": "Move one piece to each tray. Look at the pieces that remain. Keep sharing until the large tray is empty. Count the pieces on each tray. You can move a piece again. Make sure you have used every piece.",
+      "paths": [
+        "steps[].prompt",
+        "steps[].registers.*.prompt",
+        "homework.copy.*[][0]",
+        "homework.problems.*.prompt"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "name",
+      "name": "Header identity",
+      "max": 40,
+      "style": "name",
+      "short": "nova",
+      "typical": "harmony",
+      "early": "nova",
+      "teen": "harmony",
+      "limit": "Alexandria Charlotte Williams de la Cruz",
+      "paths": [
+        "learner.firstName",
+        "identity.name"
+      ],
+      "kind": "name",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Keep names as entered. Apply this target only to surrounding words."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Keep names as entered. Apply this target only to surrounding words."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Keep names as entered. Apply this target only to surrounding words."
+        }
+      }
+    },
+    {
+      "id": "subject",
+      "name": "Tutor subject",
+      "max": 80,
+      "style": "subject",
+      "short": "math",
+      "typical": "subject",
+      "early": "math",
+      "teen": "subject",
+      "limit": "Reading and writing about the daily changes in the wildlife near our local pond.",
+      "paths": [
+        "identity.subject",
+        "homework.routes.*.subject"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "room",
+      "name": "Room name",
+      "max": 60,
+      "style": "room",
+      "short": "math",
+      "typical": "room",
+      "early": "math",
+      "teen": "room",
+      "limit": "Our new math room for sharing equal parts on the number line",
+      "paths": [
+        "identity.room",
+        "homework.room"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "promise",
+      "name": "Tutor promise",
+      "max": 120,
+      "style": "coach",
+      "short": "listen",
+      "typical": "promise",
+      "early": "wait",
+      "teen": "promise",
+      "limit": "We work on one step at a time. You can stop and ask for more hints. You can also ask me to show you a different example.",
+      "paths": [
+        "identity.promise"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "nav",
+      "name": "App destination",
+      "max": 40,
+      "style": "nav",
+      "short": "plan",
+      "typical": "mywork",
+      "early": "plan",
+      "teen": "mywork",
+      "limit": "My saved drawings and reading activities",
+      "paths": [
+        "app.navigation[]",
+        "app.settings.title",
+        "app.homeworkLink"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "greet",
+      "name": "Greeting",
+      "max": 160,
+      "style": "greeting",
+      "short": "hello",
+      "typical": "greeting",
+      "early": "hi",
+      "teen": "greetTeen",
+      "limit": "Hello, Alex. Your work is here. You can start with the activity you chose last time. You can also choose a new activity from your plan. You can ask me for help.",
+      "paths": [
+        "home.salutation",
+        "home.greeting"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "next",
+      "name": "Recommended lesson",
+      "max": 80,
+      "style": "next",
+      "short": "partsOnly",
+      "typical": "title",
+      "early": "parts",
+      "teen": "teenTitle",
+      "limit": "Sharing equal parts and finding unit fractions on a number line from zero to one",
+      "paths": [
+        "title",
+        "home.recommended.title"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "duration",
+      "name": "Estimated duration",
+      "max": 24,
+      "style": "duration",
+      "short": "now",
+      "typical": "minute",
+      "early": "now",
+      "teen": "minute",
+      "limit": "About twenty-one minutes",
+      "paths": [
+        "home.estimatedTime"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "plan",
+      "name": "Plan row",
+      "max": 80,
+      "style": "plan",
+      "short": "reading",
+      "typical": "main",
+      "early": "reading",
+      "teen": "main",
+      "limit": "Finding the main idea in a short passage about birds at the pond near our school",
+      "paths": [
+        "home.plan[].title",
+        "homework.problems.*.title"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "planState",
+      "name": "Plan status",
+      "max": 24,
+      "style": "state",
+      "short": "now",
+      "typical": "later",
+      "early": "now",
+      "teen": "later",
+      "limit": "Ready when you are ready",
+      "paths": [
+        "home.plan[].status",
+        "homework.assignment[].status"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "continue",
+      "name": "Paused work",
+      "max": 160,
+      "style": "resume",
+      "short": "ready",
+      "typical": "continueWork",
+      "early": "continue",
+      "teen": "continueWork",
+      "limit": "You marked two lines in the first paragraph. The passage is here. You can change the marks or keep them. You can also return to the first paragraph at any time.",
+      "paths": [
+        "home.resume.description",
+        "home.resume.caption",
+        "asset.screenReaderName",
+        "accessibility.description"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "tutors",
+      "name": "Tutor card",
+      "max": 80,
+      "style": "friend",
+      "short": "math",
+      "typical": "subject",
+      "early": "math",
+      "teen": "subject",
+      "limit": "Reading and writing about the daily changes in the wildlife near our local pond.",
+      "paths": [
+        "home.tutors[].subject"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "world",
+      "name": "World selector",
+      "max": 40,
+      "style": "world",
+      "short": "world",
+      "typical": "nature",
+      "early": "world",
+      "teen": "nature",
+      "limit": "Trains and platforms at the city station",
+      "paths": [
+        "home.world.label",
+        "world.label"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "shelf",
+      "name": "Shelf and completion title",
+      "max": 80,
+      "style": "shelf",
+      "short": "piece",
+      "typical": "work",
+      "early": "piece",
+      "teen": "work",
+      "limit": "My fraction line showing equal parts of a whole from zero to one on the new line",
+      "paths": [
+        "product",
+        "home.work[].title",
+        "homework.work.title"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "done",
+      "name": "Restful end state",
+      "max": 160,
+      "style": "done",
+      "short": "done",
+      "typical": "finish",
+      "early": "rest",
+      "teen": "finish",
+      "limit": "Your work is on the shelf. You can look at what you made. You can rest now. If you want to show your work to a peer, you can open it from the shelf at any time.",
+      "paths": [
+        "home.allDone",
+        "completion.note"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "path",
+      "name": "Beat path",
+      "max": 24,
+      "style": "path",
+      "short": "show",
+      "typical": "together",
+      "early": "show",
+      "teen": "together",
+      "limit": "Work on a model together",
+      "paths": [
+        "beat.label",
+        "beat.state",
+        "homework.phases[]"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "goal",
+      "name": "Lesson goal",
+      "max": 200,
+      "style": "prompt",
+      "short": "mark",
+      "typical": "evidence",
+      "early": "readAct",
+      "teen": "evidence",
+      "limit": "Find the main idea in this text. Mark the parts of the passage that tell you why birds visit the pond. Look for the details that explain what the birds do. You can mark more than one part of the text.",
+      "paths": [
+        "goal",
+        "highlight-in-passage.claim"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "model",
+      "name": "Worked step",
+      "max": 140,
+      "style": "model",
+      "short": "eyes",
+      "typical": "model",
+      "early": "shortModel",
+      "teen": "modelTeen",
+      "limit": "I place a tile in each tray. I stop when the tiles are gone. I count the tiles in one tray. Then I compare the number of tiles on each tray.",
+      "paths": [
+        "teach.steps[].line"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "number",
+      "name": "Number line unit",
+      "max": 20,
+      "style": "unit",
+      "short": "one",
+      "typical": "unit",
+      "early": "one",
+      "teen": "unit",
+      "limit": "Equal parts of a set",
+      "paths": [
+        "place-on-a-line.unit"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "marker",
+      "name": "Number line marker",
+      "max": 40,
+      "style": "marker",
+      "short": "one",
+      "typical": "parts",
+      "early": "piece",
+      "teen": "parts",
+      "limit": "One of the equal parts on a number line.",
+      "paths": [
+        "place-on-a-line.markers[].label",
+        "asset.singular",
+        "asset.plural"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "divide",
+      "name": "Splitter and sharing",
+      "max": 40,
+      "style": "piece",
+      "short": "one",
+      "typical": "parts",
+      "early": "piece",
+      "teen": "parts",
+      "limit": "One of the equal parts on a number line.",
+      "paths": [
+        "share-out.destinations[].label",
+        "split-into-parts.control"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "passage",
+      "name": "Passage segment",
+      "max": 140,
+      "style": "passage",
+      "short": "shortRead",
+      "typical": "read",
+      "early": "shortRead",
+      "teen": "readTeen",
+      "limit": "Rain filled the pond. Birds flew in from the hills. They stood at the edge of the pond and drank. The birds washed their wings in the water.",
+      "paths": [
+        "highlight-in-passage.segments[]"
+      ],
+      "kind": "source",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Keep the source text at the curriculum target. Apply the reading target to the explanation only."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Keep the source text at the curriculum target. Apply the reading target to the explanation only."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Keep the source text at the curriculum target. Apply the reading target to the explanation only."
+        }
+      }
+    },
+    {
+      "id": "sort",
+      "name": "Sorting group",
+      "max": 40,
+      "style": "sort",
+      "short": "group",
+      "typical": "main",
+      "early": "group",
+      "teen": "main",
+      "limit": "Details that explain why the birds came.",
+      "paths": [
+        "sort-into-groups.groups[].label"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "tile",
+      "name": "Sorting and teach-back tile",
+      "max": 40,
+      "style": "tile",
+      "short": "group",
+      "typical": "storydetail",
+      "early": "group",
+      "teen": "storydetail",
+      "limit": "The birds came to the pond for drinking.",
+      "paths": [
+        "sort-into-groups.items[].label",
+        "teach-it-back.pieces[].label",
+        "teach-it-back.places[].label"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "explain",
+      "name": "Teach-back situation",
+      "max": 160,
+      "style": "coach",
+      "short": "mark",
+      "typical": "evidence",
+      "early": "readAct",
+      "teen": "evidence",
+      "limit": "A reader wants to know why the birds came to this pond. Show the lines that explain the reason for it. Connect the details to the main idea. Use your own words.",
+      "paths": [
+        "teach-it-back.situation"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "open",
+      "name": "Reflection starter",
+      "max": 140,
+      "style": "open",
+      "short": "frame",
+      "typical": "details",
+      "early": "frame",
+      "teen": "details",
+      "limit": "I used the words in the passage to understand what the birds were doing. I marked a key detail. I used that detail to explain the main idea.",
+      "paths": [
+        "look-back.frames[]",
+        "teach-it-back.frames[]",
+        "teach-it-back.lookFor[]",
+        "draw-to-show.lookFor[]"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "scene",
+      "name": "Scene location",
+      "max": 40,
+      "style": "scene",
+      "short": "quiet",
+      "typical": "feeling",
+      "early": "feeling",
+      "teen": "feeling",
+      "limit": "A quiet place away from the busy hallway",
+      "paths": [
+        "act-in-scene.places[].label"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "sequence",
+      "name": "Action and sequence card",
+      "max": 40,
+      "style": "tile",
+      "short": "rest",
+      "typical": "move",
+      "early": "take",
+      "teen": "move",
+      "limit": "Move to a quieter place by the open door",
+      "paths": [
+        "act-in-scene.actions[].label",
+        "put-in-order.items[].label"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "did",
+      "name": "Observed action",
+      "max": 160,
+      "style": "feedback",
+      "short": "oneMoved",
+      "typical": "did",
+      "early": "didShort",
+      "teen": "did",
+      "limit": "You placed a piece in each tray. You moved one piece from the first tray to the seventh tray. You left the other pieces where they were. You kept all the trays.",
+      "paths": [
+        "feedback.did",
+        "completion.action"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "why",
+      "name": "Reason",
+      "max": 160,
+      "style": "feedback",
+      "short": "equal",
+      "typical": "why",
+      "early": "pair",
+      "teen": "why",
+      "limit": "Each tray holds the same number of pieces. The pieces are equal in size. Each tray has an equal share. Each part is the same size as the parts on the last tray.",
+      "paths": [
+        "feedback.why"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "wait",
+      "name": "Wait",
+      "max": 100,
+      "style": "hint",
+      "short": "rest",
+      "typical": "pause",
+      "early": "wait",
+      "teen": "pause",
+      "limit": "Take your time. You can pause here and look again. The pieces will stay exactly where you left them.",
+      "paths": [
+        "feedback.wait",
+        "homework.hints[0]"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "cue",
+      "name": "Visual cue",
+      "max": 120,
+      "style": "hint",
+      "short": "eyes",
+      "typical": "cue",
+      "early": "blankTray",
+      "teen": "cue",
+      "limit": "Look at the last tray. Notice the space beside the first piece. Look at the next tray. Search for the spaces that match.",
+      "paths": [
+        "feedback.cue",
+        "homework.hints[1]"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "partial",
+      "name": "Partial model",
+      "max": 160,
+      "style": "hint",
+      "short": "eyes",
+      "typical": "model",
+      "early": "shortModel",
+      "teen": "modelTeen",
+      "limit": "Here is another set of tiles. I put one tile on the first tray. I put another on the next tray. I can put another tile on each tray. Watch how I move the tiles.",
+      "paths": [
+        "feedback.partial",
+        "homework.hints[2]"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "full",
+      "name": "Full model",
+      "max": 200,
+      "style": "hint",
+      "short": "shortModel",
+      "typical": "modelTeen",
+      "early": "model",
+      "teen": "modelTeen",
+      "limit": "In a smaller example, I use six tiles and two trays. I put one tile on each tray. I do this three times. Both trays have three tiles. I can count the tiles on each tray to check that the groups match.",
+      "paths": [
+        "feedback.full",
+        "homework.hints[3]"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "primary",
+      "name": "Primary action",
+      "max": 40,
+      "style": "primary",
+      "short": "save",
+      "typical": "savework",
+      "early": "save",
+      "teen": "savework",
+      "limit": "Keep this version of my work on my shelf",
+      "paths": [
+        "controls.primary",
+        "controls.confirm",
+        "homework.action",
+        "homework.scratch.tools[].label",
+        "accessible.actionName",
+        "pager.label"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "support",
+      "name": "Break, stuck and direct help",
+      "max": 40,
+      "style": "support",
+      "short": "help",
+      "typical": "break",
+      "early": "helpme",
+      "teen": "break",
+      "limit": "I would prefer to take a quiet break now",
+      "paths": [
+        "controls.help",
+        "controls.break",
+        "controls.stuck",
+        "controls.calm",
+        "controls.adult",
+        "controls.board"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Settings and read-aloud",
+      "max": 40,
+      "style": "settings",
+      "short": "sound",
+      "typical": "again",
+      "early": "sound",
+      "teen": "again",
+      "limit": "Read the full instruction out loud again",
+      "paths": [
+        "settings.label",
+        "settings.option",
+        "settings.preview"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "message",
+      "name": "Communication board",
+      "max": 40,
+      "style": "board",
+      "short": "help",
+      "typical": "message",
+      "early": "helpme",
+      "teen": "message",
+      "limit": "I need help finding a quiet place to sit",
+      "paths": [
+        "board.messages[]"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "prepare",
+      "name": "Preparing and service states",
+      "max": 160,
+      "style": "status",
+      "short": "rest",
+      "typical": "prepare",
+      "early": "wait",
+      "teen": "prepare",
+      "limit": "Your activity is being prepared. You can take a break or look at the work you saved. You can also choose a different activity. You can return to this one later.",
+      "paths": [
+        "status.message",
+        "status.error",
+        "status.offline",
+        "status.unavailable",
+        "status.adaptation",
+        "status.resume",
+        "status.save",
+        "status.help",
+        "settings.description"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "assignment",
+      "name": "Teacher assignment",
+      "max": 80,
+      "style": "plan",
+      "short": "reading",
+      "typical": "teacher",
+      "early": "reading",
+      "teen": "teacher",
+      "limit": "Finding the main idea in a short passage about birds at the pond near our school",
+      "paths": [
+        "homework.assignment.title",
+        "homework.problems.*.example.topic"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "photo",
+      "name": "Photo or upload",
+      "max": 40,
+      "style": "photo",
+      "short": "photo",
+      "typical": "retake",
+      "early": "photo",
+      "teen": "retake",
+      "limit": "Use a different photo of this assignment",
+      "paths": [
+        "homework.intake.action"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "problem",
+      "name": "Editable problem",
+      "max": 2000,
+      "style": "input",
+      "short": "moveOne",
+      "typical": "problem",
+      "early": "shortAct",
+      "teen": "problem",
+      "limit": "Use the garden log below. Identify the changes in the number of plants and describe one pattern.\nPlot 1 · We counted 5 plants in April and 7 plants in May.\nPlot 2 · We counted 7 plants in April and 10 plants in May.\nPlot 3 · We counted 9 plants in April and 13 plants in May.\nPlot 4 · We counted 11 plants in April and 16 plants in May.\nPlot 5 · We counted 13 plants in April and 19 plants in May.\nPlot 6 · We counted 15 plants in April and 22 plants in May.\nPlot 7 · We counted 17 plants in April and 25 plants in May.\nPlot 8 · We counted 19 plants in April and 28 plants in May.\nPlot 9 · We counted 21 plants in April and 31 plants in May.\nPlot 10 · We counted 23 plants in April and 34 plants in May.\nPlot 11 · We counted 25 plants in April and 37 plants in May.\nPlot 12 · We counted 27 plants in April and 40 plants in May.\nPlot 13 · We counted 29 plants in April and 43 plants in May.\nPlot 14 · We counted 31 plants in April and 46 plants in May.\nPlot 15 · We counted 33 plants in April and 49 plants in May.\nPlot 16 · We counted 35 plants in April and 52 plants in May.\nPlot 17 · We counted 37 plants in April and 55 plants in May.\nPlot 18 · We counted 39 plants in April and 58 plants in May.\nPlot 19 · We counted 41 plants in April and 61 plants in May.\nPlot 20 · We counted 43 plants in April and 64 plants in May.\nPlot 21 · We counted 45 plants in April and 67 plants in May.\nPlot 22 · We counted 47 plants in April and 70 plants in May.\nPlot 23 · We counted 49 plants in April and 73 plants in May.\nPlot 24 · We counted 51 plants in April and 76 plants in May.\nPlot 25 · We counted 53 plants in April and 79 plants in May.\nPlot 26 · We counted 55 plants in April and 82 plants in May.\nPlot 27 · We counted 57 plants in April and 85 plants in May.\nPlot 28 · We counted 59 plants in April and 88 plants in May.\nPlot 29 · We counted 61 plants in April and 91 plants in May.\nLook at April first. Use the same plot for both counts. Compare the numbers. Check the month. Circle the larger count.",
+      "paths": [
+        "homework.problem",
+        "homework.recognizedText",
+        "homework.problems.*.text",
+        "homework.transcript"
+      ],
+      "kind": "entry",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the learner’s words. Apply this target only to prompts around them."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the learner’s words. Apply this target only to prompts around them."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the learner’s words. Apply this target only to prompts around them."
+        }
+      }
+    },
+    {
+      "id": "route",
+      "name": "Homework routing",
+      "max": 80,
+      "style": "room",
+      "short": "math",
+      "typical": "desk",
+      "early": "math",
+      "teen": "desk",
+      "limit": "Reading and writing about the daily changes in the wildlife near our local pond.",
+      "paths": [
+        "homework.routing.label"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "example",
+      "name": "Parallel example",
+      "max": 200,
+      "style": "model",
+      "short": "eyes",
+      "typical": "model",
+      "early": "shortModel",
+      "teen": "modelTeen",
+      "limit": "I use different numbers for my example. I have six tiles and two trays. I move one tile to each tray. I repeat this until the tiles are gone. I count the tiles on the two trays. The two amounts match.",
+      "paths": [
+        "homework.problems.*.example.parts[]",
+        "homework.routes.*.example.parts[]",
+        "homework.example.highlight"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "request",
+      "name": "Request for the answer",
+      "max": 160,
+      "style": "coach",
+      "short": "eyes",
+      "typical": "refuse",
+      "early": "shortModel",
+      "teen": "refuse",
+      "limit": "I can model how to start with a different problem. Your original work will stay here. You can try the next step. You can ask to see another example at any time.",
+      "paths": [
+        "homework.routes.*.help",
+        "homework.askResponse"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "retry",
+      "name": "Unclear or unrelated photo",
+      "max": 160,
+      "style": "status",
+      "short": "try",
+      "typical": "recover",
+      "early": "retake",
+      "teen": "recover",
+      "limit": "I cannot read the words in this photo. Place the page in good light. Keep the whole page in the picture. You can also type the words in this box on this screen.",
+      "paths": [
+        "homework.intake.error",
+        "homework.intake.unrelated"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "scratch",
+      "name": "Scratch pad instruction",
+      "max": 200,
+      "style": "prompt",
+      "short": "steps",
+      "typical": "drawing",
+      "early": "write",
+      "teen": "drawing",
+      "limit": "Draw a mark for each part. You can type the working notes or use the grid. You can make changes. You can remove the last mark or clear the grid and begin again. You can also use the board to add text.",
+      "paths": [
+        "homework.scratch.scene.describeInstead"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "notes",
+      "name": "Scratch pad entry",
+      "max": 2000,
+      "style": "input",
+      "short": "piece",
+      "typical": "self",
+      "early": "piece",
+      "teen": "self",
+      "limit": "Class garden notes\nPlot 1 · We counted 5 plants in April and 7 plants in May.\nPlot 2 · We counted 7 plants in April and 10 plants in May.\nPlot 3 · We counted 9 plants in April and 13 plants in May.\nPlot 4 · We counted 11 plants in April and 16 plants in May.\nPlot 5 · We counted 13 plants in April and 19 plants in May.\nPlot 6 · We counted 15 plants in April and 22 plants in May.\nPlot 7 · We counted 17 plants in April and 25 plants in May.\nPlot 8 · We counted 19 plants in April and 28 plants in May.\nPlot 9 · We counted 21 plants in April and 31 plants in May.\nPlot 10 · We counted 23 plants in April and 34 plants in May.\nPlot 11 · We counted 25 plants in April and 37 plants in May.\nPlot 12 · We counted 27 plants in April and 40 plants in May.\nPlot 13 · We counted 29 plants in April and 43 plants in May.\nPlot 14 · We counted 31 plants in April and 46 plants in May.\nPlot 15 · We counted 33 plants in April and 49 plants in May.\nPlot 16 · We counted 35 plants in April and 52 plants in May.\nPlot 17 · We counted 37 plants in April and 55 plants in May.\nPlot 18 · We counted 39 plants in April and 58 plants in May.\nPlot 19 · We counted 41 plants in April and 61 plants in May.\nPlot 20 · We counted 43 plants in April and 64 plants in May.\nPlot 21 · We counted 45 plants in April and 67 plants in May.\nPlot 22 · We counted 47 plants in April and 70 plants in May.\nPlot 23 · We counted 49 plants in April and 73 plants in May.\nPlot 24 · We counted 51 plants in April and 76 plants in May.\nPlot 25 · We counted 53 plants in April and 79 plants in May.\nPlot 26 · We counted 55 plants in April and 82 plants in May.\nPlot 27 · We counted 57 plants in April and 85 plants in May.\nPlot 28 · We counted 59 plants in April and 88 plants in May.\nPlot 29 · We counted 61 plants in April and 91 plants in May.\nPlot 30 · We counted 63 plants in April and 94 plants in May.\nLook at April first. Use the same plot for both counts. Compare the numbers. Check the month. Circle the larger count. Check the date.",
+      "paths": [
+        "homework.scratch.text",
+        "homework.response",
+        "teach-it-back.entry"
+      ],
+      "kind": "entry",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the learner’s words. Apply this target only to prompts around them."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the learner’s words. Apply this target only to prompts around them."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the learner’s words. Apply this target only to prompts around them."
+        }
+      }
+    },
+    {
+      "id": "myself",
+      "name": "What I did myself",
+      "max": 200,
+      "style": "feedback",
+      "short": "didShort",
+      "typical": "self",
+      "early": "didShort",
+      "teen": "self",
+      "limit": "I put a piece on each tray. I counted the pieces I had left. I moved the rest of the pieces. I checked the number of pieces on each tray. I also compared the groups and moved a piece to the last tray.",
+      "paths": [
+        "homework.finish.myself"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    },
+    {
+      "id": "helped",
+      "name": "Where I had help",
+      "max": 200,
+      "style": "feedback",
+      "short": "help",
+      "typical": "helped",
+      "early": "helpme",
+      "teen": "helped",
+      "limit": "I asked for a hint. I looked at the example. The example showed how to start with two trays. Then I used that method on my own work. I set the pieces into groups. I counted how many were in one group.",
+      "paths": [
+        "homework.finish.withHelp"
+      ],
+      "kind": "copy",
+      "targets": {
+        "early": {
+          "reading": "Ages 5–7 · K–1 language. One familiar action per sentence. Aim for up to 6 words.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "middle": {
+          "reading": "Ages 8–11 · Grades 2–4 language. Name the object and action. Aim for up to 12 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        },
+        "teen": {
+          "reading": "Ages 12+ · Grades 5–7 language. Use direct subject terms. Aim for up to 16 words per sentence.",
+          "rule": "Preserve the grade-level objective."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+/* Gate A tokens and adult cards. J3 adds a compact review sequence and one column for attributed evidence. */
+.icRoot{min-width:0;container-type:inline-size;overflow-wrap:anywhere}
+.icRoot :is(.icCard,.icMain,.icAside,.icPair,.icList,.icLearner,.icNote,.icPerson,.icMetrics){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start}
+.icRoot .icPair{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);align-items:start;gap:22px}
+.icRoot .icMain{gap:12px}
+.icRoot .icCard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:23px}
+.icRoot .icTitle,.icRoot .icBtns,.icRoot .icRole strong,.icRoot .icTrack li,.icRoot .icTutor,.icRoot .icTutor>div,.icRoot .icBubble{display:flex;align-items:center;gap:10px}
+.icRoot .icTitle svg,.icRoot .icRole svg,.icRoot .icIcon{color:var(--accent);flex:none}
+.icRoot .icTitle h2{font-size:1.28rem}
+.icRoot .icRole{border-block-end:1px solid var(--line);padding-block-end:14px}
+.icRoot .icRole .icBtns{gap:5px}
+.icRoot .icRole button[aria-pressed=true],.icRoot .icOption[aria-pressed=true]{color:var(--accent);background:var(--tint);border-color:var(--accent)}
+.icRoot .icCard>.pale{justify-self:start;max-width:100%;text-align:start}
+.icRoot .icBtns{flex-wrap:wrap}
+.icRoot .icTrack{padding:0;list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;color:var(--muted)}
+.icRoot .icTrack li{font-size:.91rem;font-weight:760;gap:6px;padding:6px 0}
+.icRoot .icTrack .isDone{color:var(--green)}
+.icRoot .icTrack .isNow{color:var(--accent);background:var(--tint);padding:6px 10px;border-radius:10px;font-weight:850}
+.icRoot .icNote{gap:5px;background:var(--soft);padding:15px;border-radius:14px}
+.icRoot .icNote.accent{border-inline-start:4px solid var(--accent);background:var(--tint)}
+.icRoot .icNote.accent strong{color:var(--accent)}
+.icRoot .icPerson{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border-block-start:1px solid var(--line);padding-block-start:16px}
+.icRoot .icPerson p{font-size:.95rem;margin-block-start:3px;color:var(--muted)}
+.icRoot .icIcon{display:grid;place-items:center;width:43px;height:43px;background:var(--tint);border-radius:14px}
+.icRoot .icMetrics{gap:8px}
+.icRoot table{width:100%;border-collapse:collapse}
+.icRoot .icMetrics :is(caption,th,td){text-align:start;font-weight:650;padding:9px 5px;border-block-end:1px solid var(--line);font-size:.95rem}
+.icRoot .icMetrics caption{font-size:.9rem;color:var(--muted)}
+.icRoot .icMetrics thead th{font-weight:850;background:var(--soft)}
+.icRoot .icMetrics :is(td,th:last-child){text-align:end;font-weight:830}
+.icRoot .icHistory{list-style:none;padding:0;display:grid;gap:12px;font-size:.94rem}
+.icRoot .icHistory li{border-inline-start:3px solid var(--line);padding-inline-start:12px}
+.icRoot .icHistory li:first-child{border-color:var(--accent)}
+.icRoot .icList{gap:10px}
+.icRoot .icOption{justify-content:start;text-align:start;gap:12px;padding:14px 16px;line-height:1.45}
+.icRoot .icEqual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.icRoot .icEqual button{border:1.5px solid var(--accent);color:var(--accent);min-height:52px}
+.icRoot summary{min-height:44px;padding-block:10px}
+.icRoot .icLearner{max-width:820px;margin-inline:auto;gap:22px;--accent:var(--green);--tint:#ecfdf5}
+.icRoot .icLearner .icCard{gap:22px;padding:clamp(16px,4vw,32px)}
+.icRoot .icLearner button{min-height:64px;min-width:64px;font-size:1.075rem}
+.icRoot .icLearner .primary:hover{background:var(--green)}
+.icRoot .icTutor{justify-content:space-between;flex-wrap:wrap}
+.icRoot .icTutor strong{font-size:1.12rem}
+.icRoot .icBubble{flex-wrap:wrap;background:var(--tint);padding:18px;border-radius:20px;gap:14px}
+.icRoot .icBubble>div{flex:1 1 200px}
+.icRoot .icBubble p{font-size:1.125rem;margin-block-start:6px}
+.icRoot .icOutline{display:flex;gap:12px;flex-wrap:wrap}
+.icRoot .icOutline span{flex:1 1 112px;display:grid;gap:12px;justify-items:center;background:var(--tint);padding:20px 10px;border-radius:18px;color:var(--green);font-weight:850}
+.icRoot .icWord{font-size:1.45rem;letter-spacing:.035em;padding:22px 16px;text-align:center;background:var(--soft);border-radius:16px}
+.icRoot .icLive:empty{display:none}
+.icRoot .icLive{border-inline-start:4px solid var(--green);padding-inline-start:14px;font-size:1.15rem}
+@container(max-width:900px){
+ .icRoot .icPerson{grid-template-columns:auto minmax(0,1fr)}
+ .icRoot .icPerson button{grid-column:2;justify-self:start}
+ .icRoot .icPair{gap:14px}
+ .icRoot .icCard{padding:18px}
+}
+@container(max-width:730px){
+ .icRoot .icPair{grid-template-columns:minmax(0,1fr)}
+ .icRoot .icTrack{gap:5px 14px}
+ .icRoot .icTrack li{font-size:.875rem}
+ .icRoot .icCard{padding:16px}
+ .icRoot .icEqual{gap:9px}
+ .icRoot .icRole{gap:10px}
+ .icRoot .icPerson{gap:10px}
+ .icRoot .icPerson button{grid-column:1/-1;justify-self:stretch}
+ .icRoot .icNote{padding:13px}
+ .icRoot .icBtns button{flex:1 1 116px}
+ .icRoot .icBtns{gap:8px}
+ .icRoot .icCard .icTitle h2{font-size:1.17rem}
+ .icRoot .icRole .icBtns button{flex:1 1 auto}
+}
+@container(max-width:440px){
+ .icRoot .icTrack li:not([aria-current]){display:none}
+ .icRoot .icTrack li[aria-current]{background:var(--tint);border-radius:12px;padding:7px 12px}
+ .icRoot .icRole .icBtns{width:100%}
+ .icRoot .icLearner .icBubble{padding:14px}
+ .icRoot .icLearner .icBubble img{width:64px}
+ .icRoot .icLearner .icBubble button{width:100%}
+ .icRoot .icLearner button{flex:1 1 90px}
+ .icRoot .icLearner .icTutor>div{flex:1 1 200px}
+ .icRoot .icLearner .icOutline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .icRoot .icLearner .icOutline span{padding:14px 5px;text-align:center;font-size:.95rem}
+ .icRoot .icEqual button{padding-inline:7px}
+}

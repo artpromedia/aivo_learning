@@ -1,0 +1,206 @@
+<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"><title>Backend requirements · Aivo Learning</title><link rel="stylesheet" href="../adult/base.css"><link rel="stylesheet" href="proof.css"></head><body><main><header class="pIntro"><div><div class="pEyebrow"><span data-icon="git-pull-request"></span>Gate C · Design review</div><h1>Backend requirements</h1><p>Read the source findings alongside the simulated actions. Each link opens the reviewed repository revision.</p></div><a class="asbtn" href="./#handoff" target="_top">Back to handoff</a></header><article class="pDoc"><p>Reviewed <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/commit/968c65146efb15f83afe0ce67d05d1ebb1875392">Aivo Learning main at 968c6514</a> on 9 December 2026. The links identify code reviewed. I did not call live services, inspect deployed flags or run the repository test suite. The prototype uses fictional records. “Verify” means that the complete path still needs evidence. “Gap” identifies a specific limitation in the reviewed code.</p>
+<h2 id="release-boundary">Release boundary</h2>
+<p>The 108-row permission matrix defines the maximum each view may show. Apply the narrower of that matrix and the server decision. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/security/src/learner-permissions.ts#L2-L10">permission catalog</a> requires both role authority and a grant for this learner. Recheck the organization, active relationship, source, learner, record, operation, effective dates and relevant consent at read and write time. A professional view changes density only.</p>
+<p>Web and mobile must call the web application's approved API surface. A linked service implementation does not prove that either client can call it. Verify existing client bindings, field filtering, retries, audit receipts and feature flags before enabling a control. For missing authority, omit the item and deny its direct link without naming it. For missing technical capability, show the unavailable state. New permissions, records and write paths require owner approval.</p>
+<h2 id="parent--dependency-index">Parent · dependency index</h2>
+<p>Use the Gate B assessment review and backend notes alongside this index. An Individualized Education Program (IEP) has a different approval path from a family preference.</p>
+<div role="region" tabindex="0" aria-label="Service requirements" style="overflow:auto"><table>
+<thead>
+<tr class="header">
+<th>Brief</th>
+<th>Existing source and remaining check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3a–b</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/assessment-svc/src/routes/baseline-run.ts#L1248-L1316">Baseline start</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/assessment-svc/src/services/baseline-finalizer.ts#L824-L884">profile finalization</a>. Gap in combining adult reports for subject-specific opening tasks. Keep approved access supports separate from scoring. Bind reviewed school and family records to one preparation round.</td>
+</tr>
+<tr class="even">
+<td>3c–e</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/reports-recs.ts#L115-L143">Reports</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/reports-recs.ts#L390-L420">session history</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/recommendation-svc/src/services/apply-persistence.ts#L4-L34">approved effects</a>. Verify work replay, retention, subject goals, correction lineage and the first lesson carrying each approved change.</td>
+</tr>
+<tr class="odd">
+<td>3f–h</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/holiday-plans.ts#L1-L28">Holiday plans</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/lib/adult-journeys.ts#L538-L590">personal settings</a>. Verify learner-safe co-learning, symbol order, topic exclusions, effective settings, pause and resumption. See J7.</td>
+</tr>
+<tr class="even">
+<td>3i</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/lib/adult-journeys.ts#L1294-L1385">Team membership</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/lib/adult-journeys.ts#L1538-L1560">verified second parent</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/lib/school-support.ts#L36-L60">school support</a>. Verify classroom assignment and seats again at acceptance. Broader co-teacher access and delegation of caregiver invitations to a district parent remain proposed extensions.</td>
+</tr>
+<tr class="odd">
+<td>3j–k</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/family-drafts.ts#L1-L13">Family drafts</a> stay private until explicitly shared. Preserve the learner's own transition input. Verify outside-plan support, language, signature authority after transfer of rights and the effective date. See J3.</td>
+</tr>
+<tr class="even">
+<td>3l–n</td>
+<td>Verify correction delivery, ticket resolution, recipient receipts, plan entitlements, notification preferences and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/data-export.ts#L40-L67">export scope</a>. Reauthenticate for sensitive actions. See J4, J5 and J8.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="caregiver">Caregiver</h2>
+<div role="region" tabindex="0" aria-label="Service requirements" style="overflow:auto"><table>
+<thead>
+<tr class="header">
+<th>Brief</th>
+<th>Existing behavior</th>
+<th>Acceptance check or gap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>4a</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/lib/adult-journeys.ts#L1861-L1924">Acceptance</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/security/src/learner-permissions.ts#L68-L113">learner permissions</a> are separate decisions.</td>
+<td>Recheck the verified recipient, invitation and active grant. Hide unrelated learners, billing, signature and consent controls.</td>
+</tr>
+<tr class="even">
+<td>4b–c</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/caregiver/CaregiverHomeV2.tsx#L4-L21">Home</a> waits for an authorized learner. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/lib/role-tasks.ts#L428-L478">task feed</a> finds open shared work.</td>
+<td>Verify assisted session launch, active supports and permitted talk board. Never return private communication history.</td>
+</tr>
+<tr class="odd">
+<td>4d–e</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/task-requests.ts#L2-L32">Requests</a> distinguish requester and recipient. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/CaregiverTasks.tsx#L20-L30">Mobile</a> records an observation, then completes the request.</td>
+<td><strong>Gap.</strong> The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/adult-journeys/src/caregiver-bindings.ts#L149-L174">shared binding</a> defers the initial write because a lost response could create duplicates. Verify a retry-safe link between observation, goal and request. A helper's task receipt must never complete learner work.</td>
+</tr>
+<tr class="even">
+<td>4f–g</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/adult-journeys/src/caregiver-bindings.ts#L121-L145">Scoped records</a> filter goals, sessions and requests.</td>
+<td>Verify separate grants for progress, appointments, resources, messages and channels. Recheck each thread and attachment. Hide restricted titles, counts and previews.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="teacher">Teacher</h2>
+<div role="region" tabindex="0" aria-label="Service requirements" style="overflow:auto"><table>
+<thead>
+<tr class="header">
+<th>Brief</th>
+<th>Existing behavior</th>
+<th>Acceptance check or gap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5a</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/teacher-class-launch.ts#L1-L12">Class setup</a> includes readiness, preferences and discrepancy reports.</td>
+<td>Verify school roster source, enrollment, class linkage and correction receipt. A disputed match cannot grant access.</td>
+</tr>
+<tr class="even">
+<td>5b–c</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/teacher.ts#L65-L96">Roster indicators</a> distinguish missing, stale and current results. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/teacher-projection.ts#L1-L24">Classroom duties</a> exclude private records.</td>
+<td>Verify sorting across all pages, authorized help requests, supports, subject levels, work, corrections and current goals.</td>
+</tr>
+<tr class="odd">
+<td>5d</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/syllabus-link.ts#L280-L300">Syllabus linking</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/syllabus-link.ts#L481-L507">job status</a> exist.</td>
+<td>Verify coverage by objective and week. Keep AI suggestions in draft until a named educator acts.</td>
+</tr>
+<tr class="even">
+<td>5e</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/learning-svc/src/routes/classroom-live.ts#L1-L30">Live sessions</a> bind one assignment version and require classroom authority.</td>
+<td>Check the live-session flag, group scope and review. Reject stale commands. A teacher resume cannot override a learner's break or access issue.</td>
+</tr>
+<tr class="odd">
+<td>5f</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/teacher-quizzes.ts#L67-L79">Quiz review</a> uses a version token. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/teacher-gradebook.ts#L334-L378">Scores</a> have distinct reads and writes.</td>
+<td>Test a concurrent edit and a returned submission. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/adult-journeys/src/workspace-bindings.ts#L71-L84">shared client</a> hands reviews to the existing workspace. Verify the handoff on both clients before claiming inline parity.</td>
+</tr>
+<tr class="even">
+<td>5g–h</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/responsibilities.ts#L242-L269">Responsibility acknowledgment</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/service-deliveries.ts#L43-L80">service delivery</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/observations.ts#L248-L265">goal observations</a> serve different purposes.</td>
+<td>Verify per-lesson provision evidence for both IEP and 504 supports. Do not infer delivery from acknowledgment. Keep teacher assessment, uploaded records and plan contributions distinct.</td>
+</tr>
+<tr class="odd">
+<td>5i</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/teacher.ts#L557-L574">Reports</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/teacher.ts#L755-L775">calendar</a> are scoped reads.</td>
+<td>Check permitted recipients, notices and delivered versions. Recheck exports after a roster change.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="therapist">Therapist</h2>
+<div role="region" tabindex="0" aria-label="Service requirements" style="overflow:auto"><table>
+<thead>
+<tr class="header">
+<th>Brief</th>
+<th>Existing behavior</th>
+<th>Acceptance check or gap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>6a–b</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/therapist.ts#L419-L450">Caseload and today</a> support paging and the viewer's day.</td>
+<td>Require an accepted assignment. Verify an expiring assignment, multiple organizations, hidden schedules, local midnight and incomplete pages.</td>
+</tr>
+<tr class="even">
+<td>6c–d</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/therapist.ts#L681-L717">Therapy goals</a> use an authorized, retry-safe write.</td>
+<td><strong>Gap.</strong> The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/therapist.ts#L630-L647">accepted fields</a> do not include an IEP goal identifier. Verify a separate authorized link or request one before offering persistence. Verify profile, work, board and response evidence independently.</td>
+</tr>
+<tr class="odd">
+<td>6e</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/trials.ts#L1-L42">Trials</a> record prompt, response, setting, source and a correction reference. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/task-analyses.ts#L30-L57">Task analyses</a> record steps.</td>
+<td>Preserve independent, gesture, verbal, model, partial physical and full physical categories. Test a retry and a linked correction. Exclude adult reports and prompted work from independent accuracy. Verify a non-school provider's separate authority.</td>
+</tr>
+<tr class="even">
+<td>6f</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/behavior.ts#L1-L15">Behavior records</a> reserve plan writing for the case manager. Authorized staff may record events and corrections.</td>
+<td>Verify each discipline's tools and permissions. A speech target does not authorize recording. Check non-speaking access and sensory adaptations. Aivo never recommends restraint or seclusion.</td>
+</tr>
+<tr class="odd">
+<td>6g</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/adult-journeys/src/workspace-bindings.ts#L171-L184">Clinical notes</a> support care-team drafts and amendments. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/provider-contributions.ts#L1-L23">Provider contributions</a> belong to a named contributor.</td>
+<td><strong>Gap.</strong> This note binding declines a family update. Verify an authorized release path for a separate family summary. Keep private notes out of reports, messages and alerts.</td>
+</tr>
+<tr class="even">
+<td>6h</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/recommendation-svc/src/services/apply-persistence.ts#L4-L34">Recommendation effects</a> check the governing revision.</td>
+<td>Verify provider submission, supporting evidence, reviewer authority, consent, decision and application status for each proposed change. A proposal cannot edit an active plan.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="cross-role-release-checks">Cross-role release checks</h2>
+<div role="region" tabindex="0" aria-label="Service requirements" style="overflow:auto"><table>
+<thead>
+<tr class="header">
+<th>Flow</th>
+<th>Required evidence before implementation sign-off</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>J1</td>
+<td>A submitted parent assessment precedes Discovery. Freeze the authorized teacher and caregiver responses and reviewed IEP claims used for the opening activity. Confirm that only eligible learner answers affect placement. Require current profile and learning setup approvals. Confirm invitees see only released instructions.</td>
+</tr>
+<tr class="even">
+<td>J2</td>
+<td>Match each proposal to the governing version, named decision and any required consent. An edit invalidates stale review. Check the resulting learner view, decline branch, expiry of a trial and unchanged prior measurements.</td>
+</tr>
+<tr class="odd">
+<td>J3</td>
+<td>Bind staff input, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/meetings.ts#L84-L108">meeting</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/notices.ts#L101-L117">translated notice</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/consents.ts#L1-L31">consent</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/signatures.ts#L1-L16">signature</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/versions.ts#L196-L224">activation</a> to the right version and authorized person. The case manager decides how to use input. Test decline, supersession, delayed effect and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/iep-svc/src/routes/progress-report-delivery.ts#L1-L20">report release versus receipt</a>.</td>
+</tr>
+<tr class="even">
+<td>J4</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/learner-notify.ts#L163-L237">Recipient selection</a> uses enrollment. Verify a school-enrolled learner at home, recipient eligibility, delivery failure, acknowledgment and authorized closure. A delivery receipt alone cannot show that a person responded.</td>
+</tr>
+<tr class="odd">
+<td>J5</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/learner-notify.ts#L69-L102">Reason routing</a> distinguishes difficulty, reported illness and no response. Only designated recipients see a request. Keep protected safety information out of ordinary notifications. A caregiver or therapist role alone gives no access.</td>
+</tr>
+<tr class="even">
+<td>J6</td>
+<td>Verify start and end of coverage separately from invitation expiry. Save exactly two attributed observations despite retries. After expiry reject open forms, cached views, direct links, attachments and delayed writes.</td>
+</tr>
+<tr class="odd">
+<td>J7</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/aivo-intelligence-contracts/src/holiday-plan.ts#L108-L114">teacher holiday summary</a> contains focus and subjects only. Verify separate comparable observations before and after a break for retention and recovery. No follow-up means “not measured yet.” Share the skill evidence without the home plan.</td>
+</tr>
+<tr class="even">
+<td>J8</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/consent.ts#L15-L31">Family consent</a> restricts writes to the parent of record. Other <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/family-svc/src/routes/whole-learner-consents.ts#L5-L23">topic decisions</a> use separate authority. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/server/services/compliance/accountDeletion.ts#L2-L18">Account deletion</a> queues a request. Test cancellation, confirmed erasure, retained school records and the resulting role-specific access. Never disclose a private reason.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For every screen repeat the allowed and denied cases with the wrong learner, wrong organization, second role, revoked relationship, offline retry and stale version. Check the underlying response, keyboard flow, screen-reader labels, search, notifications and exports. A passing design demonstration establishes none of these production guarantees.</p>
+</article></main><script src="icons.js"></script><script src="proof.js"></script></body></html>

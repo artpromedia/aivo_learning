@@ -1,0 +1,2652 @@
+{
+  "scope": "Design inventory. Prop names describe the design contract. They are independent of any implementation language. States include supported service outcomes that require live integration. Resolve actions, objects, controls and IDs from the host. The coverage table reports verification separately.",
+  "sharedStateAxes": {
+    "surface": [
+      "first",
+      "normal",
+      "done",
+      "loading",
+      "error",
+      "offline",
+      "calm"
+    ],
+    "lesson": [
+      "preparing",
+      "reserve",
+      "unavailable",
+      "equivalent",
+      "adapted",
+      "resumed"
+    ],
+    "register": [
+      "early",
+      "middle",
+      "teen"
+    ],
+    "method": [
+      "drag",
+      "tap",
+      "keyboard",
+      "scan",
+      "gaze"
+    ],
+    "focus": [
+      "visible",
+      "outside"
+    ],
+    "direction": [
+      "ltr",
+      "rtl"
+    ]
+  },
+  "components": [
+    {
+      "id": "Action",
+      "scope": "Base",
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "icon": {
+          "type": "asset",
+          "required": false
+        },
+        "intent": {
+          "type": "enum",
+          "required": true
+        },
+        "disabled": {
+          "type": "boolean",
+          "required": true
+        },
+        "pressed": {
+          "type": "boolean",
+          "required": false
+        },
+        "busy": {
+          "type": "boolean",
+          "required": false
+        }
+      },
+      "states": [
+        "rest",
+        "hover",
+        "focus",
+        "active",
+        "selected",
+        "disabled",
+        "busy"
+      ],
+      "rule": "Use a verb and a visible label. Icon-only controls require accessible names. Reserve one main action per task."
+    },
+    {
+      "id": "IconAction",
+      "scope": "Base",
+      "props": {
+        "name": {
+          "type": "text",
+          "required": true
+        },
+        "icon": {
+          "type": "asset",
+          "required": true
+        },
+        "pressed": {
+          "type": "boolean",
+          "required": false
+        }
+      },
+      "states": [
+        "rest",
+        "hover",
+        "focus",
+        "active",
+        "on",
+        "off",
+        "disabled"
+      ],
+      "rule": "Keep the hit area circular and 64 px wide. Expose the state and the action."
+    },
+    {
+      "id": "Panel",
+      "scope": "Base",
+      "props": {
+        "title": {
+          "type": "text",
+          "required": false
+        },
+        "illustration": {
+          "type": "asset",
+          "required": false
+        },
+        "body": {
+          "type": "content",
+          "required": true
+        },
+        "primary": {
+          "type": "action",
+          "required": false
+        },
+        "secondary": {
+          "type": "action[]",
+          "required": true
+        }
+      },
+      "states": [
+        "rest",
+        "selected",
+        "empty",
+        "loading",
+        "offline",
+        "failed",
+        "complete"
+      ],
+      "rule": "Grow with the content. Make the heading and action distinct."
+    },
+    {
+      "id": "PictureTile",
+      "scope": "Base",
+      "props": {
+        "picture": {
+          "type": "asset",
+          "required": true
+        },
+        "name": {
+          "type": "text",
+          "required": true
+        },
+        "description": {
+          "type": "text",
+          "required": false
+        },
+        "state": {
+          "type": "enum",
+          "required": true
+        },
+        "onOpen": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "available",
+        "selected",
+        "current",
+        "done",
+        "later",
+        "focused"
+      ],
+      "rule": "Use a name and state in addition to the image. Do not show locked choices."
+    },
+    {
+      "id": "TextField",
+      "scope": "Base",
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "required": true
+        },
+        "hint": {
+          "type": "text",
+          "required": false
+        },
+        "maxCharacters": {
+          "type": "integer",
+          "required": true
+        },
+        "dir": {
+          "type": "enum",
+          "required": true
+        }
+      },
+      "states": [
+        "empty",
+        "editing",
+        "filled",
+        "error",
+        "read-only"
+      ],
+      "rule": "Allow device dictation and normal text entry. Keep the label visible and isolate bidirectional text."
+    },
+    {
+      "id": "StatusCard",
+      "scope": "Base",
+      "props": {
+        "heading": {
+          "type": "text",
+          "required": true
+        },
+        "tutorLine": {
+          "type": "text",
+          "required": true
+        },
+        "next": {
+          "type": "action",
+          "required": true
+        },
+        "detail": {
+          "type": "text",
+          "required": false
+        },
+        "image": {
+          "type": "asset",
+          "required": false
+        }
+      },
+      "states": [
+        "empty",
+        "loading",
+        "preparing",
+        "offline",
+        "failed",
+        "unavailable",
+        "available",
+        "complete"
+      ],
+      "rule": "Say what is known. Give one clear next action. Use the nearby adult route on errors."
+    },
+    {
+      "id": "Modal",
+      "scope": "Base",
+      "props": {
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "returnFocus": {
+          "type": "control",
+          "required": true
+        },
+        "contents": {
+          "type": "content",
+          "required": true
+        },
+        "close": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "closed",
+        "open",
+        "scrolling",
+        "dismissed"
+      ],
+      "rule": "Keep focus within the dialog. Escape closes it. Restore the trigger. Allow help within the dialog."
+    },
+    {
+      "id": "SelectedMark",
+      "scope": "Base",
+      "props": {
+        "state": {
+          "type": "enum",
+          "required": true
+        },
+        "label": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "states": [
+        "empty",
+        "selected",
+        "placed",
+        "checked",
+        "tried"
+      ],
+      "rule": "Combine shape or text with an accessible name or selected state. Selection remains distinct from focus."
+    },
+    {
+      "id": "IdentityHeader",
+      "scope": "Shared",
+      "props": {
+        "logo": {
+          "type": "asset",
+          "required": true
+        },
+        "tutor": {
+          "type": "tutor",
+          "required": false
+        },
+        "subject": {
+          "type": "text",
+          "required": false
+        },
+        "promise": {
+          "type": "text",
+          "required": false
+        },
+        "mode": {
+          "type": "enum",
+          "required": true
+        },
+        "sound": {
+          "type": "boolean",
+          "required": true
+        }
+      },
+      "states": [
+        "arrival",
+        "app",
+        "studio",
+        "compact"
+      ],
+      "rule": "Place the Aivo logo first. Use the lesson identity and promise during learning."
+    },
+    {
+      "id": "HelpStrip",
+      "scope": "Shared",
+      "props": {
+        "calm": {
+          "type": "boolean",
+          "required": true
+        },
+        "boardLanguage": {
+          "type": "locale",
+          "required": true
+        },
+        "adultState": {
+          "type": "enum",
+          "required": true
+        }
+      },
+      "states": [
+        "default",
+        "calm",
+        "wrapped",
+        "dialog"
+      ],
+      "rule": "Calm, Get my adult and Talk board remain within one action. Keep Break and Stuck directly available."
+    },
+    {
+      "id": "Footer",
+      "scope": "Shared",
+      "props": {
+        "break": {
+          "type": "action",
+          "required": true
+        },
+        "stuck": {
+          "type": "action",
+          "required": true
+        },
+        "primary": {
+          "type": "action",
+          "required": false
+        },
+        "inset": {
+          "type": "dimension",
+          "required": true
+        }
+      },
+      "states": [
+        "support-only",
+        "active",
+        "confirm",
+        "complete",
+        "wrapped"
+      ],
+      "rule": "Place the task action last. Allow the row to grow around large text."
+    },
+    {
+      "id": "TutorFigure",
+      "scope": "Shared",
+      "props": {
+        "tutor": {
+          "type": "tutor",
+          "required": true
+        },
+        "pose": {
+          "type": "enum",
+          "required": true
+        },
+        "register": {
+          "type": "enum",
+          "required": true
+        },
+        "calm": {
+          "type": "boolean",
+          "required": true
+        }
+      },
+      "states": [
+        "idle",
+        "thinking",
+        "pointing",
+        "pleased",
+        "encouraging"
+      ],
+      "rule": "Pose adds context. Convey the same information in text. Omit decorative figures for teens."
+    },
+    {
+      "id": "CaptionBubble",
+      "scope": "Shared",
+      "props": {
+        "speaker": {
+          "type": "text",
+          "required": true
+        },
+        "text": {
+          "type": "text",
+          "required": true
+        },
+        "locale": {
+          "type": "locale",
+          "required": true
+        },
+        "rate": {
+          "type": "number",
+          "required": true
+        },
+        "boundary": {
+          "type": "integer",
+          "required": false
+        }
+      },
+      "states": [
+        "reading",
+        "paused",
+        "replay",
+        "silent",
+        "unavailable"
+      ],
+      "rule": "Keep the caption visible. Highlight a word only if the voice supplies its position. Replay on request."
+    },
+    {
+      "id": "SpeakControl",
+      "scope": "Shared",
+      "props": {
+        "name": {
+          "type": "text",
+          "required": true
+        },
+        "utterance": {
+          "type": "text",
+          "required": true
+        },
+        "locale": {
+          "type": "locale",
+          "required": true
+        },
+        "on": {
+          "type": "boolean",
+          "required": true
+        }
+      },
+      "states": [
+        "ready",
+        "playing",
+        "muted",
+        "unavailable"
+      ],
+      "rule": "Speak on entry by default. A board message uses the learner’s communication language."
+    },
+    {
+      "id": "TalkBoard",
+      "scope": "Shared",
+      "props": {
+        "language": {
+          "type": "locale",
+          "required": true
+        },
+        "core": {
+          "type": "message[]",
+          "required": true
+        },
+        "selected": {
+          "type": "id",
+          "required": false
+        },
+        "output": {
+          "type": "boolean",
+          "required": true
+        },
+        "symbols": {
+          "type": "boolean",
+          "required": true
+        }
+      },
+      "states": [
+        "open",
+        "chosen",
+        "speaking",
+        "display-only",
+        "adult-request"
+      ],
+      "rule": "Keep all twelve messages available. A message never submits lesson evidence."
+    },
+    {
+      "id": "SymbolFrame",
+      "scope": "Shared",
+      "props": {
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "messageId": {
+          "type": "id",
+          "required": true
+        },
+        "language": {
+          "type": "locale",
+          "required": true
+        }
+      },
+      "states": [
+        "reference",
+        "licensed"
+      ],
+      "rule": "Use the specified Mulberry placeholder until licensed art is available. Do not infer skill level."
+    },
+    {
+      "id": "GetMyAdult",
+      "scope": "Shared",
+      "props": {
+        "message": {
+          "type": "text",
+          "required": false
+        },
+        "delivery": {
+          "type": "enum",
+          "required": true
+        },
+        "acknowledged": {
+          "type": "boolean",
+          "required": true
+        },
+        "fallback": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "states": [
+        "sending",
+        "sent",
+        "queued",
+        "nobody-available",
+        "disconnected"
+      ],
+      "rule": "Only acknowledgment permits a sent claim. In this review show the message to a nearby person."
+    },
+    {
+      "id": "Break",
+      "scope": "Shared",
+      "props": {
+        "snapshot": {
+          "type": "state",
+          "required": true
+        },
+        "resume": {
+          "type": "action",
+          "required": true
+        },
+        "exit": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "paused",
+        "returning",
+        "save-pending",
+        "saved",
+        "unavailable"
+      ],
+      "rule": "Keep unfinished work intact. Never count a pause as completion."
+    },
+    {
+      "id": "SupportLadder",
+      "scope": "Shared",
+      "props": {
+        "attempt": {
+          "type": "id",
+          "required": true
+        },
+        "rung": {
+          "type": "enum",
+          "required": true
+        },
+        "cue": {
+          "type": "text",
+          "required": true
+        },
+        "partial": {
+          "type": "text",
+          "required": true
+        },
+        "full": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "states": [
+        "wait",
+        "cue",
+        "partial",
+        "full",
+        "replay"
+      ],
+      "rule": "Wait for a request. Keep the attempt and record the highest support. Model a parallel problem on the check and Homework."
+    },
+    {
+      "id": "SettingsDialog",
+      "scope": "Shared",
+      "props": {
+        "profile": {
+          "type": "profile",
+          "required": true
+        },
+        "sound": {
+          "type": "boolean",
+          "required": true
+        },
+        "calm": {
+          "type": "boolean",
+          "required": true
+        },
+        "preview": {
+          "type": "content",
+          "required": true
+        }
+      },
+      "states": [
+        "closed",
+        "preview",
+        "applied",
+        "dismissed"
+      ],
+      "rule": "Use separate choices for every support. Adult profile changes require verified authority outside this prototype."
+    },
+    {
+      "id": "ConfirmAction",
+      "scope": "Shared",
+      "props": {
+        "description": {
+          "type": "text",
+          "required": true
+        },
+        "submit": {
+          "type": "action",
+          "required": true
+        },
+        "revise": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "off",
+        "reviewing",
+        "editing",
+        "submitted"
+      ],
+      "rule": "Describe what the learner did. Allow a return to the unchanged scene."
+    },
+    {
+      "id": "SwitchFocus",
+      "scope": "Shared",
+      "props": {
+        "method": {
+          "type": "enum",
+          "required": true
+        },
+        "eligible": {
+          "type": "control[]",
+          "required": true
+        },
+        "key": {
+          "type": "enum",
+          "required": true
+        },
+        "holdMs": {
+          "type": "number",
+          "required": true
+        },
+        "focus": {
+          "type": "id",
+          "required": false
+        }
+      },
+      "states": [
+        "idle",
+        "next",
+        "active",
+        "editing",
+        "dialog"
+      ],
+      "rule": "Advance on a short press. A longer press activates. Also accept device scanning and standard activation."
+    },
+    {
+      "id": "ResponsePager",
+      "scope": "Shared",
+      "props": {
+        "available": {
+          "type": "object[]",
+          "required": true
+        },
+        "visibleCount": {
+          "type": "integer",
+          "required": true
+        },
+        "offset": {
+          "type": "integer",
+          "required": true
+        },
+        "selected": {
+          "type": "id",
+          "required": false
+        }
+      },
+      "states": [
+        "first",
+        "more",
+        "wrapped",
+        "all"
+      ],
+      "rule": "Limit active items per view only. Keep the full set available. Preserve the task when paging."
+    },
+    {
+      "id": "SceneTarget",
+      "scope": "Shared",
+      "props": {
+        "id": {
+          "type": "id",
+          "required": true
+        },
+        "label": {
+          "type": "text",
+          "required": true
+        },
+        "piece": {
+          "type": "id",
+          "required": false
+        },
+        "location": {
+          "type": "id",
+          "required": false
+        },
+        "accepts": {
+          "type": "type",
+          "required": true
+        }
+      },
+      "states": [
+        "empty",
+        "picked",
+        "available",
+        "placed",
+        "moved",
+        "undone"
+      ],
+      "rule": "Provide equivalent pick and place operations to touch, drag, keyboard, switch and device click users."
+    },
+    {
+      "id": "AppNavigation",
+      "scope": "App",
+      "props": {
+        "current": {
+          "type": "id",
+          "required": true
+        },
+        "destinations": {
+          "type": "link[]",
+          "required": true
+        }
+      },
+      "states": [
+        "inline",
+        "second-row",
+        "stacked-icons",
+        "hidden-in-studio"
+      ],
+      "rule": "Use Home, Plan, Tutors and My work. Mark the current destination in words or shape."
+    },
+    {
+      "id": "SignInCard",
+      "scope": "App",
+      "props": {
+        "profileName": {
+          "type": "text",
+          "required": true
+        },
+        "picture": {
+          "type": "asset",
+          "required": true
+        },
+        "continue": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "first",
+        "returning",
+        "unavailable"
+      ],
+      "rule": "Use a recognisable picture and one entry action. Real authentication belongs to the identity service."
+    },
+    {
+      "id": "PinPad",
+      "scope": "App",
+      "props": {
+        "slots": {
+          "type": "integer",
+          "required": true
+        },
+        "digits": {
+          "type": "button[]",
+          "required": true
+        },
+        "erase": {
+          "type": "action",
+          "required": true
+        },
+        "help": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "empty",
+        "partial",
+        "complete",
+        "retry"
+      ],
+      "rule": "Conceal entered digits. Offer correction and adult support. Use only the review PIN here."
+    },
+    {
+      "id": "SetupStep",
+      "scope": "App",
+      "props": {
+        "purpose": {
+          "type": "enum",
+          "required": true
+        },
+        "choices": {
+          "type": "tile[]",
+          "required": true
+        },
+        "selected": {
+          "type": "id[]",
+          "required": true
+        },
+        "next": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "interests",
+        "tutors",
+        "preferences",
+        "complete"
+      ],
+      "rule": "Show the effect of the choice. Preserve grade and access settings independently."
+    },
+    {
+      "id": "Greeting",
+      "scope": "App",
+      "props": {
+        "firstName": {
+          "type": "text",
+          "required": true
+        },
+        "nextTutor": {
+          "type": "tutor",
+          "required": true
+        },
+        "line": {
+          "type": "text",
+          "required": true
+        },
+        "world": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "states": [
+        "first",
+        "normal",
+        "paused",
+        "done",
+        "calm"
+      ],
+      "rule": "Speak the name and next action. At the end of the plan make rest available."
+    },
+    {
+      "id": "WorldPicker",
+      "scope": "App",
+      "props": {
+        "packs": {
+          "type": "world[]",
+          "required": true
+        },
+        "current": {
+          "type": "id",
+          "required": true
+        },
+        "register": {
+          "type": "enum",
+          "required": true
+        }
+      },
+      "states": [
+        "closed",
+        "open",
+        "selected"
+      ],
+      "rule": "Use only catalogue bindings. Keep instructional geometry intact after selection."
+    },
+    {
+      "id": "NextUp",
+      "scope": "App",
+      "props": {
+        "preview": {
+          "type": "asset",
+          "required": true
+        },
+        "tutor": {
+          "type": "tutor",
+          "required": true
+        },
+        "activity": {
+          "type": "id",
+          "required": true
+        },
+        "minutes": {
+          "type": "integer",
+          "required": true
+        },
+        "continue": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "new",
+        "current",
+        "paused",
+        "all-done"
+      ],
+      "rule": "Show the object or activity and one main action. Duration is an estimate."
+    },
+    {
+      "id": "PlanPath",
+      "scope": "App",
+      "props": {
+        "items": {
+          "type": "activity[]",
+          "required": true
+        },
+        "stateById": {
+          "type": "map",
+          "required": true
+        },
+        "active": {
+          "type": "id",
+          "required": false
+        }
+      },
+      "states": [
+        "done",
+        "now",
+        "later",
+        "all-done"
+      ],
+      "rule": "Allow a different available task. Indicate state with text and shape."
+    },
+    {
+      "id": "ResumeCard",
+      "scope": "App",
+      "props": {
+        "work": {
+          "type": "id",
+          "required": true
+        },
+        "snapshot": {
+          "type": "state",
+          "required": true
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "continue": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "paused",
+        "continuing",
+        "expired",
+        "unavailable"
+      ],
+      "rule": "Show saved progress. Distinguish a resumable attempt from a finished artifact."
+    },
+    {
+      "id": "TutorGallery",
+      "scope": "App",
+      "props": {
+        "available": {
+          "type": "tutor[]",
+          "required": true
+        },
+        "selected": {
+          "type": "id",
+          "required": false
+        },
+        "register": {
+          "type": "enum",
+          "required": true
+        }
+      },
+      "states": [
+        "list",
+        "compact",
+        "selected",
+        "empty"
+      ],
+      "rule": "Show only available identities and open the relevant path."
+    },
+    {
+      "id": "TutorPath",
+      "scope": "App",
+      "props": {
+        "tutor": {
+          "type": "tutor",
+          "required": true
+        },
+        "lessons": {
+          "type": "activity[]",
+          "required": true
+        },
+        "completed": {
+          "type": "id[]",
+          "required": true
+        },
+        "current": {
+          "type": "id",
+          "required": false
+        }
+      },
+      "states": [
+        "done",
+        "now",
+        "later",
+        "review"
+      ],
+      "rule": "Reuse PlanPath with a single tutor. Permit revisiting available work."
+    },
+    {
+      "id": "WorkShelf",
+      "scope": "App",
+      "props": {
+        "items": {
+          "type": "artifact[]",
+          "required": true
+        },
+        "limit": {
+          "type": "integer",
+          "required": false
+        },
+        "open": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "empty",
+        "recent",
+        "all",
+        "selected"
+      ],
+      "rule": "Show recent work as pictures. Preserve the learner’s own title and steps."
+    },
+    {
+      "id": "ArtifactDetail",
+      "scope": "App",
+      "props": {
+        "artifact": {
+          "type": "artifact",
+          "required": true
+        },
+        "revision": {
+          "type": "id",
+          "required": false
+        },
+        "download": {
+          "type": "action",
+          "required": false
+        }
+      },
+      "states": [
+        "opening",
+        "ready",
+        "download",
+        "failed"
+      ],
+      "rule": "Show the saved response and reflection. Export learner-safe content only."
+    },
+    {
+      "id": "Collection",
+      "scope": "App",
+      "props": {
+        "made": {
+          "type": "artifact[]",
+          "required": true
+        },
+        "effort": {
+          "type": "record[]",
+          "required": true
+        }
+      },
+      "states": [
+        "empty",
+        "started",
+        "collected"
+      ],
+      "rule": "Recognise participation, effort and making. No streak, rank or loss from absence."
+    },
+    {
+      "id": "CalmCorner",
+      "scope": "App",
+      "props": {
+        "tool": {
+          "type": "enum",
+          "required": false
+        },
+        "quieter": {
+          "type": "boolean",
+          "required": true
+        },
+        "returnTo": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "states": [
+        "quiet",
+        "tool-open",
+        "return"
+      ],
+      "rule": "Allow learner-paced quiet activities. Never run a countdown."
+    },
+    {
+      "id": "CheckIn",
+      "scope": "App",
+      "props": {
+        "resume": {
+          "type": "action",
+          "required": true
+        },
+        "break": {
+          "type": "action",
+          "required": true
+        },
+        "nearby": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "open",
+        "returning",
+        "pausing",
+        "asking"
+      ],
+      "rule": "Offer a choice without automatic submission or a time limit."
+    },
+    {
+      "id": "SupportPreview",
+      "scope": "App",
+      "props": {
+        "support": {
+          "type": "id",
+          "required": true
+        },
+        "value": {
+          "type": "primitive",
+          "required": true
+        },
+        "example": {
+          "type": "content",
+          "required": true
+        }
+      },
+      "states": [
+        "preview",
+        "revert",
+        "temporary"
+      ],
+      "rule": "Preview one setting in child-friendly language. Keep unrelated settings stable."
+    },
+    {
+      "id": "HandBack",
+      "scope": "App",
+      "props": {
+        "saveState": {
+          "type": "enum",
+          "required": true
+        },
+        "handBack": {
+          "type": "action",
+          "required": true
+        }
+      },
+      "states": [
+        "leaving",
+        "saved",
+        "failed",
+        "hand-back"
+      ],
+      "rule": "Distinguish local changes from confirmed storage. Do not expose a prior learner’s work on the next sign-in."
+    },
+    {
+      "id": "StudioShell",
+      "scope": "Studio",
+      "props": {
+        "plan": {
+          "type": "plan",
+          "required": true
+        },
+        "slot": {
+          "type": "id",
+          "required": true
+        },
+        "tutor": {
+          "type": "tutor",
+          "required": true
+        },
+        "profile": {
+          "type": "profile",
+          "required": true
+        },
+        "world": {
+          "type": "id",
+          "required": true
+        },
+        "mode": {
+          "type": "enum",
+          "required": true
+        }
+      },
+      "states": [
+        "lesson",
+        "discovery",
+        "entry",
+        "review",
+        "teacher",
+        "project",
+        "homework",
+        "practice"
+      ],
+      "rule": "The shell owns the navigation change, tutor, stage and footer. Data determines the scene."
+    },
+    {
+      "id": "BeatPath",
+      "scope": "Studio",
+      "props": {
+        "labels": {
+          "type": "text[]",
+          "required": true
+        },
+        "current": {
+          "type": "index",
+          "required": true
+        },
+        "completed": {
+          "type": "index[]",
+          "required": true
+        },
+        "scoring": {
+          "type": "enum",
+          "required": true
+        }
+      },
+      "states": [
+        "upcoming",
+        "current",
+        "done",
+        "tried",
+        "wrap"
+      ],
+      "rule": "Map eight server slots to six learner beats. Never use assessment item counts."
+    },
+    {
+      "id": "Stage",
+      "scope": "Studio",
+      "props": {
+        "kind": {
+          "type": "id",
+          "required": true
+        },
+        "version": {
+          "type": "integer",
+          "required": true
+        },
+        "safeContent": {
+          "type": "object",
+          "required": true
+        },
+        "attempt": {
+          "type": "state",
+          "required": true
+        },
+        "supports": {
+          "type": "profile",
+          "required": true
+        }
+      },
+      "states": [
+        "ready",
+        "acting",
+        "waiting",
+        "submitted",
+        "revising",
+        "reflected"
+      ],
+      "rule": "Mount one activity template. Reject unknown content. Never derive an answer key in the browser."
+    },
+    {
+      "id": "Welcome",
+      "scope": "Studio",
+      "props": {
+        "scene": {
+          "type": "asset",
+          "required": true
+        },
+        "objects": {
+          "type": "asset[]",
+          "required": true
+        },
+        "caption": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "states": [
+        "ready",
+        "exploring",
+        "begin"
+      ],
+      "rule": "Introduce the objects without collecting an answer."
+    },
+    {
+      "id": "Model",
+      "scope": "Studio",
+      "props": {
+        "zones": {
+          "type": "asset[]",
+          "required": true
+        },
+        "steps": {
+          "type": "step[]",
+          "required": true
+        },
+        "index": {
+          "type": "integer",
+          "required": true
+        }
+      },
+      "states": [
+        "watching",
+        "previous",
+        "next",
+        "replay",
+        "complete"
+      ],
+      "rule": "Demonstrate the method at the learner’s pace and allow repetition."
+    },
+    {
+      "id": "ActionRecord",
+      "scope": "Studio",
+      "props": {
+        "slot": {
+          "type": "id",
+          "required": true
+        },
+        "actions": {
+          "type": "event[]",
+          "required": true
+        },
+        "support": {
+          "type": "enum",
+          "required": true
+        },
+        "outcome": {
+          "type": "serverResult",
+          "required": false
+        }
+      },
+      "states": [
+        "independent",
+        "prompted",
+        "modelled",
+        "passed",
+        "unscored"
+      ],
+      "rule": "Keep support separate from performance. Adult-only details stay outside learner screens."
+    },
+    {
+      "id": "Adaptation",
+      "scope": "Studio",
+      "props": {
+        "prior": {
+          "type": "state",
+          "required": true
+        },
+        "action": {
+          "type": "enum",
+          "required": true
+        },
+        "returnTo": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "states": [
+        "re-teach",
+        "shorten",
+        "read-aloud",
+        "restore"
+      ],
+      "rule": "Preserve the objective and current work. Validate the remaining plan after adaptation."
+    },
+    {
+      "id": "SceneCheck",
+      "scope": "Studio",
+      "props": {
+        "purpose": {
+          "type": "enum",
+          "required": true
+        },
+        "template": {
+          "type": "id",
+          "required": true
+        },
+        "safeContent": {
+          "type": "object",
+          "required": true
+        },
+        "returnTo": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "states": [
+        "discovery",
+        "entry",
+        "review",
+        "teacher"
+      ],
+      "rule": "Use the action as the response. Omit quiz chrome and test counters."
+    },
+    {
+      "id": "TeacherSource",
+      "scope": "Studio",
+      "props": {
+        "origin": {
+          "type": "text",
+          "required": true
+        },
+        "title": {
+          "type": "text",
+          "required": true
+        },
+        "task": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "states": [
+        "classwork",
+        "quiz",
+        "assignment"
+      ],
+      "rule": "Identify teacher-provided work. Keep the same scene controls."
+    },
+    {
+      "id": "ProjectWorkspace",
+      "scope": "Studio",
+      "props": {
+        "draft": {
+          "type": "artifact",
+          "required": true
+        },
+        "tools": {
+          "type": "control[]",
+          "required": true
+        },
+        "saveState": {
+          "type": "enum",
+          "required": true
+        }
+      },
+      "states": [
+        "empty",
+        "making",
+        "resumed",
+        "saved",
+        "reflected"
+      ],
+      "rule": "Keep an editable draft and an open-ended making task."
+    },
+    {
+      "id": "VoicePractice",
+      "scope": "Studio",
+      "props": {
+        "model": {
+          "type": "text",
+          "required": true
+        },
+        "language": {
+          "type": "locale",
+          "required": true
+        },
+        "alternatives": {
+          "type": "action[]",
+          "required": true
+        }
+      },
+      "states": [
+        "listen",
+        "speak",
+        "point",
+        "arrange",
+        "type",
+        "pass"
+      ],
+      "rule": "Provide a complete non-speaking route. Keep speech unscored."
+    },
+    {
+      "id": "HomeworkIntake",
+      "scope": "Studio",
+      "props": {
+        "source": {
+          "type": "enum",
+          "required": true
+        },
+        "sample": {
+          "type": "id",
+          "required": false
+        },
+        "file": {
+          "type": "file",
+          "required": false
+        },
+        "draft": {
+          "type": "text",
+          "required": true
+        }
+      },
+      "states": [
+        "photo",
+        "upload",
+        "type",
+        "dictate",
+        "unreadable",
+        "unrelated"
+      ],
+      "rule": "Offer a recovery action. An image alone does not imply successful text recognition."
+    },
+    {
+      "id": "Transcript",
+      "scope": "Studio",
+      "props": {
+        "problem": {
+          "type": "text",
+          "required": true
+        },
+        "source": {
+          "type": "enum",
+          "required": true
+        },
+        "subject": {
+          "type": "id",
+          "required": false
+        }
+      },
+      "states": [
+        "editing",
+        "confirmed",
+        "uncertain",
+        "routed"
+      ],
+      "rule": "Let the learner correct the text before the matching tutor joins."
+    },
+    {
+      "id": "HomeworkGuide",
+      "scope": "Studio",
+      "props": {
+        "subject": {
+          "type": "tutor",
+          "required": true
+        },
+        "example": {
+          "type": "object",
+          "required": true
+        },
+        "work": {
+          "type": "state",
+          "required": true
+        },
+        "hint": {
+          "type": "enum",
+          "required": true
+        }
+      },
+      "states": [
+        "modelling",
+        "doing",
+        "reviewing",
+        "answer-request"
+      ],
+      "rule": "Demonstrate a different example. Guide the learner’s next action without giving their answer."
+    },
+    {
+      "id": "ScratchPad",
+      "scope": "Studio",
+      "props": {
+        "ink": {
+          "type": "stroke[]",
+          "required": true
+        },
+        "notes": {
+          "type": "text",
+          "required": true
+        },
+        "cells": {
+          "type": "index[]",
+          "required": true
+        }
+      },
+      "states": [
+        "draw",
+        "type",
+        "grid",
+        "undo",
+        "resume"
+      ],
+      "rule": "Preserve notes and drawing. Offer a grid for keyboard and switch input."
+    },
+    {
+      "id": "AssignmentPath",
+      "scope": "Studio",
+      "props": {
+        "problems": {
+          "type": "activity[]",
+          "required": true
+        },
+        "done": {
+          "type": "id[]",
+          "required": true
+        },
+        "current": {
+          "type": "id",
+          "required": true
+        }
+      },
+      "states": [
+        "done",
+        "now",
+        "later",
+        "complete"
+      ],
+      "rule": "Show one problem at a time and retain earlier steps."
+    },
+    {
+      "id": "Reflection",
+      "scope": "Studio",
+      "props": {
+        "work": {
+          "type": "artifact",
+          "required": true
+        },
+        "note": {
+          "type": "text",
+          "required": false
+        },
+        "support": {
+          "type": "record",
+          "required": false
+        }
+      },
+      "states": [
+        "mark",
+        "arrange",
+        "speak",
+        "type",
+        "pass"
+      ],
+      "rule": "Accept the learner’s expression. Record work done independently and with help separately."
+    },
+    {
+      "id": "Completion",
+      "scope": "Studio",
+      "props": {
+        "artifact": {
+          "type": "artifact",
+          "required": true
+        },
+        "home": {
+          "type": "action",
+          "required": true
+        },
+        "shelf": {
+          "type": "action",
+          "required": true
+        },
+        "saveState": {
+          "type": "enum",
+          "required": true
+        }
+      },
+      "states": [
+        "stored",
+        "pending",
+        "failed",
+        "preview"
+      ],
+      "rule": "Show the learner’s own work. Return to Home or the shelf. Keep all support routes available."
+    }
+  ],
+  "templateModel": "Apply prompt, tutorLines and the safe scene projection from the activity registry. Exclude server-only fields. Interaction events return from the active stage to the shell. The list below is the approved design registry and does not imply every template is exercised by an example.",
+  "activityTemplates": [
+    {
+      "id": "choose-answer",
+      "name": "Choose the answer",
+      "version": 2,
+      "sceneProperties": [
+        "scene",
+        "marks",
+        "marks[].id",
+        "marks[].label",
+        "marks[].x",
+        "marks[].y"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "select",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap the pointer, then a landmark on the diagram.",
+        "keyboard": "Move between marked positions with arrows. Press Enter to point.",
+        "scan": "Scan the picture, then its landmarks. Select to point."
+      },
+      "contract": "registry.json · templates[] · choose-answer"
+    },
+    {
+      "id": "work-it-together",
+      "name": "Work one together",
+      "version": 2,
+      "sceneProperties": [
+        "scene",
+        "marks",
+        "marks[].id",
+        "marks[].label",
+        "marks[].x",
+        "marks[].y",
+        "example",
+        "exampleLine",
+        "exampleX",
+        "exampleY"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "select",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap the marker, then its place in the second scene.",
+        "keyboard": "Focus the new scene. Use arrows and Enter to place the marker.",
+        "scan": "Scan the worked example, then the open landmarks. Confirm a mark."
+      },
+      "contract": "registry.json · templates[] · work-it-together"
+    },
+    {
+      "id": "sort-into-groups",
+      "name": "Sort into groups",
+      "version": 2,
+      "sceneProperties": [
+        "groups",
+        "groups[].id",
+        "groups[].label",
+        "groups[].assetId",
+        "items",
+        "items[].label",
+        "items[].assetId"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "sort",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap an object, then a group. Tap it again to move it.",
+        "keyboard": "Pick up with Space, move to a zone with arrows and place with Enter.",
+        "scan": "Scan the objects, then the zones. Place or return the object."
+      },
+      "contract": "registry.json · templates[] · sort-into-groups"
+    },
+    {
+      "id": "put-in-order",
+      "name": "Put in order",
+      "version": 2,
+      "sceneProperties": [
+        "items",
+        "items[].id",
+        "items[].assetId",
+        "items[].label"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "sequence",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a card, then its place. Move it again to revise.",
+        "keyboard": "Pick a card with Space. Move with arrows and press Enter to insert.",
+        "scan": "Scan cards, then insertion points. Select to insert or move."
+      },
+      "contract": "registry.json · templates[] · put-in-order"
+    },
+    {
+      "id": "build-the-model",
+      "name": "Build the model",
+      "version": 2,
+      "sceneProperties": [
+        "diagram",
+        "parts",
+        "parts[].label",
+        "parts[].assetId"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "model",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a part and then its socket.",
+        "keyboard": "Select a part with Space. Use arrows to reach a socket and Enter to fit it.",
+        "scan": "Scan parts, then diagram sockets. Place or undo."
+      },
+      "contract": "registry.json · templates[] · build-the-model"
+    },
+    {
+      "id": "find-the-evidence",
+      "name": "Find the evidence",
+      "version": 2,
+      "sceneProperties": [
+        "claim",
+        "sentences",
+        "sentences[].id",
+        "sentences[].text"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "cite_evidence",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap the pin and then a sentence in the passage.",
+        "keyboard": "Move through source sentences with arrows and press Enter to pin.",
+        "scan": "Scan the source in reading order. Select one sentence to pin."
+      },
+      "contract": "registry.json · templates[] · find-the-evidence"
+    },
+    {
+      "id": "predict-first",
+      "name": "Predict first",
+      "version": 2,
+      "sceneProperties": [
+        "object",
+        "apparatus",
+        "zones",
+        "zones[].id",
+        "zones[].assetId",
+        "zones[].label"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "recorded",
+        "passed"
+      ],
+      "evidence": "investigate",
+      "judgement": "unscored",
+      "equivalence": {
+        "tap": "Tap the marker and then a location in the test scene.",
+        "keyboard": "Use arrows to move the marker. Enter records the prediction.",
+        "scan": "Scan the object and the possible positions. Place the marker."
+      },
+      "contract": "registry.json · templates[] · predict-first"
+    },
+    {
+      "id": "read-the-results",
+      "name": "Read the results",
+      "version": 2,
+      "sceneProperties": [
+        "chart",
+        "unit",
+        "readings",
+        "readings[].id",
+        "readings[].label",
+        "readings[].value",
+        "relation"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "investigate",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a pin, then a bar or point on the chart.",
+        "keyboard": "Move along the data marks with arrows. Enter pins a reading.",
+        "scan": "Scan observations with spoken labels, values and units. Pin one mark."
+      },
+      "contract": "registry.json · templates[] · read-the-results"
+    },
+    {
+      "id": "explain-your-thinking",
+      "name": "Explain your thinking",
+      "version": 2,
+      "sceneProperties": [
+        "frames",
+        "frames[]",
+        "symbols",
+        "symbols[].id",
+        "symbols[].assetId",
+        "symbols[].label"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "recorded",
+        "passed"
+      ],
+      "evidence": "explain",
+      "judgement": "unscored",
+      "equivalence": {
+        "tap": "Tap a symbol and then a place in the explanation. Type or speak if preferred.",
+        "keyboard": "Use Tab to enter the composer. Type or insert symbols with Enter.",
+        "scan": "Scan symbol rows and symbols, then positions. Scan editing controls to revise."
+      },
+      "contract": "registry.json · templates[] · explain-your-thinking"
+    },
+    {
+      "id": "draw-to-show",
+      "name": "Draw to show",
+      "version": 2,
+      "sceneProperties": [
+        "canvas",
+        "tools",
+        "tools[]",
+        "rows",
+        "cols",
+        "describeInstead"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "recorded",
+        "passed"
+      ],
+      "evidence": "draw",
+      "judgement": "unscored",
+      "equivalence": {
+        "tap": "Tap a tool, then a cell. To draw a line, tap both ends.",
+        "keyboard": "Choose a tool. Move the cursor with arrows and press Enter at each endpoint.",
+        "scan": "Scan a tool, then row and cell for each endpoint. Scan undo to revise."
+      },
+      "contract": "registry.json · templates[] · draw-to-show"
+    },
+    {
+      "id": "look-back",
+      "name": "Look back",
+      "version": 2,
+      "sceneProperties": [
+        "source",
+        "marker",
+        "frames",
+        "frames[]"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "recorded",
+        "passed"
+      ],
+      "evidence": "reflect",
+      "judgement": "unscored",
+      "equivalence": {
+        "tap": "Tap the mark, then a place in your work. Add a note if you want.",
+        "keyboard": "Navigate the artifact with arrows. Press Enter to pin a note.",
+        "scan": "Scan moments in the saved work, then positions for a note or mark."
+      },
+      "contract": "registry.json · templates[] · look-back"
+    },
+    {
+      "id": "split-into-parts",
+      "name": "Split into equal parts",
+      "version": 1,
+      "sceneProperties": [
+        "whole",
+        "parts",
+        "intervals"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "model",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap the cutter, then a boundary. Tap a cut again to remove it.",
+        "keyboard": "Arrow along the boundaries. Space toggles a cut. Enter reviews the pieces.",
+        "scan": "Scan the cutter, then interior boundaries. Add or remove a mark and repeat."
+      },
+      "contract": "registry.json · templates[] · split-into-parts"
+    },
+    {
+      "id": "share-out",
+      "name": "Share out",
+      "version": 1,
+      "sceneProperties": [
+        "piece",
+        "count",
+        "source",
+        "destinations",
+        "destinations[].id",
+        "destinations[].assetId",
+        "destinations[].label"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "model",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap one unit, then a recipient. Repeat until the whole is shared.",
+        "keyboard": "Pick up a unit with Space. Arrow to a container and press Enter.",
+        "scan": "Scan units, then recipients. Select to deliver or move a unit."
+      },
+      "contract": "registry.json · templates[] · share-out"
+    },
+    {
+      "id": "place-on-a-line",
+      "name": "Place on a line",
+      "version": 1,
+      "sceneProperties": [
+        "axis",
+        "left.numerator",
+        "left.denominator",
+        "right.numerator",
+        "right.denominator",
+        "intervals",
+        "unit",
+        "markers",
+        "markers[].id",
+        "markers[].label",
+        "markers[].assetId"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "model",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a marker and then a tick. Tap again to move it.",
+        "keyboard": "Choose a marker, move by one tick with arrows and place with Enter.",
+        "scan": "Scan markers, then labelled ticks in axis order. Confirm the position."
+      },
+      "contract": "registry.json · templates[] · place-on-a-line"
+    },
+    {
+      "id": "build-from-pieces",
+      "name": "Build from pieces",
+      "version": 1,
+      "sceneProperties": [
+        "base",
+        "pieces",
+        "pieces[].id",
+        "pieces[].assetId",
+        "pieces[].label",
+        "sockets",
+        "sockets[].id",
+        "sockets[].assetId",
+        "sockets[].label"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "model",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a piece and then its connection point.",
+        "keyboard": "Pick up with Space. Arrow to a connection and press Enter.",
+        "scan": "Scan pieces, then sockets. Insert or remove the piece."
+      },
+      "contract": "registry.json · templates[] · build-from-pieces"
+    },
+    {
+      "id": "highlight-in-passage",
+      "name": "Highlight in a passage",
+      "version": 1,
+      "sceneProperties": [
+        "claim",
+        "panel",
+        "segments",
+        "segments[]"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "cite_evidence",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap the first phrase and then the last phrase to extend a highlight.",
+        "keyboard": "Arrow through phrases. Press Space at the start and Enter at the end.",
+        "scan": "Scan source phrases for the start. Scan again for the end. Add or erase a range."
+      },
+      "contract": "registry.json · templates[] · highlight-in-passage"
+    },
+    {
+      "id": "act-in-scene",
+      "name": "Act in a scene",
+      "version": 1,
+      "sceneProperties": [
+        "setting",
+        "actor",
+        "places",
+        "places[].id",
+        "places[].assetId",
+        "places[].label",
+        "actions",
+        "actions[].id",
+        "actions[].assetId",
+        "actions[].label",
+        "turns"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "recorded",
+        "passed"
+      ],
+      "evidence": "reflect",
+      "judgement": "unscored",
+      "equivalence": {
+        "tap": "Tap a character, then a place. Tap an action and its recipient.",
+        "keyboard": "Pick up with Space. Use arrows and Enter for the place and action.",
+        "scan": "Scan character, places, then available actions and where to apply them."
+      },
+      "contract": "registry.json · templates[] · act-in-scene"
+    },
+    {
+      "id": "run-the-steps",
+      "name": "Run the steps",
+      "version": 1,
+      "sceneProperties": [
+        "rows",
+        "cols",
+        "start",
+        "finish",
+        "blocked",
+        "blocked[]",
+        "grid",
+        "commands",
+        "commands[]"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "sequence",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a block, then its position. Tap Run or step through the path.",
+        "keyboard": "Use Space to grab, arrows to move and Enter to insert. Activate Run.",
+        "scan": "Scan blocks, then slots. Scan Run or Step to inspect each move."
+      },
+      "contract": "registry.json · templates[] · run-the-steps"
+    },
+    {
+      "id": "fix-the-bug",
+      "name": "Fix the bug",
+      "version": 1,
+      "sceneProperties": [
+        "rows",
+        "cols",
+        "start",
+        "finish",
+        "blocked",
+        "blocked[]",
+        "grid",
+        "commands",
+        "commands[]",
+        "replacements",
+        "replacements[]"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "sequence",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a replacement block, then the instruction to replace. Run again.",
+        "keyboard": "Step through the trace. Pick a block and use Enter to replace a focused instruction.",
+        "scan": "Scan the trace, then replacement blocks and program positions. Run the revision."
+      },
+      "contract": "registry.json · templates[] · fix-the-bug"
+    },
+    {
+      "id": "echo-the-rhythm",
+      "name": "Echo the rhythm",
+      "version": 1,
+      "sceneProperties": [
+        "strip",
+        "pads",
+        "pads[].id",
+        "pads[].assetId",
+        "pads[].label",
+        "beats",
+        "beats[]"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "sequence",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a pad, then a beat position. Replay when ready.",
+        "keyboard": "Choose a pad with arrows. Press Enter on each position to place a beat.",
+        "scan": "Scan pad or rest, then beat positions. Scan replay or edit."
+      },
+      "contract": "registry.json · templates[] · echo-the-rhythm"
+    },
+    {
+      "id": "find-on-map",
+      "name": "Find it on the map",
+      "version": 1,
+      "sceneProperties": [
+        "map",
+        "rows",
+        "cols",
+        "landmarks",
+        "landmarks[].id",
+        "landmarks[].assetId",
+        "landmarks[].label",
+        "landmarks[].cell",
+        "pins",
+        "pins[].id",
+        "pins[].anchor",
+        "pins[].east",
+        "pins[].north"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "model",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a pin, then a row and cell on the map.",
+        "keyboard": "Use arrows to travel cell by cell from the landmark. Enter drops the pin.",
+        "scan": "Scan the pin, then the row and cell. Announce the landmark and coordinates."
+      },
+      "contract": "registry.json · templates[] · find-on-map"
+    },
+    {
+      "id": "plan-a-route",
+      "name": "Plan a route",
+      "version": 1,
+      "sceneProperties": [
+        "map",
+        "rows",
+        "cols",
+        "start",
+        "finish",
+        "blocked",
+        "blocked[]",
+        "via",
+        "via[]",
+        "maxMoves"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "sequence",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap the mover, then an adjacent cell. Extend or undo one segment.",
+        "keyboard": "Arrow to an adjacent cell and press Enter to add it. Backspace removes the last segment.",
+        "scan": "Scan neighbouring cells. Select to add a segment. Scan undo to revise."
+      },
+      "contract": "registry.json · templates[] · plan-a-route"
+    },
+    {
+      "id": "test-and-improve",
+      "name": "Test and improve",
+      "version": 1,
+      "sceneProperties": [
+        "bench",
+        "slots",
+        "slots[].id",
+        "slots[].assetId",
+        "slots[].label",
+        "parts",
+        "parts[].id",
+        "parts[].assetId",
+        "parts[].label",
+        "parts[].units",
+        "starting",
+        "starting[].piece",
+        "starting[].slot",
+        "goal"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "investigate",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a part, then its mount. Tap Test before and after the change.",
+        "keyboard": "Tab to Test. Use Space to take a component, then arrows and Enter to fit it. Retest.",
+        "scan": "Scan Test, then components and mounts. Scan Test again to compare the readings."
+      },
+      "contract": "registry.json · templates[] · test-and-improve"
+    },
+    {
+      "id": "plan-the-steps",
+      "name": "Plan the steps",
+      "version": 1,
+      "sceneProperties": [
+        "goal",
+        "steps",
+        "steps[].id",
+        "steps[].assetId",
+        "steps[].label"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "sequence",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap a step, then an insertion point.",
+        "keyboard": "Pick up a step with Space. Arrow along the plan and press Enter to insert.",
+        "scan": "Scan step cards, then insertion positions. Scan replay to hear the plan."
+      },
+      "contract": "registry.json · templates[] · plan-the-steps"
+    },
+    {
+      "id": "first-then",
+      "name": "First-then",
+      "version": 1,
+      "sceneProperties": [
+        "strip",
+        "cards",
+        "cards[].id",
+        "cards[].assetId",
+        "cards[].label"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "submitted",
+        "returned"
+      ],
+      "evidence": "sequence",
+      "judgement": "keyed",
+      "equivalence": {
+        "tap": "Tap each action, then its place on the pair.",
+        "keyboard": "Use Space to lift a card. Arrow between the two positions and press Enter to place.",
+        "scan": "Scan both cards, then the two positions. Place both and scan replay."
+      },
+      "contract": "registry.json · templates[] · first-then"
+    },
+    {
+      "id": "listen-and-say",
+      "name": "Listen and say",
+      "version": 1,
+      "sceneProperties": [
+        "sound",
+        "models",
+        "models[].text",
+        "models[].picture",
+        "models[].units",
+        "models[].units[]",
+        "tiles",
+        "tiles[].id",
+        "tiles[].assetId",
+        "tiles[].label"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "recorded",
+        "passed"
+      ],
+      "evidence": "explain",
+      "judgement": "unscored",
+      "equivalence": {
+        "tap": "Tap a sound tile and then its place. Play the assembled word or speak if you want.",
+        "keyboard": "Replay with Enter. Tab to the sound strip and place or type each unit.",
+        "scan": "Scan replay, sound tiles and positions. Use the same strip without speaking."
+      },
+      "contract": "registry.json · templates[] · listen-and-say"
+    },
+    {
+      "id": "move-along",
+      "name": "Move along",
+      "version": 1,
+      "sceneProperties": [
+        "steps",
+        "steps[].name",
+        "steps[].standing",
+        "steps[].seated",
+        "steps[].observe",
+        "routes",
+        "routes[]"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "recorded",
+        "passed"
+      ],
+      "evidence": "reflect",
+      "judgement": "unscored",
+      "equivalence": {
+        "tap": "Tap the marker and then a movement card. Advance when ready.",
+        "keyboard": "Use arrows to move through the routine. Enter plays or marks a step.",
+        "scan": "Scan the three routes, then a step, replay or stop. Switching routes keeps the same place."
+      },
+      "contract": "registry.json · templates[] · move-along"
+    },
+    {
+      "id": "make-and-describe",
+      "name": "Make and describe",
+      "version": 1,
+      "sceneProperties": [
+        "canvas",
+        "rows",
+        "cols",
+        "tools",
+        "tools[]",
+        "materials",
+        "materials[].id",
+        "materials[].assetId",
+        "materials[].label",
+        "frames",
+        "frames[]"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "recorded",
+        "passed"
+      ],
+      "evidence": "draw",
+      "judgement": "unscored",
+      "equivalence": {
+        "tap": "Tap a material, then a canvas cell. Tap a note marker and a detail.",
+        "keyboard": "Choose a tool. Arrow to a cell and press Enter. Tab to the note or symbol composer.",
+        "scan": "Scan tools, rows and cells. Scan an existing detail to add a symbol or marker."
+      },
+      "contract": "registry.json · templates[] · make-and-describe"
+    },
+    {
+      "id": "teach-it-back",
+      "name": "Teach it back",
+      "version": 1,
+      "sceneProperties": [
+        "listener",
+        "situation",
+        "pieces",
+        "pieces[].id",
+        "pieces[].assetId",
+        "pieces[].label",
+        "places",
+        "places[].id",
+        "places[].assetId",
+        "places[].label",
+        "frames",
+        "frames[]"
+      ],
+      "stateModel": "Stage",
+      "states": [
+        "ready",
+        "in-progress",
+        "revised",
+        "recorded",
+        "passed"
+      ],
+      "evidence": "explain",
+      "judgement": "unscored",
+      "equivalence": {
+        "tap": "Tap a piece and then a teaching space. Replay or add a message.",
+        "keyboard": "Space picks up a piece. Arrows and Enter place it. Tab to replay or type.",
+        "scan": "Scan pieces and teaching spaces. Scan replay, edit or add a symbol."
+      },
+      "contract": "registry.json · templates[] · teach-it-back"
+    }
+  ]
+}

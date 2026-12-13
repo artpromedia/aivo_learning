@@ -1,0 +1,93 @@
+.decLab{display:grid;gap:18px;container-type:inline-size;grid-template-columns:minmax(0,1fr);color:var(--ink);line-height:1.46;overflow-wrap:anywhere}
+.decLab :is(button,summary,select){min-height:44px}
+.decLab :is(h2,h3,p){margin:0}
+.decLab h2{font-size:1.38rem}
+.decLab h3{font-size:1.08rem}
+.decLab small{display:block;color:var(--muted);font-size:.9rem;font-weight:650}
+.decLab .sheet{padding:22px;border:1px solid var(--line);background:white;border-radius:20px;min-width:0}
+.decLab .dcGrid{display:grid;gap:20px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+.decLab :is(.dcStack,.dcMain,.dcEvidence,.dcOther){display:grid;gap:15px;grid-template-columns:minmax(0,1fr);min-width:0}
+.decLab :is(.dcOther,.dcLearner){width:100%;max-width:1200px;margin-inline:auto}
+.decLab .dcOther{max-width:750px}
+.decLab :is(.dcBtns,.dcVoice,.dcWho,.dcRoles,.dcRoleName,.dcAudit summary){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.decLab .dcRoles{gap:6px}
+.decLab .dcRoles strong{margin-inline-end:8px;font-size:.93rem;color:var(--muted)}
+.decLab .dcRoles button{font-size:.93rem;padding:9px 12px;border-radius:12px}
+.decLab .dcRoles [aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+.decLab .dcRoleName{font-weight:800;color:var(--accent)}
+.decLab .dcStatus{font-size:.92rem;color:var(--muted)}
+.decLab .dcMain label{display:grid;gap:6px}
+.decLab .dcMain select{width:100%;background-color:white}
+.decLab .dcMain>button{justify-self:start}
+.decLab .dcEqual button{flex:1 1 110px;color:var(--accent);border-color:var(--accent)}
+.decLab .dcWho{padding-block:11px;border-block:1px solid var(--line)}
+.decLab :is(.dcCompare,.dcCards){display:grid;align-items:center;gap:12px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.decLab .dcCompare{border-radius:15px;background:var(--page);padding:15px}
+.decLab .dcCompare b{font-size:1.03rem}
+.decLab .dcCompare div:last-child,.decLab .dcCompare svg{color:var(--accent)}
+.decLab:dir(rtl) .dcCompare svg{transform:scaleX(-1)}
+.decLab .dcCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.decLab .dcCards button{height:100%;padding:13px 16px;justify-content:start;text-align:start;gap:11px;border:1.5px solid var(--line);border-radius:16px}
+.decLab .dcCards button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+.decLab .dcCounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.decLab .dcCounts>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:2px;border-radius:14px;background:var(--page);text-align:center;padding:12px 6px}
+.decLab .dcCounts dt{font-size:.91rem;color:var(--muted);font-weight:730}
+.decLab .dcCounts dd{font-size:1.5rem;font-weight:850;margin:0}
+.decLab .dcReport{border-top:1px solid var(--line);padding-top:16px}
+.decLab .dcReport blockquote{margin:10px 0 5px}
+.decLab .dcCaveat{background:#ecfdf5;color:#124f42;border-radius:14px;padding:14px 16px}
+.decLab .dcVoice p{flex-basis:100%}
+.decLab .dcVoice p:empty{display:none}
+.decLab .dcAudit{padding-block:7px}
+.decLab .dcAudit summary{list-style:none;color:var(--accent)}
+.decLab .dcAudit summary::-webkit-details-marker{display:none}
+.decLab .dcAudit summary:after{content:'+';margin-inline-start:auto;font-size:1.4rem}
+.decLab .dcAudit[open] summary:after{content:'−'}
+.decLab .dcAudit ol{margin:7px 0 12px;padding-inline-start:22px}
+.decLab .dcAudit li{padding:5px}
+.decLab .dcAudit li span{display:block;font-size:.92rem;color:var(--muted)}
+.decLab .dcAudit .hint{padding-block-end:10px}
+.decLab .dcProgress{display:flex;flex-wrap:wrap;list-style:none;gap:12px 25px;align-items:center;padding:0}
+.decLab .dcProgress li{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.93rem;font-weight:760}
+.decLab .dcProgress span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ecfdf5;color:var(--green);border:1px solid #b8e6d7}
+.decLab .dcProgress li[aria-current]{font-weight:860;color:var(--accent)}
+.decLab .dcProgress li[aria-current] span{background:var(--accent);border-color:var(--accent);color:white}
+.decLab .dcProgress li[aria-current]~li span{background:white;color:var(--muted);border-color:var(--line)}
+.decLab .dcLearner iframe{display:block;width:100%;height:calc(100dvh - 106px);min-height:480px;border:1px solid var(--line);background:white;border-radius:16px}
+.decLab .dcLearner [hidden]{display:none}
+.decLab .dcLoad{padding:20px}
+@container (max-width:790px){
+ .decLab .dcGrid{grid-template-columns:minmax(0,1fr);gap:16px}
+ .decLab .sheet{padding:18px}
+ .decLab .dcAudit{padding-block:7px}
+ .decLab .dcCards button{padding:10px 12px;align-items:flex-start}
+ .decLab .dcRoles strong{flex-basis:100%}
+}
+@container (max-width:480px){
+ .decLab .sheet{padding:15px}
+ .decLab .dcAudit{padding-block:5px}
+ .decLab .dcCards{gap:8px}
+ .decLab .dcCards button{font-size:.96rem}
+ .decLab .dcCards button svg{display:none}
+ .decLab .dcCards small{font-size:.84rem;margin-top:3px}
+ .decLab .dcProgress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .decLab .dcProgress li{font-size:.88rem}
+ .decLab .dcCompare{gap:7px;padding:12px}
+ .decLab .dcBtns button{flex:1 1 125px}
+ .decLab .dcEqual button{flex:1 1 100%;justify-content:center}
+ .decLab .dcCounts{gap:5px}
+ .decLab .dcCounts dt{font-size:.86rem}
+ .decLab .dcLearner iframe{height:calc(100dvh - 153px)}
+}
+@container (max-width:330px){
+ .decLab .dcCards{grid-template-columns:minmax(0,1fr)}
+ .decLab .dcCompare{grid-template-columns:minmax(0,1fr)}
+ .decLab .dcCompare svg{display:none}
+ .decLab .dcProgress{grid-template-columns:minmax(0,1fr)}
+}
+@media(forced-colors:active){.decLab [aria-pressed=true],.decLab [aria-current]{outline:2px solid Highlight}}
+.decLab .dcMobileEvidence,.decLab .dcMobileBack{display:none}
+@container (max-width:790px){
+ .decLab .dcMobileEvidence{display:grid;gap:5px;font-size:.93rem;padding:11px 13px;background:var(--page);border-radius:14px}
+ .decLab .dcMobileEvidence button,.decLab .dcMobileBack{display:inline-flex;justify-self:start;color:var(--accent)}
+}

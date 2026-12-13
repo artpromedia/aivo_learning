@@ -1,0 +1,562 @@
+[
+ [
+  "parent",
+  "home",
+  "3c",
+  "Home",
+  "house"
+ ],
+ [
+  "parent",
+  "start",
+  "3a",
+  "Set up a family",
+  "user-round"
+ ],
+ [
+  "parent",
+  "iep",
+  "3a",
+  "Existing IEP or 504",
+  "file-check-2"
+ ],
+ [
+  "parent",
+  "profile",
+  "3b",
+  "Learning profile",
+  "clipboard-check"
+ ],
+ [
+  "parent",
+  "calendar",
+  "3h",
+  "Calendar and breaks",
+  "calendar-days"
+ ],
+ [
+  "parent",
+  "together",
+  "3g",
+  "Learn together",
+  "book-open"
+ ],
+ [
+  "parent",
+  "learning",
+  "3d",
+  "Learning progress",
+  "chart-column"
+ ],
+ [
+  "parent",
+  "levels",
+  "3d",
+  "Levels and goals",
+  "target"
+ ],
+ [
+  "parent",
+  "sessions",
+  "3d",
+  "Sessions and work",
+  "folder-open"
+ ],
+ [
+  "parent",
+  "assignments",
+  "3d",
+  "Homework and classwork",
+  "notebook-text"
+ ],
+ [
+  "parent",
+  "gradebook",
+  "3d",
+  "Gradebook",
+  "book-open-check"
+ ],
+ [
+  "parent",
+  "observations",
+  "3d",
+  "Adult observations",
+  "notebook-pen"
+ ],
+ [
+  "parent",
+  "reports",
+  "3d",
+  "Reports and digest",
+  "file-text"
+ ],
+ [
+  "parent",
+  "decision",
+  "3e",
+  "Proposed changes",
+  "clipboard-list"
+ ],
+ [
+  "parent",
+  "supports",
+  "3f",
+  "Learner supports",
+  "sliders-horizontal"
+ ],
+ [
+  "parent",
+  "focus",
+  "3f",
+  "Screen time and focus",
+  "clock"
+ ],
+ [
+  "parent",
+  "plan",
+  "3j",
+  "Education plan",
+  "files"
+ ],
+ [
+  "parent",
+  "transition",
+  "3k",
+  "Life after school",
+  "compass"
+ ],
+ [
+  "parent",
+  "team",
+  "3i",
+  "Team and access",
+  "users"
+ ],
+ [
+  "parent",
+  "invitations",
+  "3i",
+  "Family invitations",
+  "user-plus"
+ ],
+ [
+  "parent",
+  "district",
+  "3i",
+  "District invitations",
+  "school"
+ ],
+ [
+  "parent",
+  "messages",
+  "3i",
+  "Messages",
+  "mail"
+ ],
+ [
+  "parent",
+  "alerts",
+  "3l",
+  "Requests and alerts",
+  "bell"
+ ],
+ [
+  "parent",
+  "corrections",
+  "3l",
+  "Lesson corrections",
+  "file-check-2"
+ ],
+ [
+  "parent",
+  "help",
+  "3l",
+  "Help and support",
+  "circle-question-mark"
+ ],
+ [
+  "parent",
+  "account",
+  "3m",
+  "Account and billing",
+  "circle-user-round"
+ ],
+ [
+  "parent",
+  "resources",
+  "3m",
+  "Family resources",
+  "library-big"
+ ],
+ [
+  "parent",
+  "privacy",
+  "3n",
+  "Privacy and consent",
+  "shield-check"
+ ],
+ [
+  "caregiver",
+  "home",
+  "4b",
+  "Today",
+  "house"
+ ],
+ [
+  "caregiver",
+  "invite",
+  "4a",
+  "Caregiver invitation",
+  "mail-open"
+ ],
+ [
+  "caregiver",
+  "session",
+  "4c",
+  "Sit beside a learner",
+  "book-open"
+ ],
+ [
+  "caregiver",
+  "tasks",
+  "4d",
+  "My tasks",
+  "list-checks"
+ ],
+ [
+  "caregiver",
+  "observations",
+  "4e",
+  "Observations",
+  "notebook-pen"
+ ],
+ [
+  "caregiver",
+  "progress",
+  "4f",
+  "Shared progress",
+  "book-open-check"
+ ],
+ [
+  "caregiver",
+  "access",
+  "4a",
+  "My access",
+  "shield-check"
+ ],
+ [
+  "caregiver",
+  "messages",
+  "4g",
+  "Messages",
+  "mail"
+ ],
+ [
+  "caregiver",
+  "alerts",
+  "4g",
+  "Notifications",
+  "bell"
+ ],
+ [
+  "caregiver",
+  "calendar",
+  "4g",
+  "Calendar",
+  "calendar-days"
+ ],
+ [
+  "caregiver",
+  "resources",
+  "4g",
+  "Resources",
+  "library-big"
+ ],
+ [
+  "caregiver",
+  "help",
+  "4g",
+  "Help",
+  "circle-question-mark"
+ ],
+ [
+  "caregiver",
+  "settings",
+  "4g",
+  "Settings",
+  "settings"
+ ],
+ [
+  "teacher",
+  "home",
+  "5b",
+  "My class",
+  "school"
+ ],
+ [
+  "teacher",
+  "setup",
+  "5a",
+  "Class setup",
+  "link-2"
+ ],
+ [
+  "teacher",
+  "student",
+  "5c",
+  "Student overview",
+  "user-round"
+ ],
+ [
+  "teacher",
+  "plan",
+  "5d",
+  "Weekly plan",
+  "calendar-days"
+ ],
+ [
+  "teacher",
+  "teach",
+  "5e",
+  "Teach a lesson",
+  "presentation"
+ ],
+ [
+  "teacher",
+  "assign",
+  "5f",
+  "Assignments and review",
+  "clipboard-check"
+ ],
+ [
+  "teacher",
+  "supports",
+  "5g",
+  "Classroom supports",
+  "hand-heart"
+ ],
+ [
+  "teacher",
+  "input",
+  "5h",
+  "Teacher input",
+  "notebook-pen"
+ ],
+ [
+  "teacher",
+  "reports",
+  "5i",
+  "Learning reports",
+  "file-chart-column"
+ ],
+ [
+  "teacher",
+  "messages",
+  "5i",
+  "Messages",
+  "mail"
+ ],
+ [
+  "teacher",
+  "alerts",
+  "5i",
+  "Notifications",
+  "bell"
+ ],
+ [
+  "teacher",
+  "calendar",
+  "5i",
+  "Calendar",
+  "calendar-days"
+ ],
+ [
+  "teacher",
+  "resources",
+  "5i",
+  "Resources",
+  "library-big"
+ ],
+ [
+  "teacher",
+  "help",
+  "5i",
+  "Help",
+  "circle-question-mark"
+ ],
+ [
+  "teacher",
+  "settings",
+  "5i",
+  "Settings",
+  "settings"
+ ],
+ [
+  "therapist",
+  "home",
+  "6b",
+  "My caseload",
+  "calendar-days"
+ ],
+ [
+  "therapist",
+  "access",
+  "6a",
+  "Assignment access",
+  "badge-check"
+ ],
+ [
+  "therapist",
+  "client",
+  "6c",
+  "Client overview",
+  "user-round"
+ ],
+ [
+  "therapist",
+  "goals",
+  "6d",
+  "Therapy goals",
+  "target"
+ ],
+ [
+  "therapist",
+  "session",
+  "6e",
+  "Session",
+  "list-checks"
+ ],
+ [
+  "therapist",
+  "tools",
+  "6f",
+  "Discipline tools",
+  "sliders-horizontal"
+ ],
+ [
+  "therapist",
+  "notes",
+  "6g",
+  "Session notes",
+  "notebook-pen"
+ ],
+ [
+  "therapist",
+  "reports",
+  "6g",
+  "Progress report",
+  "chart-column"
+ ],
+ [
+  "therapist",
+  "input",
+  "6g",
+  "Plan input",
+  "clipboard-list"
+ ],
+ [
+  "therapist",
+  "proposals",
+  "6h",
+  "Propose a change",
+  "git-pull-request"
+ ],
+ [
+  "therapist",
+  "messages",
+  "6g",
+  "Messages",
+  "mail"
+ ],
+ [
+  "therapist",
+  "alerts",
+  "6g",
+  "Notifications",
+  "bell"
+ ],
+ [
+  "therapist",
+  "calendar",
+  "6g",
+  "Calendar",
+  "calendar-days"
+ ],
+ [
+  "therapist",
+  "resources",
+  "6g",
+  "Resources",
+  "library-big"
+ ],
+ [
+  "therapist",
+  "help",
+  "6g",
+  "Help",
+  "circle-question-mark"
+ ],
+ [
+  "therapist",
+  "settings",
+  "6g",
+  "Settings",
+  "settings"
+ ],
+ [
+  "journeys",
+  "j1",
+  "J1",
+  "A new learner",
+  "sprout"
+ ],
+ [
+  "journeys",
+  "j2",
+  "J2",
+  "A proposed change",
+  "sliders-horizontal"
+ ],
+ [
+  "journeys",
+  "j3",
+  "J3",
+  "One education plan",
+  "file-check-2"
+ ],
+ [
+  "journeys",
+  "j4",
+  "J4",
+  "Asking for an adult",
+  "hand-heart"
+ ],
+ [
+  "journeys",
+  "j5",
+  "J5",
+  "A difficult week",
+  "calendar-heart"
+ ],
+ [
+  "journeys",
+  "j6",
+  "J6",
+  "A week of care",
+  "heart-handshake"
+ ],
+ [
+  "journeys",
+  "j7",
+  "J7",
+  "After a long break",
+  "calendar-days"
+ ],
+ [
+  "journeys",
+  "j8",
+  "J8",
+  "Consent and account access",
+  "shield-check"
+ ]
+]

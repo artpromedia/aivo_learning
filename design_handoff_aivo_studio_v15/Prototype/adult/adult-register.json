@@ -1,0 +1,56 @@
+{
+  "scope": "Gate A adult register. Reuse the learner theme and named roles. Adult defaults apply outside the embedded learner preview.",
+  "shared": {
+    "ink": "#28233F",
+    "muted": "#5D5671",
+    "page": "#F9F8FE",
+    "surface": "#FFFFFF",
+    "line": "#E4E0EC",
+    "focus": "#1649AD",
+    "defaultAction": "#6331C8",
+    "defaultTint": "#F5F3FF",
+    "defaultBrand": "#7C3AED"
+  },
+  "font": {
+    "family": "Nunito, system-ui, sans-serif",
+    "weightRange": [
+      200,
+      1000
+    ]
+  },
+  "focus": {
+    "outline": "4px solid #1649AD",
+    "offsetPx": 3,
+    "halo": "0 0 0 3px white"
+  },
+  "adult": {
+    "desktopTitlePx": [
+      28,
+      32
+    ],
+    "sectionPx": [
+      20,
+      24
+    ],
+    "bodyPx": 16,
+    "metadataPx": 14,
+    "buttonRadiusPx": 14,
+    "cardRadiusPx": 20,
+    "cardPaddingPx": 24,
+    "groupGapPx": 24,
+    "smallGroupGapPx": 16,
+    "compactPaddingPx": [
+      15,
+      20
+    ],
+    "minimumTargetPx": 44,
+    "primaryHeightPx": 48,
+    "motion": "none",
+    "contentMaxPx": 1160,
+    "primaryDestinationsMax": 5
+  },
+  "learnerPreview": {
+    "minimumTargetPx": 64,
+    "source": "Approved Studio renderer. Never inherit compact adult styling inside a learner frame."
+  }
+}

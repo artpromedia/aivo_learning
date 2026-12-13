@@ -1,0 +1,356 @@
+AIVO LEARNER EXPERIENCE: MASTER BRIEF (replaces all earlier addenda)
+
+The Studio design you produced is approved and stays visually unchanged. This brief covers
+everything from here: completing the design for the whole learner experience, making it
+fit AIVO's generated-lesson system, and then implementing it on web and mobile in the
+repository artpromedia/aivo_learning. Work through the phases in order and stop at each
+gate for my approval.
+
+=====================================================================
+0. GOVERNING PRINCIPLES
+=====================================================================
+P1. No lesson is ever designed by hand. The shell, the activity templates and the asset
+    kit are designed once. Every lesson is generated data that fills them. If a screen
+    could not be produced from a JSON document alone, redesign it until it can.
+P2. Learning is doing. No learning screen is "read a question, tap one of several text
+    answers". The learner acts on something and the action is the answer.
+P3. How a child communicates or touches the screen never reduces what they are taught. A
+    learner who uses a talk board, a switch or eye gaze gets full-difficulty content in
+    every subject.
+P4. One system. Every screen a learner touches uses the same tokens, components and
+    rules, on web, tablet landscape, tablet portrait and phone.
+P5. Honest states. When something is not ready or fails, say so kindly and offer one
+    clear next step. Never fake success and never leave a dead end.
+P6. Content level and age register are independent. The backend sets the content level
+    per subject from the learner's placement; it can differ between subjects and from the
+    enrolled grade. The age register follows the learner's age only. A 10-year-old working
+    on grade 3 reading and a 15-year-old working on grade 2 decoding each get the look,
+    tone and topics of their own age with the skill content of their working level. No
+    learner-facing screen shows a grade or level. Prove this by rendering one decoding
+    lesson in the teen register and one grade-level math lesson with the talk board on.
+
+=====================================================================
+1. NON-NEGOTIABLES (apply to every screen)
+=====================================================================
+- WCAG 2.2 AA. Visible focus on every control. Never colour-only meaning.
+- Targets at least 64 px on learner surfaces.
+- Everything works by touch, tap-then-tap (pick up, then place), keyboard alone and
+  one-switch scanning.
+- Tutor speech is on by default, with captions and word-by-word highlighting.
+- No timers, no red X, no buzzers, no flashing, no streaks, no leaderboards, no
+  countdowns, nothing lost for missing a day.
+- prefers-reduced-motion honoured. Calm mode available everywhere.
+- Short, literal sentences. No idioms, no sarcasm.
+- "I need a break", "I'm stuck", Calm, Get my adult and the Talk board are always within
+  one action.
+- Adult-only information (scores, diagnoses, why a lesson was chosen) never appears on a
+  learner screen.
+- Three age registers: early (5 to 7), middle (8 to 11), teen (12 plus). Nothing in the
+  teen register may look or sound made for a small child.
+
+=====================================================================
+2. CORRECTIONS TO REVIEW 1
+=====================================================================
+2.1 Supports are separate settings, not one "high-support mode". An adult sets each one
+    per learner: options shown at once, symbol support, simplified home, speech output,
+    confirm before submit, calm mode, response method, read-aloud speed, text size,
+    readable font. None of them is switched on by a learner's communication or access
+    method, and none lowers content difficulty.
+2.2 "Two at a time" limits how many places, pieces or actions the scene offers at once.
+    It is not a list of two text answers.
+2.3 Talk board core set: I need help, I need a break, I feel sick, I hurt, bathroom, too
+    loud, I am scared, yes, no, I do not know, more, finished. Use placeholder frames
+    labelled "licensed symbol set (Mulberry)"; do not draw emoji. Board language follows
+    the learner's communication language, which may differ from the lesson language.
+2.4 Show one example of a non-speaking learner working at grade level in Nova with the
+    talk board on and no reduction in content.
+2.5 Re-list the 13 design decisions with your recommendation for each so I can approve
+    them one by one.
+
+=====================================================================
+3. HOW A LESSON IS PRODUCED (design to this pipeline)
+=====================================================================
+a. The server builds a plan from the learner's profile: tutor, skill, grade target, age
+   band, supports, interest. The plan is a fixed sequence of eight slots: welcome,
+   warm-up, teach, guided practice, core practice, challenge practice, independent check,
+   reflection. Map your six beats (Start, Watch, Together, My turn, Extra, Show) onto
+   these slots and show the mapping.
+b. For each slot the plan names one activity template from a closed registry. The model
+   never invents an interaction type.
+c. The model returns structured content only: tutor lines, objects, groups, steps,
+   targets, hints, feedback. The server validates it, keeps the answer key and stores the
+   lesson. The app never receives the correct answer; it sends what the learner did and
+   the server returns the outcome.
+d. If generation fails validation or is slow, the learner gets a stored reserve lesson.
+e. The system may adapt mid-lesson: insert a re-teach, shorten the lesson, turn on
+   read-aloud.
+The design must not depend on which model generates the lesson.
+
+=====================================================================
+4. ACTIVITY TEMPLATES (the interaction primitives)
+=====================================================================
+Each primitive is an activity template. For every template deliver:
+- Content schema: exactly which fields the model fills, with limits (maximum items,
+  groups, steps, characters per text field).
+- Evidence type: select, sort, sequence, model, cite evidence, investigate, explain,
+  draw, reflect, or a new type you name.
+- Judgement: keyed (the server can check it exactly from the data) or unscored (accepted,
+  never marked wrong). Speech, drawing and open explanation are unscored. The independent
+  check slot must use a keyed template.
+- Accessible equivalent: the same task and same judgement for tap-then-tap, keyboard and
+  switch scanning. It must remain an action on the scene, never a list of text answers.
+- Feedback slots the model fills: what the learner did, why it works, and one hint per
+  rung of the support ladder (wait, visual cue, partial model, full model).
+- Which tutors may use it, and which CONTENT bands (the level of the skill being taught).
+  A template must be available in all three AGE registers; never restrict a template or
+  a subject kit to young learners.
+
+Existing templates to keep and restyle: choose the answer, work one together, sort into
+groups, put in order, build the model, find the evidence, predict first, read the
+results, explain your thinking, draw to show, look back.
+
+New templates to add as the design requires, for example: split into equal parts, share
+out, place on a line, build from pieces, highlight in a passage, act in a scene, run the
+steps (code), fix the bug, echo the rhythm, find it on the map, plan a route, test and
+improve, plan the steps, first-then, listen and say (with a non-speech route), move
+along (with seated and watch-only versions), make and describe, teach it back.
+
+Planner rule to state in the handoff: at most two of the eight slots may be
+selection-type; the others must be doing.
+
+=====================================================================
+5. ASSET KIT (no hand-made art per lesson)
+=====================================================================
+The model chooses assets by id from a catalogue. Design the catalogue:
+- World packs, one per interest: trains, space, ocean, dinosaurs, animals, sport, music,
+  cooking, building, nature. Each supplies the same roles: countable object, divisible
+  whole, container or zone, two or three characters, mover, backdrop, completion scene.
+  The same lesson data must render in any pack by changing only the pack id.
+- Subject kits, not themed: number line, fraction bar and circle, ten-frame, place-value
+  blocks, coordinate grid, balance, timeline, map tiles, passage panel with highlighting,
+  word and sound tiles, code blocks and grid, rhythm pads, circuit and structure parts,
+  feeling faces and body map, step cards, art canvas and palette.
+- Every pack and kit in three registers. Teen uses real-world objects and plain art.
+- Every asset has an id, a screen-reader name, and singular and plural words for use in
+  generated sentences.
+Deliver the catalogue as a table. A lesson may reference only catalogue ids.
+
+=====================================================================
+6. GENERATED TEXT AND VOICE
+=====================================================================
+- Text arrives in varying lengths in ten languages, including right-to-left. Show each
+  component with short, typical and longest-allowed text, and once in a right-to-left
+  language. No text inside images.
+- Voice is synthesised from generated text. Design nothing that needs a recorded line.
+- Every text field has a maximum length and a reading-level target per age band.
+- Feedback names what the learner did. No generic praise.
+
+=====================================================================
+7. THE STUDIO SHELL, 14 TUTORS AND THE HOMEWORK HELPER
+=====================================================================
+One shell for all. A tutor contributes only identity, room name, scoring mode and its
+permitted templates. Use these registry values exactly:
+
+Tutor     Subject                          Room            Colour    Scoring
+Nova      Math                             Math workspace  #7C3AED   graded
+Sage      Reading and Writing              Reading room    #10B981   graded
+Spark     Science                          Discovery lab   #F59E0B   graded
+Chrono    Social Studies                   Time machine    #6366F1   graded
+Pixel     Coding                           Code studio     #06B6D4   graded
+Echo      Speech                           Voice room      #EC4899   gentle
+Harmony   Feelings and SEL                 Calm corner     #8B5CF6   gentle
+Atlas     Geography                        Explorer deck   #14B8A6   graded
+Cadence   Music                            Music studio    #D946EF   graded
+Vigor     Physical Education               Movement mat    #22C55E   gentle
+Lingua    World Languages                  Language café   #0EA5E9   graded
+Forge     Engineering                      Maker bench     #EF4444   gentle
+Compass   Executive Function, Life Skills  Planning desk   #F97316   graded
+Muse      Art                              Art studio      #A855F7   unscored, reflective
+Homework  Any subject                      Homework desk   #0D9488   graded
+
+Graded: records independent, prompted and modelled evidence. Gentle: nothing is ever
+marked incorrect; the path shows "tried". Muse: never scored; the learner reflects on
+what they made. Each tutor character has at least five states: idle, thinking, pointing,
+pleased, encouraging.
+
+For every tutor deliver one complete lesson as JSON rendered in the shell. Suggested
+skills: Nova unit fractions; Sage main idea; Harmony noticing a feeling and choosing a
+strategy; Spark sink or float; Chrono timeline and one cause; Pixel orders to reach a
+goal, then fix a bug; Echo a target sound in words with a full non-speech route; Atlas
+read a map and plan a route; Cadence copy then compose a four-beat rhythm; Vigor sequence
+a movement routine; Lingua greet and order in a café; Forge build, test and improve a
+bridge; Compass break a real task into ordered steps; Muse warm and cool colours.
+
+Homework helper, a mode of the same shell:
+1. Bring it in by photo, upload, typing or speaking. States for an unreadable photo and
+   for work that is not homework.
+2. Confirm: the recognised problem shown and editable.
+3. Route: the subject is named and the matching tutor joins at the Homework desk.
+4. Work it together using that tutor's templates. The helper models a similar problem and
+   checks the learner's own steps. It never gives the final answer to the learner's own
+   problem. Design the response to "just tell me the answer".
+5. Scratch pad with draw, type, keyboard-only and switch routes.
+6. Finish: "what I did myself" and "where I had help", saved to My work.
+7. Teacher assignments with several problems: done, now, later.
+
+=====================================================================
+8. THE REST OF THE LEARNER EXPERIENCE
+=====================================================================
+App shell with four destinations: Home, Plan, Tutors, My work. Inside a lesson the Studio
+shell takes over.
+
+Surfaces to design:
+- Arrival: sign-in and PIN; first-time setup (interests, meet the tutors, how I like to
+  learn); Discovery Adventure baseline and the short entry check, both built from the
+  same templates with no quiz chrome and no item counters.
+- Home: greeting from the next tutor; one large "Next up" card showing what the learner
+  will make or do; today's plan as a picture path with choice; pick up where you left
+  off; my tutors as characters; things I made; interest world selectable here.
+- Plan, Tutors (all tutors and one tutor's path), review check ("do you still remember
+  how to...").
+- Classwork and quizzes from a teacher, projects and enrichment, voice practice.
+- Completion, My work, portfolio, downloads.
+- Rewards: collecting and making, effort counted as much as accuracy.
+- Calm corner, Get my adult (sending, sent, queued, nobody available), break, idle
+  check-in, ending early with work saved.
+- My supports and settings, written for the child, with a preview of each.
+- Talk board, inside and outside lessons.
+- Exit and hand-back to an adult.
+
+States for every surface: first visit, normal, everything done, loading, error, offline,
+calm mode, all three age registers. Plus the states generation creates: preparing your
+lesson (a calm wait with something to do), lesson from the reserve (no label shown), this
+tutor is not ready yet, a template swapped for its accessible equivalent, mid-lesson
+adaptation, resumed up to seven days later.
+
+=====================================================================
+9. PROOF THE DESIGN IS COMPLETE AND GENERATABLE
+=====================================================================
+9.1 For Nova, Sage, Harmony, Spark and the Homework helper, show the lesson twice: as
+    designed, and rendered from JSON alone in a different world pack and age register.
+    Include the JSON. If the second looks worse, fix the schemas or kit and say what you
+    added.
+9.2 Three further JSON lessons for one tutor on different skills. They must not feel like
+    the same lesson with different numbers.
+9.3 Coverage matrix: one row per surface and per tutor; columns for the four frames,
+    three registers, calm mode, each response method, each state, and "reached
+    completion". No blank cells. Mark honestly anything you could not check.
+9.4 Three clickable journeys with no dead ends:
+    - Age 6, tablet: PIN, Home, Nova lesson, break, finish, My work.
+    - Age 14, phone, teen register: Home, homework photo, work with Sage, finish, Plan.
+    - Age 10, non-speaking, one-switch scanning and talk board: Home, Spark lesson at
+      grade level, "I feel sick" to Get my adult, resume, finish.
+
+=====================================================================
+10. HANDOFF PACKAGE
+=====================================================================
+Design tokens as JSON; component inventory with props and states; the slot mapping; the
+activity template registry with schemas; the asset catalogue; text limits per field and
+band; feedback slot definitions; all JSON lesson examples; every learner-facing string
+in a keyed list for translation; redlines for the four frames.
+
+=====================================================================
+11. GATES
+=====================================================================
+Gate 1: sections 2 to 5 (corrections, slot mapping, template registry, asset kit).
+Gate 2: sections 6 to 8 for Nova, Sage, Harmony, the Homework helper, Home and the app
+        shell.
+Gate 3: everything remaining, with section 9 proof and the section 10 package.
+Do not start a later gate's work until I approve the earlier one. No production code
+before Gate 3 is approved.
+
+=====================================================================
+12. IMPLEMENTATION (only after Gate 3)
+=====================================================================
+Repository: artpromedia/aivo_learning. Read it before writing code; its rules are
+enforced by CI.
+
+Setup
+- Branch feat/learner-experience-v2 from the latest main. Never push to main. Open a
+  draft pull request after the first slice.
+- Conventional Commits, for example "feat(learner-ui): add split-into-parts template".
+- Read first: README.md (Engineering invariants), design_handoff_learner_stage/,
+  docs/adaptive-tutor-lesson-shell.md, docs/tutor-registry.md, packages/lesson-shell
+  (especially src/generated-activity.ts, generated-activity-contract.ts, registry.ts),
+  packages/content-pack (scene spec), packages/stage-engine, stage-ui, stage-runtime,
+  learner-ui, studio-slices, design-tokens, nav-registry, accessibility-contract,
+  i18n-contract, feature-flags, apps/web/src/app/learner/(app), apps/mobile/src/screens,
+  the generator prompt and validators in services/ai-svc, and lesson preparation in
+  services/learning-svc.
+- First post a reuse inventory (what you will reuse, extend or retire) and a slice plan.
+  Wait for my approval.
+
+Codebase rules
+- One source per list. Tutor identity: packages/billing-entitlements/src/tutors.ts.
+  Shell behaviour: packages/lesson-shell/src/registry.ts. No second tutor list, no
+  hard-coded tutor colours.
+- Design values live in packages/design-tokens. No raw hex in components.
+- Navigation lives in packages/nav-registry. Route changes need
+  pnpm journeys:inventory:write.
+- No hard-coded learner text; all copy goes through the i18n contract, including
+  right-to-left.
+- Clients call only the web app's /api routes, never a service directly.
+- The answer key stays on the server.
+- Shared logic lives in packages/* and is used by both apps. The mobile app is outside
+  the pnpm workspace and aliases those packages.
+- No stubs, placeholder exports, fake success handlers, disconnected controls or
+  invented data.
+- Never weaken, skip or delete a test to get a green build.
+
+Lesson generation contract
+- Do not add a new lesson format. Extend the generated-activity system.
+- Each new template needs: a registry entry (carrier, content schema, evidence type,
+  scoring, accessible equivalent), web and mobile renderers, a deterministic server-side
+  checker if keyed, generator prompt support, and validator rules that verify the content
+  against the key before a lesson is stored.
+- The asset catalogue is a shared package; the validator rejects unknown ids.
+- Change the planner so at most two of eight slots are selection-type, and so the
+  accessible equivalent of a doing template is its tap-then-tap or scanning form.
+- Reserve lessons stored under the old contract must still render.
+- These are backend changes. List each and wait for my approval before making it.
+- Do not change which model or provider serves lessons, any flag that controls
+  generation, any evaluation gate, scoring or mastery rules, safety routing, permissions
+  or database schema. If the design needs one of these, stop and tell me.
+
+Replacing the old design
+- Build behind one flag, learnerExperienceV2, registered in packages/feature-flags and
+  off by default in every environment. On: the new experience fully replaces the old for
+  that learner. Off: nothing changes.
+- Do not delete old learner screens in these pull requests. Removal is a final separate
+  pull request after I confirm the new experience in staging. You never change a
+  production flag.
+
+Slices, in order
+1. Tokens and base components.
+2. App shell and navigation; Calm, Get my adult and Talk board everywhere.
+3. Studio shell, driven entirely by lesson data.
+4. Asset catalogue package and world packs.
+5. Activity templates one at a time: renderer on web and mobile, checker, validator,
+   generator support.
+6. Planner change and reserve lessons in the new templates.
+7. Nova, Sage and Harmony from real generated lessons.
+8. The remaining eleven tutors.
+9. Homework helper.
+10. Home, Plan, Tutors, My work.
+11. Sign-in and PIN, setup, Discovery Adventure, entry check, review check.
+12. Classwork, quizzes, projects, voice practice, rewards, settings, Calm corner, exit.
+13. Per-learner supports, talk board, calm mode and age registers across everything.
+
+Definition of done for every slice
+- Web and mobile both implemented with matching behaviour.
+- Section 1 non-negotiables met.
+- Empty, loading, error, offline and generation states implemented.
+- Unit tests for logic, component tests for each template's input methods, and one
+  end-to-end test for the slice's main journey.
+- Passing locally and in CI: pnpm lint, pnpm typecheck, pnpm test, pnpm build,
+  pnpm ci:design-system, pnpm i18n:audit, pnpm journeys:inventory,
+  pnpm check:mobile-web-parity.
+- Screenshots on web, tablet and phone attached to the pull request.
+
+Reporting after each slice
+What was built, what was reused, test results with the real output, anything that
+differs from the design and why, and any backend change you need but did not make.
+Report failures as failures. If a gate fails for a reason outside this work, show the
+output; do not work around it.
+
+Begin now with Gate 1.

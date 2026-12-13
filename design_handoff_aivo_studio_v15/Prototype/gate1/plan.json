@@ -1,0 +1,639 @@
+{
+  "slots": [
+    {
+      "id": "s1",
+      "name": "Welcome",
+      "beat": "Start",
+      "stage": "ready",
+      "role": null,
+      "example": "welcome",
+      "action": "Explore one whole. Start when ready.",
+      "contract": "Structural · unscored"
+    },
+    {
+      "id": "s2",
+      "name": "Warm-up",
+      "beat": "Start",
+      "stage": "ready",
+      "role": "warmup",
+      "example": "choose-answer",
+      "action": "Touch the cut that makes two equal parts.",
+      "contract": "Selection 1 · keyed"
+    },
+    {
+      "id": "s3",
+      "name": "Teach",
+      "beat": "Watch",
+      "stage": "learn",
+      "role": null,
+      "example": "teach",
+      "action": "Step through Nova’s model of one half. Replay any step.",
+      "contract": "Structural · unscored"
+    },
+    {
+      "id": "s4",
+      "name": "Guided practice",
+      "beat": "Together",
+      "stage": "guided",
+      "role": "guided",
+      "example": "work-it-together",
+      "action": "Nova halves one side. Touch the matching cut on the other side.",
+      "contract": "Selection 2 · keyed"
+    },
+    {
+      "id": "s5",
+      "name": "Core practice",
+      "beat": "My turn",
+      "stage": "practice",
+      "role": "practice",
+      "example": "split-into-parts",
+      "action": "Place three cuts to make four equal parts.",
+      "contract": "Doing · keyed · core"
+    },
+    {
+      "id": "s6",
+      "name": "Challenge practice",
+      "beat": "Extra",
+      "stage": "practice",
+      "role": "practice",
+      "example": "share-out",
+      "action": "Give each of four containers one fourth of the whole.",
+      "contract": "Doing · keyed · challenge"
+    },
+    {
+      "id": "s7",
+      "name": "Independent check",
+      "beat": "Show",
+      "stage": "show",
+      "role": "independent_check",
+      "example": "place-on-a-line",
+      "action": "Place a marker at one third on a new line from 0 to 1.",
+      "contract": "Doing · keyed · fresh"
+    },
+    {
+      "id": "s8",
+      "name": "Reflection",
+      "beat": "Show",
+      "stage": "reflect",
+      "role": "reflection",
+      "example": "look-back",
+      "action": "Put a marker on the part of your work you want to show.",
+      "contract": "Doing · unscored"
+    }
+  ],
+  "rules": [
+    {
+      "name": "Eight slots, six beats",
+      "body": "Keep the server’s slot IDs and stages. Start covers s1 and s2. Show covers s7 and s8. For investigations, predict-first uses the learn stage in s2 and still appears under Start."
+    },
+    {
+      "name": "The server chooses the activity",
+      "body": "Use the tutor, objective, target grade, register, supports and interest to plan. Bind one permitted template version per slot. The model supplies bounded content and catalogue IDs only."
+    },
+    {
+      "name": "Two selections at most",
+      "body": "Count the actual response form after substitutions. Here s2 and s4 use both selections. All other responses involve doing. A pick followed by a placement counts as one placement."
+    },
+    {
+      "name": "Keep the objective intact",
+      "body": "Offer the same objects, targets and judgement by touch, pick then place, keyboard and switch. Page the available actions when needed. Keep every part of the task reachable."
+    },
+    {
+      "name": "A fresh check",
+      "body": "Link s4–s6 to s7. Use a new prompt and stimulus for the same skill. For open work, pair it with a compatible keyed action. Keep the original work unscored. Record any help separately."
+    },
+    {
+      "name": "Keep keys on the server",
+      "body": "Validate content, assets and keys before storage. Serve only the safe task projection. The app submits actions. The server checks them and returns the outcome. Release keyed hints only on request."
+    },
+    {
+      "name": "Adapt within the plan",
+      "body": "A re-teach can replay a model. Shortening can remove repetition. Keep s7 fresh and preserve reflection. Recheck the two-selection cap across completed and remaining work after every change. Read-aloud changes delivery only."
+    },
+    {
+      "name": "Use a compatible reserve",
+      "body": "On delay or failed validation, serve a checked reserve for the same skill, grade and access needs without a learner label. If none fits, offer another ready activity. Never record a completion."
+    }
+  ],
+  "gaps": [
+    {
+      "current": "Welcome and teach are structural kinds. Their role and template are null.",
+      "proposed": "Bind welcome and teach to closed, unscored presentations by kind. Keep the existing lesson format and activity roles."
+    },
+    {
+      "current": "The planner can exceed two selections. It also asks core and challenge to use different demands.",
+      "proposed": "Enforce the cap on plans, reserves and adaptations. Allow different operations within manipulation, such as cutting and sharing, when both serve the objective."
+    },
+    {
+      "current": "Access class can limit task size or replace an unreachable activity with choose-answer.",
+      "proposed": "Separate display limits from task size. Register equivalent scene controls on both clients. Reject a substitution that changes the skill, judgement or difficulty."
+    },
+    {
+      "current": "The registry has 11 activities. Choice-based carriers include guided work and reflection.",
+      "proposed": "Extend the registry, carriers, generator instructions and validators. Check new keyed actions on the server. Validate catalogue IDs and mask keys in every projection."
+    },
+    {
+      "current": "Cached work can predate the current task projection. Older reserves can contain choice-only steps.",
+      "proposed": "Keep versioned readers. Map old data to equivalent scenes only when the meaning is intact. Select another compatible reserve for new sessions if conversion fails."
+    },
+    {
+      "current": "The planner can use choose-answer for an open task’s independent check. Gentle tutors must never mark a response wrong.",
+      "proposed": "Decision needed. Use a keyed, observable action for gentle s7 and show Tried. Keep personal feelings, speech and creative work unscored. Confirm compatibility with existing scoring before implementation."
+    },
+    {
+      "current": "Muse is unscored. Every s7 must be keyed. The generated-activity validator currently requires a masteryDelta of 6–15 for keyed work.",
+      "proposed": "Approval needed. Check an observable action in a separate technique scene against a structural key. Give no score, mastery credit or incorrect label. Keep art and reflection unscored. Stop if the current scorer cannot guarantee this."
+    }
+  ],
+  "presentationBindings": [
+    {
+      "slot": "s1",
+      "kind": "welcome",
+      "binding": "welcome",
+      "action": "Explore the scene. Start when ready.",
+      "judgement": "unscored",
+      "evidence": "none",
+      "selection": false,
+      "access": "Explore, advance or repeat by touch, keyboard or switch. No required response.",
+      "validation": "Resolve every binding. Zone indices must refer to existing zones. Demonstrate on separate material. Never include a check solution.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S"
+          },
+          "tutorLines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "type": "string",
+                "enum": [
+                  "world.countable",
+                  "world.whole",
+                  "world.zone",
+                  "world.character1",
+                  "world.character2",
+                  "world.character3",
+                  "world.mover",
+                  "world.backdrop",
+                  "world.completion",
+                  "kit.number-line.line",
+                  "kit.number-line.marker",
+                  "kit.number-line.interval",
+                  "kit.fractions.bar",
+                  "kit.fractions.circle",
+                  "kit.fractions.piece",
+                  "kit.ten-frame.frame",
+                  "kit.ten-frame.counter",
+                  "kit.place-value.unit",
+                  "kit.place-value.rod",
+                  "kit.place-value.flat",
+                  "kit.place-value.cube",
+                  "kit.place-value.mat",
+                  "kit.coordinates.grid",
+                  "kit.coordinates.point",
+                  "kit.coordinates.segment",
+                  "kit.balance.beam",
+                  "kit.balance.pan",
+                  "kit.balance.weight",
+                  "kit.timeline.axis",
+                  "kit.timeline.event",
+                  "kit.timeline.period",
+                  "kit.map.tile",
+                  "kit.map.pin",
+                  "kit.map.route",
+                  "kit.map.compass",
+                  "kit.passage.panel",
+                  "kit.passage.highlight",
+                  "kit.passage.sentence",
+                  "kit.language.word",
+                  "kit.language.sound",
+                  "kit.language.letter",
+                  "kit.language.syllable",
+                  "kit.code.block",
+                  "kit.code.grid",
+                  "kit.code.cursor",
+                  "kit.code.trace",
+                  "kit.rhythm.pad",
+                  "kit.rhythm.beat",
+                  "kit.rhythm.rest",
+                  "kit.rhythm.strip",
+                  "kit.circuits.cell",
+                  "kit.circuits.wire",
+                  "kit.circuits.switch",
+                  "kit.circuits.lamp",
+                  "kit.structures.beam",
+                  "kit.structures.joint",
+                  "kit.structures.support",
+                  "kit.structures.load",
+                  "kit.feelings.face",
+                  "kit.feelings.body",
+                  "kit.feelings.marker",
+                  "kit.feelings.calm",
+                  "kit.feelings.smile",
+                  "kit.feelings.tense",
+                  "kit.feelings.tears",
+                  "kit.steps.card",
+                  "kit.steps.slot",
+                  "kit.steps.pair",
+                  "kit.art.canvas",
+                  "kit.art.palette",
+                  "kit.art.brush",
+                  "kit.art.shape",
+                  "kit.investigation.sample",
+                  "kit.investigation.control",
+                  "kit.investigation.chart",
+                  "kit.investigation.table",
+                  "kit.movement.standing",
+                  "kit.movement.seated",
+                  "kit.movement.observe"
+                ]
+              },
+              "objects": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "world.countable",
+                    "world.whole",
+                    "world.zone",
+                    "world.character1",
+                    "world.character2",
+                    "world.character3",
+                    "world.mover",
+                    "world.backdrop",
+                    "world.completion",
+                    "kit.number-line.line",
+                    "kit.number-line.marker",
+                    "kit.number-line.interval",
+                    "kit.fractions.bar",
+                    "kit.fractions.circle",
+                    "kit.fractions.piece",
+                    "kit.ten-frame.frame",
+                    "kit.ten-frame.counter",
+                    "kit.place-value.unit",
+                    "kit.place-value.rod",
+                    "kit.place-value.flat",
+                    "kit.place-value.cube",
+                    "kit.place-value.mat",
+                    "kit.coordinates.grid",
+                    "kit.coordinates.point",
+                    "kit.coordinates.segment",
+                    "kit.balance.beam",
+                    "kit.balance.pan",
+                    "kit.balance.weight",
+                    "kit.timeline.axis",
+                    "kit.timeline.event",
+                    "kit.timeline.period",
+                    "kit.map.tile",
+                    "kit.map.pin",
+                    "kit.map.route",
+                    "kit.map.compass",
+                    "kit.passage.panel",
+                    "kit.passage.highlight",
+                    "kit.passage.sentence",
+                    "kit.language.word",
+                    "kit.language.sound",
+                    "kit.language.letter",
+                    "kit.language.syllable",
+                    "kit.code.block",
+                    "kit.code.grid",
+                    "kit.code.cursor",
+                    "kit.code.trace",
+                    "kit.rhythm.pad",
+                    "kit.rhythm.beat",
+                    "kit.rhythm.rest",
+                    "kit.rhythm.strip",
+                    "kit.circuits.cell",
+                    "kit.circuits.wire",
+                    "kit.circuits.switch",
+                    "kit.circuits.lamp",
+                    "kit.structures.beam",
+                    "kit.structures.joint",
+                    "kit.structures.support",
+                    "kit.structures.load",
+                    "kit.feelings.face",
+                    "kit.feelings.body",
+                    "kit.feelings.marker",
+                    "kit.feelings.calm",
+                    "kit.feelings.smile",
+                    "kit.feelings.tense",
+                    "kit.feelings.tears",
+                    "kit.steps.card",
+                    "kit.steps.slot",
+                    "kit.steps.pair",
+                    "kit.art.canvas",
+                    "kit.art.palette",
+                    "kit.art.brush",
+                    "kit.art.shape",
+                    "kit.investigation.sample",
+                    "kit.investigation.control",
+                    "kit.investigation.chart",
+                    "kit.investigation.table",
+                    "kit.movement.standing",
+                    "kit.movement.seated",
+                    "kit.movement.observe"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "scene",
+              "objects"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "prompt",
+          "tutorLines",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "slot": "s3",
+      "kind": "teach",
+      "binding": "teach",
+      "action": "Advance or replay one model step at a time.",
+      "judgement": "unscored",
+      "evidence": "none",
+      "selection": false,
+      "access": "Explore, advance or repeat by touch, keyboard or switch. No required response.",
+      "validation": "Resolve every binding. Zone indices must refer to existing zones. Demonstrate on separate material. Never include a check solution.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S"
+          },
+          "tutorLines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "line": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 140,
+                      "pattern": "\\S"
+                    },
+                    "assetId": {
+                      "type": "string",
+                      "enum": [
+                        "world.countable",
+                        "world.whole",
+                        "world.zone",
+                        "world.character1",
+                        "world.character2",
+                        "world.character3",
+                        "world.mover",
+                        "world.backdrop",
+                        "world.completion",
+                        "kit.number-line.line",
+                        "kit.number-line.marker",
+                        "kit.number-line.interval",
+                        "kit.fractions.bar",
+                        "kit.fractions.circle",
+                        "kit.fractions.piece",
+                        "kit.ten-frame.frame",
+                        "kit.ten-frame.counter",
+                        "kit.place-value.unit",
+                        "kit.place-value.rod",
+                        "kit.place-value.flat",
+                        "kit.place-value.cube",
+                        "kit.place-value.mat",
+                        "kit.coordinates.grid",
+                        "kit.coordinates.point",
+                        "kit.coordinates.segment",
+                        "kit.balance.beam",
+                        "kit.balance.pan",
+                        "kit.balance.weight",
+                        "kit.timeline.axis",
+                        "kit.timeline.event",
+                        "kit.timeline.period",
+                        "kit.map.tile",
+                        "kit.map.pin",
+                        "kit.map.route",
+                        "kit.map.compass",
+                        "kit.passage.panel",
+                        "kit.passage.highlight",
+                        "kit.passage.sentence",
+                        "kit.language.word",
+                        "kit.language.sound",
+                        "kit.language.letter",
+                        "kit.language.syllable",
+                        "kit.code.block",
+                        "kit.code.grid",
+                        "kit.code.cursor",
+                        "kit.code.trace",
+                        "kit.rhythm.pad",
+                        "kit.rhythm.beat",
+                        "kit.rhythm.rest",
+                        "kit.rhythm.strip",
+                        "kit.circuits.cell",
+                        "kit.circuits.wire",
+                        "kit.circuits.switch",
+                        "kit.circuits.lamp",
+                        "kit.structures.beam",
+                        "kit.structures.joint",
+                        "kit.structures.support",
+                        "kit.structures.load",
+                        "kit.feelings.face",
+                        "kit.feelings.body",
+                        "kit.feelings.marker",
+                        "kit.feelings.calm",
+                        "kit.feelings.smile",
+                        "kit.feelings.tense",
+                        "kit.feelings.tears",
+                        "kit.steps.card",
+                        "kit.steps.slot",
+                        "kit.steps.pair",
+                        "kit.art.canvas",
+                        "kit.art.palette",
+                        "kit.art.brush",
+                        "kit.art.shape",
+                        "kit.investigation.sample",
+                        "kit.investigation.control",
+                        "kit.investigation.chart",
+                        "kit.investigation.table",
+                        "kit.movement.standing",
+                        "kit.movement.seated",
+                        "kit.movement.observe"
+                      ]
+                    },
+                    "action": {
+                      "enum": [
+                        "point",
+                        "move",
+                        "group",
+                        "trace",
+                        "show"
+                      ]
+                    },
+                    "fromZone": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    },
+                    "toZone": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 11
+                    }
+                  },
+                  "required": [
+                    "line",
+                    "assetId",
+                    "action",
+                    "fromZone",
+                    "toZone"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 4
+              },
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "world.countable",
+                    "world.whole",
+                    "world.zone",
+                    "world.character1",
+                    "world.character2",
+                    "world.character3",
+                    "world.mover",
+                    "world.backdrop",
+                    "world.completion",
+                    "kit.number-line.line",
+                    "kit.number-line.marker",
+                    "kit.number-line.interval",
+                    "kit.fractions.bar",
+                    "kit.fractions.circle",
+                    "kit.fractions.piece",
+                    "kit.ten-frame.frame",
+                    "kit.ten-frame.counter",
+                    "kit.place-value.unit",
+                    "kit.place-value.rod",
+                    "kit.place-value.flat",
+                    "kit.place-value.cube",
+                    "kit.place-value.mat",
+                    "kit.coordinates.grid",
+                    "kit.coordinates.point",
+                    "kit.coordinates.segment",
+                    "kit.balance.beam",
+                    "kit.balance.pan",
+                    "kit.balance.weight",
+                    "kit.timeline.axis",
+                    "kit.timeline.event",
+                    "kit.timeline.period",
+                    "kit.map.tile",
+                    "kit.map.pin",
+                    "kit.map.route",
+                    "kit.map.compass",
+                    "kit.passage.panel",
+                    "kit.passage.highlight",
+                    "kit.passage.sentence",
+                    "kit.language.word",
+                    "kit.language.sound",
+                    "kit.language.letter",
+                    "kit.language.syllable",
+                    "kit.code.block",
+                    "kit.code.grid",
+                    "kit.code.cursor",
+                    "kit.code.trace",
+                    "kit.rhythm.pad",
+                    "kit.rhythm.beat",
+                    "kit.rhythm.rest",
+                    "kit.rhythm.strip",
+                    "kit.circuits.cell",
+                    "kit.circuits.wire",
+                    "kit.circuits.switch",
+                    "kit.circuits.lamp",
+                    "kit.structures.beam",
+                    "kit.structures.joint",
+                    "kit.structures.support",
+                    "kit.structures.load",
+                    "kit.feelings.face",
+                    "kit.feelings.body",
+                    "kit.feelings.marker",
+                    "kit.feelings.calm",
+                    "kit.feelings.smile",
+                    "kit.feelings.tense",
+                    "kit.feelings.tears",
+                    "kit.steps.card",
+                    "kit.steps.slot",
+                    "kit.steps.pair",
+                    "kit.art.canvas",
+                    "kit.art.palette",
+                    "kit.art.brush",
+                    "kit.art.shape",
+                    "kit.investigation.sample",
+                    "kit.investigation.control",
+                    "kit.investigation.chart",
+                    "kit.investigation.table",
+                    "kit.movement.standing",
+                    "kit.movement.seated",
+                    "kit.movement.observe"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 12
+              }
+            },
+            "required": [
+              "steps",
+              "zones"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "prompt",
+          "tutorLines",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

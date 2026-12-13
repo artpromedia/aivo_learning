@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1,
+    "area": "Help access",
+    "recommendation": "Keep five actions within one press throughout the experience, including dialogs and completion. Use fixed positions for Break, Stuck, Calm, Get my adult and Talk board. Keep the main task action separate."
+  },
+  {
+    "id": 2,
+    "area": "Private information",
+    "recommendation": "Keep reviewer controls outside the learner frame. Require verified adult access for profile changes and evidence. Never send answer keys to the learner app."
+  },
+  {
+    "id": 3,
+    "area": "Settings",
+    "recommendation": "Retain the current dialog. Store the ten supports separately per learner. Let learners preview their tools and use temporary comfort controls. A change to one setting must leave the others alone."
+  },
+  {
+    "id": 4,
+    "area": "Teen voice and art",
+    "recommendation": "Keep the same layout. Use direct subject language, plain real objects and diagrams. Remove playful badges and decorative characters in the teen register. Test the examples with teens."
+  },
+  {
+    "id": 5,
+    "area": "Small screens",
+    "recommendation": "Retain the approved logo sizes. Wrap picture-and-word help controls across two rows on phones. Preserve a 64 px target on both axes. Scroll the stage when space is tight."
+  },
+  {
+    "id": 6,
+    "area": "Teen controls",
+    "recommendation": "Keep 14 px corners on general teen buttons and 11 px on activity controls. Round controls stay round. Keep all hit areas at least 64 px."
+  },
+  {
+    "id": 7,
+    "area": "Focus and selection",
+    "recommendation": "Use the effective 4 px blue focus ring (#1649AD) with a 3 px offset. Mark a choice with a word or shape and expose its state to assistive technology. Keep focus distinct from selection."
+  },
+  {
+    "id": 8,
+    "area": "Speech",
+    "recommendation": "Start tutor speech on. Highlight the spoken word in the caption. Keep replay available. Let the board use its own language and voice setting. Calm changes visual load without muting either voice."
+  },
+  {
+    "id": 9,
+    "area": "Switch use",
+    "recommendation": "Scan at the learner’s pace. Offer a remappable switch and a configurable hold. Accept standard switch activation without holding through the device’s own scanner. Keep text entry separate from scanning."
+  },
+  {
+    "id": 10,
+    "area": "Hints",
+    "recommendation": "Let the learner request help in four steps. Start with time to think. Then give a visual cue, a partial model and a full model. Use a parallel example for independent checks and homework. Keep the original attempt."
+  },
+  {
+    "id": 11,
+    "area": "Saving",
+    "recommendation": "Give each piece of work a durable ID and keep revisions. Distinguish pending, saved and failed writes. Resume a paused lesson for up to seven days. Keep finished work after that."
+  },
+  {
+    "id": 12,
+    "area": "Service states",
+    "recommendation": "Reuse the status card for waiting, offline and retry states. Show sent only after acknowledgment. If no service is connected, say so and offer a message to show a nearby adult."
+  },
+  {
+    "id": 13,
+    "area": "Assessment and communication",
+    "recommendation": "Assess an action in the scene. Keep all objects available across pages. Preserve grade, concept and judgement for all input methods. Keep communication separate from evidence. A talk-board message never counts as an answer."
+  }
+]

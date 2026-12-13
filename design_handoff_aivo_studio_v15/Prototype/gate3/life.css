@@ -1,0 +1,174 @@
+/* Shared frames, type, tap targets, focus, theme, cards and button states inherit Studio. */
+.frame .lf{max-width:1040px;padding-block:clamp(18px,3cqi,38px);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:20px;flex:1 0 auto;overflow-wrap:anywhere}
+.lf .lf-slab{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.lf .lf-head{display:flex;align-items:center;gap:16px;min-width:0}
+.lf .lf-head .bot{width:96px}
+.lf .lf-head .hello{min-width:0}
+.lf .lf-head h1{font-size:clamp(1.8rem,3.5cqi,2.4rem);text-wrap:balance}
+.lf .lf-head .listen{margin-inline-start:auto}
+.lf .intro{font-size:clamp(1.05rem,1.65cqi,1.2rem);max-width:54ch}
+.lf .lf-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;min-width:0}
+.lf :is(button,.lf-row>*,.lf-grid>*,.lf-sign .hcopy){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.lf button{min-width:64px;min-height:64px}
+.lf button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.lf .lf-sign{min-height:clamp(355px,33cqi,420px)}
+.lf .lf-sign .hcopy{width:56%;gap:18px}
+.lf .lf-sign .hcopy>.bot{width:102px}
+.lf .lf-sign .lf-head{align-items:center;gap:4px}
+.lf .lf-sign .lf-head .intro{max-width:28ch}
+.lf .lf-sign .lf-profile{padding:9px 26px;gap:16px}
+.lf .lf-avatar{display:grid;place-items:center;border-radius:50%;background:white;overflow:hidden;color:var(--accent);width:58px;height:58px;flex:none}
+.lf .lf-avatar .mini-view{border-radius:50%}
+.lf .lf-id{display:grid;place-items:center;flex:none}
+.lf .lf-group{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.lf .lf-grid{display:grid;gap:14px;align-items:stretch;grid-template-columns:repeat(min(var(--lf-count,3),3),minmax(0,1fr))}
+.lf .lf-more{justify-self:center}
+.lf .lf-grid button{padding:12px;min-height:64px}
+.frame .lf-pin{max-width:485px;padding-block:15px}
+.lf .lf-pin-card{gap:14px;padding:19px 24px}
+.lf .lf-pin-card .lf-head{gap:12px}
+.lf .lf-pin-card h1{font-size:1.77rem}
+.lf .lf-code{display:flex;gap:15px;justify-content:center;padding:4px}
+.lf .lf-slot{display:grid;place-items:center;width:41px;height:41px;border:2px solid var(--muted);border-radius:13px;background:white}
+.lf .lf-slot.filled{border-color:var(--accent);background:var(--tint)}
+.lf .lf-slot.filled:before{content:'';width:15px;height:15px;display:block;background:var(--accent);border-radius:100%}
+.lf .lf-pad{grid-template-columns:repeat(3,minmax(64px,1fr));gap:10px}
+.lf .lf-padword{gap:4px;flex-direction:column;color:var(--accent);font-size:.91rem;padding:6px}
+.lf .lf-pad .lf-padword{padding:5px}
+.lf .lf-num{font-size:1.42rem}
+.lf .lf-pin-card>.lf-row button{padding:8px 12px;flex:1;gap:6px}
+.lf .lf-world{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.lf .lf-worlds .lf-world{padding:9px 9px 12px}
+.lf .lf-world .lf-land,.lf .lf-quietpic .lf-land{aspect-ratio:2.35;height:auto;width:100%;border-radius:14px}
+.lf .lf-label,.lf .lf-choice,.lf .lf-person b{display:flex;align-items:center;justify-content:center;gap:6px}
+.lf .lf-choice{font-size:1.12rem;color:var(--accent);font-weight:850}
+.lf .lf-people{grid-template-columns:repeat(min(var(--lf-count),4),minmax(0,1fr))}
+.lf .lf-person{flex-direction:column;justify-content:start;gap:6px;text-align:center}
+.lf .lf-person .bot{width:min(115px,90%)}
+.lf .lf-person b{font-size:1.16rem}
+.lf .lf-person small{font-size:1rem;line-height:1.35}
+.lf .lf-quote{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--tint);border-radius:var(--round);padding:12px 12px 12px 22px;font-size:1.18rem}
+.lf .lf-methods{grid-template-columns:repeat(min(var(--lf-count),5),minmax(0,1fr))}
+.lf .lf-tech{display:flex;flex-direction:column;gap:5px}
+.lf .lf-tech>.ico:first-child,.lf .lf-quote>.ico{color:var(--accent)}
+.lf .lf-demo,.lf .lf-test,.lf .lf-rest{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:12px;padding:22px;border-radius:var(--round);background:var(--tint);font-size:1.1rem}
+.lf .lf-example{display:grid;justify-items:center;gap:12px;width:100%}
+.lf .lf-leaf,.lf .lf-box{min-height:90px;flex-direction:column;gap:4px;width:clamp(90px,14cqi,144px);padding:12px 8px}
+.lf .lf-leaf{color:var(--accent)}
+.lf .lf-box{border:2px dashed var(--muted)}
+.lf .lf-result{display:flex;align-items:center;justify-content:center;border-radius:18px;background:white;color:var(--accent)}
+.lf .lf-status{font-weight:800}
+.lf .lf-panel,.lf .lf-list{align-content:start}
+.lf .lf-settings{display:grid;gap:18px;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);align-items:start}
+.lf .lf-topics{grid-template-columns:repeat(min(var(--lf-count),2),minmax(0,1fr));gap:10px}
+.lf .lf-grid .lf-topic{justify-content:flex-start;text-align:start;font-size:1rem;gap:9px;padding:10px}
+.lf .lf-topic small{display:block;font-weight:650;margin-block-start:5px}
+.lf .lf-topic>span{flex:1;min-width:0}
+.lf .lf-topic>.ico:first-child{color:var(--accent)}
+.lf .lf-panel .lf-use{margin-top:-10px;font-size:1.08rem;color:var(--muted)}
+.lf .lf-values{gap:9px}
+.lf .lf-values button{font-size:1rem;gap:6px}
+.lf .lf-test>*{max-width:100%}
+.lf .lf-test h3{font-size:1.15rem}
+.lf .lf-sample{font-size:1.16rem}
+.lf .lf-sample.lf-large{font-size:1.35rem}
+.lf .lf-sample.lf-xl{font-size:1.53rem}
+.lf .lf-readable{font-family:Arial,sans-serif;letter-spacing:.07em;word-spacing:.13em;line-height:1.75}
+.lf .lf-mini{display:grid;gap:7px;justify-items:stretch;width:min(100%,300px)}
+.lf .lf-mini>span{display:flex;gap:14px;align-items:center;background:white;padding:10px 16px;border-radius:14px}
+.lf .lf-quietpic{width:min(100%,300px)}
+.lf .lf-quietpic.lf-soften .lf-land{filter:saturate(.15)}
+.lf .lf-piece,.lf .lf-symbol{display:inline-grid;gap:4px;border:1.5px solid var(--muted);background:white;place-items:center;border-radius:16px;padding:12px;font-size:1rem}
+.lf .lf-piece{height:72px;min-width:52px}
+.lf .lf-symbol{max-width:136px;font-size:.94rem;border-style:dashed}
+.frame :is(.lf-calmroom,.lf-checkin,.lf-exit,.lf-handback){max-width:690px}
+.frame .lf-calmroom{--accent:#3e4e65;--tint:#eef2f4}
+.lf .lf-rest{color:var(--accent);min-height:192px;align-content:center}
+.lf .lf-rest b{font-size:1.32rem}
+.lf .lf-compact{padding-block:clamp(25px,4cqi,55px);justify-items:center;gap:23px}
+.lf .lf-compact .lf-head{text-align:center;gap:6px}
+.lf .lf-compact .lf-head #focushead{margin-inline:auto}
+.lf .lf-emblem{width:104px;height:104px;display:grid;place-items:center;border-radius:50%;color:var(--accent);background:var(--tint)}
+[data-age=teen] .lf button:not(.listen,.round){border-radius:14px}
+[data-age=teen] .lf .lf-sign .hcopy{padding-block:40px}
+[data-age=teen] .lf .lf-sign .lf-profile{padding:8px 24px}
+[data-age=teen] .lf .lf-avatar{background:none;color:inherit;width:38px;height:44px}
+[data-age=teen] .lf .lf-avatar svg{width:34px;height:34px}
+[data-age=teen] .lf .lf-person .g2obj{filter:saturate(.4)}
+[data-age=teen] .lf .lf-world .lf-land{filter:saturate(.64);border-radius:9px}
+[data-age=early] .lf .lf-person small{display:none}
+.is-calm .lf .lf-world .lf-land{filter:saturate(.25)}
+@container frame (max-width:1030px){
+ .lf .lf-settings{grid-template-columns:minmax(0,1fr)}
+ .lf .lf-topics{grid-template-columns:repeat(min(var(--lf-count),3),minmax(0,1fr))}
+ .lf .lf-methods{grid-template-columns:repeat(min(var(--lf-count),3),minmax(0,1fr))}
+ .lf .lf-sign .hcopy{width:64%}
+}
+@container frame (max-width:720px){
+ .frame .lf{gap:14px;padding-block:17px}
+ .lf .lf-head{gap:10px}
+ .lf .lf-head .bot{width:74px}
+ .lf .lf-head h1{font-size:1.65rem}
+ .lf .lf-head .intro{font-size:1rem}
+ .lf .lf-slab{gap:14px}
+ .lf .lf-pin-card{padding:16px}
+ .lf .lf-pin-card .lf-head{gap:9px}
+ .lf .lf-grid{gap:10px}
+ .lf .lf-grid:not(.lf-pad,.lf-pagedpad){grid-template-columns:repeat(min(var(--lf-count),2),minmax(0,1fr))}
+ .lf .lf-methods button{padding-inline:7px;flex-direction:row;flex-wrap:wrap;gap:7px;font-size:1rem}
+ .lf .lf-demo,.lf .lf-test{padding:14px}
+ .lf .lf-quote{padding:10px 7px 10px 14px;font-size:1.05rem}
+ .lf .lf-topic>.ico:first-child{display:none}
+ .lf .lf-slab .lf-row button{gap:6px;padding:9px 12px;font-size:1.04rem}
+ .lf .lf-head .hello{flex:1 1 auto}
+ .lf .lf-world .lf-land{aspect-ratio:1.8}
+ .lf .lf-label{font-size:1rem}
+ .lf .lf-id{display:none}
+ .lf .lf-quote{gap:5px}
+ .lf .lf-profile.go{min-width:170px}
+ .lf .lf-tech span{max-width:100%}
+ .lf .lf-handback .lf-row button{width:100%}
+ .lf .lf-topic small{font-size:.9rem}
+ .lf .lf-person b{font-size:1rem}
+ .lf .lf-person .bot{width:min(88px,90%)}
+ .lf .lf-person small{font-size:.88rem}
+ .lf .lf-sign .hcopy{width:75%}
+ .lf .lf-sign .hcopy>.bot{width:82px}
+}
+@container frame (max-width:540px){
+ .lf .lf-sign .hcopy{width:100%;padding:20px 18px;gap:11px}
+ .lf .lf-sign .hcopy>.bot{display:none}
+ .lf .lf-sign .lf-head{width:100%}
+ .lf .lf-sign .hcopy .lf-profile{margin-top:104px;width:100%;min-height:66px;padding:5px 20px}
+ .lf .lf-sign .scenery{inset:auto 0 0 0;height:66%;width:100%;object-fit:cover}
+ .frame .lf .lf-sign.hero:after{background:linear-gradient(180deg,var(--tint) 0%,var(--tint) 33%,transparent 59%)}
+ .lf .lf-sign .teen-cover{justify-content:center;align-items:start}
+ .lf .lf-sign .teen-cover .ico{height:87px}
+ .lf .lf-sign .lf-avatar{width:48px;height:48px}
+ .lf .lf-sign .lf-avatar .g2obj{width:42px!important;height:42px!important}
+ .lf .lf-grid button{padding:9px 6px;gap:6px}
+ .lf .lf-grid .lf-padword{padding:4px;gap:3px}
+ .lf .lf-status{font-size:1.01rem}
+ .lf .lf-head .bot{width:56px}
+ .lf .lf-sign .intro{max-width:none}
+ .lf .lf-compact .lf-head{display:grid;justify-items:center}
+ .lf .lf-compact .lf-head .listen{margin-inline:auto}
+ .lf .lf-emblem{width:84px;height:84px}
+ .lf .lf-row{gap:9px}
+ .lf .lf-panel{gap:18px}
+ .lf .lf-panel .lf-row button:not(.lf-box,.lf-leaf,.listen){width:100%}
+ .lf .lf-demo,.lf .lf-test{padding:12px 9px}
+ .lf .lf-example .lf-row{gap:8px}
+ .lf .lf-test .lf-row .lf-box,.lf .lf-test .lf-row .lf-leaf{width:85px}
+ .lf .lf-grid .lf-topic{padding:8px;font-size:.96rem}
+ .lf .lf-slab .lf-row .listen{padding:0}
+}
+@container frame (max-width:360px){
+ .lf .lf-head .bot{display:none}
+ .lf .lf-head h1{font-size:1.52rem}
+ .lf .lf-slab{padding-inline:12px}
+ .lf .lf-people .lf-person .bot{display:flex}
+ .lf .lf-person b,.lf .lf-label{flex-wrap:wrap}
+ .lf .lf-slab .lf-row button{font-size:.98rem;padding-inline:7px}
+}
+@media (forced-colors:active){.lf .lf-slot.filled:before{background:CanvasText}.lf .lf-row .lf-box{border:2px dashed ButtonText}}

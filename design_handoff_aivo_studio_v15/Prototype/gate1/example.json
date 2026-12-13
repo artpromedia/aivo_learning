@@ -1,0 +1,30 @@
+{
+  "contract": "aivo.studio-task.v1",
+  "version": 1,
+  "subject": "Math",
+  "gradeLabel": "Grade 3",
+  "title": "Unit fractions",
+  "goal": "Locate a unit fraction on a number line.",
+  "stimulus": [
+    "Move the marker to one third. Start at zero."
+  ],
+  "action": "model",
+  "prompt": "Place ⅓ on the number line.",
+  "options": [
+    {
+      "id": "a",
+      "label": "⅓"
+    }
+  ],
+  "model": {
+    "axis": {
+      "min": 0,
+      "max": 1,
+      "step": 0.3333333333333333,
+      "unit": "whole"
+    }
+  },
+  "feedbackCue": "Move the marker to one third.",
+  "evidence": "review",
+  "taskId": "place-on-a-line.s7.426f8a46"
+}

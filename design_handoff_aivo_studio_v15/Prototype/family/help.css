@@ -1,0 +1,70 @@
+/* Gate B uses the same sheets, actions and typography as the shared adult shell. */
+.famHelp{container:fh/inline-size;min-width:0;overflow-wrap:anywhere;text-align:start}
+.famHelp .fh-stack,.famHelp .fh-card,.famHelp .fh-cols,.famHelp .fh-list,.famHelp .fh-form,.famHelp .fh-flow{display:grid;gap:18px;min-width:0;align-content:start}
+.famHelp .fh-cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+.famHelp .fh-card{gap:16px}
+.famHelp .fh-card h2{margin:0}.famHelp .fh-card h3{margin:0;font-size:1.05rem}
+.famHelp .fh-card p{margin:0;max-width:68ch}
+.famHelp .fh-text{display:grid;gap:6px;min-width:0}
+.famHelp .fh-meta,.famHelp .fh-date{font-size:.92rem;color:var(--muted)}
+.famHelp .fh-mini{font-size:.88rem;color:var(--accent);font-weight:850}
+.famHelp .fh-row,.famHelp .fh-actions,.famHelp .fh-flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.famHelp .fh-row{justify-content:space-between}
+.famHelp .fh-actions button{min-height:46px}
+.famHelp .fh-actions button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+.famHelp .fh-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;background:var(--tint);color:var(--accent);font-size:.89rem;border-radius:999px;font-weight:800}
+.famHelp .fh-tag.fh-resolved{color:var(--green);background:var(--soft);border:1px solid var(--line)}
+.famHelp .fh-note,.famHelp .fh-tip{display:flex;align-items:flex-start;gap:11px;padding:15px;border-radius:14px;background:var(--tint)}
+.famHelp .fh-note>svg,.famHelp .fh-tip>svg{margin-block-start:1px;color:var(--accent)}
+.famHelp .fh-tip{padding:0;font-size:.915rem;color:var(--muted);background:transparent}
+.famHelp .fh-list,.famHelp .fh-timeline{list-style:none;padding:0;margin:0;gap:10px}
+.famHelp .fh-link{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;text-align:start;line-height:1.4;padding:14px 16px}
+.famHelp .fh-link span{display:grid;gap:3px;min-width:0;flex:1}
+.famHelp .fh-link small{font-size:.92rem;color:var(--muted);font-weight:600}
+.famHelp .fh-link>svg{color:var(--accent)}
+.famHelp .fh-list li{min-width:0}
+.famHelp .fh-timeline li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;position:relative}
+.famHelp .fh-timeline li+li{padding-block-start:18px}
+.famHelp .fh-timeline li:not(:last-child)::after{content:'';position:absolute;inset-inline-start:15px;inset-block:32px -18px;border-inline-start:2px solid var(--line)}
+.famHelp .fh-dot{height:32px;width:32px;border-radius:50%;background:var(--tint);color:var(--accent);display:grid;place-items:center}
+.famHelp .fh-timeline .fh-text{gap:2px}
+.famHelp .fh-field{display:grid;gap:7px;min-width:0;max-width:100%;align-items:start}
+.famHelp .fh-field :is(textarea,select){width:100%;font-size:1rem}
+.famHelp .fh-field textarea{line-height:1.5;min-height:128px}
+.famHelp .fh-rule{border-block-start:1px solid var(--line);padding-block-start:16px}
+.famHelp .fh-message{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.famHelp .fh-fig{padding:18px;background:var(--soft);border-radius:16px;display:grid;gap:12px}
+.famHelp .fh-model{display:flex;width:100%;max-width:380px;height:60px;border:2px solid var(--accent);border-radius:11px;overflow:hidden;background:white}
+.famHelp .fh-model span{flex:1;min-width:0}
+.famHelp .fh-model span+span{border-inline-start:2px solid var(--accent)}
+.famHelp .fh-model span:first-child{background:repeating-linear-gradient(125deg,var(--accent) 0 2px,var(--tint) 2px 7px)}
+.famHelp .fh-comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.famHelp .fh-comparison>div{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.famHelp .fh-comparison>div:last-child{border-color:var(--accent);background:var(--tint)}
+.famHelp .fh-controls{display:flex;align-items:center;gap:10px 18px;justify-content:space-between;flex-wrap:wrap;background:var(--tint);padding:14px 18px;border-radius:16px}
+.famHelp .fh-controls label{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;flex-wrap:wrap}
+.famHelp .fh-controls select{min-width:0;max-width:100%}
+.famHelp .fh-lesson{display:grid;gap:12px;min-width:0}
+.famHelp .fh-lesson iframe{display:block;width:100%;height:clamp(580px,76dvh,840px);border:1px solid var(--line);background:white;border-radius:20px}
+.famHelp .fh-flow{gap:12px}
+.famHelp [data-fh-stage]:empty,.famHelp [data-fh-nav]:empty,.famHelp [data-fh-extra]:empty{display:none}
+.famHelp .fh-subhead{display:flex;align-items:center;gap:10px}
+.famHelp .fh-subhead svg{color:var(--accent)}
+.famHelp .fh-card summary{min-height:44px;padding-block:10px}
+.famHelp .fh-card details p{padding-block:5px 10px}
+.famHelp [tabindex="-1"]{scroll-margin-block-start:24px}
+@container fh (max-width:780px){
+  .famHelp .fh-cols{grid-template-columns:minmax(0,1fr)}
+  .famHelp .fh-controls{padding:12px}
+  .famHelp .fh-stack,.famHelp .fh-cols{gap:14px}
+}
+@container fh (max-width:455px){
+  .famHelp .fh-comparison{grid-template-columns:minmax(0,1fr)}
+  .famHelp .fh-actions button{flex:1 1 100%}
+  .famHelp .fh-controls label{width:100%;justify-content:space-between}
+  .famHelp .fh-controls>button{flex:1}
+  .famHelp .fh-link{padding:12px}
+  .famHelp .fh-card{padding:16px;gap:14px}
+  .famHelp .fh-lesson iframe{height:clamp(520px,78dvh,720px);border-radius:14px}
+}
+@media(forced-colors:active){.famHelp .fh-model span:first-child{background:Highlight}.famHelp .fh-actions [aria-pressed=true]{outline:2px solid Highlight}}

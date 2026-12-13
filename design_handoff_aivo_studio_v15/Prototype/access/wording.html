@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account privacy wording · Aivo Learning</title>
+<link rel="stylesheet" href="../adult/base.css">
+<link rel="stylesheet" href="wording.css">
+<script defer src="copy.js"></script>
+<script defer src="registry.js"></script>
+<script defer src="school.js"></script>
+<script defer src="recover.js"></script>
+<script defer src="invite.js"></script>
+<script defer src="kid.js"></script>
+<script defer src="wording.js"></script>
+
+</head>
+<body>
+<a class="skip" href="#messages">Skip to the wording table</a>
+<header class="wBar"><div class="wWrap">
+<a id="wHome" href="./" target="_top"><img src="../aivo.png" width="104" alt="Aivo Learning"><span>Access preview</span></a>
+<label>Message language<select id="wLang" autocomplete="off"></select></label>
+</div></header>
+<main class="wWrap">
+<section class="wIntro" aria-labelledby="wTitle">
+<div class="wLabel">Gate 2 · B4 · Design review</div>
+<h1 id="wTitle">Account privacy wording</h1>
+<p>Use the same words for known and unknown addresses at each step. A verified session, an invitation link or an existing device profile can supply context. The display rules explain when each detail is safe to show.</p>
+</section>
+<div class="wGuide">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-5 8-8 9-3-1-8-4-8-9V5l8-3 8 3z"/><path d="m9 12 2 2 4-4"/></svg>
+<p><strong>Before verification</strong><span>Use only the details the person entered, public organization settings and confirmed service conditions. Keep delivery decisions, profile details and account status private.</span></p>
+</div>
+<section aria-labelledby="messages" class="wContent">
+<div class="wTools"><div><h2 id="messages" tabindex="-1">Messages and display rules</h2><p id="wCount" role="status"></p></div>
+<label>Show<select id="wGroup"><option value="">All events</option></select></label></div>
+<div class="wTable">
+<table role="table" aria-describedby="wLegend">
+<caption class="sr">Account access messages for both known and unknown identifiers</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Event</th><th scope="col" role="columnheader">Shared wording</th><th scope="col" role="columnheader">Display rule</th></tr></thead>
+<tbody role="rowgroup" id="wBody"></tbody>
+</table>
+</div>
+<p id="wLegend">Braces identify values supplied by the active flow. The small labels identify the translation keys. The language menu changes the message column. The review notes stay in English.</p>
+</section>
+<footer><strong>Review boundary</strong><p>The legacy registration service can return a different response for a duplicate email. Neutral wording alone cannot hide the difference in status, timing or navigation. The visual prototype leaves that service issue open for a separate decision. Test actual delivery and provider responses before release.</p></footer>
+</main>
+</body></html>

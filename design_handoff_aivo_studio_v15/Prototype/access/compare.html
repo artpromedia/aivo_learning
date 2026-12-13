@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Screen comparison</title><link rel="stylesheet" href="../adult/base.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="prior.css"></head><body><main class="wide">
+<div class="eyebrow">Access review · Gate 2</div><h1>Current and redesigned screens</h1>
+<div class="filters"><label>Screen or state<select id="choose"></select></label><label>Frame<select id="size"><option value="390">Phone</option><option value="820">Tablet portrait</option><option value="1024">Tablet landscape</option><option value="1280">Desktop</option></select></label><label>Redesign language<select id="lang"></select></label>
+<button id="prev">Previous</button><button id="next">Next</button><a target="_top" id="live" class="asbtn primary">Try this screen</a></div>
+<section class="box" aria-live="polite"><h2 id="name"></h2><p id="change"></p><p class="note" id="parity"></p></section>
+<div class="cols">
+<section class="box"><h2 id="priorHead">Current</h2><div id="old" class="pair"></div><p class="note" id="caption"></p></section>
+<section class="box"><h2>Redesign · Sample state</h2><div class="pair" id="holder"><iframe id="target" title="Redesigned access screen" inert></iframe></div><p class="note" id="current"></p></section></div>
+<p class="note">Seven repository screenshots cover sign-in, password mismatch and school sign-in. The remaining references are simplified diagrams based on source. They show the structure and sequence. Exact visual parity requires fresh captures of the running app.</p>
+<nav class="under"><a href="./#flow" target="_top">Flow map</a><a href="./#coverage" target="_top">Coverage</a><a href="./#handoff" target="_top">Design handoff</a></nav>
+</main><script src="registry.js"></script><script src="copy.js"></script><script src="prior.js"></script><script src="compare.js"></script></body></html>

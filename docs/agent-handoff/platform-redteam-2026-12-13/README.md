@@ -1,0 +1,163 @@
+# Platform red-team review and agent waves (2026-12-13)
+
+Scope: marketing website, platform web, mobile app, admin consoles, the AI lesson pipeline and the release machinery. Base: `main` at `8771b9f1` (what production runs) and `claude/busy-goldberg-upcblj` at `5e2b44de` (PR #598). The approved design ("V2") is Aivo Studio v15, now in `design_handoff_aivo_studio_v15/`. Detailed findings with `file:line` evidence are in `evidence/`.
+
+## 1. Answers
+
+| Question | Answer |
+| --- | --- |
+| Can the platform, as built, serve special-education and neurodiverse learners with AI lessons individualised to their profiles? | **Not yet.** The profile reaches the prompt, but the safety evaluator refuses lessons for the learners who most need adaptation, lesson results never reach IEP goals, IEP accommodation changes do not propagate, and production generation runs on a hosted bridge whose window closes on 2026-12-16. |
+| Can a learner solve math with a stylus, a finger or by typing? | **Typing and tapping, yes, with limits. Handwriting, no.** Ink is captured but never read or scored, while the screen tells the child the tutor reads it. There is no fraction, decimal or negative entry on the pad, and pen strokes land away from the pen tip on tablets. V2's direct-manipulation tasks (tap, drag, place) work well for finger, stylus and switch. |
+| Is the V2 design user-friendly, viable and market-ready? | **Viable and strong for learners and parents; not market-ready.** It was never built into the apps, it leaves the phone lesson activity below the fold, it has no math answer-entry design, it excludes the marketing site and both admin consoles, and the backend cannot yet serve its templates. |
+| Why does production still show V1? | Production deployed `8771b9f1`, but the V2 learner screens were never built: 2 of V2's 33 learner states exist on each platform, and both are the sign-in and PIN screens. The marketing site already shows a V2-style lesson demo, so visitors see V2 before signing in and V1 after. No flag can switch on screens that do not exist. |
+| How do we make the next Mobile E2E run pass? | Fix, in this order: the staging served-lesson gate (today's runs 1632 and 1634 died there), the transient-learner reap, the undrivable lesson tasks, the curriculum-sources backend, and the runner's handling of stuck walks. Then run one lane at a time. Section 5 has the plan. |
+
+## 2. Special-education and neurodiverse learners
+
+Full report: `evidence/special-ed.md` (findings SE-01 to SE-21).
+
+**What works.** The pipeline is designed end to end: the assessment evidence ledger feeds brain-svc's learner model (functioning level, support profile), which feeds an adaptation profile and `support_context` into lesson generation, a responsible-AI check, the lesson shell, mastery and the IEP. Dyslexia font, low-stimulation mode, switch and eye-gaze access exist; alerts reach teachers and case managers; the IEP agent's refusal rules hold.
+
+**What blocks it (P0):**
+
+- **SE-01.** The responsible-AI evaluator refuses lessons for learners marked low-verbal, pre-symbolic or non-verbal: any output whose JSON exceeds 600 characters is flagged `long_text_for_low_verbal`, and any use of "say", "speak" or "tell me" is flagged for non-verbal learners (`services/responsible-ai-svc/src/services/profile-adherence-evaluator.ts:20-39`). Almost every lesson is longer than 600 characters of JSON, so these learners get refusals instead of lessons.
+- **SE-02.** Production generation uses a hosted test bridge with a window ending 2026-12-16 on `main` (2026-12-27 on PR #598), no owned model, and no sealed evaluation scorecard.
+- **SE-03.** Lesson mastery signals carry no skill references, so results never reach IEP goals (`mastery-signal-emitter.ts:318-324`).
+- **SE-05.** Changing an accommodation in the IEP does not change lessons.
+- **SE-06, SE-07.** Pre-symbolic learners have no curriculum; AAC users get no symbols.
+
+Also important: the learner's legacy level is still in the prompt and the cache key (SE-08); the level lowers demand in three places instead of changing presentation (SE-09); crisis resources are an empty list (SE-15); speech capture and the Learner Stage are off in production (SE-14, SE-16).
+
+## 3. Math input: stylus, finger, typing
+
+Full report: `evidence/math-input.md` (MI-01 to MI-19).
+
+- **Handwriting is never recognised.** `StubInkAssessor` always returns "not assessed" (`packages/stage-engine/src/ink.ts:77-81`); production sets `AIVO_HANDWRITING_PROVIDER: "none"`. The scene ink box still says "Write your answer here, {tutor} reads it", then "I couldn't quite read your writing" (`apps/web/messages/en.json:7788-7789`). The child is blamed for a missing feature (MI-01).
+- **Strokes land off the pen** on tablets because the ink canvases map pointer positions without the viewBox letterbox (MI-02, MI-03).
+- **Typed answers work,** but several paths compare exact strings, so "0.5" and "1/2" disagree (MI-04); "process" mode marks any ink correct (MI-05).
+- **The pad takes two digits and nothing else** (`packages/stage-engine/src/scene-engine.ts`): no `/`, `.` or `−` (MI-08). Scene keys shrink to about 14 px on a phone (MI-09). The tutor's math field has no label (MI-10).
+- **Turn-in on math steps only prefills chat** (MI-07).
+- **V2's lesson tasks are direct manipulation** (pick up a cutter, tap a cut mark, place on a line), which suits finger, stylus and switch scanning. V2 has no design for typed or handwritten answers; Codex designs one (CX1-2).
+
+## 4. Design: V2 review and how to fix it
+
+Full report: `evidence/v2-ux.md` (findings R01 to R27, the 33-state map, the token table and the prior audit's status).
+
+**Why production shows V1, per surface (production config at `8771b9f1`):**
+
+| Surface | State |
+| --- | --- |
+| Sign-in, PIN, profile | Built to V2 and live (`AIVO_AUTH_ENTRY_V2: "true"`); the font is DM Sans instead of Nunito |
+| Marketing site | Shows a V2-style "Share a sandwich" lesson demo (`apps/web/src/components/gate3/`, V2 violet `#6331C8`) on the platform and institutions pages |
+| Learner Home and Today | Not built. `TodayGate.tsx` shows the legacy screens, or an earlier redesign behind `AIVO_FEATURE_LEARNER_STAGE_V1`, which is `"false"`. No Plan entry exists |
+| Studio lesson | An earlier "Unified Learning Studio" host exists, styled in slate and indigo, not V2. It is off in production web and `"false"` in the production mobile profiles (`apps/mobile/eas.json`); on in staging and preview |
+| `learnerExperienceV2` | Changes only how a Studio task is projected to the learner (`packages/lesson-shell/src/answer-key.ts:273-286`). It is set in no manifest, and the CI flag guard misses it (`scripts/ci/check-web-feature-flags.mjs:139` matches `flags.` but not `enterpriseFeatureFlags.`) |
+| Parent, teacher, therapist | Old design. `AIVO_FEATURE_ADULT_EXPERIENCE_V2: "false"`, and it only restyles one link |
+| School and district admin | The org-admin v2 shell is live (`AIVO_FEATURE_ORG_ADMIN_V2: "true"`), closest to V2 but with hard-coded colours |
+| Platform admin | Control plane v2 is built but no manifest turns it on |
+
+Counted against V2's 33 learner states: on web 2 built to V2, 6 partial (they behave like V2 but look old: preferences, settings, recognition, Calm corner, Get my adult, Talk board), 24 old, 1 missing; on mobile 2, 6, 22 and 3 missing. None of V2's 72 adult surfaces is built in the V2 look.
+
+**What V2 gets right.** One dominant Start on the learner Home. Honest states, with no timers, streaks or reward animation. Lessons in six visible beats using direct manipulation, with at most two selection-type tasks. 64 px learner targets. A support ladder with Calm corner, Get my adult and the Talk board always reachable. A blue focus ring. Text contrast that passes everywhere (5.6 to 13.3:1). The parent view is the strongest part: did-it-alone, prompted and shown-how bars, a data-table alternative to charts, and AI proposals that wait for a parent's decision.
+
+**What stops it being market-ready:**
+
+1. **Not built, and the backend cannot serve it yet.** V2 needs 29 activity templates (the 11 existing ones at new versions plus 18 new IDs, 9 with no example), an eligibility decision, and a two-selection cap that 32 of 44 stored plans exceed. The handoff's production certificate shows 28 holds and 3 of 24 passing.
+2. **The art is mostly briefs.** 480 assets and 79 bindings are specified; finished art exists for about 4 worlds and 3 tutors.
+3. **No math answer entry.** V2 has keypads only for the PIN, although `main` already has a number pad.
+4. **Phone lesson layout.** On 390 × 844, the header, support row, six-beat path and tutor bubble take about three quarters of the height; the task starts below the fold. Five always-visible support controls add load, and switch users face long scan paths.
+5. **The teen register is copy only:** the same robot, sandwich and train worlds as for young children.
+6. **Accessibility gaps in the design itself:** borders at 1.3 to 1.4:1 and 7 tutor colours below 3:1 fail non-text contrast; right-to-left is undesigned (35 physical against 7 logical CSS properties); Fredoka and Nunito cover Latin only; speech is on at entry; the fixed 12-message Talk board is weaker than the learner-specific one already in the repo.
+7. **Structure that will confuse:** six beats over the server's eight slots and six stages, an "Extra" beat that reads as optional, 28 parent views under a five-destination cap, Get my adult with no school routing, and a therapist "propose a change" action that family-svc does not accept today.
+8. **Scope gaps.** V2 excludes the public website, the school admin console and the platform control plane, and has no design for email, PDF reports, app-store screenshots, icons, illustration or a chart palette.
+9. **Four colour systems compete.** V2 (action `#6331C8`, Fredoka and Nunito), the canonical tokens (`#7C3AED`), the live warm theme on web and mobile (cream `#FFFAF1`, forest ink `#143F35`, action `#6836AA`, Manrope and DM Sans), and the Gate 1 proposal (forest action). The repo holds 1,819 hex literals in TSX files.
+
+**How to fix it.** Codex leads. On 2026-12-12 the owner asked for a cleaner look that keeps Aivo's colours and shared a reference (`reference/clean-direction/`). Violet is the action colour in three of the four systems and drops into the reference's single accent slot, so the direction is "monochrome plus violet": neutral canvas, white cards, one accent used sparingly, one restrained type system. Learner surfaces keep V2's rules (64 px targets, 18 px text, labelled icons, no motion). Codex samples every surface, including those V2 left out, plus the art plan, the teen register, math entry and right-to-left; the owner approves at Gate A; the approved system then becomes one token source applied everywhere (`handoff-codex.md`, `DECISIONS.md` D1 and D6).
+
+## 5. Mobile E2E: why it fails and what makes the next run pass
+
+Full report: `evidence/mobile-e2e.md`, with today's addendum.
+
+The last green full suite was nightly run 975 (2026-10-25); the last green run of any kind was PR run 1485 (2026-11-29). Four groups of causes:
+
+1. **The lesson walk.** `learner-lesson-complete` walks a newly generated lesson; task kinds change every run and the Maestro helper cannot drive sketch, compose, observe or free-board tasks.
+2. **Flows not updated after product changes** (IEP canonical-first save, the access-token restyle). Fixed on PR #598.
+3. **Staging backend faults.** Today's runs 1632 and 1634 stopped at the served-lesson gate (HTTP 503, `ai_unreachable` and `schema_invalid`, with a reserve lesson keyed to a different request). Transient learners cannot be reaped (`42501` on `learner_intervener_assignments`) and sit at the bound of 6. A brain-svc resolver timeout breaks `parent-curriculum-sources-plans`.
+4. **Harness.** A stuck walk is retried as "infrastructure" and burns a second 1,200 s; the job log prints only the last attempt's directory; three runs contended for the same fixture leases today.
+
+**Order of work for the next green run:**
+
+| Step | Owner | Item |
+| --- | --- | --- |
+| 1 | Lead | Staging logs for both 503 request ids; staging ai-svc health (L0-2) |
+| 2 | Devin | Pinned certified lesson keyed to the gate's request; name the `schema_invalid` check (DV1-6) |
+| 3 | Lead | family-svc fix on staging, then the authorized cleanup of the 6 learners (L0-2) |
+| 4 | Lead | Merge PR #598's device-flow fixes (L0-1) |
+| 5 | Antigravity | Drivers and test ids for every Studio task kind; sim test fails on undriven kinds (AG1-1) |
+| 6 | Devin | brain-svc curriculum resolver retry and a preflight probe (DV1-5) |
+| 7 | Antigravity and lead | Stuck walks fail final with a hierarchy; failing attempt's log printed (AG1-3, L1-1) |
+| 8 | Lead | One lane at a time, PR lanes on their own fixture family (L0-3, L1-2, D5) |
+
+Nobody can promise a green run, because the suite tests a live staging system. What this plan promises is that the next failure, if there is one, names its cause in the log instead of costing four hours for an unexplained timeout.
+
+**Keeping it green:** a known-failure ledger with expiry dates (the run still fails), code owners for flows, a CI check that flags learner-surface flag changes without matching flows, a repaired staging deploy, and pinned versions (lead Wave 2).
+
+## 6. DevOps and release
+
+- **Production.** Deploy — Production #125 (2026-12-12) deployed web and backend at `8771b9f1`, then failed `smoke-host-routing`: admin health returned 302 (Cloudflare Access) and the www-to-apex redirect lost the path. Fixes are on PR #598. Runs 116 to 125 all failed or were cancelled. Mobile evidence passed through an emergency waiver (D9).
+- **Dated risk.** Production hosted generation stops after 2026-12-16 unless PR #598 or an equivalent ships (D0).
+- **Staging.** Deploy — Staging succeeded in 2 of the last 25 runs, and one run deployed a branch. Exact-release Mobile E2E depends on staging serving the release SHA.
+- **Scale of the machinery.** 88 workflows (about 32,900 lines; `mobile-e2e.yml` alone is 5,469). 847 remote branches (288 from Devin, 260 from Claude, 20 from Codex, 18 from Copilot, 9 integration, 3 from Antigravity). 42 open pull requests, the oldest from July (D8).
+- **Flag guard gap.** The web feature-flag CI guard does not see flags read through `enterpriseFeatureFlags.`, so `learnerExperienceV2` can change without the check noticing (lead L2-3).
+- **Safe for agents.** No workflow triggers on a push to an integration branch (checked by parsing every workflow's `on.push`), so agent pushes there start nothing.
+
+## 7. Waves
+
+| Wave | Lead (Claude Code) | Codex (design) | Devin (backend, AI) | Antigravity (mobile, input, Maestro) |
+| --- | --- | --- | --- | --- |
+| 0 | Release before 2026-12-16; unblock staging preflight; open the integration branch; collect decisions | Read | Read | Read |
+| 1 | Integrate; workflow logging and concurrency; abandon route; ship; exact-release run; Gate A preview | Token reconciliation and samples of every surface (no product code) | Evaluator fixes, false-positive suite, level out of prompt and key, answer equivalence, curriculum resolver, pinned lesson | Drivers for every task kind, runner classification, honest ink copy, ink mapping, pad size and labels |
+| Gate A | Owner approves Codex's samples | | | |
+| 2 | Known-failure ledger, code owners, flag-change check, staging deploy, branch clean-up proposal; Gate B | One token source, core components, carried audit fixes | Skill refs to IEP, accommodation events, presentation by level, carried support fields, crisis resources, evaluation harness, Gate B proposal | Work mode and confirm, math keypad, first-then and timer, mobile pacing, pen and palm, adaptations, input tests |
+| Gate B | Owner approves V2 backend extensions | | | |
+| 3 | V2 on staging, Nova pilot proof, V2 flows, certificate rerun | Web learner V2, adult web, marketing, admin consoles | Eligibility, pilot templates, selection cap, speech consent, pre-symbolic proposal | Mobile V2 Home, Studio, eligibility mount, flows |
+| 4 | Production cohort, Studio in production EAS, store release, certificate | | | |
+
+## 8. Prompts to hand each agent
+
+Each agent's handoff file is its full prompt. Start each agent with the message below, changing only the agent name and wave.
+
+**Claude Code (lead):**
+
+```text
+You are the lead agent on artpromedia/aivo_learning. Read docs/agent-handoff/platform-redteam-2026-12-13/LEAD-INTEGRATION.md on branch claude/laughing-ritchie-8qm4se, with README.md, SHARED-BRIEF.md and DECISIONS.md in the same folder. Start Wave 0. You are the only agent that opens pull requests, runs Actions, touches staging or deploys; production needs the owner's approval each time.
+```
+
+**Codex (design lead):**
+
+```text
+You are Codex, design lead on artpromedia/aivo_learning. Check out integration/platform-redteam-2026-12-13. Read docs/agent-handoff/platform-redteam-2026-12-13/SHARED-BRIEF.md, then handoff-codex.md, then lead-status.md. Do only the wave lead-status.md opens. Push only to the integration branch. Never open a pull request or start a workflow.
+```
+
+**Devin (backend, AI and ML):**
+
+```text
+You are Devin on artpromedia/aivo_learning. Check out integration/platform-redteam-2026-12-13. Read docs/agent-handoff/platform-redteam-2026-12-13/SHARED-BRIEF.md, then handoff-devin.md, then lead-status.md. Do only the wave lead-status.md opens. Push only to the integration branch. Never open a pull request or start a workflow.
+```
+
+**Antigravity (mobile, learner input, Maestro):**
+
+```text
+You are Antigravity on artpromedia/aivo_learning. Check out integration/platform-redteam-2026-12-13. Read docs/agent-handoff/platform-redteam-2026-12-13/SHARED-BRIEF.md, then handoff-antigravity.md, then lead-status.md. Do only the wave lead-status.md opens. Push only to the integration branch. Never open a pull request or start a workflow.
+```
+
+## 9. Files in this folder
+
+| File | For |
+| --- | --- |
+| `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
+| `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
+| `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
+| `DECISIONS.md` | Owner decisions D0 to D9 |
+| `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX |

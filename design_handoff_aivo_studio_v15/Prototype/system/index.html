@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../">
+<title>Learner design system · Aivo Learning</title>
+<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="activities.css"><link rel="stylesheet" href="system/reference.css">
+<link rel="stylesheet" href="system/coverage.css"></head>
+<body class="ds">
+<header class="top"><div class="ds-max ds-header"><a class="ds-logo" href="./" aria-label="Approved Studio"><img width="126" src="aivo.png" alt="Aivo Learning"></a><div class="identity"><strong>Design review</strong></div><div class="spacer"></div><a class="textlink" href="./">Approved Studio</a><a class="primary" href="learner/">Try learner app</a></div></header>
+<div class="ds-max ds-layout">
+<nav aria-label="Reference sections" class="ds-menu">
+<a href="system/#values">Visual values</a><a href="system/#layout">Shell regions</a><a href="system/#parts">Components</a><a href="system/#language">Voice and age</a><a href="system/#access">Access and AAC</a><a href="system/#review">Approved decisions</a><a href="system/#coverage">Coverage</a>
+</nav>
+<main id="reference">
+<div class="ds-welcome"><div><span class="ds-tag">Approved Studio · Version 1</span><h1>Learner design system</h1><p>The same tutor, stage and controls guide each lesson. Explore the approved patterns, app shell and communication supports. The coverage table opens every learner screen.</p></div><div id="trio"></div></div>
+<details class="ds-jump"><summary>On this page</summary><nav aria-label="Jump to a section">
+<a href="system/#values">Visual values</a><a href="system/#layout">Shell regions</a><a href="system/#parts">Components</a><a href="system/#language">Voice and age</a><a href="system/#access">Access and AAC</a><a href="system/#review">Approved decisions</a><a href="system/#coverage">Coverage</a>
+</nav></details>
+<section id="values"><h2>Visual values</h2>
+<p>These values come from the approved Studio. A tutor’s dark accent carries text and primary actions. The brighter brand color identifies the tutor.</p>
+<div class="panel ds-card"><h3>Shared colors</h3><div id="paints"></div>
+<h3>Tutor colors</h3><div id="tutorColors"></div><div class="ds-key"><span>Brand</span><span>Tint</span><span>Action and text</span></div></div>
+<div class="panel ds-card"><h3>Type scale</h3><p>The base is Nunito at 650 weight and 1.38 line height. Headings use Fredoka at 580, 1.13 line height and −0.015em letter spacing. Both variable fonts load locally.</p>
+<div class="ds-type">
+<div><strong class="typehero">Share a sandwich</strong><code>Hero · clamp(2.45rem, 3.5cqi, 3.15rem) · 590 / 1.03</code></div>
+<div><strong class="type1">Hi, Alex!</strong><code>H1 · 2.42rem · 580</code></div>
+<div><strong class="type2">Today’s plan</strong><code>H2 · 1.6rem · 580</code></div>
+<div><strong class="type3">How I answer</strong><code>H3 · 1.23rem · 580</code></div>
+<div><span style="font-size:1.21rem">We can do this together.</span><code>Speech · 1.21rem · 650</code></div>
+<div><span style="font-size:1.2rem;font-weight:850">Continue</span><code>Primary · 1.2rem · 850 / 1.2</code></div>
+<div><span>I need a break</span><code>Body · 1rem · 650 / 1.38</code></div>
+<div><small>Math with Nova</small><code>Small · 0.94rem · 700</code></div>
+</div><p class="ds-note">Activity prompts use clamp(1.28rem, 4.6cqi, 1.85rem) at 800 / 1.24. Activity controls use clamp(1rem, 3.2cqi, 1.16rem) at 750 / 1.28. One cqi is 1% of the nearest sizing container’s inline width.</p></div>
+<div class="panel ds-card"><h3>Spacing, shape and elevation</h3>
+<div id="ruler" aria-label="Common gaps in pixels"></div>
+<div id="metrics"></div>
+<h3>Motion and focus</h3><p>Buttons transition background color, border color and shadow over 160 ms. No animation advances the lesson. Reduced motion removes transitions and animations and restores automatic scrolling. Calm mode also turns transitions and animation off.</p>
+<div class="ds-samples"><span class="ds-fake ds-focus">Visible focus</span><span>4 px #1649AD outline · 3 px offset · 3 px white halo</span></div></div>
+<div id="exact"></div>
+</section>
+<section id="layout"><h2>Shell regions</h2><p>The lesson shell owns the frame. A lesson supplies its task, content, prompts and success rule. The same six positions remain visible as the learner moves through it.</p>
+<div class="panel ds-card">
+<div class="ds-switch" id="regionSwitch" role="group" aria-label="Shell diagram layout"><button data-layout="wide" aria-pressed="true">Web</button><button data-layout="tall" aria-pressed="false">Tablet</button><button data-layout="phone" aria-pressed="false">Phone</button></div>
+<figure class="ds-map" id="regionMap" data-layout="wide">
+<div class="map-head"><img src="aivo.png" width="94" alt="Aivo Learning"><div><b>Header</b><span>Nova · Math</span><small>We take math one small step at a time.</small></div><div id="tools"></div></div>
+<div id="pathdemo"></div><div class="ds-middle"><div class="map-coach"><span id="mapbot"></span><div><b>Tutor panel</b><span>Two people will share it.</span></div></div>
+<div class="map-stage"><b>Stage</b><span>Cut the sandwich into 2 equal parts.</span><div id="mapart"></div></div></div>
+<div class="map-foot"><b>Footer</b><span>I need a break</span><span>I’m stuck</span><strong>Check</strong></div>
+</figure><p id="mapnote" class="ds-note" aria-live="polite"></p></div>
+<div class="panel ds-card"><h3>What moves at each width</h3><p>Rules are cumulative. The learner frame controls the layout, even when the reviewer panel is open.</p><div id="breakpoints"></div>
+<details><summary>Activity widths and review frames</summary><p>At 540 px or less, the tool sits above reading and cutting choices. Word banks become a column. Four-way sharing and scene choices wrap into pairs. At 348 px or less, the number line staggers targets, the scene stacks and three-action scenes use a column. At 215 px or less all activity grids use one column.</p><p>Frame caps are 1100 × 820 landscape, 820 × 1180 portrait and 394 × 852 phone. Web fills the available area. The frame shrinks to the viewport. At a viewport width of 960 px or less the approved review panel replaces the frame while open. At 480 px or less dialog padding narrows.</p></details></div>
+<div class="panel ds-card"><span class="ds-tag">Approved extension</span><h3>App shell outside lessons</h3>
+<p>Home keeps the approved landing page. Plan, Tutors and My work each show one section of that page. The current destination has an outline and an underlined label. At 1100 px or less the four destinations sit in a separate row. At 660 px or less each picture sits above its word.</p>
+<div id="dsNavSample" class="ds-samples"></div>
+<p>Calm, Get my adult and Talk board stay in the footer. During a lesson they replace the navigation, keeping the three lesson actions in place. When a dialog opens, the same supports stay available inside it.</p>
+<p>High support shows only the recommended activity on Home. The other sections stay available in navigation. Select Studio lesson in the Screen menu to try any tutor. Use Preview on smaller screens. State changes use sample work.</p>
+<a class="primary" href="learner/">Try learner app</a></div>
+</section>
+<section id="parts"><h2>Components and states</h2>
+<p>Use the controls below to inspect examples. The samples are separate from the learner’s saved work.</p>
+<div class="panel ds-card"><h3>Actions</h3><div class="ds-samples" id="actionSample"></div><p class="ds-note" id="actionMsg" role="status">Try Tab, a pointer or a touch. The last example is disabled.</p>
+<div id="actionRules"></div></div>
+<div class="panel ds-card"><h3>Cards and the six-step path</h3><div id="dsCards"></div><p>The recommendation shows a picture, duration and Start or Continue. A paused card shows the learner’s last action. The shelf opens a finished artifact. A completed day offers rest.</p><div id="pathcase"></div><div id="pathchoices" class="ds-switch"></div><p class="ds-note">Upcoming steps show numbers. The current step is filled. Completed steps have a check and a word. An open explanation can read “Saved.” Harmony always uses “Tried.”</p></div>
+<div class="panel ds-card"><h3>Tutor and speech bubble</h3><div id="poses"></div>
+<div class="ds-coach"><div id="dsBot"></div><div class="speech"><div class="speaker"><strong id="speaker">Nova</strong><button id="dsReplay" class="listen" aria-label="Read the sample aloud"></button></div><span id="dsLine"></span></div></div>
+<div class="ds-switch" id="rungs"></div><p class="ds-note" id="rungnote" aria-live="polite"></p>
+<p>The learner asks for each next hint. Waiting adds no deadline. A cue or partial model is prompted work. A full model is modelled work. Otherwise the response is independent. Evidence is for adults.</p></div>
+<div class="panel ds-card"><h3>Support, settings and completion</h3><div id="dialogSamples" class="ds-samples"></div><div id="patternlist"></div>
+<details><summary>Nine reusable activities</summary><div id="activityList"></div></details></div>
+<div class="panel ds-card"><h3>Empty, loading, error and offline</h3><p>Only the empty shelf is in the approved Studio. The three service states below are proposed component samples. They do not connect to a server.</p><div id="stateSample" class="ds-pair"></div></div>
+</section>
+<section id="language"><h2>Voice and age</h2><div class="panel ds-card"><h3>One action at a time</h3>
+<p>Use the learner’s first name. Say what is happening. Name the object and the action. Give time to change an answer. Acknowledge the attempt without scoring a feeling. Avoid idioms, sarcasm, pressure and comparisons with other learners.</p><div id="voiceAge"></div>
+<p class="ds-note">Measured across 216 step variants in three lessons, four worlds and three age registers. Reused lines are counted each time. These v1 measurements describe text length. Reading grades have not been validated.</p>
+<h3>Teen wording in the extended prototype</h3><p>All 72 teen tutor lines and all 72 stage prompts across four worlds use revised language. The tasks and success rules stay the same. For example, Nova introduces a fraction as a portion of a whole. The early and middle versions retain their original language.</p><h3>How much to read</h3><p>Each tutor turn uses one or two sentences. Each stage prompt is one sentence. The 864 hint entries range from 3 to 14 words and include partial phrases. The approved text has no validated grade level. Use familiar words first and teach subject terms in context.</p><div id="ageExample"></div>
+</div></section>
+<section id="access"><h2>Access and AAC</h2><div class="panel ds-card"><h3>Calm mode</h3><div id="calmpaints"></div><p>Artwork uses 32% saturation. Badges and heading icons disappear. Panel and button shadows are removed. Automatic speech pauses. Replay stays available. Leaving calm restores the previous sound choice.</p>
+<h3>Response methods</h3><div id="methods"></div>
+<p>Read-aloud is on at entry. The browser supplies speech and word-boundary events. The bubble highlights in #FFDF7B. The passage uses #FFE27D with a 2 px outline. Browser support and autoplay settings affect playback.</p></div>
+<div class="panel ds-card"><span class="ds-tag">Approved extension</span><h3>High support and communication</h3><p>High support limits the visible response set to two at a time. Choose “More” or “Back” to browse. For arranging and sharing, choose a piece first, then tap a target or drag the selected piece. The learner can browse every option, correct a selection and use the same success rule. Looking at another pair never submits an answer.</p><div id="aacSample"></div><p>The Talk board uses ten picture-and-word messages. The symbols are prototype artwork. Match them to each learner’s communication system before classroom use. Choosing a message displays it. Speech is optional. A message never counts as a lesson answer. The board does not send a remote alert.</p><a class="primary" href="learner/?screen=home&amp;support=on">Try high support</a></div>
+</section>
+<section id="review"><h2>Approved decisions</h2><p>These decisions guide the extended prototype. The table records the original gap and the approved direction. Account verification, delivery and durable storage remain production requirements.</p>
+<div class="panel ds-card" id="decisions"></div></section>
+<section id="coverage"><h2>Learner experience coverage</h2><p>Explore all 33 screens. Change the age, state, device or level of support before you open a screen.</p>
+<div class="panel ds-card" id="coverageTable"></div>
+<div class="ds-bottom"><a class="outline" href="./">Approved Studio</a><a class="primary" href="learner/">Try learner app</a></div>
+</section>
+</main>
+</div>
+<dialog id="example" aria-labelledby="dsDialogTitle"></dialog>
+<script src="activities.js"></script><script src="visuals.js"></script><script src="system/exact.js"></script><script src="system/reference.js"></script>
+<script src="learner/catalog.js"></script><script src="system/coverage.js"></script></body></html>
