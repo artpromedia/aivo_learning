@@ -103,6 +103,7 @@ describe("resolveEnterpriseFlags", () => {
       // ADR 0024 dual-model routing: dark until the pool ladders are signed.
       dualModelRouting: false,
       orgAdminV2: false,
+      adminDashboardsV3: false,
       districtReadinessCenter: false,
       teacherWillTeachPreview: false,
       teacherTeachingPreview: true,
@@ -537,4 +538,52 @@ describe("district flag parity: web and admin-svc resolve the SAME state", () =>
       });
     }
   }
+});
+
+// ---------------------------------------------------------------------------
+// D14: the rebuilt administration dashboards. The load-bearing facts are the
+// env var NAME (the ConfigMap key the rollout flips), the OFF default (the
+// current shell and homes stay until the owner approves each step), that it
+// moves independently of orgAdminV2 (which decides who gets the workspace at
+// all), and that its kill switch forces it off.
+// ---------------------------------------------------------------------------
+describe("adminDashboardsV3 (rebuilt district, school and sponsor dashboards)", () => {
+  it("registers AIVO_FEATURE_ADMIN_DASHBOARDS_V3 and defaults OFF, in production too", () => {
+    expect(ENTERPRISE_FLAG_ENV_VARS.adminDashboardsV3).toBe("AIVO_FEATURE_ADMIN_DASHBOARDS_V3");
+    expect(resolveEnterpriseFlags({}).adminDashboardsV3).toBe(false);
+    expect(resolveEnterpriseFlags({ NODE_ENV: "production" }).adminDashboardsV3).toBe(false);
+  });
+
+  it("its env var flips it without touching orgAdminV2, and orgAdminV2 does not switch it on", () => {
+    const onlyV3 = resolveEnterpriseFlags({
+      [ENTERPRISE_FLAG_ENV_VARS.adminDashboardsV3]: "true",
+    });
+    expect(onlyV3.adminDashboardsV3).toBe(true);
+    expect(onlyV3.orgAdminV2).toBe(false);
+
+    const onlyV2 = resolveEnterpriseFlags({
+      [ENTERPRISE_FLAG_ENV_VARS.orgAdminV2]: "true",
+    });
+    expect(onlyV2.orgAdminV2).toBe(true);
+    expect(onlyV2.adminDashboardsV3).toBe(false);
+  });
+
+  it("derives AIVO_KILL_ADMIN_DASHBOARDS_V3, which forces an enabled flag off and leaves orgAdminV2 alone", () => {
+    expect(enterpriseKillSwitchEnvVar("adminDashboardsV3")).toBe("AIVO_KILL_ADMIN_DASHBOARDS_V3");
+    const flags = resolveEnterpriseFlags({
+      [ENTERPRISE_FLAG_ENV_VARS.adminDashboardsV3]: "true",
+      [ENTERPRISE_FLAG_ENV_VARS.orgAdminV2]: "true",
+      AIVO_KILL_ADMIN_DASHBOARDS_V3: "1",
+    });
+    expect(flags.adminDashboardsV3).toBe(false);
+    expect(flags.orgAdminV2).toBe(true);
+  });
+
+  it("META agrees with the resolver", () => {
+    const meta = ENTERPRISE_FLAG_META.adminDashboardsV3;
+    expect(meta.key).toBe("adminDashboardsV3");
+    expect(meta.envVar).toBe("AIVO_FEATURE_ADMIN_DASHBOARDS_V3");
+    expect(meta.defaultValue).toBe(false);
+    expect(meta.surface).toBe("enterprise");
+  });
 });

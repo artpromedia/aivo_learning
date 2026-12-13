@@ -115,6 +115,12 @@ data:
   # district and school; it replaces the previous console (owner decision,
   # PR 573). AIVO_KILL_ORG_ADMIN_V2 turns it off without a deploy.
   AIVO_FEATURE_ORG_ADMIN_V2: "true"
+  # D14: the rebuilt district, school and sponsor dashboards. Off here and in
+  # production until the owner approves each step; the staging overlay turns
+  # it on when the lead integrates the rebuilt homes. Off, the current shell,
+  # Home and sponsor page render as before. AIVO_KILL_ADMIN_DASHBOARDS_V3
+  # turns it off without a deploy.
+  AIVO_FEATURE_ADMIN_DASHBOARDS_V3: "false"
   AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
   # Teacher-only Nova topic browser / generated TeachingStudio preview: the
   # code default is ON outside production. ON in production (owner decision

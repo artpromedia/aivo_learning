@@ -71,6 +71,11 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   whyLessonPanel: "AIVO_FEATURE_WHY_LESSON_PANEL",
   holidayPlans: "AIVO_FEATURE_HOLIDAY_PLANS",
   orgAdminV2: "AIVO_FEATURE_ORG_ADMIN_V2",
+  // D14: the rebuilt district, school and sponsor dashboards (shell, home and
+  // shared chart parts). A rollout gate, so it defaults OFF; the kill switch
+  // AIVO_KILL_ADMIN_DASHBOARDS_V3 derives automatically. It does not replace
+  // orgAdminV2, which still decides who gets the administration workspace.
+  adminDashboardsV3: "AIVO_FEATURE_ADMIN_DASHBOARDS_V3",
   districtReadinessCenter: "AIVO_FEATURE_DISTRICT_READINESS_CENTER",
   teacherWillTeachPreview: "AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW",
   teacherTeachingPreview: "AIVO_FEATURE_TEACHER_TEACHING_PREVIEW",
@@ -405,6 +410,11 @@ export function resolveEnterpriseFlags(
     whyLessonPanel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.whyLessonPanel, false),
     holidayPlans: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.holidayPlans, false),
     orgAdminV2: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.orgAdminV2, false),
+    adminDashboardsV3: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.adminDashboardsV3,
+      false,
+    ),
     districtReadinessCenter: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.districtReadinessCenter,
@@ -988,6 +998,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.orgAdminV2,
     label: "District and school administration workspace",
     description: "Use the new customer administration shell, Home and section pages for verified districts and schools. Leave disabled to retain the existing console.",
+    surface: "enterprise",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  adminDashboardsV3: {
+    key: "adminDashboardsV3",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.adminDashboardsV3,
+    label: "Rebuilt administration dashboards",
+    description:
+      "Show the rebuilt shell and Home for district, school and sponsor administrators. OFF → the current shell, Home and sponsor page render exactly as before; no route, read or permission changes with this flag.",
     surface: "enterprise",
     riskBand: "medium",
     defaultValue: false,
