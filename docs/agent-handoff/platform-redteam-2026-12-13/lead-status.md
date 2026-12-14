@@ -16,6 +16,8 @@ Wave 1 items that are still open come first, then Wave 2 in the order below. Wav
 
 **D15 Phase 0 and Phase A are open** (2026-12-14) for Codex, Devin and Antigravity: one product, the owner's direction of 2026-12-14 for sign-in, the adult workspaces, assessments, the IEP and the public site. The handoff is on this branch from `2bf636a6` (`one-product/BRIEF.md` and your prompt beside it), so the stop condition in the three prompts no longer applies. Phase 0 is nine small fixes with today's tokens (S1 to S9). Phase A is samples, maps and specifications, with no product code. Phase B is closed until the owner's gate. Read the "D15" section below before you start: it has where the two phases go in your order, the lanes, the notes for each Phase 0 item, the five checks that now cover these folders and the five flags. **One new finding, 13, is Codex's and blocks the pull request:** the public trust pages say Aivo runs its own models in production, against the approved wording in the claims registry ("D15", "Finding 13"). **Codex's D14 order is confirmed:** findings 9 and 10 first, then finding 13 and D15 Phase 0, then CX2-5 step 5, with step 6 when Devin's view-model builders land.
 
+**D17 Phase 0 and Phase A are open** (2026-12-14) for Codex, Devin and Antigravity: Aivo Focus, the owner's direction of 2026-12-14. The handoff is on this branch from the merge that carries this line (`aivo-focus/BRIEF.md` and your prompt beside it; the review in `evidence/aivo-focus.md`). Phase 0 is fifteen items, F1 to F15, with today's tokens and no gate. Phase A is samples, proposals and specifications, with no product code. Phase B is closed until the owner's gate. Focus stays out of the store builds and off in production throughout. Read the "D17" section below before you start: it has where the work goes in your order. **D16 (classroom sync) arrived in the same merge and is not open:** no lead session has been handed its prompt, so its stop condition still applies.
+
 The table was rewritten on 2026-12-13 from the three Wave 2 reports, and again the same day after the lead ran the checks on them. **"Accepted" means the lead has run the checks and they pass. Twelve findings are recorded in this list, and ten are closed on the lead's checks (2026-12-14): 1 to 10. Finding 10, the sponsor page, is closed on Codex's `d729409e`: each usage cell is drawn from the state the service sends, and a failed report says so with a retry. Finding 9, the language names in the dashboards gallery page, is closed on Codex's `ff22b44f`. Finding 7, the sponsor privacy rule, is closed for the service: the built rule (`b2d9a2a0`, `aba839d6`) passes the reader test on the lead's run and a second check of the lead's own. Two of this list still block a pull request to `main`: 11, the district overview route of Option 1, which breaks the statement budget and the API contract check and puts an unmeasured query on a live route (Devin's, from `5eb5c014`); and 12, a side effect of DV2-1: for a learner with an IEP plan, each finished lesson whose skill no goal names opens a task for the case manager (Devin's, from `b47c5f08`)**; each agent's row starts with theirs. The findings, the commands and the fix the lead will accept for each are in `evidence/wave2-integration-2026-12-13.md` (1 to 5; 8, from Codex's `f234be1d`; and 9, from Codex's `ae58d7e1`, in the last section), `evidence/wave2-followup-2026-12-13.md` (6 and 7, from commits after `ac94ee19`), `evidence/d14-phase-b-2026-12-14.md` (the check that closes 7, and 10 and 11, from the first Phase B deliveries) and `evidence/wave2-dv2-1-2026-12-14.md` (12, from Devin's DV2-1); the short form is under "Lead items in Wave 2", "Wave 2 pushes: the lead's checks".
 
 | Agent | Order |
@@ -875,6 +877,65 @@ Answered on 2026-12-14 and recorded in DECISIONS D15: finding 13 ships with the 
 
 The D15 findings were read in the reviews and, for the P0s, in the code; the lead re-read the code for the items it acted on (the claims gate's scope, the trust page copy, the registry record, the three existing flags). No Phase 0 item is built yet, so none is checked. The release-gate audits on the tree with every check and flag in it, before the owner's answers of 2026-12-14: 63 of 67 pass. Two failures are findings already recorded, 9 (`i18n:single-registry`) and 13 (`audit:public-claims`); the other two, the NetworkPolicy render and the guardrail flag render, need helm, which this session's container does not have. The whole web suite and the platform admin suite were not run again after the flags and the two Tailwind lines; the tests beside each change were. `pnpm ci:k8s-validate` was not run in this session for the same reason: no helm, kustomize or kubeconform. Nothing ran in Actions, on staging or on a device.
 
+## D17: Aivo Focus
+
+**The owner's direction (2026-12-14):** Aivo Focus has been one of the key failures when pushing code; fix it in design, in function and end to end on web, iOS and Android. The brief is `aivo-focus/BRIEF.md`, the review is `evidence/aivo-focus.md` with `evidence/aivo-focus/ci.md`, `function.md` and `design.md` (63 findings, 11 of them P0), and the decision is `DECISIONS.md` D17. The fourth lead session holds D17 with D15.
+
+- **Phase 0 and Phase A are open** (lead, fourth session, 2026-12-14), from the merge that carries this section. Phase 0 is F1 to F15 in BRIEF section 6. Phase A is the samples, proposals and specifications of the same section, with no product code. **Phase B is closed** until the owner has approved the samples and answered the choices in BRIEF section 8.
+- **What does not change:** Focus is out of scope for the current release (`docs/release/focus-scope-decision.json`, approved 2026-12-11). Every Focus flag and build switch stays as it is. The store profiles keep Focus out. No gate is weakened: no journey is removed, no floor lowered, no wait lengthened, no retry added and no failed job re-run to get green.
+
+### Where D17 goes in each agent's order
+
+A release blocker still comes first for everyone, then anything that blocks a pull request to `main`. No agent leaves a release blocker for D17 without the owner's word. F1, F2, F3 and F7 shorten every later release, so they come directly after those. The rest of Phase 0 follows D15 Phase 0, which is nearly finished. D17 Phase A follows D15 Phase A.
+
+| Agent | Order with D17 |
+| --- | --- |
+| Devin | 1. Whatever returns from the release (Deploy — Staging run 1298). 2. The findings that block the pull request: 17, 18 and 22. 3. **F1, the alias:** a pinned, reviewed lesson for the fixture learner's current cell, any objective, written only from reviewed lessons (`lesson.pinned_alpha` hard-codes a 4.NF prefix: make it follow the cell or replace it). Push it alone and put its SHA in your report, because the lead's selection and Antigravity's spec wait for it. 4. **F2:** a draft that ai-svc rejected ends a reserve fill as a retryable refusal within `RESERVE_FILL_MAX_REFUSALS`; the gate is unchanged. 5. Findings 19, 11, 12, then DV2-2 and DV2-11 as before. 6. **F5 (the contract default) and F6 (the help label).** 7. The rest of your D15 and D14 order. 8. **D17 Phase A:** alert delivery, release roles, the device request, the contract and analytics proposals, and the fixture plan. Proposals only: nothing that needs a migration, a contract change or a new dependency is built before Gate B |
+| Antigravity | 1. **F3:** the Focus-start wait in journeys 1 and 6 starts when the lesson shell is visible, with the spec's own bounded helper, and the warm-up includes the prepare route. No timeout is raised and no retry is added. Then 10 consecutive local runs with retries off, with the command and the counts in your report. 2. **F1, the spec:** when Devin's alias SHA is in the log, the staging Focus spec reads it instead of `lesson.servable`. 3. Findings 25 (1), 26 (1) and 24, as before. 4. **F8, F12, F14, then F15 on mobile,** and the two untrue comments of F11 (`e2e-plan.mjs:51-54`, `parent-focus-center.yaml:21-22`). 5. The rest of your D15 and D14 order. 6. **D17 Phase A:** the native safety specification first, then the interaction specification, the parity map and the test plan with its hardware part |
+| Codex | 1. Findings 27 and 28 (fixes received in `1ed179e5` and `720bf5dc`; the lead checks them next). 2. **F4** (the parent row), **F6** (the copy, with Devin's help label), **F5** (the policy card), **F9** (the supports inside the cards). 3. **F13, the copy,** with the lead's registry change, and **F15** on web. 4. The rest of your D15 and D14 order. 5. **D17 Phase A:** samples for every Focus surface in `design/samples/2026-12-focus/**`, learner and adult, web and mobile, four widths and Arabic, under the D15 sample rules (official logo embedded; the logo gate is extended to that folder by the lead before your first sample is reviewed) |
+| Lead | 1. Run 1298 and the release. 2. **F7** (the red summary), **F10** (the lease). 3. **F1, the selection,** when Devin's alias is in. 4. **F11** (the native compile job, `mobile.yml` paths, the `e2e.yml` comment). 5. **F13, the claims.** 6. The D15 gate page. 7. The Phase 0 review as each item lands, with F3, F8, F12 and F14 run by the lead. 8. The device lane plan and the D17 gate page when Phase A is in |
+
+This order is the lead's choice and the owner can change it. One consequence to know: Devin's F1 and F2 go ahead of findings 19, 11 and 12, which do not block the pull request.
+
+### Lanes
+
+Confirmed as BRIEF section 5 has them, with nothing changed. They are written out in `SHARED-BRIEF.md` under "D17 lanes".
+
+### Notes for Phase 0
+
+- **Every item needs a test that fails on the base and passes after the fix.** Say which test, and the counts before and after, in your report.
+- **F1 keeps `lesson.servable` selected and required.** Its floor stays at 2 until the owner answers choice 2. After F1 the staging job is still red when lesson supply fails, but it says so by name, and the Focus journeys run on the pinned lesson.
+- **F3 and F10 to F12 may not raise a timeout, add a retry or drop a journey.** A test's own timing may be fixed.
+- **F5:** stored policies keep their values. Only the default and what the card offers change.
+- **F6 and F13 are copy that must be true today.** They are not the final wording: that is decided with the samples.
+- **F13 and the claims registry:** the registry is the lead's. Codex writes the public wording; the lead adds the records and their history.
+- **Flags and build switches:** `AIVO_FEATURE_FOCUS_SESSIONS`, the three device-tier flags, `AIVO_FOCUS_IOS`, `AIVO_LESSON_LOCK_ANDROID` and `EXPO_PUBLIC_FOCUS_ENABLED` change only by the lead's commit, and in production only with the owner's approval. A build with a native switch on runs only in the lead's compile job and, later, on the device lane.
+- **A push service for parent alerts is a new runtime dependency.** Devin proposes it in Phase A and does not add it.
+
+### The release run (item 2 of the lead's prompt)
+
+Deploy — Staging run 1298 (`49214606556`) on `ef4731fa`, the merge of PR #601. At 05:43 UTC on 2026-12-14 it was still in progress. The result is recorded here when it finishes. If `lesson.servable` fails, the run is not re-run to get green: the failing alias and its refusal are recorded, and F1 and F2 become release work.
+
+### The lead's Phase 0 items
+
+| Item | State |
+| --- | --- |
+| F7, the red summary | Not started |
+| F10, the lease | Not started |
+| F1, the selection | Waits for Devin's alias |
+| F11, the native compile job | Not started. The job uploads nothing, signs nothing and feeds no store lane; it becomes required only after 10 passing runs |
+| F13, the claims | Not started |
+
+### Open with the owner
+
+- **Choice 10, the native emergency exit,** needs sign-off from a clinical or safety lead before any claim is made. The recommendation: a learner can always end a native lock to reach help with no adult approval, the parent is told at once, and the lock does not come back until the next lesson. The owner is asked who signs it.
+- **A device lane.** None exists. The five certification targets in `docs/release/focus-certification-evidence.json` (`aivoPadUserBuild`, `managedAndroidDeviceOwner`, `standardAndroidPinning`, `iosFamilyControlsDev`, `iosTestFlightDistribution`) and a tablet with a hardware keyboard need hardware that the lead does not have. `iosTestFlightDistribution` also waits for Apple's entitlement.
+- **The 15 choices** of BRIEF section 8 go on the gate page when Phase A is in.
+
+### Not checked
+
+Nothing of D17 has been run yet. The review's findings are taken from `evidence/aivo-focus/`; the lead has read `ci.md` and has not re-verified the function and design reviews line by line.
+
 ## Owner decisions
 
 The full text is in `DECISIONS.md`. Dates are when the owner answered.
@@ -1027,3 +1088,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-14 (fourth session): reviewed Antigravity's `c4921096` (fonts), `0c9d898e` (S9) and `2d8ad4ae` (mobile Phase 0): each accepted with conditions, findings 24, 25 and 26. None blocks the web pull request. The fonts commit changes `apps/mobile/app.json`, so the mobile fixes need a new native build and are not expected to reach installed apps over the air. Mobile typecheck clean, design audit passes, jest 39 of 39 and 5 of 5; nothing ran on a device.
 - 2026-12-14 (fourth session): reviewed Codex's S3 screens (`c943a833`): accepted with conditions. Finding 23 has its exact fix (three reads written as calls). **Finding 27** (Codex, blocks): the therapist goals page now disappears when a name cannot be read, and `PreparationInvites.tsx`, an ED-19 screen, is untouched. Every Phase 0 commit received so far is now reviewed. Blocking the pull request: 17, 18, 22 (Devin) and 23, 27 (Codex). Open, not blocking: 19, 21, 24, 25, 26. Next for the lead: the Phase A review when Devin's Phase A is in, and the gate page.
 - 2026-12-14 (fourth session): checked Codex's `ae77ccd7` and `50dc7445` on `50dc7445`. **Finding 23 closed** (mobile parity strict 0 findings). Finding 21: scope and back link closed, `needsPairing` open. **Finding 28** (Codex, blocks): three older teacher tests fail since `c943a833` because their `next-intl` mock has no `useFormatter`; the lead's own S3 review missed it by running only the new files. Typecheck clean. Still failing on the head: design ratchet (17) and journey inventory (22), both Devin. Blocking the pull request: 17, 18, 22 (Devin) and 27, 28 (Codex).
+- 2026-12-14 (fourth session): the owner handed the lead the D17 prompt (Aivo Focus). Merged the authoring branch's D16 and D17 packs (`6fc78cca`, docs only). **D17 Phase 0 and Phase A are open;** the order, lanes and notes are in "D17: Aivo Focus", and the lanes are in `SHARED-BRIEF.md` ("D17 lanes"). D16 is on the branch and not open: no lead session has its prompt. Run 1298 was still in progress at 05:43 UTC. Not started: the lead's F7, F10, F11 and F13.
