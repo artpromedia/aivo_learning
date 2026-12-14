@@ -303,6 +303,27 @@ jobs:
           node --test packages/design-tokens/scripts/check-raw-colours.test.mjs
           node packages/design-tokens/scripts/check-raw-colours.mjs
 
+      # D15 (one product): two counts per folder that may only fall, so no new
+      # drift lands while the adult and public screens are rebuilt. Focus
+      # utilities that put a brand colour on the focus ring (the approved ring
+      # is --focus-ring-color; the utility is ring-focus), and raw colour
+      # literals in every interface folder the adopted-file check above does
+      # not hold. A count above its record fails; a count below it fails until
+      # the ledger (scripts/ci/design-ratchets.json) is lowered; a converted
+      # folder is strict, at zero. Pure Node.
+      - name: Design ratchets for focus colour and raw colours (D15)
+        run: |
+          node --test scripts/ci/__tests__/check-design-ratchets.test.mjs
+          node scripts/ci/check-design-ratchets.mjs
+
+      # D15 (one product): the tests of two checks that the release gate runs
+      # through i18n:audit and i18n:surface-copy. The public site's own message
+      # files (components/gate3) must keep the same keys in all ten locales,
+      # and literal text in the adult folders is counted per folder and may
+      # only fall (scripts/adult-surface-copy-ratchet.json). Pure Node.
+      - name: Embedded catalogues and adult copy ratchet tests (D15)
+        run: node --test scripts/i18n/__tests__/embedded-catalogs.test.mjs scripts/i18n/__tests__/adult-copy-ratchet.test.mjs
+
       - name: Subject-screen coverage gate
         run: pnpm subject:coverage
 
