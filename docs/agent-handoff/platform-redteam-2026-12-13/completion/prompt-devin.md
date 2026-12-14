@@ -4,7 +4,7 @@ Hand this whole file to Devin.
 
 ---
 
-Devin, the two findings that still block the pull request to `main` are yours, and both have a push from you that the lead has received and not yet checked: `8a727c70` for finding 6 (choice shuffling off in the D11 exploration suite) and `caed7657` with `d6f03030` for finding 7 (the second written version of the sponsor privacy rule). Your shared dashboard types (`ac14fcca`, step 1 of D14 Phase B) are received too; `@aivo/admin-contracts` passes 216 of 216 on the lead's machine, and the review of the types is in progress.
+Devin, your four pushes are checked (`72596e97`). Finding 6 is closed: `8a727c70` passes three runs of three the way the certification job runs it, and D11-R7 is accepted. Your shared dashboard types (`ac14fcca`, step 1 of D14 Phase B) are accepted. The second written version of the sponsor privacy rule (`caed7657`, `d6f03030`) is accepted for building, with four conditions. One finding still blocks the pull request to `main`, and it is yours: 7, which closes when the built rule passes the reader test on the lead's run.
 
 This prompt is what is left for you to finish the wave. Pull `integration/platform-redteam-2026-12-13` first and read your row and the "D14" section in `lead-status.md`: they hold where this file and they differ.
 
@@ -14,13 +14,13 @@ Integration branch only, fast-forward against the tip you fetched. No pull reque
 
 ## The work, in order
 
-1. **Finding 6.** If the lead sends `8a727c70` back, fix it first. The bar: the suite passes the way the certification job runs it, with no variable set by hand, on three runs in a row:
+1. **Finding 7, the sponsor privacy rule: build section 1.4a now.** One function that every sponsor read goes through, with the reader test as `evidence/wave2-followup-2026-12-13.md` defines it and the other tests listed in finding 7. Read the lead's four conditions first (`lead-status.md`, "D14", "Phase B is open"): the reader test is the gate, and if your port finds a leak the build stops and the rule goes back to the proposal file; the reader sees the dashboard response as well as the report; a cohort whose count is withheld has no usage, and a test says so; and the acceptance covers one window and one read, so each new sponsor field of Option 1 (the earlier 30 days, the trend's buckets, the earlier overall figure) gets its rule written and the reader test extended before it is built. One definition of "active" on both sponsor reads, more than 0 seconds, is accepted, with a test on a real database. Only after the lead accepts the built rule do the 1.4 fields go in, through that function. "Reading twice" is with the owner, with the lead's recommendation; build nothing for it.
+2. **Finding 6 is closed.** If the D11 exploration suite or any certified suite changes again, the bar is the same: it passes the way the certification job runs it, with no variable set by hand, on three runs in a row:
 
 ```bash
 node scripts/ci/db-certification.mjs run --service learning-svc
 ```
 
-2. **Finding 7, the sponsor privacy rule.** Do not build section 1.4a until `lead-status.md`, "D14", records your second version as accepted. Then build it as one function that every sponsor read goes through, with the reader test as `evidence/wave2-followup-2026-12-13.md` defines it and the other tests listed in finding 7. Only after the lead accepts the built rule do the 1.4 fields go in, through that function. "Reading twice" stays a written option for the owner; build nothing for it.
 3. **D14 Phase B, step 2, the items that do not wait:** Option 1 items 1.1 to 1.3 and 1.6, route by route. One commit per route, a hermetic test that fails on the base, every new field optional, and the plan and timing of each new query in your report. If a query needs an index, it comes back as its own Gate B item with the measurement.
 4. **Step 3: the view-model builders.** Comparison, series and direction on every figure that has them and an explicit "none" with its reason on the rest; the sponsor home's own scope and builder, taking its scope from the verified tenant and the role in the token; no learner's name in the rebuilt school and special education view models, while the flag-off view model stays exactly as it is today; fixtures for every state. Nothing for the platform home may depend on what exists only when the control plane flag is on. Codex and Antigravity wait on steps 2 and 3.
 5. **Step 6, with Codex:** the read for the plan reviews queue page and the test that each tile's count equals the rows under the same filter.
@@ -37,7 +37,7 @@ node scripts/ci/db-certification.mjs run --service learning-svc
 node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs
 ```
 
-- A suite that passes under the service's own runner can fail under certification, which sets no `LESSON_CHOICE_SHUFFLE`. Run a new or changed certified suite the way step 1 shows.
+- A suite that passes under the service's own runner can fail under certification, which sets no `LESSON_CHOICE_SHUFFLE`. Run a new or changed certified suite the way step 2 shows.
 
 ## Report
 

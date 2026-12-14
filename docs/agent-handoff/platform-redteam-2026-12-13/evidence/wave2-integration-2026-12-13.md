@@ -236,8 +236,10 @@ Codex's `d83a9549`, `0f3dd405`, `58c923c0`, `e76efe24`, `ee3fcd39`, `d9dc2e3f`, 
 | NetworkPolicy render, admin-svc chart render, rendered web environment, learner-surface flag flows | Pass, each |
 | Web and platform admin typechecks; `pnpm turbo lint` | Clean; clean; 4 of 4 |
 | `@aivo/admin-contracts` (Devin's `ac14fcca`) | 216 of 216. The review of the types is the third session's |
-| The whole web suite | Running on this head as this is written; the result goes in the lead log |
+| The whole web suite, `pnpm --filter @aivo/web test` (20 minutes) | 1,309 files and 13,826 tests pass, none fail. 13 files and 48 tests did not run: 47 tests in the 13 database files (no database here; they run in the database certification job) and 1 that needs a live broker (`NATS_URL`). None of those files is changed on this branch, and no web test on this branch gains a skip |
+| Mobile, on `4c4d2dc3`: `npm run test:components`; `npm test` | 410 of 410 suites, 4,516 tests (jest warns that one worker was slow to exit; no test fails); 1,606 of 1,606 |
+| Platform admin suite, on `4c4d2dc3`: `pnpm --filter @aivo/platform-admin test` | 191 of 191 files, 1,723 tests |
 
-Not run again: the whole mobile component suite, the platform admin suite, the database suites (the third session's, for finding 6), anything in Actions, on staging or on a device.
+The last three rows were run after the rest, once the earlier runs had finished. `4c4d2dc3` differs from the head above only in Antigravity's mobile fix and in documents. Not run by this session: the database suites (the third session's, for finding 6), anything in Actions, on staging or on a device.
 
-**Finding 5, closed after the table above (`22fb0f2f`, Antigravity, on `473a95ab`).** `node packages/brand/scripts/cloud-coach-native.mjs | cmp - apps/mobile/src/components/CloudCoachArt.tsx`: identical. No hex literal in the file. `npm run audit:design`: exit 0. `npx tsc --noEmit` in `apps/mobile`: clean. `CloudCoachArt.test.tsx`: 7 of 7, with a new test that fails on a hex literal in the committed file. The whole mobile component suite was not run again.
+**Finding 5, closed after the table above (`22fb0f2f`, Antigravity, on `473a95ab`).** `node packages/brand/scripts/cloud-coach-native.mjs | cmp - apps/mobile/src/components/CloudCoachArt.tsx`: identical. No hex literal in the file. `npm run audit:design`: exit 0. `npx tsc --noEmit` in `apps/mobile`: clean. `CloudCoachArt.test.tsx`: 7 of 7, with a new test that fails on a hex literal in the committed file. The whole mobile component suite was run afterwards and passes (the table above).
