@@ -632,7 +632,7 @@ export async function createPlanCheckoutSession(
       // Stripe rejects `discounts` + `allow_promotion_codes` together.
       ...(args.discount
         ? { discounts: [{ coupon: args.discount.stripeCouponId }] }
-        : { allow_promotion_codes: true }),
+        : { allow_promotion_codes: false }),
     },
     {
       // Keyed per learner: a parent starting checkout for a second learner
@@ -1101,7 +1101,7 @@ export async function createAddOnCheckoutSession(
       metadata: addOnCheckoutMetadata(args),
       payment_method_collection: "always",
       subscription_data: { metadata: addOnCheckoutMetadata(args) },
-      allow_promotion_codes: true,
+      allow_promotion_codes: false,
     },
     {
       // Keyed per learner, mirroring the plan-checkout convention: starting
