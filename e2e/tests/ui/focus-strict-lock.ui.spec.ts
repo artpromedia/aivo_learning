@@ -7,7 +7,9 @@ import { nextPrepareOutcome, pathnameOf, type PrepareObservation } from "../../u
  *
  * Drives the real `/learner/stage/nova` shell and `/api/learn/focus/**` +
  * `/api/parent/learners/:id/focus/**` routes against the local hermetic web
- * stack (authored lesson, zero model calls, zero route mocks).
+ * stack (authored lesson, zero model calls; journeys 1–8 use zero route mocks,
+ * while journey 9 stubs only GET /api/bff/assessment/api/assessments/accessibility-preferences/**
+ * because assessment-svc is not started in this web-only lane).
  *
  * Required local server environment:
  *   AIVO_FEATURE_FOCUS_SESSIONS=1
@@ -745,10 +747,11 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
     const parentCtx = await authedContext(browser, baseURL!, "parent", PARENT_ID);
     const learnerCtx = await authedContext(browser, baseURL!, "learner", LEARNER_ID);
     const owned = new Set<string>();
-    const scanToAndActivate = async (page: Page, testId: string) => {
+    const scanToAndActivate = async (page: Page, testId: string, scope: Pick<Page, "locator"> = page) => {
       for (let i = 0; i < 40; i += 1) {
-        const highlighted = await page
+        const highlighted = await scope
           .locator(`[data-testid="${testId}"]`)
+          .first()
           .getAttribute("data-aac-highlighted")
           .catch(() => null);
         if (highlighted === "true") {
@@ -812,13 +815,32 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
           res.request().method() === "POST" &&
           pathnameOf(res.url()) === `${BROWSER_FOCUS_START_PATH}/${strict.browserFocusSessionId}/release-request`,
       );
-      await scanToAndActivate(learnerPage, "focus-guard-ask-unlock");
+      await scanToAndActivate(learnerPage, "focus-guard-ask-unlock", card);
       expect((await unlockPromise).status()).toBe(200);
       await expect(card.locator('p[role="status"]')).toContainText("Your grown-up can see your request");
 
+      // Activate Get my adult via switch scanning alone and verify the notify POST fires.
+      const notifyReqPromise = learnerPage.waitForRequest(
+        (req) =>
+          req.method() === "POST" &&
+          pathnameOf(req.url()) === "/api/bff/family/api/family/notify",
+      );
+      await scanToAndActivate(learnerPage, "emergency-assist-button", card);
+      const notifyReq = await notifyReqPromise;
+      expect(notifyReq.postDataJSON()).toMatchObject({
+        learnerId: LEARNER_ID,
+        reason: "get_my_adult",
+      });
+
       // Activate Keep going via switch scanning alone to dismiss the guard.
-      await scanToAndActivate(learnerPage, "focus-guard-keep-going");
+      await scanToAndActivate(learnerPage, "focus-guard-keep-going", card);
       await expect(card).toHaveCount(0);
+
+      // Reopen the guard and activate Calm corner via switch scanning alone.
+      await learnerPage.getByTestId("lesson-exit").click();
+      await expect(card).toBeVisible();
+      await scanToAndActivate(learnerPage, "focus-calm-corner", card);
+      await expect(learnerPage).toHaveURL(/\/learner\/calm/, { timeout: 30_000 });
 
       // Switch to save-and-exit mode and activate Save & exit via switch scanning.
       await releaseAllOwned(parentCtx, owned);
@@ -829,10 +851,11 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
       const ordinary = await openFreshLesson(ordinaryPage);
       owned.add(ordinary.browserFocusSessionId);
       await ordinaryPage.getByTestId("lesson-exit").click();
-      await expect(ordinaryPage.getByTestId("focus-guard-card")).toBeVisible();
-      await scanToAndActivate(ordinaryPage, "focus-guard-ask-adult");
-      await expect(ordinaryPage.getByTestId("focus-guard-card").locator('p[role="status"]')).not.toBeEmpty();
-      await scanToAndActivate(ordinaryPage, "focus-guard-save-exit");
+      const ordinaryCard = ordinaryPage.getByTestId("focus-guard-card");
+      await expect(ordinaryCard).toBeVisible();
+      await scanToAndActivate(ordinaryPage, "focus-guard-ask-adult", ordinaryCard);
+      await expect(ordinaryCard.locator('p[role="status"]')).not.toBeEmpty();
+      await scanToAndActivate(ordinaryPage, "focus-guard-save-exit", ordinaryCard);
       await expect(ordinaryPage).toHaveURL(/\/learner\/stages/, { timeout: 30_000 });
       owned.delete(ordinary.browserFocusSessionId);
     } finally {

@@ -193,14 +193,15 @@ export function EmergencyAssist({
     calmLinkRef.current?.click();
   }, [onEmergencyAssist, recordHelp]);
 
+  const accessScopeId = React.useId();
   const calmTarget = useLearnerAccessTarget(
-    "focus-emergency-calm",
+    `focus-emergency-calm-${accessScopeId}`,
     t("emergency"),
     activateCalm,
     showCalmCorner,
   );
   const adultTarget = useLearnerAccessTarget(
-    "focus-emergency-adult",
+    `focus-emergency-adult-${accessScopeId}`,
     showCalmCorner ? tCalm("tools.getMyAdult.label") : retryWord ? t("assist.tryAgain") : t("emergency"),
     press,
     true,

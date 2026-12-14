@@ -4,9 +4,12 @@
 # guard modal (Find a grown-up nearby, then Keep going) using ONLY the
 # in-modal ScanControlBar (switch-scan-next / switch-scan-select).
 #
-# RELEASE SCOPE (post-v1): Focus is excluded from first-release store builds
-# (POST_V1_EXCLUDED_TAGS in e2e-plan.mjs). No workflow builds a Focus-enabled
-# binary yet; this flow is kept in the tree for the Focus build lane.
+# PREREQUISITE & RELEASE SCOPE (post-v1): Focus is excluded from first-release
+# store builds (POST_V1_EXCLUDED_TAGS in e2e-plan.mjs). No workflow builds a
+# Focus-enabled mobile binary yet, and switch-scan-bar-inline only renders when
+# the fixture learner's accessibility profile has switch scanning enabled (this
+# flow does not toggle scanning on). F12's Maestro half stays open until a
+# Focus-enabled mobile lane and switch-enabled fixture exist.
 appId: com.aivo.mobile
 name: learner-focus-switch-guard
 tags:

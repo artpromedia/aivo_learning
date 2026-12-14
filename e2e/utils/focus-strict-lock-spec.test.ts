@@ -61,6 +61,39 @@ describe("focus-strict-lock.ui.spec.ts invariants (F3, F8)", () => {
     assert.ok(j8Body.includes("Left the lesson"), "journey 8 must assert the parent row shows Left the lesson");
     assert.ok(j8Body.includes("focus_learner_left"), "journey 8 must assert one focus_learner_left notice is queued");
   });
+
+  it("F12 / Finding 56(e): pins journey 9 switch presses (including Get my adult and Calm corner) and truthful header", () => {
+    const j9Match = src.match(/test\("9\.[\s\S]*?^\s{2}\}\);/m);
+    assert.ok(j9Match, "9th journey for switch-only GuardInterceptCard operation must exist");
+    const j9Body = j9Match[0];
+    for (const target of [
+      "focus-guard-ask-unlock",
+      "emergency-assist-button",
+      "focus-guard-keep-going",
+      "focus-calm-corner",
+      "focus-guard-ask-adult",
+      "focus-guard-save-exit",
+    ]) {
+      assert.ok(
+        j9Body.includes(`scanToAndActivate(`) && j9Body.includes(`"${target}"`),
+        `journey 9 must scan-and-activate ${target}`,
+      );
+    }
+    assert.ok(
+      j9Body.includes("/api/bff/family/api/family/notify"),
+      "journey 9 must verify the Get my adult notify POST",
+    );
+    assert.ok(
+      /\\\/learner\\\/calm|\/learner\/calm/.test(j9Body),
+      "journey 9 must verify Calm corner navigation",
+    );
+    const header = src.slice(0, src.indexOf("const LEARNER_ID"));
+    assert.equal(
+      header.includes("zero route mocks)"),
+      false,
+      "header must not claim zero route mocks across all journeys while journey 9 stubs accessibility-preferences",
+    );
+  });
 });
 
 describe("focus-browser-strict-lock.spec.ts invariants (Finding 55)", () => {

@@ -29,7 +29,24 @@ vi.mock("next-intl", () => {
   };
 });
 
+const mockNotifyMyAdult = vi.fn(async () => ({
+  delivery: "sent" as const,
+  requestId: "req-switch-1",
+  deliveredTo: [],
+  pending: 0,
+  offline: false,
+}));
+
+vi.mock("@/lib/api/learner-notify", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api/learner-notify")>("@/lib/api/learner-notify");
+  return {
+    ...actual,
+    notifyMyAdult: (...args: unknown[]) => mockNotifyMyAdult(...(args as [])),
+  };
+});
+
 import { GuardInterceptCard } from "./GuardInterceptCard";
+import { EmergencyAssist } from "./EmergencyAssist";
 import { LearnerAccessInputProvider } from "@/components/learner/access/LearnerAccessInputProvider";
 import { browserGuardSnapshot } from "@/lib/focus/useBrowserFocusSession";
 import { guardDecision } from "@/lib/focus/guard";
@@ -40,6 +57,7 @@ const guardCopy = (enMessages as { learner: { focus: { guard: Record<string, str
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
 afterEach(() => {
+  mockNotifyMyAdult.mockClear();
   if (root) act(() => root!.unmount());
   container?.remove();
   root = null;
@@ -287,7 +305,8 @@ describe("GuardInterceptCard", () => {
     expect(onAskUnlock).toHaveBeenCalledTimes(1);
     await scanToAndActivate("focus-calm-corner");
     expect(onEmergencyAssist).toHaveBeenCalledTimes(1);
-    expect(document.querySelector('[data-testid="emergency-assist-button"]')).toBeTruthy();
+    await scanToAndActivate("emergency-assist-button");
+    expect(mockNotifyMyAdult).toHaveBeenCalledWith({ learnerId: "liam", reason: "get_my_adult" });
 
     const onAskAdult = vi.fn();
     const onSaveExit = vi.fn();
@@ -309,6 +328,68 @@ describe("GuardInterceptCard", () => {
     expect(onAskAdult).toHaveBeenCalledTimes(1);
     await scanToAndActivate("focus-guard-save-exit");
     expect(onSaveExit).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps EmergencyAssist switch targets registered when a second instance mounts and unmounts (Finding 56(c))", async () => {
+    const pressSwitch = (key: "ArrowRight" | " ") =>
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      });
+    const scanFirstInstanceAndActivate = async (testId: string) => {
+      for (let i = 0; i < 12; i += 1) {
+        const el = document.querySelector(`[data-testid="first-instance"] [data-testid="${testId}"]`);
+        if (el?.getAttribute("data-aac-highlighted") === "true") {
+          pressSwitch(" ");
+          await act(async () => {});
+          return;
+        }
+        pressSwitch("ArrowRight");
+      }
+      throw new Error(`first EmergencyAssist instance lost switch target ${testId}`);
+    };
+
+    const onCalmFirst = vi.fn();
+    const renderPair = (showSecond: boolean) =>
+      render(
+        <LearnerAccessInputProvider inputMethodOverride="switch_2" enabledOverride>
+          <div data-testid="first-instance">
+            <EmergencyAssist
+              learnerId="liam"
+              placement="inline"
+              showCalmCorner
+              onEmergencyAssist={onCalmFirst}
+            />
+          </div>
+          {showSecond ? (
+            <div data-testid="second-instance">
+              <EmergencyAssist learnerId="liam" placement="inline" showCalmCorner onEmergencyAssist={vi.fn()} />
+            </div>
+          ) : null}
+        </LearnerAccessInputProvider>,
+      );
+
+    // Mount two instances together, then unmount the second (e.g. closing GuardInterceptCard
+    // while a pinned EmergencyAssist remains mounted).
+    renderPair(true);
+    act(() =>
+      root!.render(
+        <LearnerAccessInputProvider inputMethodOverride="switch_2" enabledOverride>
+          <div data-testid="first-instance">
+            <EmergencyAssist
+              learnerId="liam"
+              placement="inline"
+              showCalmCorner
+              onEmergencyAssist={onCalmFirst}
+            />
+          </div>
+        </LearnerAccessInputProvider>,
+      ),
+    );
+
+    await scanFirstInstanceAndActivate("focus-calm-corner");
+    expect(onCalmFirst).toHaveBeenCalledTimes(1);
+    await scanFirstInstanceAndActivate("emergency-assist-button");
+    expect(mockNotifyMyAdult).toHaveBeenCalledWith({ learnerId: "liam", reason: "get_my_adult" });
   });
 
   it("shows recorded unlock success whenever releaseRequestedAt is returned even when notified and throttled are false (Finding 38)", async () => {
