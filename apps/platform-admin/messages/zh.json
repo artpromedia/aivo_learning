@@ -565,7 +565,7 @@
         "tutor-ops": "导师运维",
         "model-readiness": "模型就绪度",
         "compliance": "合规",
-        "audit": "全局审计",
+        "audit": "管理审计日志",
         "impersonation": "身份代理",
         "exports": "导出",
         "access": "访问与角色",
@@ -3455,14 +3455,14 @@
       "incidentsEmptyBody": "此页面没有返回内容审核事件。"
     },
     "audit": {
-      "title": "全局审计",
-      "subtitle": "跨组织的审计事件，数据仅涵盖返回的页面。",
-      "gapTitle": "验证、筛选与回执",
-      "gapBody": "BFF 未开放哈希链验证。此处无法按组织或结果筛选，也不提供事件回执。",
-      "events": "事件（返回页）",
+      "title": "管理审计日志",
+      "subtitle": "此处仅显示管理日志中的事件。常规、集成、企业、员工和学区日志均单独记录。",
+      "gapTitle": "此处包含哪些记录？",
+      "gapBody": "此页面仅查询 admin_audit_log，不包含 audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log。",
+      "events": "最近的事件（未筛选，最多 50 条）",
       "successes": "成功（返回页）",
       "failures": "失败（返回页）",
-      "actors": "执行者（返回页）",
+      "actors": "这些事件的操作人数",
       "columns": {
         "time": "时间",
         "actor": "执行者",
@@ -8150,29 +8150,41 @@
       "flagFallback": "标记"
     },
     "audit": {
-      "title": "全局审计",
-      "subtitle": "跨组织的审计事件，数据仅涵盖返回的页面。",
-      "gapTitle": "验证、筛选与回执",
-      "gapBody": "BFF 未开放哈希链验证。此处无法按组织或结果筛选，也不提供事件回执。",
-      "events": "事件（返回页）",
+      "title": "管理审计日志",
+      "subtitle": "此处仅显示管理日志中的事件。常规、集成、企业、员工和学区日志均单独记录。",
+      "gapTitle": "此处包含哪些记录？",
+      "gapBody": "此页面仅查询 admin_audit_log，不包含 audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log。",
+      "events": "最近的事件（未筛选，最多 50 条）",
       "successes": "成功（返回页）",
       "failures": "失败（返回页）",
-      "actors": "执行者（返回页）",
+      "actors": "这些事件的操作人数",
       "columns": {
         "time": "时间",
         "actor": "执行者",
         "action": "操作",
         "target": "目标",
-        "outcome": "结果"
+        "outcome": "结果",
+        "role": "角色"
       },
       "outcomes": {
         "success": "成功",
-        "failure": "失败"
+        "failure": "失败",
+        "partial": "部分完成"
       },
       "gridHeading": "审计事件",
       "rowName": "{actor}执行的{action}",
       "emptyTitle": "没有审计事件",
-      "emptyBody": "此页面没有符合条件的事件。"
+      "emptyBody": "此页面没有符合条件的事件。",
+      "filters": {
+        "label": "按目标、结果或本地日期筛选事件",
+        "resourceId": "资源 ID",
+        "tenantId": "组织 ID",
+        "tenantFormat": "请以 UUID 格式输入组织 ID。",
+        "from": "开始日期",
+        "to": "截止日期（含当天）",
+        "apply": "应用筛选",
+        "dateRange": "截止日期不得早于开始日期。"
+      }
     },
     "emails": {
       "title": "邮件投递",

@@ -565,7 +565,7 @@
         "tutor-ops": "Opérations des tuteurs",
         "model-readiness": "Préparation des modèles",
         "compliance": "Conformité",
-        "audit": "Audit global",
+        "audit": "Journal d’audit de l’administration",
         "impersonation": "Emprunt d'identité",
         "exports": "Exportations",
         "access": "Accès et rôles",
@@ -3455,14 +3455,14 @@
       "incidentsEmptyBody": "Aucun incident de modération n’a été renvoyé pour cette page."
     },
     "audit": {
-      "title": "Audit global",
-      "subtitle": "Événements d’audit inter-organisations. Les chiffres décrivent la page reçue.",
-      "gapTitle": "Vérification, filtres et reçus",
-      "gapBody": "Le BFF n’expose pas la vérification des chaînes de hachage. Les filtres organisation/résultat et les reçus d’événements ne sont pas disponibles ici.",
-      "events": "Événements (page reçue)",
+      "title": "Journal d’audit de l’administration",
+      "subtitle": "Seuls les événements du journal d’administration figurent ici. Les journaux généraux, des intégrations, de l’entreprise, du personnel et du district sont distincts.",
+      "gapTitle": "Quels enregistrements sont inclus ?",
+      "gapBody": "Cette page consulte admin_audit_log. Elle exclut audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Événements récents (50 au plus, sans filtre)",
       "successes": "Réussites (page reçue)",
       "failures": "Échecs (page reçue)",
-      "actors": "Acteurs (page reçue)",
+      "actors": "Personnes concernées",
       "columns": {
         "time": "Heure",
         "actor": "Acteur",
@@ -8150,29 +8150,41 @@
       "flagFallback": "signalement"
     },
     "audit": {
-      "title": "Audit global",
-      "subtitle": "Événements d’audit inter-organisations. Les chiffres décrivent la page reçue.",
-      "gapTitle": "Vérification, filtres et reçus",
-      "gapBody": "Le BFF n’expose pas la vérification des chaînes de hachage. Les filtres organisation/résultat et les reçus d’événements ne sont pas disponibles ici.",
-      "events": "Événements (page reçue)",
+      "title": "Journal d’audit de l’administration",
+      "subtitle": "Seuls les événements du journal d’administration figurent ici. Les journaux généraux, des intégrations, de l’entreprise, du personnel et du district sont distincts.",
+      "gapTitle": "Quels enregistrements sont inclus ?",
+      "gapBody": "Cette page consulte admin_audit_log. Elle exclut audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Événements récents (50 au plus, sans filtre)",
       "successes": "Réussites (page reçue)",
       "failures": "Échecs (page reçue)",
-      "actors": "Acteurs (page reçue)",
+      "actors": "Personnes concernées",
       "columns": {
         "time": "Heure",
         "actor": "Acteur",
         "action": "Action",
         "target": "Cible",
-        "outcome": "Résultat"
+        "outcome": "Résultat",
+        "role": "Rôle"
       },
       "outcomes": {
         "success": "Réussi",
-        "failure": "Échec"
+        "failure": "Échec",
+        "partial": "Partiel"
       },
       "gridHeading": "Événements d’audit",
       "rowName": "{action} par {actor}",
       "emptyTitle": "Aucun événement d’audit",
-      "emptyBody": "Aucun événement d’audit n’a été renvoyé pour cette page."
+      "emptyBody": "Aucun événement d’audit n’a été renvoyé pour cette page.",
+      "filters": {
+        "label": "Filtrer les événements par cible, résultat ou date locale",
+        "resourceId": "ID de la ressource",
+        "tenantId": "ID de l’organisation",
+        "tenantFormat": "Saisissez l’identifiant de l’organisation au format UUID.",
+        "from": "Date de début",
+        "to": "Date de fin incluse",
+        "apply": "Appliquer les filtres",
+        "dateRange": "Choisissez une date de fin égale ou postérieure à la date de début."
+      }
     },
     "emails": {
       "title": "Distribution des courriels",

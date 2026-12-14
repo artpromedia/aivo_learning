@@ -565,7 +565,7 @@
         "tutor-ops": "튜터 운영",
         "model-readiness": "모델 준비 상태",
         "compliance": "컴플라이언스",
-        "audit": "전체 감사",
+        "audit": "관리자 감사 로그",
         "impersonation": "대리 접속",
         "exports": "내보내기",
         "access": "액세스 및 역할",
@@ -3455,14 +3455,14 @@
       "incidentsEmptyBody": "이 페이지에 반환된 조정 사고가 없습니다."
     },
     "audit": {
-      "title": "전체 감사",
-      "subtitle": "조직 간 감사 이벤트입니다. 수치는 수신 페이지 범위입니다.",
-      "gapTitle": "검증, 필터 및 작업 기록",
-      "gapBody": "BFF에서 해시 체인 검증을 제공하지 않습니다. 조직/결과 필터와 이벤트 작업 기록은 여기서 사용할 수 없습니다.",
-      "events": "이벤트 (수신 페이지)",
+      "title": "관리자 감사 로그",
+      "subtitle": "관리 로그에 기록된 이벤트만 표시됩니다. 일반, 통합, 기업, 직원 및 교육구 로그는 별도로 관리됩니다.",
+      "gapTitle": "어떤 기록이 포함되나요?",
+      "gapBody": "이 페이지는 admin_audit_log만 조회합니다. audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log 항목은 포함되지 않습니다.",
+      "events": "최근 이벤트(필터 없이 최대 50개)",
       "successes": "성공 (수신 페이지)",
       "failures": "실패 (수신 페이지)",
-      "actors": "행위자 (수신 페이지)",
+      "actors": "이벤트를 실행한 사람 수",
       "columns": {
         "time": "시간",
         "actor": "행위자",
@@ -8150,29 +8150,41 @@
       "flagFallback": "신고"
     },
     "audit": {
-      "title": "전체 감사",
-      "subtitle": "조직 간 감사 이벤트입니다. 수치는 수신 페이지 범위입니다.",
-      "gapTitle": "검증, 필터 및 작업 기록",
-      "gapBody": "BFF에서 해시 체인 검증을 제공하지 않습니다. 조직/결과 필터와 이벤트 작업 기록은 여기서 사용할 수 없습니다.",
-      "events": "이벤트 (수신 페이지)",
+      "title": "관리자 감사 로그",
+      "subtitle": "관리 로그에 기록된 이벤트만 표시됩니다. 일반, 통합, 기업, 직원 및 교육구 로그는 별도로 관리됩니다.",
+      "gapTitle": "어떤 기록이 포함되나요?",
+      "gapBody": "이 페이지는 admin_audit_log만 조회합니다. audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log 항목은 포함되지 않습니다.",
+      "events": "최근 이벤트(필터 없이 최대 50개)",
       "successes": "성공 (수신 페이지)",
       "failures": "실패 (수신 페이지)",
-      "actors": "행위자 (수신 페이지)",
+      "actors": "이벤트를 실행한 사람 수",
       "columns": {
         "time": "시간",
         "actor": "행위자",
         "action": "작업",
         "target": "대상",
-        "outcome": "결과"
+        "outcome": "결과",
+        "role": "역할"
       },
       "outcomes": {
         "success": "성공",
-        "failure": "실패"
+        "failure": "실패",
+        "partial": "부분 완료"
       },
       "gridHeading": "감사 이벤트",
       "rowName": "{actor}의 {action}",
       "emptyTitle": "감사 이벤트 없음",
-      "emptyBody": "이 페이지에 해당 이벤트가 없습니다."
+      "emptyBody": "이 페이지에 해당 이벤트가 없습니다.",
+      "filters": {
+        "label": "대상, 결과 또는 현지 날짜로 이벤트 필터링",
+        "resourceId": "리소스 ID",
+        "tenantId": "조직 ID",
+        "tenantFormat": "조직 ID를 UUID 형식으로 입력하세요.",
+        "from": "시작일",
+        "to": "종료일(당일 포함)",
+        "apply": "필터 적용",
+        "dateRange": "종료일은 시작일과 같거나 이후여야 합니다."
+      }
     },
     "emails": {
       "title": "이메일 전달",

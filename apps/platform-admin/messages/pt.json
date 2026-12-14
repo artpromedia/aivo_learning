@@ -565,7 +565,7 @@
         "tutor-ops": "Operações de tutores",
         "model-readiness": "Prontidão de modelos",
         "compliance": "Conformidade",
-        "audit": "Auditoria global",
+        "audit": "Registro de auditoria da administração",
         "impersonation": "Personificação",
         "exports": "Exportações",
         "access": "Acesso e papéis",
@@ -3455,14 +3455,14 @@
       "incidentsEmptyBody": "Não foram devolvidos incidentes de moderação para esta página."
     },
     "audit": {
-      "title": "Auditoria global",
-      "subtitle": "Eventos de auditoria entre organizações. Os números descrevem a página recebida.",
-      "gapTitle": "Verificação, filtros e comprovantes",
-      "gapBody": "O BFF não expõe a verificação de cadeias hash. Filtros por organização/resultado e comprovantes de eventos não estão disponíveis aqui.",
-      "events": "Eventos (página recebida)",
+      "title": "Registro de auditoria da administração",
+      "subtitle": "Aparecem aqui apenas os eventos do registro administrativo. Os registros gerais, de integrações, da empresa, da equipe e do distrito são separados.",
+      "gapTitle": "Quais registros estão incluídos?",
+      "gapBody": "Esta página consulta admin_audit_log. Não inclui audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Eventos recentes (até 50, sem filtro)",
       "successes": "Sucessos (página recebida)",
       "failures": "Falhas (página recebida)",
-      "actors": "Atores (página recebida)",
+      "actors": "Pessoas nesses eventos",
       "columns": {
         "time": "Hora",
         "actor": "Ator",
@@ -8150,29 +8150,41 @@
       "flagFallback": "sinalização"
     },
     "audit": {
-      "title": "Auditoria global",
-      "subtitle": "Eventos de auditoria entre organizações. Os números descrevem a página recebida.",
-      "gapTitle": "Verificação, filtros e comprovantes",
-      "gapBody": "O BFF não expõe a verificação de cadeias hash. Filtros por organização/resultado e comprovantes de eventos não estão disponíveis aqui.",
-      "events": "Eventos (página recebida)",
+      "title": "Registro de auditoria da administração",
+      "subtitle": "Aparecem aqui apenas os eventos do registro administrativo. Os registros gerais, de integrações, da empresa, da equipe e do distrito são separados.",
+      "gapTitle": "Quais registros estão incluídos?",
+      "gapBody": "Esta página consulta admin_audit_log. Não inclui audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Eventos recentes (até 50, sem filtro)",
       "successes": "Sucessos (página recebida)",
       "failures": "Falhas (página recebida)",
-      "actors": "Atores (página recebida)",
+      "actors": "Pessoas nesses eventos",
       "columns": {
         "time": "Horário",
         "actor": "Ator",
         "action": "Ação",
         "target": "Alvo",
-        "outcome": "Resultado"
+        "outcome": "Resultado",
+        "role": "Função"
       },
       "outcomes": {
         "success": "Sucesso",
-        "failure": "Falha"
+        "failure": "Falha",
+        "partial": "Parcial"
       },
       "gridHeading": "Eventos de auditoria",
       "rowName": "{action} por {actor}",
       "emptyTitle": "Sem eventos de auditoria",
-      "emptyBody": "Nenhum evento corresponde a esta página."
+      "emptyBody": "Nenhum evento corresponde a esta página.",
+      "filters": {
+        "label": "Filtrar eventos por destino, resultado ou data local",
+        "resourceId": "ID do recurso",
+        "tenantId": "ID da organização",
+        "tenantFormat": "Informe o ID da organização no formato UUID.",
+        "from": "Data inicial",
+        "to": "Data final (inclusive)",
+        "apply": "Aplicar filtros",
+        "dateRange": "Escolha uma data final igual ou posterior à data inicial."
+      }
     },
     "emails": {
       "title": "Entrega de e-mails",

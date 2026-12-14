@@ -565,7 +565,7 @@
         "tutor-ops": "チューター運用",
         "model-readiness": "モデルレディネス",
         "compliance": "コンプライアンス",
-        "audit": "グローバル監査",
+        "audit": "管理操作の監査ログ",
         "impersonation": "代理操作",
         "exports": "エクスポート",
         "access": "アクセスとロール",
@@ -3455,14 +3455,14 @@
       "incidentsEmptyBody": "このページにモデレーションインシデントはありません。"
     },
     "audit": {
-      "title": "全体監査",
-      "subtitle": "組織を横断する監査イベント。数値は取得したページの範囲です。",
-      "gapTitle": "検証・フィルター・操作記録",
-      "gapBody": "BFFはハッシュチェーン検証を公開していません。組織・結果フィルターとイベント操作記録はここでは利用できません。",
-      "events": "イベント（取得ページ）",
+      "title": "管理操作の監査ログ",
+      "subtitle": "ここには管理ログのイベントのみが表示されます。一般、連携、企業、スタッフ、学区の各ログは含まれません。",
+      "gapTitle": "表示される記録の範囲",
+      "gapBody": "参照元は admin_audit_log です。audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log は含まれません。",
+      "events": "最近のイベント（絞り込みなし、最大50件）",
       "successes": "成功（取得ページ）",
       "failures": "失敗（取得ページ）",
-      "actors": "実行者（取得ページ）",
+      "actors": "対象イベントの実行者数",
       "columns": {
         "time": "日時",
         "actor": "実行者",
@@ -8150,29 +8150,41 @@
       "flagFallback": "フラグ"
     },
     "audit": {
-      "title": "全体監査",
-      "subtitle": "組織を横断する監査イベント。数値は取得したページの範囲です。",
-      "gapTitle": "検証・フィルター・操作記録",
-      "gapBody": "BFFはハッシュチェーン検証を公開していません。組織・結果フィルターとイベント操作記録はここでは利用できません。",
-      "events": "イベント（取得ページ）",
+      "title": "管理操作の監査ログ",
+      "subtitle": "ここには管理ログのイベントのみが表示されます。一般、連携、企業、スタッフ、学区の各ログは含まれません。",
+      "gapTitle": "表示される記録の範囲",
+      "gapBody": "参照元は admin_audit_log です。audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log は含まれません。",
+      "events": "最近のイベント（絞り込みなし、最大50件）",
       "successes": "成功（取得ページ）",
       "failures": "失敗（取得ページ）",
-      "actors": "実行者（取得ページ）",
+      "actors": "対象イベントの実行者数",
       "columns": {
         "time": "日時",
         "actor": "実行者",
         "action": "操作",
         "target": "対象",
-        "outcome": "結果"
+        "outcome": "結果",
+        "role": "役割"
       },
       "outcomes": {
         "success": "成功",
-        "failure": "失敗"
+        "failure": "失敗",
+        "partial": "一部完了"
       },
       "gridHeading": "監査イベント",
       "rowName": "{actor}による{action}",
       "emptyTitle": "監査イベントがありません",
-      "emptyBody": "このページに該当するイベントはありません。"
+      "emptyBody": "このページに該当するイベントはありません。",
+      "filters": {
+        "label": "対象、結果、現地の日付でイベントを絞り込む",
+        "resourceId": "リソースID",
+        "tenantId": "組織ID",
+        "tenantFormat": "組織IDをUUID形式で入力してください。",
+        "from": "開始日",
+        "to": "終了日（当日を含む）",
+        "apply": "絞り込む",
+        "dateRange": "終了日には開始日と同じ日か、それより後の日付を選んでください。"
+      }
     },
     "emails": {
       "title": "メール配信",

@@ -79,6 +79,8 @@ export function AdminDataGrid<Row extends { id: string }>({
   defaultDensity = "dense",
   reloadKey,
   queryControls = true,
+  renderFilters,
+  formatUpdated,
   sourceId,
 }: {
   heading: string;
@@ -104,6 +106,9 @@ export function AdminDataGrid<Row extends { id: string }>({
   reloadKey?: unknown;
   /** False for full-list endpoints without server query/pagination support. */
   queryControls?: boolean;
+  /** A domain filter form replaces the raw filter chips, retaining the grid's URL and cursor handling. */
+  renderFilters?: (filters: readonly GridFilter[], apply: (next: readonly GridFilter[]) => void) => ReactNode;
+  formatUpdated?: (asOf: string) => string;
   /**
    * Provenance label of the read behind this list (SOURCE_IDS). A StatStrip
    * with the same id shows Unavailable when this list fails; omit for
@@ -231,7 +236,7 @@ export function AdminDataGrid<Row extends { id: string }>({
         </span>
         {page?.asOf ? (
           <span className="text-xs font-semibold text-slate-500">
-            {t("updated", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(page.asOf)) })}
+            {t("updated", { date: formatUpdated ? formatUpdated(page.asOf) : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(page.asOf)) })}
           </span>
         ) : null}
 
@@ -291,7 +296,9 @@ export function AdminDataGrid<Row extends { id: string }>({
       </div>
 
       {/* ── active filter chips ── */}
-      {queryControls && query.filters.length > 0 ? (
+      {queryControls && renderFilters
+        ? renderFilters(query.filters, (filters) => change({ filters }))
+        : queryControls && query.filters.length > 0 ? (
         <div className="flex flex-wrap items-center gap-1.5 px-5 pb-2.5">
           {query.filters.map((filter, i) => (
             <button

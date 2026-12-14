@@ -565,7 +565,7 @@
         "tutor-ops": "Tutor-Betrieb",
         "model-readiness": "Modellbereitschaft",
         "compliance": "Compliance",
-        "audit": "Globales Audit",
+        "audit": "Prüfprotokoll der Verwaltung",
         "impersonation": "Identitätsübernahme",
         "exports": "Exporte",
         "access": "Zugriff & Rollen",
@@ -3455,14 +3455,14 @@
       "incidentsEmptyBody": "Für diese Seite wurden keine Moderationsvorfälle zurückgegeben."
     },
     "audit": {
-      "title": "Globales Audit",
-      "subtitle": "Mandantenübergreifende Audit-Ereignisse. Kennzahlen beziehen sich auf die geladene Seite.",
-      "gapTitle": "Verifizierung, Filter und Belege",
-      "gapBody": "Die BFF stellt keine Hashkettenprüfung bereit. Mandanten-/Ergebnisfilter und Ereignisbelege sind hier nicht verfügbar.",
-      "events": "Ereignisse (geladene Seite)",
+      "title": "Prüfprotokoll der Verwaltung",
+      "subtitle": "Hier erscheinen nur Ereignisse aus dem Verwaltungsprotokoll. Allgemeine Ereignisse, Integrationen, Unternehmen, Mitarbeitende und Schulbezirke haben eigene Protokolle.",
+      "gapTitle": "Welche Einträge sind enthalten?",
+      "gapBody": "Diese Seite liest admin_audit_log. Ausgenommen sind audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Letzte Ereignisse (bis zu 50, ungefiltert)",
       "successes": "Erfolge (geladene Seite)",
       "failures": "Fehler (geladene Seite)",
-      "actors": "Akteure (geladene Seite)",
+      "actors": "Beteiligte Personen",
       "columns": {
         "time": "Zeit",
         "actor": "Akteur",
@@ -8150,29 +8150,41 @@
       "flagFallback": "Meldung"
     },
     "audit": {
-      "title": "Globales Audit",
-      "subtitle": "Mandantenübergreifende Audit-Ereignisse. Kennzahlen beziehen sich auf die geladene Seite.",
-      "gapTitle": "Verifizierung, Filter und Belege",
-      "gapBody": "Die BFF stellt keine Hashkettenprüfung bereit. Mandanten-/Ergebnisfilter und Ereignisbelege sind hier nicht verfügbar.",
-      "events": "Ereignisse (geladene Seite)",
+      "title": "Prüfprotokoll der Verwaltung",
+      "subtitle": "Hier erscheinen nur Ereignisse aus dem Verwaltungsprotokoll. Allgemeine Ereignisse, Integrationen, Unternehmen, Mitarbeitende und Schulbezirke haben eigene Protokolle.",
+      "gapTitle": "Welche Einträge sind enthalten?",
+      "gapBody": "Diese Seite liest admin_audit_log. Ausgenommen sind audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Letzte Ereignisse (bis zu 50, ungefiltert)",
       "successes": "Erfolge (geladene Seite)",
       "failures": "Fehler (geladene Seite)",
-      "actors": "Akteure (geladene Seite)",
+      "actors": "Beteiligte Personen",
       "columns": {
         "time": "Zeit",
         "actor": "Akteur",
         "action": "Aktion",
         "target": "Ziel",
-        "outcome": "Ergebnis"
+        "outcome": "Ergebnis",
+        "role": "Rolle"
       },
       "outcomes": {
         "success": "Erfolgreich",
-        "failure": "Fehlgeschlagen"
+        "failure": "Fehlgeschlagen",
+        "partial": "Teilweise"
       },
       "gridHeading": "Audit-Ereignisse",
       "rowName": "{action} von {actor}",
       "emptyTitle": "Keine Audit-Ereignisse",
-      "emptyBody": "Für diese Seite wurden keine Audit-Ereignisse zurückgegeben."
+      "emptyBody": "Für diese Seite wurden keine Audit-Ereignisse zurückgegeben.",
+      "filters": {
+        "label": "Ereignisse nach Ziel, Ergebnis oder lokalem Datum filtern",
+        "resourceId": "Ressourcen-ID",
+        "tenantId": "Organisations-ID",
+        "tenantFormat": "Geben Sie die Organisations-ID im UUID-Format ein.",
+        "from": "Von",
+        "to": "Bis einschließlich",
+        "apply": "Filter anwenden",
+        "dateRange": "Das Enddatum darf nicht vor dem Startdatum liegen."
+      }
     },
     "emails": {
       "title": "E-Mail-Zustellung",

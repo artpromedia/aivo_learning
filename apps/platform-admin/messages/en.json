@@ -565,7 +565,7 @@
         "tutor-ops": "Tutor operations",
         "model-readiness": "Model readiness",
         "compliance": "Compliance",
-        "audit": "Global audit",
+        "audit": "Admin audit log",
         "impersonation": "Impersonation",
         "exports": "Exports",
         "access": "Access & roles",
@@ -3455,14 +3455,14 @@
       "incidentsEmptyBody": "No moderation incidents were returned for this page."
     },
     "audit": {
-      "title": "Global audit",
-      "subtitle": "Cross-tenant audit events. Figures describe the returned page.",
-      "gapTitle": "Verification, filters & receipts",
-      "gapBody": "Hash-chain verification is not exposed by the BFF. Tenant/result filters and event receipts are not available here.",
-      "events": "Events (returned page)",
+      "title": "Admin audit log",
+      "subtitle": "Only events recorded in the admin log appear here. General, integration, enterprise, staff and district logs are separate.",
+      "gapTitle": "Which records are included?",
+      "gapBody": "This page reads admin_audit_log. It excludes audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Recent events (up to 50, unfiltered)",
       "successes": "Successes (returned page)",
       "failures": "Failures (returned page)",
-      "actors": "Actors (returned page)",
+      "actors": "People in those events",
       "columns": {
         "time": "Time",
         "actor": "Actor",
@@ -8150,29 +8150,41 @@
       "flagFallback": "flag"
     },
     "audit": {
-      "title": "Global audit",
-      "subtitle": "Cross-tenant audit events. Figures describe the returned page.",
-      "gapTitle": "Verification, filters & receipts",
-      "gapBody": "Hash-chain verification is not exposed by the BFF. Tenant/result filters and event receipts are not available here.",
-      "events": "Events (returned page)",
+      "title": "Admin audit log",
+      "subtitle": "Only events recorded in the admin log appear here. General, integration, enterprise, staff and district logs are separate.",
+      "gapTitle": "Which records are included?",
+      "gapBody": "This page reads admin_audit_log. It excludes audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Recent events (up to 50, unfiltered)",
       "successes": "Successes (returned page)",
       "failures": "Failures (returned page)",
-      "actors": "Actors (returned page)",
+      "actors": "People in those events",
       "columns": {
         "time": "Time",
         "actor": "Actor",
         "action": "Action",
         "target": "Target",
-        "outcome": "Outcome"
+        "outcome": "Outcome",
+        "role": "Role"
       },
       "outcomes": {
         "success": "Success",
-        "failure": "Failure"
+        "failure": "Failure",
+        "partial": "Partial"
       },
       "gridHeading": "Audit events",
       "rowName": "{action} by {actor}",
       "emptyTitle": "No audit events",
-      "emptyBody": "No audit events were returned for this page."
+      "emptyBody": "No audit events were returned for this page.",
+      "filters": {
+        "label": "Filter events by target, outcome or local date",
+        "resourceId": "Resource ID",
+        "tenantId": "Organization ID",
+        "tenantFormat": "Enter the organization’s ID in UUID format.",
+        "from": "From date",
+        "to": "Through date",
+        "apply": "Apply filters",
+        "dateRange": "Choose an end date on or after the start date."
+      }
     },
     "emails": {
       "title": "Email delivery",
