@@ -1,7 +1,7 @@
 /**
  * District overview route — bounded SQL aggregation at ministry scale.
  *
- * The read model itself lives in ../lib/district-overview-read.ts (nine
+ * The read model itself lives in ../lib/district-overview-read.ts (eight
  * bounded aggregate statements, WS-A) executed through the bounded runner
  * (timeouts / abort / semaphore / circuit breaker, WS-B) with last-known-
  * good snapshot fallback (WS-D), an off-path durable read audit (WS-G),
@@ -16,9 +16,9 @@
  *     extended: a failed read NEVER renders as a zero; a successful empty
  *     read is `empty`; a failed read with a verified snapshot inside the
  *     max-stale window serves as `stale` with its REAL age (`snapshotAt`);
- *     a failed read with no usable snapshot is `unavailable`. All nine
+ *     a failed read with no usable snapshot is `unavailable`. All eight
  *     aggregates share failureDomain "district-overview" so one database
- *     incident presents as ONE parent incident.
+ *     incident presents as ONE parent incident, not eleven warnings.
  */
 import type { FastifyInstance } from "fastify";
 import {
@@ -170,15 +170,6 @@ export function registerDistrictOverviewRoutes(
       const trendWindowDays = periodResolution.windowDays;
       const trendSince = new Date(now.getTime() - (trendWindowDays - 1) * DAY_MS);
       trendSince.setUTCHours(0, 0, 0, 0);
-      const activityWindowStart = new Date(
-        now.getTime() - 2 * trendWindowDays * DAY_MS,
-      ).toISOString();
-      const activityWindowEnd = new Date(
-        now.getTime() - trendWindowDays * DAY_MS,
-      ).toISOString();
-      const previousTrendWindowStart = new Date(
-        trendSince.getTime() - trendWindowDays * DAY_MS,
-      );
 
       const sections = await reader.read({
         tenantId: tid,
@@ -198,7 +189,6 @@ export function registerDistrictOverviewRoutes(
       const groups = [
         sections.orgSchools,
         sections.learners,
-        sections.learnerActivity,
         sections.pilots,
         sections.trend,
         sections.setup,
@@ -260,12 +250,6 @@ export function registerDistrictOverviewRoutes(
           stale: false,
         };
       }
-      const blockState = (envelope: SourceEnvelope): "ok" | "stale" | "unavailable" =>
-        envelope.state === "ok" || envelope.state === "empty"
-          ? "ok"
-          : envelope.state === "stale"
-            ? "stale"
-            : "unavailable";
 
       // ------------------------------------------------------------------
       // Sections
@@ -299,19 +283,6 @@ export function registerDistrictOverviewRoutes(
         sections.learners,
         (v) => ({ total: v.total, delta30d: v.delta30 }),
         { empty: (v) => v.total === 0 },
-      );
-
-      const learnerActivity = resolve(
-        "learnerActivity",
-        sections.learnerActivity,
-        (v) => v,
-        {
-          empty: (v) =>
-            v.activeInPeriod === 0 &&
-            v.previousActiveInPeriod === 0 &&
-            v.newInPeriod === 0 &&
-            v.previousNewInPeriod === 0,
-        },
       );
 
       const learnersBySchool = resolve(
@@ -360,11 +331,8 @@ export function registerDistrictOverviewRoutes(
         "participationTrend",
         sections.trend,
         (rows) => {
-          const currentStartKey = trendSince.toISOString().slice(0, 10);
-          const currentRows = rows.filter((r) => r.day >= currentStartKey);
-          const previousRows = rows.filter((r) => r.day < currentStartKey);
-          const byDay = new Map(currentRows.map((r) => [r.day, r]));
-          const hasTrend = currentRows.length > 0;
+          const byDay = new Map(rows.map((r) => [r.day, r]));
+          const hasTrend = rows.length > 0;
           const trendDays = Array.from({ length: trendWindowDays }, (_, index) => {
             const key = new Date(trendSince.getTime() + index * DAY_MS).toISOString().slice(0, 10);
             const point = byDay.get(key);
@@ -391,31 +359,14 @@ export function registerDistrictOverviewRoutes(
             hasTrend,
             observedTrendDays: byDay.size,
             windowDays: trendWindowDays,
-            previousWindow: {
-              windowStart: previousTrendWindowStart.toISOString(),
-              windowEnd: trendSince.toISOString(),
-              daysObserved: previousRows.length,
-              avgMastery: previousRows.length
-                ? previousRows.reduce((sum, row) => sum + row.mastery, 0) / previousRows.length
-                : null,
-              avgOnTrack: previousRows.length
-                ? previousRows.reduce((sum, row) => sum + row.onTrack, 0) / previousRows.length
-                : null,
-            },
           };
         },
         {
-          empty: (rows) => rows.every((row) => row.day < trendSince.toISOString().slice(0, 10)),
-          sourceAsOf: (rows) => {
-            const currentStartKey = trendSince.toISOString().slice(0, 10);
-            const currentRows = rows.filter((row) => row.day >= currentStartKey);
-            const latest = currentRows[currentRows.length - 1];
-            return latest ? `${latest.day}T00:00:00.000Z` : undefined;
-          },
+          empty: (rows) => rows.length === 0,
+          sourceAsOf: (rows) =>
+            rows.length > 0 ? `${rows[rows.length - 1]!.day}T00:00:00.000Z` : undefined,
         },
       );
-      const learnerActivityState = blockState(learnerActivity.envelope);
-      const previousWindowState = blockState(trendBundle.envelope);
 
       const setupResolved = resolve(
         "setupSignals",
@@ -602,7 +553,6 @@ export function registerDistrictOverviewRoutes(
           staleSources: Object.entries(sources)
             .filter(([, s]) => s.state === "stale")
             .map(([k]) => k),
-          learnerActivityState,
           statements: sections.statements,
         },
       });
@@ -616,7 +566,6 @@ export function registerDistrictOverviewRoutes(
           { key: "organizationSummary", r: organization },
           { key: "schools", r: schools },
           { key: "learners", r: learners },
-          { key: "learnerActivity", r: learnerActivity },
           { key: "learnersBySchool", r: learnersBySchool },
           { key: "seats", r: pilots },
           { key: "participationTrend", r: trendBundle },
@@ -648,24 +597,7 @@ export function registerDistrictOverviewRoutes(
         periodResolution,
         sources,
         schools: schools.data,
-        learners: learners.data
-          ? {
-              ...learners.data,
-              activeInPeriod: learnerActivity.data?.activeInPeriod ?? null,
-              previousActiveInPeriod: learnerActivity.data?.previousActiveInPeriod ?? null,
-              newInPeriod: learnerActivity.data?.newInPeriod ?? null,
-              previousNewInPeriod: learnerActivity.data?.previousNewInPeriod ?? null,
-              previousWindow: {
-                windowStart: activityWindowStart,
-                windowEnd: activityWindowEnd,
-              },
-              activityState: learnerActivityState,
-            }
-          : null,
-        participationTrend: {
-          previousWindow: trendBundle.data?.previousWindow ?? null,
-          previousWindowState,
-        },
+        learners: learners.data,
         pilots: pilots.data,
         compliance: compliance.data ?? {
           // Compliance completely unreadable with no snapshot: the section

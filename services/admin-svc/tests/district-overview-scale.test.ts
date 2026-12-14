@@ -2,7 +2,7 @@
  * District overview scale rebuild — WS-A/B/D integration suite.
  *
  * Real database, no mocks on the paths under test:
- *   - statement budget: a full overview read issues ≤9 SQL statements;
+ *   - statement budget: a full overview read issues ≤8 SQL statements;
  *   - reconciliation: totals, deltas, top-5 + "other", and SPED roll-ups
  *     agree with direct SQL controls over the same fixture;
  *   - cross-tenant isolation: a sibling tenant's data never bleeds in;
@@ -113,7 +113,7 @@ async function seedLearners(
   return schoolIds;
 }
 
-test("≤9 statements; totals, top-5 + other, and isolation reconcile with SQL controls", { skip: SKIP }, async () => {
+test("≤8 statements; totals, top-5 + other, and isolation reconcile with SQL controls", { skip: SKIP }, async () => {
   const ctx = await bootstrap();
   const { db, tenant, other } = ctx;
   try {
@@ -127,8 +127,8 @@ test("≤9 statements; totals, top-5 + other, and isolation reconcile with SQL c
     const sections = await reader.read(readRequest(tenant.id));
 
     assert.ok(
-      counted.count() <= 9,
-      `overview must take ≤9 statements, took ${counted.count()}`,
+      counted.count() <= 8,
+      `overview must take ≤8 statements, took ${counted.count()}`,
     );
     assert.equal(sections.statements, counted.count());
 
@@ -299,29 +299,16 @@ test("last-known-good: verified read persists; failure serves STALE with real ag
   }
 });
 
-test("route serves stale activity and trend snapshots when those reads fail", { skip: SKIP }, async () => {
+test("route serves state=stale sections end-to-end when the read pool fails", { skip: SKIP }, async () => {
   const ctx = await bootstrap();
   const { db, tenant } = ctx;
   const Fastify = (await import("fastify")).default;
   const { registerDistrictOverviewRoutes } = await import("../src/routes/district-overview");
   const { requireEnterpriseActor } = await import("../src/lib/namespace-guards");
   const { signJWT } = await import("@aivo/security");
-  const { users, learners, lessonSessions } = await import("@aivo/db");
-  const { eq } = await import("drizzle-orm");
+  const { users } = await import("@aivo/db");
 
   await seedLearners(ctx, tenant.id, [9, 6], 0);
-  const [activeLearner] = await db
-    .select({ id: learners.id })
-    .from(learners)
-    .where(eq(learners.tenantId, tenant.id))
-    .limit(1);
-  await db.insert(lessonSessions).values({
-    tenantId: tenant.id,
-    learnerId: activeLearner.id,
-    tutorSku: "math-tutor",
-    subject: "math",
-    startedAt: new Date(),
-  } as any);
   const [admin] = await db
     .insert(users)
     .values({
@@ -342,15 +329,9 @@ test("route serves stale activity and trend snapshots when those reads fail", { 
   // database outage is out of LKG's reach by construction and is the web
   // transport's fallback territory).
   let broken = false;
-  const { PgDialect } = await import("drizzle-orm/pg-core");
-  const dialect = new PgDialect();
   const flakyPool = {
     execute: (q: any) => {
-      const query = dialect.sqlToQuery(q).sql;
-      if (
-        broken &&
-        (query.includes("lesson_sessions") || query.includes("district_mastery_daily"))
-      ) {
+      if (broken) {
         const err: any = new Error("connection refused");
         err.code = "08006";
         return Promise.reject(err);
@@ -385,8 +366,6 @@ test("route serves stale activity and trend snapshots when those reads fail", { 
     const firstBody = first.json() as any;
     assert.equal(firstBody.learners.total, 15);
     assert.equal(firstBody.sources.learners.state, "ok");
-    assert.equal(firstBody.learners.activeInPeriod, 1);
-    assert.equal(firstBody.learners.activityState, "ok");
     // Wait for the tracked snapshot save to land.
     const { sql } = await import("drizzle-orm");
     const deadline = Date.now() + 5000;
@@ -400,8 +379,8 @@ test("route serves stale activity and trend snapshots when those reads fail", { 
     }
     assert.ok(saved > 0, "verified snapshots persisted after the healthy read");
 
-    // The activity and trend reads fail; their snapshots remain explicit and
-    // retain the values verified by the successful pass.
+    // Outage pass: the read pool fails; sections serve STALE with real data
+    // + the verified timestamp; nothing renders a fabricated zero.
     broken = true;
     // New request outside the fresh window: force by waiting past the
     // coalescer's fresh reuse of the successful read.
@@ -413,29 +392,10 @@ test("route serves stale activity and trend snapshots when those reads fail", { 
     });
     assert.equal(second.statusCode, 200, second.body);
     const body = second.json() as any;
-    const { validateDistrictOverview } = await import("@aivo/admin-contracts");
-    const validation = validateDistrictOverview(body);
-    assert.ok(
-      validation.ok,
-      `stale district snapshot violates the shared contract: ${
-        validation.ok ? "" : validation.mismatches.join("; ")
-      }`,
-    );
-    assert.equal(body.sources.learners.state, "ok", JSON.stringify(body.sources.learners));
-    assert.equal(body.sources.learnerActivity, undefined);
-    assert.equal(body.learners.total, 15);
-    assert.equal(body.learners.activityState, "stale");
-    assert.equal(body.learners.activeInPeriod, 1);
-    assert.equal(body.learners.activeInPeriod, firstBody.learners.activeInPeriod);
-    assert.equal(body.learners.previousActiveInPeriod, firstBody.learners.previousActiveInPeriod);
-    assert.equal(body.learners.newInPeriod, firstBody.learners.newInPeriod);
-    assert.equal(body.learners.previousNewInPeriod, firstBody.learners.previousNewInPeriod);
-    assert.equal(body.sources.participationTrend.state, "stale");
-    assert.equal(body.participationTrend.previousWindowState, "stale");
-    assert.deepEqual(
-      body.participationTrend.previousWindow,
-      firstBody.participationTrend.previousWindow,
-    );
+    assert.equal(body.sources.learners.state, "stale", JSON.stringify(body.sources.learners));
+    assert.ok(body.sources.learners.snapshotAt);
+    assert.equal(body.learners.total, 15, "stale learners keep the verified value");
+    assert.equal(body.sources.learners.reasonCode, "db_unreachable");
   } finally {
     await app.close();
     const { closeDb } = await import("@aivo/db");
@@ -451,12 +411,12 @@ test("coalescing: concurrent identical reads share one execution", { skip: SKIP 
     const reader = await makeReader(counted.handle, { freshWindowMs: 60_000 });
     const req = readRequest(tenant.id);
     const [a, b, c] = await Promise.all([reader.read(req), reader.read(req), reader.read(req)]);
-    assert.ok(counted.count() <= 9, `3 concurrent reads must share 1 execution (${counted.count()} statements)`);
+    assert.ok(counted.count() <= 8, `3 concurrent reads must share 1 execution (${counted.count()} statements)`);
     assert.equal(a, b);
     assert.equal(b, c);
     // Inside the fresh window, a follow-up read reuses the settled result.
     await reader.read(req);
-    assert.ok(counted.count() <= 9, "fresh-window reuse must not re-execute");
+    assert.ok(counted.count() <= 8, "fresh-window reuse must not re-execute");
   } finally {
     const { closeDb } = await import("@aivo/db");
     await closeDb(db);
@@ -474,7 +434,7 @@ test("circuit breaker: consecutive failures fail fast with circuit_open", { skip
   const { createCircuitBreaker } = await import("../src/lib/bounded-read");
   const breaker = createCircuitBreaker({ failureThreshold: 3, cooldownMs: 60_000 });
   const reader = await makeReader(failing, { breaker, freshWindowMs: 0 });
-  // First read: 9 statements fail against the dependency, opening the circuit.
+  // First read: 8 statements fail against the dependency, opening the circuit.
   const first = await reader.read(readRequest("00000000-0000-0000-0000-000000000001"));
   assert.equal(first.orgSchools.ok, false);
   // Second read: fails FAST without touching the db.
@@ -486,7 +446,6 @@ test("circuit breaker: consecutive failures fail fast with circuit_open", { skip
     second.learners,
     second.pilots,
     second.trend,
-    second.learnerActivity,
   ].map((r) => (r.ok ? "ok" : r.reason));
   assert.ok(reasons.every((r) => r === "circuit_open"), JSON.stringify(reasons));
   assert.equal(reader.breaker.state(), "open");

@@ -3,19 +3,18 @@
  *
  * The previous implementation SELECTed complete school and learner row
  * sets into Node (500 schools / 260k+ learners per large tenant) across
- * ~18 statements per request. This module replaces it with NINE bounded
+ * ~18 statements per request. This module replaces it with EIGHT bounded
  * aggregate statements — counting, grouping, ranking, and previews all
  * happen in PostgreSQL; no statement can return an unbounded row set:
  *
  *   R1 org+schools   — tenant row + school total/delta          (1 row)
  *   R2 learners      — totals/delta + top-5-by-school + "other" (1 row)
  *   R3 pilots        — active counts + bounded, ordered list    (1 row)
- *   R4 trend         — mastery snapshots in two windows         (≤732 rows)
+ *   R4 trend         — mastery snapshots inside the window      (≤366 rows)
  *   R5 setup/sis     — SIS health + invites + branding          (1 row)
  *   R6 activity      — 6 newest allowlisted customer rows       (≤6 rows)
  *   R7 sped          — roll-up totals + deterministic preview   (1 row)
  *   R8 compliance    — tenant controls + evidence aggregate     (≤16 rows)
- *   R9 learner activity — active + new learner counts            (1 row)
  *
  * Every statement carries `tenant_id = $tenant` in its own WHERE — tenant
  * pinning is a DATABASE predicate, never an application filter. Statement
@@ -68,7 +67,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const OVERVIEW_FAILURE_DOMAIN = "district-overview";
 /** Per-statement budget; the dedicated pool's statement_timeout matches. */
 const STATEMENT_TIMEOUT_MS = Number(process.env.DISTRICT_OVERVIEW_STATEMENT_TIMEOUT_MS || 4000);
-/** How many of the nine statements may run concurrently per process. */
+/** How many of the eight statements may run concurrently per process. */
 const READ_CONCURRENCY = Number(process.env.DISTRICT_OVERVIEW_READ_CONCURRENCY || 4);
 
 const coalesceEvents = createCounter("district_overview_coalesce_total", ["event"]);
@@ -93,13 +92,6 @@ export interface LearnersSection {
   topSlices: Array<{ schoolId: string; name: string | null; learners: number }>;
   otherSchools: number;
   otherLearners: number;
-}
-
-export interface LearnerActivitySection {
-  activeInPeriod: number;
-  previousActiveInPeriod: number;
-  newInPeriod: number;
-  previousNewInPeriod: number;
 }
 
 export interface PilotsSection {
@@ -156,7 +148,6 @@ export interface SpedSection {
 export interface DistrictOverviewSections {
   orgSchools: BoundedResult<OrgSchoolsSection>;
   learners: BoundedResult<LearnersSection>;
-  learnerActivity: BoundedResult<LearnerActivitySection>;
   pilots: BoundedResult<PilotsSection>;
   trend: BoundedResult<TrendRow[]>;
   setup: BoundedResult<SetupSection>;
@@ -224,15 +215,6 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
     const thirtyDaysAgo = new Date(req.now.getTime() - 30 * DAY_MS);
     const reviewWindowEnd = new Date(req.now.getTime() + SPED_REVIEW_WINDOW_DAYS * DAY_MS);
     const lookbackStart = new Date(req.now.getTime() - SPED_REVIEW_LOOKBACK_DAYS * DAY_MS);
-    const learnerActivityPreviousWindowStart = new Date(
-      req.now.getTime() - 2 * req.trendWindowDays * DAY_MS,
-    );
-    const learnerActivityCurrentWindowStart = new Date(
-      req.now.getTime() - req.trendWindowDays * DAY_MS,
-    );
-    const previousTrendStart = new Date(
-      Date.parse(`${req.trendSinceKey}T00:00:00.000Z`) - req.trendWindowDays * DAY_MS,
-    );
     const ctx = (source: string) => ({
       source,
       requestId: req.requestId,
@@ -252,19 +234,9 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
       return result;
     };
 
-    // The nine statements, dispatched together and bounded by the
+    // The eight statements, dispatched together and bounded by the
     // semaphore (per-request) and the dedicated pool (per-process).
-    const [
-      orgSchools,
-      learners,
-      pilots,
-      trend,
-      setup,
-      activity,
-      sped,
-      compliance,
-      learnerActivity,
-    ] =
+    const [orgSchools, learners, pilots, trend, setup, activity, sped, compliance] =
       await Promise.all([
         // R1 — organization + schools (two tiny aggregates, one row).
         run("orgSchools", async (): Promise<OrgSchoolsSection> => {
@@ -400,15 +372,15 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
           };
         }),
 
-        // R4 — participation/mastery trend: bounded by the current and
-        // immediately preceding resolved windows (≤732 rows), ordered by day.
+        // R4 — participation/mastery trend: bounded by the resolved window
+        // (≤366 rows), ordered by day for deterministic assembly.
         run("trend", async (): Promise<TrendRow[]> => {
           const res: any = await db.execute(sql`
             SELECT day, mastery, on_track, at_risk, needs_support
             FROM district_mastery_daily
-            WHERE tenant_id = ${tid} AND day >= ${previousTrendStart.toISOString().slice(0, 10)}
+            WHERE tenant_id = ${tid} AND day >= ${req.trendSinceKey}
             ORDER BY day ASC
-            LIMIT ${req.trendWindowDays * 2}
+            LIMIT 366
           `);
           return ((res.rows ?? res) as any[]).map((r) => ({
             day: String(r.day).slice(0, 10),
@@ -595,68 +567,11 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
         // R8 — district compliance (WS-F): tenant controls + evidence
         // aggregate; ≤16 rows by construction.
         run("compliance", () => readDistrictCompliance(db, tid, req.now)),
-
-        // R9 — rolling learner activity: current and previous active session
-        // counts plus new-learner counts, with the same district-release
-        // exclusion as the other district learner reads.
-        run("learnerActivity", async (): Promise<LearnerActivitySection> => {
-          const res: any = await db.execute(sql`
-            WITH session_counts AS (
-              SELECT
-                count(DISTINCT ls.learner_id) FILTER (
-                  WHERE ls.started_at >= ${learnerActivityCurrentWindowStart.toISOString()}::timestamptz
-                    AND ls.started_at < ${req.now.toISOString()}::timestamptz
-                ) AS active_in_period,
-                count(DISTINCT ls.learner_id) FILTER (
-                  WHERE ls.started_at >= ${learnerActivityPreviousWindowStart.toISOString()}::timestamptz
-                    AND ls.started_at < ${learnerActivityCurrentWindowStart.toISOString()}::timestamptz
-                ) AS previous_active_in_period
-              FROM lesson_sessions ls
-              JOIN learners l
-                ON l.id = ls.learner_id
-               AND l.tenant_id = ${tid}
-               AND l.district_released_at IS NULL
-              WHERE ls.tenant_id = ${tid}
-                AND ls.started_at >= ${learnerActivityPreviousWindowStart.toISOString()}::timestamptz
-                AND ls.started_at < ${req.now.toISOString()}::timestamptz
-            ),
-            learner_counts AS (
-              SELECT
-                count(*) FILTER (
-                  WHERE created_at >= ${learnerActivityCurrentWindowStart.toISOString()}::timestamp
-                    AND created_at < ${req.now.toISOString()}::timestamp
-                ) AS new_in_period,
-                count(*) FILTER (
-                  WHERE created_at >= ${learnerActivityPreviousWindowStart.toISOString()}::timestamp
-                    AND created_at < ${learnerActivityCurrentWindowStart.toISOString()}::timestamp
-                ) AS previous_new_in_period
-              FROM learners
-              WHERE tenant_id = ${tid}
-                AND district_released_at IS NULL
-                AND created_at >= ${learnerActivityPreviousWindowStart.toISOString()}::timestamp
-                AND created_at < ${req.now.toISOString()}::timestamp
-            )
-            SELECT
-              session_counts.active_in_period,
-              session_counts.previous_active_in_period,
-              learner_counts.new_in_period,
-              learner_counts.previous_new_in_period
-            FROM session_counts CROSS JOIN learner_counts
-          `);
-          const row = aggregateRow(res);
-          return {
-            activeInPeriod: requiredCount(row.active_in_period),
-            previousActiveInPeriod: requiredCount(row.previous_active_in_period),
-            newInPeriod: requiredCount(row.new_in_period),
-            previousNewInPeriod: requiredCount(row.previous_new_in_period),
-          };
-        }),
       ]);
 
     return {
       orgSchools,
       learners,
-      learnerActivity,
       pilots,
       trend,
       setup,
@@ -703,7 +618,6 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
           const allOk = [
             result.orgSchools,
             result.learners,
-            result.learnerActivity,
             result.pilots,
             result.trend,
             result.setup,
