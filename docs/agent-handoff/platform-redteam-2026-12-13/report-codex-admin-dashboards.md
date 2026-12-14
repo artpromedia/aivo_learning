@@ -317,3 +317,30 @@ The gallery audit should find one locale authority. A new local language list wo
 ### 6. Open work
 
 Step 6 awaits the server builders, including the plan review queue and the platform home in its current shell. The question of two sponsor reads remains with the owner. No migration, service, switch, build wiring, deployment, workflow or route was changed. The complete web, platform, mobile, device and screen-reader checks were unavailable here. No approval or deployment is inferred from these local results.
+
+## Integration follow-up, 2026-12-14
+
+### 1. Revisions
+
+The full checkout review of `2056a3fd` found two errors my initial partial check missed. The correction is `828a6bb199eca9db3fc4b990473c6a7237278e6c`.
+
+### 2. Finding 16 and console labels
+
+- `apps/web/src/app/admin/__tests__/dashboard-shell.test.tsx` now selects only the translation branches used by the frame and its navigation. Internal metadata and arrays cannot be passed as messages.
+- `apps/web/src/components/admin/v3/shell/ConsoleFrame.tsx` names the district, school and special education labels explicitly. The former dynamic request expanded to four missing support-role labels in the call-site audit. Existing server admission is unchanged.
+
+### 3. Evidence
+
+The strict check against the web app's translation types at version 3.26.5 reproduced both TS2322 errors in the test and returned zero in that file after the fix. Vitest passed 36 of 36 across the four frame and shell files after the correction and again in the combined web run. The call-site audit found four unresolved role messages and one separate IEP key before the two corrections. It found zero defects in the final 495 files it scanned. The admin wiring check passed after retrieving the admin sources. The production gap check passed on 1,252 sources, 3 API routes and 114 navigation entries in the partial tree.
+
+### 4. Requests for the lead
+
+Recheck full web typechecking, input behavior and complete release checks on the integrated tree. Finding 10 still needs the integration verdict.
+
+### 5. Prediction
+
+Both catalogue diagnostics should disappear. The role labels should resolve in the customer consoles. A missing key or any newly admitted role contradicts the expected result.
+
+### 6. Remaining limits
+
+The 67-gate run remains incomplete in this workspace. See [the D15 report](report-codex-one-product.md) for counts. Full application typechecking, release evidence and the Step 6 homes remain open.
