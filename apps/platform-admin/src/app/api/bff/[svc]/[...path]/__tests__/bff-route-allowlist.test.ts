@@ -109,3 +109,31 @@ describe("platform BFF proxy", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
+
+describe("D18 T6: the security registers are readable through the BFF, and only readable", () => {
+  const registers = ["controls", "risks", "vendors", "vulnerabilities"];
+
+  it("allows the list read of each register and the control detail read", () => {
+    for (const name of registers) {
+      expect(isAllowed("admin", "GET", ["api", "admin-svc", "security", name]), name).toBe(true);
+    }
+    expect(isAllowed("admin", "GET", ["api", "admin-svc", "security", "controls", "ctl_1"])).toBe(true);
+  });
+
+  it("keeps every register write off the list until its screen and tests exist", () => {
+    for (const name of registers) {
+      expect(isAllowed("admin", "POST", ["api", "admin-svc", "security", name]), `POST ${name}`).toBe(false);
+      expect(isAllowed("admin", "PATCH", ["api", "admin-svc", "security", name, "x_1"]), `PATCH ${name}`).toBe(false);
+    }
+  });
+
+  it("forwards a register read and answers 404 for a register write without calling admin-svc", async () => {
+    const read = await GET(...request("GET", "admin", ["api", "admin-svc", "security", "risks"]));
+    expect(read.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    fetchSpy.mockClear();
+    const write = await POST(...request("POST", "admin", ["api", "admin-svc", "security", "risks"], { title: "x" }));
+    expect(write.status).toBe(404);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
