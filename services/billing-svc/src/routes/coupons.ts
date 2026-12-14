@@ -35,10 +35,12 @@
  *   - The public validate endpoint is IP rate-limited (same durable bucket
  *     as redeem) against brute-force code probing.
  */
-import type { FastifyInstance } from "fastify";
-import { randomInt } from "node:crypto";
-import { sql } from "drizzle-orm";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { createHash, randomInt } from "node:crypto";
+import { and, eq, sql } from "drizzle-orm";
+import { idempotencyKeys } from "@aivo/db";
 import { requirePlatformPermission, Permission } from "../lib/platform-authz.js";
+import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { verifyJWT } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { emitBillingAudit } from "../lib/audit.js";
@@ -75,6 +77,113 @@ import {
   reserveDiscount,
   DiscountReservationError,
 } from "../lib/discount-reservations.js";
+
+const COUPON_STEP_UP_SCOPE = "config:update" as const;
+const COUPON_IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9._:-]{16,128}$/;
+const COUPON_IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
+
+function canonicalizeBody(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(canonicalizeBody);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(
+      Object.keys(v as Record<string, unknown>)
+        .sort()
+        .map((k) => [k, canonicalizeBody((v as Record<string, unknown>)[k])]),
+    );
+  }
+  return v;
+}
+
+function couponRequestDigest(route: string, body: unknown): string {
+  return createHash("sha256")
+    .update(JSON.stringify(canonicalizeBody({ route, body: body ?? {} })))
+    .digest("hex");
+}
+
+async function couponIdempotencyPreflight(
+  db: any,
+  req: FastifyRequest,
+  reply: FastifyReply,
+  actorSub: string,
+  route: string,
+  digest: string,
+): Promise<{ handled: true } | { handled: false; key: string; scope: string }> {
+  const raw = req.headers["idempotency-key"];
+  const key = typeof raw === "string" ? raw.trim() : "";
+  if (!key) {
+    reply.code(428).send({
+      error: "An Idempotency-Key header is required.",
+      code: "idempotency_key_required",
+    });
+    return { handled: true };
+  }
+  if (!COUPON_IDEMPOTENCY_KEY_RE.test(key)) {
+    reply.code(422).send({
+      error: "The Idempotency-Key must be 16–128 letters, digits or . _ : -",
+      code: "invalid_idempotency_key",
+      field: "Idempotency-Key",
+    });
+    return { handled: true };
+  }
+  const scope = `platform:${actorSub}`;
+  const [stored] = await db
+    .select({
+      body: idempotencyKeys.responseBody,
+      status: idempotencyKeys.responseStatus,
+      expiresAt: idempotencyKeys.expiresAt,
+    })
+    .from(idempotencyKeys)
+    .where(
+      and(
+        eq(idempotencyKeys.tenantId, scope),
+        eq(idempotencyKeys.route, route),
+        eq(idempotencyKeys.idempotencyKey, key),
+      ),
+    )
+    .limit(1);
+  if (stored && new Date(stored.expiresAt) > new Date()) {
+    if ((stored.body as any)?.__idem?.requestSha256 !== digest) {
+      reply.code(409).send({
+        error: "This Idempotency-Key was already used with a different request.",
+        code: "idempotency_conflict",
+      });
+      return { handled: true };
+    }
+    const { __idem: _omit, ...rest } = (stored.body ?? {}) as Record<string, unknown>;
+    reply.code(stored.status).send({ ...rest, replayed: true });
+    return { handled: true };
+  }
+  return { handled: false, key, scope };
+}
+
+async function saveCouponIdempotency(
+  db: any,
+  scope: string,
+  route: string,
+  key: string,
+  digest: string,
+  status: number,
+  body: Record<string, unknown>,
+): Promise<void> {
+  await db
+    .insert(idempotencyKeys)
+    .values({
+      tenantId: scope,
+      route,
+      idempotencyKey: key,
+      responseStatus: status,
+      responseBody: { ...body, __idem: { requestSha256: digest } },
+      expiresAt: new Date(Date.now() + COUPON_IDEMPOTENCY_TTL_MS),
+    })
+    .onConflictDoUpdate({
+      target: [idempotencyKeys.tenantId, idempotencyKeys.route, idempotencyKeys.idempotencyKey],
+      set: {
+        responseStatus: status,
+        responseBody: { ...body, __idem: { requestSha256: digest } },
+        expiresAt: new Date(Date.now() + COUPON_IDEMPOTENCY_TTL_MS),
+      },
+    });
+}
 
 const auditLog = createLogger("billing-svc.coupons");
 
@@ -292,6 +401,32 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
     const me = await requirePlatformPermission(req, reply, Permission.BillingManage);
     if (!me) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
+
+    const route = "POST /api/billing/admin/coupons";
+    const digest = couponRequestDigest(route, body);
+    const idem = await couponIdempotencyPreflight(db, req, reply, me.sub, route, digest);
+    if (idem.handled) return;
+
+    const stepUp = await verifyStepUpViaIdentity(
+      req,
+      {
+        sub: me.sub,
+        role: me.role,
+        tenantId: (me as any).tenantId ?? null,
+        sid: (me as any).sid ?? null,
+      },
+      COUPON_STEP_UP_SCOPE,
+    );
+    if (!stepUp.ok) {
+      reply.code(401).send({
+        error: "Step-up authentication required.",
+        code: "step_up_required",
+        scope: COUPON_STEP_UP_SCOPE,
+        reason: stepUp.reason,
+      });
+      return;
+    }
+
     const code = typeof body.code === "string" ? body.code.trim() : "";
 
     if (!code || !/^[A-Z0-9_-]{2,64}$/.test(code)) {
@@ -317,7 +452,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
     }
 
     couponsCreated.increment(1, { type: parsed.fields.couponType });
-    await emitBillingAudit(db, auditLog, {
+    const audit = await emitBillingAudit(db, auditLog, {
       eventType: "billing.coupon.created",
       userId: me.sub ?? null,
       resourceId: code,
@@ -335,10 +470,13 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
         campaign: parsed.fields.campaign,
         startsAt: parsed.fields.startsAt,
         expiresAt: parsed.fields.expiresAt,
+        stepUp: stepUp.mode,
       },
     });
 
-    reply.code(201).send({ ok: true, code });
+    const responseBody = { ok: true, code, auditDelivered: audit.delivered };
+    await saveCouponIdempotency(db, idem.scope, route, idem.key, digest, 201, responseBody);
+    reply.code(201).send(responseBody);
   });
 
   // ── Admin: bulk-generate unique campaign codes ──────────────────────────────
@@ -349,6 +487,31 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
       const me = await requirePlatformPermission(req, reply, Permission.BillingManage);
       if (!me) return;
       const body = (req.body ?? {}) as Record<string, unknown>;
+
+      const route = "POST /api/billing/admin/coupons/bulk";
+      const digest = couponRequestDigest(route, body);
+      const idem = await couponIdempotencyPreflight(db, req, reply, me.sub, route, digest);
+      if (idem.handled) return;
+
+      const stepUp = await verifyStepUpViaIdentity(
+        req,
+        {
+          sub: me.sub,
+          role: me.role,
+          tenantId: (me as any).tenantId ?? null,
+          sid: (me as any).sid ?? null,
+        },
+        COUPON_STEP_UP_SCOPE,
+      );
+      if (!stepUp.ok) {
+        reply.code(401).send({
+          error: "Step-up authentication required.",
+          code: "step_up_required",
+          scope: COUPON_STEP_UP_SCOPE,
+          reason: stepUp.reason,
+        });
+        return;
+      }
 
       const count = Number(body.count ?? 0);
       if (!Number.isInteger(count) || count < 1 || count > 500) {
@@ -413,7 +576,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
       couponsCreated.increment(count, { type: parsed.fields.couponType });
       // Audit the batch WITHOUT the plaintext codes — the codes are returned
       // once in this response; the admin list remains the retrieval surface.
-      await emitBillingAudit(db, auditLog, {
+      const audit = await emitBillingAudit(db, auditLog, {
         eventType: "billing.coupon.created",
         userId: me.sub ?? null,
         resourceId: `bulk:${prefix}`,
@@ -428,10 +591,19 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
           maxRedemptionsPerUser: parsed.fields.maxRedemptionsPerUser,
           startsAt: parsed.fields.startsAt,
           expiresAt: parsed.fields.expiresAt,
+          stepUp: stepUp.mode,
         },
       });
 
-      reply.code(201).send({ ok: true, count: codes.length, campaign: parsed.fields.campaign, codes });
+      const responseBody = {
+        ok: true,
+        count: codes.length,
+        campaign: parsed.fields.campaign,
+        codes,
+        auditDelivered: audit.delivered,
+      };
+      await saveCouponIdempotency(db, idem.scope, route, idem.key, digest, 201, responseBody);
+      reply.code(201).send(responseBody);
     },
   );
 
