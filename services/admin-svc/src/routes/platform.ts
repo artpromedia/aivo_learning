@@ -647,20 +647,39 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         district: number;
         school: number;
         family: number;
+        nonprofit: number;
+        foundation: number;
+        sponsor: number;
         unknown: number;
       } | null = null;
       let tenantsTotal: number | null = null;
       if (!failed.has("tenants")) {
-        tenantCounts = { district: 0, school: 0, family: 0, unknown: 0 };
+        tenantCounts = {
+          district: 0,
+          school: 0,
+          family: 0,
+          nonprofit: 0,
+          foundation: 0,
+          sponsor: 0,
+          unknown: 0,
+        };
         for (const row of tenantTypeRows) {
           const nextCount = Number(row.count ?? 0);
           if (row.type === "B2B_DISTRICT") tenantCounts.district += nextCount;
           else if (row.type === "B2B_SCHOOL") tenantCounts.school += nextCount;
           else if (row.type === "B2C_FAMILY") tenantCounts.family += nextCount;
+          else if (row.type === "B2B_NONPROFIT") tenantCounts.nonprofit += nextCount;
+          else if (row.type === "B2B_FOUNDATION") tenantCounts.foundation += nextCount;
           else tenantCounts.unknown += nextCount;
         }
+        tenantCounts.sponsor = tenantCounts.nonprofit + tenantCounts.foundation;
         tenantsTotal =
-          tenantCounts.district + tenantCounts.school + tenantCounts.family + tenantCounts.unknown;
+          tenantCounts.district +
+          tenantCounts.school +
+          tenantCounts.family +
+          tenantCounts.nonprofit +
+          tenantCounts.foundation +
+          tenantCounts.unknown;
       }
 
       // Per-source service-health rows so the dashboard's per-service widget

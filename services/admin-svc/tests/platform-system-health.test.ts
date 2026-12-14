@@ -104,7 +104,15 @@ test("one failing source degrades that signal instead of 500ing", async () => {
   assert.ok(body.issues.every((issue: any) => issue.error === 'relation "ai_usage_log" does not exist'));
   // Healthy sources still report real numbers…
   assert.equal(body.tenantsTotal, 5);
-  assert.deepEqual(body.tenantCounts, { district: 2, school: 0, family: 3, unknown: 0 });
+  assert.deepEqual(body.tenantCounts, {
+    district: 2,
+    school: 0,
+    family: 3,
+    nonprofit: 0,
+    foundation: 0,
+    sponsor: 0,
+    unknown: 0,
+  });
   assert.equal(body.usersTotal, 7);
   assert.equal(body.learnersTotal, 4);
   assert.equal(body.lessonRunsTotal, 9);
@@ -125,6 +133,50 @@ test("one failing source degrades that signal instead of 500ing", async () => {
   const tenantService = body.services.find((s: any) => s.name === "tenants");
   assert.equal(tenantService.tone, "ok");
   await app.close();
+});
+
+test("system-health counts sponsor tenant types without double-counting the total", async () => {
+  const { aiUsageLog, learners, lessonRuns, tenants, users } = await import("@aivo/db");
+  const db = stubDb((table) => {
+    if (table === tenants) {
+      return [
+        { type: "B2B_DISTRICT", count: 3 },
+        { type: "B2B_SCHOOL", count: 5 },
+        { type: "B2C_FAMILY", count: 7 },
+        { type: "B2B_NONPROFIT", count: 11 },
+        { type: "B2B_FOUNDATION", count: 13 },
+        { type: "UNRECOGNIZED", count: 17 },
+      ];
+    }
+    if (table === users) return [{ count: 2 }];
+    if (table === learners) return [{ count: 4 }];
+    if (table === lessonRuns) return [{ count: 6 }];
+    if (table === aiUsageLog)
+      return [{ requestCount: 8, modelsActive: 1, avgLatencyMs: 10, estimatedCostUsd: "0.2" }];
+    throw new Error("unexpected table in stub");
+  });
+  const { app, auth } = await bootstrap(db);
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/admin-svc/platform/system-health",
+      headers: { authorization: auth },
+    });
+    assert.equal(res.statusCode, 200);
+    const body = res.json();
+    assert.deepEqual(body.tenantCounts, {
+      district: 3,
+      school: 5,
+      family: 7,
+      nonprofit: 11,
+      foundation: 13,
+      sponsor: 24,
+      unknown: 17,
+    });
+    assert.equal(body.tenantsTotal, 56);
+  } finally {
+    await app.close();
+  }
 });
 
 test("system-health exposes the previous 24-hour AI window without changing current metrics", async () => {
