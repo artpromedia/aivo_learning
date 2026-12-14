@@ -23,17 +23,49 @@ import assert from "node:assert";
 
 const SKIP = !process.env.DATABASE_URL;
 
-async function bootstrapSchool() {
+function failSelectForTable(db: any, tableToFail: any) {
+  const wrapBuilder = (builder: any, fail: boolean): any =>
+    new Proxy(builder, {
+      get(target, property) {
+        const value = Reflect.get(target, property);
+        if (property === "from") {
+          return (table: any) => wrapBuilder(target.from(table), table === tableToFail);
+        }
+        if (property === "then") {
+          return fail
+            ? (_resolve: unknown, reject: (reason: unknown) => void) =>
+                reject(Object.assign(new Error("read unavailable"), { code: "08006" }))
+            : value.bind(target);
+        }
+        return typeof value === "function"
+          ? (...args: any[]) => wrapBuilder(value.apply(target, args), fail)
+          : value;
+      },
+    });
+
+  return new Proxy(db, {
+    get(target, property) {
+      const value = Reflect.get(target, property);
+      if (property === "select") {
+        return (...args: any[]) => wrapBuilder(value.apply(target, args), false);
+      }
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+}
+
+async function bootstrapSchool(options: { failSessions?: boolean } = {}) {
   const Fastify = (await import("fastify")).default;
-  const { createDb, tenants, users } = await import("@aivo/db");
+  const { createDb, lessonSessions, tenants, users } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
   const { registerSchoolOverviewRoutes } = await import("../src/routes/school-overview");
   const { requireEnterpriseActor } = await import("../src/lib/namespace-guards");
   const db = createDb(process.env.DATABASE_URL!);
+  const routeDb = options.failSessions ? failSelectForTable(db, lessonSessions) : db;
   const app = Fastify();
   await app.register(async (ent: any) => {
     ent.addHook("preHandler", requireEnterpriseActor);
-    registerSchoolOverviewRoutes(ent, db);
+    registerSchoolOverviewRoutes(ent, routeDb);
   });
   await app.ready();
   const [tenant] = await db
@@ -147,6 +179,131 @@ test(
       assert.equal(observedDays.length, 1);
       assert.strictEqual(observedDays[0].completionRate, 0);
       for (const day of gapDays) assert.strictEqual(day.completionRate, null);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "school overview: widened session read isolates current and previous windows",
+  { skip: SKIP },
+  async () => {
+    const { app, db, tenant, admin, auth } = await bootstrapSchool();
+    const { learners, lessonSessions } = await import("@aivo/db");
+    try {
+      const [currentLearner, secondCurrentLearner] = await db
+        .insert(learners)
+        .values([
+          {
+            tenantId: tenant.id,
+            userId: admin.id,
+            parentId: admin.id,
+            name: "Current Learner One",
+          },
+          {
+            tenantId: tenant.id,
+            userId: admin.id,
+            parentId: admin.id,
+            name: "Current Learner Two",
+          },
+        ] as any)
+        .returning();
+      const now = Date.now();
+      await db.insert(lessonSessions).values([
+        {
+          tenantId: tenant.id,
+          learnerId: currentLearner.id,
+          tutorSku: "math-tutor",
+          subject: "math",
+          status: "COMPLETED",
+          startedAt: new Date(now - 2 * 86_400_000),
+        },
+        {
+          tenantId: tenant.id,
+          learnerId: secondCurrentLearner.id,
+          tutorSku: "math-tutor",
+          subject: "math",
+          status: "STARTED",
+          startedAt: new Date(now - 3 * 86_400_000),
+        },
+        {
+          tenantId: tenant.id,
+          learnerId: currentLearner.id,
+          tutorSku: "math-tutor",
+          subject: "math",
+          status: "COMPLETED",
+          startedAt: new Date(now - 8 * 86_400_000),
+        },
+        {
+          tenantId: tenant.id,
+          learnerId: currentLearner.id,
+          tutorSku: "math-tutor",
+          subject: "math",
+          status: "STARTED",
+          startedAt: new Date(now - 9 * 86_400_000),
+        },
+        {
+          tenantId: tenant.id,
+          learnerId: currentLearner.id,
+          tutorSku: "math-tutor",
+          subject: "math",
+          status: "COMPLETED",
+          startedAt: new Date(now - 20 * 86_400_000),
+        },
+      ] as any);
+
+      const res = await app.inject({
+        method: "GET",
+        url: `/admin/schools/${tenant.id}/overview?period=7d`,
+        headers: auth,
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json() as any;
+      assert.equal(body.windowDays, 7);
+      assert.equal(body.sessionsInWindow, 2);
+      assert.equal(body.completionRate, 50);
+      assert.equal(body.hasLessonActivity, true);
+      assert.equal(body.termTrend.reduce((total: number, day: any) => total + day.sessions, 0), 2);
+      assert.equal(body.activeLearnersInPeriod, 2);
+      assert.equal(body.previousActiveLearnersInPeriod, 1);
+      assert.equal(body.previousSessionsInWindow, 2);
+      assert.equal(body.previousCompletionRate, 50);
+      assert.equal(body.previousWindowState, "ok");
+      assert.equal(
+        new Date(body.previousWindow.windowEnd).getTime() -
+          new Date(body.previousWindow.windowStart).getTime(),
+        7 * 86_400_000,
+      );
+      assert.equal(body.sources.lessonActivity.state, "ok");
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "school overview marks widened session metrics unavailable when the session read fails",
+  { skip: SKIP },
+  async () => {
+    const { app, db, tenant, auth } = await bootstrapSchool({ failSessions: true });
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: `/admin/schools/${tenant.id}/overview?period=7d`,
+        headers: auth,
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json() as any;
+      assert.equal(body.previousWindowState, "unavailable");
+      assert.equal(body.activeLearnersInPeriod, null);
+      assert.equal(body.previousActiveLearnersInPeriod, null);
+      assert.equal(body.previousCompletionRate, null);
+      assert.equal(body.previousSessionsInWindow, null);
+      assert.equal(body.completionRate, null);
+      assert.equal(body.sessionsInWindow, null);
+      assert.equal(body.sources.lessonActivity.state, "unavailable");
+      assert.notEqual(body.sources.learners.state, "unavailable");
     } finally {
       await teardown(app, db);
     }

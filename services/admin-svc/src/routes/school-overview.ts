@@ -230,6 +230,9 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       const activityWindowDays = periodResolution.windowDays;
       const termSince = new Date(now.getTime() - (activityWindowDays - 1) * DAY_MS);
       termSince.setUTCHours(0, 0, 0, 0);
+      const previousWindowStart = new Date(
+        termSince.getTime() - activityWindowDays * DAY_MS,
+      );
       const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY_MS);
       const todayKey = utcDayKey(now);
       // Upcoming IEP review window: surface anything in the next 120 days
@@ -313,7 +316,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             .where(
               and(
                 eq(lessonSessions.tenantId, ctx.tenantId),
-                gte(lessonSessions.startedAt, termSince),
+                gte(lessonSessions.startedAt, previousWindowStart),
                 campusLearnerFilter(ctx),
               ),
             );
@@ -695,6 +698,13 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       const sessionRows = sessionsRead.ok
         ? (sessionsRead.value as Array<{ learnerId: string; status: string | null; startedAt: Date | string }>)
         : null;
+      const currentSessionRows = sessionRows?.filter(
+        (session) => new Date(session.startedAt).getTime() >= termSince.getTime(),
+      );
+      const previousSessionRows = sessionRows?.filter((session) => {
+        const startedAt = new Date(session.startedAt).getTime();
+        return startedAt >= previousWindowStart.getTime() && startedAt < termSince.getTime();
+      });
       const gradebookRows = gradebookRead.ok
         ? (gradebookRead.value as Array<{ learnerId: string; masteryScore: number | null }>)
         : null;
@@ -711,13 +721,19 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       let completionRate: number | null = null;
       let hasLessonActivity: boolean | null = null;
       let sessionsInWindow: number | null = null;
+      let activeLearnersInPeriod: number | null = null;
+      let previousActiveLearnersInPeriod: number | null = null;
+      let previousCompletionRate: number | null = null;
+      let previousSessionsInWindow: number | null = null;
       let termTrend: Array<{ day: string; completionRate: number | null; sessions: number }> | null = null;
       const sessByLearner = new Map<string, { c: number; t: number }>();
       if (sessionRows) {
+        const currentRows = currentSessionRows ?? [];
+        const previousRows = previousSessionRows ?? [];
         let schoolCompleted = 0;
         let schoolTotal = 0;
         const sessByDay = new Map<string, { c: number; t: number }>();
-        for (const s of sessionRows) {
+        for (const s of currentRows) {
           const done = s.status === "COMPLETED";
           schoolTotal += 1;
           if (done) schoolCompleted += 1;
@@ -732,6 +748,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           sessByDay.set(day, dayBucket);
         }
         sessionsInWindow = schoolTotal;
+        activeLearnersInPeriod = new Set(currentRows.map((session) => session.learnerId)).size;
         hasLessonActivity = schoolTotal > 0;
         completionRate = schoolTotal > 0 ? Math.round((schoolCompleted / schoolTotal) * 100) : null;
         termTrend = Array.from({ length: activityWindowDays }, (_, index) => {
@@ -743,6 +760,17 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             completionRate: bucket && bucket.t > 0 ? Math.round((bucket.c / bucket.t) * 100) : null,
           };
         });
+        previousSessionsInWindow = previousRows.length;
+        previousActiveLearnersInPeriod = new Set(
+          previousRows.map((session) => session.learnerId),
+        ).size;
+        const previousCompleted = previousRows.filter(
+          (session) => session.status === "COMPLETED",
+        ).length;
+        previousCompletionRate =
+          previousRows.length > 0
+            ? Math.round((previousCompleted / previousRows.length) * 100)
+            : null;
       }
 
       // Per-learner mastery (averaged across the learner's gradebook skills).
@@ -1322,6 +1350,15 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         completionRate,
         hasLessonActivity,
         sessionsInWindow,
+        activeLearnersInPeriod,
+        previousActiveLearnersInPeriod,
+        previousCompletionRate,
+        previousSessionsInWindow,
+        previousWindow: {
+          windowStart: previousWindowStart.toISOString(),
+          windowEnd: termSince.toISOString(),
+        },
+        previousWindowState: sessionsRead.ok ? "ok" : "unavailable",
         activeIepGoals: iep ? Number(iep.iepGoalRow?.count ?? 0) : null,
         // Real window COUNTs for the review-deadline KPIs (never derived
         // from the capped preview list below). Null when the read failed.
