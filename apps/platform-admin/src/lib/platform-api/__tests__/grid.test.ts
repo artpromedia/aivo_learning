@@ -59,4 +59,19 @@ describe("service list envelopes reach the grid", () => {
     expect(page.rows[0].districtName).toBe("Oak USD");
     expect(page.rows[1].status).toBe("expired");
   });
+
+  it("D18 T12 (CS-11): adapts admin-svc { tickets, total } and preserves the service total", () => {
+    const page = adaptPage(
+      {
+        tickets: [
+          { id: "SUP-1", subject: "Login issue", status: "open" },
+          { id: "SUP-2", subject: "Billing question", status: "escalated" },
+        ],
+        total: 42,
+      },
+      (w) => w as { id: string; subject: string; status: string },
+    );
+    expect(page.rows).toHaveLength(2);
+    expect(page.total).toBe(42);
+  });
 });
