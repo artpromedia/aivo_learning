@@ -1426,6 +1426,14 @@ Phase 0 and Phase A are open. Phase A changes no product code. Phase B waits for
 - **T15 settings list.** `staff-journeys/production-settings.md`: the help center, Okta, Stripe promotion codes and the CRM hand-off. Nothing is applied.
 - **Checks run** on `a4f5d7b7`: the whole `apps/platform-admin` unit suite, 192 files, 1,728 of 1,728; `tsc` and eslint on the console silent; `extract-bff-calls --target platform-admin --check` passes (237 call sites).
 
+### The one-console plan and the browser lane (second session, 2026-12-14)
+
+- **The plan** is `staff-journeys/one-console-plan.md` (`164034df`). It recommends `PlatformShell` for both sign-in methods and asks the owner three things: choice 1, where the audit and privacy workforce roles land among the nine families, and whether the V2 sign-in branch may go ahead of the gate. Nothing is built. The contents of pull requests #578 to #590 are taken from the repository's documents, not read on GitHub.
+- **The browser lane** is `.github/workflows/platform-admin-browser.yml`, job `platform-admin-browser`. It runs the existing suite (`e2e/playwright.plane.config.ts`, four specs) on pull requests that touch the console, `packages/admin-ui`, the packages the console imports, the six services it reads or the suite itself. It starts two local copies of the console, one on fixtures and one with no backends; it calls no service and holds no secret. Retries are off in the lane, so a second-try pass does not count.
+- **Run locally** on `512d9511`: 25 passed, 9 skipped, exit 0, in 1.1 minutes. The nine skipped are the golden-image cases, which skip themselves unless `E2E_VISUAL=1`; the lane does not set it. Workflow validators pass (4 pass, 4 validators not installed here); the 67 audits pass.
+- **Not run:** the workflow itself. It has no pull request to run on until one touches those paths, so its count towards ten passing runs is 0. Making it required is a ruleset change for the owner.
+- **Gap:** the suite covers the home, the shell and the error boundary for the nine password roles. It has no journey for any team and none through Okta. Those are Antigravity's Phase A plan and Phase B tests.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
@@ -1437,7 +1445,6 @@ Phase 0 and Phase A are open. Phase A changes no product code. Phase B waits for
 
 - T1, T2 masking, T4, T8 to T11, T14 (Devin); T5, T6 copy, T7, T12, T13 copy, T15 copy (Codex); the tests and T13 behaviour (Antigravity). None has landed.
 - The lead runs T1, T4, T8 and T13 itself when they land.
-- The one-console plan and the CI lane for the platform browser tests are not written yet.
 - For the owner: the settings list, line by line, starting with the help center; choice 12 (how long unconverted leads are kept), which is for the owner or counsel; and the question for finance, whether any discount code is live in production and whether any promotion code exists in the Stripe dashboard.
 
 ### Not checked
