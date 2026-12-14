@@ -10,10 +10,13 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import en from "../../../messages/en.json";
 import { createRoot, type Root } from "react-dom/client";
 import type { GoalDetailWire, GoalProgressSnapshotWire, MeasurementPlanWire, ObservationWire } from "@/lib/api/iepCanonical";
 
 const getGoal = vi.fn();
+const getGoalLessonContext = vi.fn();
 const getVersion = vi.fn();
 const listMeasurementPlans = vi.fn();
 const listGoalObservations = vi.fn();
@@ -26,6 +29,7 @@ vi.mock("@/lib/api/iepCanonical", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
   return {
     ...actual,
+    getGoalLessonContext: (...a: unknown[]) => getGoalLessonContext(...a),
     getGoal: (...a: unknown[]) => getGoal(...a),
     getVersion: (...a: unknown[]) => getVersion(...a),
     listMeasurementPlans: (...a: unknown[]) => listMeasurementPlans(...a),
@@ -113,6 +117,7 @@ let container: HTMLDivElement | null = null;
 let root: Root | null = null;
 
 beforeEach(() => {
+  getGoalLessonContext.mockReset();
   getGoal.mockReset().mockResolvedValue({ status: "success", data: GOAL });
   getVersion.mockReset().mockResolvedValue({ status: "success", data: { id: "v1", versionNumber: 2, state: "active" } });
   listMeasurementPlans.mockReset().mockResolvedValue({ status: "success", data: [PLAN] });
@@ -187,4 +192,52 @@ describe("GoalProgressDetail — insufficient data refuses a trend, table stays 
     expect(text()).toMatch(/not enough observations/i);
     expect(container!.querySelector('svg[role="img"]')).toBeNull();
   });
+});
+
+it("keeps measured progress and the chart identical while lesson context loads and after it arrives", async () => {
+  const ref = { skillGraphId: "math", skillId: "solve" };
+  getGoal.mockResolvedValueOnce({ status: "success", data: { ...GOAL, skillRefs: [ref] } });
+  listGoalObservations.mockResolvedValueOnce({
+    status: "success",
+    data: [{ ...EXCLUDED_OBS, excludedAt: null, excludedReason: null, excludedBy: null }],
+  });
+  getGoalProgress.mockResolvedValueOnce({
+    status: "success",
+    data: {
+      goalId: "g1", status: "on_track", currentLevel: {}, trend: {}, sufficiency: "Sufficient",
+      observationCount: 6, dataFreshAsOf: "2026-02-02T00:00:00Z",
+    } satisfies GoalProgressSnapshotWire,
+  });
+  let finish!: (value: unknown) => void;
+  getGoalLessonContext.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+  await render(
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={{ goalLessonPractice: en.goalLessonPractice }}>
+      <GoalProgressDetail learnerId="l1" goalId="g1" />
+    </NextIntlClientProvider>,
+  );
+  expect(getGoalLessonContext).not.toHaveBeenCalled();
+  const chartTab = [...container!.querySelectorAll<HTMLElement>('[role="tab"]')]
+    .find((tab) => /chart/i.test(tab.textContent ?? ""));
+  await act(async () => chartTab!.click());
+  const chart = container!.querySelector("figure")!.outerHTML;
+  const summary = container!.querySelector("section")!.outerHTML;
+  expect(summary).toContain("On track");
+  expect(text()).not.toContain(en.goalLessonPractice.title);
+  expect(getGoalLessonContext).toHaveBeenCalledWith("g1");
+  await act(async () => finish({
+    status: "success",
+    data: {
+      status: "ready",
+      skills: [{
+        ...ref, title: "Solve independently", estimate: 0.08, computedAt: null,
+        independentCompletions30d: 2, lastPracticedAt: "2026-02-02T12:00:00Z",
+      }],
+    },
+  }));
+  const figure = container!.querySelector("figure")!;
+  expect(figure.outerHTML).toBe(chart);
+  expect(container!.querySelector("section")!.outerHTML).toBe(summary);
+  expect(figure.nextElementSibling?.textContent).toContain(en.goalLessonPractice.title);
+  expect(figure.nextElementSibling?.textContent).toContain("8%");
+  expect(getGoalProgress).toHaveBeenCalledTimes(1);
 });

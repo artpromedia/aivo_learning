@@ -27652,6 +27652,18 @@
       "noticesLink": "Reconnaître les droits des parents ou un préavis écrit"
     }
   },
+  "goalLessonPractice": {
+    "title": "Entraînement pendant les leçons (estimation)",
+    "description": "Cette estimation repose sur les leçons AIVO réalisées en autonomie. Elle ne compte ni dans la progression vers l’objectif du PEI ni dans les rapports de progression.",
+    "estimate": "Estimation du modèle",
+    "completions": "Leçons terminées en autonomie au cours des 30 derniers jours",
+    "lastPractice": "Dernier entraînement",
+    "noEstimate": "Pas encore d’estimation",
+    "noDate": "Aucun entraînement enregistré",
+    "empty": "Cette compétence n’a pas encore été travaillée en autonomie pendant les leçons.",
+    "unavailable": "Les données d’entraînement sont indisponibles pour le moment.",
+    "retry": "Réessayer"
+  },
   "staffIep": {
     "author": {
       "denied": {

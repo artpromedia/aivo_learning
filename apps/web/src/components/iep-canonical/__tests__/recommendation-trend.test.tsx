@@ -14,6 +14,8 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import en from "../../../../messages/en.json";
 import { createRoot, type Root } from "react-dom/client";
 import type { ObservationWire, RecommendationDetailWire } from "@/lib/api/iepCanonical";
 
@@ -22,6 +24,7 @@ const decideRecommendation = vi.fn();
 const listLearnerPlans = vi.fn();
 const listPlanVersions = vi.fn();
 const getGoal = vi.fn();
+const getGoalLessonContext = vi.fn();
 const getGoalProgress = vi.fn();
 const listGoalObservations = vi.fn();
 
@@ -33,6 +36,7 @@ vi.mock("@/lib/api/iepCanonical", async () => {
     decideRecommendation: (...a: unknown[]) => decideRecommendation(...a),
     listLearnerPlans: (...a: unknown[]) => listLearnerPlans(...a),
     listPlanVersions: (...a: unknown[]) => listPlanVersions(...a),
+    getGoalLessonContext: (...a: unknown[]) => getGoalLessonContext(...a),
     getGoal: (...a: unknown[]) => getGoal(...a),
     getGoalProgress: (...a: unknown[]) => getGoalProgress(...a),
     listGoalObservations: (...a: unknown[]) => listGoalObservations(...a),
@@ -114,6 +118,7 @@ let container: HTMLDivElement | null = null;
 let root: Root | null = null;
 
 beforeEach(() => {
+  getGoalLessonContext.mockReset();
   getRecommendation.mockReset().mockResolvedValue({ status: "success", data: REC });
   decideRecommendation.mockReset();
   listLearnerPlans.mockReset().mockResolvedValue({
@@ -267,4 +272,22 @@ describe("RecommendationReview — RT D2 screen 4", () => {
     // Chain steps stay bound to THIS recommendation + base version.
     expect(text()).toMatch(/linked to this recommendation and base version/i);
   });
+});
+
+it("places lesson context outside and directly after the supporting trend", async () => {
+  getGoal.mockResolvedValueOnce({
+    status: "success",
+    data: { id: "g1", statement: "Read fluently", domain: "reading", skillRefs: [{ skillGraphId: "ela", skillId: "read" }] },
+  });
+  getGoalLessonContext.mockResolvedValueOnce({ status: "success", data: { status: "no_lesson_data", skills: [] } });
+  await render(
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={{ goalLessonPractice: en.goalLessonPractice }}>
+      <RecommendationReview learnerId="l1" recommendationId="r1" />
+    </NextIntlClientProvider>,
+  );
+  const trend = container!.querySelector('[aria-labelledby="trend-heading"]')!;
+  expect(trend.textContent).toContain("Independent trend from 3 observations");
+  expect(trend.textContent).not.toContain(en.goalLessonPractice.title);
+  expect(trend.nextElementSibling?.textContent).toContain(en.goalLessonPractice.empty);
+  expect(getGoalLessonContext).toHaveBeenCalledWith("g1");
 });

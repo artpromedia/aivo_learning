@@ -27652,6 +27652,18 @@
       "noticesLink": "Beachten Sie die Rechte der Eltern oder eine vorherige schriftliche Mitteilung"
     }
   },
+  "goalLessonPractice": {
+    "title": "Übung in den Lektionen (Schätzung)",
+    "description": "Diese Schätzung beruht auf selbstständig bearbeiteten AIVO-Lektionen. Sie fließt weder in den Fortschritt beim IEP-Ziel noch in Fortschrittsberichte ein.",
+    "estimate": "Modellschätzung",
+    "completions": "Selbstständig abgeschlossene Lektionen in den letzten 30 Tagen",
+    "lastPractice": "Zuletzt geübt",
+    "noEstimate": "Noch keine Schätzung",
+    "noDate": "Keine Übung erfasst",
+    "empty": "Diese Fähigkeit wurde in den Lektionen noch nicht selbstständig geübt.",
+    "unavailable": "Die Übungsdaten sind derzeit nicht verfügbar.",
+    "retry": "Erneut versuchen"
+  },
   "staffIep": {
     "author": {
       "denied": {
