@@ -103,7 +103,7 @@ export function SettingsView({
         {tab === "team" && <TeamTab learnerId={activeLearner?.id ?? ""} name={name} />}
         {tab === "security" && (
           clerkAccount ? (
-            <div className="rounded-lg border border-default bg-card p-6">
+            <div className="aivo-access rounded-lg border border-default bg-card p-6">
               <SecurityCenter accessV2={accessV2} guardian />
             </div>
           ) : (
