@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import { type ReactNode } from "react";
+import {
+  cloneElement, isValidElement, lazy, Suspense, useId, useLayoutEffect, useRef,
+  type ComponentProps, type ReactNode,
+} from "react";
+import { Board } from "@aivo/admin-ui";
+import { ConsoleFrame } from "@/components/admin/v3/shell/ConsoleFrame";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -198,6 +203,72 @@ describe("admin layout boundary", () => {
       log.mockRestore();
       await act(async () => { root?.unmount(); });
       container.remove();
+    }
+  });
+
+  it("keeps the shared board's generated labels paired when the frame module resolves during hydration", async () => {
+    let complete!: (matches: boolean) => void;
+    const hydrated = new Promise<boolean>((resolve) => { complete = resolve; });
+    function Probe() {
+      const id = useId();
+      const ref = useRef<HTMLSpanElement>(null);
+      useLayoutEffect(() => { complete(ref.current?.id === id); }, [id]);
+      return <span hidden id={id} ref={ref} />;
+    }
+
+    const layout = await AdminLayout({
+      children: (
+        <Board title="Reviews" empty="None"
+          stages={[{ id: "due", label: "Due", count: "1", cards: [<Probe key="check" />] }]} />
+      ),
+    });
+
+    // Flight loads the client boundary lazily. Keep the real frame, its
+    // server ancestors and all its props, changing only module timing.
+    const LazyFrame = lazy(async () => ({ default: ConsoleFrame }));
+    function client(node: ReactNode): ReactNode {
+      if (!isValidElement<ComponentProps<typeof ConsoleFrame>>(node)) return node;
+      if (node.type === ConsoleFrame) return <LazyFrame {...node.props} />;
+      return cloneElement(node, {}, client(node.props.children));
+    }
+
+    // Next's segment has two slots: layer assets, then the server layout.
+    // Hydrate at normal priority: act would flush the lazy boundary synchronously.
+    const segment = (content: ReactNode) => (
+      <NextIntlClientProvider locale="en" messages={shellMessages("en")} timeZone="UTC">
+        <Suspense fallback={null}>{null}{content}</Suspense>
+      </NextIntlClientProvider>
+    );
+    const container = document.createElement("div");
+    document.body.append(container);
+    const errors: unknown[] = [];
+    const log = vi.spyOn(console, "error").mockImplementation((...args) => { errors.push(args); });
+    let root: Root | undefined;
+    try {
+      container.innerHTML = renderToString(segment(layout));
+      const board = within(container).getByRole("region", { name: "Reviews" });
+      root = hydrateRoot(container, segment(client(layout)), {
+        onRecoverableError: (error) => { errors.push(error); },
+      });
+      expect(await hydrated).toBe(true);
+      expect(errors).toEqual([]);
+      expect(within(container).getByRole("region", { name: "Reviews" })).toBe(board);
+      expect(board.getAttribute("aria-labelledby")).toBe(board.querySelector("h2")?.id);
+    } finally {
+      log.mockRestore();
+      await act(async () => { root?.unmount(); });
+      container.remove();
+    }
+  });
+
+  it.each(["en", "ar"] as const)("uses the district and school role words in %s", async locale => {
+    state.locale = locale;
+    const { roles } = shellMessages(locale).admin;
+    for (const adminRole of ["district_admin", "school_admin"] as const) {
+      role(adminRole);
+      const page = await show();
+      expect(screen.getByRole("banner").querySelector("small")?.textContent).toBe(roles[adminRole]);
+      page.unmount();
     }
   });
 

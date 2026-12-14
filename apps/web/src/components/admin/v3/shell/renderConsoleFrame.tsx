@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LogOut, Settings2 } from "lucide-react";
 import { displayNameFor } from "@aivo/identity-display";
@@ -34,7 +34,7 @@ export async function renderConsoleFrame({ user, orgName, fallback, children }: 
     userId: user.id,
   }) ?? t("auth.shell.displayNameFallback");
 
-  return (
+  const frame = (
     <ConsoleFrame
       {...campus}
       fallback={fallback}
@@ -64,4 +64,10 @@ export async function renderConsoleFrame({ user, orgName, fallback, children }: 
       <AdminSectionStateProvider>{children}</AdminSectionStateProvider>
     </ConsoleFrame>
   );
+
+  // Next renders the layout beside its assets. Keep that tree position on a
+  // keyed fragment so retrying the lazy client boundary during hydration
+  // cannot change useId values in the frame or its page. An unkeyed fragment
+  // is transparent to React and would leave the frame itself in that slot.
+  return <Fragment key="admin-console-frame">{frame}</Fragment>;
 }
