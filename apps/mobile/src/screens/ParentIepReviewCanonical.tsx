@@ -55,6 +55,7 @@ import {
   provenanceVisual,
 } from "@mobile/lib/iepCanonicalTokens";
 import { DirArrow } from "@mobile/components/DirArrow";
+import { LessonPracticeCard } from "@mobile/components/iep/LessonPracticeCard";
 
 /** Announce a state change ONCE (no token-by-token narration — 03-agent-spec.md). */
 function useAnnounceOnce(message: string | null) {
@@ -209,30 +210,35 @@ function ParentIepReviewCanonicalContent({
         {overview.goals.length > 0 ? (
           overview.goals.map((g) => (
             <View key={g.id} style={s.item}>
-              <Text style={s.itemEyebrow}>{g.domain}</Text>
-              <Text style={s.itemTitle}>{g.statement}</Text>
-              <Text style={s.body}>{g.progress && g.progress.trim() ? g.progress : ti("noReleasedProgress")}</Text>
-              {g.snapshotAsOf === null ? (
-                <Text style={s.mutedNote} testID={`goal-no-released-progress-${g.id}`}>
-                  {ti("noReleasedProgress")}
-                </Text>
-              ) : null}
-              {g.snapshotAsOf ? (
-                <Text style={s.mutedNote} testID={`goal-snapshot-as-of-${g.id}`}>
-                  {ti("snapshotAsOf", { date: g.snapshotAsOf })}
-                </Text>
-              ) : null}
-              {g.latestObservationAt ? (
-                <Text style={s.mutedNote} testID={`goal-latest-observation-${g.id}`}>
-                  {ti("latestObservation", { date: g.latestObservationAt })}
-                </Text>
-              ) : null}
-              {g.snapshotStale === true ? (
-                <View style={s.staleSnapshotBox} testID={`goal-snapshot-stale-${g.id}`} accessibilityRole="text">
-                  <Text style={s.staleSnapshotText}>
-                    {ti("releasedSnapshotStale")}
+              <View testID={`parent-goal-measured-${g.id}`}>
+                <Text style={s.itemEyebrow}>{g.domain}</Text>
+                <Text style={s.itemTitle}>{g.statement}</Text>
+                <Text style={s.body}>{g.progress && g.progress.trim() ? g.progress : ti("noReleasedProgress")}</Text>
+                {g.snapshotAsOf === null ? (
+                  <Text style={s.mutedNote} testID={`goal-no-released-progress-${g.id}`}>
+                    {ti("noReleasedProgress")}
                   </Text>
-                </View>
+                ) : null}
+                {g.snapshotAsOf ? (
+                  <Text style={s.mutedNote} testID={`goal-snapshot-as-of-${g.id}`}>
+                    {ti("snapshotAsOf", { date: g.snapshotAsOf })}
+                  </Text>
+                ) : null}
+                {g.latestObservationAt ? (
+                  <Text style={s.mutedNote} testID={`goal-latest-observation-${g.id}`}>
+                    {ti("latestObservation", { date: g.latestObservationAt })}
+                  </Text>
+                ) : null}
+                {g.snapshotStale === true ? (
+                  <View style={s.staleSnapshotBox} testID={`goal-snapshot-stale-${g.id}`} accessibilityRole="text">
+                    <Text style={s.staleSnapshotText}>
+                      {ti("releasedSnapshotStale")}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              {planStatus === "in_force" && !offline ? (
+                <LessonPracticeCard goalId={g.id} style={s.lessonPracticeCard} />
               ) : null}
             </View>
           ))
@@ -904,6 +910,7 @@ const s = StyleSheet.create({
   bodyStrong: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
   mutedNote: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, lineHeight: 18 },
   item: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.border },
+  lessonPracticeCard: { marginTop: 10 },
   itemEyebrow: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
   itemTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, marginTop: 2 },
   rowBetween: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
