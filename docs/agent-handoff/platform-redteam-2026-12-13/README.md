@@ -158,13 +158,14 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D16 |
+| `DECISIONS.md` | Owner decisions D0 to D17 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
 | `reference/admin-dashboards/` | The owner's admin dashboard references (D14), and what they mean for Aivo |
 | `admin-dashboards/` | The admin dashboards rebuild (D14): the shared brief and one prompt for each agent |
 | `one-product/` | One product (D15): sign-in, the adult workspaces, assessments, the IEP and the public site; the shared brief and one prompt for each agent |
+| `aivo-focus/` | Aivo Focus (D17): the lesson lock fixed in design, function and end to end on web, iOS and Android; the shared brief and one prompt for each agent |
 | `classroom-sync/` | Classroom sync (D16): the class syllabus steering what Aivo teaches each week, across the teacher, parent, caregiver and support-role journeys; the shared brief and one prompt for each agent |
-| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15) and the classroom-sync review (D16) |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16) and the Aivo Focus review (D17) |
 
 ## 10. Product direction decided on 2026-12-13 (D12)
 
@@ -269,3 +270,31 @@ The evidence is in `evidence/classroom-sync.md`, with four detailed reviews in `
 | Claude Code (lead) | `classroom-sync/prompt-claude-code.md` |
 
 Phase 0 (nine fixes) follows each agent's D15 Phase 0 items. Phase A changes no product code. The owner approves the samples and answers the 20 choices in DECISIONS D16 before anything is rebuilt. Choice 1, whether parents may give Aivo the school's weekly topics, comes first, because the earlier answer O16 kept that to teachers.
+
+## 15. Aivo Focus (D17)
+
+On 2026-12-14 the owner said Aivo Focus, the lesson lock, has been one of the key failures when pushing code, and asked for it to be fixed in design, function and end to end on web, iOS and Android.
+
+**Today.**
+
+- **The lock is not what fails.** The staging Focus journeys need two fresh reviewed lessons. When the lesson reserve cannot stock them, the journeys skip and the staging run turns red, so no build reaches production. This happened in 14 of the last 29 runs. When a lesson opened, the lock passed every time.
+- **Before merge,** the required Focus check passes, but one run in three only on retry, because of the test's own timing.
+- **Web works.** The iOS and Android lock modules have never been compiled by CI or run on a device.
+- **Some screens say things that are not true:** that the parent is alerted, that the child asked to unlock, that teachers can release, that the emergency exit needs no adult.
+- **Learner safety:** switch users cannot press the leave card's buttons, and a native lock would have no way out on the device.
+- **No Focus screen has an approved design.**
+
+The evidence is in `evidence/aivo-focus.md`, with three detailed reviews in `evidence/aivo-focus/` (63 findings, 11 P0).
+
+**The target.** A red run names what broke. The lock is proven before merge without retries, and on hardware before any native build ships. Every statement is true. A learner under a lock can always reach help, and an adult can always unlock. Every Focus surface matches an approved sample. It is described in `aivo-focus/BRIEF.md`.
+
+**Prompts.** Hand each file over whole:
+
+| Agent | Prompt |
+| --- | --- |
+| Codex | `aivo-focus/prompt-codex.md` |
+| Devin | `aivo-focus/prompt-devin.md` |
+| Antigravity | `aivo-focus/prompt-antigravity.md` |
+| Claude Code (integration lead) | `aivo-focus/prompt-claude-code.md` |
+
+Phase 0 (fifteen items) follows the release blockers. Three of its items, the pinned lesson, the stable required lane and the honest red summary, are scheduled first because they shorten every later release. Focus stays out of store builds and off in production until the owner decides otherwise, platform by platform.
