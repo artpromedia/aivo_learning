@@ -2,6 +2,29 @@
 
 Open [the English index](index.html) or [the Arabic index](index-ar.html) from disk. Everything needed is in this folder. Use a current browser with JavaScript enabled. The first view at four widths is linked below. Scroll and use the controls in each HTML page to see the rest.
 
+## Invitation journeys
+
+Start with [Invitations](invitations.html) or [الدعوات](invitations-ar.html). Each card has a sender form, invitation history and email preview. Use only the fictional addresses. Nothing leaves the browser and a refresh resets the examples. Select **Preview email** after sending to follow the recipient. Use **Check sender activity** after setup to inspect the same invitation. The sample distinguishes a queued message from a delivery failure and a completed acceptance.
+
+| Path | What to try |
+| --- | --- |
+| [Verified parent](family-invitations.html) | Choose a learner and a co-parent, caregiver, teacher or therapist. Select the sharing permissions and duration. Review the invitation, then try accepting with a new or existing account. Compare the role-specific workspaces. |
+| [District](district-invitations.html) | Invite a school through its designated administrator. Pick an existing school in the district. Compare a teacher, therapist, caregiver, special education lead and district administrator. The two administrative roles require identity verification. Staff membership and learner assignment are separate. |
+| [School](school-link.html) | A teacher selects a learner on their roster and requests guardian confirmation. The email reveals no learner or school name. After verifying the address, try a matching record, a correction, a changed record and a current parent’s decision. A match still needs personal confirmation. |
+| [Parent-initiated school link](school-link.html#link-start) | Choose the destination and categories to share. The family owner and destination administrator decide on the same preview. Return to the family to confirm. Try a stale preview, co-parent, withdrawal and refusal. This is separate from the teacher’s request. |
+| [Manage](family-invitations.html#manage) | Select a status. Resend, check the prior link, cancel or confirm withdrawal and inspect an expired link. Accepted and withdrawn invitations cannot grant access again. The district uses Revoke. |
+| [Plan history](iep-workspace.html#versions) | Review the actor, reason and time for changing an accommodation. Compare empty and unavailable history. A confirmed change appears in the current preview only. |
+
+### How the screens correspond to the application
+
+- Family offers follow the adult workspace flows in `packages/adult-journeys/src/invitations.ts` and `services/family-svc/src/lib/adult-journeys.ts`. Each one concerns a single learner. The 14-day invitation lifetime is independent of the selected access duration. The separate learner-team endpoint has different behaviour, including a 72-hour lifetime and possible immediate membership for an eligible verified account. Do not mix the two paths.
+- District invitations follow `services/identity-svc/src/routes/district-admins.ts`, `district.ts` and `district-invitations.ts`. A link lasts 72 hours. The school selector does not create a new school. Existing staff assignments, sign-in and permissions stay with their current services. A local refusal in this sample does not establish that every invitation provider persists a refusal.
+- School requests use the 14-day guardian request in the adult workspace. Only the appropriate verified recipient and school evidence can identify a learner. The teacher’s contact request is not consent to share an existing family record. The independent record link follows `apps/web/src/components/parent/Continuity.tsx`.
+- Use the service response and its current revision when building the screens. The matched guardian response needs reconciliation with the presenter’s required issuer and scope fields. When authority or evidence cannot be verified, the interface must keep the details private. No service, role policy, message delivery or enrollment changes are part of this sample.
+- Account creation and code verification simulate the provider handoff. There is no password, real code, signed invitation URL, user record or legal agreement here. Each landing page illustrates initial role access with fictional data.
+
+Run `node verify-invitations.cjs` alongside the offline layout checks. The journey suite covers 1,408 screen states, including 96 complete paths across the two languages and four requested sizes. Separate checks on the hub, the three forms, the invitation lists and the recipient previews passed 80 layout and automated accessibility cases with 984 keyboard stops. These results cover the sample only.
+
 ## A short walkthrough
 
 1. Open [Parent home](family.html). Compare the practice table with the striped and dotted segments. Follow a decision into [the plan](family-plan.html), read the proposed changes and try declining. Compare [what a caregiver sees](caregiver.html).
@@ -101,10 +124,10 @@ The vocabulary for sessions versus service deliveries, team permissions, and con
 
 From this directory, run `node verify.cjs` with Playwright and Chromium installed to repeat the offline checks. Set `CHROMIUM_PATH` for a local Chromium executable. Viewing the samples requires neither Node nor a build.
 
-- Chromium loaded 304 first screens from disk. Each of 38 destinations opened in English and Arabic at 390 × 844, 834 × 1194, 1112 × 834 and 1440 × 960. No external request, broken visible image, JavaScript exception, horizontal page overflow or wrong direction was observed. All 1,494 static links and fragment references resolved.
-- On the 52 non-public HTML files, 208 page checks included 3,600 keyboard stops, with visible focus in reading order. The keyboard walk checked that the center of the focused control was unobscured. All 152 account menu walks passed after closing the menu when focus leaves. The final axe scan reported no violations. An extra layout pass covering 320 px brought the total to 260 non-public page and width checks.
+- Chromium loaded 336 first screens from disk. Each of 42 destinations opened in English and Arabic at 390 × 844, 834 × 1194, 1112 × 834 and 1440 × 960. No external request, broken visible image, JavaScript exception, horizontal page overflow or wrong direction was observed. All 1,588 static links and fragment references resolved.
+- On the original 52 non-public HTML files, 208 page checks included 3,600 keyboard stops, with visible focus in reading order. The keyboard walk checked that the center of the focused control was unobscured. All 152 account menu walks passed after closing the menu when focus leaves. The final axe scan reported no violations. An extra layout pass covering 320 px brought the total to 260 non-public page and width checks.
 - At 390 px, 268 additional views covered switches, tabs, forms and role changes. All 98 dialog and keyboard assertions and 36 picker assertions passed. The entry flow also passed 620 isolated panel and width checks across five sizes. The document preview passed 40 layout checks and 24 print checks including Letter and A4 in both languages.
-- The repository logo check passed for 64 HTML files, including all 12 public files that change language in place. The production exceptions in the existing logo ledger remain separate.
+- The repository logo check passed for 72 HTML files, including all 12 public files that change language in place. The production exceptions in the existing logo ledger remain separate.
 - These are browser simulations with sample data. Device, assistive technology, service integration, email rendering in mail clients, legal or clinical review and a full accessibility audit remain separate checks.
 
 ## Page and capture directory
@@ -113,6 +136,10 @@ Each pair links to the English and Arabic first screens. Open the page itself fo
 
 | Page | Findings | 390 | 834 | 1112 | 1440 |
 | --- | --- | --- | --- | --- | --- |
+| [Invitation journeys](invitations.html) · [عربي](invitations-ar.html) | AU-5 AU-26 FA-13 ED-2 | [EN](shots/invitations-390.webp) · [AR](shots/invitations-390-ar.webp) | [EN](shots/invitations-834.webp) · [AR](shots/invitations-834-ar.webp) | [EN](shots/invitations-1112.webp) · [AR](shots/invitations-1112-ar.webp) | [EN](shots/invitations-1440.webp) · [AR](shots/invitations-1440-ar.webp) |
+| [Invite an adult](family-invitations.html) · [عربي](family-invitations-ar.html) | FA-1 FA-13 FA-17 AU-26 | [EN](shots/family-invitations-390.webp) · [AR](shots/family-invitations-390-ar.webp) | [EN](shots/family-invitations-834.webp) · [AR](shots/family-invitations-834-ar.webp) | [EN](shots/family-invitations-1112.webp) · [AR](shots/family-invitations-1112-ar.webp) | [EN](shots/family-invitations-1440.webp) · [AR](shots/family-invitations-1440-ar.webp) |
+| [Invite school staff](district-invitations.html) · [عربي](district-invitations-ar.html) | AU-5 AU-26 ED-2 | [EN](shots/district-invitations-390.webp) · [AR](shots/district-invitations-390-ar.webp) | [EN](shots/district-invitations-834.webp) · [AR](shots/district-invitations-834-ar.webp) | [EN](shots/district-invitations-1112.webp) · [AR](shots/district-invitations-1112-ar.webp) | [EN](shots/district-invitations-1440.webp) · [AR](shots/district-invitations-1440-ar.webp) |
+| [Invite a parent](school-link.html) · [عربي](school-link-ar.html) | ED-2 FA-13 AU-26 | [EN](shots/school-link-390.webp) · [AR](shots/school-link-390-ar.webp) | [EN](shots/school-link-834.webp) · [AR](shots/school-link-834-ar.webp) | [EN](shots/school-link-1112.webp) · [AR](shots/school-link-1112-ar.webp) | [EN](shots/school-link-1440.webp) · [AR](shots/school-link-1440-ar.webp) |
 | [index](index.html) · [عربي](index-ar.html) | D15 · AU · FA · ED · IA · MT | [EN](shots/index-390.webp) · [AR](shots/index-390-ar.webp) | [EN](shots/index-834.webp) · [AR](shots/index-834-ar.webp) | [EN](shots/index-1112.webp) · [AR](shots/index-1112-ar.webp) | [EN](shots/index-1440.webp) · [AR](shots/index-1440-ar.webp) |
 | [family](family.html) · [عربي](family-ar.html) | FA-1 FA-3 FA-4 FA-5 FA-7 FA-9 FA-11 FA-13 FA-20 | [EN](shots/family-390.webp) · [AR](shots/family-390-ar.webp) | [EN](shots/family-834.webp) · [AR](shots/family-834-ar.webp) | [EN](shots/family-1112.webp) · [AR](shots/family-1112-ar.webp) | [EN](shots/family-1440.webp) · [AR](shots/family-1440-ar.webp) |
 | [family-progress](family-progress.html) · [عربي](family-progress-ar.html) | FA-4 FA-5 FA-6 FA-7 FA-11 FA-16 FA-19 | [EN](shots/family-progress-390.webp) · [AR](shots/family-progress-390-ar.webp) | [EN](shots/family-progress-834.webp) · [AR](shots/family-progress-834-ar.webp) | [EN](shots/family-progress-1112.webp) · [AR](shots/family-progress-1112-ar.webp) | [EN](shots/family-progress-1440.webp) · [AR](shots/family-progress-1440-ar.webp) |
