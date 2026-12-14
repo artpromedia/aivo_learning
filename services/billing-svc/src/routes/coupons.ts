@@ -44,7 +44,12 @@ import { createLogger } from "@aivo/observability";
 import { emitBillingAudit } from "../lib/audit.js";
 import { couponsCreated, couponsRedeemed } from "../lib/metrics.js";
 import { pickAttribution } from "../lib/attribution.js";
-import { provisionTenantEntitlement } from "../lib/provision-tenant.js";
+import {
+  provisionTenantEntitlement,
+  isValidProvisioningTier,
+  isValidProvisioningPlan,
+  InvalidProvisioningGrantError,
+} from "../lib/provision-tenant.js";
 import { buildCouponDailySeries, couponSeriesWindowStart, type CouponDayRow } from "../lib/coupon-series.js";
 import { consumeRateLimit, rateLimitHeaders } from "@aivo/rate-limit";
 import {
@@ -179,6 +184,12 @@ function parseGrantFields(
   } else {
     if (!grantsTier || !grantsPlan || !grantsDurationDays) {
       return { ok: false, error: "provisioning_coupon_missing_fields" };
+    }
+    if (!isValidProvisioningTier(grantsTier)) {
+      return { ok: false, error: "invalid_provisioning_tier" };
+    }
+    if (!isValidProvisioningPlan(grantsPlan)) {
+      return { ok: false, error: "invalid_provisioning_plan" };
     }
   }
 
@@ -916,9 +927,37 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
         });
       }
 
-      // PROVISIONING coupon
+      // PROVISIONING coupon (D18 T8 / MK-7): requires a tenant-admin role
+      // (parents, teachers, etc. cannot elevate a tenant's licensing tier/seats)
+      // and a tier + plan present in the billing catalogue.
+      const callerRole = String(jwtPayload.role ?? "").trim().toUpperCase();
+      const PROVISIONING_REDEEM_ROLES = new Set([
+        "DISTRICT_ADMIN",
+        "SCHOOL_ADMIN",
+        "FOUNDATION_ADMIN",
+        "NONPROFIT_ADMIN",
+        "TENANT_ADMIN",
+        "PLATFORM_ADMIN",
+      ]);
+      if (!PROVISIONING_REDEEM_ROLES.has(callerRole)) {
+        await recordFailure("provisioning_requires_tenant_admin");
+        return reply.code(403).send({
+          ok: false,
+          error: "provisioning_requires_tenant_admin",
+          message: "Only a tenant administrator may redeem a provisioning or pilot code.",
+        });
+      }
+
       const grantsTier: string = row.grants_tier;
       const grantsPlan: string = row.grants_plan;
+      if (!isValidProvisioningTier(grantsTier) || !isValidProvisioningPlan(grantsPlan)) {
+        await recordFailure("invalid_provisioning_catalogue");
+        return reply.code(422).send({
+          ok: false,
+          valid: false,
+          reason: "invalid_provisioning_catalogue",
+        });
+      }
       const grantsSeatLimit: number | null = row.grants_seat_limit ?? null;
       // Ensure grantsDurationDays is a safe positive integer (guards against DB corruption)
       const rawDuration = Number(row.grants_duration_days);

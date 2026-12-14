@@ -532,3 +532,97 @@ test("ledger records succeeded and failed attempts; analytics aggregates them", 
     await teardown(app, db);
   }
 });
+
+// ── D18 T8 (MK-7): PROVISIONING coupon role & catalogue validation ───────────
+
+test("D18 T8 (MK-7): PROVISIONING coupon refuses parent/teacher and invalid tier/plan, accepts tenant admin", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  try {
+    const { signJWT } = await import("@aivo/security");
+    const { sql } = await import("drizzle-orm");
+    const adminAuth = `Bearer ${await seedAdminToken(db)}`;
+    const parent = await seedParent(db);
+
+    // 1. Creation rejects bogus tier or plan not in catalogue.
+    const badTier = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: { authorization: adminAuth, "content-type": "application/json" },
+      payload: JSON.stringify({
+        code: uniq("T8BADTIER"),
+        couponType: "PROVISIONING",
+        grantsTier: "BOGUS_TIER",
+        grantsPlan: "enterprise",
+        grantsDurationDays: 30,
+      }),
+    });
+    assert.equal(badTier.statusCode, 400);
+    assert.equal(badTier.json().error, "invalid_provisioning_tier");
+
+    const badPlan = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: { authorization: adminAuth, "content-type": "application/json" },
+      payload: JSON.stringify({
+        code: uniq("T8BADPLAN"),
+        couponType: "PROVISIONING",
+        grantsTier: "B2B_SEAT_LICENSED",
+        grantsPlan: "unlimited_forever_fake",
+        grantsDurationDays: 30,
+      }),
+    });
+    assert.equal(badPlan.statusCode, 400);
+    assert.equal(badPlan.json().error, "invalid_provisioning_plan");
+
+    // 2. Valid PROVISIONING coupon refuses PARENT and TEACHER tokens (403).
+    const code = uniq("T8PILOT");
+    await createCoupon(app, adminAuth, {
+      code,
+      couponType: "PROVISIONING",
+      grantsTier: "B2B_SEAT_LICENSED",
+      grantsPlan: "district",
+      grantsSeatLimit: 25,
+      grantsDurationDays: 90,
+      maxRedemptions: 5,
+    });
+
+    const parentRes = await redeem(app, parent.token, code, parent.tenantId);
+    assert.equal(parentRes.statusCode, 403, parentRes.body);
+    assert.equal(parentRes.json().error, "provisioning_requires_tenant_admin");
+
+    const teacherToken = await signJWT({
+      sub: parent.userId,
+      tenantId: parent.tenantId,
+      role: "TEACHER",
+      email: parent.email,
+    } as any);
+    const teacherRes = await redeem(app, teacherToken, code, parent.tenantId);
+    assert.equal(teacherRes.statusCode, 403, teacherRes.body);
+    assert.equal(teacherRes.json().error, "provisioning_requires_tenant_admin");
+
+    // 3. DISTRICT_ADMIN for the same tenant succeeds and provisions the entitlement.
+    const districtAdminToken = await signJWT({
+      sub: parent.userId,
+      tenantId: parent.tenantId,
+      role: "DISTRICT_ADMIN",
+      email: parent.email,
+    } as any);
+    const adminRes = await redeem(app, districtAdminToken, code, parent.tenantId);
+    assert.equal(adminRes.statusCode, 200, adminRes.body);
+    assert.equal(adminRes.json().ok, true);
+    assert.equal(adminRes.json().couponType, "PROVISIONING");
+
+    // 4. Even a pre-existing DB coupon with an uncatalogued tier/plan is refused at redeem time.
+    const corruptCode = uniq("T8CORRUPT");
+    await db.execute(sql`
+      INSERT INTO billing_coupons (
+        code, discount_pct, coupon_type, grants_tier, grants_plan, grants_duration_days, active
+      ) VALUES (${corruptCode}, 0, 'PROVISIONING', 'NOT_A_TIER', 'not_a_plan', 30, true)
+    `);
+    const corruptRes = await redeem(app, districtAdminToken, corruptCode, parent.tenantId);
+    assert.equal(corruptRes.statusCode, 422, corruptRes.body);
+    assert.equal(corruptRes.json().reason, "invalid_provisioning_catalogue");
+  } finally {
+    await teardown(app, db);
+  }
+});
