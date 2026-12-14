@@ -20,6 +20,8 @@ Integration branch only, fast-forward against the tip you fetched. No pull reque
 4. **While a step waits on Devin or on the lead:** the parts of CX2-3 still open (move touched files to tokens and extend `check-raw-colours.mjs`; nothing is removed from its list), and CX3-1 preparation in the D11 direction, as reusable components behind the server eligibility decision.
 5. **Handwritten-math samples (HW-CX1)** on `integration/handwritten-math-2026-12-13`, from its own handoff.
 
+**New on 2026-12-14, by the owner's decision: CX2-6, the lesson skill picker on the staff IEP goal screen (P0).** The whole item is in `handoff-codex.md`. It replaces the two typed boxes for a goal's skill reference with a choice from the real lesson skills, for goals and objectives, with existing tokens and no new look. It starts when Devin's list (DV2-11) is on the branch, which the lead log will say, and it then comes ahead of the next item you have not started. Until then the order above and the D15 order in `lead-status.md` are unchanged.
+
 ## Not yours to start
 
 - The subject-led learner Home in product code. It is CX3-1 and waits for the owner's review of `d12/index.html`. The colour correction you delivered is the whole change to today's Home.
