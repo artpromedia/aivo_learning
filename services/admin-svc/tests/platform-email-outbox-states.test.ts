@@ -95,3 +95,78 @@ test("settings/emails pages every outbox status with provider ids", { skip: SKIP
     await closeDb(db);
   }
 });
+
+test("D18 T2 (MK-2): masks recipient & subject and blocks email search for non-super/support roles", { skip: SKIP }, async () => {
+  const Fastify = (await import("fastify")).default;
+  const { createDb, closeDb, emailOutbox } = await import("@aivo/db");
+  const { signJWT } = await import("@aivo/security");
+  const { eq } = await import("drizzle-orm");
+  const { registerSettingsRoutes } = await import("../src/routes/settings.js");
+  const db = createDb(process.env.DATABASE_URL!);
+  const app = Fastify();
+  registerSettingsRoutes(app, db);
+  await app.ready();
+
+  const marker = `t2mask${Date.now()}`;
+  const secretEmail = `${marker}.parent@family.example`;
+  const secretSubject = `Weekly update for Maya ${marker}`;
+  const [inserted] = await db
+    .insert(emailOutbox)
+    .values({
+      sendKind: "template",
+      toEmail: secretEmail,
+      subject: secretSubject,
+      templateAlias: `weekly_digest_${marker}`,
+      status: "sent",
+      sentAt: new Date(),
+    } as any)
+    .returning({ id: emailOutbox.id });
+
+  const makeAuth = async (role: string) => ({
+    Authorization: `Bearer ${await signJWT({
+      sub: "00000000-0000-0000-0000-0000000000f2",
+      role,
+      email: `${role.toLowerCase()}@aivo.dev`,
+    } as any)}`,
+  });
+
+  try {
+    const mktAuth = await makeAuth("MARKETING");
+    const mktByTemplate = await app.inject({
+      method: "GET",
+      url: `/api/admin-svc/settings/emails?template=weekly_digest_${marker}`,
+      headers: mktAuth,
+    });
+    assert.equal(mktByTemplate.statusCode, 200, mktByTemplate.body);
+    const mktRows = mktByTemplate.json().rows as any[];
+    assert.equal(mktRows.length, 1);
+    assert.notEqual(mktRows[0].toEmail, secretEmail);
+    assert.ok(!mktRows[0].toEmail.includes("family.example"), "domain must be masked");
+    assert.equal(mktRows[0].subject, "[redacted]");
+
+    const mktSearchEmail = await app.inject({
+      method: "GET",
+      url: `/api/admin-svc/settings/emails?q=${encodeURIComponent(secretEmail)}`,
+      headers: mktAuth,
+    });
+    assert.equal(mktSearchEmail.statusCode, 200, mktSearchEmail.body);
+    assert.equal((mktSearchEmail.json().rows as any[]).length, 0, "email search returns 0 rows for masked role");
+
+    for (const role of ["SUPPORT", "PLATFORM_ADMIN"]) {
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/admin-svc/settings/emails?q=${encodeURIComponent(secretEmail)}`,
+        headers: await makeAuth(role),
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      const rows = res.json().rows as any[];
+      assert.equal(rows.length, 1, `${role} finds row by email`);
+      assert.equal(rows[0].toEmail, secretEmail);
+      assert.equal(rows[0].subject, secretSubject);
+    }
+  } finally {
+    await db.delete(emailOutbox).where(eq(emailOutbox.id, inserted.id));
+    await app.close();
+    await closeDb(db);
+  }
+});
