@@ -1,5 +1,6 @@
 "use client";
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { ArrowLeft, CircleHelp, Pause, RotateCcw } from "lucide-react";
 import s from "./Lesson.module.css";
@@ -237,6 +238,9 @@ export default function LessonButton({
   children?: ReactNode;
   className?: string;
 }) {
+  const locale = useLocale();
+  const preview = useTranslations("marketing.watchDemo")("preview");
+  const previewId = useId();
   const modal = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState(false);
   function close() {
@@ -248,12 +252,13 @@ export default function LessonButton({
         className={className || s.launch}
         type="button"
         aria-haspopup="dialog"
+        aria-describedby={previewId}
         onClick={() => {
           setActive(true);
           modal.current?.showModal();
         }}
       >
-        {children}
+        {children}<bdi aria-hidden="true" lang={locale}> ({preview})</bdi>
       </button>
       <dialog
         ref={modal}
@@ -261,13 +266,16 @@ export default function LessonButton({
         lang="en"
         dir="ltr"
         aria-label="Share a sandwich with Nova"
+        aria-describedby={previewId}
         onClose={() => setActive(false)}
       >
         <div className={s.top}>
           <button onClick={close}>
             <ArrowLeft size={18} aria-hidden /> Leave lesson
           </button>
-          <span>English lesson</span>
+          <div>
+            <bdi id={previewId} lang={locale}>{preview}</bdi> · <span>English lesson</span>
+          </div>
         </div>
         {active && <Lesson leave={close} />}
       </dialog>

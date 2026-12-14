@@ -11729,6 +11729,7 @@
       }
     },
     "watchDemo": {
+      "preview": "プレビュー",
       "title": "Aivoの実際の動きを見る",
       "close": "デモを閉じる",
       "openNewTab": "新しいタブで開く"

@@ -11783,6 +11783,7 @@
       }
     },
     "watchDemo": {
+      "preview": "Vista previa",
       "title": "Mira Aivo en acción",
       "close": "Cerrar la demo",
       "openNewTab": "Abrir en una pestaña nueva"

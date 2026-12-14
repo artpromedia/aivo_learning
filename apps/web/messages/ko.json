@@ -11729,6 +11729,7 @@
       }
     },
     "watchDemo": {
+      "preview": "미리보기",
       "title": "Aivo 작동 모습 보기",
       "close": "데모 닫기",
       "openNewTab": "새 탭에서 열기"

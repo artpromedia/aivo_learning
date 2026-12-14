@@ -11729,6 +11729,7 @@
       }
     },
     "watchDemo": {
+      "preview": "Aperçu",
       "title": "Découvrez Aivo en action",
       "close": "Fermer la démo",
       "openNewTab": "Ouvrir dans un nouvel onglet"

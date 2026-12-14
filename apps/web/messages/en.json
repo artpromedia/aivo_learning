@@ -16843,6 +16843,7 @@
       }
     },
     "watchDemo": {
+      "preview": "Preview",
       "title": "See Aivo in action",
       "close": "Close demo",
       "openNewTab": "Open in a new tab"

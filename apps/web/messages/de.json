@@ -11729,6 +11729,7 @@
       }
     },
     "watchDemo": {
+      "preview": "Vorschau",
       "title": "Aivo in Aktion erleben",
       "close": "Demo schließen",
       "openNewTab": "In neuem Tab öffnen"

@@ -11729,6 +11729,7 @@
       }
     },
     "watchDemo": {
+      "preview": "预览",
       "title": "观看 Aivo 实际演示",
       "close": "关闭演示",
       "openNewTab": "在新标签页中打开"
