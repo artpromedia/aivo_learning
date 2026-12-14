@@ -1171,7 +1171,17 @@ function MaybeClerkProvider({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const mounted = React.useRef(true);
-  React.useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  React.useEffect(() => {
+    mounted.current = true;
+    // Register the primary Inter faces immediately (ahead of LaunchCoordinator
+    // releasing the native splash) so first paint uses Inter instead of the OS
+    // fallback face (CX2-1 / AU-11 / MT-11).
+    void loadFonts({
+      Inter_400Regular: require("./assets/fonts/Inter_400Regular.ttf"),
+      Inter_700Bold: require("./assets/fonts/Inter_700Bold.ttf"),
+    }).catch(() => {});
+    return () => { mounted.current = false; };
+  }, []);
   const onOpened = React.useCallback(() => {
     void syncWorkspaceTheme({
       activeTheme: ACTIVE_WORKSPACE_THEME, apiUrl, fetcher: (url) => fetch(url),
