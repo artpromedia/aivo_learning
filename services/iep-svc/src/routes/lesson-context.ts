@@ -47,10 +47,17 @@ const getGoalLessonContextSchema = {
   },
 } as const;
 
+export type GoalLessonContextReason =
+  | "no_serving_skill_ref"
+  | "already_measured_in_mastery_probability"
+  | "consent_or_hold"
+  | "service_unavailable";
+
 export interface GoalLessonContextSkillWire {
   skillGraphId: string;
   skillId: string;
   title: string;
+  /** BKT mastery probability in [0, 1], or null when unpracticed. */
   estimate: number | null;
   computedAt: string | null;
   independentCompletions30d: number;
@@ -59,7 +66,7 @@ export interface GoalLessonContextSkillWire {
 
 export interface GoalLessonContextResponseWire {
   status: "ready" | "not_applicable" | "no_lesson_data" | "unavailable";
-  reason?: string;
+  reason?: GoalLessonContextReason;
   skills: GoalLessonContextSkillWire[];
 }
 
@@ -151,7 +158,7 @@ export function registerLessonContextRoutes(app: FastifyInstance, db: Database):
       if (!learningBaseUrl || !serviceToken) {
         return reply.send({
           status: "unavailable",
-          reason: "learning_service_unconfigured",
+          reason: "service_unavailable",
           skills: [],
         } satisfies GoalLessonContextResponseWire);
       }
@@ -173,10 +180,17 @@ export function registerLessonContextRoutes(app: FastifyInstance, db: Database):
           },
           signal: AbortSignal.timeout(LEARNING_SVC_TIMEOUT_MS),
         });
+        if (res.status === 409) {
+          return reply.send({
+            status: "not_applicable",
+            reason: "consent_or_hold",
+            skills: [],
+          } satisfies GoalLessonContextResponseWire);
+        }
         if (!res.ok) {
           return reply.send({
             status: "unavailable",
-            reason: `learning_service_http_${res.status}`,
+            reason: "service_unavailable",
             skills: [],
           } satisfies GoalLessonContextResponseWire);
         }
@@ -221,7 +235,7 @@ export function registerLessonContextRoutes(app: FastifyInstance, db: Database):
       } catch {
         return reply.send({
           status: "unavailable",
-          reason: "learning_service_timeout_or_unreachable",
+          reason: "service_unavailable",
           skills: [],
         } satisfies GoalLessonContextResponseWire);
       }
