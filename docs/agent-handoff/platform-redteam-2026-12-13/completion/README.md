@@ -14,6 +14,8 @@ One prompt for each agent, written by the lead from the state of `integration/pl
 
 **Since then (2026-12-14, on `8b15c876`):** Devin's DV2-1 is delivered (`b47c5f08`) and its link is accepted: both database certifications pass on the lead's run. It leaves finding 12 (Devin: a lesson result that matches no IEP goal opens a task for the case manager, one for each lesson skill), which blocks the pull request. Twelve findings recorded, eight closed, four block: 9 and 10 (Codex), 11 and 12 (Devin). `prompt-devin.md` has finding 12 in its order, before DV2-2.
 
+**Later on 2026-12-14:** finding 9 is closed (`ff22b44f`). Of the twelve findings of the Wave 2 list, nine are closed and three block: 10 (Codex), 11 and 12 (Devin). Finding 13, from the D15 review, is closed by its own lead session. One release-gate audit fails on `cc6d649d` for a new reason (`i18n:call-sites`, a renamed catalogue key with a caller left behind in `9d83d6bd`); `prompt-codex.md` has it.
+
 **Added on 2026-12-14 by the owner's decision:** the IEP skill picker, so that a goal can name a real lesson skill. It is DV2-11 for Devin, straight after DV2-2, and CX2-6 for Codex, from the commit that carries Devin's list. Both prompts have it, and the items are in the two handoff files.
 
 **Changed on 2026-12-14 by the owner's decision:** Devin's two P0 special-education items, DV2-1 and DV2-2, move ahead of the dashboard work. `prompt-devin.md` has the new order; the other two prompts are unchanged.
