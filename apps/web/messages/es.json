@@ -26874,6 +26874,11 @@
       "noticesLink": "Acusar recibo de los derechos de los padres o de la notificación previa por escrito"
     },
     "accom": {
+      "offTitle": "¿Desactivar «{accommodation}» para {learner}?",
+      "offEffect": "El IEP vigente mostrará esta adaptación como desactivada. En el historial del plan se registrará quién hizo el cambio, cuándo y por qué.",
+      "offReason": "Motivo de la desactivación (obligatorio)",
+      "offConfirm": "Desactivar la adaptación",
+      "saving": "Guardando…",
       "modifications": "Modificaciones",
       "modSubtitle": "Cambia lo que se enseña o evalúa. Requiere la aprobación del equipo.",
       "stateNote": "El tiempo extendido (1.5×), el entorno de grupo reducido y el texto a voz están aprobados para la evaluación estatal. La lectura en voz alta de los textos de comprensión lectora no está permitida según la política estatal.",

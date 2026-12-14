@@ -26803,6 +26803,11 @@
   },
   "iep": {
     "accom": {
+      "offTitle": "Desativar «{accommodation}» para {learner}?",
+      "offEffect": "O plano atual mostrará esta adaptação como desativada. O histórico do plano indicará quem fez a alteração, quando e por quê.",
+      "offReason": "Motivo da desativação (obrigatório)",
+      "offConfirm": "Desativar a adaptação",
+      "saving": "Salvando…",
       "modifications": "Modificações",
       "modSubtitle": "Alterar o que é ensinado ou avaliado. Requer aprovação da equipe.",
       "stateNote": "Tempo estendido (1,5×), ambiente de pequeno grupo e texto para fala estão aprovados para a avaliação estadual. A leitura em voz alta de trechos de leitura não é permitida pela política estadual.",

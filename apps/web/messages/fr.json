@@ -26803,6 +26803,11 @@
   },
   "iep": {
     "accom": {
+      "offTitle": "Désactiver « {accommodation} » pour {learner} ?",
+      "offEffect": "Cet aménagement apparaîtra comme désactivé dans le plan actuel. L’historique du plan indiquera qui a effectué la modification, quand et pourquoi.",
+      "offReason": "Motif de la désactivation (obligatoire)",
+      "offConfirm": "Désactiver l’aménagement",
+      "saving": "Enregistrement…",
       "modifications": "Modifications",
       "modSubtitle": "Change ce qui est enseigné ou évalué. Nécessite l'accord de l'équipe.",
       "stateNote": "Le temps prolongé (1,5×), le cadre en petit groupe et la synthèse vocale sont approuvés pour l'évaluation de l'État. La lecture à voix haute des textes de lecture n'est pas autorisée selon la politique de l'État.",

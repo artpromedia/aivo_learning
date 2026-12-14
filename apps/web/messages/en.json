@@ -26855,6 +26855,11 @@
       "close": "Close"
     },
     "accom": {
+      "offTitle": "Turn off {accommodation} for {learner}?",
+      "offEffect": "The current IEP will show this accommodation as off. The plan history will record who made the change, when and why.",
+      "offReason": "Reason for turning it off (required)",
+      "offConfirm": "Turn off accommodation",
+      "saving": "Saving…",
       "title": "Accommodations",
       "subtitle": "Change how {name} accesses content — not what they learn.",
       "add": "Add accommodation",

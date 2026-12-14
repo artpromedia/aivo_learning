@@ -26803,6 +26803,11 @@
   },
   "iep": {
     "accom": {
+      "offTitle": "要为{learner}停用“{accommodation}”吗？",
+      "offEffect": "当前个别化教育计划将显示此项便利措施已停用。计划历史记录将注明更改人、更改时间和原因。",
+      "offReason": "停用原因（必填）",
+      "offConfirm": "停用便利措施",
+      "saving": "正在保存…",
       "modifications": "调整内容",
       "modSubtitle": "更改教学或测评的内容。需经团队签字确认。",
       "stateNote": "延长时间（1.5 倍）、小组环境以及文字转语音已获州级测评批准。根据州政策，不允许朗读阅读篇章。",

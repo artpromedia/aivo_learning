@@ -20,6 +20,7 @@ import type {
 } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
+import { Button } from "@/components/primitives/Button";
 import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -176,7 +177,7 @@ export function LivingIEP({
         <StaffSection>
         {tab === "plaafp" && <PlaafpTab iep={iep} versionId={versionId} />}
         {tab === "goals" && <GoalsTab iep={iep} versionId={versionId} />}
-        {tab === "accom" && <AccomTab iep={iep} versionId={versionId} />}
+        {tab === "accom" && <AccomTab key={currentUserId} iep={iep} versionId={versionId} />}
         {tab === "services" && <ServicesTab iep={iep} versionId={versionId} />}
         {tab === "meetings" && <MeetingsTab iep={iep} gateChecks={gateReport?.checks} />}
         {tab === "team" && (
@@ -650,7 +651,11 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
       <Card>
         <CardTitle>{t("accom.title")}</CardTitle>
         <p className="-mt-2 mb-3.5 text-xs text-slate-700">{t("accom.subtitle", { name: iep.learnerName.split(" ")[0] })}</p>
-        <div>{iep.accommodations.map((a) => <AccomRow key={a.id} a={a} learnerId={iep.learnerId} />)}</div>
+        <div>
+          {iep.accommodations.map((a) => (
+            <AccomRow key={a.id} a={a} learnerId={iep.learnerId} learnerName={iep.learnerName} versionId={versionId} />
+          ))}
+        </div>
         {!readOnly && (
           <div className="mt-3.5 flex gap-2">
             <input
@@ -693,40 +698,140 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
     </div>
   );
 }
-function AccomRow({ a, learnerId }: { a: IEPAccommodation; learnerId: string }) {
+function AccomRow({ a, learnerId, learnerName, versionId }: {
+  a: IEPAccommodation;
+  learnerId: string;
+  learnerName: string;
+  versionId: string | null;
+}) {
   const t = useTranslations("iep");
+  const tc = useTranslations("common");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const readOnly = useReadOnly();
   const reload = useReload();
   const [on, setOn] = React.useState(a.enabled);
   const [busy, setBusy] = React.useState(false);
-  React.useEffect(() => { setOn(a.enabled); }, [a.enabled]);
+  // A null reason means the confirmation is closed. Opening always starts blank.
+  const [reason, setReason] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const reasonField = React.useRef<HTMLTextAreaElement>(null);
+  const request = React.useRef<symbol | null>(null);
 
-  const toggle = async () => {
-    const next = !on;
-    setOn(next); // optimistic
-    setBusy(true);
-    const res = await api.toggleIepAccommodation(learnerId, a.id, next);
+  // A refreshed row or changed plan invalidates the draft. A late response
+  // must not change another learner's switch, reload their record or toast.
+  React.useEffect(() => {
+    setOn(a.enabled);
+    setReason(null);
+    setError(null);
     setBusy(false);
-    if (res.status === "success") { toast(t("toast.accomToggled"), { tone: "success" }); reload(); }
-    else { setOn(!next); toast(t("toast.saveError"), { tone: "error" }); }
+    return () => { request.current = null; };
+  }, [a, learnerId, learnerName, versionId, readOnly]);
+
+  const cancel = () => {
+    if (request.current) return;
+    setReason(null);
+    setError(null);
+  };
+
+  const save = async (next: boolean) => {
+    const trimmed = reason?.trim();
+    if (readOnly || request.current || next === on || (!next && !trimmed)) return;
+    const token = Symbol();
+    request.current = token;
+    setBusy(true);
+    setError(null);
+    const failed = (message: string) => {
+      if (next) toast(message, { tone: "error" });
+      else setError(message);
+    };
+    try {
+      const result = next
+        ? await api.toggleIepAccommodation(learnerId, a.id, true)
+        : await api.toggleIepAccommodation(learnerId, a.id, false, trimmed);
+      if (request.current !== token) return;
+      const saved = result.data?.accommodation;
+      if (result.status !== "success" || saved?.id !== a.id || saved.enabled !== next) {
+        failed(errorText(result.error, t("toast.saveError")));
+        return;
+      }
+      setOn(saved.enabled);
+      setReason(null);
+      toast(t("toast.accomToggled"), { tone: "success" });
+      reload();
+    } catch {
+      if (request.current === token) failed(t("toast.saveError"));
+    } finally {
+      if (request.current === token) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
   };
 
   return (
     <div className="flex items-center gap-3 border-b border-[#F4F5F8] py-2.5 last:border-0">
       <span className="grid size-[34px] shrink-0 place-items-center rounded-md bg-action/10 text-ink-2"><Check className="size-4" strokeWidth={2.4} aria-hidden /></span>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1 break-words">
         <div className="text-sm font-bold text-slate-800">{a.name}</div>
         <div className="text-xs text-slate-700">{a.detail}</div>
       </div>
       {readOnly ? (
         <span className={cn("rounded-chip px-2.5 py-0.5 text-xs font-bold", on ? "bg-[#ECFDF5] text-emerald-700" : "bg-slate-100 text-slate-700")}>{on ? t("on") : t("off")}</span>
       ) : (
-        <button type="button" role="switch" aria-checked={on} aria-label={a.name} disabled={busy} onClick={() => void toggle()}
-          className={cn("relative h-6 w-[42px] shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-60", on ? "bg-action" : "bg-slate-300")}>
-          <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "right-0.5" : "left-0.5")} />
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label={a.name}
+          aria-haspopup={on ? "dialog" : undefined}
+          aria-busy={busy}
+          disabled={busy}
+          onClick={(event) => {
+            if (!on) return void save(true);
+            event.currentTarget.focus();
+            setReason("");
+          }}
+          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-60"
+        >
+          <span aria-hidden className={cn("relative h-6 w-[42px] rounded-full transition-colors", on ? "bg-action" : "bg-slate-300")}>
+            <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "end-0.5" : "start-0.5")} />
+          </span>
         </button>
       )}
+      <Modal
+        open={!readOnly && on && reason !== null}
+        onClose={cancel}
+        closeLabel={tc("actions.close")}
+        hideClose={busy}
+        initialFocus={reasonField}
+        title={t("accom.offTitle", { accommodation: a.name, learner: learnerName })}
+        description={t("accom.offEffect")}
+        footer={
+          <>
+            <Button type="button" variant="secondary" disabled={busy} onClick={cancel}>
+              {tc("actions.cancel")}
+            </Button>
+            <Button type="button" variant="dark" loading={busy} disabled={!reason?.trim()} onClick={() => void save(false)}>
+              {busy ? t("accom.saving") : t("accom.offConfirm")}
+            </Button>
+          </>
+        }
+      >
+        <label className="block font-bold text-ink">
+          {t("accom.offReason")}
+          <textarea
+            ref={reasonField}
+            required
+            readOnly={busy}
+            rows={3}
+            value={reason ?? ""}
+            onChange={(event) => setReason(event.target.value)}
+            className="mt-2 w-full resize-y rounded-md border border-default bg-card px-3 py-2 text-base font-normal text-ink focus-visible:ring-2 focus-visible:ring-focus"
+          />
+        </label>
+        {error && <p role="alert" className="mt-2 text-ink">{error}</p>}
+      </Modal>
     </div>
   );
 }

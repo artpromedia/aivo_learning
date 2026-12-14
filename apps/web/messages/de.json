@@ -26803,6 +26803,11 @@
   },
   "iep": {
     "accom": {
+      "offTitle": "„{accommodation}“ für {learner} deaktivieren?",
+      "offEffect": "Im aktuellen Förderplan wird diese Maßnahme als deaktiviert angezeigt. Der Verlauf hält fest, wer die Änderung wann und aus welchem Grund vorgenommen hat.",
+      "offReason": "Grund für die Deaktivierung (erforderlich)",
+      "offConfirm": "Maßnahme deaktivieren",
+      "saving": "Wird gespeichert…",
       "modifications": "Modifikationen",
       "modSubtitle": "Ändern, was gelehrt oder bewertet wird. Erfordert die Zustimmung des Teams.",
       "stateNote": "Verlängerte Zeit (1,5×), Kleingruppensetting und Text-to-Speech sind für die landesweite Prüfung genehmigt. Das Vorlesen von Lesetexten ist gemäß Landesrichtlinie nicht erlaubt.",
