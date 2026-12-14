@@ -67,11 +67,15 @@ test("buildUsageTrendSeries: zero-fills a continuous window ending today", () =>
 
 const stubDb = {} as any;
 
-async function bootstrap() {
+async function bootstrapWithDb(db: any) {
   const app = Fastify({ logger: false });
-  registerPlatformRoutes(app, stubDb);
+  registerPlatformRoutes(app, db);
   await app.ready();
   return app;
+}
+
+async function bootstrap() {
+  return bootstrapWithDb(stubDb);
 }
 
 async function tokenFor(role: string) {
@@ -200,6 +204,145 @@ test("usage-trends buckets new users/learners by UTC day", { skip: SKIP_DB }, as
       after.points.reduce((sum, p) => sum + p.newUsers, 0) -
       before.points.reduce((sum, p) => sum + p.newUsers, 0);
     assert.equal(totalDelta, 3, "the 100-day-old user stays outside the window");
+  } finally {
+    await app.close();
+  }
+});
+
+test("usage-trends adds previous totals without changing current points", { skip: SKIP_DB }, async () => {
+  const { createDb, tenants, users, learners } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  const app = Fastify({ logger: false });
+  registerPlatformRoutes(app, db);
+  await app.ready();
+
+  const headers = { authorization: `Bearer ${await tokenFor("PLATFORM_ADMIN")}` };
+  const get = async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/admin-svc/platform/usage-trends?days=14",
+      headers,
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    return res.json() as {
+      days: number;
+      windowStart: string;
+      points: Array<{ day: string; newUsers: number; newLearners: number }>;
+      previousTotals: {
+        newUsers: number;
+        newLearners: number;
+        windowStart: string;
+        windowEnd: string;
+      };
+      previousTotalsState: "ok" | "unavailable";
+    };
+  };
+
+  try {
+    const stamp = Date.now();
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `trend-prior-${stamp}`, type: "B2C_FAMILY" })
+      .returning();
+    const insertUser = async (name: string, createdAt: Date) => {
+      const [row] = await db
+        .insert(users)
+        .values({
+          tenantId: tenant.id,
+          email: `trend-prior-${stamp}-${name}-${Math.random().toString(36).slice(2)}@aivo.test`,
+          name,
+          role: "PARENT",
+          createdAt,
+        } as any)
+        .returning();
+      return row;
+    };
+    const currentCreatedAt = new Date();
+    const currentParent = await insertUser("current-parent", currentCreatedAt);
+    const currentLearnerUser = await insertUser("current-learner", currentCreatedAt);
+    await db.insert(learners).values({
+      tenantId: tenant.id,
+      userId: currentLearnerUser.id,
+      parentId: currentParent.id,
+      name: "Current Trend Learner",
+      createdAt: currentCreatedAt,
+    } as any);
+
+    const current = await get();
+    const currentStart = new Date(current.windowStart);
+    const previousCreatedAt = new Date(currentStart.getTime() - 5 * 24 * 60 * 60 * 1000);
+    const previousParent = await insertUser("previous-parent", previousCreatedAt);
+    const previousLearnerUser = await insertUser("previous-learner", previousCreatedAt);
+    await db.insert(learners).values({
+      tenantId: tenant.id,
+      userId: previousLearnerUser.id,
+      parentId: previousParent.id,
+      name: "Previous Trend Learner",
+      createdAt: previousCreatedAt,
+    } as any);
+
+    const after = await get();
+    assert.ok(after.previousTotals, "the previous window is published");
+    assert.equal(after.previousTotalsState, "ok");
+    assert.deepEqual(after.points, current.points);
+    assert.equal(after.previousTotals.newUsers - current.previousTotals.newUsers, 2);
+    assert.equal(after.previousTotals.newLearners - current.previousTotals.newLearners, 1);
+    assert.equal(
+      new Date(after.previousTotals.windowEnd).getTime(),
+      new Date(after.windowStart).getTime(),
+    );
+    assert.equal(
+      new Date(after.previousTotals.windowEnd).getTime() -
+        new Date(after.previousTotals.windowStart).getTime(),
+      14 * 24 * 60 * 60 * 1000,
+    );
+  } finally {
+    await app.close();
+  }
+});
+
+test("usage-trends preserves current points and marks previous totals unavailable on widened-read failure", async () => {
+  const { users } = await import("@aivo/db");
+  let userReads = 0;
+  const db = {
+    select() {
+      let table: unknown;
+      const query: any = {
+        from(value: unknown) {
+          table = value;
+          return query;
+        },
+        where() {
+          return query;
+        },
+        groupBy() {
+          return query;
+        },
+        then(resolve: (value: unknown[]) => unknown, reject: (error: unknown) => unknown) {
+          userReads += table === users ? 1 : 0;
+          if (table === users && userReads === 1) {
+            return Promise.reject(Object.assign(new Error("widened read unavailable"), { code: "08006" }))
+              .then(resolve, reject);
+          }
+          return Promise.resolve([]).then(resolve, reject);
+        },
+      };
+      return query;
+    },
+  } as any;
+  const app = await bootstrapWithDb(db);
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/admin-svc/platform/usage-trends?days=14",
+      headers: { authorization: `Bearer ${await tokenFor("PLATFORM_ADMIN")}` },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    assert.equal(body.previousTotalsState, "unavailable");
+    assert.equal(body.previousTotals, null);
+    assert.equal(body.points.length, 14);
+    assert.ok(body.points.every((point: any) => point.newUsers === 0 && point.newLearners === 0));
   } finally {
     await app.close();
   }

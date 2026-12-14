@@ -29,6 +29,7 @@ import {
   clampTrendDays,
   trendWindowStart,
   usageTrendWindow,
+  utcDayKey,
 } from "../lib/usage-trends.js";
 import { logAuditEvent, encodeCursor, decodeCursor } from "./audit.js";
 import {
@@ -685,20 +686,58 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       const days = clampTrendDays(daysStr ?? USAGE_TRENDS_DEFAULT_DAYS);
       const now = new Date();
       const since = trendWindowStart(days, now);
+      const previousSince = new Date(since.getTime() - days * DAY_MS);
 
       const userDay = sql<string>`to_char(date_trunc('day', ${users.createdAt}), 'YYYY-MM-DD')`;
-      const userRows = await db
-        .select({ day: userDay, count: count() })
-        .from(users)
-        .where(and(gte(users.createdAt, since), lt(users.createdAt, now)))
-        .groupBy(userDay);
-
       const learnerDay = sql<string>`to_char(date_trunc('day', ${learners.createdAt}), 'YYYY-MM-DD')`;
-      const learnerRows = await db
-        .select({ day: learnerDay, count: count() })
-        .from(learners)
-        .where(and(gte(learners.createdAt, since), lt(learners.createdAt, now)))
-        .groupBy(learnerDay);
+      const readGrouped = (start: Date) =>
+        Promise.all([
+          db
+            .select({ day: userDay, count: count() })
+            .from(users)
+            .where(and(gte(users.createdAt, start), lt(users.createdAt, now)))
+            .groupBy(userDay),
+          db
+            .select({ day: learnerDay, count: count() })
+            .from(learners)
+            .where(and(gte(learners.createdAt, start), lt(learners.createdAt, now)))
+            .groupBy(learnerDay),
+        ]);
+      let userRows: any[];
+      let learnerRows: any[];
+      let previousTotals: {
+        newUsers: number;
+        newLearners: number;
+        windowStart: string;
+        windowEnd: string;
+      } | null = null;
+      let previousTotalsState: "ok" | "unavailable" = "ok";
+      try {
+        const [allUserRows, allLearnerRows] = await readGrouped(previousSince);
+        const currentStartKey = utcDayKey(since);
+        const previousStartKey = utcDayKey(previousSince);
+        userRows = allUserRows.filter((row) => row.day >= currentStartKey);
+        learnerRows = allLearnerRows.filter((row) => row.day >= currentStartKey);
+        const previousUserRows = allUserRows.filter(
+          (row) => row.day >= previousStartKey && row.day < currentStartKey,
+        );
+        const previousLearnerRows = allLearnerRows.filter(
+          (row) => row.day >= previousStartKey && row.day < currentStartKey,
+        );
+        previousTotals = {
+          newUsers: previousUserRows.reduce((sum, row) => sum + Number(row.count), 0),
+          newLearners: previousLearnerRows.reduce((sum, row) => sum + Number(row.count), 0),
+          windowStart: previousSince.toISOString(),
+          windowEnd: since.toISOString(),
+        };
+      } catch (error) {
+        logger.warn("usage-trends previous window read unavailable", {
+          errorName: error instanceof Error ? error.name : "UnknownError",
+          errorCode: (error as any)?.code ?? (error as any)?.cause?.code ?? null,
+        });
+        previousTotalsState = "unavailable";
+        [userRows, learnerRows] = await readGrouped(since);
+      }
 
       // Counts are read from the owning tables, so a day with no created rows
       // is a measured zero, not missing data. The exact applied window,
@@ -709,6 +748,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         sourceAsOf: now.toISOString(),
         ...usageTrendWindow(days, now),
         points: buildUsageTrendSeries({ days, now, users: userRows, learners: learnerRows }),
+        previousTotals,
+        previousTotalsState,
       };
     },
   );
