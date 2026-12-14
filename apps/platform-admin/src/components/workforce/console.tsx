@@ -10,6 +10,8 @@ import type { ReactNode } from "react";
 import { Reports } from "./reports";
 import { Loading, Table, useRead, time } from "./shared";
 import { additionalWorkspaces } from "./tasks";
+import { CaseLookup } from "./CaseLookup";
+import type { CaseAccess } from "@/lib/auth/case-access";
 import "./workforce.css";
 
 const areas = [
@@ -178,7 +180,9 @@ export interface AdditionalWorkspace {
 export function WorkforceConsole({
   additional = additionalWorkspaces,
   controlRecords = false,
-}: { controlRecords?: boolean; additional?: readonly AdditionalWorkspace[] } = {}) {
+  caseAccess,
+  flagInventory,
+}: { flagInventory?: { staffId:string; assignment:string; epoch:number; scope:string; panel:ReactNode }; caseAccess?: CaseAccess; controlRecords?: boolean; additional?: readonly AdditionalWorkspace[] } = {}) {
   const [me, setMe] = useState<Me | null>(null),
     [message, setMessage] = useState(""),
     [active, setActive] = useState("home"),
@@ -403,6 +407,16 @@ export function WorkforceConsole({
             ].join("|")}
           >
             {section()}
+            {id === "home" && controlRecords && flagInventory && me.staffId === flagInventory.staffId &&
+              me.assignment.kind !== "emergency" && me.assignment.id === flagInventory.assignment &&
+              me.principal.epoch === flagInventory.epoch && me.scopeKeys.includes(flagInventory.scope) &&
+              me.permissions.includes("featureFlags.view") && flagInventory.panel}
+            {id === "home" && me.activeRole === "support" && me.assignment.kind !== "emergency" &&
+              caseAccess?.assignment === me.assignment.id && caseAccess.epoch === me.principal.epoch &&
+              me.permissions.includes("supportCases.view") && <>
+                {caseAccess.learner && me.permissions.includes("learners.view") && <CaseLookup learner />}
+                {caseAccess.status && me.permissions.includes("viewAs.view") && me.permissions.includes("viewAs.create") && <CaseLookup learner={false} />}
+              </>}
           </div>
         </div>
       </main>

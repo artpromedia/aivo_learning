@@ -10,6 +10,7 @@
     "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && node --test --import tsx tests/*.test.ts"
   },
   "dependencies": {
+    "@aivo/admin-contracts": "workspace:*",
     "@aivo/audit-client": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/db": "workspace:*",

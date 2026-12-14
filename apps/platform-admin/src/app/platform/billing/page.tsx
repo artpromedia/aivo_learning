@@ -1,3 +1,4 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
 import Link from "next/link";
 import { Permission, hasPermission } from "@aivo/security/permissions";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
@@ -71,7 +72,7 @@ export default async function BillingPage() {
           { label: copy("canceled"), value: v(String(canceled)), tone: "neutral" },
         ]}
       />
-      <BillingClient canManage={canManage} />
+      <BillingClient evidence={session.role === "super" && controlPlaneEnabled()} canManage={canManage} />
       {canReadOrders ? (
         <OrdersQueuePanel
           canAuthorize={canAuthorizeOrders}

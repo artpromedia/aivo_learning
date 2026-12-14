@@ -6,6 +6,8 @@ import { verifiedWorkforceBearer, verifyJWT, staffRoleScope, type WorkforceConte
 import { beginActionVerification, finishActionVerification } from "../lib/workforce-action-oidc.js";
 import { STAFF_ROLES, STAFF_RESOURCES, STAFF_ACTIONS } from "@aivo/security";
 import { registerSessionAdmin } from "./workforce-sessions.js";
+import { registerViewStatus } from "./workforce-view-status.js";
+import { registerLearnerContext } from "./workforce-learner-context.js";
 import { registerSupportStaffRoutes } from "./workforce-support.js";
 import { WorkforceRefusal } from "../lib/workforce-claims.js";
 import { intentHash, strongStepUp } from "../lib/workforce-claims.js";
@@ -258,6 +260,8 @@ export function registerWorkforceRoutes(app:FastifyInstance, readBearer: typeof 
   });
   registerSessionAdmin(route);
   registerSupportStaffRoutes(route);
+  if (process.env.AIVO_PLATFORM_CONTROL_PLANE_V2 === "true") registerViewStatus(route);
+  if (process.env.AIVO_PLATFORM_CONTROL_PLANE_V2 === "true") registerLearnerContext(route);
   registerReviews(route);
 }
 

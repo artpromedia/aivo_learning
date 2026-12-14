@@ -509,6 +509,14 @@
         "openIncident": "セキュリティインシデントを起票",
         "generateKey": "APIキーを生成",
         "reviewPadDeposits": "Padの予約金を確認"
+      },
+      "records": {
+        "find": "レコードを検索",
+        "more": "次のレコード",
+        "pending": "レコードを検索中…",
+        "empty": "一致するレコードはありません。",
+        "failure": "検索できません。もう一度お試しください。",
+        "limited": "一部のレコードを確認できませんでした。"
       }
     },
     "nav": {
@@ -651,6 +659,12 @@
       "noRecords": "レコード検索は未設定です。ここではコンソールと操作を検索できます。",
       "jump": "コンソールへ移動",
       "shortcut": "Ctrl または ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "未読",
+      "jobsFailed": "失敗",
+      "supportEscalated": "エスカレーション済み",
+      "securityOpen": "未解決"
     }
   },
   "settings": {
@@ -3835,7 +3849,18 @@
       "unavailableTitle": "通知は利用できません",
       "unread": "未読",
       "updateReverted": "通知の更新に失敗しました。以前の状態が復元されました。",
-      "scopedUnavailable": "通知フィードは未設定です。アクセスできるソースのイベントが表示されます。"
+      "scopedUnavailable": "通知フィードは未設定です。アクセスできるソースのイベントが表示されます。",
+      "scopedSummary": "許可された情報源の更新を閲覧できます。",
+      "invalidFilters": "通知フィルターが無効です。",
+      "incidentOpen": "未解決のセキュリティインシデント",
+      "reviewAudit": "確認が必要な監査イベント",
+      "read": "既読",
+      "readTime": "取得日時",
+      "sourceTime": "データの基準日時",
+      "source": {
+        "incidents": "インシデント",
+        "audit": "監査"
+      }
     },
     "status": {
       "labels": {
@@ -4953,7 +4978,18 @@
       "supportReasonIntro": "この組織の請求情報は、業務上の必要性を示す理由がある場合にのみ表示されます。理由はこの閲覧とともに監査ログに記録されます。",
       "supportReasonLabel": "理由",
       "supportReasonPlaceholder": "例: サポートチケット 4821: 学区から席数上限の問い合わせ",
-      "supportReasonSubmit": "パイロットを表示"
+      "supportReasonSubmit": "パイロットを表示",
+      "lifecycle": {
+        "title": "確認済みの試験導入",
+        "active": "有効",
+        "expired": "期限切れ",
+        "converted": "移行済み",
+        "ended": "終了",
+        "checking": "試験導入を確認中…",
+        "unverified": "このアカウントには確認済みの試験導入がありません。",
+        "unavailable": "試験導入を確認できません。",
+        "blocked": "移行や終了には、この決定に紐づく認証が必要です。"
+      }
     },
     "learners": {
       "loadingAuditedProfile": "監査対象プロフィールを読み込み中…",
@@ -5115,6 +5151,21 @@
           "cancelled": "キャンセル済み",
           "all": "すべての注文"
         }
+      },
+      "notice": {
+        "column": "回収",
+        "title": "通知状況",
+        "reason": "閲覧理由",
+        "inspect": "通知を確認",
+        "draft": "下書き",
+        "queued": "待機中",
+        "sent": "送信済み",
+        "delivered": "配信済み",
+        "failed": "失敗",
+        "ineligible": "対象外",
+        "blocked": "通知サービスが未設定です。",
+        "unavailable": "通知状況を確認できません。",
+        "eligible": "通知状況"
       }
     },
     "systemHealth": {
@@ -5161,7 +5212,10 @@
       "flags": "フラグ",
       "enabled": "有効",
       "disabled": "無効",
-      "global": "全体範囲"
+      "global": "全体範囲",
+      "inventory": "管理サービスが報告した設定を閲覧できます。",
+      "workforceRequired": "機能フラグを確認するには、権限が付与された担当者としてスタッフコンソールを開いてください。",
+      "rolloutGap": "段階的な展開は未設定です。独立した承認と実行時の検証が必要です。"
     },
     "metadata": {
       "title": "Aivo プラットフォーム管理"
@@ -8361,7 +8415,74 @@
       "seats": "ライセンスの割り当てと使用状況",
       "billing": "請求プランと支払い状況",
       "contracts": "契約上の制限",
-      "learners": "ケースに関連する学習者情報"
+      "learners": "ケースに関連する学習者情報",
+      "payment": "支払い状況",
+      "districtTeachers": "学区が割り当てた教員",
+      "districtTherapists": "学区が割り当てた療法士",
+      "poolOnly": "サブスクリプションのないライセンスプール",
+      "unprovisioned": "この契約では連携人数の上限がまだ設定されていません。"
+    },
+    "assignedLearner": {
+      "title": "担当する学習者の案件",
+      "reference": "案件 ID",
+      "learner": "学習者 ID",
+      "window": "対象期間",
+      "open": "未対応",
+      "recent": "過去30日間",
+      "read": "確認",
+      "loading": "確認中…",
+      "permission_limited": "担当外または権限の期限切れです。",
+      "unavailable": "読み取れません。",
+      "in_progress": "対応中",
+      "escalated": "上位対応",
+      "resolved": "解決済み",
+      "closed": "終了",
+      "low": "低",
+      "normal": "標準",
+      "high": "高",
+      "urgent": "緊急"
+    },
+    "ownView": {
+      "title": "自分のサポートセッション",
+      "reference": "セッション ID",
+      "read": "確認",
+      "loading": "確認中…",
+      "permission_limited": "担当外または権限の期限切れです。",
+      "unavailable": "読み取れません。",
+      "active": "読み取り専用の期限",
+      "blocked": "開始と受領記録の確認には検証済みの権限と関連する証跡が必要です。"
+    },
+    "privateWorkspace": {
+      "title": "組織の個人用ビュー",
+      "unavailable": "保存するには確認済みの個人の割り当てが必要です。保存せずに一覧を閲覧できます。",
+      "newest": "新しい順",
+      "oldest": "古い順",
+      "save": "ビューを保存",
+      "edit": "ビューを更新",
+      "remove": "ビューを削除",
+      "failed": "変更を確認できませんでした。再読み込みしてからお試しください。",
+      "readonly": "このビューは本人のみ開けます。変更には個人の書き込み権限が必要です。"
+    },
+    "policyProof": {
+      "purpose": "両方の担当者が同じデプロイを検証した後にポリシーを表示します。",
+      "specification": "ここには必要な制限を示します。運用時の適用には別途証拠が必要です。",
+      "revision": "リビジョン",
+      "mode": "モード",
+      "decision": "判定",
+      "verifiedAt": "検証日時"
+    },
+    "registryProof": {
+      "ref": "参照",
+      "reset": "最初のページ",
+      "more": "次のページ"
+    },
+    "pipelineSummary": {
+      "coverage": "対象範囲と情報源",
+      "critical": "重大",
+      "high": "高",
+      "medium": "中",
+      "info": "情報",
+      "clear": "警告なし"
     }
   }
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { hasPermission } from "@aivo/security/permissions";
-import { platformCaseContextSchema, platformTenantParamsSchema, platformTenantQuerySchema, platformTenantSectionFor, type PlatformSource } from "@aivo/admin-contracts";
+import { platformCaseContextSchema, platformTenantParamsSchema, platformTenantQuerySchema, platformTenantSectionFor, type PlatformSource, type PlatformTenantSection, type PlatformTenantQuery } from "@aivo/admin-contracts";
 import { readRecordParam } from "@aivo/admin-contracts/record-links";
 import type { PlatformSessionView } from "@/lib/auth/console";
 import { readPlatformSession } from "@/lib/auth/session";
@@ -15,7 +15,7 @@ const id = z.string().uuid();
 const cursor = z.string().regex(/^[a-zA-Z0-9_-]{1,512}={0,2}$/);
 const code = z.string().regex(/^[a-zA-Z0-9_.:/-]{1,128}$/);
 const instant = z.string().datetime({ offset: true });
-const tenant = z.object({ id, name: z.string().min(1).max(255), type: code, status: code.nullable() });
+const tenant = z.object({ id, name: z.string().min(1).max(255), type: code, status: code.nullable(), licensingTier: code.nullish() });
 const operator = z.object({ id, name: z.string().max(255).nullable(), role: code, active: z.boolean() });
 const page = { nextCursor: cursor.nullable(), asOf: instant };
 const deployment = z.object({ id, tenantId: id, status: code });
@@ -43,7 +43,23 @@ const event = z.object({
 
 export type Entry = z.infer<typeof tenant> | z.infer<typeof operator>;
 type SupportSummary = Omit<z.infer<typeof ticket>, "assigneeId"> & { assigned: boolean };
+type SectionData<K extends PlatformTenantSection["section"]> = NonNullable<
+  Extract<PlatformTenantSection, { section: K }>["result"]["data"]
+>;
+const limit = z.number().int().nonnegative().safe().nullable();
+const limits = z.object({
+  parentsPerLearner: limit, caregiversPerLearner: limit, parentInvitedTherapistsPerLearner: limit,
+  parentInvitedTeachersPerLearner: limit, districtAssignedTeachers: limit, districtAssignedTherapists: limit,
+});
+const limitDetails = z.object({
+  contractId: id, collaborationLimitsProvisioned: z.boolean(), limits, readAt: instant,
+});
+
 type Panel =
+  | { kind: "seats"; items: SectionData<"seats">[] }
+  | { kind: "billing"; items: SectionData<"billing">[] }
+  | ({ kind: "contracts"; cursor?: string } & SectionData<"contracts">)
+  | { kind: "limits"; items: z.infer<typeof limitDetails>[] }
   | { kind: "directory"; items: Entry[]; nextCursor: string | null; prevCursor: string | null }
   | { kind: "deployments"; items: z.infer<typeof deployment>[] }
   | { kind: "milestones"; items: z.infer<typeof milestone>[] }
@@ -116,20 +132,82 @@ async function read(
   }
 }
 
-async function directory(owner: Directory, position?: string) {
+async function directory(owner: Directory, query: RecordQuery, position?: string) {
   if (owner === "access") return read("identity", "/api/admin/staff", "identity-svc.staff", raw => {
     const { staff } = z.object({ staff: z.array(operator) }).parse(raw);
     return observed({ kind: "directory", items: staff, nextCursor: null, prevCursor: null }, null);
   });
   // Use creation time, never name, in the keyset. Never scan other pages to find a target.
-  const path = "/api/admin-svc/tenants?sort=created:desc&size=25" + (position ? "&cursor=" + encodeURIComponent(position) : "");
+  const size = query.size === "100" ? 100 : query.size === "50" ? 50 : 25;
+  const direction = query.order === "oldest" ? "asc" : "desc";
+  const path = "/api/admin-svc/tenants?sort=created:" + direction + "&size=" + size + (position ? "&cursor=" + encodeURIComponent(position) : "");
   return read("admin", path, "admin-svc.tenants", raw => {
-    const { rows, nextCursor, prevCursor, asOf } = z.object({ ...page, prevCursor: cursor.nullable(), rows: z.array(tenant).max(25) }).parse(raw);
+    const { rows, nextCursor, prevCursor, asOf } = z.object({ ...page, prevCursor: cursor.nullable(), rows: z.array(tenant).max(size) }).parse(raw);
     return observed({ kind: "directory", items: rows, nextCursor, prevCursor }, asOf);
   });
 }
 
-async function panel(owner: Directory, target: string, pane: Pane, selected?: string): Promise<RecordSource> {
+// B2 is the sole authority for a selected tenant. A directory page can
+// initiate a selection, but its labels, filters and cursor never prove identity.
+async function tenantSection(target: string, section: PlatformTenantQuery["section"], after?: unknown): Promise<RecordSource> {
+  const source = "admin-svc.tenant." + section;
+  const params = platformTenantParamsSchema.parse({ tenantId: target });
+  const parsed = platformTenantQuerySchema.safeParse(section === "contracts" ? { section, cursor: after } : { section });
+  if (!parsed.success) return closed(source, "unavailable", "invalid_query");
+  const query = parsed.data;
+  const path = "/api/admin-svc/platform/tenants/" + target + "/summary";
+  if (!isAllowed("admin", "GET", path.split("/"))) return closed(source, "not_configured", "route_unregistered");
+  const search = new URLSearchParams({ section });
+  if (query.section === "contracts" && query.cursor) search.set("cursor", query.cursor);
+  try {
+    const response = await svcJsonMeta("admin", path + "?" + search.toString());
+    if (!response.ok) {
+      const denied = ["no_session", "forbidden", "http_401", "http_403"].includes(response.reason);
+      return closed(source, denied ? "permission_limited" :
+        response.reason === "unconfigured" || response.reason === "http_404" ? "not_configured" : "unavailable", response.reason);
+    }
+    const wire = platformTenantSectionFor(params, query).parse(response.body);
+    if (wire.result.source !== source) throw new Error();
+    if (!wire.result.data) return { ...wire.result, data: null };
+    switch (wire.section) {
+      case "overview":
+        return { ...wire.result, data: { kind: "directory", items: [wire.result.data!], nextCursor: null, prevCursor: null } };
+      case "seats":
+        return { ...wire.result, data: { kind: "seats", items: [wire.result.data!] } };
+      case "billing":
+        return { ...wire.result, data: { kind: "billing", items: [wire.result.data!] } };
+      case "contracts": {
+        const { items, nextCursor } = wire.result.data!;
+        if (items.some((item, index) => index > 0 && items[index - 1].id >= item.id)) throw new Error();
+        return { ...wire.result, data: { kind: "contracts", items, nextCursor,
+          cursor: query.section === "contracts" ? query.cursor : undefined } };
+      }
+    }
+  } catch {
+    return closed(source, "unavailable", "record_unverified");
+  }
+}
+
+async function contractLimits(target: string, list: RecordSource, selected: unknown): Promise<RecordSource | null> {
+  if (list.data?.kind !== "contracts" || selected === undefined) return null;
+  const source = "admin-svc.collaboration-limits";
+  const match = list.data.items.find(item => item.id === selected);
+  if (!match) return closed(source, "unavailable", "record_unverified");
+  const detail = await read("admin", "/api/admin-svc/enterprise-contracts/" + match.id + "/collaboration-limits", source, raw => {
+    const row = limitDetails.extend({ contractId: z.literal(match.id) }).parse(raw);
+    return observed({ kind: "limits", items: [row] }, row.readAt);
+  });
+  if (!detail.data) return detail;
+  // The original limits wire has no tenantId. Revalidate membership after the
+  // read as well, so a transfer or revocation during the request drops the data.
+  const current = await tenantSection(target, "contracts", list.data.cursor);
+  if (current.data?.kind !== "contracts" || !current.data.items.some(item => item.id === match.id)) {
+    return closed(source, current.state === "permission_limited" ? "permission_limited" : "unavailable", "record_unverified");
+  }
+  return detail;
+}
+
+async function panel(owner: Directory, target: string, pane: Pane, selected?: string, contractCursor?: unknown): Promise<RecordSource> {
   const scope = z.literal(target);
   switch (pane) {
     case "audit": {
@@ -179,38 +257,35 @@ async function panel(owner: Directory, target: string, pane: Pane, selected?: st
       });
     }
     case "learners": return caseUnavailable();
-    default: {
-      const params = platformTenantParamsSchema.parse({ tenantId: target });
-      const query = platformTenantQuerySchema.parse({ section: pane });
-      const result = closed("admin-svc.B2." + pane, "not_configured", "tenant_section_unconfigured");
-      platformTenantSectionFor(params, query).parse({ section: pane, result });
-      return result;
-    }
+    default: return tenantSection(target, pane, contractCursor);
   }
 }
 
 export async function readControlRecord(session: PlatformSessionView, owner: Directory, query: RecordQuery) {
   const panes = recordPanes(session, owner);
   const cookie = await readPlatformSession();
-  const failure = (source: RecordSource) => ({ source, entry: null, panes: [], active: null, detail: null, cursor: undefined });
+  const failure = (source: RecordSource) => ({ source, entry: null, panes: [], active: null, detail: null, limits: null, cursor: undefined });
   const name = owner === "tenants" ? "admin-svc.tenants" : "identity-svc.staff";
   const target = readRecordParam(query);
   if (!cookie || !panes.length || !session.mfaVerified || cookie.userId !== session.operatorId ||
-    cookie.role !== session.wireRole || cookie.impersonator || cookie.impSessionId || cookie.tenantId ||
+    cookie.role !== session.wireRole || cookie.impersonator || cookie.impSessionId ||
+    (cookie.tenantId && (owner !== "tenants" || cookie.tenantId !== target)) ||
     (query.record !== undefined && (typeof query.record !== "string" || !id.safeParse(target).success))) {
     return failure(closed(name, "unavailable", "record_unverified"));
   }
   const position = cursor.safeParse(query.cursor);
   const at = owner === "tenants" && position.success ? position.data : undefined;
-  const source = await directory(owner, at);
+  const source = target && owner === "tenants" ? await tenantSection(target, "overview") : await directory(owner, query, at);
+  if (target && source.state === "empty") return failure(closed(name, "unavailable", "record_unverified"));
   if (!target || source.data?.kind !== "directory") return { ...failure(source), cursor: at };
   const matches = source.data.items.filter(entry => entry.id === target);
   if (matches.length !== 1) return failure(closed(name, "unavailable", "record_unverified"));
   const active = panes.find(key => key === query.pane) ?? "overview";
   const selected = id.safeParse(query.deployment);
-  const detail = owner === "access" && active === "overview" ? null :
-    await panel(owner, target, active, selected.success ? selected.data : undefined);
+  const detail = active === "overview" ? null :
+    await panel(owner, target, active, selected.success ? selected.data : undefined, query.contractCursor);
+  const limits = detail && active === "contracts" ? await contractLimits(target, detail, query.contract) : null;
   // Keep only the verified row, never the rest of the directory on a detail page.
   return { source: { ...source, data: { ...source.data, items: matches, nextCursor: null, prevCursor: null } },
-    entry: matches[0], panes, active, detail, cursor: at };
+    entry: matches[0], panes, active, detail, limits, cursor: at };
 }

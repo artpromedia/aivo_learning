@@ -2052,6 +2052,9 @@ importers:
 
   services/billing-svc:
     dependencies:
+      '@aivo/admin-contracts':
+        specifier: workspace:*
+        version: link:../../packages/admin-contracts
       '@aivo/audit-client':
         specifier: workspace:*
         version: link:../../packages/audit-client

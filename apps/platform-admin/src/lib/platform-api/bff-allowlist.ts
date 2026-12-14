@@ -46,6 +46,15 @@ export interface ManualReviewEntry {
 
 export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
   admin: [
+    { method: "GET", pattern: "/api/admin-svc/platform/notifications" },
+    { method: "GET", pattern: "/api/admin-svc/platform/tenants/:param/summary" },
+    { method: "POST", pattern: "/api/staff/v1/search" },
+    { method: "GET", pattern: "/api/staff/v1/me/saved-views" },
+    { method: "GET", pattern: "/api/staff/v1/me/workspace" },
+    { method: "GET", pattern: "/api/admin-svc/platform/intel/policy" },
+    { method: "GET", pattern: "/api/admin-svc/platform/intel/evaluation-registry" },
+    { method: "GET", pattern: "/api/admin-svc/platform/intel/pipeline" },
+    { method: "GET", pattern: "/api/admin-svc/platform/workspace-badges" },
     { method: "POST", pattern: "/api/admin-svc/api-keys" },
     { method: "POST", pattern: "/api/admin-svc/api-keys/:param/revoke" },
     { method: "GET", pattern: "/api/admin-svc/audit-log" },
@@ -160,6 +169,10 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/admin/content-cms/packs/validate" },
   ],
   billing: [
+    { method: "GET", pattern: "/api/billing/admin/tenants/:param/pilot-lifecycle" },
+    { method: "POST", pattern: "/api/billing/admin/tenants/:param/pilot-lifecycle" },
+    { method: "GET", pattern: "/api/billing/admin/tenants/:param/subscriptions/:param/recovery-notice" },
+    { method: "POST", pattern: "/api/billing/admin/tenants/:param/subscriptions/:param/recovery-notice" },
     { method: "GET", pattern: "/api/billing/admin/tenants/:param/subscriptions/:param/recovery" },
     { method: "GET", pattern: "/api/billing/admin/adjustment-policies" },
     { method: "POST", pattern: "/api/billing/admin/adjustment-policies" },

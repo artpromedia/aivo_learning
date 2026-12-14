@@ -77,7 +77,7 @@ const renderPage = (children: ReactNode) =>
 
 describe("Intel server page German copy", () => {
   it("renders the German evaluations heading", async () => {
-    const html = renderPage(await IntelEvalsPage());
+    const html = renderPage(await IntelEvalsPage({}));
     expect(html).toContain("Evaluierungen");
     expect(html).not.toContain("Base-model evaluation (registry) and derivative candidate qualification");
   });

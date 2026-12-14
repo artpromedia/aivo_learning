@@ -7,17 +7,18 @@ describe("declared workforce route contracts", () => {
     const rows = DECLARED_STAFF_ROUTES.map(route => [
       route.id, route.owner, route.method, route.template, route.gate, route.capabilities,
     ]);
-    expect(rows).toHaveLength(101);
+    expect(rows).toHaveLength(102);
     // Fingerprint of the normalized, reviewed Stage 2 API001–API090 declarations.
     expect(createHash("sha256").update(JSON.stringify(rows.slice(0,90))).digest("hex"))
       .toBe("461d1a7a40031c62fa936172e0eee29b872e0ff5f0ef307e28eb9a971d5cf10b");
-    expect(new Set(rows.map(row => row[0])).size).toBe(101);
+    expect(new Set(rows.map(row => row[0])).size).toBe(102);
     expect(rows[90]).toEqual(["API091","data-governance-svc","POST","/api/staff/v1/adult-audiences/exports/prepare","capability",["consentContacts.export"]]);
     expect(rows.slice(97)).toEqual([
       ["API098","identity-svc","GET","/api/staff/v1/support/users/{userId}/cases","capability",["supportCases.view"]],
       ["API099","identity-svc","POST","/api/staff/v1/support/cases/{caseId}/consent-requests","capability",["viewAs.create"]],
       ["API100","identity-svc","GET","/api/staff/v1/support/cases/{caseId}/consent-requests","capability",["viewAs.view"]],
       ["API101","identity-svc","GET","/api/staff/v1/support/consent-requests/{requestId}","capability",["viewAs.view"]],
+      ["API102","identity-svc","GET","/api/staff/v1/support/cases/{caseId}/learners/{learnerId}/context","capability",["supportCases.view","learners.view"]],
     ]);
     for (const route of DECLARED_STAFF_ROUTES) {
       expect(getDeclaredStaffRoute(route.method, route.template)).toBe(route);

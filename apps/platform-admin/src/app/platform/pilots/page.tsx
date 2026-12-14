@@ -1,3 +1,4 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -45,7 +46,7 @@ export default async function PilotsPage() {
           { label: t("learnersOnboarded"), value: v(learners.toLocaleString()), foot: t("seatsAllocated", { count: seatsAllocated.toLocaleString() }) },
         ]}
       />
-      <PilotsClient canManage={canManage} operator={operatorOf(session)} />
+      <PilotsClient evidence={session.role === "super" && controlPlaneEnabled()} canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }

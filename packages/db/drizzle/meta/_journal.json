@@ -3578,6 +3578,34 @@
       "when": 1795564800200,
       "tag": "0511_safety_moderator_grant_enforced",
       "breakpoints": true
+    },
+    {
+      "idx": 511,
+      "version": "7",
+      "when": 1795564800300,
+      "tag": "0512_pilot_transition_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 512,
+      "version": "7",
+      "when": 1795564800400,
+      "tag": "0513_billing_recovery_notices",
+      "breakpoints": true
+    },
+    {
+      "idx": 513,
+      "version": "7",
+      "when": 1795564800500,
+      "tag": "0514_case_support_receipt",
+      "breakpoints": true
+    },
+    {
+      "idx": 514,
+      "version": "7",
+      "when": 1795564800600,
+      "tag": "0515_private_workspace",
+      "breakpoints": true
     }
   ]
 }

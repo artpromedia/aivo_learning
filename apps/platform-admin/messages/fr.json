@@ -509,6 +509,14 @@
         "openIncident": "Ouvrir un incident de sécurité",
         "generateKey": "Générer une clé d'API",
         "reviewPadDeposits": "Examiner les acomptes Pad"
+      },
+      "records": {
+        "find": "Rechercher des dossiers",
+        "more": "Dossiers suivants",
+        "pending": "Recherche de dossiers…",
+        "empty": "Aucun dossier ne correspond.",
+        "failure": "Recherche indisponible. Réessayez.",
+        "limited": "Certains dossiers n’ont pas pu être vérifiés."
       }
     },
     "nav": {
@@ -651,6 +659,12 @@
       "noRecords": "La recherche de dossiers n’est pas configurée. Recherchez ici des consoles et des actions.",
       "jump": "Accéder à une console",
       "shortcut": "Ctrl ou ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "Non lues",
+      "jobsFailed": "En échec",
+      "supportEscalated": "Transmis au niveau supérieur",
+      "securityOpen": "Ouverts"
     }
   },
   "settings": {
@@ -3835,7 +3849,18 @@
       "unavailableTitle": "Notifications indisponibles",
       "unread": "non lu",
       "updateReverted": "La mise à jour des notifications a échoué ; son état antérieur a été restauré.",
-      "scopedUnavailable": "Le flux de notifications n’est pas configuré. Il présentera les événements des sources auxquelles vous avez accès."
+      "scopedUnavailable": "Le flux de notifications n’est pas configuré. Il présentera les événements des sources auxquelles vous avez accès.",
+      "scopedSummary": "Consultez les mises à jour des sources autorisées en lecture seule.",
+      "invalidFilters": "Filtre de notifications non valide.",
+      "incidentOpen": "Incident de sécurité ouvert",
+      "reviewAudit": "Événement à examiner dans le journal d’audit",
+      "read": "Lue",
+      "readTime": "Consulté le",
+      "sourceTime": "Données au",
+      "source": {
+        "incidents": "Incidents de sécurité",
+        "audit": "Journal d’audit"
+      }
     },
     "status": {
       "labels": {
@@ -4953,7 +4978,18 @@
       "supportReasonIntro": "Les données de facturation de cette organisation ne s’affichent qu’avec un motif de besoin d’en connaître. Il est enregistré dans le journal d’audit avec cette consultation.",
       "supportReasonLabel": "Motif",
       "supportReasonPlaceholder": "p. ex. ticket d’assistance 4821 : le district demande ses limites de places",
-      "supportReasonSubmit": "Voir le pilote"
+      "supportReasonSubmit": "Voir le pilote",
+      "lifecycle": {
+        "title": "Pilote vérifié",
+        "active": "Actif",
+        "expired": "Expiré",
+        "converted": "Converti",
+        "ended": "Terminé",
+        "checking": "Vérification du pilote…",
+        "unverified": "Aucun pilote vérifié pour ce compte.",
+        "unavailable": "Vérification indisponible.",
+        "blocked": "La conversion et la clôture exigent une vérification liée à la décision."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "Chargement du profil audité…",
@@ -5115,6 +5151,21 @@
           "cancelled": "Annulé",
           "all": "Toutes les commandes"
         }
+      },
+      "notice": {
+        "column": "Recouvrement",
+        "title": "État de l’avis",
+        "reason": "Motif de consultation",
+        "inspect": "Vérifier l’avis",
+        "draft": "Brouillon",
+        "queued": "En attente",
+        "sent": "Envoyé",
+        "delivered": "Distribué",
+        "failed": "Échec",
+        "ineligible": "Non admissible",
+        "blocked": "Le service d’avis n’est pas configuré.",
+        "unavailable": "État de l’avis indisponible.",
+        "eligible": "État de l’avis"
       }
     },
     "systemHealth": {
@@ -5161,7 +5212,10 @@
       "flags": "Indicateurs",
       "enabled": "Activé",
       "disabled": "Désactivé",
-      "global": "Périmètre global"
+      "global": "Périmètre global",
+      "inventory": "Configuration en lecture seule du service d’administration.",
+      "workforceRequired": "Ouvrez la console du personnel avec une affectation autorisée pour consulter les indicateurs de fonctionnalités.",
+      "rolloutGap": "Le déploiement progressif n’est pas configuré. Il nécessite une approbation indépendante et une vérification à l’exécution."
     },
     "metadata": {
       "title": "Administration de la plateforme Aivo"
@@ -8361,7 +8415,74 @@
       "seats": "l’attribution et l’utilisation des licences",
       "billing": "les formules de facturation et l’état des paiements",
       "contracts": "les limites contractuelles",
-      "learners": "les informations sur l’élève liées au dossier"
+      "learners": "les informations sur l’élève liées au dossier",
+      "payment": "État du paiement",
+      "districtTeachers": "Enseignants affectés par le district",
+      "districtTherapists": "Thérapeutes affectés par le district",
+      "poolOnly": "Réserve de licences sans abonnement",
+      "unprovisioned": "Aucune limite de collaboration n’a été définie pour ce contrat."
+    },
+    "assignedLearner": {
+      "title": "Dossier élève attribué",
+      "reference": "Identifiant du dossier",
+      "learner": "Identifiant de l’élève",
+      "window": "Période",
+      "open": "Ouvert",
+      "recent": "30 derniers jours",
+      "read": "Consulter",
+      "loading": "Consultation…",
+      "permission_limited": "Aucune affectation valide ou accès expiré.",
+      "unavailable": "Lecture indisponible.",
+      "in_progress": "En cours",
+      "escalated": "Transmis",
+      "resolved": "Résolu",
+      "closed": "Fermé",
+      "low": "Faible",
+      "normal": "Normale",
+      "high": "Haute",
+      "urgent": "Prioritaire"
+    },
+    "ownView": {
+      "title": "Ma session d’assistance",
+      "reference": "Identifiant de session",
+      "read": "Consulter",
+      "loading": "Consultation…",
+      "permission_limited": "Aucune affectation valide ou accès expiré.",
+      "unavailable": "Lecture indisponible.",
+      "active": "Lecture seule jusqu’au",
+      "blocked": "Le démarrage et les reçus exigent une autorisation vérifiée et des preuves associées."
+    },
+    "privateWorkspace": {
+      "title": "Vues privées des organisations",
+      "unavailable": "L’enregistrement exige une affectation personnelle vérifiée. Vous pouvez consulter le répertoire sans enregistrer.",
+      "newest": "Plus récent en premier",
+      "oldest": "Plus ancien en premier",
+      "save": "Enregistrer la vue",
+      "edit": "Mettre à jour la vue",
+      "remove": "Supprimer la vue",
+      "failed": "La modification n’a pas pu être confirmée. Rechargez avant de réessayer.",
+      "readonly": "Vous seul pouvez ouvrir ces vues. Un droit d’écriture personnel est requis pour les modifier."
+    },
+    "policyProof": {
+      "purpose": "Les deux responsables doivent vérifier le même déploiement avant tout affichage.",
+      "specification": "Ces règles précisent les limites requises. Leur application nécessite des preuves distinctes.",
+      "revision": "Révision",
+      "mode": "Mode actif",
+      "decision": "Décision",
+      "verifiedAt": "Vérifié le"
+    },
+    "registryProof": {
+      "ref": "Référence",
+      "reset": "Première page",
+      "more": "Page suivante"
+    },
+    "pipelineSummary": {
+      "coverage": "Couverture et sources",
+      "critical": "Critique",
+      "high": "Élevé",
+      "medium": "Moyen",
+      "info": "Information générale",
+      "clear": "Aucune alerte"
     }
   }
 }

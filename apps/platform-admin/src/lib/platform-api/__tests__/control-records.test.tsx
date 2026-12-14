@@ -25,7 +25,13 @@ const viewer: PlatformSessionView = {
 };
 const page = { nextCursor: null, prevCursor: null, asOf: "2024-01-01T00:00:00.000Z" };
 const row = { id, name: "Example", type: "B2B_DISTRICT", status: "active", plan: "private-tier" };
-const first = { ok: true, body: { ...page, rows: [row, { ...row, id: other }] } };
+function summary(section: string, data: unknown, state = "ok") {
+  return { ok: true, body: { section, result: {
+    data, source: "admin-svc.tenant." + section, sourceAsOf: page.asOf, readAt: page.asOf,
+    state, missingSources: [], reasonCode: null,
+  } } };
+}
+const first = summary("overview", { id, name: row.name, type: row.type, status: row.status, licensingTier: "seat" });
 const query = { record: id };
 beforeEach(() => {
   get.mockReset();
@@ -50,10 +56,50 @@ describe("control records", () => {
   it("uses only the selected row and never infers billing from the licensing tier", async () => {
     get.mockResolvedValue(first);
     const model = await readControlRecord(viewer, "tenants", query);
-    expect(model.detail?.state).toBe("not_configured");
+    expect(model.detail).toBeNull();
+    expect(get).toHaveBeenCalledWith("admin", "/api/admin-svc/platform/tenants/" + id + "/summary?section=overview");
     expect(model.source.data?.items).toHaveLength(1);
     expect(JSON.stringify(model)).not.toMatch(/private-tier|80000000-0000-4000-8000-000000000002/);
     expect(get).toHaveBeenCalledTimes(1);
+  });
+  it("refuses a mismatched exact identity and does not scan the fleet", async () => {
+    get.mockResolvedValueOnce(summary("overview", { id: other, name: row.name, type: row.type, status: row.status, licensingTier: null }));
+    const model = await readControlRecord(viewer, "tenants", { ...query, pane: "billing" });
+    expect(model.entry).toBeNull();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+  it("rejects cross-section responses without losing the verified tenant", async () => {
+    get.mockResolvedValueOnce(first).mockResolvedValueOnce(summary("billing", { subscriptionId: null, plan: null, paymentStatus: null, status: null }));
+    const model = await readControlRecord(viewer, "tenants", { ...query, pane: "seats" });
+    expect(model.entry?.id).toBe(id);
+    expect(model.detail).toMatchObject({ state: "unavailable", data: null });
+  });
+  it("keeps a pool without a subscription distinct from no account", async () => {
+    get.mockResolvedValueOnce(first).mockResolvedValueOnce(summary("billing", { subscriptionId: null, plan: null, paymentStatus: null, status: null }));
+    const html = renderToStaticMarkup(await Records({ session: viewer, owner: "tenants", query: { ...query, pane: "billing" } }));
+    expect(html).toContain(en.platformB.controlRecords.poolOnly);
+  });
+  it("preserves zero occupancy and an unknown cap separately", async () => {
+    get.mockResolvedValueOnce(first).mockResolvedValueOnce(summary("seats", { used: 0, allocated: null, cap: null, capMode: "unknown" }));
+    const html = renderToStaticMarkup(await Records({ session: viewer, owner: "tenants", query: { ...query, pane: "seats" } }));
+    expect(html).toContain(">0<");
+    expect(html).not.toContain("Unlimited");
+  });
+  it("never reads a contract outside the current authorized page", async () => {
+    get.mockResolvedValueOnce(first).mockResolvedValueOnce(summary("contracts", { items: [{ id, status: "active" }], nextCursor: null }));
+    const model = await readControlRecord(viewer, "tenants", { ...query, pane: "contracts", contract: other });
+    expect(model.limits?.data).toBeNull();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+  it("drops collaboration limits if ownership changes during the read", async () => {
+    get.mockResolvedValueOnce(first).mockResolvedValueOnce(summary("contracts", { items: [{ id: other, status: "active" }], nextCursor: null }))
+      .mockResolvedValueOnce({ ok: true, body: { contractId: other, collaborationLimitsProvisioned: true, readAt: page.asOf,
+        limits: { parentsPerLearner: 3, caregiversPerLearner: 5, parentInvitedTherapistsPerLearner: 1,
+          parentInvitedTeachersPerLearner: null, districtAssignedTeachers: null, districtAssignedTherapists: null } } })
+      .mockResolvedValueOnce(summary("contracts", { items: [], nextCursor: null }, "empty"));
+    const model = await readControlRecord(viewer, "tenants", { ...query, pane: "contracts", contract: other });
+    expect(model.limits).toMatchObject({ state: "unavailable", data: null });
+    expect(get).toHaveBeenCalledTimes(4);
   });
   it("rejects mismatched support and preserves the verified parent", async () => {
     get.mockResolvedValueOnce(first).mockResolvedValueOnce({ ok: true, body: {
@@ -96,7 +142,7 @@ describe("control records", () => {
     const html = renderToStaticMarkup(await Records({
       session: { ...viewer, permissions: [Permission.TenantRead] }, owner: "tenants", query: { ...query, pane: "support", from: "//evil.test" },
     }));
-    expect(html).toContain("admin-svc.B2.overview");
+    expect(html).toContain("admin-svc.tenant.overview");
     expect(html).not.toMatch(/evil.test|pane=support|pane=billing|pane=audit|private-tier/);
     expect(get).toHaveBeenCalledTimes(1);
   });

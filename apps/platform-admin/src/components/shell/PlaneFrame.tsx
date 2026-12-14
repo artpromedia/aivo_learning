@@ -11,6 +11,7 @@ import {
   LockKeyhole, Menu, Minus, PanelLeft, Plus, Search, Settings2, ShieldCheck, SlidersHorizontal,
   TriangleAlert, X,
 } from "lucide-react";
+import type { NavigationCounts } from "@/lib/platform-api/workspace-badges";
 import type { PlaneNavigation, WorkspaceId } from "@/components/nav/control-plane-nav";
 import type { PlatformEnv } from "@/lib/serve-mode/platform-env";
 import { isNavItemActive } from "@/lib/nav-active";
@@ -23,6 +24,8 @@ const icons = {
 };
 type FrameProps = {
   navigation: PlaneNavigation;
+  searchKinds?: readonly ("tenant" | "case")[];
+  counts?: NavigationCounts;
   env: PlatformEnv;
   region?: string;
   operator: { name: string; email: string; role: string; initials: string };
@@ -87,7 +90,7 @@ function Disclosure({ summary, label, children }: { summary: ReactNode; label: s
   </details>;
 }
 
-export function PlaneFrame({ navigation, env, region, operator, stepUpUntil, observedAt, language, sessionBand, children }: FrameProps) {
+export function PlaneFrame({ navigation, searchKinds, counts = {}, env, region, operator, stepUpUntil, observedAt, language, sessionBand, children }: FrameProps) {
   const t = useTranslations("shell");
   const path = usePathname();
   const { groups, settings } = navigation;
@@ -98,6 +101,10 @@ export function PlaneFrame({ navigation, env, region, operator, stepUpUntil, obs
   const child = active && navigation.children[active.item.navKey]?.find((item) => isNavItemActive(path, item.href));
   const home = links.find(({ item }) => item.navKey === "overview")?.item;
   const notifications = links.find(({ item }) => item.navKey === "notifications")?.item;
+  const withCount = (item: { navKey: string; label: string }) => {
+    const badge = counts[item.navKey];
+    return badge ? item.label + " · " + badge.label + " " + badge.count : item.label;
+  };
   const [expanded, setExpanded] = useState<WorkspaceId | null>(current ?? null);
   const [collapsed, setCollapsed] = useState(false);
   const [density, setDensity] = useState<"compact" | "comfortable">("compact");
@@ -145,9 +152,9 @@ export function PlaneFrame({ navigation, env, region, operator, stepUpUntil, obs
           const only = group.items.length === 1 ? group.items[0] : undefined;
           const isExpanded = expanded === id;
           return only ? (
-            <Link className={styles.group} key={id} title={only.label} aria-label={only.label}
+            <Link className={styles.group} key={id} title={withCount(only)} aria-label={withCount(only)}
               href={only.href} onClick={closeDrawer} aria-current={id === current ? "page" : undefined}>
-              <Icon size={18} aria-hidden /><span>{only.label}</span>
+              <Icon size={18} aria-hidden /><span>{withCount(only)}</span>
             </Link>
           ) : (
             <div key={id}>
@@ -168,7 +175,7 @@ export function PlaneFrame({ navigation, env, region, operator, stepUpUntil, obs
                   const here = selected && !(child && nested);
                   return <div key={item.navKey}>
                     <Link href={item.href} onClick={closeDrawer} aria-current={here ? "page" : undefined}>
-                      {item.label}
+                      {withCount(item)}
                       {here && <ArrowRight size={17} aria-hidden />}
                     </Link>
                     {nested?.map((sub) => <Link key={sub.navKey} className={styles.nested}
@@ -193,7 +200,7 @@ export function PlaneFrame({ navigation, env, region, operator, stepUpUntil, obs
   );
   const paletteGroups = groups.map((group) => ({
     ...group,
-    items: group.items.flatMap((item) => [item, ...(navigation.children[item.navKey] ?? [])]),
+    items: group.items.flatMap((item) => [{ ...item, label: withCount(item) }, ...(navigation.children[item.navKey] ?? [])]),
   }));
   if (settings && paletteGroups.length) paletteGroups[0].items.push(settings);
   return (
@@ -227,8 +234,9 @@ export function PlaneFrame({ navigation, env, region, operator, stepUpUntil, obs
               <bdi>{region || t("controlPlane.regionUnknown")}</bdi>
               <Elevation until={stepUpUntil} observedAt={observedAt} />
             </div>
-            {notifications && <Link href={notifications.href} title={notifications.label} aria-label={notifications.label} className={styles.bell}>
+            {notifications && <Link href={notifications.href} prefetch={false} title={withCount(notifications)} aria-label={withCount(notifications)} className={styles.bell}>
               <Bell size={18} aria-hidden />
+              {counts.notifications && <bdi aria-hidden>{counts.notifications.count}</bdi>}
             </Link>}
             {language}
             <div className={styles.profile}>
@@ -265,7 +273,7 @@ export function PlaneFrame({ navigation, env, region, operator, stepUpUntil, obs
         <button type="button" className="flex-1" aria-label={t("drawer.close")} onClick={closeDrawer} />
       </div>}
       {palette && <div className={styles.palette}>
-        <CommandPalette groups={paletteGroups} actions={navigation.actions} recordNotice={t("controlPlane.noRecords")} onClose={() => setPalette(false)} />
+        <CommandPalette groups={paletteGroups} actions={navigation.actions} recordKinds={searchKinds} recordNotice={searchKinds?.length ? undefined : t("controlPlane.noRecords")} onClose={() => setPalette(false)} />
       </div>}
     </div>
   );

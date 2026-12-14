@@ -448,6 +448,18 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "POST /api/admin/content-cms/packs/:id/withdrawals": cap("platform.content-workflow", "write", "content.withdraw"),
 
   // ── Platform permission / operator-role governed routes ───────────────────
+  "GET /api/admin-svc/platform/notifications": perm("platform.platform-notifications", "read", Permission.PlatformRead),
+  "GET /api/admin-svc/platform/tenants/:tenantId/summary": perm("platform.platform-tenant-summary", "read", Permission.TenantRead),
+  "POST /api/staff/v1/search": perm("platform.platform-search", "read", Permission.PlatformRead),
+  "GET /api/staff/v1/me/saved-views": perm("platform.private-workspace", "read", Permission.PlatformRead),
+  "POST /api/staff/v1/me/saved-views": perm("platform.private-workspace", "write", Permission.PlatformRead),
+  "DELETE /api/staff/v1/me/saved-views/:viewId": perm("platform.private-workspace", "write", Permission.PlatformRead),
+  "GET /api/staff/v1/me/workspace": perm("platform.private-workspace", "read", Permission.PlatformRead),
+  "POST /api/staff/v1/me/workspace": perm("platform.private-workspace", "write", Permission.PlatformRead),
+  "GET /api/admin-svc/platform/intel/policy": perm("platform.intel-policy", "read", Permission.PlatformRead),
+  "GET /api/admin-svc/platform/intel/evaluation-registry": perm("platform.intel-evaluation", "read", Permission.PlatformRead),
+  "GET /api/admin-svc/platform/intel/pipeline": perm("platform.intel-pipeline", "read", Permission.PlatformRead),
+  "GET /api/admin-svc/platform/workspace-badges": perm("platform.workspace-badges", "read", Permission.PlatformRead),
   "GET /api/admin-svc/stats": perm("platform.stats", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/usage-trends": perm("platform.usage-trends", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/system-health": perm("platform.system-health", "read", Permission.PlatformRead),

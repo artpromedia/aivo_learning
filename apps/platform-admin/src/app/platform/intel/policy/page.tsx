@@ -1,7 +1,9 @@
 import { controlPlaneEnabled } from "@/lib/control-plane";
 import { intelAccess } from "@/lib/platform-api/intel-access";
-import { policyGap } from "@/lib/platform-api/intel-pipeline";
-import { PipelineHeader, RestrictedStage, IntelGap } from "@/components/intel/Pipeline";
+import { readPolicy } from "@/lib/platform-api/intel-policy";
+import { IntelOrigin } from "@/components/intel/IntelOrigin";
+import css from "@/components/intel/Pipeline.module.css";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -28,11 +30,8 @@ export default async function IntelPolicyPage() {
   if (enabled && !intelAccess(view).canSummarize("policy")) {
     return <RestrictedStage view={view} stage="policy" />;
   }
-  if (enabled) return <>
-    <PipelineHeader view={view} selected="policy" />
-    <PageHeader title={t("title")} subtitle={t("subtitle")} />
-    <IntelGap kind="policyGap" code={policyGap().planner.reasonCode ?? undefined}/>
-  </>;
+  const verified = enabled ? await readPolicy() : null;
+  const copy = await getTranslations("platformB.policyProof");
   const canManage = mayManage(view, "intel-policy");
   const read = notServed<never>("adaptive policy read model", "ADAPTIVE_POLICY_ENDPOINT_NOT_SERVED");
 
@@ -50,11 +49,24 @@ export default async function IntelPolicyPage() {
       {enabled && <PipelineHeader view={view} selected="policy" />}
       <PageHeader
         title={t("title")}
-        subtitle={t("subtitle")}
-        actions={canManage ? undefined : <ReadOnlyPill />}
+        subtitle={enabled ? copy("purpose") : t("subtitle")}
+        actions={!enabled && canManage ? undefined : <ReadOnlyPill />}
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      {verified ? <div className="grid gap-4 lg:grid-cols-2">
+        {(["planner","ranker"] as const).map(surface => {
+          const result = verified[surface];
+          return <section key={surface} className={css.evidence}>
+            <h2>{t(`${surface}.heading`)}</h2>
+            {result.data && <dl>
+              {(["revision","mode","decision","verifiedAt"] as const).map(field => <div key={field}>
+                <dt>{copy(field)}</dt><dd><bdi>{result.data?.[field]}</bdi></dd>
+              </div>)}
+            </dl>}
+            <IntelOrigin result={result}/>
+          </section>;
+        })}
+      </div> : <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-lg border border-plane-200 bg-white p-5 ">
           <header className="flex items-center gap-2">
             <h2 className="font-heading text-sm font-semibold text-ink">{t("planner.heading")}</h2>
@@ -98,13 +110,13 @@ export default async function IntelPolicyPage() {
             </p>
           </div>
         </section>
-      </div>
+      </div>}
 
       <section className="mt-4 rounded-lg border border-plane-200 bg-white ">
         <div className="px-5 pt-4">
           <h2 className="font-heading text-sm font-semibold text-ink">{t("guardrailsHeading")}</h2>
           <p className="mt-0.5 text-xs font-semibold text-slate-500">
-            {t("guardrailsIntro")}
+            {enabled ? copy("specification") : t("guardrailsIntro")}
           </p>
         </div>
         <div
@@ -136,13 +148,13 @@ export default async function IntelPolicyPage() {
             </tbody>
           </table>
         </div>
-        <ConsoleFooter>
+        {!enabled && <ConsoleFooter>
           <span className="flex items-center gap-2">
             <FreshnessBadge freshness={freshnessOf(read.state)} />
             <SourceLine source={read.source} updated={t("readAt", { at: utcTime(read.readAt) })} />
           </span>
           <span>{t("footerRoles")}</span>
-        </ConsoleFooter>
+        </ConsoleFooter>}
       </section>
     </>
   );

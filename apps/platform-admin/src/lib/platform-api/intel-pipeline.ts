@@ -3,6 +3,7 @@ import type { PlatformPipelineResponse, PlatformPipelineStage } from "@aivo/admi
 import type { PlatformSessionView } from "@/lib/auth/console";
 import { ageBetween } from "@/lib/dashboard/provenance";
 import type { OverviewSourceResult } from "./types";
+import { readPolicy } from "./intel-policy";
 import { intelAccess, stages } from "./intel-access";
 import {
   deriveIntelAlerts, getIntelCandidates, getIntelCampaigns, getIntelDatasets, getIntelDeployments,
@@ -22,7 +23,7 @@ export function unavailableIntel(
 
 export const withheld = () => unavailableIntel("forbidden", "platform", "permission_limited");
 
-// B7 has no mounted reader. A capped page must never stand in for a stage count.
+// Offline contract fallback only. Mounted summaries use readPipeline and never a capped page.
 export function pipelineSummary(access: Access): PlatformPipelineResponse {
   const readAt = new Date().toISOString();
   return { stages: stages.map((stage) => {
@@ -100,7 +101,14 @@ export async function readStage(view: PlatformSessionView, stage: PlatformPipeli
     case "deployments": return evidence(await getIntelDeployments(), ["stage", "version", "rollback"], (rows) =>
       rows.map((r) => [r.id, r.stage, r.modelVersion, r.rollbackTarget]));
     case "alerts": return alertEvidence();
-    case "policy": return evidence(unavailableIntel("ADAPTIVE_POLICY_ENDPOINT_NOT_SERVED", "admin-svc.policy"), noSource, () => []);
+    case "policy": {
+      const {planner,ranker} = await readPolicy();
+      const pair = planner.data && ranker.data ? [planner.data,ranker.data] : null;
+      const sourceAsOf = pair ? new Date(Math.min(...pair.map(row=>Date.parse(row.verifiedAt)))).toISOString() : undefined;
+      return evidence({source:"admin-svc.policy",state:planner.state,data:pair,readAt:planner.readAt,
+        sourceAsOf,reasonCode:planner.reasonCode ?? undefined}, ["version","state","verification"],
+        rows=>rows.map((row,index)=>[index ? "ranker" : "planner",row.revision,row.mode,row.decision]));
+    }
   }
 }
 

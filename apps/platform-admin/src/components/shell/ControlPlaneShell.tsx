@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { getTranslations } from "next-intl/server";
+import { navigationCounts } from "@/lib/platform-api/workspace-badges";
+import { getLocale, getTranslations } from "next-intl/server";
 import { controlPlaneNavigation } from "@/components/nav/control-plane-nav";
 import { AdminLanguagePicker } from "@/components/language/AdminLanguagePicker";
 import { SectionStateProvider } from "@/components/ui/SectionState";
@@ -11,14 +12,15 @@ import { PlaneFrame } from "./PlaneFrame";
 import { ActiveSupportBand } from "./ActiveSupportBand";
 
 export async function ControlPlaneShell({ session, children }: { session: PlatformSessionView; children: ReactNode }) {
-  const [t, roleCopy, announcements] = await Promise.all([
-    getTranslations(), getTranslations("settings"), languageAnnouncements(),
+  const [t, roleCopy, announcements, locale] = await Promise.all([
+    getTranslations(), getTranslations("settings"), languageAnnouncements(), getLocale(),
   ]);
   const navigation = controlPlaneNavigation(session.role, session.permissions, t);
   const env = resolvePlatformEnv(process.env);
   return (
     <PlaneFrame
       navigation={navigation}
+      counts={await navigationCounts(session, locale, t)}
       env={env}
       region={process.env.PLATFORM_REGION_LABEL}
       stepUpUntil={session.stepUpUntil}

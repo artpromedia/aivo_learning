@@ -7,7 +7,9 @@ import {
 } from "lucide-react";
 import type { PlatformSessionView } from "@/lib/auth/console";
 import { intelAccess } from "@/lib/platform-api/intel-access";
-import { pipelineSummary, readStage, type Evidence } from "@/lib/platform-api/intel-pipeline";
+import { IntelOrigin } from "./IntelOrigin";
+import { readPipeline } from "@/lib/platform-api/intel-counts";
+import { readStage, type Evidence } from "@/lib/platform-api/intel-pipeline";
 import css from "./Pipeline.module.css";
 
 const icons = {
@@ -35,7 +37,8 @@ export async function PipelineHeader({ view, selected }: {
   const t = await getTranslations("platformB.pipeline");
   const table = await getTranslations("platformB.common.charts");
   const access = intelAccess(view);
-  const items = pipelineSummary(access).stages.filter(({stage}) => access.stages.includes(stage));
+  const items = await readPipeline(access);
+  const copy = await getTranslations("platformB.pipelineSummary");
   return <div className={css.root}>
     <IntelTabs current="pipeline" />
     <form method="get" action="/platform/intel" aria-label={t("pipeline")} className={css.stages}>
@@ -47,19 +50,19 @@ export async function PipelineHeader({ view, selected }: {
             <span><Icon size={19} aria-hidden /></span>{t(stage)}
           </button>
           <strong>{result.data?.count ?? "—"}</strong>
-          <small data-state={result.state}>{result.data?.worst ?? t(result.state)}</small>
+          <small data-state={result.state}>{result.data?.worst ? copy(result.data.worst) : t(result.state)}</small>
         </div>;
       })}
     </form>
     <details className={css.summary}>
-      <summary>{t("missing")} <span>{table("viewTable")}</span></summary>
+      <summary>{copy("coverage")} <span>{table("viewTable")}</span></summary>
       <table className={css.grid} aria-label={t("pipeline")}>
         <thead><tr><th scope="col">{t("stage")}</th><th scope="col">{table("count")}</th>
           <th scope="col">{t("risk")}</th><th scope="col">{t("state")}</th></tr></thead>
         <tbody>{items.map(({stage, result}) => <tr key={stage}>
           <th scope="row">{t(stage)}</th><td data-label={table("count")}>{result.data?.count ?? "—"}</td>
-          <td data-label={t("risk")}>{result.data?.worst ?? "—"}</td>
-          <td data-label={t("state")}>{t(result.state)}</td>
+          <td data-label={t("risk")}>{result.data?.worst ? copy(result.data.worst) : "—"}</td>
+          <td data-label={t("state")}><IntelOrigin result={result}/></td>
         </tr>)}</tbody>
       </table>
     </details>
@@ -123,7 +126,7 @@ export async function IntelligencePipeline({ view, stage }: {
       <div>
         <p className={css.caption}>{t(stage)} / {t(read.state)}</p>
         <h2>{first ? <bdi>{first[0]}</bdi> : title}</h2>
-        <p>{stage === "policy" && mayOpen ? t("policyGap") : first ? t("pageOnly") : t(read.state)}</p>
+        <p>{first && stage !== "policy" ? t("pageOnly") : t(read.state)}</p>
         {mayOpen && <Link href={`/platform/intel/${stage}`} prefetch={false}>
           {pages("alerts.openConsole")} · {t(stage)}<ArrowRight aria-hidden size={17} />
         </Link>}

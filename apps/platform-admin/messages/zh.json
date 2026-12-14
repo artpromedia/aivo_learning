@@ -509,6 +509,14 @@
         "openIncident": "创建安全事件",
         "generateKey": "生成 API 密钥",
         "reviewPadDeposits": "审核 Pad 订金"
+      },
+      "records": {
+        "find": "搜索记录",
+        "more": "下一页记录",
+        "pending": "正在搜索记录…",
+        "empty": "未找到匹配的记录。",
+        "failure": "搜索暂不可用，请重试。",
+        "limited": "无法核实部分记录。"
       }
     },
     "nav": {
@@ -651,6 +659,12 @@
       "noRecords": "尚未配置记录搜索。您可以在此搜索控制台和操作。",
       "jump": "转到控制台",
       "shortcut": "Ctrl 或 ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "未读",
+      "jobsFailed": "失败",
+      "supportEscalated": "已升级",
+      "securityOpen": "未解决"
     }
   },
   "settings": {
@@ -3835,7 +3849,18 @@
       "unavailableTitle": "通知不可用",
       "unread": "未读",
       "updateReverted": "通知更新失败；恢复了之前的状态。",
-      "scopedUnavailable": "通知源尚未配置。配置后将显示您有权访问的来源中的事件。"
+      "scopedUnavailable": "通知源尚未配置。配置后将显示您有权访问的来源中的事件。",
+      "scopedSummary": "仅可查看获授权来源的更新。",
+      "invalidFilters": "通知筛选条件无效。",
+      "incidentOpen": "尚未解决的安全事件",
+      "reviewAudit": "待审核的审计事件",
+      "read": "已读",
+      "readTime": "读取时间",
+      "sourceTime": "数据截至",
+      "source": {
+        "incidents": "事件",
+        "audit": "审计"
+      }
     },
     "status": {
       "labels": {
@@ -4953,7 +4978,18 @@
       "supportReasonIntro": "只有提供“须知”原因时才会显示该组织的账单记录。原因会随本次读取记录在审计日志中。",
       "supportReasonLabel": "原因",
       "supportReasonPlaceholder": "例如：支持工单 4821：学区询问席位上限",
-      "supportReasonSubmit": "查看试点"
+      "supportReasonSubmit": "查看试点",
+      "lifecycle": {
+        "title": "已核实的试点",
+        "active": "有效",
+        "expired": "已过期",
+        "converted": "已转换",
+        "ended": "已结束",
+        "checking": "正在核实试点…",
+        "unverified": "此账户没有已核实的试点。",
+        "unavailable": "无法核实试点。",
+        "blocked": "转换或结束试点需要与该决定绑定的验证。"
+      }
     },
     "learners": {
       "loadingAuditedProfile": "正在加载经审计的档案…",
@@ -5115,6 +5151,21 @@
           "cancelled": "已取消",
           "all": "所有订单"
         }
+      },
+      "notice": {
+        "column": "催收",
+        "title": "通知状态",
+        "reason": "查看原因",
+        "inspect": "查看通知",
+        "draft": "草稿",
+        "queued": "排队中",
+        "sent": "已发送",
+        "delivered": "已送达",
+        "failed": "失败",
+        "ineligible": "不符合条件",
+        "blocked": "尚未配置通知服务。",
+        "unavailable": "通知状态不可用。",
+        "eligible": "通知状态"
       }
     },
     "systemHealth": {
@@ -5161,7 +5212,10 @@
       "flags": "功能标记",
       "enabled": "启用",
       "disabled": "残疾人",
-      "global": "全局范围"
+      "global": "全局范围",
+      "inventory": "管理服务报告的只读配置。",
+      "workforceRequired": "请使用已授权的工作分配打开员工控制台，查看功能开关。",
+      "rolloutGap": "尚未配置分阶段发布。需要独立审批和运行时验证。"
     },
     "metadata": {
       "title": "Aivo 平台管理"
@@ -8361,7 +8415,74 @@
       "seats": "席位分配与使用情况",
       "billing": "计费方案和付款状态",
       "contracts": "合同限额",
-      "learners": "工单关联的学习者信息"
+      "learners": "工单关联的学习者信息",
+      "payment": "付款状态",
+      "districtTeachers": "学区指派的教师",
+      "districtTherapists": "学区指派的治疗师",
+      "poolOnly": "无订阅的席位池",
+      "unprovisioned": "此合同尚未设置协作人数上限。"
+    },
+    "assignedLearner": {
+      "title": "已分配的学员工单",
+      "reference": "工单编号",
+      "learner": "学员编号",
+      "window": "时间范围",
+      "open": "待处理",
+      "recent": "过去30天",
+      "read": "查询",
+      "loading": "正在查询…",
+      "permission_limited": "没有对应的分配或访问权限已过期。",
+      "unavailable": "无法读取。",
+      "in_progress": "处理中",
+      "escalated": "已升级",
+      "resolved": "已解决",
+      "closed": "已关闭",
+      "low": "低",
+      "normal": "普通",
+      "high": "高",
+      "urgent": "紧急"
+    },
+    "ownView": {
+      "title": "我的支持会话",
+      "reference": "会话编号",
+      "read": "查询",
+      "loading": "正在查询…",
+      "permission_limited": "没有对应的分配或访问权限已过期。",
+      "unavailable": "无法读取。",
+      "active": "只读截止时间",
+      "blocked": "启动会话和读取工单回执需要经过验证的授权和关联证据。"
+    },
+    "privateWorkspace": {
+      "title": "组织私有视图",
+      "unavailable": "保存视图需要经验证的个人授权。你可以直接查看目录，无需保存。",
+      "newest": "最新优先",
+      "oldest": "最早优先",
+      "save": "保存视图",
+      "edit": "更新视图",
+      "remove": "删除视图",
+      "failed": "未能确认更改，请刷新后重试。",
+      "readonly": "只有你可以打开这些视图。更改视图需要个人写入权限。"
+    },
+    "policyProof": {
+      "purpose": "双方负责人须先验证同一部署，才能显示策略。",
+      "specification": "这些规则说明所需限制。实际执行情况需要另行验证。",
+      "revision": "修订版",
+      "mode": "模式",
+      "decision": "决策",
+      "verifiedAt": "验证时间"
+    },
+    "registryProof": {
+      "ref": "引用",
+      "reset": "首页",
+      "more": "下一页"
+    },
+    "pipelineSummary": {
+      "coverage": "覆盖范围与来源",
+      "critical": "严重",
+      "high": "高",
+      "medium": "中",
+      "info": "信息",
+      "clear": "无警报"
     }
   }
 }

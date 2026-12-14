@@ -509,6 +509,14 @@
         "openIncident": "Open security incident",
         "generateKey": "Generate API key",
         "reviewPadDeposits": "Review Pad deposits"
+      },
+      "records": {
+        "find": "Search records",
+        "more": "Next records",
+        "pending": "Searching records…",
+        "empty": "No matching records.",
+        "failure": "Record search is unavailable. Try again.",
+        "limited": "Some records could not be checked."
       }
     },
     "nav": {
@@ -651,6 +659,12 @@
       "noRecords": "Record search is not configured. Search consoles and actions here.",
       "jump": "Jump to console",
       "shortcut": "Ctrl+K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "Unread",
+      "jobsFailed": "Failed",
+      "supportEscalated": "Escalated",
+      "securityOpen": "Open"
     }
   },
   "settings": {
@@ -3835,7 +3849,18 @@
       "unavailableTitle": "Notifications unavailable",
       "unread": "unread",
       "updateReverted": "The notification update failed; its previous state was restored.",
-      "scopedUnavailable": "The notification feed is not configured. It will show events from sources you can access."
+      "scopedUnavailable": "The notification feed is not configured. It will show events from sources you can access.",
+      "scopedSummary": "Read-only updates from your authorized sources.",
+      "invalidFilters": "Invalid notification filter.",
+      "incidentOpen": "Open security incident",
+      "reviewAudit": "Audit event to review",
+      "read": "Read",
+      "readTime": "Read at",
+      "sourceTime": "Source as of",
+      "source": {
+        "incidents": "Incidents",
+        "audit": "Audit"
+      }
     },
     "status": {
       "labels": {
@@ -4562,7 +4587,18 @@
       "supportReasonIntro": "Billing records for this organization are only shown with a need-to-know reason. It is recorded in the audit log with this read.",
       "supportReasonLabel": "Reason",
       "supportReasonPlaceholder": "e.g. Support ticket 4821: district asks about seat limits",
-      "supportReasonSubmit": "View pilot"
+      "supportReasonSubmit": "View pilot",
+      "lifecycle": {
+        "title": "Verified pilot",
+        "active": "Active",
+        "expired": "Expired",
+        "converted": "Converted",
+        "ended": "Ended",
+        "checking": "Checking pilot records…",
+        "unverified": "No verified pilot for this account.",
+        "unavailable": "Pilot verification unavailable.",
+        "blocked": "Conversion and termination require verification bound to this decision."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "Loading audited profile…",
@@ -4724,6 +4760,21 @@
           "cancelled": "Canceled",
           "all": "All orders"
         }
+      },
+      "notice": {
+        "column": "Recovery",
+        "title": "Notice status",
+        "reason": "Reason for access",
+        "inspect": "Check notice",
+        "draft": "Draft",
+        "queued": "Queued",
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "ineligible": "Ineligible",
+        "blocked": "The notice service is not configured.",
+        "unavailable": "Notice status unavailable.",
+        "eligible": "Notice status"
       }
     },
     "systemHealth": {
@@ -4770,7 +4821,10 @@
       "flags": "Flags",
       "enabled": "Enabled",
       "disabled": "Disabled",
-      "global": "Global"
+      "global": "Global",
+      "inventory": "Read-only configuration reported by the administration service.",
+      "workforceRequired": "Open the workforce console with an authorized assignment to inspect feature flags.",
+      "rolloutGap": "Staged rollout is not configured. It requires independent approval and runtime verification."
     },
     "metadata": {
       "title": "Aivo Platform Admin"
@@ -8361,7 +8415,74 @@
       "seats": "seat allocation and usage",
       "billing": "billing plans and payment status",
       "contracts": "contract limits",
-      "learners": "case-linked learner information"
+      "learners": "case-linked learner information",
+      "payment": "Payment status",
+      "districtTeachers": "District-assigned teachers",
+      "districtTherapists": "District-assigned therapists",
+      "poolOnly": "Seat pool without a subscription",
+      "unprovisioned": "No collaboration limits have been provisioned for this contract."
+    },
+    "assignedLearner": {
+      "title": "Assigned learner case",
+      "reference": "Case ID",
+      "learner": "Learner ID",
+      "window": "Period",
+      "open": "Open",
+      "recent": "Last 30 days",
+      "read": "Check",
+      "loading": "Checking…",
+      "permission_limited": "No matching assignment or access expired.",
+      "unavailable": "Read unavailable.",
+      "in_progress": "In progress",
+      "escalated": "Escalated",
+      "resolved": "Resolved",
+      "closed": "Closed",
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "ownView": {
+      "title": "My support session",
+      "reference": "Session ID",
+      "read": "Check",
+      "loading": "Checking…",
+      "permission_limited": "No matching assignment or access expired.",
+      "unavailable": "Read unavailable.",
+      "active": "Read-only until",
+      "blocked": "Starting a session and reading case receipts require verified authorization and linked evidence."
+    },
+    "privateWorkspace": {
+      "title": "Private tenant views",
+      "unavailable": "Saving a private view requires a verified personal assignment. Use the current directory without saving.",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "save": "Save view",
+      "edit": "Update view",
+      "remove": "Remove view",
+      "failed": "The change could not be confirmed. Reload before trying again.",
+      "readonly": "Only you can open these views. A personal write grant is required to change them."
+    },
+    "policyProof": {
+      "purpose": "Both owners must verify the same deployment before either policy is shown.",
+      "specification": "These rules describe the required limits. Live enforcement needs separate evidence.",
+      "revision": "Revision",
+      "mode": "Mode",
+      "decision": "Decision",
+      "verifiedAt": "Verified at"
+    },
+    "registryProof": {
+      "ref": "Reference",
+      "reset": "First page",
+      "more": "Next page"
+    },
+    "pipelineSummary": {
+      "coverage": "Stage coverage and sources",
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "info": "Information",
+      "clear": "Clear"
     }
   }
 }

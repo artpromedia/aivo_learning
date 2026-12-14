@@ -1,5 +1,7 @@
 "use client";
 
+import { PilotEvidence } from "./PilotEvidence";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -192,7 +194,7 @@ function NewPilotDialog({
   );
 }
 
-function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () => void }) {
+function PilotDrawer({ pilot, onClose, evidence, reason }: { evidence: boolean; reason: string | null; pilot: PilotStatusRow; onClose: () => void }) {
   const t = useTranslations("platformB.pilots");
   const common = useTranslations("platformB.common");
   const Stat = ({ label, value }: { label: string; value: string | number }) => (
@@ -247,6 +249,7 @@ function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () =>
           <div className="flex justify-between"><dt className="text-slate-500">{t("redemptions")}</dt><dd className="font-bold text-ink">{pilot.redemptions}</dd></div>
           <div className="flex justify-between"><dt className="text-slate-500">{t("expires")}</dt><dd className="text-ink">{fmtDate(pilot.expiresAt)}</dd></div>
         </dl>
+        {evidence && <PilotEvidence key={pilot.tenantId} tenantId={pilot.tenantId} reason={reason} />}
         <div className="mt-5 flex gap-2.5">
           <a href={`/platform/tenants?q=${encodeURIComponent(pilot.districtName ?? pilot.tenantId)}`} className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-4 text-sm font-bold text-ink">{t("openTenant")}</a>
           <a href="/platform/seats" className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-4 text-sm font-bold text-ink">{t("seatEnforcement")}</a>
@@ -307,7 +310,7 @@ function SupportReasonDialog({ onSubmit, onCancel }: { onSubmit: (reason: string
   );
 }
 
-export function PilotsClient({ canManage, operator }: { canManage: boolean; operator: Operator }) {
+export function PilotsClient({ canManage, operator, evidence = false }: { evidence?: boolean; canManage: boolean; operator: Operator }) {
   const t = useTranslations("platformB.pilots");
   const common = useTranslations("platformB.common");
   const router = useRouter();
@@ -422,7 +425,7 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
         emptyTitle={t("noPilotsYet")}
         emptyBody={t("emptyPilotsDescription")}
       />
-      {open ? <PilotDrawer pilot={open} onClose={() => { setOpen(null); setSupportReason(null); updatePilotParam(null); }} /> : null}
+      {open ? <PilotDrawer evidence={evidence} reason={supportReason?.tenantId === open.tenantId ? supportReason.reason : null} pilot={open} onClose={() => { setOpen(null); setSupportReason(null); updatePilotParam(null); }} /> : null}
       {!open && reasonFor && reasonFor === pilotParam ? (
         <SupportReasonDialog
           onSubmit={(reason) => setSupportReason({ tenantId: reasonFor, reason })}

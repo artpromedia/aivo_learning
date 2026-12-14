@@ -509,6 +509,14 @@
         "openIncident": "Abrir incidente de seguridad",
         "generateKey": "Generar clave de API",
         "reviewPadDeposits": "Revisar depósitos de Pad"
+      },
+      "records": {
+        "find": "Buscar registros",
+        "more": "Siguientes registros",
+        "pending": "Buscando registros…",
+        "empty": "No hay registros coincidentes.",
+        "failure": "La búsqueda no está disponible. Inténtalo de nuevo.",
+        "limited": "No se pudieron verificar algunos registros."
       }
     },
     "nav": {
@@ -651,6 +659,12 @@
       "noRecords": "La búsqueda de registros no está configurada. Busque aquí consolas y acciones.",
       "jump": "Ir a la consola",
       "shortcut": "Ctrl o ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "Sin leer",
+      "jobsFailed": "Con errores",
+      "supportEscalated": "Escalados",
+      "securityOpen": "Abiertos"
     }
   },
   "settings": {
@@ -3835,7 +3849,18 @@
       "unavailableTitle": "Notificaciones no disponibles",
       "unread": "no leído",
       "updateReverted": "La actualización de la notificación falló; se restableció su estado anterior.",
-      "scopedUnavailable": "El panel de notificaciones no está configurado. Mostrará eventos de las fuentes a las que tienes acceso."
+      "scopedUnavailable": "El panel de notificaciones no está configurado. Mostrará eventos de las fuentes a las que tienes acceso.",
+      "scopedSummary": "Actualizaciones de solo lectura de las fuentes autorizadas.",
+      "invalidFilters": "El filtro de notificaciones no es válido.",
+      "incidentOpen": "Incidente de seguridad abierto",
+      "reviewAudit": "Evento de auditoría por revisar",
+      "read": "Leída",
+      "readTime": "Lectura",
+      "sourceTime": "Datos al",
+      "source": {
+        "incidents": "Incidentes",
+        "audit": "Auditoría"
+      }
     },
     "status": {
       "labels": {
@@ -4953,7 +4978,18 @@
       "supportReasonIntro": "Los datos de facturación de esta organización solo se muestran con un motivo de necesidad de conocer. Se registra en el registro de auditoría con esta consulta.",
       "supportReasonLabel": "Motivo",
       "supportReasonPlaceholder": "p. ej., ticket de soporte 4821: el distrito pregunta por los límites de plazas",
-      "supportReasonSubmit": "Ver piloto"
+      "supportReasonSubmit": "Ver piloto",
+      "lifecycle": {
+        "title": "Piloto verificado",
+        "active": "Activo",
+        "expired": "Caducado",
+        "converted": "Convertido",
+        "ended": "Finalizado",
+        "checking": "Verificando el piloto…",
+        "unverified": "No hay un piloto verificado para esta cuenta.",
+        "unavailable": "Verificación no disponible.",
+        "blocked": "Convertir o finalizar exige una verificación vinculada a la decisión."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "Cargando perfil auditado…",
@@ -5115,6 +5151,21 @@
           "cancelled": "Cancelado",
           "all": "Todos los pedidos"
         }
+      },
+      "notice": {
+        "column": "Cobro",
+        "title": "Estado del aviso",
+        "reason": "Motivo de acceso",
+        "inspect": "Consultar aviso",
+        "draft": "Borrador",
+        "queued": "En cola",
+        "sent": "Enviado",
+        "delivered": "Entregado",
+        "failed": "Fallido",
+        "ineligible": "No apto",
+        "blocked": "El servicio de avisos no está configurado.",
+        "unavailable": "Estado del aviso no disponible.",
+        "eligible": "Estado del aviso"
       }
     },
     "systemHealth": {
@@ -5161,7 +5212,10 @@
       "flags": "Indicadores",
       "enabled": "Habilitado",
       "disabled": "Discapacitado",
-      "global": "Ámbito global"
+      "global": "Ámbito global",
+      "inventory": "Configuración de solo lectura del servicio de administración.",
+      "workforceRequired": "Abre la consola de personal con una asignación autorizada para consultar los indicadores de funciones.",
+      "rolloutGap": "El despliegue por etapas no está configurado. Requiere aprobación independiente y verificación en tiempo de ejecución."
     },
     "metadata": {
       "title": "Administración de la plataforma Aivo"
@@ -8361,7 +8415,74 @@
       "seats": "asignación y uso de licencias",
       "billing": "planes de facturación y estado de pagos",
       "contracts": "límites de contratos",
-      "learners": "información del alumno vinculada al caso"
+      "learners": "información del alumno vinculada al caso",
+      "payment": "Estado del pago",
+      "districtTeachers": "Docentes asignados por el distrito",
+      "districtTherapists": "Terapeutas asignados por el distrito",
+      "poolOnly": "Fondo de licencias sin suscripción",
+      "unprovisioned": "No se han configurado los límites de colaboración de este contrato."
+    },
+    "assignedLearner": {
+      "title": "Caso de estudiante asignado",
+      "reference": "ID de caso",
+      "learner": "ID de estudiante",
+      "window": "Periodo",
+      "open": "Abierto",
+      "recent": "Últimos 30 días",
+      "read": "Consultar",
+      "loading": "Consultando…",
+      "permission_limited": "Sin asignación válida o acceso caducado.",
+      "unavailable": "Consulta no disponible.",
+      "in_progress": "En curso",
+      "escalated": "Escalado",
+      "resolved": "Resuelto",
+      "closed": "Cerrado",
+      "low": "Baja",
+      "normal": "Estándar",
+      "high": "Alta",
+      "urgent": "Urgente"
+    },
+    "ownView": {
+      "title": "Mi sesión de asistencia",
+      "reference": "ID de sesión",
+      "read": "Consultar",
+      "loading": "Consultando…",
+      "permission_limited": "Sin asignación válida o acceso caducado.",
+      "unavailable": "Consulta no disponible.",
+      "active": "Solo lectura hasta",
+      "blocked": "Iniciar sesiones y consultar comprobantes requiere autorización verificada y pruebas vinculadas."
+    },
+    "privateWorkspace": {
+      "title": "Vistas privadas de organizaciones",
+      "unavailable": "Guardar una vista requiere una asignación personal verificada. Puede consultar el directorio sin guardar.",
+      "newest": "Más recientes primero",
+      "oldest": "Más antiguos primero",
+      "save": "Guardar vista",
+      "edit": "Actualizar vista",
+      "remove": "Eliminar vista",
+      "failed": "No se pudo confirmar el cambio. Recargue la página antes de volver a intentarlo.",
+      "readonly": "Solo usted puede abrir estas vistas. Para cambiarlas necesita un permiso personal de escritura."
+    },
+    "policyProof": {
+      "purpose": "Ambos responsables deben verificar el mismo despliegue antes de mostrar las políticas.",
+      "specification": "Estas reglas describen los límites exigidos. Su aplicación requiere pruebas adicionales.",
+      "revision": "Revisión",
+      "mode": "Modo",
+      "decision": "Decisión",
+      "verifiedAt": "Verificado el"
+    },
+    "registryProof": {
+      "ref": "Referencia",
+      "reset": "Primera página",
+      "more": "Página siguiente"
+    },
+    "pipelineSummary": {
+      "coverage": "Cobertura y fuentes",
+      "critical": "Crítico",
+      "high": "Alto",
+      "medium": "Medio",
+      "info": "Información",
+      "clear": "Sin alertas"
     }
   }
 }

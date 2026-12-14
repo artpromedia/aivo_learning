@@ -69,7 +69,7 @@ function stateOf(entry: Entry, { t, unknown }: Copy) {
   return status && ["active", "trial", "suspended", "pending"].includes(status) ? t("tenants." + status) : status ?? unknown;
 }
 
-function Facts({ entry, billing, copy }: { entry: Entry; billing: boolean; copy: Copy }) {
+function Facts({ entry, billing, copy }: { entry: Entry; billing?: string; copy: Copy }) {
   const { t, f, unknown } = copy;
   const unset = t("paA.generationHealth.notConfigured");
   const facts = [[f("status"), stateOf(entry, copy)]];
@@ -78,7 +78,7 @@ function Facts({ entry, billing, copy }: { entry: Entry; billing: boolean; copy:
     facts.push([t("settings.profile.role"), family ? t("settings.profile.roles." + family) : unknown]);
   } else {
     facts.push([t("tenants.type"), entry.type]);
-    if (billing) facts.push([t("tenants.plan"), unset]);
+    if (billing) facts.push([t("tenants.plan"), billing]);
     facts.push([t("paA.curriculumMappings.region"), unset], [f("health"), unset]);
   }
   return <dl className={s.facts}>{facts.map(([key, value]) =>
@@ -90,7 +90,44 @@ function Detail({ result, href, title, copy }: { result: RecordSource; href: str
   const data = result.data;
   if (!data?.items.length) return null;
   const status = f("status");
+  const number = new Intl.NumberFormat(copy.locale);
+  const quantity = (value: number | null) => value == null ? unknown : number.format(value);
+  const c = (key: string) => t("paA.collaborationLimits." + key);
   switch (data.kind) {
+    case "billing":
+      return <EvidenceTable caption={title} columns={[t("schoolDeployments.subscriptionId"), t("tenants.plan"), status, r("payment")]}
+        rows={data.items.map(row => [row.subscriptionId ?? r("poolOnly"), row.plan ?? unknown,
+          row.status ?? unknown, row.paymentStatus ?? unknown])} />;
+    case "seats":
+      return <EvidenceTable caption={title} columns={[t("platformB.seats.columns.inUse"), t("serviceCost.valueStatuses.allocated"), t("platformB.provision.seatLimit")]}
+        rows={data.items.map(row => [quantity(row.used), quantity(row.allocated),
+          row.capMode === "unlimited" ? c("unlimited") : quantity(row.cap)])} />;
+    case "contracts":
+      return <>
+        <EvidenceTable caption={title} columns={[c("contractId"), status]}
+          rows={data.items.map(row => [
+            <a key={row.id} href={withParams(href, { contract: row.id, contractCursor: data.cursor }) + "#contract-limits"}>{row.id}</a>,
+            row.status,
+          ])} />
+        <div className={s.crumb}>
+          {data.cursor && <a href={href}>{t("crossServiceReads.firstPage")}</a>}
+          {data.nextCursor && <a href={withParams(href, { contractCursor: data.nextCursor }) + "#record-detail"}>{t("adminDataGrid.next")}</a>}
+        </div>
+      </>;
+    case "limits": {
+      const row = data.items[0];
+      if (!row.collaborationLimitsProvisioned) return <p>{r("unprovisioned")}</p>;
+      const values = row.limits;
+      const provisioned = (value: number | null) => value == null ? c("unlimited") : quantity(value);
+      return <EvidenceTable caption={row.contractId} columns={[f("name"), f("value")]} rows={[
+        [c("parents"), provisioned(values.parentsPerLearner)],
+        [c("caregivers"), provisioned(values.caregiversPerLearner)],
+        [c("therapists"), provisioned(values.parentInvitedTherapistsPerLearner)],
+        [c("teachers"), provisioned(values.parentInvitedTeachersPerLearner)],
+        [r("districtTeachers"), provisioned(values.districtAssignedTeachers)],
+        [r("districtTherapists"), provisioned(values.districtAssignedTherapists)],
+      ]} />;
+    }
     case "milestones": {
       const names = { observed: "Observed", attested: "Attested", blocked: "Blocked", not_started: "NotStarted" };
       const labels = data.items.map(row => ({
@@ -134,11 +171,13 @@ function Detail({ result, href, title, copy }: { result: RecordSource; href: str
 export async function Records({ owner, session, query }: { owner: Directory; session: PlatformSessionView; query: RecordQuery }) {
   const [model, copy] = await Promise.all([readControlRecord(session, owner, query), language()]);
   const { label, t, f, r } = copy;
-  const { source, entry, panes, active, detail } = model;
+  const { source, entry, panes, active, detail, limits } = model;
   const base = "/platform/" + owner;
   const from = readReturnParam(query, ["/platform"]);
   const back = from === "/platform" || from === base ? from : base;
-  const list = withParams(base, { records: "1", cursor: model.cursor, from: back });
+  const list = withParams(base, { records: "1", cursor: model.cursor, from: back,
+    order: owner === "tenants" && query.order === "oldest" ? "oldest" : undefined,
+    size: owner === "tenants" && (query.size === "50" || query.size === "100") ? query.size : undefined });
   const paneHref = (key: string) => withParams(list, { record: entry?.id, pane: key });
   const caption = owner === "tenants" ? label(owner) : t("platformB.accessPage.operators");
   const paneLabel = (key: string) => owner === "access" ? r(key === "overview" ? "role" : "recent") : label(key);
@@ -153,7 +192,7 @@ export async function Records({ owner, session, query }: { owner: Directory; ses
     <h1><bdi>{entry ? entry.name || entry.id : caption}</bdi></h1>
     <State result={source} copy={copy} retry={list} />
     {entry && owner === "tenants" && !mayManage(session, owner) && <p className={s.notice}>{r("readOnlyTenant")}</p>}
-    {entry && owner === "tenants" && <Facts entry={entry} billing={panes.includes("billing")} copy={copy} />}
+    {entry && owner === "tenants" && <Facts entry={entry} billing={detail?.data?.kind === "billing" ? detail.data.items[0]?.plan ?? copy.unknown : undefined} copy={copy} />}
     {rows && rows.items.length > 0 && <>
       <EvidenceTable caption={caption} columns={[f("name"), owner === "tenants" ? f("tenantId") : t("settings.profile.role"), f("status")]}
         rows={rows.items.map(item => [
@@ -177,7 +216,19 @@ export async function Records({ owner, session, query }: { owner: Directory; ses
             subject={["overview", "seats", "billing", "contracts", "learners"].includes(active) ? active : undefined} />
           <Detail result={detail} copy={copy} href={paneHref(active)} title={title} />
           <Stamp result={detail} copy={copy} />
-        </> : <Facts entry={entry} billing={false} copy={copy} />}
+        </> : "role" in entry ? <Facts entry={entry} copy={copy} /> :
+          <dl className={s.facts}>
+            <div><dt>{f("tenantId")}</dt><dd><bdi>{entry.id}</bdi></dd></div>
+            <div><dt>{t("platformB.subscriptions.dialog.licensingTier")}</dt><dd><bdi>{entry.licensingTier ?? copy.unknown}</bdi></dd></div>
+            {panes.includes("billing") && <div><dt>{t("tenants.plan")}</dt>
+              <dd><a href={paneHref("billing") + "#record-detail"}>{paneLabel("billing")}</a></dd></div>}
+          </dl>}
+        {limits && <section>
+          <h2 id="contract-limits" tabIndex={-1}>{t("paA.collaborationLimits.title")}</h2>
+          <State result={limits} copy={copy} retry={paneHref(active)} />
+          <Detail result={limits} copy={copy} href={paneHref(active)} title={title} />
+          <Stamp result={limits} copy={copy} />
+        </section>}
       </section>
     </>}
   </section>;

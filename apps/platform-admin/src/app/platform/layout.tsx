@@ -20,12 +20,17 @@ export default async function PlatformLayout({ children }: { children: ReactNode
   const workforce = await readWorkforceSession();
   const enabled = controlPlaneEnabled();
   // The workforce console hosts the configuration workspace (task-settings), so its copy ships here.
-  if (workforce)
+  if (workforce) {
+    const access = enabled && ["SUPPORT","CUSTOMER_CARE"].includes(workforce.role)
+      ? await (await import("@/lib/auth/case-access")).caseAccess(workforce) : undefined;
+    const flagInventory = enabled && ["PLATFORM_ADMIN","ENGINEERING","DEVOPS"].includes(workforce.role)
+      ? await (await import("@/components/workforce/FlagInventory")).flagInventoryPanel(workforce) : undefined;
     return (
-      <ScopedClientMessages namespaces={enabled ? ["configWork", "operationReceipt", "controlRecords"] : ["configWork", "operationReceipt"]}>
-        <WorkforceConsole controlRecords={enabled} />
+      <ScopedClientMessages namespaces={enabled ? ["configWork", "operationReceipt", "controlRecords", ...(access?.learner ? ["assignedLearner"] : []), ...(access?.status ? ["ownView"] : [])] : ["configWork", "operationReceipt"]}>
+        <WorkforceConsole controlRecords={enabled} caseAccess={access} flagInventory={flagInventory} />
       </ScopedClientMessages>
     );
+  }
   const session = await requirePlatformView();
   // The new shell waits for the scoped feed. Never fetch unfiltered events
   // or mount the legacy polling client when the control plane is enabled.

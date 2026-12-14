@@ -34,12 +34,14 @@ import { registerDailyJobsRoutes } from "./routes/daily-jobs.js";
 import { registerCouponRoutes } from "./routes/coupons.js";
 import { registerPriceCampaignRoutes } from "./routes/price-campaigns.js";
 import { registerPilotProvisioningRoutes } from "./routes/pilot-provisioning.js";
+import { registerPilotLifecycle } from "./routes/pilot-lifecycle.js";
 import { registerPilotStatusRoutes } from "./routes/pilot-status.js";
 import { registerInternalJobRoutes } from "./routes/internal-jobs.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerBillingTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerSeatRoutes } from "./routes/seats.js";
 import { registerSalesSeatPoolRoutes } from "./routes/sales-seat-pool.js";
+import { registerRecoveryNotice } from "./routes/recovery-notice.js";
 import { registerAdminSubscriptionRoutes } from "./routes/admin-subscriptions.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerLearnerBillingRoutes } from "./routes/learner-billing.js";
@@ -162,10 +164,12 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
   registerPriceCampaignRoutes(app, db);
   registerPilotProvisioningRoutes(app, db);
   registerPilotStatusRoutes(app, db);
+  registerPilotLifecycle(app, db);
   registerSeatRoutes(app, db);
   // RT-08: service-to-service seat-pool provisioning for authorized sales orders.
   registerSalesSeatPoolRoutes(app, db);
   registerAdminSubscriptionRoutes(app, db);
+  registerRecoveryNotice(app, db);
   registerLearnerBillingRoutes(app, db);
   // Versioned consumer offers: operator readiness + stamp reconciliation.
   registerOfferRoutes(app, db);

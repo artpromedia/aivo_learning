@@ -509,6 +509,14 @@
         "openIncident": "Sicherheitsvorfall eröffnen",
         "generateKey": "API-Schlüssel erzeugen",
         "reviewPadDeposits": "Pad-Anzahlungen prüfen"
+      },
+      "records": {
+        "find": "Datensätze suchen",
+        "more": "Weitere Datensätze",
+        "pending": "Datensätze werden gesucht…",
+        "empty": "Keine passenden Datensätze.",
+        "failure": "Die Suche ist nicht verfügbar. Versuchen Sie es erneut.",
+        "limited": "Einige Datensätze konnten nicht geprüft werden."
       }
     },
     "nav": {
@@ -651,6 +659,12 @@
       "noRecords": "Die Datensatzsuche ist nicht eingerichtet. Suchen Sie hier nach Konsolen und Aktionen.",
       "jump": "Zur Konsole",
       "shortcut": "Strg+K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "Ungelesen",
+      "jobsFailed": "Fehlgeschlagen",
+      "supportEscalated": "Eskaliert",
+      "securityOpen": "Offen"
     }
   },
   "settings": {
@@ -3835,7 +3849,18 @@
       "unavailableTitle": "Benachrichtigungen nicht verfügbar",
       "unread": "ungelesen",
       "updateReverted": "Die Benachrichtigungsaktualisierung ist fehlgeschlagen. der vorherige Zustand wurde wiederhergestellt.",
-      "scopedUnavailable": "Der Benachrichtigungsfeed ist nicht konfiguriert. Er wird Ereignisse aus freigegebenen Quellen anzeigen."
+      "scopedUnavailable": "Der Benachrichtigungsfeed ist nicht konfiguriert. Er wird Ereignisse aus freigegebenen Quellen anzeigen.",
+      "scopedSummary": "Schreibgeschützte Meldungen aus Ihren freigegebenen Quellen.",
+      "invalidFilters": "Ungültiger Benachrichtigungsfilter.",
+      "incidentOpen": "Offener Sicherheitsvorfall",
+      "reviewAudit": "Auditereignis zur Prüfung",
+      "read": "Gelesen",
+      "readTime": "Abgerufen am",
+      "sourceTime": "Datenstand",
+      "source": {
+        "incidents": "Vorfälle",
+        "audit": "Prüfprotokoll"
+      }
     },
     "status": {
       "labels": {
@@ -4953,7 +4978,18 @@
       "supportReasonIntro": "Die Abrechnungsdaten dieser Organisation werden nur mit einem begründeten Informationsbedarf angezeigt. Der Grund wird mit diesem Abruf im Audit-Protokoll gespeichert.",
       "supportReasonLabel": "Grund",
       "supportReasonPlaceholder": "z. B. Support-Ticket 4821: Bezirk fragt nach Platzlimits",
-      "supportReasonSubmit": "Pilotprojekt anzeigen"
+      "supportReasonSubmit": "Pilotprojekt anzeigen",
+      "lifecycle": {
+        "title": "Bestätigter Pilot",
+        "active": "Aktiv",
+        "expired": "Abgelaufen",
+        "converted": "Umgewandelt",
+        "ended": "Beendet",
+        "checking": "Pilot wird geprüft…",
+        "unverified": "Kein bestätigter Pilot für dieses Konto.",
+        "unavailable": "Prüfung nicht verfügbar.",
+        "blocked": "Umwandlung und Beendigung erfordern eine Bestätigung für diese Entscheidung."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "Protokolliertes Profil wird geladen…",
@@ -5115,6 +5151,21 @@
           "cancelled": "Storniert",
           "all": "Alle Bestellungen"
         }
+      },
+      "notice": {
+        "column": "Zahlungserinnerung",
+        "title": "Versandstatus",
+        "reason": "Zugriffsgrund",
+        "inspect": "Status prüfen",
+        "draft": "Entwurf",
+        "queued": "Vorgemerkt",
+        "sent": "Gesendet",
+        "delivered": "Zugestellt",
+        "failed": "Fehlgeschlagen",
+        "ineligible": "Nicht berechtigt",
+        "blocked": "Der Versanddienst ist nicht eingerichtet.",
+        "unavailable": "Versandstatus nicht verfügbar.",
+        "eligible": "Versandstatus"
       }
     },
     "systemHealth": {
@@ -5161,7 +5212,10 @@
       "flags": "Schalter",
       "enabled": "Aktiviert",
       "disabled": "Deaktiviert",
-      "global": "Globaler Bereich"
+      "global": "Globaler Bereich",
+      "inventory": "Schreibgeschützte Konfiguration des Verwaltungsdienstes.",
+      "workforceRequired": "Öffnen Sie die Personalkonsole mit einer berechtigten Zuweisung, um die Funktionsschalter zu prüfen.",
+      "rolloutGap": "Die stufenweise Einführung ist nicht eingerichtet. Sie erfordert eine unabhängige Genehmigung und eine Prüfung zur Laufzeit."
     },
     "metadata": {
       "title": "Aivo-Plattformverwaltung"
@@ -8361,7 +8415,74 @@
       "seats": "Lizenzvergabe und Nutzung",
       "billing": "Abrechnungspläne und Zahlungsstatus",
       "contracts": "Vertragslimits",
-      "learners": "fallbezogene Lernendendaten"
+      "learners": "fallbezogene Lernendendaten",
+      "payment": "Zahlungsstatus",
+      "districtTeachers": "Vom Bezirk zugewiesene Lehrkräfte",
+      "districtTherapists": "Vom Bezirk zugewiesene Therapeuten",
+      "poolOnly": "Lizenzpool ohne Abonnement",
+      "unprovisioned": "Für diesen Vertrag wurden noch keine Grenzen für die Zusammenarbeit festgelegt."
+    },
+    "assignedLearner": {
+      "title": "Zugewiesener Lernfall",
+      "reference": "Fall-ID",
+      "learner": "Lernenden-ID",
+      "window": "Zeitraum",
+      "open": "Offen",
+      "recent": "Letzte 30 Tage",
+      "read": "Prüfen",
+      "loading": "Prüfung läuft…",
+      "permission_limited": "Keine passende Zuweisung oder Zugriff abgelaufen.",
+      "unavailable": "Abruf nicht möglich.",
+      "in_progress": "In Bearbeitung",
+      "escalated": "Eskaliert",
+      "resolved": "Gelöst",
+      "closed": "Geschlossen",
+      "low": "Niedrig",
+      "normal": "Standard",
+      "high": "Hoch",
+      "urgent": "Dringend"
+    },
+    "ownView": {
+      "title": "Meine Supportsitzung",
+      "reference": "Sitzungs-ID",
+      "read": "Prüfen",
+      "loading": "Prüfung läuft…",
+      "permission_limited": "Keine passende Zuweisung oder Zugriff abgelaufen.",
+      "unavailable": "Abruf nicht möglich.",
+      "active": "Nur Lesezugriff bis",
+      "blocked": "Sitzungsstart und Fallbelege erfordern eine bestätigte Berechtigung und verknüpfte Nachweise."
+    },
+    "privateWorkspace": {
+      "title": "Private Organisationsansichten",
+      "unavailable": "Zum Speichern ist eine bestätigte persönliche Zuweisung nötig. Sie können das Verzeichnis ohne Speichern nutzen.",
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst",
+      "save": "Ansicht speichern",
+      "edit": "Ansicht aktualisieren",
+      "remove": "Ansicht entfernen",
+      "failed": "Die Änderung konnte nicht bestätigt werden. Laden Sie die Seite vor einem erneuten Versuch neu.",
+      "readonly": "Nur Sie können diese Ansichten öffnen. Zum Ändern benötigen Sie ein persönliches Schreibrecht."
+    },
+    "policyProof": {
+      "purpose": "Beide Verantwortlichen müssen dieselbe Bereitstellung bestätigen, bevor Richtlinien angezeigt werden.",
+      "specification": "Diese Regeln legen die Grenzen fest. Ihre Einhaltung erfordert gesonderte Nachweise.",
+      "revision": "Versionsstand",
+      "mode": "Modus",
+      "decision": "Entscheidung",
+      "verifiedAt": "Geprüft am"
+    },
+    "registryProof": {
+      "ref": "Referenz",
+      "reset": "Erste Seite",
+      "more": "Nächste Seite"
+    },
+    "pipelineSummary": {
+      "coverage": "Abdeckung und Quellen",
+      "critical": "Kritisch",
+      "high": "Hoch",
+      "medium": "Mittel",
+      "info": "Hinweis",
+      "clear": "Keine Warnungen"
     }
   }
 }

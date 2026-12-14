@@ -509,6 +509,14 @@
         "openIncident": "보안 인시던트 생성",
         "generateKey": "API 키 생성",
         "reviewPadDeposits": "Pad 예약금 검토"
+      },
+      "records": {
+        "find": "기록 검색",
+        "more": "다음 기록",
+        "pending": "기록 검색 중…",
+        "empty": "일치하는 기록이 없습니다.",
+        "failure": "기록을 검색할 수 없습니다. 다시 시도하세요.",
+        "limited": "일부 기록을 확인할 수 없습니다."
       }
     },
     "nav": {
@@ -651,6 +659,12 @@
       "noRecords": "레코드 검색이 설정되지 않았습니다. 여기에서 콘솔과 작업을 검색하세요.",
       "jump": "콘솔로 이동",
       "shortcut": "Ctrl 또는 ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "읽지 않음",
+      "jobsFailed": "실패",
+      "supportEscalated": "상위 단계 이관",
+      "securityOpen": "미해결"
     }
   },
   "settings": {
@@ -3835,7 +3849,18 @@
       "unavailableTitle": "알림을 사용할 수 없음",
       "unread": "읽히지 않는",
       "updateReverted": "알림 업데이트에 실패했습니다. 이전 상태가 복원되었습니다.",
-      "scopedUnavailable": "알림 피드가 설정되지 않았습니다. 액세스 권한이 있는 소스의 이벤트가 표시됩니다."
+      "scopedUnavailable": "알림 피드가 설정되지 않았습니다. 액세스 권한이 있는 소스의 이벤트가 표시됩니다.",
+      "scopedSummary": "허용된 출처의 업데이트를 읽기 전용으로 확인하세요.",
+      "invalidFilters": "알림 필터가 올바르지 않습니다.",
+      "incidentOpen": "미해결 보안 사고",
+      "reviewAudit": "검토할 감사 이벤트",
+      "read": "읽음",
+      "readTime": "조회 시각",
+      "sourceTime": "데이터 기준 시각",
+      "source": {
+        "incidents": "사고",
+        "audit": "감사"
+      }
     },
     "status": {
       "labels": {
@@ -4953,7 +4978,18 @@
       "supportReasonIntro": "이 조직의 결제 정보는 업무상 알아야 할 사유가 있을 때만 표시됩니다. 사유는 이 조회와 함께 감사 로그에 기록됩니다.",
       "supportReasonLabel": "사유",
       "supportReasonPlaceholder": "예: 지원 티켓 4821: 교육구가 좌석 한도를 문의함",
-      "supportReasonSubmit": "파일럿 보기"
+      "supportReasonSubmit": "파일럿 보기",
+      "lifecycle": {
+        "title": "확인된 시범 운영",
+        "active": "활성",
+        "expired": "만료",
+        "converted": "전환 완료",
+        "ended": "종료",
+        "checking": "시범 운영 확인 중…",
+        "unverified": "이 계정에 확인된 시범 운영이 없습니다.",
+        "unavailable": "시범 운영을 확인할 수 없습니다.",
+        "blocked": "전환 또는 종료에는 해당 결정에 연결된 인증이 필요합니다."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "감사 기록 프로필 로드 중…",
@@ -5115,6 +5151,21 @@
           "cancelled": "취소됨",
           "all": "모든 주문"
         }
+      },
+      "notice": {
+        "column": "미납 관리",
+        "title": "안내 상태",
+        "reason": "조회 사유",
+        "inspect": "안내 확인",
+        "draft": "초안",
+        "queued": "대기 중",
+        "sent": "발송됨",
+        "delivered": "전달됨",
+        "failed": "실패",
+        "ineligible": "대상 아님",
+        "blocked": "안내 서비스가 설정되지 않았습니다.",
+        "unavailable": "안내 상태를 확인할 수 없습니다.",
+        "eligible": "안내 상태"
       }
     },
     "systemHealth": {
@@ -5161,7 +5212,10 @@
       "flags": "플래그",
       "enabled": "활성화됨",
       "disabled": "장애인",
-      "global": "전체 범위"
+      "global": "전체 범위",
+      "inventory": "관리 서비스가 보고한 읽기 전용 구성입니다.",
+      "workforceRequired": "기능 플래그를 확인하려면 승인된 업무 권한으로 직원 콘솔을 여세요.",
+      "rolloutGap": "단계적 배포가 구성되지 않았습니다. 별도 승인과 런타임 검증이 필요합니다."
     },
     "metadata": {
       "title": "Aivo 플랫폼 관리"
@@ -8361,7 +8415,74 @@
       "seats": "라이선스 할당 및 사용량",
       "billing": "청구 요금제 및 결제 상태",
       "contracts": "계약 한도",
-      "learners": "사례에 연결된 학습자 정보"
+      "learners": "사례에 연결된 학습자 정보",
+      "payment": "결제 상태",
+      "districtTeachers": "교육구 배정 교사",
+      "districtTherapists": "교육구 배정 치료사",
+      "poolOnly": "구독이 없는 라이선스 풀",
+      "unprovisioned": "이 계약에는 아직 협업 인원 제한이 설정되지 않았습니다."
+    },
+    "assignedLearner": {
+      "title": "배정된 학습자 사례",
+      "reference": "사례 ID",
+      "learner": "학습자 ID",
+      "window": "기간",
+      "open": "열림",
+      "recent": "최근 30일",
+      "read": "확인",
+      "loading": "확인 중…",
+      "permission_limited": "배정되지 않았거나 권한이 만료되었습니다.",
+      "unavailable": "조회할 수 없습니다.",
+      "in_progress": "진행 중",
+      "escalated": "상위 전달",
+      "resolved": "해결됨",
+      "closed": "종료",
+      "low": "낮음",
+      "normal": "보통",
+      "high": "높음",
+      "urgent": "긴급"
+    },
+    "ownView": {
+      "title": "내 지원 세션",
+      "reference": "세션 ID",
+      "read": "확인",
+      "loading": "확인 중…",
+      "permission_limited": "배정되지 않았거나 권한이 만료되었습니다.",
+      "unavailable": "조회할 수 없습니다.",
+      "active": "읽기 전용 만료 시각",
+      "blocked": "시작 및 사례 기록 조회에는 검증된 권한과 연결된 증거가 필요합니다."
+    },
+    "privateWorkspace": {
+      "title": "개인 조직 보기",
+      "unavailable": "보기를 저장하려면 확인된 개인 할당이 필요합니다. 저장하지 않고 디렉터리를 볼 수 있습니다.",
+      "newest": "최신순",
+      "oldest": "오래된 순",
+      "save": "보기 저장",
+      "edit": "보기 업데이트",
+      "remove": "보기 삭제",
+      "failed": "변경 사항을 확인할 수 없습니다. 새로 고친 후 다시 시도하세요.",
+      "readonly": "이 보기는 본인만 열 수 있습니다. 변경하려면 개인 쓰기 권한이 필요합니다."
+    },
+    "policyProof": {
+      "purpose": "두 담당자가 동일한 배포를 확인한 후 정책을 표시합니다.",
+      "specification": "이 규칙은 필수 제한을 설명합니다. 실제 적용 여부에는 별도 근거가 필요합니다.",
+      "revision": "개정판",
+      "mode": "모드",
+      "decision": "결정",
+      "verifiedAt": "확인 시각"
+    },
+    "registryProof": {
+      "ref": "참조",
+      "reset": "첫 페이지",
+      "more": "다음 페이지"
+    },
+    "pipelineSummary": {
+      "coverage": "범위 및 출처",
+      "critical": "심각",
+      "high": "높음",
+      "medium": "중간",
+      "info": "정보",
+      "clear": "경고 없음"
     }
   }
 }

@@ -509,6 +509,14 @@
         "openIncident": "Abrir incidente de segurança",
         "generateKey": "Gerar chave de API",
         "reviewPadDeposits": "Revisar depósitos do Pad"
+      },
+      "records": {
+        "find": "Pesquisar registros",
+        "more": "Próximos registros",
+        "pending": "Pesquisando registros…",
+        "empty": "Nenhum registro encontrado.",
+        "failure": "Pesquisa indisponível. Tente novamente.",
+        "limited": "Não foi possível verificar alguns registros."
       }
     },
     "nav": {
@@ -651,6 +659,12 @@
       "noRecords": "A pesquisa de registros não está configurada. Pesquise consoles e ações aqui.",
       "jump": "Ir para o console",
       "shortcut": "Ctrl ou ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "Não lidas",
+      "jobsFailed": "Com falha",
+      "supportEscalated": "Escalados",
+      "securityOpen": "Abertos"
     }
   },
   "settings": {
@@ -3835,7 +3849,18 @@
       "unavailableTitle": "Notificações indisponíveis",
       "unread": "não lido",
       "updateReverted": "A atualização da notificação falhou; seu estado anterior foi restaurado.",
-      "scopedUnavailable": "O painel de notificações não está configurado. Ele mostrará os eventos das fontes às quais você tem acesso."
+      "scopedUnavailable": "O painel de notificações não está configurado. Ele mostrará os eventos das fontes às quais você tem acesso.",
+      "scopedSummary": "Atualizações somente para leitura de fontes autorizadas.",
+      "invalidFilters": "Filtro de notificações inválido.",
+      "incidentOpen": "Incidente de segurança em aberto",
+      "reviewAudit": "Evento de auditoria para análise",
+      "read": "Lida",
+      "readTime": "Leitura em",
+      "sourceTime": "Dados de",
+      "source": {
+        "incidents": "Incidentes",
+        "audit": "Auditoria"
+      }
     },
     "status": {
       "labels": {
@@ -4953,7 +4978,18 @@
       "supportReasonIntro": "Os dados de faturamento desta organização só são exibidos com um motivo de necessidade de conhecimento. Ele é registrado no log de auditoria com esta consulta.",
       "supportReasonLabel": "Motivo",
       "supportReasonPlaceholder": "ex.: chamado de suporte 4821: o distrito pergunta sobre limites de vagas",
-      "supportReasonSubmit": "Ver piloto"
+      "supportReasonSubmit": "Ver piloto",
+      "lifecycle": {
+        "title": "Piloto verificado",
+        "active": "Ativo",
+        "expired": "Expirado",
+        "converted": "Convertido",
+        "ended": "Encerrado",
+        "checking": "A verificar o piloto…",
+        "unverified": "Nenhum piloto verificado nesta conta.",
+        "unavailable": "Verificação indisponível.",
+        "blocked": "Converter ou encerrar exige uma verificação vinculada à decisão."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "A carregar perfil auditado…",
@@ -5115,6 +5151,21 @@
           "cancelled": "Cancelado",
           "all": "Todos os pedidos"
         }
+      },
+      "notice": {
+        "column": "Cobrança",
+        "title": "Estado do aviso",
+        "reason": "Motivo de acesso",
+        "inspect": "Consultar aviso",
+        "draft": "Rascunho",
+        "queued": "Na fila",
+        "sent": "Enviado",
+        "delivered": "Entregue",
+        "failed": "Falhou",
+        "ineligible": "Não elegível",
+        "blocked": "O serviço de avisos não está configurado.",
+        "unavailable": "Estado do aviso indisponível.",
+        "eligible": "Estado do aviso"
       }
     },
     "systemHealth": {
@@ -5161,7 +5212,10 @@
       "flags": "Sinalizadores",
       "enabled": "Habilitado",
       "disabled": "Desativado",
-      "global": "Escopo global"
+      "global": "Escopo global",
+      "inventory": "Configuração somente para leitura do serviço de administração.",
+      "workforceRequired": "Abra o console da equipe com uma atribuição autorizada para consultar os sinalizadores de recursos.",
+      "rolloutGap": "A implantação em etapas não está configurada. Ela requer aprovação independente e verificação em tempo de execução."
     },
     "metadata": {
       "title": "Administração da plataforma Aivo"
@@ -8361,7 +8415,74 @@
       "seats": "alocação e uso de licenças",
       "billing": "planos de cobrança e status de pagamento",
       "contracts": "limites contratuais",
-      "learners": "informações do aluno vinculadas ao caso"
+      "learners": "informações do aluno vinculadas ao caso",
+      "payment": "Status do pagamento",
+      "districtTeachers": "Professores designados pelo distrito",
+      "districtTherapists": "Terapeutas designados pelo distrito",
+      "poolOnly": "Conjunto de licenças sem assinatura",
+      "unprovisioned": "Os limites de colaboração deste contrato não foram definidos."
+    },
+    "assignedLearner": {
+      "title": "Caso de aluno atribuído",
+      "reference": "ID do caso",
+      "learner": "ID do aluno",
+      "window": "Período",
+      "open": "Aberto",
+      "recent": "Últimos 30 dias",
+      "read": "Verificar",
+      "loading": "Verificando…",
+      "permission_limited": "Sem atribuição válida ou acesso expirado.",
+      "unavailable": "Consulta indisponível.",
+      "in_progress": "Em andamento",
+      "escalated": "Encaminhado",
+      "resolved": "Resolvido",
+      "closed": "Fechado",
+      "low": "Baixa",
+      "normal": "Padrão",
+      "high": "Alta",
+      "urgent": "Urgente"
+    },
+    "ownView": {
+      "title": "Minha sessão de suporte",
+      "reference": "ID da sessão",
+      "read": "Verificar",
+      "loading": "Verificando…",
+      "permission_limited": "Sem atribuição válida ou acesso expirado.",
+      "unavailable": "Consulta indisponível.",
+      "active": "Somente leitura até",
+      "blocked": "Iniciar sessões e consultar recibos requer autorização verificada e evidências vinculadas."
+    },
+    "privateWorkspace": {
+      "title": "Visualizações privadas de organizações",
+      "unavailable": "Salvar uma visualização exige uma atribuição pessoal verificada. Você pode consultar o diretório sem salvar.",
+      "newest": "Mais recentes primeiro",
+      "oldest": "Mais antigos primeiro",
+      "save": "Salvar visualização",
+      "edit": "Atualizar visualização",
+      "remove": "Remover visualização",
+      "failed": "Não foi possível confirmar a alteração. Recarregue antes de tentar novamente.",
+      "readonly": "Só você pode abrir essas visualizações. É necessária uma permissão pessoal de gravação para alterá-las."
+    },
+    "policyProof": {
+      "purpose": "Ambos os responsáveis devem verificar a mesma implantação antes da exibição das políticas.",
+      "specification": "As regras descrevem os limites exigidos. Sua aplicação requer evidências separadas.",
+      "revision": "Revisão",
+      "mode": "Modo",
+      "decision": "Decisão",
+      "verifiedAt": "Verificado em"
+    },
+    "registryProof": {
+      "ref": "Referência",
+      "reset": "Primeira página",
+      "more": "Próxima página"
+    },
+    "pipelineSummary": {
+      "coverage": "Cobertura e fontes",
+      "critical": "Crítico",
+      "high": "Alto",
+      "medium": "Médio",
+      "info": "Informação",
+      "clear": "Sem alertas"
     }
   }
 }

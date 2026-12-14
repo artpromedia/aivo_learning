@@ -6,6 +6,7 @@ import BillingPage from "../page";
 import SystemHealthPage from "../../system-health/page";
 import { readBillingSource, getPlatformHealth } from "@/lib/platform-api/server";
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/console", () => ({ requireConsole: async () => ({ role: "platform_super_admin" }), mayManage: () => true }));
 vi.mock("@/lib/platform-api/service-cost-access", () => ({ canAccessServiceCost: () => false }));
 vi.mock("@/lib/platform-api/server", () => ({ readBillingSource: vi.fn(), getPlatformHealth: vi.fn() }));
