@@ -1936,10 +1936,14 @@ function RecommendationConsentCard({
   const loading = detail.status === "loading" || detail.isFetching;
   const stale = detail.data?.impact?.stale;
   const unavailable = detail.status === "error" || changes.length === 0;
-  const ready = !loading && !unavailable && !stale && (!hasMore || expanded);
+  const previewAvailable = !loading && !unavailable && !stale;
+  // A parent can refuse even if the changes cannot be shown.
+  const mustExpand = previewAvailable && hasMore && !expanded;
+  const ready = previewAvailable && !mustExpand;
 
   const decide = async (decision: "approve" | "defer" | "reject", declineNote?: string) => {
-    if (busy || (decision !== "defer" && !ready)) return;
+    if (busy || (decision === "approve" && !ready)) return;
+    if (decision === "reject" && (mustExpand || !declineNote?.trim())) return;
     setBusy(decision);
     setError("");
     const res = await api.decideIepRecommendation(rec.id, decision, declineNote);
@@ -2038,7 +2042,7 @@ function RecommendationConsentCard({
               </button>
               <button
                 type="button"
-                disabled={busy !== null || !ready}
+                disabled={busy !== null || mustExpand}
                 onClick={() => {
                   setError("");
                   setDeclining(true);
@@ -2063,7 +2067,7 @@ function RecommendationConsentCard({
               <div className="mt-2 flex flex-wrap gap-2.5">
                 <button
                   type="button"
-                  disabled={busy !== null || !ready || !note.trim()}
+                  disabled={busy !== null || mustExpand || !note.trim()}
                   onClick={() => void decide("reject", note.trim())}
                   className={DECISION_BUTTON}
                 >
@@ -2107,7 +2111,7 @@ function fieldLabel(key: string) {
 
 // Compare actual version contents, including additions and removals. Array rows such
 // as goals need stable identity: removing row one must not relabel row two as edited.
-// Identifiers are for matching only. Never render a source ID or stringify a row.
+// A row's own ID only matches rows. Describe linked records without exposing IDs.
 function diffInWords(
   current: Record<string, unknown>,
   proposed: Record<string, unknown>,
@@ -2119,8 +2123,28 @@ function diffInWords(
     if (typeof value === "boolean") return copy(value ? "proposal.yes" : "proposal.no");
     return String(value);
   };
-  const compare = (before: unknown, after: unknown, path: string, label: string) => {
+  const linkedField = (field: string) =>
+    field === "id" || field === "evidenceRefs" || /(?:Id|_id)s?$/.test(field);
+  const references = (value: unknown) => {
+    if (value == null || value === "") return [];
+    return Array.isArray(value) ? value : [value];
+  };
+  const compare = (before: unknown, after: unknown, path: string, label: string, linked = false) => {
     if (before === after) return;
+    if (linked) {
+      const existing = references(before);
+      const next = references(after);
+      if (JSON.stringify(existing) !== JSON.stringify(next)) {
+        changes.push({
+          key: path, label,
+          from: copy("proposal.references", { count: existing.length }),
+          to: existing.length === next.length
+            ? copy("proposal.referencesChanged")
+            : copy("proposal.references", { count: next.length }),
+        });
+      }
+      return;
+    }
     if (Array.isArray(before) || Array.isArray(after)) {
       const rows = (value: unknown) => new Map(
         (Array.isArray(value) ? value : []).map((row: unknown, index) => {
@@ -2144,24 +2168,10 @@ function diffInWords(
       const a = isRecord(before) ? before : {};
       const b = isRecord(after) ? after : {};
       for (const field of new Set([...Object.keys(a), ...Object.keys(b)])) {
-        if (field === "id" || /Id[s]?$/.test(field) || /_ids?$/.test(field)) continue;
+        if (field === "id") continue;
         const key = `${path}/${field}`;
         const name = label ? `${label} · ${fieldLabel(field)}` : fieldLabel(field);
-        const from = a[field];
-        const to = b[field];
-        if (field === "evidenceRefs") {
-          const existing = Array.isArray(from) ? from : [];
-          const next = Array.isArray(to) ? to : [];
-          if (JSON.stringify(existing) !== JSON.stringify(next)) {
-            changes.push({
-              key, label: name,
-              from: copy("proposal.references", { count: existing.length }),
-              to: existing.length === next.length
-                ? copy("proposal.referencesChanged")
-                : copy("proposal.references", { count: next.length }),
-            });
-          }
-        } else compare(from, to, key, name);
+        compare(a[field], b[field], key, name, linkedField(field));
       }
       return;
     }
@@ -2174,9 +2184,10 @@ function diffInWords(
   // The patch supplies the proposed value only, never the current profile setting.
   for (const [index, op] of patch.entries()) {
     if (!isRecord(op) || (op.op !== "profile_cell" && op.op !== "access_plan_directive")) continue;
-    const field = [op.cell, op.key].filter((v) => typeof v === "string" && v).join(" · ");
+    const fields = [op.cell, op.key].filter((v): v is string => typeof v === "string" && v !== "");
+    const label = `${copy("proposal.profile")} · ${fieldLabel(fields.join(" · "))}`;
     const first = changes.length;
-    compare(undefined, op.to, `profile/${index}`, `${copy("proposal.profile")} · ${fieldLabel(field)}`);
+    compare(undefined, op.to, `profile/${index}`, label, fields.some(linkedField));
     for (let i = first; i < changes.length; i++) changes[i].from = copy("proposal.unknown");
   }
   return changes;

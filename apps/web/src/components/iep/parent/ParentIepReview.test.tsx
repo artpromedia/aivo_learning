@@ -362,6 +362,7 @@ describe("Parent IEP decisions", () => {
     expect(approve.className).toBe(decline.className);
     expect(approve.className).toBe(button(el, "Ask the team first").className);
     expect(approve.disabled).toBe(true);
+    expect(decline.disabled).toBe(true);
     const expand = button(el, "Show all 9 changes");
     expect(expand.getAttribute("aria-expanded")).toBe("false");
     const changes = document.getElementById(expand.getAttribute("aria-controls")!)!;
@@ -422,6 +423,64 @@ describe("Parent IEP decisions", () => {
     expect(button(el, "Approve").disabled).toBe(true);
     expect(apiMocks.decideIepRecommendation).not.toHaveBeenCalled();
     expect(button(el, "Ask the team first").disabled).toBe(false);
+  });
+
+  it.each(["failed", "stale", "empty", "loading"])(
+    "lets the parent send a decline but blocks approval when the preview is %s",
+    async (state) => {
+      // A stale response can still contain a long list that the parent cannot expand.
+      const goals = Array.from({ length: 7 }, (_, i) => ({ id: String(i), target: "Read aloud" }));
+      prepare({ current: {}, proposed: state === "stale" ? { goals } : {}, stale: state === "stale" });
+      if (state === "failed") {
+        apiMocks.getIepRecommendation.mockResolvedValueOnce({ status: "error", error: { code: "UNAVAILABLE" } });
+      } else if (state === "loading") {
+        apiMocks.getIepRecommendation.mockResolvedValueOnce({ status: "loading" });
+      }
+      const el = await renderAsync(<ParentIepReview learnerId="learner-1" userId="parent-1" />);
+      expect(button(el, "Approve").disabled).toBe(true);
+      const decline = button(el, "Decline");
+      expect(decline.disabled).toBe(false);
+      await act(async () => decline.click());
+      const send = button(el, "Send my decline");
+      expect(send.disabled).toBe(true);
+      const note = el.querySelector<HTMLTextAreaElement>('textarea[id^="decline-note-"]')!;
+      await act(async () => {
+        const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+        setValue.call(note, "  Keep the current goal.  ");
+        note.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      expect(send.disabled).toBe(false);
+      expect(apiMocks.decideIepRecommendation).not.toHaveBeenCalled();
+      apiMocks.decideIepRecommendation.mockResolvedValueOnce({ status: "success", data: {} });
+      await act(async () => send.click());
+      expect(apiMocks.decideIepRecommendation).toHaveBeenCalledExactlyOnceWith(rec.id, "reject", "Keep the current goal.");
+    },
+  );
+
+  it("lists changes to linked fields by label without displaying identifiers", async () => {
+    const goal = { id: "private-row", domain: "Reading", ownerId: "private-owner", skill_ids: ["private-skill"] };
+    prepare({
+      current: { goals: [goal] },
+      proposed: { goals: [{ ...goal, ownerId: "private-new-owner", skill_ids: ["private-new-skill"] }] },
+      stale: false,
+    });
+    const el = await renderAsync(<ParentIepReview learnerId="learner-1" userId="parent-1" />);
+    expect(el.textContent).toContain("What would change (2)");
+    expect(el.textContent).toContain("Reading · owner");
+    expect(el.textContent).toContain("Reading · skill");
+    expect(el.textContent).toContain("Proposed: Updated links");
+    expect(el.textContent).not.toContain("private-");
+    expect(button(el, "Approve").disabled).toBe(false);
+  });
+
+  it("describes a profile directive's links without showing their values", async () => {
+    prepare({ current: {}, proposed: {}, stale: false }, [
+      { op: "access_plan_directive", key: "supportIds", to: ["private-a", "private-b"] },
+    ]);
+    const el = await renderAsync(<ParentIepReview learnerId="learner-1" userId="parent-1" />);
+    expect(el.textContent).toContain("Learning profile · support");
+    expect(el.textContent).toContain("Proposed: 2 linked records");
+    expect(el.textContent).not.toContain("private-");
   });
 
   it("uses the English consent statement, version number and date, with equally weighted consent choices", async () => {
