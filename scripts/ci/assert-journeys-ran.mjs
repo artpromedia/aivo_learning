@@ -179,6 +179,41 @@ function manifestFailureDetails(manifestFile) {
   return out;
 }
 
+/**
+ * Mutable leases the converge was REFUSED, from the controller's manifest
+ * (`lease.mutable[]`, status "refused"). A refused lease makes the controller
+ * release every other lease and change nothing, so each alias that needed one
+ * then fails as "blocked": the lease and its holder are the cause, and the
+ * aliases are behind it. Text only, like every other read of the manifest.
+ */
+function refusedLeases(manifestFile) {
+  if (!manifestFile || !fs.existsSync(manifestFile)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+    const seen = new Set();
+    const out = [];
+    for (const lease of Array.isArray(parsed?.lease?.mutable) ? parsed.lease.mutable : []) {
+      if (lease?.status !== "refused" || typeof lease.resource !== "string" || seen.has(lease.resource)) continue;
+      seen.add(lease.resource);
+      out.push({ resource: lease.resource, detail: typeof lease.detail === "string" ? lease.detail.replace(/\s+/g, " ").trim().slice(0, 300) : "" });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/** The refused-lease reason line, or null when the converge was refused no lease. */
+function refusedLeaseReason(refused, diag, pf) {
+  if (refused.length === 0) return null;
+  const failedCount = Number.isFinite(diag?.failedAliasCount) ? diag.failedAliasCount : null;
+  return (
+    `FIXTURE LEASE REFUSED: ${refused.map((l) => (l.detail ? `${l.resource} (${l.detail})` : l.resource)).join("; ")}. ` +
+    `The converge released its other leases and changed nothing` +
+    (failedCount ? `; ${failedCount} alias(es) failed behind the refusal, the first of them ${pf?.alias ?? "unknown"}` : "")
+  );
+}
+
 function fail(message) {
   console.error(message);
   process.exit(1);
@@ -271,6 +306,8 @@ const summary = {
   // ready, whether or not Playwright then ran.
   fixtureConvergeFailed: false,
   fixtureFailureReason: null,
+  // Leases the converge was refused (resource, the holder's line). Text only.
+  refusedLeases: [],
   primaryFailure: null,
   // One entry per failed fixture alias that journeys skipped for: the alias,
   // its refusal and the ids that did not run because of it. Those ids stay in
@@ -305,6 +342,13 @@ if (!fs.existsSync(file)) {
     summary.blockedReason = pf
       ? `blocked before Playwright: fixture converge failed on ${pf.alias ?? "unknown"} (${pf.safeReasonCode ?? "unknown"})`
       : "blocked before Playwright: fixture convergence did not reach ready";
+    const refused = refusedLeases(FIXTURE_MANIFEST_FILE);
+    summary.refusedLeases = refused;
+    const leaseReason = refusedLeaseReason(refused, diag, pf);
+    if (leaseReason) {
+      summary.fixtureFailureReason = leaseReason;
+      summary.blockedReason = `blocked before Playwright: ${leaseReason}`;
+    }
     summary.problems.push(summary.blockedReason);
   }
   summary.problems.push("no Playwright JSON report was produced");
@@ -513,6 +557,12 @@ if (fixtureDiag && fixtureDiag.readinessStatus !== "ready") {
   summary.fixtureFailureReason = pf
     ? `fixture converge failed on ${pf.alias ?? "unknown"} (${pf.safeReasonCode ?? "unknown"})`
     : "fixture convergence did not reach ready";
+  // A refused lease is the cause, and the aliases that failed are behind it
+  // (staging run 1298 was reported as an invitation alias failing when another
+  // run held learner.alpha.focus). The verdict is the same; the name is right.
+  const refused = refusedLeases(FIXTURE_MANIFEST_FILE);
+  summary.refusedLeases = refused;
+  summary.fixtureFailureReason = refusedLeaseReason(refused, fixtureDiag, pf) ?? summary.fixtureFailureReason;
   problems.push(
     `${summary.fixtureFailureReason} — the journeys ran against a fixture set that was not fully established, so this lane cannot pass` +
       (pf?.hint ? `\n        · ${pf.hint}` : ""),
