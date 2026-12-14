@@ -16,6 +16,8 @@ One prompt for each agent, written by the lead from the state of `integration/pl
 
 **Later on 2026-12-14:** finding 9 is closed (`ff22b44f`). Of the twelve findings of the Wave 2 list, nine are closed and three block: 10 (Codex), 11 and 12 (Devin). Finding 13, from the D15 review, is closed by its own lead session. One release-gate audit fails on `cc6d649d` for a new reason (`i18n:call-sites`, a renamed catalogue key with a caller left behind in `9d83d6bd`); `prompt-codex.md` has it.
 
+**State on `1ef2dd2d` (2026-12-14):** of the twelve findings of the Wave 2 list, ten are closed (1 to 10) and two block: 11 and 12, both Devin's. Codex's shared dashboard parts and console frames (D14 steps 4 and 5) are accepted. The D15 review has its own findings, 13 to 21, in `lead-status.md`, "D15"; 13, 14 and 16 are closed. The release-gate audits pass 65 of 67: `journeys:inventory` fails on a route Devin added without the inventory (`c943c117`), and `mobile:parity:strict` fails on four web pages whose reads Codex's `c943a833` made invisible to the check. Each prompt has its one. D15 has its own prompts in `one-product/`; these files cover Wave 2, D14 and the picker.
+
 **Added on 2026-12-14 by the owner's decision:** the IEP skill picker, so that a goal can name a real lesson skill. It is DV2-11 for Devin, straight after DV2-2, and CX2-6 for Codex, from the commit that carries Devin's list. Both prompts have it, and the items are in the two handoff files.
 
 **Changed on 2026-12-14 by the owner's decision:** Devin's two P0 special-education items, DV2-1 and DV2-2, move ahead of the dashboard work. `prompt-devin.md` has the new order; the other two prompts are unchanged.
