@@ -17,6 +17,7 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { refreshDraftContentHash } from "../lib/draft-lock.js";
+import { findInvalidNewSkillRefs, type SkillRefInput } from "../lib/serving-skills.js";
 import {
   createIepGoalSchema,
   createIepMeasurementPlanSchema,
@@ -121,6 +122,15 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
         });
       }
 
+      const invalidGoalSkills = findInvalidNewSkillRefs(body.skillRefs, []);
+      if (invalidGoalSkills.length > 0) {
+        return reply.status(400).send({
+          error: "One or more skill references do not name a serving lesson skill.",
+          code: "invalid_skill_refs",
+          invalidSkillRefs: invalidGoalSkills,
+        });
+      }
+
       const goal = await db.transaction(async (tx) => {
         const [row] = await tx
           .insert(spedGoals)
@@ -214,6 +224,18 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
         });
       }
 
+      if (body.skillRefs !== undefined) {
+        const existingRefs = Array.isArray(goal.skillRefs) ? (goal.skillRefs as SkillRefInput[]) : [];
+        const invalidPatchSkills = findInvalidNewSkillRefs(body.skillRefs, existingRefs);
+        if (invalidPatchSkills.length > 0) {
+          return reply.status(400).send({
+            error: "One or more skill references do not name a serving lesson skill.",
+            code: "invalid_skill_refs",
+            invalidSkillRefs: invalidPatchSkills,
+          });
+        }
+      }
+
       const updated = await db.transaction(async (tx) => {
         const [row] = await tx
           .update(spedGoals)
@@ -271,6 +293,15 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       }
       const links = iepObjectiveLinksSchema.safeParse({ skillRefs: body.skillRefs, standardRefs: body.standardRefs });
       if (!links.success) return reply.status(400).send({ error: "Invalid objective links", code: "invalid_objective_links" });
+
+      const invalidObjectiveSkills = findInvalidNewSkillRefs(links.data.skillRefs, []);
+      if (invalidObjectiveSkills.length > 0) {
+        return reply.status(400).send({
+          error: "One or more skill references do not name a serving lesson skill.",
+          code: "invalid_skill_refs",
+          invalidSkillRefs: invalidObjectiveSkills,
+        });
+      }
 
       const objective = await db.transaction(async (tx) => {
         const [row] = await tx
@@ -404,6 +435,14 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       const issues = validateMeasurementPlan(candidate);
       if (issues.length > 0) {
         return reply.status(400).send({ error: "Measurement plan failed validation.", code: "invalid_plan", issues });
+      }
+      const invalidPlanSkills = findInvalidNewSkillRefs(body.skillRefs, []);
+      if (invalidPlanSkills.length > 0) {
+        return reply.status(400).send({
+          error: "One or more skill references do not name a serving lesson skill.",
+          code: "invalid_skill_refs",
+          invalidSkillRefs: invalidPlanSkills,
+        });
       }
 
       const plan = await db.transaction(async (tx) => {

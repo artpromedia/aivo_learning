@@ -41,6 +41,7 @@ import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { holdDraftVersion, refreshDraftContentHash } from "../lib/draft-lock.js";
+import { findInvalidNewSkillRefs, type SkillRefInput } from "../lib/serving-skills.js";
 import { copyVersionContentForward } from "../lib/amendment.js";
 import { assembleVersionContent, computeVersionContentHash } from "../lib/version-content.js";
 import { LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
@@ -319,6 +320,14 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
           for (const [i, item] of items.entries()) {
             const columns = section.toColumns(item);
             const row = typeof item.id === "string" ? byId.get(item.id) : undefined;
+            if (section.key === "goals" && Array.isArray(item.skillRefs)) {
+              const existingRefs = row && Array.isArray(row.skillRefs) ? (row.skillRefs as SkillRefInput[]) : [];
+              const invalid = findInvalidNewSkillRefs(item.skillRefs as SkillRefInput[], existingRefs);
+              if (invalid.length > 0) {
+                problems.push(`${section.key}[${i}].skillRefs:invalid_skill_refs`);
+                continue;
+              }
+            }
             if (row) {
               // An id is only ever this version's row: never a way to reach another version's or learner's content.
               if (row.versionId !== versionId) { problems.push(`${section.key}[${i}].id:not-on-this-version`); continue; }
