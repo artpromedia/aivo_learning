@@ -1076,6 +1076,84 @@ Confirmed as BRIEF section 5 has them, with nothing changed. They are written ou
   All of it reaches `main` only through a pull request, which the owner asks for. A staging run on the resulting commit is a new candidate's run, not a repeat of this one.
 - **Not known:** whether a staging run on `ef4731fa` would pass once the lease expires at 08:10:20 UTC. Nothing else failed in this run, but the four blocked aliases and the fixture journeys never ran, so they are unproven on this commit. Dispatching that run is a repeat of a failed run and is the owner's decision.
 
+### The release pull request for run 1298 (second session, 2026-12-14)
+
+The owner handed the second session the prompt `staging-1298/prompt-claude-code.md`. It approves opening one narrow pull request into `main`. Merging it, re-running run 1298, a workflow dispatch that touches staging and a change to a repository variable each need the owner's word, and none was done.
+
+**Pull request #602 is open and not merged:** `claude/gifted-babbage-cdnidh` into `main`, five commits on `ef4731fa9`, ten files.
+
+| Commit on the release branch | From | Item | Its test |
+| --- | --- | --- | --- |
+| `74d11e4ef` | `43b5b257f` | F10 | `e2e-journey-groups.test.ts`, `e2e-plan.test.ts` |
+| `d32952aa9` | `657b4ce13` | F7 | `assert-journeys-ran.test.mjs` |
+| `7ef17a7d7` | `e683d35b5` | F7 | `clerk-lane-truthful-summary.test.mjs`, `assert-journeys-ran.test.mjs` |
+| `9b30e0629` | `1fa8c741d` | The lease line | `assert-journeys-ran.test.mjs`, the run 1298 case |
+| `e5fefc3c1` | `35894415d` | F16 | `fixture-family.test.mjs`, "a cancelled run starts no device work" |
+
+- **The picks.** With `-x`, in that order. The first four applied cleanly. The fifth conflicted in the comment above `ios-turn`, as the brief said: `main`'s first line is kept, the `!cancelled()` paragraph is added, and the sentence about the `pr` family is left out. The changed lines of each commit equal its original's. Nothing was ported from the integration branch.
+- **The gates, read on the branch.** `ios-turn`, `device-turn`, `ios-e2e`, `android-device-e2e` and `ios-device-e2e` start with `!cancelled() &&`; `android-e2e-cert`, `ios-e2e-cert` and `mobile-e2e-verdict` keep `always()`; no other job-level condition uses `always()`.
+- **Tests on the branch:** `fixture-family` 26 of 26, `assert-journeys-ran` 34 of 34, `clerk-lane-truthful-summary` 9 of 9, `e2e-journey-groups` 26 of 26, `e2e-plan` 67 of 67. `actionlint` 1.7.12 with CI's flags: exit 0 on `mobile-e2e.yml`, on `deploy-staging.yml` and on all 88 workflows. `check-script-tests-run` 229 of 229; `check-certification-marker-invariants` OK.
+- **The F16 test fails on `main` and passes on the branch.** With `main`'s workflow under the branch's test: 25 of 26, "ios-turn must not start in a cancelled run: always() && …". On the branch: 26 of 26.
+- **The other new tests on `main`'s code:** F10, 5 of 26 and 2 of 67 fail; F7, 7 of 34 and 1 of 9 fail; the lease line, the run 1298 case fails on the script as it was before its commit.
+- **Nothing else moved.** All 98 files of `scripts/ci/__tests__`: 1,493 of 1,501, with the same three files failing on `main` in the same checkout. The mobile unit suite: 1,465 of 1,478 against 1,460 of 1,473 on `main`, the same 13 failing on both because that checkout has no installed or built packages.
+- **Not proven on a runner:** F16 on a cancelled run; F10 on a device; F7 and the lease line on a real failing staging run; whether staging certifies.
+
+**When it is safe to merge. One thing here is not in the brief.**
+
+1. **The scheduled run,** as the brief says: Mobile E2E starts on `main` at 03:37 UTC each day, and a run that started before the merge keeps the old gates.
+2. **The pull request's own run.** Opening #602 started Mobile E2E run #1636 on the pull request (the smoke suite: Android 5 flows, iOS 4 flows on 2 shards). Its shards take `learner.alpha.progress` and `tenant.entitlements` on the shared family. The staging deploy does not cancel a pull request's run (`scripts/ci/select-superseded-mobile-e2e-runs.mjs`: scheduled runs and release-lane dispatches only), and the web converge needs `learner.alpha.progress` for `brain.approved`. A merge while #1636 is in progress can fail the next certification the way run 1298 failed.
+
+So the merge waits until no Mobile E2E run of any kind is in progress or queued, and is not made shortly before 03:37 UTC. At 15:42 UTC on 2026-12-14, before the pull request was opened, none was, and no Deploy — Staging run was in progress.
+
+Mobile E2E is not a required check on `main` (`.github/rulesets/main-branch-protection.json`). The smoke suite runs `learner-lesson-complete` on iOS, the flow of R4. If #1636 fails there, the pull request is not the cause, and it is not re-run to get green.
+
+**The state of the prompt's items**
+
+| Item | State |
+| --- | --- |
+| 1. The release branch | Done |
+| 2. Tests | Done; nothing ported |
+| 3. The pull request | Open, #602. Not merged; the merge is the owner's |
+| 4. Merge timing | The owner is told, with the pull request's own run added |
+| 5. A proof before merge | Not run. Only if the owner asks |
+| 6. After the merge | Waits for the merge |
+| 7. The remaining overlap risks | Recorded below. Nothing built |
+| 8. R4 | Antigravity's classification and fix are in (`73f1f554`) and checked: a flow problem, nothing for Devin. One point is open, R4-1. The fix is not on `main` |
+| 9. Records | This section. F10 and F16 are marked "on `main`" in the Aivo Focus pack only after the merge |
+
+**The remaining overlap risks, each with a proposal. None is built; each needs the owner.**
+
+1. **A runner that dies.**
+   - **Today:** a lease ends when its holder releases it or when it expires, 135 minutes after it was taken (`e2e/fixtures/required-state.yaml:321-324`). Nothing renews it while it is held, and a takeover happens only after the expiry (`scripts/ops/fixture-lease.mts:404-412`). The staging converge waits 1,200 seconds, so a dead holder can refuse a certification for up to two hours.
+   - **Proposal:** the holder's name already carries its run and attempt (`<repository>/<run id>/<attempt>#<lane>`, `fixture-lease.mts:266-269`). On a refusal the converge asks GitHub for that run attempt. If the attempt has completed, the lease is taken over as stale, by the path the expiry already uses, and the summary names the earlier holder.
+   - **It fails closed:** a holder with no run id, a run of another repository, or an answer that cannot be read leaves the refusal as it is today.
+   - **What it needs:** `actions: read` on the jobs that converge (`journey-evidence` has `contents: read` only). Four tests: a completed attempt, an attempt in progress, an unreadable answer, a holder with no run.
+   - **What it does not cover:** a job that died inside a run that is still going. That waits for the expiry, as today.
+   - **No wait changes.**
+2. **Runs that staging does not cancel.**
+   - **Today:** the deploy cancels scheduled runs and the lanes it dispatched for another release. A manual Mobile E2E dispatch and a pull request's run are left running and hold the same leases. #1636 is an example.
+   - **Proposal for pull requests:** nothing new to build. The integration branch already has a `pr` family (`scripts/ci/fixture-family.mjs:88-93` there): every lane of a pull request's run uses its own accounts and lease names. It reaches `main` with the Wave pull request. Until then the rule is the merge timing above.
+   - **Proposal for manual dispatches:** the deploy also cancels an active Mobile E2E dispatch that is not its own release's lane, and the cancelled run says which deploy cancelled it. With F16 a cancelled run stops. The cost is that a person's manual run can be cancelled by a deploy and has to be dispatched again. The other choice is to leave them and keep the timing rule.
+3. **The shared family.**
+   - **Today:** with F10 a `learner-work` lane still holds `learner.alpha.progress`, so any overlap of a mobile lane on the shared family with the web converge blocks it.
+   - **Split mode moves three of the four lane groups, not all.** The iOS shards go to `ios`, the Android device lanes to `android-dev` and the iOS device lanes to `ios-dev`. The Android shards stay on the shared family in both modes (`mobile-e2e.yml`, "Decide the fixture families for this run"). So the variable alone does not remove the overlap.
+   - **Has a split run ever passed? No.** The lead read the seed job of all 622 Mobile E2E runs since 2026-11-01 (#1015 to #1636; separate families were added on 2026-11-11). Three used separate families, all on 2026-11-18 from one pull request branch. In #1236 and #1237 the converge of the separate families failed. In #1238 it passed and the iOS shards ran beside the Android shards, and both iOS shards and Android shard 2 failed. Every other run was on the shared family.
+   - **The variable's value now** could not be read from this session: the Actions variables path is refused here. The scheduled run #1635 ran in `shared` mode, by the brief.
+   - **Proposal:** no change to `MOBILE_E2E_FIXTURE_FAMILIES` now. First one dispatched split run on `main`, after the merge and when no certification is in progress, which needs the owner's approval as a dispatch that touches staging. If it is green the variable is the owner's decision. To end the overlap for good, the Android shards need a family of their own too, a change to `fixture-family.mjs` and the workflow in the lead's lane; then no mobile lane can hold a lease the web converge needs.
+
+**R4, the iOS `learner-lesson-complete` failure: Antigravity's classification is accepted, with one point open (`73f1f554`; `staging-1298/report-antigravity-ios-lesson-complete-1635.md`).**
+
+- **The classification: a flow problem, in two parts. No app defect and no server defect, so nothing goes to Devin.**
+  1. The fast walk had no branch for a generated Studio task, which five of the six stages of that challenge lesson showed. It gave up after four idle passes and left the whole lesson to the slow loop, which used the budget. Attempt 1 ran out of its 1,600 seconds on the last stage.
+  2. Attempt 2 finished the lesson. On the session-complete screen the tap on "Back to Today" changed nothing, and the next step, which asserts that the screen is gone, failed. Antigravity's reading is that the button sat behind the tab bar, which is drawn over the bottom of the screen (`apps/mobile/src/components/navchrome.tsx:424`).
+- **Checked by the lead in the log of job `151424658017`:** attempt 1 ended "no test verdict was produced (exit null, timed out)" at 06:22:24. Attempt 2 ended "[Failed] learner-lesson-complete (25m 23s) (Assertion is false: id: learner-session-complete is not visible)" at 06:53:18, and its step 1052 lists `#learner-session-complete` and `#learner-tabbar` on screen. The step after the tap in the flow on `main` is `assertNotVisible: learner-session-complete`. So the lesson reached its end in attempt 2, and the brief's "without reaching its end" holds for attempt 1 only. That the tab bar took the tap is a reading of the screen's layout; only a device run shows it.
+- **The fix:** a scroll before the existing assert and tap in `learner-lesson-complete.yaml`; a generated Studio branch in `walk-lesson-fast.yaml`; and `drive-generated-studio.yaml` reordered so that a matching tool stops the later lookups. No assertion is removed, no budget or timeout is raised, no retry is added and no journey is dropped. The commit touches three Maestro files, two test files and the report.
+- **Tests, run by the lead:** `lesson-walk-sim`, `lesson-chrome` and `e2e-flow-contracts`, 63 of 63 on the fix. With the three flow files as they were before it, 2 of 63 fail, the two new tests.
+- **R4-1 (Antigravity, open): the rewrite of `drive-generated-studio.yaml` has no test that fails on the base.** With that one file as it was before the fix, both test files pass 40 of 40. It is the largest change of the commit (242 lines added once re-indentation is set aside) and every lesson flow uses the helper. Wanted: a test that fails on the old helper, for example the simulated time or the count of missed lookups of the #1635 lesson held under a bound the old helper exceeds. The seventeen comment lines the rewrite dropped, which say why each pick is made, go back in.
+- **Not proven:** on a simulator or a device. Antigravity cannot run one, and the timings in its report are simulated.
+- **Where it matters for the release.** The staging certification marker does not wait for Mobile E2E (`certify` needs `journey-evidence` and `verify-candidate-ci`). The device certification does: the exact-release lane a deploy dispatches, and pull request run #1636, both run this flow from `main`, where the fix is not. They stay red on it until the fix reaches `main`. Whether it goes in a second narrow pull request, after R4-1, is the owner's decision; #602 carries the five commits only.
+- **Antigravity's six other commits of the same push** (`6442c20f` to `63f1b055`: the Focus start wait, the leave journey, the lesson lock, the release confirmation, the comments, the Phase A specifications) are D17 items and are the fourth session's to check.
+
 ### The lead's Phase 0 items
 
 | Item | State |
@@ -1415,3 +1493,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-14 (second lead session): findings 51, 53 and 54 closed on `4b96b193` (Devin's `20f1db97` and `737d0a41`, Codex's `fcd0e90d`): typechecks and builds pass, iep-svc 709 of 709, web authoring and IEP folders 302 of 302, audits 67 of 67, and the new tests fail on the code before each fix. All nineteen findings of the second session's list are closed.
 - 2026-12-14 (second lead session): DV2-12 (`17471398`) accepted with two small points owed; the two suites pinned in the release policy (`3bf359b2`); iep-svc 714 of 714, learning-svc suite 3 of 3, audits 67 of 67; the route run against the real learning-svc route by the lead. CX2-7 and AG2-10 can start.
 - 2026-12-14 (second lead session): the go-ahead on DV2-2 recorded: option C of Devin's page (`a00a9a00`), under the owner's D8, D5 as amended and D9 of the special-needs round, with seven conditions. No migration is approved.
+- 2026-12-14 (second lead session): merged the run 1298 pack from the authoring branch (`7323b68e`, docs only). **The release pull request for run 1298 is open: #602,** `claude/gifted-babbage-cdnidh` into `main`, the five commits picked with `-x` onto `ef4731fa9`. The five named suites pass on the branch (26, 34, 9, 26 and 67), `actionlint` is clean, and the F16 test fails on `main`'s workflow (25 of 26) and passes on the branch. Not merged, nothing dispatched, run 1298 not re-run. Opening it started Mobile E2E run #1636 on the pull request, which staging does not cancel: the merge waits until no Mobile E2E run is in progress. The three remaining overlap risks are recorded with proposals ("The release pull request for run 1298"); none is built. **R4:** Antigravity's classification of the iOS `learner-lesson-complete` failure is accepted on the job's log: a flow problem, nothing for Devin (`73f1f554`). Its two new tests fail on the old flow files (2 of 63) and pass on the fix. **R4-1** is open: the rewrite of `drive-generated-studio.yaml` has no test that fails on the base. The fix is not on `main`.
