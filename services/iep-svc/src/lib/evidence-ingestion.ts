@@ -481,7 +481,36 @@ async function loadFamily(db: IngestionTx, tenantId: string, sourceEventId: stri
     .orderBy(asc(spedGoalObservations.createdAt), asc(spedGoalObservations.id));
 }
 
-function unlinkedTaskDedupeKey(input: EvidenceInput): string {
+function findMatchedGoalIdsForUnlinked(
+  input: EvidenceInput,
+  goals: { id: string; skillRefs: { skillGraphId: string; skillId: string }[] }[],
+  activePlansByGoal: Map<string, { skillRefs?: { skillGraphId: string; skillId: string }[] }>,
+  objectivesByGoal: Map<string, { id: string; skillRefs: { skillGraphId: string; skillId: string }[] }[]>,
+): string[] {
+  if (input.goalId) return [input.goalId];
+  const evidenceSkills = new Set((input.skillRefs ?? []).map((r) => `${r.skillGraphId}::${r.skillId}`));
+  if (evidenceSkills.size === 0) return [];
+  const matched: string[] = [];
+  for (const goal of goals) {
+    const plan = activePlansByGoal.get(goal.id);
+    const goalSkills = new Set([...(plan?.skillRefs ?? []), ...goal.skillRefs].map((r) => `${r.skillGraphId}::${r.skillId}`));
+    const goalOverlaps = [...evidenceSkills].some((k) => goalSkills.has(k));
+    const objOverlaps =
+      !goalOverlaps &&
+      Boolean(
+        objectivesByGoal.get(goal.id)?.some((candidate) =>
+          candidate.skillRefs.some((ref) => evidenceSkills.has(`${ref.skillGraphId}::${ref.skillId}`)),
+        ),
+      );
+    if (goalOverlaps || objOverlaps) matched.push(goal.id);
+  }
+  return matched.sort();
+}
+
+function unlinkedTaskDedupeKey(input: EvidenceInput, matchedGoalId?: string): string {
+  if (matchedGoalId) {
+    return `unlinked-mastery:${input.tenantId}:${input.learnerId}:${matchedGoalId}`;
+  }
   return `unlinked-evidence:${input.tenantId}:${input.sourceEventId}`;
 }
 
@@ -497,8 +526,9 @@ async function ensureUnlinkedTask(
   plan: ActivePlan,
   resolutionReason: string,
   observationId: string,
+  matchedGoalId?: string,
 ): Promise<{ id: string; resolutionReason: string }> {
-  const dedupeKey = unlinkedTaskDedupeKey(input);
+  const dedupeKey = unlinkedTaskDedupeKey(input, matchedGoalId);
   const [inserted] = await db
     .insert(spedTasks)
     .values({
@@ -588,6 +618,7 @@ async function replayFamily(
   resolution: LinkageResolution,
   fingerprint: string,
   family: StoredObservation[],
+  matchedGoalId?: string,
 ): Promise<EvidenceIngestionResult> {
   if (family.some((r) => r.learnerId !== input.learnerId)) {
     throw new EvidenceOwnershipError("source_event_owner_mismatch", "sourceEventId is already in use for a different learner");
@@ -634,6 +665,7 @@ async function replayFamily(
     plan,
     resolution.outcome === "unlinked" ? resolution.reason : "no_matching_goal",
     row.id,
+    matchedGoalId,
   );
   return { linked: false, reason: task.resolutionReason, taskId: task.id, observationId: row.id };
 }
@@ -716,10 +748,13 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
     explicitObjectiveId: input.objectiveId,
   };
   const rawResolution = resolveGoalLinks(evidence, goals, activePlansByGoal, objectivesByGoal);
-  const incompatibleMasteryUnit =
-    rawResolution.outcome === "linked" &&
-    input.sourceKind === "mastery_evidence" &&
-    rawResolution.links.some((link) => !isCompatibleMasteryMeasurement(input, activePlansByGoal.get(link.goalId)));
+  const incompatibleGoalIds =
+    rawResolution.outcome === "linked" && input.sourceKind === "mastery_evidence"
+      ? rawResolution.links
+          .filter((link) => !isCompatibleMasteryMeasurement(input, activePlansByGoal.get(link.goalId)))
+          .map((link) => link.goalId)
+      : [];
+  const incompatibleMasteryUnit = incompatibleGoalIds.length > 0;
   const isProbabilityScaleMastery =
     input.sourceKind === "mastery_evidence" &&
     ((input.measurementScale ?? "").trim().toLowerCase() === "probability_0_1" ||
@@ -727,8 +762,21 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
   const resolution: LinkageResolution = incompatibleMasteryUnit
     ? { outcome: "unlinked", reason: "incompatible_measurement_unit" }
     : rawResolution;
+  const isImplicitSkillMastery =
+    input.sourceKind === "mastery_evidence" &&
+    !input.goalId &&
+    !input.objectiveId &&
+    (input.skillRefs?.length ?? 0) > 0;
+  const dedupeGoalId =
+    isImplicitSkillMastery && resolution.outcome === "unlinked"
+      ? resolution.reason === "incompatible_measurement_unit"
+        ? [...incompatibleGoalIds].sort()[0]
+        : resolution.reason === "goal_has_no_active_plan"
+          ? findMatchedGoalIdsForUnlinked(input, goals, activePlansByGoal, objectivesByGoal)[0]
+          : undefined
+      : undefined;
 
-  if (family.length > 0) return replayFamily(db, input, plan, resolution, fingerprint, family);
+  if (family.length > 0) return replayFamily(db, input, plan, resolution, fingerprint, family, dedupeGoalId);
 
   const replayAfterConflict = async (): Promise<EvidenceIngestionResult> => {
     // Defensive: with the advisory lock above, another writer of THIS key
@@ -741,10 +789,16 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
     if (committed.length === 0) {
       throw new Error(`sourceEventId ${input.sourceEventId} conflicted with a row outside its family; retry the request`);
     }
-    return replayFamily(db, input, plan, resolution, fingerprint, committed);
+    return replayFamily(db, input, plan, resolution, fingerprint, committed, dedupeGoalId);
   };
 
   if (resolution.outcome === "unlinked") {
+    // Finding 12: a lesson mastery signal carrying skillRefs (with no explicit
+    // goal/objective id) whose skill no goal or objective of the plan names
+    // writes nothing — no unlinked observation row and no case-manager task.
+    if (isImplicitSkillMastery && resolution.reason === "no_matching_goal") {
+      return { linked: false, reason: "no_matching_goal", taskId: null, observationId: null };
+    }
     const quarantineRawAsNormalized = incompatibleMasteryUnit || isProbabilityScaleMastery;
     const unlinkedSupportDetail = incompatibleMasteryUnit
       ? [input.supportDetail, "contextual_mastery_estimate_incompatible_with_goal_unit"].filter(Boolean).join("; ")
@@ -793,7 +847,7 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
     // The task is written in the SAME transaction as the observation row
     // above (the caller's): an unlinked observation never exists without its
     // human-assignment task, and a task never points at an uncommitted row.
-    const task = await ensureUnlinkedTask(db, input, plan, resolution.reason, observationRow.id);
+    const task = await ensureUnlinkedTask(db, input, plan, resolution.reason, observationRow.id, dedupeGoalId);
     return { linked: false, reason: resolution.reason, taskId: task.id, observationId: observationRow.id };
   }
 

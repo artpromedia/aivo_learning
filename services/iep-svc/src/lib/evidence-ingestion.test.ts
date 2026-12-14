@@ -24,6 +24,7 @@ import {
   spedIepVersions,
   spedMeasurementPlans,
   spedObjectives,
+  spedTasks,
   type Database,
 } from "@aivo/db";
 // C06: `ingestEvidence` is typed on a transaction handle; the pool-level
@@ -312,5 +313,199 @@ describe("ingestEvidence child binding (A05)", () => {
       .where(eq(spedGoalObservations.sourceEventId, sourceEventId));
     expect(replayRows).toHaveLength(1);
     expect(replayRows[0]!.objectiveId).toBe(firstObjectiveId);
+  });
+
+  it("Finding 12: unmatched lesson mastery writes 0 observations and 0 tasks across 3 completions, while other source kinds keep unlinked task behaviour", async (ctx) => {
+    if (!db) return ctx.skip(skipReason);
+    const tenantId = crypto.randomUUID();
+    const districtId = crypto.randomUUID();
+    const schoolId = crypto.randomUUID();
+    const learnerId = crypto.randomUUID();
+    const actorId = crypto.randomUUID();
+    const { planId, versionId } = await seedActivePlan(db, tenantId, districtId, schoolId, learnerId, actorId);
+    const scope = { tenantId, districtId, schoolId, learnerId };
+    await db.insert(spedGoals).values({
+      ...scope,
+      planId,
+      versionId,
+      domain: "math",
+      statement: "Add two-digit numbers.",
+      baselineStatement: "50%",
+      targetStatement: "80%",
+      skillRefs: [{ skillGraphId: "k12w1-math-k-8", skillId: "math.g2.add_2digit" }],
+      createdBy: actorId,
+    });
+
+    for (let i = 1; i <= 3; i++) {
+      const res = await ingestEvidenceAtomically(db, {
+        ...evidence(learnerId, `f12-unmatched-${i}-${crypto.randomUUID()}`, {
+          sourceKind: "mastery_evidence",
+          instrument: "brain.mastery.updated",
+          channel: "supported",
+          supportDetail: "model_mastery_probability",
+          skillRefs: [{ skillGraphId: "k12w1-math-k-8", skillId: `math.g4.unmatched_${i}` }],
+          measurementScale: "probability_0_1",
+          measurementUnit: "mastery_probability",
+          value: { raw: 0.65 },
+          normalizedValue: 0.65,
+          recordSource: "integration_sync",
+        }),
+        tenantId,
+      });
+      expect(res).toEqual({
+        linked: false,
+        reason: "no_matching_goal",
+        taskId: null,
+        observationId: null,
+      });
+    }
+
+    const obsAfterMastery = await db
+      .select()
+      .from(spedGoalObservations)
+      .where(eq(spedGoalObservations.learnerId, learnerId));
+    const tasksAfterMastery = await db
+      .select()
+      .from(spedTasks)
+      .where(eq(spedTasks.learnerId, learnerId));
+    expect(obsAfterMastery).toHaveLength(0);
+    expect(tasksAfterMastery).toHaveLength(0);
+
+    // Control: other source kinds (e.g. teacher_entry) still create an unlinked observation + task.
+    const manual = await ingestEvidenceAtomically(db, {
+      ...evidence(learnerId, `f12-manual-${crypto.randomUUID()}`, {
+        sourceKind: "teacher_entry",
+        skillRefs: [{ skillGraphId: "k12w1-math-k-8", skillId: "math.g4.unmatched_manual" }],
+      }),
+      tenantId,
+    });
+    expect(manual.linked).toBe(false);
+    if (!manual.linked) {
+      expect(manual.observationId).toBeTruthy();
+      expect(manual.taskId).toBeTruthy();
+    }
+  });
+
+  it("Finding 12: matched lesson mastery with incompatible unit or no active measurement plan opens 1 task per learner+goal across 3 completions", async (ctx) => {
+    if (!db) return ctx.skip(skipReason);
+    const tenantId = crypto.randomUUID();
+    const districtId = crypto.randomUUID();
+    const schoolId = crypto.randomUUID();
+    const learnerId = crypto.randomUUID();
+    const actorId = crypto.randomUUID();
+    const { planId, versionId } = await seedActivePlan(db, tenantId, districtId, schoolId, learnerId, actorId);
+    const scope = { tenantId, districtId, schoolId, learnerId };
+    const incompatibleRef = { skillGraphId: "k12w1-math-k-8", skillId: "math.g4.fractions_incompat" };
+    const planlessRef = { skillGraphId: "k12w1-math-k-8", skillId: "math.g4.fractions_planless" };
+
+    const [incompatGoal] = await db
+      .insert(spedGoals)
+      .values({
+        ...scope,
+        planId,
+        versionId,
+        domain: "math",
+        statement: "Solve fraction items at 80% accuracy.",
+        baselineStatement: "40%",
+        targetStatement: "80%",
+        skillRefs: [incompatibleRef],
+        createdBy: actorId,
+      })
+      .returning();
+    const [mp] = await db
+      .insert(spedMeasurementPlans)
+      .values({
+        ...scope,
+        planId,
+        versionId,
+        goalId: incompatGoal!.id,
+        instrument: "Weekly percent probe",
+        metricType: "percent_correct",
+        unit: "percent",
+        direction: "increase",
+        baselineValue: 40,
+        baselineAsOf: "2026-01-01",
+        targetValue: 80,
+        targetBy: "2026-12-31",
+        decisionRuleKind: "consecutive_vs_aimline",
+        cadencePeriod: "weekly",
+        cadencePerPeriod: 1,
+        responsibleCollectorRole: "special_education_teacher",
+        minimumObservations: 2,
+        skillRefs: [incompatibleRef],
+        effectiveStart: "2026-01-01",
+        createdBy: actorId,
+      })
+      .returning();
+    await db.update(spedGoals).set({ measurementPlanId: mp!.id }).where(eq(spedGoals.id, incompatGoal!.id));
+
+    await db.insert(spedGoals).values({
+      ...scope,
+      planId,
+      versionId,
+      domain: "math",
+      statement: "Goal without an active measurement plan.",
+      baselineStatement: "0",
+      targetStatement: "4/5",
+      skillRefs: [planlessRef],
+      createdBy: actorId,
+    });
+
+    const incompatTaskIds = new Set<string>();
+    const planlessTaskIds = new Set<string>();
+    for (let i = 1; i <= 3; i++) {
+      const r1 = await ingestEvidenceAtomically(db, {
+        ...evidence(learnerId, `f12-incompat-${i}-${crypto.randomUUID()}`, {
+          sourceKind: "mastery_evidence",
+          instrument: "brain.mastery.updated",
+          channel: "supported",
+          supportDetail: "model_mastery_probability",
+          skillRefs: [incompatibleRef],
+          measurementScale: "probability_0_1",
+          measurementUnit: "mastery_probability",
+          value: { raw: 0.7 },
+          normalizedValue: 0.7,
+          recordSource: "integration_sync",
+        }),
+        tenantId,
+      });
+      expect(r1.linked).toBe(false);
+      if (!r1.linked) {
+        expect(r1.reason).toBe("incompatible_measurement_unit");
+        expect(r1.taskId).toBeTruthy();
+        incompatTaskIds.add(r1.taskId!);
+      }
+
+      const r2 = await ingestEvidenceAtomically(db, {
+        ...evidence(learnerId, `f12-planless-${i}-${crypto.randomUUID()}`, {
+          sourceKind: "mastery_evidence",
+          instrument: "brain.mastery.updated",
+          channel: "supported",
+          supportDetail: "model_mastery_probability",
+          skillRefs: [planlessRef],
+          measurementScale: "probability_0_1",
+          measurementUnit: "mastery_probability",
+          value: { raw: 0.7 },
+          normalizedValue: 0.7,
+          recordSource: "integration_sync",
+        }),
+        tenantId,
+      });
+      expect(r2.linked).toBe(false);
+      if (!r2.linked) {
+        expect(r2.reason).toBe("goal_has_no_active_plan");
+        expect(r2.taskId).toBeTruthy();
+        planlessTaskIds.add(r2.taskId!);
+      }
+    }
+
+    expect(incompatTaskIds.size).toBe(1);
+    expect(planlessTaskIds.size).toBe(1);
+
+    const allTasks = await db
+      .select()
+      .from(spedTasks)
+      .where(eq(spedTasks.learnerId, learnerId));
+    expect(allTasks).toHaveLength(2);
   });
 });
