@@ -769,7 +769,10 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       } | null = null;
       let previousTotalsState: "ok" | "unavailable" = "ok";
       try {
-        const [allUserRows, allLearnerRows] = await readGrouped(previousSince);
+        const [allUserRows, allLearnerRows] = (await readGrouped(previousSince)) as [
+          Array<{ day: string; count: number | string }>,
+          Array<{ day: string; count: number | string }>,
+        ];
         const currentStartKey = utcDayKey(since);
         const previousStartKey = utcDayKey(previousSince);
         userRows = allUserRows.filter((row) => row.day >= currentStartKey);
