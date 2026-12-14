@@ -706,3 +706,64 @@ The unmodified shared test fails at the removed input. With the patch, a missing
 ### 6. Remaining gaps
 
 The shared caller patch above remains pending. The existing objective client passes the POST body through unchanged, but its declared input lacks the optional skill list. This screen uses a typed local extension for that body. The client owner can add the optional field in a later contract update. The percentage measurement decision remains with the owner and service lane. This change makes no claim that linking a skill changes progress.
+
+## Finding 54 · Lesson skill names · 14 December 2026
+
+### 1. Integration record
+
+I started at `73597cdf999fe6e95157775de192f23c79dcd69f`, one lead-status update beyond `4d4354c0`. I incorporated the shared objective input from `737d0a41` and verified the changes through `a00a9a0033eaf290de802425371efc12a52a5f3a`. The implementation is `fcd0e90d777cd05fb65faa11c55e90b190fd8d03` on `integration/platform-redteam-2026-12-13`. This report follows it.
+
+### 2. Work item and files
+
+**Finding 54 fixed, awaiting lead verification.** The picker presents the sixteen subject names and the grades in school order. The service receives its original codes. A complete message names each action, including the selected state. Titles still come from the service. The shared AG8 update `78716310` is in the baseline and remains unchanged.
+
+| File | Change |
+| --- | --- |
+| `apps/web/src/components/staff-iep/author/LessonSkillPicker.tsx` | Translate subjects and named grades. Order a copy of the returned bands from Pre-K through adult, share grade formatting with selected and result rows, and translate each accessible action with its title. Keep long native selects inside the narrow layout. |
+| `apps/web/src/components/staff-iep/author/StaffIepAuthoring.tsx` | Use the shared `CreateGoalObjectiveInput` without the former local extension. |
+| `apps/web/src/components/staff-iep/author/LessonSkillPicker.test.tsx` | Check school order, visible names, service values, the original list and Japanese title-first action names. |
+| `apps/web/src/components/staff-iep/author/LessonSkillCatalogue.test.ts` | Derive subjects and grade bands from the real serving graphs in a test only. Format their labels and all four action messages in all ten languages. |
+| `apps/web/messages/ar.json` | Added 23 Arabic messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/de.json` | Added 23 German messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/en.json` | Added 23 English messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/es.json` | Added 23 Spanish messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/fr.json` | Added 23 French messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/hi.json` | Added 23 Hindi messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/ja.json` | Added 23 Japanese messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/ko.json` | Added 23 Korean messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/pt.json` | Added 23 Portuguese messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/zh.json` | Added 23 Chinese messages under `staffIep.author.edit.goals.picker`. |
+
+### 3. Checks and counts
+
+The new tests failed on the starting picker and catalogues. The two component tests caught the raw names and the wrong Japanese word order. Each locale failed the graph coverage test. In a second, disposable check I deleted only Japanese creative arts and German adult. Exactly those two cases failed. Restoring both returned the run to 10/10.
+
+| Command or check | Before | After |
+| --- | --- | --- |
+| Web Vitest on `src/components/staff-iep/author`, `src/components/iep-canonical/__tests__/ag8-iep-screens.test.tsx` and `src/lib/api/iepCanonical.test.ts` | 53 passed, 0 failed in 7 files | 65 passed, 0 failed in 8 files, including 14/14 AG8 |
+| Picker and catalogue Vitest with the 12 new cases | 8 passed, 12 failed | 20 passed, 0 failed |
+| Scoped strict `tsc --noEmit` over authoring, edit route, callers and API tests | 0 diagnostics | 0 diagnostics including the shared objective type |
+| `pnpm --filter @aivo/web typecheck` in the partial checkout | 3,862 diagnostics including 1,467 missing modules | Same counts and locations. Zero in authoring. |
+| `node scripts/run-all-audits.mjs` in the partial checkout | 32 passed, 35 failed, including ten missing findings files | Same 32 passed and 35 failed. Mobile parity, inventory and i18n passed. |
+| `node scripts/ci/check-official-logo.mjs` and `node packages/design-tokens/scripts/check-raw-colours.mjs` | Both passed, 76 colour paths | Both passed, 76 colour paths |
+| Extra author raw-colour scan and global design ratchets | 4 existing literals in author, 40 global failures | Same counts. Staff IEP holds at 23 focus utilities and 31 raw colours. |
+| `pnpm prod:gaps` and `pnpm check:admin-e2e-wiring` | Both exit 0, 2 P2 gap reports | Same results. The two P2 reports still fail the stricter aggregate check in this mirror. |
+| `pnpm turbo lint` and author folder ESLint | 1 web task passed, 0 author errors, 1 existing hook warning | Same results. Only the web task runs in the partial workspace. |
+| `pnpm --filter @aivo/admin-ui test` | 101 passed, 0 failed | 101 passed, 0 failed |
+| Catalogue, call-site and surface-copy checks | 0 defects across 1,260 call-site files | 0 defects, 1,260 files and 41 unchanged staff IEP copy entries |
+
+The graph test uses the same subject and grade sources as the service, covering 113 serving graphs and 4,691 skills. The local browser bundle contained zero graph package inputs. In isolated Chromium I rendered the product picker with the real web client, Tailwind configuration, tokens and simulated plan responses. All ten locales passed filter name, order, query value, keyboard focus and action name checks. The page had no horizontal overflow at 390, 834 or 1112 px in any locale.
+
+The D15 Phase A samples already include the picker in [English](../../../design/samples/2026-12-one-product/iep-authoring.html#lesson-skills) and [Arabic](../../../design/samples/2026-12-one-product/iep-authoring-ar.html#lesson-skills). Both goal and objective interactions passed at 390, 834 and 1280 px, six runs with no page errors or overflow. They use a small example list. No sample edit was required.
+
+### 4. Requests for the lead
+
+Please rerun the full web typecheck and release gates in the complete checkout. The partial checkout results measure changes locally and cannot certify a release. The earlier shared AG8 request is closed. The web test reads the actual graph sources and needs no extra list from the service owner.
+
+### 5. Predicted behaviour
+
+A staff member sees Pre-K, kindergarten, grades 1 through 12 and adult in that order for the bands returned. Selecting a translated name sends the unchanged subject or band. A missing name for any serving subject or named band fails the corresponding locale test. The Japanese test fails if the action is forced before the title again.
+
+### 6. Remaining gaps
+
+I did not run a live service, staging, native journeys, the full monorepo unit suites or Actions. At the checked base, the DV2-12 read and web client are still absent. CX2-7 waits for both under the handoff.
