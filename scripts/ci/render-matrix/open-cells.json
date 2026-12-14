@@ -10,27 +10,6 @@
       "owner": "Antigravity",
       "added": "2026-12-13",
       "expires": "2027-01-12"
-    },
-    {
-      "rule": "target-size",
-      "detail": "dwell-area",
-      "surface": "studio",
-      "template": [
-        "choose-answer@1",
-        "work-it-together@1",
-        "find-the-evidence@1",
-        "predict-first@1",
-        "read-the-results@1",
-        "look-back@1"
-      ],
-      "presentation": "eye-gaze",
-      "register": "*",
-      "viewport": "*",
-      "cause": "Under eye gaze a Studio choice starts a dwell only on its 20.7 px checkbox, not on the 324 px wide choice the learner sees: the checkbox, not its label, is registered as the dwell target.",
-      "item": "D13-R2",
-      "owner": "Antigravity",
-      "added": "2026-12-13",
-      "expires": "2027-01-12"
     }
   ]
 }
