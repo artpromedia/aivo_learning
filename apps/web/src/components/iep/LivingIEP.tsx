@@ -718,15 +718,17 @@ function AccomRow({ a, learnerId, learnerName, versionId }: {
   const reasonField = React.useRef<HTMLTextAreaElement>(null);
   const request = React.useRef<symbol | null>(null);
 
-  // A refreshed row or changed plan invalidates the draft. A late response
-  // must not change another learner's switch, reload their record or toast.
+  // A refresh can return a new object for an unchanged row. Reconcile the
+  // switch, but keep the draft and any pending save for that same change.
+  React.useEffect(() => { setOn(a.enabled); }, [a]);
+
+  // Invalidate only when the change being confirmed or its scope changes.
   React.useEffect(() => {
-    setOn(a.enabled);
     setReason(null);
     setError(null);
     setBusy(false);
     return () => { request.current = null; };
-  }, [a, learnerId, learnerName, versionId, readOnly]);
+  }, [a.id, a.name, a.detail, a.enabled, learnerId, learnerName, versionId, readOnly]);
 
   const cancel = () => {
     if (request.current) return;
@@ -784,7 +786,6 @@ function AccomRow({ a, learnerId, learnerName, versionId }: {
           role="switch"
           aria-checked={on}
           aria-label={a.name}
-          aria-haspopup={on ? "dialog" : undefined}
           aria-busy={busy}
           disabled={busy}
           onClick={(event) => {
