@@ -239,6 +239,94 @@ describe("D13-R3: mobile render-matrix runner and measurement rules", () => {
     ]);
   });
 
+  it("D13-R3-1: reports unmeasured widths as not measured (never 0 or failure) and lists controls declaring height under the floor separately", () => {
+    const base = {
+      surface: "studio" as const,
+      template: "put-in-order@1",
+      carrier: "order",
+      accessClass: "standard",
+      presentationId: "standard",
+      inputMethod: "touch",
+      registerId: "prek2",
+      viewportId: "phone-390",
+      viewportWidth: 390,
+      noHorizontalScroll: true,
+      floorPx: 72,
+    };
+
+    // Row chip with minHeight: 72 and NO explicit width/minWidth: width cannot be known
+    // without layout, so it must be reported as "not measured" and MUST NOT fail target-size.
+    const rowWithCompliantHeight: MobileTreeNode = {
+      type: "View",
+      props: { testID: "generated-studio-workspace-native", style: { flexDirection: "row" } },
+      children: [
+        {
+          type: "View",
+          props: {
+            testID: "chip-ok",
+            accessibilityRole: "button",
+            accessibilityLabel: "First",
+            onPress: () => {},
+            style: { minHeight: 72, paddingHorizontal: 14 },
+          },
+          children: ["First"],
+        },
+      ],
+    };
+    const okRes = measureMobileRenderMatrixCell({ ...base, tree: rowWithCompliantHeight });
+    expect(okRes.failures).toEqual([]);
+    expect(okRes.smallestSidePx).toBe(72);
+    expect(okRes.unmeasuredControls).toEqual([
+      { label: "First", testID: "chip-ok", width: "not measured", height: 72 },
+    ]);
+    expect(okRes.declaredHeightUnderFloor).toEqual([]);
+
+    // Row with one 44pt chip (unmeasured width) and one control with neither width nor height declared:
+    // only the 44pt chip fails target-size (via declaredHeightUnderFloor), never reporting "0 by 44" or "0 by 0".
+    const mixedRow: MobileTreeNode = {
+      type: "View",
+      props: { testID: "generated-studio-workspace-native", style: { flexDirection: "row" } },
+      children: [
+        {
+          type: "View",
+          props: {
+            testID: "chip-44",
+            accessibilityRole: "button",
+            accessibilityLabel: "Get a hint",
+            onPress: () => {},
+            style: { minHeight: 44, paddingHorizontal: 12 },
+          },
+          children: ["Get a hint"],
+        },
+        {
+          type: "View",
+          props: {
+            testID: "chip-unmeasured",
+            accessibilityRole: "button",
+            accessibilityLabel: "Highlight words",
+            onPress: () => {},
+            style: { paddingHorizontal: 8 },
+          },
+          children: ["Highlight words"],
+        },
+      ],
+    };
+    const mixedRes = measureMobileRenderMatrixCell({ ...base, tree: mixedRow });
+    expect(mixedRes.failures).toHaveLength(1);
+    expect(mixedRes.failures[0]!.rule).toBe("target-size");
+    expect(mixedRes.failures[0]!.message).not.toContain("0 by ");
+    expect(mixedRes.failures[0]!.message).toContain("44 px");
+    expect(mixedRes.failures[0]!.message).toContain("Get a hint");
+    expect(mixedRes.smallestSidePx).toBe(44);
+    expect(mixedRes.declaredHeightUnderFloor).toEqual([
+      { label: "Get a hint", testID: "chip-44", height: 44, floorPx: 72 },
+    ]);
+    expect(mixedRes.unmeasuredControls).toEqual([
+      { label: "Get a hint", testID: "chip-44", width: "not measured", height: 44 },
+      { label: "Highlight words", testID: "chip-unmeasured", width: "not measured", height: "not measured" },
+    ]);
+  });
+
   it("renders a real realized contract fixture step on mobile StepActivity and records valid judge fields", () => {
     const raw = execFileSync(process.execPath, [REALIZE_SCRIPT], {
       cwd: REPO_ROOT,

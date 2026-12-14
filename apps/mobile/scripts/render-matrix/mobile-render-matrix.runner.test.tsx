@@ -267,6 +267,9 @@ describe("D13-R3: mobile render-matrix runner", () => {
                   floorPx,
                   controls: 0,
                   smallestSidePx: null,
+                  declaredHeightUnderFloor: [],
+                  declaredWidthUnderFloor: [],
+                  unmeasuredControls: [],
                   failures: [
                     { rule: "renders", message: `render threw: ${msg}` },
                     { rule: "reachable-control", message: "no enabled control is visible in the activity" },

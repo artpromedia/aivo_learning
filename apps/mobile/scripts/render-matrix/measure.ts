@@ -1,5 +1,7 @@
 import { StyleSheet } from "react-native";
 
+export type DimensionReading = number | "not measured";
+
 export interface RenderMatrixFailure {
   rule: string;
   detail?: string;
@@ -10,11 +12,32 @@ export interface MobileControlMeasurement {
   index: number;
   label: string;
   testID: string | null;
-  width: number;
-  height: number;
+  width: DimensionReading;
+  height: DimensionReading;
   hasDwellHandler: boolean;
-  dwellWidth: number | null;
-  dwellHeight: number | null;
+  dwellWidth: DimensionReading | null;
+  dwellHeight: DimensionReading | null;
+}
+
+export interface DeclaredHeightUnderFloorEntry {
+  label: string;
+  testID: string | null;
+  height: number;
+  floorPx: number;
+}
+
+export interface DeclaredWidthUnderFloorEntry {
+  label: string;
+  testID: string | null;
+  width: number;
+  floorPx: number;
+}
+
+export interface UnmeasuredControlEntry {
+  label: string;
+  testID: string | null;
+  width: DimensionReading;
+  height: DimensionReading;
 }
 
 export interface MobileTreeNode {
@@ -39,7 +62,7 @@ export interface MeasureCellInput {
   /** Number of activity targets registered in SwitchScanProvider (when switch scanning is on). */
   scanTargetsCount?: number;
   /** Pre-collected dwell probe results per control index when eye_gaze is active. */
-  dwellAreas?: Array<{ index: number; width: number | null; height: number | null }>;
+  dwellAreas?: Array<{ index: number; width: DimensionReading | null; height: DimensionReading | null }>;
 }
 
 export interface MobileRenderMatrixCellResult {
@@ -53,6 +76,9 @@ export interface MobileRenderMatrixCellResult {
   floorPx: number;
   controls: number;
   smallestSidePx: number | null;
+  declaredHeightUnderFloor: DeclaredHeightUnderFloorEntry[];
+  declaredWidthUnderFloor: DeclaredWidthUnderFloorEntry[];
+  unmeasuredControls: UnmeasuredControlEntry[];
   dwellReachable?: number;
   smallestDwellSidePx?: number | null;
   failures: RenderMatrixFailure[];
@@ -125,29 +151,30 @@ function numericDimension(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? Math.round(value * 10) / 10 : null;
 }
 
-function inferControlBox(
+/**
+ * Read explicitly declared numeric dimensions from RN style props.
+ * Because RN test renderer does not run Yoga layout, any width or height not
+ * explicitly declared in style props is reported honestly as "not measured"
+ * rather than fabricated as 0 or guessed from viewport width (D13-R3-1).
+ */
+function readDeclaredBox(
   node: MobileTreeNode,
-  parentRowLayout: boolean,
-  viewportWidth: number,
-): { width: number; height: number } {
+): { width: DimensionReading; height: DimensionReading } {
   const style = flattenStyle(node.props?.style);
-  const explicitHeight = numericDimension(style.minHeight) ?? numericDimension(style.height);
-  const explicitWidth = numericDimension(style.minWidth) ?? numericDimension(style.width);
-  const alignSelf = style.alignSelf;
-  const stretchesHorizontally =
-    style.width === "100%" ||
-    (typeof style.flex === "number" && style.flex > 0) ||
-    (typeof style.flexGrow === "number" && style.flexGrow > 0) ||
-    (!parentRowLayout && alignSelf !== "flex-start" && alignSelf !== "flex-end" && alignSelf !== "center");
+  const declaredHeight = numericDimension(style.minHeight) ?? numericDimension(style.height);
+  const declaredWidth = numericDimension(style.minWidth) ?? numericDimension(style.width);
+  return {
+    width: declaredWidth ?? "not measured",
+    height: declaredHeight ?? "not measured",
+  };
+}
 
-  // Full-width column controls fill the container width minus standard 16pt horizontal padding.
-  const effectiveWidth =
-    explicitWidth ??
-    (stretchesHorizontally ? Math.max(0, viewportWidth - 32) : 0);
+function isMeasured(value: DimensionReading | null | undefined): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
 
-  const effectiveHeight = explicitHeight ?? 0;
-
-  return { width: effectiveWidth, height: effectiveHeight };
+function formatDimension(value: DimensionReading): string {
+  return typeof value === "number" ? `${value} px` : value;
 }
 
 function nodeLabel(node: MobileTreeNode): string {
@@ -163,7 +190,9 @@ function nodeLabel(node: MobileTreeNode): string {
 
 /**
  * Inspect a rendered React Native activity tree for one D13 render-matrix cell.
- * Mirrors the web runner rules honestly without faking layout or skipping cells.
+ * Dimensions not declared in style props are recorded as "not measured" (never 0
+ * and never a target-size failure), while controls declaring a height or width
+ * strictly under the floor are flagged and listed separately (D13-R3-1).
  */
 export function measureMobileRenderMatrixCell(
   input: MeasureCellInput,
@@ -201,12 +230,11 @@ export function measureMobileRenderMatrixCell(
   function walk(
     node: unknown,
     inControl: boolean,
-    parentRow: boolean,
     inHorizontalScroll: boolean,
-    parentDwellBox: { width: number; height: number } | null,
+    parentDwellBox: { width: DimensionReading; height: DimensionReading } | null,
   ): void {
     if (Array.isArray(node)) {
-      for (const child of node) walk(child, inControl, parentRow, inHorizontalScroll, parentDwellBox);
+      for (const child of node) walk(child, inControl, inHorizontalScroll, parentDwellBox);
       return;
     }
     if (!isNode(node)) {
@@ -237,9 +265,8 @@ export function measureMobileRenderMatrixCell(
       }
     }
 
-    const nextRow = style.flexDirection === "row" || style.flexDirection === "row-reverse";
     const hasOwnDwell = typeof props.onPointerEnter === "function";
-    const ownBox = inferControlBox(node, parentRow, viewportWidth);
+    const ownBox = readDeclaredBox(node);
     const nextDwellBox = hasOwnDwell ? ownBox : parentDwellBox;
 
     if (!inControl && isInteractiveControl(node)) {
@@ -256,10 +283,9 @@ export function measureMobileRenderMatrixCell(
           dwellHeight: dwellBox?.height ?? null,
         });
       }
-      // Still scan descendants for text/markers, but don't double-count nested controls.
       if (Array.isArray(node.children)) {
         for (const child of node.children) {
-          walk(child, true, nextRow, nextHorizontalScroll, nextDwellBox);
+          walk(child, true, nextHorizontalScroll, nextDwellBox);
         }
       }
       return;
@@ -267,12 +293,12 @@ export function measureMobileRenderMatrixCell(
 
     if (Array.isArray(node.children)) {
       for (const child of node.children) {
-        walk(child, inControl, nextRow, nextHorizontalScroll, nextDwellBox);
+        walk(child, inControl, nextHorizontalScroll, nextDwellBox);
       }
     }
   }
 
-  walk(tree, false, false, false, null);
+  walk(tree, false, false, null);
 
   const failures: RenderMatrixFailure[] = [];
   const blank = visibleText.trim().length === 0 && controls.length === 0;
@@ -293,14 +319,53 @@ export function measureMobileRenderMatrixCell(
     failures.push({ rule: "renders", message: `the ${surface} renderer did not mount` });
   }
 
-  const small = controls.filter((c) => c.width < floorPx || c.height < floorPx);
-  if (small.length > 0) {
-    const smallest = [...small].sort(
-      (a, b) => Math.min(a.width, a.height) - Math.min(b.width, b.height),
+  const declaredHeightUnderFloor: DeclaredHeightUnderFloorEntry[] = [];
+  const declaredWidthUnderFloor: DeclaredWidthUnderFloorEntry[] = [];
+  const unmeasuredControls: UnmeasuredControlEntry[] = [];
+
+  for (const control of controls) {
+    if (isMeasured(control.height) && control.height < floorPx) {
+      declaredHeightUnderFloor.push({
+        label: control.label,
+        testID: control.testID,
+        height: control.height,
+        floorPx,
+      });
+    }
+    if (isMeasured(control.width) && control.width < floorPx) {
+      declaredWidthUnderFloor.push({
+        label: control.label,
+        testID: control.testID,
+        width: control.width,
+        floorPx,
+      });
+    }
+    if (control.width === "not measured" || control.height === "not measured") {
+      unmeasuredControls.push({
+        label: control.label,
+        testID: control.testID,
+        width: control.width,
+        height: control.height,
+      });
+    }
+  }
+
+  const underFloorControls = controls.filter(
+    (c) =>
+      (isMeasured(c.width) && c.width < floorPx) ||
+      (isMeasured(c.height) && c.height < floorPx),
+  );
+  if (underFloorControls.length > 0) {
+    const minDeclaredSide = (c: MobileControlMeasurement): number => {
+      const sides = [c.width, c.height].filter(isMeasured);
+      return sides.length > 0 ? Math.min(...sides) : Number.POSITIVE_INFINITY;
+    };
+    const smallest = [...underFloorControls].sort(
+      (a, b) => minDeclaredSide(a) - minDeclaredSide(b),
     )[0]!;
     failures.push({
       rule: "target-size",
-      message: `${small.length} of ${controls.length} controls are under ${floorPx} px; the smallest is ${smallest.width} by ${smallest.height} ("${smallest.label}")`,
+      message: `${underFloorControls.length} of ${controls.length} controls declare a size under ${floorPx} px; the smallest declared is height ${formatDimension(smallest.height)}, width ${formatDimension(smallest.width)} ("${smallest.label}")`,
     });
   }
 
@@ -334,7 +399,9 @@ export function measureMobileRenderMatrixCell(
         width: c.hasDwellHandler ? c.dwellWidth : null,
         height: c.hasDwellHandler ? c.dwellHeight : null,
       }));
-    const reached = resolvedDwells.filter((a) => a.width !== null && a.height !== null);
+    const reached = resolvedDwells.filter(
+      (a) => a.width !== null || a.height !== null,
+    );
     dwellReachable = reached.length;
     if (reached.length === 0) {
       failures.push({
@@ -343,34 +410,48 @@ export function measureMobileRenderMatrixCell(
         message: `resting on any of the ${controls.length} controls started no dwell`,
       });
     } else {
-      smallestDwellSidePx = Math.min(
-        ...reached.map((a) => Math.min(a.width!, a.height!)),
+      const measuredDwellSides = reached.flatMap((a) =>
+        [a.width, a.height].filter(isMeasured),
       );
+      smallestDwellSidePx =
+        measuredDwellSides.length > 0 ? Math.min(...measuredDwellSides) : null;
+
       const narrow = reached.filter((area) => {
         const control = controls[area.index];
         if (!control) return false;
-        const underFloor = area.width! < floorPx || area.height! < floorPx;
-        const smallerThanControl =
-          area.width! < control.width - 1 || area.height! < control.height - 1;
-        return underFloor && smallerThanControl;
+        const narrowW =
+          isMeasured(area.width) &&
+          area.width < floorPx &&
+          isMeasured(control.width) &&
+          area.width < control.width - 1;
+        const narrowH =
+          isMeasured(area.height) &&
+          area.height < floorPx &&
+          isMeasured(control.height) &&
+          area.height < control.height - 1;
+        return narrowW || narrowH;
       });
       if (narrow.length > 0) {
-        const worst = [...narrow].sort(
-          (a, b) => Math.min(a.width!, a.height!) - Math.min(b.width!, b.height!),
-        )[0]!;
+        const minAreaSide = (a: { width: DimensionReading | null; height: DimensionReading | null }) => {
+          const sides = [a.width, a.height].filter(isMeasured);
+          return sides.length > 0 ? Math.min(...sides) : Number.POSITIVE_INFINITY;
+        };
+        const worst = [...narrow].sort((a, b) => minAreaSide(a) - minAreaSide(b))[0]!;
         const control = controls[worst.index]!;
         failures.push({
           rule: "target-size",
           detail: "dwell-area",
-          message: `the dwell area of ${narrow.length} of ${controls.length} controls is smaller than the control and under ${floorPx} px; the smallest is ${worst.width} by ${worst.height} inside a ${control.width} by ${control.height} control ("${control.label}")`,
+          message: `the dwell area of ${narrow.length} of ${controls.length} controls is smaller than the control and under ${floorPx} px; the smallest is height ${formatDimension(worst.height ?? "not measured")}, width ${formatDimension(worst.width ?? "not measured")} inside a height ${formatDimension(control.height)}, width ${formatDimension(control.width)} control ("${control.label}")`,
         });
       }
     }
   }
 
-  const smallestSidePx = controls.length
-    ? Math.min(...controls.map((c) => Math.min(c.width, c.height)))
-    : null;
+  const allMeasuredSides = controls.flatMap((c) =>
+    [c.width, c.height].filter(isMeasured),
+  );
+  const smallestSidePx =
+    allMeasuredSides.length > 0 ? Math.min(...allMeasuredSides) : null;
 
   return {
     surface,
@@ -383,6 +464,9 @@ export function measureMobileRenderMatrixCell(
     floorPx,
     controls: controls.length,
     smallestSidePx,
+    declaredHeightUnderFloor,
+    declaredWidthUnderFloor,
+    unmeasuredControls,
     ...(dwellReachable === null ? {} : { dwellReachable, smallestDwellSidePx }),
     failures,
   };

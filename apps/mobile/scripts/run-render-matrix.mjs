@@ -104,7 +104,75 @@ async function main() {
       expired: [],
       expiringSoon: [],
     });
+
+    // D13-R3-1: separately list controls declaring a height under the floor
+    // and report unmeasured dimensions (widths/heights omitted from RN style props)
+    // as "not measured", never as target-size failures.
+    const heightUnderFloorByControl = new Map();
+    let cellsWithUnmeasuredWidth = 0;
+    let cellsWithUnmeasuredHeight = 0;
+    for (const cell of results.cells ?? []) {
+      const seenInCell = new Set();
+      for (const entry of cell.declaredHeightUnderFloor ?? []) {
+        const key = `${entry.label}|${entry.testID ?? ""}|${entry.height}`;
+        if (!heightUnderFloorByControl.has(key)) {
+          heightUnderFloorByControl.set(key, {
+            label: entry.label,
+            testID: entry.testID ?? null,
+            declaredHeightPx: entry.height,
+            cells: 0,
+          });
+        }
+        if (!seenInCell.has(key)) {
+          heightUnderFloorByControl.get(key).cells += 1;
+          seenInCell.add(key);
+        }
+      }
+      const unmeasured = cell.unmeasuredControls ?? [];
+      if (unmeasured.some((u) => u.width === "not measured")) cellsWithUnmeasuredWidth += 1;
+      if (unmeasured.some((u) => u.height === "not measured")) cellsWithUnmeasuredHeight += 1;
+    }
+    const declaredHeightUnderFloorSummary = [...heightUnderFloorByControl.values()].sort(
+      (a, b) => b.cells - a.cells || a.declaredHeightPx - b.declaredHeightPx || a.label.localeCompare(b.label),
+    );
+    const unmeasuredSummary = {
+      note: "RN test renderer reads style props, not Yoga layout. Widths and heights not declared as numbers in style props are reported as 'not measured' and never counted as target-size failures.",
+      cellsWithUnmeasuredWidth,
+      cellsWithUnmeasuredHeight,
+    };
+
+    writeFileSync(
+      outPath,
+      JSON.stringify(
+        {
+          ...results,
+          declaredHeightUnderFloorSummary,
+          unmeasuredSummary,
+        },
+        null,
+        2,
+      ),
+      "utf8",
+    );
+
     console.log(summary);
+    console.log("### Controls declaring height under the floor (style props)\n");
+    if (declaredHeightUnderFloorSummary.length === 0) {
+      console.log("None.\n");
+    } else {
+      console.log("| Control | testID | Declared height (px) | Cells |");
+      console.log("| --- | --- | --- | --- |");
+      for (const row of declaredHeightUnderFloorSummary.slice(0, 40)) {
+        console.log(`| ${row.label} | ${row.testID ?? "—"} | ${row.declaredHeightPx} | ${row.cells} |`);
+      }
+      if (declaredHeightUnderFloorSummary.length > 40) {
+        console.log(`\n(${declaredHeightUnderFloorSummary.length - 40} more distinct controls in ${outPath})`);
+      }
+      console.log("");
+    }
+    console.log(
+      `### Unmeasured style dimensions (reported as "not measured", not failures)\n- Cells with unmeasured control width: ${cellsWithUnmeasuredWidth} / ${results.cells.length}\n- Cells with unmeasured control height: ${cellsWithUnmeasuredHeight} / ${results.cells.length}\n`,
+    );
     console.log(`Mobile render-matrix results written to ${outPath}`);
 
     const incomplete = verdict.missing.length > 0 || verdict.unexpected.length > 0;
