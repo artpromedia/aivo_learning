@@ -31,12 +31,13 @@ The "Focus failure" the owner sees is mostly yours to fix, because it lives in C
 - **Release reach:** 14 of the last 29 completed staging runs lost the Focus journeys this way.
 - **The summary blames Focus.** It lists the five Focus journeys as the failure and advises a re-run (FC-9).
 - **Leases:** a mobile lane leases the Focus fixture domain when it runs no Focus flow, and one run failed on that lease (FC-7).
+- **Cancelled runs keep running:** a Mobile E2E run that staging cancels still starts its iOS shards, which hold the fixtures staging needs. Deploy — Staging 1298 failed this way (FC-13).
 - **Native code:** no job compiles the Swift or Kotlin. The comments that say the Maestro Focus flows run against `production-focus-future` are untrue (FC-6).
 - **The launch ledger's Focus block was never produced** (FC-8).
 
 ## What must not slip
 
-The release comes first: Deploy — Staging run 1298 on `ef4731fa9` (PR #601) and whatever it needs. Then the D0 work and the D15 and D16 order in `lead-status.md`.
+The release comes first: Deploy — Staging run 1298 on `ef4731fa9` (PR #601) failed on a fixture lease, not on the lesson (`../evidence/aivo-focus.md`, "Run 1298"), and the next certification needs F10 and F16 on `main`. Then the D0 work and the D15 and D16 order in `lead-status.md`.
 
 D17 Phase 0 items F1, F3 and F7 shorten every later release, so schedule them right after the release blockers. Do not take an agent off a release blocker without the owner's word.
 
@@ -56,7 +57,10 @@ D17 Phase 0 items F1, F3 and F7 shorten every later release, so schedule them ri
    - The job then stays red when lesson supply fails, but it says so by name, and the Focus journeys still run.
    - Prove it on a staging run where you can show both results.
 4. **F7, the red summary (FC-9).** When a skipped journey's prerequisite alias failed, `assert-journeys-ran.mjs` names the alias and its refusal as the class. It does not list the journeys as the failure, and does not advise a re-run. A test pins it.
-5. **F10, the lease (FC-7).** Mobile lanes lease `learner.alpha.focus` only when a Focus flow is selected (`apps/mobile/scripts/e2e-journey-groups.mjs:191-195`). A test pins it.
+5. **F10, the lease (FC-7), and F16, cancelled runs (FC-13).**
+   - F10: mobile lanes lease `learner.alpha.focus` only when a Focus flow is selected (`apps/mobile/scripts/e2e-journey-groups.mjs:191-195`). A test pins it. Done in `43b5b257f`.
+   - F16: the device gates of `mobile-e2e.yml` read `!cancelled()`, so a cancelled run starts no device work. A test pins it. Done in `35894415d`.
+   - Both reach `main` only through a pull request the owner asks for. `35894415d` conflicts with `main` in one hunk of `mobile-e2e.yml`, so a narrow release pull request needs it ported.
 6. **F11, the native compile job (FC-6, FF-06).**
    - Add a job that runs prebuild and compiles both modules with `AIVO_FOCUS_IOS=1` and `AIVO_LESSON_LOCK_ANDROID=1`:
      - on a macOS runner for the iOS module and its three extensions;
@@ -66,7 +70,7 @@ D17 Phase 0 items F1, F3 and F7 shorten every later release, so schedule them ri
    - Make it required only once it has passed 10 runs.
    - Also add `packages/focus-contract/**` to the `mobile.yml` push paths (FF-21) and fix the misplaced comment in `e2e.yml` (FC-12).
 7. **F13, the claims half.** Put the Focus marketing claims into `packages/public-claims-registry` (FD-29). Withdraw or reword, with Codex, the claims that are false today: the FAQ's emergency exit, "no shared master passcode" and the pinning sentences. Record each change in the registry's history.
-8. **Phase 0 review.** Check F1 to F15 as they land: each has a test that fails on the base. Run the tests of F3, F8, F12 and F14 yourself, and see 10 consecutive local runs of the hermetic lane with retries off.
+8. **Phase 0 review.** Check F1 to F16 as they land: each has a test that fails on the base. Run the tests of F3, F8, F12 and F14 yourself, and see 10 consecutive local runs of the hermetic lane with retries off.
 9. **Phase A and the gate.**
    - Check Codex's Focus samples against BRIEF section 3.4 and the design review's sample list (`evidence/aivo-focus/design.md` section 2a).
    - Check Devin's proposals and Antigravity's native safety specification.

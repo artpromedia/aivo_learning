@@ -164,6 +164,7 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `admin-dashboards/` | The admin dashboards rebuild (D14): the shared brief and one prompt for each agent |
 | `one-product/` | One product (D15): sign-in, the adult workspaces, assessments, the IEP and the public site; the shared brief and one prompt for each agent |
 | `aivo-focus/` | Aivo Focus (D17): the lesson lock fixed in design, function and end to end on web, iOS and Android; the shared brief and one prompt for each agent |
+| `staging-1298/` | The fix for Deploy — Staging run 1298: a short brief and one prompt for each agent |
 | `classroom-sync/` | Classroom sync (D16): the class syllabus steering what Aivo teaches each week, across the teacher, parent, caregiver and support-role journeys; the shared brief and one prompt for each agent |
 | `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16) and the Aivo Focus review (D17) |
 
@@ -284,7 +285,7 @@ On 2026-12-14 the owner said Aivo Focus, the lesson lock, has been one of the ke
 - **Learner safety:** switch users cannot press the leave card's buttons, and a native lock would have no way out on the device.
 - **No Focus screen has an approved design.**
 
-The evidence is in `evidence/aivo-focus.md`, with three detailed reviews in `evidence/aivo-focus/` (63 findings, 11 P0).
+The evidence is in `evidence/aivo-focus.md`, with three detailed reviews in `evidence/aivo-focus/` (64 findings, 12 P0). FC-13 and item F16 were added after Deploy — Staging 1298 failed on a fixture lease held by a cancelled Mobile E2E run.
 
 **The target.** A red run names what broke. The lock is proven before merge without retries, and on hardware before any native build ships. Every statement is true. A learner under a lock can always reach help, and an adult can always unlock. Every Focus surface matches an approved sample. It is described in `aivo-focus/BRIEF.md`.
 
@@ -297,4 +298,30 @@ The evidence is in `evidence/aivo-focus.md`, with three detailed reviews in `evi
 | Antigravity | `aivo-focus/prompt-antigravity.md` |
 | Claude Code (integration lead) | `aivo-focus/prompt-claude-code.md` |
 
-Phase 0 (fifteen items) follows the release blockers. Three of its items, the pinned lesson, the stable required lane and the honest red summary, are scheduled first because they shorten every later release. Focus stays out of store builds and off in production until the owner decides otherwise, platform by platform.
+Phase 0 (sixteen items) follows the release blockers. Three of its items, the pinned lesson, the stable required lane and the honest red summary, are scheduled first because they shorten every later release. Focus stays out of store builds and off in production until the owner decides otherwise, platform by platform.
+
+## 16. Run 1298: the release fix
+
+On 2026-12-14 the owner asked for prompts to fix what failed Deploy — Staging run 1298.
+
+**What failed.** The lesson passed. A Mobile E2E run that staging had cancelled kept starting device work, because its gates used `always()`, and one of its iOS shards held the Focus fixture data the staging run needed. The staging converge was refused that data, and certification was skipped.
+
+**What is done.** The lead fixed it on the integration branch: cancelled runs start no device work (F16), the Focus data is leased only by a Focus flow (F10), and the summary names a refused lease as the cause. None of it is on `main`, and none is proven on a runner.
+
+**What the prompts do.**
+
+- **Lead:** one narrow release pull request into `main` with those five commits, the tests, a note on when it is safe to merge, the first proof on a runner, and a proposal for each remaining overlap risk.
+- **Antigravity:** the iOS `learner-lesson-complete` failure in the cancelled run. Each attempt tapped through some 975 steps of a challenge lesson without reaching its end. It finds the cause before the exact-release Mobile E2E run needs the flow.
+- **Devin:** the server side of that failure, if it is there; otherwise D17 F1 and F2 in their place.
+- **Codex:** no work from this run; it keeps clear of the CI files while the pull request is open.
+
+The brief is `staging-1298/BRIEF.md`. Hand each prompt over whole:
+
+| Agent | Prompt |
+| --- | --- |
+| Claude Code (integration lead) | `staging-1298/prompt-claude-code.md` |
+| Antigravity | `staging-1298/prompt-antigravity.md` |
+| Devin | `staging-1298/prompt-devin.md` |
+| Codex | `staging-1298/prompt-codex.md` |
+
+Handing the lead its prompt approves opening that one pull request. Merging it, any staging run before the merge, and a change to the fixture family setting each need the owner's word.

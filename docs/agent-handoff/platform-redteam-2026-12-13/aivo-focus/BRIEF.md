@@ -129,7 +129,7 @@ The other pieces are device pairing, policies, entitlement and billing, a releas
 
 | Phase | Codex | Devin | Antigravity | Lead |
 | --- | --- | --- | --- | --- |
-| **0 · Stop the harm** (now) | F4, F5 and F6 screens; F9, F13, F15 | F1 alias, F2, F5 default, F6 help label | F3, F1 spec, F8, F12, F14, F15 on mobile | F1 selection, F7, F10, F11, F13 claims |
+| **0 · Stop the harm** (now) | F4, F5 and F6 screens; F9, F13, F15 | F1 alias, F2, F5 default, F6 help label | F3, F1 spec, F8, F12, F14, F15 on mobile | F1 selection, F7, F10, F11, F13 claims, F16 |
 | **A · Design, maps, specification** (no product code) | Samples for every Focus surface, learner and adult, web and mobile, four widths and Arabic | Alert delivery, release roles, device request, contract and analytics proposals; fixture plan | Native safety specification; interaction specification; parity map; test plan, including hardware | The native compile job; the device lane plan; put the samples and choices on the gate page |
 | **Gate (owner)** | | | | The samples and the choices in section 8. Gate B for each contract change |
 | **B · Build** (in this order) | 1 learner surfaces, 2 parent Focus Center on web and mobile, 3 platform admin, 4 marketing page | Data and routes for each step, ahead of Codex | Native safety first, then mobile parity, device request, strict on devices as decided; the tests | Integration after each step; native builds in CI only |
@@ -148,12 +148,13 @@ The other pieces are device pairing, policies, entitlement and billing, a releas
 | F7 | FC-9 | Lead | When a skipped journey's prerequisite alias failed, the red summary names the alias and its refusal as the class. It does not list the journeys as the failure, and does not advise a re-run |
 | F8 | FC-5 | Antigravity | An eighth journey in the required lane closes the learner tab and asserts that the parent row turns "Left the lesson" and that one notice is queued |
 | F9 | FF-14, FD-09 | Codex | Get help now (to the Calm corner) and Get my adult appear inside the guard card and the Focus state card, so the supports are one tap away while a card is open. "Use emergency help" in `unlockFailed` points to a button that exists |
-| F10 | FC-7 | Lead | Mobile lanes lease `learner.alpha.focus` only when a Focus flow is selected |
+| F10 | FC-7 | Lead | Mobile lanes lease `learner.alpha.focus` only when a Focus flow is selected. Done on the integration branch in `43b5b257f`; not on `main` |
 | F11 | FC-6, FF-06 | Lead | A non-shipping job compiles the Swift and Kotlin modules with both switches on, on a schedule and on changes under `apps/mobile/modules/**` and `apps/mobile/plugins/**`. The two comments that say the Maestro Focus flows run against `production-focus-future` are corrected (Antigravity) |
 | F12 | FD-03 | Antigravity | Every action on the web guard card is registered as a learner access target, and the mobile blocked card gets the scan bar and scan targets. A switch-only Playwright test and a Maestro test press each action |
 | F13 | FD-05, FD-04, FF-09, FD-17 | Codex (copy), Lead (claims) | Claims say what is true until the feature exists: the FAQ's emergency exit, "no shared master passcode", and the two pinning sentences that contradict each other. Focus marketing claims enter the public claims registry (FD-29) |
 | F14 | FD-04 | Antigravity | The Pad lesson lock pill and modal show the mode the native call returned, or "could not lock", never "locked" when it is unavailable. The Maestro assertion changes in the same commit |
 | F15 | FD-14 | Codex, Antigravity | Releasing a device session asks for confirmation, naming the learner and the device, on web and mobile, as the browser unlock already does |
+| F16 | FC-13 | Lead | A cancelled Mobile E2E run starts no device work: the device gates read `!cancelled()`, iOS still runs when Android fails, and only the jobs that take no lease and must report keep `always()`. Added after Deploy — Staging 1298. Done on the integration branch in `35894415d`; not on `main`. F10, F16 and the lease line of the summary (`1fa8c741d`) are release work and reach `main` before the next staging certification is relied on |
 
 ## 7. Done means
 
