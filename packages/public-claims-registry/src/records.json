@@ -1,5 +1,5 @@
 {
-  "registryVersion": "2026-12-14.2",
+  "registryVersion": "2026-12-14.3",
   "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
   "records": [
     {
@@ -1746,6 +1746,41 @@
       ],
       "localizedText": {},
       "disclosure": "Withdrawn 2026-12-14 (D17, finding FD-04): the Aivo Pad lesson lock showed \"locked\" whatever the native call returned. The claim may return once item F14 has landed and a device run shows the pill follows the native result.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "focus-offline-recovery",
+      "category": "product_scope",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "in_product"
+      ],
+      "status": "withdrawn",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "offline recovery code",
+        "release the session without internet"
+      ],
+      "owner": "product",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Withdrawn 2026-12-14 (D17, finding 59): the recovery code a parent creates is verified by the server, so the device needs a connection to use it. The claim returns only when a code the device can verify by itself is built and proven on hardware (native safety specification, section 3).",
       "reportAvailability": "none",
       "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
     },
