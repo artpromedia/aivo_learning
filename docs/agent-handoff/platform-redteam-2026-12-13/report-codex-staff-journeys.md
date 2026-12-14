@@ -1,3 +1,43 @@
+# D18 choice 8 | Status controls, 2026-12-14
+
+## Revision and scope
+
+Started on `b8cc0b0d5c8c33d9b4d42d26d86e6cf86c78aa02`. Implementation `5bcbdf0243b60ee12bd4d6e5ddbd2f998ac09e30` on `integration/platform-redteam-2026-12-13`. This report follows it. The prior requests for the five `ContentRead` entries and the strict sign-in logo registration are closed. Service-side content reads remain with Devin. SSO stays until the workforce areas have replacements.
+
+## Changes and evidence
+
+The control split is complete. No new grant is active. Both changes are in `apps/platform-admin/src/app/platform/status/`.
+
+- `StatusPageClient.tsx` accepts `canManageIncidents`. It defaults to `canManage` when omitted and respects an explicit false. The incident section uses it for declarations, lifecycle changes and public updates. Component status and maintenance scheduling still use only `canManage`.
+- `page.tsx` passes both values. It shows the full management subtitle only when both are true and the page-wide read-only label only when both are false. The existing console decision supplies both values until the separate grant lands.
+
+## Local verification
+
+| Check | Base | Change |
+| --- | --- | --- |
+| Isolated Vitest client interactions, ten locales | 48/73 | 73/73 |
+| Isolated page renders with the current role matrix, ten locales | 130/130 | 130/130 |
+| Platform admin `vitest run --minWorkers=1 --maxWorkers=4` | 1,763/1,763 in 201 files | Same |
+| `tsc --noEmit` and `tsc --noEmit -p tsconfig.tests.json` | Both pass | Both pass |
+| `node --import tsx --test tests/staff-gateway.test.ts` and separate shared render suite | 10/10 and 2/2 | Same |
+| `pnpm --filter @aivo/admin-ui test` and `pnpm turbo lint` | 101/101 and 2/2 tasks | Same. Both status files also pass ESLint with zero warnings. |
+| Official logo check and its Node tests | Pass and 26/26 | Same |
+| `pnpm prod:gaps`, `pnpm check:admin-e2e-wiring`, language copy and raw colours | Pass, two P2 gaps | Same |
+| `node scripts/ci/check-design-ratchets.mjs` | 39 discrepancies | Identical output |
+| `node scripts/run-all-audits.mjs` | 31/67 pass, 36 fail including 10 missing results | Identical gate outcomes, counts and reasons |
+
+On the base the client ignored the second permission, so mixed scopes failed in all ten locales. After the split, the incident-only example could declare, transition and post without a component or maintenance write. Stale buttons detached on revocation. Unavailable feeds exposed no writes. The page tests also exercised denied sessions before any source read. In a separate isolated render, supplying opposite permissions exercised both mixed headers and passed 130/130. This was a local simulation.
+
+## Requests for the lead and expected behavior
+
+Replace the assignment `const canManageIncidents = canManage` in `page.tsx` with the approved incident decision, retaining full admin access. Keep `mayManage(session, "status-page")` scoped to the existing full managers. DevOps should then see the incident controls only. An affected component checkbox on an incident records its impact. A component status dropdown, maintenance form or page-wide read-only label for that operator would indicate incorrect wiring. Care should remain read-only.
+
+## Remaining limits
+
+The focused checks used local fixtures and API spies. Antigravity owns permanent role journeys. No service integration, real sign-in, staging, production, pull request or workflow was run. The broad checks used a partial checkout and do not establish the release result.
+
+---
+
 # D18 staff journeys | Follow-up after the owner's answers, 2026-12-14
 
 ## 1. Revision and scope
