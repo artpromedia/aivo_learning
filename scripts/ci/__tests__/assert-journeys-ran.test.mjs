@@ -9,7 +9,10 @@
  * serial group whose beforeAll failed (one failure + the rest "skipped" — the
  * Focus shape from Deploy — Staging #926, which must never count as
  * acceptable optional skips), the coverage floor, the partial-waiver mode,
- * and the all-green path.
+ * the all-green path, and the journeys that skip for a failed fixture alias
+ * (Deploy — Staging 1292 to 1297: `lesson.servable` failed, five Focus
+ * journeys skipped, and the log named Focus ten times), which are reported
+ * under the alias and its refusal while the lane stays red.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -46,7 +49,7 @@ function run(dir, reportName, extra = [], env = {}) {
   const summary = path.join(dir, "summary.json");
   const res = spawnSync(process.execPath, [SCRIPT, path.join(dir, reportName), "--summary-out", summary, ...extra], {
     encoding: "utf8",
-    env: { ...process.env, MIN_JOURNEYS: "", ALLOW_SKIPS: "", ...env },
+    env: { ...process.env, MIN_JOURNEYS: "", ALLOW_SKIPS: "", JOURNEY_FIXTURE_MANIFEST: "", ...env },
   });
   const parsed = fs.existsSync(summary) ? JSON.parse(fs.readFileSync(summary, "utf8")) : null;
   return { code: res.status, out: `${res.stdout}\n${res.stderr}`, summary: parsed };
@@ -492,4 +495,232 @@ test("ready fixture diagnostics change nothing: all pass → exit 0", () => {
   assert.equal(r.code, 0);
   assert.equal(r.summary.verdict, "pass");
   assert.equal(r.summary.fixtureConvergeFailed, false);
+});
+
+// ── FC-9: a journey that skipped for a FAILED fixture alias ──────────────────
+// Deploy — Staging 1292, 1294, 1296 and 1297: lesson.servable did not converge,
+// the five Focus journeys skipped in their beforeAll, and the assert listed
+// ten Focus lines under one alias line and advised "provision it ... and
+// re-run". The failure is the alias and its refusal. The journeys are its
+// dependents. The lane is red either way.
+
+const PREREQUISITES_SRC = fs.readFileSync(path.join(ROOT, "e2e", "utils", "focus-staging-prerequisites.ts"), "utf8");
+const FOCUS_SPEC_SRC = fs.readFileSync(path.join(ROOT, "e2e", "tests", "staging", "focus-browser-strict-lock.spec.ts"), "utf8");
+const CONTROLLER_SRC = fs.readFileSync(path.join(ROOT, "scripts", "ops", "staging-fixture-controller.mts"), "utf8");
+const LESSON_ALIAS = /export const LESSON_SERVABLE_ALIAS = "([^"]+)";/.exec(PREREQUISITES_SRC)?.[1];
+const LESSON_PREFIX = /export const LESSON_PREREQUISITE_PREFIX = "([^"]+)";/.exec(PREREQUISITES_SRC)?.[1];
+// The reason the Focus spec's beforeAll gives when the alias is not verified,
+// built from the spec's own template so that a reworded skip the assert can no
+// longer tie to the alias fails here, before a staging run.
+const FOCUS_SKIP_TEMPLATE = /formatLessonPrerequisiteError\(\s*`(fixture alias "\$\{LESSON_SERVABLE_ALIAS\}"[^`]*)`/.exec(FOCUS_SPEC_SRC)?.[1];
+const FOCUS_SKIP_REASON = `${LESSON_PREFIX} ${String(FOCUS_SKIP_TEMPLATE).replace("${LESSON_SERVABLE_ALIAS}", LESSON_ALIAS)}`;
+// The controller bounds every diagnostics detail (sanitizeDiagnosticText).
+const DIAGNOSTICS_DETAIL_MAX = Number(/export const UPSTREAM_ERROR_FIELD_MAX = (\d+);/.exec(CONTROLLER_SRC)?.[1]);
+
+const LAST_REFUSAL = "last refusal: lesson_generation_unavailable reason=ai_unreachable";
+// The controller's line for run 1296 (staging-fixture-controller-core.mts, lesson.servable below the floor).
+const SERVABLE_DETAIL =
+  `learner.alpha's next lesson start for tutor "nova" (objective ccss-math.4.NF.B.3d) can claim 0 reviewed lesson(s), below the floor of 2 ` +
+  `(2 ready in the reserve, the rest for other cells); after one lesson start and a 360s wait; ${LAST_REFUSAL}. ` +
+  "A journey that opens a lesson would depend on a live generation and its review. This is the lesson pipeline's outcome, not the journey's.";
+const SERVABLE_DETAIL_IN_DIAGNOSTICS = `${SERVABLE_DETAIL.slice(0, DIAGNOSTICS_DETAIL_MAX)}…`;
+
+const focusIds = fixtureIds.filter((id) => id.startsWith("focus-browser-strict-lock.spec.ts::"));
+const focusTitles = focusIds.map((id) => id.split("::")[1]);
+
+/** The shape the JSON reporter writes for a test skipped by test.skip(condition, reason) in a beforeAll (Playwright 1.63). */
+function skippedFor(reason) {
+  const annotations = [{ type: "serial" }, { type: "skip", description: reason }];
+  return { status: "skipped", expectedStatus: "skipped", annotations, results: [{ status: "skipped", retry: 0, annotations }] };
+}
+
+/** Fixture diagnostics as the controller writes them when lesson.servable is the one alias that failed. */
+function servableDiagnostics(overrides = {}) {
+  const failed = { alias: LESSON_ALIAS, safeReasonCode: "convergence_failed", detail: SERVABLE_DETAIL_IN_DIAGNOSTICS };
+  return {
+    schemaVersion: "aivo.staging-fixture-diagnostics/v1",
+    readinessStatus: "not-ready",
+    selectedAliases: [
+      { alias: "focus.entitlement", status: "verified", action: "reused", blockedByDependency: false, safeReasonCode: null, detail: "Focus projection active" },
+      { ...failed, status: "failed", action: "reset", blockedByDependency: false },
+    ],
+    primaryFailure: { ...failed, requestId: null, failedGates: [], refusal: null, prepareAttempts: null, hint: null },
+    blockedDependencies: [],
+    ...overrides,
+  };
+}
+
+/** Run the fixture lane on `statuses` with the given diagnostics (and, optionally, the fixture manifest). */
+function runFixtureLane(statuses, diagnostics, { manifestEntries, extra = [] } = {}) {
+  const dir = tmp();
+  const args = ["--expect", EXPECT, "--lane", "fixture"];
+  if (diagnostics) {
+    const diagPath = path.join(dir, "journey-fixture-diagnostics.json");
+    fs.writeFileSync(diagPath, JSON.stringify(diagnostics));
+    args.push("--fixture-diagnostics", diagPath);
+  }
+  if (manifestEntries) {
+    const manifestPath = path.join(dir, "journey-fixture-manifest.json");
+    fs.writeFileSync(manifestPath, JSON.stringify({ entries: manifestEntries, readiness: { status: "not-ready", failedAliases: [LESSON_ALIAS], failedPostconditions: [] } }));
+    args.push("--fixture-manifest", manifestPath);
+  }
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(statuses)));
+  return run(dir, "r.json", [...args, ...extra], { MIN_JOURNEYS: "20" });
+}
+
+const focusSkippedForLesson = () => ({ ...allPass, ...Object.fromEntries(focusIds.map((id) => [id, skippedFor(FOCUS_SKIP_REASON)])) });
+
+// Advice to run the job again, in any wording. A failed staging job is never run again to get green.
+const RUN_AGAIN_ADVICE = /re-?run|run (it|them|this|the job|the lane) again|again to get|retry|try again/i;
+
+test("the Focus spec's skip reason names the alias in the form the assert reads (lockstep with e2e/utils/focus-staging-prerequisites.ts)", () => {
+  assert.equal(LESSON_ALIAS, "lesson.servable");
+  assert.equal(LESSON_PREFIX, "lesson prerequisite, not the Focus lock:");
+  assert.ok(FOCUS_SKIP_TEMPLATE, "the spec's beforeAll must skip with formatLessonPrerequisiteError(`fixture alias \"${LESSON_SERVABLE_ALIAS}\" …`)");
+  assert.match(FOCUS_SKIP_REASON, /^lesson prerequisite, not the Focus lock: fixture alias "lesson\.servable" is not /);
+  assert.equal(focusIds.length, 5);
+  assert.ok(Number.isInteger(DIAGNOSTICS_DETAIL_MAX) && DIAGNOSTICS_DETAIL_MAX > 0);
+  assert.ok(!SERVABLE_DETAIL_IN_DIAGNOSTICS.includes("last refusal"), "the diagnostics bound cuts the last refusal off this line; the manifest is what carries it");
+});
+
+test("FC-9: journeys skipped for a failed prerequisite alias → the alias and its refusal are the failure class, the journeys are counted dependents, and nothing advises running again", () => {
+  const r = runFixtureLane(focusSkippedForLesson(), servableDiagnostics());
+  // (b) The verdict is unchanged: red.
+  assert.equal(r.code, 1, r.out);
+  assert.equal(r.summary.verdict, "fail");
+  // (a) The class is the alias, by name, with the controller's refusal.
+  assert.match(r.out, /LESSON SUPPLY PREREQUISITE FAILED: fixture alias lesson\.servable did not converge \(convergence_failed\)/);
+  assert.ok(r.out.includes(`· refusal: ${SERVABLE_DETAIL_IN_DIAGNOSTICS}`), r.out);
+  assert.match(r.out, /can claim 0 reviewed lesson\(s\), below the floor of 2/);
+  assert.match(r.out, /5 journey\(s\) did not run because of it; they are its dependents, not the failure\./);
+  assert.match(r.out, /dependents that did not run: focus-browser-strict-lock\.spec\.ts \(5\)/);
+  assert.match(r.out, /their stated reason: lesson prerequisite, not the Focus lock: fixture alias "lesson\.servable"/);
+  // The dependents are not listed as failures: no journey title, neither list.
+  for (const title of focusTitles) assert.ok(!r.out.includes(title), `the dependent journey "${title}" must not be listed`);
+  assert.doesNotMatch(r.out, /journey\(s\) were SKIPPED/);
+  assert.doesNotMatch(r.out, /REQUIRED journey id\(s\) ran but did not pass/);
+  assert.doesNotMatch(r.out, /journey\(s\) did not pass/);
+  // The next action is the fix, never another run.
+  assert.match(r.out, /lesson\.servable is a failed prerequisite, not a journey failure: fix what its refusal names \(the lesson supply for the fixture learner/);
+  assert.match(r.out, /Its 5 dependent journey\(s\) need no change\./);
+  assert.doesNotMatch(r.out, RUN_AGAIN_ADVICE);
+  assert.doesNotMatch(r.out, /provision it/);
+  assert.match(r.out, /Do not relax this gate to get green\./);
+  // The evidence record still counts every one of them as not run.
+  assert.equal(r.summary.passed, 15);
+  assert.equal(r.summary.failed, 0);
+  assert.equal(r.summary.skipped, 5);
+  assert.equal(r.summary.notRun, 5);
+  assert.deepEqual(r.summary.skippedIds, [...focusIds].sort());
+  assert.equal(r.summary.fixtureConvergeFailed, true);
+  assert.equal(r.summary.fixtureFailureReason, "fixture converge failed on lesson.servable (convergence_failed)");
+  assert.deepEqual(r.summary.prerequisiteFailures, [
+    {
+      alias: "lesson.servable",
+      class: "lesson-supply",
+      safeReasonCode: "convergence_failed",
+      refusal: SERVABLE_DETAIL_IN_DIAGNOSTICS,
+      refusalSource: "diagnostics",
+      dependentIds: [...focusIds].sort(),
+    },
+  ]);
+  assert.ok(r.summary.problems.some((p) => p.startsWith("LESSON SUPPLY PREREQUISITE FAILED: fixture alias lesson.servable")));
+});
+
+test("FC-9: with --fixture-manifest the refusal is the controller's whole line, including the last refusal the diagnostics bound cuts off", () => {
+  const manifestEntries = [
+    { alias: "focus.entitlement", verification: { status: "verified", detail: "Focus projection active" } },
+    { alias: LESSON_ALIAS, verification: { status: "failed", detail: SERVABLE_DETAIL } },
+  ];
+  const r = runFixtureLane(focusSkippedForLesson(), servableDiagnostics(), { manifestEntries });
+  assert.equal(r.code, 1, r.out);
+  assert.ok(r.out.includes(`· refusal: ${SERVABLE_DETAIL}`), r.out);
+  assert.ok(r.out.includes(LAST_REFUSAL));
+  assert.equal(r.summary.prerequisiteFailures[0].refusalSource, "manifest");
+  assert.equal(r.summary.prerequisiteFailures[0].refusal, SERVABLE_DETAIL);
+  for (const title of focusTitles) assert.ok(!r.out.includes(title));
+  assert.doesNotMatch(r.out, RUN_AGAIN_ADVICE);
+
+  // The manifest only adds text. Absent, unreadable, or silent about the alias: the diagnostics line is used and the lane is as red.
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "bad-manifest.json"), "{ nope");
+  for (const manifestArg of [path.join(dir, "no-such-manifest.json"), path.join(dir, "bad-manifest.json")]) {
+    const fallback = runFixtureLane(focusSkippedForLesson(), servableDiagnostics(), { extra: ["--fixture-manifest", manifestArg] });
+    assert.equal(fallback.code, 1, fallback.out);
+    assert.equal(fallback.summary.prerequisiteFailures[0].refusalSource, "diagnostics");
+    assert.ok(fallback.out.includes(`· refusal: ${SERVABLE_DETAIL_IN_DIAGNOSTICS}`));
+  }
+  // A manifest alone decides nothing: with no diagnostics the skips are reported as they always were.
+  const manifestOnly = runFixtureLane(focusSkippedForLesson(), null, { manifestEntries });
+  assert.equal(manifestOnly.code, 1);
+  assert.deepEqual(manifestOnly.summary.prerequisiteFailures, []);
+  assert.match(manifestOnly.out, /5 journey\(s\) were SKIPPED — a missing prerequisite is a red gate, not a pass:/);
+});
+
+test("FC-9: a journey skipped for another reason is still reported as before, beside the prerequisite class", () => {
+  const other = fixtureIds.find((id) => id.startsWith("notification-destinations.spec.ts::"));
+  const otherTitle = other.split("::")[1];
+  const statuses = { ...focusSkippedForLesson(), [other]: skippedFor("missing staging prerequisites: E2E_STAGING_PARENT_EMAIL") };
+  const r = runFixtureLane(statuses, servableDiagnostics());
+  assert.equal(r.code, 1, r.out);
+  // The other skip: the same two lists and the same next action as before.
+  assert.ok(r.out.includes(`  - 1 journey(s) were SKIPPED — a missing prerequisite is a red gate, not a pass:\n        · notification-destinations.spec.ts › ${otherTitle}\n`), r.out);
+  assert.ok(r.out.includes(`  - 1 REQUIRED journey id(s) ran but did not pass:\n        · ${other} [skipped]\n`), r.out);
+  assert.ok(r.out.includes("    · skipped journeys name an unprovisioned prerequisite: provision it (credentials, fixture token, manifest) and re-run.\n"), r.out);
+  // The Focus journeys: dependents of the alias, in neither list.
+  assert.match(r.out, /LESSON SUPPLY PREREQUISITE FAILED: fixture alias lesson\.servable did not converge/);
+  assert.match(r.out, /5 journey\(s\) did not run because of it/);
+  for (const title of focusTitles) assert.ok(!r.out.includes(title), `the dependent journey "${title}" must not be listed`);
+  assert.equal(r.summary.skipped, 6);
+  assert.deepEqual(r.summary.skippedIds, [...focusIds, other].sort());
+  assert.deepEqual(r.summary.prerequisiteFailures[0].dependentIds, [...focusIds].sort());
+});
+
+test("FC-9: a failed journey is never folded into the prerequisite class, even when its error names the failed alias", () => {
+  const notif = fixtureIds.filter((id) => id.startsWith("notification-destinations.spec.ts::"));
+  const error = { message: `Error: fixture alias "${LESSON_ALIAS}" is not verified (below the floor) — refusing to run against it` };
+  const statuses = { ...focusSkippedForLesson(), [notif[0]]: { status: "unexpected", results: [{ status: "failed", error }] } };
+  const r = runFixtureLane(statuses, servableDiagnostics());
+  assert.equal(r.code, 1, r.out);
+  assert.equal(r.summary.failed, 1);
+  assert.deepEqual(r.summary.failedIds, [notif[0]]);
+  assert.match(r.out, /1 journey\(s\) did not pass:/);
+  assert.ok(r.out.includes(`  - 1 REQUIRED journey id(s) ran but did not pass:\n        · ${notif[0]} [unexpected: failed] — Error: fixture alias "lesson.servable" is not verified`), r.out);
+  assert.match(r.out, /failed journeys are red assertions against the deployed build/);
+  assert.deepEqual(r.summary.prerequisiteFailures[0].dependentIds, [...focusIds].sort());
+});
+
+test("FC-9: no prerequisite class without the controller's word — an alias it verified, or no diagnostics at all, leaves the skips reported as before", () => {
+  const verified = servableDiagnostics({
+    readinessStatus: "ready",
+    selectedAliases: [{ alias: LESSON_ALIAS, status: "verified", action: "reused", blockedByDependency: false, safeReasonCode: null, detail: "3 reviewed lesson(s) ready" }],
+    primaryFailure: null,
+  });
+  for (const diagnostics of [verified, null]) {
+    const r = runFixtureLane(focusSkippedForLesson(), diagnostics);
+    assert.equal(r.code, 1, r.out);
+    assert.deepEqual(r.summary.prerequisiteFailures, []);
+    assert.doesNotMatch(r.out, /PREREQUISITE FAILED/);
+    assert.match(r.out, /5 journey\(s\) were SKIPPED — a missing prerequisite is a red gate, not a pass:/);
+    assert.match(r.out, /5 REQUIRED journey id\(s\) ran but did not pass:/);
+    for (const title of focusTitles) assert.ok(r.out.includes(title));
+    assert.match(r.out, /skipped journeys name an unprovisioned prerequisite/);
+  }
+});
+
+test("FC-9: another failed alias is classed the same way, under its own name and refusal", () => {
+  const detail = "focus entitlement projection write refused: HTTP 409 projection_conflict";
+  const diagnostics = servableDiagnostics({
+    selectedAliases: [{ alias: "focus.entitlement", status: "failed", action: "repaired", blockedByDependency: false, safeReasonCode: "http_409", detail }],
+    primaryFailure: { alias: "focus.entitlement", safeReasonCode: "http_409", detail, requestId: null, failedGates: [], refusal: null, prepareAttempts: null, hint: null },
+  });
+  const reason = 'fixture alias "focus.entitlement" is not present and verified; refusing to fabricate Focus entitlement';
+  const r = runFixtureLane({ ...allPass, ...Object.fromEntries(focusIds.map((id) => [id, skippedFor(reason)])) }, diagnostics);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /FIXTURE PREREQUISITE FAILED: fixture alias focus\.entitlement did not converge \(http_409\)\. 5 journey\(s\) did not run because of it/);
+  assert.doesNotMatch(r.out, /LESSON SUPPLY/);
+  assert.ok(r.out.includes(`· refusal: ${detail}`));
+  for (const title of focusTitles) assert.ok(!r.out.includes(title));
+  assert.doesNotMatch(r.out, RUN_AGAIN_ADVICE);
+  assert.equal(r.summary.prerequisiteFailures[0].class, "fixture");
 });
