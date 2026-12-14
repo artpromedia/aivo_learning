@@ -46,6 +46,7 @@
  *      holds a typed brand (an element whose whole text is "Aivo", "AIVO" or
  *      "Aivo Learning").
  *   7. Every HTML page under ONE_PRODUCT_SAMPLE_ROOT (Codex's D15 samples)
+ *      and under FOCUS_SAMPLE_ROOT (Codex's D17 samples)
  *      marks its logo image with `data-aivo-logo`; the image is an official
  *      file embedded whole, with alt text that names Aivo. A page with no
  *      brand on it says so with <meta name="aivo-brand" content="none">. No
@@ -138,6 +139,14 @@ export const LEARNER_HEADERS = [
 
 /** Codex's D15 samples. Every HTML page under it is held to checkBrandSample. */
 export const ONE_PRODUCT_SAMPLE_ROOT = "design/samples/2026-12-one-product";
+
+/**
+ * Codex's D17 samples (Aivo Focus). Held to the same rule, page by page. The
+ * two pages draw their screens from script, so this proves the frame each
+ * screen is drawn in carries the official file; what a script draws inside it
+ * is checked in a browser by the samples' own verifier and the lead's review.
+ */
+export const FOCUS_SAMPLE_ROOT = "design/samples/2026-12-focus";
 
 /**
  * Adult and public chrome that carries the brand (D15; one-product/BRIEF.md
@@ -671,7 +680,8 @@ function main() {
   failures.push(...adultHeaders.failures);
 
   const brandSamples = oneProductSamples(repoRoot);
-  for (const sample of brandSamples) {
+  const focusSamples = oneProductSamples(repoRoot, FOCUS_SAMPLE_ROOT);
+  for (const sample of [...brandSamples, ...focusSamples]) {
     for (const problem of checkBrandSample(readText(sample) ?? "")) failures.push(`${sample}: ${problem}`);
   }
 
@@ -686,7 +696,8 @@ function main() {
       `${samples.length} learner design sample(s) embed the official file; ` +
       `${LEARNER_HEADERS.length - headers.open.length} of ${LEARNER_HEADERS.length} learner headers carry it; ` +
       `${ADULT_HEADERS.length - adultHeaders.open.length} of ${ADULT_HEADERS.length} adult and public headers carry it; ` +
-      `${brandSamples.length} one-product sample page(s) checked.`,
+      `${brandSamples.length} one-product sample page(s) checked; ` +
+      `${focusSamples.length} Focus sample page(s) checked.`,
   );
   for (const item of [...openCopies.open, ...headers.open, ...adultHeaders.open]) console.log(`  open: ${item}`);
 }

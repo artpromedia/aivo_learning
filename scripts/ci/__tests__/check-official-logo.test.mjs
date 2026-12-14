@@ -13,6 +13,7 @@ import {
   ADULT_HEADERS,
   BUNDLED_COPIES,
   EVIDENCE,
+  FOCUS_SAMPLE_ROOT,
   LEARNER_HEADERS,
   OFFICIAL_LOGOS,
   ONE_PRODUCT_SAMPLE_ROOT,
@@ -440,6 +441,20 @@ test("the gate fails on a typed one-product sample, end to end", () => {
     assert.equal(bad.status, 1);
     assert.match(bad.out, /2026-12-one-product\/marketing\.html: no official logo on the page/);
     assert.match(bad.out, /2026-12-one-product\/marketing\.html: a typed brand stands in for the logo/);
+
+    // The Focus samples (D17) are held to the same rule.
+    fs.rmSync(path.join(sampleDir, "marketing.html"));
+    const focusDir = path.join(root, FOCUS_SAMPLE_ROOT);
+    fs.mkdirSync(focusDir, { recursive: true });
+    fs.writeFileSync(path.join(focusDir, "index.html"), page(`<header>${brandImg(official)}</header><main><h1>Focus</h1></main>`));
+    const focusGood = run();
+    assert.equal(focusGood.status, 0, focusGood.out);
+    assert.match(focusGood.out, /1 Focus sample page\(s\) checked/);
+    fs.writeFileSync(path.join(focusDir, "screen.html"), page('<header><span class="brand">Aivo</span></header>'));
+    const focusBad = run();
+    assert.equal(focusBad.status, 1);
+    assert.match(focusBad.out, /2026-12-focus\/screen\.html: no official logo on the page/);
+    assert.match(focusBad.out, /2026-12-focus\/screen\.html: a typed brand stands in for the logo/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
