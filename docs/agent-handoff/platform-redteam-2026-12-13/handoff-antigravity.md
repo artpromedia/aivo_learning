@@ -100,7 +100,7 @@ The owner wants the platform admin, district and school admin, and partner (spon
 
 ### AG2-10 · The lesson practice card on the phone's IEP screen (SE-03, P2)
 
-Added by the lead on 2026-12-14, on the owner's decision of that day: option A of Devin's `proposal-lesson-evidence-on-goals.md`, which names the phone app (`lead-status.md`, "Owner decisions"). **Start when Devin's read (DV2-12) is on the branch.** It does not block the pull request.
+Added by the lead on 2026-12-14, on the owner's decision of that day: option A of Devin's `proposal-lesson-evidence-on-goals.md`, which names the phone app (`lead-status.md`, "Owner decisions"). **Devin's read is on the branch (`17471398`), so start:** `GET /api/iep/goals/:goalId/lesson-context`, with the types beside `getGoalLessonContext` in `apps/web/src/lib/api/iepCanonical.ts`. `estimate` is a probability from 0 to 1; never show `reason`. It does not block the pull request.
 
 Where the phone draws a goal's measured progress (`apps/mobile/src/screens/IepLivingCanonical.tsx`), draw the same card as the web (CX2-7 in `handoff-codex.md`), under the measured figure and never inside it: the same heading and line, the same four figures per matched skill, the same four states (`ready`, `no_lesson_data`, `unavailable` with one "try again", and nothing drawn for `not_applicable`), for staff and for the parent. The card never delays the measured figure and adds nothing to a progress status or a report. Existing tokens and components; every string in the ten locales; a component test per state. Use the meanings of Codex's catalogue keys so that the two apps say the same thing.
 
