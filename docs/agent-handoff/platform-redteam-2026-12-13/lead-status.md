@@ -966,17 +966,33 @@ Confirmed as BRIEF section 5 has them, with nothing changed. They are written ou
 
 ### The release run (item 2 of the lead's prompt)
 
-Deploy — Staging run 1298 (`49214606556`) on `ef4731fa`, the merge of PR #601. At 05:43 UTC on 2026-12-14 it was still in progress. The result is recorded here when it finishes. If `lesson.servable` fails, the run is not re-run to get green: the failing alias and its refusal are recorded, and F1 and F2 become release work.
+Deploy — Staging run 1298 (`49214606556`) on `ef4731fa`, the merge of PR #601. At 06:08 UTC on 2026-12-14 it was still in progress: deploy, backend deploy and smoke passed, and `supersede-mobile-e2e` had been waiting since 05:43 (bounded at 45 minutes) for the cancelled scheduled Mobile E2E run `49207841560` to stop and release its leases, so `journey-evidence` had not started. That wait is the contention FC-7 describes. The result is recorded here when it finishes. If `lesson.servable` fails, the run is not re-run to get green: the failing alias and its refusal are recorded, and F1 and F2 become release work.
 
 ### The lead's Phase 0 items
 
 | Item | State |
 | --- | --- |
-| F7, the red summary | Not started |
-| F10, the lease | Not started |
+| F7, the red summary | **Done on the branch** (`657b4ce1`). Takes effect in staging runs once it is on `main`. See "F7 and F10 as built" |
+| F10, the lease | **Done on the branch** (`43b5b257`). See "F7 and F10 as built" |
 | F1, the selection | Waits for Devin's alias |
 | F11, the native compile job | Not started. The job uploads nothing, signs nothing and feeds no store lane; it becomes required only after 10 passing runs |
 | F13, the claims | Waits for Codex's rewording (see "F13" below); the false sentences and what is true are listed there |
+
+### F7 and F10 as built (lead, 2026-12-14)
+
+**F7 (`657b4ce1`), `scripts/ci/assert-journeys-ran.mjs`.** A skipped journey is tied to a prerequisite only when both sides say so: its own skip reason names `fixture alias "<alias>"` (the Focus spec's wording, pinned by a test), and the fixture diagnostics report that alias as failed. The alias and its refusal are then the failure class, the journeys are counted as its dependents per spec file, and the next action says what to fix, with no advice to run again. Every other skip and every failed journey is reported as before, and so is everything under `--allow-skips`.
+
+- **The verdict is unchanged.** Each skipped journey still lands in a problem, so the step exits 1 wherever it did. The lane summary keeps its counts and ids and gains `prerequisiteFailures`.
+- **One workflow line.** The diagnostics bound a detail to 200 characters, which cuts the last refusal off a `lesson.servable` line. The assert takes an optional `--fixture-manifest`, and `deploy-staging.yml` passes the manifest the converge step already wrote. It adds text only; without it the 200-character text is printed.
+- **Tests:** `scripts/ci/__tests__/assert-journeys-ran.test.mjs`, 33 of 33 on the lead's run; six of the seven new tests fail on the base script (the seventh pins the spec's existing wording). `check-script-tests-run` 240 of 240; `check-certification-marker-invariants` OK.
+- **Before, for run 1297's shape:** ten Focus lines under one alias line and "provision it … and re-run". **After:** "LESSON SUPPLY PREREQUISITE FAILED: fixture alias lesson.servable did not converge (convergence_failed). 5 journey(s) did not run because of it; they are its dependents, not the failure", the refusal in full, and "fix what its refusal names … Its 5 dependent journey(s) need no change".
+- **Left as it is:** the next-action line for a skip with any other cause still says "provision it … and re-run"; `scripts/ci/journey-evidence-summary.mjs`, the step summary, still lists the skipped ids as not run. Both are the lead's and come next.
+- **Not proven:** on a real staging run. The outputs come from synthetic reports built to the shape of run 1296, and from a probe spec on the Playwright version the suite pins.
+
+**F10 (`43b5b257`), `apps/mobile/scripts/e2e-journey-groups.mjs`.** A journey group can name the flows that write one of its domains. `learner-work` names `learner-lesson-lock` for `learner.alpha.focus`, so a lane requests that lease only when the lock flow is selected, and that flow is in no planned lane. For schedule, push, pull request, workflow run and dispatch the plan output loses that one domain and nothing else.
+
+- **The other 19 flows of the group write no Focus state, from reading the code:** none carries a lock tag or steps on a lock surface, and a Focus session is registered only with device credentials from provisioning or pairing, which no `learner-work` flow enters. Not confirmed on a device. A test fails if a flow of the group gains a lock or Focus tag, or steps on such a surface, without being declared a writer.
+- **Tests:** `e2e-journey-groups.test.ts` and `e2e-plan.test.ts`, 94 of 94 on the lead's run; seven fail on the base script (five new, and two that pinned the old lease list and were updated to the new one).
 
 ### F13: the claims, and what Codex rewords first
 
@@ -1159,3 +1175,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-14 (fourth session): **D15 Phase A is in and reviewed** ("Phase A as delivered, and the lead's review"). Samples: 336 of 336 layouts, 1,408 invitation views with 0 errors, logo gate OK on 72 pages; nothing on the send-back list except what finding 29 names. **Findings 29 (Codex, samples), 30 (Devin, documents) and 31 (Antigravity, documents).** The gate page is next. Codex recorded an owner approval of the invitation journeys (`8d8a270d`); the lead was not in that conversation and asks the owner once at the gate. Phase B stays closed.
 - 2026-12-14 (fourth session): **the D15 gate page is with the owner** (`one-product/gate/index.html`; 23 choices, 42 samples at four widths in two languages). Phase B stays closed until the answers are recorded in DECISIONS D15.
 - 2026-12-14 (fourth session): the whole web suite run once (14,181 passed, 10 failed in 4 files), then the failures re-run on `d3eefa45`. **Findings 27 and 28 closed** (`1ed179e5`, `720bf5dc`). **Finding 32** (Codex, blocks): three therapist sessions tests fail since `1ed179e5` because their scope mock has no caseload. **Finding 33** (Codex, blocks; D14's `ConsoleFrame.tsx`, for the third session's record too): `internal-navigation.test.ts` has failed since `2056a3fd` on a sponsor link built by concatenation. Blocking the pull request now: 17, 18, 22 (Devin) and 32, 33 (Codex).
+- 2026-12-14 (fourth session): **F7 and F10 are on the branch** (`657b4ce1`, `43b5b257`; "F7 and F10 as built"). Run by the lead: the assert's tests 33 of 33, the mobile plan tests 94 of 94, script tests 240 of 240 run, the certification marker invariants OK. Neither is proven on a staging run yet. Run 1298 was still waiting in `supersede-mobile-e2e` at 06:08 UTC.
