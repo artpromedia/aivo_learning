@@ -450,14 +450,14 @@ jobs:
             specs: >-
               tests/ui/teacher-parity.ui.spec.ts
               tests/ui/locale-actor-isolation.ui.spec.ts
-          # Pre-merge evidence for the browser Focus lock: seven journeys on the
-          # authored lesson with no model call, so a lock regression is caught
-          # before staging and a refused generated lesson cannot hide it. Alone
-          # on its dev server because it is the only lane with the Focus flag on.
           # Public marketing journeys: the guided lesson, the family experiences
           # reports and the Trust evidence pages. Read-only, no account.
           - id: marketing-gate3
             specs: tests/ui/gate3-marketing.ui.spec.ts
+          # Pre-merge evidence for the browser Focus lock: seven journeys on the
+          # authored lesson with no model call, so a lock regression is caught
+          # before staging and a refused generated lesson cannot hide it. Alone
+          # on its dev server because it is the only lane with the Focus flag on.
           - id: focus-strict-lock
             specs: tests/ui/focus-strict-lock.ui.spec.ts
             focus: "1"
