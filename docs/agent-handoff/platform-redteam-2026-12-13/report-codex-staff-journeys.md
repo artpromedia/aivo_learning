@@ -1,10 +1,141 @@
-# D18 staff journeys | Phase 0 and Phase A
+# D18 staff journeys | Follow-up after the owner's answers, 2026-12-14
 
 ## 1. Revision and scope
 
-Work started on `0b10c81cee6acc342eaabe02329af918e56ea327` on `integration/platform-redteam-2026-12-13`. The last implementation commit is `de2e2a401a4be9501760097040c41ae83e74071c`. This report follows it. The owner authorized these phases while the D14 Step 6 dependencies are outstanding. Step 6 remains in its original lane. Phase B awaits the owner.
+Started at `87132e3aa2f293b7941bbafa5dac3304914cd40f` on `integration/platform-redteam-2026-12-13`. The grant split and identity binding are present by `cbc73c64823e200394cf4396bc9d179d382cb018`. Devin's proposals at `95ef269ab05886b299f3814d8f6be2c92e159407` precede the five commits below. Last implementation commit `ac5773cc2689f8261c0bbc1d0e7bc85cc7547544`. This report follows it.
+
+The D18 answers and one-console plan section 10 govern this pass. Sample review and Gate B remain open. The owner's follow-up specifically assigned the single sign-in and T5 tests. The T5 test request in the original report is closed. Devin reports T1 at `bfc92ef43`, so the copy fallback is unnecessary. Antigravity has wired T13. Devin added a T12 read in `c1b7db2ca`. Integrating backlog counts is outside this pass.
 
 ## 2. Work items and evidence
+
+### One sign-in and choice 14
+
+`ac5773cc` removes the dormant screen. `0782971e` removes the active console band. The production environment indicator, keyboard skip link, language picker, session controls and scope indicators remain. No changes to `PlaneFrame`, any flag, route, workforce screen or production setting. `AIVO_PLATFORM_CONTROL_PLANE_V2` stays unset. Paths below are relative to `apps/platform-admin/src`.
+
+| File | Change |
+| --- | --- |
+| `app/login/ControlBrand.tsx` | Removed the alternate branding panel. |
+| `app/login/ControlLogin.module.css` | Removed its stylesheet. |
+| `app/login/page.tsx` | Uses the shared frame without consulting the rollout flag. |
+| `app/login/mfa/page.tsx` | Uses the same frame and keeps the factor and redirect checks. |
+| `app/login/AuthScreenFrame.tsx` | Shows the official logo, language picker and translated staff notice without a red strip. |
+| `app/login/SignInForm.tsx` | Removed the variant and retained credential, configured SSO and required-SSO behavior. |
+| `app/login/mfa/MfaForm.tsx` | Removed the variant and retained factor, recovery and resend states. |
+| `app/login/__tests__/control-login.test.tsx` | Retired the dual-screen expectations. |
+| `app/login/__tests__/staff-sign-in.test.tsx` | Checks one frame across ten locales, official image, flag independence, methods, recovery, SSO and redirects. |
+| `app/login/mfa/__tests__/mfa-state.test.tsx` | Calls the single form signature, with the state assertions intact. |
+| `components/shell/PlatformShell.tsx` | Removed the red internal strip and kept the sticky top bar. |
+| `components/shell/PlatformSidebar.tsx` | Removed the obsolete band positioning comment. |
+
+**SSO held.** Devin's proposal 11 lists the start and callback routes for future removal, with a prerequisite. His report says zero workforce routes accept the password session today. The email binding alone does not migrate those routes. Keep the configured SSO control until Devin confirms the route retirement is proceeding. The sample illustrates the target experience.
+
+**T5 closed** in `9711bbdc`. `app/platform/leads/[leadId]/deal/__tests__/DealWorkspaceAndOrdersQueue.test.tsx` was introduced with the old wording in `de6c4259c`. The issue operation records state without a delivery. The copy change in `95274cb5` is correct. The test forbids “Issue to customer”, requires exactly one “Mark as issued” action and checks “Mark revision 1 as issued”. It still clicks through verification and checks the token, expected version, receipt, replay and Finance handoff. Restoring the old copy fails the updated test.
+
+### Role views
+
+`ad57febb` fixes the page states. **Partial for Marketing.** The five content pages present read-only controls when reachable. The real default session currently fails the console visibility check on all five after `d816bb0cf`. See sections 4 and 6. Paths relative to `apps/platform-admin/src/app/platform`.
+
+| File | Change |
+| --- | --- |
+| `content/page.tsx` | Labels read-only access and passes the scope to the guidance. |
+| `content/ContentActionLoop.tsx` | Omits import and publication instructions for readers. |
+| `content/ContentClient.tsx` | Prevents a previously open import dialog from surviving loss of manage access. |
+| `content/LessonContentReviewClient.tsx` | Skips the reviewer directory and recording controls for readers. |
+| `content/[packId]/page.tsx` | Passes the console decision into pack detail. |
+| `content/[packId]/ContentWorkflowClient.tsx` | Labels read-only detail and suppresses writes even if returned workflow actions are broader. |
+| `content/sufficiency/page.tsx` | Makes the scope of access explicit on the list. |
+| `content/sufficiency/[scopeId]/page.tsx` | Labels read-only detail. |
+| `content/sufficiency/ContentSufficiencyClient.tsx` | Disables editing and checks permissions inside the action handlers. |
+| `corrections/page.tsx` | Keeps the list and removes the invitation to resolve an incident for readers. |
+| `curriculum-mappings/page.tsx` | Limits authoring instructions to managers. |
+| `curriculum-mappings/CurriculumMappingsClient.tsx` | Removes write guidance for readers and keeps preview. |
+| `status/page.tsx` | Care sees the read-only label without management instructions. |
+| `status/StatusPageClient.tsx` | Renders localized impact, affected component names and opened time. Missing names use the unavailable label. |
+| `focus-ops/page.tsx` | Care can read the summary without a link to a denied audit page. |
+
+Already correct in page tests, unchanged here. Item bank readers have no editor. Corrections detail offers no containment write to readers. Sales can start a pilot with its normal permission, and loses that control on a narrowed session. Marketing cannot open Emails, including with a broad permission list, and the denied read never calls the outbox.
+
+### Phase A review update
+
+`1088897f` updates the offline examples in `design/samples/2026-12-staff/`. Open `sizes.html`. The content seat is held by super until appointed. Marketing drafts and Finance issues. The second reviewer must be a different person for a 100% code, any provisioning batch, or a refund or code batch above USD 500. The reviewer reason minimum of ten characters is illustrative. The case record distinguishes what the receiving team sees from private follow-up. No backend operation is simulated as evidence of live delivery.
+
+| File | Change |
+| --- | --- |
+| `staff.js` | Adds content to the review menu and removes the red-band alternative. |
+| `staff.css` | Removes the alternate strip and its layout rules. |
+| `views.js` | Shows one example password and MFA journey after Cloudflare. |
+| `records.js` | Adds the content seat and Marketing comparison, linked handoff record, receiving view and return path. |
+| `records.css` | Supports the content and case layouts in both directions. |
+| `commerce.js` | Locks the submitted request, prevents self-approval and models independent review, refusal, key confirmation and receipts. |
+| `commerce.css` | Lays out the approval sequence and its controls at the review widths. |
+| `verify.py` | Checks the 24 views, alternative states and the single shell. |
+| `verify-flows.py` | Exercises the journeys including thresholds, identity, permissions and handoff privacy. |
+| `MIGRATION.md` | Updates the page inventory and denied-state mapping. |
+| `README.md` | Adds the review paths, boundaries and verification commands. |
+
+## 3. Verification
+
+The initial admin run at `87132e3a` reproduced the one quote failure, 1,746/1,747. Repeated after the concurrent service and test changes. The comparison below uses the updated product sources at `cbc73c64` and the submitted files. The intervening `95ef269a` change is documentation. Counts overlap. The shared workspace was reconstructed from verified repository files with local dependencies. The repo-wide commands have partial coverage.
+
+| Local check | Baseline | Submitted |
+| --- | --- | --- |
+| Platform admin `vitest run --minWorkers=1 --maxWorkers=4` | 1,754/1,757, 196/199 files | 1,755/1,757, 197/199 files. Remaining failures in `plane-navigation` and `capability-parity` both concern Marketing. Two upstream T14 expected failures still count as passing. |
+| App `tsc --noEmit` and `tsc --noEmit -p tsconfig.tests.json` | Both pass | Both pass |
+| `node --import tsx --test tests/staff-gateway.test.ts` and separate shared render suite | 10/10 and 2/2 | 10/10 and 2/2 |
+| Vitest, quote file and seven related files | 3/4 and 57/58 | 4/4 and 58/58 |
+| Vitest, login with the replacement tests against the original and current forms | 118/135 | 135/135 |
+| Vitest, shell with ten local locale checks | 34/44 | 44/44 |
+| Vitest, focused page probes before the permission split | 21/33 | 33/33, then 43/43 including incident name edge cases. Related tests 300/300 both sides. |
+| Vitest, same 43 page probes after the permission split | Default Marketing blocked by the console | 28/43. The 15 failures stop at the console permission check. An isolated visibility change produces 43/43. |
+| `node design/samples/2026-12-staff/verify-inventory.mjs` | Old mapping 5/6 against updated page sources | 6/6 |
+| Local browser probes for approval and record interaction | 0/30 and 0/8 | 30/30 and 8/8 |
+| `python3 design/samples/2026-12-staff/verify.py --all-widths --shots <output>` with local Chromium | New content view absent | 192 default views and 1,152 alternatives pass, 15,420 target measurements and 192 local captures. |
+| `verify-flows.py` with offline Chromium | Updated routes and controls absent | English and Arabic at 1440 and 390, 4/4. Repeated from the extracted review archive, 4/4. |
+| `pnpm --filter @aivo/admin-ui test`, `pnpm turbo lint` | 101/101 and 2/2 tasks | Same. Scoped ESLint also passes. |
+| `pnpm prod:gaps`, `pnpm check:admin-e2e-wiring`, `node scripts/check-language-surface-copy.mjs`, `node packages/design-tokens/scripts/check-raw-colours.mjs` | Pass, two P2 gaps | Same, 76 colour paths |
+| `node scripts/ci/check-official-logo.mjs` | Pass, also passes with updated samples through `1088897f` | Two registration errors after deleting the dormant login. The strict registration change below passes locally. Logo unit tests 26/26 before and with that change. |
+| `node scripts/ci/check-design-ratchets.mjs` | 39 discrepancies | Identical output. No platform admin discrepancy. |
+| `node scripts/run-all-audits.mjs` | 31/67 pass, 36 fail including 10 missing results | Identical outcomes, counts and reasons. This partial workspace cannot establish the full release result. |
+
+**Unpublished checks for the lead.** Applying only the proposed role mapping and its two new tests to the updated packages produced 1,759/1,759 across 199 files, both typechecks, gateway 10/10 and render 2/2. The scope and shell probes together went from 38/53 to 53/53. Running that proposal with the older security package produced eight failures and both typechecks failed because that version lacked `ContentRead`. Rebuild the shared security package before testing. These UI probes use synthetic sessions and data. No staging, live auth, service integration, deployment, production settings, PRs or workflows were used.
+
+## 4. Requests for the lead
+
+1. In `scripts/ci/check-official-logo.mjs`, `ADULT_HEADERS`, remove the obsolete `ControlBrand.tsx` registration and only the `open` field for AU-7 on `AuthScreenFrame.tsx`. Retain the image kind, public directory and all asset pins. This makes the official image mandatory on the remaining frame. The lead owns these registrations.
+2. In `apps/platform-admin/src/lib/rbac/roles.ts`, use `Permission.ContentRead` for `content`, `corrections`, `content-sufficiency`, `curriculum-mappings` and `item-bank` in `NAV_PERMISSION`. Keep `NAV_MANAGE_PERMISSION` at `ContentManage`. Test default Marketing, revoked permissions, no email access, dashboard sources and independent write checks in `permission-narrowing.test.ts` and `role-matrix.test.ts`. Coordinate the service reads and narrowed permission cases in section 6. The grants and those tests remain lead-owned.
+3. Confirm the Okta route retirement with Devin after the workforce reads have a replacement. Coordinate the control and route removal. Keep the rollout flag unset and `PlaneFrame` untouched in this pass.
+4. Review the samples before Phase B. Have Antigravity carry the page and shell probes into permanent role journeys and verify denial, read-only and manage states with real reads. Run the full repository checks in a complete checkout.
+
+## 5. Expected behavior and counterevidence
+
+The updated quote selector must reach the revision-specific step-up and the receipt. A send claim, absent verification or an incorrect revision fails the test. Password and MFA must share one official frame regardless of rollout state. Losing the language picker, accepting password in SSO-only mode or restoring a banner breaks the checks. The isolated role change should restore Marketing navigation without enabling a write. A listed page that then returns a 403 still fails the journey. Care must read incident impact without editing, Sales must retain pilot creation, and a denied email visit must issue no data read. Approval by the requester, an extra reviewer at exactly USD 500 for an ordinary batch or a private note exposed to a receiving team fails the sample checks.
+
+## 6. Remaining gaps
+
+Static inspection found mismatches after the permission split. These are requests for Devin to reconcile with the lead. Keep writes restricted and test real read and write responses separately.
+
+| Marketing surface | Read boundary found |
+| --- | --- |
+| Content | `services/admin-svc/src/routes/content-cms.ts` pack list and detail and `content-workflow.ts` recheck `content.manage` after the policy allows reads. `services/learning-svc/src/routes/content-reviews.ts` also restricts the review queue. |
+| Corrections | `services/learning-svc/src/routes/corrections.ts` requires a platform admin for platform incident reads. |
+| Sufficiency | `services/admin-svc/src/routes/content-sufficiency.ts` accepts Marketing's default `curriculum.read`. A narrowed `content:read` alone lacks it. |
+| Curriculum mappings | `services/admin-svc/src/routes/curriculum-mappings.ts` and `src/lib/owner-route-policy.ts` require management for list and preview. |
+| Item bank | `services/admin-svc/src/routes/domain-items.ts` and the same policy require management for summary, list and stats. |
+
+A token narrowed to `content:manage` alone lacks `content:read`. Decide whether managers need an explicit read grant before adopting the mapping. Across 405 modeled combinations of roles, claims and pages, the proposed frontend permitted 21 views that the inspected service conditions would deny and hid 12 the service conditions would permit. No non-admin management action appeared. This is a comparison of conditions, not live endpoint evidence.
+
+---
+
+## Original handoff, retained for history
+
+The dated follow-up above supersedes the open T5 test request, the conditional T1 and pending T13 notes, the earlier sample counts, the dual sign-in example and the band alternatives.
+
+
+### 1. Revision and scope
+
+Work started on `0b10c81cee6acc342eaabe02329af918e56ea327` on `integration/platform-redteam-2026-12-13`. The last implementation commit is `de2e2a401a4be9501760097040c41ae83e74071c`. This report follows it. The owner authorized these phases while the D14 Step 6 dependencies are outstanding. Step 6 remains in its original lane. Phase B awaits the owner.
+
+### 2. Work items and evidence
 
 **Phase 0.** Status here concerns the assigned work. Release verification and the permanent application tests remain open. Paths below are relative to `apps/platform-admin/src` unless stated otherwise. Review the focused evidence in section 3.
 
@@ -61,7 +192,7 @@ Work started on `0b10c81cee6acc342eaabe02329af918e56ea327` on `integration/platf
 | `verify.py` | Offline layout, navigation, direction, logo pin, restricted state, overflow and target checks. |
 | `verify-flows.py` | Offline interaction checks including both sign-ins, local receipts, consent and keyboard navigation. |
 
-## 3. Verification
+### 3. Verification
 
 The checkout was sparse. GitHub blob IDs were checked for the changed source and catalogues. The browser ran against the design files on disk with networking disabled. The application checks used isolated local dependencies, simulated reads and fictional fixtures. No production test file changed. The local harness paths in this section describe the evidence run and are outside the repository.
 
@@ -101,14 +232,14 @@ Sample checks run under `design/samples/2026-12-staff` against the final files.
 - `python3 verify.py --chromium /tmp/chromium --shots <temporary-directory>` passed 460/460 with 184 screenshots and 4,286 control measurements. The first pass caught the read-only Finance renderer, Arabic field heights and open disclosure icons. A later pass caught an overlong English follow-up. Each was fixed in the draft. The expanded `--all-widths` run passed 1,288/1,288 checks, covering 184 default layouts, 1,104 state selections and 14,360 target measurements. The two runs overlap.
 - `python3 verify-flows.py --chromium /tmp/chromium` passed 4/4 combinations of English and Arabic at 1440 and 390 px, including all four width presets.
 
-## 4. Requests for the lead
+### 4. Requests for the lead
 
 1. Route the T5 test update to Antigravity per owner direction. In `apps/platform-admin/src/app/platform/leads/[leadId]/deal/__tests__/DealWorkspaceAndOrdersQueue.test.tsx`, replace the old lookup near line 215 with the exact new label, reject the old one and retain the click, version, step-up and Finance checks. Have Antigravity land the permanent Phase 0 regressions.
 2. For T13, have Antigravity resolve `shell.nav.items.<navKey>` on the server and pass that translated page into `errors.consoleDeniedTitle` as `page`. Use `errors.consoleDeniedBody` for the grant role. The scoped client messages omit most nav labels. Keep login denials separate and verify no redirect or protected content.
 3. Confirm the T1 release timetable with Devin and finance. If it will miss, change both the promo intro and discount note in all ten web catalogues before release. The interim wording should tell the parent to check the final total before paying. Have Devin confirm when support totals can replace the newest-50 disclosure.
 4. Recheck the full workspace and signed-in journeys independently. Present both internal band options, the glossary and migration map with the other D18 decisions. Keep production settings, grants and flags with the lead.
 
-## 5. Expected behavior and counterevidence
+### 5. Expected behavior and counterevidence
 
 | Item | What the next checks should show | What would disprove it |
 | --- | --- | --- |
@@ -121,6 +252,6 @@ Sample checks run under `design/samples/2026-12-staff` against the final files.
 | T15 | Only a verified saved request gets a receipt. No version promises a reply or delivery time. | A false success or an email promise on any locale or error path. |
 | Phase A | The 23 local examples remain reviewable in both directions. No application path or mobile behavior changes from the sample commit. | Any real request, broken narrow layout, missing official mark or app import from the samples. |
 
-## 6. Remaining gaps
+### 6. Remaining gaps
 
 The service currently authorizes the register reads through a permission also held by DevOps and Engineering, as the lead recorded. Copy cannot enforce the proposed role boundary. No grants, services, routes, application test files, workflow files, flags or production settings were changed in this lane. Full installation, complete builds and suites, authenticated browser and assistive technology checks, mobile E2E, staging and production verification were not performed. The samples do not certify data persistence, real MFA, access control, discount application, email delivery or auditing across stores.
