@@ -83,6 +83,18 @@ describe("Living IEP accommodation controls", () => {
     expect(screen.getByText(en.iep.on)).toBeTruthy();
   });
 
+  // jsdom has no layout. Pin the sizing rules that keep the switch reachable
+  // when the input and translated add button cannot fit beside each other.
+  it("allows the add controls to wrap instead of pushing the switch off a phone", async () => {
+    await mount();
+    const add = screen.getByRole("textbox", { name: en.iep.accom.add });
+    const grid = toggle().closest(".grid");
+    expect(grid?.classList.contains("grid-cols-1")).toBe(true);
+    expect(grid?.contains(add)).toBe(true);
+    expect(add.parentElement?.classList.contains("flex-wrap")).toBe(true);
+    expect(add.classList.contains("min-w-0")).toBe(true);
+  });
+
   it("names the learner and accommodation, states the effect and requires a nonblank reason", async () => {
     await mount();
     const dialog = ask();

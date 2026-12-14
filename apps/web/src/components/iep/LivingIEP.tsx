@@ -647,7 +647,7 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardTitle>{t("accom.title")}</CardTitle>
         <p className="-mt-2 mb-3.5 text-xs text-slate-700">{t("accom.subtitle", { name: iep.learnerName.split(" ")[0] })}</p>
@@ -657,7 +657,7 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
           ))}
         </div>
         {!readOnly && (
-          <div className="mt-3.5 flex gap-2">
+          <div className="mt-3.5 flex flex-wrap gap-2">
             <input
               type="text"
               value={name}
@@ -665,9 +665,9 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
               onKeyDown={(e) => { if (e.key === "Enter") void add(); }}
               placeholder={t("accom.placeholder")}
               aria-label={t("accom.add")}
-              className="h-[42px] flex-1 rounded-md border-[1.5px] border-slate-200 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+              className="h-[42px] min-w-0 flex-auto rounded-md border-[1.5px] border-slate-200 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             />
-            <button type="button" onClick={() => void add()} disabled={!name.trim() || busy} className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-action px-4 py-2.5 text-sm font-bold text-white  disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
+            <button type="button" onClick={() => void add()} disabled={!name.trim() || busy} className="inline-flex min-w-0 max-w-full items-center gap-1.5 [overflow-wrap:anywhere] rounded-md bg-action px-4 py-2.5 text-sm font-bold text-white  disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
               <Plus className="size-[15px]" aria-hidden /> {t("accom.add")}
             </button>
           </div>
