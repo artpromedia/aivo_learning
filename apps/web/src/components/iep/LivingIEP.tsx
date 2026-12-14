@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
-  ChevronLeft, Download, PenLine, Brain, Check, TrendingUp, Plus, Search, X,
+  ChevronLeft, Download, PenLine, Check, TrendingUp, Plus, Search, X,
   BookOpen, Calculator, MessageCircle, Heart, AlertTriangle, ShieldCheck, Lock, ClipboardCheck,
 } from "lucide-react";
 import * as api from "@/lib/api";
@@ -226,28 +226,13 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
 
   return (
     <div className="mb-5 rounded-lg border border-default bg-card px-4 py-5 min-[834px]:px-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <span className="relative grid size-11 shrink-0 place-items-center rounded-md bg-action/10">
-            <Brain className="size-[22px] text-ink-2" aria-hidden />
-            <span className="absolute -right-1 -top-1 size-[13px]  border-2 border-white bg-emerald-500" />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="font-heading  font-bold text-[var(--learner-warm-ink)]">{t("banner.title")}</div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-2.5 py-[3px]  font-bold text-emerald-800">
-                <span className="size-[7px]  bg-emerald-500" /> {t("banner.live")}
-              </span>
-            </div>
-            <p className="mt-1 max-w-[560px]  leading-relaxed text-[#6B6256]">{t("banner.body", { name: iep.learnerName.split(" ")[0] })}</p>
-          </div>
-        </div>
-        <div className="shrink-0 text-right">
-          <div className="text-xs font-bold uppercase tracking-wide text-slate-700">{t("banner.lastUpdate")}</div>
-          <div className="text-sm font-bold text-slate-900">{iep.lastAutoUpdate.at}</div>
-          <div className="text-xs text-slate-700">{t("banner.from", { source: iep.lastAutoUpdate.source })}</div>
-        </div>
-      </div>
+      <dl className="flex flex-wrap items-baseline justify-between gap-2">
+        <dt className="font-bold text-ink">{t("banner.lastUpdate")}</dt>
+        <dd className="text-sm text-ink-2">
+          <span className="font-bold">{iep.lastAutoUpdate.at}</span>{" "}
+          {iep.lastAutoUpdate.source && t("banner.from", { source: iep.lastAutoUpdate.source })}
+        </dd>
+      </dl>
 
       {proposal && !done && (
         <div className="mt-4 flex flex-wrap items-center gap-3.5 rounded-md border border-default bg-card px-4 py-4">

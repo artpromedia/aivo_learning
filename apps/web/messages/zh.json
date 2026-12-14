@@ -26798,11 +26798,8 @@
     "amend": "修订 IEP",
     "back": "返回个案清单",
     "banner": {
-      "body": "Aivo 根据 {name} 的参与情况实时更新现有水平和目标进度。团队进行审核并确认——从而把一份每年一次的静态文档变成能反映本周情况的活文档。",
       "from": "来自 {source}",
-      "lastUpdate": "上次自动更新",
-      "live": "实时",
-      "title": "动态 IEP"
+      "lastUpdate": "团队上次更改"
     },
     "caseload": {
       "empty": "你的个案清单中暂无学生。",
@@ -27793,9 +27790,9 @@
           "create": "创建调整",
           "remove": "移除",
           "cancel": "取消",
-          "appliedBadge": "已在课程中应用：{support}",
-          "suggestedBadge": "建议：确认后应用 — {support}",
-          "suggestedBannerBody": "建议的课程设置在个案管理者确认之前不会应用到学习者的课程中。",
+          "confirmedBadge": "已确认的对应关系：{support}",
+          "suggestedBadge": "建议的对应关系：{support}",
+          "suggestedBannerBody": "个案负责人可以逐一确认或拒绝建议的对应关系。",
           "declinedBadge": "已拒绝 — 课堂人工支持",
           "agentCheckedBadge": "智能体核验",
           "confirmAction": "确认",

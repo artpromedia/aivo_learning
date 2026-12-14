@@ -26798,11 +26798,8 @@
     "amend": "IEP ändern",
     "back": "Zurück zum Fallbestand",
     "banner": {
-      "body": "Aivo aktualisiert die aktuellen Leistungsstände und den Zielfortschritt in Echtzeit anhand der Mitarbeit von {name}. Das Team prüft und stimmt zu – so wird aus einem einmal jährlich statischen Dokument eines, das diese Woche widerspiegelt.",
       "from": "von {source}",
-      "lastUpdate": "Letzte automatische Aktualisierung",
-      "live": "Live",
-      "title": "Ein lebendiger IEP"
+      "lastUpdate": "Letzte Änderung durch das Team"
     },
     "caseload": {
       "empty": "Noch keine Schüler in Ihrem Fallbestand.",
@@ -27793,9 +27790,9 @@
           "create": "Erstellen",
           "remove": "Entfernen",
           "cancel": "Abbrechen",
-          "appliedBadge": "Im Unterricht aktiv: {support}",
-          "suggestedBadge": "Vorschlag: zum Anwenden bestätigen — {support}",
-          "suggestedBannerBody": "Vorgeschlagene Einstellungen gelten erst für die Lektionen des Lernenden, wenn die Fallleitung sie bestätigt.",
+          "confirmedBadge": "Zuordnung bestätigt: {support}",
+          "suggestedBadge": "Vorgeschlagene Zuordnung: {support}",
+          "suggestedBannerBody": "Die Fallleitung kann jede vorgeschlagene Zuordnung bestätigen oder ablehnen.",
           "declinedBadge": "Abgelehnt — manuelle Unterstützung im Unterricht",
           "agentCheckedBadge": "Agenten-geprüft",
           "confirmAction": "Bestätigen",

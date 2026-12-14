@@ -26798,11 +26798,8 @@
     "amend": "IEPを修正",
     "back": "ケースロードに戻る",
     "banner": {
-      "body": "Aivoは{name}さんのエンゲージメントから、現在のレベルと目標の進捗をリアルタイムで更新します。チームがレビューして合意することで、年に一度の静的な文書が、今週の状況を反映するものへと変わります。",
       "from": "出典：{source}",
-      "lastUpdate": "最終自動更新",
-      "live": "ライブ",
-      "title": "生きたIEP"
+      "lastUpdate": "チームによる最終変更"
     },
     "caseload": {
       "empty": "ケースロードにまだ生徒がいません。",
@@ -27793,9 +27790,9 @@
           "create": "配慮を作成",
           "remove": "削除",
           "cancel": "キャンセル",
-          "appliedBadge": "レッスンに適用済み：{support}",
-          "suggestedBadge": "提案：適用するには確認してください — {support}",
-          "suggestedBannerBody": "提案された設定は、ケースマネージャーが確認するまで学習者のレッスンには適用されません。",
+          "confirmedBadge": "確認済みの対応付け：{support}",
+          "suggestedBadge": "対応付けの提案：{support}",
+          "suggestedBannerBody": "ケースマネージャーは提案された対応付けを一つずつ確認または却下できます。",
           "declinedBadge": "却下 — 教室での手動支援",
           "agentCheckedBadge": "エージェント確認済み",
           "confirmAction": "確定する",

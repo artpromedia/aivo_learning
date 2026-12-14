@@ -26869,11 +26869,8 @@
     "amend": "Modificar IEP",
     "back": "Volver a la lista de casos",
     "banner": {
-      "body": "Aivo actualiza los niveles actuales y el progreso de las metas en tiempo real a partir de la participación de {name}. El equipo revisa y acuerda, convirtiendo un documento estático anual en uno que refleja esta semana.",
       "from": "de {source}",
-      "lastUpdate": "Última actualización automática",
-      "live": "En vivo",
-      "title": "Un IEP vivo"
+      "lastUpdate": "Último cambio del equipo"
     },
     "caseload": {
       "empty": "Aún no hay estudiantes en tu lista de casos.",
@@ -27847,9 +27844,9 @@
           "create": "Crear adaptación",
           "remove": "Eliminar",
           "cancel": "Cancelar",
-          "appliedBadge": "Aplicado en lecciones: {support}",
-          "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
-          "suggestedBannerBody": "Los ajustes sugeridos no se aplican a las lecciones del estudiante hasta que el gestor del caso los confirme.",
+          "confirmedBadge": "Correspondencia confirmada: {support}",
+          "suggestedBadge": "Correspondencia sugerida: {support}",
+          "suggestedBannerBody": "La persona responsable del caso puede confirmar o rechazar cada correspondencia sugerida.",
           "declinedBadge": "Rechazado — apoyo manual en el aula",
           "agentCheckedBadge": "Verificado por agente",
           "confirmAction": "Confirmar",

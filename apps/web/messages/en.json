@@ -26795,10 +26795,7 @@
       "sign": "Signatures"
     },
     "banner": {
-      "title": "A living IEP",
-      "live": "Live",
-      "body": "Aivo updates present levels and goal progress in real time from {name}'s engagement. The team reviews and agrees — turning a once-a-year static document into one that reflects this week.",
-      "lastUpdate": "Last auto-update",
+      "lastUpdate": "Last change by the team",
       "from": "from {source}"
     },
     "proposal": {
@@ -27760,9 +27757,9 @@
           "create": "Create accommodation",
           "remove": "Remove",
           "cancel": "Cancel",
-          "appliedBadge": "Applied in lessons: {support}",
-          "suggestedBadge": "Suggested: confirm to apply — {support}",
-          "suggestedBannerBody": "Suggested lesson settings do not apply to the learner’s lessons until the case manager confirms them.",
+          "confirmedBadge": "Confirmed mapping: {support}",
+          "suggestedBadge": "Suggested mapping: {support}",
+          "suggestedBannerBody": "The case manager can confirm or decline each suggested mapping.",
           "declinedBadge": "Declined — manual classroom support",
           "agentCheckedBadge": "Agent-checked",
           "confirmAction": "Confirm",
