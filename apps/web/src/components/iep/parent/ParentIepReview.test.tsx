@@ -453,7 +453,8 @@ describe("Parent IEP decisions", () => {
       expect(apiMocks.decideIepRecommendation).not.toHaveBeenCalled();
       apiMocks.decideIepRecommendation.mockResolvedValueOnce({ status: "success", data: {} });
       await act(async () => send.click());
-      expect(apiMocks.decideIepRecommendation).toHaveBeenCalledExactlyOnceWith(rec.id, "reject", "Keep the current goal.");
+      expect(apiMocks.decideIepRecommendation).toHaveBeenCalledTimes(1);
+      expect(apiMocks.decideIepRecommendation).toHaveBeenCalledWith(rec.id, "reject", "Keep the current goal.");
     },
   );
 
