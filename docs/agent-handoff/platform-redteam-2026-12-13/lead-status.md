@@ -1471,6 +1471,20 @@ Run on `96788278` against a scratch database. "Base" is each fix's parent source
 - **Not run:** the whole billing-svc and admin-svc suites; the web test of T1; Antigravity's card-to-Stripe test; anything against Stripe.
 - **Also landed and not yet reviewed by the lead:** Codex's Phase 0 copy and its samples (`1af283a6` to `1f6cca46`), Antigravity's T13 and tests and its Phase A documents (`be4c29ed` to `eab1f614`).
 
+### After the agents' second D18 round (second session, 2026-12-14)
+
+Checked on `ae18acf4` plus the two lead commits below.
+
+- **Content consoles gate on `content:read`.** After Devin split the permission (`d816bb0c`), Marketing's baseline no longer held the permission the console asked for, and two tests failed. `NAV_PERMISSION` now asks for `ContentRead` on the five content keys; `NAV_MANAGE_PERMISSION` stays `ContentManage`. Codex asked for this in its report, section 4.
+- **Logo registration.** `ControlBrand.tsx` is gone with the V2 sign-in screen, and the remaining sign-in frame now shows the official logo, so its open marker (AU-7) is removed and the logo is required there. The logo check passes; its test, 26 of 26.
+- **Console unit suite:** 201 files, 1,762 of 1,763. The one failure is `ops13-cf-email-binding.test.ts`, written by Antigravity to fail until Devin's binding landed; it now needs flipping, which Antigravity reports doing.
+- **Console browser suite: 33 passed, 9 failed, 9 skipped, retries off.** All nine failures look for the text "AIVO INTERNAL CONTROL PLANE". Codex removed that band on the owner's choice 14. The tests are Antigravity's to update: assert the band is absent and keep every other assertion in those cases (the environment chip, the navigation ladder, the role's console set, the error boundary). The lane's count towards ten passing runs stays 0.
+- **Audits:** 67 of 67.
+- **DevOps and the status page (choice 8): not granted yet.** Devin's change (`28241d9e`) lets DevOps write incidents and their updates. Components and maintenance stay platform-admin only in the service. The console has one manage level for the whole status page, so granting it would show DevOps controls the service refuses. Needed first: Codex splits the incident controls from the component and maintenance controls; then the lead adds an incident-only grant.
+- **Marketing's content reads may still be refused by the services.** Codex's report, section 6, lists five places where a service asks for more than `content:read` (pack list and detail, corrections, curriculum mappings, item bank, and sufficiency under a narrowed token). Read from the code by Codex, not run. Devin reconciles; until then a Marketing user may see a page that fails to load its data.
+- **Devin's finding on the workforce routes:** none of `/api/staff/v1/**` works with the password session. So the Okta path cannot be removed until each workforce area has a replacement read, as the plan's section 10 says.
+- **Not reviewed yet by the lead:** Devin's twelve Gate B proposals, Codex's samples, Antigravity's specification and test plan, and T4, T9 to T12 line by line. The gate page is not written.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
