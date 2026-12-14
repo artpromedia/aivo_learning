@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
 import { LivingIEP } from "./LivingIEP";
 
-const { api, toast } = vi.hoisted(() => ({
+const { api, toast, comments } = vi.hoisted(() => ({
   api: {
     getLivingIep: vi.fn(),
     getIepTeam: vi.fn(),
@@ -14,6 +14,7 @@ const { api, toast } = vi.hoisted(() => ({
     auditLog: vi.fn(),
   },
   toast: vi.fn(),
+  comments: vi.fn((_props: { onRecordChanged: () => void }) => null),
 }));
 vi.mock("@/lib/api", () => api);
 vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast }) }));
@@ -21,7 +22,7 @@ vi.mock("@/hooks/useLearnerReadingPrefs", () => ({ useLearnerReadingPrefs: () =>
 vi.mock("./ActivationPanel", () => ({}));
 vi.mock("./TeamReviewTab", () => ({}));
 vi.mock("./VersionsTab", () => ({}));
-vi.mock("./SectionComments", () => ({ SectionComments: () => null }));
+vi.mock("./SectionComments", () => ({ SectionComments: comments }));
 
 const support = { id: "support-1", name: "Extended time", detail: "Extra time for classwork", enabled: true };
 const record = (learnerId: string, enabled: boolean) => ({
@@ -61,6 +62,11 @@ function ask() {
 function enter(text: string) {
   fireEvent.change(reason(), { target: { value: text } });
 }
+async function refreshRecord() {
+  // A comment can finish saving in the background after the dialog opens.
+  const [props] = comments.mock.calls.at(-1)!;
+  await act(async () => props.onRecordChanged());
+}
 
 beforeEach(() => {
   api.getLivingIep.mockImplementation(async (id: string) => ok(record(id, true)));
@@ -74,6 +80,45 @@ afterEach(() => {
 });
 
 describe("Living IEP accommodation controls", () => {
+  it("uses only supported switch semantics when opening the confirmation", async () => {
+    await mount();
+    expect(toggle().hasAttribute("aria-haspopup")).toBe(false);
+    expect(toggle().getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("preserves the draft when a fresh copy of the same accommodation arrives", async () => {
+    await mount();
+    ask();
+    enter("Reviewed with Sam");
+    await refreshRecord();
+    expect(api.getLivingIep).toHaveBeenCalledTimes(2);
+    expect(reason().value).toBe("Reviewed with Sam");
+    expect(document.activeElement).toBe(reason());
+    expect(api.toggleIepAccommodation).not.toHaveBeenCalled();
+    api.getLivingIep.mockResolvedValue(ok(record("one", false)));
+    fireEvent.click(confirm());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(api.toggleIepAccommodation).toHaveBeenCalledWith("one", support.id, false, "Reviewed with Sam");
+  });
+
+  it.each(["version", "accommodation"])("discards a draft if the %s changed during refresh", async (change) => {
+    await mount();
+    ask();
+    enter("For the previous plan");
+    if (change === "version") {
+      api.getIepTeam.mockResolvedValue(ok({ lifecycleState: "active", currentVersionId: "next" }));
+    } else {
+      const updated = record("one", true);
+      updated.accommodations[0]!.detail = "Applies to reading only";
+      api.getLivingIep.mockResolvedValue(ok(updated));
+    }
+    await refreshRecord();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    ask();
+    expect(reason().value).toBe("");
+    expect(api.toggleIepAccommodation).not.toHaveBeenCalled();
+  });
+
   it("gives the switch a 44px target and leaves a read-only record without edit controls", async () => {
     const view = await mount();
     expect(toggle().className).toContain("min-h-[44px]");
