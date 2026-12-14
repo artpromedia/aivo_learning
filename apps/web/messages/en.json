@@ -16394,6 +16394,11 @@
       "working": "Working…"
     },
     "consoleShell": {
+      "search": "Search or jump to…",
+      "sponsor": "Sponsor console",
+      "pinned": "Pinned",
+      "pin": "Pin {page}",
+      "unpin": "Unpin {page}",
       "closeMenu": "Close navigation",
       "drawerTitle": "Navigation",
       "homeLink": "Aivo admin overview",

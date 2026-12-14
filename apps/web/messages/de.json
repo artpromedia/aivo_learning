@@ -21582,6 +21582,11 @@
       "working": "Wird ausgeführt…"
     },
     "consoleShell": {
+      "search": "Suchen oder wechseln zu…",
+      "sponsor": "Sponsorenbereich",
+      "pinned": "Angeheftet",
+      "pin": "{page} anheften",
+      "unpin": "{page} lösen",
       "closeMenu": "Navigation schließen",
       "drawerTitle": "Navigationsmenü",
       "homeLink": "Aivo-Verwaltungsübersicht",
