@@ -876,6 +876,11 @@ jobs:
       # beforeAll failed reports its remaining journeys as skipped — those are
       # journeys that did NOT run, never acceptable optional skips), every
       # enumerated fixture journey present and passed, floor 20.
+      #
+      # --fixture-manifest adds text only: when journeys skipped for an alias
+      # the converge failed on, the assert names that alias and its refusal as
+      # the failure, and the manifest carries the refusal line whole (the
+      # diagnostics bound it to 200 characters). It never changes the verdict.
       - name: Assert every fixture-manifest journey actually ran (fail closed)
         if: ${{ !cancelled() }}
         working-directory: e2e
@@ -885,6 +890,7 @@ jobs:
           node ../scripts/ci/assert-journeys-ran.mjs journey-results.fixture.json \
             --expect fixtures/staging-journeys.expected.json --lane fixture \
             --fixture-diagnostics journey-fixture-diagnostics.json \
+            --fixture-manifest "$RUNNER_TEMP/journey-fixture-manifest.json" \
             --summary-out journey-summary.fixture.json
 
       # Provider-independent contract lane: canonical-host apex 308 discipline
