@@ -57,6 +57,12 @@ export const LOCALE_DOMAIN = "parent.language-preferences";
  *            a lane that runs a SUBSET of flows — the device-matrix smoke
  *            lanes — leases exactly what its flows write. Each entry is a
  *            verified claim about the flow, not a convenience.
+ * writers  — (optional) domain → the flows of the group that WRITE it, for
+ *            a domain of `mutates` only some members write. A lane leases
+ *            that domain only when one of the listed flows is selected for
+ *            it; a domain with no entry is written by every member that is
+ *            not read-only. Each entry is a verified claim, like
+ *            readOnlyFlows (e2e-journey-groups.test.ts checks the flows).
  * reads    — domains the group's flows CONSUME without writing (shared).
  *            Every flow that signs in as the canonical parent — directly or
  *            through helpers/learner-sign-in.yaml, which bootstraps the
@@ -193,6 +199,17 @@ export const JOURNEY_GROUPS = {
     // (see the billing group note: the tutor cards these flows drive render
     // from the tenant-scoped entitlement projection billing flows mutate).
     mutates: ["learner.alpha.progress", "learner.alpha.focus", "tenant.entitlements"],
+    // learner.alpha.focus is learner alpha's Focus state: the entitlement
+    // projection the web converge re-arms (focus.entitlement) and the
+    // sessions a lock registers. Only a flow that engages a lock writes it,
+    // and learner-lesson-lock is the group's one lock flow. The others start
+    // lessons, homework and quizzes on a device with no enrollment and no
+    // pairing, where the Focus agent has no policy to apply and registers no
+    // session. Before this entry every lane that carried any learner-work
+    // flow held the domain exclusively for its whole window, although the
+    // lock flow runs in no lane (aivo-pad, e2e-plan.mjs): Mobile E2E 1630
+    // lost a shard to that hold, and the staging web converge waits on it.
+    writers: { "learner.alpha.focus": ["learner-lesson-lock"] },
     reads: [LOCALE_DOMAIN],
     flows: [
       "learner-lesson-complete",
@@ -373,7 +390,9 @@ function requireMapped(flowNames) {
 /**
  * FAIL-CLOSED declaration check: a `readOnlyFlows` entry must be a member of
  * its group, and a group that declares `mutates` must keep at least one
- * writer (otherwise its domains are fiction and the merge is wrong).
+ * writer (otherwise its domains are fiction and the merge is wrong). A
+ * `writers` entry must name a domain the group mutates and at least one
+ * flow, each a member of the group that is not also declared read-only.
  * Returns the problems (empty when healthy).
  */
 export function declarationProblems(groups = JOURNEY_GROUPS) {
@@ -385,16 +404,35 @@ export function declarationProblems(groups = JOURNEY_GROUPS) {
     if (def.mutates.length > 0 && def.flows.every((f) => (def.readOnlyFlows ?? []).includes(f))) {
       problems.push(`${name}: declares mutates [${def.mutates.join(", ")}] but lists every flow read-only`);
     }
+    for (const [domain, flows] of Object.entries(def.writers ?? {})) {
+      if (!def.mutates.includes(domain)) problems.push(`${name}: writers names ${domain}, which the group does not mutate`);
+      if (!Array.isArray(flows) || flows.length === 0) {
+        problems.push(`${name}: writers lists no flow for ${domain} (drop the domain from mutates instead)`);
+        continue;
+      }
+      for (const f of flows) {
+        if (!def.flows.includes(f)) problems.push(`${name}: writers names ${f} for ${domain}, which is not a flow of the group`);
+        else if ((def.readOnlyFlows ?? []).includes(f)) problems.push(`${name}: ${f} is declared read-only and a writer of ${domain}`);
+      }
+    }
   }
   return problems;
 }
 
-/** The domains ONE flow writes: its group's `mutates`, or none for a declared read-only member. */
+/**
+ * The domains ONE flow writes: none for a declared read-only member;
+ * otherwise its group's `mutates`, less every domain whose declared
+ * `writers` do not include the flow.
+ */
 export function writesOf(flowName) {
   requireMapped([flowName]);
   const name = stem(flowName);
   const def = JOURNEY_GROUPS[groupOf(name)];
-  return (def.readOnlyFlows ?? []).includes(name) ? [] : [...def.mutates];
+  if ((def.readOnlyFlows ?? []).includes(name)) return [];
+  return def.mutates.filter((domain) => {
+    const writers = def.writers?.[domain];
+    return writers === undefined || writers.includes(name);
+  });
 }
 
 /**
@@ -405,11 +443,14 @@ export function writesOf(flowName) {
  * implies the legacy subjects:learner.alpha resource (the mutable subject
  * selection lives on the billing surface).
  *   exclusive — every domain some flow WRITES (per flow: a declared
- *               read-only member of a writing group writes nothing);
+ *               read-only member of a writing group writes nothing, and a
+ *               domain with declared `writers` is written only by them, so
+ *               learner.alpha.focus is leased only with a lock flow);
  *   shared    — every domain some flow READS and none writes (a domain held
  *               exclusively already covers the lane's reads of it).
- * A shard carries whole groups, so its scope equals the group-level one; a
- * device lane's smoke SUBSET leases exactly what its own flows write.
+ * A shard carries whole groups, so its scope equals the group-level one
+ * (less a `writers` domain none of its selected flows writes); a device
+ * lane's smoke SUBSET leases exactly what its own flows write.
  */
 export function leaseDomainsForFlows(flowNames) {
   requireMapped(flowNames);

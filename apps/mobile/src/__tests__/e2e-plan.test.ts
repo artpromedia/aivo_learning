@@ -1008,11 +1008,40 @@ test("every device-lane WRITE runs behind the gate, which takes exactly the doma
     for (const f of main) assert.deepEqual(writesOf(f), [], `${l.label}: main-phase ${f} would write unleased`);
     const written = [...new Set(gated.flatMap((f) => writesOf(f) as string[]))].sort();
     assert.deepEqual(list(l.exclusiveResources), written, `${l.label}: the gate must take every gated write`);
-    assert.deepEqual(written, ["learner.alpha.focus", "learner.alpha.progress", "tenant.entitlements"]);
+    // No smoke flow engages a lock, so no device lane takes learner.alpha.focus (FC-7).
+    assert.deepEqual(written, ["learner.alpha.progress", "tenant.entitlements"]);
     assert.deepEqual(list(l.flows).slice(-gated.length).map(stem), gated, `${l.label}: the gated segment is trailing`);
     assert.deepEqual(list(l.sharedLeaseResources), [LOCALE_DOMAIN], `${l.label}: readers hold the account language`);
     assert.ok(l.mainBudgetSeconds < l.budgetSeconds);
   }
+});
+
+test("no planned shard or device lane requests learner.alpha.focus: its one lock flow is in no lane (FC-7)", () => {
+  const FOCUS = "learner.alpha.focus";
+  let rows = 0;
+  let learnerWorkRows = 0;
+  for (const event of ["pull_request", "push", "workflow_run", "schedule"]) {
+    const p = plan({ event });
+    const lanes: Array<Partial<Shard> & { flows: string }> = [
+      ...(p.runAndroid ? shardsOf(p, "android") : []),
+      ...(p.runIos ? shardsOf(p, "ios") : []),
+      ...lanesOf(p, event),
+    ];
+    for (const lane of lanes) {
+      rows++;
+      const flows = list(lane.flows).map(stem);
+      assert.ok(!flows.includes("learner-lesson-lock"), `${event}: the lock flow needs an enrolled Pad`);
+      if (flows.includes("learner-lesson-complete")) learnerWorkRows++;
+      // The three lists mobile-e2e.yml hands to the lease steps (--lease-resources, --lease-shared-resources, the gate).
+      for (const field of ["leaseResources", "sharedLeaseResources", "exclusiveResources"] as const) {
+        assert.ok(!list(lane[field] ?? "").includes(FOCUS), `${event}: a lane requests ${FOCUS} (${field}) with no Focus flow selected`);
+      }
+      for (const f of flows) assert.ok(!(writesOf(f) as string[]).includes(FOCUS), `${event}: ${f} claims to write ${FOCUS}`);
+    }
+  }
+  assert.ok(rows > 0 && learnerWorkRows > 0, "the lanes that carry learner alpha's lesson walk were planned");
+  // Selected, the lock flow brings the lease with it.
+  assert.ok((leaseDomainsForFlows(["learner-lesson-lock"]).exclusive as string[]).includes(FOCUS));
 });
 
 test("a device lane's gate wait outlasts every peer lane's LONGEST LEGITIMATE segment hold (each peer holds once, to its caps)", () => {
