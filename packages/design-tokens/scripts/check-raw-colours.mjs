@@ -84,6 +84,20 @@ export const adopted = [
   "apps/web/src/app/design-system/admin-dashboards/catalog.ts",
   "apps/web/src/app/design-system/admin-dashboards/gallery.css",
   "apps/web/src/app/design-system/admin-dashboards/page.tsx",
+  "apps/web/src/components/iep-canonical/LessonPracticeCard.tsx",
+  "apps/web/src/components/iep-canonical/LessonPracticeCard.test.tsx",
+  "apps/web/src/components/staff-iep/author/LessonSkillPicker.tsx",
+  "apps/web/src/components/staff-iep/author/LessonSkillPicker.test.tsx",
+  "apps/web/src/components/staff-iep/author/LessonSkillCatalogue.test.ts",
+  "apps/web/src/components/primitives/CloudCoachStrip.tsx",
+  "apps/web/src/components/primitives/CloudCoachStrip.test.tsx",
+  "apps/web/src/components/primitives/CloudCoachStrip.module.css",
+  "apps/web/src/components/staff-iep/author/StaffIepChooser.test.tsx",
+  "apps/web/src/components/staff-iep/author/StaffIepAuthoring.tsx",
+  "apps/web/src/components/iep-canonical/GoalProgressDetail.tsx",
+  "apps/web/src/components/iep-canonical/RecommendationReview.tsx",
+  "apps/web/src/components/admin/v3/shell/renderConsoleFrame.tsx",
+  "apps/web/src/app/admin/__tests__/dashboard-shell.test.tsx",
 ];
 
 export function check(files, root = fileURLToPath(new URL("../../../", import.meta.url))) {

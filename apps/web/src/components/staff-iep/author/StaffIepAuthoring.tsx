@@ -830,7 +830,7 @@ function GoalsSection({
     <>
       <label className="block">
         <span className="mb-1 block text-xs font-bold text-muted">
-          {t("statementLabel")} <span aria-hidden className="text-[#B91C1C]">*</span>
+          {t("statementLabel")} <span aria-hidden className="text-journey-status-failure-fg">*</span>
         </span>
         <textarea rows={3} readOnly={disabled} value={draft.statement} onChange={(e) => update({ statement: e.target.value })} className={`${inputCls} resize-y leading-relaxed`} />
       </label>
@@ -1152,7 +1152,7 @@ function ReviewSubmitSection({
             <span className="mb-1 block text-xs font-bold text-muted">{t("reasonLabel")}</span>
             <input value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls} />
           </label>
-          {error && <p role="alert" className="mt-2 text-xs font-bold text-[#B91C1C]">{error}</p>}
+          {error && <p role="alert" className="mt-2 text-xs font-bold text-journey-status-failure-fg">{error}</p>}
           <button
             type="button"
             disabled={busy}
