@@ -872,3 +872,66 @@ The two fixture errors should clear in CI. Consent withdrawal and holds should l
 ### 6. Remaining gaps
 
 The partial checkout cannot certify the release. I did not run live-service, signed-in, native or report PDF checks. No changes to the protected release paths, services, flags or workflows.
+
+## Findings 61 and 59(a), CX2-7-1 · 14 December 2026
+
+### 1. Integration record
+
+I started from `b46501221df2886387662ad1f17ffe2dc63dddc7`. I checked the intervening changes through `e146132281edd586f2ef1d4472c11d2f707ed273` before replaying the series on that tip. No target file changed in between. The last implementation is `9d57e33c2e916b3a6a7a8056bc210d12e85366b0`.
+
+### 2. Work items and files
+
+- **Finding 61 implemented, `8c8588b6a9c648718609e3ea3f5327bdc9e7f7b8`.** The card starts below the initial viewport at all four widths in both languages. Under `design/samples/2026-12-one-product/` I added `verify-iep-goal.cjs`. Run it without arguments to check the stored pixels or with `--write` to capture both pages in Chromium. It checks the evidence table precedes the lesson card, the width fits and the saved image includes the heading, explanation and values. On phones the full-page viewport places the fixed navigation below the content.
+- `design/samples/2026-12-one-product/shots/iep-goal-1112-ar.webp` includes the full Arabic goal screen.
+- `design/samples/2026-12-one-product/shots/iep-goal-1112.webp` includes the full English goal screen.
+- `design/samples/2026-12-one-product/shots/iep-goal-1440-ar.webp` includes the full Arabic goal screen.
+- `design/samples/2026-12-one-product/shots/iep-goal-1440.webp` includes the full English goal screen.
+- `design/samples/2026-12-one-product/shots/iep-goal-390-ar.webp` includes the full Arabic goal screen.
+- `design/samples/2026-12-one-product/shots/iep-goal-390.webp` includes the full English goal screen.
+- `design/samples/2026-12-one-product/shots/iep-goal-834-ar.webp` includes the full Arabic goal screen.
+- `design/samples/2026-12-one-product/shots/iep-goal-834.webp` includes the full English goal screen.
+- **Finding 59(a) implemented, `c79107c62c4a1bd7ee364446a8d7fbe702db4753`.** I changed only `parent.focus.release.recoveryCta`, `recoveryTitle` and `recoveryBody` for Focus. The learner device needs an internet connection to verify the code. The one-use and expiry details remain. The regression in `apps/web/src/components/parent/focus/FocusCopy.test.ts` checks all three messages and both expiry substitutions.
+- `apps/web/messages/ar.json` updates the three recovery messages.
+- `apps/web/messages/de.json` updates the three recovery messages.
+- `apps/web/messages/en.json` updates the three recovery messages. CX2-7-1 also updates the lesson heading and disclaimer.
+- `apps/web/messages/es.json` updates the three recovery messages.
+- `apps/web/messages/fr.json` updates the three recovery messages.
+- `apps/web/messages/hi.json` updates the three recovery messages.
+- `apps/web/messages/ja.json` updates the three recovery messages.
+- `apps/web/messages/ko.json` updates the three recovery messages.
+- `apps/web/messages/pt.json` updates the three recovery messages.
+- `apps/web/messages/zh.json` updates the three recovery messages.
+- **CX2-7-1 implemented, `9d57e33c2e916b3a6a7a8056bc210d12e85366b0`.** The English heading is “Lesson practice context (estimate)”. The disclaimer uses two sentences. The other nine titles already follow local conventions, including German noun capitalization. The English goal sample and its four captures now match. `apps/web/src/components/iep-canonical/LessonPracticeCard.test.tsx` checks the rendered heading and exclusion from progress and reports.
+
+### 3. Checks and counts
+
+| Check | Base | Final |
+| --- | --- | --- |
+| Goal capture verifier | 0 passed, 8 cut off the card | 8 passed, 0 failed |
+| D15 `node verify.cjs` with Chromium | The existing check does not inspect screenshot content | 336 passed, 0 failed, including a clean rerun after a concurrent browser crash |
+| Focus copy test with regression | 100 passed, 10 failed | 110 passed, 0 failed |
+| Lesson card suite with heading regression | 19 passed, 1 failed | 20 passed, 0 failed |
+| Web Vitest on IEP components, staff authoring, canonical API and Focus copy | 423 passed in 41 files | 434 passed in 41 files, 0 failed |
+| Scoped strict TypeScript for the card, IEP and authoring | 0 diagnostics | 0 diagnostics |
+| `pnpm --filter @aivo/web typecheck`, partial checkout | 3,856 diagnostics after isolated retry | 3,856 diagnostics with the same counts by file and code, including 1,446 missing modules |
+| `node scripts/run-all-audits.mjs`, partial checkout | 32 passed, 35 failed including 10 missing findings files | Same results and counts for all gates |
+| Official logo and standard raw-colour checks | Both passed, 76 colour paths | Both passed, 76 paths |
+| Global design ratchets | 40 failures | Same 40 failures in the partial checkout |
+| `pnpm prod:gaps` and admin E2E wiring | Both passed, 2 P2 gaps | Both passed, same 2 gaps |
+| Turbo lint and focused ESLint | 1 web task, 0 focused errors, 1 existing hook warning | Same results |
+| Admin UI Vitest | 101 passed, 0 failed | 101 passed, 0 failed |
+| Catalogue, call-site and surface-copy checks | 0 defects | 0 defects, 1,261 call-site files |
+
+The first two base typecheck attempts ran out of memory or were killed. The comparison uses the completed isolated run. The audit mirror is incomplete. These numbers do not certify a release.
+
+### 4. Requests for the lead
+
+Please refresh the D15 gate page from the eight captures and register the revised recovery phrases. Please rerun the full web typecheck and 67 gates in a complete checkout. Finding 59(b), the separate learner pinning sentence, is outside the three recovery keys in this request.
+
+### 5. Predicted behaviour
+
+The stored images should show lesson practice below the observations. If the gate still ends at the initial viewport, check its image source and cropping. The Focus release dialog should describe the connection requirement and show a one-use expiry in every language. The chart, progress and report paths are unchanged.
+
+### 6. Remaining gaps
+
+No live device recovery, service-backed journey, native suite, full monorepo suite or staging run. No workflow, flag, service or deployment change.
