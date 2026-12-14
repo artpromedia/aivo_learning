@@ -67,6 +67,7 @@ vi.mock("next-intl", async () => {
   // loop no act() could ever settle.
   const cache = new Map<string, (key: string, vals?: Record<string, unknown>) => string>();
   return {
+    useFormatter: () => ({ number: (value: number) => value.toLocaleString("en-US") }),
     useTranslations: (ns: string) => {
       let t = cache.get(ns);
       if (!t) {

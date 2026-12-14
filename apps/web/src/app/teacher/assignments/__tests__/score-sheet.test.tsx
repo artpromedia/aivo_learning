@@ -4,7 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import TeacherAssignmentsPage from "../page";
 
 const { save, toast } = vi.hoisted(() => ({ save: vi.fn(), toast: vi.fn() }));
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string) => key,
+  useFormatter: () => ({ number: (value: number) => value.toLocaleString("en-US") }),
+}));
 vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast }) }));
 vi.mock("@/components/teacher/AdaptiveAssignmentsSection", () => ({ AdaptiveAssignmentsSection: () => null }));
 vi.mock("@/lib/api", () => {
