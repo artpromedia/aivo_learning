@@ -385,8 +385,8 @@ export interface BuildGenerationLearnerContextInput {
 
 export function buildGenerationLearnerContext(input: BuildGenerationLearnerContextInput): GenerationLearnerContext {
   const { accessPlan: plan, lookup } = input;
-  const required = lookup.status === "approved" ? sortedUnique(lookup.requiredAccommodations) : [];
-  const requiredByIep = lookup.status === "approved" ? sortedUnique(lookup.requiredAccommodationSources.filter((s) => s.authority === "iep").map((s) => s.accommodation)) : [];
+  const required = sortedUnique(lookup.requiredAccommodations ?? []);
+  const requiredByIep = sortedUnique((lookup.requiredAccommodationSources ?? []).filter((s) => s.authority === "iep").map((s) => s.accommodation));
 
   let iep: GenerationLearnerContext["iep"];
   if (input.iep.state === "in_force") {

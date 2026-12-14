@@ -36,6 +36,8 @@ import { SUPPORT_TOKENS } from "@aivo/aivo-intelligence-contracts";
 import { learnerAdaptiveProfiles } from "./schema/adaptive.js";
 import { spedAccommodationConfirmations } from "./schema/accommodation-token-mappings.js";
 import { consents } from "./schema/data-governance.js";
+import { spedAccommodations } from "./schema/index.js";
+import { loadEffectiveIepVersion } from "./iep-effective-version.js";
 import { withTenantContext } from "./tenant-context.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -366,6 +368,85 @@ export function mergeRequiredAccommodationSources(
   return [...byToken.values()].sort((x, y) => x.accommodation.localeCompare(y.accommodation));
 }
 
+type RawConfirmedRow = {
+  supportToken?: unknown;
+  source?: unknown;
+  planId?: unknown;
+  accommodationText?: unknown;
+};
+
+function normalizeAccommodationWording(value: unknown): string {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+/**
+ * Resolve which live confirmed rows apply today using the ONE canonical
+ * `loadEffectiveIepVersion` / `selectEffectiveIepVersion` rule for "in force"
+ * (so a prior version stays in force between activation of a replacement and
+ * that replacement's future `effective_start`).
+ */
+async function filterApplicableConfirmedRows(
+  tx: DbLike,
+  scope: GovernedProfileScope,
+  rows: RawConfirmedRow[],
+  now: Date,
+): Promise<RequiredAccommodationSource[]> {
+  if (rows.length === 0) return [];
+
+  const applicable: Array<{ supportToken?: unknown; source?: unknown }> = [];
+  const planRows: RawConfirmedRow[] = [];
+
+  for (const r of rows) {
+    if (!r || typeof r.supportToken !== "string" || !SUPPORT_TOKEN_SET.has(r.supportToken)) continue;
+    if (r.source === "parent" && (r.planId === null || r.planId === undefined)) {
+      applicable.push(r);
+    } else if ((r.source === "iep" || r.source === "section_504") && typeof r.planId === "string") {
+      planRows.push(r);
+    }
+  }
+
+  if (planRows.length > 0) {
+    const selection = await loadEffectiveIepVersion(tx, {
+      tenantId: scope.tenantId,
+      learnerId: scope.learnerId,
+      asOf: now,
+    });
+    if (selection.status === "in_force" && selection.plan && selection.version) {
+      const forEffectivePlan = planRows.filter((r) => r.planId === selection.plan!.id);
+      if (forEffectivePlan.length > 0) {
+        const versionAccommodations: Array<{ name?: unknown; description?: unknown }> = await tx
+          .select({
+            name: spedAccommodations.name,
+            description: spedAccommodations.description,
+          })
+          .from(spedAccommodations)
+          .where(
+            and(
+              eq(spedAccommodations.tenantId, scope.tenantId),
+              eq(spedAccommodations.learnerId, scope.learnerId),
+              eq(spedAccommodations.versionId, selection.version.id),
+            ),
+          );
+        const activeWordings = new Set<string>();
+        for (const a of versionAccommodations) {
+          const n = normalizeAccommodationWording(a.name);
+          if (n) activeWordings.add(n);
+          const d = normalizeAccommodationWording(a.description);
+          if (d) activeWordings.add(d);
+        }
+        for (const r of forEffectivePlan) {
+          const w = normalizeAccommodationWording(r.accommodationText);
+          if (w && activeWordings.has(w)) {
+            applicable.push(r);
+          }
+        }
+      }
+    }
+  }
+
+  return parseConfirmedRows(applicable);
+}
+
 /**
  * Live confirmed accommodations for a learner from `sped_accommodation_confirmations`
  * (DV2-2 Option C: D8, amended D5, D9).
@@ -380,52 +461,19 @@ async function readConfirmedAccommodationSupportsInTx(
   scope: GovernedProfileScope,
   now: Date,
 ): Promise<RequiredAccommodationSource[]> {
-  const today = now.toISOString().slice(0, 10);
   const result = await tx.execute(sql`
-    SELECT c.support_token AS "supportToken", c.source AS "source"
+    SELECT c.support_token AS "supportToken",
+           c.source AS "source",
+           c.plan_id AS "planId",
+           c.accommodation_text AS "accommodationText"
     FROM sped_accommodation_confirmations c
     WHERE c.tenant_id = ${scope.tenantId}::uuid
       AND c.learner_id = ${scope.learnerId}::uuid
       AND c.superseded_at IS NULL
       AND c.decision = 'confirmed'
-      AND (
-        (c.source = 'parent' AND c.plan_id IS NULL)
-        OR (
-          c.source IN ('iep', 'section_504')
-          AND c.plan_id IS NOT NULL
-          AND EXISTS (
-            SELECT 1
-            FROM sped_iep_plans p
-            JOIN sped_iep_versions v
-              ON v.plan_id = p.id
-             AND (
-               (p.active_version_id IS NOT NULL AND v.id = p.active_version_id)
-               OR (p.active_version_id IS NULL AND v.state = 'active')
-             )
-            JOIN sped_accommodations a
-              ON a.version_id = v.id
-             AND a.tenant_id = c.tenant_id
-             AND a.learner_id = c.learner_id
-             AND (
-               lower(btrim(a.name)) = lower(btrim(c.accommodation_text))
-               OR lower(btrim(a.description)) = lower(btrim(c.accommodation_text))
-             )
-            WHERE p.id = c.plan_id
-              AND p.tenant_id = c.tenant_id
-              AND p.learner_id = c.learner_id
-              AND p.lifecycle_state NOT IN ('archived', 'superseded')
-              AND v.state = 'active'
-              AND (v.effective_start IS NULL OR v.effective_start <= ${today}::date)
-              AND (v.effective_end IS NULL OR v.effective_end >= ${today}::date)
-          )
-        )
-      )
   `);
-  const rows = (Array.isArray(result) ? result : ((result as { rows?: unknown[] })?.rows ?? [])) as Array<{
-    supportToken?: unknown;
-    source?: unknown;
-  }>;
-  return parseConfirmedRows(rows);
+  const rows = (Array.isArray(result) ? result : ((result as { rows?: unknown[] })?.rows ?? [])) as RawConfirmedRow[];
+  return filterApplicableConfirmedRows(tx, scope, rows, now);
 }
 
 function parseConfirmedRows(rows: Array<{ supportToken?: unknown; source?: unknown }>): RequiredAccommodationSource[] {
@@ -449,10 +497,15 @@ export async function readConfirmedAccommodationSupports(
     }
     return withTenantContext(db, scope.tenantId, (tx) => readConfirmedAccommodationSupportsInTx(tx, scope, now));
   }
-  const rows = await db
+  if (typeof db?.select !== "function") {
+    throw new Error("readConfirmedAccommodationSupports: db handle lacks transaction/execute and select");
+  }
+  const rows: RawConfirmedRow[] = await db
     .select({
       supportToken: spedAccommodationConfirmations.supportToken,
       source: spedAccommodationConfirmations.source,
+      planId: spedAccommodationConfirmations.planId,
+      accommodationText: spedAccommodationConfirmations.accommodationText,
     })
     .from(spedAccommodationConfirmations)
     .where(
@@ -463,15 +516,10 @@ export async function readConfirmedAccommodationSupports(
         eq(spedAccommodationConfirmations.decision, "confirmed"),
       ),
     );
-  return parseConfirmedRows(rows);
+  return filterApplicableConfirmedRows(db, scope, rows, now);
 }
 
-async function readGoverningInContext(
-  db: DbLike,
-  scope: GovernedProfileScope,
-  now: Date,
-  tenantAlreadySet: boolean,
-): Promise<GoverningProfileLookup> {
+async function readGoverningOnce(db: DbLike, scope: GovernedProfileScope, now: Date): Promise<GoverningProfileLookup> {
   const revision = await selectGoverningRevision(db, scope);
 
   // Only the LATEST decision for the teaching-relevant purpose counts: a
@@ -500,9 +548,7 @@ async function readGoverningInContext(
     return { status: "authority_withdrawn", reason: "guardian_changes_requested", revisionId: revision.id };
   }
 
-  const confirmedSources = tenantAlreadySet
-    ? await readConfirmedAccommodationSupportsInTx(db, scope, now)
-    : await readConfirmedAccommodationSupports(db, scope, now);
+  const confirmedSources = await readConfirmedAccommodationSupports(db, scope, now);
   const confirmedSupports = confirmedSources.map((a) => a.accommodation);
 
   if (!revision) {
@@ -525,13 +571,6 @@ async function readGoverningInContext(
     requiredAccommodationSources,
     confirmedSupports,
   };
-}
-
-async function readGoverningOnce(db: DbLike, scope: GovernedProfileScope, now: Date): Promise<GoverningProfileLookup> {
-  if (typeof db?.transaction === "function" && typeof db?.execute === "function" && UUID_RE.test(scope.tenantId)) {
-    return withTenantContext(db, scope.tenantId, (tx) => readGoverningInContext(tx, scope, now, true));
-  }
-  return readGoverningInContext(db, scope, now, false);
 }
 
 export async function lookupGoverningProfile(

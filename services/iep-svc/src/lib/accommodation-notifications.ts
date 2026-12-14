@@ -1,5 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
-import { learners, parentNotifications } from "@aivo/db";
+import { learners, loadEffectiveIepVersion, parentNotifications, spedAccommodations } from "@aivo/db";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -41,36 +41,31 @@ export async function notifyParentAccommodationAppliedOnConfirmation(
   if (input.source === "parent" || !input.planId || !input.parentId || input.wasAlreadyConfirmed) {
     return false;
   }
-  const today = input.now.toISOString().slice(0, 10);
-  const matched = rowsOf<{ ok: number }>(
-    await tx.execute(sql`
-      SELECT 1 AS ok
-      FROM sped_iep_plans p
-      JOIN sped_iep_versions v
-        ON v.plan_id = p.id
-       AND (
-         (p.active_version_id IS NOT NULL AND v.id = p.active_version_id)
-         OR (p.active_version_id IS NULL AND v.state = 'active')
-       )
-      JOIN sped_accommodations a
-        ON a.version_id = v.id
-       AND a.tenant_id = ${input.tenantId}::uuid
-       AND a.learner_id = ${input.learnerId}::uuid
-       AND (
-         lower(btrim(a.name)) = lower(btrim(${input.accommodationText}))
-         OR lower(btrim(a.description)) = lower(btrim(${input.accommodationText}))
-       )
-      WHERE p.id = ${input.planId}::uuid
-        AND p.tenant_id = ${input.tenantId}::uuid
-        AND p.learner_id = ${input.learnerId}::uuid
-        AND p.lifecycle_state NOT IN ('archived', 'superseded')
-        AND v.state = 'active'
-        AND (v.effective_start IS NULL OR v.effective_start <= ${today}::date)
-        AND (v.effective_end IS NULL OR v.effective_end >= ${today}::date)
-      LIMIT 1
-    `),
+  const selection = await loadEffectiveIepVersion(tx, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    asOf: input.now,
+  });
+  if (selection.status !== "in_force" || !selection.plan || !selection.version || selection.plan.id !== input.planId) {
+    return false;
+  }
+  const versionAccommodations: Array<{ name?: unknown; description?: unknown }> = await tx
+    .select({ name: spedAccommodations.name, description: spedAccommodations.description })
+    .from(spedAccommodations)
+    .where(
+      and(
+        eq(spedAccommodations.tenantId, input.tenantId),
+        eq(spedAccommodations.learnerId, input.learnerId),
+        eq(spedAccommodations.versionId, selection.version.id),
+      ),
+    );
+  const needle = input.accommodationText.trim().toLowerCase();
+  const hasWording = versionAccommodations.some(
+    (a) =>
+      (typeof a.name === "string" && a.name.trim().toLowerCase() === needle) ||
+      (typeof a.description === "string" && a.description.trim().toLowerCase() === needle),
   );
-  if (matched.length === 0) return false;
+  if (!hasWording) return false;
 
   const label = formatSupportLabel(input.supportToken);
   const planLabel = planKindLabel(input.source);
@@ -109,8 +104,8 @@ export async function notifyParentAccommodationsAppliedOnActivation(
   if (!UUID_RE.test(input.tenantId)) return false;
 
   const today = input.now.toISOString().slice(0, 10);
-  if (input.effectiveStart && input.effectiveStart > today) return false;
   if (input.effectiveEnd && input.effectiveEnd < today) return false;
+  const scheduledStart = input.effectiveStart && input.effectiveStart > today ? input.effectiveStart : null;
 
   await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${input.tenantId}'`));
 
@@ -174,15 +169,22 @@ export async function notifyParentAccommodationsAppliedOnActivation(
 
   const planLabel = planKindLabel(input.planType);
   const labels = newlyApplied.map(formatSupportLabel).join(", ");
+  const title = scheduledStart
+    ? newlyApplied.length === 1
+      ? `Your child's ${planLabel} support (${labels}) will apply in lessons starting ${scheduledStart}`
+      : `Your child's ${planLabel} supports will apply in lessons starting ${scheduledStart}`
+    : newlyApplied.length === 1
+      ? `Your child's ${planLabel} support (${labels}) now applies in lessons`
+      : `Your child's ${planLabel} supports now apply in lessons`;
+  const body = scheduledStart
+    ? `Your child's ${planLabel} plan is active and these confirmed supports will apply in lessons starting ${scheduledStart}: ${labels}. Ask the case manager if you have questions.`
+    : `Your child's ${planLabel} plan is now active and these confirmed supports apply in lessons: ${labels}. Ask the case manager if you have questions.`;
   await tx.insert(parentNotifications).values({
     parentId: owner.parentId,
     learnerId: input.learnerId,
     type: "iep_accommodation_applied",
-    title:
-      newlyApplied.length === 1
-        ? `Your child's ${planLabel} support (${labels}) now applies in lessons`
-        : `Your child's ${planLabel} supports now apply in lessons`,
-    body: `Your child's ${planLabel} plan is now active and these confirmed supports apply in lessons: ${labels}. Ask the case manager if you have questions.`,
+    title,
+    body,
     urgency: "normal",
   });
   return true;

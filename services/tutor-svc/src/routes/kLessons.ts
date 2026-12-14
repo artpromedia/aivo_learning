@@ -1172,7 +1172,10 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       deliveryLevel: resolved.level,
       deliveryLevelSource,
       planningBand,
-      requiredAccommodations: governingLookup.status === "approved" ? governingLookup.requiredAccommodations : [],
+      requiredAccommodations:
+        governingLookup.status === "approved" || governingLookup.status === "none_on_file"
+          ? [...(governingLookup.requiredAccommodations ?? [])]
+          : [],
       isService: isServiceCaller(request),
       access,
     };
@@ -1496,7 +1499,11 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const refusal = refusalForLookup(lookup);
     if (refusal) return reply.code(refusal.status).send(refusal.body);
     return stepsResponse(loaded, {
-      supportProfile: kSupportProfile(lookup.status === "approved" ? lookup.requiredAccommodations : []),
+      supportProfile: kSupportProfile(
+        lookup.status === "approved" || lookup.status === "none_on_file"
+          ? [...(lookup.requiredAccommodations ?? [])]
+          : [],
+      ),
       work: {
         ...workView(loaded, await loadAnswers(db, sessionId), await loadReviewedAnswerIds(db, sessionId)),
         photoCapture: await photoCaptureView(loaded.session.tenantId, loaded.session.learnerId),

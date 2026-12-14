@@ -1021,7 +1021,7 @@
         },
         {
           "file": "src/routes/__tests__/dv2-2-parent-notifications.test.ts",
-          "minCases": 2
+          "minCases": 3
         },
         {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
@@ -1553,7 +1553,7 @@
         {
           "file": "tests/dv2-2-iep-accommodations-in-lessons.integration.test.ts",
           "shard": 3,
-          "minCases": 5
+          "minCases": 8
         },
         {
           "file": "tests/cc6-teacher-material.test.ts",

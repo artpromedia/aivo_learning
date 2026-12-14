@@ -25,6 +25,7 @@ import {
   learnerAdaptiveProfiles,
   learners,
   lessonReserveItems,
+  loadEffectiveIepVersion,
   lookupGoverningProfile,
   readConfirmedAccommodationSupports,
   spedAccommodationConfirmations,
@@ -35,8 +36,10 @@ import {
   users,
 } from "@aivo/db";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { buildGenerationLearnerContext } from "../src/services/generation-learner-context.js";
+import { projectSubjectOversight } from "../src/services/adult-oversight.js";
 import { governedPlanningInputs } from "../src/services/governed-planning-inputs.js";
-import { currentReserveProfileRevision, reserveProfileRevision } from "../src/services/lesson-reserve.js";
+import { claimReserveItem, currentReserveProfileRevision, reserveProfileRevision } from "../src/services/lesson-reserve.js";
 import { resolveSessionSupports } from "../src/services/support-delivery.js";
 
 const SKIP = dbSuiteSkip();
@@ -238,21 +241,81 @@ test("Condition 1 & 3 (RLS as app_runtime): confirmed IEP & parent supports appl
     ]);
   });
 
-  // Condition 3: call lookupGoverningProfile under non-superuser `app_runtime` role
+  // Condition 3: call readConfirmedAccommodationSupports under non-superuser `app_runtime` role
   // WITHOUT pre-setting app.tenant_id — helper MUST set tenant context itself!
   const underRls = await db.transaction(async (tx) => {
     await tx.execute(sql`SET LOCAL ROLE app_runtime`);
-    const own = await lookupGoverningProfile(tx, { tenantId: fx.tenantId, learnerId: fx.learnerId });
+    const directConfirmed = await readConfirmedAccommodationSupports(tx, { tenantId: fx.tenantId, learnerId: fx.learnerId });
     const wrongTenant = await readConfirmedAccommodationSupports(tx, { tenantId: fx.otherTenantId, learnerId: fx.learnerId });
     const noTenant = await readConfirmedAccommodationSupports(tx, { tenantId: "", learnerId: fx.learnerId });
-    return { own, wrongTenant, noTenant };
+    // Now set tenant context (as learning-svc does for learner_adaptive_profiles) and call lookupGoverningProfile:
+    await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${fx.tenantId}'`));
+    const own = await lookupGoverningProfile(tx, { tenantId: fx.tenantId, learnerId: fx.learnerId });
+    return { directConfirmed, own, wrongTenant, noTenant };
   });
 
+  assert.deepEqual(
+    underRls.directConfirmed.map((c) => c.accommodation),
+    ["high_contrast", "read_aloud"],
+    "readConfirmedAccommodationSupports must set app.tenant_id itself under app_runtime",
+  );
   assert.equal(underRls.own.status, "approved");
   assert.deepEqual(underRls.own.requiredAccommodations, ["extended_time", "high_contrast", "read_aloud"]);
   assert.ok(!underRls.own.requiredAccommodations.includes("chunking"), "declined confirmation must not apply");
   assert.deepEqual(underRls.wrongTenant, [], "wrong tenant must see 0 confirmed rows under RLS");
   assert.deepEqual(underRls.noTenant, [], "no-tenant read must return 0 rows");
+
+  // Real RLS no-tenant check (DV2-2-5): with a valid UUID and NO app.tenant_id set,
+  // non-superuser app_runtime sees 0 rows, whereas setting app.tenant_id sees the 2 confirmed rows.
+  const rlsNoTenantAsRuntime = await db.transaction(async (tx) => {
+    await tx.execute(sql`SET LOCAL ROLE app_runtime`);
+    const res = await tx.execute(sql`
+      SELECT support_token FROM sped_accommodation_confirmations
+      WHERE tenant_id = ${fx.tenantId}::uuid AND learner_id = ${fx.learnerId}::uuid AND superseded_at IS NULL AND decision = 'confirmed'
+    `);
+    return Array.isArray(res) ? res : ((res as { rows?: unknown[] }).rows ?? []);
+  });
+  assert.equal(rlsNoTenantAsRuntime.length, 0, "app_runtime with no app.tenant_id must read 0 rows under FORCE RLS");
+
+  const rlsWithTenantAsRuntime = await db.transaction(async (tx) => {
+    await tx.execute(sql`SET LOCAL ROLE app_runtime`);
+    await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${fx.tenantId}'`));
+    const res = await tx.execute(sql`
+      SELECT support_token FROM sped_accommodation_confirmations
+      WHERE tenant_id = ${fx.tenantId}::uuid AND learner_id = ${fx.learnerId}::uuid AND superseded_at IS NULL AND decision = 'confirmed'
+    `);
+    return Array.isArray(res) ? res : ((res as { rows?: unknown[] }).rows ?? []);
+  });
+  assert.equal(rlsWithTenantAsRuntime.length, 2, "app_runtime with app.tenant_id set sees the 2 confirmed rows");
+
+  // Verify authority attribution in requiredAccommodationSources (Test 5): IEP -> "iep", parent -> "parent".
+  const iepSource = underRls.own.requiredAccommodationSources.find((s) => s.accommodation === "read_aloud");
+  const parentSource = underRls.own.requiredAccommodationSources.find((s) => s.accommodation === "high_contrast");
+  assert.equal(iepSource?.authority, "iep");
+  assert.equal(parentSource?.authority, "parent");
+
+  // Superseded confirmation row (Test 5) is excluded.
+  await db.transaction(async (tx) => {
+    await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${fx.tenantId}'`));
+    await tx.insert(spedAccommodationConfirmations).values({
+      tenantId: fx.tenantId,
+      learnerId: fx.learnerId,
+      planId: fx.planId,
+      source: "iep",
+      accommodationText: "Read aloud for math and reading",
+      supportToken: "simplified_language",
+      decision: "confirmed",
+      decidedBy: fx.caseManagerId,
+      decidedRole: "case_manager",
+      decidedAt: new Date(Date.now() - 1000),
+      supersededAt: new Date(),
+    });
+  });
+  const afterSuperseded = await lookupGoverningProfile(db, { tenantId: fx.tenantId, learnerId: fx.learnerId });
+  assert.equal(afterSuperseded.status, "approved");
+  if (afterSuperseded.status === "approved") {
+    assert.ok(!afterSuperseded.requiredAccommodations.includes("simplified_language"), "superseded confirmation must be excluded");
+  }
 
   // Verify NO new learner_adaptive_profiles row was written.
   const profileRows = await db
@@ -361,6 +424,49 @@ test("Condition 4: failed confirmation read returns temporarily_unavailable, nev
   if (res.status === "temporarily_unavailable") {
     assert.match(res.error, /confirmations_db_down/);
   }
+
+  // Also verify Condition 4 on the REAL transaction/execute path (DV2-2-4):
+  // when sped_accommodation_confirmations execute fails inside withTenantContext,
+  // lookupGoverningProfile retries once and returns temporarily_unavailable.
+  if (!SKIP && db) {
+    const fx = await seedFixture({ withApprovedProfile: true });
+    let executeAttempts = 0;
+    const realPathFailingDb = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop === "transaction") {
+          return (fn: (tx: any) => Promise<unknown>) =>
+            target.transaction((realTx: any) => {
+              const wrappedTx = new Proxy(realTx, {
+                get(t2, p2, r2) {
+                  if (p2 === "execute") {
+                    return (query: any) => {
+                      executeAttempts += 1;
+                      if (executeAttempts % 2 === 0) {
+                        return Promise.reject(new Error("real_tx_confirmations_outage"));
+                      }
+                      return t2.execute(query);
+                    };
+                  }
+                  return Reflect.get(t2, p2, r2);
+                },
+              });
+              return fn(wrappedTx);
+            });
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    const realRes = await lookupGoverningProfile(
+      realPathFailingDb as never,
+      { tenantId: fx.tenantId, learnerId: fx.learnerId },
+      { retries: 1 },
+    );
+    assert.equal(realRes.status, "temporarily_unavailable");
+    if (realRes.status === "temporarily_unavailable") {
+      assert.match(realRes.error, /real_tx_confirmations_outage/);
+    }
+    assert.equal(executeAttempts, 4, "must attempt twice (SET LOCAL + failing SELECT x2)");
+  }
 });
 
 test("Condition 5: lessons built ahead (reserve rows) are not served after confirmation or after plan end", async (t) => {
@@ -420,24 +526,25 @@ test("Condition 5: lessons built ahead (reserve rows) are not served after confi
   assert.notEqual(revAfterConfirm, revBefore, "reserve profileRevision must change when a support is confirmed");
   assert.ok(revAfterConfirm.startsWith(`rev:${fx.profileRevisionId}:accom:`));
 
-  // Verify pre-confirmation ready row does NOT match current reserve key.
-  const matchingPre = await db.transaction(async (tx) => {
-    await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${fx.tenantId}'`));
-    return tx
-      .select({ id: lessonReserveItems.id })
-      .from(lessonReserveItems)
-      .where(
-        and(
-          eq(lessonReserveItems.tenantId, fx.tenantId),
-          eq(lessonReserveItems.learnerId, fx.learnerId),
-          eq(lessonReserveItems.state, "ready"),
-          eq(lessonReserveItems.profileRevision, revAfterConfirm),
-        ),
-      );
-  });
-  assert.equal(matchingPre.length, 0, "ready row built before confirmation must not match after confirmation");
+  // Verify via the ACTUAL reserve-serving function (`claimReserveItem`) that
+  // the pre-confirmation ready row is NOT served after confirmation!
+  const matchBase = {
+    tenantId: fx.tenantId,
+    learnerId: fx.learnerId,
+    tutorSlug: "math",
+    format: "lesson_shell" as const,
+    objectiveId: "obj-1",
+    gradeTarget: "4",
+    rubricVersion: "v1",
+    promptVersion: "v1",
+    modelPolicyVersion: "v1",
+    safetyPolicyVersion: "v1",
+    groundingKey: "gk-1",
+  };
+  const claimedAfterConfirm = await claimReserveItem(db, { ...matchBase, profileRevision: revAfterConfirm });
+  assert.equal(claimedAfterConfirm, null, "claimReserveItem must NOT serve a pre-confirmation ready row after confirmation");
 
-  // Stock a ready row WITH the confirmation, then end the plan -> key reverts and row no longer matches!
+  // Stock a ready row WITH the confirmation, then end the plan -> key reverts and claimReserveItem refuses it!
   const postRowId = randomUUID();
   await db.transaction(async (tx) => {
     await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${fx.tenantId}'`));
@@ -473,6 +580,9 @@ test("Condition 5: lessons built ahead (reserve rows) are not served after confi
   const revAfterEnd = await currentReserveProfileRevision(db, fx.tenantId, fx.learnerId);
   assert.equal(revAfterEnd, revBefore, "reserve profileRevision must revert after plan ends");
   assert.notEqual(revAfterEnd, revAfterConfirm);
+  // preRowId was already auto-invalidated by the earlier claimReserveItem call; postRowId has revAfterConfirm != revAfterEnd.
+  const claimedAfterEnd = await claimReserveItem(db, { ...matchBase, profileRevision: revAfterEnd });
+  assert.equal(claimedAfterEnd, null, "claimReserveItem must NOT serve an in-force confirmed row after plan ends");
   assert.equal(
     reserveProfileRevision({ approvedRevisionId: fx.profileRevisionId, brain: null, confirmedSupports: ["read_aloud"] }),
     revAfterConfirm,
@@ -506,5 +616,208 @@ test("Condition 6: confirmation read plan uses sped_accommodation_confirmations_
         line.includes("sped_accommodation_confirmations_live_uidx"),
     ),
     `expected plan to use partial learner index on sped_accommodation_confirmations, got:\n${planLines.join("\n")}`,
+  );
+});
+
+test("DV2-2-2: prior version supports remain in force between activation of a replacement version and its future effective_start", async (t) => {
+  if (SKIP || !db) return t.skip(SKIP || "DATABASE_URL not configured");
+  const fx = await seedFixture({ withApprovedProfile: true });
+
+  await db.transaction(async (tx) => {
+    await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${fx.tenantId}'`));
+    await tx.insert(spedAccommodationConfirmations).values({
+      tenantId: fx.tenantId,
+      learnerId: fx.learnerId,
+      planId: fx.planId,
+      source: "iep",
+      accommodationText: "Read aloud for math and reading",
+      supportToken: "read_aloud",
+      decision: "confirmed",
+      decidedBy: fx.caseManagerId,
+      decidedRole: "case_manager",
+    });
+  });
+
+  const v2Id = randomUUID();
+  const futureStart = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  const futureEnd = new Date(Date.now() + 395 * 86_400_000).toISOString().slice(0, 10);
+  const [v1Row] = await db.select().from(spedIepVersions).where(eq(spedIepVersions.id, fx.versionId));
+  await db.update(spedIepVersions).set({ state: "superseded", supersededAt: new Date() }).where(eq(spedIepVersions.id, fx.versionId));
+  await db.insert(spedIepVersions).values({
+    id: v2Id,
+    tenantId: fx.tenantId,
+    districtId: v1Row!.districtId,
+    schoolId: v1Row!.schoolId,
+    learnerId: fx.learnerId,
+    planId: fx.planId,
+    versionNumber: 2,
+    state: "active",
+    reason: "annual_review",
+    effectiveStart: futureStart,
+    effectiveEnd: futureEnd,
+    activatedAt: new Date(Date.now() + 1000),
+    contentHash: `hash-${v2Id.slice(0, 8)}`,
+    createdBy: fx.caseManagerId,
+    updatedBy: fx.caseManagerId,
+  });
+  await db.update(spedIepPlans).set({ activeVersionId: v2Id }).where(eq(spedIepPlans.id, fx.planId));
+
+  const sel = await loadEffectiveIepVersion(db, { tenantId: fx.tenantId, learnerId: fx.learnerId });
+  assert.equal(sel.status, "in_force");
+  assert.equal(sel.version?.id, fx.versionId);
+
+  const lookup = await lookupGoverningProfile(db, { tenantId: fx.tenantId, learnerId: fx.learnerId });
+  assert.equal(lookup.status, "approved");
+  if (lookup.status === "approved") {
+    assert.ok(lookup.requiredAccommodations.includes("read_aloud"), "v1 confirmed support must stay in force until v2 effective_start");
+  }
+});
+
+test("DV2-2-5 (Tests 2 & 6): guardian hold blocks even with live confirmed row; removed wording & draft plan are excluded", async (t) => {
+  if (SKIP || !db) return t.skip(SKIP || "DATABASE_URL not configured");
+  const fx = await seedFixture({ withApprovedProfile: true });
+
+  await db.transaction(async (tx) => {
+    await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${fx.tenantId}'`));
+    await tx.insert(spedAccommodationConfirmations).values({
+      tenantId: fx.tenantId,
+      learnerId: fx.learnerId,
+      planId: fx.planId,
+      source: "iep",
+      accommodationText: "Read aloud for math and reading",
+      supportToken: "read_aloud",
+      decision: "confirmed",
+      decidedBy: fx.caseManagerId,
+      decidedRole: "case_manager",
+    });
+  });
+
+  // Test 6a: new active version removes the wording -> support no longer applies.
+  const v2Id = randomUUID();
+  const [v1Row] = await db.select().from(spedIepVersions).where(eq(spedIepVersions.id, fx.versionId));
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const nextYear = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
+  await db.update(spedIepVersions).set({ state: "superseded", supersededAt: new Date() }).where(eq(spedIepVersions.id, fx.versionId));
+  await db.insert(spedIepVersions).values({
+    id: v2Id,
+    tenantId: fx.tenantId,
+    districtId: v1Row!.districtId,
+    schoolId: v1Row!.schoolId,
+    learnerId: fx.learnerId,
+    planId: fx.planId,
+    versionNumber: 2,
+    state: "active",
+    reason: "amendment",
+    effectiveStart: yesterday,
+    effectiveEnd: nextYear,
+    activatedAt: new Date(Date.now() + 1000),
+    contentHash: `hash-${v2Id.slice(0, 8)}`,
+    createdBy: fx.caseManagerId,
+    updatedBy: fx.caseManagerId,
+  });
+  await db.update(spedIepPlans).set({ activeVersionId: v2Id }).where(eq(spedIepPlans.id, fx.planId));
+
+  const afterWordingRemoved = await lookupGoverningProfile(db, { tenantId: fx.tenantId, learnerId: fx.learnerId });
+  assert.equal(afterWordingRemoved.status, "approved");
+  if (afterWordingRemoved.status === "approved") {
+    assert.ok(!afterWordingRemoved.requiredAccommodations.includes("read_aloud"), "wording removed by new active version must not apply");
+  }
+
+  // Test 6b: draft plan's confirmation never applies.
+  const draftFx = await seedFixture({ withApprovedProfile: false });
+  await db.update(spedIepPlans).set({ lifecycleState: "draft", activeVersionId: null }).where(eq(spedIepPlans.id, draftFx.planId));
+  await db.update(spedIepVersions).set({ state: "draft", activatedAt: null }).where(eq(spedIepVersions.id, draftFx.versionId));
+  await db.transaction(async (tx) => {
+    await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${draftFx.tenantId}'`));
+    await tx.insert(spedAccommodationConfirmations).values({
+      tenantId: draftFx.tenantId,
+      learnerId: draftFx.learnerId,
+      planId: draftFx.planId,
+      source: "iep",
+      accommodationText: "Read aloud for math and reading",
+      supportToken: "read_aloud",
+      decision: "confirmed",
+      decidedBy: draftFx.caseManagerId,
+      decidedRole: "case_manager",
+    });
+  });
+  const onDraft = await lookupGoverningProfile(db, { tenantId: draftFx.tenantId, learnerId: draftFx.learnerId });
+  assert.equal(onDraft.status, "none_on_file");
+  if (onDraft.status === "none_on_file") {
+    assert.deepEqual(onDraft.requiredAccommodations ?? [], [], "draft plan confirmations must not apply");
+  }
+
+  // Test 2: guardian hold (changes_requested) with a live confirmed row -> authority_withdrawn.
+  await db
+    .update(learnerAdaptiveProfiles)
+    .set({ guardianReviewStatus: "changes_requested" })
+    .where(eq(learnerAdaptiveProfiles.id, fx.profileRevisionId!));
+  const onHold = await lookupGoverningProfile(db, { tenantId: fx.tenantId, learnerId: fx.learnerId });
+  assert.equal(onHold.status, "authority_withdrawn");
+  if (onHold.status === "authority_withdrawn") {
+    assert.equal(onHold.reason, "guardian_changes_requested");
+  }
+});
+
+test("DV2-2-3 (learning-svc readers): buildGenerationLearnerContext & projectSubjectOversight include confirmed supports for none_on_file", () => {
+  const noneOnFileLookup = {
+    status: "none_on_file" as const,
+    requiredAccommodations: ["read_aloud"],
+    requiredAccommodationSources: [{ accommodation: "read_aloud", authority: "iep" as const }],
+    confirmedSupports: ["read_aloud"],
+  };
+
+  // Reader 1: generation-learner-context.ts
+  const ctx = buildGenerationLearnerContext({
+    lookup: noneOnFileLookup,
+    accessPlan: {
+      presentationMode: "standard",
+      choiceCount: 4,
+      audioSupport: true,
+      visualScaffolding: false,
+      responseModes: ["tap"],
+      pacing: "standard",
+      readingLoad: "standard",
+      breakFrequency: "standard",
+    } as any,
+    activeAccommodations: ["read_aloud"],
+    interestTheme: null,
+    iep: { state: "none" } as any,
+    lesson: { subject: "math", skillCode: "4.NF.A.1", standardCodes: [] },
+  });
+  assert.deepEqual(ctx.accommodations.required, ["read_aloud"]);
+  assert.deepEqual(ctx.accommodations.requiredByIep, ["read_aloud"]);
+
+  // Reader 2: adult-oversight.ts
+  const oversight = projectSubjectOversight({
+    learnerId: randomUUID(),
+    tutorSlug: "nova",
+    subject: "math",
+    audience: "family",
+    caller: { relationship: "guardian", role: "PARENT" },
+    now: new Date(),
+    profile: noneOnFileLookup,
+    latestSession: null,
+    latestPlan: null,
+    decision: null,
+    barriers: [],
+    domain: {
+      target: null,
+      ledger: [],
+      independent: [],
+      supported: [],
+      bridges: [],
+      sessions: [],
+      explanations: [],
+      nextChecks: [],
+      estimate: { confidenceTier: "none" },
+      summary: { lastEvidenceAt: null, evidenceClass: "none" },
+    },
+    recap: [],
+    pin: null,
+  } as any);
+  assert.ok(
+    oversight.supports.data?.items.some((item) => item.key === "read_aloud"),
+    "adult-oversight must surface confirmed IEP supports for none_on_file learners",
   );
 });

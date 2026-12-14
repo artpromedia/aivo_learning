@@ -16,9 +16,11 @@ import {
   spedAccommodations,
   spedIepPlans,
   spedIepVersions,
+  spedImplementationResponsibilities,
   spedTeamMemberships,
   users,
 } from "@aivo/db";
+import { commitVersionActivation } from "../../lib/activation.js";
 import { notifyParentAccommodationsAppliedOnActivation } from "../../lib/accommodation-notifications.js";
 import { seedIdentity, setupTestStack, type TestStack } from "./helpers.js";
 
@@ -99,17 +101,36 @@ describe("DV2-2 Condition 7: D8 parent notifications on confirmed IEP/504 accomm
       await db.update(spedIepPlans).set({ activeVersionId: versionId }).where(eq(spedIepPlans.id, planId));
     }
 
-    await db.insert(spedAccommodations).values({
+    const [accomRow] = await db
+      .insert(spedAccommodations)
+      .values({
+        tenantId: identity.tenantId,
+        districtId,
+        schoolId,
+        learnerId,
+        planId,
+        versionId,
+        name: "Read aloud for math and reading",
+        description: "Provide text-to-speech read aloud on all passages and items",
+        contexts: ["instruction", "assessment"],
+        settings: ["classroom"],
+        createdBy: identity.caseManager.id,
+        updatedBy: identity.caseManager.id,
+      })
+      .returning({ id: spedAccommodations.id });
+
+    await db.insert(spedImplementationResponsibilities).values({
       tenantId: identity.tenantId,
       districtId,
       schoolId,
       learnerId,
       planId,
       versionId,
-      name: "Read aloud for math and reading",
-      description: "Provide text-to-speech read aloud on all passages and items",
-      contexts: ["instruction", "assessment"],
-      settings: ["classroom"],
+      personId: identity.caseManager.id,
+      staffRole: "case_manager",
+      subjectKind: "accommodation",
+      subjectId: accomRow!.id,
+      subjectSummary: "Read aloud for math and reading",
       createdBy: identity.caseManager.id,
       updatedBy: identity.caseManager.id,
     });
@@ -210,7 +231,7 @@ describe("DV2-2 Condition 7: D8 parent notifications on confirmed IEP/504 accomm
     expect(afterParentOwn).toHaveLength(1);
   });
 
-  it("does not notify when confirming on a draft plan, and notifies once when that plan activates", async (ctx) => {
+  it("does not notify when confirming on a draft plan, and notifies once when commitVersionActivation activates it", async (ctx) => {
     if (!stack) return ctx.skip("No test Postgres configured");
     const { app, db } = stack;
     const fx = await seedPlan(stack, { active: false });
@@ -236,22 +257,30 @@ describe("DV2-2 Condition 7: D8 parent notifications on confirmed IEP/504 accomm
       .where(eq(parentNotifications.learnerId, fx.learnerId));
     expect(beforeActivation).toHaveLength(0);
 
-    // Activate plan version => 1 notification for newly applied confirmed supports.
-    await db.transaction(async (tx) => {
-      const notified = await notifyParentAccommodationsAppliedOnActivation(tx, {
-        tenantId: fx.identity.tenantId,
-        learnerId: fx.learnerId,
-        planId: fx.planId,
-        planType: "iep",
-        versionId: fx.versionId,
-        priorActiveVersionId: null,
-        effectiveStart: fx.yesterday,
-        effectiveEnd: fx.nextYear,
-        now: new Date(),
-      });
-      expect(notified).toBe(true);
+    // Activate via the REAL commitVersionActivation path in lib/activation.ts!
+    const [planRow] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.id, fx.planId));
+    const [versionRow] = await db.select().from(spedIepVersions).where(eq(spedIepVersions.id, fx.versionId));
+    const activationRes = await commitVersionActivation(db, {
+      plan: planRow!,
+      versionId: fx.versionId,
+      expectedContentHash: versionRow!.contentHash,
+      allowedPlanStates: ["draft", "active"],
+      expectedActiveVersionId: null,
+      signatures: "not_required",
+      actorId: fx.identity.caseManager.id,
+      reason: "dv2-2 real activation test",
+    });
+    expect(activationRes.ok).toBe(true);
 
-      // Repeat with priorActiveVersionId carrying the same confirmed support => no duplicate notice.
+    const afterActivation = await db
+      .select()
+      .from(parentNotifications)
+      .where(eq(parentNotifications.learnerId, fx.learnerId));
+    expect(afterActivation).toHaveLength(1);
+    expect(afterActivation[0]!.type).toBe("iep_accommodation_applied");
+
+    // Repeat with priorActiveVersionId carrying the same confirmed support => no duplicate notice.
+    await db.transaction(async (tx) => {
       const notifiedAgain = await notifyParentAccommodationsAppliedOnActivation(tx, {
         tenantId: fx.identity.tenantId,
         learnerId: fx.learnerId,
@@ -265,12 +294,51 @@ describe("DV2-2 Condition 7: D8 parent notifications on confirmed IEP/504 accomm
       });
       expect(notifiedAgain).toBe(false);
     });
+  });
 
-    const afterActivation = await db
+  it("notifies parent with the scheduled start date when activating a version with a future effective_start (DV2-2-6)", async (ctx) => {
+    if (!stack) return ctx.skip("No test Postgres configured");
+    const { app, db } = stack;
+    const fx = await seedPlan(stack, { active: false });
+
+    const futureStart = new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10);
+    await db.update(spedIepVersions).set({ effectiveStart: futureStart }).where(eq(spedIepVersions.id, fx.versionId));
+
+    const onDraft = await app.inject({
+      method: "PUT",
+      url: `/api/iep/learners/${fx.learnerId}/accommodation-confirmations`,
+      headers: fx.cmHeaders,
+      payload: {
+        source: "iep",
+        planId: fx.planId,
+        accommodationText: "Read aloud for math and reading",
+        supportToken: "read_aloud",
+        decision: "confirmed",
+      },
+    });
+    expect(onDraft.statusCode, onDraft.body).toBe(200);
+
+    const [planRow] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.id, fx.planId));
+    const [versionRow] = await db.select().from(spedIepVersions).where(eq(spedIepVersions.id, fx.versionId));
+    const activationRes = await commitVersionActivation(db, {
+      plan: planRow!,
+      versionId: fx.versionId,
+      expectedContentHash: versionRow!.contentHash,
+      allowedPlanStates: ["draft", "active"],
+      expectedActiveVersionId: null,
+      signatures: "not_required",
+      actorId: fx.identity.caseManager.id,
+      reason: "dv2-2 future-dated activation test",
+    });
+    expect(activationRes.ok).toBe(true);
+
+    const notices = await db
       .select()
       .from(parentNotifications)
       .where(eq(parentNotifications.learnerId, fx.learnerId));
-    expect(afterActivation).toHaveLength(1);
-    expect(afterActivation[0]!.type).toBe("iep_accommodation_applied");
+    expect(notices).toHaveLength(1);
+    expect(notices[0]!.type).toBe("iep_accommodation_applied");
+    expect(notices[0]!.title).toContain(`starting ${futureStart}`);
+    expect(notices[0]!.body).toContain(`starting ${futureStart}`);
   });
 });
