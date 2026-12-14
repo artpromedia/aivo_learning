@@ -412,11 +412,13 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   // Permission.DeviceManage + the `focus:release` step-up scope in admin-svc.
   "focus-ops": Permission.PlatformRead,
   support: Permission.SupportRead,
-  content: Permission.ContentManage,
-  corrections: Permission.ContentManage,
-  "content-sufficiency": Permission.ContentManage,
-  "curriculum-mappings": Permission.ContentManage,
-  "item-bank": Permission.ContentManage,
+  // D18 choice 5: seeing learner content is content:read; changing it stays
+  // content:manage (NAV_MANAGE_PERMISSION), which the content seat holds.
+  content: Permission.ContentRead,
+  corrections: Permission.ContentRead,
+  "content-sufficiency": Permission.ContentRead,
+  "curriculum-mappings": Permission.ContentRead,
+  "item-bank": Permission.ContentRead,
   // Curriculum ingestion/coverage ops feed — read-only observability, so the
   // broad platform-read permission gates the console; the identity-svc route
   // itself is PLATFORM_ADMIN-only.
