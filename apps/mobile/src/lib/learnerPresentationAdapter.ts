@@ -37,6 +37,9 @@ export interface MobileLearnerProfileSlice {
   oneHanded?: boolean;
   confirmBeforeSubmit?: boolean;
   audioFirst?: boolean;
+  shorterSteps?: boolean;
+  breakReminders?: boolean;
+  keyboardOptimized?: boolean;
 }
 
 export interface MobileLearnerPresentation {
@@ -51,13 +54,17 @@ export interface MobileLearnerPresentation {
   cviPresentation: boolean;
   stimulation: "low" | "standard";
   pacing: "extended" | "standard";
+  chunking: boolean;
+  breakReminders: boolean;
+  keyboardOptimized: boolean;
+  preferredResponseMethod: "switch" | "type" | null;
   confirmBeforeSubmit: boolean;
   captionsRequired: boolean;
   audioRequired: boolean;
 }
 
 /**
- * Single mobile presentation adapter (AG2-8).
+ * Single mobile presentation adapter (AG2-8 + AG2-4).
  * Maps RenderProfile + synced mobile LearnerProfile (and optional DV2-9 server
  * projection once available) onto one coherent presentation view.
  */
@@ -90,8 +97,18 @@ export function resolveMobileLearnerPresentation(args: {
     sp?.choiceLoad ?? (rp?.reducedChoices ? 2 : 6);
   const readingLoad: MobileReadingLoad =
     sp?.readingLoad ?? (rp?.simplifiedCopy ? "short" : "grade");
+  const chunking = Boolean(rp?.chunking || lp?.shorterSteps);
+  const breakReminders = Boolean(rp?.breakReminders || lp?.breakReminders);
+  const keyboardOptimized = Boolean(lp?.keyboardOptimized);
   const pacing: "extended" | "standard" =
-    sp?.pacing ?? (rp?.extraWaitTime || rp?.breakReminders ? "extended" : "standard");
+    sp?.pacing ??
+    (rp?.extraWaitTime || breakReminders || chunking ? "extended" : "standard");
+  const preferredResponseMethod: "switch" | "type" | null =
+    lp?.scanning || rp?.switchScan
+      ? "switch"
+      : keyboardOptimized
+        ? "type"
+        : null;
   const dwellActive =
     lp?.aacInputMethod === "eye_gaze" || lp?.aacInputMethod === "head_pointer";
   const dwellMs =
@@ -118,6 +135,10 @@ export function resolveMobileLearnerPresentation(args: {
     cviPresentation,
     stimulation: lowStim ? "low" : "standard",
     pacing,
+    chunking,
+    breakReminders,
+    keyboardOptimized,
+    preferredResponseMethod,
     confirmBeforeSubmit: Boolean(sp?.confirmBeforeSubmit ?? lp?.confirmBeforeSubmit),
     captionsRequired: Boolean(sp?.captionsRequired),
     audioRequired: Boolean(sp?.audioRequired ?? (rp?.readAloudAuto || lp?.audioFirst)),

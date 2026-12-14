@@ -424,7 +424,6 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   // synced device preference or this flag alone suffices, as on web. A
   // learner who CHOSE switch access as their way to answer (D1) is a third,
   // always the learner's call, the profile untouched. Clears on unmount.
-  useUntimedLesson(Boolean(session.renderProfile?.extraWaitTime));
   useRenderProfileSwitchScan(
     Boolean(session.renderProfile?.switchScan) || session.responseMethod === "switch",
   );
@@ -528,6 +527,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     quietCelebration,
     confirmBeforeSubmit: profileConfirmBeforeSubmit,
     checkWhenUnresponsive: profileCheckWhenUnresponsive,
+    shorterSteps: profileShorterSteps,
+    breakReminders: profileBreakReminders,
+    keyboardOptimized: profileKeyboardOptimized,
     a11y: profileA11y,
   } = useLearnerProfile();
   const rpExtras = session.renderProfile as {
@@ -552,6 +554,56 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const effectiveHaptics =
     (profileHaptics || Boolean(rpExtras?.hapticsEnabled)) && !effectivePhotosensitive;
   const effectiveExtraHints = profileExtraHints || Boolean(rpExtras?.extraHints);
+  const effectiveShorterSteps = Boolean(session.renderProfile?.chunking) || profileShorterSteps;
+  const effectiveBreakReminders =
+    Boolean(session.renderProfile?.breakReminders) || profileBreakReminders;
+
+  // AG2-4 / SE-18: mirror web pacing parity (learnerDeliveryPrefs.ts + lesson-shell store.ts):
+  // - shorterSteps relaxes pacing (untimed)
+  // - keyboardOptimized defaults the response method to "type" when no assistive
+  //   switch/AAC method takes priority (once per session; learner can still switch)
+  // - breakReminders triggers a calm break nudge every 4 steps even on cached/offline payloads
+  useUntimedLesson(Boolean(session.renderProfile?.extraWaitTime) || effectiveShorterSteps);
+
+  const setSessionResponseMethod = session.setResponseMethod;
+  const appliedKeyboardDefaultRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const key = session.sessionId ?? "local";
+    if (!profileKeyboardOptimized || appliedKeyboardDefaultRef.current === key) return;
+    if (adultConfiguredScanning || session.renderProfile?.switchScan) return;
+    if (session.responseMethod === "tap") {
+      appliedKeyboardDefaultRef.current = key;
+      void setSessionResponseMethod("type");
+    }
+  }, [
+    adultConfiguredScanning,
+    profileKeyboardOptimized,
+    session.renderProfile?.switchScan,
+    session.responseMethod,
+    session.sessionId,
+    setSessionResponseMethod,
+  ]);
+
+  const [profileBreakNudge, setProfileBreakNudge] = React.useState(false);
+  const lastStepIndexRef = React.useRef<number>(session.stepIndex);
+  const stepsSinceBreakRef = React.useRef<number>(0);
+  React.useEffect(() => {
+    if (session.onBreak) {
+      stepsSinceBreakRef.current = 0;
+      setProfileBreakNudge(false);
+      return;
+    }
+    if (session.stepIndex > lastStepIndexRef.current) {
+      stepsSinceBreakRef.current += 1;
+      if (effectiveBreakReminders && stepsSinceBreakRef.current > 0 && stepsSinceBreakRef.current % 4 === 0) {
+        setProfileBreakNudge(true);
+      }
+    } else if (session.stepIndex < lastStepIndexRef.current) {
+      stepsSinceBreakRef.current = 0;
+      setProfileBreakNudge(false);
+    }
+    lastStepIndexRef.current = session.stepIndex;
+  }, [effectiveBreakReminders, session.onBreak, session.stepIndex]);
 
   const prevHapticPhaseRef = React.useRef(session.phase);
   React.useEffect(() => {
@@ -1665,21 +1717,25 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     body = null;
   }
 
-  const breakNudge = session.breakNudge && !session.onBreak ? (
+  const dismissAllBreakNudges = () => {
+    setProfileBreakNudge(false);
+    session.dismissBreakNudge();
+  };
+  const breakNudge = (session.breakNudge || profileBreakNudge) && !session.onBreak ? (
     <View style={s.nudgeBar} accessibilityLiveRegion="polite">
       <Text style={s.nudgeText}>{t("breakNudge")}</Text>
-      <ScanTarget onActivate={() => void session.startBreak()} label={t("takeBreak")} radius={999}>
+      <ScanTarget onActivate={() => { setProfileBreakNudge(false); void session.startBreak(); }} label={t("takeBreak")} radius={999}>
         <Pressable
-          onPress={() => void session.startBreak()}
+          onPress={() => { setProfileBreakNudge(false); void session.startBreak(); }}
           accessibilityRole="button"
           style={s.nudgeTakeBtn}
         >
           <Text style={s.nudgeTakeText}>{t("takeBreak")}</Text>
         </Pressable>
       </ScanTarget>
-      <ScanTarget onActivate={session.dismissBreakNudge} label={t("breakNudgeDismiss")} radius={999}>
+      <ScanTarget onActivate={dismissAllBreakNudges} label={t("breakNudgeDismiss")} radius={999}>
         <Pressable
-          onPress={session.dismissBreakNudge}
+          onPress={dismissAllBreakNudges}
           accessibilityRole="button"
           accessibilityLabel={t("breakNudgeDismiss")}
           style={s.nudgeDismissBtn}
