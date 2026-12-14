@@ -1,4 +1,3 @@
-import { controlPlaneEnabled } from "@/lib/control-plane";
 import { redirect } from "next/navigation";
 import { staffSsoRequired } from "@/lib/auth/sso-config";
 import { AdminLanguagePicker } from "@/components/language/AdminLanguagePicker";
@@ -25,16 +24,12 @@ export default async function MfaPage() {
   const raw = (await cookies()).get("aivo_platform_mfa_method")?.value;
   const method: MfaMethod = raw === "webauthn" || raw === "totp" ? raw : "email";
 
-  const controlPlane = controlPlaneEnabled();
-  const announcements = controlPlane ? await languageAnnouncements() : undefined;
+  const announcements = await languageAnnouncements();
   return (
     <AuthScreenFrame
-      controlPlane={controlPlane}
-      languageSlot={announcements ? (
-        <AdminLanguagePicker announcements={announcements} variant="light" align="end" testIdPrefix="pa-lang-mfa" />
-      ) : undefined}
+      languageSlot={<AdminLanguagePicker announcements={announcements} variant="light" align="end" testIdPrefix="pa-lang-mfa" />}
     >
-      <MfaForm controlPlane={controlPlane} method={method} />
+      <MfaForm method={method} />
     </AuthScreenFrame>
   );
 }

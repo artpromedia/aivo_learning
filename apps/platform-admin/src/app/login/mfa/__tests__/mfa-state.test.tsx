@@ -37,7 +37,7 @@ it("allows retry after a transport failure during recovery verification", async 
   try {
     await act(async () => root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <MfaForm controlPlane initialRecovery method="webauthn" />
+        <MfaForm initialRecovery method="webauthn" />
       </NextIntlClientProvider>,
     ));
     const input = container.querySelector("input")!;
@@ -63,7 +63,7 @@ it("does not claim an email was sent when the resend endpoint returns resent fal
   try {
     await act(async () => root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <MfaForm controlPlane method="email" />
+        <MfaForm method="email" />
       </NextIntlClientProvider>,
     ));
     const button = Array.from(container.querySelectorAll("button")).find(

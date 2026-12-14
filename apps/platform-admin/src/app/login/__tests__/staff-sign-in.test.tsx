@@ -9,13 +9,13 @@ import MfaPage from "../mfa/page";
 import { MfaForm } from "../mfa/MfaForm";
 
 const state = vi.hoisted(() => ({
-  enabled: true,
+  readRollout: vi.fn(() => false),
   signedIn: false,
   method: "email",
   sso: true,
   staffOnly: false,
 }));
-vi.mock("@/lib/control-plane", () => ({ controlPlaneEnabled: () => state.enabled }));
+vi.mock("@/lib/control-plane", () => ({ controlPlaneEnabled: state.readRollout }));
 vi.mock("@/lib/auth/session", () => ({ getCurrentPlatformUser: async () => state.signedIn ? {} : null }));
 vi.mock("@/lib/auth/sso-config", () => ({
   platformSsoConfigured: () => state.sso,
@@ -43,32 +43,37 @@ async function render(element: ReactElement, locale: SupportedLocale = "en") {
 const signIn = () => LoginPage({ searchParams: Promise.resolve({ next: "/platform/jobs" }) });
 const logo = "/assets/aivo-logo-white-sm.png";
 
-describe("Control plane login", () => {
-  it.each([...SUPPORTED_LOCALES])("renders the notice, wordmark and language control in %s", async (locale) => {
-    const html = await render(await signIn(), locale);
+describe("Staff sign-in", () => {
+  it.each([...SUPPORTED_LOCALES])("shares one localized frame between password and MFA in %s", async (locale) => {
     const messages = await loadMessages(locale);
     const auth = messages.auth as { banner: string };
-    expect(html).toContain(renderToStaticMarkup(<span>{auth.banner}</span>));
-    expect(html).toContain(logo);
-    expect(html).toContain('data-testid="pa-lang-login-trigger"');
-    expect(html.match(/<h1\b/g)).toHaveLength(1);
-    expect(html).toContain('data-testid="pa-sso-button"');
-    expect(html).toContain('autoComplete="username"');
-    expect(html).toContain('autoComplete="current-password"');
+    const password = await render(await signIn(), locale);
+    const mfa = await render(await MfaPage(), locale);
+    for (const html of [password, mfa]) {
+      expect(html.match(/<main\b/g)).toHaveLength(1);
+      expect(html.match(/<h1\b/g)).toHaveLength(1);
+      expect(html.match(/<img\b/g)).toHaveLength(1);
+      expect(html).toContain(`src="${logo}"`);
+      expect(html).toContain('alt="Aivo Learning"');
+      expect(html).toContain(renderToStaticMarkup(<span>{auth.banner}</span>));
+      expect(html).not.toContain("bg-internal");
+      expect(html).not.toContain("pa-control-login");
+      expect(decodeURIComponent(html)).not.toContain("/brand/aivo-icon.png");
+    }
+    expect(password).toContain('data-testid="pa-lang-login-trigger"');
+    expect(password).toContain('data-testid="pa-sso-button"');
+    expect(password.match(/<form\b/g)).toHaveLength(1);
+    expect(password).toContain('autoComplete="username"');
+    expect(password).toContain('autoComplete="current-password"');
+    expect(mfa).toContain('data-testid="pa-lang-mfa-trigger"');
+    expect(mfa).not.toContain('autoComplete="current-password"');
   });
 
-  it("keeps the original frame when the server switch is off", async () => {
-    state.enabled = false;
-    try {
-      for (const page of [await signIn(), await MfaPage()]) {
-        const html = await render(page);
-        expect(decodeURIComponent(html)).toContain("/brand/aivo-icon.png");
-        expect(html).not.toContain(logo);
-        expect(html).not.toContain("pa-control-login");
-      }
-    } finally {
-      state.enabled = true;
-    }
+  it("does not consult the console rollout switch on either page", async () => {
+    state.readRollout.mockClear();
+    await signIn();
+    await MfaPage();
+    expect(state.readRollout).not.toHaveBeenCalled();
   });
 
   it("never offers password entry when staff SSO is required, including outages", async () => {
@@ -112,9 +117,14 @@ describe("Control plane login", () => {
   });
 
   it("labels recovery instead of inviting another passkey attempt and keeps codes LTR", async () => {
-    const html = await render(<MfaForm controlPlane method="webauthn" initialRecovery />, "ar");
+    const html = await render(<MfaForm method="webauthn" initialRecovery />, "ar");
     expect(html).toMatch(/<input[^>]+mfa-recovery-input[^>]+dir="ltr"/);
     expect(html).not.toContain("mfa-passkey-button");
+    const { auth } = await loadMessages("ar");
+    const { mfa } = auth as { mfa: { useRecovery: string; headingPasskey: string; recoveryNote: string } };
+    expect(html).toContain(mfa.useRecovery);
+    expect(html).toContain(mfa.recoveryNote);
+    expect(html).not.toContain(mfa.headingPasskey);
     expect(html).not.toContain("Verify with your passkey");
   });
 
