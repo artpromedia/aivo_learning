@@ -211,20 +211,21 @@ describe("A03 DealWorkspaceClient & OrdersQueuePanel", () => {
 
     expect(container!.querySelector('[data-testid="deal-finance-handoff"]')).not.toBeNull();
 
-    const issueBtn = [...container!.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Issue to customer"),
+    expect(container!.textContent).not.toContain("Issue to customer");
+    const issueButtons = [...container!.querySelectorAll("button")].filter(
+      (button) => button.textContent?.trim() === "Mark as issued",
     );
-    expect(issueBtn).toBeTruthy();
+    expect(issueButtons).toHaveLength(1);
 
     await act(async () => {
-      issueBtn!.click();
+      issueButtons[0]!.click();
       await Promise.resolve();
       await Promise.resolve();
     });
 
     expect(dealsApi.stepUpRun).toHaveBeenCalledWith(
       "sales.quote.issue",
-      expect.any(String),
+      "Mark revision 1 as issued",
       expect.any(Function),
     );
     expect(dealsApi.issueQuote).toHaveBeenCalledWith(
