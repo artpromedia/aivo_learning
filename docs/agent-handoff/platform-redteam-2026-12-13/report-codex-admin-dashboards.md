@@ -89,3 +89,82 @@ CX2-5 Phase A adds only review files and this report. No workflow should run on 
 - Home queue projections in `school-builders.ts` and `sped-builders.ts` can carry learner names. Use aggregate or safe task rows and restrict learner details to authorized destinations.
 - The plan review read lacks an owner. The district has no school rollout stage read. Only authorized platform operators can use the deployment flow. No additional reads, permissions or schema changes were introduced.
 - Physical assistive-technology coverage, role-specific platform variants, hermetic fixture wiring and automated visual comparisons remain unverified. Production removal dates remain with the lead.
+
+## Phase B · Step 4 · 2026-12-14
+
+### 1. Revision history
+
+I began Step 4 at `72596e973e6a341c847ddd2d0a86800da966454d`, where the lead accepted the shared types in `ac14fcca`. I checked the updated completion prompt at `6444d5dd5fdc88ef7fa3b1e15f967e76016d19f2` before committing on that revision. The five intervening changes were documents. The implementation is `ae58d7e16dd0e3ca17b20735ee7b6de6a762fffa`. The following report-only commit completes this delivery. Resolve that commit with `git log -1 --format=%H --grep='^docs(handoff): record verification for shared dashboard components'`.
+
+### 2. CX2-5 Step 4 closed for integration
+
+The shared parts and their internal gallery are ready for the lead to check. The current homes and shells are untouched. I verified both readers and the false values in the base manifests. Neither staging overlay enables the new path. The next integration step is the shell, with the platform home staying in the existing operator shell.
+
+| File in `packages/admin-ui/src/` | Change |
+| --- | --- |
+| `index.ts` | Exports the shared components and prop types from the existing package entry point. |
+| `types.ts` | Defines host-supplied source, period, timestamp, state and chart labels. |
+| `values.ts` | Narrows finite numeric states and keeps each withholding reason, empty read, restricted access and failure distinct. |
+| `SourceLine.tsx` | Prints the supplied source, period and dated UTC label without generating dates. |
+| `shared.css` | Binds component colours to shared tokens and defines card, focus, table, motion and forced-colour styles. |
+| `KpiCard.tsx` | Provides white cards with tinted icon tiles, server-only comparisons, direction words, an optional drill link, disclosure and separate retry. |
+| `KpiCard.css` | Adapts figure rows from four columns to two or one by container width. |
+| `KpiCard.test.tsx` | Tests signed direction and meaning, missing history, unreadable values, stale timestamps and independent controls. |
+| `DashboardStates.tsx` | Distinguishes explicit all-clear, issues and failed attention reads and handles loading, empty, stale, partial and terminal home states. |
+| `DashboardStates.css` | Styles attention levels, state banners, link rows and non-animated loading blocks. |
+| `DashboardStates.test.tsx` | Checks withholding, time and zone, clear and unavailable reads, retained snapshots and chart/table controls. |
+| `ChartFrame.tsx` | Gives each chart a named group and persistent Chart and Table buttons. |
+| `TimeSeries.tsx` | Shares the existing series validation and geometry across sparklines and trends, including missing days and keyboard, tap and pointer readouts. |
+| `TimeSeries.css` | Styles series markers, dashed lines, scales, focus targets and in-flow readouts. |
+| `TimeSeries.test.tsx` | Checks breaks at missing points, table parity, chronology, state words and keyboard selection. |
+| `Breakdowns.tsx` | Renders ranked rows, rings, donut and stacked charts from typed inputs. Incomplete denominators cannot produce a percentage. |
+| `Breakdowns.css` | Styles tracks, segment patterns, legends and readouts that stay clear of the marks. |
+| `Breakdowns.test.tsx` | Covers missing totals, protected values, latest-row limits, tables and selection. |
+| `Patterns.tsx` | Provides count filters, a table header, status labels, tabs and a board whose menu accepts every allowed destination from the host. |
+| `Patterns.css` | Handles wrapping, narrow board columns, control sizing, RTL and focus. |
+| `Patterns.test.tsx` | Checks selection, keyboard operation, menu dismissal, focus return and action callbacks. |
+| `__fixtures__/dashboard.ts` | Supplies test-only labels, formats and provenance. |
+
+| File in `apps/web/src/app/design-system/admin-dashboards/` | Change |
+| --- | --- |
+| `page.tsx` | Protects `/design-system/admin-dashboards` with the existing gallery visibility check and excludes indexing. |
+| `DashboardGallery.tsx` | Demonstrates every part with fictional examples, including adverse rises, chart gaps, retries and a capped voucher read. |
+| `catalog.ts` | Supplies the internal demonstration copy for en, es, fr, de, pt, ar, hi, ja, ko and zh. |
+| `gallery.css` | Lays out the gallery using the existing tokens and container queries. |
+| `__tests__/DashboardGallery.test.tsx` | Exercises the production guard, all ten locales, chart tables and recovery. |
+
+**How the data rules are applied.** Only a real server comparison on an eligible current figure can show a change. The absolute and relative changes come from the comparison contract. Neither is calculated from the last plotted points. A missing comparison removes the pill and sparkline. Every direction is explicit. Words accompany the arrow and sign. A withheld number produces its supplied state, without a numeric mark. The small-cell label does not disclose a group size. The capped voucher example says which rows are counted and omits the overall total. No queue owner is invented. The gallery contains no named learners. Its examples do not connect to any live service.
+
+### 3. Verification
+
+I used a revision-pinned source snapshot through the repository connector. Native Git could not authenticate. The checks below ran locally on the fetched package sources, the gallery and their check inputs. I used the existing repository test configurations and put the test dependencies outside the commit.
+
+| Check | Baseline | Step 4 result |
+| --- | --- | --- |
+| `pnpm --filter @aivo/admin-ui test` | 6 passes, 0 failures on the original package. Adding the five new suites to that source failed collection in all five because the modules were absent. | 70 passes, 0 failures in six suites, including the original six checks. |
+| `pnpm --filter @aivo/admin-contracts test` | 216 passes, 0 failures | 216 passes, 0 failures in 15 suites. |
+| `pnpm --filter @aivo/admin-ui typecheck` and `pnpm --filter @aivo/admin-contracts typecheck` | Original UI typecheck and contract build passed. | Both passed with zero diagnostics. |
+| Web Vitest, `src/app/design-system/__tests__/page.test.tsx` and `src/app/design-system/admin-dashboards/__tests__/DashboardGallery.test.tsx` | New route and tests absent. | 4 existing and 12 new tests passed, 0 failed. |
+| Strict TypeScript and web ESLint on the new gallery | No gallery at base. | Both passed, 0 diagnostics. |
+| `node packages/design-tokens/scripts/check-raw-colours.mjs` | 48 adopted files passed. | 48 of 48 passed. Adding all 27 changed source and test files to the command gave 75 of 75. |
+| `node scripts/ci/check-official-logo.mjs` | Passed with the original evidence and asset inputs. | 6 assets, 1 mobile copy, 9 embedded samples and 4 of 4 registered headers passed. |
+| `pnpm prod:gaps` and `pnpm check:admin-e2e-wiring` | Both passed after populating the input directories. | Both passed. All 114 navigation destinations resolved. The product-gaps snapshot covered 306 source files and zero API handlers, so the full repository orphan scan remains for the lead. |
+| `pnpm turbo lint` | No complete workspace available. | Turbo found three workspace packages and ran zero lint tasks. The separate targeted web ESLint pass above is the local lint evidence. |
+
+The local harness bundled the actual React gallery and shared token CSS, then ran Chromium offline. All 70 cases passed across ten locales at 320, 390, 640 (forced colours), 720, 834, 1112 and 1440 CSS px. Each case switched all six charts to tables and back. The checks covered page overflow, control sizes, missing control targets, invalid numeric text and duplicate IDs. At 1440 × 900 the first chart row ended between 811 and 879 px across locales. This measures the gallery. The rebuilt homes still need their own measurements.
+
+Four additional Chromium interaction passes covered English and Arabic at 390 and 1440 px, using keyboard and simulated touch. Four axe scans across chart and table views initially found a skipped heading level and repeated attention landmark names. After correction all four reported zero violations. I separately checked the move menu's control target and focus return, and verified the decorative arrow's ink on white. This is not physical assistive-technology evidence.
+
+### 4. Requests for the lead
+
+- Check `@aivo/admin-ui` and the internal gallery on the complete workspace, including full lint, app builds and the full product-gaps scan. No generated lesson workspace changed.
+- Integrate Step 4 before Step 5. The component entry point is available for the input lane to review. Its shared interaction hooks, per-user chart preference, cross-route focus and browser specs are still separate work.
+- Keep both flags off. The sponsor console will use the path for shell selection without changing admission. The plan reviews page and removal of learner names from the rebuilt homes remain coupled in Step 6. F05 also belongs to Step 6 when the evidence page moves to the platform console.
+
+### 5. Predicted behavior
+
+The package exports and gated gallery are additive. With the flags off, existing web and platform administrators should see their current routes, layouts and data. A production request for the gallery should return 404 unless the existing design-system override is enabled. A change to a live dashboard, a new service read or a changed flag-off baseline would contradict this scope. The integration push should start no workflow.
+
+### 6. Gaps left open
+
+No production shell or home has been connected. The platform and full web suites, mobile lanes, physical devices, real screen readers, visual baselines, CI and staging were not run for this delivery. Step 6 needs the accepted builders, privacy rules and authorized queue read. Sponsor usage cannot be assumed safe from component tests alone.
