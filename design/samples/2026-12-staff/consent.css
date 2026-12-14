@@ -1,0 +1,80 @@
+/* D15 family surface. D14 supplies the fonts, focus ring, buttons and colours. */
+.family-head {background:var(--white);border-block-end:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.family-head>div {margin:auto;max-width:1120px;min-height:78px;display:flex;align-items:center;gap:22px;padding:10px 28px}
+.family-logo {width:119px;height:auto}
+.family-label {font-size:16px;font-weight:700;border-inline-start:1px solid var(--line);padding-inline-start:22px}
+#language {margin-inline-start:auto;display:flex;align-items:center}
+#decision,#demo {width:min(100% - 48px,800px);margin-inline:auto}
+#decision {margin-block:clamp(28px,6vh,72px) 20px}
+#decision:focus,h1:focus {outline:none!important;box-shadow:none!important}
+#decision .card {padding:0;border-radius:24px}
+.decision-top,.decision-body,.outcome {padding:clamp(24px,4vw,40px)}
+.decision-top {display:flex;justify-content:space-between;align-items:center;gap:20px;border-block-end:1px solid var(--line)}
+.decision-top p,.outcome p {margin-block-start:12px}
+.case-line,.fact,.state-line {display:flex;align-items:center;gap:10px}
+.case-line {font-size:14px;font-weight:700;color:var(--muted);margin-block-end:12px}
+.case-line svg,.state-line svg,.fact svg,#language svg,.watch svg {width:22px;height:22px;flex:none}
+.decision-top h1,.outcome h1 {font-size:clamp(26px,3vw,34px);line-height:1.22}
+:lang(ar) :is(.decision-top h1,.outcome h1) {line-height:1.55}
+.illustration {width:148px;flex:none}
+.decision-body {display:grid;gap:22px;padding-block-start:26px}
+.facts {display:grid;gap:18px}
+.fact {align-items:flex-start;gap:16px}
+.fact-icon,.outcome-icon {display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--soft);flex:none}
+.fact-icon svg,.outcome-icon svg {width:23px;height:23px}
+.fact p {color:var(--muted);padding-block-start:3px}
+.fact strong,.decision-body p {font-size:16px}
+.fact strong {display:block}
+.actions {display:flex;gap:14px}
+.actions .btn {min-height:50px;flex:1;border-color:var(--ink);padding:12px}
+.actions .btn:not(.primary):hover {background:var(--soft)}
+.detail {padding-block-start:18px;border-block-start:1px solid var(--line)}
+.deadline {font-weight:700;white-space:normal}
+.watch {display:flex;flex-wrap:wrap;gap:15px;align-items:center;justify-content:space-between;color:var(--white);background:var(--ink);border-radius:20px;padding:20px 24px;margin-block-end:16px;position:sticky;top:8px;z-index:5}
+.watch .btn {color:var(--ink);min-height:48px}
+.watch .btn:focus-visible {outline-color:var(--white)!important;box-shadow:none!important}
+.watch .state-line {font-weight:700}
+.watch p {font-size:14px;margin-block-start:4px}
+.outcome {display:grid;justify-items:start;gap:14px}
+.outcome p,.outcome .case-line {margin:0}
+.outcome-icon {width:54px;height:54px;border-radius:18px}
+.outcome .btn {margin-block-start:6px}
+.ledger {display:grid;gap:12px}
+.ledger>div {display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--page);padding:16px;border-radius:14px}
+.ledger dd {font-weight:700}
+#demo {display:grid;gap:12px;padding:4px 0 calc(24px + env(safe-area-inset-bottom));color:var(--muted)}
+#demo>.sub {display:flex;align-items:center;gap:8px}
+#demo .tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#demo .tools>* {font-size:14px}
+#demo .btn {border-color:var(--boundary)}
+#demo .tools .link {font-weight:700}
+#demo .tools :is(.btn,.link,select) {min-height:44px}
+#demo .tools select {max-width:100%}
+#demo .tools button[aria-pressed=true] {background:var(--ink);color:var(--white);border-color:var(--ink)}
+#demo .tools label {font-weight:700}
+body[data-surface=mobile] :is(#decision,#demo) {max-width:534px}
+body[data-surface=mobile] .family-head>div {max-width:590px}
+body[data-surface=mobile] .family-label {display:none}
+body[data-surface=mobile] .decision-top h1 {font-size:26px}
+body[data-surface=mobile] .illustration {display:none}
+body[data-surface=mobile] .actions {flex-direction:column}
+body[data-surface=mobile] .actions .btn {min-height:52px}
+body[data-surface=mobile] .decision-top,body[data-surface=mobile] .decision-body {padding:24px}
+@media(max-width:720px){
+  .family-label,.illustration {display:none}
+  .family-head>div {min-height:64px;padding:8px 18px}
+  .family-logo {width:102px}
+  #decision,#demo {width:calc(100% - 28px)}
+  #decision {margin-block:18px 16px}
+  #decision .card {border-radius:19px}
+  #decision :is(.decision-top,.decision-body,.outcome) {padding:20px}
+  #decision .decision-body {gap:16px}
+  .facts {gap:16px}
+  .fact {gap:12px}
+  .fact-icon {width:36px;height:36px;border-radius:11px}
+  .fact-icon svg {width:20px;height:20px}
+  .actions {flex-direction:column;gap:10px}
+  .watch {padding:16px;gap:12px;top:0}
+  .watch .btn {width:100%}
+}
+@media(max-height:480px){.watch {position:static}}

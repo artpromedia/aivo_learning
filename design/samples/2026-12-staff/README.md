@@ -6,6 +6,16 @@ Use **Browse samples** or **Ctrl K** to switch views. The language link switches
 
 All examples use fictional data. Use only the sample details. Changing the page, language or state reloads the example. No message is sent, permission granted, account created or payment taken. Sign-in and verification screens illustrate proposed steps. The menu is a review index across roles. It does not describe production grants.
 
+## Parent permission for Support View
+
+Open [web](consent.html?surface=web), [mobile](consent.html?surface=mobile), [ويب الأسرة](consent.html?surface=web&lang=ar) or [تطبيق الأسرة](consent.html?surface=mobile&lang=ar). The [width viewer](sizes.html?surface=web) has the same two screens at 1440, 1024, 768 and 390 CSS pixels. Switch language on the page. These are offline design samples for both clients. The original short example in the staff tour remains available.
+
+Case 1042 asks about two payments. Only the parent receiving the request can decide. The examples use a ten-minute deadline within proposal 12’s 30-minute limit. Approval leaves access pending until a staff member opens the view. Select **Preview session** below the card to demonstrate that transition. During a session the banner shows the local end time and a visible revoke button. Test revocation before and during viewing. Decline keeps the case open. **Preview expiry** distinguishes an unanswered request from ended permission. Changing surface or language never extends the example deadline.
+
+Use the preview menu for loading, unavailable and wrong-account states. These omit case data and decisions. The preview controls, local clock, payment example and simulated outcomes belong only to this review. In the implementation, use the authenticated recipient, server-confirmed case, access scope, expiry, decision, active session and revocation. A failed check cannot confirm that access has ended. A device clock must never extend access. No production URL is called by the example.
+
+Run `python3 design/samples/2026-12-staff/verify-consent.py --chromium /path/to/chromium` locally with Playwright installed.
+
 ## What to try
 
 | Starting point | Review path |

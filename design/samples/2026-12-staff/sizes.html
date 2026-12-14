@@ -19,7 +19,11 @@
 </head>
 <body>
   <header>
-    <h1>Review width · <span lang="ar" dir="rtl">عرض المعاينة</span></h1>
+    <select aria-label="Screen · الشاشة">
+      <option value="staff">Staff · الموظفون</option>
+      <option value="web">Parent web · موقع الأسرة</option>
+      <option value="mobile">Parent mobile · تطبيق الأسرة</option>
+    </select>
     <button class="btn primary" aria-pressed="true" data-size="0">Auto · <span lang="ar">تلقائي</span></button>
     <button class="btn" aria-pressed="false" data-size="1440">1440</button>
     <button class="btn" aria-pressed="false" data-size="1024">1024</button>
@@ -31,6 +35,18 @@
   </div>
   <script>
     const frame = document.querySelector('iframe');
+    const screenPicker = document.querySelector('select');
+    const query = new URLSearchParams(location.search);
+    function changeScreen() {
+      const surface = screenPicker.value;
+      const lang = query.get('lang') === 'ar' ? 'ar' : 'en';
+      frame.src = surface === 'staff' ? 'index.html' : 'consent.html?surface=' + surface + '&lang=' + lang;
+    }
+    screenPicker.addEventListener('change', changeScreen);
+    if (['web','mobile'].includes(query.get('surface'))) {
+      screenPicker.value = query.get('surface');
+      changeScreen();
+    }
     const buttons = document.querySelectorAll('button');
     for (const button of buttons) {
       button.onclick = () => {
