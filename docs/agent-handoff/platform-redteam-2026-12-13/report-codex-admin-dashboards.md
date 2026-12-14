@@ -221,3 +221,99 @@ Hover and touch at either end of a sparkline should agree with the corresponding
 ### 6. Remaining scope
 
 I stopped at Step 4. No Step 5 shell, Step 6 home, live data binding, shared interaction hook, visual baseline or release change is included. Full application suites, databases, devices, real screen readers, Actions and staging were outside this run. The sponsor disclosure rule still requires the lead's independent reader test.
+
+## Phase B. Findings 9 and 10, shared components and step 5
+
+### 1. Revisions
+
+This pass started at `519d74084b016c96be69356bb7d2259ef262318a`. The last dashboard implementation is `2056a3fdcfb55f6c800947bbde279d1d8a762e25`, retained byte for byte in the integration merge `9025bfc4`. This supersedes the earlier stop at step 4.
+
+### 2. Status and file changes
+
+**Finding 9, fixed in ff22b44f.** In `apps/web/src/app/design-system/admin-dashboards/`, `DashboardGallery.tsx` takes both order and native names from the locale contract. `__tests__/DashboardGallery.test.tsx` checks every option against it. No route was added or removed.
+
+**Finding 10, fixed in d729409e.** In `apps/web/src/components/admin/`, `SponsorDashboard.tsx` distinguishes available usage, a cohort without learners, small cells, other privacy withholding and an unavailable source. Existing responses without the new state retain the older behavior. A failed report can be retried independently of the dashboard. `SponsorDashboard.test.tsx` covers the states, legacy data, request failures and retries. This corrects presentation only. The disclosure function, permissions and response shape are unchanged.
+
+### D14 shared parts before step 6
+
+The five required changes and the other issues in the same review are implemented. A 390 px shell with 16 px gutters keeps two KPI cards per row. A stale figure without its own matching, localized time shows its source and period only. A qualified figure cannot inherit a comparison label for a missing period. The server's nine explicit comparison reasons have separate labels. An unrecognized direction receives no favorable or adverse judgment. The page keeps the same child position during ready, partial and stale refreshes.
+
+| File under `packages/admin-ui/src/` | Change |
+| --- | --- |
+| `KpiCard.tsx` | Select the matching snapshot label, comparison reason and direction. |
+| `KpiCard.css` | Keep two columns at 358 px of usable width. |
+| `KpiCard.test.tsx` | Test the nine reasons individually, stale labels, qualified figures, unknown directions and the shell breakpoint. |
+| `SourceLine.tsx` | Omit the timestamp alone when no date matches. |
+| `DashboardStates.tsx` | Retain the same wrapper and children on refresh. |
+| `DashboardStates.test.tsx` | Check that the focused field stays mounted. |
+| `Breakdowns.tsx` | Withhold the entire ring when any operand is withheld. Keep permitted links in both views, mark tones and direction, tolerate decimal rounding and explain the five-segment limit with a table fallback. |
+| `Breakdowns.css` | Size the selected row's link independently of the listbox. |
+| `Breakdowns.test.tsx` | Check withheld inputs, failed rows, decimals, tones and excess categories in both views. |
+| `TimeSeries.tsx` | Add a distinct fourth series and localized direction. Preserve actual readings in a table for sparse dates or more than four series. Keep the sparkline readout in the layout. |
+| `TimeSeries.css` | Use ink for the fourth trace and reserve the readout line before inspection. |
+| `TimeSeries.test.tsx` | Check sparse dates, the fourth stroke and a silent reserved readout. |
+| `Patterns.tsx` | Mark internal control groups explicitly. |
+| `Patterns.css` | Limit board styles to the board's own elements. |
+| `Patterns.test.tsx` | Keep host content outside the control groups. |
+| `shared.css` | Limit button, link and table rules to the parts that own them. |
+| `types.ts` | Require labels for table fallback, direction and tone. |
+| `__fixtures__/dashboard.ts` | Give test charts the labels the host supplies. |
+
+| Other file | Change |
+| --- | --- |
+| `apps/web/src/app/design-system/admin-dashboards/DashboardGallery.tsx` | Add estimated, permission-limited and not-configured KPI examples. |
+| `apps/web/src/app/design-system/admin-dashboards/catalog.ts` | Supply all new labels in ten locales. |
+| `apps/web/src/app/design-system/admin-dashboards/__tests__/DashboardGallery.test.tsx` | Verify each new state in the appropriate KPI field in every locale. |
+| `packages/design-tokens/scripts/check-raw-colours.mjs` | Add all 28 original shared package source and gallery files to the adopted paths. |
+| `packages/design-tokens/scripts/check-raw-colours.test.mjs` | Pin both directories' code and style coverage. |
+
+The focused checks used the package sources and gallery directly with local aliases. No workspace configuration was changed. The original package passed 74 of 74 and gallery passed 15 of 15 before finding 9. The full revised tests were run against the original components and gallery with finding 9 applied, then against the fixes. Chromium tested the isolated gallery with the existing shells’ 16 px gutters at 390, 834, 1112 and 1440 px in English, Arabic and German. All 12 cases kept the row height during focus and hover, with no page overflow. The base showed one 358 px card per row at 390 px, a height change in every case and styles leaking to host content. The fixed row showed two 173 px cards with a 12 px gap. A live dashboard, a production build, a device and a screen reader were outside this check.
+
+| Focused command | Base with new tests | Final |
+| --- | --- | --- |
+| `vitest run` for the six package files and the gallery with local test aliases | 78 passed, 39 failed | 117 passed, 0 failed. Package 101 and gallery 16 |
+| `tsc --noEmit` targeted at the same sources with local workspace paths | 0 diagnostics on the original tests | 0 diagnostics |
+| `node packages/design-tokens/scripts/check-raw-colours.mjs` | 48 passed, 0 failed | 76 passed, 0 failed |
+| `node --test packages/design-tokens/scripts/check-raw-colours.test.mjs` | 2 passed, 1 failed | 3 passed, 0 failed |
+
+**Step 5, structure delivered in 2056a3fd.** The scope is the lead's order table. Operators keep the current platform shell. The V3 customer frame follows the existing guard and feature reader. A sponsor page selects its own navigation from the active layout segment, including on client navigation. This adds no sponsor role. No new destination is invented for a feature without a route.
+
+| File under `apps/web/` | Change |
+| --- | --- |
+| `src/app/admin/layout.tsx` | Select the frame after admission, verify the role against the organization context and preserve the existing flag-off path. |
+| `src/app/admin/sponsor/page.tsx` | Keep one main landmark under the new frame. |
+| `src/app/admin/__tests__/dashboard-shell.test.tsx` | Check admission, fallback, flag isolation, scope, navigation, sponsor and language cases. |
+| `src/components/admin/v2/shell/OrgShell.tsx` | Export the existing campus options function for both versions. |
+| `src/components/admin/shell/AdminNavDrawer.tsx` | Allow the new structure to supply its drawer presentation while keeping the old defaults. |
+| `src/components/admin/v3/shell/renderConsoleFrame.tsx` | Prepare server-side scope, destinations, labels and account content. |
+| `src/components/admin/v3/shell/ConsoleFrame.tsx` | Compose the header, rail, drawer, skip link, scoped controls and sponsor destinations. |
+| `src/components/admin/v3/shell/ConsoleNav.tsx` | Select and label the current destination and support pinned entries. |
+| `src/components/admin/v3/shell/console.module.css` | Apply responsive framing, logical spacing, focus and forced-color styles. |
+| `messages/{ar,de,en,es,fr,hi,ja,ko,pt,zh}.json` | Add console labels in each shipping locale. |
+
+### 3. Additional verification
+
+The GitHub connector supplied a file mirror of the private repository. Direct Git checkout lacked credentials. The tests used local dependencies and temporary aliases outside the repo, with the original implementation plus the added tests for the red runs. The original and revised shell tests evolved in stages. The counts below are separate runs.
+
+| Command or target | Before | After |
+| --- | --- | --- |
+| `node scripts/check-locale-single-registry.mjs` on the available paths | 1 blocking finding | 0 |
+| Vitest, gallery with registry test | 15 passed, 1 failed | 16 passed |
+| Vitest, SponsorDashboard and its focused TypeScript check | 1 passed, 9 failed | 10 passed, 0 failed. No focused type errors |
+| Vitest, OrgChrome, AdminJumpPalette, AdminAccountAvatar and dashboard-shell | Original 21 passed. Initial nine boundary cases had 4 passes and 5 failures. Intermediate run had 33 passes and 2 failures. | 36 passed in 4 files, 0 failed |
+| Chromium with the isolated frame, four contexts, ten locales, seven widths | No V3 frame | 280 passed, 0 failed |
+| Partial TypeScript check including shell dependencies | No V3 frame | 413 diagnostics in the incomplete dependency tree. None located in changed shell files. Full typecheck pending |
+
+The Chromium harness used local server slots and navigation fixtures. It checked 320, 390, 640, 834, 1111, 1112 and 1440 CSS px for overflow and target sizes. Additional checks covered the 72 px rail and restore, current item in forced colors, Help, drawer and Escape. This does not exercise an authenticated session.
+
+### 4. Requests for the lead
+
+Run the full workspace checks and signed-in layout tests in a complete checkout. Ship the web sponsor fix with the service rule or first. Coordinate step 7 input behavior, including pin persistence, focus and navigation, with the input lane. Confirm the step 3 view models before opening the homes and plan review queue for composition.
+
+### 5. Expected behavior and failure signals
+
+The gallery audit should find one locale authority. A new local language list would invalidate the fix. A withheld sponsor value should explain the privacy decision. A retry on withheld usage or a number where a value was withheld would be a regression. The shared parts should keep the focused field during refresh and withhold incomplete aggregates. Focus loss or a ring made from partial values would invalidate these changes. With the flag off, the existing page and shell should remain. With it on, opening a sponsor route should remove district destinations from both the sidebar and search. A visible district shortcut, an extra main landmark or changed role admission would fail integration.
+
+### 6. Open work
+
+Step 6 awaits the server builders, including the plan review queue and the platform home in its current shell. The question of two sponsor reads remains with the owner. No migration, service, switch, build wiring, deployment, workflow or route was changed. The complete web, platform, mobile, device and screen-reader checks were unavailable here. No approval or deployment is inferred from these local results.
