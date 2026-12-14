@@ -18,7 +18,8 @@
  */
 import { and, asc, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { spedOutbox, type Database } from "@aivo/db";
-import { makeEnvelope, subjectFor, type AivoEventEnvelope, type EventName } from "@aivo/events";
+import { EVENTS, makeEnvelope, subjectFor, type AivoEventEnvelope, type EventName } from "@aivo/events";
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { getRealtimeBus } from "../realtime/bus.js";
 
 const SOURCE = "iep-svc";
@@ -177,6 +178,25 @@ export async function drainSpedOutboxOnce(db: Database, options: DrainOptions = 
     for (const row of rows) {
       try {
         await bus.publish(subjectFor(row.eventType as EventName), row.envelope);
+        if (row.eventType === EVENTS.IEP_PLAN_ACCOMMODATIONS_CHANGED) {
+          const assessmentUrl = process.env.ASSESSMENT_SVC_URL?.trim();
+          if (assessmentUrl) {
+            const secret = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
+            const res = await fetch(`${assessmentUrl.replace(/\/+$/, "")}/api/assessment/internal/iep-accommodations`, {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                "x-service-token": secret,
+                "x-internal-service": SOURCE,
+              },
+              body: JSON.stringify(row.envelope),
+              signal: AbortSignal.timeout(5_000),
+            });
+            if (!res.ok) {
+              throw new Error(`assessment-svc returned ${res.status} for iep.plan.accommodations_changed`);
+            }
+          }
+        }
         await tx.update(spedOutbox).set({ publishedAt: now() }).where(eq(spedOutbox.id, row.id));
         stats.delivered += 1;
       } catch (err) {

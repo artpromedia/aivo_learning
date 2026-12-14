@@ -42,6 +42,7 @@ import {
 } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { enqueueOutboxEvent } from "./outbox.js";
+import { enqueueAccommodationsChanged } from "./accommodations-changed.js";
 import {
   evaluateImplementationCoverage,
   IMPLEMENTER_IDENTITY_ROLES,
@@ -583,6 +584,16 @@ export async function commitVersionActivation(
           // head governs yet or only from `effectiveStart`.
           headChangedAt: now.toISOString(),
         },
+      });
+      await enqueueAccommodationsChanged(sp, {
+        tenantId: plan.tenantId,
+        learnerId: plan.learnerId,
+        planId,
+        planVersionId: version.id,
+        priorActiveVersionId: priorActive?.id ?? null,
+        change: priorActive ? "amended" : "activated",
+        correlationId: input.correlationId,
+        occurredAt: now.toISOString(),
       });
 
       return {
