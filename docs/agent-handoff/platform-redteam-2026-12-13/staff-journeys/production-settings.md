@@ -68,9 +68,35 @@ Two things the owner still decides:
 
 **The owner's answer (2026-12-14): no CRM for now; both stay unset.** A CRM is a new outside dependency. If the owner has none, this section stays as it is and the lead record in Aivo (Devin's proposal 4) is the record of outreach.
 
+## 5. Household (sibling) discount coupons
+
+Added on 2026-12-14 from the owner's answers: the Stripe list shown is the live account, and the sibling coupons are meant to be the ones billing-svc uses but are not wired yet. None of this is applied.
+
+What the code does: for a second or later paid learner, billing-svc works out a percentage from the household schedule and looks up a Stripe coupon ID in `STRIPE_COUPON_HOUSEHOLD_<percent>`. If that setting is missing it refuses the checkout (`services/billing-svc/src/lib/stripe.ts:689-700`, `:778`). The whole policy is off in production today: `AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY: "false"` (`infra/helm/aivo-service/values-production-billing-svc.yaml:31`).
+
+**The schedule in code and the coupons in Stripe do not match.**
+
+| Paid learner | Schedule in code (`packages/billing-entitlements/src/household-discount.ts:65-70`, version `household-graduated.v3`) | Coupon in live Stripe |
+| --- | --- | --- |
+| 1st | 0% | none needed |
+| 2nd | 15% | "2nd Sibling Discount", 15% forever. "1st Sibling Discount", 10% forever, matches no tier |
+| 3rd | 25% | none |
+| 4th | 35% | none |
+| 5th and later | 40% | none |
+
+| # | Setting | File | Today | Proposed | Without it | Who |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5.1 | The schedule itself | `household-discount.ts` | 15, 25, 35, 40 | the owner confirms this schedule, or names another. A different schedule is a new policy version by Devin; the old one is kept, never edited | the code and the offer the owner intends disagree | owner |
+| 5.2 | Stripe coupons, one per percentage in the schedule, each "forever" | live Stripe dashboard | 10% and 15% exist | for the schedule in code: keep the 15%, create 25%, 35% and 40%; the 10% is unused | checkout is refused for a 3rd, 4th or 5th child once the policy is on | owner |
+| 5.3 | `STRIPE_COUPON_HOUSEHOLD_15`, `_25`, `_35`, `_40` | `infra/helm/aivo-service/values-production-billing-svc.yaml`, `env` (coupon IDs are not secrets) | unset | the four coupon IDs from 5.2 | as 5.2, and for a 2nd child too | owner supplies the IDs; lead adds the lines |
+| 5.4 | `AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY` | same file, `:31` | "false" | stays "false" until 5.1 to 5.3 are deployed and checked on staging with its own coupons; then the owner approves "true" | turned on early, families with more than one child cannot check out | owner |
+
+Staging needs the same four settings with test-mode coupon IDs before 5.4 can be checked there.
+
 ## What the lead needs from the owner
 
 1. Approve or refuse lines 1.1 to 1.5, and name the manifest that runs in production.
 2. Lines 2.1 to 2.4 (retire the Okta path), the identity source for Cloudflare Access, and how a privileged action is re-confirmed.
 3. Finance's answer on Stripe dashboard codes, then choice 13.
 4. Whether a CRM is used at all.
+5. Section 5: confirm the sibling discount schedule (15, 25, 35, 40, as in code, or another), then send the Stripe coupon IDs.

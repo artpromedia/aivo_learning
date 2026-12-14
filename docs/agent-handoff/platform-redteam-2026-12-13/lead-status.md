@@ -1499,6 +1499,10 @@ Checked on `b09f9a0c` plus the lead's grant commit.
 
 The owner showed the Stripe coupon list (five active, zero redemptions) and said no code has been shared publicly. Recorded under D18 "Answers". Devin may now set `allow_promotion_codes` to false at both sites. The two sibling coupons are kept: the household discount applies them by ID. The lead has not confirmed that the list is the live account, or which coupon IDs production's `STRIPE_COUPON_HOUSEHOLD_10` and `_15` hold.
 
+### Sibling discount coupons do not match the schedule in code (second session, 2026-12-14)
+
+The owner confirmed the Stripe list is the live account and that the sibling coupons are not wired to billing-svc yet. The schedule in code is 15, 25, 35 and 40% for the 2nd to 5th paid learner; live Stripe holds a 10% and a 15% coupon. No `STRIPE_COUPON_HOUSEHOLD_*` setting exists in any manifest, and the policy flag is "false" in production and staging, so nothing is wrong for a family today. Section 5 of `staff-journeys/production-settings.md` lists the four lines for the owner. Not checked: Vault, the cluster, or whether staging's Stripe test account has any household coupon.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
