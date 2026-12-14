@@ -38,15 +38,16 @@ export default async function SystemHealthPage() {
               {copy("sourceUnavailable")}</span>
           </div>
         </Card>
-      ) : null}
-      <StatStrip
-        items={[
-          { label: copy("operational"), value: String(ok), tone: "ok" },
-          { label: copy("degraded"), value: String(degraded), tone: "warn" },
-          { label: copy("down"), value: String(down), tone: "danger" },
-          { label: copy("averageLatency"), value: avgLatency == null ? "—" : copy("latencyValue", { count: avgLatency }), tone: "info" },
-        ]}
-      />
+      ) : (
+        <StatStrip
+          items={[
+            { label: copy("operational"), value: String(ok), tone: "ok" },
+            { label: copy("degraded"), value: String(degraded), tone: "warn" },
+            { label: copy("down"), value: String(down), tone: "danger" },
+            { label: copy("averageLatency"), value: avgLatency == null ? "—" : copy("latencyValue", { count: avgLatency }), tone: "info" },
+          ]}
+        />
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {health.map((h) => (
           <Card key={h.service}>

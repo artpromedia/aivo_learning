@@ -35,6 +35,8 @@ export default async function SupportPage({
   const rows = src.data ?? [];
   const v = (n: number) => (src.data == null ? null : String(n));
 
+  // All four counts come from the same first page, ordered by creation date.
+  const scope = tb("openFoot");
   const open = rows.filter((r) => r.status === "open" || r.status === "in_progress").length;
   const escalated = rows.filter((r) => r.status === "escalated").length;
   const urgent = rows.filter((r) => r.priority === "urgent").length;
@@ -58,10 +60,10 @@ export default async function SupportPage({
         sourceId={SOURCE_IDS.supportTickets}
         provenance={src}
         items={[
-          { label: tb("open"), value: v(open), foot: tb("openFoot") },
-          { label: tb("escalated"), value: v(escalated), tone: "danger" },
-          { label: tb("urgent"), value: v(urgent), tone: "danger" },
-          { label: tb("closed"), value: v(closed), tone: "ok" },
+          { label: tb("open"), value: v(open), foot: scope },
+          { label: tb("escalated"), value: v(escalated), foot: scope, tone: "danger" },
+          { label: tb("urgent"), value: v(urgent), foot: scope, tone: "danger" },
+          { label: tb("closed"), value: v(closed), foot: scope, tone: "ok" },
         ]}
       />
       <SupportClient

@@ -4406,7 +4406,7 @@
       "subtitle": "Cross-tenant support tooling and escalation.",
       "back": "Back to dashboard",
       "open": "Open",
-      "openFoot": "across the platform",
+      "openFoot": "in the newest 50 cases",
       "escalated": "Escalated",
       "urgent": "Urgent",
       "closed": "Closed",
