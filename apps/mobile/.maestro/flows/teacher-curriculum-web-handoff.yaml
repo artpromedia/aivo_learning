@@ -153,7 +153,20 @@ tags:
 - assertNotVisible:
     id: "source-view"
 - takeScreenshot: teacher-curriculum-web-handoff-chrome
-- pressKey: Back
+# Chrome can show an in-product-help bubble ("Minimize tab to return to it
+# later") over the Custom Tab; one Back then closes the bubble, not the tab, and
+# the app never returns (exact-release 49390751469, android shard 1). Press Back
+# only while the Custom Tab host is still on screen, at most three times, so a
+# Back is never sent to the app itself.
+- repeat:
+    while:
+      visible:
+        text: '.*web\.aivo-handoff\.test.*'
+    times: 3
+    commands:
+      - pressKey: Back
+      - waitForAnimationToEnd:
+          timeout: 3000
 - extendedWaitUntil:
     visible:
       id: "source-view"
