@@ -58,6 +58,104 @@ The owner review should work offline. A real email, persistent grant, change in 
 
 These samples demonstrate the invited user’s first workspace. They simulate authentication, provider delivery, permissions and acceptance. No district is created. The interaction review at `850c1147` covers the original samples. Carry forward its cancel-focus, table semantics, disclosure and safe-area notes and apply them to this extension. Live role checks, mail delivery, native input, invitation replay and concurrent acceptance still need evidence from the appropriate implementation lanes.
 
+## Phase 0 follow-up · Integration review
+
+### 1. Revisions
+
+Work resumed after `d43c8baff0d4c017737cb14fac7ed8d44ff456bd`. The invitation review and owner instruction above are on the branch at `8d8a270da13b97e48c2f4a1557b3c7e06d68744c`. The last two fixes follow `c21fd6f80ef80348f126898bfc9590f27aaf0f22`. Finding 27 and its follow-up notes are in `1ed179e5de5f65ae19fc5cc37cbbd6426548b54d`. Finding 28 is in `720bf5dc3adefd175f32e8bd4ed479fc6a6c326d`. All 37 file hashes match the remote commits.
+
+### 2. Status and files
+
+The lead closed 15, 20 and 23 and both display changes in 21. The pairing data in 21 stays with the server lane. The S5 follow-up is implemented, with history shown in the sample only. Findings 27 and 28 are delivered for lead verification. The access cases still depend on 19. Paths start under `apps/web/src/` except the script ledger.
+
+| Item | File | Change |
+| --- | --- | --- |
+| 20 · d748e129 | `components/iep/parent/ParentIepReview.test.tsx` | Assert call count and arguments with supported Vitest matchers. |
+| S5 · 414a87a4 | `components/iep/LivingIEP.tsx` | Retain the typed reason after a refresh of the same revision. Discard it on a real change and remove unsupported switch semantics. |
+| S5 | `components/iep/LivingIEP.accommodation.test.tsx` | Exercise refresh, stale versions and the switch attributes. |
+| 21 · 50dc7445 | `components/parent/views/SettingsView.tsx` | Scope access styles to the account security panel. |
+| 21 | `app/account/security/page.tsx` | Return to the current role’s home. |
+| 21 | `app/account/security/__tests__/page.test.tsx` | Check parent settings and four destinations. |
+| 23 · ae77ccd7 | `app/teacher/students/page.tsx` | Make teacher roster and related reads explicit. |
+| 27 | `components/parent/views/CalendarView.tsx` | Carry roster and event errors to the calendar controls. |
+| 27 | `components/parent/views/LearnersView.tsx` | Preserve roster and combined learner statistics errors. |
+| 27 | `components/parent/views/TeamView.tsx` | Distinguish a failed family invitation or grant request from an empty team. Keep HTTP access errors when a service code is also present. |
+| 27 | `components/parent/views/ReportsView.tsx` | Keep access errors on reports, lesson totals and partial plan statistics. |
+| 27 | `components/parent/views/SessionsView.tsx` | Forward roster, ready lesson and session errors. |
+| 27 | `components/parent/ParentHomeV2.tsx` | Handle expired parent sessions and distinguish partial plan and insight errors. |
+| 27 | `components/parent/ParentReadStates.test.tsx` | Check the six roster paths, family invitations, mixed failures and selective homework recovery. |
+| 27 | `app/parent/progress/page.tsx` | Check roster access before showing progress or onboarding. |
+| 27 | `app/parent/learners/[learnerId]/page.tsx` | Keep successful metrics visible and classify failed sources. |
+| 27 | `app/parent/learners/[learnerId]/homework/page.tsx` | Retry only failed homework and learner reads. |
+| 27 | `app/teacher/reports/page.tsx` | Expose report and KPI calls to the parity scan. |
+| 27 | `app/therapist/__tests__/therapist-destinations.test.tsx` | Use the actual goals name lookup when testing destinations. |
+| 27 | `app/therapist/__tests__/s3-read-states.test.tsx` | Exercise unavailable names, both session routes, denied access and scope selection. |
+| 27 | `app/therapist/goals/page.tsx` | Load the heading independently and authorize goals and contributions from the active scope. |
+| 27 | `app/therapist/sessions/page.tsx` | Surface failed names with and without a selected learner. |
+| 27 | `app/therapist/caseload/page.tsx` | Preserve the no-access state ahead of a failed profile read. |
+| 27 | `app/therapist/access/page.tsx` | Show access recovery for a failed scope. |
+| 27 | `app/therapist/notes/page.tsx` | Use the scope error for recovery. |
+| 27 | `components/therapist/TherapistContextSwitcher.tsx` | Present failed name reads separately from access. |
+| 27 | `components/therapist/TherapistScope.tsx` | Report access codes and avoid a duplicate profile read on Goals. |
+| 27 | `components/parent/ParentLearnerContext.tsx` | Expose the roster error code alongside the existing status. |
+| 27 | `components/parent/focus/FocusPausedView.tsx` | Keep recovery available when Focus is paused. |
+| 27 | `components/parent/focus/FocusReadStates.test.tsx` | Cover ten Focus scenarios across both views. |
+| 27 | `components/parent/views/FocusCenterView.tsx` | Retry unavailable roster, session and device reads independently. |
+| 27 | `components/prelearner/PreparationInvites.tsx` | Show translated errors for both assessment inboxes and preserve a genuinely empty inbox. |
+| 27 | `components/prelearner/PreparationInvites.test.tsx` | Exercise Spanish recovery, successful empty, private errors and sign-in. |
+| 27 | `components/caregiver/CaregiverViews.tsx` | Preserve codes across all six caregiver views and make plan and report reads explicit. |
+| 27 | `components/caregiver/CaregiverViews.reads.test.tsx` | Exercise both access failures on each caregiver view. |
+| 27 | `components/states/ErrorState.tsx` | Offer sign-in for an expired session and suppress invalid retries. |
+| 27 | `components/states/ReadAccess.tsx` | Distinguish a session failure from a refusal and prioritize them over a transient error. |
+| 27 | `components/states/ReadAccess.test.tsx` | Check four components, mixed failures and Arabic sign-in. |
+| 27 | `components/teacher/TeacherListRead.tsx` | Render the sign-in link when the teacher session has ended. |
+| 27 | `components/care-workspace/CarePage.tsx` | Use access-specific copy and actions in the care workspace. |
+| 27 | `components/home/HomeBits.tsx` | Use access-specific actions when a partial read fails. |
+| 27 | `scripts/adult-surface-copy-ratchet.json` | Lower the prelearner count from 120 to 117. |
+| 28 | `app/teacher/quizzes/__tests__/delete-heading-focus.test.tsx` | Provide the number formatter on the quiz deletion test. |
+| 28 | `app/teacher/assignments/__tests__/score-sheet.test.tsx` | Provide the number formatter on the assignment score sheet test. |
+
+The caregiver, therapist and related test rows above include the earlier changes in `ae77ccd7`. The goals page now owns the heading read. No service, authorization rule, flag, route, audit script or threshold was relaxed.
+
+### 3. Verification
+
+Used web Vitest 2.1.9 with source aliases for the partial checkout. The combined run passed 281 tests in 24 files, with zero failures or skips. From the web package the file filters are as follows.
+
+```sh
+pnpm exec vitest run therapist-destinations.test PublicPages.disclosure.test LessonButton.test ParentHomeV2.mastery.test WelcomeScreen.consent.test IepStatusCopy.test ParentIepReview.test LivingIEP.accommodation.test ag8-iep-screens.test LearnerOverviewCanonical.test ParentReadStates.test CaregiverViews.reads.test TeacherReads.test s3-read-states.test dashboard-shell.test OrgChrome.test AdminJumpPalette.test AdminAccountAvatar.test SponsorDashboard.test PreparationInvites.test ReadAccess.test FocusReadStates.test score-sheet.test delete-heading-focus.test
+```
+
+| Focused run | Before | After |
+| --- | --- | --- |
+| Parent IEP review | 13 passed, 4 failed | 17 passed |
+| Living IEP | 15 passed, 2 failed | 17 passed |
+| Security page | 5 failed | 5 passed, plus 7 existing security tests in a separate run |
+| Security browser cases with test data | 40 failed | 40 passed, 24 keyboard links |
+| Shared error presentation | 6 passed, 32 failed | 38 passed |
+| Parent reads before the extra three invitation cases | 16 passed, 9 failed | 25 passed, 28 with the extra cases |
+| Three family invitation and six preparation cases only | 2 passed, 7 failed | 9 passed |
+| Focus | 10 failed | 10 passed |
+| Caregiver views | 9 passed, 12 failed | 21 passed |
+| Therapist destinations and read states | 18 passed, 10 failed including four obsolete fixture assumptions | 28 passed, 31 including two additional scope and switcher files |
+| Teacher deletion and score sheet | 3 failed | 3 passed, no assertions removed |
+| `node scripts/check-mobile-parity-strict.mjs` | 6 P1 | 0 findings across 147 entries in five roles |
+| `node scripts/check-language-surface-copy.mjs` | 1 stale record after replacing three literals | 0 findings across 33 folders after regenerating the ledger |
+| `node scripts/run-all-audits.mjs` in the partial tree | 7 passed, 60 failed | 8 passed, 59 failed. 58 missing findings files and a nonzero mutation audit. |
+
+`node scripts/check-i18n-call-sites.mjs` scanned 862 files with zero findings. `node scripts/i18n-audit.mjs` returned zero findings. Comparing only the changed sources with the originals using the design scanner found identical focus and raw colour counts. Targeted TypeScript checks passed on the parent read files, shared controls and preparation inbox. A repository-wide typecheck and release certification require the full checkout. The focused tests use sample data with mocked API responses.
+
+### 4. Requests for the lead
+
+Rerun the full web tests, static checks and the 67 release audits on the integrated checkout. Verify 27 and 28 with 19. The owner instruction at the top of this report covers the Phase A extension and permission to proceed once integrated. Record the D15 gate outcome when the remaining lane review is complete.
+
+### 5. Predicted behaviour and failure indicators
+
+A transient inbox failure has a translated retry. A 401 opens the sign-in path. A 403 offers no retry. If access becomes an empty list in transit, inspect the read adapter before evaluating the screen. An unavailable name leaves authorized therapist goals usable. The two teacher tests should collect and run without a formatter error. Mobile parity should remain at zero.
+
+### 6. Remaining gaps
+
+A successful check with a mocked 401 or 403 cannot establish that the adapter passes the code through. The guardian confirmation contract, live delivery, role checks, native tests and the lead’s integration review remain open as described above. No workflow, pull request, deployment or feature flag change was initiated.
+
 ## Phase 0 · Screen corrections
 
 ### 1. Revisions
