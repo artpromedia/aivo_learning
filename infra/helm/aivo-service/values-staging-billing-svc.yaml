@@ -36,3 +36,10 @@ env:
   # Focus add-on checkout is reachable here in Stripe test mode.
   AIVO_FEATURE_FOCUS_SESSIONS: "true"
   AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"
+  # Household (sibling) discount coupons in the Stripe TEST account, same IDs
+  # as production (values-production-billing-svc.yaml). Read only when the
+  # household policy above is on.
+  STRIPE_COUPON_HOUSEHOLD_15: "SIBLING15"
+  STRIPE_COUPON_HOUSEHOLD_25: "SIBLING25"
+  STRIPE_COUPON_HOUSEHOLD_35: "SIBLING35"
+  STRIPE_COUPON_HOUSEHOLD_40: "SIBLING40"
