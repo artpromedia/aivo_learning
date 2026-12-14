@@ -34,6 +34,8 @@ PROMPT_VERSIONS: dict[str, str] = {
     # hard rule: a false equation only as the label of a wrong choice in a
     # keyed list, never in the correct choice, a prediction, a hint or
     # teaching text.)
+    # (".4" is taken: release PR #601 carried that rule to main under it,
+    # for a prompt without DV1-3. The next change here takes ".5".)
     "content_generation": "content-generation/2026-12-13.3",
     # services/lesson_studio.py — the aivo.lesson.v1 studio format
     # (content type LESSON_STUDIO_V1). The prompt is NOT written here: it is
