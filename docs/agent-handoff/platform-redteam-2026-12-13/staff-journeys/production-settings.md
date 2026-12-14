@@ -24,20 +24,29 @@ Two things to settle with the lines above:
 
 Until these are approved and deployed, the contact page must promise no reply time and no confirmation email (Codex's part of T15).
 
-## 2. Okta (OPS-6)
+## 2. Staff identity: Okta out, Cloudflare in (OPS-6, OPS-13)
 
-Production points staff single sign-on at an Okta trial organisation, in two files that must match.
+**The owner's answer to choice 2 (2026-12-14): Okta is dropped and Cloudflare is used.** The lines below replace the earlier Okta lines. None is applied.
 
-| # | Setting | File | Today | Proposed | Without it | Secret from |
+What production has today:
+
+- **Cloudflare Access is already enforced.** `CF_ACCESS_ENFORCE: "true"` and `CF_ACCESS_TEAM_DOMAIN: "aivolearning.cloudflareaccess.com"` (`infra/k8s/web/platform-admin/overlays/production/kustomization.yaml:49-50`); the console verifies the Access token on every request and answers 404 without it (`apps/platform-admin/src/middleware.ts:115-124`).
+- **The Okta settings point at a trial organisation** (`PLATFORM_SSO_*` in the same file, `:74-79`, and in `infra/helm/aivo-service/values-production-identity-svc.yaml:36-42`).
+- **`PLATFORM_STAFF_SSO_REQUIRED` is "false"**, so staff sign in with a password and MFA behind Cloudflare.
+
+| # | Setting | File | Today | Proposed | Without it | Who |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2.1 | `PLATFORM_SSO_ISSUER` | `infra/k8s/web/platform-admin/overlays/production/kustomization.yaml:74` and `infra/helm/aivo-service/values-production-identity-svc.yaml:36` | `https://trial-7047755.okta.com/oauth2/default` | the production organisation's issuer | staff sign-in depends on a trial organisation that can expire | owner: the production Okta organisation (choice 2) |
-| 2.2 | `PLATFORM_SSO_CLIENT_ID` | same files, `:75` and `:37` | `0oa1apkknh5AUDVz0698` | the client id of the production application | as 2.1 | owner or DevOps |
-| 2.3 | `PLATFORM_SSO_AUTHORIZE_URL`, `_TOKEN_URL`, `_JWKS_URL` | same files, `:76-78` and `:38-40` | the trial organisation's URLs | the production organisation's URLs | as 2.1 | none |
-| 2.4 | `PLATFORM_SSO_CLIENT_SECRET` | Vault `aivo-prod/platform-admin` (`infra/k8s/external-secrets/production/externalsecrets.yaml:320-321`) | the trial application's secret | the production application's secret | the callback fails | owner or DevOps |
-| 2.5 | `WORKFORCE_PHISHING_RESISTANT_ACR` | both files (`:41` in identity-svc) | `phr` | keep `phr` if the production organisation offers it; otherwise the value it offers | privileged actions cannot be re-confirmed | none |
-| 2.6 | `WORKFORCE_ACTION_REDIRECT_URI` | identity-svc values `:42` | `https://admin.aivolearning.com/api/auth/action-return` | unchanged, and registered as a redirect on the production application | step-up returns fail | none |
+| 2.1 | `PLATFORM_SSO_ISSUER`, `_CLIENT_ID`, `_AUTHORIZE_URL`, `_TOKEN_URL`, `_JWKS_URL` | the two files above | the Okta trial organisation | removed, after the code that reads them is removed | a "Sign in with SSO" button keeps pointing at a trial organisation that can expire | lead (manifests), Devin (identity-svc), after the owner approves |
+| 2.2 | `PLATFORM_SSO_CLIENT_SECRET` | Vault `aivo-prod/platform-admin` | the trial application's secret | deleted, and the Okta application revoked | a live secret for a retired path | owner or DevOps |
+| 2.3 | `WORKFORCE_PHISHING_RESISTANT_ACR`, `WORKFORCE_ACTION_REDIRECT_URI` | identity-svc values `:41-42` | `phr`, the action-return URL | removed with the Okta step-up, once its replacement is chosen | privileged actions ask Okta to re-confirm | Devin, after the owner's answer below |
+| 2.4 | `PLATFORM_STAFF_SSO_REQUIRED` | console base manifest | "false" | stays "false", then removed with the code | set to "true" it would lock every password sign-in out | lead |
+| 2.5 | `CF_ACCESS_ENFORCE`, `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` | console production overlay; Vault for the AUD | on | unchanged | the console is reachable without the edge gate | none |
+| 2.6 | The Cloudflare Access policy for the console (in Cloudflare, not in this repository) | Cloudflare Zero Trust | not read by the lead | staff identity source, MFA at Cloudflare, session length of 8 hours or less, device posture if used | anyone the policy admits reaches the sign-in page | owner or DevOps |
 
-`PLATFORM_STAFF_SSO_REQUIRED` is "false" today, so password sign-in works without Okta. This section matters before any team is told to use single sign-on for daily work.
+Two things the owner still decides:
+
+- **Which identity source Cloudflare Access uses for staff.** Cloudflare Access is a gate, and it asks another directory who the person is. Recommended: the company directory staff already use for email (Google Workspace or Microsoft Entra), with one-time email codes switched off.
+- **How a privileged action is re-confirmed.** Okta's phishing-resistant check goes. Recommended: the console's own MFA with a passkey or security key at the moment of the action, which identity-svc already supports for password sign-in.
 
 ## 3. Stripe promotion codes (MK-6)
 
@@ -60,6 +69,6 @@ A CRM is a new outside dependency. If the owner has none, this section stays as 
 ## What the lead needs from the owner
 
 1. Approve or refuse lines 1.1 to 1.5, and name the manifest that runs in production.
-2. Choice 2: the production Okta organisation, for lines 2.1 to 2.4.
+2. Lines 2.1 to 2.4 (retire the Okta path), the identity source for Cloudflare Access, and how a privileged action is re-confirmed.
 3. Finance's answer on Stripe dashboard codes, then choice 13.
 4. Whether a CRM is used at all.

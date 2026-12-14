@@ -403,3 +403,7 @@ Choice 12, how long unconverted leads are kept, is for the owner or counsel.
 - a new runtime dependency, such as an inbound email provider or a CRM;
 - switching on `AIVO_PLATFORM_CONTROL_PLANE_V2`, or the rebuilt console in production;
 - removing, skipping or loosening a test, or weakening any gate.
+
+**Answers (owner).**
+
+- **Choice 2, 2026-12-14: Okta is dropped. Cloudflare is the staff identity gate.** Recorded by the lead from the owner's message. What follows from it, for the lead to plan and nothing built yet: the Okta sign-in path and its settings are retired, not moved to a production Okta organisation; the Cloudflare Access check that production already enforces (`apps/platform-admin/src/middleware.ts:115-124`) becomes the one outer gate; and finding OPS-13, binding the Cloudflare identity to the console session, moves up. Still for the owner: which identity source Cloudflare Access uses for staff, and how a privileged action is re-confirmed now that Okta's phishing-resistant check goes. See `staff-journeys/production-settings.md` section 2 and `staff-journeys/one-console-plan.md` section 10.

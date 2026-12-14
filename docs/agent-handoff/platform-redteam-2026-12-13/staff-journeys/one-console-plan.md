@@ -133,3 +133,14 @@ Each is deleted only after the page that replaces it passes its role journey tes
 1. Choice 1: `PlatformShell` as the one console, yes or no.
 2. Where the audit and privacy workforce roles land among the nine families (recommended: Security).
 3. Whether the V2 sign-in branch may be removed now (step 2), ahead of the gate.
+
+## 10. After the owner's answer on Okta (2026-12-14)
+
+The owner dropped Okta; Cloudflare is the staff identity gate. This makes the plan shorter. Sections 1 to 9 are left as written for the record; where they differ, this section holds.
+
+- **One sign-in is left.** Staff pass Cloudflare Access, then sign in with a password and MFA. That session already carries the nine role families, with Security. Steps R1, R2 and R4 of section 3 (a Security workforce role, matching permissions, a role switcher) are no longer needed for sign-in.
+- **The workforce console becomes unreachable** once the Okta path is removed, because only an Okta session opens it. Its areas still move to `PlatformShell` pages as section 4 says, and its `/api/staff/v1/**` routes stay; they are then called with the password session, which Devin confirms route by route (some authorise on the workforce token today).
+- **New first step: bind the Cloudflare identity to the session (OPS-13).** The console already verifies the Access token and forwards its email. The sign-in should refuse when that email is not the email of the staff member signing in, and the activity log should record both. Lane: Devin, with a test; the lead's allowlist and manifests are unchanged.
+- **Removed with Okta:** the SSO start and callback routes, `exchangeWorkforceSso`, the `PLATFORM_SSO_*` settings, the "Sign in with SSO" control, and the Okta step-up for privileged actions, which is replaced by the console's own MFA.
+- **The order becomes:** owner answers choice 1; retire the V2 sign-in branch; bind the Cloudflare identity; move the workforce areas with each Phase B step; remove the Okta path and the workforce console; delete `PlaneFrame`, the remap and the flag.
+- **For the owner:** the identity source behind Cloudflare Access, and whether a passkey or security key is required for privileged actions.
