@@ -963,10 +963,14 @@
       "localizedText": {
         "en": [
           "Measured in the pilot",
-          "47 learners took part in the 12-week pilot."
+          "47 learners took part in the 12-week pilot.",
+          "Families or schools chose to take part. The figures are averages for all 47 learners.",
+          "Aivo recorded these measures during lessons. They do not come from an independent test.",
+          "There was no comparison group, so we cannot attribute the changes to Aivo alone. Results for another child may differ.",
+          "Lessons were in English. Live speech assessment was unavailable."
         ]
       },
-      "disclosure": null,
+      "disclosure": "Families or schools chose to take part. The figures are averages for all 47 learners. Aivo recorded these measures during lessons. They do not come from an independent test. There was no comparison group, so we cannot attribute the changes to Aivo alone. Results for another child may differ. Lessons were in English. Live speech assessment was unavailable.",
       "reportAvailability": "none",
       "sourceSha": "0769a3d92deae2aea4689b3eea673408474fbe1e",
       "figures": {

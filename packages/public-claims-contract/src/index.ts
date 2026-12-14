@@ -264,6 +264,7 @@ export function validateRecord(record: PublicClaimRecord): string[] {
         rows.every((row) => Array.isArray(row) && row.length > 0 && row.every((n) => typeof n === "number" && Number.isFinite(n)));
       if (!ok) problems.push(`figures series ${name} must be rows of finite numbers`);
     }
+    if (!record.disclosure) problems.push("figures requires a disclosure");
   }
   if (!record.locales.includes("en")) problems.push("locales must include en");
   for (const locale of record.locales) {

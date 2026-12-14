@@ -145,7 +145,8 @@
   padding: clamp(0.6rem, 2.2vw, 2rem);
 }
 .metrics,
-.columns {
+.columns,
+.method > div {
   display: grid;
   gap: 1rem;
 }
@@ -153,7 +154,8 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .metric,
-.panel {
+.panel,
+.method {
   border: 1px solid var(--pilot-edge);
   border-radius: 1.1rem;
   min-width: 0;
@@ -205,7 +207,8 @@
   font-weight: 750;
   letter-spacing: -0.04em;
 }
-.columns {
+.columns,
+.method > div {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .columns {
@@ -351,13 +354,31 @@
 .panel details th:first-child {
   width: 42%;
 }
+.method {
+  background: #fffaf1;
+  margin-top: 1.2rem;
+}
+.columns .method {
+  margin-top: 0;
+}
+.columns .method > div {
+  grid-template-columns: 1fr;
+}
+.method p {
+  width: 100%;
+  margin: 0;
+  text-align: start;
+  border-inline-start: 0.2rem solid #d3c5f4;
+  padding-inline-start: 0.9rem;
+}
 @container (max-width: 64rem) {
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @container (max-width: 49rem) {
-  .columns {
+  .columns,
+  .method > div {
     grid-template-columns: 1fr;
   }
   .picker > div {

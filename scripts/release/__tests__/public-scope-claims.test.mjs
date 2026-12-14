@@ -729,6 +729,37 @@ describe("D15: the pilot page's figures are the pilot-summary record's (choice 1
     assert.equal(r.code, 1);
     assert.equal(pilot(r, /en\.scope is not an approved sentence/).length, 1);
   });
+  test("a caveat reworded on the page alone fails", () => {
+    const doc = JSON.parse(real(MESSAGES));
+    doc.en.comparison = "Results for another child may differ.";
+    const r = runGate(fixtureRoot({ plant: { [DATA]: real(DATA), [MESSAGES]: `${JSON.stringify(doc, null, 2)}\n` } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /en\.comparison is not an approved sentence/).length, 1);
+    assert.ok(pilot(r, /a sentence of the pilot-summary disclosure is not on the page/).length >= 1);
+  });
+  test("a caveat deleted from the catalogue fails", () => {
+    const doc = JSON.parse(real(MESSAGES));
+    delete doc.en.measurement;
+    const r = runGate(fixtureRoot({ plant: { [DATA]: real(DATA), [MESSAGES]: `${JSON.stringify(doc, null, 2)}\n` } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /en\.measurement is not an approved sentence/).length, 1);
+  });
+  test("a page that stops drawing a caveat fails", () => {
+    const PAGE = "apps/web/src/components/gate3/Pilot.tsx";
+    const page = real(PAGE).replace("t.comparison, ", "");
+    assert.notEqual(page, real(PAGE));
+    const r = runGate(fixtureRoot({ plant: { [PAGE]: page, [DATA]: real(DATA), [MESSAGES]: real(MESSAGES) } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /no longer draws t\.comparison/).length, 1);
+  });
+  test("the record without its disclosure fails", () => {
+    const registry = withRecord((rec) => {
+      rec.disclosure = null;
+    });
+    const r = runGate(fixtureRoot({ plant: { [DATA]: real(DATA), [MESSAGES]: real(MESSAGES), [REGISTRY]: registry } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /must carry figures .* and a disclosure/).length, 1);
+  });
   test("a data file without the record's series fails", () => {
     const r = runGate(fixtureRoot({ plant: { [DATA]: "export const reports = [] as const;\n", [MESSAGES]: real(MESSAGES) } }));
     assert.equal(r.code, 1);

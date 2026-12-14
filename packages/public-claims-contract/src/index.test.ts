@@ -126,7 +126,8 @@ describe("record validation", () => {
   it("accepts a record with no figures and one whose figures are complete", () => {
     expect(validateRecord(record())).toEqual([]);
     const figures = { source: "the mean of the recorded outcomes", note: "one row per measure", series: { observed: [[1, 2], [3, 4]] } };
-    expect(validateRecord(record({ figures }))).toEqual([]);
+    expect(validateRecord(record({ figures, disclosure: "Aivo's own measures." }))).toEqual([]);
+    expect(validateRecord(record({ figures, disclosure: null }))).toContain("figures requires a disclosure");
   });
 
   it("rejects figures without a source, a note or numbers", () => {

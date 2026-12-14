@@ -68,6 +68,8 @@ describe("honesty invariants", () => {
     expect(pilot.affirmation).toBe("self_assessed");
     expect(pilot.independentValidator).toBeNull();
     expect(pilot.figures?.source).toMatch(/47 learners/);
+    expect(pilot.disclosure).toMatch(/no comparison group/);
+    expect(pilot.disclosure).toMatch(/do not come from an independent test/);
     expect(pilot.figures?.series.observed).toHaveLength(4);
     expect(pilot.figures?.series.weeks).toHaveLength(4);
     expect(getClaim("efficacy-metrics")!.status).toBe("withdrawn");

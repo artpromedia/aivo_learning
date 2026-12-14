@@ -227,19 +227,19 @@ const add = (file, line, severity, message, evidence) =>
 }
 
 /* ------------------------ Pilot figures (D15, P0) ---------------------- */
-// The pilot page shows reported figures. They are the pilot-summary record's: its
-// figures.series, and the two English sentences that say what they are (owner,
-// 2026-12-14, D15 choice 15: the averages of the outcomes of the 47 pilot
-// learners; the owner had the caveats removed the same day). The page's data file
-// and those two sentences must equal the record, so a reported number cannot
+// The pilot page shows reported figures and their limits. They are the
+// pilot-summary record's: its figures.series, its approved English sentences and
+// its disclosure (owner, 2026-12-14, D15 choice 15: the averages of the outcomes
+// of the 47 pilot learners, shown with today's caveats). The page's data file and
+// its English catalogue must equal the record, so a number or a caveat cannot
 // change on the page alone. Change the record first, with the owner; then the page.
 const PILOT_PAGE_FILES = {
   page: "apps/web/src/components/gate3/Pilot.tsx",
   data: "apps/web/src/components/gate3/pilotData.ts",
   messages: "apps/web/src/components/gate3/pilotMessages.json",
 };
-// The English sentences that say the figures were measured, and on whom.
-const PILOT_PINNED_KEYS = ["measured", "scope"];
+// The English sentences that say what the figures are, and the four limits.
+const PILOT_PINNED_KEYS = ["measured", "scope", "join", "measurement", "comparison", "english"];
 /** `export const <name> = [...] as const;` in a data file, as rows of numbers; null when absent or not numbers. */
 function readNumberRows(source, name) {
   const m = new RegExp(`export const ${name}\\s*=\\s*(\\[[\\s\\S]*?\\])\\s*as const;`).exec(source);
@@ -259,8 +259,8 @@ function readNumberRows(source, name) {
     const renderable = pilot && (pilot.status === "verified" || pilot.status === "independently_verified");
     if (!renderable) {
       add(regRel, 1, "P0", "the pilot page exists and no renderable pilot-summary record does: the page may not show pilot figures", present.join(", "));
-    } else if (!pilot.figures?.series || !pilot.figures.source) {
-      add(regRel, 1, "P0", "pilot-summary must carry figures: a source and its series", "");
+    } else if (!pilot.figures?.series || !pilot.figures.source || !pilot.disclosure) {
+      add(regRel, 1, "P0", "pilot-summary must carry figures (a source and its series) and a disclosure", "");
     } else {
       const read = (f) => {
         try {
@@ -290,12 +290,28 @@ function readNumberRows(source, name) {
         en = null;
       }
       if (en === null) {
-        add(PILOT_PAGE_FILES.messages, 1, "P0", "the pilot page's English catalogue is missing or unreadable: two of its sentences are pinned to the pilot-summary record", "");
+        add(PILOT_PAGE_FILES.messages, 1, "P0", "the pilot page's English catalogue is missing or unreadable: its caveats are pinned to the pilot-summary record", "");
       } else {
         const approved = new Set(pilot.localizedText?.en ?? []);
         for (const key of PILOT_PINNED_KEYS) {
           if (typeof en[key] !== "string" || !approved.has(en[key])) {
-            add(PILOT_PAGE_FILES.messages, 1, "P0", `pilot figures: en.${key} is not an approved sentence of the pilot-summary record — change the record first, with the owner`, String(en[key] ?? ""));
+            add(PILOT_PAGE_FILES.messages, 1, "P0", `pilot caveats: en.${key} is not an approved sentence of the pilot-summary record — change the record first, with the owner`, String(en[key] ?? ""));
+          }
+        }
+        // Every sentence of the record's disclosure is in the page's catalogue.
+        const pageText = PILOT_PINNED_KEYS.map((key) => en[key] ?? "").join(" ");
+        for (const sentence of pilot.disclosure.match(/[^.]+\./g) ?? []) {
+          if (!pageText.includes(sentence.trim())) {
+            add(PILOT_PAGE_FILES.messages, 1, "P0", "pilot caveats: a sentence of the pilot-summary disclosure is not on the page", sentence.trim());
+          }
+        }
+        // And the page draws them: the method section lists each of the four.
+        const pageSource = read(PILOT_PAGE_FILES.page);
+        if (pageSource !== null) {
+          for (const key of ["join", "measurement", "comparison", "english"]) {
+            if (!new RegExp(`\\bt\\.${key}\\b`).test(pageSource)) {
+              add(PILOT_PAGE_FILES.page, 1, "P0", `pilot caveats: the page no longer draws t.${key}, a limit the pilot-summary record requires beside the figures`, "");
+            }
           }
         }
       }

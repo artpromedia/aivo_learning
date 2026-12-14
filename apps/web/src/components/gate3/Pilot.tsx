@@ -252,6 +252,19 @@ function Milestones({ t, rows, modeled }: Context & { rows: readonly Week[]; mod
   );
 }
 
+function Method({ t }: Context) {
+  return (
+    <aside id="reporting-method" tabIndex={-1} className={styles.method}>
+      <h3>{t.method}</h3>
+      <div>
+        {[t.join, t.measurement, t.comparison, t.english].map((item) => (
+          <p key={item}>{item}</p>
+        ))}
+      </div>
+    </aside>
+  );
+}
+
 export default function Pilot({ locale = 'en', evidenceOnly = false }: PilotProps) {
   const tag = locale.toLowerCase().split(/[-_]/)[0] ?? 'en';
   const lang = Object.prototype.hasOwnProperty.call(messages, tag)
@@ -268,7 +281,7 @@ export default function Pilot({ locale = 'en', evidenceOnly = false }: PilotProp
     function reveal() {
       const id = window.location.hash.slice(1);
       if (id === 'example-reports') setSelected(0);
-      else if (['pilot-averages', 'pilot-weeks'].includes(id)) setSelected(null);
+      else if (['pilot-averages', 'reporting-method', 'pilot-weeks'].includes(id)) setSelected(null);
       else return;
       window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
     }
@@ -324,14 +337,16 @@ export default function Pilot({ locale = 'en', evidenceOnly = false }: PilotProp
           </span>
           <h2>{example?.name ?? t.across}</h2>
           <p>{example?.summary ?? t.scope}</p>
-          {report && <p>{t.explain}</p>}
+          {report ? <p>{t.explain}</p> : <a href="#reporting-method">{t.method}</a>}
         </div>
         <div className={styles.body}>
           <Metrics t={t} values={report?.pairs ?? observed} />
           <div className={styles.columns}>
             {!evidenceOnly && <AreaChart t={t} rows={report?.areas ?? modeledAreas} />}
             <Milestones t={t} rows={report?.wk ?? weeks} modeled={!!report} />
+            {evidenceOnly && <Method t={t} />}
           </div>
+          {!evidenceOnly && !report && <Method t={t} />}
         </div>
       </section>
     </div>
