@@ -24,7 +24,8 @@ import { createRoot, type Root } from "react-dom/client";
 
 vi.mock("next-intl", async () => {
   const { default: catalog } = await import("../../../../messages/en.json");
-  return { useTranslations: () => (key: keyof typeof catalog.iep.familyNoticeReceipt) => catalog.iep.familyNoticeReceipt[key] };
+  const { createTranslator } = await vi.importActual<typeof import("next-intl")>("next-intl");
+  return { createTranslator, useTranslations: () => (key: keyof typeof catalog.iep.familyNoticeReceipt) => catalog.iep.familyNoticeReceipt[key] };
 });
 
 vi.mock("next/link", () => ({
@@ -320,5 +321,125 @@ describe("WritingAssistPanel — human control, Undo, and learner isolation", ()
       root!.render(<Harness learnerId="learner-B" />);
     });
     expect(el.querySelector('[data-testid="wa-suggestion"]')).toBeNull();
+  });
+});
+
+describe("Parent IEP decisions", () => {
+  const rec = {
+    id: "suggestion-1", learnerId: "learner-1", status: "open", requires: { consent: true },
+    title: "Review reading support", rationale: "Review the proposed reading goal.", patch: [],
+  };
+
+  function prepare(impact: unknown, patch: unknown[] = []) {
+    const recommendation = { ...rec, patch };
+    apiMocks.listIepRecommendations.mockResolvedValue({ status: "success", data: [recommendation] });
+    apiMocks.getIepRecommendation.mockResolvedValue({ status: "success", data: { recommendation, impact } });
+  }
+
+  function button(el: HTMLElement, label: string) {
+    const found = Array.from(el.querySelectorAll("button")).find((b) => b.textContent?.trim() === label);
+    expect(found, label).toBeDefined();
+    return found!;
+  }
+
+  it("shows every proposed change, including removals, additions and nested goal values, before approval", async () => {
+    const goals = Array.from({ length: 7 }, (_, i) => ({
+      id: `internal-id-${i}`, domain: `Reading ${i + 1}`, target: "Three examples",
+    }));
+    prepare({
+      current: { goals, services: [{ id: "internal-service", name: "Check-in" }] },
+      proposed: {
+        goals: goals.map((goal, i) => ({ ...goal, target: `Example count ${i + 4}` })),
+        accommodations: [{ id: "internal-support", name: "Reading guide" }],
+      },
+      stale: false,
+    });
+    const el = await renderAsync(<ParentIepReview learnerId="learner-1" userId="parent-1" />);
+    expect(el.textContent).toContain("Proposed by AI");
+    expect(el.textContent).not.toMatch(/internal-(id|support|service)|\[object Object\]/);
+    const approve = button(el, "Approve");
+    const decline = button(el, "Decline");
+    expect(approve.className).toBe(decline.className);
+    expect(approve.className).toBe(button(el, "Ask the team first").className);
+    expect(approve.disabled).toBe(true);
+    const expand = button(el, "Show all 9 changes");
+    expect(expand.getAttribute("aria-expanded")).toBe("false");
+    const changes = document.getElementById(expand.getAttribute("aria-controls")!)!;
+    expect(changes.querySelectorAll("li:not([hidden])")).toHaveLength(6);
+    await act(async () => expand.click());
+    expect(expand.getAttribute("aria-expanded")).toBe("true");
+    expect(changes.querySelectorAll("li:not([hidden])")).toHaveLength(9);
+    expect(changes.textContent).toContain("Example count 10");
+    expect(changes.textContent).toContain("Now: Check-in");
+    expect(changes.textContent).toContain("Proposed: Reading guide");
+    expect(approve.disabled).toBe(false);
+    expect(decline.disabled).toBe(false);
+    expect(apiMocks.decideIepRecommendation).not.toHaveBeenCalled();
+    apiMocks.decideIepRecommendation.mockResolvedValueOnce({ status: "success", data: { applied: false } });
+    await act(async () => approve.click());
+    expect(apiMocks.decideIepRecommendation).toHaveBeenCalledWith(rec.id, "approve", undefined);
+    expect(el.textContent).toContain("Approval alone does not change the plan.");
+  });
+
+  it("keeps the current and proposed values paired by row identity when an earlier row is removed", async () => {
+    const retained = { id: "same-row", name: "Reader", enabled: true };
+    prepare({
+      current: { accommodations: [{ id: "old-row", name: "Monitor" }, retained] },
+      proposed: { accommodations: [{ ...retained, enabled: false }] },
+      stale: false,
+    });
+    const el = await renderAsync(<ParentIepReview learnerId="learner-1" userId="parent-1" />);
+    expect(el.textContent).toContain("What would change (2)");
+    expect(el.textContent).toContain("Now: Monitor");
+    expect(el.textContent).toContain("Proposed: Not listed");
+    expect(el.textContent).toContain("Reader · enabled");
+    expect(el.textContent).toContain("Proposed: No");
+    await act(async () => button(el, "Decline").click());
+    expect(button(el, "Send my decline").disabled).toBe(true);
+    expect(apiMocks.decideIepRecommendation).not.toHaveBeenCalled();
+  });
+
+  it("shows a profile directive even when the IEP version is unchanged", async () => {
+    prepare({ current: {}, proposed: {}, stale: false }, [
+      { op: "access_plan_directive", key: "scaffolding_level", to: "More support" },
+    ]);
+    const el = await renderAsync(<ParentIepReview learnerId="learner-1" userId="parent-1" />);
+    expect(el.textContent).toContain("Learning profile · scaffolding level");
+    expect(el.textContent).toContain("Current value unavailable");
+    expect(el.textContent).toContain("Proposed: More support");
+    expect(button(el, "Approve").disabled).toBe(false);
+  });
+
+  it("offers a local retry on missing details and allows no approval of a stale or failed preview", async () => {
+    prepare({ current: { target: "one" }, proposed: { target: "two" }, stale: true });
+    apiMocks.getIepRecommendation.mockResolvedValueOnce({ status: "error", error: { code: "UNAVAILABLE" } });
+    const el = await renderAsync(<ParentIepReview learnerId="learner-1" userId="parent-1" />);
+    expect(el.textContent).toContain("The complete list of changes is unavailable");
+    expect(button(el, "Approve").disabled).toBe(true);
+    await act(async () => button(el, "Retry").click());
+    expect(apiMocks.getIepRecommendation).toHaveBeenCalledTimes(2);
+    expect(el.textContent).toContain("The plan has changed since this proposal was made.");
+    expect(button(el, "Approve").disabled).toBe(true);
+    expect(apiMocks.decideIepRecommendation).not.toHaveBeenCalled();
+    expect(button(el, "Ask the team first").disabled).toBe(false);
+  });
+
+  it("uses the English consent statement, version number and date, with equally weighted consent choices", async () => {
+    apiMocks.getIepTeam.mockResolvedValueOnce({ status: "success", data: {
+      lifecycleState: "approval_pending", currentVersionId: "raw-version-string", approval: { members: [{
+        personId: "parent-1", name: "Alex Jordan", role: "parent", active: true,
+        canConsent: true, consent: "pending", signatureRequired: true, signed: false,
+      }] },
+    } });
+    apiMocks.listIepVersions.mockResolvedValueOnce({ status: "success", data: [{
+      id: "raw-version-string", versionNumber: 3, createdAt: "2026-10-30T00:00:00Z", hasArtifact: true,
+    }] });
+    const el = await renderAsync(<ParentIepReview learnerId="learner-1" userId="parent-1" />);
+    expect(el.textContent).toContain("Your decision for version 3 · Oct 30, 2026");
+    expect(el.textContent).not.toContain("raw-vers");
+    expect(el.textContent).toContain("Declining keeps Maya’s current services in place while the team follows up.");
+    expect(button(el, "I consent").className).toBe(button(el, "I do not consent").className);
+    expect(el.querySelector('a[target="_blank"]')?.textContent).toContain("opens in a new tab");
+    expect(apiMocks.recordIepDecision).not.toHaveBeenCalled();
   });
 });

@@ -1444,6 +1444,7 @@
       "signOut": "退出登录"
     },
     "bootstrap": {
+      "newTab": "在新标签页中打开",
       "title": "欢迎来到 Aivo Learning",
       "subtitle": "再填几项信息，即可完成您的家长或监护人账户。",
       "planPreserved": "已保存{plan}套餐。结账在您的学习者设置完成之后进行——可随时取消。",

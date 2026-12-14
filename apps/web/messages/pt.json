@@ -1444,6 +1444,7 @@
       "signOut": "Sair"
     },
     "bootstrap": {
+      "newTab": "abre em uma nova aba",
       "title": "Boas-vindas ao Aivo Learning",
       "subtitle": "Alguns detalhes concluem sua conta de pai, mãe ou responsável.",
       "planPreserved": "Plano {plan} salvo. O pagamento vem depois da configuração do seu aluno — cancele quando quiser.",

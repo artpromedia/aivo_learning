@@ -1702,6 +1702,7 @@
       "signOut": "Sign out"
     },
     "bootstrap": {
+      "newTab": "opens in a new tab",
       "title": "Welcome to Aivo Learning",
       "subtitle": "A few details finish your parent or guardian account.",
       "planPreserved": "{plan} plan saved. Checkout comes after your learner's setup — cancel anytime.",

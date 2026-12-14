@@ -1444,6 +1444,7 @@
       "signOut": "로그아웃"
     },
     "bootstrap": {
+      "newTab": "새 탭에서 열림",
       "title": "Aivo Learning에 오신 것을 환영해요",
       "subtitle": "몇 가지 정보만 더 입력하면 부모 또는 보호자 계정이 완성돼요.",
       "planPreserved": "{plan} 플랜이 저장되었어요. 결제는 학습자 설정이 끝난 뒤에 진행돼요 — 언제든 취소할 수 있어요.",

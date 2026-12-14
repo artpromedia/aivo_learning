@@ -1,0 +1,346 @@
+{
+  "header": {
+    "year": "School year {year}",
+    "title": "{firstName}’s IEP",
+    "loading": "Loading IEP workspace…",
+    "missingPlan": "No school IEP on file yet",
+    "emptyTitle": "Your child’s IEP",
+    "privateIntro": "There is no school-maintained IEP on file yet. You can capture strengths, concerns, or meeting questions privately below — school staff cannot read your private drafts unless you explicitly share them once a school plan exists.",
+    "standardText": "Standard text",
+    "largerText": "Larger text",
+    "teamUnavailable": "Team status unavailable",
+    "teamError": "We could not load team and approval status right now. You can still read the plan below and retry team status.",
+    "teamLoading": "Checking team status…",
+    "teamChecking": "Checking the current review stage and team approval status.",
+    "statusUnavailable": "Status unavailable",
+    "statusNote": "The IEP team maintains this record. You can review the plan and send input below.",
+    "reviewAction": "Review & record your decision",
+    "inputAction": "Send input to the IEP team",
+    "stillActive": "● Current active plan remains in effect",
+    "statusError": "Team approval and lifecycle status could not be loaded.",
+    "paused": "Consent and signature actions are paused until the current status is confirmed. You can still read the plan below or retry.",
+    "retryTeam": "Retry team status",
+    "pendingProposals": "Suggestions that need your decision"
+  },
+  "plan": {
+    "presentIntro": "What current assessments and classroom observations show about {firstName}’s academic and functional performance.",
+    "goalIntro": "Each goal states where {firstName} starts, where the plan aims, how progress is checked, and how often updates are shared.",
+    "measured": "Measured by {method}",
+    "defaultMeasurement": "the team's progress checks",
+    "checked": " · checked {frequency}",
+    "supportIntro": "Supports change how {firstName} can access learning while keeping the learning goal the same.",
+    "serviceIntro": "Dedicated services {firstName} receives, how often they happen, where they happen, and who provides them.",
+    "openDocument": "Open full IEP document for {firstName}",
+    "presentLevels": "Strengths, needs & present performance",
+    "noPresentLevels": "No present-performance narrative is recorded yet. You can share what you see at home in “My next step” above.",
+    "evidence": "Linked evidence:",
+    "goalHeading": "Goals & how progress is measured",
+    "noGoals": "No goals are written yet. They will appear here once the team prepares a draft.",
+    "baseline": "Starting point:",
+    "missing": "not recorded yet",
+    "target": "· Target:",
+    "supportHeading": "Supports & accommodations",
+    "noSupport": "No supports or accommodations are listed yet.",
+    "paused": "(currently paused)",
+    "servicesHeading": "Services & schedule",
+    "noService": "No services are listed yet.",
+    "servicesRegion": "Services and schedule",
+    "service": "Service",
+    "frequency": "Frequency",
+    "setting": "Setting",
+    "provider": "Provided by",
+    "meetings": "Meetings",
+    "noMeetings": "No meetings are scheduled yet. You will be invited to every IEP meeting.",
+    "summary": "Plan status, dates, and recent activity",
+    "dates": "Plan details & key dates",
+    "stage": "Current stage",
+    "caseManager": "Case manager",
+    "noManager": "Not assigned yet",
+    "annualReview": "Next annual review",
+    "noReview": "Not scheduled",
+    "lastUpdate": "Last record update",
+    "familyHub": "Open family consent & request hub"
+  },
+  "request": {
+    "recipient": "IEP team (routed to case manager {caseManagerName})",
+    "sent": "Sent to the IEP team (reference {reference}).",
+    "intro": "Add an observation from home, ask a question, or request a change for {firstName}. Sending a request does not change the plan on its own — it goes to the school team for a tracked response.",
+    "receipt": "Sent to the IEP team · Reference {reference}",
+    "recorded": "Recorded {date}.",
+    "sentOn": "· Sent {date}",
+    "unassigned": "School IEP team (unassigned until a case manager is named)",
+    "beforeDraft": "You can send a tracked request when a draft version is available. Your text is still here. You can also contact the case manager.",
+    "logged": "Your request was logged on this version for the IEP team.",
+    "commentAdded": "Your section comment was added to this version.",
+    "title": "My next step — share input with the IEP team",
+    "topic": "What is this about?",
+    "question": "Your observation, question, or requested change",
+    "placeholder": "Share what you see at home, ask how a support works, or explain what you'd like the team to review…",
+    "routed": "Routed to the plan's case manager. You will see updates and replies in your tracked requests below.",
+    "awaitingRoute": "Received and logged for the school team (no case manager assigned yet — school staff will route it).",
+    "sending": "Sending…",
+    "send": "Send to the IEP team",
+    "addComment": "Add a section comment on this version",
+    "history": "Tracked requests to the IEP team",
+    "needsResponse": "Needs a school team response",
+    "loading": "Loading tracked requests…",
+    "failed": "Could not load your tracked requests.",
+    "empty": "No tracked requests sent yet.",
+    "sentToManager": "Routed to case manager",
+    "waiting": "Unassigned — awaiting school routing"
+  },
+  "draft": {
+    "shared": "Shared with the IEP team as tracked request {reference}.",
+    "sharedAt": "Shared {date}",
+    "retention": "Saved {date} · Kept until {until}",
+    "cannotSave": "Your account cannot save private family drafts right now.",
+    "saved": "Saved to your private family drafts. School staff cannot see it until you choose to share it.",
+    "deleted": "Private family draft deleted.",
+    "title": "Private family notes & meeting prep",
+    "privacy": "Private to you · Not visible to school staff",
+    "description": "Capture strengths, concerns, or questions in your own words. Only your account can read or delete these notes; you can explicitly share a note once an eligible school IEP exists.",
+    "noteType": "Note type",
+    "noteTitle": "Short title (optional)",
+    "titlePlaceholder": "e.g., Math homework with visual strips",
+    "note": "Your private note",
+    "bodyPlaceholder": "Write what you notice at home, what helps, or questions for your child's next meeting…",
+    "recipient": "Private to your family account (not shared with school staff)",
+    "saving": "Saving…",
+    "save": "Save private draft",
+    "error": "Could not load your saved private drafts.",
+    "list": "Your saved private drafts",
+    "unshared": "Private (unshared)",
+    "sharing": "Sharing…",
+    "share": "Share with IEP team",
+    "delete": "Delete"
+  },
+  "consent": {
+    "statement": "Consent is your legal permission for the services in this version. Only the current decision holder can give it, and you can withdraw it in writing at any time. Declining keeps {firstName}’s current services in place while the team follows up.",
+    "accepted": "Your consent is recorded for this version.",
+    "declined": "Your decision not to consent is recorded with your reason.",
+    "separate": "Reviewing, consenting, and signing are separate decisions. You can take your time, and no one else can sign your line.",
+    "title": "Consent",
+    "consented": "You gave consent for this version.",
+    "rejected": "You declined consent for this version. The team will follow up with you.",
+    "accept": "I consent",
+    "decline": "I do not consent",
+    "reasonTitle": "Tell the team why you do not consent",
+    "reasonDescription": "Your reason goes to the team with your decision. Declining does not stop current services — it opens the conversation.",
+    "record": "Record my decision",
+    "reasonPlaceholder": "What in the plan doesn't work for your child?",
+    "reasonLabel": "Reason you do not consent",
+    "decision": "Your decision for this version",
+    "version": "Your decision for version {number} · {date}",
+    "versionOnly": "Your decision for version {number}"
+  },
+  "versions": {
+    "number": "v{number}",
+    "blocked": "Your download link is ready below (popup was blocked by your browser).",
+    "opened": "Your IEP export opened in a new tab.",
+    "title": "Versions & downloads",
+    "preparing": "Preparing download…",
+    "download": "Download this plan (opens in a new tab)",
+    "description": "Every version is preserved — proposed updates, active plans, and replaced or archived copies are labeled separately.",
+    "ready": "Download ready:",
+    "exported": "Open exported IEP document (opens in a new tab)",
+    "loading": "Loading version history…",
+    "loadFailed": "Could not load version history right now.",
+    "empty": "No saved versions yet.",
+    "ai": "✦ AI draft",
+    "human": "✎ Team edit",
+    "active": "● Active",
+    "proposed": "◔ Proposed / Draft",
+    "superseded": "▣ Superseded",
+    "archived": "▣ Archived",
+    "signed": "Download signed copy (opens in a new tab)"
+  },
+  "lifecycle": {
+    "evidence_collecting": {
+      "label": "Gathering evidence",
+      "note": "The team is gathering assessments, observations, and family input. Aivo drafts nothing until the evidence is complete."
+    },
+    "ready_for_generation": {
+      "label": "Ready to draft",
+      "note": "Evidence collection is complete. The team can prepare the initial draft next — nothing is final without you."
+    },
+    "generating": {
+      "label": "Draft in progress",
+      "note": "A draft is being assembled from the collected evidence. The human IEP team reviews every word before anything is proposed."
+    },
+    "generation_failed": {
+      "label": "Draft needs team attention",
+      "note": "Draft generation did not finish and the school team has been notified. No data was lost, nothing was decided, and you can still send family input."
+    },
+    "draft": {
+      "label": "Draft in preparation",
+      "note": "A draft has been prepared for the team to review and edit. Nothing becomes final without team review and your decision."
+    },
+    "team_review": {
+      "label": "Team review",
+      "note": "The IEP team is reading and discussing the draft. You can review each section, leave a section comment, or send a tracked request."
+    },
+    "changes_requested": {
+      "label": "Changes requested",
+      "note": "A change was requested and the draft is being revised. The plan cannot be activated until open requests are resolved."
+    },
+    "approval_pending": {
+      "label": "Waiting on approvals & consent",
+      "note": "The team finished reviewing this version. It is waiting on required approvals and your consent — only the decision holder can consent."
+    },
+    "signature_pending": {
+      "label": "Waiting on signatures",
+      "note": "Read this exact version, then give or decline consent and sign your own line when ready. Signing is voluntary — you can request changes instead."
+    },
+    "approved": {
+      "label": "Approved — pending activation",
+      "note": "Required approvals, consent, and signatures are recorded. The plan is awaiting formal activation and is not yet marked active."
+    },
+    "active": {
+      "label": "Active plan",
+      "note": "This IEP is currently active. Any proposed change comes back to the team and to you before anything changes."
+    },
+    "amendment_proposed": {
+      "label": "Active plan · Amendment proposed",
+      "note": "An update to the active plan has been proposed. Your current active plan stays in effect while the proposed amendment is reviewed."
+    },
+    "amendment_review": {
+      "label": "Active plan · Amendment under review",
+      "note": "The team is reviewing a proposed amendment. Your current active plan remains unchanged until review, consent, and signatures finish."
+    },
+    "superseded": {
+      "label": "Superseded (historical)",
+      "note": "A newer signed plan has replaced this version. This historical record is preserved below for reference."
+    },
+    "archived": {
+      "label": "Archived (historical)",
+      "note": "This IEP record is archived and no longer active. Its full history is preserved below."
+    }
+  },
+  "section": {
+    "goals": "Goals and progress measurement",
+    "accommodations": "Supports and accommodations",
+    "services": "Services and schedule",
+    "plaafp": "Strengths, needs, and present performance",
+    "meetings": "Meetings and versions",
+    "overview": "Another part of the plan"
+  },
+  "topic": {
+    "child": "Strengths, concerns, or home observation",
+    "goal": "Goal or how progress is measured",
+    "support": "Supports or accommodations",
+    "service": "Services or schedule",
+    "meeting": "Meeting question or agenda",
+    "other": "General question for the IEP team"
+  },
+  "kind": {
+    "strength": "Strength or interest",
+    "concern": "Concern or barrier",
+    "question": "Question for the school team",
+    "meeting_note": "Meeting preparation note"
+  },
+  "requestState": {
+    "submitted": "Received",
+    "acknowledged": "Received by team",
+    "in_review": "Under review",
+    "responded": "Responded",
+    "closed": "Closed",
+    "withdrawn": "Withdrawn"
+  },
+  "commentStatus": {
+    "open": "Open — blocks activation until resolved",
+    "resolved": "Resolved",
+    "accepted": "Accepted",
+    "rejected": "Not adopted",
+    "withdrawn": "Withdrawn"
+  },
+  "errors": {
+    "foreignSignature": "That signature line belongs to another team member — you can only sign your own line.",
+    "unsignedVersion": "There is no finished version to sign yet. You'll be notified when it's ready.",
+    "membership": "You're not listed on this IEP team yet. Ask the case manager to verify the team roster.",
+    "authority": "Only the current parent or decision holder of record can give consent for this plan.",
+    "versionChanged": "This plan changed since the page loaded. Reload and try again.",
+    "missingPlan": "No school IEP plan is on file yet. You can save a private family draft below until the school opens one.",
+    "requestFailed": "That didn't go through. Your draft was kept — try again."
+  },
+  "actions": {
+    "retry": "Retry",
+    "cancel": "Cancel"
+  },
+  "comment": {
+    "title": "Section comments on this version",
+    "scope": "Bound to a specific plan section",
+    "loading": "Loading section comments…",
+    "failed": "Could not load section comments.",
+    "empty": "No section comments recorded on this version yet.",
+    "list": "Your section comments",
+    "section": "Section:",
+    "response": "Team response:",
+    "description": "This comment attaches to one section of the current draft version. Open comments hold activation until the team resolves them.",
+    "saving": "Saving…",
+    "save": "Save section comment",
+    "whichSection": "Which section?",
+    "label": "Your section comment",
+    "placeholder": "Describe what you would like revised in this section…",
+    "recipient": "IEP team (section comment on this draft version)"
+  },
+  "report": {
+    "title": "Family subscription reports (separate from school IEP)",
+    "description": "Family progress reports and recommendations depend on your family plan (Free, Pro monthly, or Premium weekly) and are separate from your school-maintained IEP record and your right to participate in a school IEP.",
+    "link": "View family progress reports"
+  },
+  "sign": {
+    "title": "Signatures",
+    "version": "Your signature is bound to this exact version. If the plan changes, open signatures are voided and everyone signs the new version.",
+    "unableToMatch": "Your signature line could not be uniquely matched to your verified account on this roster. To prevent signing another member’s line, signing is withheld here — ask the case manager to verify your roster entry",
+    "openLink": "or open the",
+    "page": "signature page",
+    "you": " (you)",
+    "signed": "✓ Signed",
+    "sign": "Sign my line",
+    "awaiting": "Awaiting their signature",
+    "recorded": "Your signature is recorded.",
+    "confirm": "Confirm & sign your line",
+    "description": "Read what signing means. Take your time — you can close this and decide later.",
+    "name": "Type your full name as your signature",
+    "placeholder": "Your full legal name"
+  },
+  "proposal": {
+    "applied": "You approved this suggestion and it was applied as a new version.",
+    "deferred": "This suggestion was sent to the team to discuss first.",
+    "rejected": "You declined this suggestion. Your note went to the team.",
+    "title": "Proposed by AI · Your decision",
+    "reason": "Reason:",
+    "evidence": "Evidence strength:",
+    "approve": "Approve",
+    "defer": "Ask the team first",
+    "decline": "Decline",
+    "note": "Tell the team why (goes with your decision)",
+    "sendDecline": "Send my decline",
+    "approved": "You approved this suggestion. Approval alone does not change the plan.",
+    "waiting": "You approved this suggestion. Still waiting for {people}.",
+    "changes": "What would change ({count})",
+    "now": "Now",
+    "proposed": "Proposed",
+    "yes": "Yes",
+    "no": "No",
+    "notListed": "Not listed",
+    "unknown": "Current value unavailable",
+    "showAll": "Show all {count} changes",
+    "showLess": "Show fewer changes",
+    "expandHint": "Open the full list to review the remaining changes before deciding.",
+    "loading": "Loading the proposed changes…",
+    "unavailable": "The complete list of changes is unavailable. Try again or ask the team to review it.",
+    "stale": "The plan has changed since this proposal was made. Ask the team for an updated proposal.",
+    "decider": "Decision holder: {name}",
+    "references": "{count, plural, one {# linked record} other {# linked records}}",
+    "referencesChanged": "Updated links",
+    "profile": "Learning profile"
+  },
+  "updates": {
+    "title": "Recent activity",
+    "loading": "Loading updates…",
+    "failed": "Could not load recent activity.",
+    "empty": "No recent IEP notifications for this learner.",
+    "new": "● New"
+  }
+}

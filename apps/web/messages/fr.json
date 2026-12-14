@@ -1444,6 +1444,7 @@
       "signOut": "Se déconnecter"
     },
     "bootstrap": {
+      "newTab": "s’ouvre dans un nouvel onglet",
       "title": "Bienvenue sur Aivo Learning",
       "subtitle": "Quelques informations suffisent pour terminer votre compte parent ou tuteur.",
       "planPreserved": "Forfait {plan} enregistré. Le paiement viendra après la configuration de votre apprenant — annulable à tout moment.",

@@ -1498,6 +1498,7 @@
       "signOut": "Cerrar sesión"
     },
     "bootstrap": {
+      "newTab": "se abre en una pestaña nueva",
       "title": "Te damos la bienvenida a Aivo Learning",
       "subtitle": "Unos pocos datos completan tu cuenta de padre, madre o tutor legal.",
       "planPreserved": "Plan {plan} guardado. El pago llega después de configurar a tu estudiante — cancela cuando quieras.",

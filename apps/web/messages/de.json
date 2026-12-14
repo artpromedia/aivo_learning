@@ -1444,6 +1444,7 @@
       "signOut": "Abmelden"
     },
     "bootstrap": {
+      "newTab": "öffnet in einem neuen Tab",
       "title": "Willkommen bei Aivo Learning",
       "subtitle": "Ein paar Angaben vervollständigen Ihr Konto als Elternteil oder Erziehungsberechtigte:r.",
       "planPreserved": "Tarif {plan} gespeichert. Zur Kasse geht es erst nach der Einrichtung Ihres Kindes — jederzeit kündbar.",

@@ -1444,6 +1444,7 @@
       "signOut": "サインアウト"
     },
     "bootstrap": {
+      "newTab": "新しいタブで開きます",
       "title": "Aivo Learning へようこそ",
       "subtitle": "あと少しの入力で保護者アカウントが完成します。",
       "planPreserved": "{plan} プランを保存しました。お支払いは学習者の設定が終わってからです — いつでもキャンセルできます。",
