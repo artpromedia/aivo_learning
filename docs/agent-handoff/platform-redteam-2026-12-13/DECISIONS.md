@@ -320,6 +320,7 @@ The owner said that Aivo Focus, the lesson lock, has been one of the key failure
 
 **How it runs.**
 
+- **Run 1298 (owner direction, 2026-12-14).** The owner asked for prompts to fix run 1298's causes. They are in `staging-1298/`: the lead moves F10, F16, F7 and the lease summary line to `main` in one narrow release pull request, which the owner merges; Antigravity classifies the iOS lesson-complete failure seen in the cancelled run.
 - **Phase 0:** sixteen items (F1 to F16).
   - The Focus journeys run on a pinned, reviewed lesson, so a red run names lesson supply when that is the cause.
   - A rejected draft no longer ends a reserve fill.
