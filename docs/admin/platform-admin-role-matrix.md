@@ -16,10 +16,10 @@ Each pair gives **read-only keys / manage keys**. A manage key also allows the o
 | Engineering | `ENGINEERING` | 5 / 0 | – | – | 1 / 0 | 14 / 0 | 2 / 0 | 3 / 0 |
 | Finance | `FINANCE` | 2 / 0 | 1 / 0 | 0 / 7 | – | – | 2 / 0 | 1 / 0 |
 | Sales | `SALES` | 2 / 0 | 0 / 4 | 7 / 0 | – | – | – | 1 / 0 |
-| Marketing | `MARKETING` | 2 / 0 | 1 / 0 | 0 / 1 | 0 / 5 | 3 / 0 | – | 1 / 0 |
+| Marketing | `MARKETING` | 2 / 0 | 1 / 0 | 0 / 1 | 5 / 0 | 3 / 0 | – | 1 / 0 |
 | Security | `SECURITY` | 3 / 0 | 1 / 0 | – | 1 / 0 | 11 / 3 | 1 / 5 | 2 / 0 |
 | Support | `SUPPORT` | 3 / 0 | 2 / 1 | – | – | – | 2 / 1 | 1 / 0 |
-| Customer Care | `CUSTOMER_CARE` | 2 / 0 | 2 / 1 | – | – | – | – | 1 / 0 |
+| Customer Care | `CUSTOMER_CARE` | 2 / 0 | 2 / 1 | – | – | – | 1 / 0 | 2 / 0 |
 
 ## How the decision is made
 
@@ -36,7 +36,7 @@ The [route map](platform-admin-route-map.md) lists child-page restrictions. Cons
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `overview` | `platform:read` | R | R | R | R | R | R | R | R | R |
 | `system-health` | `platform:read` → `jobs:manage` | M | M | R | – | – | – | – | – | – |
-| `status-page` | `platform:read` → `*` | M | R | R | – | – | – | R | R | – |
+| `status-page` | `platform:read` → `*` | M | R | R | – | – | – | R | R | R |
 | `jobs` | `jobs:read` → `jobs:manage` | M | M | R | – | – | – | – | – | – |
 | `notifications` | `platform:read` | R | R | R | R | R | R | R | R | R |
 
@@ -68,11 +68,11 @@ The [route map](platform-admin-route-map.md) lists child-page restrictions. Cons
 | Console key | Read → manage | Super Admin | DevOps | Engineering | Finance | Sales | Marketing | Security | Support | Customer Care |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `learning-evidence` | `platform:read` | R | – | – | – | – | – | – | – | – |
-| `content` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
-| `content-sufficiency` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
-| `item-bank` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
-| `corrections` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
-| `curriculum-mappings` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
+| `content` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
+| `content-sufficiency` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
+| `item-bank` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
+| `corrections` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
+| `curriculum-mappings` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
 | `curriculum-ops` | `platform:read` → `*` | M | – | – | – | – | – | – | – | – |
 | `generation-health` | `ai:read` → same | M | R | R | – | – | – | R | – | – |
 | `continuity` | `*` → same | M | – | – | – | – | – | – | – | – |
@@ -105,7 +105,7 @@ The [route map](platform-admin-route-map.md) lists child-page restrictions. Cons
 | `audit` | `audit:read` → `audit:write` | M | R | R | – | – | – | M | – | – |
 | `impersonation` | `platform:read` → `impersonation:start` | M | – | – | – | – | – | M | M | – |
 | `exports` | `platform:read` → same | M | – | – | R | – | – | M | R | – |
-| `focus-ops` | `platform:read` → `device:manage` | M | R | R | – | – | – | R | R | – |
+| `focus-ops` | `platform:read` → `device:manage` | M | R | R | – | – | – | R | R | R |
 
 ### Platform
 

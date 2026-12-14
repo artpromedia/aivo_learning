@@ -141,7 +141,11 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     pilots: "manage",
   },
   marketing: {
-    overview: "read", notifications: "read", content: "manage", corrections: "manage", "content-sufficiency": "manage", "curriculum-mappings": "manage", "item-bank": "manage", tenants: "read",
+    // D18 choice 5 (owner, 2026-12-14): Marketing reads what learners see and
+    // no longer authors or approves it. Content, corrections, the item bank
+    // and curriculum mappings are managed by the content seat, which super
+    // holds until someone is named.
+    overview: "read", notifications: "read", content: "read", corrections: "read", "content-sufficiency": "read", "curriculum-mappings": "read", "item-bank": "read", tenants: "read",
     campaigns: "manage",
     // D18 T2 (MK-2): no `emails`. The outbox shows parent addresses beside
     // learners' names in subjects, and Marketing holds no reason to read them.
@@ -188,6 +192,9 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   care: {
     overview: "read", notifications: "read", support: "manage", tenants: "read", learners: "read",
     integrations: "read",
+    // D18 choice 7 (owner, 2026-12-14): Care answers "is it down?" and "why is
+    // my child's device locked?", so it reads the status page and Focus ops.
+    "status-page": "read", "focus-ops": "read",
   },
 };
 

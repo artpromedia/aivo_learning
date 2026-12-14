@@ -29,7 +29,7 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   // status-page-svc itself only accepts PLATFORM_ADMIN writes; the families
   // that run (devops), audit (security), communicate (support) and debug
   // (engineering) incidents read it.
-  "status-page": { super: "M", devops: "R", security: "R", support: "R", engineering: "R" },
+  "status-page": { super: "M", devops: "R", security: "R", support: "R", engineering: "R", care: "R" },
   jobs: { super: "M", devops: "M", engineering: "R" },
   tenants: { super: "M", finance: "R", sales: "M", marketing: "R", support: "R", care: "R" },
   provision: { super: "M", sales: "M" },
@@ -71,16 +71,16 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   // requires device:manage + a fresh `focus:release` step-up, so this row is
   // UX truth backed by a server wall. Debug (devops/engineering), audit
   // (security) and support families read the queues.
-  "focus-ops": { super: "M", devops: "R", security: "R", support: "R", engineering: "R" },
+  "focus-ops": { super: "M", devops: "R", security: "R", support: "R", engineering: "R", care: "R" },
   "feature-flags": { super: "M", devops: "M", engineering: "R" },
   "platform-config": { super: "M", devops: "R", security: "R", engineering: "R" },
   impersonation: { super: "M", security: "M", support: "M" },
   support: { super: "M", support: "M", care: "M" },
-  content: { super: "M", marketing: "M" },
-  corrections: { super: "M", marketing: "M" },
-  "content-sufficiency": { super: "M", marketing: "M" },
-  "curriculum-mappings": { super: "M", marketing: "M" },
-  "item-bank": { super: "M", marketing: "M" },
+  content: { super: "M", marketing: "R" },
+  corrections: { super: "M", marketing: "R" },
+  "content-sufficiency": { super: "M", marketing: "R" },
+  "curriculum-mappings": { super: "M", marketing: "R" },
+  "item-bank": { super: "M", marketing: "R" },
   "curriculum-ops": { super: "M" },
   continuity: { super: "M" },
   emails: { super: "M" },
@@ -148,7 +148,8 @@ describe("nine platform role families (doc 03)", () => {
     expect(NAV_PERMISSION.corrections).toBe(NAV_PERMISSION.content);
     expect(NAV_MANAGE_PERMISSION.corrections).toBe(NAV_MANAGE_PERMISSION.content);
     expect(accessLevel("super", "corrections")).toBe("manage");
-    expect(accessLevel("marketing", "corrections")).toBe("manage");
+    // D18 choice 5: Marketing reads corrections and cannot manage them.
+    expect(accessLevel("marketing", "corrections")).toBe("read");
     for (const role of ROLE_IDS.filter((role) => role !== "super" && role !== "marketing")) {
       expect(accessLevel(role, "corrections")).toBeNull();
     }
