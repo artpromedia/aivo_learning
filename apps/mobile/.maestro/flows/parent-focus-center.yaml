@@ -18,8 +18,8 @@
 # first-release build the Focus Center has no nav entry, is not navigable and
 # the deep link resolves to the recovery surface — so this flow is tagged
 # `post-v1` and excluded from every first-release selection (e2e-plan.mjs
-# POST_V1_EXCLUDED_TAGS). It is kept, not deleted: it runs against the
-# `production-focus-future` profile, the same way the feature is preserved.
+# POST_V1_EXCLUDED_TAGS). It is kept, not deleted, for a future Focus-enabled
+# build lane (no workflow builds `production-focus-future` yet).
 appId: com.aivo.mobile
 name: parent-focus-center
 tags:
