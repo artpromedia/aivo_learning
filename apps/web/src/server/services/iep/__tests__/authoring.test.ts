@@ -64,7 +64,7 @@ describe("F-03 add + toggle accommodation persists", () => {
     expect(row.name).toBe("Noise-cancelling headphones");
     expect(row.enabled).toBe(true);
 
-    await toggleAccommodation(db, teacher, "liam", add.accommodation.id, false);
+    await toggleAccommodation(db, teacher, "liam", add.accommodation.id, false, "Team agreed to trial without headphones");
     const [after] = await db.select().from(s.iepAccommodations).where(eq(s.iepAccommodations.id, add.accommodation.id));
     expect(after.enabled).toBe(false);
 
