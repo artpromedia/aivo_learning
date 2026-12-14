@@ -75,7 +75,7 @@ window.rosterReview = function ({ stage, t, root, button, icon, state, learner, 
        </dl>
        <p>${t('You’ll be able to open this learner’s school profile and manage who has access. Confirm only if you are their parent or legal guardian.',
                'ستتمكن من فتح الملف المدرسي لهذا المتعلّم وإدارة من يمكنه الاطلاع عليه. لا تؤكّد إلا إذا كنت أحد والديه أو وليّ أمره القانوني.')}</p>`,
-      button('roster-confirm', t('Confirm my connection', 'تأكيد صلتي بالمتعلّم'), true) + decline,
+      button('roster-confirm', t('Confirm my connection', 'تأكيد صلتي بالمتعلّم')) + decline,
     );
   }
 

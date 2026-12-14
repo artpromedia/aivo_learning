@@ -38,6 +38,7 @@ window.learnerLink = function ({ stage, go, t, root, button, icon, state }) {
     return control;
   }
   function advance(page) {
+    if (['link-declined', 'link-withdrawn', 'link-done'].includes(page)) delete request.withdrawalDraft;
     request.page = page;
     go(page);
   }
@@ -128,8 +129,12 @@ window.learnerLink = function ({ stage, go, t, root, button, icon, state }) {
     const commit = bind('withdraw', () => {
       if (reason.value.trim()) advance('link-withdrawn');
     });
-    commit.disabled = true;
-    reason.addEventListener('input', () => { commit.disabled = !reason.value.trim(); });
+    reason.value = request.withdrawalDraft ?? '';
+    commit.disabled = !reason.value.trim();
+    reason.addEventListener('input', () => {
+      request.withdrawalDraft = reason.value;
+      commit.disabled = !reason.value.trim();
+    });
     return;
   }
   const handoffs = { 'link-parent': 'link-preview', 'link-school': 'link-wait', 'link-final': 'link-receipt' };

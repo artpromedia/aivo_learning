@@ -170,8 +170,9 @@
       ${more(button('save-failed',t('Save failed','فشل الحفظ')),button('permission',t('Permission changed','تغيّرت الصلاحية')),button('send-failed',t('Email failed after saving','تعذّر إرسال البريد بعد الحفظ')))}
       </div></div>`;
   }
-  function historyView(){
-    const choices = {all:t('All invitations','كل الدعوات'),...statusNames};
+  const filters = {all:t('All invitations','كل الدعوات'),...statusNames};
+  const number = new Intl.NumberFormat(t('en','ar-u-nu-arab')).format;
+  function historyResults(){
     const list = records.filter(r=>filter==='all'||r.status===filter);
     const cards = list.map(r=>{
       const i=records.indexOf(r);
@@ -179,20 +180,35 @@
       const extra=active && r.delivery==='failed'? '': button('see:'+i,t('Open link','فتح الرابط'));
       const renewed = r.status==='expired'||active ? button('resend:'+i,resend):'';
       const expiryInfo=active || r.status==='expired' ? (active?t('Expires ','تنتهي في '):t('Expired ','انتهت في '))+when(r):t('Link inactive','الرابط غير نشط');
-      return `<article class="card" aria-label="${esc(r.email)}">
+      return `<li><article class="card" aria-label="${esc(r.email)}">
        <div><h2>${personLabel(r)}</h2>${contact?'':`<p>${addr(r)}</p>`}
        <p class="meta">${roles[r.role]} · ${district?campus(r):people[r.learner]}</p></div>
        <div><span class="badge">${icon(r.status==='accepted'?'circle-check':active?'mail':'lock')}${statusNames[r.status]}</span>
        <p>${deliveryNames[r.delivery]}</p><p class="meta">${expiryInfo}</p>
        ${r.revision>1?`<p class="meta">${t('Previous link replaced','استُبدل الرابط السابق')}</p>`:''}</div>
        <div class="row">${extra}${renewed}${active && !r.reviewed?button('withdraw:'+i,revoke):''}
-       ${r.revision>1 ? button('replaced',t('Try old link','تجربة الرابط السابق')):''}</div></article>`;
+       ${r.revision>1 ? button('replaced',t('Try old link','تجربة الرابط السابق')):''}</div></article></li>`;
     }).join('');
+    const summary = filters[filter]+' · '+number(list.length)+t(' of ',' من ')+number(records.length);
+    const rows = cards ? `<ul class="inv-list" role="list" aria-label="${filters[filter]}">${cards}</ul>` :
+      `<div class="card stack"><h2>${t('No matching invitations','لا توجد دعوات مطابقة')}</h2>${button('show-all',filters.all)}</div>`;
+    return {summary,rows};
+  }
+  function historyView(){
+    const {summary,rows}=historyResults();
     return hero(manage,button('fresh',icon('user-plus')+fresh,true))+
-      `<div class="between">${choose('filter',t('Filter by status','تصفية حسب الحالة'),choices,filter)}
-      <p class="meta">${stamp}</p></div>${registryNote?`<p class="notice" role="status">${registryNote}</p>`:''}
-      <div class="inv-list">${cards||`<div class="card stack"><h2>${t('No matching invitations','لا توجد دعوات مطابقة')}</h2>${button('show-all',choices.all)}</div>`}</div>
+      `<div class="between">${choose('filter',t('Filter by status','تصفية حسب الحالة'),filters,filter)}
+      <p class="meta"><span id="inv-count" role="status" aria-live="polite" aria-atomic="true">${summary}</span><br>${stamp}</p></div>
+      ${registryNote?`<p class="notice" id="inv-update" role="status">${registryNote}</p>`:''}
+      <div id="inv-results">${rows}</div>
       ${more(button('unavailable',t('Invitation list unavailable','تعذّر تحميل الدعوات')))}`;
+  }
+  function filterHistory(value){
+    filter=value;
+    const {summary,rows}=historyResults();
+    root.querySelector('#inv-update')?.remove();
+    root.querySelector('#inv-results').innerHTML=rows;
+    root.querySelector('#inv-count').textContent=summary;
   }
   function rotate(replace) {
     const headline = replace?t('Send a replacement link?','إرسال رابط بديل؟') : district ?
@@ -343,7 +359,13 @@
   function go(dest) {
     const [target,index] = dest.split(':');
     if(index!==undefined) row=records[Number(index)];
-    if(target==='fresh'){draft=draftFor();return go('new');}
+    if(target==='fresh'){
+      if(stage!=='manage')draft=draftFor();
+      return go('new');
+    }
+    if(target==='manage' && (stage==='new'||stage==='access'))readForm(root.querySelector('form'));
+    const returnTo = target==='manage' && ['withdraw','resend'].includes(stage) && !registryNote
+      ? stage+':'+records.indexOf(row) : null;
     if(target==='send'||target==='send-failed')return create(target==='send-failed');
     if(target==='delivered'){row.delivery='sent';return go('receive');}
     if(target==='see'||target==='receive'){
@@ -364,7 +386,13 @@
       registryNote=t('The invitation was withdrawn. Its link no longer works.','سُحبت الدعوة. لم يعد الرابط صالحًا.');
       return go('manage');
     }
-    if(target==='show-all'){filter='all';return go('manage');}
+    if(target==='show-all'){
+      if(stage!=='manage'){filter='all';return go('manage');}
+      const select=root.querySelector('[name=filter]');
+      select.value='all';
+      select.focus();
+      return filterHistory('all');
+    }
     if(target==='existing'||target==='new-code'){signup=target==='new-code';return go('code');}
     if(target==='verified')return go(signup?'agreements':'offer');
     if(target==='offer' && contact)dest='roster-check';
@@ -411,13 +439,14 @@
     document.title=heading.textContent+' · '+t('Invitations','الدعوات');
     const lang=document.querySelector('.switch-language');
     lang.hash=['manage','receive','link-start'].includes(stage)?stage:'';
-    if(!firstView) {window.scrollTo(0,0);heading.focus({preventScroll:true});}
+    const origin=returnTo && root.querySelector(`[data-go="${returnTo}"]`);
+    if(origin)origin.focus();
+    else if(!firstView) {window.scrollTo(0,0);heading.focus({preventScroll:true});}
     firstView=false;
   }
   function readForm(form) {
     const data=new FormData(form);
-    for(const k of ['name','email','learner','school','duration']) if(data.has(k))draft[k]=data.get(k).trim();
-    draft.email=draft.email.toLowerCase();
+    for(const k of ['name','email','learner','school','duration']) if(data.has(k))draft[k]=data.get(k);
     if(data.has('role') && draft.role!==data.get('role')) {
       draft.role=data.get('role');
       draft.scopes=defaults(draft.role);
@@ -427,9 +456,7 @@
   root.addEventListener('change', event=>{
     const field=event.target;
     if(field.name==='filter'){
-      filter=field.value;
-      root.innerHTML=historyView();
-      root.querySelector('select').focus();
+      filterHistory(field.value);
     } else if(field.id==='setup-check'){
       root.querySelector('[data-go=offer]').disabled=!field.checked;
     } else if(field.form?.id==='create'){
@@ -447,6 +474,8 @@
     readForm(form);
     form.querySelectorAll('[aria-invalid]').forEach(input=>input.removeAttribute('aria-invalid'));
     if(form.id==='create'){
+      draft.name=draft.name.trim();
+      draft.email=draft.email.trim().toLowerCase();
       if(!contact&&!draft.name)return notify(t('Enter a sample name.','أدخل اسمًا تجريبيًا.'),form.elements.namedItem('name'));
       if(!/^[a-z0-9][a-z0-9._+-]*@example\.test$/.test(draft.email))
         return notify(t('Use an example address such as sam@example.test.','استخدم عنوانًا تجريبيًا مثل sam@example.test.'),form.elements.email);

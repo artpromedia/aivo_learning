@@ -28,7 +28,8 @@ main{max-inline-size:1060px}
 .inv-story svg{margin-block-start:2px}
 .inv-summary{border-block-start:1px solid var(--line);padding-block-start:16px}
 .inv-centered{inline-size:min(100%,640px);margin-inline:auto}
-.inv-list{display:grid;gap:16px}
+.inv-list{display:grid;gap:16px;list-style:none;padding:0}
+.inv-list>li{margin:0}
 .inv-list article{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px}
 .inv-list .row{gap:8px}
 .inv-list .row>*{flex:1 1 auto}
