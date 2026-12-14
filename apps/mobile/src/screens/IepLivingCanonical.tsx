@@ -11,6 +11,7 @@ import type { CanonicalLearnerOverview, GoalProgressSnapshotWire } from "@mobile
 import { VERSION_BANNER_META, GOAL_PROGRESS_META, visualText } from "@mobile/lib/iepCanonicalTokens";
 import { CanonicalIepRoute } from "@mobile/components/mobile-foundation/CanonicalIepRoute";
 import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
+import { LessonPracticeCard } from "@mobile/components/iep/LessonPracticeCard";
 
 type CanonicalProps = {
   overview: CanonicalLearnerOverview;
@@ -95,7 +96,12 @@ function IepLivingCanonicalContent({
       <Text style={s.sectionHead}>{tc("goalsHeading")}</Text>
       {rendered && rendered.goals.length > 0 ? (
         <View style={{ gap: 10, marginBottom: 16 }}>
-          {rendered.goals.map((g) => <GoalRow key={g.id} statement={g.statement} domain={g.domain} progress={g.progress} />)}
+          {rendered.goals.map((g) => (
+            <View key={g.id} style={s.goalGroup}>
+              <GoalRow id={g.id} statement={g.statement} domain={g.domain} progress={g.progress} />
+              {!offline ? <LessonPracticeCard goalId={g.id} /> : null}
+            </View>
+          ))}
         </View>
       ) : (
         <EmptyState title={tc("noGoalsTitle")} body={tc("noGoalsBody")} />
@@ -161,12 +167,12 @@ function VersionBanner({
   );
 }
 
-function GoalRow({ statement, domain, progress }: { statement: string; domain: string; progress: GoalProgressSnapshotWire | null }) {
+function GoalRow({ id, statement, domain, progress }: { id: string; statement: string; domain: string; progress: GoalProgressSnapshotWire | null }) {
   const tc = useTranslations("iep.livingCanonical");
   const meta = progress ? (GOAL_PROGRESS_META[progress.status] ?? GOAL_PROGRESS_META.insufficient_data) : GOAL_PROGRESS_META.insufficient_data;
   const insufficient = !progress || progress.status === "insufficient_data";
   return (
-    <Card>
+    <Card testID={`goal-measured-progress-${id}`}>
       <View style={s.rowBetween}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.eyebrowSmall}>{domain}</Text>
@@ -214,6 +220,7 @@ const s = StyleSheet.create({
   versionBannerLabel: { fontFamily: FONT.adultBold, fontSize: 16 },
   versionBannerNote: { fontFamily: FONT.adult, fontSize: 16, marginTop: 4, lineHeight: 24 },
   sectionHead: { fontFamily: FONT.heading, fontSize: 18, color: C.ink, marginBottom: 8 },
+  goalGroup: { gap: 8 },
   rowBetween: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
   goalStatement: { fontFamily: FONT.adultBold, fontSize: 16, color: C.ink, marginTop: 2 },
   insufficientNote: { marginTop: 10, borderWidth: 1, borderStyle: "dashed", borderColor: C.warnBorder, backgroundColor: C.warnWashCream, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },

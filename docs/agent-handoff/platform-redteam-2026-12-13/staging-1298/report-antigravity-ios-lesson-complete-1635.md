@@ -74,14 +74,19 @@
 - `npm --prefix apps/mobile run audit:e2e`: **PASS** (`323` asserted strings matched English catalog, Maestro transport tags OK).
 - Simulated `#1635` 6-stage challenge lesson timings under Maestro's waiting rules (`lesson-walk-sim`):
 
-| Target | Slow fallback loop (what #1635 hit after `walk-lesson-fast` bailed) | Fixed `fast+loop` (`loopPasses = 0`) | Missed-lookup wait reduction |
-| --- | --- | --- | --- |
-| `android phone` | `780 s` (missed `540 s`; base loop was `718 s` + ~45 s fast bail) | **`633 s`** (missed `392 s`) | **−148 s** |
-| `ios phone` (`iPhone 16 Pro Max`) | `1,595 s` base loop (+ ~45 s fast bail ≈ `1,640 s`) | **`1,138 s`** (missed `468 s`) | **−430 s (−30% vs base)** |
-| `ios small-iphone` | `1,606 s` base loop (+ ~45 s fast bail ≈ `1,651 s`) | **`1,146 s`** (missed `473 s`) | **−432 s (−30% vs base)** |
-| `ios tablet` (`iPad`) | `1,230 s` base loop (+ ~45 s fast bail ≈ `1,275 s`) | **`698 s`** (missed `339 s`) | **−496 s (−45% vs base)** |
+| Target | Slow fallback loop (what #1635 hit after `walk-lesson-fast` bailed) | New `walk-lesson-fast` + old `drive-generated-studio.yaml` | Fixed `fast+loop` (`loopPasses = 0`) | Missed-lookup wait reduction (vs slow loop / vs old helper) |
+| --- | --- | --- | --- | --- |
+| `android phone` | `780 s` (missed `540 s`; base loop was `718 s` + ~45 s fast bail) | `586 s` (missed `367 s`) | **`602 s`** (missed `361 s`) | **−179 s / −6 s** |
+| `ios phone` (`iPhone 16 Pro Max`) | `1,595 s` base loop (+ ~45 s fast bail ≈ `1,640 s`) | `1,306 s` (missed `614 s`) | **`1,104 s`** (missed `435 s`) | **−463 s / −179 s** |
+| `ios small-iphone` | `1,606 s` base loop (+ ~45 s fast bail ≈ `1,651 s`) | `1,315 s` (missed `619 s`) | **`1,113 s`** (missed `440 s`) | **−465 s / −179 s** |
+| `ios tablet` (`iPad`) | `1,230 s` base loop (+ ~45 s fast bail ≈ `1,275 s`) | `867 s` (missed `484 s`) | **`665 s`** (missed `306 s`) | **−529 s / −179 s** |
 
-*(Full `apps/mobile` `npm test`, `typecheck`, `lint`, `audit:design`, `audit:copy`, and `test:components` counts are recorded in the final push summary after rebasing.)*
+### R4-1 follow-up (restored comments + old-helper-failing bound)
+- Restored all 17 original explanatory comment lines from `55de1fa9` in [drive-generated-studio.yaml](file:///home/antigravity/artpromedia/aivo_learning/apps/mobile/.maestro/helpers/drive-generated-studio.yaml) (`MISSING_COMMENTS=0`) and moved `scrollUntilVisible: studio-send` ahead of `visible: studio-revise` in the fast `mark` block so below-the-fold Android retries also stay on the fast path.
+- Added strict iOS duration and missed-lookup bounds (`<= 1200 s` / `<= 500,000 ms` on `ios phone` and `ios small-iphone`; `<= 750 s` / `<= 400,000 ms` on `ios tablet`) to [lesson-walk-sim.test.ts](file:///home/antigravity/artpromedia/aivo_learning/apps/mobile/src/__tests__/lesson-walk-sim.test.ts).
+- **Verified failure against old `drive-generated-studio.yaml` (`55de1fa9`):** with only the old `drive-generated-studio.yaml` swapped in (keeping the new `walk-lesson-fast.yaml` and `learner-lesson-complete.yaml`), `lesson-walk-sim.test.ts` + `lesson-chrome.test.ts` fails **1 of 40** (`#1635 challenge lesson on ios phone: simulated walk (1306s) must stay <= 1200s`); with our updated helper, **40 of 40 pass** and `audit:e2e` passes.
+
+*(Full `apps/mobile` `npm test`, `typecheck`, `lint`, `audit:design`, `audit:copy`, and `test:components` counts are recorded in the final push summary.)*
 
 ## 5. What Was Not Proven
 

@@ -210,4 +210,48 @@ Note: Full `cd apps/mobile && npm run test:components` (410 suites) hit the 10-m
 1. **Re-measure the web render matrix for D13-R2 (`18679869a`):** All 88 `dwell-area` cells across the six Studio choice templates (`choose-answer@1`, `work-it-together@1`, `find-the-evidence@1`, `predict-first@1`, `read-the-results@1`, `look-back@1`) should now measure the full `label.aivo-choice` rect (`>= 72 px` in `prek2`, `>= 64 px` elsewhere) with zero `dwell-area` failures, allowing the lead to remove the D13-R2 entry from `scripts/ci/render-matrix/open-cells.json`.
    - *If diagnosis were wrong:* A Studio choice template that renders its options outside `Mark` in `StudioWorkSurface.tsx` (or hides `label.aivo-choice` under an overlapping element) would still report a sub-floor `dwell-area` box.
 
+## 9. Follow-up (2026-12-14): R4-1, lesson-lock `.gitignore`, and AG2-10
+
+- **Starting SHA:** `1c55225a` (includes Devin's `DV2-12` read `17471398` + `9ca1f199` and Codex's web `CX2-7` `107f0c28` + `beaa4973`)
+- **Commits:**
+  - `af5559bc` — `test(mobile-e2e): bound generated studio walk time and restore helper comments (r4-1)`
+  - `835a1f2f` — `chore(mobile): ignore gradle cache in lesson-lock module`
+  - AG2-10 commit (this commit) — `feat(mobile): show lesson practice context card below iep goal progress (ag2-10)`
+
+### R4-1 · Restore helper comments and add base-failing duration/missed-lookup bound (`af5559bc`)
+- Restored all 17 explanatory comment lines dropped from `apps/mobile/.maestro/helpers/drive-generated-studio.yaml` vs `55de1fa9` (`MISSING_COMMENTS=0`).
+- Adjusted below-the-fold Android retry scrolling inside the fast `mark` branch (`scrollUntilVisible: studio-send` before checking `visible: studio-revise`), lowering simulated `#1635` walk time on iOS phone (`1306 s → 1104 s`), small iPhone (`1315 s → 1113 s`), and iPad (`867 s → 665 s`).
+- Added per-device duration and missed-lookup bounds to `apps/mobile/src/__tests__/lesson-walk-sim.test.ts` (`<= 1200 s` / `<= 500_000 ms` on iOS phone & small iPhone; `<= 750 s` / `<= 400_000 ms` on iPad). Confirmed failing against `55de1fa9:apps/mobile/.maestro/helpers/drive-generated-studio.yaml` (39 passed, 1 failed at `1306 s > 1200 s`) and passing 40/40 on the new helper.
+- Updated `staging-1298/report-antigravity-ios-lesson-complete-1635.md` with the R4-1 addendum.
+
+### Lesson-lock `.gitignore` (`835a1f2f`)
+- Added `apps/mobile/modules/lesson-lock/.gitignore` ignoring `android/.gradle/` and `android/build/` so Gradle caches untracked in `a3e1a7c6` cannot be re-committed. Verified via `git check-ignore -v`.
+
+### AG2-10 · Lesson practice card on the mobile IEP screens
+- **What changed:**
+  - `apps/mobile/src/components/iep/LessonPracticeCard.tsx`: new component calling `getGoalLessonContext(goalId)` independently of the measured goal series, reusing Codex's `goalLessonPractice` keys across all 10 locales via `useTranslations("goalLessonPractice")` and `useLocale()`. Renders the same four states as web `CX2-7`: `ready` (skill title, `estimate` formatted as locale percent keeping `0%` distinct from `null` → `noEstimate`, `independentCompletions30d` locale integer, `lastPracticedAt` locale medium date or `noDate`), `no_lesson_data` (empty line only), `unavailable` (generic status line + one `>= 44pt` `Try again` button retrying only the lesson read without ever surfacing `reason` or error text), and nothing drawn for `not_applicable` (`no_serving_skill_ref`, `already_measured_in_mastery_probability`, `consent_or_hold`) or while loading. Ignores stale responses when `goalId` changes and guards `typeof getGoalLessonContext === "function"` so legacy partial test mocks remain safe.
+  - `apps/mobile/src/screens/IepLivingCanonical.tsx` (staff): mounted `<LessonPracticeCard goalId={g.id} />` as a sibling directly under `<GoalRow>` (`testID="goal-measured-progress-${id}"`) when online, never inside the measured card and never altering progress status.
+  - `apps/mobile/src/screens/ParentIepReviewCanonical.tsx` (parent): mounted `<LessonPracticeCard goalId={g.id} />` as a sibling directly under `<View testID="parent-goal-measured-${g.id}">` when `planStatus === "in_force"` and online (skipping lapsed/scheduled/no-plan views that cannot read lesson context).
+  - `apps/mobile/src/__tests__/components/LessonPracticeCard.test.tsx`: 22 component tests covering all four states, locale formatting (`en` + `de`), `0%` vs `null`, all 3 `not_applicable` reasons, `unavailable` retry + non-disclosure of `reason`/error messages, stale-response cancellation on `goalId` change, all 10 locales populated, non-blocking measured progress + strict under-not-inside placement on both `IepLivingCanonical` and `ParentIepReviewCanonical`, and lapsed-plan suppression.
+- **What was seen in component tree vs on a device:** Verified in React Native Testing Library / Jest component trees and Node unit suites; not rendered on a physical phone or iOS/Android simulator (no simulator daemon in this remote sandbox).
+
+### Verification commands (baseline vs final)
+
+| Command | Baseline (before AG2-10 screen wiring) | Final |
+| --- | --- | --- |
+| `apps/mobile`: `npm run test:components -- src/__tests__/components/LessonPracticeCard.test.tsx` | 20 passed, 2 failed (both staff & parent screen placement tests failed on untouched screens) | 1 suite, 22 passed, 0 failed |
+| `apps/mobile`: `npm run test:components` (all 13 IEP & parity suites referencing `IepLivingCanonical` / `ParentIepReviewCanonical`) | — | 13 suites, 111 passed, 0 failed |
+| `apps/mobile`: `npm test` | 1,623 passed, 0 failed | 1,623 passed, 0 failed |
+| `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck` | — | 0 errors (exit 0) |
+| `apps/mobile`: `npm run lint` | — | 0 errors, 0 warnings in touched files (exit 0) |
+| `apps/mobile`: `npm run audit:design && npm run audit:copy && npm run audit:e2e` | — | All PASS (exit 0) |
+| `pnpm learner:safety` | — | PASS (`total=0 P0=0 P1=0 P2=0 P3=0`) |
+| `node scripts/i18n-audit.mjs --quiet` | — | PASS (0 findings across 10 locales) |
+
+Note: Full `cd apps/mobile && npm run test:components` (410+ suites) exceeds the 10-minute sandbox timeout as recorded in section 7; all 13 Jest suites covering `LessonPracticeCard`, `IepLivingCanonical`, `ParentIepReviewCanonical`, consent flows, and D15 mobile parity ran to completion (111/111 passed).
+
+### Requests for the lead
+- None blocking. Because mobile `LessonPracticeCard` reads Codex's `goalLessonPractice.*` keys directly from `apps/web/messages/*.json`, any copy adjustment Codex makes for `CX2-7-1` (such as English title casing in `en.json`) will apply to mobile automatically with no extra mobile change.
+
+
 
