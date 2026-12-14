@@ -57,7 +57,7 @@ Two things the owner still decides:
 | 3.1 | `allow_promotion_codes` on plan checkout | `services/billing-svc/src/lib/stripe.ts:635` | `true` when no Aivo discount is attached | `false` | a code made in the Stripe dashboard works outside Aivo's roles, audit and ledger | a code change by Devin, after the owner's answer to choice 13 |
 | 3.2 | `allow_promotion_codes` on add-on checkout | `services/billing-svc/src/lib/stripe.ts:1104` | `true` | `false` | as 3.1 | as 3.1 |
 
-**Ask finance first:** does any promotion code exist in the Stripe dashboard today, and is any customer relying on one? If yes, those codes are moved into Aivo's coupons before 3.1 and 3.2 change. The lead has no access to the Stripe dashboard and has not checked.
+**Answered by the owner on 2026-12-14:** five coupons exist in the Stripe dashboard, none redeemed, and no code has been shared publicly. Lines 3.1 and 3.2 go ahead as a code change by Devin. The two sibling coupons (10% and 15% forever) stay, because billing-svc applies them by ID for the household discount. The other three are archived by the owner after the change is live. The question as first asked, for the record: **Ask finance first:** does any promotion code exist in the Stripe dashboard today, and is any customer relying on one? If yes, those codes are moved into Aivo's coupons before 3.1 and 3.2 change. The lead has no access to the Stripe dashboard and has not checked.
 
 ## 4. CRM hand-off
 

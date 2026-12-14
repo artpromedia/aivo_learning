@@ -1495,6 +1495,10 @@ Checked on `b09f9a0c` plus the lead's grant commit.
 - **Devin's content read reconciliation (`b09f9a0c`), first check:** `d18-choice5-content-read-rbac.test.ts` in admin-svc passes 2 of 2 on the head and 1 of 2 on its parent's source. Not run: the learning-svc integration test, either service's whole suite. Not read line by line.
 - **Still not reviewed by the lead:** the twelve Gate B proposals, Codex's samples, Antigravity's specification and test plan. The gate page is not written.
 
+### Choice 13 answered (second session, 2026-12-14)
+
+The owner showed the Stripe coupon list (five active, zero redemptions) and said no code has been shared publicly. Recorded under D18 "Answers". Devin may now set `allow_promotion_codes` to false at both sites. The two sibling coupons are kept: the household discount applies them by ID. The lead has not confirmed that the list is the live account, or which coupon IDs production's `STRIPE_COUPON_HOUSEHOLD_10` and `_15` hold.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
