@@ -115,6 +115,10 @@ function laneRecord({ name, file }) {
     flakyIds: summary.flakyIds ?? [],
     timedOut: summary.timedOut ?? 0,
     details: summary.details ?? {},
+    // Failed prerequisites the lane's assert tied to skipped journeys (alias,
+    // refusal, dependent ids). The ids stay in skippedIds: this names the
+    // cause, it does not excuse them.
+    prerequisiteFailures: Array.isArray(summary.prerequisiteFailures) ? summary.prerequisiteFailures : [],
     problems: summary.problems ?? [],
     executionStatus: summary.executionStatus ?? "unknown",
     runnerExit: summary.runnerExit ?? null,
@@ -304,10 +308,27 @@ for (const l of record.lanes) {
     const attempts = d.attempts?.length ? ` (${d.attempts.join(", ")})` : "";
     return `${attempts}${d.firstError ? ` — ${d.firstError}` : ""}`;
   };
+  // A journey that did not run because a prerequisite alias failed is a
+  // dependent of that failure, and is listed as one. It still counts as not
+  // proven, in the table above and in the verdict.
+  const prerequisiteOf = new Map();
+  for (const failure of l.prerequisiteFailures ?? []) {
+    for (const id of failure.dependentIds ?? []) prerequisiteOf.set(id, failure.alias);
+  }
+  for (const failure of l.prerequisiteFailures ?? []) {
+    const n = (failure.dependentIds ?? []).length;
+    md.push("");
+    md.push(
+      `> **${l.lane}**: prerequisite \`${failure.alias}\` failed` +
+        (failure.safeReasonCode ? ` (${failure.safeReasonCode})` : "") +
+        `. ${n} journey(s) did not run because of it; they are its dependents, not the failure.` +
+        (failure.refusal ? ` Refusal: ${String(failure.refusal).replace(/\s+/g, " ").slice(0, 600)}` : ""),
+    );
+  }
   const listed = [
     ...l.missingIds.map((id) => `missing: ${id}`),
     ...l.failedIds.map((id) => `failed: ${id}${cause(id)}`),
-    ...l.skippedIds.map((id) => `not-run: ${id}`),
+    ...l.skippedIds.map((id) => `not-run: ${id}${prerequisiteOf.has(id) ? ` (dependent of failed prerequisite ${prerequisiteOf.get(id)})` : ""}`),
   ];
   if (listed.length) {
     md.push("");

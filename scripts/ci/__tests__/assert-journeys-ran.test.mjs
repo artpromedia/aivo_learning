@@ -666,7 +666,8 @@ test("FC-9: a journey skipped for another reason is still reported as before, be
   // The other skip: the same two lists and the same next action as before.
   assert.ok(r.out.includes(`  - 1 journey(s) were SKIPPED — a missing prerequisite is a red gate, not a pass:\n        · notification-destinations.spec.ts › ${otherTitle}\n`), r.out);
   assert.ok(r.out.includes(`  - 1 REQUIRED journey id(s) ran but did not pass:\n        · ${other} [skipped]\n`), r.out);
-  assert.ok(r.out.includes("    · skipped journeys name an unprovisioned prerequisite: provision it (credentials, fixture token, manifest) and re-run.\n"), r.out);
+  assert.ok(r.out.includes("    · skipped journeys name an unprovisioned prerequisite: provision it (credentials, fixture token, manifest). A run is not repeated to turn it green; the next candidate's run proves them.\n"), r.out);
+  assert.doesNotMatch(r.out, /and re-run/);
   // The Focus journeys: dependents of the alias, in neither list.
   assert.match(r.out, /LESSON SUPPLY PREREQUISITE FAILED: fixture alias lesson\.servable did not converge/);
   assert.match(r.out, /5 journey\(s\) did not run because of it/);
