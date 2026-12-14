@@ -74,7 +74,7 @@ Added on 2026-12-14 from the owner's answers: the Stripe list shown is the live 
 
 What the code does: for a second or later paid learner, billing-svc works out a percentage from the household schedule and looks up a Stripe coupon ID in `STRIPE_COUPON_HOUSEHOLD_<percent>`. If that setting is missing it refuses the checkout (`services/billing-svc/src/lib/stripe.ts:689-700`, `:778`). The whole policy is off in production today: `AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY: "false"` (`infra/helm/aivo-service/values-production-billing-svc.yaml:31`).
 
-**The schedule in code and the coupons in Stripe do not match.**
+**The schedule in code and the coupons in Stripe do not match.** The owner confirmed on 2026-12-14 that the schedule in code is the right one (line 5.1 is answered, no code change) and will create the missing coupons (line 5.2). Lines 5.3 and 5.4 wait for the coupon IDs and are not applied.
 
 | Paid learner | Schedule in code (`packages/billing-entitlements/src/household-discount.ts:65-70`, version `household-graduated.v3`) | Coupon in live Stripe |
 | --- | --- | --- |
