@@ -61,7 +61,7 @@ Every item below reads **already-stored Postgres tables** with **zero schema mig
 
 This replaces the "Complementary suppression" bullet above and the rule in `81052482`. One pure function decides what every sponsor read may publish; the dashboard and the impact report (JSON and CSV) both call it, and every 1.4 field is later added through it.
 
-**Who is counted.** The population `U` is the learners holding an active seat on the contract the usage is read for (the latest contract, as today). A cohort's counted learners are its active members who are in `U` (7b). A member without a seat is not counted and adds no zero. Usage "active" means more than 0 active seconds in the window, as today.
+**Who is counted.** The population `U` is the learners holding an active seat on the contract the usage is read for (the latest contract, as today). A cohort's counted learners are its active members who are in `U` (7b). A member without a seat is not counted and adds no zero. Usage "active" means more than 0 active seconds in the window on both reads. The report filters this way today; the dashboard today counts any usage row, and the usage ledger writes rows with 0 seconds (`packages/entitlement-runtime/src/usage-ledger.ts:117-131`), so the dashboard changes to the report's filter.
 
 **Function** (`services/billing-svc/src/lib/sponsor-disclosure.ts`, no I/O):
 
