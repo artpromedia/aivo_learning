@@ -42,6 +42,7 @@ describe("registry integrity", () => {
       "accessibility-at-support",
       "research-relationships",
       "efficacy-metrics",
+      "pilot-summary",
       "testimonials",
       "app-availability",
       "tutor-count",
@@ -61,6 +62,17 @@ describe("registry integrity", () => {
 });
 
 describe("honesty invariants", () => {
+  it("the pilot summary reports Aivo's own averages and no efficacy claim", () => {
+    const pilot = getClaim("pilot-summary")!;
+    expect(pilot.status).toBe("verified");
+    expect(pilot.affirmation).toBe("self_assessed");
+    expect(pilot.independentValidator).toBeNull();
+    expect(pilot.figures?.source).toMatch(/47 learners/);
+    expect(pilot.figures?.series.observed).toHaveLength(4);
+    expect(pilot.figures?.series.weeks).toHaveLength(4);
+    expect(getClaim("efficacy-metrics")!.status).toBe("withdrawn");
+  });
+
   it("nothing claims independent verification today", () => {
     for (const r of PUBLIC_CLAIMS) {
       expect(r.status).not.toBe("independently_verified");

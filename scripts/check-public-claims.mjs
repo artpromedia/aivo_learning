@@ -61,9 +61,10 @@
  *
  * One narrow, dated exception (D15, 2026-12-14): scripts/release/
  * public-claims-held.json. When the gate's scope grew to the folders the
- * one-product review found outside it, two of them already held findings and
- * neither is reachable by the public: a page that is dead behind a permanent
- * redirect and waits for deletion, and a role-gated internal page. Their
+ * one-product review found outside it, one of them already held findings and
+ * is not reachable by the public: a page that is dead behind a permanent
+ * redirect and waits for deletion. (A second, the role-gated investor page,
+ * was held at first; the owner had it removed on 2026-12-14.) Its
  * findings are HELD: listed in every run, owned, tied to a finding id, and
  * failing again on the entry's expiry (at most 30 days from its record date).
  * A held entry never covers a new finding (the count is exact), must be
@@ -116,12 +117,12 @@ const TARGET_GLOBS = [
   "apps/web/src/app/(approved-marketing)",
   "apps/web/src/components/marketing",
   // D15 (one product, MT-7): the folders that render most English public
-  // pages, the campaign landing, the quiz and legal routes, and the two pages
-  // that show pilot outcomes. Before 2026-12-14 none of them was scanned.
+  // pages, the campaign landing, the quiz and legal routes, and the case
+  // study page that shows pilot outcomes. Before 2026-12-14 none of them was
+  // scanned.
   "apps/web/src/components/gate3",
   "apps/web/src/app/(campaign)",
   "apps/web/src/app/case-study",
-  "apps/web/src/app/investor-teaser",
   "apps/web/src/app/quiz",
   "apps/web/src/app/legal",
   "apps/web/src/app/onboarding",
@@ -221,6 +222,83 @@ const add = (file, line, severity, message, evidence) =>
     if (r.status === "independently_verified") {
       if (!r.independentValidator) add(regRel, 1, "P0", `${r.claimId}: independently_verified without independentValidator`, "");
       if (r.evidenceType !== "external_report") add(regRel, 1, "P0", `${r.claimId}: independently_verified without external_report evidence`, "");
+    }
+  }
+}
+
+/* ------------------------ Pilot figures (D15, P0) ---------------------- */
+// The pilot page shows reported figures. They are the pilot-summary record's: its
+// figures.series, and the two English sentences that say what they are (owner,
+// 2026-12-14, D15 choice 15: the averages of the outcomes of the 47 pilot
+// learners; the owner had the caveats removed the same day). The page's data file
+// and those two sentences must equal the record, so a reported number cannot
+// change on the page alone. Change the record first, with the owner; then the page.
+const PILOT_PAGE_FILES = {
+  page: "apps/web/src/components/gate3/Pilot.tsx",
+  data: "apps/web/src/components/gate3/pilotData.ts",
+  messages: "apps/web/src/components/gate3/pilotMessages.json",
+};
+// The English sentences that say the figures were measured, and on whom.
+const PILOT_PINNED_KEYS = ["measured", "scope"];
+/** `export const <name> = [...] as const;` in a data file, as rows of numbers; null when absent or not numbers. */
+function readNumberRows(source, name) {
+  const m = new RegExp(`export const ${name}\\s*=\\s*(\\[[\\s\\S]*?\\])\\s*as const;`).exec(source);
+  if (!m) return null;
+  if (!/^[\d\s.,\-[\]]+$/.test(m[1])) return null;
+  try {
+    return JSON.parse(m[1].replace(/,(\s*\])/g, "$1"));
+  } catch {
+    return null;
+  }
+}
+{
+  const present = Object.values(PILOT_PAGE_FILES).filter((f) => fs.existsSync(path.join(ROOT, f)));
+  if (present.length > 0) {
+    const regRel = rel(REGISTRY_FILE);
+    const pilot = records.find((r) => r.claimId === "pilot-summary");
+    const renderable = pilot && (pilot.status === "verified" || pilot.status === "independently_verified");
+    if (!renderable) {
+      add(regRel, 1, "P0", "the pilot page exists and no renderable pilot-summary record does: the page may not show pilot figures", present.join(", "));
+    } else if (!pilot.figures?.series || !pilot.figures.source) {
+      add(regRel, 1, "P0", "pilot-summary must carry figures: a source and its series", "");
+    } else {
+      const read = (f) => {
+        try {
+          return fs.readFileSync(path.join(ROOT, f), "utf8");
+        } catch {
+          return null;
+        }
+      };
+      const data = read(PILOT_PAGE_FILES.data);
+      if (data === null) {
+        add(PILOT_PAGE_FILES.data, 1, "P0", "the pilot page's data file is missing: its figures are pinned to the pilot-summary record", "");
+      } else {
+        for (const [name, rows] of Object.entries(pilot.figures.series)) {
+          const found = readNumberRows(data, name);
+          if (found === null) {
+            add(PILOT_PAGE_FILES.data, 1, "P0", `pilot figures: the series "${name}" of the pilot-summary record is not in the data file as rows of numbers`, "");
+          } else if (JSON.stringify(found) !== JSON.stringify(rows)) {
+            add(PILOT_PAGE_FILES.data, 1, "P0", `pilot figures: "${name}" differs from the pilot-summary record — change the record first, with the owner`, JSON.stringify(found));
+          }
+        }
+      }
+      const messages = read(PILOT_PAGE_FILES.messages);
+      let en = null;
+      try {
+        en = messages === null ? null : JSON.parse(messages).en ?? null;
+      } catch {
+        en = null;
+      }
+      if (en === null) {
+        add(PILOT_PAGE_FILES.messages, 1, "P0", "the pilot page's English catalogue is missing or unreadable: two of its sentences are pinned to the pilot-summary record", "");
+      } else {
+        const approved = new Set(pilot.localizedText?.en ?? []);
+        for (const key of PILOT_PINNED_KEYS) {
+          if (typeof en[key] !== "string" || !approved.has(en[key])) {
+            add(PILOT_PAGE_FILES.messages, 1, "P0", `pilot figures: en.${key} is not an approved sentence of the pilot-summary record — change the record first, with the owner`, String(en[key] ?? ""));
+          }
+        }
+      }
     }
   }
 }
@@ -657,10 +735,10 @@ for (const f of findings) {
 }
 
 /* --------------------------- Held findings ---------------------------- */
-// See the header. Only these folders may hold a finding: neither can be read
-// by the public (a permanent redirect; a role gate). Widening this list is a
-// change to the gate and is reviewed as one.
-const HELD_SCOPES = ["apps/web/src/app/case-study/", "apps/web/src/app/investor-teaser/"];
+// See the header. Only this folder may hold a finding: it cannot be read by
+// the public (a permanent redirect). Widening this list is a change to the
+// gate and is reviewed as one.
+const HELD_SCOPES = ["apps/web/src/app/case-study/"];
 const HELD_FILE = path.join(ROOT, "scripts/release/public-claims-held.json");
 const HELD_MAX_DAYS = 30;
 const held = [];

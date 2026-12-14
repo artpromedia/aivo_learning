@@ -29,8 +29,7 @@ describe('Pilot', () => {
       ['8', '56.6', '−0.98'],
       ['12', '63.1', '−0.58'],
     ]);
-    expect(screen.getByText(messages.en.comparison)).toBeTruthy();
-    expect(screen.getByText(messages.en.english)).toBeTruthy();
+    expect(screen.getAllByText(messages.en.scope).length).toBeGreaterThan(0);
     expect(screen.getByText(messages.en.explain)).toBeTruthy();
     press('Level of support');
     press('Mastery');
@@ -61,7 +60,7 @@ describe('Pilot', () => {
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
     expect(screen.queryByText(messages.en.example)).toBeNull();
     expect(metrics()).toHaveLength(8);
-    expect(screen.getByText(messages.en.comparison)).toBeTruthy();
+    expect(screen.getAllByText(messages.en.measured).length).toBeGreaterThan(0);
   });
 
   it('isolates decimal values in right-to-left text and falls back safely for unknown locales', () => {

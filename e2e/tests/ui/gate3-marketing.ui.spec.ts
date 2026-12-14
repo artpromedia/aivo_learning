@@ -37,9 +37,6 @@ async function checkCohort(page: Page) {
   await expect(main.locator("#pilot-averages")).toContainText("47 learners");
   await expect(main.locator("article dd bdi")).toHaveText(averages);
   await expect(main.locator("#pilot-weeks tbody tr")).toHaveCount(4);
-  const method = main.locator("#reporting-method");
-  await expect(method).toContainText("no comparison group");
-  await expect(method).toContainText("Live speech assessment was unavailable");
 }
 
 test("a family can retry, pause and complete all six steps without an account", async ({ page }) => {

@@ -1,5 +1,5 @@
 {
-  "registryVersion": "2026-08-15.1",
+  "registryVersion": "2026-12-14.1",
   "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
   "records": [
     {
@@ -922,6 +922,99 @@
       "disclosure": "No efficacy study exists. Efficacy claims require an independent study recorded as external_report evidence.",
       "reportAvailability": "none",
       "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "pilot-summary",
+      "category": "research",
+      "audience": [
+        "public",
+        "families",
+        "districts"
+      ],
+      "surfaces": [
+        "marketing_web"
+      ],
+      "status": "verified",
+      "publicText": "47 learners took part in the 12-week pilot.",
+      "prohibitedAlternatives": [
+        "the pilot proved",
+        "the pilot proves",
+        "pilot results are guaranteed"
+      ],
+      "owner": "product",
+      "approvers": [
+        "owner-2026-12-14-d15-choice-15"
+      ],
+      "evidenceRefs": [
+        "owner-statement:2026-12-14:the averages are the mean of the outcomes of the 47 pilot learners",
+        "repo:docs/agent-handoff/platform-redteam-2026-12-13/DECISIONS.md",
+        "repo:apps/web/src/components/gate3/pilotData.ts"
+      ],
+      "evidenceType": "operational_record",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": "2026-12-14",
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "Measured in the pilot",
+          "47 learners took part in the 12-week pilot."
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "0769a3d92deae2aea4689b3eea673408474fbe1e",
+      "figures": {
+        "source": "The mean of the outcomes Aivo recorded for each of the 47 learners in the 12-week pilot (owner, 2026-12-14). The learners' own records are held by Aivo and are not in this repository. The modeled learners in packages/case-study-kit are calibrated to these averages and are not their source.",
+        "note": "observed: one row per measure, [week 1, week 12], in the order mastery (points, 0 to 100), gap to grade level (grade-level equivalents), lesson completion (percent), level of support (grade-level equivalents). weeks: one row per checkpoint, [week, mastery, level of support]. Pinned to apps/web/src/components/gate3/pilotData.ts.",
+        "series": {
+          "observed": [
+            [
+              45.3,
+              63.1
+            ],
+            [
+              -2.05,
+              -0.78
+            ],
+            [
+              50.6,
+              88.9
+            ],
+            [
+              -1.72,
+              -0.58
+            ]
+          ],
+          "weeks": [
+            [
+              1,
+              45.3,
+              -1.72
+            ],
+            [
+              4,
+              49.2,
+              -1.48
+            ],
+            [
+              8,
+              56.6,
+              -0.98
+            ],
+            [
+              12,
+              63.1,
+              -0.58
+            ]
+          ]
+        }
+      }
     },
     {
       "claimId": "testimonials",

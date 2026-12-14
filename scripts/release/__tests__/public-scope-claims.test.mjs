@@ -591,7 +591,6 @@ describe("D15: the folders the one-product review found outside the gate (MT-7)"
     "apps/web/src/components/gate3/Planted.tsx",
     "apps/web/src/app/(campaign)/start/Planted.tsx",
     "apps/web/src/app/case-study/Planted.tsx",
-    "apps/web/src/app/investor-teaser/Planted.tsx",
     "apps/web/src/app/quiz/[id]/Planted.tsx",
     "apps/web/src/app/legal/privacy/Planted.tsx",
     "services/reports-svc/src/runners/planted.ts",
@@ -675,10 +674,81 @@ describe("D15: the folders the one-product review found outside the gate (MT-7)"
     assert.equal(r.code, 1);
     assert.ok(heldProblem(r, /unreadable/));
   });
-  test("the committed ledger holds findings only under the two unreachable pages", () => {
+  test("the committed ledger holds findings only under the unreachable page", () => {
     const committed = JSON.parse(readFileSync(join(ROOT, HELD), "utf8"));
     for (const e of committed.entries) {
-      assert.ok(e.file.startsWith("apps/web/src/app/case-study/") || e.file.startsWith("apps/web/src/app/investor-teaser/"), e.file);
+      assert.ok(e.file.startsWith("apps/web/src/app/case-study/"), e.file);
     }
+  });
+});
+
+describe("D15: the pilot page's figures are the pilot-summary record's (choice 15)", () => {
+  const DATA = "apps/web/src/components/gate3/pilotData.ts";
+  const MESSAGES = "apps/web/src/components/gate3/pilotMessages.json";
+  const REGISTRY = "packages/public-claims-registry/src/records.json";
+  const real = (rel) => readFileSync(join(ROOT, rel), "utf8");
+  const pilot = (r, re) => r.report.findings.filter((f) => f.severity === "P0" && re.test(f.message));
+  const withRecord = (change) => {
+    const doc = JSON.parse(real(REGISTRY));
+    change(doc.records.find((x) => x.claimId === "pilot-summary"), doc);
+    return `${JSON.stringify(doc, null, 2)}\n`;
+  };
+
+  test("the record names its source, carries the figures and no efficacy wording", () => {
+    const rec = JSON.parse(real(REGISTRY)).records.find((x) => x.claimId === "pilot-summary");
+    assert.equal(rec.status, "verified");
+    assert.equal(rec.affirmation, "self_assessed");
+    assert.match(rec.figures.source, /47 learners/);
+    assert.deepEqual(Object.keys(rec.figures.series), ["observed", "weeks"]);
+    const efficacy = JSON.parse(real(REGISTRY)).records.find((x) => x.claimId === "efficacy-metrics");
+    assert.equal(efficacy.status, "withdrawn");
+  });
+  test("the page's own files pass", () => {
+    const r = runGate(fixtureRoot({ plant: { [DATA]: real(DATA), [MESSAGES]: real(MESSAGES) } }));
+    assert.deepEqual(pilot(r, /pilot/), [], JSON.stringify(r.report.findings));
+    assert.equal(r.code, 0);
+  });
+  test("a reported number changed on the page alone fails", () => {
+    const changed = real(DATA).replace("[45.3, 63.1],\n  [-2.05, -0.78],", "[45.3, 68.1],\n  [-2.05, -0.78],");
+    assert.notEqual(changed, real(DATA));
+    const r = runGate(fixtureRoot({ plant: { [DATA]: changed, [MESSAGES]: real(MESSAGES) } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /"observed" differs from the pilot-summary record/).length, 1);
+  });
+  test("a weekly row changed on the page alone fails", () => {
+    const changed = real(DATA).replace("[12, 63.1, -0.58],", "[12, 63.1, -0.18],");
+    assert.notEqual(changed, real(DATA));
+    const r = runGate(fixtureRoot({ plant: { [DATA]: changed, [MESSAGES]: real(MESSAGES) } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /"weeks" differs from the pilot-summary record/).length, 1);
+  });
+  test("the number of learners changed on the page alone fails", () => {
+    const doc = JSON.parse(real(MESSAGES));
+    doc.en.scope = "470 learners took part in the 12-week pilot.";
+    const r = runGate(fixtureRoot({ plant: { [DATA]: real(DATA), [MESSAGES]: `${JSON.stringify(doc, null, 2)}\n` } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /en\.scope is not an approved sentence/).length, 1);
+  });
+  test("a data file without the record's series fails", () => {
+    const r = runGate(fixtureRoot({ plant: { [DATA]: "export const reports = [] as const;\n", [MESSAGES]: real(MESSAGES) } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /is not in the data file as rows of numbers/).length, 2);
+  });
+  test("the page without its data file fails", () => {
+    const r = runGate(fixtureRoot({ plant: { [MESSAGES]: real(MESSAGES) } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /data file is missing/).length, 1);
+  });
+  test("the page with the record withdrawn fails", () => {
+    const registry = withRecord((rec) => {
+      rec.status = "withdrawn";
+    });
+    const r = runGate(fixtureRoot({ plant: { [DATA]: real(DATA), [MESSAGES]: real(MESSAGES), [REGISTRY]: registry } }));
+    assert.equal(r.code, 1);
+    assert.equal(pilot(r, /no renderable pilot-summary record/).length, 1);
+  });
+  test("a checkout with no pilot page is not asked for the record's files", () => {
+    const r = runGate(fixtureRoot());
+    assert.deepEqual(pilot(r, /pilot/), []);
   });
 });

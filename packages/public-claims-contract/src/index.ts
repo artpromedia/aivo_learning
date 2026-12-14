@@ -158,6 +158,19 @@ export function soc2Wording(stage: Soc2Stage): Soc2Wording {
 
 /* ------------------------------- Record ------------------------------- */
 
+/**
+ * Reported numbers a claim may show. A surface reads them from the record; the
+ * check-public-claims gate fails a pinned data file whose numbers differ.
+ */
+export interface ClaimFigures {
+  /** Where the numbers come from, stated exactly. */
+  source: string;
+  /** What each series and row holds, so a reader can check a page against it. */
+  note: string;
+  /** Named series of rows of numbers. */
+  series: Readonly<Record<string, readonly (readonly number[])[]>>;
+}
+
 export interface PublicClaimRecord {
   /** Stable machine id, kebab-case, exposed as data-claim-id in dev/test builds. */
   claimId: string;
@@ -196,6 +209,8 @@ export interface PublicClaimRecord {
   reportAvailability: "none" | "on_request_nda" | "public";
   /** Repo SHA at which this record was authored/last updated. */
   sourceSha: string;
+  /** Reported numbers this claim may show; absent for a claim with none. */
+  figures?: ClaimFigures;
 }
 
 /* ------------------------------- Rules -------------------------------- */
@@ -236,6 +251,20 @@ export function validateRecord(record: PublicClaimRecord): string[] {
   }
   if (record.status === "verified" && record.verifiedAt === null) problems.push("verified requires verifiedAt");
   if (record.status === "verified" && record.evidenceRefs.length === 0) problems.push("verified requires evidenceRefs");
+  if (record.figures !== undefined) {
+    const f = record.figures;
+    if (!f || typeof f.source !== "string" || f.source.trim() === "") problems.push("figures requires a source");
+    if (!f || typeof f.note !== "string" || f.note.trim() === "") problems.push("figures requires a note");
+    const series = f && typeof f.series === "object" && f.series !== null ? Object.entries(f.series) : [];
+    if (series.length === 0) problems.push("figures requires at least one series");
+    for (const [name, rows] of series) {
+      const ok =
+        Array.isArray(rows) &&
+        rows.length > 0 &&
+        rows.every((row) => Array.isArray(row) && row.length > 0 && row.every((n) => typeof n === "number" && Number.isFinite(n)));
+      if (!ok) problems.push(`figures series ${name} must be rows of finite numbers`);
+    }
+  }
   if (!record.locales.includes("en")) problems.push("locales must include en");
   for (const locale of record.locales) {
     const texts = record.localizedText[locale];
