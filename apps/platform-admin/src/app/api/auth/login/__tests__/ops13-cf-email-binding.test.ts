@@ -8,8 +8,9 @@
  * then sign in with password + MFA; sign-in MUST refuse when the verified
  * Cloudflare Access email differs from the staff member's email.
  *
- * The mismatch case uses `it.fails` until Devin's OPS-13 implementation lands
- * (never skipped); flip `it.fails` -> `it` when OPS-13 is merged.
+ * Paired with Devin's OPS-13 login binding (`cbc73c64`), verifying match
+ * (case-insensitive), local-dev absence, and 403 `CF_ACCESS_EMAIL_MISMATCH`
+ * refusal before calling identity-svc.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
@@ -90,15 +91,15 @@ describe("D18 OPS-13 — Cloudflare Access email binding on POST /api/auth/login
     expect(writePlatformSession).toHaveBeenCalledTimes(1);
   });
 
-  it.fails(
-    "OPS-13: refuses sign-in with 403 and writes no session or MFA cookie when x-aivo-cf-access-email differs from staff email",
-    async () => {
-      fetchMock.mockResolvedValueOnce(upstreamOk(STAFF_EMAIL));
-      const res = await POST(loginReq(STAFF_EMAIL, OTHER_CF_EMAIL));
-      expect(res.status).toBe(403);
-      expect(res.headers.get("cache-control")).toBe("no-store");
-      expect(writePlatformSession).not.toHaveBeenCalled();
-      expect(cookieSet).not.toHaveBeenCalled();
-    },
-  );
+  it("OPS-13: refuses sign-in with 403 CF_ACCESS_EMAIL_MISMATCH before identity-svc and writes no session or MFA cookie", async () => {
+    fetchMock.mockResolvedValueOnce(upstreamOk(STAFF_EMAIL));
+    const res = await POST(loginReq(STAFF_EMAIL, OTHER_CF_EMAIL));
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(res.status).toBe(403);
+    expect(body.error).toBe("CF_ACCESS_EMAIL_MISMATCH");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(writePlatformSession).not.toHaveBeenCalled();
+    expect(cookieSet).not.toHaveBeenCalled();
+  });
 });
