@@ -26,6 +26,13 @@ describe("Internal admin dashboard component gallery", () => {
     expect(DashboardComponentsPage().type).toBe(DashboardGallery);
   });
 
+  it("names the language selector independently of the page title as the locale changes", () => {
+    render(<DashboardGallery />);
+    const selector = screen.getByRole("combobox", { name: "Language" });
+    fireEvent.change(selector, { target: { value: "ar" } });
+    expect(screen.getByRole("combobox", { name: "اللغة" })).toBe(selector);
+  });
+
   it.each(Object.entries(catalogs))(
     "renders %s with localised controls, charts and named states",
     (locale, strings) => {
@@ -54,6 +61,34 @@ describe("Internal admin dashboard component gallery", () => {
       expect(container.querySelector("a button,button a,[role=option] button")).toBeNull();
     },
   );
+
+  it("keeps focus in the example when a retry or reset removes its button", () => {
+    render(<DashboardGallery />);
+    const { retry, reset, placement, active, states } = catalogs.en.copy;
+    function activate(button: HTMLElement, title: string) {
+      button.focus();
+      fireEvent.click(button);
+      expect(document.activeElement?.textContent).toBe(title);
+    }
+    const [ring, kpi] = screen.getAllByRole("button", { name: retry });
+    activate(ring, placement);
+    activate(kpi, active);
+    activate(screen.getByRole("button", { name: reset }), states);
+    activate(screen.getAllByRole("button", { name: retry }).at(-1)!, states);
+  });
+
+  it("offers the demo reset after the card loses its final move action", () => {
+    render(<DashboardGallery />);
+    const { move, launch, reset, rollout } = catalogs.en.copy;
+    const trigger = screen.getByRole("button", { name: move + " · Birch Hill" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("menuitem", { name: launch }));
+    const restore = screen.getByRole("button", { name: reset });
+    expect(document.activeElement === restore).toBe(true);
+    fireEvent.click(restore);
+    expect(document.activeElement?.textContent).toBe(rollout);
+  });
 
   it("keeps the demo local when a state is retried", () => {
     render(<DashboardGallery />);

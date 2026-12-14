@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import { areaPath, linePath, linePoints, niceCeil } from "@aivo/admin-contracts/chart-geometry";
 import {
   markerIndices,
@@ -133,6 +133,7 @@ function LegendKey({ series }: { series: number }) {
 }
 
 interface Drawing {
+  traceRef: RefObject<SVGSVGElement | null>;
   tracks: Track[];
   selected: number;
   emphasized: number;
@@ -142,7 +143,7 @@ interface Drawing {
   min: number;
 }
 
-function Traces({ tracks, selected, emphasized, area, mini, max, min }: Drawing) {
+function Traces({ traceRef, tracks, selected, emphasized, area, mini, max, min }: Drawing) {
   const box = { width: 100, height: 100, min, max };
   // Position every date first. Filtering out gaps must never bring two dates closer together.
   const columns = linePoints(
@@ -151,7 +152,7 @@ function Traces({ tracks, selected, emphasized, area, mini, max, min }: Drawing)
   );
   const baseline = linePoints([0], box)[0].y;
   return (
-    <svg className="adu-ts-traces" width="100%" height="100%" aria-hidden="true">
+    <svg ref={traceRef} className="adu-ts-traces" width="100%" height="100%" aria-hidden="true">
       {tracks.map(({ values }, series) => {
         const markers = new Set(markerIndices(values, mini ? 0 : 10));
         markers.add(selected);
@@ -253,6 +254,7 @@ interface PlotProps extends SeriesView {
 
 function Plot({ dates, tracks, title, labels, area = false, mini = false, format }: PlotProps) {
   const id = useId();
+  const traceRef = useRef<SVGSVGElement>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [preview, setPreview] = useState<number | null>(null);
   const [emphasis, setEmphasis] = useState(-1);
@@ -287,7 +289,10 @@ function Plot({ dates, tracks, title, labels, area = false, mini = false, format
   ].join(" · ");
 
   function column(event: PointerEvent<HTMLElement>) {
-    const { left, width } = event.currentTarget.getBoundingClientRect();
+    // The sparkline is inset inside its touch target. Snap against the actual
+    // drawing and clamp taps in the padding to the nearest endpoint.
+    const plot = traceRef.current?.getBoundingClientRect();
+    const { left, width } = plot?.width ? plot : event.currentTarget.getBoundingClientRect();
     return width
       ? Math.max(0, Math.min(last, Math.round((last * (event.clientX - left)) / width)))
       : selected;
@@ -349,7 +354,9 @@ function Plot({ dates, tracks, title, labels, area = false, mini = false, format
       setInspecting(event.key !== "Escape");
     },
   };
-  const drawing = <Traces {...{ tracks, selected, emphasized: active, mini, area, min, max }} />;
+  const drawing = (
+    <Traces {...{ traceRef, tracks, selected, emphasized: active, mini, area, min, max }} />
+  );
   if (mini) {
     return (
       <div

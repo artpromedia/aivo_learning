@@ -148,6 +148,28 @@ describe("TrendChart", () => {
 });
 
 describe("Sparkline", () => {
+  it("maps hover and tap to the inset trace while keeping the full button target", () => {
+    render(<Sparkline {...spark} />);
+    const button = screen.getByRole("button");
+    const trace = button.querySelector<SVGSVGElement>(".adu-ts-traces")!;
+    button.getBoundingClientRect = () => new DOMRect(10, 0, 58, 46);
+    trace.getBoundingClientRect = () => new DOMRect(18, 8, 42, 30);
+
+    const inspect = (type: string, clientX: number) =>
+      fireEvent(button, new MouseEvent(type, { bubbles: true, clientX }));
+    inspect("pointermove", 18);
+    expect(screen.getByRole("status").textContent).toContain("Dec 1");
+    inspect("pointerdown", 60);
+    fireEvent.pointerLeave(button);
+    expect(screen.getByRole("status").textContent).toContain("Dec 7");
+    inspect("pointermove", 32);
+    expect(screen.getByRole("status").textContent).toContain(states.empty);
+    inspect("pointermove", 10);
+    expect(screen.getByRole("status").textContent).toContain("Dec 1");
+    inspect("pointermove", 67);
+    expect(screen.getByRole("status").textContent).toContain("Dec 7");
+  });
+
   it("has one disclosure, a keyboard readout and the original observations including gaps", () => {
     const { container } = render(<Sparkline {...spark} />);
     const button = screen.getByRole("button");

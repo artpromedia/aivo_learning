@@ -27,6 +27,12 @@
   font-size: 0.875rem;
   color: var(--access-accent);
 }
+.adu-gallery > header > label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
 .adu-gallery h1 {
   font-weight: 700;
   font-size: clamp(1.5rem, 2vw, 1.875rem);
@@ -60,6 +66,13 @@
 }
 .adu-exhibit > * {
   min-inline-size: 0;
+}
+.adu-exhibit > section > .adu-reset {
+  margin-block-start: 1rem;
+}
+.adu-exhibit :is(h2, h3):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
 }
 .adu-main-pair,
 .adu-pair {

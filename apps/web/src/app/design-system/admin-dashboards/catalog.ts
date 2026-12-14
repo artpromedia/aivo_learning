@@ -3,6 +3,7 @@ import type { ChartLabels, StateLabels } from "@aivo/admin-ui";
 type Locale = "en" | "es" | "fr" | "de" | "pt" | "ar" | "hi" | "ja" | "ko" | "zh";
 type GalleryLabel =
   | "heading"
+  | "language"
   | "sample"
   | "roster"
   | "register"
@@ -99,6 +100,7 @@ export const catalogs = {
     },
     copy: {
       heading: "Admin dashboard components",
+      language: "Language",
       sample: "Sample data",
       roster: "Roster",
       register: "Plan register",
@@ -180,6 +182,7 @@ export const catalogs = {
     },
     copy: {
       heading: "Componentes del panel de administración",
+      language: "Idioma",
       sample: "Datos de ejemplo",
       roster: "Lista de estudiantes",
       register: "Registro de planes",
@@ -261,6 +264,7 @@ export const catalogs = {
     },
     copy: {
       heading: "Composants du tableau de bord d’administration",
+      language: "Langue",
       sample: "Données d’exemple",
       roster: "Liste des élèves",
       register: "Registre des plans",
@@ -342,6 +346,7 @@ export const catalogs = {
     },
     copy: {
       heading: "Komponenten des Verwaltungsdashboards",
+      language: "Sprache",
       sample: "Beispieldaten",
       roster: "Schülerliste",
       register: "Planverzeichnis",
@@ -423,6 +428,7 @@ export const catalogs = {
     },
     copy: {
       heading: "Componentes do painel de administração",
+      language: "Idioma",
       sample: "Dados de exemplo",
       roster: "Lista de alunos",
       register: "Registro de planos",
@@ -504,6 +510,7 @@ export const catalogs = {
     },
     copy: {
       heading: "مكونات لوحة تحكم الإدارة",
+      language: "اللغة",
       sample: "بيانات تجريبية",
       roster: "قائمة الطلاب",
       register: "سجل الخطط",
@@ -585,6 +592,7 @@ export const catalogs = {
     },
     copy: {
       heading: "प्रशासनिक डैशबोर्ड के घटक",
+      language: "भाषा",
       sample: "नमूना डेटा",
       roster: "विद्यार्थी सूची",
       register: "योजना रजिस्टर",
@@ -666,6 +674,7 @@ export const catalogs = {
     },
     copy: {
       heading: "管理ダッシュボードの構成要素",
+      language: "言語",
       sample: "サンプルデータ",
       roster: "在籍者名簿",
       register: "計画台帳",
@@ -747,6 +756,7 @@ export const catalogs = {
     },
     copy: {
       heading: "관리자 대시보드 구성 요소",
+      language: "언어",
       sample: "예시 데이터",
       roster: "학생 명단",
       register: "계획 등록부",
@@ -828,6 +838,7 @@ export const catalogs = {
     },
     copy: {
       heading: "管理仪表板组件",
+      language: "语言",
       sample: "示例数据",
       roster: "学生名册",
       register: "计划登记表",

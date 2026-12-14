@@ -142,6 +142,11 @@
   overflow: auto;
   max-block-size: 24rem;
 }
+.adu-table-scroll th a[href] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .adu-base :where(table) {
   inline-size: 100%;
   border-collapse: collapse;

@@ -85,21 +85,35 @@ export default function DashboardGallery() {
           <strong>{t.sample}</strong>
           <h1>{t.heading}</h1>
         </div>
-        <select
-          aria-label={t.heading}
-          value={locale}
-          onChange={(e) => setLocale(e.target.value as Locale)}
-        >
-          {Object.entries(names).map(([code, name]) => (
-            <option lang={code} key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
+        <label>
+          {t.language}
+          <select value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
+            {Object.entries(names).map(([code, name]) => (
+              <option lang={code} key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
       </header>
       <Examples key={locale} locale={locale} />
     </div>
   );
+}
+
+// These local examples replace their own action buttons on success. Keep
+// keyboard users at the heading of the example they just changed.
+function focusExample(button: HTMLButtonElement) {
+  const heading = button.closest("figure, article, section")?.querySelector<HTMLElement>("h2, h3");
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+}
+
+// The sample has one allowed move. Its trigger disappears in the final stage.
+function focusReset(button: HTMLButtonElement | null) {
+  button?.focus();
 }
 
 function Examples({ locale }: { locale: Locale }) {
@@ -172,7 +186,13 @@ function Examples({ locale }: { locale: Locale }) {
     },
   ];
   const retry = (
-    <button type="button" onClick={() => setRecovered(true)}>
+    <button
+      type="button"
+      onClick={(event) => {
+        focusExample(event.currentTarget);
+        setRecovered(true);
+      }}
+    >
       {t.retry}
     </button>
   );
@@ -315,7 +335,13 @@ function Examples({ locale }: { locale: Locale }) {
             title={t.placement}
             retry={
               !hasCapacity && (
-                <button type="button" onClick={() => setHasCapacity(true)}>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    focusExample(event.currentTarget);
+                    setHasCapacity(true);
+                  }}
+                >
                   {t.retry}
                 </button>
               )
@@ -386,43 +412,53 @@ function Examples({ locale }: { locale: Locale }) {
               />
             ))}
         </div>
-        <Board
-          title={t.rollout}
-          empty={labels.empty}
-          announcement={moved ? `Birch Hill · ${t.launch}` : undefined}
-          stages={stages.map((stage, i) => {
-            const here = moved === Boolean(i);
-            return {
-              ...stage,
-              count: number(here ? 1 : 0),
-              cards: here
-                ? [
-                    <BoardCard
-                      key="birch"
-                      title="Birch Hill"
-                      move={
-                        moved
-                          ? undefined
-                          : {
-                              label: t.move,
-                              accessibleLabel: `${t.move} · Birch Hill`,
-                              destinations: [stages[1]],
-                              onMove: () => setMoved(true),
-                            }
-                      }
-                    >
-                      <StatusPill label={stage.label} tone={moved ? "ok" : "neutral"} />
-                    </BoardCard>,
-                  ]
-                : [],
-            };
-          })}
-        />
-        {moved && (
-          <button className="adu-reset" type="button" onClick={() => setMoved(false)}>
-            {t.reset}
-          </button>
-        )}
+        <section>
+          <Board
+            title={t.rollout}
+            empty={labels.empty}
+            announcement={moved ? `Birch Hill · ${t.launch}` : undefined}
+            stages={stages.map((stage, i) => {
+              const here = moved === Boolean(i);
+              return {
+                ...stage,
+                count: number(here ? 1 : 0),
+                cards: here
+                  ? [
+                      <BoardCard
+                        key="birch"
+                        title="Birch Hill"
+                        move={
+                          moved
+                            ? undefined
+                            : {
+                                label: t.move,
+                                accessibleLabel: `${t.move} · Birch Hill`,
+                                destinations: [stages[1]],
+                                onMove: () => setMoved(true),
+                              }
+                        }
+                      >
+                        <StatusPill label={stage.label} tone={moved ? "ok" : "neutral"} />
+                      </BoardCard>,
+                    ]
+                  : [],
+              };
+            })}
+          />
+          {moved && (
+            <button
+              ref={focusReset}
+              className="adu-reset"
+              type="button"
+              onClick={(event) => {
+                focusExample(event.currentTarget);
+                setMoved(false);
+              }}
+            >
+              {t.reset}
+            </button>
+          )}
+        </section>
         <Tabs
           label={t.settings}
           selected={tab}
@@ -488,7 +524,14 @@ function Examples({ locale }: { locale: Locale }) {
           <StatusPill label={t.register} tone="warn" />
         </DashboardState>
         {recovered ? (
-          <button className="adu-reset" type="button" onClick={() => setRecovered(false)}>
+          <button
+            className="adu-reset"
+            type="button"
+            onClick={(event) => {
+              focusExample(event.currentTarget);
+              setRecovered(false);
+            }}
+          >
             {t.reset}
           </button>
         ) : (

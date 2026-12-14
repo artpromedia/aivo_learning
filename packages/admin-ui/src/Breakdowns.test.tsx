@@ -47,6 +47,21 @@ function openTable() {
 }
 
 describe("RingChart", () => {
+  it.each<DashboardValue>([
+    { state: "estimated", value: 80 },
+    { state: "partial", value: 80 },
+    { state: "stale", value: 80, snapshotAt: frame.asOf.at },
+  ])("keeps a qualified percentage in text and table without drawing a verified meter: %j", (pct) => {
+    const { container, rerender } = render(<RingChart {...props} data={{ ...ring, pct }} />);
+    const reading = valueText(pct, percent, states);
+    expect(screen.queryByRole("meter")).toBeNull();
+    expect(screen.getByText(reading, { selector: "p" })).toBeTruthy();
+    expect(openTable().getByText(reading)).toBeTruthy();
+    rerender(<RingChart {...props} data={{ ...ring, pct, total: withheld }} />);
+    expect(container.textContent).not.toContain(percent(80));
+    expect(container.textContent).not.toContain(ring.summary);
+  });
+
   it("keeps a named meter and its published figures together in the chart and table", () => {
     render(<RingChart {...props} data={ring} />);
     const meter = screen.getByRole("meter", { name: props.title });

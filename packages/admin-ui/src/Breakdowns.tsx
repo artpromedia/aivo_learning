@@ -79,11 +79,10 @@ export function RingChart({ data, format, percent, ...frame }: BreakdownProps<Ri
     valid && pct.state === "ok" && readable(pct) && pct.value >= 0
       ? { used: value.value, total: capacity.value, pct: pct.value }
       : null;
-  const share = gauge
-    ? percent(gauge.pct)
-    : valid && !readable(pct)
-      ? valueText(pct, percent, states)
-      : undefined;
+  // Preserve a qualified reading in both text views without promoting it to
+  // a verified meter. Never publish a share if either operand is protected.
+  const share =
+    valid && (!readable(pct) || pct.value >= 0) ? valueText(pct, percent, states) : undefined;
   const table = breakdownTable(frame, [
     { id: "value", name: labels.value, text: used },
     { id: "total", name: labels.total, text: total },
