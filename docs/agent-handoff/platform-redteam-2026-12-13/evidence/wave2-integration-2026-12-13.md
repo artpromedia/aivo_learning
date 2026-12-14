@@ -243,3 +243,40 @@ Codex's `d83a9549`, `0f3dd405`, `58c923c0`, `e76efe24`, `ee3fcd39`, `d9dc2e3f`, 
 The last three rows were run after the rest, once the earlier runs had finished. `4c4d2dc3` differs from the head above only in Antigravity's mobile fix and in documents. Not run by this session: the database suites (the third session's, for finding 6), anything in Actions, on staging or on a device.
 
 **Finding 5, closed after the table above (`22fb0f2f`, Antigravity, on `473a95ab`).** `node packages/brand/scripts/cloud-coach-native.mjs | cmp - apps/mobile/src/components/CloudCoachArt.tsx`: identical. No hex literal in the file. `npm run audit:design`: exit 0. `npx tsc --noEmit` in `apps/mobile`: clean. `CloudCoachArt.test.tsx`: 7 of 7, with a new test that fails on a hex literal in the committed file. The whole mobile component suite was run afterwards and passes (the table above).
+
+## On `f77e2874` (2026-12-14): D13-R2, the whole-tree gates, and finding 9
+
+The head adds Antigravity's eye-gaze fix (`18679869`), Codex's shared dashboard parts with a gallery page (`ae58d7e1`, `8ba0c5b9`), and Devin's built sponsor rule (`b2d9a2a0`, `aba839d6`) and Option 1 routes (`5eb5c014` to `f89555c2`). This section is the second session's: D13-R2 and the gates that run on the whole tree. The reviews of Codex's and Devin's commits are the third session's and are not here.
+
+| Check | Result |
+| --- | --- |
+| Render matrix in a browser, 1,472 cells (13.3 minutes), after `18679869` | 3 of 3 specs pass. 0 cells with a failure (88 before). In the 88 cells D13-R2 named, the smallest side of the area that starts a dwell is 72 px in pre-K to grade 2 and 64 px elsewhere (20.7 px before). The smallest control in a cell is unchanged: 72 px and 64 px |
+| `node scripts/ci/render-matrix.mjs judge` | 0 new, 0 open, and the D13-R2 entry reported as matching nothing. Entry removed (`bfec5ee4`): judge exit 0, `validate` reports 1,472 web cells and 1 open entry, the matrix tests pass 37 of 37 |
+| `GeneratedStudioChoiceDwell.test.tsx` (new) with `GeneratedActions.access`, `GeneratedWorkspace`, `ag5-assistive-input`, `CommunicationBoard.aac`, `StepActivity.studioOwner` and the gallery's own test | 7 files, 86 of 86 |
+| Read of `18679869` | No existing test is changed. The choice control now owns its label; `GeneratedAccessControls` is the only place that supplies one, and the default keeps the old markup. Switch focus stays on the checkbox and the pointer area is the label |
+| `pnpm install --frozen-lockfile`; `pnpm turbo build --filter="./packages/*"` | Pass; 62 of 62 |
+| The 43 static gates | 43 pass |
+| Web and platform admin typechecks; `pnpm turbo lint` | Clean; clean; 4 of 4 |
+| `@aivo/admin-ui`; `@aivo/admin-contracts`; platform admin suite | 74 of 74 and a clean typecheck; 216 of 216; 191 of 191 files, 1,723 tests |
+| Release-gate audits, `node scripts/run-all-audits.mjs` | 65 of 67 as pushed: `journeys:inventory` (3 P1) and `i18n:single-registry` (1 P1). 66 of 67 after the lead regenerated the inventory (`3c1517c3`) |
+
+Not run on this head when this was written: the whole web suite. Not run by this session: the admin-svc and billing-svc suites, any database suite, the mobile suites (no mobile file changed), anything in Actions, on staging or on a device.
+
+**The route inventory.** `ae58d7e1` adds the page `apps/web/src/app/design-system/admin-dashboards/page.tsx` and did not regenerate `docs/journey-inventory.json` and the two files under `docs/completion/`. The gate says what to do, and the lead did it: `pnpm journeys:inventory:write`, committed unedited. It adds one internal route and changes no control (407 to 408 web routes). From now on a commit that adds or removes a route carries that command's output.
+
+### 9. A hand-written list of language names fails the locale registry gate (Codex, `ae58d7e1`)
+
+```
+locale single-registry: 1 finding(s), 1 blocking.
+P1 apps/web/src/app/design-system/admin-dashboards/DashboardGallery.tsx — hand-rolled native-name map (Español, Français, Deutsch, Português…) — use LOCALE_NATIVE_NAMES from @aivo/i18n-contract
+```
+
+Lines 28 to 39 of the gallery page declare `names`, a map from ten locale codes to the language's own name. The platform keeps those names in one place, `LOCALE_NATIVE_NAMES` in `@aivo/i18n-contract`, and `scripts/check-locale-single-registry.mjs` fails on a second copy. It is one of the release-gate audits, which `ci.yml` runs as `pnpm release:gate`, so the pull request cannot pass with it.
+
+**Fix the lead will accept.** Delete the map and read the names from `LOCALE_NATIVE_NAMES` (`@aivo/i18n-contract` is already a dependency of the web app). The check and its lists do not change. Before the push:
+
+```bash
+node scripts/check-locale-single-registry.mjs
+```
+
+and the gallery's own test, `src/app/design-system/admin-dashboards/__tests__/DashboardGallery.test.tsx`. `node scripts/run-all-audits.mjs` runs all 67 in about two minutes and is worth running before any push that adds a page.
