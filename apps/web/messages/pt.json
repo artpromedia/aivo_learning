@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Perguntas",
+      "submissions": "Entregas",
+      "graded": "Avaliadas",
+      "observations": "Observações",
+      "reportSummary": "Resumo do relatório"
+    },
     "states": {
       "deniedTitle": "Esta área pertence a outro papel",
       "deniedBody": "Sua conta não tem acesso a esta área. Se isso parecer errado, fale com o administrador do Aivo da sua escola.",
@@ -26820,7 +26827,7 @@
       "noIep": "Nenhum IEP registrado",
       "openIep": "Abrir IEP",
       "reviewIn": "Revisar em {n}d",
-      "subtitle": "IEPs vivos para seus alunos — a Aivo mantém os níveis atuais e as metas atualizados.",
+      "subtitle": "IEPs vivos para seus alunos.",
       "title": "Lista de casos de IEP",
       "implementationCta": "Caixa de implementação"
     },

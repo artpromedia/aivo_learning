@@ -37,6 +37,18 @@ function NoAccessSplash() {
   );
 }
 
+function ReadUnavailable({ retry }: { retry: () => void }) {
+  const t = useTranslations();
+  return (
+    <CareState
+      kind="unavailable"
+      title={t("errors.unavailable")}
+      onRetry={retry}
+      retryLabel={t("common.actions.tryAgain")}
+    />
+  );
+}
+
 const EXACT_RECORD_QUERY_KEYS = ["learner", "assignment", "session", "goal", "grant"] as const;
 
 function useCaregiverExactRoute(recordKey: "assignment" | "session") {
@@ -355,14 +367,17 @@ export function CaregiverGoalsView() {
 function GoalsContent() {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.goals");
-  const goals = useActiveLearnerResult((id) => api.getIEPForLearner(id) as any);
+  const goals = useActiveLearnerResult(api.getIEPForLearner);
   if (goals.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
-  const list = (goals.data as any)?.goals ?? [];
+  if (goals.status !== "success" || goals.data?.degraded || !Array.isArray(goals.data?.goals)) {
+    return <ReadUnavailable retry={goals.reload} />;
+  }
+  const list = goals.data.goals;
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
     <CareSection title={t("sectionTitle")}>
       <ul className="space-y-2">
-        {list.map((g: any) => {
+        {list.map((g) => {
           const hasNumericProgress = typeof g.progressPct === "number";
           const status = String(g.status ?? "unknown").replaceAll("_", " ");
           return (
@@ -461,7 +476,7 @@ export function CaregiverReportsView() {
 function ReportsContent() {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.reports");
-  const reports = useActiveLearnerResult((id) => api.listReports(id) as any);
+  const reports = useActiveLearnerResult(api.listReports);
   const canDownload = useCaregiverScope().has("caregiver.reports.download");
   // The PDF carries the learner's REAL mastery snapshot (scope-checked read),
   // not just the report row's title/period metadata.
@@ -494,7 +509,10 @@ function ReportsContent() {
     );
   };
   if (reports.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
-  const list = (reports.data as any[]) ?? [];
+  if (reports.status !== "success" || !Array.isArray(reports.data)) {
+    return <ReadUnavailable retry={reports.reload} />;
+  }
+  const list = reports.data;
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
     <ul className="space-y-3">

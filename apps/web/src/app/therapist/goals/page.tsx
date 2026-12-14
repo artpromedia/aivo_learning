@@ -12,7 +12,7 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
-import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
+import { TherapistContextSwitcher, TherapistNameError } from "@/components/therapist/TherapistContextSwitcher";
 import {
   useRequestedTherapistLearner,
   useTherapistExactRouteOverride,
@@ -44,9 +44,7 @@ export default function TherapistGoalsPage() {
     useRequestedTherapistLearner(requestedLearnerId);
   const clientId = requestedLearnerId ?? scope.activeLearnerId;
 
-  // Human-readable client name for the heading — the caseload composite carries names,
-  // scope only carries ids. Falls back to the id when the name hasn't resolved yet.
-  const caseload = useResult(() => api.listCaseload(), []);
+  const { caseload } = scope;
   const activeClient = React.useMemo(
     () => (caseload.data ?? []).find((c) => c.id === clientId) ?? null,
     [caseload.data, clientId],
@@ -62,21 +60,28 @@ export default function TherapistGoalsPage() {
   // Only fetch goals once we know which client to fetch them for; re-runs on client switch.
   const goals = useResult<IEPGoal[]>(
     () => (clientId &&
-      scope.status === "ready" &&
-      !requestedLearnerMissing &&
-      (!requestedLearnerId || (!selectionLoading && scope.status === "ready"))
+      scope.status === "ready" && caseload.status === "success" &&
+      !requestedLearnerMissing && !selectionLoading
       ? api.listTherapyGoals(clientId)
       : Promise.resolve({ status: "success", data: [] } as Result<IEPGoal[]>)),
-    requestedLearnerId
-      ? [clientId, requestedLearnerMissing, requestedLearnerId, selectionLoading, scope.status]
-      : [clientId, requestedLearnerMissing, scope.status],
+    [clientId, requestedLearnerMissing, requestedLearnerId, selectionLoading, scope.status, caseload.status],
   );
   const exactGoals = requestedGoalId ? (goals.data ?? []).filter((goal) => goal.id === requestedGoalId) : goals.data ?? [];
   const hasExactQuery = Boolean(requestedLearnerId || requestedGoalId);
 
-  const scopeLoading = scope.status === "loading" || selectionLoading;
+  const scopeLoading = scope.status === "loading" || selectionLoading ||
+    (scope.status === "ready" && caseload.status === "loading");
   const scopeError = scope.status === "error";
   const noClient = !scopeLoading && !scopeError && !clientId;
+
+  if (scope.status === "ready" && caseload.status === "error") {
+    return (
+      <CarePage>
+        <CarePageHeader title={t("titleGeneric")} description={t("subtitle")} />
+        <TherapistNameError />
+      </CarePage>
+    );
+  }
 
   if (scope.status === "ready" && scope.learners.length === 0 && !unavailable) {
     return (
@@ -119,7 +124,7 @@ export default function TherapistGoalsPage() {
         <>
           {goals.status === "loading" && <Loading label={tc("states.loading")} />}
           {goals.status === "error" && (
-            <ErrorState title={t("errorTitle")} onRetry={goals.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+            <ErrorState title={t("errorTitle")} code={goals.error?.code} onRetry={goals.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
           )}
           {goals.status === "success" && exactGoals.length === 0 && <EmptyState title={hasExactQuery ? tc("states.notFoundTitle") : t("empty")} body={hasExactQuery ? tc("states.notFoundBody") : undefined} variant="compact" />}
           {goals.status === "success" && exactGoals.length > 0 && (

@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "문항 수",
+      "submissions": "제출 건수",
+      "graded": "채점 완료",
+      "observations": "관찰 기록",
+      "reportSummary": "보고서 요약"
+    },
     "states": {
       "deniedTitle": "이 영역은 다른 역할의 공간이에요",
       "deniedBody": "계정에 이 영역에 대한 접근 권한이 없어요. 잘못된 것 같다면 학교의 Aivo 관리자에게 문의하세요.",
@@ -26820,7 +26827,7 @@
       "noIep": "등록된 IEP 없음",
       "openIep": "IEP 열기",
       "reviewIn": "{n}일 후 검토",
-      "subtitle": "학생들을 위한 살아있는 IEP — Aivo가 현재 수준과 목표를 항상 최신 상태로 유지합니다.",
+      "subtitle": "학생들을 위한 살아있는 IEP.",
       "title": "IEP 담당 학생 목록",
       "implementationCta": "실행 받은편지함"
     },

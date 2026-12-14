@@ -5,10 +5,9 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { RosterStudent, TeacherRosterEntry } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
-import { useResult } from "@/lib/api/useResult";
+import { TeacherReadFailure, useTeacherList } from "@/components/teacher/TeacherListRead";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
-import { ErrorState } from "@/components/states/ErrorState";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { AttentionReason, MasteryBar, MasteryChip } from "@/components/teacher/MasteryChip";
@@ -26,21 +25,23 @@ export default function TeacherStudentsPage() {
   const t = useTranslations("teacher.students");
   const tc = useTranslations("common");
   const tWorkspace = useTranslations("adultWorkspace.entry");
-  const students = useResult(() => api.listStudentsForTeacher(), []);
-  const roster = useResult(() => api.listTeacherRoster(), []);
-  const rows = students.data ?? [];
+  const students = useTeacherList(api.listStudentsForTeacher);
+  const roster = useTeacherList(api.listTeacherRoster);
+  const rows = students.rows;
+  const ready = rows !== undefined && roster.rows !== undefined;
+  const loading = students.loading || roster.loading;
   const enrollmentById = React.useMemo(
-    () => new Map((roster.data ?? []).map((e) => [e.learnerId, e])),
-    [roster.data],
+    () => new Map((roster.rows ?? []).map((e) => [e.learnerId, e])),
+    [roster.rows],
   );
   // Classes come from the server roster only (never inferred); first-seen order.
   const classrooms = React.useMemo(() => {
     const seen = new Map<string, string | undefined>();
-    for (const e of roster.data ?? []) {
+    for (const e of roster.rows ?? []) {
       if (e.classroomId && !seen.has(e.classroomId)) seen.set(e.classroomId, e.classroomName ?? undefined);
     }
     return [...seen].map(([id, name]) => ({ id, name }));
-  }, [roster.data]);
+  }, [roster.rows]);
   const [selected, setSelected] = React.useState<RosterStudent | null>(null);
   const selectedEnrollment = selected ? enrollmentById.get(selected.id) : undefined;
 
@@ -49,21 +50,20 @@ export default function TeacherStudentsPage() {
       <AdultWorkspaceEntry route={{ screen: "AC1", subview: "roster" }}>{tWorkspace("chooseLearner")}</AdultWorkspaceEntry>
       <TeacherPageHeader
         title={t("title")}
-        description={students.status === "success" ? t("subtitle", { count: rows.length }) : students.status === "error" ? t("errorTitle") : tc("states.loading")}
-        actions={
+        description={ready ? t("subtitle", { count: rows.length }) : loading ? tc("states.loading") : undefined}
+        actions={ready && (
           <Link href="/teacher/learners/provision" className={TEACHER_PRIMARY_BUTTON}>
             <UserPlus className="size-4" aria-hidden /> {t("addLearner")}
           </Link>
-        }
+        )}
       />
 
       <TeacherSection padded={false} aria-label={t("title")}>
-        {students.status === "loading" && <TeacherStateFrame className="p-4"><TeacherSkeleton label={tc("states.loading")} /></TeacherStateFrame>}
-        {students.status === "error" && (
-          <TeacherStateFrame><ErrorState title={t("errorTitle")} onRetry={students.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></TeacherStateFrame>
-        )}
-        {students.status === "success" && rows.length === 0 && <TeacherStatePanel kind="empty" title={t("empty")} body={t("emptyBody")} />}
-        {students.status === "success" && rows.length > 0 && (
+        {loading && <TeacherStateFrame className="p-4"><TeacherSkeleton label={tc("states.loading")} /></TeacherStateFrame>}
+        {students.failed && <TeacherReadFailure title={t("errorTitle")} read={students} />}
+        {roster.failed && <TeacherReadFailure title={t("enrollment")} read={roster} />}
+        {ready && rows.length === 0 && <TeacherStatePanel kind="empty" title={t("empty")} body={t("emptyBody")} />}
+        {rows && rows.length > 0 && (
           <div className={cn(TEACHER_MODAL, TEACHER_TABLE_WRAP, "border-0")}>
             <div className="min-w-[760px]">
             <div className={cn(TEACHER_TH, "grid grid-cols-[2fr_0.6fr_1fr_1fr_0.6fr] gap-3")}>

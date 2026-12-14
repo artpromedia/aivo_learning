@@ -4,6 +4,7 @@ import * as React from "react";
 import { TEACHER_PRIMARY_BUTTON, TEACHER_SECONDARY_BUTTON, TEACHER_INPUT, TEACHER_FIELD, TEACHER_LABEL, TEACHER_MODAL } from "@/components/teacher/ui/TeacherPage";
 import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useTeacherCount } from "@/components/teacher/useTeacherCount";
 import type { GradeAssignment } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { Modal } from "@/components/primitives/Modal";
@@ -43,6 +44,7 @@ const toDateInput = (iso?: string | null): string => (iso ? String(iso).slice(0,
 const STATUS_VALUES = ["published", "closed"] as const;
 
 export function AssignmentEditModal({ assignment, categories, onClose, onSaved }: AssignmentEditModalProps) {
+  const count = useTeacherCount();
   const t = useTranslations("teacher.assignments");
   const tc = useTranslations("common");
   const [title, setTitle] = React.useState(assignment.title);
@@ -65,9 +67,10 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
 
   const maxNum = maxPoints.trim() === "" ? NaN : Number(maxPoints);
   const maxValid = Number.isFinite(maxNum) && maxNum > 0;
-  const scored = assignment.scoredCount ?? 0;
+  const scored = seed.scoredCount;
   const maxChanged = maxValid && maxNum !== seed.maxPoints;
-  const needsAck = maxChanged && scored > 0;
+  // An absent count cannot establish that changing the denominator is harmless.
+  const needsAck = maxChanged && (scored == null || scored > 0);
 
   const reseedFrom = React.useCallback((record: GradeAssignment, freshVersion?: string) => {
     setSeed(record);
@@ -253,7 +256,9 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
                 {t("maxPointsWarningTitle")}
               </div>
               <p className="mt-1 text-xs leading-relaxed text-amber-800">
-                {t("maxPointsWarningBody", { count: scored, from: seed.maxPoints, to: maxNum })}
+                {scored == null
+                  ? count("graded")
+                  : t("maxPointsWarningBody", { count: scored, from: seed.maxPoints, to: maxNum })}
               </p>
               <label className="mt-2 flex cursor-pointer items-start gap-2 text-xs font-bold text-amber-900">
                 <input

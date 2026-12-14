@@ -67,9 +67,20 @@ function role(role: string, allowed = true) {
   state.session.mockResolvedValue({ role, tenantId: "tenant" });
 }
 
+function shellMessages(locale: string) {
+  const { admin, brand, common, nav } = locale === "ar" ? ar : en;
+  const { consoleShell, jump, roles, scope } = admin;
+  return {
+    admin: { consoleShell, jump, nav: admin.nav, roles, scope },
+    brand,
+    common: { actions: common.actions },
+    nav,
+  };
+}
+
 async function show(children: ReactNode = <p>Current page</p>) {
   return render(
-    <NextIntlClientProvider locale={state.locale} messages={state.locale === "ar" ? ar : en} timeZone="UTC">
+    <NextIntlClientProvider locale={state.locale} messages={shellMessages(state.locale)} timeZone="UTC">
       {await AdminLayout({ children })}
     </NextIntlClientProvider>,
   );
@@ -203,7 +214,7 @@ describe("admin layout boundary", () => {
     const path = "/admin/school/sped";
     const hrefs = [path, path, "/admin/school/staff", path + "?school=unknown", "/admin/sponsor"];
     render(
-      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <NextIntlClientProvider locale="en" messages={shellMessages("en")} timeZone="UTC">
         <ConsoleNav groups={orgSections("sped_lead", "en")} label="School" path={path}
           hrefFor={href => href + "?school=north"} pins={{ hrefs, toggle }} />
       </NextIntlClientProvider>,

@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "题目数",
+      "submissions": "提交数",
+      "graded": "已评分",
+      "observations": "观察记录",
+      "reportSummary": "报告摘要"
+    },
     "states": {
       "deniedTitle": "此区域属于其他角色",
       "deniedBody": "您的账户无权访问此区域。如果您认为有误，请联系学校的 Aivo 管理员。",
@@ -26820,7 +26827,7 @@
       "noIep": "无存档 IEP",
       "openIep": "打开 IEP",
       "reviewIn": "{n} 天后复审",
-      "subtitle": "为你的学生提供动态 IEP——Aivo 让现有水平和目标保持最新。",
+      "subtitle": "为你的学生提供动态 IEP。",
       "title": "IEP 个案清单",
       "implementationCta": "实施收件箱"
     },

@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { displayName } from "@aivo/identity-display";
-import * as api from "@/lib/api";
-import { useResult } from "@/lib/api/useResult";
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
 import { useTherapistScope } from "@/components/therapist/TherapistScope";
 import { Loading } from "@/components/states/Loading";
@@ -31,13 +29,15 @@ export default function TherapistCaseloadPage() {
   const t = useTranslations("therapist.caseload");
   const tr = useTranslations("therapist.clients");
   const tc = useTranslations("common");
-  const { status, learners, activeLearnerId, setActiveLearnerId, contexts, activeContextIdx, endedGrants, nameFor } =
-    useTherapistScope();
+  const data = useTranslations("states.data");
+  const {
+    status, learners, activeLearnerId, setActiveLearnerId, contexts,
+    activeContextIdx, endedGrants, nameFor, reload, caseload,
+  } = useTherapistScope();
   const ctx = contexts[activeContextIdx];
 
   // Names, focus areas and next sessions come from the caseload read; the scope
   // provides which learners the active context authorizes.
-  const caseload = useResult(() => api.listCaseload(), []);
   const byId = new Map((caseload.data ?? []).map((row) => [row.id, row]));
   const scoped = learners.filter((l) => l.status === "ACCEPTED" || l.status === "accepted" || !l.status);
   const rows = (scoped.length > 0 ? scoped : learners).map((l) => ({
@@ -45,17 +45,13 @@ export default function TherapistCaseloadPage() {
     profile: byId.get(l.learnerId),
   }));
 
-  const district = rows.filter((r) => r.profile?.provisioning === "district").length;
-  const priv = rows.filter((r) => r.profile?.provisioning === "parent").length;
+  const district = rows.filter(({ profile }) =>
+    profile?.provisioning === "district" || profile?.provisioning === "classroom",
+  ).length;
+  const priv = rows.filter(({ profile }) =>
+    profile?.provisioning === "parent" || profile?.provisioning === "parent_invite",
+  ).length;
 
-  if (status === "loading") {
-    return (
-      <CarePage>
-        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
-        <Loading label={tc("states.loading")} card />
-      </CarePage>
-    );
-  }
   if (status === "no-access") {
     // D04: ended grants mean access existed and ended — gate, not empty.
     const ended = endedAccessDecision({ learners, endedGrants, selectedLearnerId: activeLearnerId });
@@ -67,6 +63,30 @@ export default function TherapistCaseloadPage() {
         </CarePage>
       );
     }
+  }
+  if (status === "loading" || (status !== "error" && caseload.status === "loading")) {
+    return (
+      <CarePage>
+        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
+        <Loading label={tc("states.loading")} card />
+      </CarePage>
+    );
+  }
+  if (status === "error" || caseload.status === "error") {
+    return (
+      <CarePage>
+        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
+        <ErrorState
+          title={t("errorTitle")}
+          code={status === "error" ? undefined : caseload.error?.code}
+          onRetry={status === "error" ? reload : caseload.reload}
+          retryLabel={tc("actions.tryAgain")}
+          helpLabel={tc("actions.getHelp")}
+        />
+      </CarePage>
+    );
+  }
+  if (status === "no-access") {
     return (
       <CarePage>
         <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
@@ -74,20 +94,7 @@ export default function TherapistCaseloadPage() {
       </CarePage>
     );
   }
-  if (status === "error") {
-    return (
-      <CarePage>
-        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
-        <ErrorState
-          title={t("errorTitle")}
-          onRetry={caseload.reload}
-          retryLabel={tc("actions.tryAgain")}
-          helpLabel={tc("actions.getHelp")}
-        />
-      </CarePage>
-    );
-  }
-  if (status === "ready" && learners.length === 0) {
+  if (learners.length === 0) {
     return (
       <CarePage>
         <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
@@ -103,7 +110,8 @@ export default function TherapistCaseloadPage() {
         title={t("title")}
         description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")}
       />
-      {caseload.status === "success" && rows.length > 0 ? (
+      {/* A mixed or missing source cannot support a two-way breakdown. */}
+      {rows.length > 0 && district + priv === rows.length ? (
         <p className="mt-1 text-sm text-muted-faint">
           {tr("subtitle", { count: rows.length, district, private: priv })}
         </p>
@@ -158,7 +166,9 @@ export default function TherapistCaseloadPage() {
                     <>
                       <ProvisioningBadge value={profile.provisioning} />
                       <span className="text-sm font-extrabold text-action">
-                        {tr("goals", { count: profile.goalsCount ?? 0 })}
+                        {profile.goalsCount == null ? (
+                          <>{tr("colGoals")} · <span>{data("unavailable")}</span></>
+                        ) : tr("goals", { count: profile.goalsCount })}
                       </span>
                       <span className="text-xs text-muted">{profile.nextSession}</span>
                     </>

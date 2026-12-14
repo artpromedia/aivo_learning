@@ -92,7 +92,10 @@ export function ConsoleFrame({
   const campusName = campuses.find(c => c.id === campus)?.name ??
     (request && !campus ? words.denied : words.unavailable);
   const hrefFor = (href: string) => scopedHref(href, request, period);
-  const roleLabel = t(`admin.roles.${role}`);
+  const roleLabel = role === "district_admin" ? t("admin.roles.district_admin")
+    : role === "school_admin" ? t("admin.roles.school_admin")
+    : role === "sped_lead" ? t("admin.roles.sped_lead")
+    : words.admin;
   const search = t("admin.consoleShell.search");
   const destinations = commands(groups);
   const nav = (onNavigate?: () => void) => (

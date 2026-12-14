@@ -11,6 +11,7 @@ import { useResult } from "@/lib/api/useResult";
 import { Card } from "@/components/primitives/Card";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { PartialDataState } from "@/components/home/HomeBits";
 import { RecommendationApprovalsCard } from "@/components/parent/RecommendationApprovalsCard";
 import { AdaptationExplainabilityCard } from "@/components/parent/AdaptationExplainabilityCard";
 import { LevelVsGradeStrip } from "@/components/parent/LevelVsGradeStrip";
@@ -22,6 +23,8 @@ import { KParentProgressMount } from "@/components/parent/KParentProgressMount";
 export default function OverviewTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("parent.learnerProfile.overview");
+  const tData = useTranslations("states.data");
+  const tProgress = useTranslations("progress.align");
   const tContinuity = useTranslations("continuity");
   const tc = useTranslations("common");
   const profile = useTranslations("auth.profile");
@@ -33,9 +36,7 @@ export default function OverviewTab() {
   const team = useResult(() => api.listTeamMembers(learnerId), [learnerId]);
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
 
-  // mastery + IEP are the page-critical reads; the learner name and the brain
-  // card degrade gracefully (a learner without an approved brain profile is a
-  // normal setup state, not an error).
+  // Mastery and IEP remain page-critical. Other sources can fail independently.
   const signInId = learner.status === "success" && learner.data?.id === learnerId ? (
     <p className="mt-2 text-sm text-muted">{profile("learnerIdLabel")} <code className="select-all break-all">{learnerId}</code></p>
   ) : null;
@@ -50,11 +51,18 @@ export default function OverviewTab() {
   const superpowers = (brainProfile?.superpowers ?? []).slice(0, 3);
   const motivators = (brainProfile?.motivators ?? []).slice(0, 4);
 
+  // A successful empty list has a count of zero. An unavailable list has no count.
+  const failed = [lessons, team].filter((read) => read.status === "error" || !read.data);
+  const retryPartial = () => {
+    failed.forEach((read) => read.reload());
+    if (learner.status === "error") learner.reload();
+    if (iep.data?.degraded) iep.reload();
+  };
   const kpis = [
     { label: t("overallMastery"), value: `${mastery.data.overallPct}%`, cls: "text-teal-700" },
-    { label: t("activeGoals"), value: String(iep.data.goals.length), cls: "text-action" },
-    { label: t("lessons30d"), value: String(lessons.data?.length ?? 0), cls: "text-sky-700" },
-    { label: t("careTeam"), value: String(team.data?.length ?? 0), cls: "text-blue-600" },
+    { label: t("activeGoals"), value: iep.data.degraded ? undefined : iep.data.goals.length, cls: "text-action" },
+    { label: tProgress("colLessons"), value: lessons.status === "success" ? lessons.data?.length : undefined, cls: "text-sky-700" },
+    { label: t("careTeam"), value: team.status === "success" ? team.data?.length : undefined, cls: "text-blue-600" },
   ];
 
   return (
@@ -81,10 +89,15 @@ export default function OverviewTab() {
         {kpis.map((k) => (
           <div key={k.label} className="rounded-card border border-default bg-card p-4">
             <div className="text-xs font-extrabold text-muted">{k.label}</div>
-            <div className={`mt-1 font-heading text-2xl font-bold ${k.cls}`}>{k.value}</div>
+            <div className={k.value === undefined ? "mt-1 break-words text-sm font-bold text-muted" : `mt-1 font-heading text-2xl font-bold ${k.cls}`}>
+              {k.value ?? tData("unavailable")}
+            </div>
           </div>
         ))}
       </div>
+      {(failed.length > 0 || learner.status === "error" || iep.data.degraded) && (
+        <PartialDataState message={tc("states.errorBody")} onRetry={retryPartial} />
+      )}
       {/* Parent-approval-gated adaptive-learning candidates (recommendation-svc).
           Renders nothing when the service isn't wired in this topology. */}
       <div id="recommendations" className="scroll-mt-4">
@@ -115,6 +128,9 @@ export default function OverviewTab() {
           Renders nothing when the service isn't wired in this topology. */}
       <OversightPanel learnerId={learnerId} />
       <AdaptationExplainabilityCard learnerId={learnerId} />
+      {brain.status === "error" ? (
+        <ErrorState code={brain.error?.code} onRetry={brain.reload} />
+      ) : (
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="rounded-lg border border-action/20 bg-action/5 p-5">
           {brainProfile ? (
@@ -168,6 +184,7 @@ export default function OverviewTab() {
           )}
         </Card>
       </div>
+      )}
     </div></ParentPageSurface>
   );
 }

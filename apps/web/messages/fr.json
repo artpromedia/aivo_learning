@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Nombre de questions",
+      "submissions": "Travaux remis",
+      "graded": "Travaux notés",
+      "observations": "Nombre d’observations",
+      "reportSummary": "Résumé du rapport"
+    },
     "states": {
       "deniedTitle": "Cette zone appartient à un autre rôle",
       "deniedBody": "Votre compte n'a pas accès à cette zone. Si cela vous semble une erreur, contactez l'administrateur Aivo de votre établissement.",
@@ -26820,7 +26827,7 @@
       "noIep": "Aucun IEP au dossier",
       "openIep": "Ouvrir l'IEP",
       "reviewIn": "Révision dans {n} j",
-      "subtitle": "Des IEP vivants pour vos élèves — Aivo maintient les niveaux actuels et les objectifs à jour.",
+      "subtitle": "Des IEP vivants pour vos élèves.",
       "title": "Liste de cas IEP",
       "implementationCta": "Boîte de mise en œuvre"
     },

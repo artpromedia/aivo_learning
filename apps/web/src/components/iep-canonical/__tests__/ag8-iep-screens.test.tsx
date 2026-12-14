@@ -400,7 +400,7 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
     });
   });
 
-  it("shows unmapped accommodations, labels unconfirmed previews 'Suggested: confirm to apply' (never a green tick), and labels confirmed/agent-checked items honestly", async () => {
+  it("shows unmapped accommodations, labels unconfirmed previews 'Suggested mapping' (never a green tick), and labels confirmed/agent-checked items honestly", async () => {
     listVersionAccommodations.mockResolvedValue({
       status: "success",
       data: [
@@ -438,16 +438,17 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
     expect(container!.textContent).toContain("1 unmapped accommodation(s)");
     expect(container!.textContent).toContain("Check-in with counselor each morning");
 
-    // Unconfirmed preview MUST be labeled "Suggested: confirm to apply", NEVER confirmed/applied.
+    // Unconfirmed preview MUST be labeled "Suggested mapping", NEVER confirmed/applied.
     const suggestedBadges = [...container!.querySelectorAll('[data-mapping-status="suggested"]')];
     expect(suggestedBadges.length).toBe(1);
-    expect(suggestedBadges[0]!.textContent).toContain("Suggested: confirm to apply — Extended time");
+    expect(suggestedBadges[0]!.textContent).toContain("Suggested mapping: Extended time");
     expect(suggestedBadges[0]!.textContent).not.toContain("✓");
 
     // Server-confirmed accommodation shows explicit screen-reader text + Agent-checked badge (never "reviewed").
     const confirmedBadges = [...container!.querySelectorAll('[data-mapping-status="confirmed"]')];
     expect(confirmedBadges.length).toBe(1);
-    expect(confirmedBadges[0]!.textContent).toContain("Applied in lessons: Read aloud");
+    expect(confirmedBadges[0]!.textContent).toContain("Confirmed mapping: Read aloud");
+    expect(confirmedBadges[0]!.textContent).not.toContain("Applied in lessons");
     const agentBadge = container!.querySelector('[data-provenance="agent_checked"]');
     expect(agentBadge?.textContent).toContain("Agent-checked");
     expect(agentBadge?.textContent?.toLowerCase()).not.toContain("reviewed");
@@ -638,12 +639,15 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
     });
 
     const confirmed = container.querySelector('[data-mapping-status="confirmed"]')?.textContent ?? "";
-    expect(confirmed).toContain("Aplicado en lecciones: Lectura en voz alta");
+    expect(confirmed).toContain("Correspondencia confirmada: Lectura en voz alta");
+    expect(confirmed).not.toContain("Confirmed mapping");
     expect(confirmed).not.toContain("Applied in lessons");
+    expect(confirmed).not.toContain("Aplicado en lecciones");
     expect(confirmed).not.toContain("Read aloud");
 
     const suggested = container.querySelector('[data-mapping-status="suggested"]')?.textContent ?? "";
-    expect(suggested).toContain("Sugerido: confirmar para aplicar — Tiempo adicional");
+    expect(suggested).toContain("Correspondencia sugerida: Tiempo adicional");
+    expect(suggested).not.toContain("Suggested mapping");
     expect(suggested).not.toContain("Suggested: confirm to apply");
     expect(suggested).not.toContain("Extended time");
 
@@ -743,7 +747,7 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
     expect(submitBtn.disabled).toBe(true);
   });
 
-  it("renders D9 planType pill, unmapped accommodations banner, and 'Suggested: confirm to apply' vs 'Applied in lessons' on LearnerOverviewCanonical", async () => {
+  it("renders D9 planType pill, unmapped accommodations banner, and 'Suggested mapping' vs 'Confirmed mapping' on LearnerOverviewCanonical", async () => {
     getCanonicalLearnerOverview.mockResolvedValue({
       status: "success",
       data: {
@@ -811,12 +815,12 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
     expect(container!.textContent).toContain("Section 504");
     expect(container!.textContent).toContain("1 unmapped accommodation");
     expect(container!.textContent).toContain("Preferential seating near door");
-    expect(container!.textContent).toContain("Suggested: confirm to apply — Read aloud");
+    expect(container!.textContent).toContain("Suggested mapping: Read aloud");
     expect(container!.textContent).toContain("Agent-checked");
-    expect(container!.textContent).toContain("Applied in lessons: Extended time");
+    expect(container!.textContent).toContain("Confirmed mapping: Extended time");
   });
 
-  it("wires Confirm and Decline buttons in LearnerOverviewCanonical to setAccommodationConfirmation and shows 'Applied in lessons' only when confirmationStatus is 'confirmed'", async () => {
+  it("wires Confirm and Decline buttons in LearnerOverviewCanonical to setAccommodationConfirmation and shows 'Confirmed mapping' only when confirmationStatus is 'confirmed'", async () => {
     getCanonicalLearnerOverview.mockResolvedValue({
       status: "success",
       data: {
@@ -906,7 +910,7 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
       supportToken: "read_aloud",
       decision: "confirmed",
     });
-    expect(container!.querySelector('[data-mapping-status="confirmed"]')?.textContent).toContain("Applied in lessons: Read aloud");
+    expect(container!.querySelector('[data-mapping-status="confirmed"]')?.textContent).toContain("Confirmed mapping: Read aloud");
 
     // 2. Decline Extended time -> server returns confirmationStatus: "declined"
     setAccommodationConfirmation.mockResolvedValueOnce({
@@ -933,7 +937,7 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
     });
     expect(container!.querySelector('[data-mapping-status="declined"]')?.textContent).toContain("Declined — manual classroom support");
 
-    // 3. Server returns confirmationStatus: "pending" even with confirmedAt populated -> MUST NOT show "Applied in lessons"
+    // 3. Server returns confirmationStatus: "pending" even with confirmedAt populated -> MUST NOT show "Confirmed mapping"
     setAccommodationConfirmation.mockResolvedValueOnce({
       status: "success",
       data: {
@@ -949,7 +953,7 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
       for (let i = 0; i < 6; i++) await Promise.resolve();
     });
     expect(container!.querySelectorAll('[data-mapping-status="confirmed"]').length).toBe(1);
-    expect(container!.textContent).toContain("Suggested: confirm to apply — Low stimulation");
+    expect(container!.textContent).toContain("Suggested mapping: Low stimulation");
 
     // 4. Server error surfaces localized alert and does not flip badge to confirmed
     setAccommodationConfirmation.mockResolvedValueOnce({
@@ -1012,7 +1016,7 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
       supportToken: "extended_time",
       decision: "confirmed",
     });
-    expect(container!.querySelector('[data-mapping-status="confirmed"]')?.textContent).toContain("Applied in lessons: Extended time");
+    expect(container!.querySelector('[data-mapping-status="confirmed"]')?.textContent).toContain("Confirmed mapping: Extended time");
   });
 });
 

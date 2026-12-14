@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Fragen",
+      "submissions": "Abgaben",
+      "graded": "Bewertet",
+      "observations": "Beobachtungen",
+      "reportSummary": "Berichtsübersicht"
+    },
     "states": {
       "deniedTitle": "Dieser Bereich gehört zu einer anderen Rolle",
       "deniedBody": "Dein Konto hat keinen Zugriff auf diesen Bereich. Wenn das falsch erscheint, wende dich an die Aivo-Administration deiner Schule.",
@@ -26820,7 +26827,7 @@
       "noIep": "Kein IEP hinterlegt",
       "openIep": "IEP öffnen",
       "reviewIn": "Überprüfung in {n} T",
-      "subtitle": "Lebendige IEPs für Ihre Schüler – Aivo hält aktuelle Leistungsstände und Ziele auf dem neuesten Stand.",
+      "subtitle": "Lebendige IEPs für Ihre Schüler.",
       "title": "IEP-Fallbestand",
       "implementationCta": "Umsetzungs-Posteingang"
     },
