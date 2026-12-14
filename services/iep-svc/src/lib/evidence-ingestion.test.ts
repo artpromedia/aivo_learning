@@ -19,8 +19,11 @@ import { eq } from "drizzle-orm";
 import {
   createDb,
   spedGoalObservations,
+  spedGoals,
   spedIepPlans,
   spedIepVersions,
+  spedMeasurementPlans,
+  spedObjectives,
   type Database,
 } from "@aivo/db";
 // C06: `ingestEvidence` is typed on a transaction handle; the pool-level
@@ -181,5 +184,133 @@ describe("ingestEvidence child binding (A05)", () => {
     if (res.linked === false) {
       expect(res.observationId).toBeTruthy();
     }
+  });
+
+  it("links brain.mastery.updated skill refs to an objective and replays with the same objective", async (ctx) => {
+    if (!db) return ctx.skip(skipReason);
+    const tenantId = crypto.randomUUID();
+    const districtId = crypto.randomUUID();
+    const schoolId = crypto.randomUUID();
+    const learnerId = crypto.randomUUID();
+    const actorId = crypto.randomUUID();
+    const active = await seedActivePlan(db, tenantId, districtId, schoolId, learnerId, actorId);
+    const scope = { tenantId, districtId, schoolId, learnerId, planId: active.planId, versionId: active.versionId };
+    const skillRef = { skillGraphId: "math-core-2025", skillId: "math.fractions.equivalence" };
+
+    const [goal] = await db
+      .insert(spedGoals)
+      .values({
+        ...scope,
+        statement: "Recognize equivalent fractions.",
+        domain: "mathematics",
+        skillRefs: [],
+        baselineStatement: "Needs support to identify equivalent fractions.",
+        targetStatement: "Identifies equivalent fractions independently.",
+        createdBy: actorId,
+      })
+      .returning();
+    const [measurementPlan] = await db
+      .insert(spedMeasurementPlans)
+      .values({
+        ...scope,
+        goalId: goal!.id,
+        instrument: "Mastery probability",
+        metricType: "percent_correct",
+        unit: "mastery_probability",
+        direction: "increase",
+        baselineValue: 0,
+        baselineAsOf: "2026-01-01",
+        targetValue: 1,
+        targetBy: "2026-12-31",
+        decisionRuleKind: "consecutive_vs_aimline",
+        cadencePeriod: "weekly",
+        cadencePerPeriod: 1,
+        responsibleCollectorRole: "special_education_teacher",
+        minimumObservations: 2,
+        effectiveStart: "2026-01-01",
+        createdBy: actorId,
+      })
+      .returning();
+    await db.update(spedGoals).set({ measurementPlanId: measurementPlan!.id }).where(eq(spedGoals.id, goal!.id));
+
+    const firstObjectiveId = crypto.randomUUID();
+    const secondObjectiveId = crypto.randomUUID();
+    await db.insert(spedObjectives).values([
+      {
+        ...scope,
+        id: secondObjectiveId,
+        goalId: goal!.id,
+        statement: "Compare numerator and denominator.",
+        sequence: 2,
+        criterion: "Correctly compares two fractions.",
+        skillRefs: [skillRef],
+        createdBy: actorId,
+      },
+      {
+        ...scope,
+        id: firstObjectiveId,
+        goalId: goal!.id,
+        statement: "Identify equivalent fractions with visual models.",
+        sequence: 1,
+        criterion: "Correctly identifies equivalent fractions in a visual model.",
+        skillRefs: [skillRef],
+        createdBy: actorId,
+      },
+    ]);
+
+    const sourceEventId = `brain.mastery.updated:${crypto.randomUUID()}`;
+    const masteryEvent = {
+      eventType: "brain.mastery.updated",
+      tenantId,
+      learnerId,
+      idempotencyKey: sourceEventId,
+      occurredAt: "2026-12-14T12:00:00.000Z",
+      payload: {
+        newScore: 0.72,
+        scale: "probability_0_1",
+        unit: "mastery_probability",
+        channel: "supported" as const,
+        supportDetail: "model_mastery_probability",
+        goalLinks: { skillRefs: [skillRef] },
+      },
+    };
+    const input = {
+      ...evidence(masteryEvent.learnerId, masteryEvent.idempotencyKey, {
+        sourceKind: "mastery_evidence",
+        instrument: masteryEvent.eventType,
+        channel: masteryEvent.payload.channel,
+        supportDetail: masteryEvent.payload.supportDetail,
+        skillRefs: masteryEvent.payload.goalLinks.skillRefs,
+        measurementScale: masteryEvent.payload.scale,
+        measurementUnit: masteryEvent.payload.unit,
+        value: { raw: masteryEvent.payload.newScore },
+        normalizedValue: masteryEvent.payload.newScore,
+        observedAt: masteryEvent.occurredAt,
+        recordSource: "integration_sync",
+      }),
+      tenantId: masteryEvent.tenantId,
+    };
+
+    const first = await ingestEvidenceAtomically(db, input);
+    expect(first.linked).toBe(true);
+    const [observation] = await db
+      .select()
+      .from(spedGoalObservations)
+      .where(eq(spedGoalObservations.sourceEventId, sourceEventId));
+    expect(observation).toMatchObject({
+      goalId: goal!.id,
+      objectiveId: firstObjectiveId,
+      measurementPlanId: measurementPlan!.id,
+      skillRefs: [skillRef],
+    });
+
+    const replay = await ingestEvidenceAtomically(db, input);
+    expect(replay.linked).toBe(true);
+    const replayRows = await db
+      .select()
+      .from(spedGoalObservations)
+      .where(eq(spedGoalObservations.sourceEventId, sourceEventId));
+    expect(replayRows).toHaveLength(1);
+    expect(replayRows[0]!.objectiveId).toBe(firstObjectiveId);
   });
 });

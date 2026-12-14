@@ -86,6 +86,68 @@ describe("resolveGoalLinks", () => {
     expect(r.outcome).toBe("linked");
   });
 
+  it("links objective-only skill overlap to the matching objective", () => {
+    const skillRef = { skillGraphId: "ela", skillId: "objective-skill" };
+    const r = resolveGoalLinks(
+      { sourceEventId: "e-objective", skillRefs: [skillRef] },
+      [goal("g1", [])],
+      new Map([["g1", planFor("g1")]]),
+      new Map([["g1", [{ id: "obj1", skillRefs: [skillRef] }]]]),
+    );
+    expect(r).toEqual({
+      outcome: "linked",
+      links: [{ goalId: "g1", objectiveId: "obj1", measurementPlanId: "plan-g1", via: "objective_skill_link" }],
+    });
+  });
+
+  it("prefers goal skill overlap over matching objectives", () => {
+    const skillRef = { skillGraphId: "ela", skillId: "shared-skill" };
+    const r = resolveGoalLinks(
+      { sourceEventId: "e-goal-wins", skillRefs: [skillRef] },
+      [goal("g1", ["shared-skill"]), goal("g2", [])],
+      new Map([["g1", planFor("g1")], ["g2", planFor("g2")]]),
+      new Map([
+        ["g1", [{ id: "obj1", skillRefs: [skillRef] }]],
+        ["g2", [{ id: "obj2", skillRefs: [skillRef] }]],
+      ]),
+    );
+    expect(r).toEqual({
+      outcome: "linked",
+      links: [
+        { goalId: "g1", measurementPlanId: "plan-g1", via: "goal_skill_link" },
+        { goalId: "g2", objectiveId: "obj2", measurementPlanId: "plan-g2", via: "objective_skill_link" },
+      ],
+    });
+  });
+
+  it("reports objective matches without an active plan as goal_has_no_active_plan", () => {
+    const skillRef = { skillGraphId: "ela", skillId: "objective-skill" };
+    const r = resolveGoalLinks(
+      { sourceEventId: "e-objective-no-plan", skillRefs: [skillRef] },
+      [goal("g1", [])],
+      new Map(),
+      new Map([["g1", [{ id: "obj1", skillRefs: [skillRef] }]]]),
+    );
+    expect(r).toEqual({ outcome: "unlinked", reason: "goal_has_no_active_plan" });
+  });
+
+  it("emits one objective link per goal when multiple objectives match", () => {
+    const skillRef = { skillGraphId: "ela", skillId: "objective-skill" };
+    const r = resolveGoalLinks(
+      { sourceEventId: "e-multiple-objectives", skillRefs: [skillRef] },
+      [goal("g1", [])],
+      new Map([["g1", planFor("g1")]]),
+      new Map([["g1", [
+        { id: "obj-first", skillRefs: [skillRef] },
+        { id: "obj-second", skillRefs: [skillRef] },
+      ]]]),
+    );
+    expect(r).toEqual({
+      outcome: "linked",
+      links: [{ goalId: "g1", objectiveId: "obj-first", measurementPlanId: "plan-g1", via: "objective_skill_link" }],
+    });
+  });
+
   it("links to EVERY matching goal, never first-hit", () => {
     const g1 = goal("g1", ["decoding"]);
     const g2 = goal("g2", ["decoding"]);

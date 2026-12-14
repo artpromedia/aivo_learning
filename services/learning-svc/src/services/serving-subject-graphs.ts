@@ -19,3 +19,9 @@ export function graphsForSubject(subject: string): SkillGraph[] {
     return key !== null && keys.includes(key);
   });
 }
+
+export function graphSkillRefsFor(subject: string, skillId: string): { skillGraphId: string; skillId: string }[] {
+  return graphsForSubject(subject)
+    .filter((graph) => graph.skills.some((skill) => skill.id === skillId))
+    .map((graph) => ({ skillGraphId: graph.id, skillId }));
+}

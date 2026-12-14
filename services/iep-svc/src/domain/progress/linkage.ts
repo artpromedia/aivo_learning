@@ -4,7 +4,7 @@
  * The ONLY sanctioned pathways from external evidence (tutor sessions,
  * mastery movement, probes, classroom observations) to an IEP goal:
  *
- *   1. an explicit goal-skill link (goal.skillRefs ∩ evidence.skillRefs), or
+ *   1. an explicit goal/objective-skill link, or
  *   2. an explicit goal/objective id carried by the producer.
  *
  * Name/subject/domain strings NEVER participate in matching. An evidence
@@ -26,10 +26,20 @@ export interface IncomingEvidence {
   explicitObjectiveId?: string;
 }
 
+export interface ObjectiveSkillLink {
+  id: string;
+  skillRefs: { skillGraphId: string; skillId: string }[];
+}
+
 export type LinkageResolution =
   | {
       outcome: "linked";
-      links: { goalId: string; objectiveId?: string; measurementPlanId: string; via: "explicit_goal_id" | "goal_skill_link" }[];
+      links: {
+        goalId: string;
+        objectiveId?: string;
+        measurementPlanId: string;
+        via: "explicit_goal_id" | "goal_skill_link" | "objective_skill_link";
+      }[];
     }
   | {
       outcome: "unlinked";
@@ -46,6 +56,7 @@ export function resolveGoalLinks(
   evidence: IncomingEvidence,
   goals: IepGoal[],
   activePlansByGoal: Map<string, IepGoalMeasurementPlan>,
+  objectivesByGoal: Map<string, ObjectiveSkillLink[]> = new Map(),
 ): LinkageResolution {
   if (evidence.explicitGoalId) {
     const goal = goals.find((g) => g.id === evidence.explicitGoalId);
@@ -69,6 +80,7 @@ export function resolveGoalLinks(
   if (evidenceSkills.size === 0) return { outcome: "unlinked", reason: "no_matching_goal" };
 
   const links: Extract<LinkageResolution, { outcome: "linked" }>["links"] = [];
+  let matchedPlanless = false;
   for (const goal of goals) {
     // Links resolve through the ACTIVE measurement plan's skill refs first
     // (the team-approved measurement contract), falling back to the goal's
@@ -77,19 +89,35 @@ export function resolveGoalLinks(
     const goalSkills = new Set(
       [...(plan?.skillRefs ?? []), ...goal.skillRefs].map(skillKey),
     );
-    const overlaps = [...evidenceSkills].some((k) => goalSkills.has(k));
-    if (!overlaps) continue;
-    if (!plan) continue; // goal matched but has no active plan — surfaced below
-    links.push({ goalId: goal.id, measurementPlanId: plan.id, via: "goal_skill_link" });
+    const goalOverlaps = [...evidenceSkills].some((k) => goalSkills.has(k));
+    if (goalOverlaps) {
+      if (!plan) {
+        matchedPlanless = true;
+        continue;
+      }
+      links.push({ goalId: goal.id, measurementPlanId: plan.id, via: "goal_skill_link" });
+      continue;
+    }
+
+    const objective = objectivesByGoal.get(goal.id)?.find((candidate) =>
+      candidate.skillRefs.some((ref) => evidenceSkills.has(skillKey(ref))),
+    );
+    if (!objective) continue;
+    if (!plan) {
+      matchedPlanless = true;
+      continue;
+    }
+    links.push({
+      goalId: goal.id,
+      objectiveId: objective.id,
+      measurementPlanId: plan.id,
+      via: "objective_skill_link",
+    });
   }
 
   if (links.length > 0) return { outcome: "linked", links };
 
   // Distinguish "matched a goal without a plan" from "matched nothing".
-  const matchedPlanless = goals.some((goal) => {
-    const goalSkills = new Set(goal.skillRefs.map(skillKey));
-    return [...evidenceSkills].some((k) => goalSkills.has(k));
-  });
   return {
     outcome: "unlinked",
     reason: matchedPlanless ? "goal_has_no_active_plan" : "no_matching_goal",

@@ -44,12 +44,18 @@ import {
   spedGoals,
   spedIepPlans,
   spedMeasurementPlans,
+  spedObjectives,
   spedTasks,
   type Database,
 } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import type { IepGoal, IepGoalMeasurementPlan } from "@aivo/iep-contracts";
-import { resolveGoalLinks, type IncomingEvidence, type LinkageResolution } from "../domain/progress/linkage.js";
+import {
+  resolveGoalLinks,
+  type IncomingEvidence,
+  type LinkageResolution,
+  type ObjectiveSkillLink,
+} from "../domain/progress/linkage.js";
 import { contentHashOf } from "./canonical-json.js";
 import { enqueueOutboxEvent } from "./outbox.js";
 
@@ -389,10 +395,33 @@ async function loadActivePlanGoals(
     );
   }
   if (!plan || !plan.activeVersionId) {
-    return { plan: plan ?? null, goals: [] as IepGoal[], activePlansByGoal: new Map<string, IepGoalMeasurementPlan>() };
+    return {
+      plan: plan ?? null,
+      goals: [] as IepGoal[],
+      activePlansByGoal: new Map<string, IepGoalMeasurementPlan>(),
+      objectivesByGoal: new Map<string, ObjectiveSkillLink[]>(),
+    };
   }
 
   const goalRows = await db.select().from(spedGoals).where(eq(spedGoals.versionId, plan.activeVersionId));
+  const objectiveRows = goalRows.length > 0
+    ? await db
+        .select({ id: spedObjectives.id, goalId: spedObjectives.goalId, skillRefs: spedObjectives.skillRefs })
+        .from(spedObjectives)
+        .where(and(eq(spedObjectives.tenantId, tenantId), inArray(spedObjectives.goalId, goalRows.map((goal) => goal.id))))
+        .orderBy(asc(spedObjectives.sequence), asc(spedObjectives.id))
+    : [];
+  const objectivesByGoal = new Map<string, ObjectiveSkillLink[]>();
+  for (const objective of objectiveRows) {
+    const items = objectivesByGoal.get(objective.goalId) ?? [];
+    items.push({
+      id: objective.id,
+      skillRefs: Array.isArray(objective.skillRefs)
+        ? objective.skillRefs as { skillGraphId: string; skillId: string }[]
+        : [],
+    });
+    objectivesByGoal.set(objective.goalId, items);
+  }
   const activePlansByGoal = new Map<string, IepGoalMeasurementPlan>();
   const measurementPlanIds = goalRows.map((g) => g.measurementPlanId).filter((id): id is string => !!id);
   if (measurementPlanIds.length > 0) {
@@ -404,7 +433,7 @@ async function loadActivePlanGoals(
       if (mp) activePlansByGoal.set(g.id, mp as unknown as IepGoalMeasurementPlan);
     }
   }
-  return { plan, goals: goalRows as unknown as IepGoal[], activePlansByGoal };
+  return { plan, goals: goalRows as unknown as IepGoal[], activePlansByGoal, objectivesByGoal };
 }
 
 type ActivePlan = NonNullable<Awaited<ReturnType<typeof loadActivePlanGoals>>["plan"]>;
@@ -663,7 +692,7 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
   }
   const replayPlanId = recordedPlanIdOf(family);
 
-  const { plan, goals, activePlansByGoal } = await loadActivePlanGoals(
+  const { plan, goals, activePlansByGoal, objectivesByGoal } = await loadActivePlanGoals(
     db,
     input.tenantId,
     input.learnerId,
@@ -686,7 +715,7 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
     explicitGoalId: input.goalId,
     explicitObjectiveId: input.objectiveId,
   };
-  const rawResolution = resolveGoalLinks(evidence, goals, activePlansByGoal);
+  const rawResolution = resolveGoalLinks(evidence, goals, activePlansByGoal, objectivesByGoal);
   const incompatibleMasteryUnit =
     rawResolution.outcome === "linked" &&
     input.sourceKind === "mastery_evidence" &&
