@@ -115,6 +115,19 @@ describe.each(SUPPORTED_LOCALES)("Focus copy in %s", (locale) => {
     }
   });
 
+  it("requires an internet connection to verify a recovery code and shows its expiry", () => {
+    const expires = "14:25";
+    const body = t("release.recoveryBody", { minutes: 10, expires });
+    const copy = [t("release.recoveryCta"), t("release.recoveryTitle"), body].join(" ");
+    expect(copy).not.toMatch(
+      /offline|without internet|ohne Internet|sin (conexión|internet)|hors ligne|sans internet|sem internet|دون (اتصال|إنترنت)|ऑफ़?लाइन|इंटरनेट के बिना|オフライン|インターネットなし|오프라인|인터넷 없이|离线|无网络/i,
+    );
+    expect(body).toMatch(/internet|بالإنترنت|इंटरनेट|インターネット|인터넷|联网/i);
+    expect(body).toContain("10");
+    expect(body).toContain(expires);
+    expect(body).not.toMatch(/[{}]/);
+  });
+
   it("identifies both learner and device before requesting release", () => {
     const text = t("release.deviceBody", { learner: "Sam", device: "Tablet A" });
     expect(text).toContain("Sam");
