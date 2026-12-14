@@ -134,7 +134,7 @@ function mapEmail(r: any, unmasked: boolean) {
     status: r.status,
     attempt: num(r.attempt),
     maxAttempts: num(r.maxAttempts),
-    lastError: r.lastError ?? null,
+    lastError: unmasked ? (r.lastError ?? null) : (r.lastError != null ? "[redacted]" : null),
     providerMessageId: r.providerMessageId ?? null,
     tenantId: r.tenantId ?? null,
     createdAt: iso(r.createdAt),

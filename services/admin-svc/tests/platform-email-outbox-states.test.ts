@@ -110,12 +110,14 @@ test("D18 T2 (MK-2): masks recipient & subject and blocks email search for non-s
   const marker = `t2mask${Date.now()}`;
   const secretEmail = `${marker}.parent@family.example`;
   const secretSubject = `Weekly update for Maya ${marker}`;
+  const secretLastError = `550 5.1.1 mailbox unavailable for ${secretEmail}`;
   const [inserted] = await db
     .insert(emailOutbox)
     .values({
       sendKind: "template",
       toEmail: secretEmail,
       subject: secretSubject,
+      lastError: secretLastError,
       templateAlias: `weekly_digest_${marker}`,
       status: "sent",
       sentAt: new Date(),
@@ -143,6 +145,7 @@ test("D18 T2 (MK-2): masks recipient & subject and blocks email search for non-s
     assert.notEqual(mktRows[0].toEmail, secretEmail);
     assert.ok(!mktRows[0].toEmail.includes("family.example"), "domain must be masked");
     assert.equal(mktRows[0].subject, "[redacted]");
+    assert.equal(mktRows[0].lastError, "[redacted]");
 
     const mktSearchEmail = await app.inject({
       method: "GET",
@@ -163,6 +166,7 @@ test("D18 T2 (MK-2): masks recipient & subject and blocks email search for non-s
       assert.equal(rows.length, 1, `${role} finds row by email`);
       assert.equal(rows[0].toEmail, secretEmail);
       assert.equal(rows[0].subject, secretSubject);
+      assert.equal(rows[0].lastError, secretLastError);
     }
   } finally {
     await db.delete(emailOutbox).where(eq(emailOutbox.id, inserted.id));
