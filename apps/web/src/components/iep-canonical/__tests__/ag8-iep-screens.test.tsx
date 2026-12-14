@@ -63,6 +63,8 @@ const getGoal = vi.fn();
 const getVersion = vi.fn();
 const listGoalObjectives = vi.fn();
 const createGoalObjective = vi.fn();
+const listPlanServingSkills = vi.fn();
+const resolvePlanServingSkillRefs = vi.fn();
 const listMeasurementPlans = vi.fn();
 const createMeasurementPlan = vi.fn();
 const getGoalProgress = vi.fn();
@@ -77,6 +79,8 @@ vi.mock("@/lib/api/iepCanonical", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
   return {
     ...actual,
+    listPlanServingSkills: (...a: unknown[]) => listPlanServingSkills(...a),
+    resolvePlanServingSkillRefs: (...a: unknown[]) => resolvePlanServingSkillRefs(...a),
     getGoal: (...a: unknown[]) => getGoal(...a),
     getVersion: (...a: unknown[]) => getVersion(...a),
     listGoalObjectives: (...a: unknown[]) => listGoalObjectives(...a),
@@ -342,6 +346,16 @@ describe("AG8 — GoalProgressDetail surfaces legacy decision-rule choice", () =
 
 describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, edits accommodations/services/placement/transition", () => {
   it("creates a goal with linked standardRefs and skillRefs", async () => {
+    const ref = { skillGraphId: "ccss-writing-k-8", skillId: "ccss-writing.3.W.4" };
+    const skill = {
+      ...ref, title: "Produce coherent writing for a task and audience",
+      subject: "writing", gradeBand: "3", standardCodes: ["CCSS-ELA:3.W.4"],
+    };
+    listPlanServingSkills.mockResolvedValue({
+      status: "success",
+      data: { skills: [skill], total: 1, limit: 10, offset: 0, subjects: ["writing"], gradeBands: ["3"] },
+    });
+    resolvePlanServingSkillRefs.mockResolvedValue({ status: "success", data: { resolved: [{ ...skill, valid: true }] } });
     createVersionGoal.mockResolvedValue({
       status: "success",
       data: {
@@ -355,7 +369,7 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
         measurementPlanId: null,
         objectivesRequired: true,
         standardRefs: [{ framework: "CCSS", code: "W.3.1" }],
-        skillRefs: [{ skillGraphId: "aivo-core", skillId: "writing.paragraph" }],
+        skillRefs: [ref],
       },
     });
     await render(<StaffIepAuthoring learnerId="l1" />);
@@ -367,7 +381,7 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
 
     const linkStdBtn = [...container!.querySelectorAll("button")].find((b) => b.textContent === en.staffIep.author.edit.goals.addStandard)!;
     const linkSkillBtn = [...container!.querySelectorAll("button")].find((b) => b.textContent === en.staffIep.author.edit.goals.addSkill)!;
-    act(() => {
+    await act(async () => {
       linkStdBtn.click();
       linkSkillBtn.click();
     });
@@ -381,7 +395,12 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
       setInput(inputs[1]!, "1 sentence");
       setInput(inputs[2]!, "3 sentences");
       setInput(main.querySelector<HTMLInputElement>('input[aria-label="Standard code"]')!, "W.3.1");
-      setInput(main.querySelector<HTMLInputElement>('input[aria-label="Skill ID"]')!, "writing.paragraph");
+    });
+    // The skill is chosen from the lesson skill list: no box takes a typed skill ID.
+    expect(main.querySelector('input[aria-label="Skill ID"]')).toBeNull();
+    const addSkill = `${en.staffIep.author.edit.goals.picker.add} ${skill.title}`;
+    act(() => {
+      main.querySelector<HTMLButtonElement>(`button[aria-label="${addSkill}"]`)!.click();
     });
 
     const createBtn = [...container!.querySelectorAll("button")].find((b) => b.textContent === en.staffIep.author.edit.goals.create)!;
@@ -395,7 +414,7 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
       baselineStatement: "1 sentence",
       targetStatement: "3 sentences",
       standardRefs: [{ framework: "CCSS", code: "W.3.1" }],
-      skillRefs: [{ skillGraphId: "aivo-core", skillId: "writing.paragraph" }],
+      skillRefs: [ref],
       objectivesRequired: false,
     });
   });
