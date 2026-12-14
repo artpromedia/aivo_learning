@@ -239,3 +239,5 @@ Codex's `d83a9549`, `0f3dd405`, `58c923c0`, `e76efe24`, `ee3fcd39`, `d9dc2e3f`, 
 | The whole web suite | Running on this head as this is written; the result goes in the lead log |
 
 Not run again: the whole mobile component suite, the platform admin suite, the database suites (the third session's, for finding 6), anything in Actions, on staging or on a device.
+
+**Finding 5, closed after the table above (`22fb0f2f`, Antigravity, on `473a95ab`).** `node packages/brand/scripts/cloud-coach-native.mjs | cmp - apps/mobile/src/components/CloudCoachArt.tsx`: identical. No hex literal in the file. `npm run audit:design`: exit 0. `npx tsc --noEmit` in `apps/mobile`: clean. `CloudCoachArt.test.tsx`: 7 of 7, with a new test that fails on a hex literal in the committed file. The whole mobile component suite was not run again.
