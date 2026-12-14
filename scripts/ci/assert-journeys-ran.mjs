@@ -26,12 +26,24 @@
  *   5. with --expect <manifest> --lane <name>: EVERY enumerated journey id
  *      (`<spec basename>::<title>`) is present in the report and passed —
  *      deleting or renaming a required spec cannot be hidden by adding
- *      unrelated tests, and the manifest's `minimum` floor is enforced too.
+ *      unrelated tests, and the manifest's `minimum` floor is enforced too;
+ *   6. a journey that skipped itself because a fixture alias it needs failed
+ *      to converge is reported under THAT ALIAS and its refusal, as a counted
+ *      dependent, never as a failure of its own. Deploy — Staging 1292 to
+ *      1297 lost five Focus journeys to `lesson.servable`, and the log listed
+ *      ten Focus lines under one alias line: a lesson supply failure read as
+ *      a Focus failure. The verdict is the same either way: the lane is red.
  *
  * Usage:
  *   node scripts/ci/assert-journeys-ran.mjs <results.json> [--min N]
  *        [--expect e2e/fixtures/staging-journeys.expected.json --lane core]
+ *        [--fixture-diagnostics <file.json>] [--fixture-manifest <file.json>]
  *        [--summary-out <file.json>] [--allow-skips [--waiver operator|policy|none]] [--collected]
+ *
+ * --fixture-manifest is optional and only ever adds text: the controller's
+ * diagnostics bound each alias detail to 200 characters, which cuts the
+ * `last refusal:` off a `lesson.servable` line; the manifest carries the line
+ * whole. Neither file can turn a failing lane into a passing one.
  *
  * --summary-out always writes the lane summary (expected / passed / failed /
  * skipped / not-run / missing ids, plus the raw status histogram) BEFORE the
@@ -92,6 +104,9 @@ const STRICT = args.includes("--strict-execution");
 const RUNNER_EXIT_ARG = flag("--runner-exit");
 const RUNNER_EXIT = RUNNER_EXIT_ARG === undefined ? null : Number(RUNNER_EXIT_ARG);
 const FIXTURE_DIAGNOSTICS_FILE = flag("--fixture-diagnostics") ?? process.env.JOURNEY_FIXTURE_DIAGNOSTICS;
+// The fixture manifest the converge wrote (the file the journeys themselves
+// read through JOURNEY_FIXTURE_MANIFEST). Optional: text only, never a verdict.
+const FIXTURE_MANIFEST_FILE = flag("--fixture-manifest") ?? process.env.JOURNEY_FIXTURE_MANIFEST;
 
 function readFixtureDiagnostics(diagFile) {
   if (!diagFile || !fs.existsSync(diagFile)) return null;
@@ -123,13 +138,89 @@ function fixturePrimaryFailure(diag) {
   };
 }
 
+/**
+ * alias → what the controller said about it, for every alias the diagnostics
+ * report as FAILED. A journey is tied to a prerequisite only through this
+ * map: an alias the controller verified, or did not report, classifies
+ * nothing.
+ */
+function failedFixtureAliases(diag) {
+  const out = new Map();
+  if (!diag) return out;
+  const put = (entry) => {
+    if (!entry || typeof entry.alias !== "string" || !entry.alias || out.has(entry.alias)) return;
+    out.set(entry.alias, {
+      safeReasonCode: typeof entry.safeReasonCode === "string" && entry.safeReasonCode ? entry.safeReasonCode : "unknown",
+      detail: typeof entry.detail === "string" && entry.detail.trim() ? entry.detail : null,
+    });
+  };
+  for (const entry of Array.isArray(diag.selectedAliases) ? diag.selectedAliases : []) {
+    if (entry?.status === "failed") put(entry);
+  }
+  put(diag.primaryFailure);
+  return out;
+}
+
+/** alias → the controller's full failure line, from the fixture manifest; empty when the file is absent or unreadable. */
+function manifestFailureDetails(manifestFile) {
+  const out = new Map();
+  if (!manifestFile || !fs.existsSync(manifestFile)) return out;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+    for (const entry of Array.isArray(parsed?.entries) ? parsed.entries : []) {
+      const detail = entry?.verification?.detail;
+      if (typeof entry?.alias === "string" && entry.verification?.status === "failed" && typeof detail === "string" && detail.trim()) {
+        out.set(entry.alias, detail);
+      }
+    }
+  } catch {
+    // An unreadable manifest only costs the longer refusal text.
+  }
+  return out;
+}
+
+/**
+ * Mutable leases the converge was REFUSED, from the controller's manifest
+ * (`lease.mutable[]`, status "refused"). A refused lease makes the controller
+ * release every other lease and change nothing, so each alias that needed one
+ * then fails as "blocked": the lease and its holder are the cause, and the
+ * aliases are behind it. Text only, like every other read of the manifest.
+ */
+function refusedLeases(manifestFile) {
+  if (!manifestFile || !fs.existsSync(manifestFile)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+    const seen = new Set();
+    const out = [];
+    for (const lease of Array.isArray(parsed?.lease?.mutable) ? parsed.lease.mutable : []) {
+      if (lease?.status !== "refused" || typeof lease.resource !== "string" || seen.has(lease.resource)) continue;
+      seen.add(lease.resource);
+      out.push({ resource: lease.resource, detail: typeof lease.detail === "string" ? lease.detail.replace(/\s+/g, " ").trim().slice(0, 300) : "" });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/** The refused-lease reason line, or null when the converge was refused no lease. */
+function refusedLeaseReason(refused, diag, pf) {
+  if (refused.length === 0) return null;
+  const failedCount = Number.isFinite(diag?.failedAliasCount) ? diag.failedAliasCount : null;
+  return (
+    `FIXTURE LEASE REFUSED: ${refused.map((l) => (l.detail ? `${l.resource} (${l.detail})` : l.resource)).join("; ")}. ` +
+    `The converge released its other leases and changed nothing` +
+    (failedCount ? `; ${failedCount} alias(es) failed behind the refusal, the first of them ${pf?.alias ?? "unknown"}` : "")
+  );
+}
+
 function fail(message) {
   console.error(message);
   process.exit(1);
 }
 
 if (!file) {
-  fail("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N] [--expect <manifest> --lane <name>] [--summary-out <file>] [--fixture-diagnostics <file>] [--allow-skips [--waiver operator|policy|none]] [--collected]");
+  fail("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N] [--expect <manifest> --lane <name>] [--summary-out <file>] [--fixture-diagnostics <file>] [--fixture-manifest <file>] [--allow-skips [--waiver operator|policy|none]] [--collected]");
 }
 if (EXPECT_FILE && ALLOW_SKIPS) {
   fail("FAIL: --expect enumerates REQUIRED journeys; it cannot be combined with --allow-skips.");
@@ -215,7 +306,13 @@ const summary = {
   // ready, whether or not Playwright then ran.
   fixtureConvergeFailed: false,
   fixtureFailureReason: null,
+  // Leases the converge was refused (resource, the holder's line). Text only.
+  refusedLeases: [],
   primaryFailure: null,
+  // One entry per failed fixture alias that journeys skipped for: the alias,
+  // its refusal and the ids that did not run because of it. Those ids stay in
+  // skippedIds too; this says why, it does not excuse them.
+  prerequisiteFailures: [],
   problems: [],
 };
 
@@ -245,6 +342,13 @@ if (!fs.existsSync(file)) {
     summary.blockedReason = pf
       ? `blocked before Playwright: fixture converge failed on ${pf.alias ?? "unknown"} (${pf.safeReasonCode ?? "unknown"})`
       : "blocked before Playwright: fixture convergence did not reach ready";
+    const refused = refusedLeases(FIXTURE_MANIFEST_FILE);
+    summary.refusedLeases = refused;
+    const leaseReason = refusedLeaseReason(refused, diag, pf);
+    if (leaseReason) {
+      summary.fixtureFailureReason = leaseReason;
+      summary.blockedReason = `blocked before Playwright: ${leaseReason}`;
+    }
     summary.problems.push(summary.blockedReason);
   }
   summary.problems.push("no Playwright JSON report was produced");
@@ -281,6 +385,8 @@ if (!report || typeof report !== "object" || !Array.isArray(report.suites)) {
 /** Walk suites recursively; Playwright nests suite → spec → test → results. */
 const byStatus = new Map();
 const skipped = [];
+/** One row per skipped test, with the reason the test itself gave (test.skip(condition, reason)). */
+const skippedTests = [];
 const failed = [];
 const flaky = [];
 const passedIds = new Set();
@@ -327,6 +433,39 @@ function firstErrorLine(result) {
   if (!line) return null;
   const scrubbed = line.replace(/\?[^\s'")\]]*/g, "?[query redacted]");
   return scrubbed.length > MAX_ERROR_LINE ? `${scrubbed.slice(0, MAX_ERROR_LINE - 1)}…` : scrubbed;
+}
+
+/** A controller or spec line made safe for one log line: no ANSI or control characters, no credentials, no URL query string, bounded. */
+function safeLine(raw, max) {
+  const line = String(raw ?? "")
+    .replace(ANSI, "")
+    // eslint-disable-next-line no-control-regex -- control characters never belong in a one-line log field
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redacted-email]")
+    .replace(/\b(Bearer|Basic)\s+\S+/gi, "$1 [redacted]")
+    .replace(/\beyJ[A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]*){1,2}/g, "[redacted]")
+    .replace(/[A-Za-z0-9+=_-]{40,}/g, "[redacted]")
+    .replace(/\?[^\s'")\]]*/g, "?[query redacted]")
+    .replace(/\s+/g, " ")
+    .trim();
+  return line.length > max ? `${line.slice(0, max - 1)}…` : line;
+}
+
+/** The reason a test gave for skipping itself; null when it gave none (a bare test.skip(), a test.fixme row). */
+function skipReason(t) {
+  const annotation = (t.annotations ?? []).find((a) => a?.type === "skip" && typeof a.description === "string" && a.description.trim());
+  return annotation ? annotation.description.trim() : null;
+}
+
+/**
+ * The fixture alias a skip reason names. The staging specs refuse an alias in
+ * one form, `fixture alias "<alias>" is not ...` (e2e/utils/fixture-manifest.ts
+ * verifiedEntry; the Focus spec's beforeAll, behind the
+ * `lesson prerequisite, not the Focus lock:` prefix of
+ * e2e/utils/focus-staging-prerequisites.ts). null when the reason names none.
+ */
+function prerequisiteAliasOf(reason) {
+  return /fixture alias "([^"]+)"/.exec(reason ?? "")?.[1] ?? null;
 }
 
 /**
@@ -377,6 +516,7 @@ function visitSuite(suite, trail = []) {
           deferredNames.add(name);
         }
         skipped.push(name);
+        skippedTests.push({ name, id, reason: skipReason(t) });
         seenIds.set(id, "skipped");
       } else if (!ok) {
         failed.push(`${name} ${detail.text}`);
@@ -417,11 +557,79 @@ if (fixtureDiag && fixtureDiag.readinessStatus !== "ready") {
   summary.fixtureFailureReason = pf
     ? `fixture converge failed on ${pf.alias ?? "unknown"} (${pf.safeReasonCode ?? "unknown"})`
     : "fixture convergence did not reach ready";
+  // A refused lease is the cause, and the aliases that failed are behind it
+  // (staging run 1298 was reported as an invitation alias failing when another
+  // run held learner.alpha.focus). The verdict is the same; the name is right.
+  const refused = refusedLeases(FIXTURE_MANIFEST_FILE);
+  summary.refusedLeases = refused;
+  summary.fixtureFailureReason = refusedLeaseReason(refused, fixtureDiag, pf) ?? summary.fixtureFailureReason;
   problems.push(
     `${summary.fixtureFailureReason} — the journeys ran against a fixture set that was not fully established, so this lane cannot pass` +
       (pf?.hint ? `\n        · ${pf.hint}` : ""),
   );
 }
+
+// ── Journeys that skipped for a FAILED fixture alias ────────────────────────
+// A skip is tied to a prerequisite only when both sides say so: the journey's
+// own skip reason names the alias, and the controller reports that alias
+// failed. Those journeys are dependents of the alias; the alias and its
+// refusal are the failure, and are reported as such. Every other skip is
+// reported exactly as before. Under --allow-skips nothing is reclassified.
+// Either way each skipped journey lands in a problem, so the lane stays red.
+const REFUSAL_MAX = 600;
+const failedAliases = ALLOW_SKIPS ? new Map() : failedFixtureAliases(fixtureDiag);
+const manifestDetails = failedAliases.size > 0 ? manifestFailureDetails(FIXTURE_MANIFEST_FILE) : new Map();
+/** alias → { alias, lessonSupply, safeReasonCode, refusal, refusalSource, dependents: [{ name, id, reason }] } */
+const prerequisites = new Map();
+const otherSkipped = [];
+const otherSkippedIds = new Set();
+for (const s of skippedTests) {
+  const alias = prerequisiteAliasOf(s.reason);
+  const failure = alias ? failedAliases.get(alias) : undefined;
+  if (!failure) {
+    otherSkipped.push(s.name);
+    otherSkippedIds.add(s.id);
+    continue;
+  }
+  if (!prerequisites.has(alias)) {
+    const full = manifestDetails.get(alias) ?? null;
+    prerequisites.set(alias, {
+      alias,
+      // lesson.* aliases are the fixture learner's supply of reviewed lessons.
+      lessonSupply: alias.startsWith("lesson."),
+      safeReasonCode: failure.safeReasonCode,
+      refusal: safeLine(full ?? failure.detail ?? "", REFUSAL_MAX) || "the controller recorded no detail for this alias",
+      refusalSource: full ? "manifest" : failure.detail ? "diagnostics" : "none",
+      dependents: [],
+    });
+  }
+  prerequisites.get(alias).dependents.push(s);
+}
+const prerequisiteIds = new Set([...prerequisites.values()].flatMap((g) => g.dependents.map((d) => d.id)));
+for (const g of prerequisites.values()) {
+  const bySpec = new Map();
+  for (const d of g.dependents) {
+    const spec = d.id.split("::")[0];
+    bySpec.set(spec, (bySpec.get(spec) ?? 0) + 1);
+  }
+  const reasons = [...new Set(g.dependents.map((d) => safeLine(d.reason, MAX_ERROR_LINE)))];
+  problems.push(
+    `${g.lessonSupply ? "LESSON SUPPLY PREREQUISITE" : "FIXTURE PREREQUISITE"} FAILED: fixture alias ${g.alias} did not converge (${g.safeReasonCode}). ` +
+      `${g.dependents.length} journey(s) did not run because of it; they are its dependents, not the failure.\n` +
+      `        · refusal: ${g.refusal}\n` +
+      `        · dependents that did not run: ${[...bySpec].map(([spec, n]) => `${spec} (${n})`).join(", ")}\n` +
+      reasons.map((r) => `        · their stated reason: ${r}`).join("\n"),
+  );
+}
+summary.prerequisiteFailures = [...prerequisites.values()].map((g) => ({
+  alias: g.alias,
+  class: g.lessonSupply ? "lesson-supply" : "fixture",
+  safeReasonCode: g.safeReasonCode,
+  refusal: g.refusal,
+  refusalSource: g.refusalSource,
+  dependentIds: [...new Set(g.dependents.map((d) => d.id))].sort(),
+}));
+
 for (const [id, titles] of keyTitles) {
   if (titles.size > 1) problems.push(`journey key ${id} is claimed by ${titles.size} tests (${[...titles].join(" | ")}) — keys must be unique`);
 }
@@ -437,10 +645,10 @@ if (runnerErrors.length > 0) {
       runnerErrors.map((e) => `        · ${String(e?.message ?? e).split("\n")[0]}`).join("\n"),
   );
 }
-if (skipped.length > 0 && !ALLOW_SKIPS) {
+if (otherSkipped.length > 0 && !ALLOW_SKIPS) {
   problems.push(
-    `${skipped.length} journey(s) were SKIPPED — a missing prerequisite is a red gate, not a pass:\n` +
-      skipped.map((s) => `        · ${s}`).join("\n"),
+    `${otherSkipped.length} journey(s) were SKIPPED — a missing prerequisite is a red gate, not a pass:\n` +
+      otherSkipped.map((s) => `        · ${s}`).join("\n"),
   );
 }
 if (failed.length > 0) {
@@ -458,7 +666,10 @@ if (expectations) {
   const missing = expectations.ids.filter((id) => !seenIds.has(id));
   const notPassed = COLLECTED
     ? [] // nothing ran; presence is the whole verdict in this mode
-    : expectations.ids.filter((id) => seenIds.has(id) && seenIds.get(id) !== "passed");
+    : expectations.ids
+        .filter((id) => seenIds.has(id) && seenIds.get(id) !== "passed")
+        // Already reported, under the alias they waited for.
+        .filter((id) => !(seenIds.get(id) === "skipped" && prerequisiteIds.has(id) && !otherSkippedIds.has(id)));
   const unexpected = [...seenIds.keys()].filter((id) => !expectations.ids.includes(id));
   summary.missingIds = missing;
   summary.missing = missing.length;
@@ -523,12 +734,22 @@ writeSummary();
  * the missing prerequisite" line sent Deploy — Staging #1069's readers looking
  * for a credential when seven fixture setups had TIMED OUT; a skip, a timeout,
  * a red assertion, a missing spec and a runner error are five different
- * next actions.
+ * next actions. A failed fixture alias is a sixth: the thing to fix is what
+ * its refusal names, and running the job again fixes nothing.
  */
 function remediation() {
   const lines = [];
   if (runnerErrors.length > 0) lines.push("a spec failed to load or global setup failed: fix the spec/setup error above (see e2e.yml's --collected guard).");
-  if (skipped.length > 0 && !ALLOW_SKIPS) lines.push("skipped journeys name an unprovisioned prerequisite: provision it (credentials, fixture token, manifest) and re-run.");
+  for (const g of prerequisites.values()) {
+    lines.push(
+      `${g.alias} is a failed prerequisite, not a journey failure: fix what its refusal names (` +
+        (g.lessonSupply
+          ? "the lesson supply for the fixture learner: its reserve of reviewed lessons, and the generation and review that fill it"
+          : "the fixture controller's converge of that alias, or the staging state it reads") +
+        `). Its ${g.dependents.length} dependent journey(s) need no change.`,
+    );
+  }
+  if (otherSkipped.length > 0 && !ALLOW_SKIPS) lines.push("skipped journeys name an unprovisioned prerequisite: provision it (credentials, fixture token, manifest). A run is not repeated to turn it green; the next candidate's run proves them.");
   if (failedTimedOut > 0) {
     lines.push(
       "timed-out journeys never reached their assertions: read the failing tests' attachments in the lane's Playwright report " +
