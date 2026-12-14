@@ -418,6 +418,33 @@ test("the band helper arms every band whose Check starts disabled, and reveals C
   }
 });
 
+/**
+ * Mobile E2E #1635 (49207841560):
+ * - ios-shard2 attempt 2 completed the lesson and reached #learner-session-complete
+ *   (step-1052), then tapped complete-back-to-today without scrolling it clear of
+ *   the absolute-positioned #learner-tabbar, leaving #learner-session-complete on
+ *   screen.
+ * - ios-small-iphone failed on a tall generated Studio retry step because
+ *   generated-studio-workspace-native scrolled above the viewport while
+ *   studio-revise / studio-send remained visible, causing the shell-choice retry
+ *   scroll to look for lesson-choice-1.
+ */
+test("Mobile E2E #1635: learner-lesson-complete scrolls complete-back-to-today clear of learner-tabbar and walk-lesson-fast drives generated Studio", () => {
+  const flow = read("apps/mobile/.maestro/flows/learner-lesson-complete.yaml");
+  assert.match(
+    flow,
+    /- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "complete-back-to-today"\s*\n\s*direction: DOWN[\s\S]*?- scroll\s*\n(?:#[^\n]*\n)*- assertVisible:\s*\n\s*id: "complete-back-to-today"\s*\n- tapOn:\s*\n\s*id: "complete-back-to-today"/,
+    "complete-back-to-today must be scrolled clear of the absolute-positioned learner-tabbar before tapping",
+  );
+  const fast = read("apps/mobile/.maestro/helpers/walk-lesson-fast.yaml");
+  assert.match(
+    fast,
+    /visible:\s*\n\s*id: "generated-studio-workspace-native"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"\s*\n\s*commands:\s*\n\s*- runFlow:\s*\n\s*file: drive-generated-studio\.yaml/,
+    "walk-lesson-fast must drive generated-studio-workspace-native directly instead of bailing to the slow loop",
+  );
+});
+
+
 test("lesson walks reveal Start through the shared helper, without a centring scroll that can fail a correct screen", () => {
   const helper = read("apps/mobile/.maestro/helpers/reveal-lesson-start.yaml");
   assert.match(helper, /tapOn:\s*\n\s*id: "lesson-resume-start-fresh"\s*\n\s*- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-resume-offer"\s*\n\s*timeout: 60000/);

@@ -520,6 +520,19 @@ tags:
 # placeholder child; RT-11: the primary exit is "Back to Today".
 - assertVisible: ".*${MAESTRO_LEARNER_NAME}.*"
 - assertNotVisible: ".*Jordan.*"
+# LearnerTabBar is position: absolute over the bottom of shell-body-learner
+# (~96 pt on iPhone 16 Pro Max). Mobile E2E #1635 (ios-shard2, attempt 2,
+# step-1052): Complete's two recap cards pushed complete-back-to-today behind
+# the tab bar; iOS XCTest still reported it visible, so tapOn landed on the
+# tab bar and learner-session-complete stayed on screen. Reveal it and scroll
+# once more so See my rewards, Take a calm break, and bottom padding lift
+# complete-back-to-today clear of the tab bar (no-op on tablet).
+- scrollUntilVisible:
+    element:
+      id: "complete-back-to-today"
+    direction: DOWN
+    timeout: 10000
+- scroll
 - assertVisible:
     id: "complete-back-to-today"
 - tapOn:

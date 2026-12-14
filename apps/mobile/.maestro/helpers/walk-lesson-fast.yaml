@@ -205,6 +205,28 @@ appId: com.aivo.mobile
                       file: drive-teaching-studio.yaml
                   - evalScript: '${output.lwActed = true}'
 
+      # A generated Studio task waiting on the learner: one pass of the
+      # generated studio helper. Mobile E2E #1635 (49207841560): a challenge
+      # lesson mounted generated-studio-workspace-native on 5 of 6 stages;
+      # without this branch the fast walk exited after 4 idle passes on step 1
+      # and handed every step to the slow fallback loop, burning ~45-60 s of
+      # missed optional shell probes per pass and exhausting the 1,200-1,600 s
+      # budgets on iOS shard 2, Android shard 2, iPad, and Android tablet.
+      - runFlow:
+          when:
+            true: '${output.lwActed != true}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "generated-studio-workspace-native"
+                  notVisible:
+                    id: "lesson-next"
+                commands:
+                  - runFlow:
+                      file: drive-generated-studio.yaml
+                  - evalScript: '${output.lwActed = true}'
+
       # A verdict whose Next sits below the fold (Android drops off-screen
       # nodes): bring it into the tree; the next pass taps it.
       - runFlow:
@@ -356,7 +378,7 @@ appId: com.aivo.mobile
                   visible:
                     id: "lesson-root-step"
                   notVisible:
-                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|attempt-sync-(saved|verified)|teaching-studio-.*)"
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|attempt-sync-(saved|verified)|teaching-studio-.*|generated-studio-workspace-native)"
                 commands:
                   - scrollUntilVisible:
                       element:

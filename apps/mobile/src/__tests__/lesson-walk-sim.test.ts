@@ -478,5 +478,47 @@ test("AG2-8: lesson-walk-sim completes fixture lessons across all key D13 presen
   }
 });
 
+/**
+ * Mobile E2E #1635 (49207841560, ios-shard2 attempt 1 timed out at 1,612 s on
+ * Reflect; android-shard2 timed out at 1,201 s; ios-ipad timed out at 1,320 s;
+ * android-tablet timed out at 1,350 s): the challenge lesson served generated
+ * Studio workspaces on 5 of 6 stages (Get Ready, Try Together, Practice sketch,
+ * Show What You Know, Reflect) plus a fraction Teaching Studio on Learn.
+ * walk-lesson-fast had no handler for generated-studio-workspace-native, so it
+ * burned 4 idle passes on step 1 and exited to the slow fallback loop, which
+ * paid ~45-60 s of missed optional shell lookups on every single step.
+ */
+test("Mobile E2E #1635: walk-lesson-fast completes a generated-Studio challenge lesson without falling back to the slow loop", () => {
+  const challengeLesson: Step[] = [
+    { kind: "generated", options: 3, correct: 2, ladder: true }, // Get Ready
+    STUDIO_FRACTION, // Learn (model + reteach fraction studio)
+    { kind: "generated", options: 3, correct: 1, ladder: true }, // Try Together
+    { kind: "generatedSketch", hasDescription: true, ladder: true }, // Practice (sketch)
+    { kind: "generated", options: 3, correct: 2, ladder: true }, // Show What You Know
+    { kind: "generated", options: 3, correct: 0, ladder: true }, // Reflect
+  ];
+  const targets: [string, "Android" | "iOS", Partial<ModelOptions>][] = [
+    ...DEVICES,
+    ["ios small-iphone", "iOS", { docked: true, dockedMidControl: true }],
+  ];
+  for (const [device, platform, extra] of targets) {
+    const where = `#1635 challenge lesson on ${device}`;
+    const loop = walk({ steps: challengeLesson, ...extra }, platform, "loop");
+    const fast = walk({ steps: challengeLesson, ...extra }, platform, "fast+loop");
+    assert.equal(fast.failure, null, `${where}: walk failed`);
+    assert.equal(fast.screen.completed, true, `${where}: completed`);
+    assert.equal(fast.screen.supportSheet, false, `${where}: tap opened Support`);
+    assert.equal(fast.loopPasses, 0, `${where}: fast path must complete generated Studio steps without bailing to the slow loop`);
+    assert.ok(
+      fast.sim.now < loop.sim.now,
+      `${where}: fast+loop (${fast.seconds}s) must be faster than slow loop (${loop.seconds}s)`,
+    );
+    assert.ok(
+      fast.sim.missedWaitMs < loop.sim.missedWaitMs,
+      `${where}: fast+loop missed-wait (${fast.sim.missedWaitMs}ms) must beat slow loop (${loop.sim.missedWaitMs}ms)`,
+    );
+  }
+});
+
 
 
