@@ -78,6 +78,8 @@ const config: Config = {
           hover: "var(--action-hover)",
           fg: "var(--action-fg)",
         },
+        // The approved focus colour (D1); see apps/web/tailwind.config.ts.
+        focus: "var(--focus-ring-color)",
 
         // Runtime workspace neutrals and primary ramp.
         plane: {

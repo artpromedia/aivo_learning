@@ -123,6 +123,10 @@ const config: Config = {
           hover: "var(--action-hover)",
           fg: "var(--action-fg)",
         },
+        // The approved focus colour (D1). `ring-focus` and `outline-focus` are the
+        // only focus utilities that name a colour; a brand colour on a focus
+        // ring is refused by scripts/ci/check-design-ratchets.mjs.
+        focus: "var(--focus-ring-color)",
         secondary: "var(--aivo-secondary)",
         accent: "var(--aivo-accent)",
         success: "var(--aivo-success)",
