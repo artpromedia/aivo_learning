@@ -141,4 +141,4 @@ The diagnosis is `../evidence/mobile-e2e-49390751469.md`.
 - **D17 (Focus):** stays out of this release; Focus flows keep their own lane.
 - **D15:** the store frames follow the same visual system as every other screen.
 - **D18:** unaffected.
-- **Order:** D0 release items keep their place. These items come before new D15 to D18 product work, because they unblock every mobile release.
+- **Order:** D0 release items keep their place. The owner opened D18 Phase B on 2026-12-14, so the order between these items and Phase B is the owner's call. The recommendation is M1 to M8 first: they are small and they unblock every mobile release.

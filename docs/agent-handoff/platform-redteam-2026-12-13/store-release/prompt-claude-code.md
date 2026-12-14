@@ -20,7 +20,7 @@ You are the lead integration agent on `artpromedia/aivo_learning`. You are the o
 4. `DECISIONS.md` D1, D9, D11, D15 and D19
 5. `.github/workflows/mobile-e2e.yml` (the Android shard step near line 2260, the digests at 2562 and 4480), `apps/mobile/scripts/run-maestro-flows.mjs`, `apps/mobile/scripts/e2e-timing-baseline.*`, `.github/workflows/mobile-release.yml`, `docs/release/store-submission-checklist.md`
 
-If the `store-release` folder is missing on your branch, merge `claude/laughing-ritchie-8qm4se` into the integration branch first, or ask the owner.
+If the `store-release` folder is missing on your branch, merge `claude/laughing-ritchie-8qm4se` into the integration branch first, or ask the owner. That merge conflicts only at the end of `DECISIONS.md`: keep the D18 answers already on the integration branch, then add the D19 section after them.
 
 ## Step 1: read the evidence the review could not (M2, today)
 
