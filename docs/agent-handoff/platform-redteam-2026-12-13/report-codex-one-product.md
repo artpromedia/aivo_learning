@@ -334,3 +334,68 @@ Opening the files locally should need no remote asset or sign-in. Any external r
 ### 6. Remaining gaps
 
 Phase B is pending the owner gate. The public shell shows ten locales. Eight use English body copy for layout review. Arabic is sample copy and the operative consent stays in English. Real mail clients, device input, provider sign-in, service persistence, a full accessibility assessment and production performance remain unverified. The offline samples embed the required logo, which alone exceeds the earlier inline HTML budget. Measure the shared asset on the approved build. No D15 visual rollout, pull request, workflow or deployment was started.
+
+## Phase A review follow-up · Findings 29 and 32
+
+### 1. Integration revisions
+
+Review base `d40c6a0620543341869d36295240da561db3fe2f`. The session test correction is `9039897fff3d7bed74edf00f7a2f7730cea058b8`. The revised samples are `be00703c8d2bc1a69d57056a9c91ddc9b1bf7948`. The owner's invitation approval above remains in the record.
+
+### 2. Work items
+
+Finding 32 is closed in the targeted suite. Finding 29 is partial. Items 1, 2, 3, 7 and all six invitation defects under 10 are addressed in the offline samples. Files under `design/samples/2026-12-one-product/` unless shown in full.
+
+| File | Change |
+| --- | --- |
+| `apps/web/src/app/therapist/sessions/__tests__/session-note-request-id.test.tsx` | Provide the successful empty caseload expected by the real context switcher. No assertion or application logic changed. |
+| `onboarding.html` | Name the plans Free, Pro and Premium and route all proposal actions to confirmation. |
+| `onboarding-ar.html` | Mirror those names and decisions in Arabic. |
+| `onboarding.js` | Require confirmation on Approve, Ask the team and Decline. Return focus on Escape or cancel. |
+| `iep-workspace.html` | Use the dated, attributed observations and levels from case progress on both tabs. |
+| `iep-workspace-ar.html` | Show the same evidence and source in Arabic. |
+| `teacher-class.html` | Show restricted status for both rows without plan permission. |
+| `teacher-class-ar.html` | Distinguish restricted status in Arabic. |
+| `invitation-link.js` | Restore the withdrawal reason after Back to the request and clear it on completion. |
+| `invitation-roster.js` | Give confirmation and decline equal weight for guardians. |
+| `invitations.js` | Keep unsent drafts across Manage, use list semantics, announce filtered counts including empty results and restore keyboard focus after cancellation. |
+| `invitations.css` | Preserve layout and spacing of the semantic list. |
+| `verify-invitation-activity.cjs` | Exercise the six invitation regressions across all languages and widths. |
+| `verify-onboarding-evidence.cjs` | Check plan naming, proposal confirmation, dated evidence and restricted status. |
+| `shots/family-invitations-1112-ar.webp` | Refresh the first viewport from the corrected example. |
+| `shots/family-invitations-1440.webp` | Refresh the first viewport from the corrected example. |
+| `shots/iep-workspace-1112.webp` | Refresh the first viewport from the corrected example. |
+| `shots/iep-workspace-1440-ar.webp` | Refresh the first viewport from the corrected example. |
+| `shots/iep-workspace-1440.webp` | Refresh the first viewport from the corrected example. |
+| `shots/iep-workspace-834-ar.webp` | Refresh the first viewport from the corrected example. |
+| `shots/iep-workspace-834.webp` | Refresh the first viewport from the corrected example. |
+| `shots/teacher-class-1112-ar.webp` | Refresh the first viewport from the corrected example. |
+| `shots/teacher-class-1112.webp` | Refresh the first viewport from the corrected example. |
+| `shots/teacher-class-1440-ar.webp` | Refresh the first viewport from the corrected example. |
+| `shots/teacher-class-1440.webp` | Refresh the first viewport from the corrected example. |
+| `shots/teacher-class-834-ar.webp` | Refresh the first viewport from the corrected example. |
+| `shots/teacher-class-834.webp` | Refresh the first viewport from the corrected example. |
+
+### 3. Verification
+
+| Command | Baseline | Final |
+| --- | --- | --- |
+| `vitest run session-note-request-id.test.tsx` using the isolated application config | 3 passed before the page change, 3 failed with the incomplete mock | 3 passed, 0 failed |
+| `CHROMIUM_PATH=/tmp/chromium node verify-onboarding-evidence.cjs` | 56 failed, 0 passed | 56 passed, 0 failed |
+| `CHROMIUM_PATH=/tmp/chromium node verify-invitation-activity.cjs` | 128 failed, 0 passed | 128 passed, 0 failed |
+| `CHROMIUM_PATH=/tmp/chromium node verify.cjs` | 336 layouts passed | 336 passed, 0 failed |
+| `CHROMIUM_PATH=/tmp/chromium node verify-invitations.cjs` | 1,408 views with no errors | 1,408 views, 96 completed paths, 0 errors |
+| `node scripts/ci/check-official-logo.mjs` | 72 pages checked | 72 passed, 8 previous exceptions across the wider audit |
+
+Regenerated 48 relevant screenshots with no errors. Only 13 changed by digest. Use the interactive steps to inspect changes beyond the first viewport. The single-file invitation export passed 72 route checks with zero external requests.
+
+### 4. Requests for the lead
+
+Refresh the D15 review from the revised samples. Carry forward the owner's approval of the invitation extension separately from decisions on account permissions, shell placement and production changes. Review the Arabic pilot wording against the registry before publication. Include the therapist suite in the complete web run.
+
+### 5. Predicted behaviour
+
+The three therapist tests should now make it past the context switcher and exercise request IDs. A new failure reading caseload would indicate a second mock or a changed scope shape. Drafts and keyboard focus should survive Manage and cancellation. A reset, hidden selection or stale count is a regression in the sample.
+
+### 6. Open gaps
+
+The case-manager shell still awaits choice 7. Dedicated message and account destinations, per-read states and unavailable data bindings remain as described in items 5, 6 and 8. Date and token consistency in item 9 and the claims record in item 11 remain open. No invitation was sent and no access grant, learner record or backend was changed.

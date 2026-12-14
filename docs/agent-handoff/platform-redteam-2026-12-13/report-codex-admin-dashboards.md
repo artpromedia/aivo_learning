@@ -344,3 +344,29 @@ Both catalogue diagnostics should disappear. The role labels should resolve in t
 ### 6. Remaining limits
 
 The 67-gate run remains incomplete in this workspace. See [the D15 report](report-codex-one-product.md) for counts. Full application typechecking, release evidence and the Step 6 homes remain open.
+
+## Follow-up · Finding 33
+
+### 1. Integration revisions
+
+Reviewed the report at `d40c6a0620543341869d36295240da561db3fe2f`. The link fix is `318eda5434b021129f660c3be8b2403cd7933c06`.
+
+### 2. Work item
+
+Finding 33 is closed in the focused resolver check. `apps/web/src/components/admin/v3/shell/ConsoleFrame.tsx` now names `/admin/sponsor/facilitators` directly. The parser previously combined a variable home with the suffix and inferred a nonexistent destination. No test or navigation permission changed.
+
+### 3. Verification
+
+The isolated `node check.cjs origin` harness extracted the actual parser and direct-route resolver from `apps/web/scripts/internal-navigation.test.ts` and reproduced one invalid destination in ConsoleFrame. `node check.cjs work` returned zero. The harness used real page paths and omitted unavailable alias configuration. `vitest run apps/web/src/app/admin/__tests__/dashboard-shell.test.tsx` with the local shell config passed 15 of 15, 0 failed.
+
+### 4. Requests for the lead
+
+Run the complete internal navigation test with the repository configuration.
+
+### 5. Predicted behaviour
+
+The resolver should find the sponsor page without reporting `/admin/facilitators`. If it still reports that path, inspect the indicated caller for another computed href. The sponsor navigation and nested selection tests should stay green.
+
+### 6. Open gaps
+
+The complete navigation suite needs the full tree, including Next configuration. This correction alone makes no claim about other navigation, hydration, permissions or staging.
