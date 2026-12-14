@@ -238,6 +238,124 @@
           "classification": "localized"
         }
       }
+    },
+    {
+      "app": "apps/web/src/components/gate3/familyMessages.json",
+      "locales": {
+        "es": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "fr": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "de": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "pt": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "zh": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "ja": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "ko": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "ar": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "hi": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        }
+      }
+    },
+    {
+      "app": "apps/web/src/components/gate3/pilotMessages.json",
+      "locales": {
+        "es": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "fr": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "de": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "pt": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "zh": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "ja": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "ko": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "ar": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "hi": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        }
+      }
     }
   ]
 }

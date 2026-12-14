@@ -22,12 +22,30 @@
  * fragments), interpolations ({t(...)}), and the DO_NOT_TRANSLATE proper nouns from the
  * contract (AIVO, Aivo Learning …). Anything else needs a catalog key.
  *
+ * D15 (one product, 2026-12-14) adds a second scope with a different rule: the adult and
+ * public folders in ADULT_COPY_FOLDERS (scripts/i18n/adult-copy-ratchet.mjs) are counted by
+ * the same two detectors and held to scripts/adult-surface-copy-ratchet.json — a count per
+ * folder that may only fall, whose record must be lowered with it, and that is 0 for a
+ * folder marked strict. The scope above and its empty baseline are unchanged by it.
+ *
+ * Flags:
+ *   --update-baseline   rewrite the language-surface baseline (review it; it only shrinks)
+ *   --update-ratchet    lower the adult ratchet to today's counts (it refuses to raise one)
+ *   --list <folder>     print every hard-coded string found in one held folder
+ *
  * Findings land in .sweep/findings-check-language-surface-copy.json (harness schema).
  */
 import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readListedDir, readListedFile, statListed } from "./ci/listed-files.mjs";
+import {
+  ADULT_COPY_FOLDERS,
+  isRatchetSource,
+  judgeRatchet,
+  lowerRatchet,
+  scanCopy,
+} from "./i18n/adult-copy-ratchet.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FINDINGS_FILE = join(ROOT, ".sweep", "findings-check-language-surface-copy.json");
@@ -62,13 +80,6 @@ for (const dir of [
 const BASELINE_FILE_PATH = join(ROOT, "scripts", "language-surface-copy-baseline.json");
 const UPDATE_BASELINE = process.argv.includes("--update-baseline");
 
-const PROPER_NOUNS = ["AIVO", "Aivo", "Aivo Learning", "BCP-47"];
-
-const PROP_RE = /(aria-label|aria-description|placeholder|title|alt|accessibilityLabel)\s*=\s*"([^"]+)"/g;
-// Two or more consecutive words of 2+ Latin letters between JSX tags, not inside an
-// expression container. Conservative on purpose: single words are usually class fragments.
-const TEXT_RE = />(\s*[A-Z][A-Za-z''-]+(?:\s+[A-Za-z''-]{2,}){1,}[^<{]*)</g;
-
 function* files(entry) {
   const full = join(ROOT, entry);
   let st;
@@ -91,47 +102,13 @@ function* files(entry) {
   }
 }
 
-/** Blank out comments so documentation citing an old bad string cannot re-report it.
- *  Line structure is preserved (newlines kept) so reported line numbers stay true. */
-function stripComments(source) {
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
-    .replace(/(^|[^:"'])\/\/[^\n]*/g, (m) => m.replace(/[^\n]/g, " "))
-    .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, (m) => m.replace(/[^\n]/g, " "));
-}
-
 const findings = [];
 for (const entry of SCOPE) {
   for (const file of files(entry)) {
     const rel = relative(ROOT, file).replaceAll("\\", "/");
     const raw = readListedFile(file);
     if (raw === null) continue; // listed, then removed: nothing to scan
-    const text = stripComments(raw);
-    const lineOf = (idx) => text.slice(0, idx).split("\n").length;
-
-    for (const match of text.matchAll(PROP_RE)) {
-      const value = match[2].trim();
-      if (PROPER_NOUNS.includes(value)) continue;
-      findings.push({
-        severity: "P1",
-        file: rel,
-        line: lineOf(match.index ?? 0),
-        message: `hard-coded ${match[1]}="${value}" on a language surface — use a catalog key`,
-      });
-    }
-
-    for (const match of text.matchAll(TEXT_RE)) {
-      const value = match[1].trim();
-      if (PROPER_NOUNS.includes(value)) continue;
-      // Skip fragments that are actually expressions or entity noise.
-      if (value.includes("{") || value.includes("&")) continue;
-      findings.push({
-        severity: "P1",
-        file: rel,
-        line: lineOf(match.index ?? 0),
-        message: `hard-coded JSX copy "${value.slice(0, 60)}" on a language surface — use a catalog key`,
-      });
-    }
+    for (const found of scanCopy(raw)) findings.push({ severity: "P1", file: rel, ...found });
   }
 }
 
@@ -156,13 +133,115 @@ if (UPDATE_BASELINE) {
   console.log(`baseline updated: ${findings.length} known finding(s).`);
 }
 
+/* ---------------- Adult and public folders (D15): the per-folder ratchet ---------------- */
+
+const RATCHET_FILE_PATH = join(ROOT, "scripts", "adult-surface-copy-ratchet.json");
+const UPDATE_RATCHET = process.argv.includes("--update-ratchet");
+const listIdx = process.argv.indexOf("--list");
+const LIST_FOLDER = listIdx >= 0 ? (process.argv[listIdx + 1] ?? "").replace(/\/+$/, "") : null;
+
+/** Every source file the ratchet reads under one folder. */
+function* ratchetFiles(entry) {
+  const full = join(ROOT, entry);
+  let st;
+  try {
+    st = statSync(full);
+  } catch {
+    return;
+  }
+  if (st.isFile()) {
+    if (isRatchetSource(entry.replaceAll("\\", "/"))) yield full;
+    return;
+  }
+  for (const name of readListedDir(full)) {
+    if (name === "node_modules" || name === "__tests__") continue;
+    const child = join(full, name);
+    const cst = statListed(child);
+    if (!cst) continue; // listed, then removed
+    const rel = relative(ROOT, child).replaceAll("\\", "/");
+    if (cst.isDirectory()) yield* ratchetFiles(rel);
+    else if (isRatchetSource(rel)) yield child;
+  }
+}
+
+const adultCounts = {};
+const adultByFile = {};
+for (const folder of ADULT_COPY_FOLDERS) {
+  adultCounts[folder] = 0;
+  adultByFile[folder] = [];
+  for (const file of ratchetFiles(folder)) {
+    const raw = readListedFile(file);
+    if (raw === null) continue; // listed, then removed
+    const found = scanCopy(raw, "an adult or public surface");
+    if (found.length === 0) continue;
+    adultCounts[folder] += found.length;
+    adultByFile[folder].push({ file: relative(ROOT, file).replaceAll("\\", "/"), found });
+  }
+}
+
+let ratchet = null;
+try {
+  ratchet = JSON.parse(readFileSync(RATCHET_FILE_PATH, "utf8"));
+} catch {
+  ratchet = null;
+}
+
+if (UPDATE_RATCHET) {
+  const lowered = lowerRatchet(adultCounts, ratchet ?? {
+    note:
+      "Hard-coded copy on the adult and public surfaces of D15, counted per folder by " +
+      "scripts/check-language-surface-copy.mjs. A count may only fall, and the record is lowered with it " +
+      "(--update-ratchet refuses to raise one). \"strict\": true holds a folder at 0; the lead sets it when " +
+      "the folder is converted, and it is never set back.",
+  });
+  ratchet = lowered.ratchet;
+  writeFileSync(RATCHET_FILE_PATH, JSON.stringify(ratchet, null, 2) + "\n");
+  console.log(`adult ratchet updated: ${Object.keys(ratchet.folders).length} folder(s).`);
+  for (const line of lowered.refused) console.error(`  not raised: ${line}`);
+}
+
+const judged = judgeRatchet(adultCounts, ratchet ?? {});
+for (const failure of judged.failures) {
+  findings.push({ severity: "P1", file: "scripts/adult-surface-copy-ratchet.json", line: 1, message: failure });
+}
+// A folder at its recorded count is not a finding: the release gate (scripts/run-all-audits.mjs)
+// fails on any finding of any severity, and a count that has not moved is not a failure. The
+// counts are printed below and live in the ratchet file; a rise, a stale record or a strict
+// folder above 0 is a P1 above.
+
 mkdirSync(join(ROOT, ".sweep"), { recursive: true });
 writeFileSync(FINDINGS_FILE, JSON.stringify({ findings }, null, 2) + "\n");
 
 const blocking = findings.filter((f) => f.severity === "P0" || f.severity === "P1");
+const surfaceFindings = findings.filter((f) => !f.message.includes("adult or public surface") && f.file !== "scripts/adult-surface-copy-ratchet.json");
 console.log(
-  `language-surface copy: ${findings.length} finding(s), ${blocking.length} blocking, ` +
-    `${findings.length - blocking.length} baselined.`,
+  `language-surface copy: ${surfaceFindings.length} finding(s), ` +
+    `${surfaceFindings.filter((f) => f.severity === "P0" || f.severity === "P1").length} blocking, ` +
+    `${surfaceFindings.filter((f) => f.severity === "P2").length} baselined.`,
 );
+const total = judged.rows.reduce((sum, row) => sum + row.count, 0);
+const strictFolders = judged.rows.filter((row) => row.strict).length;
+console.log(
+  `adult and public copy ratchet: ${total} hard-coded string(s) in ${judged.rows.length} folder(s), ` +
+    `${strictFolders} strict, ${judged.failures.length} failure(s).`,
+);
+if (!process.argv.includes("--quiet")) {
+  console.log("  count  recorded  folder");
+  for (const row of judged.rows) {
+    console.log(`  ${String(row.count).padStart(5)}  ${String(row.recorded ?? "-").padStart(8)}  ${row.folder}${row.strict ? "  (strict)" : ""}`);
+  }
+}
+// A folder whose count is over its record: say where the strings are.
+for (const row of judged.rows) {
+  const over = row.recorded !== null && row.count > (row.strict ? 0 : row.recorded);
+  if (!over && LIST_FOLDER !== row.folder) continue;
+  const files = adultByFile[row.folder].slice().sort((a, b) => b.found.length - a.found.length);
+  if (LIST_FOLDER === row.folder) {
+    for (const { file, found } of files) for (const f of found) console.log(`${file}:${f.line} — ${f.message}`);
+  } else {
+    console.error(`  ${row.folder} by file (run with --list ${row.folder} for every string):`);
+    for (const { file, found } of files.slice(0, 15)) console.error(`    ${String(found.length).padStart(4)}  ${file}`);
+  }
+}
 for (const f of blocking) console.error(`${f.severity} ${f.file}:${f.line} — ${f.message}`);
 process.exit(blocking.length > 0 ? 1 : 0);
