@@ -121,6 +121,18 @@ data:
   # Home and sponsor page render as before. AIVO_KILL_ADMIN_DASHBOARDS_V3
   # turns it off without a deploy.
   AIVO_FEATURE_ADMIN_DASHBOARDS_V3: "false"
+  # D15 "one product" (lead, 2026-12-14): one gate per area for the rebuilt
+  # access frame, family workspace, educator workspace, IEP and assessment
+  # screens, and public site. All off here and in production until the owner
+  # approves each step; the staging overlay turns an area on when the lead
+  # integrates it. Off, nothing an adult or visitor sees changes. None decides
+  # who may open anything. AIVO_KILL_ONE_PRODUCT_<AREA> turns an area off
+  # without a deploy.
+  AIVO_FEATURE_ONE_PRODUCT_ACCESS: "false"
+  AIVO_FEATURE_ONE_PRODUCT_FAMILY: "false"
+  AIVO_FEATURE_ONE_PRODUCT_EDUCATOR: "false"
+  AIVO_FEATURE_ONE_PRODUCT_IEP: "false"
+  AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE: "false"
   AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
   # Teacher-only Nova topic browser / generated TeachingStudio preview: the
   # code default is ON outside production. ON in production (owner decision

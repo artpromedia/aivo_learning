@@ -104,6 +104,12 @@ describe("resolveEnterpriseFlags", () => {
       dualModelRouting: false,
       orgAdminV2: false,
       adminDashboardsV3: false,
+      // D15 area gates: every one dark until the owner approves each step.
+      oneProductAccess: false,
+      oneProductFamily: false,
+      oneProductEducator: false,
+      oneProductIep: false,
+      oneProductPublicSite: false,
       districtReadinessCenter: false,
       teacherWillTeachPreview: false,
       teacherTeachingPreview: true,
@@ -585,5 +591,95 @@ describe("adminDashboardsV3 (rebuilt district, school and sponsor dashboards)", 
     expect(meta.envVar).toBe("AIVO_FEATURE_ADMIN_DASHBOARDS_V3");
     expect(meta.defaultValue).toBe(false);
     expect(meta.surface).toBe("enterprise");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// D15 "one product": one rollout gate per area. The load-bearing facts are the
+// env var NAMES (the ConfigMap keys a rollout flips), the OFF defaults (with a
+// gate off nothing an adult or visitor sees changes), that each gate moves by
+// itself (no area switches another on, and none follows adultExperienceV2,
+// iepCanonicalCutover or adminDashboardsV3), and that each kill switch forces
+// its own gate off and no other.
+// ---------------------------------------------------------------------------
+describe("D15 one-product area gates", () => {
+  const AREAS = [
+    ["oneProductAccess", "AIVO_FEATURE_ONE_PRODUCT_ACCESS", "AIVO_KILL_ONE_PRODUCT_ACCESS"],
+    ["oneProductFamily", "AIVO_FEATURE_ONE_PRODUCT_FAMILY", "AIVO_KILL_ONE_PRODUCT_FAMILY"],
+    ["oneProductEducator", "AIVO_FEATURE_ONE_PRODUCT_EDUCATOR", "AIVO_KILL_ONE_PRODUCT_EDUCATOR"],
+    ["oneProductIep", "AIVO_FEATURE_ONE_PRODUCT_IEP", "AIVO_KILL_ONE_PRODUCT_IEP"],
+    [
+      "oneProductPublicSite",
+      "AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE",
+      "AIVO_KILL_ONE_PRODUCT_PUBLIC_SITE",
+    ],
+  ] as const;
+  const KEYS = AREAS.map(([key]) => key);
+  // Flags these gates sit beside and must never follow or move.
+  const NEIGHBOURS = ["adultExperienceV2", "iepCanonicalCutover", "adminDashboardsV3"] as const;
+
+  it("there are exactly five, one per area", () => {
+    const declared = Object.keys(ENTERPRISE_FLAG_ENV_VARS).filter((key) =>
+      key.startsWith("oneProduct"),
+    );
+    expect(declared.sort()).toEqual([...KEYS].sort());
+  });
+
+  it.each(AREAS)("%s registers %s and defaults OFF, in production too", (key, envVar) => {
+    expect(ENTERPRISE_FLAG_ENV_VARS[key]).toBe(envVar);
+    expect(resolveEnterpriseFlags({})[key]).toBe(false);
+    expect(resolveEnterpriseFlags({ NODE_ENV: "production" })[key]).toBe(false);
+    expect(resolveEnterpriseFlags({ NODE_ENV: "staging" })[key]).toBe(false);
+  });
+
+  it.each(AREAS)("%s is switched on by its own variable only", (key, envVar) => {
+    const flags = resolveEnterpriseFlags({ [envVar]: "true" });
+    expect(flags[key]).toBe(true);
+    for (const other of KEYS) {
+      if (other !== key) expect(flags[other]).toBe(false);
+    }
+    for (const neighbour of NEIGHBOURS) expect(flags[neighbour]).toBe(false);
+  });
+
+  it("no existing flag switches an area on", () => {
+    const flags = resolveEnterpriseFlags({
+      [ENTERPRISE_FLAG_ENV_VARS.adultExperienceV2]: "true",
+      [ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover]: "true",
+      [ENTERPRISE_FLAG_ENV_VARS.adminDashboardsV3]: "true",
+      [ENTERPRISE_FLAG_ENV_VARS.orgAdminV2]: "true",
+      AIVO_AUTH_ENTRY_V2: "true",
+    });
+    for (const key of KEYS) expect(flags[key]).toBe(false);
+  });
+
+  it.each(AREAS)("%s stays off for a value that is not a boolean word", (key, envVar) => {
+    for (const value of ["", " ", "maybe", "2", "enabled", "TRUE-ish"]) {
+      expect(resolveEnterpriseFlags({ [envVar]: value })[key]).toBe(false);
+    }
+  });
+
+  it.each(AREAS)("%s derives %s → %s, which forces it off and leaves the rest alone", (key, envVar, kill) => {
+    expect(enterpriseKillSwitchEnvVar(key)).toBe(kill);
+    const allOn = Object.fromEntries(AREAS.map(([, name]) => [name, "true"]));
+    const flags = resolveEnterpriseFlags({
+      ...allOn,
+      [ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover]: "true",
+      [kill]: "1",
+    });
+    expect(flags[key]).toBe(false);
+    for (const other of KEYS) {
+      if (other !== key) expect(flags[other]).toBe(true);
+    }
+    expect(flags.iepCanonicalCutover).toBe(true);
+    expect(envVar.startsWith("AIVO_FEATURE_")).toBe(true);
+  });
+
+  it.each(AREAS)("META for %s agrees with the resolver", (key, envVar) => {
+    const meta = ENTERPRISE_FLAG_META[key];
+    expect(meta.key).toBe(key);
+    expect(meta.envVar).toBe(envVar);
+    expect(meta.defaultValue).toBe(false);
+    expect(meta.surface).toBe("enterprise");
+    expect(meta.description).toMatch(/OFF → /);
   });
 });

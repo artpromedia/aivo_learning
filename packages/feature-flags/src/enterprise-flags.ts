@@ -76,6 +76,16 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // AIVO_KILL_ADMIN_DASHBOARDS_V3 derives automatically. It does not replace
   // orgAdminV2, which still decides who gets the administration workspace.
   adminDashboardsV3: "AIVO_FEATURE_ADMIN_DASHBOARDS_V3",
+  // D15 "one product": one rollout gate per area, each default OFF, each with
+  // its derived kill switch (AIVO_KILL_ONE_PRODUCT_<AREA>). With a gate off,
+  // nothing an adult or visitor sees changes. None of them decides who may
+  // open anything, and none switches another on. They do not replace
+  // AIVO_AUTH_ENTRY_V2, adultExperienceV2 or iepCanonicalCutover.
+  oneProductAccess: "AIVO_FEATURE_ONE_PRODUCT_ACCESS",
+  oneProductFamily: "AIVO_FEATURE_ONE_PRODUCT_FAMILY",
+  oneProductEducator: "AIVO_FEATURE_ONE_PRODUCT_EDUCATOR",
+  oneProductIep: "AIVO_FEATURE_ONE_PRODUCT_IEP",
+  oneProductPublicSite: "AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE",
   districtReadinessCenter: "AIVO_FEATURE_DISTRICT_READINESS_CENTER",
   teacherWillTeachPreview: "AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW",
   teacherTeachingPreview: "AIVO_FEATURE_TEACHER_TEACHING_PREVIEW",
@@ -413,6 +423,28 @@ export function resolveEnterpriseFlags(
     adminDashboardsV3: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.adminDashboardsV3,
+      false,
+    ),
+    // D15 area gates: all default OFF.
+    oneProductAccess: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.oneProductAccess,
+      false,
+    ),
+    oneProductFamily: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.oneProductFamily,
+      false,
+    ),
+    oneProductEducator: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.oneProductEducator,
+      false,
+    ),
+    oneProductIep: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.oneProductIep, false),
+    oneProductPublicSite: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.oneProductPublicSite,
       false,
     ),
     districtReadinessCenter: readBooleanFromSource(
@@ -1008,6 +1040,56 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "Rebuilt administration dashboards",
     description:
       "Show the rebuilt shell and Home for district, school and sponsor administrators. OFF → the current shell, Home and sponsor page render exactly as before; no route, read or permission changes with this flag.",
+    surface: "enterprise",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  oneProductAccess: {
+    key: "oneProductAccess",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.oneProductAccess,
+    label: "One product: access frame",
+    description:
+      "Show the rebuilt access frame for sign-in, account entry, recovery, invitations, status pages and onboarding. OFF → every entry screen an adult or learner sees renders exactly as before. It does not decide who may sign in or open anything, and it does not replace AIVO_AUTH_ENTRY_V2: the rebuilt frame is offered only where that entry is already on.",
+    surface: "enterprise",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  oneProductFamily: {
+    key: "oneProductFamily",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.oneProductFamily,
+    label: "One product: family workspace",
+    description:
+      "Show the rebuilt family workspace (one shell and home for parents, caregivers and the family plan pages). OFF → nothing a parent or caregiver sees changes; no route, read or permission changes with this flag. It does not decide who may open a page, and it moves independently of adultExperienceV2.",
+    surface: "enterprise",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  oneProductEducator: {
+    key: "oneProductEducator",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.oneProductEducator,
+    label: "One product: educator workspace",
+    description:
+      "Show the rebuilt educator workspace and the shared learner record for teachers, therapists, school support roles and facilitators. OFF → nothing a staff member sees changes; no route, read or permission changes with this flag. It does not decide which roles are admitted.",
+    surface: "enterprise",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  oneProductIep: {
+    key: "oneProductIep",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.oneProductIep,
+    label: "One product: IEP and assessments",
+    description:
+      "Show the rebuilt IEP interface and the adult assessment screens. OFF → nothing an adult sees changes. It chooses the interface only: iepCanonicalCutover still chooses the data plane, neither flag switches the other on, and it does not decide who may read, propose or approve.",
+    surface: "enterprise",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  oneProductPublicSite: {
+    key: "oneProductPublicSite",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.oneProductPublicSite,
+    label: "One product: public site",
+    description:
+      "Show the rebuilt public site shell and pages to visitors in every locale. OFF → nothing a visitor sees changes; no page, redirect or published claim changes with this flag.",
     surface: "enterprise",
     riskBand: "medium",
     defaultValue: false,
