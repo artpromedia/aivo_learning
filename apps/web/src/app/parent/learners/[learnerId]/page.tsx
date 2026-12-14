@@ -11,6 +11,7 @@ import { useResult } from "@/lib/api/useResult";
 import { Card } from "@/components/primitives/Card";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { firstReadError } from "@/components/states/ReadAccess";
 import { PartialDataState } from "@/components/home/HomeBits";
 import { RecommendationApprovalsCard } from "@/components/parent/RecommendationApprovalsCard";
 import { AdaptationExplainabilityCard } from "@/components/parent/AdaptationExplainabilityCard";
@@ -43,7 +44,7 @@ export default function OverviewTab() {
   const all = [learner, mastery, iep, lessons, team, brain];
   if (all.some((r) => r.status === "loading")) return <ParentPageSurface><Loading label={tc("states.loading")} /></ParentPageSurface>;
   if (mastery.status === "error" || iep.status === "error" || !mastery.data || !iep.data) {
-    return <ParentPageSurface>{signInId}<ErrorState onRetry={() => all.forEach((r) => r.reload())} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></ParentPageSurface>;
+    return <ParentPageSurface>{signInId}<ErrorState code={firstReadError(...all.map((read) => read.error?.code))} onRetry={() => all.forEach((r) => r.reload())} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></ParentPageSurface>;
   }
 
   const name = learner.data?.firstName ?? tc("aLearner");
@@ -96,7 +97,7 @@ export default function OverviewTab() {
         ))}
       </div>
       {(failed.length > 0 || learner.status === "error" || iep.data.degraded) && (
-        <PartialDataState message={tc("states.errorBody")} onRetry={retryPartial} />
+        <PartialDataState message={tc("states.errorBody")} code={firstReadError(learner.error?.code, ...failed.map((read) => read.error?.code))} onRetry={retryPartial} />
       )}
       {/* Parent-approval-gated adaptive-learning candidates (recommendation-svc).
           Renders nothing when the service isn't wired in this topology. */}

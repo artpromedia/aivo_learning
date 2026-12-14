@@ -53,12 +53,9 @@ vi.mock("@/lib/api", () => ({
 }));
 vi.mock("@/components/therapist/TherapistScope", async () => {
   const React = await import("react");
-  const { useResult } = await import("@/lib/api/useResult");
   return {
     useTherapistScope: () => mocks.scope,
     useRequestedTherapistLearner: (requestedLearnerId: string | null) => {
-      // The scope supplies the profile result to the page, including on deep links.
-      const caseload = useResult(() => mocks.listCaseload(), []);
       const requestedLearnerAvailable = Boolean(
         requestedLearnerId && mocks.scope.hasLearner(requestedLearnerId),
       );
@@ -83,7 +80,7 @@ vi.mock("@/components/therapist/TherapistScope", async () => {
         }
       }, [requestedLearnerId, requestedLearnerAvailable]);
       return {
-        scope: { ...mocks.scope, caseload },
+        scope: mocks.scope,
         selectionLoading: Boolean(
           requestedLearnerId &&
             requestedLearnerAvailable &&
@@ -205,6 +202,24 @@ describe("therapist exact-record destinations", () => {
     expect(mocks.listCaseload).toHaveBeenCalledTimes(1);
     expect(mocks.listTherapyGoals).toHaveBeenCalledWith("learner-b");
     expect(mocks.scope.selectLearner).toHaveBeenCalledWith("learner-b");
+  });
+
+  it("keeps an authorized exact goal when the name is missing from the caseload", async () => {
+    mocks.listCaseload.mockResolvedValue({ status: "success", data: [] });
+    render(<TherapistGoalsPage />);
+    expect(await screen.findByText("Goal B")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "therapist.goals.title common.nameUnavailable" })).toBeTruthy();
+    expect(mocks.listTherapyGoals.mock.calls).toEqual([["learner-b"]]);
+  });
+
+  it("never trusts a profile or query parameter to authorize a goal", async () => {
+    mocks.search = "learner=learner-c&goal=goal-b";
+    mocks.listCaseload.mockResolvedValue({ status: "success", data: [{ id: "learner-c", name: "Private C" }] });
+    render(<TherapistGoalsPage />);
+    expect(await screen.findByText("common.states.notFoundTitle")).toBeTruthy();
+    expect(screen.queryByText(/Private C/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "therapist.goals.contribute" })).toBeNull();
+    expect(mocks.listTherapyGoals).not.toHaveBeenCalled();
   });
 
   it("shows named recovery when the requested goal is missing", async () => {

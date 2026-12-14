@@ -19,8 +19,8 @@ export default function TeacherReportsPage() {
   const { toast } = useToast();
   const labels = useTranslations("teacher.reads");
   const state = useTranslations("states.data");
-  const kpis = useTeacherList(api.getTeacherReportKpis);
-  const reports = useTeacherList(api.listTeacherReports);
+  const kpis = useTeacherList(() => api.getTeacherReportKpis());
+  const reports = useTeacherList(() => api.listTeacherReports());
 
   return (
     <TeacherPage>

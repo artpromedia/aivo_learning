@@ -17,6 +17,7 @@ import { ClipboardCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import type { Result } from "@/lib/contracts/types";
 import { useToast } from "@/components/primitives/Toast";
 import { downloadPdf } from "@/lib/download";
 import { formatDate } from "@/lib/time";
@@ -37,11 +38,12 @@ function NoAccessSplash() {
   );
 }
 
-function ReadUnavailable({ retry }: { retry: () => void }) {
+function ReadUnavailable({ code, retry }: { code?: string; retry: () => void }) {
   const t = useTranslations();
   return (
     <CareState
       kind="unavailable"
+      code={code}
       title={t("errors.unavailable")}
       onRetry={retry}
       retryLabel={t("common.actions.tryAgain")}
@@ -218,9 +220,9 @@ function PageFrame({
 
 /** Helper that wires a `useResult` query against the active learner id. */
 function useActiveLearnerResult<T>(
-  fn: (id: string) => Promise<{ status: string; data?: T; error?: any }>,
+  fn: (id: string) => Promise<Result<T>>,
   requestedLearnerId?: string | null,
-): { status: string; data?: T; error?: any; reload: () => void } {
+) {
   const { status, activeLearnerId, learners } = useCaregiverScope();
   const requestedGranted = requestedLearnerId
     ? learners.some((learner) => learner.learnerId === requestedLearnerId)
@@ -232,8 +234,8 @@ function useActiveLearnerResult<T>(
   // empty id would 404 at family-svc, e.g. `/api/family/learners//mastery`).
   // Once the scope settles with no learner, resolve empty so each view's real
   // empty state renders instead of a spinner that never ends.
-  return useResult(
-    () => (id ? (fn(id) as any) : Promise.resolve({ status: "success" as const, data: undefined })),
+  return useResult<T>(
+    () => (id ? fn(id) : Promise.resolve({ status: "success" as const, data: undefined })),
     [id, status],
     // GL-F10: no request while the scope resolves (nothing to fetch yet), and
     // the learner is the request's identity, so a caregiver switching between
@@ -271,9 +273,9 @@ export function CaregiverProgressView() {
 function ProgressContent() {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.progress");
-  const mastery = useActiveLearnerResult((id) => api.getMasteryMap(id) as any);
+  const mastery = useActiveLearnerResult((id) => api.getMasteryMap(id));
   if (mastery.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
-  if (mastery.status === "error") return <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+  if (mastery.status === "error") return <ErrorState code={mastery.error?.code} title={t("errorTitle")} onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   if (!mastery.data) return <EmptyState title={t("empty")} body="" />;
   return (
     <div className="rounded-lg border border-default bg-card p-5 ">
@@ -315,9 +317,9 @@ export function CaregiverAssignmentsView() {
 function AssignmentsContent({ requestedLearnerId, requestedAssignmentId }: { requestedLearnerId: string | null; requestedAssignmentId: string | null }) {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.assignments");
-  const hw = useActiveLearnerResult((id) => api.listHomework(id) as any, requestedLearnerId);
+  const hw = useActiveLearnerResult((id) => api.listHomework(id), requestedLearnerId);
   if (hw.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
-  if (hw.status === "error") return <ErrorState title={t("errorTitle")} onRetry={hw.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+  if (hw.status === "error") return <ErrorState code={hw.error?.code} title={t("errorTitle")} onRetry={hw.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   const list = (hw.data as any[]) ?? [];
   const exact = requestedAssignmentId ? list.filter((assignment) => assignment.id === requestedAssignmentId) : list;
   if (requestedAssignmentId && exact.length === 0) {
@@ -370,7 +372,7 @@ function GoalsContent() {
   const goals = useActiveLearnerResult((id) => api.getIEPForLearner(id));
   if (goals.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   if (goals.status !== "success" || goals.data?.degraded || !Array.isArray(goals.data?.goals)) {
-    return <ReadUnavailable retry={goals.reload} />;
+    return <ReadUnavailable code={goals.error?.code} retry={goals.reload} />;
   }
   const list = goals.data.goals;
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
@@ -432,9 +434,9 @@ function SessionsContent({ requestedLearnerId, requestedSessionId }: { requested
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.sessions");
   const { activeLearnerId } = useCaregiverScope();
-  const sessions = useActiveLearnerResult((id) => api.listSessions(id) as any, requestedLearnerId);
+  const sessions = useActiveLearnerResult((id) => api.listSessions(id), requestedLearnerId);
   if (sessions.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
-  if (sessions.status === "error") return <ErrorState title={t("errorTitle")} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+  if (sessions.status === "error") return <ErrorState code={sessions.error?.code} title={t("errorTitle")} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   const list = (sessions.data as any[]) ?? [];
   const exact = requestedSessionId ? list.filter((session) => session.id === requestedSessionId) : list;
   if (requestedSessionId && exact.length === 0) {
@@ -510,7 +512,7 @@ function ReportsContent() {
   };
   if (reports.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   if (reports.status !== "success" || !Array.isArray(reports.data)) {
-    return <ReadUnavailable retry={reports.reload} />;
+    return <ReadUnavailable code={reports.error?.code} retry={reports.reload} />;
   }
   const list = reports.data;
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
@@ -568,7 +570,7 @@ function NotificationPreferencesEditor({ userId }: { userId: string }) {
 
   if (remote.status === "loading" && !prefs) return <Loading label={tc("states.loading")} card={false} />;
   if (remote.status === "error" && !prefs) {
-    return <ErrorState title={tc("states.errorTitle")} onRetry={remote.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+    return <ErrorState code={remote.error?.code} title={tc("states.errorTitle")} onRetry={remote.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
   if (!prefs) return null;
 

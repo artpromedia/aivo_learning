@@ -92,6 +92,7 @@ export default function TherapistAccessPage() {
         />
         <ErrorState
           title={tc("states.errorTitle")}
+          code={scope.errorCode}
           onRetry={reload}
           retryLabel={tc("actions.tryAgain")}
           helpLabel={tc("actions.getHelp")}

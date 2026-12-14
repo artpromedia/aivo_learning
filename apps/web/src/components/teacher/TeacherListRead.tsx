@@ -2,6 +2,7 @@
 
 import { areaStateForError } from "@aivo/ui-state-contracts";
 import { useTranslations } from "next-intl";
+import { readAccessIssue, ReadAccessMessage, SignInLink } from "@/components/states/ReadAccess";
 import { useResult } from "@/lib/api/useResult";
 import type { Result } from "@/lib/contracts/types";
 import { TeacherStatePanel } from "./ui/TeacherPage";
@@ -26,7 +27,18 @@ export function TeacherReadFailure({ title, read }: {
   const t = useTranslations("teacher.states");
   const states = useTranslations("states.data");
   const tc = useTranslations("common");
-  if (areaStateForError(read.errorCode) === "denied") {
+  const access = readAccessIssue(read.errorCode);
+  if (access === "signedOut") {
+    return (
+      <TeacherStatePanel
+        kind="denied"
+        title={title}
+        body={<ReadAccessMessage issue={access} />}
+        action={<SignInLink />}
+      />
+    );
+  }
+  if (access === "denied" || areaStateForError(read.errorCode) === "denied") {
     return <TeacherStatePanel kind="denied" title={t("deniedTitle")} body={t("deniedBody")} />;
   }
   return (

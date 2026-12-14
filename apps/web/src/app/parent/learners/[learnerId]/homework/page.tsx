@@ -22,7 +22,9 @@ import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
+import { PartialDataState } from "@/components/home/HomeBits";
 import { ErrorState } from "@/components/states/ErrorState";
+import { firstReadError } from "@/components/states/ReadAccess";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
 import { type HomeworkStudioDomainKey, resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
@@ -64,13 +66,17 @@ export default function HomeworkTab() {
   if (runs.status === "loading" || uploads.status === "loading" || learner.status === "loading") {
     return <Loading label={tc("states.loading")} />;
   }
+  const readCode = firstReadError(runs.error?.code, uploads.error?.code, learner.error?.code);
+  const retryFailed = () => {
+    if (runs.status === "error") runs.reload();
+    if (uploads.status === "error") uploads.reload();
+    if (learner.status === "error") learner.reload();
+  };
   if (runs.status === "error" && uploads.status === "error") {
     return (
       <ErrorState
-        onRetry={() => {
-          runs.reload();
-          uploads.reload();
-        }}
+        code={readCode}
+        onRetry={retryFailed}
         retryLabel={tc("actions.tryAgain")}
         helpLabel={tc("actions.getHelp")}
       />
@@ -120,23 +126,8 @@ export default function HomeworkTab() {
 
       <ParentHomeworkHelperStatus parentId={parentId} learnerId={learnerId} name={name} />
 
-      {(runs.status === "error" || uploads.status === "error") && (
-        <div
-          role="status"
-          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-card border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900"
-        >
-          <span>{t("partialError")}</span>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              if (runs.status === "error") runs.reload();
-              if (uploads.status === "error") uploads.reload();
-            }}
-          >
-            {tc("actions.tryAgain")}
-          </Button>
-        </div>
+      {(runs.status === "error" || uploads.status === "error" || learner.status === "error") && (
+        <PartialDataState className="mb-4" message={t("partialError")} code={readCode} onRetry={retryFailed} />
       )}
 
       {runs.status === "success" && uploads.status === "success" && uploadedAssignments.length === 0 && rows.length === 0 ? (

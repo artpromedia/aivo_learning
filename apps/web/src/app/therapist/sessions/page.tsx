@@ -166,6 +166,7 @@ export default function TherapistSessionsPage() {
         <CarePageHeader title={t("title")} description={t("subtitle")} />
         <ErrorState
           title={t("errorTitle")}
+          code={scope.errorCode}
           onRetry={scope.reload}
           retryLabel={tc("actions.tryAgain")}
           helpLabel={tc("actions.getHelp")}
@@ -203,7 +204,7 @@ export default function TherapistSessionsPage() {
         description={t("subtitle")}
       />
 
-      {requestedLearnerId && <TherapistNameError />}
+      {scope.status === "ready" && <TherapistNameError />}
       {/* Gentle-scoring roll-up for the active client: accepted attempts,
           typed fallbacks, confidence chips and never-scored check-ins from the
           real session ledger. Renders nothing when no gentle practice exists. */}

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/states/Skeleton";
+import { readAccessIssue, ReadAccessMessage, SignInLink } from "@/components/states/ReadAccess";
 
 export function CarePage({
   children,
@@ -145,6 +146,7 @@ const stateIcons = {
 
 export function CareState({
   kind,
+  code,
   title,
   body,
   onRetry,
@@ -152,28 +154,33 @@ export function CareState({
   action,
 }: {
   kind: "empty" | "unavailable" | "denied" | "offline" | "notFound";
+  code?: string;
   title: string;
   body?: string;
   onRetry?: () => void;
   retryLabel?: string;
   action?: React.ReactNode;
 }) {
-  const Icon = stateIcons[kind];
+  const access = readAccessIssue(code);
+  const state = access ? "denied" : kind;
+  const Icon = stateIcons[state];
+  const retry = state === "denied" ? undefined : onRetry;
   return (
     <div
-      role={kind === "unavailable" ? "alert" : "status"}
+      role={state === "unavailable" ? "alert" : "status"}
       className="flex min-w-0 flex-col gap-3 rounded-md border border-default bg-surface p-4 sm:flex-row sm:items-start"
     >
       <Icon className="size-5 shrink-0 text-ink-2" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-ink">{title}</p>
-        {body ? <p className="mt-1 break-words text-sm text-ink-2">{body}</p> : null}
-        {onRetry || action ? (
+        <p className="text-sm font-bold text-ink">{access ? <ReadAccessMessage issue={access} /> : title}</p>
+        {!access && body ? <p className="mt-1 break-words text-sm text-ink-2">{body}</p> : null}
+        {retry || action || access === "signedOut" ? (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {onRetry ? (
+            {access === "signedOut" && <SignInLink />}
+            {retry ? (
               <button
                 type="button"
-                onClick={onRetry}
+                onClick={retry}
                 className={careButtonClass("secondary", "sm")}
               >
                 {retryLabel}

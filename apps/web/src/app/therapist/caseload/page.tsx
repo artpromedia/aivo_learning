@@ -31,7 +31,7 @@ export default function TherapistCaseloadPage() {
   const tc = useTranslations("common");
   const data = useTranslations("states.data");
   const {
-    status, learners, activeLearnerId, setActiveLearnerId, contexts,
+    status, errorCode, learners, activeLearnerId, setActiveLearnerId, contexts,
     activeContextIdx, endedGrants, nameFor, reload, caseload,
   } = useTherapistScope();
   const ctx = contexts[activeContextIdx];
@@ -63,8 +63,14 @@ export default function TherapistCaseloadPage() {
         </CarePage>
       );
     }
+    return (
+      <CarePage>
+        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
+        <EmptyState title={t("noAccessTitle")} body={t("noAccessBody")} />
+      </CarePage>
+    );
   }
-  if (status === "loading" || (status !== "error" && caseload.status === "loading")) {
+  if (status === "loading" || (status === "ready" && caseload.status === "loading")) {
     return (
       <CarePage>
         <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
@@ -78,19 +84,11 @@ export default function TherapistCaseloadPage() {
         <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
         <ErrorState
           title={t("errorTitle")}
-          code={status === "error" ? undefined : caseload.error?.code}
+          code={status === "error" ? errorCode : caseload.error?.code}
           onRetry={status === "error" ? reload : caseload.reload}
           retryLabel={tc("actions.tryAgain")}
           helpLabel={tc("actions.getHelp")}
         />
-      </CarePage>
-    );
-  }
-  if (status === "no-access") {
-    return (
-      <CarePage>
-        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
-        <EmptyState title={t("noAccessTitle")} body={t("noAccessBody")} />
       </CarePage>
     );
   }

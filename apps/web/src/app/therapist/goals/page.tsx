@@ -4,7 +4,7 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import type { IEPGoal, Result } from "@/lib/contracts/types";
+import { displayName } from "@aivo/identity-display";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -14,7 +14,6 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
 import {
-  TherapistCaseloadErrorPanel,
   useRequestedTherapistLearner,
   useTherapistExactRouteOverride,
 } from "@/components/therapist/TherapistScope";
@@ -32,57 +31,33 @@ export default function TherapistGoalsPage() {
   const t = useTranslations("therapist.goals");
   const errorText = useErrorText();
   const tc = useTranslations("common");
+  const profiles = useTranslations("therapist.caseload");
   const { toast } = useToast();
   const [contributing, setContributing] = React.useState(false);
 
-  // F-37a: resolve the REAL client from the signed-in therapist's scope/caseload
-  // (mirrors therapist/notes + TherapistScope) instead of a hardcoded demo learner.
+  // The URL requests a selection. Only the resolved scope can authorize a client.
   const search = useSearchParams();
   const exactRoute = useTherapistExactRouteOverride();
   const requestedLearnerId = exactRoute.unpinned ? null : search.get("learner");
   const requestedGoalId = exactRoute.unpinned ? null : search.get("goal");
   const { scope, selectionLoading, unavailable } =
     useRequestedTherapistLearner(requestedLearnerId);
-  const clientId = requestedLearnerId ?? scope.activeLearnerId;
+  const clientId = scope.status === "ready" && !selectionLoading && !unavailable &&
+    (!requestedLearnerId || scope.activeLearnerId === requestedLearnerId)
+    ? scope.activeLearnerId : null;
 
-  const { caseload } = scope;
-  const activeClient = React.useMemo(
-    () => (caseload.data ?? []).find((c) => c.id === clientId) ?? null,
-    [caseload.data, clientId],
-  );
-  const requestedLearnerMissing = Boolean(
-    requestedLearnerId &&
-      (unavailable || (caseload.status === "success" && !activeClient)),
-  );
-  // A client whose name has not resolved is described in words; the id is
-  // never shown as if it were a name.
-  const clientName = activeClient?.name ?? (clientId ? tc("nameUnavailable") : null);
-
-  // Only fetch goals once we know which client to fetch them for; re-runs on client switch.
-  const goals = useResult<IEPGoal[]>(
-    () => (clientId &&
-      scope.status === "ready" && caseload.status === "success" &&
-      !requestedLearnerMissing && !selectionLoading
-      ? api.listTherapyGoals(clientId)
-      : Promise.resolve({ status: "success", data: [] } as Result<IEPGoal[]>)),
-    [clientId, requestedLearnerMissing, requestedLearnerId, selectionLoading, scope.status, caseload.status],
-  );
+  // Names are presentation only. Retrying this read must leave the goals and
+  // contribution controls in place, including on a direct link to one goal.
+  const caseload = useResult(() => api.listCaseload(), []);
+  const profile = clientId ? caseload.data?.find((row) => row.id === clientId) : undefined;
+  const clientName = clientId ? displayName(profile?.name) ?? tc("nameUnavailable") : null;
+  const goals = useResult(() => api.listTherapyGoals(clientId!), [clientId], { enabled: !!clientId });
   const exactGoals = requestedGoalId ? (goals.data ?? []).filter((goal) => goal.id === requestedGoalId) : goals.data ?? [];
   const hasExactQuery = Boolean(requestedLearnerId || requestedGoalId);
 
-  const scopeLoading = scope.status === "loading" || selectionLoading ||
-    (scope.status === "ready" && caseload.status === "loading");
+  const scopeLoading = scope.status === "loading" || selectionLoading;
   const scopeError = scope.status === "error";
   const noClient = !scopeLoading && !scopeError && !clientId;
-
-  if (scope.status === "ready" && caseload.status === "error") {
-    return (
-      <CarePage>
-        <CarePageHeader title={t("titleGeneric")} description={t("subtitle")} />
-        <TherapistCaseloadErrorPanel />
-      </CarePage>
-    );
-  }
 
   if (scope.status === "ready" && scope.learners.length === 0 && !unavailable) {
     return (
@@ -95,11 +70,11 @@ export default function TherapistGoalsPage() {
 
   return (
     <CarePage>
-        <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
+      <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
       <CarePageHeader
         title={clientName ? t("title", { name: clientName }) : t("titleGeneric")}
         description={t("subtitle")}
-        actions={clientId && !requestedLearnerMissing && !scopeLoading && !scopeError ? (
+        actions={clientId ? (
             <button
               type="button"
               disabled={contributing}
@@ -117,12 +92,19 @@ export default function TherapistGoalsPage() {
 
       {scopeLoading && <Loading label={tc("states.loading")} />}
       {scopeError && (
-        <ErrorState title={t("errorTitle")} onRetry={scope.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+        <ErrorState title={t("errorTitle")} code={scope.errorCode} onRetry={scope.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
       )}
-      {noClient && <EmptyState title={t("noClient")} body={t("noClientBody")} variant="compact" />}
+      {noClient && <EmptyState
+        title={requestedLearnerId ? tc("states.notFoundTitle") : t("noClient")}
+        body={requestedLearnerId ? tc("states.notFoundBody") : t("noClientBody")}
+        variant="compact"
+      />}
 
-      {clientId && !scopeLoading && !scopeError && (
+      {clientId && (
         <>
+          {caseload.status === "error" && (
+            <ErrorState title={profiles("errorTitle")} code={caseload.error?.code} onRetry={caseload.reload} />
+          )}
           {goals.status === "loading" && <Loading label={tc("states.loading")} />}
           {goals.status === "error" && (
             <ErrorState title={t("errorTitle")} code={goals.error?.code} onRetry={goals.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />

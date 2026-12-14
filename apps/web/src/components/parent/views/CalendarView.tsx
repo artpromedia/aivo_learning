@@ -40,7 +40,7 @@ export function CalendarView() {
   const t = useTranslations("parent.calendar");
   const tc = useTranslations("common");
   const roster = useTranslations("parent.learners");
-  const { activeLearner, status, reload } = useParentLearners();
+  const { activeLearner, status, errorCode, reload } = useParentLearners();
   const { toast } = useToast();
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
@@ -178,7 +178,7 @@ export function CalendarView() {
     .sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
   const focus = upcoming[0];
 
-  if (status === "error") return <ErrorState title={roster("errorTitle")} onRetry={reload} />;
+  if (status === "error") return <ErrorState code={errorCode} title={roster("errorTitle")} onRetry={reload} />;
   if (status === "success" && !activeLearner) return <EmptyState title={roster("empty")} />;
 
   return (
@@ -226,7 +226,7 @@ export function CalendarView() {
         <div className="rounded-lg border border-default bg-card p-[18px] ">
           {events.status === "loading" && <Loading label={tc("states.loading")} />}
           {events.status === "error" && (
-            <ErrorState title={t("errorTitle")} onRetry={events.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+            <ErrorState title={t("errorTitle")} code={events.error?.code} onRetry={events.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
           )}
           {events.status === "success" && (
             <>

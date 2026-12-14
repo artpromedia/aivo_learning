@@ -15,6 +15,8 @@ interface ParentLearnersValue {
   /** The signed-in parent's user id (the provider's own `parentId`). */
   parentId: string;
   status: FetchStatus;
+  /** The roster error code lets each view offer the appropriate recovery action. */
+  errorCode?: string;
   learners: Learner[];
   activeLearner?: Learner;
   setActiveLearnerId: (id: string) => void;
@@ -125,6 +127,7 @@ export function ParentLearnerProvider({
     () => ({
       parentId,
       status: r.status,
+      errorCode: r.error?.code,
       learners,
       activeLearner,
       setActiveLearnerId,
@@ -133,7 +136,7 @@ export function ParentLearnerProvider({
       reload: r.reload,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [parentId, r.status, r.data, activeLearner, notice, setActiveLearnerId],
+    [parentId, r.status, r.error?.code, r.data, activeLearner, notice, setActiveLearnerId],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

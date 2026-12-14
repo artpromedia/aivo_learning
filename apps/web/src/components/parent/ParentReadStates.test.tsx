@@ -18,7 +18,7 @@ const api = vi.hoisted(() => ({
   listLearnersForParent: vi.fn(), getLearner: vi.fn(), getMasteryMap: vi.fn(),
   getIEPForLearner: vi.fn(), listLessonRuns: vi.fn(), listTeamMembers: vi.fn(),
   getBrainProfile: vi.fn(), listHomework: vi.fn(), listReports: vi.fn(),
-  listSessions: vi.fn(), listCalendarEvents: vi.fn(),
+  listSessions: vi.fn(), listCalendarEvents: vi.fn(), getBaselineReadiness: vi.fn(),
 }));
 vi.mock("@/lib/api", () => api);
 vi.mock("next/navigation", () => ({ useParams: () => ({ learnerId: "sample" }) }));
@@ -45,7 +45,10 @@ vi.mock("@/lib/subjects/canonical", () => ({ subjectDisplayName: (id: string) =>
 vi.mock("@/lib/download", () => ({ downloadPdf: vi.fn() }));
 vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("@/components/states/ConfirmDialog", () => ({ ConfirmDialog: () => null }));
-vi.mock("@/lib/api/wire/access", () => ({}));
+const teamReads = vi.hoisted(() => ({
+  listGrantsForLearner: vi.fn(), listInvitationsForLearner: vi.fn(), getCatalogue: vi.fn(),
+}));
+vi.mock("@/lib/api/wire/access", () => teamReads);
 vi.mock("@/lib/readiness/model", () => ({}));
 vi.mock("./readiness/RequirementChip", () => ({}));
 vi.mock("./readiness/EvidenceStateBadge", () => ({}));
@@ -67,7 +70,8 @@ const messages = {
   },
   common: { actions: en.common.actions, states: en.common.states, aLearner: en.common.aLearner },
   states: { data: en.states.data }, progress: { align: en.progress.align },
-  auth: { profile: en.auth.profile }, continuity: en.continuity,
+  errors: { signedOut: en.errors.signedOut, denied: en.errors.denied },
+  auth: { profile: en.auth.profile, password: { cta: en.auth.password.cta } }, continuity: en.continuity,
   tutors: { subjects: en.tutors.subjects }, subjectNames: en.subjectNames,
   mobile: { components: { learnerMeta: en.mobile.components.learnerMeta } },
 };
@@ -92,6 +96,10 @@ beforeEach(() => {
   api.listSessions.mockResolvedValue(success([]));
   api.listReports.mockResolvedValue(success([]));
   api.listCalendarEvents.mockResolvedValue(success([]));
+  api.getBaselineReadiness.mockResolvedValue(success(null));
+  teamReads.listGrantsForLearner.mockResolvedValue({ grants: [] });
+  teamReads.listInvitationsForLearner.mockResolvedValue({ invitations: [] });
+  teamReads.getCatalogue.mockResolvedValue({ permissions: [], presets: [] });
 });
 afterEach(() => {
   cleanup();
@@ -109,6 +117,66 @@ describe("parent roster and progress reads", () => {
     fireEvent.click(screen.getByRole("button", { name: retry }));
     expect((await screen.findByTestId("progress-panel")).textContent).toBe(learner.id);
     expect(api.listLearnersForParent).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["progress", ParentProgressPage], ["reports", ReportsView], ["sessions", SessionsView],
+    ["team", TeamView], ["calendar", CalendarView], ["learners", LearnersView],
+  ] as const)("offers sign-in instead of retry on an expired %s roster", async (_view, View) => {
+    api.listLearnersForParent.mockResolvedValue({ status: "error", error: { code: "SVC_401" } });
+    mount(<View />);
+    const link = await screen.findByRole("link", { name: en.auth.password.cta });
+    expect(link.getAttribute("href")).toBe("/signin");
+    expect(screen.queryByRole("button", { name: retry })).toBeNull();
+    expect(api.listLearnersForParent).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([401, 403])("handles a %i when loading family invitations without offering retry", async (status) => {
+    teamReads.listInvitationsForLearner.mockRejectedValueOnce({ status, code: "invitation_read_failed" });
+    mount(<TeamView />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(status === 401 ? en.errors.signedOut : en.errors.denied);
+    const signIn = screen.queryByRole("link", { name: en.auth.password.cta });
+    expect(signIn?.getAttribute("href")).toBe(status === 401 ? "/signin" : undefined);
+    expect(screen.queryByRole("button", { name: retry })).toBeNull();
+    expect(teamReads.listInvitationsForLearner).toHaveBeenCalledWith(learner.id);
+  });
+
+  it("shows an empty list of invitations only after a successful retry", async () => {
+    teamReads.listInvitationsForLearner.mockRejectedValueOnce({ status: 503 });
+    mount(<TeamView />);
+    const button = await screen.findByRole("button", { name: retry });
+    expect(screen.queryByText(en.parent.team.empty.invitations)).toBeNull();
+    fireEvent.click(button);
+    fireEvent.click(await screen.findByRole("button", { name: en.parent.team.tabs.invitations }));
+    await screen.findByText(en.parent.team.empty.invitations);
+    expect(teamReads.listInvitationsForLearner).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry forbidden reads or lose the available lesson count", async () => {
+    api.listTeamMembers.mockResolvedValue({ status: "error", error: { code: "SVC_403" } });
+    mount(<OverviewTab />);
+    await screen.findByText("75%");
+    expect(screen.getByText(en.progress.align.colLessons).nextElementSibling?.textContent).toBe("2");
+    expect(screen.queryByRole("button", { name: retry })).toBeNull();
+    expect(screen.queryByRole("link", { name: en.auth.password.cta })).toBeNull();
+  });
+
+  it("prioritizes a session error when multiple homework sources fail", async () => {
+    api.listLessonRuns.mockResolvedValue(outage);
+    api.listHomework.mockResolvedValue({ status: "error", error: { code: "SVC_401" } });
+    mount(<HomeworkTab />);
+    await screen.findByRole("link", { name: en.auth.password.cta });
+    expect(screen.queryByRole("button", { name: retry })).toBeNull();
+  });
+
+  it("retries a failed learner lookup without reloading the homework list", async () => {
+    api.getLearner.mockResolvedValueOnce(outage);
+    api.listLessonRuns.mockResolvedValue(success([]));
+    mount(<HomeworkTab />);
+    fireEvent.click(await screen.findByRole("button", { name: retry }));
+    await waitFor(() => expect(api.getLearner).toHaveBeenCalledTimes(2));
+    expect(api.listHomework).toHaveBeenCalledTimes(1);
   });
 
   it("still offers onboarding after a successful empty roster", async () => {

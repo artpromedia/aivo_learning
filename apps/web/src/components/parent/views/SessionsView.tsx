@@ -27,7 +27,7 @@ export function SessionsView() {
   const t = useTranslations("parent.sessions");
   const tc = useTranslations("common");
   const roster = useTranslations("parent.learners");
-  const { activeLearner, status, reload } = useParentLearners();
+  const { activeLearner, status, errorCode, reload } = useParentLearners();
   const name = activeLearner?.firstName ?? tc("aLearner");
 
   // Follows the active-learner context: loading until the learner list
@@ -84,7 +84,7 @@ export function SessionsView() {
     return `/onboarding/pin-gate?${qs.toString()}`;
   })();
 
-  if (status === "error") return <ErrorState title={roster("errorTitle")} onRetry={reload} />;
+  if (status === "error") return <ErrorState code={errorCode} title={roster("errorTitle")} onRetry={reload} />;
 
   return (
     <div>
@@ -95,7 +95,7 @@ export function SessionsView() {
 
       {/* ready-now hero — wired to a "ready" lesson run */}
       {runs.status === "error" && (
-        <PartialDataState message={tc("states.errorBody")} onRetry={runs.reload} />
+        <PartialDataState message={tc("states.errorBody")} code={runs.error?.code} onRetry={runs.reload} />
       )}
       {ready && (
         <div className="parent-hero mt-5 flex flex-wrap items-center gap-[18px] rounded-lg border border-[var(--parent-hero-border)] p-5">
@@ -134,6 +134,7 @@ export function SessionsView() {
         {sessions.status === "error" && (
           <ErrorState
             title={t("errorTitle")}
+            code={sessions.error?.code}
             onRetry={sessions.reload}
             retryLabel={tc("actions.tryAgain")}
             helpLabel={tc("actions.getHelp")}

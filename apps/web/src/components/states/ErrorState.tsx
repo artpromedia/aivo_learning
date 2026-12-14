@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { openHelp } from "@/lib/help";
 import { Button } from "@/components/primitives/Button";
 import { errorMessageKey } from "@/lib/errors/presentation";
+import { readAccessIssue, ReadAccessMessage, SignInLink } from "./ReadAccess";
 
 export interface ErrorStateProps {
   title?: string;
@@ -22,7 +23,7 @@ export interface ErrorStateProps {
   className?: string;
   /** Stable id for the retry control (design/e2e-state-contracts doc 09). */
   retryTestId?: string;
-  /** `Result.error.code`: a timeout or unreachable code selects connection copy when no title/body is given. */
+  /** `Result.error.code` selects access recovery or connection copy. */
   code?: string;
   /** The learner shell's calmer wording for connection failures. */
   variant?: "adult" | "learner";
@@ -57,6 +58,7 @@ export function ErrorState({
   // Localized defaults (F-47): ~106 call sites relied on hardcoded English strings.
   // Explicit props still override, but the fallbacks are now translated.
   const t = useTranslations("common");
+  const access = readAccessIssue(code);
   const connection = connectionKind(code);
   const learnerConnection = connection !== null && variant === "learner";
   const resolvedTitle =
@@ -89,10 +91,13 @@ export function ErrorState({
       <div className="mx-auto mb-3.5 grid size-12 place-items-center rounded-full bg-red-50">
         <AlertTriangle className="size-6 text-journey-status-failure-fg" aria-hidden />
       </div>
-      <Heading ref={headingRef} tabIndex={-1} className="outline-none font-heading text-xl font-bold text-ink">{resolvedTitle}</Heading>
-      <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted-strong">{resolvedBody}</p>
+      <Heading ref={headingRef} tabIndex={-1} className="outline-none font-heading text-xl font-bold text-ink">
+        {access ? <ReadAccessMessage issue={access} /> : resolvedTitle}
+      </Heading>
+      {!access && <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted-strong">{resolvedBody}</p>}
       <div className="mt-5 flex justify-center gap-2.5">
-        {onRetry && (
+        {access === "signedOut" && <SignInLink />}
+        {!access && onRetry && (
           <Button
             variant="dark"
             size="sm"

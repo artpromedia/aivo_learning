@@ -151,6 +151,7 @@ export default function TherapistNotesPage() {
         <CarePageHeader title={pageTitle} description={pageDescription} />
         <ErrorState
           title={t("sessionsError")}
+          code={scope.errorCode}
           onRetry={scope.reload}
           retryLabel={tc("actions.tryAgain")}
           helpLabel={tc("actions.getHelp")}

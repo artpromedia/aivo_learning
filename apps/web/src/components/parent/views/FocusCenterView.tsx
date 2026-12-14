@@ -38,7 +38,7 @@ export function FocusCenterView({
 }) {
   const t = useTranslations("parent.focus");
   const tc = useTranslations("common");
-  const { status, learners, activeLearner, setActiveLearnerId } = useParentLearners();
+  const { status, errorCode, reload, learners, activeLearner, setActiveLearnerId } = useParentLearners();
 
   // Honor the deep link ONCE, and only for an authorized learner.
   const applied = React.useRef(false);
@@ -88,7 +88,7 @@ export function FocusCenterView({
   }, [learnerId, sessionsReload, devicesReload]);
 
   if (status === "loading") return <Loading label={tc("states.loading")} />;
-  if (status === "error") return <ErrorState retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+  if (status === "error") return <ErrorState code={errorCode} onRetry={reload} />;
   if (learners.length === 0 || !activeLearner) {
     return <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />;
   }
@@ -144,7 +144,7 @@ export function FocusCenterView({
               as "no active session" — unknown is its own state. */}
           {sessions.status === "loading" && <Loading label={tc("states.loading")} />}
           {sessions.status === "error" && (
-            <ErrorState onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+            <ErrorState code={sessions.error?.code} onRetry={sessions.reload} />
           )}
           {sessions.status === "success" && (
             <FocusActiveSessionPanel
@@ -157,7 +157,7 @@ export function FocusCenterView({
           )}
           {devices.status === "loading" && <Loading label={tc("states.loading")} />}
           {devices.status === "error" && (
-            <ErrorState onRetry={devices.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+            <ErrorState code={devices.error?.code} onRetry={devices.reload} />
           )}
           {devices.status === "success" && (
             <FocusDevicesCard
@@ -172,7 +172,9 @@ export function FocusCenterView({
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <FocusPolicyCard learnerId={learnerId} learnerName={learnerName} />
-          <FocusSessionHistoryCard history={history} devices={deviceRows} learnerName={learnerName} />
+          {sessions.status === "success" && (
+            <FocusSessionHistoryCard history={history} devices={deviceRows} learnerName={learnerName} />
+          )}
           <FocusPrivacyCard />
         </div>
       </div>

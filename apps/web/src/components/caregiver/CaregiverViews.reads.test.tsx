@@ -3,15 +3,32 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ToastProvider } from "@/components/primitives/Toast";
 import en from "../../../messages/en.json";
-import { CaregiverGoalsView, CaregiverReportsView } from "./CaregiverViews";
+import {
+  CaregiverAssignmentsView,
+  CaregiverGoalsView,
+  CaregiverNotificationsView,
+  CaregiverProgressView,
+  CaregiverReportsView,
+  CaregiverSessionsView,
+} from "./CaregiverViews";
 
 const api = vi.hoisted(() => ({
   getIEPForLearner: vi.fn(),
+  getMasteryMap: vi.fn(),
+  getNotificationPreferences: vi.fn(),
+  listHomework: vi.fn(),
   listReports: vi.fn(),
+  listSessions: vi.fn(),
   has: vi.fn(),
 }));
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/caregiver",
+  useRouter: () => ({ replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@/lib/api", () => api);
 vi.mock("@/lib/api/wire/access", () => ({ getEffectivePermissions: vi.fn() }));
 vi.mock("@/components/parent/views/LessonShellSummaryCard", () => ({ LessonShellSummariesSection: () => null }));
@@ -45,10 +62,11 @@ const cases = [
 ];
 
 function show(View: typeof CaregiverGoalsView) {
-  const { accessTitle, accessBody, denied, goals, learnersPicker, reports } = en.caregiver;
+  const { accessTitle, accessBody, assignments, denied, goals, learnersPicker, notifications, progress, reports, sessions } = en.caregiver;
   const { actions, aLearner, states, theParent } = en.common;
   const messages = {
-    caregiver: { accessTitle, accessBody, denied, goals, learnersPicker, reports },
+    auth: { password: { cta: en.auth.password.cta } },
+    caregiver: { accessTitle, accessBody, assignments, denied, goals, learnersPicker, notifications, progress, reports, sessions },
     common: { actions, aLearner, states, theParent },
     errors: en.errors,
   };
@@ -58,6 +76,34 @@ function show(View: typeof CaregiverGoalsView) {
     </NextIntlClientProvider>,
   );
 }
+
+describe.each([
+  ...cases,
+  { page: "progress", View: CaregiverProgressView, read: api.getMasteryMap },
+  { page: "assignments", View: CaregiverAssignmentsView, read: api.listHomework },
+  { page: "sessions", View: CaregiverSessionsView, read: api.listSessions },
+  {
+    page: "notifications",
+    View: () => <ToastProvider><CaregiverNotificationsView userId="caregiver" /></ToastProvider>,
+    read: api.getNotificationPreferences,
+  },
+])("caregiver $page access", ({ View, read }) => {
+  it.each([
+    { code: "SVC_401", message: en.errors.signedOut },
+    { code: "SVC_403", message: en.errors.denied },
+  ])("shows the access state without a retry on $code", async ({ code, message }) => {
+    read.mockResolvedValue({ status: "error", error: { code, message: "raw service error" } });
+    show(View);
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(screen.queryByText("raw service error")).toBeNull();
+    expect(screen.queryByText(en.errors.unavailable)).toBeNull();
+    expect(screen.queryByRole("button", { name: en.common.actions.tryAgain })).toBeNull();
+    const signIn = screen.queryByRole("link", { name: en.auth.password.cta });
+    if (code === "SVC_401") expect(signIn?.getAttribute("href")).toBe("/signin");
+    else expect(signIn).toBeNull();
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe.each(cases)("caregiver $page", ({ View, read, empty, emptyText, ready, title }) => {
   it("retries an unavailable read for the selected learner without showing an empty result", async () => {

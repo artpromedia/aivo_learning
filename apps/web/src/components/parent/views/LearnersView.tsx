@@ -12,6 +12,7 @@ import { learnerGradeText, unknownPlacementText } from "@/lib/family/learner-pla
 import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { firstReadError } from "@/components/states/ReadAccess";
 import { PartialDataState } from "@/components/home/HomeBits";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
@@ -25,7 +26,7 @@ const avatarFor = (l: Learner) => l.avatarUrl ?? AVATAR[l.id] ?? "/assets/cloud-
 export function LearnersView() {
   const t = useTranslations("parent.learners");
   const tc = useTranslations("common");
-  const { status, learners, reload } = useParentLearners();
+  const { status, errorCode, learners, reload } = useParentLearners();
 
   return (
     <div>
@@ -46,6 +47,7 @@ export function LearnersView() {
         {status === "error" && (
           <ErrorState
             title={t("errorTitle")}
+            code={errorCode}
             onRetry={reload}
             retryLabel={tc("actions.tryAgain")}
             helpLabel={tc("actions.getHelp")}
@@ -188,7 +190,7 @@ function LearnerStats({ learner }: { learner: Learner }) {
         </div>
       ))}
       {failed.length > 0 && (
-        <PartialDataState className="col-span-full" message={tc("states.errorBody")} onRetry={() => failed.forEach((read) => read.reload())} />
+        <PartialDataState className="col-span-full" message={tc("states.errorBody")} code={firstReadError(...failed.map((read) => read.error?.code))} onRetry={() => failed.forEach((read) => read.reload())} />
       )}
     </div>
   );

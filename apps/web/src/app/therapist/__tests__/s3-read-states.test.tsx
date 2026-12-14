@@ -16,6 +16,7 @@ import { TherapistScopeProvider } from "@/components/therapist/TherapistScope";
 // Fail one input at a time so retrying a different request cannot pass.
 const reads = vi.hoisted(() => ({
   listCaseload: vi.fn(),
+  contributeToIep: vi.fn(),
   listTherapyGoals: vi.fn(),
   listTherapySessions: vi.fn(),
   listTherapistReports: vi.fn(),
@@ -27,10 +28,11 @@ const access = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/api", () => reads);
 vi.mock("@/lib/api/wire/access", () => access);
+const route = vi.hoisted(() => ({ pathname: "/therapist", query: "" }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/therapist",
+  usePathname: () => route.pathname,
   useRouter: () => ({}),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(route.query),
 }));
 vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("@/components/primitives/Modal", () => ({ Modal: () => null }));
@@ -48,13 +50,21 @@ const learner = {
 const profile = { id: learner.learnerId, name: "Sam R.", provisioning: "parent" };
 const success = (data: unknown[]) => ({ status: "success", data });
 const failure = { status: "error", error: { code: "SERVICE_UNREACHABLE", message: "internal failure" } };
+const goal = {
+  id: "goal-a", title: "Request a turn", area: "Language", progressPct: null,
+  sessionsDone: 1, sessionsTotal: null,
+};
 const { therapist, states, errors } = messages;
+const auth = { password: { cta: messages.auth.password.cta } };
 const { actions, states: commonStates, nameUnavailable } = messages.common;
 const common = { actions, states: commonStates, nameUnavailable };
 
-function openPage(page: ReactElement) {
+function openPage(page: ReactElement, query = "") {
+  route.pathname = page.type === Goals ? "/therapist/goals" : page.type === Sessions ? "/therapist/sessions" :
+    page.type === Notes ? "/therapist/notes" : page.type === Caseload ? "/therapist/caseload" : "/therapist/reports";
+  route.query = query;
   render(
-    <NextIntlClientProvider locale="en" messages={{ therapist, common, states, errors }} timeZone="UTC">
+    <NextIntlClientProvider locale="en" messages={{ therapist, common, states, errors, auth }} timeZone="UTC">
       <TherapistScopeProvider>{page}</TherapistScopeProvider>
     </NextIntlClientProvider>,
   );
@@ -96,14 +106,69 @@ describe("S3 therapist reads (ED-19)", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("does not suggest enrollment if the profile source failed alongside an empty scope", async () => {
-    access.listAccessibleLearners.mockResolvedValue({ learners: [] });
-    reads.listCaseload.mockResolvedValueOnce(failure);
+  it("does not suggest enrollment until a failed scope read confirms no access", async () => {
+    access.listAccessibleLearners.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ learners: [] });
+    reads.listCaseload.mockResolvedValue(failure);
     openPage(<Caseload />);
     await screen.findByRole("alert");
     expect(screen.queryByText(therapist.caseload.noAccessBody)).toBeNull();
     retry();
     await screen.findByText(therapist.caseload.noAccessTitle);
+  });
+
+  it("keeps confirmed no access authoritative even when the profile read fails", async () => {
+    access.listAccessibleLearners.mockResolvedValue({ learners: [] });
+    reads.listCaseload.mockResolvedValue(failure);
+    openPage(<Caseload />);
+    await screen.findByText(therapist.caseload.noAccessTitle);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: common.actions.tryAgain })).toBeNull();
+  });
+
+  it.each([401, 403])("does not offer a retry for an HTTP %i access failure", async (status) => {
+    access.listAccessibleLearners.mockRejectedValue(Object.assign(new Error("internal"), { status }));
+    openPage(<Caseload />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(status === 401 ? errors.signedOut : errors.denied);
+    expect(screen.queryByRole("button", { name: common.actions.tryAgain })).toBeNull();
+    if (status === 401) expect(screen.getByRole("link", { name: auth.password.cta })).toBeTruthy();
+  });
+
+  it("keeps goals, contributions and switching usable during a name outage", async () => {
+    access.listMyCaseload.mockResolvedValue({
+      caseload: [{ learnerId: "learner-d", organizationId: "school", status: "ACCEPTED" }],
+    });
+    reads.listCaseload.mockResolvedValue(failure);
+    reads.listTherapyGoals.mockResolvedValue(success([goal]));
+    reads.contributeToIep.mockResolvedValue({ status: "success" });
+    openPage(<Goals />);
+    await screen.findByText(goal.title);
+    expect(screen.getByRole("heading", { name: /Name unavailable/ })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain(therapist.caseload.errorTitle);
+    expect(screen.queryByText(/learner-d/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: therapist.goals.contribute }));
+    expect(reads.contributeToIep.mock.calls).toEqual([["learner-d"]]);
+    fireEvent.click(screen.getByRole("button", { name: "Parent-invited learners" }));
+    await screen.findByText(goal.title);
+    expect(reads.listTherapyGoals.mock.calls).toEqual([["learner-d"], ["learner-a"]]);
+    expect(reads.listCaseload).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["", "learner=learner-a"])("keeps sessions when the name read fails (%s)", async (query) => {
+    reads.listCaseload.mockResolvedValueOnce(failure);
+    reads.listTherapySessions.mockResolvedValue(success([{
+      id: "session-a", learnerId: "learner-a", title: "Turn taking", focus: "Language",
+      startsAt: "2026-10-01T10:00:00Z", endsAt: "2026-10-01T11:00:00Z",
+    }]));
+    openPage(<Sessions />, query);
+    await screen.findByText("Turn taking");
+    await screen.findByText(therapist.caseload.errorTitle);
+    retry();
+    if (query) await screen.findByRole("heading", { name: /Sam R\./ });
+    expect(screen.getByText("Turn taking")).toBeTruthy();
+    expect(reads.listCaseload).toHaveBeenCalledTimes(2);
+    expect(reads.listTherapySessions).toHaveBeenCalledTimes(1);
+    expect(access.listAccessibleLearners).toHaveBeenCalledTimes(1);
   });
 
   it("does not report zero clients from incomplete provisioning data", async () => {
@@ -129,10 +194,11 @@ describe("S3 therapist reads (ED-19)", () => {
 
   it.each([
     ["caseload", Caseload, profile.name],
-    ["goals", Goals, therapist.goals.empty],
+    ["goals", Goals, goal.title],
     ["notes", Notes, therapist.notes.noSessions],
   ] as const)("retries a failed profile read on %s without reloading permissions", async (_, Page, recovered) => {
     reads.listCaseload.mockResolvedValue(failure);
+    if (Page === Goals) reads.listTherapyGoals.mockResolvedValue(success([goal]));
     openPage(<Page />);
     await screen.findByText(therapist.caseload.errorTitle);
     expect(reads.listCaseload).toHaveBeenCalledTimes(1);
@@ -143,7 +209,8 @@ describe("S3 therapist reads (ED-19)", () => {
     retry();
     await screen.findByText(recovered);
     expect(reads.listCaseload).toHaveBeenCalledTimes(2);
-    if (Page === Notes) await screen.findByRole("heading", { name: /Sam R\./ });
+    if (Page === Goals) expect(reads.listTherapyGoals.mock.calls).toEqual([["learner-a"]]);
+    if (Page === Goals || Page === Notes) await screen.findByRole("heading", { name: /Sam R\./ });
     expect(access.listAccessibleLearners).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alert")).toBeNull();
   });

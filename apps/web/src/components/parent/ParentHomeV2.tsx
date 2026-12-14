@@ -60,6 +60,7 @@ import { cn } from "@/lib/cn";
 import { learnerGradeText, unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { Button } from "@/components/primitives/Button";
 import { ErrorState } from "@/components/states/ErrorState";
+import { readAccessIssue } from "@/components/states/ReadAccess";
 import { EmptyState } from "@/components/states/EmptyState";
 import { HomePrimaryAction } from "@/components/home/HomePrimaryAction";
 import {
@@ -108,7 +109,7 @@ export function ParentHomeV2({
   const t = useTranslations("parent.home");
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
-  const { status, activeLearner, reload } = useParentLearners();
+  const { status, errorCode, activeLearner, reload } = useParentLearners();
   const hour = new Date().getHours();
   const greetingKey =
     hour < 12 ? "greetingMorning" : hour < 18 ? "greetingAfternoon" : "greetingEvening";
@@ -119,6 +120,7 @@ export function ParentHomeV2({
 
   if (status === "loading") return <HomeSkeleton label={th("loadingHome")} />;
   if (status === "error") {
+    if (readAccessIssue(errorCode)) return <ErrorState code={errorCode} />;
     return (
       <RoleHomeShell
         role="parent"
@@ -261,6 +263,7 @@ function ParentHomeV2Content({
         retryLabel={tc("actions.tryAgain")}
         helpLabel={tc("actions.getHelp")}
         refText={tc("states.errorRef", { ref: "AIVO-5XX-home" })}
+        code={dash.error?.code}
         onRetry={dash.reload}
       />
     );
@@ -443,6 +446,7 @@ function ParentHomeV2Content({
             progress={progress.status === "success" ? (progress.data ?? null) : null}
             insightEvents={insight.status === "success" ? (insight.data ?? []) : []}
             insightFailed={insight.status === "error"}
+            insightErrorCode={insight.error?.code}
             onRetryInsight={insight.reload}
           />
           <section aria-label={th("today")}>
@@ -512,7 +516,7 @@ function ParentHomeV2Content({
               signaturesWaiting={signaturesWaiting}
             />
           ) : (
-            <PartialDataState message={t("iepUnavailableBody")} onRetry={iep.reload} />
+            <PartialDataState message={t("iepUnavailableBody")} code={iep.error?.code} onRetry={iep.reload} />
           )}
           <PlanUsagePanel learnerId={id} learnerName={learner.firstName} />
         </>
@@ -728,6 +732,7 @@ function ProgressStoryCard({
   progress,
   insightEvents,
   insightFailed,
+  insightErrorCode,
   onRetryInsight,
 }: {
   learner: Learner;
@@ -735,6 +740,7 @@ function ProgressStoryCard({
   progress: ProgressToGradeLevel | null;
   insightEvents: { parentFacingSummary: string; createdAt: string | null }[];
   insightFailed?: boolean;
+  insightErrorCode?: string;
   onRetryInsight?: () => void;
 }) {
   const t = useTranslations("parent.home");
@@ -829,6 +835,7 @@ function ProgressStoryCard({
             <PartialDataState
               className="mt-3"
               message={t("story.insightUnavailable")}
+              code={insightErrorCode}
               onRetry={onRetryInsight}
             />
           ) : (

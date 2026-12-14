@@ -24,6 +24,7 @@ import { downloadPdf } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { firstReadError } from "@/components/states/ReadAccess";
 import { PartialDataState } from "@/components/home/HomeBits";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
@@ -189,7 +190,7 @@ export function ReportsView() {
   const tsn = useTranslations("subjectNames");
   const roster = useTranslations("parent.learners");
   const tData = useTranslations("states.data");
-  const { activeLearner, status, reload } = useParentLearners();
+  const { activeLearner, status, errorCode, reload } = useParentLearners();
   const { toast } = useToast();
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
@@ -296,7 +297,7 @@ export function ReportsView() {
     };
   };
 
-  if (status === "error") return <ErrorState title={roster("errorTitle")} onRetry={reload} />;
+  if (status === "error") return <ErrorState code={errorCode} title={roster("errorTitle")} onRetry={reload} />;
   if (status === "success" && !activeLearner) return <EmptyState title={roster("empty")} />;
 
   const plan = iep.status === "success" && !iep.data?.degraded ? iep.data : undefined;
@@ -377,7 +378,7 @@ export function ReportsView() {
         />
       </div>
       {(masteryUnavailable || planUnavailable) && (
-        <PartialDataState className="mt-3" message={tc("states.errorBody")} onRetry={retryStats} />
+        <PartialDataState className="mt-3" message={tc("states.errorBody")} code={firstReadError(mastery.error?.code, iep.error?.code)} onRetry={retryStats} />
       )}
 
       {/* district-authorized IEP records access card — always available regardless of paid subscription */}
@@ -476,6 +477,7 @@ export function ReportsView() {
         {reports.status === "error" && !reportsEntitlementLost && (
           <ErrorState
             title={t("errorTitle")}
+            code={reports.error?.code}
             onRetry={reports.reload}
             retryLabel={tc("actions.tryAgain")}
             helpLabel={tc("actions.getHelp")}
@@ -564,7 +566,7 @@ export function ReportsView() {
       <div className="mt-3">
         {lessons.status === "loading" && <Loading label={tc("states.loading")} />}
         {lessons.status === "error" && (
-          <PartialDataState message={tc("states.errorBody")} onRetry={lessons.reload} />
+          <PartialDataState message={tc("states.errorBody")} code={lessons.error?.code} onRetry={lessons.reload} />
         )}
         {lessons.status === "success" && recentLessons.length === 0 && (
           <EmptyState title={t("empty")} body={t("plainEmpty", { learner: name })} variant="compact" />

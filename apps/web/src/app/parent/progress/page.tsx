@@ -22,12 +22,12 @@ export default function ParentProgressPage() {
   const t = useTranslations("parent.progress");
   const roster = useTranslations("parent.learners");
   const tc = useTranslations("common");
-  const { status, learners, activeLearner, reload } = useParentLearners();
+  const { status, errorCode, learners, activeLearner, reload } = useParentLearners();
 
   if (status === "loading") return <ParentPageSurface><Loading label={tc("states.loading")} card /></ParentPageSurface>;
 
   if (status === "error" || (learners.length > 0 && !activeLearner)) {
-    return <ParentPageSurface><ErrorState title={roster("errorTitle")} onRetry={reload} /></ParentPageSurface>;
+    return <ParentPageSurface><ErrorState code={errorCode} title={roster("errorTitle")} onRetry={reload} /></ParentPageSurface>;
   }
   if (!activeLearner) {
     return (

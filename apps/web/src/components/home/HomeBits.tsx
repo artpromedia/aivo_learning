@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/states/Skeleton";
+import { readAccessIssue, ReadAccessMessage, SignInLink } from "@/components/states/ReadAccess";
 import { trackHomeEvent } from "./contract";
 
 /* ------------------------------------------------------------------ */
@@ -61,18 +62,21 @@ export function CompactEmptyState({
 
 export function PartialDataState({
   message,
+  code,
   onRetry,
   retryLabel,
   retrying = false,
   className,
 }: {
   message: string;
+  code?: string;
   onRetry?: () => void;
   retryLabel?: string;
   retrying?: boolean;
   className?: string;
 }) {
   const t = useTranslations("common");
+  const access = readAccessIssue(code);
   return (
     <div
       role="status"
@@ -81,8 +85,9 @@ export function PartialDataState({
         className,
       )}
     >
-      <span className="flex-1">{message}</span>
-      {onRetry && (
+      <span className="flex-1">{access ? <ReadAccessMessage issue={access} /> : message}</span>
+      {access === "signedOut" && <SignInLink />}
+      {!access && onRetry && (
         <button
           type="button"
           onClick={onRetry}
