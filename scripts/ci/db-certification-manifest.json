@@ -1012,6 +1012,10 @@
           "minCases": 1
         },
         {
+          "file": "src/routes/__tests__/dv2-11-skills-and-validation.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
           "minCases": 18
         },

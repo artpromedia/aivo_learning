@@ -465,7 +465,7 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
       router.replace("/signin/workspace-not-set-up");
       return (
         <div data-testid="auth-role-not-enabled" className="text-center">
-          <p className="text-sm font-semibold text-muted-strong">{t("redirecting")}</p>
+          <p className="text-sm font-semibold text-muted-strong">{t("loadingTitle")}</p>
         </div>
       );
     case "account_unavailable":

@@ -9,6 +9,7 @@ import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { spedIepPlans, type Database } from "@aivo/db";
 import { authenticate } from "../lib/auth.js";
+import { emitIepAudit } from "../lib/audit.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import {
   listServingSkills,
@@ -172,7 +173,18 @@ export function registerSkillsRoutes(app: FastifyInstance, db: Database): void {
       if (!access) return;
 
       const { refs } = req.body as { refs: SkillRefInput[] };
-      return reply.send({ resolved: resolveServingSkillRefs(refs) });
+      const resolved = resolveServingSkillRefs(refs);
+      await emitIepAudit({
+        db,
+        request: req,
+        eventType: "IEP_SKILL_REFS_RESOLVED",
+        tenantId: plan.tenantId,
+        learnerId: plan.learnerId,
+        resourceId: plan.id,
+        resourceType: "sped_plan",
+        details: { refCount: refs.length },
+      });
+      return reply.send({ resolved });
     },
   );
 }
