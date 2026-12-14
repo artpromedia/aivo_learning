@@ -318,7 +318,7 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
                                     className="rounded-chip bg-emerald-50 px-2 py-0.5 font-bold text-emerald-800"
                                   >
                                     <span aria-hidden>✓ </span>
-                                    {tAcc("appliedBadge", { support: tSupports(tok) })}
+                                    {tAcc("confirmedBadge", { support: tSupports(tok) })}
                                   </span>
                                   <AgentCheckedBadge reviewOrigin={tokMapping.reviewOrigin} />
                                 </React.Fragment>

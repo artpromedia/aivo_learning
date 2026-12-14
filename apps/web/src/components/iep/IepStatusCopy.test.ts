@@ -12,6 +12,8 @@ describe("IEP status copy", () => {
 
   it.each(catalogues)("reports a team change and a mapping decision in %s", (file) => {
     const copy = JSON.parse(readFileSync(new URL(file, messages), "utf8"));
+    expect(copy.iep.caseload.subtitle).not.toMatch(/Aivo/i);
+    if (file === "en.json") expect(copy.iep.caseload.subtitle).toBe("Living IEPs for your students.");
     const banner = copy.iep.banner;
     expect(banner).toEqual({
       lastUpdate: expect.stringMatching(/\S/),
@@ -33,6 +35,9 @@ describe("IEP status copy", () => {
   it("keeps the change source and time without implying live updates or lesson delivery", () => {
     const plan = readFileSync(new URL("./LivingIEP.tsx", import.meta.url), "utf8");
     const author = readFileSync(new URL("../staff-iep/author/StaffIepDraftSections.tsx", import.meta.url), "utf8");
+    const overview = readFileSync(new URL("../iep-canonical/LearnerOverviewCanonical.tsx", import.meta.url), "utf8");
+    expect(overview).toContain('tAcc("confirmedBadge", { support: tSupports(tok) })');
+    expect(overview).not.toContain("appliedBadge");
     expect(plan).toContain("iep.lastAutoUpdate.at");
     expect(plan).toContain("iep.lastAutoUpdate.source");
     expect(plan).not.toMatch(/banner\.(live|body)|in real time/i);

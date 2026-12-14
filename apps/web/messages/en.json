@@ -26898,7 +26898,7 @@
     },
     "caseload": {
       "title": "IEP caseload",
-      "subtitle": "Living IEPs for your students — Aivo keeps present levels and goals current.",
+      "subtitle": "Living IEPs for your students.",
       "openIep": "Open IEP",
       "noIep": "No IEP on file",
       "reviewIn": "Review in {n}d",

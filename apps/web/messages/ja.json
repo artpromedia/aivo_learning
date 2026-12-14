@@ -26820,7 +26820,7 @@
       "noIep": "IEPの登録なし",
       "openIep": "IEPを開く",
       "reviewIn": "あと{n}日でレビュー",
-      "subtitle": "生徒の生きたIEP — Aivoが現在のレベルと目標を最新に保ちます。",
+      "subtitle": "生徒の生きたIEP。",
       "title": "IEPケースロード",
       "implementationCta": "実施インボックス"
     },
