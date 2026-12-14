@@ -66,6 +66,7 @@ vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast: h.to
 vi.mock("@/components/therapist/TherapistScope", () => {
   const scope = {
     status: "ready",
+    caseload: { status: "success", data: [], isFetching: false, isEnabled: true, reload: vi.fn() },
     learners: [{ id: "l-1", name: "Ari" }],
     contexts: [],
     activeContextIdx: 0,
