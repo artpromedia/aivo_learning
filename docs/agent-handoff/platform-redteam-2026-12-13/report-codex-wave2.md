@@ -935,3 +935,60 @@ The stored images should show lesson practice below the observations. If the gat
 ### 6. Remaining gaps
 
 No live device recovery, service-backed journey, native suite, full monorepo suite or staging run. No workflow, flag, service or deployment change.
+
+## CX2-3 and CX3-1 preparation · 14 December 2026
+
+### 1. Integration record
+
+I started from `4dffcf68da44bce894ae0b76b9e98b7132f50c94` on `integration/platform-redteam-2026-12-13`. The console prerequisite is in `8aea38a2a22de2a4660bc2964233af427cc8878b`, covered in `report-codex-admin-dashboards.md`. The last implementation commit here is `faec878dfa6bae5b5fd73d8b1c0e4b3aaa06697c`.
+
+### 2. Work items and files
+
+**CX2-3, F06 and F07 · `cfd8f2eaa98c79aec74126cf63818cc626efc9de`.** I replaced 41 colour literals with existing tokens and extended the whole-file check. I kept all existing paths.
+
+- `apps/web/src/components/iep-canonical/GoalProgressDetail.tsx` uses semantic colours for the measured goal chart, its labels and supporting text. Data and chart geometry stay the same.
+- `apps/web/src/components/iep-canonical/RecommendationReview.tsx` uses tokens for the review indicators and controls.
+- `apps/web/src/components/staff-iep/author/StaffIepAuthoring.tsx` and `StaffIepChooser.test.tsx` use the theme utilities for the authoring control and its assertions.
+- `packages/design-tokens/scripts/check-raw-colours.mjs` and `check-raw-colours.test.mjs` cover 14 more paths across the goal chart, practice card, picker, authoring, coach and console. The gallery commit adds five more.
+- `scripts/ci/design-ratchets.json` lowers only the two measured counts. I verified 124 files across the two folders against the branch. The IEP count fell from 349 to 312 and staff authoring from 31 to 29. The two changed literals in test code do not count. No check logic or workflow changed under CI.
+
+**CX3-1 preparation, D11 K5 · `faec878dfa6bae5b5fd73d8b1c0e4b3aaa06697c`.** The local sample uses the existing gallery at `/design-system/learning-patterns?practice=order`. Add `&locale=ar&register=g912&ls=1` for a quiet Arabic example for an older learner.
+
+- `apps/web/src/components/primitives/OrderPractice.tsx` uses Sequencer. The learner can undo, confirm and revise. The response retains the original item indexes. Checks, specialized activities and unsupported steps use the caller's fallback.
+- `apps/web/src/components/primitives/OrderPractice.module.css` sets logical spacing, target and text sizes and the compact stage list.
+- `apps/web/src/app/design-system/learning-patterns/page.tsx` selects the example on request after the existing server visibility check.
+- `OrderPracticeGallery.tsx` in that folder uses the six lesson stages and existing catalogue entries, with a local plant sequence. `OrderPracticeGallery.test.tsx` checks routing, fallback, access, ordering, review and revision.
+
+### 3. Checks and counts
+
+| Check | Before | After |
+| --- | --- | --- |
+| Web Vitest for IEP, staff authoring, canonical API and Focus copy | 434 passed, 0 failed | 434 passed, 0 failed in 41 files |
+| Console hydration and role suite, extended | 24 passed, 1 failed | 25 passed, 0 failed |
+| Gallery tests with candidate modules and the original route | 8 passed, 3 failed | 11 passed, 0 failed |
+| Whole-file colour coverage regression | 3 passed, 1 failed | 4 passed, 0 failed |
+| Further gallery coverage regression | 4 passed, 1 failed | 5 passed, 0 failed |
+| Standard raw-colour scan | 76 paths, 0 failures | 90 then 95 paths, 0 failures |
+| Design tokens and admin UI Vitest | 78 and 101 passed, 0 failed | 78 and 101 passed, 0 failed |
+| Logo, production gaps, admin E2E wiring | All passed, 2 P2 gaps | All passed, same 2 P2 gaps |
+| Turbo lint and focused ESLint | 1 web task, 0 focused errors, 1 hook warning | 1 web task, 0 focused errors, same warning |
+| Catalogue, call sites and surface copy | 0 defects, 1,261 call-site files | 0 defects, 1,263 call-site files |
+| Global design ratchets in the partial checkout | 40 failures | Same 40 failures |
+| Web typecheck in the partial checkout | 3,856 diagnostics, 1,446 missing modules | 3,863 diagnostics, 1,450 missing modules |
+| `node scripts/run-all-audits.mjs` before each push | 32 passed, 35 failed | 32 passed, 35 failed, same counts by gate including 10 missing findings files |
+
+The partial web typecheck adds four unresolved imports from `@aivo/lesson-shell/client` and `@aivo/learner-ui/presentation` and three callback parameters whose types come from those modules. A scoped strict check using the actual lesson types, stages, reducer, Sequencer and age band gave 0 diagnostics across 18 sources. All 14 type probes passed. The harness used source exports and stand-ins for the other two galleries. Expanding beyond that scope still gave 304 diagnostics in dependencies. The separate scoped IEP and authoring check passed. The strict mobile parity and journey inventory gates passed.
+
+In Chromium the practice gallery passed 40 of 40 layouts across ten locales, with keyboard input, confirmation, controls at least 64 px high and body text at least 18 px. The token exercise compiled 16 utilities and measured three status contrasts of 5.21 to 1, 4.84 to 1 and 7.24 to 1. In the eight D15 goal layouts, 112 of 112 visible targets tested reached 44 px in both dimensions. Minimum measured card text contrast was 14.97 to 1.
+
+### 4. Requests for the lead
+
+Please rerun the web typecheck, design ratchets and 67 audits in a complete checkout with the packages built. The console report lists the missing step 3 builders, queue read and equality test. Please review the ordering example in the gallery before any product integration.
+
+### 5. Predicted behaviour
+
+The goal chart should keep its observations and geometry as the theme changes. The order example should open only on the requested gallery view. Moving an item leaves the answer editable until confirmation. Returning to edit keeps the chosen sequence. A scored check should stay with its original renderer.
+
+### 6. Remaining gaps
+
+The homes and queue still wait on Devin. CX2-3 covers the files listed above. CX3-1 is preparation only. No learner Home, generated workspace, eligibility, scoring, persistence, flag or service changed. I did not run the complete web or platform-admin suite, mobile or native suites, a signed-in service journey, a screen reader, the full render matrix, a complete application build or staging.

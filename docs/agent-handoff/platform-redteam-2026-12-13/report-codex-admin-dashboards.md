@@ -409,3 +409,43 @@ The browser and server should agree on panel IDs, popover targets and accessible
 ### 6. Remaining gaps
 
 The real Next.js production build, live tenant identities, device and screen-reader validation were outside this isolated exercise. No new home, access decision or rollout was made.
+
+## Step 5 hydration and step 6 readiness · 14 December 2026
+
+### 1. Integration revisions
+
+I started this pass from `4dffcf68da44bce894ae0b76b9e98b7132f50c94`. The console fix and tests are in `8aea38a2a22de2a4660bc2964233af427cc8878b`. The same series includes the CX2-3 and CX3-1 work documented in `report-codex-wave2.md`.
+
+### 2. Work item
+
+**Frame hydration fixed in the isolated reproducer.** Next renders the server layout beside the segment assets. A lazy client frame that resolves during hydration can replay without its original sibling position. The resulting React ID differs across the server and browser, including IDs in page content. Keeping the position on a keyed server fragment avoids changing the DOM.
+
+- `apps/web/src/components/admin/v3/shell/renderConsoleFrame.tsx` wraps the frame in the keyed fragment. No fixed IDs were added to children.
+- `apps/web/src/app/admin/__tests__/dashboard-shell.test.tsx` exercises the real shared Board through AdminLayout with a lazy frame. It checks a generated ID in content, the Board label association, hydration errors, and district and school role labels in English and Arabic.
+
+**Step 6 waits for step 3.** I checked the web dashboard directory again. The current school and special education builders still put learner names in row text and action labels. The new builders, sponsor read and plan-review queue read with tile-to-row equality checks are absent. The existing homes stay in place. I chose to rebuild the current deadlines tab at `/admin/school/[schoolId]/sped?tab=deadlines`. This keeps one list and the existing access path. Client wrappers will receive serializable models and obtain formatters from `@aivo/admin-contracts`. The first home needs an Arabic server and browser text comparison.
+
+### 3. Verification
+
+| Check | Before | After |
+| --- | --- | --- |
+| Original shell suite | 22 passed, 0 failed | All 22 still pass |
+| Extended shell suite | 24 passed, 1 failed on the ID comparison | 25 passed, 0 failed |
+| Negative control with the boundary removed and the district word replaced | 22 passed, 3 failed | 25 passed, 0 failed on the restored implementation |
+| Isolated Next 15.5.28 development, delaying only the first frame module read by one microtask | 4 of 4 routes failed, 0 of 16 ID pairs matched | 4 of 4 passed, 16 of 16 pairs matched |
+| Normal isolated Next development and production starts | Timing alone did not reliably reproduce the failure | 12 loads and 48 matching pairs per mode, 24 Board label pairs intact, zero browser errors |
+| Scoped strict TypeScript and ESLint on the changed frame and test | No complete application baseline | Both passed in the isolated harness |
+
+The controlled delay reproduced the lead's header pair `_R_5abmmlb_` and `_R_1abmmlb_`. Only the local browser harness delayed the read. The production harness ran its build separately from lint and typechecking. It used stand-ins for identity, service reads and supporting controls. The shared admin suite and branch check counts are in the accompanying Wave 2 report.
+
+### 4. Requests for the lead
+
+Please repeat the generated-ID check in the complete application. Devin's dashboard builders, queue read and equality proof are still needed before the homes and rebuilt deadlines tab land together. The sponsor link admission decision remains with the owner. F05 moves with the platform console in step 6.
+
+### 5. Predicted behaviour
+
+The server and browser should agree on generated IDs for shared parts and descendants of the console frame, even if its module resolves during hydration. A warning in a child, an orphaned label or a replaced Board node would invalidate the fix. No flag or menu access changed.
+
+### 6. Remaining gaps
+
+No signed-in tenant run, full application build, staging session, visual baseline change, workflow or deployment. The dashboard homes and queue remain pending their data source.
