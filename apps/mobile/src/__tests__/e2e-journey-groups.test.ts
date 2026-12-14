@@ -13,6 +13,9 @@
  *  - onboarding declares its complete write domain — Free activation is a
  *    tenant-scoped billing/entitlement write (PlanStep → activateFreePlan) —
  *    so it can never run concurrently with billing or learner-work;
+ *  - a lane leases learner alpha's Focus domain only when a lock flow is
+ *    selected for it (Mobile E2E 1630 lost a shard to a lane that held it
+ *    while running no Focus flow);
  *  - unmapped flows fail loudly.
  */
 import assert from "node:assert/strict";
@@ -42,7 +45,7 @@ import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { plan } from "../../scripts/e2e-plan.mjs";
 
-type Group = { mutates: string[]; reads: string[]; flows: string[]; readOnlyFlows?: string[] };
+type Group = { mutates: string[]; reads: string[]; flows: string[]; readOnlyFlows?: string[]; writers?: Record<string, string[]> };
 type Unit = { name: string; groups: string[]; flows: string[]; mutates: Set<string>; reads: Set<string>; dedicatedShard?: boolean };
 const GROUPS = JOURNEY_GROUPS as Record<string, Group>;
 
@@ -373,6 +376,115 @@ test("a device lane's smoke splits into read-only main flows and GATED writers t
     const written = [...new Set(gated.flatMap((f: string) => writesOf(f)))].sort();
     assert.deepEqual(gatedDomains, written, `${platform}: the gate takes exactly what the gated flows write`);
     assert.ok(gated.includes("learner-lesson-complete"), `${platform}: the lesson walk is gated`);
-    assert.deepEqual(gatedDomains, ["learner.alpha.focus", "learner.alpha.progress", "tenant.entitlements"]);
+    // No smoke flow engages a lock, so the gate does not take learner.alpha.focus.
+    assert.deepEqual(gatedDomains, ["learner.alpha.progress", "tenant.entitlements"]);
   }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The Focus domain is leased only with a Focus flow (FC-7). The learner-work
+// group held learner.alpha.focus exclusively in every lane that carried one
+// of its flows, although its one lock flow runs in no lane. Mobile E2E 1630
+// (android shard 1) waited out its bounded lease wait on an iOS shard's hold,
+// and the staging web converge needs the same lease for focus.entitlement.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const FOCUS_DOMAIN = "learner.alpha.focus";
+const LOCK_FLOW = "learner-lesson-lock";
+/** A flow's own tags (the header block above the `---`). */
+const flowTagsOf = (flowPath: string): string[] => {
+  const header = readFileSync(flowPath, "utf8").split(/^---\s*$/m)[0];
+  const block = /^tags:\s*\n((?:\s+- .+\n?)+)/m.exec(header)?.[1] ?? "";
+  return [...block.matchAll(/- (\S+)/g)].map((m) => m[1]);
+};
+/** Tags that mark a flow as driving a lock or a Focus surface. */
+const FOCUS_TAGS = ["lesson-lock", "focus"];
+/** A step on a lock or Focus surface: the Lesson Lock pill, or a Focus test id (FocusSessionChrome, FocusDeviceSetup). */
+const FOCUS_SURFACE = /"Lesson Lock[^"]*"|id:\s*"(?:auth-)?focus-[a-z-]+"/;
+const flowPathOf = (flow: string): string =>
+  [join(FLOWS_DIR, `${flow}.yaml`), join(MAESTRO, "acceptance", `${flow}.yaml`)].find((path) => existsSync(path)) as string;
+const isFocusFlow = (flow: string): boolean =>
+  flowTagsOf(flowPathOf(flow)).some((tag) => FOCUS_TAGS.includes(tag)) || FOCUS_SURFACE.test(flowClosureText(flowPathOf(flow)));
+
+test("no Focus flow selected → no learner.alpha.focus lease; a Focus flow selected → the lease is present", () => {
+  const work = GROUPS["learner-work"].flows;
+  const withoutLock = work.filter((f) => f !== LOCK_FLOW);
+  assert.ok(work.includes(LOCK_FLOW) && withoutLock.length === work.length - 1);
+
+  // No Focus flow: the lane asks for the progress and entitlement domains only.
+  assert.deepEqual(leaseDomainsForFlows(["learner-lesson-complete"]), {
+    exclusive: ["learner.alpha.progress", "tenant.entitlements"],
+    shared: [LOCALE_DOMAIN],
+  });
+  for (const f of withoutLock) assert.ok(!writesOf(f).includes(FOCUS_DOMAIN), `${f} engages no lock and must not lease ${FOCUS_DOMAIN}`);
+  const noFocus = leaseDomainsForFlows(withoutLock);
+  assert.deepEqual(noFocus.exclusive, ["learner.alpha.progress", "tenant.entitlements"]);
+  assert.ok(!noFocus.shared.includes(FOCUS_DOMAIN), "not requested as a reader lease either");
+
+  // A Focus flow: the lease is present, with everything else the flow writes.
+  assert.deepEqual(writesOf(LOCK_FLOW), ["learner.alpha.progress", FOCUS_DOMAIN, "tenant.entitlements"]);
+  assert.deepEqual(leaseDomainsForFlows([LOCK_FLOW]).exclusive, [FOCUS_DOMAIN, "learner.alpha.progress", "tenant.entitlements"]);
+  assert.deepEqual(leaseDomainsForFlows(["learner-lesson-complete", LOCK_FLOW]).exclusive, [FOCUS_DOMAIN, "learner.alpha.progress", "tenant.entitlements"]);
+  assert.deepEqual(leaseDomainsForFlows(work).exclusive, [FOCUS_DOMAIN, "learner.alpha.progress", "tenant.entitlements"]);
+
+  // The device-lane gate follows the same rule.
+  assert.ok(!splitDeviceSegment(["login-parent", "learner-lesson-complete"]).gatedDomains.includes(FOCUS_DOMAIN));
+  assert.ok(splitDeviceSegment(["login-parent", "learner-lesson-complete", LOCK_FLOW]).gatedDomains.includes(FOCUS_DOMAIN));
+
+  // What the workflow reads: one comma-joined list, the domain simply absent.
+  const cli = (flows: string) =>
+    spawnSync(process.execPath, [join(MOBILE, "scripts", "e2e-journey-groups.mjs"), "--lease-resources-for-flows", flows], { encoding: "utf8" }).stdout;
+  assert.equal(cli("learner-lesson-complete.yaml learner-stage-today.yaml"), "learner.alpha.progress,tenant.entitlements");
+  assert.equal(cli(`learner-lesson-complete.yaml ${LOCK_FLOW}.yaml`), `${FOCUS_DOMAIN},learner.alpha.progress,tenant.entitlements`);
+
+  // Scheduling is unchanged: units still merge by the group's declared domains.
+  const unit = (buildUnits(["learner-lesson-complete"]) as Unit[])[0];
+  assert.ok(unit.mutates.has(FOCUS_DOMAIN));
+});
+
+test("no planned lane selects a Focus flow, so no planned lane requests learner.alpha.focus", () => {
+  const all = selections();
+  assert.ok(all.length >= 4, "the pull-request, push, workflow-run and scheduled selections were planned");
+  for (const { label, flows } of all) {
+    assert.ok(flows.some((f) => groupOf(f) === "learner-work"), `${label}: the lane carries learner-work flows`);
+    assert.ok(!flows.includes(LOCK_FLOW), `${label}: the lock flow needs an enrolled Pad and runs in no planned lane`);
+    const { exclusive, shared } = leaseDomainsForFlows(flows);
+    assert.ok(!exclusive.includes(FOCUS_DOMAIN), `${label}: requests ${FOCUS_DOMAIN} with no Focus flow selected`);
+    assert.ok(!shared.includes(FOCUS_DOMAIN), `${label}: reads ${FOCUS_DOMAIN} with no Focus flow selected`);
+  }
+});
+
+test("the declared writers of learner.alpha.focus are exactly the group's Focus flows: lock or Focus tagged, or stepping on a lock or Focus surface", () => {
+  assert.deepEqual(declarationProblems(), []);
+  const work = GROUPS["learner-work"];
+  const declared = work.writers?.[FOCUS_DOMAIN] ?? [];
+  assert.deepEqual(declared, [LOCK_FLOW]);
+  // The detector sees the lock flow by its tag and by the surface it asserts.
+  assert.ok(flowTagsOf(flowPathOf(LOCK_FLOW)).includes("lesson-lock"));
+  assert.match(flowClosureText(flowPathOf(LOCK_FLOW)), FOCUS_SURFACE);
+  // A flow added to the group that drives a lock or a Focus surface must be declared, or it would run unleased.
+  for (const f of work.flows) {
+    assert.equal(isFocusFlow(f), declared.includes(f), `${f}: Focus flow = ${isFocusFlow(f)}, declared writer of ${FOCUS_DOMAIN} = ${declared.includes(f)}`);
+  }
+  // No other group hands out the domain, so nothing else can lease it by default.
+  for (const [name, def] of Object.entries(GROUPS)) {
+    if (name === "learner-work") continue;
+    assert.ok(!def.mutates.includes(FOCUS_DOMAIN) && !def.reads.includes(FOCUS_DOMAIN), `${name} declares ${FOCUS_DOMAIN}`);
+  }
+});
+
+test("declarationProblems fails closed on a writers entry that names a foreign domain, no flow, a non-member or a read-only flow", () => {
+  const bad = {
+    a: { mutates: ["x"], reads: [], flows: ["f1"], writers: { y: ["f1"] } },
+    b: { mutates: ["x"], reads: [], flows: ["g1"], writers: { x: [] } },
+    c: { mutates: ["x"], reads: [], flows: ["h1"], writers: { x: ["h2"] } },
+    d: { mutates: ["x", "z"], reads: [], flows: ["k1", "k2"], readOnlyFlows: ["k1"], writers: { z: ["k1"] } },
+    e: { mutates: ["x", "z"], reads: [], flows: ["m1", "m2"], writers: { z: ["m2"] } },
+  };
+  assert.deepEqual(declarationProblems(bad), [
+    "a: writers names y, which the group does not mutate",
+    "b: writers lists no flow for x (drop the domain from mutates instead)",
+    "c: writers names h2 for x, which is not a flow of the group",
+    "d: k1 is declared read-only and a writer of z",
+  ]);
 });
