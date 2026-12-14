@@ -971,7 +971,22 @@ Deploy — Staging run 1298 (`49214606556`) on `ef4731fa`, the merge of PR #601.
 | F10, the lease | Not started |
 | F1, the selection | Waits for Devin's alias |
 | F11, the native compile job | Not started. The job uploads nothing, signs nothing and feeds no store lane; it becomes required only after 10 passing runs |
-| F13, the claims | Not started |
+| F13, the claims | Waits for Codex's rewording (see "F13" below); the false sentences and what is true are listed there |
+
+### F13: the claims, and what Codex rewords first
+
+The public Focus page (`marketing.focus` in the catalogues, `apps/web/src/app/(marketing)/focus/page.tsx`) and the parent Focus copy carry statements that are not true today. The registry records must carry the wording that ends up on the page, and a withdrawn record makes the claims gate fail on any page that still says it. So the order is: **Codex rewords, then the lead adds the records and the gate rule in the next commit,** and the branch is never red for it. Codex puts the new English sentences in its report; the lead copies them into the records.
+
+| Where | Says today | What is true today |
+| --- | --- | --- |
+| `marketing.focus.faq.items[5]` | "Always. The emergency exit needs no adult approval, and breaks, read-aloud, and accessibility supports are never blocked." | In a browser lesson the learner can always reach the Calm corner and ask for their adult, and breaks, read-aloud and accessibility supports are not blocked. No learner screen ends a lock on a phone or tablet, and Focus is not in any phone or tablet build |
+| `marketing.focus.features.items[4].body` | "…and the emergency exit is never blocked." | The same: say what is reachable, not an exit |
+| `marketing.focus.band.items[2].body`, `parent.focus.privacy.neverBlocked` | "Emergency help, breaks, read-aloud… always stay available" | True in the browser. Not claimed for devices until choice 10 is answered and proven on hardware |
+| `parent.focus.policy.releaseRolesHint`, `parent.focus.privacy.identityRelease` | "there is no shared master passcode" | True for a family release (the adult's own sign-in or a single-use recovery code). The Aivo Pad's teacher override compares one passcode stored for the device. Say the first without denying the second, or drop the sentence |
+| `marketing.focus.faq.items[0]`, the session line "Pinned to Aivo, an adult can exit with this device's unlock", the device card | The FAQ says the child can exit with the device's own unlock; the session line says an adult can; the card says it can be exited with the unlock gesture | Pinning has an unpin gesture, and whether the unlock is asked for depends on a system setting the app neither sets nor reads. Not confirmed on a device. One sentence, the same in all three places, that does not say who |
+| `marketing.focus.band.items[1].body` | "We only say “locked” when a device is verifiably locked." | False for the Pad lesson lock until F14 lands. It may stay if F14 lands in the same pull request; otherwise it is reworded too |
+
+The rewording is in ten locales (rule 7) and is copy that is true today, not the final wording. The lead's half, after it: one record for each Focus statement that stays on the public page (availability by device, the add-on and what it includes, "changes no learning content", what stays reachable), `withdrawn` records for the emergency exit and the passcode sentences with their phrases refused by the gate, the `parent.focus.` catalogue prefix added to the gate's public prefixes, and the registry version raised with each change listed in this file.
 
 ### Open with the owner
 
