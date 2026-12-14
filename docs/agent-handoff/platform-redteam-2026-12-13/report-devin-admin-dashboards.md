@@ -92,3 +92,43 @@ Shipped ahead of Phase B under `SHARED-BRIEF.md` rule 10 (live privacy bug fix, 
 - **Product code touched in addendum:** none.
 
 6. **Sponsor failed reads become zero (prompt rule "a failed read never becomes zero"):** `buildSponsorDashboard` sets `active = 0` when the `learning_usage_sessions` read throws (`services/billing-svc/src/lib/sponsor-vouchers.ts:674-676`), so a failed read reports every assigned seat as dormant and `costPerActiveLearnerCents` as `null`. `buildSponsorImpactReport` swallows the same read (`:847-849`), so learning minutes and attendance read as `0`, and swallows the cohort read (`:904-906`), so the cohort breakdown reads as empty. Neither response carries a state that tells the client the figure failed. **Phase B:** these reads must surface `failed`/`partial` through the sponsor source and builder, with a builder test per state; until then the samples must not treat a zero active count or an empty cohort list from this endpoint as a true zero.
+
+## 9. Phase B (2026-12-14)
+
+### Step 1: shared view-model types (`ac14fccaa`)
+
+Accepted by the lead. `@aivo/admin-contracts`: 216 of 216 tests and a clean typecheck. The app typechecks were not run here.
+
+### Finding 7: the sponsor privacy rule, built (`b2d9a2a0c`, `aba839d6d`)
+
+Section 1.4a of the proposal, second version (`caed7657e`, `d6f03030b`), built as one pure function, `decideSponsorDisclosure` in `services/billing-svc/src/lib/sponsor-disclosure.ts`. The dashboard, the report JSON and the CSV all go through it. The old fixpoint and pairwise checks are gone.
+
+How the lead's four conditions are met:
+1. **Reader test.** `tests/sponsor-disclosure-reader.test.ts` ports `leaks()` from `evidence/sponsor-disclosure-model.py` and calls the real shaping code as a black box. Coverage: all 1,295 two-cohort layouts, all 255 three-cohort layouts with regions of 0 or 5, the lead's two worked examples and findings 7a to 7g. Result: **0 leaks**. Runtime: 226 seconds inside the full suite.
+2. **The reader sees the dashboard.** The dashboard's activity shaping is a pure helper, `shapeSponsorDashboardActivity`. Its whole output (active, dormant, cost per active learner, states, reasons) is part of the reader's grouping key for every world. Dormant now comes from the same seat set as active.
+3. **A cohort whose count is withheld has no usage.** It is tested for both `small_cell` and `complementary_region`: four null figures in the JSON and `suppressed` in the CSV's minutes, average and attendance cells.
+4. **One window, one read.** No new Option 1 sponsor field is built.
+
+Also built:
+- **Active means more than 0 seconds on both reads.** A real-Postgres test has 5 learners with seconds, 1 with only a 0-second row and 4 with no row. Both reads count 5 active, and the dashboard shows 5 dormant.
+- **7b.** On real Postgres, 4 cohort members without seats do not count; only the 1 seat holder does.
+- **Failed reads** (dashboard usage, report usage, report cohorts) give `unavailable` and no number. Each logs only `sponsorTenantId`, `read`, `errorName` and `errorCode`, and a test checks that the line holds no learner id.
+- **Cohort query.** It now has `ORDER BY id`. There is no new query, so no plan was needed.
+
+Tests updated:
+- `sponsor-privacy-suppression.test.ts`: activity now needs more than 0 seconds; count and usage states are separate; failed reads. Case 7d now expects the cohort's count to be withheld, because the 3 learners outside it form a failing region.
+- `j1-enterprise-sponsor-entitlements.test.ts`: the count stays visible while usage is withheld. A second case with 5 active and 5 dormant learners asserts the numbers.
+
+| billing-svc suite, `AIVO_REQUIRE_REAL_DB=1` | Pass | Fail | Skip |
+| --- | --- | --- | --- |
+| Before (`4fbcef909` base) | 631 | 0 | 1 |
+| After `b2d9a2a0c` | 652 | 0 | 0 |
+| After `aba839d6d` | 654 | 0 | 0 |
+
+Sponsor tests alone, before: 8 of 8. Typecheck passes. `node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs`: 168 of 168.
+
+**Not done.** The sponsor page (`SponsorDashboard.tsx`) still draws `empty` and withheld usage as "Unavailable", and its retry test is not written: that file is not mine, and the lead says who does it. Reading twice and the window restriction are with the owner; nothing is built for them.
+
+**For the lead.**
+- billing-svc is not in `scripts/ci/db-certification-manifest.json`, so the new real-Postgres suite (`sponsor-disclosure.postgres.test.ts`, 2 cases) runs only under billing-svc's own runner with `AIVO_REQUIRE_REAL_DB=1`. Whether to certify it is your call; nothing needs pinning today.
+- Finding 7 closes on your run of the reader test: in `services/billing-svc`, `node --test --import tsx tests/sponsor-disclosure-reader.test.ts` (about 4 minutes), or the whole suite with `pnpm --filter @aivo/billing-svc test`.
