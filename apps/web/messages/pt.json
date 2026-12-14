@@ -5496,17 +5496,17 @@
         "a11yStateTime": "Foco, {state}, faltam {minutes} min"
       },
       "guard": {
-        "title": "Uma coisa de cada vez 🎯",
+        "title": "Uma coisa de cada vez",
         "body": "Vamos terminar ou pedir ajuda a um adulto antes de sair desta atividade.",
         "keepGoing": "Continuar",
-        "askAdult": "Pedir ajuda a um adulto",
-        "askAdultHint": "Um adulto por perto pode ajudar você a terminar, ou encerrar o Focus no app Aivo dele.",
+        "askAdult": "Encontrar um adulto por perto",
+        "askAdultHint": "Peça a um adulto que esteja por perto para ficar com você.",
         "saveExit": "Salvar e sair",
         "strictTitle": "Vamos concluir esta atividade",
-        "strictBody": "Sair por esta aula exige que um adulto desbloqueie. Ele não impede que você feche a aba ou saia do navegador, e o adulto será avisado se você sair. Seu trabalho é salvo enquanto você avança.",
+        "strictBody": "Você pode terminar a aula ou pedir ao seu adulto que ajude você a sair.",
         "askUnlock": "Pedir a um adulto para desbloquear",
-        "unlockRequested": "Seu adulto foi avisado. Continue enquanto espera.",
-        "unlockFailed": "Não conseguimos falar com seu adulto. Tente novamente ou use a ajuda de emergência."
+        "unlockRequested": "Seu adulto pode ver seu pedido no Aivo. Você pode continuar enquanto espera.",
+        "unlockFailed": "Não foi possível enviar seu pedido. Tente de novo ou escolha “Pedir ajuda agora”."
       },
       "degraded": "O foco está pausado, este dispositivo desligou a proteção. Seu trabalho está seguro.",
       "emergency": "Pedir ajuda agora",
@@ -9142,7 +9142,7 @@
         "noneActive": "Nenhuma sessão do Focus está em andamento para {learner} agora.",
         "claim": {
           "deviceLocked": "Dispositivo bloqueado no Aivo",
-          "pinned": "Fixado no Aivo — um adulto pode sair com o desbloqueio deste dispositivo",
+          "pinned": "Fixado no Aivo agora. No Android, o primeiro passo para desafixar o Aivo é usar o gesto do dispositivo para desafixar a tela.",
           "shields": "Protegendo os apps que você escolheu",
           "guardOnly": "O Focus protege o próprio Aivo — os outros apps deste dispositivo continuam abertos",
           "scheduledEnd": "Término programado"
@@ -9198,7 +9198,8 @@
         "cancel": "Manter o Focus ativado",
         "done": "Desbloqueado por você · {time} · registrado",
         "roleNotAllowed": "Sua função não permite desbloquear esta sessão",
-        "failed": "Não foi possível desbloquear esta aula. Tente novamente."
+        "failed": "Não foi possível desbloquear esta aula. Tente novamente.",
+        "deviceBody": "Solicitar o desbloqueio da sessão de {learner} em {device}? Aguarde a confirmação do dispositivo."
       },
       "devices": {
         "title": "Dispositivos vinculados",
@@ -9228,7 +9229,7 @@
         "android": {
           "locked": "Bloqueado no Aivo (bloqueio gerenciado verificado)",
           "pinned": "Fixado no Aivo agora",
-          "pinnedHonest": "A fixação de tela é uma ótima ajuda, não um bloqueio total — dá para sair com o gesto de desbloqueio do próprio dispositivo.",
+          "pinnedHonest": "No Android, o primeiro passo para desafixar o Aivo é usar o gesto do dispositivo para desafixar a tela.",
           "pinningReady": "Fixação de tela pronta — confirmada a cada sessão no dispositivo",
           "managedOption": "Sobre a opção de dispositivo gerenciado",
           "factoryResetWarning": "Transformar um tablet em dispositivo totalmente gerenciado exige uma restauração de fábrica — isso apaga o tablet, então faça backup antes. A configuração acontece na tela de primeira inicialização do dispositivo."
@@ -9324,11 +9325,11 @@
           "allowHint": "As sessões podem rodar só com o Focus Guard, e sempre dizem isso honestamente."
         },
         "pinning": "Permitir fixação de tela no Android",
-        "pinningHint": "A fixação é uma ótima ajuda, não um bloqueio total — um adulto pode sair com o desbloqueio do próprio dispositivo.",
+        "pinningHint": "No Android, o primeiro passo para desafixar o Aivo é usar o gesto do dispositivo para desafixar a tela.",
         "iosShields": "Exigir escudos de apps no iPhone / iPad",
         "iosShieldsHint": "A sessão não fica pronta até os apps escolhidos estarem protegidos. A escolha dos apps permanece no dispositivo.",
         "releaseRoles": "Quem pode liberar uma sessão",
-        "releaseRolesHint": "As liberações sempre usam o login do próprio adulto — não existe código-mestre compartilhado.",
+        "releaseRolesHint": "Só a mãe ou o pai com a conta conectada pode desbloquear uma sessão aqui.",
         "role": {
           "parent": "Mãe/pai",
           "caregiver": "Cuidador(a)",
@@ -9357,7 +9358,7 @@
         "browserLock": {
           "label": "Bloqueio de aula no navegador dentro do app",
           "saveExit": "Normal: salve e saia quando quiser",
-          "strict": "Rigoroso — sair pela aula exige um adulto; não impede o fechamento da aba e avisa você se o aluno sair"
+          "strict": "No modo rigoroso, seu filho precisa da autorização da mãe ou do pai para sair pela tela da aula. Ainda é possível fechar a aba. A Central do Focus mostra o horário da última atividade na aula."
         }
       },
       "history": {
@@ -9376,8 +9377,8 @@
       "privacy": {
         "title": "Segurança e privacidade",
         "iosCounts": "No iPhone e iPad, os apps que você escolhe proteger ficam privados no dispositivo — a Aivo só vê números como \"6 apps, 2 categorias protegidas\", nunca nomes.",
-        "neverBlocked": "Ajuda de emergência, pausas, leitura em voz alta, CAA (AAC) e varredura por acionador nunca são bloqueadas pelo Focus — e ativá-las nunca exige um adulto.",
-        "identityRelease": "As sessões são liberadas com o login do próprio adulto ou um código de recuperação de uso único — não existe código-mestre compartilhado.",
+        "neverBlocked": "Na aula pelo navegador, escolha “Pedir ajuda agora” para abrir o Cantinho da calma ou “Chamar meu adulto” para pedir ajuda a um adulto.",
+        "identityRelease": "A mãe ou o pai pode entrar na conta e pedir o desbloqueio na Central do Focus. O Aivo Pad também pode usar um código de acesso compartilhado no dispositivo.",
         "honestTiers": "Cada etiqueta de proteção reflete uma capacidade real e testada do dispositivo. \"Dispositivo bloqueado\" só aparece quando o próprio dispositivo verificou o bloqueio.",
         "noContentChange": "O Focus nunca muda tutores, matérias, minutos de aprendizado nem qualquer outra coisa do plano de aprendizado."
       },
@@ -9458,10 +9459,10 @@
       },
       "browser": {
         "unavailableTitle": "O Focus não foi iniciado para esta aula",
-        "row": "{learner} · Navegador · somente esta aba · {mode} · {minutes} min restantes · desbloqueio solicitado há {ago}",
+        "row": "{learner} · Navegador · somente esta aba · {mode} · {minutes} min restantes",
         "mode": {
-          "save_and_exit": "ordinary",
-          "strict": "strict"
+          "save_and_exit": "normal",
+          "strict": "rigoroso"
         },
         "unlock": "Desbloquear agora",
         "loading": "Carregando sessões do Focus no navegador…",
@@ -9474,7 +9475,9 @@
         "historyTitle": "Sessões recentes do navegador",
         "historyOutcome": {
           "exited": "Encerrada"
-        }
+        },
+        "title": "Aulas no navegador",
+        "requested": "{minutes, plural, =0 {Acabou de pedir o desbloqueio} one {Pediu o desbloqueio há # minuto} other {Pediu o desbloqueio há # minutos}}"
       },
       "reason": {
         "rollout": "O Focus ainda não está disponível para sua escola.",
@@ -13382,7 +13385,7 @@
           },
           {
             "title": "Acolhedor por concepção",
-            "body": "Pausas, leitura em voz alta e ferramentas de acessibilidade continuam disponíveis em toda sessão, e a saída de emergência nunca é bloqueada."
+            "body": "Durante uma aula no navegador, seu filho pode fazer uma pausa, usar a leitura em voz alta e as ferramentas de acessibilidade, abrir o Cantinho da calma ou pedir ajuda a um adulto."
           },
           {
             "title": "Os pais mantêm o controle",
@@ -13402,11 +13405,11 @@
           },
           {
             "title": "Níveis de proteção honestos",
-            "body": "Só dizemos “bloqueado” quando um dispositivo está bloqueado de forma verificável. Cada nível é indicado com clareza para você e para seu filho."
+            "body": "No navegador, o Focus só atua na aba da aula do Aivo. Seu filho pode fechar essa aba."
           },
           {
-            "title": "Acessibilidade nunca bloqueada",
-            "body": "A ajuda de emergência, as pausas, a leitura em voz alta e as ferramentas de acessibilidade das quais seu filho depende ficam sempre disponíveis."
+            "title": "Ajuda durante a aula",
+            "body": "Na aula pelo navegador, escolha “Pedir ajuda agora” para abrir o Cantinho da calma ou “Chamar meu adulto” para pedir ajuda a um adulto."
           },
           {
             "title": "Privado por padrão",
@@ -13434,7 +13437,7 @@
         "items": [
           {
             "q": "O Aivo Focus bloqueia o dispositivo do meu filho?",
-            "a": "Só onde isso é realmente possível — e sempre dizemos com honestidade. Um Aivo Pad ou um dispositivo Android gerenciado pela escola pode ser totalmente bloqueado no Aivo. Um Android comum fixa o app do Aivo — uma grande ajuda que seu filho pode encerrar com o desbloqueio do próprio aparelho. Um iPhone ou iPad protege os apps que você escolher com as ferramentas de Tempo de Uso da Apple. Em qualquer outra configuração, o Focus Guard protege o próprio app do Aivo enquanto os demais apps continuam abertos."
+            "a": "O Focus não bloqueia o dispositivo durante uma aula no navegador. Os aplicativos atuais para celulares e tablets não incluem o Focus. No Android, o primeiro passo para desafixar o Aivo é usar o gesto do dispositivo para desafixar a tela."
           },
           {
             "q": "Quanto custa o Aivo Focus?",
@@ -13454,7 +13457,7 @@
           },
           {
             "q": "Meu filho pode sair em uma emergência?",
-            "a": "Sempre. A saída de emergência não precisa de aprovação de um adulto, e as pausas, a leitura em voz alta e os apoios de acessibilidade nunca são bloqueados."
+            "a": "Pedir ajuda não desbloqueia o dispositivo. Durante uma aula no navegador, seu filho pode tocar uma vez em “Chamar meu adulto” para pedir ajuda a um adulto de confiança. O Aivo mostra se o pedido foi enviado."
           }
         ]
       },

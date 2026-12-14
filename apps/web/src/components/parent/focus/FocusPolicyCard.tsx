@@ -74,6 +74,9 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
     setSaveError(errorText(res.error, t("saveFailed")));
   };
 
+  // Preserve stored roles on unrelated edits. Only the parent route can
+  // release today, so a parent must not turn off the last usable role.
+  const parentEnabled = (policy.data.config as FocusPolicyConfig).releaseRoles.includes("parent");
   const limits = FOCUS_POLICY_LIMITS;
   const checkboxCls = "mt-0.5 size-4 shrink-0 accent-action";
   const chipCls = (on: boolean) =>
@@ -230,10 +233,17 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
         <legend className="text-sm font-extrabold text-ink">{t("releaseRoles")}</legend>
         <p className="mt-0.5 text-xs text-muted">{t("releaseRolesHint")}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {FOCUS_RELEASE_ROLES.filter((r) => r !== "platform_support").map((role) => {
+          {FOCUS_RELEASE_ROLES.filter((role) => role === "parent").map((role) => {
             const on = draft.releaseRoles.includes(role);
             return (
-              <button key={role} type="button" aria-pressed={on} onClick={() => set("releaseRoles", toggleInList(draft.releaseRoles, role))} className={chipCls(on)}>
+              <button
+                key={role}
+                type="button"
+                aria-pressed={on}
+                disabled={parentEnabled}
+                onClick={() => set("releaseRoles", toggleInList(draft.releaseRoles, role))}
+                className={chipCls(on)}
+              >
                 {t(`role.${role}`)}
               </button>
             );

@@ -1,11 +1,7 @@
 "use client";
 
-/**
- * FocusPrivacyCard — the security & privacy explainer (design board 1c
- * element 7). States the load-bearing privacy facts in parent language:
- * iOS app choices never leave the device (counts only), emergency and
- * accessibility paths are never blocked, and every release is by an adult's
- * own identity — no shared master passcode.
+/** Explain what stays on the device and how to reach help.
+ * A lesson help request and a device release are separate actions.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";

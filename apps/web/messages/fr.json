@@ -5496,17 +5496,17 @@
         "a11yStateTime": "Focus, {state}, {minutes} min restantes"
       },
       "guard": {
-        "title": "Une chose à la fois 🎯",
+        "title": "Une chose à la fois",
         "body": "Finissons d'abord, ou demandons à un adulte avant de quitter cette activité.",
         "keepGoing": "Continuer",
-        "askAdult": "Demander à un adulte",
-        "askAdultHint": "Un adulte à proximité peut t'aider à finir, ou arrêter Focus depuis sa propre app Aivo.",
+        "askAdult": "Trouver un adulte près de moi",
+        "askAdultHint": "Demande à un adulte près de toi de rester avec toi.",
         "saveExit": "Enregistrer et quitter",
         "strictTitle": "Finissons cette activité",
-        "strictBody": "Quitter cette leçon depuis l’écran nécessite qu’un adulte la déverrouille. Il ne peut pas empêcher la fermeture de l’onglet ou la sortie du navigateur, et votre adulte est prévenu si vous quittez. Votre travail est enregistré au fil de votre progression.",
+        "strictBody": "Tu peux terminer la leçon ou demander à un adulte de t’aider à la quitter.",
         "askUnlock": "Demander à un adulte de déverrouiller",
-        "unlockRequested": "La personne qui vous accompagne a été informée. Continuez pendant que vous attendez.",
-        "unlockFailed": "Nous n’avons pas réussi à joindre votre accompagnant. Réessayez ou utilisez l’aide d’urgence."
+        "unlockRequested": "Ton adulte peut voir ta demande dans Aivo. Tu peux continuer en attendant.",
+        "unlockFailed": "Ta demande n’a pas pu être envoyée. Réessaie ou choisis « Demander de l'aide maintenant »."
       },
       "degraded": "Le focus est en pause, cet appareil a désactivé la protection. Ton travail est en sécurité.",
       "emergency": "Demander de l'aide maintenant",
@@ -9142,7 +9142,7 @@
         "noneActive": "Aucune session Focus n'est en cours pour {learner} en ce moment.",
         "claim": {
           "deviceLocked": "Appareil verrouillé sur Aivo",
-          "pinned": "Épinglé sur Aivo — un adulte peut quitter avec le déverrouillage de cet appareil",
+          "pinned": "Épinglé sur Aivo en ce moment. Sur Android, le désépinglage d’Aivo commence par le geste prévu à cet effet sur l’appareil.",
           "shields": "Protège les apps que vous avez choisies",
           "guardOnly": "Focus protège Aivo lui-même — les autres apps de cet appareil restent ouvertes",
           "scheduledEnd": "Fin prévue"
@@ -9198,7 +9198,8 @@
         "cancel": "Garder Focus activé",
         "done": "Déverrouillé par vous · {time} · enregistré",
         "roleNotAllowed": "Votre rôle ne vous permet pas de déverrouiller cette session",
-        "failed": "Nous n’avons pas pu déverrouiller cette leçon. Réessayez."
+        "failed": "Nous n’avons pas pu déverrouiller cette leçon. Réessayez.",
+        "deviceBody": "Demander le déverrouillage de la session de {learner} sur {device} ? Attendez la confirmation de l’appareil."
       },
       "devices": {
         "title": "Appareils liés",
@@ -9228,7 +9229,7 @@
         "android": {
           "locked": "Verrouillé sur Aivo (verrouillage géré vérifié)",
           "pinned": "Épinglé sur Aivo en ce moment",
-          "pinnedHonest": "L'épinglage d'écran est une aide solide, pas un verrouillage complet — on peut en sortir avec le geste de déverrouillage de l'appareil.",
+          "pinnedHonest": "Sur Android, le désépinglage d’Aivo commence par le geste prévu à cet effet sur l’appareil.",
           "pinningReady": "Épinglage d'écran prêt — confirmé à chaque session sur l'appareil",
           "managedOption": "À propos de l'option appareil géré",
           "factoryResetWarning": "Transformer une tablette en appareil entièrement géré nécessite une réinitialisation d'usine — cela efface la tablette, sauvegardez-la d'abord. La configuration se fait depuis l'écran de premier démarrage de l'appareil."
@@ -9324,11 +9325,11 @@
           "allowHint": "Les sessions peuvent fonctionner avec le Focus Guard seul, et elles le disent toujours honnêtement."
         },
         "pinning": "Autoriser l'épinglage d'écran sur Android",
-        "pinningHint": "L'épinglage est une aide solide, pas un verrouillage complet — un adulte peut en sortir avec le déverrouillage de l'appareil.",
+        "pinningHint": "Sur Android, le désépinglage d’Aivo commence par le geste prévu à cet effet sur l’appareil.",
         "iosShields": "Exiger les boucliers d'apps sur iPhone / iPad",
         "iosShieldsHint": "La session n'est pas prête tant que les apps choisies ne sont pas protégées. Le choix des apps reste sur l'appareil.",
         "releaseRoles": "Qui peut déverrouiller une session",
-        "releaseRolesHint": "Les déverrouillages utilisent toujours la connexion de l'adulte lui-même — il n'existe pas de code maître partagé.",
+        "releaseRolesHint": "Seul un parent connecté peut déverrouiller une session ici.",
         "role": {
           "parent": "Parent",
           "caregiver": "Aidant·e",
@@ -9357,7 +9358,7 @@
         "browserLock": {
           "label": "Verrouillage de leçon intégré au navigateur",
           "saveExit": "Ordinaire : enregistrer et quitter quand vous voulez",
-          "strict": "Strict : quitter depuis la leçon nécessite un adulte ; ne peut pas empêcher la fermeture de l’onglet et vous avertit en cas de départ"
+          "strict": "En mode strict, votre enfant a besoin de l’accord d’un parent pour quitter la leçon depuis l’écran de cours. L’onglet peut toujours être fermé. Le Centre Focus indique la dernière activité dans la leçon."
         }
       },
       "history": {
@@ -9376,8 +9377,8 @@
       "privacy": {
         "title": "Sécurité et confidentialité",
         "iosCounts": "Sur iPhone et iPad, les apps que vous choisissez de protéger restent privées sur l'appareil — Aivo ne voit que des nombres comme « 6 apps, 2 catégories protégées », jamais des noms.",
-        "neverBlocked": "L'aide d'urgence, les pauses, la lecture à voix haute, la CAA (AAC) et le balayage par contacteur ne sont jamais bloqués par Focus — et les activer ne nécessite jamais un adulte.",
-        "identityRelease": "Les sessions sont déverrouillées avec la connexion de l'adulte lui-même ou un code de récupération à usage unique — il n'existe pas de code maître partagé.",
+        "neverBlocked": "Pendant une leçon dans le navigateur, choisissez « Demander de l'aide maintenant » pour ouvrir le Coin calme ou « Appeler mon adulte » pour demander de l’aide à un adulte.",
+        "identityRelease": "Un parent connecté peut demander le déverrouillage dans le Centre Focus. L’Aivo Pad peut aussi utiliser un code d’accès partagé pour l’appareil.",
         "honestTiers": "Chaque étiquette de protection reflète une capacité réelle et testée de l'appareil. « Appareil verrouillé » n'apparaît que lorsque l'appareil lui-même a vérifié le verrouillage.",
         "noContentChange": "Focus ne change jamais les tuteurs, les matières, les minutes d'apprentissage ni quoi que ce soit d'autre du plan d'apprentissage."
       },
@@ -9458,10 +9459,10 @@
       },
       "browser": {
         "unavailableTitle": "Focus n’a pas démarré pour cette leçon",
-        "row": "{learner} · Navigateur · cet onglet uniquement · {mode} · {minutes} min restantes · déverrouillage demandé il y a {ago}",
+        "row": "{learner} · Navigateur · cet onglet uniquement · {mode} · {minutes} min restantes",
         "mode": {
-          "save_and_exit": "ordinary",
-          "strict": "strict"
+          "save_and_exit": "mode ordinaire",
+          "strict": "mode strict"
         },
         "unlock": "Déverrouiller maintenant",
         "loading": "Chargement des sessions Focus du navigateur…",
@@ -9474,7 +9475,9 @@
         "historyTitle": "Sessions de navigateur récentes",
         "historyOutcome": {
           "exited": "Terminée"
-        }
+        },
+        "title": "Leçons dans le navigateur",
+        "requested": "{minutes, plural, =0 {Demande de déverrouillage à l’instant} one {Déverrouillage demandé il y a # minute} other {Déverrouillage demandé il y a # minutes}}"
       },
       "reason": {
         "rollout": "Focus n’est pas encore disponible pour votre établissement.",
@@ -13382,7 +13385,7 @@
           },
           {
             "title": "Bienveillant par conception",
-            "body": "Les pauses, la lecture à voix haute et les outils d’accessibilité restent disponibles à chaque session, et la sortie d’urgence n’est jamais bloquée."
+            "body": "Pendant une leçon dans le navigateur, votre enfant peut faire une pause, utiliser la lecture à voix haute et les outils d’accessibilité, ouvrir le Coin calme ou demander de l’aide à un adulte."
           },
           {
             "title": "Les parents gardent la main",
@@ -13402,11 +13405,11 @@
           },
           {
             "title": "Des niveaux de protection honnêtes",
-            "body": "Nous ne disons « verrouillé » que lorsqu’un appareil est verrouillé de façon vérifiable. Chaque niveau est clairement indiqué, pour vous et pour votre enfant."
+            "body": "Dans le navigateur, Focus agit uniquement sur l’onglet de la leçon Aivo. Votre enfant peut toujours fermer cet onglet."
           },
           {
-            "title": "L’accessibilité jamais bloquée",
-            "body": "L’aide d’urgence, les pauses, la lecture à voix haute et les outils d’accessibilité dont votre enfant dépend restent toujours disponibles."
+            "title": "Aide pendant la leçon",
+            "body": "Pendant une leçon dans le navigateur, choisissez « Demander de l'aide maintenant » pour ouvrir le Coin calme ou « Appeler mon adulte » pour demander de l’aide à un adulte."
           },
           {
             "title": "Privé par défaut",
@@ -13434,7 +13437,7 @@
         "items": [
           {
             "q": "Aivo Focus verrouille-t-il l’appareil de mon enfant ?",
-            "a": "Uniquement là où c’est réellement possible, et nous le disons toujours honnêtement. Un Aivo Pad ou un appareil Android géré par l’école peut se verrouiller entièrement sur Aivo. Un Android standard épingle l’app Aivo — une aide solide que votre enfant peut quitter avec le déverrouillage de l’appareil. Un iPhone ou un iPad protège les apps que vous choisissez avec les outils Temps d’écran d’Apple. Dans toute autre configuration, Focus Guard protège l’app Aivo elle-même pendant que les autres apps restent ouvertes."
+            "a": "Focus ne verrouille pas l’appareil pendant une leçon dans le navigateur. Les applications actuelles pour téléphones et tablettes n’incluent pas Focus. Sur Android, le désépinglage d’Aivo commence par le geste prévu à cet effet sur l’appareil."
           },
           {
             "q": "Combien coûte Aivo Focus ?",
@@ -13454,7 +13457,7 @@
           },
           {
             "q": "Mon enfant peut-il sortir en cas d’urgence ?",
-            "a": "Toujours. La sortie d’urgence ne nécessite aucune approbation d’un adulte, et les pauses, la lecture à voix haute et les aides d’accessibilité ne sont jamais bloquées."
+            "a": "Demander de l’aide ne déverrouille pas l’appareil. Dans une leçon sur navigateur, votre enfant peut toucher « Appeler mon adulte » une fois pour demander de l’aide à un adulte de confiance. Aivo indique si la demande a été envoyée."
           }
         ]
       },

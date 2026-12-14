@@ -23,6 +23,7 @@
  *     are, and a queued message is never called a sent one.
  */
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import {
@@ -53,6 +54,10 @@ export interface EmergencyAssistProps {
   focusState?: LearnerFocusState | null;
   /** The verified scope at press time. Telemetry only. */
   scope?: LearnerFocusScope | null;
+  /** Focus cards separate the Calm corner from the notification action. */
+  showCalmCorner?: boolean;
+  /** The lesson shell owns navigation and records its own help event. */
+  onEmergencyAssist?: () => void;
   className?: string;
 }
 
@@ -84,10 +89,15 @@ export function EmergencyAssist({
   placement = "pinned",
   focusState,
   scope,
+  showCalmCorner = false,
+  onEmergencyAssist,
   className,
 }: EmergencyAssistProps) {
   const t = useTranslations("learner.focus");
   const tCalm = useTranslations("learner.calm");
+  const tHome = useTranslations("learner.home");
+  const calmLabel = React.useId();
+  const calmDescription = React.useId();
   const [state, setState] = React.useState<AssistState>("idle");
   const [offline, setOffline] = React.useState(false);
   const [pending, setPending] = React.useState(0);
@@ -112,7 +122,7 @@ export function EmergencyAssist({
     };
   }, [learnerId]);
 
-  const press = React.useCallback(() => {
+  const recordHelp = React.useCallback(() => {
     // The record of the ask is made FIRST and unconditionally: it does not
     // wait for the network, and it does not care whether an adult exists.
     trackLearnerEvent("emergency_assist_used", {
@@ -127,6 +137,10 @@ export function EmergencyAssist({
         /* the durable outbox already owns the retry */
       });
     }
+  }, [scope, sessionId]);
+
+  const press = React.useCallback(() => {
+    recordHelp();
     if (sendingRef.current) return;
     if (!learnerId) {
       // Nobody to attribute the message to, so nothing is sent and nothing
@@ -158,7 +172,7 @@ export function EmergencyAssist({
         setDeliveredTo([]);
         setState("failed");
       });
-  }, [learnerId, scope, sessionId]);
+  }, [learnerId, recordHelp]);
 
   // "Try again" only where trying again is a real option. With no adult on
   // file a replay gets the same answer, so the button keeps its plain word.
@@ -167,6 +181,22 @@ export function EmergencyAssist({
     deliveredTo.length > 0
       ? formatDeliveredToNames(deliveredTo, (role) => tCalm(`adult.roles.${role}`))
       : "";
+
+  const calmProps = {
+    "data-testid": "focus-calm-corner",
+    "aria-labelledby": calmLabel,
+    "aria-describedby": calmDescription,
+    className: "flex min-h-[max(64px,var(--learner-min-target,0px))] w-full items-center justify-center gap-2 rounded-lg border border-default bg-card px-3 py-2 text-lg font-bold text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2",
+  };
+  const calmContents = showCalmCorner ? (
+    <>
+      <LearnerUiIcon name="waves" className="size-6 shrink-0" />
+      <span className="min-w-0">
+        <span id={calmLabel} className="block">{t("emergency")}</span>
+        <span id={calmDescription} className="block font-normal">{tHome("calmCorner")}</span>
+      </span>
+    </>
+  ) : null;
 
   return (
     <div
@@ -184,7 +214,7 @@ export function EmergencyAssist({
     >
       <div
         className={cn(
-          "pointer-events-auto max-w-[22rem] rounded-lg p-2.5",
+          "pointer-events-auto min-w-0 w-full max-w-[24rem] rounded-lg p-2.5 [overflow-wrap:anywhere]",
           placement === "pinned" ? "border shadow-modal" : "border",
         )}
         style={{
@@ -192,19 +222,28 @@ export function EmergencyAssist({
           borderColor: "var(--state-recovery-fg)",
         }}
       >
+        {showCalmCorner && (
+          onEmergencyAssist ? (
+            <button {...calmProps} type="button" onClick={onEmergencyAssist}>{calmContents}</button>
+          ) : (
+            <Link {...calmProps} href="/learner/calm" prefetch={false} onClick={recordHelp}>{calmContents}</Link>
+          )
+        )}
         {/* No `disabled`, in any state: the way to a grown-up is never closed. */}
         <button
           type="button"
           onClick={press}
           aria-busy={state === "sending"}
           data-testid="emergency-assist-button"
-          className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-lg px-5 py-2 font-heading text-base font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
+          className="inline-flex min-h-[max(64px,var(--learner-min-target,0px))] w-full items-center justify-center gap-2 rounded-lg px-3 py-2 font-heading text-lg font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2"
           style={{ color: "var(--state-recovery-fg)" }}
         >
-          <LearnerUiIcon name="lifeBuoy" className="size-4" />
-          {retryWord ? t("assist.tryAgain") : t("emergency")}
+          <LearnerUiIcon name={showCalmCorner ? "user" : "lifeBuoy"} className="size-6 shrink-0" />
+          <span className="min-w-0">
+            {showCalmCorner ? tCalm("tools.getMyAdult.label") : retryWord ? t("assist.tryAgain") : t("emergency")}
+          </span>
         </button>
-        <p className="mt-1 px-2 text-center text-xs font-semibold" style={{ color: "var(--state-recovery-fg)" }}>
+        <p className="mt-1 px-2 text-center text-lg font-semibold" style={{ color: "var(--state-recovery-fg)" }}>
           {t("assist.hint")}
         </p>
         <div
@@ -212,7 +251,7 @@ export function EmergencyAssist({
           aria-live="polite"
           data-testid="emergency-assist-status"
           data-state={state}
-          className="px-2 text-center text-xs font-bold"
+          className="px-2 text-center text-lg font-bold"
           style={{ color: "var(--state-recovery-fg)" }}
         >
           {state === "sending" ? <p>{t("assist.sending")}</p> : null}

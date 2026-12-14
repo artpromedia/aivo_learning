@@ -47,6 +47,9 @@ export interface LessonHeaderProps {
    * showing for a short while, so `null` here is not the same as absent.
    */
   focusSession?: WebFocusSessionSnapshot | null;
+  /** The current learner and lesson, even if the Focus lookup failed. */
+  learnerId?: string;
+  sessionId?: string | null;
 }
 
 /**
@@ -70,6 +73,8 @@ export function LessonHeader({
   soundMuted,
   onToggleSound,
   focusSession,
+  learnerId,
+  sessionId,
 }: LessonHeaderProps) {
   const t = useTranslations("learner.lesson");
   const avatarSrc = `/images/tutors/${tutor.slug}.png`;
@@ -114,7 +119,7 @@ export function LessonHeader({
           </div>
         )}
         <div className="order-2 flex max-w-full flex-wrap items-center gap-2 md:order-3">
-          {focusSession !== undefined && <FocusStatusChip session={focusSession} hideCountdown={hideCountdown} />}
+          {focusSession !== undefined && <FocusStatusChip session={focusSession} learnerId={learnerId} sessionId={sessionId} hideCountdown={hideCountdown} />}
           {!hideCountdown && minutesLeft != null && (
             <span role="status" className="whitespace-nowrap rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">
               {t("minutesLeftWeek", { minutes: minutesLeft })}

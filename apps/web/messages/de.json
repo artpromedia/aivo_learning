@@ -5496,17 +5496,17 @@
         "a11yStateTime": "Fokus, {state}, noch {minutes} Min."
       },
       "guard": {
-        "title": "Eins nach dem anderen 🎯",
+        "title": "Eins nach dem anderen",
         "body": "Lass uns erst fertig werden oder einen Erwachsenen fragen, bevor wir diese Aktivität verlassen.",
         "keepGoing": "Weitermachen",
-        "askAdult": "Erwachsenen fragen",
-        "askAdultHint": "Ein Erwachsener in der Nähe kann dir beim Fertigwerden helfen oder Focus in seiner eigenen Aivo-App beenden.",
+        "askAdult": "Einen Erwachsenen in der Nähe finden",
+        "askAdultHint": "Bitte einen Erwachsenen in deiner Nähe, bei dir zu bleiben.",
         "saveExit": "Speichern und verlassen",
         "strictTitle": "Schließen wir diese Aktivität ab",
-        "strictBody": "Zum Verlassen über diese Lektion muss ein Erwachsener sie entsperren. Es kann weder das Schließen des Tabs noch das Verlassen des Browsers verhindern, und dein Erwachsener wird benachrichtigt, wenn du gehst. Deine Arbeit wird unterwegs gespeichert.",
+        "strictBody": "Du kannst die Lektion abschließen oder einen Erwachsenen bitten, dir beim Beenden zu helfen.",
         "askUnlock": "Einen Erwachsenen um Entsperren bitten",
-        "unlockRequested": "Dein Erwachsener wurde informiert. Arbeite weiter, während du wartest.",
-        "unlockFailed": "Dein Erwachsener konnte nicht erreicht werden. Versuch es noch einmal oder nutze die Nothilfe."
+        "unlockRequested": "Ein Erwachsener aus deiner Familie kann deine Anfrage in Aivo sehen. Du kannst beim Warten weitermachen.",
+        "unlockFailed": "Deine Anfrage konnte nicht gesendet werden. Versuch es noch einmal oder wähle „Hol jetzt Hilfe“."
       },
       "degraded": "Der Fokus ist pausiert, dieses Gerät hat den Schutz ausgeschaltet. Deine Arbeit ist sicher.",
       "emergency": "Hol jetzt Hilfe",
@@ -9142,7 +9142,7 @@
         "noneActive": "Für {learner} läuft gerade keine Focus-Sitzung.",
         "claim": {
           "deviceLocked": "Gerät auf Aivo gesperrt",
-          "pinned": "Auf Aivo angeheftet — ein Erwachsener kann mit der Geräteentsperrung beenden",
+          "pinned": "Gerade auf Aivo angeheftet. Zum Aufheben der Bildschirmfixierung von Aivo unter Android dient die entsprechende Geste des Geräts.",
           "shields": "Schirmt die von Ihnen gewählten Apps ab",
           "guardOnly": "Focus schützt Aivo selbst — andere Apps auf dem Gerät bleiben offen",
           "scheduledEnd": "Geplantes Ende"
@@ -9198,7 +9198,8 @@
         "cancel": "Focus eingeschaltet lassen",
         "done": "Von dir entsperrt · {time} · aufgezeichnet",
         "roleNotAllowed": "Deine Rolle darf diese Sitzung nicht entsperren",
-        "failed": "Diese Lektion konnte nicht entsperrt werden. Versuch es noch einmal."
+        "failed": "Diese Lektion konnte nicht entsperrt werden. Versuch es noch einmal.",
+        "deviceBody": "Freigabe für {learner} auf dem Gerät „{device}“ anfordern? Warten Sie auf die Bestätigung des Geräts."
       },
       "devices": {
         "title": "Verknüpfte Geräte",
@@ -9228,7 +9229,7 @@
         "android": {
           "locked": "Auf Aivo gesperrt (verwaltete Sperre verifiziert)",
           "pinned": "Gerade auf Aivo angeheftet",
-          "pinnedHonest": "Das Anheften des Bildschirms ist eine starke Hilfe, keine Vollsperre — es lässt sich mit der Entsperrgeste des Geräts beenden.",
+          "pinnedHonest": "Zum Aufheben der Bildschirmfixierung von Aivo unter Android dient die entsprechende Geste des Geräts.",
           "pinningReady": "Bildschirm-Anheften bereit — wird je Sitzung am Gerät bestätigt",
           "managedOption": "Zur Option „vollständig verwaltetes Gerät“",
           "factoryResetWarning": "Ein Tablet in ein vollständig verwaltetes Gerät zu verwandeln erfordert ein Zurücksetzen auf Werkseinstellungen — dabei wird das Tablet gelöscht, sichern Sie es also zuerst. Die Einrichtung erfolgt über den Ersteinrichtungs-Bildschirm des Geräts."
@@ -9324,11 +9325,11 @@
           "allowHint": "Sitzungen dürfen nur mit dem Focus Guard laufen und sagen das immer ehrlich."
         },
         "pinning": "Bildschirm-Anheften auf Android erlauben",
-        "pinningHint": "Anheften ist eine starke Hilfe, keine Vollsperre — ein Erwachsener kann mit der Geräteentsperrung beenden.",
+        "pinningHint": "Zum Aufheben der Bildschirmfixierung von Aivo unter Android dient die entsprechende Geste des Geräts.",
         "iosShields": "App-Abschirmung auf iPhone / iPad verlangen",
         "iosShieldsHint": "Die Sitzung ist erst bereit, wenn die gewählten Apps abgeschirmt sind. Die App-Auswahl bleibt auf dem Gerät.",
         "releaseRoles": "Wer eine Sitzung freigeben darf",
-        "releaseRolesHint": "Freigaben nutzen immer die eigene Anmeldung des Erwachsenen — es gibt keinen geteilten Master-Code.",
+        "releaseRolesHint": "Nur ein angemeldeter Elternteil kann hier eine Sitzung freigeben.",
         "role": {
           "parent": "Elternteil",
           "caregiver": "Betreuungsperson",
@@ -9357,7 +9358,7 @@
         "browserLock": {
           "label": "In-App-Lektionssperre im Browser",
           "saveExit": "Normal: jederzeit speichern und verlassen",
-          "strict": "Streng — Verlassen über die Lektion erfordert einen Erwachsenen; kann das Schließen des Tabs nicht verhindern und benachrichtigt Sie beim Verlassen"
+          "strict": "Im strengen Modus braucht Ihr Kind zum Verlassen der Lektion die Freigabe eines Elternteils. Der Tab lässt sich weiterhin schließen. In der Focus-Zentrale sehen Sie, wann die Lektion zuletzt aktiv war."
         }
       },
       "history": {
@@ -9376,8 +9377,8 @@
       "privacy": {
         "title": "Sicherheit & Datenschutz",
         "iosCounts": "Auf iPhone und iPad bleiben die von Ihnen abgeschirmten Apps privat auf dem Gerät — Aivo sieht nur Zahlen wie „6 Apps, 2 Kategorien abgeschirmt“, nie Namen.",
-        "neverBlocked": "Notfallhilfe, Pausen, Vorlesen, UK (AAC) und Schaltersteuerung werden von Focus nie blockiert — und ihre Nutzung braucht nie einen Erwachsenen.",
-        "identityRelease": "Sitzungen werden mit der eigenen Anmeldung eines Erwachsenen oder einem Einmal-Wiederherstellungscode freigegeben — es gibt keinen geteilten Master-Code.",
+        "neverBlocked": "Wählen Sie in einer Browserlektion „Hol jetzt Hilfe“, um die Ruhe-Ecke zu öffnen, oder „Meinen Erwachsenen holen“, um einen Erwachsenen um Hilfe zu bitten.",
+        "identityRelease": "Angemeldete Eltern können in der Focus-Zentrale die Freigabe anfordern. Ein Aivo Pad kann auch einen gemeinsamen Gerätecode verwenden.",
         "honestTiers": "Jedes Schutz-Label spiegelt eine echte, getestete Gerätefähigkeit wider. „Gerät gesperrt“ erscheint nur, wenn das Gerät selbst die Sperre verifiziert hat.",
         "noContentChange": "Focus ändert nie Tutoren, Fächer, Lernminuten oder irgendetwas anderes am Lernplan."
       },
@@ -9458,10 +9459,10 @@
       },
       "browser": {
         "unavailableTitle": "Focus wurde für diese Lektion nicht gestartet",
-        "row": "{learner} · Browser · nur dieser Tab · {mode} · noch {minutes} Min. · Entsperren vor {ago} angefordert",
+        "row": "{learner} · Browser · nur dieser Tab · {mode} · noch {minutes} Min.",
         "mode": {
-          "save_and_exit": "ordinary",
-          "strict": "strict"
+          "save_and_exit": "normal",
+          "strict": "streng"
         },
         "unlock": "Jetzt entsperren",
         "loading": "Browser-Focus-Sitzungen werden geladen …",
@@ -9474,7 +9475,9 @@
         "historyTitle": "Letzte Browser-Sitzungen",
         "historyOutcome": {
           "exited": "Beendet"
-        }
+        },
+        "title": "Lektionen im Browser",
+        "requested": "{minutes, plural, =0 {Soeben um Freigabe gebeten} one {Vor # Minute um Freigabe gebeten} other {Vor # Minuten um Freigabe gebeten}}"
       },
       "reason": {
         "rollout": "Focus ist für deine Schule noch nicht verfügbar.",
@@ -13382,7 +13385,7 @@
           },
           {
             "title": "Unterstützend gestaltet",
-            "body": "Pausen, Vorlesen und Bedienungshilfen bleiben in jeder Sitzung verfügbar, und der Notausgang wird nie blockiert."
+            "body": "Bei einer Lektion im Browser kann Ihr Kind eine Pause machen, die Vorlesefunktion und Bedienungshilfen nutzen, die Ruhe-Ecke öffnen oder einen Erwachsenen um Hilfe bitten."
           },
           {
             "title": "Eltern behalten die Kontrolle",
@@ -13402,11 +13405,11 @@
           },
           {
             "title": "Ehrliche Schutzniveaus",
-            "body": "Wir sagen nur dann „gesperrt“, wenn ein Gerät nachweislich gesperrt ist. Jedes Niveau ist für Sie und Ihr Kind klar gekennzeichnet."
+            "body": "Im Browser gilt Focus nur für den Tab mit der Aivo-Lektion. Ihr Kind kann den Tab weiterhin schließen."
           },
           {
-            "title": "Bedienungshilfen nie blockiert",
-            "body": "Nothilfe, Pausen, Vorlesen und die Bedienungshilfen, auf die Ihr Kind angewiesen ist, bleiben immer verfügbar."
+            "title": "Hilfe während der Lektion",
+            "body": "Wählen Sie in einer Browserlektion „Hol jetzt Hilfe“, um die Ruhe-Ecke zu öffnen, oder „Meinen Erwachsenen holen“, um einen Erwachsenen um Hilfe zu bitten."
           },
           {
             "title": "Standardmäßig privat",
@@ -13434,7 +13437,7 @@
         "items": [
           {
             "q": "Sperrt Aivo Focus das Gerät meines Kindes?",
-            "a": "Nur dort, wo das wirklich möglich ist — und wir sagen es immer ehrlich. Ein Aivo Pad oder ein von der Schule verwaltetes Android-Gerät kann vollständig auf Aivo gesperrt werden. Ein Standard-Android heftet die Aivo-App an — eine starke Hilfe, die Ihr Kind mit der Entsperrung des Geräts verlassen kann. Ein iPhone oder iPad schirmt die von Ihnen gewählten Apps mit Apples Bildschirmzeit-Werkzeugen ab. In jeder anderen Konfiguration schützt Focus Guard die Aivo-App selbst, während andere Apps geöffnet bleiben."
+            "a": "Bei einer Lektion im Browser sperrt Focus das Gerät nicht. Die aktuellen Apps für Smartphones und Tablets enthalten Focus nicht. Zum Aufheben der Bildschirmfixierung von Aivo unter Android dient die entsprechende Geste des Geräts."
           },
           {
             "q": "Was kostet Aivo Focus?",
@@ -13454,7 +13457,7 @@
           },
           {
             "q": "Kann mein Kind im Notfall beenden?",
-            "a": "Immer. Der Notausgang braucht keine Freigabe durch Erwachsene, und Pausen, Vorlesen und Bedienungshilfen werden nie blockiert."
+            "a": "Eine Bitte um Hilfe entsperrt das Gerät nicht. Im Browser kann Ihr Kind in der Lektion einmal auf „Meinen Erwachsenen holen“ tippen, um einen vertrauten Erwachsenen um Hilfe zu bitten. Aivo zeigt an, ob die Anfrage gesendet wurde."
           }
         ]
       },

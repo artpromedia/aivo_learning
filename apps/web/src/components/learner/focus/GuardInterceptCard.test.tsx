@@ -103,7 +103,8 @@ describe("GuardInterceptCard", () => {
     expect(document.querySelector('[data-testid="focus-guard-save-exit"]')).toBeNull();
     click(document.querySelector('[data-testid="focus-guard-ask-unlock"]')!);
     await act(async () => {});
-    expect(document.body.textContent).toContain("We let your grown-up know");
+    expect(document.body.textContent).toContain("Your grown-up can see your request in Aivo.");
+    expect(document.body.textContent).not.toContain("We let your grown-up know");
   });
 
   it("ordinary mode saves and exits through the callback", async () => {
@@ -136,16 +137,20 @@ describe("GuardInterceptCard", () => {
     const dialog = document.body.querySelector('[role="dialog"]')!;
     const text = (dialog.textContent ?? "").toLowerCase();
     expect(text).not.toContain("stays open");
-    expect(text).toContain("can't stop the tab from closing");
+    expect(text).toContain("finish the lesson");
+    expect(text).not.toContain("tab");
     expect(text).toContain("grown-up");
-    expect(text).toContain("told");
+    expect(text).toContain("ask your grown-up to help you leave");
+    expect(text).not.toContain("told");
 
     const policyStrict = (
       enMessages as { parent: { focus: { policy: { browserLock: { strict: string } } } } }
     ).parent.focus.policy.browserLock.strict.toLowerCase();
     expect(policyStrict).not.toContain("stays open");
-    expect(policyStrict).toContain("can't stop the tab from closing");
-    expect(policyStrict).toContain("grown-up");
+    expect(policyStrict).toContain("the tab can still close");
+    expect(policyStrict).toContain("requires a parent");
+    expect(policyStrict).toContain("check focus center");
+    expect(policyStrict).not.toContain("alerts you");
   });
 
   it("tears down the dialog and backdrop with no reload when an adult release settles the session on reconcile (A-6)", async () => {
@@ -192,7 +197,8 @@ describe("GuardInterceptCard", () => {
     expect(document.body.querySelector('[data-testid="focus-guard-card"]')).toBeTruthy();
     click(document.body.querySelector('[data-testid="focus-guard-ask-unlock"]')!);
     await act(async () => {});
-    expect(document.body.querySelector('[role="status"]')?.textContent).toContain("We let your grown-up know");
+    expect(document.body.querySelector('[role="status"]')?.textContent).toContain("Your grown-up can see your request in Aivo.");
+    expect(document.body.textContent).not.toContain("We let your grown-up know");
 
     // Reconcile adopts the adult-released session: dialog and backdrop disappear immediately, no reload.
     renderForSession({
