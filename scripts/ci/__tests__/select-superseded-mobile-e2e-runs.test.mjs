@@ -146,3 +146,29 @@ test("only a full-suite release run is titled an exact-release lane, and the dep
   const cert = JSON.stringify(policy).match(/"id":"mobile-device-certification".*?"suites":\["full"\].*?"suites":\["full"\]/);
   assert.ok(cert, "device certification still requires the full suite on both platforms");
 });
+
+test("a cancelled Mobile E2E run starts no lease-holding job: those jobs gate on !cancelled(), not always()", () => {
+  // GitHub keeps running an always() job after its run is cancelled, and still
+  // starts one whose needs finish later. Deploy — Staging 49214606556
+  // cancelled scheduled run 49207841560; its iOS shards started a minute
+  // later and held learner.alpha.focus past the deploy's wait.
+  const root = new URL("../../../", import.meta.url);
+  const e2e = readFileSync(new URL(".github/workflows/mobile-e2e.yml", root), "utf8");
+  const jobsAt = e2e.indexOf("\njobs:\n");
+  assert.ok(jobsAt > 0, "the workflow has a jobs block");
+  const headers = [...e2e.slice(jobsAt).matchAll(/\n  ([a-z0-9-]+):\n/g)].map((m) => ({ name: m[1], at: jobsAt + m.index }));
+  const jobIf = (name) => {
+    const i = headers.findIndex((h) => h.name === name);
+    assert.ok(i >= 0, `job ${name} exists`);
+    const body = e2e.slice(headers[i].at, headers[i + 1]?.at ?? e2e.length);
+    const folded = /\n    if: >-\n((?: {6}.*\n)+)/.exec(body);
+    if (folded) return folded[1].replace(/\s+/g, " ").trim();
+    return /\n    if: (.*)\n/.exec(body)?.[1].trim() ?? "";
+  };
+  for (const name of ["ios-turn", "device-turn", "ios-e2e", "android-device-e2e", "ios-device-e2e"]) {
+    assert.match(jobIf(name), /^!cancelled\(\) && /, `${name} must not outlive a cancelled run`);
+  }
+  // Only fan-ins that hold no fixture lease may stay always().
+  const alwaysJobs = headers.map((h) => h.name).filter((name) => /^always\(\)/.test(jobIf(name)));
+  assert.deepEqual(alwaysJobs.sort(), ["android-e2e-cert", "ios-e2e-cert", "mobile-e2e-verdict"]);
+});
