@@ -1,5 +1,7 @@
 # D18 gate page: what the owner approves before Phase B
 
+**Answered on 2026-12-14: the owner approved the samples, accepted the lead's recommendation on every proposal, and accepted all four recommendations in section 4.** See `../DECISIONS.md`, D18 "Answers". Phase B is open.
+
 Written by the lead on 2026-12-14, on integration head `d78af7fc` and later. The fourteen choices are already answered (`../DECISIONS.md`, D18 "Answers"). This page covers what is left for the gate: the samples, the twelve Gate B proposals, and the plans. Nothing here is built.
 
 ## 1. The samples (Codex)

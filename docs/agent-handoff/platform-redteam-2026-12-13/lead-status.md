@@ -1515,6 +1515,21 @@ The owner confirmed the schedule in code, created the 25, 35 and 40% coupons in 
 
 `staff-journeys/gate-page.md` puts the samples, the twelve proposals and the plans to the owner with a recommendation on each. The lead read all twelve proposals and loaded all 24 sample views at two widths in both languages (96 loads, no error, overflow, band or missing logo). Recommended as written: 2, 3, 9, 12 and 7 (purge off). Recommended with changes or conditions: 1, 4, 5, 6, 8, 11. Recommended in part: 10, with the audience export held. Four new questions for the owner are in its section 4. Not reviewed: Devin's fixture plan and lookup reads; Antigravity's documents line by line. Phase B has not started.
 
+### The gate is passed; Phase B step 1 is open (second session, 2026-12-14)
+
+The owner approved the samples and accepted the lead's recommendation on all twelve proposals and the four questions. Recorded under D18 "Answers".
+
+**Phase B step 1, support, in this order:**
+
+| Order | Who | What |
+| --- | --- | --- |
+| 1 | Devin | Proposal 1 (intake), with the gate conditions: the existing setting names, and no health failure for a missing database until the lead says the help-center settings are deployed. Then proposals 3, 2 and 12. One commit per proposal, its migration named in the report for the lead's number check and dry run |
+| 2 | Codex | The support screens on `PlatformShell` from the approved samples, after Devin's data for each: case record and conversation, reply and note, hand-off, counts, assignee picker, account lookup. The parent consent screen sample for web and mobile before proposal 12's customer route is built |
+| 3 | Antigravity | Behaviour and tests for each: the support and Care role journeys under `e2e/tests/plane`, hermetic, retries off; the contract test from the help center to intake (the expected-fail test `fd97f8fa` turns live); the consent card behaviour on web and mobile |
+| 4 | Lead | Migration number check and dry run; allowlist entries for each new route, after reading its server permission; grants if any; integration; then tells the owner |
+
+The release blockers and the earlier orders keep their place; no agent leaves one for this without the owner's word.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
