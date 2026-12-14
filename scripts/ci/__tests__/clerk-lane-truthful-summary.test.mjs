@@ -146,3 +146,32 @@ test("a failed full Clerk lane keeps its counts and makes the overall verdict fa
   const waived = evidence({ core: pass(), fixture: pass(), contract: pass() }, { CLERK_MODE: "not-configured", CLERK_WAIVED: "true" });
   assert.equal(waived.record.overall.verdict, "pass-with-clerk-waiver");
 });
+
+test("a failed prerequisite is named in the step summary and its dependents are listed as dependents, still not proven (D17 item F7)", () => {
+  const write = (body) => { const f = path.join(tmp(), "s.json"); fs.writeFileSync(f, JSON.stringify(body)); return f; };
+  const pass = () => write({ verdict: "pass", passed: 1 });
+  const fixture = write({
+    verdict: "fail",
+    passed: 3,
+    skipped: 3,
+    skippedIds: ["focus.strict-lock.a", "focus.strict-lock.b", "notifications.destination"],
+    prerequisiteFailures: [
+      { alias: "lesson.servable", class: "lesson-supply", safeReasonCode: "convergence_failed", refusal: "reserve depth 1 of 2\nfor the fixture learner", dependentIds: ["focus.strict-lock.a", "focus.strict-lock.b"] },
+    ],
+  });
+  const { record, md } = evidence({ core: pass(), fixture, contract: pass() }, { CLERK_MODE: "not-configured", CLERK_WAIVED: "true" });
+  const lane = record.lanes.find((l) => l.lane === "fixture");
+  assert.equal(lane.status, "fail");
+  assert.equal(lane.skipped, 3, "the dependents still count as skipped");
+  assert.deepEqual(lane.prerequisiteFailures.map((f) => f.alias), ["lesson.servable"]);
+  assert.equal(record.requiredLanesPassed, false);
+  assert.match(md, /> \*\*fixture\*\*: prerequisite `lesson\.servable` failed \(convergence_failed\)\. 2 journey\(s\) did not run because of it; they are its dependents, not the failure\. Refusal: reserve depth 1 of 2 for the fixture learner/);
+  assert.match(md, /- not-run: focus\.strict-lock\.a \(dependent of failed prerequisite lesson\.servable\)/);
+  assert.match(md, /- not-run: notifications\.destination\n/);
+  assert.match(md, /fixture: 3 journey\(s\) not proven/);
+
+  // A lane summary written before this field existed reads as before.
+  const older = evidence({ core: pass(), fixture: write({ verdict: "fail", skipped: 1, skippedIds: ["x.y"] }), contract: pass() }, { CLERK_MODE: "not-configured", CLERK_WAIVED: "true" });
+  assert.match(older.md, /- not-run: x\.y\n/);
+  assert.doesNotMatch(older.md, /prerequisite/);
+});

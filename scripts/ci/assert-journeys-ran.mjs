@@ -699,7 +699,7 @@ function remediation() {
         `). Its ${g.dependents.length} dependent journey(s) need no change.`,
     );
   }
-  if (otherSkipped.length > 0 && !ALLOW_SKIPS) lines.push("skipped journeys name an unprovisioned prerequisite: provision it (credentials, fixture token, manifest) and re-run.");
+  if (otherSkipped.length > 0 && !ALLOW_SKIPS) lines.push("skipped journeys name an unprovisioned prerequisite: provision it (credentials, fixture token, manifest). A run is not repeated to turn it green; the next candidate's run proves them.");
   if (failedTimedOut > 0) {
     lines.push(
       "timed-out journeys never reached their assertions: read the failing tests' attachments in the lane's Playwright report " +
