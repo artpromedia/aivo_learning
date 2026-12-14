@@ -316,6 +316,63 @@ Note: Full `cd apps/mobile && npm run test:components` (410+ suites) exceeds the
 1. **D13-R3 matrix & ledger wiring:** Name `apps/mobile/scripts/run-render-matrix.mjs` as the `mobile` tier's runner in `scripts/ci/render-matrix/matrix.json`, update `scripts/ci/render-matrix.mjs:424` to pass `tier: results.tier ?? "web"` into `judgeResults`, and replace the `tier: "mobile"` entry in `scripts/ci/render-matrix/open-cells.json` with a dated `target-size` open-cell entry (or open a mobile D13 target-size fix item analogous to D13-R1) for the 1,472 measured mobile `target-size` failures.
 2. **Finding 56(b) Maestro lane:** `apps/mobile/.maestro/flows/learner-focus-switch-guard.yaml` remains tagged `post-v1` and open until a Focus-enabled mobile lane and switch-enabled fixture exist.
 
+---
+
+## 11. 2026-12-14 — D13-R3-1, AG2-2, AG2-3, and AG2-4
+
+- **Commits (one per item, `Lane: antigravity`):**
+  - `f89e2620` — `fix(mobile): report unmeasured style widths as not measured in render matrix` (`D13-R3-1`)
+  - `3accddae` — `feat(learner-ui,stage,mobile): add shared math keypad and widen scene answers (ag2-2)` (`AG2-2`)
+  - `c496233c` — `feat(learner-ui,lesson-shell,mobile): add first-then strip and non-pressuring visual timer (ag2-3)` (`AG2-3`)
+  - `45228387` — `feat(mobile): wire shorterSteps, breakReminders, and keyboardOptimized pacing parity (ag2-4)` (`AG2-4`)
+
+### D13-R3-1 · Mobile render-matrix unmeasured widths and separate declared-height report (`f89e2620`)
+- Updated `apps/mobile/scripts/render-matrix/measure.ts` so widths/heights not explicitly declared on style props are recorded as `"not measured"` (`DimensionReading = number | "not measured"`), never fabricated as `0` and never counted as a `target-size` or `dwell-area` failure.
+- Recorded `declaredHeightUnderFloor`, `declaredWidthUnderFloor`, and `unmeasuredControls` separately on every cell result, and surfaced `declaredHeightUnderFloorSummary` and `unmeasuredSummary` in `apps/mobile/scripts/run-render-matrix.mjs`.
+- Left `scripts/ci/render-matrix/matrix.json`, `open-cells.json`, and `render-matrix.mjs` untouched.
+- Added a base-failing test in `apps/mobile/src/__tests__/components/render-matrix-runner.test.tsx`: failed on base (`1 of 1 controls are under 72 px; the smallest is 0 by 72 ("First")`), passes **4 of 4** after fix.
+- Full 1,472-cell run (`node apps/mobile/scripts/run-render-matrix.mjs`): **1,472/1,472** measured, **0 cells** report `0 wide`, `cellsWithUnmeasuredWidth: 1472/1472`, `cellsWithUnmeasuredHeight: 200/1472`, and all declared 44 pt controls (`activity-exit`, `activity-mode-*`, `studio-hint`, `activity-skip`, `studio-symbol-*`, `studio-option-*`, `activity-choice-*`) are listed separately.
+
+### AG2-2 · Shared MathKeypad and widened scene answers (`3accddae`)
+- Added a zero-dependency shared model (`packages/learner-ui/src/mathKeypadModel.ts`, exported as `@aivo/learner-ui/math-keypad`), web component (`packages/learner-ui/src/MathKeypad.tsx`), and native component (`apps/mobile/src/components/MathKeypadNative.tsx`) following Codex's approved math desk layout (`design/samples/2026-12-clean/math.html` + `math.css`): `0-9`, `/`, `.`, `−`, `(`, `)`, fraction template (`□/□`), and backspace; `>= 64 px` learner targets (`72 px` in `prek2`) and `>= 44 px` adult targets (counter-scaled on scaled stages); LTR mathematical key order preserved in RTL locales; deterministic row-major switch-scan order (`useScanTarget` / `ScanTarget`); translated labels across all 10 locales (`learner.lesson.stage.mathKeypad`, zero em-dashes, 0 English-identical regressions).
+- Wired into all four surfaces on web and mobile: `TutorSurfaceRenderer.tsx` (web + mobile), `MathWorkbench.tsx` / `MathWorkbenchNative.tsx` (B12), `StageScene.tsx` / `StageSceneNative.tsx`, and `SpatialWorkspace.tsx` / `SpatialWorkspaceNative.tsx`.
+- Widened `packages/stage-engine/src/scene-engine.ts` (`padInput`, `buildResponse`, `snapshotAnswer`) to accept fractions (`3/4`), decimals (`-0.75`), negatives, and parentheses (`(-3)/4`) while preserving integer number snapshots for count scenes and rejecting unfilled `□` fraction slots. Base-failing tests in `packages/stage-engine/src/__tests__/scene-engine.test.ts` failed on base (47 passed, 2 failed) and pass **49 of 49** across 6 test files after fix.
+
+### AG2-3 · First-then strip and non-pressuring visual timer (`c496233c`)
+- Added a zero-dependency regulation-supports model (`packages/learner-ui/src/regulationSupportsModel.ts`, exported as `@aivo/learner-ui/regulation-supports`), web components (`FirstThenStrip`, `VisualTimer`, `LessonRegulationSupports` in `packages/learner-ui/src/RegulationSupports.tsx`), and native components (`apps/mobile/src/components/RegulationSupportsNative.tsx`, using RTL-safe `<DirArrow dir="forward" />`), with 10-locale keys under `learner.lesson.regulation` (zero em-dashes).
+- Mounted strictly opt-in in `apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx` and `apps/mobile/src/screens/TutorStage.tsx`: renders nothing by default, activates only when the learner's profile or Devin's `DV2-4` shell projection requests `first_then` and/or `visual_timer`, and the visual timer shows elapsed or optional remaining time without ever failing or locking a step at `0:00`.
+
+### AG2-4 · Mobile pacing parity (`45228387`)
+- Hydrated `shorterSteps`, `breakReminders`, and `keyboardOptimized` from `accessibility-preferences` in `apps/mobile/src/learnerProfile.tsx` with synced setters and safe `false` defaults outside the provider.
+- Wired all three through `apps/mobile/src/lib/learnerPresentationAdapter.ts` and `apps/mobile/src/screens/TutorStage.tsx` to match web pacing parity (`shorterSteps` enables untimed/chunked pacing, `breakReminders` triggers the calm 4-step break nudge even on cached/offline payloads, and `keyboardOptimized` defaults response method to `"type"` when no assistive switch/AAC method takes priority).
+- Added base-failing tests in `apps/mobile/src/__tests__/components/learnerProfilePacing.test.tsx`: failed **3 of 3** on base, pass **7 of 7** across `learnerProfilePacing` + `learnerPresentationAdapter` after fix.
+
+### What was NOT verified on a device or simulator
+- All UI and interaction checks were verified in RNTL/Jest component trees, Vitest/jsdom, TypeScript, ESLint, and static audits. None of `D13-R3-1`, `AG2-2`, `AG2-3`, or `AG2-4` were visually inspected on a physical iOS/Android device or simulator (no simulator daemon in this sandbox).
+- Full `apps/mobile` `npm run test:components` (410+ suites) exceeds the 10-minute sandbox command budget; targeted component suites covering all touched files were run instead.
+
+### Verification commands (baseline vs final)
+
+| Command | Baseline (before fix) | Final |
+| --- | --- | --- |
+| `apps/mobile`: `npx jest src/__tests__/components/render-matrix-runner.test.tsx --runInBand` | 3 passed, 1 failed (`0 by 72`) | 4 passed, 0 failed |
+| `node apps/mobile/scripts/run-render-matrix.mjs` | 960/1,472 cells reported `0 wide` | 1,472/1,472 measured, 0 cells `0 wide`; unmeasured widths & 44 pt declared heights listed separately |
+| `pnpm --filter @aivo/stage-engine test` | 47 passed, 2 failed | 6 files, 49 passed, 0 failed |
+| `pnpm --filter @aivo/learner-ui test` | — | 24 files, 1,849 passed, 0 failed (`MathKeypad` 4/4, `RegulationSupports` 5/5) |
+| Web Vitest (`StageScene.*`, `SpatialWorkspace`, `MathWorkbench`, `TutorSurfaceRenderer.*`, `AttemptSyncStates`) | — | 12 files, 74 passed, 0 failed |
+| Mobile Jest (`MathKeypadNative`, `SpatialWorkspace`, `StageSceneNative.*`, `RegulationSupportsNative`, `learnerProfilePacing`, `learnerPresentationAdapter`) | `learnerProfilePacing`: 0 passed, 3 failed | 7 suites, 23 passed, 0 failed |
+| `apps/mobile`: `npm test` | — | 1,624 passed, 0 failed |
+| `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck` | — | 0 errors (exit 0) |
+| `apps/web`: `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit` | — | 0 errors (exit 0) |
+| `apps/mobile`: `npm run lint && npm run audit:design && npm run audit:copy && npm run audit:e2e` | — | All PASS (0 errors) |
+| `pnpm learner:safety && node scripts/i18n-audit.mjs --quiet` | — | Both PASS (0 findings, 0 EN-identical) |
+
+### Requests for the lead
+1. **Re-measure web render matrix after AG2-2:** `StageScene.tsx` and `SpatialWorkspace.tsx` now render the shared `MathKeypad` (`>= 64 px` learner keys, `72 px` in `prek2`). Please re-measure the web render matrix on this tip.
+2. **Wire mobile render-matrix runner after D13-R3-1:** `apps/mobile/scripts/run-render-matrix.mjs` now reports undeclared style widths as `"not measured"` (never as `0` or a failure) and separates declared-height-under-floor controls; ready for lead wiring into `scripts/ci/render-matrix/matrix.json`, `render-matrix.mjs`, and `open-cells.json`.
+3. **DV2-4 shell projection:** `AG2-3` mounts strictly opt-in behind `resolveRegulationSupports(renderProfile)` and stays hidden until Devin's `DV2-4` projects `regulationSupports` (e.g., `["first_then", "visual_timer"]`) onto `renderProfile`.
+
+
 
 
 
