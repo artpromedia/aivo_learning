@@ -20,6 +20,8 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D13 | The design works at every functioning level and every grade, and adapts to any lesson the Aivo models generate | Owner direction 2026-12-13 (see D13) | Every agent; Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6 |
 | D14 | The platform admin, district and school admin, and partner (sponsor) admin dashboards are rebuilt | Owner direction 2026-12-13 (see D14); choices 1 and 4, the data option (Gate B) and learner names on home queues decided 2026-12-13; choices 2, 3, 5 and 6 taken as recommended | Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7 |
 | D15 | One product: sign-in, the parent, caregiver, teacher and therapist workspaces, assessments, the IEP and the public site match the current visual system | **Owner direction 2026-12-14** (see D15); claims choices 14 to 16 and the photos in 17 answered 2026-12-14; the other choices open, 10 of them legal or clinical | Codex, Devin, Antigravity and the lead, per `one-product/BRIEF.md`; Phase 0 items S1 to S9 |
+| D16 | Classroom sync: the class syllabus or weekly plan steers what Aivo teaches each week, with every teacher, parent, caregiver, therapist, case manager, counselor and paraprofessional step built to the current design | **Owner direction 2026-12-14** (see D16); 20 choices open, choice 1 reverses the accepted default O16 | Codex, Devin, Antigravity and the lead, per `classroom-sync/BRIEF.md`; Phase 0 items C1 to C9 |
+| D17 | Aivo Focus fixed in design, function and end to end on web, iOS and Android, with Focus evidence that stops blocking releases for the wrong reason | **Owner direction 2026-12-14** (see D17); 15 choices open, choice 10 needs a clinical or safety lead | Codex, Devin, Antigravity and the lead, per `aivo-focus/BRIEF.md`; Phase 0 items F1 to F15 |
 
 ## D0 · Release before 2026-12-16
 
@@ -263,3 +265,79 @@ Each needs its own approval, as SHARED-BRIEF rules 9 to 11 and BRIEF section 4 s
 - **Choices 18 to 27:** "Keep as is." Today's behaviour stays on all ten, and what each question held back is not built (`lead-status.md`, "Legal and clinical questions", lists the ten). No question goes to counsel or a clinical lead from this work.
 - **The investor page:** "Remove investor teaser." `/investor-teaser` and its `/admin/investor-teaser` address are removed.
 - **The order of work:** "Order approved."
+
+## D16 · Classroom sync (owner direction, 2026-12-14)
+
+The owner described the feature this way. Teachers or parents give Aivo the class syllabus or curriculum, which says what is taught each week, and it becomes part of the lesson generation pipeline. If fractions are taught in school this week, Aivo teaches fractions too, so the classroom and Aivo are synchronised and the learner can follow both. The owner asked for a check of the parent, teacher, therapist and paraprofessional journeys, so that every screen each journey needs exists, is coded and matches the current product design, and for the work to be split between the agents with Claude Code as the lead. ("Syllables" in the request is read as syllabus, and "Ivo" as Aivo.)
+
+**What the review found.** `evidence/classroom-sync.md`, with four detailed reviews in `evidence/classroom-sync/`, has 85 findings, 11 of them P0:
+
+- **The loop is open.** A published syllabus reaches the lesson planner, but an objective steers a lesson only when its skill match is confirmed, and no screen lets a teacher decide one (CS-1). Units have no dates in production, so the resolver guesses the first unit and stays on its first objective (CS-5, CS-6).
+- **People are told it worked when it did not:** the learner's "From your class this week" chip for a guessed unit (CS-2), the teacher's "Pacing updated" when no learner was updated (CS-3), and the parent's "now follows the teacher's published plan" (CS-4).
+- **Parents cannot give Aivo the syllabus for a child in school** (PJ-1), though the catalogue says they can, and mobile offers a save that always fails (PJ-2).
+- **Support roles have no screens.** Paraprofessionals never get the aide seat (TH-2), and therapists cannot see the class week (TH-3). The mobile message that sent them to a refusing web page (TH-1) was fixed by D15 S1 on 2026-12-14.
+- **Most steps have no approved sample,** and the existing teacher screens diverge from D1.
+
+**Where it is written.** The target, rules, lanes, phases, Phase 0 items and the owner's choices are in `classroom-sync/BRIEF.md`. The prompts are `classroom-sync/prompt-claude-code.md`, `prompt-codex.md`, `prompt-devin.md` and `prompt-antigravity.md`.
+
+**How it runs.**
+
+- **Phase 0:** nine fixes (C1 to C9) that stop false statements to learners, teachers and parents, hide a save that always fails, add confirmations to changes in force, clean up navigation, and stop a refusal showing as a retryable error.
+- **Phase A:** samples from Codex for every step in BRIEF section 3.2; a pipeline map, Gate B proposals and a fixture plan from Devin; an interaction specification, mobile parity map and test plan from Antigravity. No product code.
+- **The gate:** the owner approves the samples and answers the choices.
+- **Phase B:** builds in the order teacher Curriculum and Review, parent Home, Plan and Progress, the learner chip and panel, the support-role views, notices. Screens ship behind `oneProductEducator` and `oneProductFamily`; every change to what a learner is taught ships behind a new server-only flag, `classroomAlignmentV2`, off by default.
+- **Phase C:** one staging spec proves the whole loop, from a teacher's upload to the learner's lesson to the parent's view, and names the stage that broke when it fails.
+
+**Open choices, asked at the gate.** The 20 choices are in `classroom-sync/BRIEF.md` section 8, with a recommendation for each: who gives Aivo the plan (1 to 7), who is taught what (8 to 11), who sees what (12 to 17) and tools (18 to 20).
+
+**Choice 1 contradicts an earlier owner answer.** O16 (`docs/handoff/2026-11-15/handoff/decision-sheet.md:61`, accepted 2026-11-15) kept weekly-plan creation teacher-only: parents may list, change, withdraw and resolve plans, but not create them. On 2026-12-14 the owner said parents can give Aivo the syllabus. Until the owner answers choice 1, O16 stands: Phase 0 removes the parent promise and the failing mobile save, and nothing admits parents to plan creation.
+
+**What D16 does not approve.** It does not approve:
+
+- a change to who may do what (choices 1, 4, 8, 10 and 15 each need the owner's answer and their own tests);
+- a migration, new route or contract change (Gate B);
+- a new runtime dependency, such as a mobile document picker;
+- turning `classroomAlignmentV2` on in production;
+- any change to consent, notices or accommodations in the plan in force (D15 choices 18 to 27 stay as they are);
+- production deployment;
+- weakening any gate.
+
+## D17 · Aivo Focus (owner direction, 2026-12-14)
+
+The owner said that Aivo Focus, the lesson lock, has been one of the key failures when pushing code, and asked for it to be investigated and fixed in design, in function and end to end on web, iOS and Android, with prompts for the agents and Claude Code as the integration agent.
+
+**What the review found.** `evidence/aivo-focus.md`, with three detailed reviews in `evidence/aivo-focus/`, has 63 findings, 11 of them P0:
+
+- **The lock is not what fails.** The five staging Focus journeys need two fresh reviewed lessons (`lesson.servable`). When the lesson reserve cannot stock them, the journeys skip, `journey-evidence` turns red, `certify` is skipped and no build reaches production. This happened in 14 of the last 29 completed staging runs. When a lesson opened, all five lock journeys passed.
+- **The Focus check required before merge is flaky.** 11 of its 33 green runs needed a retry, because of the test's own timing.
+- **Web works. The iOS and Android modules have never been compiled by CI,** and nothing has run on hardware.
+- **Adults and learners are told things that are not true:** alerts that reach no one in real time, a request that was never made, release roles that no route admits, an emergency exit no screen offers, and a Pad lock that says "locked" when it is not.
+- **A native lock would have no safe way out on the device,** and switch and gaze learners cannot operate the leave card.
+- **No Focus screen has an approved design.**
+
+**Where it is written.** The target, rules, lanes, phases, Phase 0 items and the owner's choices are in `aivo-focus/BRIEF.md`. The prompts are `aivo-focus/prompt-claude-code.md`, `prompt-codex.md`, `prompt-devin.md` and `prompt-antigravity.md`.
+
+**How it runs.**
+
+- **Phase 0:** fifteen items (F1 to F15).
+  - The Focus journeys run on a pinned, reviewed lesson, so a red run names lesson supply when that is the cause.
+  - A rejected draft no longer ends a reserve fill.
+  - The required lane stops depending on retries.
+  - Every false statement is corrected, and switch users can operate the leave card.
+  - A CI job compiles the native modules without shipping them.
+- **Phase A:** samples from Codex for every Focus surface; proposals from Devin for alert delivery, release roles, the device request and the contract; a native safety specification, interaction specification, parity map and test plan from Antigravity; the native compile job and the device lane plan from the lead. No product code.
+- **The gate:** the owner approves the samples and answers the choices.
+- **Phase B:** native safety first, then the learner surfaces, the parent Focus Center on web and mobile, platform admin, and the public page and emails.
+- **Phase C:** hardware certification for each target in `docs/release/focus-certification-evidence.json`. Then the owner decides, platform by platform, whether Focus returns to scope.
+
+**Open choices, asked at the gate.** The 15 choices are in `aivo-focus/BRIEF.md` section 8, with a recommendation for each: release evidence (1 to 3), who can do what (4 to 9), safety and alerts (10 to 12), shipping (13 and 14) and placement (15). Choice 10, the native emergency exit, needs a clinical or safety lead's sign-off before any claim is made.
+
+**What D17 does not approve.** It does not approve:
+
+- bringing Focus back into scope, or any Focus flag or build switch in production (the 2026-12-11 scope decision stands);
+- a native build outside the CI compile job and the device lane;
+- a change to who may release (choices 4 and 8);
+- a migration, new route or contract change (Gate B);
+- a new runtime dependency, such as a push service;
+- removing a journey, lowering a floor, lengthening a wait, adding a retry or re-running a failed job to get green;
+- weakening any gate.
