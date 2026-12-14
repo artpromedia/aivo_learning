@@ -341,13 +341,21 @@ test("self-deactivation and privileged-seat targeting are refused", { skip: SKIP
     });
     assert.ok([403, 409].includes(self.statusCode), self.body);
 
-    // Deactivate → reactivate by the admin works and stays audited.
+    // Deactivate → reactivate by the admin works, revokes live sessions (D18 T10 / OPS-5), and stays audited.
     const deact = await app.inject({
       method: "POST",
       url: `/api/admin/staff/${securityId}/deactivate`,
       headers: { authorization: adminAuth },
     });
     assert.equal(deact.statusCode, 200, deact.body);
+    assert.ok(deact.json().sessionsRevoked >= 1, "legacy deactivate must revoke live sessions");
+    const { sessions: sessionsTable } = await import("@aivo/db");
+    const { eq: eqOp } = await import("drizzle-orm");
+    const remainingSessions = await db
+      .select({ id: sessionsTable.id })
+      .from(sessionsTable)
+      .where(eqOp(sessionsTable.userId, securityId));
+    assert.equal(remainingSessions.length, 0, "no live session rows remain after legacy deactivate");
     const react = await app.inject({
       method: "POST",
       url: `/api/admin/staff/${securityId}/reactivate`,
