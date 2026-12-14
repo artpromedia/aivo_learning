@@ -1454,6 +1454,23 @@ Phase 0 and Phase A are open. Phase A changes no product code. Phase B waits for
 - **The super seat process** is `staff-journeys/super-seat-process.md`. Its script is not built.
 - **The help center lines** are adopted and wait for DevOps to create the database and the secret. The production deploy applies `infra/k8s/web/overlays/production`, so that is where they go.
 
+### Devin's T1, T2, T8 and T14, first check (second session, 2026-12-14)
+
+Run on `96788278` against a scratch database. "Base" is each fix's parent source with the head's tests.
+
+| Item | Commit | Head | Base |
+| --- | --- | --- | --- |
+| T1, checkout carries the reserved code | `bfc92ef4` | `discount-lifecycle.test.ts` passes | 1 of 6 fails |
+| T2, outbox masked on the server | `6625d099` | `platform-email-outbox-states.test.ts` 3 of 3 | 1 of 3 fails |
+| T8, provisioning code needs a tenant admin | `9a919338` | `coupon-hardening.test.ts` passes | 2 of 11 fail |
+| T14, coupon create hardened | `ad7bc609` | the four billing files together, 38 of 38 | 1 of 20 fails |
+
+- **Landed, and each has a test that fails on its base.** This is a first check, not acceptance: the lead has read the T1 and T2 changes and not yet the T8 and T14 changes line by line.
+- **T2, one point for Devin:** the masked row still returns `lastError` as stored (`services/admin-svc/src/routes/settings.ts:137`). If a provider error quotes the recipient's address, it passes the mask. Mask or drop it for masked roles.
+- **T1, one thing to know:** with no code in the request, checkout now applies the caller's newest live reservation for that tenant. The lead has not checked what a parent sees when that reservation is for a different plan than the one bought.
+- **Not run:** the whole billing-svc and admin-svc suites; the web test of T1; Antigravity's card-to-Stripe test; anything against Stripe.
+- **Also landed and not yet reviewed by the lead:** Codex's Phase 0 copy and its samples (`1af283a6` to `1f6cca46`), Antigravity's T13 and tests and its Phase A documents (`be4c29ed` to `eab1f614`).
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
