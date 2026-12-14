@@ -1113,7 +1113,12 @@
       "title": "이 영역에 대한 액세스 권한이 없습니다",
       "body": "{role}(으)로 로그인되어 있습니다. 이 공간은 다른 역할을 위한 곳입니다 — 본인 대시보드로 이동하거나 올바른 계정으로 로그인하세요.",
       "goToDashboard": "내 대시보드로 이동",
-      "switchAccount": "다른 계정으로 로그인"
+      "switchAccount": "다른 계정으로 로그인",
+      "notSetUpTitle": "이 작업 공간은 현재 역할에 설정되어 있지 않습니다",
+      "notSetUpBody": "{area} 작업 공간은 아직 현재 역할에 설정되어 있지 않습니다. 로그아웃하거나 학교 또는 교육청 관리자에게 도움을 요청하세요.",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "지원팀에 문의",
+      "backToSignIn": "로그인으로 돌아가기"
     },
     "shell": {
       "signedInAs": "{name}(으)로 로그인됨",

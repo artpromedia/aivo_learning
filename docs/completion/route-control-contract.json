@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 407,
+        "routes": 408,
         "apis": 309,
         "controls": 794
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 508,
+      "routes": 509,
       "apis": 339,
       "screens": 119,
       "controls": 1874
@@ -6863,6 +6863,12 @@
         {
           "route": "/signin/verify",
           "file": "apps/web/src/app/(auth)/signin/verify/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/signin/workspace-not-set-up",
+          "file": "apps/web/src/app/(auth)/signin/workspace-not-set-up/page.tsx",
           "persona": "public",
           "controls": []
         },

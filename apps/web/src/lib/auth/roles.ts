@@ -58,6 +58,39 @@ export function roleSettings(role: Role): string {
   return `/${role}/settings`;
 }
 
+/**
+ * True when the layout at `roleHome(role)` currently admits `role` (D15 S1).
+ * Support roles (`paraprofessional`, `counselor`, `case_manager`) have a
+ * `roleHome` pointing at `/teacher` or `/therapist`, which admit only
+ * `teacher` and `therapist` until BRIEF §8 item 7 is decided.
+ */
+export function roleHomeAdmitsRole(role: Role): boolean {
+  return role !== "paraprofessional" && role !== "counselor" && role !== "case_manager";
+}
+
+/** Catalogue key naming the workspace area at `roleHome(role)` for refusal copy. */
+export function roleDeniedAreaKey(role: Role): string {
+  switch (role) {
+    case "paraprofessional":
+    case "teacher":
+      return "auth.roles.teacher";
+    case "counselor":
+    case "case_manager":
+    case "therapist":
+      return "auth.roles.therapist";
+    case "parent":
+      return "auth.roles.parent";
+    case "caregiver":
+      return "auth.roles.caregiver";
+    case "community_facilitator":
+      return "auth.roles.community_facilitator";
+    case "learner":
+      return "auth.roles.learner";
+    default:
+      return "auth.denied.workspaceArea";
+  }
+}
+
 /** i18n key (in messages/en.json) for a role's display label. */
 export function roleLabelKey(role: Role): string {
   switch (role) {

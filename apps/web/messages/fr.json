@@ -1113,7 +1113,12 @@
       "title": "Vous n’avez pas accès à cet espace",
       "body": "Vous êtes connecté en tant que {role}. Cet espace est réservé à un autre rôle — rendez-vous sur votre propre tableau de bord, ou connectez-vous avec le bon compte.",
       "goToDashboard": "Aller à mon tableau de bord",
-      "switchAccount": "Se connecter avec un autre compte"
+      "switchAccount": "Se connecter avec un autre compte",
+      "notSetUpTitle": "Cet espace de travail n’est pas configuré pour votre rôle",
+      "notSetUpBody": "L’espace de travail {area} n’est pas encore configuré pour votre rôle. Déconnectez-vous ou contactez l’administrateur de votre école ou district pour obtenir de l’aide.",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "Contacter l’assistance",
+      "backToSignIn": "Retour à la connexion"
     },
     "shell": {
       "signedInAs": "Connecté en tant que {name}",

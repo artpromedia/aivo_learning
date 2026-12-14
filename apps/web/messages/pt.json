@@ -1113,7 +1113,12 @@
       "title": "Você não tem acesso a esta área",
       "body": "Você está conectado como {role}. Este espaço é para outra função — vá para o seu próprio painel ou entre com a conta correta.",
       "goToDashboard": "Ir para o meu painel",
-      "switchAccount": "Entrar com outra conta"
+      "switchAccount": "Entrar com outra conta",
+      "notSetUpTitle": "Este espaço de trabalho não está configurado para a sua função",
+      "notSetUpBody": "O espaço de trabalho de {area} ainda não está configurado para a sua função. Saia da conta ou entre em contato com o administrador da sua escola ou distrito para obter ajuda.",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "Entrar em contato com o suporte",
+      "backToSignIn": "Voltar para o login"
     },
     "shell": {
       "signedInAs": "Conectado como {name}",

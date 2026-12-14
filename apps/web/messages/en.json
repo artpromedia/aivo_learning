@@ -1371,7 +1371,12 @@
       "title": "You don’t have access to this area",
       "body": "You’re signed in as {role}. This space is for a different role — head to your own dashboard, or sign in with the right account.",
       "goToDashboard": "Go to my dashboard",
-      "switchAccount": "Sign in with a different account"
+      "switchAccount": "Sign in with a different account",
+      "notSetUpTitle": "This workspace is not set up for your role",
+      "notSetUpBody": "The {area} workspace is not set up for your role yet. Sign out or contact your school or district administrator for help.",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "Contact support",
+      "backToSignIn": "Back to sign in"
     },
     "shell": {
       "signedInAs": "Signed in as {name}",

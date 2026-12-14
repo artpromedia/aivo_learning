@@ -86,6 +86,10 @@ export interface IdentityLoginErr {
   mfaPending?: false;
   status: number;
   error: string;
+  /** Structured refusal code when identity-svc authenticated a role not yet enabled on web (D15 S1). */
+  code?: "role_not_enabled";
+  /** Raw UPPERCASE identity-svc role when `code === "role_not_enabled"`. */
+  rawRole?: string;
   /**
    * Tenant display name accompanying 403 `clerk_required` ONLY — disclosed
    * by identity-svc strictly AFTER a successful credential check (spec/05:
@@ -233,7 +237,9 @@ export async function loginWithIdentity(
     return {
       ok: false,
       status: 403,
-      error: `Your account role ("${body.user.role || "unknown"}") is not enabled for this workspace. Contact your school or district administrator.`,
+      error: "role_not_enabled",
+      code: "role_not_enabled",
+      rawRole: body.user.role || "UNKNOWN",
     };
   }
   const permissions = extractTokenPermissions(body.accessToken);
@@ -314,6 +320,8 @@ export interface IdentityMfaVerifyErr {
   ok: false;
   status: number;
   error: string;
+  code?: "role_not_enabled";
+  rawRole?: string;
   /** 429 lockout — seconds until the lock lifts, when identity-svc provides it. */
   retryAfterSeconds?: number;
   /** 400 wrong code — attempts left before lockout, when identity-svc provides it. */
@@ -413,7 +421,9 @@ function mapMfaVerifySuccess(body: {
     return {
       ok: false,
       status: 403,
-      error: `Your account role ("${body.user.role || "unknown"}") is not enabled for this workspace. Contact your school or district administrator.`,
+      error: "role_not_enabled",
+      code: "role_not_enabled",
+      rawRole: body.user.role || "UNKNOWN",
     };
   }
   const permissions = extractTokenPermissions(body.accessToken);
@@ -731,7 +741,7 @@ export async function acceptIdentityInvite(
     return {
       ok: false,
       status: 403,
-      error: `Your account role ("${body.user.role || "unknown"}") is not enabled for this workspace. Contact your school or district administrator.`,
+      error: "role_not_enabled",
     };
   }
   const permissions = extractTokenPermissions(body.accessToken);

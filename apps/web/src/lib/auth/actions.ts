@@ -229,6 +229,18 @@ export async function signInWithRole(
       }
       redirect("/platform-handoff");
     }
+    if (result.status === 403 && result.code === "role_not_enabled") {
+      // Credential verified, but the account's provisionable role is not yet
+      // set up in a web workspace (D15 S1 / ED-2). Write no customer session;
+      // seal a short-lived notice and render the translated not-set-up page.
+      try {
+        const { writeRoleNotSetUpNotice } = await import("./role-not-setup-notice");
+        await writeRoleNotSetUpNotice(result.rawRole ?? "UNKNOWN");
+      } catch {
+        /* falls back safely without creating a session */
+      }
+      redirect("/signin/workspace-not-set-up");
+    }
     redirect(failTo("login_failed"));
   }
   await redirectIfPlatformIdentity(result.rawRole);

@@ -236,8 +236,11 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
     });
   }
 
-  if (accessEntryEnabled() && !mapIdentityRoleStrict(result.data.user.role.toUpperCase())) {
-    return err("identity_review", 409);
+  if (!mapIdentityRoleStrict(result.data.user.role.toUpperCase())) {
+    if (accessEntryEnabled()) {
+      return err("identity_review", 409);
+    }
+    return err("role_not_enabled", 403);
   }
   const session = {
     ...sessionFromClerkExchange(result.data),

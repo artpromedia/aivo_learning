@@ -1167,7 +1167,12 @@
       "title": "No tienes acceso a esta área",
       "body": "Has iniciado sesión como {role}. Este espacio es para un rol distinto: ve a tu propio panel o inicia sesión con la cuenta correcta.",
       "goToDashboard": "Ir a mi panel",
-      "switchAccount": "Iniciar sesión con otra cuenta"
+      "switchAccount": "Iniciar sesión con otra cuenta",
+      "notSetUpTitle": "Este espacio de trabajo no está configurado para tu rol",
+      "notSetUpBody": "El espacio de trabajo de {area} aún no está configurado para tu rol. Cierra sesión o comunícate con el administrador de tu escuela o distrito para obtener ayuda.",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "Contactar al soporte",
+      "backToSignIn": "Volver al inicio de sesión"
     },
     "shell": {
       "signedInAs": "Sesión iniciada como {name}",

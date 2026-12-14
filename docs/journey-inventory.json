@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 407,
+    "routes": 408,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
@@ -11,7 +11,7 @@
       "learner": 33,
       "org_admin": 13,
       "parent": 84,
-      "public": 100,
+      "public": 101,
       "school_admin": 19,
       "staff": 37,
       "teacher": 33,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 33,
     "perApp": {
       "web": {
-        "routes": 407,
+        "routes": 408,
         "apis": 309,
         "controls": 794
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 508,
+      "routes": 509,
       "apis": 339,
       "screens": 119,
       "controls": 1874
@@ -6881,6 +6881,12 @@
     {
       "route": "/signin/verify",
       "file": "apps/web/src/app/(auth)/signin/verify/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/workspace-not-set-up",
+      "file": "apps/web/src/app/(auth)/signin/workspace-not-set-up/page.tsx",
       "persona": "public",
       "controls": []
     },

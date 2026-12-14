@@ -1113,7 +1113,12 @@
       "title": "您无权访问此区域",
       "body": "您当前以 {role} 身份登录。此空间面向其他角色 — 请前往您自己的仪表板，或使用正确的账户登录。",
       "goToDashboard": "前往我的仪表板",
-      "switchAccount": "使用其他账户登录"
+      "switchAccount": "使用其他账户登录",
+      "notSetUpTitle": "此工作区尚未为您的角色配置",
+      "notSetUpBody": "{area} 工作区尚未为您的角色配置。请退出登录，或联系您的学校或学区管理员寻求帮助。",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "联系支持团队",
+      "backToSignIn": "返回登录"
     },
     "shell": {
       "signedInAs": "已登录为 {name}",

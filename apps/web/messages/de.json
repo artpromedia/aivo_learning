@@ -1113,7 +1113,12 @@
       "title": "Sie haben keinen Zugriff auf diesen Bereich",
       "body": "Sie sind als {role} angemeldet. Dieser Bereich ist für eine andere Rolle vorgesehen – gehen Sie zu Ihrem eigenen Dashboard oder melden Sie sich mit dem passenden Konto an.",
       "goToDashboard": "Zu meinem Dashboard",
-      "switchAccount": "Mit einem anderen Konto anmelden"
+      "switchAccount": "Mit einem anderen Konto anmelden",
+      "notSetUpTitle": "Dieser Arbeitsbereich ist für Ihre Rolle nicht eingerichtet",
+      "notSetUpBody": "Der Arbeitsbereich {area} ist für Ihre Rolle noch nicht eingerichtet. Melden Sie sich ab oder wenden Sie sich für Hilfe an Ihre Schul- oder Bezirksverwaltung.",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "Support kontaktieren",
+      "backToSignIn": "Zurück zur Anmeldung"
     },
     "shell": {
       "signedInAs": "Angemeldet als {name}",
