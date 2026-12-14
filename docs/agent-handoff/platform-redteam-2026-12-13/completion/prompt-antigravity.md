@@ -6,6 +6,8 @@ Hand this whole file to Antigravity.
 
 Antigravity, both of your findings are closed on the lead's checks. Finding 1 (`bdbd0cdf`): the learner-safety gate and its mutation test pass and the ten locales are clean. Finding 5 (`22fb0f2f`): the committed `CloudCoachArt.tsx` equals the generator's output byte for byte, `npm run audit:design` passes, the mobile typecheck is clean and its test passes 7 of 7. Nothing of yours blocks the pull request.
 
+**Two things from your push of 2026-12-14 (`6442c20f` to `73f1f554`), ahead of the rest.** (1) **R4-1:** your classification of the iOS `learner-lesson-complete` failure is accepted, and the rewrite of `drive-generated-studio.yaml` has no test that fails on the base: with the old helper both test files pass 40 of 40. Add one, and put back the seventeen comment lines that say why each pick is made (`lead-status.md`, "The release pull request for run 1298"). (2) `a3e1a7c6` untracked the gradle caches of the lesson lock module, which was wanted. The folder is not ignored, so add it to the module's `.gitignore`. Three pins for those files were left in the lead's allowlist and put the audits at 66 of 67; the lead removed them (`4fd2d025`). Run `node scripts/run-all-audits.mjs` before a push that removes or adds a binary file. The six other commits of that push are checked by the session that holds D17.
+
 This prompt is what is left for you to finish the wave. Pull `integration/platform-redteam-2026-12-13` first and read your row in `lead-status.md`: it holds where this file and it differ.
 
 ## Rules, unchanged
