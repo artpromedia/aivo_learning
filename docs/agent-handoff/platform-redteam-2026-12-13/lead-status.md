@@ -1372,6 +1372,49 @@ The English wording is Codex's, copied from `report-codex-aivo-focus.md`. The ve
 
 The review's findings are taken from `evidence/aivo-focus/`; the lead has read `ci.md` and has not re-verified the function and design reviews line by line. What the lead ran for its own items is under "F7 and F10 as built" and "F13 and F11 as built". Codex's Focus Phase 0 commit is reviewed ("Codex's Phase 0 commit, reviewed"). Codex's Focus samples are reviewed ("The Focus samples, reviewed"). **Not yet delivered:** Devin's and Antigravity's Phase A documents. The hermetic lane has not had its ten local runs. Nothing has run on a device.
 
+## D18: Staff journeys
+
+Opened by the second lead session on 2026-12-14 from `staff-journeys/prompt-claude-code.md`. The brief is `staff-journeys/BRIEF.md`; the lanes are under "D18 lanes" in `SHARED-BRIEF.md`.
+
+### Where D18 goes in each agent's order
+
+The release blockers and the orders above keep their place. No agent leaves a release blocker for D18 without the owner's word.
+
+| Agent | Place in its order |
+| --- | --- |
+| Devin | After its open release items (findings 52 and 60). Then T1, T2 masking, T8 and T14, in that order, because they touch money and family data. Then T4, T9, T10, T11 and the counts of T12. Then Gate B proposal 1 (support intake), then proposals 2 to 12 |
+| Codex | After Step 6 of its current order (which waits on Devin). Then the copy of T1 and T15 (the help center's promises), then T5, T6 copy, T7, T12 and T13 copy. Then the Phase A samples, glossary and migration list |
+| Antigravity | After D13-R3-1. Then the tests of T1, T8 and T14 as Devin lands them, then the tests of the other T items and T13 behaviour. AG2-2, AG2-3 and AG2-4 keep their place ahead of Phase A. Then the interaction specification and the role journey test plan |
+| Lead | The release run first. Then T2 and T3 grants and the T6 allowlist (done), the settings list (done), the one-console plan, the CI lane, review of each T item, and the gate page |
+
+Phase 0 and Phase A are open. Phase A changes no product code. Phase B waits for the owner's gate.
+
+### What the lead did (second session, 2026-12-14)
+
+- **Merge.** `claude/laughing-ritchie-8qm4se` at `c6e24b0b` merged as `a29c2815`: documents only (the `staff-journeys/` folder, the staff journeys evidence, D18 in `DECISIONS.md`).
+- **T2 and T3 grants** (`50d73c1d`). Marketing loses `emails`; Sales gains `pilots: manage`. The role matrix test, the dashboard registry test, the role matrix document and `admin-dashboards/data-inventory.md:107` changed in the same commit. With the old `roles.ts` three of the changed tests fail. The sales home now builds the `active-pilots` figure (asserted in `registry.test.ts`).
+- **T6 allowlist** (`a4f5d7b7`). `GET` on the admin-svc security registers (controls, one control, risks, vendors, vulnerabilities) passes the BFF. Writes stay off until Phase B. With the old allowlist two of the three new cases fail.
+- **T15 settings list.** `staff-journeys/production-settings.md`: the help center, Okta, Stripe promotion codes and the CRM hand-off. Nothing is applied.
+- **Checks run** on `a4f5d7b7`: the whole `apps/platform-admin` unit suite, 192 files, 1,728 of 1,728; `tsc` and eslint on the console silent; `extract-bff-calls --target platform-admin --check` passes (237 call sites).
+
+### Consequences the owner should know
+
+- **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
+- **Finance still has no Pilots key.** Its dashboard row asks for the pilots source and the figure is dropped. Not changed, because the brief does not ask for it.
+- **The security registers admit more roles than the brief says.** The brief says "Security and super". admin-svc authorises these reads with `security.read` (`services/admin-svc/src/lib/owner-route-policy.ts:403-417`), which DevOps and Engineering also hold. The allowlist has no role dimension, so it admits whoever the service admits and no one else. Narrowing it is a service policy change for Devin, if the owner wants it.
+- **The help center manifest in production is not confirmed.** Two manifests exist in the repository; see the settings list.
+
+### Open
+
+- T1, T2 masking, T4, T8 to T11, T14 (Devin); T5, T6 copy, T7, T12, T13 copy, T15 copy (Codex); the tests and T13 behaviour (Antigravity). None has landed.
+- The lead runs T1, T4, T8 and T13 itself when they land.
+- The one-console plan and the CI lane for the platform browser tests are not written yet.
+- For the owner: the settings list, line by line, starting with the help center; choice 12 (how long unconverted leads are kept), which is for the owner or counsel; and the question for finance, whether any discount code is live in production and whether any promotion code exists in the Stripe dashboard.
+
+### Not checked
+
+Nothing in a browser. No Playwright test of the console. Nothing on staging or production: the live values of the settings on the list are read from the repository, not from the cluster, Vault, Okta or Stripe.
+
 ## Owner decisions
 
 The full text is in `DECISIONS.md`. Dates are when the owner answered.
