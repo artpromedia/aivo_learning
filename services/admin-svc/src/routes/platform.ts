@@ -535,7 +535,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       if (testFaultEnabled("system-health")) {
         return reply.status(503).send({ error: "injected_fault" });
       }
-      // The dashboard aggregates five independent domains. One broken read
+      // The dashboard aggregates five core domains plus prior AI usage. One broken read
       // (missing table after a partial migration, a dropped grant, …) must
       // degrade that signal — not 500 the whole landing page. Failures are
       // logged here and named per-source in the response so the console can
@@ -562,7 +562,16 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       };
 
       const since = new Date(Date.now() - DAY_MS);
-      const [tenantTypeRows, userTotal, learnerTotal, lessonStats, aiSummary] = await Promise.all([
+      const aiPreviousWindowEnd = since;
+      const aiPreviousWindowStart = new Date(since.getTime() - DAY_MS);
+      const [
+        tenantTypeRows,
+        userTotal,
+        learnerTotal,
+        lessonStats,
+        aiSummary,
+        aiPreviousSummary,
+      ] = await Promise.all([
         read<Array<{ type: string | null; count: number | string | null }>>("tenants", [], () =>
           db.select({ type: tenants.type, count: count() }).from(tenants).groupBy(tenants.type),
         ),
@@ -594,9 +603,27 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
             .where(gte(aiUsageLog.createdAt, since));
           return row ?? {};
         }),
+        read<Record<string, unknown> | null>("ai_usage_previous", null, async () => {
+          const [row] = await db
+            .select({
+              requestCount: count(),
+              avgLatencyMs: sql<number>`coalesce(round(avg(${aiUsageLog.latencyMs})), 0)`,
+              estimatedCostUsd: sql<string>`coalesce(sum(${aiUsageLog.estimatedCostUsd}), 0)`,
+            })
+            .from(aiUsageLog)
+            .where(
+              and(
+                gte(aiUsageLog.createdAt, aiPreviousWindowStart),
+                lt(aiUsageLog.createdAt, aiPreviousWindowEnd),
+              ),
+            );
+          return row ?? {};
+        }),
       ]);
 
-      if (issues.length === 5) {
+      const failed = new Set(issues.map((i) => i.source));
+      const coreSources = ["tenants", "users", "learners", "lesson_runs", "ai_usage"];
+      if (coreSources.every((source) => failed.has(source))) {
         // Nothing readable — almost certainly the DB itself (bad
         // DATABASE_URL, connection refused). Stay a hard failure, but a
         // diagnosable one.
@@ -611,7 +638,6 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       // Unavailable numeric metrics are emitted as `null` — NEVER a fabricated
       // 0 — so the UI can render an explicit "unavailable" state instead of a
       // number that reads as a real measurement of zero.
-      const failed = new Set(issues.map((i) => i.source));
       const avail = (source: string): "ok" | "unavailable" =>
         failed.has(source) ? "unavailable" : "ok";
 
@@ -646,6 +672,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         learners: avail("learners"),
         lesson_runs: avail("lesson_runs"),
         ai_usage: avail("ai_usage"),
+        ai_usage_previous: avail("ai_usage_previous"),
       } as const;
       const issueBySource = new Map(issues.map((i) => [i.source, i.error]));
       const services = Object.entries(sources).map(([name, status]) => ({
@@ -667,6 +694,16 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         aiModelsActive24h: aiSummary ? Number(aiSummary.modelsActive ?? 0) : null,
         aiAvgLatencyMs24h: aiSummary ? Number(aiSummary.avgLatencyMs ?? 0) : null,
         aiEstimatedCostUsd24h: aiSummary ? Number(aiSummary.estimatedCostUsd ?? 0) : null,
+        aiPrevious24h: {
+          requestCount: aiPreviousSummary ? Number(aiPreviousSummary.requestCount ?? 0) : null,
+          avgLatencyMs: aiPreviousSummary ? Number(aiPreviousSummary.avgLatencyMs ?? 0) : null,
+          estimatedCostUsd: aiPreviousSummary
+            ? Number(aiPreviousSummary.estimatedCostUsd ?? 0)
+            : null,
+          windowStart: aiPreviousWindowStart.toISOString(),
+          windowEnd: aiPreviousWindowEnd.toISOString(),
+        },
+        aiPrevious24hState: aiPreviousSummary ? "ok" : "unavailable",
         sources,
         services,
         degraded: issues.length > 0,
