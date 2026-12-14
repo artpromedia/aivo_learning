@@ -1485,6 +1485,16 @@ Checked on `ae18acf4` plus the two lead commits below.
 - **Devin's finding on the workforce routes:** none of `/api/staff/v1/**` works with the password session. So the Okta path cannot be removed until each workforce area has a replacement read, as the plan's section 10 says.
 - **Not reviewed yet by the lead:** Devin's twelve Gate B proposals, Codex's samples, Antigravity's specification and test plan, and T4, T9 to T12 line by line. The gate page is not written.
 
+### After the agents' third D18 round (second session, 2026-12-14)
+
+Checked on `b09f9a0c` plus the lead's grant commit.
+
+- **DevOps manages status incidents (choice 8), granted.** Codex split the controls (`5bcbdf02`); the lead added `STATUS_INCIDENT_ROLES` (super, DevOps) in `roles.ts`, wired the status page to it and pinned it in `role-matrix.test.ts`. DevOps still holds no page-wide manage, so components and maintenance stay with super, as status-page-svc enforces. The incident writes were already on the allowlist. Not run against a live status-page-svc.
+- **The red band tests are fixed** by Antigravity (`e9605ebf`): the band is asserted absent and the other assertions stay.
+- **Console unit suite:** 201 files, 1,764 of 1,764. **Console browser suite, retries off:** 42 passed, 9 skipped (the golden-image cases), 0 failed. `tsc` and eslint silent on the touched folders.
+- **Devin's content read reconciliation (`b09f9a0c`), first check:** `d18-choice5-content-read-rbac.test.ts` in admin-svc passes 2 of 2 on the head and 1 of 2 on its parent's source. Not run: the learning-svc integration test, either service's whole suite. Not read line by line.
+- **Still not reviewed by the lead:** the twelve Gate B proposals, Codex's samples, Antigravity's specification and test plan. The gate page is not written.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
