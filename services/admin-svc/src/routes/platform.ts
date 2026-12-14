@@ -840,6 +840,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       const { limit: limitStr } = q;
       const limit = Math.max(1, Math.min(100, Number(limitStr ?? "50") || 50));
       const since = new Date(Date.now() - DAY_MS);
+      const previousCostWindowEnd = since;
+      const previousCostWindowStart = new Date(since.getTime() - DAY_MS);
 
       let windowDays = 1;
       if (q.days !== undefined && q.days !== "") {
@@ -905,6 +907,41 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         .leftJoin(learners, eq(aiUsageLog.learnerId, learners.id))
         .where(gte(aiUsageLog.createdAt, since))
         .groupBy(learners.tenantId);
+
+      let previousCostByTenant: Map<string, number> | null = null;
+      let previousCostState: "ok" | "unavailable" = "ok";
+      try {
+        const previousCostRows = await db
+          .select({
+            tenantId: learners.tenantId,
+            estimatedCostUsd: sql<string>`coalesce(sum(${aiUsageLog.estimatedCostUsd}), 0)`,
+          })
+          .from(aiUsageLog)
+          .leftJoin(learners, eq(aiUsageLog.learnerId, learners.id))
+          .where(
+            and(
+              gte(aiUsageLog.createdAt, previousCostWindowStart),
+              lt(aiUsageLog.createdAt, previousCostWindowEnd),
+            ),
+          )
+          .groupBy(learners.tenantId);
+        previousCostByTenant = new Map(
+          (previousCostRows as Array<{ tenantId: string | null; estimatedCostUsd: string | number | null }>)
+            .map((row) => [
+              String(row.tenantId ?? "__unknown__"),
+              Number(row.estimatedCostUsd ?? 0),
+            ]),
+        );
+      } catch (error) {
+        previousCostState = "unavailable";
+        adminRouteLog.logger.error(
+          {
+            errorName: error instanceof Error ? error.name : "UnknownError",
+            errorCode: (error as any)?.code ?? (error as any)?.cause?.code ?? null,
+          },
+          "ai-costs previous-window read failed",
+        );
+      }
 
       // Event list: keyset (created_at at ms precision, id) newest first.
       const createdMs = sql`date_trunc('milliseconds', ${aiUsageLog.createdAt})`;
@@ -1023,6 +1060,9 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           inputTokens24h: usage.inputTokens,
           outputTokens24h: usage.outputTokens,
           avgLatencyMs24h: usage.avgLatencyMs,
+          ...(previousCostByTenant
+            ? { previousCostUsd: previousCostByTenant.get(String(tenant.id)) ?? 0 }
+            : {}),
           budget,
         };
       });
@@ -1066,6 +1106,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           tenantId: q.tenantId || null,
         },
         spendByModelFamily,
+        previousCostState,
         modelRegistry: {
           state: "not_owned_here",
           reason:
