@@ -37,6 +37,16 @@ afterEach(() => {
 });
 
 describe("LessonPracticeCard", () => {
+  it("uses the sentence-case heading and keeps the progress disclaimer separate", async () => {
+    read.mockResolvedValue(success({ status: "ready", skills: [skill] }));
+    render(card());
+    const region = await screen.findByRole("region");
+    expect(within(region).getByRole("heading", { level: 2 }).textContent).toBe("Lesson practice context (estimate)");
+    expect(region.querySelector("p")?.textContent).toBe(
+      "Estimate from independent AIVO lessons. It does not count toward IEP goal progress or progress reports.",
+    );
+  });
+
   it("labels each model estimate and keeps missing data distinct from a genuine zero", async () => {
     read.mockResolvedValue(success({
       status: "ready",
@@ -49,7 +59,7 @@ describe("LessonPracticeCard", () => {
     render(card());
     const region = await screen.findByRole("region", { name: copy.title });
     expect(region.classList.contains("print:hidden")).toBe(true);
-    expect(region.textContent).toContain("Estimate from independent AIVO lessons — not counted toward IEP goal progress or progress reports.");
+    expect(region.textContent).toContain(copy.description);
     const rows = within(region).getAllByRole("listitem");
     expect(rows).toHaveLength(3);
     expect(rows[0]!.textContent).toContain(skill.title);

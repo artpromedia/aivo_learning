@@ -27620,8 +27620,8 @@
     }
   },
   "goalLessonPractice": {
-    "title": "Lesson Practice Context (Estimate)",
-    "description": "Estimate from independent AIVO lessons — not counted toward IEP goal progress or progress reports.",
+    "title": "Lesson practice context (estimate)",
+    "description": "Estimate from independent AIVO lessons. It does not count toward IEP goal progress or progress reports.",
     "estimate": "Model estimate",
     "completions": "Independent lesson completions in the last 30 days",
     "lastPractice": "Last practiced",
