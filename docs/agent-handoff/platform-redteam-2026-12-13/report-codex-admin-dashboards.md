@@ -168,3 +168,56 @@ The package exports and gated gallery are additive. With the flags off, existing
 ### 6. Gaps left open
 
 No production shell or home has been connected. The platform and full web suites, mobile lanes, physical devices, real screen readers, visual baselines, CI and staging were not run for this delivery. Step 6 needs the accepted builders, privacy rules and authorized queue read. Sponsor usage cannot be assumed safe from component tests alone.
+
+## Phase B · Step 4 verification follow-up · 2026-12-14 UTC
+
+### 1. Revisions
+
+I pulled the integration snapshot at `b2d9a2a0c382d28cf6ae113bf439f758f575bad4` and rechecked it at `aba839d6d2a569ba4f0a854665b2e9db81a3fb6f`. The branch already contained the accepted types (`ac14fcca`), Step 4 (`ae58d7e1`) and its report (`4fbcef90`). The baseline sources matched all 23 files in the UI package's source directory, 56 in the contracts source directory and five in the web gallery. The integration parent is `9d40c2dcfc29458ae83c7699a96f71eb9abcdae7`. The Step 4 correction is `8ba0c5b9df854755182677ab03f680efed3913eb`. The report-only commit follows it and can be resolved with `git log -1 --format=%H --grep='^docs(handoff): record step 4 dashboard regression checks'`.
+
+### 2. CX2-5 Step 4 corrections closed for integration
+
+At 390 CSS px the first and last marked dates in the first sparkline were Dec 4 and Dec 10. Tapping either marker reported the adjacent date. The button included padding around the SVG. The coordinate calculation used the width of the button. The test now compares the two ends of the drawing against the dates in its table.
+
+| File | Change |
+| --- | --- |
+| `packages/admin-ui/src/TimeSeries.tsx` | Map the pointer to the SVG bounds and keep the surrounding button tappable. |
+| `packages/admin-ui/src/TimeSeries.test.tsx` | Exercise both endpoints, the gap and the padding of a narrow sparkline. |
+| `packages/admin-ui/src/Breakdowns.tsx` | Keep an estimated, partial or stale server percentage with its qualification in the ring's text and table. Draw a meter only for verified inputs. Hide the percentage if either operand is protected. |
+| `packages/admin-ui/src/Breakdowns.test.tsx` | Exercise the three qualified states and the change to a withheld denominator. |
+| `packages/admin-ui/src/shared.css` | Give plain links in chart row headings a box that respects the 44 px minimum. |
+| `apps/web/src/app/design-system/admin-dashboards/DashboardGallery.tsx` | Name the language selector and keep focus inside the sample when retry, move or reset removes its button. |
+| `catalog.ts` in that gallery | Add the selector label in all ten locales. |
+| `gallery.css` | Let the label wrap and show keyboard focus on the example heading. |
+| `__tests__/DashboardGallery.test.tsx` | Check the selector name across a language change and focus after retries, moving the sample card and resetting it. |
+
+### 3. Verification
+
+I used a pinned, partial checkout. I ran the original tests, then copied only the updated tests into a separate copy of the unchanged sources. All seven new tests failed there for the expected reasons. The same tests passed after the correction.
+
+| Local check | Before | After |
+| --- | --- | --- |
+| `pnpm --filter @aivo/admin-ui test` | Original 70 passed, 0 failed. With new tests 70 passed, 4 failed. | 74 passed, 0 failed in 6 files. |
+| Web Vitest for the gallery and design-system page | Original 16 passed, 0 failed. With new tests 16 passed, 3 failed. | 19 passed, 0 failed in 2 files. |
+| `pnpm --filter @aivo/admin-contracts test` | 216 passed, 0 failed. | 216 passed, 0 failed in 15 files. |
+| Both package typechecks, strict gallery typecheck and targeted web ESLint | All four passed. | All four passed, 0 diagnostics. |
+| Offline Chromium, sparkline endpoints and a single-character host link in a ranked table, English and Arabic at 390 and 1440 px | 8 passed, 12 failed. Eight wrong phone dates and four undersized links. | 20 passed, 0 failed. Each link measured 44 × 44 CSS px. |
+| Offline Chromium, ten locales at seven widths, chart and table views | 70 passed, 0 failed. | 70 passed, 0 failed. Four axe scans reported zero violations. |
+| `node scripts/ci/check-official-logo.mjs` | Passed. | 6 assets, 1 bundled copy, 9 embedded samples and 4 headers passed. |
+| `node packages/design-tokens/scripts/check-raw-colours.mjs` | 48 passed, 0 failed. Including all Step 4 paths 75 passed, 0 failed. | Same counts on both runs. |
+| `pnpm prod:gaps` and `pnpm check:admin-e2e-wiring` | Both passed. | Both passed. The scan saw 306 source files, 114 navigation entries and zero API routes. |
+| `pnpm turbo lint` | 0 tasks in the partial workspace. | 0 tasks. Only the targeted web ESLint run provides lint evidence. |
+
+A separate keyboard run passed all 20 locale and width combinations at 390 and 1440 px. Four further English and Arabic interaction runs passed with simulated touch and keyboard. I checked the menu control target and decorative arrow colours separately where axe could not resolve them. The gallery uses local examples only.
+
+### 4. Requests for the lead
+
+Please run full workspace lint, the complete product scan and app checks when integrating this revision. The input lane can verify the same sparkline coordinates and focus outcomes in its shared input tests. No generated lesson workspace changed.
+
+### 5. Expected behaviour
+
+Hover and touch at either end of a sparkline should agree with the corresponding table row. A qualified percentage should retain its state and disappear if an operand becomes withheld. The flags, existing administrator routes and service reads are unchanged. A change to a live home or shell would be unexpected. The workflow tree is unchanged from the integration branch trigger review.
+
+### 6. Remaining scope
+
+I stopped at Step 4. No Step 5 shell, Step 6 home, live data binding, shared interaction hook, visual baseline or release change is included. Full application suites, databases, devices, real screen readers, Actions and staging were outside this run. The sponsor disclosure rule still requires the lead's independent reader test.
