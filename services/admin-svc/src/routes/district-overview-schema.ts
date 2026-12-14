@@ -53,6 +53,55 @@ const countsSection = {
   properties: { total: { type: "number" }, delta30d: { type: "number" } },
 } as const;
 
+const learnersSection = {
+  type: ["object", "null"],
+  additionalProperties: true,
+  required: ["total", "delta30d"],
+  properties: {
+    total: { type: "number" },
+    delta30d: { type: "number" },
+    activeInPeriod: { type: ["number", "null"] },
+    previousActiveInPeriod: { type: ["number", "null"] },
+    newInPeriod: { type: ["number", "null"] },
+    previousNewInPeriod: { type: ["number", "null"] },
+    previousWindow: {
+      type: "object",
+      additionalProperties: true,
+      required: ["windowStart", "windowEnd"],
+      properties: {
+        windowStart: { type: "string" },
+        windowEnd: { type: "string" },
+      },
+    },
+    activityState: { type: "string", enum: ["ok", "unavailable"] },
+  },
+} as const;
+
+const participationTrendSection = {
+  type: "object",
+  additionalProperties: true,
+  properties: {
+    previousWindow: {
+      anyOf: [
+        { type: "null" },
+        {
+          type: "object",
+          additionalProperties: true,
+          required: ["windowStart", "windowEnd", "daysObserved", "avgMastery", "avgOnTrack"],
+          properties: {
+            windowStart: { type: "string" },
+            windowEnd: { type: "string" },
+            daysObserved: { type: "number" },
+            avgMastery: { type: ["number", "null"] },
+            avgOnTrack: { type: ["number", "null"] },
+          },
+        },
+      ],
+    },
+    previousWindowState: { type: "string", enum: ["ok", "unavailable"] },
+  },
+} as const;
+
 export const districtOverviewResponseSchema = {
   description:
     "District overview read model (contract district-overview.v1; the x-aivo-contract response header carries the version)",
@@ -106,7 +155,8 @@ export const districtOverviewResponseSchema = {
         },
         sources: { type: "object", additionalProperties: sourceEnvelope },
         schools: countsSection,
-        learners: countsSection,
+        learners: learnersSection,
+        participationTrend: participationTrendSection,
         pilots: {
           type: ["object", "null"],
           additionalProperties: true,

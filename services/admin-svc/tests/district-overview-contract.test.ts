@@ -14,7 +14,7 @@ import assert from "node:assert";
 
 const SKIP = !process.env.DATABASE_URL;
 
-async function bootstrap() {
+async function bootstrap(overviewDb?: (db: any) => any) {
   const Fastify = (await import("fastify")).default;
   const { createDb, tenants, users, schools, learners } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
@@ -24,7 +24,9 @@ async function bootstrap() {
   const app = Fastify();
   await app.register(async (ent: any) => {
     ent.addHook("preHandler", requireEnterpriseActor);
-    registerDistrictOverviewRoutes(ent, db);
+    registerDistrictOverviewRoutes(ent, db, {
+      ...(overviewDb ? { overviewDb: overviewDb(db) } : {}),
+    });
   });
   await app.ready();
 
@@ -113,8 +115,183 @@ test(
       assert.strictEqual(body.districtId, district.id);
       assert.ok(body.schools === null || body.schools.total >= 1);
       assert.ok(body.sources && typeof body.sources === "object");
+      assert.equal(body.participationTrend.previousWindow.daysObserved, 0);
+      assert.equal(body.participationTrend.previousWindow.avgMastery, null);
+      assert.equal(body.participationTrend.previousWindow.avgOnTrack, null);
       // The period control is honored end-to-end.
       assert.strictEqual(body.periodResolution?.requested, "7d");
+    } finally {
+      const { closeDb } = await import("@aivo/db");
+      await app.close();
+      await closeDb(db);
+    }
+  },
+);
+
+test(
+  "district overview adds prior trend and rolling activity without changing current values",
+  { skip: SKIP },
+  async () => {
+    const { app, db, district, auth } = await bootstrap();
+    const { districtMasteryDaily, learners, lessonSessions, users } = await import("@aivo/db");
+    const now = new Date();
+    const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+    const currentDay = daysAgo(2).toISOString().slice(0, 10);
+    const previousDay = daysAgo(10).toISOString().slice(0, 10);
+    const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 6)}`;
+    try {
+      const [parent] = await db
+        .insert(users)
+        .values({
+          tenantId: district.id,
+          name: "Activity Parent",
+          role: "PARENT",
+          email: `activity-parent-${stamp}@t.local`,
+        } as any)
+        .returning();
+      const addLearner = async (label: string, createdAt: Date) => {
+        const [learnerUser] = await db
+          .insert(users)
+          .values({
+            tenantId: district.id,
+            name: label,
+            role: "LEARNER",
+            email: `activity-${label}-${stamp}@t.local`,
+          } as any)
+          .returning();
+        const [learner] = await db
+          .insert(learners)
+          .values({
+            tenantId: district.id,
+            userId: learnerUser.id,
+            parentId: parent.id,
+            name: label,
+            createdAt,
+          } as any)
+          .returning();
+        return learner;
+      };
+      const currentLearner = await addLearner("Current Activity", daysAgo(2));
+      const previousLearner = await addLearner("Previous Activity", daysAgo(10));
+      await db.insert(lessonSessions).values([
+        {
+          tenantId: district.id,
+          learnerId: currentLearner.id,
+          tutorSku: "math-tutor",
+          subject: "math",
+          startedAt: daysAgo(2),
+        },
+        {
+          tenantId: district.id,
+          learnerId: previousLearner.id,
+          tutorSku: "math-tutor",
+          subject: "math",
+          startedAt: daysAgo(10),
+        },
+      ] as any);
+      await db.insert(districtMasteryDaily).values([
+        {
+          tenantId: district.id,
+          day: currentDay,
+          mastery: 88,
+          onTrack: 79,
+          atRisk: 14,
+          needsSupport: 7,
+        },
+        {
+          tenantId: district.id,
+          day: previousDay,
+          mastery: 52,
+          onTrack: 44,
+          atRisk: 31,
+          needsSupport: 25,
+        },
+      ] as any);
+
+      const res = await app.inject({
+        method: "GET",
+        url: `/admin/districts/${district.id}/overview?period=7d`,
+        headers: auth,
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json() as any;
+      assert.equal(body.learners.total, 3, "the established learner total is unchanged");
+      assert.equal(body.learners.activeInPeriod, 1);
+      assert.equal(body.learners.previousActiveInPeriod, 1);
+      assert.equal(body.learners.newInPeriod, 2);
+      assert.equal(body.learners.previousNewInPeriod, 1);
+      assert.equal(body.learners.activityState, "ok");
+      assert.equal(
+        Date.parse(body.learners.previousWindow.windowEnd) -
+          Date.parse(body.learners.previousWindow.windowStart),
+        7 * 24 * 60 * 60 * 1000,
+      );
+      assert.equal(
+        Date.parse(body.generatedAt) - Date.parse(body.learners.previousWindow.windowEnd),
+        7 * 24 * 60 * 60 * 1000,
+      );
+      assert.equal(body.trend.length, 7);
+      assert.deepEqual(body.trend.find((point: any) => point.day === currentDay), {
+        day: currentDay,
+        mastery: 88,
+        onTrack: 79,
+        atRisk: 14,
+        needsSupport: 7,
+      });
+      assert.equal(body.trend.some((point: any) => point.day === previousDay), false);
+      assert.equal(body.observedTrendDays, 1, "the previous row does not change the current trend");
+      assert.deepEqual(body.participationTrend.previousWindow, {
+        windowStart: body.participationTrend.previousWindow.windowStart,
+        windowEnd: body.participationTrend.previousWindow.windowEnd,
+        daysObserved: 1,
+        avgMastery: 52,
+        avgOnTrack: 44,
+      });
+      assert.equal(body.participationTrend.previousWindowState, "ok");
+      assert.equal(
+        Date.parse(body.participationTrend.previousWindow.windowEnd) -
+          Date.parse(body.participationTrend.previousWindow.windowStart),
+        7 * 24 * 60 * 60 * 1000,
+      );
+    } finally {
+      const { closeDb } = await import("@aivo/db");
+      await app.close();
+      await closeDb(db);
+    }
+  },
+);
+
+test(
+  "district overview keeps learner totals when the new activity statement is unavailable",
+  { skip: SKIP },
+  async () => {
+    const { PgDialect } = await import("drizzle-orm/pg-core");
+    const dialect = new PgDialect();
+    const { app, db, district, auth } = await bootstrap((mainDb) => {
+      return {
+        execute(q: any) {
+          if (dialect.sqlToQuery(q).sql.includes("lesson_sessions")) {
+            return Promise.reject(Object.assign(new Error("activity read unavailable"), { code: "08006" }));
+          }
+          return mainDb.execute(q);
+        },
+      };
+    });
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: `/admin/districts/${district.id}/overview?period=7d`,
+        headers: auth,
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json() as any;
+      assert.equal(body.learners.total, 1);
+      assert.equal(body.learners.activityState, "unavailable");
+      assert.equal(body.learners.activeInPeriod, null);
+      assert.equal(body.learners.previousActiveInPeriod, null);
+      assert.equal(body.learners.newInPeriod, null);
+      assert.equal(body.learners.previousNewInPeriod, null);
+      assert.equal(body.sources.learnerActivity.state, "unavailable");
     } finally {
       const { closeDb } = await import("@aivo/db");
       await app.close();

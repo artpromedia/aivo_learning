@@ -2,7 +2,7 @@
  * District overview scale rebuild — WS-A/B/D integration suite.
  *
  * Real database, no mocks on the paths under test:
- *   - statement budget: a full overview read issues ≤8 SQL statements;
+ *   - statement budget: a full overview read issues ≤9 SQL statements;
  *   - reconciliation: totals, deltas, top-5 + "other", and SPED roll-ups
  *     agree with direct SQL controls over the same fixture;
  *   - cross-tenant isolation: a sibling tenant's data never bleeds in;
@@ -113,7 +113,7 @@ async function seedLearners(
   return schoolIds;
 }
 
-test("≤8 statements; totals, top-5 + other, and isolation reconcile with SQL controls", { skip: SKIP }, async () => {
+test("≤9 statements; totals, top-5 + other, and isolation reconcile with SQL controls", { skip: SKIP }, async () => {
   const ctx = await bootstrap();
   const { db, tenant, other } = ctx;
   try {
@@ -127,8 +127,8 @@ test("≤8 statements; totals, top-5 + other, and isolation reconcile with SQL c
     const sections = await reader.read(readRequest(tenant.id));
 
     assert.ok(
-      counted.count() <= 8,
-      `overview must take ≤8 statements, took ${counted.count()}`,
+      counted.count() <= 9,
+      `overview must take ≤9 statements, took ${counted.count()}`,
     );
     assert.equal(sections.statements, counted.count());
 
@@ -411,12 +411,12 @@ test("coalescing: concurrent identical reads share one execution", { skip: SKIP 
     const reader = await makeReader(counted.handle, { freshWindowMs: 60_000 });
     const req = readRequest(tenant.id);
     const [a, b, c] = await Promise.all([reader.read(req), reader.read(req), reader.read(req)]);
-    assert.ok(counted.count() <= 8, `3 concurrent reads must share 1 execution (${counted.count()} statements)`);
+    assert.ok(counted.count() <= 9, `3 concurrent reads must share 1 execution (${counted.count()} statements)`);
     assert.equal(a, b);
     assert.equal(b, c);
     // Inside the fresh window, a follow-up read reuses the settled result.
     await reader.read(req);
-    assert.ok(counted.count() <= 8, "fresh-window reuse must not re-execute");
+    assert.ok(counted.count() <= 9, "fresh-window reuse must not re-execute");
   } finally {
     const { closeDb } = await import("@aivo/db");
     await closeDb(db);
@@ -434,7 +434,7 @@ test("circuit breaker: consecutive failures fail fast with circuit_open", { skip
   const { createCircuitBreaker } = await import("../src/lib/bounded-read");
   const breaker = createCircuitBreaker({ failureThreshold: 3, cooldownMs: 60_000 });
   const reader = await makeReader(failing, { breaker, freshWindowMs: 0 });
-  // First read: 8 statements fail against the dependency, opening the circuit.
+  // First read: 9 statements fail against the dependency, opening the circuit.
   const first = await reader.read(readRequest("00000000-0000-0000-0000-000000000001"));
   assert.equal(first.orgSchools.ok, false);
   // Second read: fails FAST without touching the db.
@@ -446,6 +446,7 @@ test("circuit breaker: consecutive failures fail fast with circuit_open", { skip
     second.learners,
     second.pilots,
     second.trend,
+    second.learnerActivity,
   ].map((r) => (r.ok ? "ok" : r.reason));
   assert.ok(reasons.every((r) => r === "circuit_open"), JSON.stringify(reasons));
   assert.equal(reader.breaker.state(), "open");
