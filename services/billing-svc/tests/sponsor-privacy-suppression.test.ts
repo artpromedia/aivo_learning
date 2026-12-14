@@ -193,6 +193,7 @@ test("dashboard: assigned < 5 withholds active, dormant, and costPerActiveLearne
     assert.equal(dash.seats.dormant, null, `assigned=${assigned} active=${activeCount} must withhold dormant`);
     assert.equal(dash.seats.activityState, "suppressed");
     assert.equal(dash.seats.activitySuppressed, true);
+    assert.equal(dash.seats.activitySuppressionReason, "small_cell_n_lt_5");
     assert.equal(dash.economics.costPerActiveLearnerCents, null);
     assert.equal(dash.economics.costPerActiveLearnerState, "suppressed");
   }
@@ -217,6 +218,7 @@ test("dashboard: dormant < 5 or active < 5 withholds BOTH active and dormant and
     assert.equal(dash.seats.active, null);
     assert.equal(dash.seats.dormant, null);
     assert.equal(dash.seats.activityState, "suppressed");
+    assert.equal(dash.seats.activitySuppressionReason, "small_cell_pair_lt_5");
     assert.equal(dash.economics.costPerActiveLearnerCents, null);
     assert.equal(dash.economics.costPerActiveLearnerState, "suppressed");
   }
@@ -255,6 +257,32 @@ test("dashboard: zero and everyone rules allow 0/0, 0/N (N>=5), N/0 (N>=5), and 
   assert.equal(dAll?.seats.activityState, "ok");
   assert.equal(dAll?.economics.costPerActiveLearnerState, "ok");
   assert.ok(dAll!.economics.costPerActiveLearnerCents! > 0);
+});
+
+test("zero-second usage rows are inactive on the dashboard and impact report", async () => {
+  const now = new Date("2026-12-13T12:00:00.000Z");
+  const { state, learnerIds } = makeBaseState(10, now);
+  const zeroSecondsLearnerId = learnerIds[5];
+  state.usageSessions = [
+    ...learnerIds.slice(0, 5).map((learnerId) => ({
+      learnerId,
+      activeSeconds: 60,
+      createdAt: now,
+    })),
+    { learnerId: zeroSecondsLearnerId, activeSeconds: 0, createdAt: now },
+  ];
+
+  const dashboard = await buildSponsorDashboard(makeMockDb(state), state.tenant.id, now);
+  assert.equal(dashboard?.seats.active, 5);
+  assert.equal(dashboard?.seats.dormant, 5);
+  assert.equal(dashboard?.seats.activityState, "ok");
+
+  const report = await buildSponsorImpactReport(makeMockDb(state), state.tenant.id, { now });
+  assert.ok(report);
+  assert.equal(report.overall.learnerCount, 10);
+  assert.equal(report.overall.usageState, "ok");
+  assert.equal(report.overall.learningMinutes, 5);
+  assert.equal(report.overall.attendanceRatePct, 50);
 });
 
 test("impact report & CSV: no sum or difference leaks any withheld group across generated layouts", async () => {
@@ -412,7 +440,9 @@ test("failed reads return explicit unavailable state instead of zero or empty co
   });
   assert.ok(impUsageFail);
   assert.equal(impUsageFail.usageState, "unavailable");
-  assert.equal(impUsageFail.overall.state, "unavailable");
+  assert.equal(impUsageFail.overall.state, "ok");
+  assert.equal(impUsageFail.overall.usageState, "unavailable");
+  assert.equal(impUsageFail.overall.usageSuppressionReason, null);
   assert.equal(impUsageFail.overall.learningMinutes, null);
   assert.equal(impUsageFail.overall.attendanceRatePct, null);
   const csvUsageFail = formatSponsorImpactCsv(impUsageFail);
@@ -428,6 +458,7 @@ test("failed reads return explicit unavailable state instead of zero or empty co
   assert.ok(impCohortsFail);
   assert.equal(impCohortsFail.cohortsState, "unavailable");
   assert.deepEqual(impCohortsFail.cohorts, []);
+  assert.equal(impCohortsFail.overall.learnerCount, 10);
   const csvCohortsFail = formatSponsorImpactCsv(impCohortsFail);
   assert.ok(
     csvCohortsFail.includes("Cohort breakdown unavailable"),

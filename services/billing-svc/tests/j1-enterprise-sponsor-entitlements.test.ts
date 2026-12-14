@@ -633,8 +633,8 @@ test("J1.3, J1.4 & J1.6: Foundation sponsor vouchers keep family B2C_FAMILY acco
   assert.equal(dash.economics.costPerActiveLearnerState, "suppressed");
   assert.equal(dash.term.daysRemaining, 90);
 
-  // Small-cell suppression in impact report: cohort A has 3 learners (<5 -> suppressed),
-  // cohort B has 6 learners (>=5 -> visible).
+  // Count suppression is independent from usage suppression: cohort A's count is small,
+  // while cohort B's count is visible but its active/dormant pair is not.
   const smallCohortId = crypto.randomUUID();
   const largeCohortId = crypto.randomUUID();
   await db.insert(sponsorCohorts).values([
@@ -662,22 +662,95 @@ test("J1.3, J1.4 & J1.6: Foundation sponsor vouchers keep family B2C_FAMILY acco
   assert.ok(impact);
   assert.equal(impact.overall.suppressed, false);
   assert.equal(impact.overall.learnerCount, 6);
-  assert.equal(impact.overall.learningMinutes, 120);
+  assert.equal(impact.overall.state, "ok");
+  assert.equal(impact.overall.usageState, "suppressed");
+  assert.equal(impact.overall.usageSuppressionReason, "pair_lt_5");
+  assert.equal(impact.overall.learningMinutes, null);
+  assert.equal(impact.overall.attendanceRatePct, null);
 
   const small = impact.cohorts.find((c) => c.cohortId === smallCohortId)!;
   assert.equal(small.suppressed, true);
   assert.equal(small.learnerCount, null);
+  assert.equal(small.state, "suppressed");
+  assert.equal(small.usageState, "suppressed");
+  assert.equal(small.usageSuppressionReason, "small_cell_n_lt_5");
   assert.equal(small.learningMinutes, null);
   assert.equal(small.attendanceRatePct, null);
 
   const large = impact.cohorts.find((c) => c.cohortId === largeCohortId)!;
   assert.equal(large.suppressed, false);
   assert.equal(large.learnerCount, 6);
-  assert.equal(large.learningMinutes, 120);
+  assert.equal(large.state, "ok");
+  assert.equal(large.usageState, "suppressed");
+  assert.equal(large.usageSuppressionReason, "cohort_usage_withheld");
+  assert.equal(large.learningMinutes, null);
+  assert.equal(large.avgMinutesPerLearner, null);
+  assert.equal(large.attendanceRatePct, null);
 
   const csv = formatSponsorImpactCsv(impact);
   assert.ok(csv.includes("Small After-School,Site A,<5,true"), "CSV must suppress small cells as <5");
-  assert.ok(csv.includes("Full Community Lab,Site B,6,false,120"), "CSV includes large cohorts");
+  assert.ok(
+    csv.includes("Full Community Lab,Site B,6,false,suppressed,suppressed,suppressed"),
+    "count remains visible while pair-failing usage is withheld",
+  );
+
+  const balancedTenantId = crypto.randomUUID();
+  const balancedContractId = crypto.randomUUID();
+  const balancedLearnerIds = Array.from({ length: 10 }, () => crypto.randomUUID());
+  const balancedNow = new Date(now.getTime() + 1_000);
+  await db.insert(tenants).values({
+    id: balancedTenantId,
+    name: "Balanced Foundation",
+    type: "B2B_FOUNDATION",
+    seatLimit: 10,
+    settings: {},
+  });
+  await db.insert(seatPools).values({
+    tenantId: balancedTenantId,
+    planId: "enterprise",
+    total: 10,
+    allocated: 10,
+    used: 10,
+    metadata: { perSeatCents: 9900 },
+  });
+  await db.insert(enterpriseContracts).values({
+    id: balancedContractId,
+    tenantId: balancedTenantId,
+    seatLimit: 10,
+    status: "active",
+    startsAt: new Date(balancedNow.getTime() - 30 * 86_400_000),
+    endsAt: new Date(balancedNow.getTime() + 60 * 86_400_000),
+    graceEndsAt: null,
+    createdAt: balancedNow,
+  });
+  await db.insert(enterpriseSeatAssignments).values(
+    balancedLearnerIds.map((learnerId) => ({
+      contractId: balancedContractId,
+      learnerId,
+      status: "active",
+    })),
+  );
+  await db.insert(learningUsageSessions).values(
+    balancedLearnerIds.slice(0, 5).map((learnerId) => ({
+      learnerId,
+      activeSeconds: 1800,
+      createdAt: balancedNow,
+    })),
+  );
+
+  const balancedDashboard = await buildSponsorDashboard(db, balancedTenantId, balancedNow);
+  assert.equal(balancedDashboard?.seats.assigned, 10);
+  assert.equal(balancedDashboard?.seats.active, 5);
+  assert.equal(balancedDashboard?.seats.dormant, 5);
+  assert.equal(balancedDashboard?.seats.activityState, "ok");
+  assert.equal(balancedDashboard?.economics.costPerActiveLearnerCents, 19_800);
+  const balancedReport = await buildSponsorImpactReport(db, balancedTenantId, {
+    windowDays: 30,
+    now: balancedNow,
+  });
+  assert.equal(balancedReport?.overall.learnerCount, 10);
+  assert.equal(balancedReport?.overall.learningMinutes, 150);
+  assert.equal(balancedReport?.overall.attendanceRatePct, 50);
 
   // Renewal request creates a durable seat_requests row + outbox event.
   const renewal = await requestSponsorRenewal(db, {
