@@ -209,7 +209,7 @@ export const JOURNEY_GROUPS = {
     // flow held the domain exclusively for its whole window, although the
     // lock flow runs in no lane (aivo-pad, e2e-plan.mjs): Mobile E2E 1630
     // lost a shard to that hold, and the staging web converge waits on it.
-    writers: { "learner.alpha.focus": ["learner-lesson-lock"] },
+    writers: { "learner.alpha.focus": ["learner-lesson-lock", "learner-focus-switch-guard"] },
     reads: [LOCALE_DOMAIN],
     flows: [
       "learner-lesson-complete",
@@ -219,6 +219,7 @@ export const JOURNEY_GROUPS = {
       // loss, a kill/relaunch and the reconnect) — the same progress write.
       "learner-lesson-complete-recovery",
       "learner-lesson-lock",
+      "learner-focus-switch-guard",
       "lesson-explainer-preview",
       "lesson-explainer-video",
       "deeplink-homework-assignment",
@@ -306,8 +307,8 @@ export const JOURNEY_GROUPS = {
     ],
   },
   focus: {
-    // post-v1: excluded from first-release lanes; runs on the
-    // production-focus-future profile lane.
+    // post-v1: excluded from first-release lanes; no automated CI lane runs
+    // Focus flows yet (manual/hardware runs only with Focus enabled).
     mutates: ["parent.focus-pairing"],
     reads: [LOCALE_DOMAIN],
     flows: ["parent-focus-center"],

@@ -391,6 +391,8 @@ test("a device lane's smoke splits into read-only main flows and GATED writers t
 
 const FOCUS_DOMAIN = "learner.alpha.focus";
 const LOCK_FLOW = "learner-lesson-lock";
+const SWITCH_GUARD_FLOW = "learner-focus-switch-guard";
+const FOCUS_FLOWS = [LOCK_FLOW, SWITCH_GUARD_FLOW];
 /** A flow's own tags (the header block above the `---`). */
 const flowTagsOf = (flowPath: string): string[] => {
   const header = readFileSync(flowPath, "utf8").split(/^---\s*$/m)[0];
@@ -408,34 +410,38 @@ const isFocusFlow = (flow: string): boolean =>
 
 test("no Focus flow selected → no learner.alpha.focus lease; a Focus flow selected → the lease is present", () => {
   const work = GROUPS["learner-work"].flows;
-  const withoutLock = work.filter((f) => f !== LOCK_FLOW);
-  assert.ok(work.includes(LOCK_FLOW) && withoutLock.length === work.length - 1);
+  const withoutFocus = work.filter((f) => !FOCUS_FLOWS.includes(f));
+  assert.ok(FOCUS_FLOWS.every((f) => work.includes(f)) && withoutFocus.length === work.length - FOCUS_FLOWS.length);
 
   // No Focus flow: the lane asks for the progress and entitlement domains only.
   assert.deepEqual(leaseDomainsForFlows(["learner-lesson-complete"]), {
     exclusive: ["learner.alpha.progress", "tenant.entitlements"],
     shared: [LOCALE_DOMAIN],
   });
-  for (const f of withoutLock) assert.ok(!writesOf(f).includes(FOCUS_DOMAIN), `${f} engages no lock and must not lease ${FOCUS_DOMAIN}`);
-  const noFocus = leaseDomainsForFlows(withoutLock);
+  for (const f of withoutFocus) assert.ok(!writesOf(f).includes(FOCUS_DOMAIN), `${f} engages no lock and must not lease ${FOCUS_DOMAIN}`);
+  const noFocus = leaseDomainsForFlows(withoutFocus);
   assert.deepEqual(noFocus.exclusive, ["learner.alpha.progress", "tenant.entitlements"]);
   assert.ok(!noFocus.shared.includes(FOCUS_DOMAIN), "not requested as a reader lease either");
 
   // A Focus flow: the lease is present, with everything else the flow writes.
-  assert.deepEqual(writesOf(LOCK_FLOW), ["learner.alpha.progress", FOCUS_DOMAIN, "tenant.entitlements"]);
-  assert.deepEqual(leaseDomainsForFlows([LOCK_FLOW]).exclusive, [FOCUS_DOMAIN, "learner.alpha.progress", "tenant.entitlements"]);
-  assert.deepEqual(leaseDomainsForFlows(["learner-lesson-complete", LOCK_FLOW]).exclusive, [FOCUS_DOMAIN, "learner.alpha.progress", "tenant.entitlements"]);
+  for (const focusFlow of FOCUS_FLOWS) {
+    assert.deepEqual(writesOf(focusFlow), ["learner.alpha.progress", FOCUS_DOMAIN, "tenant.entitlements"]);
+    assert.deepEqual(leaseDomainsForFlows([focusFlow]).exclusive, [FOCUS_DOMAIN, "learner.alpha.progress", "tenant.entitlements"]);
+    assert.deepEqual(leaseDomainsForFlows(["learner-lesson-complete", focusFlow]).exclusive, [FOCUS_DOMAIN, "learner.alpha.progress", "tenant.entitlements"]);
+  }
   assert.deepEqual(leaseDomainsForFlows(work).exclusive, [FOCUS_DOMAIN, "learner.alpha.progress", "tenant.entitlements"]);
 
   // The device-lane gate follows the same rule.
   assert.ok(!splitDeviceSegment(["login-parent", "learner-lesson-complete"]).gatedDomains.includes(FOCUS_DOMAIN));
   assert.ok(splitDeviceSegment(["login-parent", "learner-lesson-complete", LOCK_FLOW]).gatedDomains.includes(FOCUS_DOMAIN));
+  assert.ok(splitDeviceSegment(["login-parent", "learner-lesson-complete", SWITCH_GUARD_FLOW]).gatedDomains.includes(FOCUS_DOMAIN));
 
   // What the workflow reads: one comma-joined list, the domain simply absent.
   const cli = (flows: string) =>
     spawnSync(process.execPath, [join(MOBILE, "scripts", "e2e-journey-groups.mjs"), "--lease-resources-for-flows", flows], { encoding: "utf8" }).stdout;
   assert.equal(cli("learner-lesson-complete.yaml learner-stage-today.yaml"), "learner.alpha.progress,tenant.entitlements");
   assert.equal(cli(`learner-lesson-complete.yaml ${LOCK_FLOW}.yaml`), `${FOCUS_DOMAIN},learner.alpha.progress,tenant.entitlements`);
+  assert.equal(cli(`learner-lesson-complete.yaml ${SWITCH_GUARD_FLOW}.yaml`), `${FOCUS_DOMAIN},learner.alpha.progress,tenant.entitlements`);
 
   // Scheduling is unchanged: units still merge by the group's declared domains.
   const unit = (buildUnits(["learner-lesson-complete"]) as Unit[])[0];
@@ -447,7 +453,9 @@ test("no planned lane selects a Focus flow, so no planned lane requests learner.
   assert.ok(all.length >= 4, "the pull-request, push, workflow-run and scheduled selections were planned");
   for (const { label, flows } of all) {
     assert.ok(flows.some((f) => groupOf(f) === "learner-work"), `${label}: the lane carries learner-work flows`);
-    assert.ok(!flows.includes(LOCK_FLOW), `${label}: the lock flow needs an enrolled Pad and runs in no planned lane`);
+    for (const focusFlow of FOCUS_FLOWS) {
+      assert.ok(!flows.includes(focusFlow), `${label}: ${focusFlow} runs in no planned first-release lane`);
+    }
     const { exclusive, shared } = leaseDomainsForFlows(flows);
     assert.ok(!exclusive.includes(FOCUS_DOMAIN), `${label}: requests ${FOCUS_DOMAIN} with no Focus flow selected`);
     assert.ok(!shared.includes(FOCUS_DOMAIN), `${label}: reads ${FOCUS_DOMAIN} with no Focus flow selected`);
@@ -458,10 +466,13 @@ test("the declared writers of learner.alpha.focus are exactly the group's Focus 
   assert.deepEqual(declarationProblems(), []);
   const work = GROUPS["learner-work"];
   const declared = work.writers?.[FOCUS_DOMAIN] ?? [];
-  assert.deepEqual(declared, [LOCK_FLOW]);
-  // The detector sees the lock flow by its tag and by the surface it asserts.
+  assert.deepEqual(declared, FOCUS_FLOWS);
+  // The detector sees every Focus flow by its tag and by the surface it asserts.
   assert.ok(flowTagsOf(flowPathOf(LOCK_FLOW)).includes("lesson-lock"));
-  assert.match(flowClosureText(flowPathOf(LOCK_FLOW)), FOCUS_SURFACE);
+  assert.ok(flowTagsOf(flowPathOf(SWITCH_GUARD_FLOW)).includes("focus"));
+  for (const focusFlow of FOCUS_FLOWS) {
+    assert.match(flowClosureText(flowPathOf(focusFlow)), FOCUS_SURFACE);
+  }
   // A flow added to the group that drives a lock or a Focus surface must be declared, or it would run unleased.
   for (const f of work.flows) {
     assert.equal(isFocusFlow(f), declared.includes(f), `${f}: Focus flow = ${isFocusFlow(f)}, declared writer of ${FOCUS_DOMAIN} = ${declared.includes(f)}`);

@@ -30,6 +30,7 @@ vi.mock("next-intl", () => {
 });
 
 import { GuardInterceptCard } from "./GuardInterceptCard";
+import { LearnerAccessInputProvider } from "@/components/learner/access/LearnerAccessInputProvider";
 import { browserGuardSnapshot } from "@/lib/focus/useBrowserFocusSession";
 import { guardDecision } from "@/lib/focus/guard";
 import type { BrowserFocusSessionViewWire } from "@/lib/api/wire/focus";
@@ -217,5 +218,116 @@ describe("GuardInterceptCard", () => {
     renderForSession({ ...baseSession, id: "bfs-a6-2" });
     expect(document.body.querySelector('[data-testid="focus-guard-card"]')).toBeTruthy();
     expect(document.body.querySelector('[role="status"]')?.textContent).toBe("");
+  });
+
+  it("portals inside the learner access root so low stimulation, reduced motion, and reading font apply (F12 / FD-13)", () => {
+    render(
+      <div
+        data-testid="learner-access-root"
+        data-learner-lesson-shell=""
+        data-low-stimulation="true"
+        data-learner-reading-surface="dyslexia"
+        className="shell-reduced-motion"
+        style={{ ["--learner-font-family" as string]: "OpenDyslexic, sans-serif" }}
+      >
+        <GuardInterceptCard open mode="strict" onKeepGoing={() => {}} />
+      </div>,
+    );
+    const accessRoot = document.querySelector('[data-testid="learner-access-root"]')!;
+    const card = document.querySelector('[data-testid="focus-guard-card"]')!;
+    expect(card).toBeTruthy();
+    expect(accessRoot.contains(card)).toBe(true);
+    expect(card.closest('[data-low-stimulation="true"]')).toBe(accessRoot);
+    expect(card.closest(".shell-reduced-motion")).toBe(accessRoot);
+    expect(card.closest('[data-learner-reading-surface="dyslexia"]')).toBe(accessRoot);
+  });
+
+  it("registers every guard action and emergency assist action for switch scanning (F12 / FD-03)", async () => {
+    const pressSwitch = (key: "ArrowRight" | " ") =>
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      });
+    const scanToAndActivate = async (testId: string) => {
+      for (let i = 0; i < 12; i += 1) {
+        const el = document.querySelector(`[data-testid="${testId}"]`);
+        if (el?.getAttribute("data-aac-highlighted") === "true") {
+          pressSwitch(" ");
+          await act(async () => {});
+          return;
+        }
+        pressSwitch("ArrowRight");
+      }
+      throw new Error(`switch scanner never reached target ${testId}`);
+    };
+
+    const onKeepGoing = vi.fn();
+    const onAskUnlock = vi.fn(async () => ({
+      notified: true,
+      throttled: false,
+      releaseRequestedAt: "2026-12-14T12:00:00.000Z",
+    }));
+    const onEmergencyAssist = vi.fn();
+
+    render(
+      <LearnerAccessInputProvider inputMethodOverride="switch_2" enabledOverride>
+        <GuardInterceptCard
+          open
+          mode="strict"
+          learnerId="liam"
+          onKeepGoing={onKeepGoing}
+          onAskUnlock={onAskUnlock}
+          onEmergencyAssist={onEmergencyAssist}
+        />
+      </LearnerAccessInputProvider>,
+    );
+
+    await scanToAndActivate("focus-guard-keep-going");
+    expect(onKeepGoing).toHaveBeenCalledTimes(1);
+    await scanToAndActivate("focus-guard-ask-unlock");
+    expect(onAskUnlock).toHaveBeenCalledTimes(1);
+    await scanToAndActivate("focus-calm-corner");
+    expect(onEmergencyAssist).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[data-testid="emergency-assist-button"]')).toBeTruthy();
+
+    const onAskAdult = vi.fn();
+    const onSaveExit = vi.fn();
+    render(
+      <LearnerAccessInputProvider inputMethodOverride="switch_2" enabledOverride>
+        <GuardInterceptCard
+          open
+          mode="save_and_exit"
+          learnerId="liam"
+          onKeepGoing={onKeepGoing}
+          onAskAdult={onAskAdult}
+          onSaveExit={onSaveExit}
+          onEmergencyAssist={onEmergencyAssist}
+        />
+      </LearnerAccessInputProvider>,
+    );
+
+    await scanToAndActivate("focus-guard-ask-adult");
+    expect(onAskAdult).toHaveBeenCalledTimes(1);
+    await scanToAndActivate("focus-guard-save-exit");
+    expect(onSaveExit).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows recorded unlock success whenever releaseRequestedAt is returned even when notified and throttled are false (Finding 38)", async () => {
+    render(
+      <GuardInterceptCard
+        open
+        mode="strict"
+        onKeepGoing={() => {}}
+        onAskUnlock={async () => ({
+          notified: false,
+          throttled: false,
+          releaseRequestedAt: "2026-12-14T12:00:00.000Z",
+        })}
+      />,
+    );
+    click(document.querySelector('[data-testid="focus-guard-ask-unlock"]')!);
+    await act(async () => {});
+    const status = document.querySelector('[role="status"]')?.textContent ?? "";
+    expect(status).toContain(guardCopy.unlockRequested);
+    expect(status).not.toContain(guardCopy.unlockFailed);
   });
 });

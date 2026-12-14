@@ -1,0 +1,70 @@
+# FocusBlockedCard switch-scanning flow (F12 / FD-03):
+# Learner with switch scanning enabled starts a Focus-protected lesson,
+# triggers the blocked-navigation guard, and operates EVERY action on the
+# guard modal (Find a grown-up nearby, then Keep going) using ONLY the
+# in-modal ScanControlBar (switch-scan-next / switch-scan-select).
+#
+# RELEASE SCOPE (post-v1): Focus is excluded from first-release store builds
+# (POST_V1_EXCLUDED_TAGS in e2e-plan.mjs). No workflow builds a Focus-enabled
+# binary yet; this flow is kept in the tree for the Focus build lane.
+appId: com.aivo.mobile
+name: learner-focus-switch-guard
+tags:
+  - learner
+  - focus
+  - post-v1
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- tapOn:
+    id: "nav-tab-tutors"
+- extendedWaitUntil:
+    visible:
+      id: "tutors-root"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+- extendedWaitUntil:
+    visible:
+      id: "tutor-preview-start"
+    timeout: 20000
+- tapOn:
+    id: "tutor-preview-start"
+- extendedWaitUntil:
+    visible:
+      id: "focus-status-chip"
+    timeout: 30000
+# Trigger the blocked-navigation guard by pressing the blocked Home tab.
+- tapOn:
+    id: "nav-tab-home"
+- extendedWaitUntil:
+    visible:
+      id: "focus-blocked-card"
+    timeout: 15000
+- assertVisible:
+    id: "switch-scan-bar-inline"
+# Step to "Find a grown-up nearby" and select via the in-modal ScanControlBar.
+- tapOn:
+    id: "switch-scan-next"
+- tapOn:
+    id: "switch-scan-select"
+- extendedWaitUntil:
+    visible:
+      id: "focus-blocked-hint"
+    timeout: 10000
+# Select "Keep going" via the in-modal ScanControlBar to dismiss the guard.
+- tapOn:
+    id: "switch-scan-select"
+- assertNotVisible:
+    id: "focus-blocked-card"

@@ -38,6 +38,7 @@ import { trackLearnerEvent } from "@/lib/learner-analytics";
 import type { LearnerFocusScope, LearnerFocusState } from "@/lib/focus/guard";
 import { cn } from "@/lib/cn";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 
 export type EmergencyAssistPlacement = "pinned" | "inline";
 
@@ -182,11 +183,46 @@ export function EmergencyAssist({
       ? formatDeliveredToNames(deliveredTo, (role) => tCalm(`adult.roles.${role}`))
       : "";
 
+  const calmLinkRef = React.useRef<HTMLAnchorElement | null>(null);
+  const activateCalm = React.useCallback(() => {
+    if (onEmergencyAssist) {
+      onEmergencyAssist();
+      return;
+    }
+    recordHelp();
+    calmLinkRef.current?.click();
+  }, [onEmergencyAssist, recordHelp]);
+
+  const calmTarget = useLearnerAccessTarget(
+    "focus-emergency-calm",
+    t("emergency"),
+    activateCalm,
+    showCalmCorner,
+  );
+  const adultTarget = useLearnerAccessTarget(
+    "focus-emergency-adult",
+    showCalmCorner ? tCalm("tools.getMyAdult.label") : retryWord ? t("assist.tryAgain") : t("emergency"),
+    press,
+    true,
+  );
+
+  const setCalmLinkRef = React.useCallback(
+    (el: HTMLAnchorElement | null) => {
+      calmLinkRef.current = el;
+      calmTarget.ref(el);
+    },
+    [calmTarget],
+  );
+
   const calmProps = {
     "data-testid": "focus-calm-corner",
+    "data-aac-highlighted": calmTarget.isHighlighted ? "true" : undefined,
     "aria-labelledby": calmLabel,
     "aria-describedby": calmDescription,
-    className: "flex min-h-[max(64px,var(--learner-min-target,0px))] w-full items-center justify-center gap-2 rounded-lg border border-default bg-card px-3 py-2 text-lg font-bold text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2",
+    className: cn(
+      "flex min-h-[max(64px,var(--learner-min-target,0px))] w-full items-center justify-center gap-2 rounded-lg border border-default bg-card px-3 py-2 text-lg font-bold text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2",
+      calmTarget.isHighlighted && "ring-[3px] ring-focus ring-offset-2",
+    ),
   };
   const calmContents = showCalmCorner ? (
     <>
@@ -224,18 +260,23 @@ export function EmergencyAssist({
       >
         {showCalmCorner && (
           onEmergencyAssist ? (
-            <button {...calmProps} type="button" onClick={onEmergencyAssist}>{calmContents}</button>
+            <button ref={calmTarget.ref} {...calmProps} type="button" onClick={onEmergencyAssist}>{calmContents}</button>
           ) : (
-            <Link {...calmProps} href="/learner/calm" prefetch={false} onClick={recordHelp}>{calmContents}</Link>
+            <Link ref={setCalmLinkRef} {...calmProps} href="/learner/calm" prefetch={false} onClick={recordHelp}>{calmContents}</Link>
           )
         )}
         {/* No `disabled`, in any state: the way to a grown-up is never closed. */}
         <button
+          ref={adultTarget.ref}
           type="button"
           onClick={press}
           aria-busy={state === "sending"}
           data-testid="emergency-assist-button"
-          className="inline-flex min-h-[max(64px,var(--learner-min-target,0px))] w-full items-center justify-center gap-2 rounded-lg px-3 py-2 font-heading text-lg font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2"
+          data-aac-highlighted={adultTarget.isHighlighted ? "true" : undefined}
+          className={cn(
+            "inline-flex min-h-[max(64px,var(--learner-min-target,0px))] w-full items-center justify-center gap-2 rounded-lg px-3 py-2 font-heading text-lg font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2",
+            adultTarget.isHighlighted && "ring-[3px] ring-focus ring-offset-2",
+          )}
           style={{ color: "var(--state-recovery-fg)" }}
         >
           <LearnerUiIcon name={showCalmCorner ? "user" : "lifeBuoy"} className="size-6 shrink-0" />
