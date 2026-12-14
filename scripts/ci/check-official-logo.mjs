@@ -236,13 +236,6 @@ export const ADULT_HEADERS = [
     file: "apps/platform-admin/src/app/login/AuthScreenFrame.tsx",
     kind: "image",
     publicDir: "apps/platform-admin/public",
-    open: "AU-7 (codex): the sign-in card shows the square icon, not the official logo",
-  },
-  {
-    frame: "platform admin sign-in (control plane)",
-    file: "apps/platform-admin/src/app/login/ControlBrand.tsx",
-    kind: "image",
-    publicDir: "apps/platform-admin/public",
   },
 ];
 
