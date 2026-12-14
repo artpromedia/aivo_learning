@@ -1,5 +1,7 @@
 # Aivo public pages
 
+> The [current public site samples](../2026-12-one-product/marketing/index.html) supersede this review. The earlier layouts and typed wordmarks below are historical references only.
+
 ## What to review
 
 The [home page](marketing.html) opens with a lesson you can try. Choose a mark, review it, change it and choose again. Open the Talk board, then close it with Escape. The [families page](families.html) pairs the learner profile and adaptation explanations with consent, access and accessibility questions. The [pricing page](pricing.html) keeps the unit price, trial eligibility, payment requirement and outcome at the end of the trial visible together.

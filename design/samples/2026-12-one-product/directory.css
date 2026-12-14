@@ -1,0 +1,10 @@
+
+.directory{gap:18px}.directory .card{align-self:stretch}.directory section h2{display:flex;align-items:center;gap:12px}
+.directory h2 svg.lucide{inline-size:25px;block-size:25px}.directory a{padding-block:8px;font-size:16px;text-decoration:none;justify-content:space-between;display:flex!important;border-block-end:1px solid var(--line)}.directory a:hover{text-decoration:underline}
+.directory a:last-child{border:0}
+.directory h2{padding-block-end:12px}.directory a svg{color:var(--muted)}
+:dir(rtl) .directory a svg{transform:scaleX(-1)}
+.decide-list>details{margin-block-start:12px}.review-nav{padding:8px;background:white;border:1px solid var(--edge);border-radius:15px;display:flex;flex-wrap:wrap;gap:8px}
+.review-nav span{font-size:16px;font-weight:700;padding:7px}
+.review-nav span:first-child{background:var(--soft);border-radius:10px}
+.review-lead p{max-inline-size:58ch}

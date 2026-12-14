@@ -1,5 +1,7 @@
 # Adult, administration and communication samples
 
+> The [current adult, email and family document samples](../2026-12-one-product/index.html) supersede this review. The earlier layouts and typed wordmarks below are historical references only.
+
 Open any page locally. The samples use existing test cases and the approved Studio review data. No page reads an account, retrieves live data, stores decisions or sends a message.
 
 ## How to review
