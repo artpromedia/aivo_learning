@@ -1125,3 +1125,11 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - To keep one implementation, I reverted `e82b88bc` on the lead branch. The branch again differs from main only by the readiness rotation fix and this board. The 07:20 entry's diagnosis stands; the fix to land is #602's.
 - The cancelled scheduled run 49207841560 finished as `cancelled` at 11:02, more than five hours after the deploy cancelled it.
 - **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-14 21:15 UTC, main 7eaba022: staging deploy passes every lane and certifies; `lesson.servable` passes
+
+- **Main moved** to `7eaba022` (#602, another session: cancelled Mobile E2E runs start no device work, and the journey summary names a refused fixture lease). Merged into the lead branch with no conflicts; my reverted duplicate nets to nothing. The branch again differs from main only by the readiness rotation fix and this board. Main's CI on `7eaba022` was all green.
+- **Deploy — Staging 49374586920** (attempt 1) passed every job, certify included: core 16/16, fixture 20/20, contract 5/5, Clerk 21/21 (clerk-exchange partial, as on every run). The fixture converge was READY, 11/11 aliases.
+  - `lesson.servable` passed after one lesson start: 2 reviewed lessons for nova at `ccss-math.4.NF.B.3c`, 4 ready in the reserve.
+- **Mobile E2E exact-release lane 49390751469** for `7eaba022` was dispatched by the deploy at 20:56 and is running; I am watching it.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
