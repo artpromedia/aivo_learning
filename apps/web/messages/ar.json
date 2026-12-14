@@ -21582,6 +21582,11 @@
       "working": "جارٍ التنفيذ…"
     },
     "consoleShell": {
+      "search": "البحث أو الانتقال إلى…",
+      "sponsor": "لوحة الجهة الراعية",
+      "pinned": "الصفحات المثبتة",
+      "pin": "تثبيت {page}",
+      "unpin": "إلغاء تثبيت {page}",
       "closeMenu": "إغلاق التنقل",
       "drawerTitle": "التنقل",
       "homeLink": "نظرة عامة على إدارة Aivo",

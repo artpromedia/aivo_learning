@@ -15,7 +15,11 @@ import { AdminRailNav } from "./AdminRailNav";
  * captured, trapped and restored to the button; Escape and navigation close
  * it; the page behind is inert and scroll-locked.
  */
-export function AdminNavDrawer({ role }: { role: Role }) {
+export function AdminNavDrawer({ role, className, navigation }: {
+  role: Role;
+  className?: string;
+  navigation?: (close: () => void) => React.ReactNode;
+}) {
   const t = useTranslations("admin.consoleShell");
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname();
@@ -25,7 +29,7 @@ export function AdminNavDrawer({ role }: { role: Role }) {
   React.useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="min-[834px]:hidden">
+    <div className={className ?? "min-[834px]:hidden"}>
       <button
         type="button"
         aria-expanded={open}
@@ -53,7 +57,9 @@ export function AdminNavDrawer({ role }: { role: Role }) {
                 <span className="sr-only">{t("closeMenu")}</span>
               </button>
             </div>
-            <AdminRailNav role={role} variant="drawer" onNavigate={() => setOpen(false)} />
+            {navigation
+              ? navigation(() => setOpen(false))
+              : <AdminRailNav role={role} variant="drawer" onNavigate={() => setOpen(false)} />}
           </div>
         </div>
       ) : null}

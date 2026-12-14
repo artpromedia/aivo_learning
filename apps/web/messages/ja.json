@@ -21582,6 +21582,11 @@
       "working": "処理中…"
     },
     "consoleShell": {
+      "search": "検索または移動…",
+      "sponsor": "スポンサー管理画面",
+      "pinned": "ピン留め済み",
+      "pin": "{page}をピン留め",
+      "unpin": "{page}のピン留めを解除",
       "closeMenu": "ナビゲーションを閉じる",
       "drawerTitle": "ナビゲーション",
       "homeLink": "Aivo 管理の概要",

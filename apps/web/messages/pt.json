@@ -21582,6 +21582,11 @@
       "working": "Processando…"
     },
     "consoleShell": {
+      "search": "Pesquisar ou ir para…",
+      "sponsor": "Painel do patrocinador",
+      "pinned": "Páginas fixadas",
+      "pin": "Fixar {page}",
+      "unpin": "Desafixar {page}",
       "closeMenu": "Fechar navegação",
       "drawerTitle": "Navegação",
       "homeLink": "Visão geral da administração Aivo",

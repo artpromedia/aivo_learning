@@ -1,3 +1,5 @@
+import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
+import { renderConsoleFrame } from "@/components/admin/v3/shell/renderConsoleFrame";
 import { orgAdminContext } from "@/lib/admin/org-admin-v2";
 import { OrgShell } from "@/components/admin/v2/shell/OrgShell";
 import { getTranslations } from "next-intl/server";
@@ -19,9 +21,25 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // as a principal — section 2.4 of the admin-review plan.
   const areaLabel = user.role === "sped_lead" ? t("spedBadge") : t("badge");
   const context = await orgAdminContext();
-  if (context && context.session.role === user.role) {
+  const verified = context && context.session.role === user.role ? context : null;
+  // The sponsor console shares district_admin. Select its navigation by the
+  // layout's active child segment, never by a new role or tenant heuristic.
+  if ((verified || !context) && await adminDashboardsV3Enabled()) {
+    return renderConsoleFrame({
+      user,
+      orgName: verified?.identity.name,
+      fallback: !verified ? (
+        <AdminConsoleShell user={user} areaLabel={areaLabel}>
+          <ImpersonationBanner />
+          {children}
+        </AdminConsoleShell>
+      ) : null,
+      children: <><ImpersonationBanner />{children}</>,
+    });
+  }
+  if (verified) {
     return (
-      <OrgShell user={user} areaLabel={areaLabel} orgName={context.identity.name}>
+      <OrgShell user={user} areaLabel={areaLabel} orgName={verified.identity.name}>
         <ImpersonationBanner />
         {children}
       </OrgShell>

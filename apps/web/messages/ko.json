@@ -21582,6 +21582,11 @@
       "working": "처리 중…"
     },
     "consoleShell": {
+      "search": "검색 또는 이동…",
+      "sponsor": "후원 기관 관리",
+      "pinned": "고정한 페이지",
+      "pin": "{page} 고정",
+      "unpin": "{page} 고정 해제",
       "closeMenu": "탐색 닫기",
       "drawerTitle": "탐색",
       "homeLink": "Aivo 관리 개요",

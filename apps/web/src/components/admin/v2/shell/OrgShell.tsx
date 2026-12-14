@@ -25,7 +25,7 @@ interface Assignments {
 // Never serialize a session, a token or another tenant's assignments. The
 // assignment service contributes display names only. The canonical scope
 // resolver and the downstream services decide which campus can be used.
-async function campusOptions(user: User) {
+export async function campusOptions(user: User) {
   const campuses: Campus[] = [];
   const empty = { campuses, primary: null, allowed: [] as string[] };
   if (user.role !== "school_admin" && user.role !== "sped_lead") return empty;

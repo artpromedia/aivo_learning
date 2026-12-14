@@ -21582,6 +21582,11 @@
       "working": "काम हो रहा है…"
     },
     "consoleShell": {
+      "search": "खोजें या यहाँ जाएँ…",
+      "sponsor": "प्रायोजक कंसोल",
+      "pinned": "पिन किए गए पेज",
+      "pin": "{page} पिन करें",
+      "unpin": "{page} को अनपिन करें",
       "closeMenu": "नेविगेशन बंद करें",
       "drawerTitle": "नेविगेशन",
       "homeLink": "Aivo व्यवस्थापन अवलोकन",

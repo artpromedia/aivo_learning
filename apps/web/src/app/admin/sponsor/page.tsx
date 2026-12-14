@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
 import { getSession } from "@/lib/auth/session";
 import { SponsorDashboard } from "@/components/admin/SponsorDashboard";
 
@@ -16,9 +17,11 @@ export default async function AdminSponsorPage() {
   if (!allowed || !session.tenantId) {
     redirect("/admin");
   }
+  // The rebuilt shell already supplies the page's main landmark.
+  const Container = (await adminDashboardsV3Enabled()) ? "div" : "main";
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <Container className="mx-auto max-w-6xl px-4 py-8">
       <SponsorDashboard tenantId={session.tenantId} />
-    </main>
+    </Container>
   );
 }

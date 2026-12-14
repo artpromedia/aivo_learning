@@ -21582,6 +21582,11 @@
       "working": "处理中…"
     },
     "consoleShell": {
+      "search": "搜索或跳转至…",
+      "sponsor": "资助方控制台",
+      "pinned": "已固定",
+      "pin": "固定{page}",
+      "unpin": "取消固定{page}",
       "closeMenu": "关闭导航",
       "drawerTitle": "导航",
       "homeLink": "Aivo 管理概览",

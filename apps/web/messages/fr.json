@@ -21582,6 +21582,11 @@
       "working": "Traitement…"
     },
     "consoleShell": {
+      "search": "Rechercher ou aller à…",
+      "sponsor": "Espace partenaire",
+      "pinned": "Pages épinglées",
+      "pin": "Épingler {page}",
+      "unpin": "Désépingler {page}",
       "closeMenu": "Fermer la navigation",
       "drawerTitle": "Menu de navigation",
       "homeLink": "Vue d’ensemble de l’administration Aivo",
