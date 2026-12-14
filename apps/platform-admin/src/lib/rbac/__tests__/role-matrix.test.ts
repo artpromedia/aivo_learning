@@ -33,7 +33,7 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   jobs: { super: "M", devops: "M", engineering: "R" },
   tenants: { super: "M", finance: "R", sales: "M", marketing: "R", support: "R", care: "R" },
   provision: { super: "M", sales: "M" },
-  pilots: { super: "M" },
+  pilots: { super: "M", sales: "M" },
   // Sales inbox (D01 §5 / C12): the public enquiry queue. Manage for the two
   // families admin-svc's requireLeadAccess admits — PLATFORM_ADMIN and SALES —
   // and nobody else (org admins never browse unrelated business leads).
@@ -83,7 +83,7 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   "item-bank": { super: "M", marketing: "M" },
   "curriculum-ops": { super: "M" },
   continuity: { super: "M" },
-  emails: { super: "M", marketing: "R" },
+  emails: { super: "M" },
   access: { super: "M" },
   exports: { super: "M", finance: "R", security: "M", support: "R" },
   // Classroom Sync fleet health — its own navKey per the command-center spec.
