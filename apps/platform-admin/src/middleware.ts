@@ -29,7 +29,12 @@ import { ALLOWED_HOSTS, CF_ACCESS } from "@/lib/env";
 import { isHostAllowed } from "@/lib/host";
 import { isAllowedPath, isHealthPath } from "@/lib/routes";
 import { verifyCfAccess, CF_ACCESS_HEADER } from "@/lib/cf-access";
-import { CF_ACCESS_EMAIL_HEADER, sameOriginVerdict, stripEdgeIdentityHeaders } from "@/lib/security/request-gate";
+import {
+  CF_ACCESS_EMAIL_HEADER,
+  PLATFORM_PATHNAME_HEADER,
+  sameOriginVerdict,
+  stripEdgeIdentityHeaders,
+} from "@/lib/security/request-gate";
 
 // Strict CSP for an internal app: no third-party script/connect origins, no
 // framing, no object embedding. 'unsafe-inline' for script/style is the
@@ -79,6 +84,9 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // identity that carries no email, a spoofed `x-aivo-cf-access-email` used
   // to reach the handlers and their audit records unchanged.
   const requestHeaders = stripEdgeIdentityHeaders(req.headers);
+  // Stamp the verified pathname (always overwriting any client-supplied value)
+  // so `PlatformLayout` can return real HTTP 403 before `loading.tsx` streams.
+  requestHeaders.set(PLATFORM_PATHNAME_HEADER, pathname);
   const forward = () => withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }));
 
   // 0. Health probes originate INSIDE the cluster (kubelet readiness/liveness,

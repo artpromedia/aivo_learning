@@ -11,6 +11,12 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // D18 T13 (SD-9): enable Next.js `forbidden()` + `app/platform/forbidden.tsx`
+  // so unauthorized console routes render an in-place HTTP 403 denied state
+  // instead of silently redirecting to `/platform`.
+  experimental: {
+    authInterrupts: true,
+  },
   // @aivo/language-picker and @aivo/admin-ui (the shared dashboard parts, D14)
   // ship TypeScript source; compile them with the app.
   transpilePackages: ["@aivo/admin-ui", "@aivo/language-picker"],

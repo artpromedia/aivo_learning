@@ -112,6 +112,28 @@ export interface PlatformGuardResult {
 }
 
 /**
+ * Non-redirecting variant of `requirePlatform` for error/forbidden boundaries
+ * (such as `app/forbidden.tsx`) that need the authenticated operator's shell
+ * chrome when a valid session exists without triggering a login redirect.
+ */
+export async function readOptionalPlatform(): Promise<PlatformGuardResult | null> {
+  const session = await readShellSession();
+  const verdict = validatePlatformClaims(session, claimPolicy);
+  if (!verdict.ok || !session) return null;
+  const actor = actorFromSession(session);
+  const user: PlatformUser = {
+    id: session.userId,
+    role: session.role,
+    email: session.email ?? "",
+    name: session.name ?? session.email ?? session.userId,
+    tenantId: session.tenantId ?? null,
+    mfa: session.mfa,
+    assuranceLevel: session.assuranceLevel,
+  };
+  return { user, actor, session };
+}
+
+/**
  * Server route guard. Redirects to /login when there is no valid platform
  * session. When `required` permissions are given, the actor must hold them; this
  * is enforced again at the backend. Throws to a denied state via `redirect`.

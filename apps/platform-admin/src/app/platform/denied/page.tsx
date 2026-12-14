@@ -1,15 +1,18 @@
 import { getTranslations } from "next-intl/server";
-import { PageHeader, Card } from "@/components/primitives";
+import { DeniedState } from "@/components/ui/DeniedState";
 
 /** Permission-denied state for an authenticated platform user lacking a grant. */
 export default async function DeniedPage() {
-  const t = await getTranslations("errors");
+  const [errors, boundary] = await Promise.all([
+    getTranslations("errors"),
+    getTranslations("errorBoundary"),
+  ]);
   return (
-    <div>
-      <PageHeader title={t("deniedTitle")} subtitle={t("deniedSubtitle")} />
-      <Card>
-        <p className="text-sm text-slate-600">{t("deniedBody")}</p>
-      </Card>
-    </div>
+    <DeniedState
+      title={errors("deniedTitle")}
+      subtitle={errors("deniedSubtitle")}
+      body={errors("deniedBody")}
+      backLabel={boundary("backToOverview")}
+    />
   );
 }
