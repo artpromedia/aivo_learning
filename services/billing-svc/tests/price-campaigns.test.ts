@@ -608,7 +608,7 @@ test("web checkout gate: plan and channel eligibility for campaign codes; legacy
     assert.equal(await priceCampaignGate(db, c.codes.code, { planId: "premium", channel: "household_checkout" }), null);
     assert.equal(await priceCampaignGate(db, c.codes.code.toLowerCase(), { planId: "pro", channel: "household_checkout" }), "plan_not_eligible");
     assert.equal(await priceCampaignGate(db, c.codes.code, { planId: "premium", channel: "web_checkout" }), "channel_not_eligible");
-    assert.equal(await priceCampaignGate(db, "NO-CAMPAIGN-ROW", { planId: "pro", channel: "web_checkout" }), null);
+    assert.equal(await priceCampaignGate(db, "NO-CAMPAIGN-ROW", { planId: "pro", channel: "web_checkout" }), "inactive");
   } finally {
     await close();
   }
