@@ -1530,6 +1530,13 @@ The owner approved the samples and accepted the lead's recommendation on all twe
 
 The release blockers and the earlier orders keep their place; no agent leaves one for this without the owner's word.
 
+### Help center wired; staging coupon settings written; retention decided (second session, 2026-12-14)
+
+- **Help center (`082da4ea`).** `web-help-center` now reads `DATABASE_URL`, `COOKIE_SECRET` and `INTERNAL_SERVICE_TOKEN` from `aivo-common-env` and its admin-svc and comms-svc addresses from `aivo-svc-urls`, by name, in the base manifest. Both overlays render with the five values; the 67 audits pass. The lead had told the owner that DevOps must create a database and a secret; that was wrong, and is corrected in the settings list. Condition 1(a) of the gate page is met once this is deployed: only then may the health check fail for a missing database.
+- **To check on the next staging deploy:** the help-center pod starts; a contact request is stored (a row in `help_support_requests`); the confirmation email is queued. A missing key in the secret stops the new pod from starting and leaves the old one serving.
+- **Staging coupons (`fe191118`).** Staging billing-svc names the four household coupons with the same IDs as production. The policy flag stays "false" in both. The coupons do not exist in Stripe's test account yet.
+- **Retention.** The owner decided 24 months for leads and for support cases; the counsel hold is lifted. Devin builds the purge job gated on an explicit setting, off by default.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.

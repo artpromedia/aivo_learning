@@ -435,4 +435,8 @@ Choice 12, how long unconverted leads are kept, is for the owner or counsel.
   5. **Marketing's audience export** is held. It needs its own decision, with counsel.
   6. **Passkeys:** super, Finance and Security enrol first; enforcement follows enrolment.
   - **Phase B is open,** in the order of `BRIEF.md` 6.3, starting with support (proposals 1, 2, 3 and 12). Still not approved by this: any production setting, any deploy, switching on the household discount, the purge jobs, or a new runtime dependency.
+- **2026-12-14, the three items the lead had left with the owner: approved, "please implement".**
+  - **Retention:** 24 months for unconverted leads (from last contact) and for support cases (after closure) is the owner's decision. The counsel hold in proposal 7 is lifted; the purge job's gate is the owner's approval recorded here. Running a purge in production is still a production action and is announced before it first runs.
+  - **Help center:** no new database or secret is needed. The shared secret `aivo-common-env` and the config map `aivo-svc-urls`, which web-learner already requires in staging and production, carry every value. The lead wired them in `infra/k8s/web/base/web-help-center.yaml` (`082da4ea`). The lead's earlier statement that DevOps had to create a database and a secret was wrong.
+  - **Sibling coupons on staging:** the four settings are written for staging with the same IDs (`fe191118`). The coupons must also exist in Stripe's test account.
 
