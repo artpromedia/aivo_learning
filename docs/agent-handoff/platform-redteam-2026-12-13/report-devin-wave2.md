@@ -162,3 +162,24 @@ Other tests:
 - client adoption of the field (Codex and Antigravity).
 
 I will not edit `types.ts` until the lead agrees.
+
+## DV2-1: lesson completion linkage to IEP goals and objectives (2026-12-14)
+
+**Code commit:** `b47c5f089c0e82c1bf40f96f89db7bd96ce7fa82` (`fix(learning-svc,iep-svc): carry lesson skill-graph refs to IEP goals and objectives`).
+
+- Lesson completion now adds refs only for exact skill IDs present in serving subject graphs, and only when a movement has no non-empty refs already. Completion-derived refs are used for IEP mastery events; recommendation signals remain unchanged. Skills with no serving-graph match, including legacy code keys, still emit no IEP linkage event.
+- IEP skill-overlap resolution now checks objective refs after goal/active-plan refs. Goal overlap takes precedence; otherwise at most one matching objective is linked per goal, selected by sequence then ID. Tenant-scoped active-version objective reads provide this ordered input.
+- No schema, migration, index, event type, flag, role, dependency, scoring, or mastery-rule changes.
+
+**Targeted verification (baseline → final):**
+
+| Service | Without DB | With DB |
+| --- | --- | --- |
+| learning-svc targeted suites | 11 passed, 0 failed, 19 skipped → 12 passed, 0 failed, 19 skipped | 30 passed, 0 failed, 0 skipped → 31 passed, 0 failed, 0 skipped |
+| iep-svc targeted suites | 6 passed, 0 failed, 24 skipped → 10 passed, 0 failed, 25 skipped | 30 passed, 0 failed, 0 skipped → 35 passed, 0 failed, 0 skipped |
+
+These include the completion-signal and serving-graph tests; IEP linkage and evidence-ingestion tests; and the requested completion/reconciler and IEP consumer/probe tests. The real-DB completion case asserts one `brain.mastery.updated` outbox event for `iep-svc` with the serving-graph ref. The real-DB IEP ingestion case persists the sequence-first objective ID and replays without a duplicate observation. `node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs` passed. Learning-svc and iep-svc typechecks passed.
+
+**Certification limitations.** With `LESSON_CHOICE_SHUFFLE` unset, one learning-svc DB certification run on pre-rebase commit `484cd497f2d4e4466b0ccd04f56ae574e042c32b` executed 1,163 tests: 1,161 passed, 2 failed, 0 skipped. The rebase moved the same source diff onto the destination tip; the intervening destination changes were documentation and render-matrix data. The failures were in `tests/lesson-video-clips.integration.test.ts`, outside this change: the first expected `scene-1` outcome `approved` but got `slideshow` (`:179`); the second expected `true` but got `false` (`:420`). Running that same file on base `8f3b98f9c` reproduced both failures exactly (3 passed, 2 failed, 0 skipped). Learning certification runs two and three were not attempted after this confirmed base failure. IEP DB certification was not run: its manifest requires `AIVO_RLS_RUNTIME_DATABASE_URL` for `app_runtime`, which is absent, and provisioning a role is out of scope. Targeted IEP DB suites did run and pass.
+
+**Compatibility notes for authors.** Free-text graph IDs such as the authoring default `aivo-core` will not link unless they identify a serving graph containing the exact skill ID. When multiple objectives match one goal, only the first by sequence then ID is linked, avoiding duplicate per-goal event source IDs. DV2-2 was not started. CI was not watched after pushing, per the requested scope.
