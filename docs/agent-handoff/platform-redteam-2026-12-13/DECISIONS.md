@@ -20,6 +20,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D13 | The design works at every functioning level and every grade, and adapts to any lesson the Aivo models generate | Owner direction 2026-12-13 (see D13) | Every agent; Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6 |
 | D14 | The platform admin, district and school admin, and partner (sponsor) admin dashboards are rebuilt | Owner direction 2026-12-13 (see D14); choices 1 and 4, the data option (Gate B) and learner names on home queues decided 2026-12-13; choices 2, 3, 5 and 6 taken as recommended | Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7 |
 | D15 | One product: sign-in, the parent, caregiver, teacher and therapist workspaces, assessments, the IEP and the public site match the current visual system | **Owner direction 2026-12-14** (see D15); claims choices 14 to 16 and the photos in 17 answered 2026-12-14; the other choices open, 10 of them legal or clinical | Codex, Devin, Antigravity and the lead, per `one-product/BRIEF.md`; Phase 0 items S1 to S9 |
+| D16 | Classroom sync: the class syllabus or weekly plan steers what Aivo teaches each week, with every teacher, parent, caregiver, therapist, case manager, counselor and paraprofessional step built to the current design | **Owner direction 2026-12-14** (see D16); 20 choices open, choice 1 reverses the accepted default O16 | Codex, Devin, Antigravity and the lead, per `classroom-sync/BRIEF.md`; Phase 0 items C1 to C9 |
 
 ## D0 · Release before 2026-12-16
 
@@ -263,3 +264,39 @@ Each needs its own approval, as SHARED-BRIEF rules 9 to 11 and BRIEF section 4 s
 - **Choices 18 to 27:** "Keep as is." Today's behaviour stays on all ten, and what each question held back is not built (`lead-status.md`, "Legal and clinical questions", lists the ten). No question goes to counsel or a clinical lead from this work.
 - **The investor page:** "Remove investor teaser." `/investor-teaser` and its `/admin/investor-teaser` address are removed.
 - **The order of work:** "Order approved."
+
+## D16 · Classroom sync (owner direction, 2026-12-14)
+
+The owner described the feature this way. Teachers or parents give Aivo the class syllabus or curriculum, which says what is taught each week, and it becomes part of the lesson generation pipeline. If fractions are taught in school this week, Aivo teaches fractions too, so the classroom and Aivo are synchronised and the learner can follow both. The owner asked for a check of the parent, teacher, therapist and paraprofessional journeys, so that every screen each journey needs exists, is coded and matches the current product design, and for the work to be split between the agents with Claude Code as the lead. ("Syllables" in the request is read as syllabus, and "Ivo" as Aivo.)
+
+**What the review found.** `evidence/classroom-sync.md`, with four detailed reviews in `evidence/classroom-sync/`, has 85 findings, 11 of them P0:
+
+- **The loop is open.** A published syllabus reaches the lesson planner, but an objective steers a lesson only when its skill match is confirmed, and no screen lets a teacher decide one (CS-1). Units have no dates in production, so the resolver guesses the first unit and stays on its first objective (CS-5, CS-6).
+- **People are told it worked when it did not:** the learner's "From your class this week" chip for a guessed unit (CS-2), the teacher's "Pacing updated" when no learner was updated (CS-3), and the parent's "now follows the teacher's published plan" (CS-4).
+- **Parents cannot give Aivo the syllabus for a child in school** (PJ-1), though the catalogue says they can, and mobile offers a save that always fails (PJ-2).
+- **Support roles have no screens.** Paraprofessionals never get the aide seat (TH-2), and therapists cannot see the class week (TH-3). The mobile message that sent them to a refusing web page (TH-1) was fixed by D15 S1 on 2026-12-14.
+- **Most steps have no approved sample,** and the existing teacher screens diverge from D1.
+
+**Where it is written.** The target, rules, lanes, phases, Phase 0 items and the owner's choices are in `classroom-sync/BRIEF.md`. The prompts are `classroom-sync/prompt-claude-code.md`, `prompt-codex.md`, `prompt-devin.md` and `prompt-antigravity.md`.
+
+**How it runs.**
+
+- **Phase 0:** nine fixes (C1 to C9) that stop false statements to learners, teachers and parents, hide a save that always fails, add confirmations to changes in force, clean up navigation, and stop a refusal showing as a retryable error.
+- **Phase A:** samples from Codex for every step in BRIEF section 3.2; a pipeline map, Gate B proposals and a fixture plan from Devin; an interaction specification, mobile parity map and test plan from Antigravity. No product code.
+- **The gate:** the owner approves the samples and answers the choices.
+- **Phase B:** builds in the order teacher Curriculum and Review, parent Home, Plan and Progress, the learner chip and panel, the support-role views, notices. Screens ship behind `oneProductEducator` and `oneProductFamily`; every change to what a learner is taught ships behind a new server-only flag, `classroomAlignmentV2`, off by default.
+- **Phase C:** one staging spec proves the whole loop, from a teacher's upload to the learner's lesson to the parent's view, and names the stage that broke when it fails.
+
+**Open choices, asked at the gate.** The 20 choices are in `classroom-sync/BRIEF.md` section 8, with a recommendation for each: who gives Aivo the plan (1 to 7), who is taught what (8 to 11), who sees what (12 to 17) and tools (18 to 20).
+
+**Choice 1 contradicts an earlier owner answer.** O16 (`docs/handoff/2026-11-15/handoff/decision-sheet.md:61`, accepted 2026-11-15) kept weekly-plan creation teacher-only: parents may list, change, withdraw and resolve plans, but not create them. On 2026-12-14 the owner said parents can give Aivo the syllabus. Until the owner answers choice 1, O16 stands: Phase 0 removes the parent promise and the failing mobile save, and nothing admits parents to plan creation.
+
+**What D16 does not approve.** It does not approve:
+
+- a change to who may do what (choices 1, 4, 8, 10 and 15 each need the owner's answer and their own tests);
+- a migration, new route or contract change (Gate B);
+- a new runtime dependency, such as a mobile document picker;
+- turning `classroomAlignmentV2` on in production;
+- any change to consent, notices or accommodations in the plan in force (D15 choices 18 to 27 stay as they are);
+- production deployment;
+- weakening any gate.
