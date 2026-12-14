@@ -32,6 +32,7 @@ export default async function AuditPage() {
       <StatStrip
         sourceId={SOURCE_IDS.auditLog}
         provenance={src}
+        localTimestamps
         items={[
           { label: t("events"), value: v(rows.length) },
           { label: t("actors"), value: v(actors) },

@@ -1,0 +1,60 @@
+/* D15 family, help and email examples inside the public review frame. */
+.cu,.cu .cu-panel,.cu .cu-flow {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:18px;
+  align-content:start;
+}
+.cu .cu-help {align-items:start}
+.cu .cu-flow {gap:10px}
+.cu .cu-panel {padding:clamp(18px,3vw,30px)}
+.cu .cu-heading {display:flex;align-items:center;gap:14px}
+.cu .cu-heading p {margin-top:4px;color:var(--muted);font-size:14px}
+.cu .cu-amount {font-size:clamp(24px,5vw,34px);line-height:1.25;letter-spacing:-.02em}
+.cu:lang(ar) .cu-amount {letter-spacing:normal}
+.cu .cu-details {display:grid;gap:8px}
+.cu .cu-details>div {display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between}
+.cu .cu-details dt {color:var(--muted)}
+.cu .cu-details dd {font-weight:700}
+.cu .cu-details dd bdi,.cu .cu-amount bdi {white-space:nowrap}
+.cu .cu-tint {background:var(--page);border-radius:14px;padding:16px}
+.cu .cu-banner {background:var(--ink);color:var(--white);padding:18px 20px;border-radius:15px}
+.cu .cu-banner .btn {color:var(--ink)}
+.cu .cu-banner .cu-heading p {color:inherit}
+.cu .cu-banner .s-symbol {background:transparent;border:1px solid var(--white)}
+.cu .cu-banner .btn:focus-visible {outline-color:var(--white)!important;box-shadow:none!important}
+.cu .cu-line {border-block-start:1px solid var(--line);padding-block-start:16px}
+.cu .cu-list {display:grid;gap:16px;padding:0;list-style:none;margin:0}
+.cu .cu-list li {display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px}
+.cu .cu-list p {margin-block-start:6px}
+.cu .cu-list .s-symbol {border-radius:50%;width:38px;height:38px}
+.cu label {display:grid;gap:6px;font-weight:700}
+.cu :is(input,select,textarea) {font-weight:400;width:100%;max-inline-size:100%;background:var(--white)}
+.cu .cu-code {display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.cu .cu-code label {flex:1 1 180px}
+.cu .cu-code .btn {flex:auto}
+.cu .cu-reply {white-space:pre-line}
+.cu .cu-ok {color:var(--good)}
+.cu .cu-problem {color:var(--bad)}
+.cu :is(.cu-problem,.cu-ok):empty {display:none}
+.cu [aria-invalid=true] {border-color:var(--bad)}
+.cu .cu-choice {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cu .cu-choice .btn {width:100%}
+@media(max-width:530px){
+  .cu .cu-choice {grid-template-columns:1fr}
+  .cu .cu-details>div {display:grid}
+  .cu .cu-actions .btn {flex:auto}
+  .cu .cu-heading {align-items:start;gap:10px}
+  .cu .cu-tint {padding:12px}
+}
+.cu .cu-banner time {color:inherit}
+.cu .cu-terms summary {
+  display:flex;
+  gap:10px;
+  font-weight:700;
+  border-block:1px solid var(--line);
+  padding-block:12px;
+}
+.cu .cu-terms summary::after {content:"+";margin-inline-start:auto;font-size:20px}
+.cu .cu-terms[open] summary::after {content:"−"}
+.cu .cu-terms .cu-flow {padding-block-start:14px}
