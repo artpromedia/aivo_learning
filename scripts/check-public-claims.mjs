@@ -499,7 +499,7 @@ for (const r of records) {
     const re = acronym
       ? new RegExp(`\\b${escapeRe(alt)}\\b`)
       : new RegExp(escapeRe(normalize(alt)).replace(/\s+/g, "\\s+"), "i");
-    PROHIBITED.push({ claimId: r.claimId, text: alt, re });
+    PROHIBITED.push({ claimId: r.claimId, text: alt, re, reAll: new RegExp(re.source, `${re.flags}g`) });
   }
 }
 
@@ -601,10 +601,22 @@ for (const file of files) {
     // registry-approved rendering is exempt: approved renderings may
     // deliberately name a retired term (e.g. the rename notice explaining
     // that "Brain Clone" became "Virtual Brain").
-    if (!denial && !approvedSentence) {
-      for (const { claimId, text, re } of PROHIBITED) {
-        if (re.test(norm)) {
-          add(fileRel, lineNo, "P0", `prohibited wording for claim ${claimId}: "${text}"`, line.trim());
+    //
+    // A denial exempts the line only when its denial word is OUTSIDE the
+    // prohibited phrase: "we do not offer a digital twin" denies the phrase,
+    // but "the emergency exit is never blocked" IS the prohibited claim, and
+    // its own "never" must not excuse it (D17 item F13: a false claim worded
+    // as a negative passed this gate on any line).
+    // Every prohibited phrase is taken out before the line is asked for a
+    // denial, so two such claims on one line cannot excuse each other.
+    if (!approvedSentence) {
+      const hits = PROHIBITED.filter(({ re }) => re.test(norm));
+      if (hits.length > 0) {
+        const outside = hits.reduce((rest, { reAll }) => rest.replace(reAll, " "), norm);
+        if (!(denial && DENIAL_RE.test(outside))) {
+          for (const { claimId, text } of hits) {
+            add(fileRel, lineNo, "P0", `prohibited wording for claim ${claimId}: "${text}"`, line.trim());
+          }
         }
       }
     }

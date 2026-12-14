@@ -332,6 +332,50 @@ describe("the real public-claims gate refuses planted overclaims", () => {
   });
 });
 
+describe("a prohibited phrase is not excused by its own denial word (D17 item F13, the Focus claims)", () => {
+  const focus = (text) => `${JSON.stringify({ parent: { focus: { probe: text } } }, null, 2)}\n`;
+  const prohibited = (report, phrase) => report.findings.some((f) => f.severity === "P0" && f.message.includes(`prohibited wording for claim`) && f.message.includes(`"${phrase}"`));
+
+  for (const [claimId, phrase, sentence] of [
+    ["focus-emergency-exit", "emergency exit is never blocked", "The emergency exit is never blocked."],
+    ["focus-emergency-exit", "emergency exit needs no adult approval", "The emergency exit needs no adult approval."],
+    ["focus-emergency-exit", "turning them on never needs an adult", "Calm tools stay available, and turning them on never needs an adult."],
+    ["focus-no-shared-passcode", "no shared master passcode", "Each adult signs in as themselves: no shared master passcode."],
+    ["focus-verified-lock-wording", "verifiably locked", "The Aivo Pad is verifiably locked for the whole lesson."],
+  ]) {
+    test(`the withdrawn Focus claim FAILS in a parent catalogue: "${phrase}"`, () => {
+      const record = JSON.parse(readFileSync(join(ROOT, "packages/public-claims-registry/src/records.json"), "utf8")).records.find((r) => r.claimId === claimId);
+      assert.equal(record?.status, "withdrawn");
+      assert.ok(record.prohibitedAlternatives.includes(phrase), `${claimId} no longer prohibits "${phrase}"`);
+      const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/messages/en.json": focus(sentence) } }));
+      assert.equal(code, 1, JSON.stringify(report?.findings));
+      assert.ok(prohibited(report, phrase), JSON.stringify(report.findings));
+    });
+  }
+
+  test("a second denial word on the line does not excuse it when that word is part of another prohibited phrase", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/messages/en.json": focus("The emergency exit is never blocked, and turning them on never needs an adult.") } }));
+    assert.equal(code, 1, JSON.stringify(report?.findings));
+    assert.ok(prohibited(report, "emergency exit is never blocked"), JSON.stringify(report.findings));
+  });
+
+  test("a real denial of the phrase, worded outside it, still passes", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/messages/en.json": focus("Aivo does not promise that the emergency exit is never blocked on a phone or tablet.") } }));
+    assert.equal(code, 0, JSON.stringify(report?.findings));
+  });
+
+  test("the sentences that replaced them pass", () => {
+    const lines = [
+      "In a browser, Focus applies only to the Aivo lesson tab. It cannot stop a child from closing the tab.",
+      "In a browser lesson, choose Get help now to open the Calm corner or Get my adult to ask an adult for help.",
+      "Only a signed-in parent can release a session here.",
+      "A signed-in parent can request a release in Focus Center. An Aivo Pad may also use a shared device passcode.",
+    ];
+    const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/messages/en.json": `${JSON.stringify({ parent: { focus: Object.fromEntries(lines.map((l, i) => [`k${i}`, l])) } }, null, 2)}\n` } }));
+    assert.equal(code, 0, JSON.stringify(report?.findings));
+  });
+});
+
 describe("comments are skipped exactly — never a string, JSX text or copy after a comment (P11 recheck)", () => {
   const OVERCLAIM = "Aivo works with all curricula.";
   const bypasses = [

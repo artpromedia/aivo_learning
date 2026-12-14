@@ -1,5 +1,5 @@
 {
-  "registryVersion": "2026-12-14.1",
+  "registryVersion": "2026-12-14.2",
   "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
   "records": [
     {
@@ -1512,6 +1512,306 @@
       "disclosure": "Planned — do not claim publicly until runRedteamReviewPipeline runs on the live lesson-serving path with generated lessons and video clips enabled in production, backed by a deployed AIVO_REDTEAM_VERDICT_SECRET and weekly educator audit sampling.",
       "reportAvailability": "none",
       "sourceSha": "eae6867eb7a69398dfbdf2fd8e22fc132239017d"
+    },
+    {
+      "claimId": "focus-availability",
+      "category": "availability",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "in_product"
+      ],
+      "status": "verified",
+      "publicText": "Aivo Focus is not currently available",
+      "prohibitedAlternatives": [],
+      "owner": "product",
+      "approvers": [
+        "focus-scope-approval-2026-12-11"
+      ],
+      "evidenceRefs": [
+        "repo:docs/release/focus-scope-decision.json",
+        "repo:docs/release/focus-scope-approval-2026-12-11.md",
+        "repo:apps/web/src/app/(marketing)/focus/page.tsx"
+      ],
+      "evidenceType": "operational_record",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": "2026-12-14",
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "Aivo Focus is not currently available",
+          "The Aivo Focus add-on is currently switched off in production and is not available for purchase."
+        ]
+      },
+      "disclosure": "Focus is out of scope for the current release by the owner's decision of 2026-12-11. The public Focus page shows this notice while the Focus flag is off, which it is in production.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "focus-browser-scope",
+      "category": "product_scope",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "in_product"
+      ],
+      "status": "verified",
+      "publicText": "In a browser, Focus applies only to the Aivo lesson tab. It cannot stop a child from closing the tab.",
+      "prohibitedAlternatives": [],
+      "owner": "product",
+      "approvers": [
+        "lead-d17-2026-12-14"
+      ],
+      "evidenceRefs": [
+        "repo:docs/release/focus-scope-decision.json",
+        "repo:apps/mobile/eas.json",
+        "repo:apps/web/src/lib/focus/useBrowserFocusSession.ts",
+        "repo:apps/web/src/components/parent/focus/FocusCopy.test.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": "2026-12-14",
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "In a browser, Focus applies only to the Aivo lesson tab. It cannot stop a child from closing the tab.",
+          "Focus in a browser lesson does not lock the device. Current phone and tablet apps do not include Focus. Unpinning Aivo on Android starts with the device’s unpin gesture.",
+          "Unpinning Aivo on Android starts with the device’s unpin gesture."
+        ]
+      },
+      "disclosure": "What the unpin gesture asks for on a given Android device depends on a system setting the app neither sets nor reads, and has not been confirmed on hardware, so the sentence does not say who can unpin.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "focus-help-in-lesson",
+      "category": "accessibility",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "in_product"
+      ],
+      "status": "verified",
+      "publicText": "In a browser lesson, choose Get help now to open the Calm corner or Get my adult to ask an adult for help.",
+      "prohibitedAlternatives": [],
+      "owner": "product",
+      "approvers": [
+        "lead-d17-2026-12-14"
+      ],
+      "evidenceRefs": [
+        "repo:apps/web/src/components/learner/focus/FocusHelpActions.test.tsx",
+        "repo:apps/web/src/components/learner/focus/GuardInterceptCard.test.tsx",
+        "repo:apps/web/src/components/parent/focus/FocusCopy.test.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": "2026-12-14",
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "In a browser lesson, choose Get help now to open the Calm corner or Get my adult to ask an adult for help.",
+          "In a browser lesson, your child can take a break, use read-aloud and accessibility tools, open the Calm corner or ask an adult for help.",
+          "Asking for help does not unlock the device. In a browser lesson, your child can tap Get my adult once to ask a trusted adult for help. Aivo shows whether the request was sent."
+        ]
+      },
+      "disclosure": "Stated for browser lessons only. Nothing is claimed for a phone or tablet under a device lock until the owner's choice 10 (D17) is signed by a clinical or safety lead and proven on hardware.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "focus-emergency-exit",
+      "category": "accessibility",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "in_product"
+      ],
+      "status": "withdrawn",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "emergency exit is never blocked",
+        "emergency exit needs no adult approval",
+        "turning them on never needs an adult"
+      ],
+      "owner": "product",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Withdrawn 2026-12-14 (D17, findings FD-05 and FF-05): no learner screen ends a lock on a phone or tablet, and in a browser the help actions open the Calm corner and ask an adult; they do not end the lock. The claim returns only after the owner's choice 10 is signed by a clinical or safety lead and the exit is proven on hardware.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "focus-no-shared-passcode",
+      "category": "security_assurance",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "in_product"
+      ],
+      "status": "withdrawn",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "no shared master passcode"
+      ],
+      "owner": "product",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Withdrawn 2026-12-14 (D17, finding FD-04): a family release uses the adult's own sign-in, but the Aivo Pad's teacher override compares one passcode stored for the device. The claim returns only if the owner's choice 9 replaces that passcode.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "focus-verified-lock-wording",
+      "category": "product_scope",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "in_product"
+      ],
+      "status": "withdrawn",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "verifiably locked"
+      ],
+      "owner": "product",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Withdrawn 2026-12-14 (D17, finding FD-04): the Aivo Pad lesson lock showed \"locked\" whatever the native call returned. The claim may return once item F14 has landed and a device run shows the pill follows the native result.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "focus-device-protection",
+      "category": "product_scope",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "in_product"
+      ],
+      "status": "evidence_pending",
+      "publicText": "",
+      "prohibitedAlternatives": [],
+      "owner": "product",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "planned",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Not verified. The Focus page's device statements (an Aivo Pad or a school-managed Android device can fully lock to Aivo, a standard Android device pins the app, an iPhone or iPad shields chosen apps) render only where the Focus flag is on, which is not production. No CI job compiled the native modules before D17 and no device certification run exists (docs/release/focus-certification-evidence.json). Before Focus returns to scope on a platform, its statement is verified here from that platform's certification run or removed from the page.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "focus-addon-terms",
+      "category": "pricing",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "in_product"
+      ],
+      "status": "evidence_pending",
+      "publicText": "",
+      "prohibitedAlternatives": [],
+      "owner": "billing",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "planned",
+      "independentValidator": null,
+      "effectiveAt": "2026-12-14",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2027-03-14",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Not verified. The Focus page's add-on statements (optional per-learner add-on that works with Free, Pro and Premium; one subscription covers the learner's linked personal devices; included on the Aivo Pad; cancel anytime) render only where the Focus flag is on, which is not production, where the add-on cannot be bought. They are verified here against billing before Focus returns to scope, or removed from the page.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
     }
   ]
 }
