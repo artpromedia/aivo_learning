@@ -253,5 +253,69 @@ Note: Full `cd apps/mobile && npm run test:components` (410+ suites) exceeds the
 ### Requests for the lead
 - None blocking. Because mobile `LessonPracticeCard` reads Codex's `goalLessonPractice.*` keys directly from `apps/web/messages/*.json`, any copy adjustment Codex makes for `CX2-7-1` (such as English title casing in `en.json`) will apply to mobile automatically with no extra mobile change.
 
+## 10. Follow-up (2026-12-14): Findings 55–58 and D13-R3 mobile render-matrix runner
+
+- **Starting SHA:** `edce57e7`
+- **Commits:**
+  - `f3adfbb8` — `fix(e2e): revert staging retry resume hunk so retries always start fresh` (Finding 55, PR-blocking)
+  - `c62d2221` — `test(mobile): assert git ls-files instead of working tree in focus-f11-truth` (Finding 58)
+  - `4820f066` — `fix(mobile): guard unavailable reEngage, render-test lock pills, and update comments` (Finding 57)
+  - `ea3cd230` — `fix(focus): isolate EmergencyAssist switch ids and verify switch presses` (Finding 56)
+  - D13-R3 commit (this commit) — `feat(mobile): add d13-r3 mobile render-matrix runner over contract fixtures`
+
+### Finding 55 · Revert staging retry resume hunk (`f3adfbb8`, PR-blocking)
+- Reverted the FC-10 retry-reuse hunk in `e2e/tests/staging/focus-browser-strict-lock.spec.ts` and removed `resumeChoiceTestId` from `e2e/utils/focus-staging-prerequisites.ts` so `openFreshLesson` always presses `lesson-resume-start-fresh` and never resumes an unverified saved lesson from a prior run.
+- Added regression assertion in `e2e/utils/focus-strict-lock-spec.test.ts` (confirmed failing on base `b4650122`: 3 passed, 1 failed; 8/8 passed across `focus-strict-lock-spec.test.ts` and `focus-staging-prerequisites.test.ts` after revert).
+
+### Finding 58 · Assert git-tracked files instead of working tree in `focus-f11-truth.test.ts` (`c62d2221`)
+- Replaced `fs.existsSync` on `apps/mobile/modules/lesson-lock/android/.gradle` with `git ls-files` (zero tracked files) and `git check-ignore` (confirming the ignore rule landed in `835a1f2f`). Verified 2/2 pass even when a local untracked `android/.gradle/` directory exists.
+
+### Finding 57 · F14 `reEngage` unavailable guard, 4-phase pill render tests, and stale comments (`4820f066`)
+- **(a)** Guarded `LessonLockController.reEngage()` in `apps/mobile/src/lessonLock/lessonLockController.ts` to return early when `phase === "unavailable" && !sessionId` so foregrounding never locks/pins without a server session (preserving reboot recovery via `adoptServerSession` when `sessionId` is present). Added regression test in `apps/mobile/src/__tests__/lesson-lock.test.ts` (confirmed failing on base: 13 passed, 1 failed; 14/14 passed after).
+- **(b)** Added four rendered `<LessonLockProvider>` pill/modal tests (`idle`, `locked`, `pinned`, `unavailable`) to `apps/mobile/src/__tests__/components/lessonLockTruth.test.tsx` (12/12 passed across `lessonLockTruth` + `lessonLockPlayBuild`).
+- **(c)** Updated the three stale comments (`lessonLockController.ts:8`, `LessonLockProvider.tsx:13`, `:31`).
+
+### Finding 56 · F12 switch-scanning emergency/calm presses, `useId` target isolation, header & spec pins (`ea3cd230`)
+- **(a)** Added switch scan-and-activate of `emergency-assist-button` (expecting `notifyMyAdult({ learnerId: "liam", reason: "get_my_adult" })`) alongside `focus-calm-corner` in `apps/web/src/components/learner/focus/GuardInterceptCard.test.tsx`, and added both switch presses (verifying `POST /api/bff/family/api/family/notify` and `/learner/calm` navigation, scoped to the guard card) to journey 9 of `e2e/tests/ui/focus-strict-lock.ui.spec.ts`.
+- **(b)** Documented the switch-enabled fixture prerequisite and open post-v1 lane status in `apps/mobile/.maestro/flows/learner-focus-switch-guard.yaml` (F12's Maestro half stays open until a Focus-enabled mobile lane exists).
+- **(c)** Suffixed `EmergencyAssist.tsx` `useLearnerAccessTarget` ids with `React.useId()` so mounting/unmounting a second instance never unregisters the first's targets; added regression test in `GuardInterceptCard.test.tsx` (confirmed failing on base: 12 passed, 1 failed; 49/49 passed across `apps/web/src/components/learner/focus/` after).
+- **(d)** Corrected the header of `e2e/tests/ui/focus-strict-lock.ui.spec.ts` so it accurately notes journey 9's `accessibility-preferences` route stub.
+- **(e)** Pinned journey 9, all six switch-scanned controls, and header truthfulness in `e2e/utils/focus-strict-lock-spec.test.ts` (confirmed failing on base: 4 passed, 1 failed; 5/5 passed after).
+
+### D13-R3 · Mobile runner for the render matrix
+- **What changed (matrix definition and ledger untouched — lead's files):**
+  - `apps/mobile/scripts/render-matrix/realize-fixtures.mjs`: realizes all cases in `packages/lesson-shell/fixtures/generated-activity-contract.json` through `realizeGeneratedLesson → lessonSchema.safeParse → projectLessonForClient` (all 27 `(template, accessClass)` pairs, 0 problems).
+  - `apps/mobile/scripts/render-matrix/measure.ts`: pure RN tree measurement helper checking `renders`, `reachable-control` (standard, `switch`, `eye-gaze`), `target-size` (including `dwell-area`), and `no-horizontal-scroll` from flattened RN styles (`StyleSheet.flatten`), emitting the exact record schema `scripts/ci/render-matrix.mjs judgeResults` expects.
+  - `apps/mobile/scripts/render-matrix/mobile-render-matrix.runner.test.tsx`: Jest runner walking all **1,472 mobile cells** (`2 surfaces × 7 presentations × matching (template, accessClass) pairs × 4 registers × 2 viewports`), applying viewport (`useWindowDimensions` / `Dimensions.get`), presentation (`useLearnerProfile`, `renderProfile`, `responseMethod`, `confirmBeforeSubmit`, `dwellMs`, `reducedMotion`), and register (`learnerAgeBand`) to `<SwitchScanProvider><StepActivity ... /></SwitchScanProvider>`, and writing `{ schemaVersion: 1, tier: "mobile", cells }`.
+  - `apps/mobile/scripts/run-render-matrix.mjs`: single CLI entrypoint (`node apps/mobile/scripts/run-render-matrix.mjs [--out <path>] [--judge]`) that realizes fixtures, runs the 1,472-cell Jest runner, prints `judgeResults(..., { tier: "mobile" })` + `renderSummary`, and writes `results.json`.
+  - `apps/mobile/src/__tests__/components/render-matrix-runner.test.tsx`: 3 unit/component tests proving 27-pair fixture realization parity, mutation detection across all rules, and live mobile `<StepActivity>` measurement.
+- **Measured mobile baseline (1,472 of 1,472 cells measured, 0 missing, 0 unexpected, 0 crashes):**
+  - `renders`: **0 failures**
+  - `reachable-control` (standard, `switch`, `eye-gaze`): **0 failures**
+  - `no-horizontal-scroll`: **0 failures**
+  - `target-size`: **1,472 failing cells** (real pre-existing mobile sub-floor targets under 64/72 px such as `44 pt` `Get a hint` / `Tap` / `Type` / symbol chips, unfloored `Highlight words`, and `64 pt` grouped buttons under `72 pt` in `prek2`).
+- **What was seen in component tree vs on a device:** Verified in RNTL/Jest component trees, Vitest/jsdom, and Node unit tests. Not visually inspected on a physical phone, iOS/Android simulator, or live Chromium Playwright run for journey 9 (no simulator daemon in sandbox; live Playwright lane runs in CI).
+
+### Verification commands (baseline vs final)
+
+| Command | Baseline (before fix) | Final |
+| --- | --- | --- |
+| `node --test e2e/utils/focus-strict-lock-spec.test.ts e2e/utils/focus-staging-prerequisites.test.ts` | Finding 55: 3 pass, 1 fail; Finding 56(e): 4 pass, 1 fail | 9 passed, 0 failed |
+| `pnpm --filter @aivo/web exec vitest run src/components/learner/focus/` | Finding 56(c): 12 pass, 1 fail | 4 files, 49 passed, 0 failed |
+| `apps/mobile`: `node --test src/__tests__/lesson-lock.test.ts` | Finding 57(a): 13 pass, 1 fail | 14 passed, 0 failed |
+| `apps/mobile`: `node --test src/__tests__/focus-f11-truth.test.ts` | failed if local `.gradle/` present | 2 passed, 0 failed (passes with local untracked `.gradle/`) |
+| `apps/mobile`: `npm run test:components` (`render-matrix-runner`, `lessonLockTruth`, `lessonLockPlayBuild`) | — | 3 suites, 15 passed, 0 failed |
+| `node apps/mobile/scripts/run-render-matrix.mjs` | no mobile runner | 1,472/1,472 cells measured, 0 missing, 0 unexpected (1,472 `target-size` findings; 0 `renders`, `reachable-control`, `no-horizontal-scroll`) |
+| `apps/mobile`: `npm test` | — | 1,624 passed, 0 failed |
+| `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck` | — | 0 errors (exit 0) |
+| `apps/mobile`: `npm run lint` | — | 0 errors (exit 0) |
+| `apps/mobile`: `npm run audit:design && npm run audit:copy && npm run audit:e2e` | — | All PASS (exit 0) |
+| `pnpm learner:safety && node scripts/ci/render-matrix.mjs validate --structure-only` | — | All PASS (exit 0) |
+
+### Requests for the lead
+1. **D13-R3 matrix & ledger wiring:** Name `apps/mobile/scripts/run-render-matrix.mjs` as the `mobile` tier's runner in `scripts/ci/render-matrix/matrix.json`, update `scripts/ci/render-matrix.mjs:424` to pass `tier: results.tier ?? "web"` into `judgeResults`, and replace the `tier: "mobile"` entry in `scripts/ci/render-matrix/open-cells.json` with a dated `target-size` open-cell entry (or open a mobile D13 target-size fix item analogous to D13-R1) for the 1,472 measured mobile `target-size` failures.
+2. **Finding 56(b) Maestro lane:** `apps/mobile/.maestro/flows/learner-focus-switch-guard.yaml` remains tagged `post-v1` and open until a Focus-enabled mobile lane and switch-enabled fixture exist.
+
+
 
 
