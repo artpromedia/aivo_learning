@@ -135,11 +135,17 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // lifecycle forward, retry a failed CRM handoff. Server-gated to the same
     // two roles (admin-svc requireLeadAccess).
     leads: "manage",
+    // D18 T3 (SJ-4, SJ-8): Sales creates pilots (provision) and now opens the
+    // pilots page and gets its pilot figures on the sales home. Backed by the
+    // SALES baseline's tenant:write, the same permission provision rests on.
+    pilots: "manage",
   },
   marketing: {
     overview: "read", notifications: "read", content: "manage", corrections: "manage", "content-sufficiency": "manage", "curriculum-mappings": "manage", "item-bank": "manage", tenants: "read",
     campaigns: "manage",
-    "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read", emails: "read",
+    // D18 T2 (MK-2): no `emails`. The outbox shows parent addresses beside
+    // learners' names in subjects, and Marketing holds no reason to read them.
+    "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read",
     integrations: "read",
   },
   security: {

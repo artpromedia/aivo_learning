@@ -82,6 +82,18 @@ For the D17 work only, each agent's lane is as `aivo-focus/BRIEF.md` section 5 s
 - **Focus stays out of the store builds and off in production.** The scope decision, its guard, the D8 manifest check, the Focus exclusion audit and the control-byte test stay as they are. No profile that turns on a native module is built for a device outside CI until the brief's section 3.3 holds and a test proves it.
 - **No gate is weakened** (rule 4): nothing removes a journey, lowers a floor, lengthens a wait, adds a retry or re-runs a failed job to get green.
 
+## D18 lanes (staff journeys; lead, 2026-12-14)
+
+For the D18 work only, each agent's lane is as `staff-journeys/BRIEF.md` section 5 says. The lead has confirmed those lanes unchanged.
+
+- **Codex:** samples in `design/samples/2026-12-staff/**`; the new parts in `packages/admin-ui`. After the owner's gate: the visual layer and catalogue copy of `apps/platform-admin/src/app/platform/**` and its components, the help center's contact and status copy, the plan-page code card copy in `apps/web`, and the staff glossary. Phase 0: T5, T6 copy, T7, T12, T13 copy, T15 copy.
+- **Devin:** admin-svc, billing-svc, identity-svc, comms-svc, status-page-svc, audit-svc, the help-center server (`apps/help-center/src/lib/**`, `src/app/api/**`), `packages/db`, the adapters in `apps/platform-admin/src/lib/platform-api/**` (not the allowlist), the checkout call in `apps/web/src/lib/api`, and the Gate B proposals. Phase 0: T1, T2 masking, T4, T8, T9, T10, T11, T14, the counts of T12.
+- **Antigravity:** the interaction specification, behaviour (denied state, focus, keyboard, the parent consent card on web and mobile) and the tests: unit, contract, a Playwright journey for each role, accessibility. Phase 0: a test for every T item, and T13 behaviour.
+- **Lead only:** grants and their tests (`apps/platform-admin/src/lib/rbac/**`), the BFF allowlist, flags, the one-console plan and role model, the production settings list, CI for the platform browser tests, the gate page, integration, pull requests and release.
+- **Gates:** Phase 0 uses existing parts and needs no gate; each item needs a test that fails on the base. Phase A changes no product code. No contract, schema or route change before Gate B or the owner's answer. No new runtime dependency or migration without the owner (rule 9).
+- **Flags:** `AIVO_PLATFORM_CONTROL_PLANE_V2` stays unset. `AIVO_PLATFORM_HOME_V3` and `AIVO_FEATURE_ADMIN_DASHBOARDS_V3` change only by the lead's commit, and in production only with the owner's approval.
+- **Production:** nothing in `staff-journeys/production-settings.md` is applied until the owner approves that line.
+
 ## One integration branch
 
 All three agents commit to `integration/platform-redteam-2026-12-13`. The lead creates it in Wave 0 from the base recorded in `lead-status.md` (main after PR #598 merges, or the head of `claude/busy-goldberg-upcblj` if it has not). There are no per-agent branches on the remote.
