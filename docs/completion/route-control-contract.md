@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 408 | 309 | 794 |
+| apps/web | 407 | 309 | 794 |
 | apps/platform-admin | 84 | 19 | 708 |
 | apps/help-center | 17 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 302 |
-| **Repo** | **509 + 119 screens** | **339** | **1874** |
+| **Repo** | **508 + 119 screens** | **339** | **1874** |
 
 ## apps/web
 
@@ -188,7 +188,6 @@ this contract — drift means an unreviewed surface shipped.
 | `/institutions/providers` | public | — |
 | `/institutions/schools-districts` | public | — |
 | `/institutions/special-education` | public | — |
-| `/investor-teaser` | internal | — |
 | `/invite/[token]` | public | — |
 | `/learner` | learner | getBaselineReadiness (service → services/assessment-svc)<br>getLearner (service → services/family-svc)<br>getLearnerRewards (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
 | `/learner/baseline` | learner | — |

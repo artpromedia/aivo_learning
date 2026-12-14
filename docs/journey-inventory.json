@@ -2,12 +2,12 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 408,
+    "routes": 407,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
       "district_admin": 43,
-      "internal": 7,
+      "internal": 6,
       "learner": 33,
       "org_admin": 13,
       "parent": 84,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 33,
     "perApp": {
       "web": {
-        "routes": 408,
+        "routes": 407,
         "apis": 309,
         "controls": 794
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 509,
+      "routes": 508,
       "apis": 339,
       "screens": 119,
       "controls": 1874
@@ -3126,12 +3126,6 @@
       "route": "/institutions/special-education",
       "file": "apps/web/src/app/(marketing)/institutions/special-education/page.tsx",
       "persona": "public",
-      "controls": []
-    },
-    {
-      "route": "/investor-teaser",
-      "file": "apps/web/src/app/investor-teaser/page.tsx",
-      "persona": "internal",
       "controls": []
     },
     {

@@ -141,9 +141,6 @@ const nextConfig = {
       // Safe in production: the handlers themselves fail closed (WEB_TEST_MODE
       // + AIVO_DEPLOY_ENV + x-fixture-auth), so the rewrite exposes nothing.
       { source: "/api/__test__/:path*", destination: "/api/e2e-fixtures/:path*" },
-      // Printable 1-page executive investor teaser renders outside AdminConsoleShell
-      // while preserving /admin/investor-teaser URL + X-Robots-Tag noindex headers.
-      { source: "/admin/investor-teaser", destination: "/investor-teaser" },
     ];
   },
 };

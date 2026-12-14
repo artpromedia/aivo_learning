@@ -197,12 +197,6 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
             >
               Console Sandbox →
             </Link>
-            <Link
-              href="/investor-teaser"
-              className="rounded-md bg-action px-2.5 py-1 text-action-fg hover:bg-action-hover"
-            >
-              1-Page Executive PDF →
-            </Link>
           </div>
         </div>
       </div>
