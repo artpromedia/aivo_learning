@@ -58,17 +58,62 @@
     const visible = t("Visible to the customer", "مرئي للعميل");
     const timeline = items => `<ol class="rd-feed" role="list" data-rd-history>${items.join("")}</ol>`;
     const initialNext = t("Confirm a pilot start date", "تأكيد موعد بدء التجربة");
-    const caseNext = t("Ask Finance about the refund", "المتابعة مع المالية وإبلاغ ولي الأمر");
+    const caseNext = t("Check the hand-off status", "التحقق من حالة الإحالة");
     const nextLabel = t("Next step", "الخطوة التالية");
     const dueLabel = t("Due date", "تاريخ الاستحقاق");
     const reminder = t("Remind me", "ذكّرني");
     const reminderDay = t("One day before", "قبل يوم واحد");
 
+    // Only the request and case reference cross into the receiving team's preview.
+    // The requester, notes and Support's follow-up stay on the original case.
+    const targets = [
+      [t("Finance", "المالية"), t("Refund request", "طلب استرداد مبلغ"), "RF"],
+      [t("Security", "الأمن"), t("Privacy request", "طلب خصوصية"), "PR"],
+      [t("Focus operations", "فريق التركيز"), t("Focus release", "إنهاء وضع التركيز"), "FO"],
+      [t("Content seat", "مسؤول المحتوى"), t("Content correction", "تصحيح المحتوى"), "CC"],
+      [t("Engineering", "الهندسة"), t("Bug report", "بلاغ عن خلل"), "EN"]
+    ];
+    const caseNumber = t("Case 1042", "الحالة ١٠٤٢");
+    let nextReference = 204;
+    function handoff(target, reason, when, followUp, returned = false) {
+      const [team, kind, prefix] = target;
+      const ref = prefix + "-" + nextReference++;
+      const id = "rd-handoff-" + ref;
+      const number = `<bdi dir="ltr">${ref}</bdi>`;
+      const actor = t("Support agent", "موظف الدعم");
+      const status = returned
+        ? pill("alert", t("Needs details", "مطلوب تفاصيل"), "warn")
+        : pill("clock", t("Awaiting review", "بانتظار المراجعة"));
+      const title = `${kind} · ${number}`;
+      const label = t("Internal case event", "حدث داخلي للحالة");
+      const link = `<a class="rd-jump" href="#${id}">${t("View hand-off", "عرض الإحالة")} ${number}${icon("arrow")}</a>`;
+      const entry = timelineItem("arrow", t("Handed off to ", "أُحيلت إلى ") + team,
+        `${label} · ${me} · ${internal}`, `${reason}<br>${link}`, when, true);
+      const card = `<article class="rd-transfer rd-block" data-rd-handoff id="${id}" tabindex="-1">
+        <div class="between"><h3>${title}</h3>${status}</div>
+        <div class="rd-meta sub">${icon("lock")}${internal} · ${me} (${actor}) ${icon("arrow")} <strong>${team}</strong> ${stamp(when)}</div>
+        <div><strong>${t("Reason", "السبب")}</strong><p dir="auto">${reason}</p></div>
+        ${returned ? `<p class="rd-preview">${t("Finance asked for both payment dates. Follow up before requesting another review.", "طلب الفريق المالي تاريخَي الدفعتين. تابع الطلب قبل إحالته للمراجعة مجددًا.")}</p>` : ""}
+        <div class="rd-line">${icon("calendar")}<div><strong>${t("Support follow-up", "متابعة الدعم")}</strong><p>${followUp}</p></div></div>
+        <details class="rd-details">
+          <summary data-rd-recipient>${t("Preview the receiving team’s record", "معاينة السجل لدى الفريق المستلم")}${icon("plus")}</summary>
+          <section data-rd-inbox class="rd-preview rd-block">
+            <div class="between"><h4>${team} · ${title}</h4>${status}</div>
+            <div class="rd-meta sub">${actor} ${stamp(when)}</div>
+            <p dir="auto">${reason}</p>
+            <div class="rd-meta">${caseNumber} <a class="rd-jump" href="#rd-case">${t("Back to case", "العودة إلى الحالة")}${icon("arrow")}</a></div>
+          </section>
+        </details>
+      </article>`;
+      return { card, entry, link };
+    }
+
     function composer(caseMode) {
+      const first = caseMode ? 1 : 0;
       const types = caseMode ? [
         ["mail", t("Reply", "رد"), t("Reply to customer", "الرد على العميل"), t("Send reply", "إرسال الرد")],
         ["note", note, note, t("Save note", "حفظ الملاحظة")],
-        ["arrow", t("Hand off", "إحالة"), t("What needs attention?", "ما المطلوب متابعته؟"), t("Hand off case", "إحالة الحالة")],
+        ["arrow", t("Hand off", "إحالة"), t("Reason for the receiving team", "سبب الإحالة للفريق المستلم"), t("Hand off case", "إحالة الحالة")],
         ["phone", t("Call", "مكالمة"), t("Call outcome", "نتيجة المكالمة"), t("Log call", "تسجيل المكالمة")],
         ["calendar", t("Meeting", "اجتماع"), t("Meeting summary", "ملخص الاجتماع"), t("Log meeting", "تسجيل الاجتماع")],
         ["check", t("Resolve", "حلّ"), t("Resolution for the customer", "الحل المرسل إلى العميل"), t("Resolve and notify", "حلّ وإشعار العميل")]
@@ -89,14 +134,13 @@
           </div>`;
           if (!caseMode) recipient += `<label>${t("Subject","الموضوع")}<input name="subject" required maxlength="100"></label>`;
         } else if (symbol === "arrow") {
-          recipient = pick("team", t("Receiving team", "الفريق المستلم"), [
-            t("Finance · Refund", "المالية · رد المبلغ"), t("Privacy · Data request", "الخصوصية · طلب بيانات"),
-            t("Support lead · End Focus", "مسؤول الدعم · إنهاء التركيز"), t("Engineering · Correction", "الهندسة · تصحيح")
-          ]);
+          recipient = pick("team", t("Receiving team and request", "الفريق المستلم والطلب"),
+            targets.map(([team, kind]) => `${team} · ${kind}`)) +
+            `<p class="rd-preview rd-line">${icon("lock")}${t("Only the receiving team gets the reason and case reference. Leave out names and contact details.", "يتلقى الفريق المستلم وحده السبب ومرجع الحالة. لا تكتب أسماءً أو بيانات تواصل.")}</p>`;
         } else if (symbol === "note") {
           recipient = `<p class="rd-preview rd-line">${icon("lock")}${internal}</p>`;
         }
-        return `<form class="rd-block" data-rd-compose="${i}" ${i ? "hidden" : ""}>
+        return `<form class="rd-block" data-rd-compose="${i}" ${i === first ? "" : "hidden"}>
           ${recipient}
           <label>${label}<textarea dir="auto" name="message" maxlength="1200" required rows="3"></textarea></label>
           ${symbol === "check" ? "" : `${caseMode ? `<strong class="sub">${internal}</strong>` : ""}
@@ -131,8 +175,18 @@
           name = t("Email queued", "أُضيفت الرسالة إلى قائمة الإرسال");
           if (data.has("subject")) text = `<strong>${esc(data.get("subject"))}</strong><br>${text}`;
         }
+        let transfer;
         if (symbol === "arrow") {
-          name = t("Referred to ", "أُحيلت إلى ") + esc(data.get("team"));
+          const reason = form.elements.message;
+          if (!reason.value.trim()) {
+            reason.setCustomValidity(t("Enter a reason for this request.", "أدخل سببًا لهذا الطلب."));
+            reason.addEventListener("input", () => reason.setCustomValidity(""), { once: true });
+            reason.reportValidity();
+            return;
+          }
+          const followUp = `<bdi>${esc(data.get("next"))}</bdi> · ${day(data.get("due"))}`;
+          transfer = handoff(targets[form.elements.team.selectedIndex], text, nextTime(), followUp);
+          rec.querySelector("[data-rd-handoffs]").insertAdjacentHTML("afterbegin", transfer.card);
           rec.querySelector("[data-rd-status]").textContent = t("With another team", "لدى فريق آخر");
         }
         if (symbol === "check") {
@@ -152,16 +206,21 @@
           if (!caseMode) text += `<br><small>${nextLabel} · ${next} · ${due}</small>`;
         }
         rec.querySelector("[data-rd-history]").insertAdjacentHTML("afterbegin",
-          timelineItem(symbol, name, `${me} · ${publicMessage ? visible : internal}`, text, nextTime(), privateNote));
+          transfer?.entry ?? timelineItem(symbol, name, `${me} · ${publicMessage ? visible : internal}`, text, nextTime(), privateNote));
         form.querySelector("textarea").value = "";
-        form.closest(".card").querySelector("[data-rd-receipt]").textContent = (
+        const feedback = form.closest(".card").querySelector("[data-rd-receipt]");
+        if (transfer) {
+          feedback.innerHTML = t("Hand-off saved in this preview. ", "حُفظت الإحالة في هذه المعاينة. ") + transfer.link;
+          return;
+        }
+        feedback.textContent = (
           publicMessage ? t("Message added to the sample queue. No email was sent.", "أُضيفت الرسالة إلى قائمة الإرسال التجريبية. لم يُرسل بريد إلكتروني.") :
           t("Saved to this activity log.", "حُفظ في سجل النشاط.")
         );
       });
       return block(caseMode ? t("Respond to case", "متابعة الحالة") : t("Log outreach", "تسجيل التواصل"), `
         <div class="rd-switch" role="group" aria-label="${t("Activity type", "نوع النشاط")}">
-          ${types.map(([symbol, title], i) => `<button type="button" class="btn" aria-pressed="${i===0}" data-rd-channel="${i}">${icon(symbol)}${title}</button>`).join("")}
+          ${types.map(([symbol, title], i) => `<button type="button" class="btn" aria-pressed="${i===first}" data-rd-channel="${i}">${icon(symbol)}${title}</button>`).join("")}
         </div>
         ${types.map((_, i) => channel(i)).join("")}
         ${receipt}
@@ -252,14 +311,18 @@
     function support(){
       const customer = t("Parent", "ولي الأمر");
       const invoice = t("Duplicate charge", "رسوم مكررة");
+      const prior = handoff(targets[0],
+        t("Check whether the second December payment is a duplicate.", "تحقّق مما إذا كانت الدفعة الثانية في ديسمبر مكرّرة."),
+        "2026-12-14T16:22:00Z", `${caseNext} · ${day("2026-12-17")}`, true);
       return `
-        ${heading("mail", invoice,
+        <div id="rd-case" tabindex="-1">${heading("mail", invoice,
           `${pill("clock",`<span data-rd-status>${t("Open","مفتوحة")}</span>`)}<span class="sub">${t("Case 1042 · Opened 2 hours ago", "الحالة ١٠٤٢ · فُتحت منذ ساعتين")}</span>`,
           link("consent",t("Preview parent consent","معاينة موافقة ولي الأمر"),"shield")
-        )}
+        )}</div>
         <div class="duo major rd-split">
           <div class="stack">
             ${block(t("Conversation","المحادثة"),timeline([
+              prior.entry,
               timelineItem("note", note, `${me} · ${internal}`,
                 t("I found two charges for the same month. Ask Finance to review the second payment.", "وجدت دفعتين للشهر نفسه. اطلب من المالية مراجعة الدفعة الثانية."), "2026-12-14T16:10:00Z", true),
               timelineItem("mail",t("Reply to parent","رد على ولي الأمر"), `${me} · ${visible}`,
@@ -268,6 +331,7 @@
                 t("I was charged twice in December. Can you return the extra payment?", "خُصم المبلغ مرتين في ديسمبر. هل يمكنكم رد الدفعة الإضافية؟"), "2026-12-14T15:00:00Z")
             ]))}
             ${composer(true)}
+            ${block(t("Linked hand-offs", "الإحالات المرتبطة"), `<div class="rd-block" data-rd-handoffs>${prior.card}</div>`)}
           </div>
           <aside class="stack">
             ${block(t("Case details", "تفاصيل الحالة"),facts([

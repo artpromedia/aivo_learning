@@ -24,16 +24,13 @@
     const school=t('Cedar Grove School','مدرسة سيدار غروف');
     const noWrite=t('This preview makes no changes to live records.','لا تغيّر هذه المعاينة أي سجلات حقيقية.');
     const signIn=()=>{
-      const sso=q.get('method')==='sso';
-      const verify=page==='mfa';
-      const note=t('Use the example account. No password or personal details are needed.','استخدم الحساب التجريبي. لا يلزم إدخال كلمة مرور أو بيانات شخصية.');
-      if(!verify)return group(`<section class="card s-ops">
+      if(page==='signin')return group(`<section class="card s-ops">
         <div class="s-symbol">${icon('lock')}</div>
-        <div><h2>${t('Choose how to sign in','اختر طريقة تسجيل الدخول')}</h2><p class="muted">${note}</p></div>
-        <div class="s-block">${t('Sales staff','موظف مبيعات')}<br><bdi>staff@example.invalid</bdi></div>
-        <a class="btn primary" href="${go('mfa',{method:'password'})}">${icon('lock')}${t('Continue with example password','متابعة بكلمة المرور التجريبية')}</a>
-        <a class="btn" href="${go('mfa',{method:'sso'})}">${icon('building')}${t('Use single sign-on (Okta)','تسجيل الدخول الموحّد (Okta)')}</a>
-        <p class="sub">${t('Both paths open your sales workspace after verification.','يفتح كلا الخيارين مساحة المبيعات بعد التحقق.')}</p></section>`);
+        <div><h2>${t('Sign in to your workspace','تسجيل الدخول إلى مساحة عملك')}</h2>
+          <p>${t('Use the same work account you verified with Cloudflare Access.','استخدم حساب العمل نفسه الذي تحقّقت منه عبر Cloudflare Access.')}</p></div>
+        <div class="s-block"><strong>${t('Example work account','نموذج لحساب العمل')}</strong><br><bdi>staff@example.invalid</bdi></div>
+        <p class="sub">${t('This preview uses an example password. No credentials are needed.','تستخدم هذه المعاينة كلمة مرور تجريبية. لا حاجة إلى إدخال بيانات الدخول.')}</p>
+        <a class="btn primary" href="${go('mfa')}">${icon('lock')}${t('Continue with example password','متابعة بكلمة المرور التجريبية')}</a></section>`);
       later(()=>{
         target('verify-example').onclick=e=>{
           e.currentTarget.hidden=true;
@@ -43,14 +40,69 @@
       });
       return group(`<section class="card s-ops">
         <span class="s-symbol">${icon('shield')}</span>
-        <div><h2>${sso?t('Confirm with your identity provider','أكّد الدخول لدى مزوّد الهوية'):t('Check your authenticator','راجع تطبيق المصادقة')}</h2>
-        <p>${sso?t('In this example, approve the sign-in in your organization’s app.','في هذا المثال، وافق على تسجيل الدخول في تطبيق مؤسستك.'):t('Use the sample code below. Never enter a real code here.','استخدم الرمز التجريبي أدناه. لا تدخل رمزًا حقيقيًا هنا.')}</p></div>
-        <div class="s-block"><strong>${sso?t('Single sign-on · Sales','الدخول الموحّد · المبيعات'):'<bdi>4 1 7 &nbsp; 8 2 6</bdi>'}</strong><p class="sub">${t('Example verification only','تحقق تجريبي فقط')}</p></div>
-        <button id="verify-example" class="btn primary">${sso?t('Simulate approval','محاكاة الموافقة'):t('Verify sample code','تحقّق من الرمز التجريبي')}</button>
+        <div><h2>${t('Verify with your passkey','تحقّق بمفتاح المرور')}</h2>
+          <p>${t('Confirm your sign-in on your device or use your security key.','أكّد تسجيل الدخول على جهازك أو استخدم مفتاح الأمان.')}</p></div>
+        <div class="s-block"><bdi>staff@example.invalid</bdi><p class="sub">${t('Simulated verification. Your device will not be contacted.','التحقّق تجريبي. لن نتصل بجهازك.')}</p></div>
+        <button id="verify-example" class="btn primary">${t('Simulate verification','محاكاة التحقّق')}</button>
         <div id="mfa-ok" class="s-ops" hidden role="status">${badge(t('Verified in this preview','تم التحقق في المعاينة'))}
           <a id="mfa-go" class="btn primary" href="${go('sales')}">${t('Open sales workspace','افتح مساحة المبيعات')}${icon('arrow')}</a>
-        </div>${link('signin',t('Change sign-in method','تغيير طريقة الدخول'))}</section>`);
+        </div>${link('signin',t('Back to sign-in','العودة إلى تسجيل الدخول'))}</section>`);
     };
+
+    function content(){
+      const reader=q.get('viewer')==='marketing';
+      const seat=t('Content seat','مسؤول المحتوى');
+      const areas=[
+        [t('Content packs','حزم المحتوى'),t('Reading practice · revision 4','تدريب على القراءة · المراجعة ٤')],
+        [t('Corrections','التصحيحات'),t('Ambiguous instruction · case 1048','تعليمات غامضة · الحالة ١٠٤٨')],
+        [t('Content sufficiency','كفاية المحتوى'),t('Two skills need more practice items','مهارتان تحتاجان إلى تمارين إضافية')],
+        [t('Curriculum mappings','مواءمة المناهج'),t('Reading · grade 3','القراءة · الصف الثالث')],
+        [t('Item bank','بنك الأسئلة'),t('Six revised items awaiting review','ستة أسئلة معدّلة قيد المراجعة')]
+      ];
+      const context=`<section class="card between">
+        <div><h2>${icon('book')} ${seat} · ${superAdmin}</h2>
+          <p class="sub">${t('The super admin holds this seat until a content reviewer is named.','يتولى المسؤول الأعلى هذه المهمة إلى حين تعيين مراجع للمحتوى.')}</p></div>
+        <a class="btn" href="${go('content',reader?{}:{viewer:'marketing'})}">${reader?
+          t('Preview content reviewer','معاينة دور مراجع المحتوى'):t('Preview Marketing access','معاينة صلاحيات التسويق')}</a>
+      </section>`;
+      const summary=`<div class="between"><h2>${t('Reading practice','تدريب على القراءة')}</h2>
+        ${reader?badge(t('Read only','للقراءة فقط'),'warn','lock'):badge(t('Review due','حان موعد المراجعة'),'warn','clock')}</div>
+        <p class="sub">${t('Revision 4','المراجعة ٤')} · ${time(sampleDate)}</p>
+        <div class="s-block"><h3>${t('What changed','التغييرات')}</h3>
+          <p>${t('One activity asked for two responses in a single step. The revision separates the instructions and keeps the learning goal.','طلب أحد الأنشطة إجابتين في خطوة واحدة. يفصل التعديل بين التعليمات ويحافظ على الهدف التعليمي.')}</p></div>`;
+      const review=reader?`<p id="content-readonly">${t('Marketing can read all five areas. Only the content reviewer can request changes or submit a revision.','يمكن لفريق التسويق الاطّلاع على المجالات الخمسة. يقتصر طلب التغييرات وإرسال المراجعات على مراجع المحتوى.')}</p>`:
+        `<form class="s-ops" id="content-review">
+          <label>${t('Review note','ملاحظة المراجعة')}<textarea required maxlength="400" rows="3" dir="auto"></textarea></label>
+          <div class="flex"><button class="btn" value="return">${t('Request changes','طلب تغييرات')}</button>
+          <button class="btn primary" value="review">${t('Submit for review','إرسال للمراجعة')}</button></div>
+          <p class="sub">${t('An independent reviewer checks the revision before publication.','يتحقق مراجع مستقل من التعديلات قبل النشر.')}</p>
+        </form><div role="status" id="content-outcome" tabindex="-1" hidden></div>`;
+      if(!reader)later(()=>{
+        const form=target('content-review');
+        const note=form.querySelector('textarea');
+        note.oninput=()=>note.setCustomValidity('');
+        form.onsubmit=event=>{
+          event.preventDefault();
+          if(!note.value.trim()){
+            note.setCustomValidity(t('Add a review note.','أضف ملاحظة للمراجعة.'));
+            note.reportValidity();
+            return;
+          }
+          const returned=event.submitter?.value==='return';
+          const result=target('content-outcome');
+          form.hidden=true;
+          result.hidden=false;
+          result.innerHTML=`<div class="s-note">${badge(returned?t('Changes requested','طُلبت تغييرات'):t('Sent for review','أُرسل للمراجعة'))}
+            <p dir="auto">${esc(note.value.trim())}</p><p class="sub">${superAdmin} · ${time('2026-12-14T16:02:00Z')}</p></div>`;
+          result.focus();
+        };
+      });
+      return group(context+`<div class="duo major">
+        <section class="card s-ops">${summary}${review}</section>
+        <section class="card s-ops"><h2>${t('Content areas','مجالات المحتوى')}</h2>
+          <div>${areas.map(([label,detail])=>line(label,detail,icon(reader?'lock':'file'))).join('')}</div>
+        </section></div>`);
+    }
     function activity(){
       const teams=[t('All teams','كل الفرق'),sales,support,marketing,finance,security,devops,engineering,care,superAdmin];
       const rows=[
@@ -152,7 +204,7 @@
         <div class="flex"><button class="btn primary" id="claim">${t('Assign to me','إسناد إليّ')}</button></div>
         <div id="picked" role="status"></div>`));
     }
-    return ({signin:signIn,mfa:signIn,incident,activity,security:registers,care:followUp,engineering:followUp})[page]();
+    return ({signin:signIn,mfa:signIn,content,incident,activity,security:registers,care:followUp,engineering:followUp})[page]();
   };
 })();
 

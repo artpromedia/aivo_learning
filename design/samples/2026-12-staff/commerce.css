@@ -74,3 +74,9 @@
   .cm .cm-meter {border:1px solid CanvasText}
   .cm .cm-meter i {outline:10px solid CanvasText;outline-offset:-5px}
 }
+.cm fieldset {padding:0;border:0}
+.cm details>summary {display:flex;justify-content:space-between;gap:10px;min-block-size:44px;font-weight:700;cursor:pointer}
+.cm details[open]>summary {margin-block-end:8px}
+.cm details[open]>summary svg {transform:rotate(180deg)}
+.cm [data-cm-next]:empty {display:none}
+.cm [data-cm-next] dialog {overflow-wrap:anywhere}

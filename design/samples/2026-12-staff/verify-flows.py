@@ -19,31 +19,39 @@ def review(page, lang):
     sample = 'Sample <b>message</b>' if lang == 'en' else 'نموذج <b>رسالة</b>'
     internal = 'Check tomorrow' if lang == 'en' else 'مراجعة غدًا'
 
-    # Both examples reach exactly the same destination, with no login data.
-    destinations = []
-    for method in ['password', 'sso']:
-        open_view('signin', band=1)
-        click(f'#sample a[href*="method={method}"]')
-        expect(find('#mfa-go')).to_be_hidden()
-        click('#verify-example')
-        expect(find('#mfa-go')).to_be_focused()
-        click('#mfa-go')
-        expect(find('.s-band')).to_be_visible()
-        destinations.append(page.url)
-    assert destinations[0] == destinations[1] and 'page=sales' in destinations[0]
-    click('header [data-ui=options]')
-    page.select_option('#set-preview [name=band]', '0')
-    click('#set-preview button')
+    # Old preview links cannot restore the retired band or an alternate sign-in path.
+    open_view('signin', band=1, method='sso')
+    expect(find('#sample a')).to_have_count(1)
+    expect(find('.s-band, [name=band], a[href*="method=sso"]')).to_have_count(0)
+    click('#sample a[href*="page=mfa"]')
+    expect(find('#mfa-go')).to_be_hidden()
+    click('#verify-example')
+    expect(find('#mfa-go')).to_be_focused()
+    click('#mfa-go')
+    expect(find('[data-rd-channel="0"]')).to_be_visible()
+    assert 'page=sales' in page.url
     expect(find('.s-band')).to_have_count(0)
     page.keyboard.press('Control+k')
     expect(find('#pages input')).to_be_focused()
     page.keyboard.press('Escape')
     expect(find('#pages')).to_be_hidden()
 
+    open_view('content')
+    click('#sample a[href*="viewer=marketing"]')
+    expect(find('#content-readonly')).to_be_visible()
+    expect(find('#sample :is(form,textarea,button)')).to_have_count(0)
+    click('#sample a[href*="page=content"]')
+    page.fill('#content-review textarea', sample)
+    click('#content-review [value=review]')
+    expect(find('#content-outcome')).to_contain_text(sample)
+    expect(find('#content-review')).to_be_hidden()
+
     for record, channels in [('sales', 4), ('support', 6)]:
         open_view(record)
         log = find('[data-rd-history] li')
         count = log.count()
+        if record == 'support':
+            expect(find('[data-rd-channel="1"]')).to_have_attribute('aria-pressed', 'true')
         for i in range(channels):
             click(f'[data-rd-channel="{i}"]')
             form = find(f'[data-rd-compose="{i}"]')
@@ -57,6 +65,16 @@ def review(page, lang):
             expect(log.first).to_contain_text(sample)
             if record == 'support':
                 expect(log.first).not_to_contain_text(internal)
+                if i == 2:
+                    handoff = find('[data-rd-handoff]').first
+                    ref = '#' + handoff.get_attribute('id')
+                    expect(log.first.locator('a')).to_have_attribute('href', ref)
+                    expect(find('[data-rd-receipt] a')).to_have_attribute('href', ref)
+                    handoff.locator('[data-rd-recipient]').click()
+                    inbox = handoff.locator('[data-rd-inbox]')
+                    expect(inbox).to_contain_text(sample)
+                    expect(inbox).not_to_contain_text(internal)
+                    expect(inbox.locator('a')).to_have_attribute('href', '#rd-case')
             if record == 'sales' or i != 5:
                 expect(find('[data-rd-next]')).to_contain_text(internal)
         if record == 'support':
@@ -71,6 +89,10 @@ def review(page, lang):
 
     open_view('marketing')
     click('[data-cm-form=campaign] button[type=submit]')
+    expect(find('[data-cm-form=campaign] fieldset')).to_have_attribute('disabled', '')
+    expect(find('[data-cm-form=campaign] [name=percent]')).to_be_disabled()
+    expect(find('[data-cm-form=campaign] button[type=submit]')).to_be_disabled()
+    expect(find('[value=approve]')).to_have_count(0)
     click('[data-cm-status] a')
     click('[value=approve]')
     expect(find('[data-cm-action=confirm]')).to_have_count(0)
@@ -82,6 +104,21 @@ def review(page, lang):
     click('[value=approve]')
     click('[data-cm-action=confirm]')
     expect(find('[data-cm-action=reset]')).to_be_visible()
+    for scenario, two in [('provision', True), ('batch500', False), ('batch501', True),
+                          ('refund500', False), ('refund501', True), ('full', True)]:
+        open_view('approval', **({'percent': 100} if scenario == 'full' else {'example': scenario}))
+        page.fill('[name=reason]', sample)
+        click('[value=approve]')
+        click('[data-cm-action=confirm]')
+        if two:
+            expect(find('[value=approve]:visible')).to_have_count(0)
+            click('[data-cm-action=review-next]')
+            expect(find('[name=reason]')).to_have_value('')
+            page.fill('[name=reason]', sample + ' 2')
+            click('[value=approve]')
+            click('[data-cm-action=confirm]')
+        expect(find('[data-cm-action=review-next]')).to_have_count(0)
+        expect(find('[data-cm-action=reset]')).to_be_visible()
     for wizard in ['provision', 'export']:
         open_view(wizard)
         click('[data-cm-form=wizard] button[type=submit]')

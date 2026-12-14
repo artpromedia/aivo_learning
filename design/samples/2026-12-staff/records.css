@@ -85,6 +85,19 @@
 }
 [dir=rtl] .rd .rd-private .rd-entry { border-radius: 12px 0 0 12px }
 .rd .rd-record { display: grid; gap: 4px }
+.rd .rd-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+}
+.rd .rd-transfer + .rd-transfer { padding-block-start: 18px; border-block-start: 1px solid var(--line) }
+.rd .rd-transfer p { white-space: pre-line }
+.rd .rd-transfer, .rd #rd-case { scroll-margin-block-start: 140px }
+.rd .rd-transfer .rd-details summary { inline-size: 100% }
 .rd [data-rd-receipt]:not(:empty) { font-weight: 700; color: var(--good) }
 .rd [data-rd-receipt]:empty { position: absolute; clip-path: inset(50%); width: 1px; height: 1px }
 .rd .rd-stages { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; align-items: start }

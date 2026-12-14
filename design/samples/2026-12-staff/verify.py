@@ -15,7 +15,7 @@ from playwright.sync_api import Error, sync_playwright
 
 INDEX = Path(__file__).resolve().with_name("index.html")
 VIEWS = """sales support marketing approval security incident activity care engineering
-pipeline tenant pilot deployment provision export denied signin mfa
+content pipeline tenant pilot deployment provision export denied signin mfa
 contact request consent plan quote""".split()
 WIDTHS = {1440: 900, 1024: 768, 768: 1024, 390: 844}
 STATES = ["loading", "empty", "partial", "failed", "denied", "readonly"]
@@ -32,6 +32,7 @@ CHECK = r"""async ({views, view, state, lang, width, pin}) => {
   const single = s => all(s).length === 1 && visible(document.querySelector(s));
   const doc = document.documentElement;
   if (doc.lang !== lang || doc.dir !== (lang === 'ar' ? 'rtl' : 'ltr')) issues.push('locale or direction');
+  if (all('.s-band, [name=band]').length) issues.push('internal band is retired');
   const entries = all('#pages nav a').map(a => new URL(a.href).searchParams.get('page'));
   const current = document.querySelector('#pages nav [aria-current=page]');
   if (entries.length !== views.length || views.some(v => !entries.includes(v))) issues.push('navigation inventory');

@@ -62,7 +62,7 @@ const groups = [
     sales:['user','Sales','المبيعات','Lead record','سجل العميل المحتمل'],
     support:['help','Support','الدعم','Support case','حالة دعم'],
     marketing:['chart','Marketing','التسويق','Campaign','حملة'],
-    approval:['wallet','Finance','المالية','Code approval','الموافقة على الرمز'],
+    approval:['wallet','Finance','المالية','Finance approvals','الموافقات المالية'],
     security:['shield','Security','الأمن','Security registers','سجلات الأمن'],
     incident:['pulse','DevOps','عمليات التطوير','Service incident','حادث في الخدمة'],
     activity:['clock','Super admin','المسؤول الأعلى','Activity log','سجل النشاط'],
@@ -70,6 +70,7 @@ const groups = [
     engineering:['layers','Engineering','الهندسة','Escalations','الحالات المُصعّدة']
  }],
  [t('Staff tasks','مهام الموظفين'),{
+    content:['book','Content seat','مسؤول المحتوى','Content review','مراجعة المحتوى'],
     pipeline:['layers','Pipeline','مسار المبيعات','Leads and deals','العملاء المحتملون والصفقات'],
     tenant:['building','Organization','المؤسسة','Organization record','سجل المؤسسة'],
     pilot:['edit','Pilot','التجربة','Set up a pilot','إعداد تجربة'],
@@ -90,7 +91,7 @@ const groups = [
 ];
 const views=Object.assign({},...groups.map(g=>g[1]));
 const page=Object.hasOwn(views,q.get('page'))?q.get('page'):'sales';
-const band=q.get('band')==='1';
+const marketingReader=page==='content' && q.get('viewer')==='marketing';
 const customer=Object.hasOwn(groups[2][1],page);
 const account=['signin','mfa'].includes(page);
 const simple=customer||account;
@@ -104,20 +105,22 @@ const stateNames={
 };
 const state=Object.hasOwn(stateNames,q.get('state'))?q.get('state'):(page==='denied'?'denied':'ready');
 function go(p, more={}) {
-  const params=new URLSearchParams({page:p,...(ar?{lang:'ar'}:{}),...(band?{band:'1'}:{}),...more});
+  const params=new URLSearchParams({page:p,...(ar?{lang:'ar'}:{}),...more});
   return 'index.html?'+params;
 }
 const back=t('Back to sales','العودة إلى المبيعات');
 const ib=(ic,label,kind)=>`<button type="button" class="ib" title="${label}" aria-label="${label}" data-ui="${kind}">${icon(ic)}</button>`;
 const nav=()=>groups.map(([heading,items])=>`<h2>${heading}</h2>${Object.keys(items).map(k=>`<a class="navrow" href="${go(k)}" ${page===k?'aria-current="page"':''}>${icon(views[k][0])}${name(k)}</a>`).join('')}`).join('');
 const options=(items,value)=>Object.entries(items).map(([v,label])=>`<option value="${v}" ${v===value?'selected':''}>${label}</option>`).join('');
-const switchLang=new URL(location.href);switchLang.searchParams.set('lang',t('ar','en'));
+const switchLang=new URL(location.href);
+for(const legacy of ['method','band'])switchLang.searchParams.delete(legacy);
+switchLang.searchParams.set('lang',t('ar','en'));
 const logo=$('[data-aivo-logo]');
 const logoLink=`<a href="${go('sales')}" class="logo" aria-label="${back}">${logo.outerHTML}</a>`;
 logo.remove();
 const tools=`<div class="tools"><a class="link" lang="${t('ar','en')}" href="${switchLang.href.replaceAll('&','&amp;').replaceAll('"','&quot;')}">${t('العربية','English')}</a>
 <button class="btn" data-ui="options" aria-label="${t('Preview settings','إعدادات المعاينة')}">${icon('settings')}<span class="s-review">${t('Preview','المعاينة')}</span></button></div>`;
-const role=Object.hasOwn(groups[0][1],page)?name(page):name(({deployment:'incident',tenant:'support',export:'activity',denied:'care'})[page]||'sales');
+const role=marketingReader?name('marketing'):Object.hasOwn(groups[0][1],page)?name(page):name(({content:'activity',deployment:'incident',tenant:'support',export:'marketing',denied:'care'})[page]||'sales');
 const preview=t('Fictional records · Local preview','سجلات افتراضية · معاينة محلية');
 const top=`<header class="topbar s-top">
  ${ib('menu',t('Browse samples','تصفّح النماذج'),'pages')}
@@ -133,7 +136,7 @@ const limited=() => {
   const summary=label=>`<div class="s-block"><strong>${title}</strong><p>${label} · <bdi>${checked}</bdi></p></div>`;
   const content={
     loading:['clock',t('Loading this view…','جارٍ تحميل الصفحة…'),t('Waiting for the latest information.','ننتظر أحدث المعلومات.'),'<div class="s-stubs" aria-hidden="true"><span></span><span></span><span></span></div>'],
-    empty:['file',account?t('No sign-in methods configured','لم يتم إعداد طرق دخول'):t('No records yet','لا توجد سجلات بعد'),account?t('Ask your administrator to set up staff access.','اطلب من المسؤول إعداد وصول الموظفين.'):t('There are no entries for this view. You can choose another sample.','لا توجد عناصر لهذه الصفحة. يمكنك اختيار نموذج آخر.'),`<button class="btn" data-ui="pages">${t('Browse samples','تصفّح النماذج')}</button>`],
+    empty:['file',account?t('Staff access is not configured','لم يتم إعداد وصول الموظفين'):t('No records yet','لا توجد سجلات بعد'),account?t('Ask your administrator to set up staff access.','اطلب من المسؤول إعداد وصول الموظفين.'):t('There are no entries for this view. You can choose another sample.','لا توجد عناصر لهذه الصفحة. يمكنك اختيار نموذج آخر.'),`<button class="btn" data-ui="pages">${t('Browse samples','تصفّح النماذج')}</button>`],
     partial:['alert',t('Some information is unavailable','بعض المعلومات غير متاحة'),t('Only confirmed details are shown. Changes are paused until this view is up to date.','نعرض المعلومات المؤكدة فقط. تتوقف التغييرات حتى تكتمل البيانات.'),summary(t('Last checked','آخر تحقق'))+retry],
     failed:['alert',t('We couldn’t load this view','تعذّر تحميل الصفحة'),none,retry],
     denied:['lock',customer?t('This account cannot open this page','لا يمكن لهذا الحساب فتح هذه الصفحة'):t('Your role cannot open ','لا يتيح دورك فتح ')+title,
@@ -167,9 +170,8 @@ function limitedForDenial(){return `<div class="s-ops card"><h2>${t('Access requ
 const navTitle=t('Browse samples','تصفّح النماذج');
 const optionsTitle=t('Preview settings','إعدادات المعاينة');
 const close=ib('close',t('Close','إغلاق'),'close');
-const banner=band&&!customer?`<div class="s-band">${t('For authorized staff only','للموظفين المصرح لهم فقط')}</div>`:'';
 const root=$('#app');
-root.innerHTML=`${banner}<div class="${simple?'s-public':'layout'}">
+root.innerHTML=`<div class="${simple?'s-public':'layout'}">
 ${simple?'':`<aside class="sidenav staff-nav"><div class="s-home"></div><nav aria-label="${navTitle}">${nav()}</nav><div class="side-foot sub">${preview}</div></aside>`}
 <div class="s-page">${top}
 <main id="work" tabindex="-1" class="${simple?'s-frame':''} ${['signin','mfa','request','quote','consent','plan'].includes(page)?'narrow':''}">
@@ -201,14 +203,16 @@ query.oninput=()=>{
 opts.innerHTML=`<div class="between"><h2 id="options-title">${optionsTitle}</h2>${close}</div>
 <form class="stack" id="set-preview">
  <label>${t('Page state','حالة الصفحة')}<select name="state">${options(stateNames,state)}</select></label>
- ${customer?'':`<label>${t('Internal notice · Choice 14','التنبيه الداخلي · الخيار ١٤')}<select name="band">${options({0:t('Without band','بدون شريط'),1:t('With band','مع شريط')},band?'1':'0')}</select></label>`}
  <p class="sub">${t('Nothing is sent or saved outside this preview. Changing views resets the example.','لا يُرسل أو يُحفَظ أي شيء خارج المعاينة. يعاد ضبط المثال عند تغيير الصفحة.')}</p>
  <button class="btn primary">${t('Apply preview','تطبيق المعاينة')}</button>
  <a class="btn" href="${go('signin')}">${name('signin')}</a>
 </form>`;
 $('#set-preview').onsubmit=e=>{
  e.preventDefault();const opts=new FormData(e.currentTarget);
- location.href=go(page,{state:opts.get('state'),band:opts.get('band')||'0'});
+ const url=new URL(location.href);
+ for(const legacy of ['method','band'])url.searchParams.delete(legacy);
+ url.searchParams.set('state',opts.get('state'));
+ location.href=url.href;
 };
 document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-ui]');

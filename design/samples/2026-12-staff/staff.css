@@ -24,7 +24,7 @@ textarea {border:1px solid var(--boundary);border-radius:11px;padding:10px 12px;
 .s-title {display:grid;gap:4px}
 .s-topic {display:flex;align-items:center;gap:10px}
 .s-topic::before {content:"";display:inline-block;border-radius:99px;width:7px;height:7px;background:var(--good)}
-.s-band {background:#962a39;color:white;padding:8px 20px;text-align:center;font-weight:700}
+
 .s-frame {max-width:1020px}
 .s-frame .s-title {margin-block-start:8px}
 .s-frame.narrow {max-width:660px}
@@ -103,7 +103,7 @@ textarea {border:1px solid var(--boundary);border-radius:11px;padding:10px 12px;
  .s-top .ib {background:none;border:none}
  .s-top .btn {font-size:15px}
  .s-top .s-review {display:none}
- .s-band {font-size:14px}
+
  .s-title h1 {line-height:1.32}
 }
 @media(max-width:360px){.s-top .brand,.s-public .s-top .brand{width:85px}.s-top .tools{gap:0}}
