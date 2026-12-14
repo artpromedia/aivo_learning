@@ -60,6 +60,7 @@ export function LearnerPlanManager({
   // the checkout UI state is declared here, above the loading/error guards.
   const [checkoutBusy, setCheckoutBusy] = React.useState<"pro" | "premium" | null>(null);
   const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
+  const [reservedCouponCode, setReservedCouponCode] = React.useState<string | null>(null);
   // Per-plan trial/price consent — the checkout CTA stays disabled until the
   // parent explicitly accepts the terms for THAT plan.
   const [consent, setConsent] = React.useState<{ pro: boolean; premium: boolean }>({ pro: false, premium: false });
@@ -101,6 +102,7 @@ export function LearnerPlanManager({
       selectedSubjects: sel,
       // The parent's REAL consent from the checkbox above — never hardcoded.
       termsAccepted: consent[planId],
+      ...(reservedCouponCode ? { couponCode: reservedCouponCode } : {}),
     });
     if (res.status === "success" && res.data?.checkoutUrl) {
       window.location.assign(res.data.checkoutUrl);
@@ -348,7 +350,10 @@ export function LearnerPlanManager({
       {tenantId && p.sponsorshipType !== "enterprise" && (
         <>
           {canManage && <SponsorVoucher key={learnerId} learnerId={learnerId} refresh={plan.reload} initialCode={voucherCode} />}
-          <CouponRedemptionCard tenantId={tenantId} />
+          <CouponRedemptionCard
+            tenantId={tenantId}
+            onDiscountReserved={(reservedCode) => setReservedCouponCode(reservedCode)}
+          />
         </>
       )}
     </div>

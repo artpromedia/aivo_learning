@@ -29,7 +29,7 @@
  *   - Re-redeeming while holding a live reservation returns the SAME
  *     reservation (double-click safe) instead of burning another slot.
  */
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { billingDiscountReservations } from "@aivo/db";
 import {
   asRows,
@@ -94,6 +94,28 @@ export async function findLiveReservation(
         gt(billingDiscountReservations.expiresAt, new Date()),
       ),
     )
+    .limit(1);
+  return row ?? null;
+}
+
+/** The caller's most recent live unattached discount reservation for a tenant (D18 T1 / MK-1). */
+export async function findLiveReservationForUserTenant(
+  ex: any,
+  userId: string,
+  tenantId: string,
+): Promise<DiscountReservationRow | null> {
+  const [row] = await ex
+    .select()
+    .from(billingDiscountReservations)
+    .where(
+      and(
+        eq(billingDiscountReservations.userId, userId),
+        eq(billingDiscountReservations.tenantId, tenantId),
+        eq(billingDiscountReservations.status, "reserved"),
+        gt(billingDiscountReservations.expiresAt, new Date()),
+      ),
+    )
+    .orderBy(desc(billingDiscountReservations.createdAt))
     .limit(1);
   return row ?? null;
 }

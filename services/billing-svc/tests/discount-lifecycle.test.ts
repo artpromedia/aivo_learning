@@ -228,3 +228,45 @@ test("a forged reservation id for a different session never consumes it", { skip
     await teardown(db);
   }
 });
+
+test("D18 T1 (MK-1): findLiveReservationForUserTenant finds unattached live reservation and skips consumed/expired ones", { skip: SKIP }, async () => {
+  const { db, sql } = await setup();
+  try {
+    const {
+      reserveDiscount,
+      findLiveReservationForUserTenant,
+      attachReservationToCheckout,
+      consumeReservationForSession,
+    } = await import("../src/lib/discount-reservations.js");
+    const code = uniq("T1RES");
+    await createDiscountCoupon(db, sql, code);
+    const userId = randomUUID();
+    const tenantId = randomUUID();
+
+    assert.equal(await findLiveReservationForUserTenant(db, userId, tenantId), null);
+
+    const { reservation } = await db.transaction((tx: any) =>
+      reserveDiscount(tx, { code, discountPct: 20, userId, tenantId }),
+    );
+    const live = await findLiveReservationForUserTenant(db, userId, tenantId);
+    assert.equal(live?.id, reservation.id);
+    assert.equal(live?.code, code);
+
+    const sessionId = `cs_test_${uniq("t1")}`;
+    await attachReservationToCheckout(db, reservation.id, {
+      checkoutSessionId: sessionId,
+      stripeCouponId: `AIVO-DISC-${code}-20`,
+    });
+    // Once attached to a checkout session, it is no longer an unattached "reserved" row
+    assert.equal(await findLiveReservationForUserTenant(db, userId, tenantId), null);
+
+    const consumed = await consumeReservationForSession(db, {
+      id: sessionId,
+      amountDiscountCents: 600,
+      currency: "usd",
+    });
+    assert.equal(consumed?.status, "consumed");
+  } finally {
+    await teardown(db);
+  }
+});

@@ -67,6 +67,7 @@ import { lookupCoupon, validateCouponRow } from "../lib/coupon-store.js";
 import { priceCampaignGate } from "../lib/price-campaigns.js";
 import {
   attachReservationToCheckout,
+  findLiveReservationForUserTenant,
   reserveDiscount,
   DiscountReservationError,
 } from "../lib/discount-reservations.js";
@@ -587,8 +588,12 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       // Non-DISCOUNT codes (subscription/provisioning grants) keep riding as
       // attribution metadata only — they are entitlement grants, not prices.
       let discount: CheckoutDiscountArgs | null = null;
-      if (body.couponCode) {
-        const couponRow = await lookupCoupon(db, body.couponCode);
+      const effectiveCouponCode =
+        body.couponCode?.trim() ||
+        (await findLiveReservationForUserTenant(db, user.sub, body.tenantId))?.code ||
+        null;
+      if (effectiveCouponCode) {
+        const couponRow = await lookupCoupon(db, effectiveCouponCode);
         if (couponRow && (couponRow.coupon_type ?? "DISCOUNT") === "DISCOUNT") {
           const check = validateCouponRow(couponRow);
           if (!check.valid) {
@@ -668,7 +673,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           skipTrial: hadPriorSubscription,
           // Campaign attribution from the ?plan=…&coupon=…&utm_… signup link,
           // carried onto the subscription metadata for pilot conversion reporting.
-          couponCode: body.couponCode ?? null,
+          couponCode: effectiveCouponCode,
           utmSource: body.utmSource ?? null,
           utmMedium: body.utmMedium ?? null,
           utmCampaign: body.utmCampaign ?? null,
@@ -697,7 +702,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
             offerVersion: offerOnSale,
             learnerId: body.learnerId ?? null,
             termsAccepted: true,
-            couponCode: body.couponCode ?? null,
+            couponCode: effectiveCouponCode,
             discountReservationId: discount?.reservationId ?? null,
           },
         });

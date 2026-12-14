@@ -2715,14 +2715,18 @@ export const startLearnerCheckout = async (
      * checkbox and pass the parent's actual choice, never a hardcoded true.
      */
     termsAccepted: boolean;
+    /** Optional reserved discount/promo code carried into checkout (D18 T1 / MK-1). */
+    couponCode?: string | null;
   },
 ): Promise<Result<{ checkoutUrl?: string }>> => {
+  const couponCode = args.couponCode?.trim() || undefined;
   const body = {
     tenantId,
     planId: args.planId,
     learnerId: args.learnerId,
     selectedSubjects: args.selectedSubjects ?? [],
     termsAccepted: args.termsAccepted,
+    ...(couponCode ? { couponCode } : {}),
   };
   const viaBillingSvc = await viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
     "billing", `/api/billing/checkout/session`,
@@ -2749,6 +2753,7 @@ async function localBffCheckout(body: {
   learnerId: ID;
   selectedSubjects: string[];
   termsAccepted: boolean;
+  couponCode?: string;
 }): Promise<Result<{ checkoutUrl?: string }>> {
   let res: Response;
   try {
