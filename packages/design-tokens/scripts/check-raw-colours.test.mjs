@@ -50,3 +50,13 @@ test("keeps the lesson card, measured charts, skill picker, coach and console fr
     "apps/web/src/app/admin/__tests__/dashboard-shell.test.tsx",
   ]) assert.ok(adopted.includes(path), path);
 });
+
+test("checks the order practice control, styles and gallery on every run", () => {
+  for (const path of [
+    "apps/web/src/components/primitives/OrderPractice.tsx",
+    "apps/web/src/components/primitives/OrderPractice.module.css",
+    "apps/web/src/app/design-system/learning-patterns/page.tsx",
+    "apps/web/src/app/design-system/learning-patterns/OrderPracticeGallery.tsx",
+    "apps/web/src/app/design-system/learning-patterns/OrderPracticeGallery.test.tsx",
+  ]) assert.ok(adopted.includes(path), path);
+});

@@ -98,6 +98,11 @@ export const adopted = [
   "apps/web/src/components/iep-canonical/RecommendationReview.tsx",
   "apps/web/src/components/admin/v3/shell/renderConsoleFrame.tsx",
   "apps/web/src/app/admin/__tests__/dashboard-shell.test.tsx",
+  "apps/web/src/components/primitives/OrderPractice.tsx",
+  "apps/web/src/components/primitives/OrderPractice.module.css",
+  "apps/web/src/app/design-system/learning-patterns/page.tsx",
+  "apps/web/src/app/design-system/learning-patterns/OrderPracticeGallery.tsx",
+  "apps/web/src/app/design-system/learning-patterns/OrderPracticeGallery.test.tsx",
 ];
 
 export function check(files, root = fileURLToPath(new URL("../../../", import.meta.url))) {
