@@ -10,8 +10,8 @@ process.env.NODE_ENV = "test";
  *  (4) A person who may not author goals (e.g., parent) gets 403 and no skill list.
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
-import { spedGoals, spedIepPlans, spedIepVersions, spedTasks } from "@aivo/db";
+import { and, eq } from "drizzle-orm";
+import { auditEvents, spedGoals, spedIepPlans, spedIepVersions, spedTasks } from "@aivo/db";
 import { createDraftVersion, seedIdentity, setupTestStack, type TestStack } from "./helpers.js";
 import { ingestEvidence } from "../../lib/evidence-ingestion.js";
 
@@ -76,6 +76,18 @@ describe("DV2-11: IEP skill picker list, write validation, authz, and DV2-1 seam
     expect(resolved.statusCode, resolved.body).toBe(200);
     expect(resolved.json().resolved[0]).toMatchObject({ valid: true, title: picked.title });
     expect(resolved.json().resolved[1]).toMatchObject({ valid: false, title: null });
+
+    // Finding 51: resolve POST must leave an IEP_SKILL_REFS_RESOLVED audit row.
+    const resolveAudits = await db
+      .select({ id: auditEvents.id, eventType: auditEvents.eventType })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.resourceId, planId),
+          eq(auditEvents.eventType, "IEP_SKILL_REFS_RESOLVED"),
+        ),
+      );
+    expect(resolveAudits).toHaveLength(1);
 
     // (2) New goal with `aivo-core` is refused with 400 invalid_skill_refs.
     const versionId = await createDraftVersion(app, identity.caseManager.token, planId);
