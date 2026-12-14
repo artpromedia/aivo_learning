@@ -407,3 +407,21 @@ Choice 12, how long unconverted leads are kept, is for the owner or counsel.
 **Answers (owner).**
 
 - **Choice 2, 2026-12-14: Okta is dropped. Cloudflare is the staff identity gate.** Recorded by the lead from the owner's message. What follows from it, for the lead to plan and nothing built yet: the Okta sign-in path and its settings are retired, not moved to a production Okta organisation; the Cloudflare Access check that production already enforces (`apps/platform-admin/src/middleware.ts:115-124`) becomes the one outer gate; and finding OPS-13, binding the Cloudflare identity to the console session, moves up. Still for the owner: which identity source Cloudflare Access uses for staff, and how a privileged action is re-confirmed now that Okta's phishing-resistant check goes. See `staff-journeys/production-settings.md` section 2 and `staff-journeys/one-console-plan.md` section 10.
+- **All fourteen choices and the lead's recommendations, 2026-12-14: adopted.** Recorded by the lead from the owner's message ("Recommendations adopted"). This is the owner's gate answer on the choices; it is not approval of the Phase A samples or of any Gate B proposal, which are not written yet, and it applies no production setting.
+  1. **One console:** `PlatformShell`, for the one sign-in. The unused V2 sign-in screen may be removed now.
+  2. **Identity:** Okta dropped, Cloudflare Access the gate. Its identity source is the company directory staff use for email, with one-time email codes off, MFA required there and a session of 8 hours or less. The Cloudflare email is bound to the console session (OPS-13). A privileged action is re-confirmed with a passkey or security key in the console.
+  3. **Super seat:** two existing super admins approve; a script records both in the activity log; nothing in the product grants it; one sealed break-glass account with its own alert.
+  4. **Coupons:** maker-checker. Marketing requests, finance issues.
+  5. **Learner content:** a content seat, held by super until someone is named. Marketing reads.
+  6. **Second person:** every 100% code, every provisioning batch, and refunds or code batches above USD 500 to start.
+  7. **Care:** Support without the support view, plus status and Focus read.
+  8. **DevOps:** declares and updates incidents and posts them to the status page, audited with the actor. Super keeps the right.
+  9. **Support's own fixes:** resend invitations, recover sign-in, reset MFA. Refunds, privacy requests, Focus releases and content corrections are hand-offs linked to the case.
+  10. **Support replies:** outbound email through comms-svc, logged on the case. Inbound threading later.
+  11. **Sales email:** one at a time from a lead or deal, logged, honouring opt-outs. No bulk sends.
+  12. **Lead retention:** 24 months from last contact, then an automatic purge across the three lead stores; erasure within 30 days of a request. **Counsel confirms the period before the purge job runs.**
+  13. **Stripe dashboard codes:** off at checkout, after finance confirms none is in use; any that is, is recreated as an Aivo coupon first.
+  14. **The internal band:** follow the approved sample; no red band.
+  - **Help center settings (lines 1.1 to 1.5 of `staff-journeys/production-settings.md`):** adopted as a set, from the secret store. Not applied: DevOps first creates the database, the role and the three secrets, and the owner approves the deploy.
+  - **CRM:** none for now. `CRM_WEBHOOK_URL` stays unset.
+

@@ -1443,6 +1443,17 @@ Phase 0 and Phase A are open. Phase A changes no product code. Phase B waits for
 - **Not run:** the workflow itself. It has no pull request to run on until one touches those paths, so its count towards ten passing runs is 0. Making it required is a ruleset change for the owner.
 - **Gap:** the suite covers the home, the shell and the error boundary for the nine password roles. It has no journey for any team and none through Okta. Those are Antigravity's Phase A plan and Phase B tests.
 
+### The owner's answers, and what the lead did with them (second session, 2026-12-14)
+
+- **Okta is dropped; Cloudflare is the gate** (`ba41a740`). The settings list section 2 and the plan's section 10 were rewritten. Nothing applied.
+- **All fourteen choices and the lead's recommendations are adopted.** They are under "Answers" in `DECISIONS.md` D18. This answers the choices; the samples and the Gate B proposals still come to the owner when written.
+- **Grants for choices 5 and 7.** Marketing reads content, corrections, content sufficiency, curriculum mappings and the item bank, and no longer manages them. Care reads the status page and Focus ops. The matrix test, the navigation test and the role matrix document changed in the same commit. The console suite: 196 files, 1,746 of 1,747.
+- **The one failure is not from this change.** `DealWorkspaceAndOrdersQueue.test.tsx`, "runs step-up for issuing draft quote", fails with and without the grants. It arrived with `de6c4259c` and has no owner on this branch yet.
+- **Marketing can still write content on the server.** The content pages hide the write controls from a read-only role, but the read and the manage permission are the same one (`content:manage`), and the Marketing baseline holds it (`packages/security/src/permissions.ts:261-266`). Devin splits it.
+- **Not granted yet, waiting on the service:** DevOps manage on the status page (choice 8), because status-page-svc accepts writes from the platform admin role only. The grant follows Devin's change.
+- **The super seat process** is `staff-journeys/super-seat-process.md`. Its script is not built.
+- **The help center lines** are adopted and wait for DevOps to create the database and the secret. The production deploy applies `infra/k8s/web/overlays/production`, so that is where they go.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.

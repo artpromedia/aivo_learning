@@ -17,9 +17,11 @@ Today the production help center gets one setting, `PORT`, and a read-only files
 | 1.5 | `COOKIE_SECRET` | same | unset | from `help-center-secrets`, key `cookie-secret` | the app throws when it reads a session cookie in production (`apps/help-center/src/lib/cookie-crypto.ts:28-35`) | DevOps: a new random secret |
 | 1.6 | The commented block | `infra/k8s/overlays/hetzner/help-center.yaml:54-66` | commented out | the same five settings, uncommented, if that overlay is the one deployed | as above | as above |
 
+**Adopted by the owner on 2026-12-14 as a set, not yet applied.** Before the lead adds the lines to the overlay, DevOps creates the help center's database and role and the secret `help-center-secrets` with the keys `database-url`, `internal-service-token` and `cookie-secret`. A manifest that names a secret which does not exist stops the help center from starting, so the lines wait for the secret.
+
 Two things to settle with the lines above:
 
-- **Which manifest runs in production.** The repository holds two help-center manifests: `infra/k8s/web/base` (with staging and production overlays) and `infra/k8s/overlays/hetzner`. The lead has not confirmed against the cluster which one is live. The approval should name it.
+- **Which manifest runs in production.** The production deploy applies `infra/k8s/web/overlays/production` (`.github/workflows/deploy-production.yml:1026`), so the lines go there, on `web-help-center` from `infra/k8s/web/base`. `infra/k8s/overlays/hetzner/help-center.yaml` is not applied by that workflow; line 1.6 is dropped unless DevOps says the cluster runs it. Not confirmed against the cluster.
 - **The bridge is broken in code too (CS-2).** Setting 1.2 alone does not make a case appear; Devin's proposal 1 (support intake) fixes the route. Lines 1.1, 1.3, 1.4 and 1.5 are useful at once: requests are stored and the customer gets a confirmation.
 
 Until these are approved and deployed, the contact page must promise no reply time and no confirmation email (Codex's part of T15).
@@ -64,7 +66,7 @@ Two things the owner still decides:
 | 4.1 | `CRM_WEBHOOK_URL` | admin-svc production values (no line today) | unset | the CRM's inbound URL, if the owner uses one | new leads stay in Aivo only; the sales inbox shows the hand-off as not configured (`services/admin-svc/src/routes/leads.ts:521`) | owner: the CRM |
 | 4.2 | `CRM_WEBHOOK_SECRET` | admin-svc secrets | unset | a shared secret | with the URL set and no secret, delivery is skipped (`services/admin-svc/src/lib/crm-webhook.ts:62-69`) | owner or DevOps |
 
-A CRM is a new outside dependency. If the owner has none, this section stays as it is and the lead record in Aivo (Devin's proposal 4) is the record of outreach.
+**The owner's answer (2026-12-14): no CRM for now; both stay unset.** A CRM is a new outside dependency. If the owner has none, this section stays as it is and the lead record in Aivo (Devin's proposal 4) is the record of outreach.
 
 ## What the lead needs from the owner
 
