@@ -5398,7 +5398,11 @@
       "cancel": "Abbrechen",
       "unlock": "Entsperren",
       "denied": "Der Code hat nicht gestimmt. Bitte noch einmal versuchen.",
-      "offline": "Zum Entsperren wird eine Internetverbindung gebraucht — der Code wird vom Schulserver geprüft."
+      "offline": "Zum Entsperren wird eine Internetverbindung gebraucht — der Code wird vom Schulserver geprüft.",
+      "pinnedPill": "Bildschirm angeheftet",
+      "pinnedPillA11y": "Bildschirm-Anheften ist aktiv. Tippen für Lehrkraft-Entsperrung.",
+      "pinnedModalBody": "Dieser Bildschirm ist während der Lektion an Aivo angeheftet. Eine Lehrkraft oder ein Elternteil kann ihn lösen oder den Entsperrcode eingeben.",
+      "unavailablePill": "Gerätesperre nicht verfügbar"
     },
     "nav": {
       "home": "Startseite",

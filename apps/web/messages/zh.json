@@ -5398,7 +5398,11 @@
       "cancel": "取消",
       "unlock": "解锁",
       "denied": "密码不正确。请再试一次。",
-      "offline": "解锁需要连接互联网——密码需由学校服务器验证。"
+      "offline": "解锁需要连接互联网——密码需由学校服务器验证。",
+      "pinnedPill": "屏幕已固定",
+      "pinnedPillA11y": "屏幕固定已开启。点按以由教师解锁。",
+      "pinnedModalBody": "课程进行期间此屏幕已固定在 Aivo 上。教师或家长可以取消固定或输入解锁密码。",
+      "unavailablePill": "设备锁定不可用"
     },
     "nav": {
       "home": "首页",

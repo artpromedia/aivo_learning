@@ -9513,7 +9513,11 @@
       "cancel": "Cancel",
       "unlock": "Unlock",
       "denied": "That passcode didn't work. Try again.",
-      "offline": "Unlocking needs an internet connection, the passcode is checked by the school server."
+      "offline": "Unlocking needs an internet connection, the passcode is checked by the school server.",
+      "pinnedPill": "Screen pinned",
+      "pinnedPillA11y": "Screen pinning is on. Tap for teacher unlock.",
+      "pinnedModalBody": "This screen is pinned to Aivo while the lesson session is active. A teacher or parent can unpin it or enter the unlock passcode.",
+      "unavailablePill": "Device lock unavailable"
     },
     "nav": {
       "home": "Home",

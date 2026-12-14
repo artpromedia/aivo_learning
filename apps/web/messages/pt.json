@@ -5398,7 +5398,11 @@
       "cancel": "Cancelar",
       "unlock": "Destravar",
       "denied": "Essa senha não funcionou. Tente de novo.",
-      "offline": "Para destravar é preciso ter conexão com a internet — a senha é verificada pelo servidor da escola."
+      "offline": "Para destravar é preciso ter conexão com a internet — a senha é verificada pelo servidor da escola.",
+      "pinnedPill": "Tela fixada",
+      "pinnedPillA11y": "A fixação de tela está ativa. Toque para o desbloqueio do professor.",
+      "pinnedModalBody": "Esta tela está fixada no Aivo enquanto a lição está ativa. Um professor ou responsável pode desafixar ou inserir a senha de desbloqueio.",
+      "unavailablePill": "Bloqueio do dispositivo indisponível"
     },
     "nav": {
       "home": "Início",

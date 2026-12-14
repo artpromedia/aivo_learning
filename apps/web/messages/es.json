@@ -5452,7 +5452,11 @@
       "cancel": "Cancelar",
       "unlock": "Desbloquear",
       "denied": "Ese código no funcionó. Inténtalo de nuevo.",
-      "offline": "Para desbloquear se necesita conexión a internet: el código se verifica en el servidor de la escuela."
+      "offline": "Para desbloquear se necesita conexión a internet: el código se verifica en el servidor de la escuela.",
+      "pinnedPill": "Pantalla fijada",
+      "pinnedPillA11y": "La fijación de pantalla está activada. Toca para el desbloqueo del docente.",
+      "pinnedModalBody": "Esta pantalla está fijada en Aivo mientras la lección está activa. Un docente o familiar puede desfijarla o ingresar el código de desbloqueo.",
+      "unavailablePill": "Bloqueo del dispositivo no disponible"
     },
     "nav": {
       "home": "Inicio",

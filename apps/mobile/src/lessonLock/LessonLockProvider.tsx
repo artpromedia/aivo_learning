@@ -297,21 +297,35 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
     [lock, creds, policy, controller, requestOverride],
   );
 
+  const presentation = lessonLockPresentation(lock.phase, lock.mode);
+
   return (
     <LessonLockContext.Provider value={value}>
       {children}
-      {lock.phase === "locked" ? (
-        <Pressable
-          onPress={() => setPromptVisible(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t("pillA11y")}
-          style={s.pill}
-        >
-          <Text style={s.pillText}>🔒 {t("pill")}</Text>
-        </Pressable>
+      {presentation ? (
+        presentation.allowOverride ? (
+          <Pressable
+            testID="lesson-lock-pill"
+            onPress={() => setPromptVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t(presentation.pillA11yKey as never)}
+            style={s.pill}
+          >
+            <Text style={s.pillText}>{presentation.icon ? `${presentation.icon} ` : ""}{t(presentation.pillKey as never)}</Text>
+          </Pressable>
+        ) : (
+          <View
+            testID="lesson-lock-unavailable"
+            accessibilityRole="text"
+            style={[s.pill, s.unavailablePill]}
+          >
+            <Text style={s.pillText}>{t(presentation.pillKey as never)}</Text>
+          </View>
+        )
       ) : null}
       <OverridePrompt
-        visible={promptVisible}
+        visible={promptVisible && Boolean(presentation?.allowOverride)}
+        bodyKey={presentation?.modalBodyKey ?? "modalBody"}
         onClose={() => setPromptVisible(false)}
         onSubmit={requestOverride}
       />
@@ -319,13 +333,62 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
   );
 }
 
+export interface LessonLockPresentation {
+  pillKey: "pill" | "pinnedPill" | "unavailablePill";
+  pillA11yKey: "pillA11y" | "pinnedPillA11y" | "unavailablePill";
+  modalBodyKey: "modalBody" | "pinnedModalBody" | null;
+  icon: string | null;
+  allowOverride: boolean;
+}
+
+/**
+ * Pure presentation mapping (F14 / FD-04):
+ *  - `locked` + `lock_task` → "Lesson Lock on" (device locked to Aivo)
+ *  - `pinned` + `screen_pinning` → "Screen pinned" (never claims device lock)
+ *  - `unavailable` → "Device lock unavailable" (non-interactive, never claims lock)
+ *  - `idle` → nothing rendered
+ */
+export function lessonLockPresentation(
+  phase: LockStateSnapshot["phase"],
+  mode: LockStateSnapshot["mode"],
+): LessonLockPresentation | null {
+  if (phase === "idle") return null;
+  if (phase === "locked" && mode === "lock_task") {
+    return {
+      pillKey: "pill",
+      pillA11yKey: "pillA11y",
+      modalBodyKey: "modalBody",
+      icon: "🔒",
+      allowOverride: true,
+    };
+  }
+  if (phase === "pinned" && mode === "screen_pinning") {
+    return {
+      pillKey: "pinnedPill",
+      pillA11yKey: "pinnedPillA11y",
+      modalBodyKey: "pinnedModalBody",
+      icon: null,
+      allowOverride: true,
+    };
+  }
+  return {
+    pillKey: "unavailablePill",
+    pillA11yKey: "unavailablePill",
+    modalBodyKey: null,
+    icon: null,
+    allowOverride: false,
+  };
+}
+
 /** Teacher-passcode prompt. Verification is server-side; offline is refused honestly. */
 function OverridePrompt({
   visible,
+  bodyKey,
   onClose,
   onSubmit,
 }: {
   visible: boolean;
+  bodyKey: "modalBody" | "pinnedModalBody";
   onClose: () => void;
   onSubmit: (passcode: string) => Promise<OverrideResult>;
 }) {
@@ -361,7 +424,7 @@ function OverridePrompt({
       <View style={s.backdrop}>
         <View style={s.card}>
           <Text style={s.title}>{t("modalTitle")}</Text>
-          <Text style={s.body}>{t("modalBody")}</Text>
+          <Text style={s.body}>{t(bodyKey as never)}</Text>
           <TextInput
             value={passcode}
             onChangeText={(v) => {
@@ -404,6 +467,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     ...shadow(4),
+  },
+  unavailablePill: {
+    backgroundColor: C.slateInkMid,
   },
   pillText: { color: C.white, fontWeight: "800", fontSize: 12.5 },
   backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.55)", alignItems: "center", justifyContent: "center", padding: 24 },

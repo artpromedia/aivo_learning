@@ -5398,7 +5398,11 @@
       "cancel": "Annuler",
       "unlock": "Déverrouiller",
       "denied": "Ce code n’a pas fonctionné. Réessayez.",
-      "offline": "Le déverrouillage nécessite une connexion Internet — le code est vérifié par le serveur de l’école."
+      "offline": "Le déverrouillage nécessite une connexion Internet — le code est vérifié par le serveur de l’école.",
+      "pinnedPill": "Écran épinglé",
+      "pinnedPillA11y": "L'épinglage d'écran est activé. Touchez pour le déverrouillage enseignant.",
+      "pinnedModalBody": "Cet écran est épinglé sur Aivo pendant la leçon. Un enseignant ou un parent peut le détacher ou saisir le code de déverrouillage.",
+      "unavailablePill": "Verrouillage de l'appareil indisponible"
     },
     "nav": {
       "home": "Accueil",

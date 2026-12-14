@@ -23,6 +23,13 @@
  */
 
 export type LessonLockMode = "lock_task" | "screen_pinning" | "unavailable";
+export type LockPhase = "idle" | "locked" | "pinned" | "unavailable";
+
+function phaseForMode(mode: LessonLockMode): Exclude<LockPhase, "idle"> {
+  if (mode === "lock_task") return "locked";
+  if (mode === "screen_pinning") return "pinned";
+  return "unavailable";
+}
 
 export interface LessonLockPolicy {
   enabled: boolean;
@@ -33,7 +40,7 @@ export interface LessonLockPolicy {
 }
 
 export interface LockStateSnapshot {
-  phase: "idle" | "locked";
+  phase: LockPhase;
   mode: LessonLockMode | null;
   lessonRef: string | null;
   learnerId: string | null;
@@ -93,16 +100,22 @@ export class LessonLockController {
 
   /**
    * A lesson session started. Engages the native lock FIRST, then reports the
-   * lock session to the server (queued when unreachable). Returns whether a
-   * lock is now active.
+   * lock session to the server (queued when unreachable) ONLY when the OS
+   * actually engaged `lock_task` or `screen_pinning`. When `engage()` returns
+   * `unavailable`, records `phase: "unavailable"` honestly and never claims
+   * the device is locked (F14 / FD-04).
    */
   async beginLesson(learnerId: string, lessonRef: string): Promise<boolean> {
     const policy = this.deps.policy();
     if (!policy?.enabled || !policy.lockOnSessionStart) return false;
-    if (this.state.phase === "locked" && this.state.lessonRef === lessonRef) return true;
+    if (this.state.phase !== "idle" && this.state.lessonRef === lessonRef) {
+      return this.state.phase !== "unavailable";
+    }
 
     const mode = await this.deps.native.engage();
-    this.setState({ phase: "locked", mode, lessonRef, learnerId, sessionId: null });
+    const phase = phaseForMode(mode);
+    this.setState({ phase, mode, lessonRef, learnerId, sessionId: null });
+    if (mode === "unavailable") return false;
 
     const started = await this.deps.api.startSession(learnerId, lessonRef);
     if (started.ok) {
@@ -115,12 +128,12 @@ export class LessonLockController {
 
   /** The lesson completed — report, then release. Always unlocks. */
   async completeLesson(): Promise<void> {
-    if (this.state.phase !== "locked") return;
-    const { sessionId, lessonRef } = this.state;
+    if (this.state.phase === "idle") return;
+    const { sessionId, lessonRef, phase } = this.state;
     if (sessionId) {
       const res = await this.deps.api.completeSession(sessionId);
       if (!res.ok && res.transient) await this.deps.queue.enqueueComplete(sessionId);
-    } else if (lessonRef) {
+    } else if (lessonRef && phase !== "unavailable") {
       // The start never reached the server — cancel the queued pair instead of
       // replaying a lock nobody is in.
       await this.deps.queue.cancelStart(lessonRef);
@@ -131,12 +144,17 @@ export class LessonLockController {
   /**
    * The learner ended the session early (exit & save). Under
    * unlockOn: "session_end" this unlocks like a completion; under
-   * "lesson_complete" the device STAYS locked to AIVO (the learner is back on
-   * the in-app home — teacher override or expiry lifts the device lock).
+   * "lesson_complete" the device STAYS locked/pinned to AIVO (the learner is
+   * back on the in-app home — teacher override or expiry lifts the lock).
+   * When native lock was unavailable, returns to idle immediately.
    * Returns "released" | "kept".
    */
   async endSession(): Promise<"released" | "kept"> {
-    if (this.state.phase !== "locked") return "released";
+    if (this.state.phase === "idle") return "released";
+    if (this.state.phase === "unavailable") {
+      await this.releaseToIdle();
+      return "released";
+    }
     const policy = this.deps.policy();
     if (policy && policy.unlockOn === "lesson_complete") return "kept";
     await this.completeLesson();
@@ -145,7 +163,7 @@ export class LessonLockController {
 
   /** Teacher/parent override — server-verified passcode only. */
   async requestOverride(passcode: string): Promise<OverrideResult> {
-    if (this.state.phase !== "locked") return "not_locked";
+    if (this.state.phase !== "locked" && this.state.phase !== "pinned") return "not_locked";
     const { sessionId } = this.state;
     // No server session yet (start still queued) → the server cannot verify
     // the passcode. Honest refusal; connectivity is required to override.
@@ -157,8 +175,9 @@ export class LessonLockController {
 
   /**
    * Reconcile with the server's active lock_session (from /api/devices/sync).
-   *  - Server has an active lock and we're idle → engage (reboot recovery).
-   *  - Server has NO active lock but we're locked with a server-known session
+   *  - Server has an active lock and we're idle → engage (reboot recovery),
+   *    recording the real mode (`locked` | `pinned` | `unavailable`).
+   *  - Server has NO active lock but we hold a server-known session
    *    → it was overridden/expired remotely → release.
    *  - Ids fill in when a queued start has since flushed.
    */
@@ -168,30 +187,38 @@ export class LessonLockController {
         const policy = this.deps.policy();
         if (!policy?.enabled) return; // policy off → never engage from sync
         const mode = await this.deps.native.engage();
-        this.setState({ phase: "locked", mode, lessonRef: session.lessonRef, learnerId: session.learnerId, sessionId: session.id });
+        this.setState({
+          phase: phaseForMode(mode),
+          mode,
+          lessonRef: session.lessonRef,
+          learnerId: session.learnerId,
+          sessionId: session.id,
+        });
       } else if (this.state.lessonRef === session.lessonRef && !this.state.sessionId) {
         this.setState({ ...this.state, sessionId: session.id });
       }
       return;
     }
-    if (this.state.phase === "locked" && this.state.sessionId) {
+    if (this.state.phase !== "idle" && this.state.sessionId) {
       await this.releaseToIdle();
     }
   }
 
   /**
    * AppState watchdog: the app came (back) to the foreground while a session
-   * is locked — re-engage in case the OS dropped the lock (crash, pinning
-   * escape, relaunch).
+   * is active — re-engage in case the OS dropped the lock (crash, pinning
+   * escape, relaunch) and reflect the real mode returned by the OS.
    */
   async reEngage(): Promise<void> {
-    if (this.state.phase !== "locked") return;
+    if (this.state.phase === "idle") return;
     const mode = await this.deps.native.engage();
-    this.setState({ ...this.state, mode });
+    this.setState({ ...this.state, phase: phaseForMode(mode), mode });
   }
 
   private async releaseToIdle(): Promise<void> {
-    await this.deps.native.release();
+    if (this.state.mode !== "unavailable") {
+      await this.deps.native.release();
+    }
     this.setState({ phase: "idle", mode: null, lessonRef: null, learnerId: null, sessionId: null });
   }
 }
