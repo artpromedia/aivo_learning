@@ -59,6 +59,18 @@ export function formatLessonPrerequisiteError(detail: string): string {
 }
 
 /**
+ * Choose which resume-offer control to press when staging opens a lesson.
+ * On a serial-block retry (FC-10), setup reuses the first attempt's session
+ * ("Keep going") so a retry never consumes an extra fresh lesson beyond the
+ * served-lesson floor.
+ */
+export function resumeChoiceTestId(
+  allowResumeOnRetry: boolean,
+): "lesson-resume-keep-going" | "lesson-resume-start-fresh" {
+  return allowResumeOnRetry ? "lesson-resume-keep-going" : "lesson-resume-start-fresh";
+}
+
+/**
  * Await a lesson-prepare promise and re-prefix any thrown error (such as a
  * prepare answer/reconcile timeout) as a lesson prerequisite failure.
  */

@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+const REPO_ROOT = fs.existsSync(path.join(process.cwd(), "e2e/tests/ui/focus-strict-lock.ui.spec.ts"))
+  ? process.cwd()
+  : path.resolve(process.cwd(), "..");
+const UI_SPEC_PATH = path.join(REPO_ROOT, "e2e/tests/ui/focus-strict-lock.ui.spec.ts");
+const STAGING_SPEC_PATH = path.join(REPO_ROOT, "e2e/tests/staging/focus-browser-strict-lock.spec.ts");
+
+describe("focus-strict-lock.ui.spec.ts invariants (F3, F8)", () => {
+  const src = fs.readFileSync(UI_SPEC_PATH, "utf8");
+
+  it("F3: never uses waitForResponse(isFocusStartResponse) before goto/reload; bounds with firstResponse().within(60_000) after lesson-exit", () => {
+    assert.equal(
+      src.includes("waitForResponse(isFocusStartResponse"),
+      false,
+      "openFreshLesson and journey 6 must not start a 60s waitForResponse clock before goto/reload",
+    );
+
+    const openFreshMatch = src.match(/async function openFreshLesson[\s\S]*?^}/m);
+    assert.ok(openFreshMatch, "openFreshLesson helper must exist");
+    const openFreshBody = openFreshMatch[0];
+    const armIdx = openFreshBody.indexOf("firstResponse(learnerPage, isFocusStartResponse)");
+    const exitVisibleIdx = openFreshBody.indexOf('getByTestId("lesson-exit")).toBeVisible');
+    const withinMatch = openFreshBody.match(/\.within\(\s*60_000/);
+    const withinIdx = withinMatch?.index ?? -1;
+    assert.ok(armIdx > 0, "openFreshLesson must arm firstResponse(learnerPage, isFocusStartResponse)");
+    assert.ok(exitVisibleIdx > armIdx, "openFreshLesson must wait for lesson-exit visibility after arming");
+    assert.ok(withinIdx > exitVisibleIdx, "openFreshLesson must start the 60s within() clock after lesson-exit is visible");
+
+    const j6Match = src.match(/test\("6\. reload in strict mode[\s\S]*?^\s{2}\}\);/m);
+    assert.ok(j6Match, "journey 6 must exist");
+    const j6Body = j6Match[0];
+    const j6Arm = j6Body.indexOf("firstResponse(learnerPage, isFocusStartResponse)");
+    const j6Exit = j6Body.indexOf('getByTestId("lesson-exit")).toBeVisible');
+    const j6Within = j6Body.match(/\.within\(\s*60_000/)?.index ?? -1;
+    assert.ok(j6Arm > 0, "journey 6 must arm firstResponse(learnerPage, isFocusStartResponse) before reload");
+    assert.ok(j6Exit > j6Arm, "journey 6 must wait for lesson-exit visibility after reload");
+    assert.ok(j6Within > j6Exit, "journey 6 must start the 60s within() clock after lesson-exit is visible");
+  });
+
+  it("F3: warms up the lesson-shell prepare route before journeys begin and adds no retry", () => {
+    assert.ok(
+      src.includes('"/api/lesson-shell/prepare"'),
+      "beforeAll warm-up must include /api/lesson-shell/prepare",
+    );
+    assert.equal(
+      /test\.describe\.configure\([^)]*retries/.test(src),
+      false,
+      "focus-strict-lock.ui.spec.ts must not configure retries",
+    );
+  });
+
+  it("F8: includes the 8th journey closing the learner tab and asserting Left the lesson + one focus_learner_left notice", () => {
+    const j8Match = src.match(/test\("8\.[\s\S]*?^\s{2}\}\);/m);
+    assert.ok(j8Match, "8th journey closing the learner tab must exist");
+    const j8Body = j8Match[0];
+    assert.ok(j8Body.includes("learnerPage.close("), "journey 8 must close the learner tab");
+    assert.ok(j8Body.includes("Left the lesson"), "journey 8 must assert the parent row shows Left the lesson");
+    assert.ok(j8Body.includes("focus_learner_left"), "journey 8 must assert one focus_learner_left notice is queued");
+  });
+});
+
+describe("focus-browser-strict-lock.spec.ts retry reuse (FC-10)", () => {
+  const src = fs.readFileSync(STAGING_SPEC_PATH, "utf8");
+
+  it("reuses the first session on serial-block retry so retries do not consume an extra fresh lesson", () => {
+    assert.ok(
+      src.includes("resumeChoiceTestId"),
+      "staging spec must select resume vs fresh via resumeChoiceTestId so retries reuse the first session",
+    );
+    assert.ok(
+      src.includes("testInfo.retry > 0"),
+      "beforeAll must pass retry state to openFreshLesson",
+    );
+    assert.ok(
+      src.includes("formatLessonPrerequisiteError"),
+      "staging spec must preserve the lesson prerequisite error prefix",
+    );
+  });
+});

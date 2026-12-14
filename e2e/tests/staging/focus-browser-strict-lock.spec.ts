@@ -6,6 +6,7 @@ import {
   formatLessonPrerequisiteError,
   hasVerifiedServableLesson,
   resolveServableTutorSlug,
+  resumeChoiceTestId,
 } from "../../utils/focus-staging-prerequisites";
 import { test } from "../../utils/invitation-fixtures";
 import {
@@ -414,6 +415,7 @@ async function openFreshLesson(
   testInfo: TestInfo,
   label: string,
   tutorSlug: string,
+  options: { allowResumeOnRetry?: boolean } = {},
 ): Promise<{ lessonSessionId: string; browserFocusSessionId: string }> {
   // Armed BEFORE navigation: the start fires as soon as the shell holds a session id.
   const focusStartPromise = learnerPage
@@ -431,7 +433,7 @@ async function openFreshLesson(
   if (observed.envelope?.status === "resume") {
     resumeOffered = true;
     prepared = nextPrepareOutcome(learnerPage);
-    await learnerPage.getByTestId("lesson-resume-start-fresh").click();
+    await learnerPage.getByTestId(resumeChoiceTestId(Boolean(options.allowResumeOnRetry))).click();
     observed = await awaitLessonPrepare(prepared);
     if (isSetupDegrade(observed)) {
       observed = await awaitLessonPrepare(
@@ -593,7 +595,11 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     learnerPage = await learnerContext.newPage();
     await signInLearner(learnerPage, learnerName, LEARNER_PIN!);
 
-    const opened = await openFreshLesson(learnerPage, testInfo, "strict", tutorSlug);
+    // On retry of the serial block, reuse the first attempt's offered lesson
+    // session so retry does not open an extra fresh lesson past the floor (FC-10).
+    const opened = await openFreshLesson(learnerPage, testInfo, "strict", tutorSlug, {
+      allowResumeOnRetry: testInfo.retry > 0,
+    });
     lessonSessionId = opened.lessonSessionId;
     // Owned from the moment the start was accepted, so afterAll releases it
     // even if the parent-side binding check below fails.
