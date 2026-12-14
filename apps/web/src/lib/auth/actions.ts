@@ -158,7 +158,13 @@ export async function signInWithRole(
   // person on the Clerk start screen with the error silently discarded. The
   // field only picks the error-display page; nothing security-relevant reads
   // it.
-  const door = String(formData.get("door") ?? "") === "legacy" ? "/signin/legacy" : "/signin";
+  const rawDoor = String(formData.get("door") ?? "");
+  const door =
+    rawDoor === "legacy"
+      ? "/signin/legacy"
+      : rawDoor === "district"
+        ? "/signin/district"
+        : "/signin";
   const failTo = (error: string) => {
     const qs = new URLSearchParams({ error, role: fallbackRole });
     if (returnTo) qs.set("returnTo", returnTo);
