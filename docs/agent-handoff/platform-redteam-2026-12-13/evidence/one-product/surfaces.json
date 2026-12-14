@@ -1,0 +1,179 @@
+{
+ "learner web": [
+  "apps/web/src/app/learner",
+  "apps/web/src/app/student",
+  "apps/web/src/components/learner",
+  "apps/web/src/components/lesson",
+  "apps/web/src/components/prelearner",
+  "apps/web/src/components/home"
+ ],
+ "auth web": [
+  "apps/web/src/app/(auth)",
+  "apps/web/src/components/auth",
+  "apps/web/src/app/account-access.css"
+ ],
+ "onboarding web": [
+  "apps/web/src/app/onboarding",
+  "apps/web/src/components/onboarding",
+  "apps/web/src/app/welcome"
+ ],
+ "parent web": [
+  "apps/web/src/app/parent",
+  "apps/web/src/components/parent",
+  "apps/web/src/components/parent-adaptive"
+ ],
+ "caregiver web": [
+  "apps/web/src/app/caregiver",
+  "apps/web/src/components/caregiver"
+ ],
+ "family web": [
+  "apps/web/src/app/family",
+  "apps/web/src/components/family-iep",
+  "apps/web/src/app/adult-workspace",
+  "apps/web/src/components/adult-workspace"
+ ],
+ "teacher web": [
+  "apps/web/src/app/teacher",
+  "apps/web/src/components/teacher",
+  "apps/web/src/components/teacher-adaptive"
+ ],
+ "therapist web": [
+  "apps/web/src/app/therapist",
+  "apps/web/src/components/therapist"
+ ],
+ "staff (staff)": [
+  "apps/web/src/app/(staff)",
+  "apps/web/src/components/staff-iep"
+ ],
+ "IEP (iep-workspace)": [
+  "apps/web/src/app/(iep-workspace)",
+  "apps/web/src/components/iep",
+  "apps/web/src/components/iep-canonical"
+ ],
+ "assessment": [
+  "apps/web/src/app/assessment",
+  "apps/web/src/app/assessment-request",
+  "apps/web/src/components/assessment",
+  "apps/web/src/app/discovery",
+  "apps/web/src/app/discovery-preparation",
+  "apps/web/src/components/discovery",
+  "apps/web/src/components/prelearner"
+ ],
+ "district/school admin": [
+  "apps/web/src/app/admin/district",
+  "apps/web/src/app/admin/school",
+  "apps/web/src/app/admin/compliance",
+  "apps/web/src/app/admin/continuity",
+  "apps/web/src/app/admin/evidence",
+  "apps/web/src/app/admin/receipts",
+  "apps/web/src/app/admin/safety",
+  "apps/web/src/app/admin/settings",
+  "apps/web/src/app/admin/workspace",
+  "apps/web/src/app/admin/layout.tsx",
+  "apps/web/src/app/admin/page.tsx",
+  "apps/web/src/components/admin"
+ ],
+ "sponsor admin": [
+  "apps/web/src/app/admin/sponsor"
+ ],
+ "platform admin": [
+  "apps/platform-admin/src"
+ ],
+ "marketing (marketing)": [
+  "apps/web/src/app/(marketing)"
+ ],
+ "marketing (approved-marketing)": [
+  "apps/web/src/app/(approved-marketing)",
+  "apps/web/src/components/marketing/approved-family"
+ ],
+ "gate3 (public shell + lesson demo)": [
+  "apps/web/src/components/gate3"
+ ],
+ "other public (campaign, case-study, investor-teaser, legal, quiz, safety)": [
+  "apps/web/src/app/(campaign)",
+  "apps/web/src/app/case-study",
+  "apps/web/src/app/investor-teaser",
+  "apps/web/src/app/legal",
+  "apps/web/src/app/quiz",
+  "apps/web/src/app/safety"
+ ],
+ "web primitives": [
+  "apps/web/src/components/primitives"
+ ],
+ "web shell": [
+  "apps/web/src/components/shell"
+ ],
+ "web globals.css": [
+  "apps/web/src/app/globals.css"
+ ],
+ "mobile adultJourney": [
+  "apps/mobile/src/adultJourney"
+ ],
+ "mobile ClerkAuth": [
+  "apps/mobile/src/screens/ClerkAuth.tsx"
+ ],
+ "mobile theme.ts": [
+  "apps/mobile/src/theme.ts"
+ ],
+ "mobile src (all)": [
+  "apps/mobile/src"
+ ],
+ "marketing components (excl. approved-family)": [
+  "apps/web/src/components/marketing/AssessmentCta.tsx",
+  "apps/web/src/components/marketing/AudiencePage.tsx",
+  "apps/web/src/components/marketing/ConsentBanner.tsx",
+  "apps/web/src/components/marketing/ContactForm.tsx",
+  "apps/web/src/components/marketing/GovernedClaim.tsx",
+  "apps/web/src/components/marketing/HouseholdEstimator.test.tsx",
+  "apps/web/src/components/marketing/HouseholdEstimator.tsx",
+  "apps/web/src/components/marketing/JsonLd.tsx",
+  "apps/web/src/components/marketing/LegalPage.tsx",
+  "apps/web/src/components/marketing/MarketingAnalyticsProvider.tsx",
+  "apps/web/src/components/marketing/MarketingPageView.tsx",
+  "apps/web/src/components/marketing/NewsletterForm.tsx",
+  "apps/web/src/components/marketing/PageHero.tsx",
+  "apps/web/src/components/marketing/PlatformPage.tsx",
+  "apps/web/src/components/marketing/SectionHead.tsx",
+  "apps/web/src/components/marketing/SiteFooter.tsx",
+  "apps/web/src/components/marketing/SolutionLayout.tsx",
+  "apps/web/src/components/marketing/TutorCard.tsx",
+  "apps/web/src/components/marketing/WatchDemoButton.tsx",
+  "apps/web/src/components/marketing/__tests__",
+  "apps/web/src/components/marketing/app-download",
+  "apps/web/src/components/marketing/get-started",
+  "apps/web/src/components/marketing/gtm",
+  "apps/web/src/components/marketing/home",
+  "apps/web/src/components/marketing/inner",
+  "apps/web/src/components/marketing/inner-pages",
+  "apps/web/src/components/marketing/intake",
+  "apps/web/src/components/marketing/landing",
+  "apps/web/src/components/marketing/legal-metadata.ts",
+  "apps/web/src/components/marketing/nav",
+  "apps/web/src/components/marketing/pad",
+  "apps/web/src/components/marketing/pricing",
+  "apps/web/src/components/marketing/primitives",
+  "apps/web/src/components/marketing/testimonials",
+  "apps/web/src/components/marketing/tour"
+ ],
+ "emails (comms-svc layout + templates)": [
+  "services/comms-svc/src/lib/email-layout.ts",
+  "services/comms-svc/src/lib/templates.ts"
+ ],
+ "PDF (reports-svc runners)": [
+  "services/reports-svc/src/runners"
+ ],
+ "packages/brand (second token source)": [
+  "packages/brand/src",
+  "packages/brand/tokens"
+ ],
+ "packages/admin-ui": [
+  "packages/admin-ui/src"
+ ],
+ "mobile learner (screens/Learner*, components/today, stage, lessonShell)": [
+  "apps/mobile/src/screens/LearnerHome.tsx",
+  "apps/mobile/src/components/today",
+  "apps/mobile/src/components/stage",
+  "apps/mobile/src/components/LearnerHeader.tsx",
+  "apps/mobile/src/components/lessonShellW2.tsx"
+ ]
+}
