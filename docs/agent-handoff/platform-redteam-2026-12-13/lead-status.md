@@ -1503,6 +1503,10 @@ The owner showed the Stripe coupon list (five active, zero redemptions) and said
 
 The owner confirmed the Stripe list is the live account and that the sibling coupons are not wired to billing-svc yet. The schedule in code is 15, 25, 35 and 40% for the 2nd to 5th paid learner; live Stripe holds a 10% and a 15% coupon. No `STRIPE_COUPON_HOUSEHOLD_*` setting exists in any manifest, and the policy flag is "false" in production and staging, so nothing is wrong for a family today. Section 5 of `staff-journeys/production-settings.md` lists the four lines for the owner. Not checked: Vault, the cluster, or whether staging's Stripe test account has any household coupon.
 
+### Household coupon settings written, policy still off (second session, 2026-12-14)
+
+The owner confirmed the schedule in code, created the 25, 35 and 40% coupons in live Stripe and gave the IDs. `infra/helm/aivo-service/values-production-billing-svc.yaml` now sets `STRIPE_COUPON_HOUSEHOLD_15`, `_25`, `_35` and `_40` to `SIBLING15`, `SIBLING25`, `SIBLING35` and `SIBLING40`. `AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY` stays "false". The chart renders the four values; the 67 audits pass. Not done: staging has no household coupons or settings, so the policy cannot be checked there yet; nothing is deployed; the two middle IDs are inferred from the owner's range and not confirmed against Stripe.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
