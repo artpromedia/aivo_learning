@@ -42,6 +42,7 @@ export type IepAuditEventType =
   // Goals / objectives / measurement plans
   | "IEP_GOAL_CREATED"
   | "IEP_GOAL_UPDATED"
+  | "IEP_GOAL_LESSON_CONTEXT_READ"
   | "IEP_OBJECTIVE_CREATED"
   | "IEP_SKILL_REFS_RESOLVED"
   | "IEP_OBJECTIVE_UPDATED"

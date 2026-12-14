@@ -1016,6 +1016,10 @@
           "minCases": 1
         },
         {
+          "file": "src/routes/__tests__/dv2-12-lesson-context.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
           "minCases": 18
         },
@@ -1536,6 +1540,11 @@
           "file": "tests/cc5-instructional-target.test.ts",
           "shard": 3,
           "minCases": 7
+        },
+        {
+          "file": "tests/dv2-12-lesson-context-internal.integration.test.ts",
+          "shard": 3,
+          "minCases": 3
         },
         {
           "file": "tests/cc6-teacher-material.test.ts",

@@ -3038,3 +3038,32 @@ export function resolvePlanServingSkillRefs(
     body: { refs },
   });
 }
+
+/* ---------------- DV2-12 (SE-03): Lesson practice context beside goal ------- */
+
+export type GoalLessonContextStatus = "ready" | "not_applicable" | "no_lesson_data" | "unavailable";
+
+export interface GoalLessonContextSkillWire {
+  skillGraphId: string;
+  skillId: string;
+  title: string;
+  estimate: number | null;
+  computedAt: string | null;
+  independentCompletions30d: number;
+  lastPracticedAt: string | null;
+}
+
+export interface GoalLessonContextWire {
+  status: GoalLessonContextStatus;
+  reason?: string;
+  skills: GoalLessonContextSkillWire[];
+}
+
+/**
+ * `GET /api/iep/goals/:goalId/lesson-context` — read-only lesson practice
+ * estimate context beside an IEP goal measured in a non-probability unit.
+ * Never enters measured progress or progress reports.
+ */
+export function getGoalLessonContext(goalId: string): Promise<Result<GoalLessonContextWire>> {
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}/lesson-context`);
+}
