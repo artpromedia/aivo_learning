@@ -1184,6 +1184,15 @@ Mobile E2E is not a required check on `main` (`.github/rulesets/main-branch-prot
 - **Fixed on this branch only (`f36e1338`).** Such a lease is now listed apart, as not released and held until it expires. The new test fails on the script as it was (34 of 35) and passes now (35 of 35). It applies to the release branch cleanly (44 of 44 across the two suites there, tried and not kept). **It is not on #602:** the owner's rule is five commits. The owner decides: a sixth commit on #602, or five commits and a reply on the thread that the fix follows on the integration branch.
 - **The pull request's own Mobile E2E run (#1636) is still running.** Android shard 1 failed: `login-parent` and `parent-learner-switch` passed, `learner-lesson-complete` produced no verdict in time and two flows were not run; its three leases were released. That is R4, whose fix is not on `main`. iOS shards started at 17:09 UTC. Mobile E2E is not a required check. Not re-run.
 
+### Deploy — Staging 1299, after the merge (second session, 2026-12-14)
+
+- **Passed.** Run 1299 (id `49374586920`) on `main` at `7eaba0228` ended success at 20:56 UTC. Every job succeeded, among them `deploy-backend` (53 minutes on the rollout step), `smoke-backend`, `platform-login-gate`, `district-fixture-probe`, `journey-evidence` and `certify`. Run 1298 was not re-run.
+- **`journey-evidence`:** core lane 16 ran, 0 skipped, 0 failed (minimum 10); clerk lane 21 ran, 0 skipped, 0 failed (minimum 21); overall pass for every applicable lane. The fixture leases were held fresh and released. The three `never-stranded` rows remain on hold, as before, with their three live contract cases not run.
+- **`supersede-mobile-e2e`:** success. Its log names no run to cancel, and no Mobile E2E run shows as cancelled after it, so F16 was not exercised on a live cancelled run.
+- **After it:** the run dispatched Mobile E2E 1637 on `7eaba0228`, in progress at 21:10 UTC. Not read further.
+- **F10 and F16** are marked as on `main` in `aivo-focus/BRIEF.md` and `evidence/aivo-focus/ci.md` (FC-7, FC-13).
+- **Not checked:** the certify job's artifact contents; Mobile E2E 1637's result. Production with the D9 waiver still needs the owner's approval.
+
 ### The lead's Phase 0 items
 
 | Item | State |

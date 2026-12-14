@@ -130,7 +130,7 @@ Affects: iOS and Android Focus, whenever it returns to scope. Fix direction: a n
 **FC-7 (P1) Fixture lease contention on `learner.alpha.focus`.**
 What: the mobile `learner-work` group leases `learner.alpha.focus` exclusively (`apps/mobile/scripts/e2e-journey-groups.mjs:191-195`); its only lock-tagged flow, `learner-lesson-lock`, runs in no lane. The web converge needs the same lease for `focus.entitlement`. Run 1630 failed on it; Deploy — Staging #1089 once lost certification to it (`deploy-staging.yml:542-549`). Whether another `learner-work` flow writes Focus state is not confirmed.
 Fix direction: lease the Focus domain only when a Focus flow is selected, or give Focus its own fixture learner. Lane: Lead.
-Status, 2026-12-14: it caused Deploy — Staging 1298 to fail, together with FC-13. Fixed on the integration branch in `43b5b257f`, not on `main`. That commit states that the other nineteen `learner-work` flows reach no lock or Focus surface, and adds a test that fails if one does.
+Status, 2026-12-14: it caused Deploy — Staging 1298 to fail, together with FC-13. Fixed on the integration branch in `43b5b257f`, and on `main` since 2026-12-14 as `74d11e4ef` (pull request #602); Deploy — Staging 1299 then passed. That commit states that the other nineteen `learner-work` flows reach no lock or Focus surface, and adds a test that fails if one does.
 
 **FC-8 (P1) The launch ledger `focus` block was never produced.**
 What: `launch-ledger-blocks.yml` has zero runs, so the certificate cannot record Focus as NOT_APPLICABLE from the committed decision (12-11 F-1 "done when"). Lane: Lead (operator dispatch, question 4).
@@ -149,7 +149,7 @@ Evidence: section 3, F-1 row. Fix direction: stamp the bound target objective on
 
 **FC-13 (P0) A cancelled Mobile E2E run still starts its iOS shards.**
 What: at `b0172b18a` the gates of `ios-turn`, `device-turn`, `ios-e2e`, `android-device-e2e` and `ios-device-e2e` begin with `always()` (`.github/workflows/mobile-e2e.yml:3516`, `:3552`, `:3621`, `:2792`, `:4681`). GitHub does not cancel a running job whose condition is still true, so a run cancelled by Deploy — Staging's `supersede-mobile-e2e` keeps going. In Deploy — Staging 1298, `ios-turn` of the cancelled run `49207841560` ended as success a minute after the cancel request, its five iOS shards started, and shard 2 held `learner.alpha.focus` and `learner.alpha.progress` past the web converge's 1,200-second wait (see `../aivo-focus.md`, "Run 1298").
-Fix direction: gate device work on `!cancelled()`, which still runs a job after an earlier job failed; keep `always()` only on the jobs that take no lease and must report. Lane: Lead. Status: done on the integration branch in `35894415d`, pinned by `fixture-family.test.mjs`, not on `main`, and not yet seen on a cancelled run.
+Fix direction: gate device work on `!cancelled()`, which still runs a job after an earlier job failed; keep `always()` only on the jobs that take no lease and must report. Lane: Lead. Status: done on the integration branch in `35894415d`, pinned by `fixture-family.test.mjs`, and on `main` since 2026-12-14 as `e5fefc3c1` (pull request #602). Not yet seen on a cancelled run: Deploy — Staging 1299 cancelled none.
 
 ## 6. Smallest set of changes for reliable Focus evidence before merge, without weakening a gate
 
