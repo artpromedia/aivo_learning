@@ -80,24 +80,28 @@ describe("LessonPracticeCard", () => {
     expect(screen.queryByText(copy.description)).toBeNull();
   });
 
-  it("renders nothing for a withheld or inapplicable result", async () => {
-    read.mockResolvedValue(success({ status: "not_applicable", reason: "private", skills: [skill] }));
-    const { container } = render(card());
-    await act(async () => {});
-    expect(read).toHaveBeenCalledWith("g1");
-    expect(container.childElementCount).toBe(0);
-  });
+  it.each(["no_serving_skill_ref", "already_measured_in_mastery_probability", "consent_or_hold"] as const)(
+    "renders nothing for not_applicable (%s)",
+    async (reason) => {
+      read.mockResolvedValue(success({ status: "not_applicable", reason, skills: [] }));
+      const { container } = render(card());
+      await act(async () => {});
+      expect(read).toHaveBeenCalledWith("g1");
+      expect(container.innerHTML).toBe("");
+    },
+  );
 
   it("retries only the lesson read and never shows its reason", async () => {
-    read.mockResolvedValueOnce(success({ status: "unavailable", reason: "private", skills: [skill] }))
-      .mockResolvedValueOnce(success({ status: "ready", skills: [skill] }));
+    read.mockResolvedValueOnce(success({ status: "unavailable", reason: "service_unavailable", skills: [skill] }))
+      .mockResolvedValueOnce(success({ status: "ready", skills: [{ ...skill, estimate: 1 }] }));
     render(card());
     const retry = await screen.findByRole("button", { name: copy.retry });
     expect(screen.getByRole("status").textContent).toBe(copy.unavailable);
-    expect(document.body.textContent).not.toContain("private");
+    expect(document.body.textContent).not.toContain("service_unavailable");
     expect(screen.queryByText(skill.title)).toBeNull();
     fireEvent.click(retry);
     await screen.findByText(skill.title);
+    expect(screen.getByText(copy.estimate).nextElementSibling?.textContent).toBe("100%");
     expect(read.mock.calls).toEqual([["g1"], ["g1"]]);
     expect(screen.queryByRole("button")).toBeNull();
   });
