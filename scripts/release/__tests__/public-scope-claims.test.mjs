@@ -583,3 +583,102 @@ test("Shop checkout claims follow the checked-in deployment flag", () => {
     assert.equal(report.findings.some((f) => f.file === page && /shop-live-checkout/.test(f.message)), !available);
   }
 });
+
+describe("D15: the folders the one-product review found outside the gate (MT-7)", () => {
+  const page = "export default function Page() {\n  return <p>Every learner has a digital twin.</p>;\n}\n";
+  const TWIN = 'prohibited wording for claim virtual-brain-governance: "digital twin"';
+  const NEW_SCOPE = [
+    "apps/web/src/components/gate3/Planted.tsx",
+    "apps/web/src/app/(campaign)/start/Planted.tsx",
+    "apps/web/src/app/case-study/Planted.tsx",
+    "apps/web/src/app/investor-teaser/Planted.tsx",
+    "apps/web/src/app/quiz/[id]/Planted.tsx",
+    "apps/web/src/app/legal/privacy/Planted.tsx",
+    "services/reports-svc/src/runners/planted.ts",
+    "services/reports-svc/src/registry/planted.ts",
+    "services/reports-svc/src/role-exports/planted.ts",
+    "services/reports-svc/src/routes/planted.ts",
+  ];
+  for (const rel of NEW_SCOPE) {
+    test(`a prohibited wording in ${rel} fails the gate`, () => {
+      const r = runGate(fixtureRoot({ plant: { [rel]: page } }));
+      assert.equal(r.code, 1);
+      assert.ok(r.report.findings.some((f) => f.file === rel && f.message === TWIN), JSON.stringify(r.report.findings));
+    });
+  }
+  test("a prohibited wording in the report template fails the gate", () => {
+    const rel = "services/reports-svc/templates/report.html";
+    const r = runGate(fixtureRoot({ plant: { [rel]: "<p>Every learner has a digital twin.</p>\n" } }));
+    assert.equal(r.code, 1);
+    assert.ok(r.report.findings.some((f) => f.file === rel && f.message === TWIN));
+  });
+
+  const HELD = "scripts/release/public-claims-held.json";
+  const DEAD = "apps/web/src/app/case-study/Planted.tsx";
+  const entry = (over = {}) => ({ file: DEAD, message: TWIN, count: 1, owner: "codex", finding: "MT-8", reason: "dead behind a redirect", recorded: "2026-12-14", expires: "2027-01-13", ...over });
+  const ledger = (...entries) => `${JSON.stringify({ schemaVersion: 1, entries }, null, 2)}\n`;
+  const NOW = ["--now", "2026-12-20T00:00:00Z"];
+  const heldProblem = (r, re) => r.report.findings.some((f) => f.file === HELD && f.severity === "P0" && re.test(f.message));
+
+  test("an exact held entry under a held scope is listed, not failed", () => {
+    const r = runGate(fixtureRoot({ plant: { [DEAD]: page, [HELD]: ledger(entry()) } }), NOW);
+    assert.equal(r.code, 0, JSON.stringify(r.report.findings));
+    assert.equal(r.report.summary.held, 1);
+    assert.equal(r.report.held.length, 1);
+    assert.equal(r.report.held[0].file, DEAD);
+    assert.equal(r.report.held[0].finding, "MT-8");
+    assert.equal(r.report.summary.p0, 0);
+  });
+  test("a held entry never covers a new finding of the same kind", () => {
+    const two = "export default function Page() {\n  return <p>Every learner has a digital twin.</p>;\n}\nexport const more = \"A digital twin for every child.\";\n";
+    const r = runGate(fixtureRoot({ plant: { [DEAD]: two, [HELD]: ledger(entry()) } }), NOW);
+    assert.equal(r.code, 1);
+    assert.ok(heldProblem(r, /holds 1 and the gate finds 2/));
+    assert.equal(r.report.findings.filter((f) => f.file === DEAD).length, 2, "both findings stay failing");
+    assert.equal(r.report.summary.held, 0);
+  });
+  test("a held entry whose finding is fixed must be removed", () => {
+    const clean = "export default function Page() {\n  return <p>Hello.</p>;\n}\n";
+    const r = runGate(fixtureRoot({ plant: { [DEAD]: clean, [HELD]: ledger(entry()) } }), NOW);
+    assert.equal(r.code, 1);
+    assert.ok(heldProblem(r, /holds 1 and the gate finds 0/));
+  });
+  test("a finding in copy a visitor can read is never held", () => {
+    const live = "apps/web/src/components/gate3/Planted.tsx";
+    const r = runGate(fixtureRoot({ plant: { [live]: page, [HELD]: ledger(entry({ file: live })) } }), NOW);
+    assert.equal(r.code, 1);
+    assert.ok(heldProblem(r, /may be held only under/));
+    assert.ok(r.report.findings.some((f) => f.file === live && f.message === TWIN), "the finding itself still fails");
+    assert.equal(r.report.summary.held, 0);
+  });
+  test("a held entry fails again on its expiry", () => {
+    const r = runGate(fixtureRoot({ plant: { [DEAD]: page, [HELD]: ledger(entry()) } }), ["--now", "2027-01-13T00:00:00Z"]);
+    assert.equal(r.code, 1);
+    assert.ok(heldProblem(r, /that day has come/));
+    assert.ok(r.report.findings.some((f) => f.file === DEAD && f.message === TWIN));
+  });
+  test("a held entry cannot be dated further than 30 days ahead", () => {
+    const r = runGate(fixtureRoot({ plant: { [DEAD]: page, [HELD]: ledger(entry({ expires: "2027-03-01" })) } }), NOW);
+    assert.equal(r.code, 1);
+    assert.ok(heldProblem(r, /within 30 days of recorded/));
+    assert.ok(r.report.findings.some((f) => f.file === DEAD && f.message === TWIN));
+  });
+  test("a held entry needs an owner, a finding id and a reason", () => {
+    for (const missing of ["owner", "finding", "reason"]) {
+      const r = runGate(fixtureRoot({ plant: { [DEAD]: page, [HELD]: ledger(entry({ [missing]: "" })) } }), NOW);
+      assert.equal(r.code, 1, missing);
+      assert.ok(heldProblem(r, /are all required/), missing);
+    }
+  });
+  test("an unreadable ledger fails the gate", () => {
+    const r = runGate(fixtureRoot({ plant: { [DEAD]: page, [HELD]: "{ not json" } }), NOW);
+    assert.equal(r.code, 1);
+    assert.ok(heldProblem(r, /unreadable/));
+  });
+  test("the committed ledger holds findings only under the two unreachable pages", () => {
+    const committed = JSON.parse(readFileSync(join(ROOT, HELD), "utf8"));
+    for (const e of committed.entries) {
+      assert.ok(e.file.startsWith("apps/web/src/app/case-study/") || e.file.startsWith("apps/web/src/app/investor-teaser/"), e.file);
+    }
+  });
+});

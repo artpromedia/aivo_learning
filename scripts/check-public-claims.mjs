@@ -59,6 +59,17 @@
  * structural exclusions (tests, build output, this gate, the registry that
  * defines the vocabulary).
  *
+ * One narrow, dated exception (D15, 2026-12-14): scripts/release/
+ * public-claims-held.json. When the gate's scope grew to the folders the
+ * one-product review found outside it, two of them already held findings and
+ * neither is reachable by the public: a page that is dead behind a permanent
+ * redirect and waits for deletion, and a role-gated internal page. Their
+ * findings are HELD: listed in every run, owned, tied to a finding id, and
+ * failing again on the entry's expiry (at most 30 days from its record date).
+ * A held entry never covers a new finding (the count is exact), must be
+ * lowered or removed the moment a finding is fixed, and is refused outside
+ * HELD_SCOPES below, so it cannot be used for copy a visitor can read.
+ *
  * Output: .sweep/findings-check-public-claims.json (deterministic, ran_at
  * null) + human lines. Exit 1 on any P0/P1.
  */
@@ -104,6 +115,15 @@ const TARGET_GLOBS = [
   "apps/web/src/app/(marketing)",
   "apps/web/src/app/(approved-marketing)",
   "apps/web/src/components/marketing",
+  // D15 (one product, MT-7): the folders that render most English public
+  // pages, the campaign landing, the quiz and legal routes, and the two pages
+  // that show pilot outcomes. Before 2026-12-14 none of them was scanned.
+  "apps/web/src/components/gate3",
+  "apps/web/src/app/(campaign)",
+  "apps/web/src/app/case-study",
+  "apps/web/src/app/investor-teaser",
+  "apps/web/src/app/quiz",
+  "apps/web/src/app/legal",
   "apps/web/src/app/onboarding",
   "apps/web/src/app/(auth)/signup",
   "apps/web/src/components/onboarding",
@@ -122,6 +142,14 @@ const TARGET_GLOBS = [
   "packages/mobile-store-contract/src",
   "services/comms-svc/src/lib/templates.ts",
   "services/comms-svc/src/routes",
+  // D15: the report documents families and staff download (the PDF layout and
+  // runners, the report catalogue, the role exports and their routes). The
+  // staff audit-evidence export under src/workforce holds no report copy.
+  "services/reports-svc/templates",
+  "services/reports-svc/src/runners",
+  "services/reports-svc/src/registry",
+  "services/reports-svc/src/role-exports",
+  "services/reports-svc/src/routes",
   "docs/enterprise/admin-guide.md",
   "docs/enterprise/README.md",
 ];
@@ -628,7 +656,85 @@ for (const f of findings) {
   deduped.push(f);
 }
 
-const summary = { total: deduped.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+/* --------------------------- Held findings ---------------------------- */
+// See the header. Only these folders may hold a finding: neither can be read
+// by the public (a permanent redirect; a role gate). Widening this list is a
+// change to the gate and is reviewed as one.
+const HELD_SCOPES = ["apps/web/src/app/case-study/", "apps/web/src/app/investor-teaser/"];
+const HELD_FILE = path.join(ROOT, "scripts/release/public-claims-held.json");
+const HELD_MAX_DAYS = 30;
+const held = [];
+{
+  const heldRel = rel(HELD_FILE);
+  const ledger = fs.existsSync(HELD_FILE) ? readJsonOrNull(HELD_FILE) : { entries: [] };
+  const problems = [];
+  const entries = Array.isArray(ledger?.entries) ? ledger.entries : null;
+  if (entries === null) problems.push("the held-findings ledger is unreadable or has no entries array");
+  const keyOf = (file, message) => `${file}\u0000${message}`;
+  const byKey = new Map();
+  for (const f of deduped) {
+    const k = keyOf(f.file, f.message);
+    if (!byKey.has(k)) byKey.set(k, []);
+    byKey.get(k).push(f);
+  }
+  const heldKeys = new Set();
+  const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v));
+  for (const [i, e] of (entries ?? []).entries()) {
+    const where = `entry ${i + 1}${e?.file ? ` (${e.file})` : ""}`;
+    const text = (v) => typeof v === "string" && v.trim() !== "";
+    if (!text(e?.file) || !text(e?.message) || !text(e?.owner) || !text(e?.finding) || !text(e?.reason)) {
+      problems.push(`${where}: file, message, owner, finding and reason are all required`);
+      continue;
+    }
+    if (!Number.isInteger(e.count) || e.count < 1) {
+      problems.push(`${where}: count must be a whole number of at least 1`);
+      continue;
+    }
+    if (!isDay(e.recorded) || !isDay(e.expires)) {
+      problems.push(`${where}: recorded and expires must be dates (YYYY-MM-DD)`);
+      continue;
+    }
+    if (!HELD_SCOPES.some((scope) => e.file.startsWith(scope))) {
+      problems.push(`${where}: a finding may be held only under ${HELD_SCOPES.join(" or ")}; copy a visitor can read is never held`);
+      continue;
+    }
+    const k = keyOf(e.file, e.message);
+    if (heldKeys.has(k)) {
+      problems.push(`${where}: a second entry for the same file and message`);
+      continue;
+    }
+    heldKeys.add(k);
+    const days = (Date.parse(e.expires) - Date.parse(e.recorded)) / 86_400_000;
+    if (days < 0 || days > HELD_MAX_DAYS) {
+      problems.push(`${where}: expires must be within ${HELD_MAX_DAYS} days of recorded (${e.recorded})`);
+      continue;
+    }
+    const actual = byKey.get(k) ?? [];
+    if (NOW >= Date.parse(e.expires)) {
+      problems.push(`${where}: held until ${e.expires} and that day has come; fix the finding (${e.finding}, ${e.owner})`);
+      continue;
+    }
+    if (actual.length < e.count) {
+      problems.push(`${where}: holds ${e.count} and the gate finds ${actual.length}; lower the count, or remove the entry when none is left`);
+      continue;
+    }
+    if (actual.length > e.count) {
+      problems.push(`${where}: holds ${e.count} and the gate finds ${actual.length}; a held entry never covers a new finding`);
+      continue;
+    }
+    for (const f of actual) held.push({ ...f, owner: e.owner, finding: e.finding, expires: e.expires });
+  }
+  for (const problem of problems) deduped.push({ file: heldRel, line: 1, severity: "P0", message: `held findings: ${problem}`, evidence: "" });
+  if (held.length > 0) {
+    const heldSet = new Set(held.map((f) => `${f.file}:${f.line}:${f.severity}:${f.message}`));
+    for (let i = deduped.length - 1; i >= 0; i--) {
+      const f = deduped[i];
+      if (heldSet.has(`${f.file}:${f.line}:${f.severity}:${f.message}`)) deduped.splice(i, 1);
+    }
+  }
+}
+
+const summary = { total: deduped.length, p0: 0, p1: 0, p2: 0, p3: 0, held: held.length };
 for (const f of deduped) summary[f.severity.toLowerCase()]++;
 
 const report = {
@@ -640,6 +746,7 @@ const report = {
     return a.line - b.line;
   }),
   summary,
+  held: held.sort((a, b) => (a.file !== b.file ? a.file.localeCompare(b.file) : a.line - b.line)),
   mode: RELEASE ? "release" : "change",
   launchScopeUnqualified: LAUNCH_SCOPE_UNQUALIFIED,
 };
@@ -660,8 +767,11 @@ if (JSON_OUT) {
     console.log(`[${f.severity}] ${f.file}:${f.line}  ${f.message}`);
     if (f.evidence) console.log(`    > ${f.evidence}`);
   }
+  for (const f of report.held) {
+    console.log(`[held until ${f.expires}, ${f.finding}, ${f.owner}] ${f.file}:${f.line}  ${f.message}`);
+  }
   const fail = summary.p0 + summary.p1 > 0;
-  console.log(`${fail ? "FAIL" : "PASS"} — ${summary.total} findings (P0:${summary.p0} P1:${summary.p1} P2:${summary.p2} P3:${summary.p3})`);
+  console.log(`${fail ? "FAIL" : "PASS"} — ${summary.total} findings (P0:${summary.p0} P1:${summary.p1} P2:${summary.p2} P3:${summary.p3})${summary.held ? `, ${summary.held} held` : ""}`);
 }
 
 process.exit(summary.p0 + summary.p1 > 0 ? 1 : 0);
