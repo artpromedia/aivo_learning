@@ -22,6 +22,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D15 | One product: sign-in, the parent, caregiver, teacher and therapist workspaces, assessments, the IEP and the public site match the current visual system | **Owner direction 2026-12-14** (see D15); claims choices 14 to 16 and the photos in 17 answered 2026-12-14; the other choices open, 10 of them legal or clinical | Codex, Devin, Antigravity and the lead, per `one-product/BRIEF.md`; Phase 0 items S1 to S9 |
 | D16 | Classroom sync: the class syllabus or weekly plan steers what Aivo teaches each week, with every teacher, parent, caregiver, therapist, case manager, counselor and paraprofessional step built to the current design | **Owner direction 2026-12-14** (see D16); 20 choices open, choice 1 reverses the accepted default O16 | Codex, Devin, Antigravity and the lead, per `classroom-sync/BRIEF.md`; Phase 0 items C1 to C9 |
 | D17 | Aivo Focus fixed in design, function and end to end on web, iOS and Android, with Focus evidence that stops blocking releases for the wrong reason | **Owner direction 2026-12-14** (see D17); 15 choices open, choice 10 needs a clinical or safety lead | Codex, Devin, Antigravity and the lead, per `aivo-focus/BRIEF.md`; Phase 0 items F1 to F15 |
+| D18 | Every staff team (sales, marketing, finance, support, care, DevOps, security, engineering and the super admin) can do its whole job in one console in the current design, with every write saved and audited in one activity log | **Owner direction 2026-12-14** (see D18); 14 choices open, choice 12 for the owner or counsel | Codex, Devin, Antigravity and the lead, per `staff-journeys/BRIEF.md`; Phase 0 items T1 to T15 |
 
 ## D0 · Release before 2026-12-16
 
@@ -343,3 +344,62 @@ The owner said that Aivo Focus, the lesson lock, has been one of the key failure
 - a new runtime dependency, such as a push service;
 - removing a journey, lowering a floor, lengthening a wait, adding a retry or re-running a failed job to get green;
 - weakening any gate.
+
+## D18 · Staff journeys (owner direction, 2026-12-14)
+
+The owner asked whether each staff team can do its whole job in the system when it signs in, with every feature designed and built through to the backend:
+
+- sales provisioning pilots, working the whole sales journey, reaching out to people and keeping a log of that outreach;
+- the admin seeing what every team does;
+- customer service doing its work;
+- marketing creating coupons end to end.
+
+The owner asked for every gap to be shared among the four agents, with prompts, and for the fixes to follow the new design as one product.
+
+**What the review found.** `evidence/staff-journeys.md`, with five detailed reviews in `evidence/staff-journeys/`, has 79 findings, 17 of them P0:
+
+- **Sales can sell but cannot record outreach.** It cannot see a lead's email or message, and nothing logs a contact, call, meeting, email, task or reminder. "Issue to customer" sends nothing. Sales cannot open the pilots it creates. The pilots list is empty for everyone, and a pilot stops at creation.
+- **Customer service cannot serve a customer end to end.** In production the help center's Contact Support stores nothing and reaches no one. The bridge to the case queue is broken in code. Support cannot reply to the customer, find the account, fix the common problems or hand them off.
+- **Marketing does not create coupons, finance and super do.** A parent's discount code is never sent to checkout, so the parent pays full price. Marketing can read every transactional email, with parent addresses next to children's names. Coupon writes skip the price campaign controls.
+- **The admin cannot see all activity.** "Global audit" reads one of six audit stores. The sign-in method decides which of two consoles a person gets, and production's Okta settings point at a trial org. Security's register APIs exist, but the console says they do not.
+- **The staff console is not one product with the rest.** There are three consoles with three looks, no staff page uses the D14 parts, and ten page types the journeys need have no approved sample.
+
+**Where it is written.** The target, rules, lanes, phases, Phase 0 items and the owner's choices are in `staff-journeys/BRIEF.md`. The prompts are `staff-journeys/prompt-claude-code.md`, `prompt-codex.md`, `prompt-devin.md` and `prompt-antigravity.md`.
+
+**How it runs.**
+
+- **Phase 0:** fifteen items (T1 to T15), after the release blockers. Four come first because they touch money and family data:
+  - discount codes reach checkout (T1);
+  - marketing loses family email (T2);
+  - pilot codes need a tenant admin (T8);
+  - coupon writes need step-up (T14).
+
+  The rest: sales sees its pilots and the list fills; the security registers are allowlisted; the audit page says what it reads; console audit reaches audit-svc; a suspended operator loses access; denied pages say so; every false statement is corrected. The lead also writes the production settings list for the owner.
+- **Phase A:**
+  - **Codex:** samples for the ten missing patterns and one screen per team.
+  - **Devin:** twelve Gate B proposals, support intake first.
+  - **Antigravity:** an interaction specification and a journey test plan for each role.
+  - **Lead:** the one-console plan and a CI lane for the platform browser tests.
+
+  No product code.
+- **The gate:** the owner approves the samples and proposals and answers the choices.
+- **Phase B:** support, then sales and pilots, oversight, then marketing and finance, then every remaining staff page onto the D14 parts.
+- **Phase C:** each role's journey passes on staging, with every write in the activity log under that role. The owner then switches the console on, team by team.
+
+**Open choices, asked at the gate.** The 14 choices are in `staff-journeys/BRIEF.md` section 8, with a recommendation for each:
+
+- one console and identity (1 to 3);
+- who can do what (4 to 9);
+- customer contact and data (10 to 13);
+- design (14).
+
+Choice 12, how long unconverted leads are kept, is for the owner or counsel.
+
+**What D18 does not approve.** It does not approve:
+
+- a production setting, secret or Okta change without the owner's approval of that line;
+- widening any role's access to family or learner personal data;
+- a migration, new route or contract change (Gate B);
+- a new runtime dependency, such as an inbound email provider or a CRM;
+- switching on `AIVO_PLATFORM_CONTROL_PLANE_V2`, or the rebuilt console in production;
+- removing, skipping or loosening a test, or weakening any gate.

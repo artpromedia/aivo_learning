@@ -158,15 +158,16 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D17 |
+| `DECISIONS.md` | Owner decisions D0 to D18 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
 | `reference/admin-dashboards/` | The owner's admin dashboard references (D14), and what they mean for Aivo |
 | `admin-dashboards/` | The admin dashboards rebuild (D14): the shared brief and one prompt for each agent |
 | `one-product/` | One product (D15): sign-in, the adult workspaces, assessments, the IEP and the public site; the shared brief and one prompt for each agent |
 | `aivo-focus/` | Aivo Focus (D17): the lesson lock fixed in design, function and end to end on web, iOS and Android; the shared brief and one prompt for each agent |
 | `staging-1298/` | The fix for Deploy — Staging run 1298: a short brief and one prompt for each agent |
+| `staff-journeys/` | Staff journeys (D18): every staff team's whole job in one console, in the current design, with one activity log; the shared brief and one prompt for each agent |
 | `classroom-sync/` | Classroom sync (D16): the class syllabus steering what Aivo teaches each week, across the teacher, parent, caregiver and support-role journeys; the shared brief and one prompt for each agent |
-| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16) and the Aivo Focus review (D17) |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16), the Aivo Focus review (D17) and the staff journeys review (D18) |
 
 ## 10. Product direction decided on 2026-12-13 (D12)
 
@@ -325,3 +326,30 @@ The brief is `staging-1298/BRIEF.md`. Hand each prompt over whole:
 | Codex | `staging-1298/prompt-codex.md` |
 
 Handing the lead its prompt approves opening that one pull request. Merging it, any staging run before the merge, and a change to the fixture family setting each need the owner's word.
+
+## 17. Staff journeys (D18)
+
+On 2026-12-14 the owner asked whether every staff team can do its whole job in the system when it signs in, built through to the backend: sales with pilots, outreach and a log of it; marketing with coupons; customer service; and an admin who sees what every team does.
+
+**Today.**
+
+- **Sales** can work a lead into a deal, quote and fulfil it, and create a pilot. It cannot see a lead's email or message, and nothing records outreach: no contact, call, meeting, email, task or reminder. "Issue to customer" sends nothing. Sales cannot open the pilots it creates, the pilots list is empty for everyone, and a pilot cannot be extended, ended or converted.
+- **Customer service** has a real case queue. But in production a customer's help request is stored nowhere and reaches no one, support cannot reply to the customer or find the account, and nothing can be handed to finance, privacy or engineering.
+- **Marketing** does not create coupons; finance and super do. A parent's discount code is never sent to checkout, so the parent pays full price. Marketing can read every transactional email, with parent addresses next to children's names.
+- **The admin** has an audit page titled "Global audit" that reads one of six stores and cannot filter by team. The sign-in method decides which of two consoles a person gets. Security's registers exist in the backend, but the console says they do not. DevOps cannot post to the status page. Finance cannot refund, see invoices or report revenue on the default path.
+- **The design:** three consoles with three looks, no staff page on the D14 parts, and ten page types the journeys need with no approved sample.
+
+The evidence is in `evidence/staff-journeys.md`, with five detailed reviews in `evidence/staff-journeys/` (79 findings, 17 P0).
+
+**The target.** Each of the nine roles signs in once, by either method, into one console built from the D14 parts. Each role completes its journey with every write saved and audited in one activity log that the super admin can filter by team. It is described in `staff-journeys/BRIEF.md`, with each role's journey in section 3.2.
+
+**Prompts.** Hand each file over whole:
+
+| Agent | Prompt |
+| --- | --- |
+| Codex | `staff-journeys/prompt-codex.md` |
+| Devin | `staff-journeys/prompt-devin.md` |
+| Antigravity | `staff-journeys/prompt-antigravity.md` |
+| Claude Code (integration lead) | `staff-journeys/prompt-claude-code.md` |
+
+Phase 0 (fifteen items) follows the release blockers. Its four money and family-data items come first: discount codes reach checkout, marketing loses family email, pilot codes need a tenant admin, and coupon writes need step-up. Production settings, such as the help center's database and the Okta org, change only with the owner's approval of each line. The 14 choices are in BRIEF section 8.
