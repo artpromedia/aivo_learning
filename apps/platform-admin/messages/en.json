@@ -828,7 +828,9 @@
     "ssoInvalid": "SSO sign-in couldn't be verified. Try again.",
     "ssoExpired": "Your SSO sign-in took too long and expired. Try again.",
     "ssoNotAuthorized": "Your SSO identity isn't authorized for the platform control plane.",
-    "ssoUnreachable": "Couldn't reach the SSO provider. Try again in a few minutes."
+    "ssoUnreachable": "Couldn't reach the SSO provider. Try again in a few minutes.",
+    "consoleDeniedTitle": "Your role cannot open {page}",
+    "consoleDeniedBody": "Ask a platform super admin for access."
   },
   "intel": {
     "search": {

@@ -828,7 +828,9 @@
     "ssoInvalid": "La connexion SSO n'a pas pu être vérifiée. Réessayez.",
     "ssoExpired": "Votre connexion SSO a expiré. Réessayez.",
     "ssoNotAuthorized": "Votre identité SSO n'est pas autorisée sur le plan de contrôle de la plateforme.",
-    "ssoUnreachable": "Impossible de joindre le fournisseur SSO. Réessayez dans quelques minutes."
+    "ssoUnreachable": "Impossible de joindre le fournisseur SSO. Réessayez dans quelques minutes.",
+    "consoleDeniedTitle": "Votre rôle ne vous permet pas d’ouvrir « {page} »",
+    "consoleDeniedBody": "Demandez l’accès à un super-administrateur de la plateforme."
   },
   "intel": {
     "search": {

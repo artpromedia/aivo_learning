@@ -828,7 +828,9 @@
     "ssoInvalid": "Não foi possível verificar o login por SSO. Tente novamente.",
     "ssoExpired": "Seu login por SSO expirou. Tente novamente.",
     "ssoNotAuthorized": "Sua identidade SSO não está autorizada para o plano de controle da plataforma.",
-    "ssoUnreachable": "Não foi possível acessar o provedor de SSO. Tente novamente em alguns minutos."
+    "ssoUnreachable": "Não foi possível acessar o provedor de SSO. Tente novamente em alguns minutos.",
+    "consoleDeniedTitle": "Seu papel não permite abrir “{page}”",
+    "consoleDeniedBody": "Peça acesso a um superadministrador da plataforma."
   },
   "intel": {
     "search": {

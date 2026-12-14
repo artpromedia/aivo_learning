@@ -828,7 +828,9 @@
     "ssoInvalid": "无法验证 SSO 登录。请重试。",
     "ssoExpired": "您的 SSO 登录已过期。请重试。",
     "ssoNotAuthorized": "您的 SSO 身份无权访问平台控制台。",
-    "ssoUnreachable": "无法连接 SSO 提供商。请几分钟后再试。"
+    "ssoUnreachable": "无法连接 SSO 提供商。请几分钟后再试。",
+    "consoleDeniedTitle": "您当前的角色无法打开“{page}”",
+    "consoleDeniedBody": "请向平台超级管理员申请访问权限。"
   },
   "intel": {
     "search": {

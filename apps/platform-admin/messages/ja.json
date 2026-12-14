@@ -828,7 +828,9 @@
     "ssoInvalid": "SSO サインインを検証できませんでした。再度お試しください。",
     "ssoExpired": "SSO サインインの有効期限が切れました。再度お試しください。",
     "ssoNotAuthorized": "お使いの SSO ID はプラットフォームのコントロールプレーンへのアクセスが許可されていません。",
-    "ssoUnreachable": "SSO プロバイダーに接続できません。数分後に再度お試しください。"
+    "ssoUnreachable": "SSO プロバイダーに接続できません。数分後に再度お試しください。",
+    "consoleDeniedTitle": "現在のロールでは「{page}」を開けません",
+    "consoleDeniedBody": "プラットフォーム特権管理者にアクセス権を申請してください。"
   },
   "intel": {
     "search": {

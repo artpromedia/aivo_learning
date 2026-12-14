@@ -828,7 +828,9 @@
     "ssoInvalid": "SSO 로그인을 확인할 수 없습니다. 다시 시도하세요.",
     "ssoExpired": "SSO 로그인이 만료되었습니다. 다시 시도하세요.",
     "ssoNotAuthorized": "SSO ID에 플랫폼 컨트롤 플레인 접근 권한이 없습니다.",
-    "ssoUnreachable": "SSO 제공자에 연결할 수 없습니다. 몇 분 후에 다시 시도하세요."
+    "ssoUnreachable": "SSO 제공자에 연결할 수 없습니다. 몇 분 후에 다시 시도하세요.",
+    "consoleDeniedTitle": "현재 역할로는 ‘{page}’ 페이지를 열 수 없습니다",
+    "consoleDeniedBody": "플랫폼 최고 관리자에게 접근 권한을 요청하세요."
   },
   "intel": {
     "search": {

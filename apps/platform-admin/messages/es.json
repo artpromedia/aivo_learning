@@ -828,7 +828,9 @@
     "ssoInvalid": "No se pudo verificar el inicio de sesión SSO. Vuelve a intentarlo.",
     "ssoExpired": "Tu inicio de sesión SSO caducó. Vuelve a intentarlo.",
     "ssoNotAuthorized": "Tu identidad SSO no está autorizada para el plano de control de la plataforma.",
-    "ssoUnreachable": "No se pudo conectar con el proveedor SSO. Vuelve a intentarlo en unos minutos."
+    "ssoUnreachable": "No se pudo conectar con el proveedor SSO. Vuelve a intentarlo en unos minutos.",
+    "consoleDeniedTitle": "Tu rol no te permite abrir «{page}»",
+    "consoleDeniedBody": "Pide acceso a un superadministrador de la plataforma."
   },
   "intel": {
     "search": {

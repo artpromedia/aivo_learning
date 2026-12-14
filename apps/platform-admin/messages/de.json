@@ -828,7 +828,9 @@
     "ssoInvalid": "Die SSO-Anmeldung konnte nicht überprüft werden. Versuchen Sie es erneut.",
     "ssoExpired": "Ihre SSO-Anmeldung ist abgelaufen. Versuchen Sie es erneut.",
     "ssoNotAuthorized": "Ihre SSO-Identität ist für die Plattform-Steuerungsebene nicht berechtigt.",
-    "ssoUnreachable": "Der SSO-Anbieter ist nicht erreichbar. Versuchen Sie es in einigen Minuten erneut."
+    "ssoUnreachable": "Der SSO-Anbieter ist nicht erreichbar. Versuchen Sie es in einigen Minuten erneut.",
+    "consoleDeniedTitle": "Mit Ihrer Rolle können Sie „{page}“ nicht öffnen",
+    "consoleDeniedBody": "Bitten Sie den Plattform-Superadministrator um Zugriff."
   },
   "intel": {
     "search": {
