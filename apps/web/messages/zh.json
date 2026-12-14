@@ -5338,6 +5338,18 @@
         "sendToChat": "发送到聊天",
         "sentToChat": "已发送到聊天。",
         "drawingFallback": "草稿本绘图"
+      },
+      "regulation": {
+        "stripLabel": "先，然后",
+        "first": "先",
+        "then": "然后",
+        "thenFinish": "完成并庆祝",
+        "timerLabel": "视觉计时器",
+        "elapsedLabel": "本步用时",
+        "remainingLabel": "剩余时间",
+        "noRushNote": "慢慢来，这一步一直为你保留。",
+        "switchToRemaining": "显示剩余时间",
+        "switchToElapsed": "显示已用时间"
       }
     },
     "scratchPad": {

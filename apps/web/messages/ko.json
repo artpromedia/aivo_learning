@@ -5338,6 +5338,18 @@
         "sendToChat": "채팅으로 보내기",
         "sentToChat": "채팅으로 보냈어요.",
         "drawingFallback": "연습장 그림"
+      },
+      "regulation": {
+        "stripLabel": "먼저, 그다음",
+        "first": "먼저",
+        "then": "그다음",
+        "thenFinish": "마치고 축하하기",
+        "timerLabel": "시각 타이머",
+        "elapsedLabel": "이 단계에서 보낸 시간",
+        "remainingLabel": "남은 시간",
+        "noRushNote": "천천히 해도 괜찮아요. 이 단계는 열려 있어요.",
+        "switchToRemaining": "남은 시간 보기",
+        "switchToElapsed": "보낸 시간 보기"
       }
     },
     "scratchPad": {

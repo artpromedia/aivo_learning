@@ -5338,6 +5338,18 @@
         "sendToChat": "إرسال إلى الدردشة",
         "sentToChat": "تم الإرسال إلى الدردشة.",
         "drawingFallback": "رسم من المسودة"
+      },
+      "regulation": {
+        "stripLabel": "أولاً، ثم",
+        "first": "أولاً",
+        "then": "ثم",
+        "thenFinish": "إنهاء واحتفال",
+        "timerLabel": "مؤقت بصري",
+        "elapsedLabel": "الوقت في هذه الخطوة",
+        "remainingLabel": "الوقت المتبقي",
+        "noRushNote": "خذ وقتك. هذه الخطوة تبقى مفتوحة.",
+        "switchToRemaining": "إظهار الوقت المتبقي",
+        "switchToElapsed": "إظهار الوقت المنقضي"
       }
     },
     "scratchPad": {

@@ -58,6 +58,8 @@ import { lessonShellPresentation, type LearnerPresentationMode } from "@/compone
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
+import { LessonRegulationSupportsNative } from "@mobile/components/RegulationSupportsNative";
+import type { RegulationSupportSource } from "@aivo/learner-ui/regulation-supports";
 import {
   currentDurableAccount,
   flushOutbox,
@@ -1237,9 +1239,22 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         />
       ) : null;
     const explainerSlot = quickExplainerSlot || expandedSlot ? <>{quickExplainerSlot}{expandedSlot}</> : null;
+    const nextLessonStep = session.lesson.steps[session.stepIndex + 1];
     // Required supports stay visible on every step; an access-barrier answer is never a miss.
     const supportsStrip = (
       <>
+        <LessonRegulationSupportsNative
+          source={session.renderProfile as RegulationSupportSource | null}
+          firstLabel={t(`stages.${step.stage}`)}
+          thenLabel={nextLessonStep ? t(`stages.${nextLessonStep.stage}`) : null}
+          stepKey={`${session.sessionId ?? "local"}:${step.id}`}
+          plannedSeconds={
+            session.renderProfile?.extraWaitTime
+              ? null
+              : ((step as { estimatedSeconds?: number }).estimatedSeconds ?? null)
+          }
+          paused={session.onBreak}
+        />
         <RequiredSupportsStripNative
           supports={session.supports}
           stepId={step.id}

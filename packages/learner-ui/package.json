@@ -31,6 +31,11 @@
       "types": "./dist/mathKeypadModel.d.ts",
       "import": "./dist/mathKeypadModel.js",
       "default": "./dist/mathKeypadModel.js"
+    },
+    "./regulation-supports": {
+      "types": "./dist/regulationSupportsModel.d.ts",
+      "import": "./dist/regulationSupportsModel.js",
+      "default": "./dist/regulationSupportsModel.js"
     }
   },
   "files": [

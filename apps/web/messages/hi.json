@@ -5338,6 +5338,18 @@
         "sendToChat": "चैट में भेजें",
         "sentToChat": "चैट में भेज दिया गया।",
         "drawingFallback": "स्क्रैचपैड चित्र"
+      },
+      "regulation": {
+        "stripLabel": "पहले, फिर",
+        "first": "पहले",
+        "then": "फिर",
+        "thenFinish": "पूरा करें और जश्न मनाएं",
+        "timerLabel": "विजुअल टाइमर",
+        "elapsedLabel": "इस चरण का समय",
+        "remainingLabel": "बाकी समय",
+        "noRushNote": "आराम से समय लें। यह चरण खुला रहेगा।",
+        "switchToRemaining": "बाकी समय दिखाएं",
+        "switchToElapsed": "बीता समय दिखाएं"
       }
     },
     "scratchPad": {

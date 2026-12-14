@@ -5338,6 +5338,18 @@
         "sendToChat": "Enviar para o chat",
         "sentToChat": "Enviado para o chat.",
         "drawingFallback": "Desenho do rascunho"
+      },
+      "regulation": {
+        "stripLabel": "Primeiro, depois",
+        "first": "Primeiro",
+        "then": "Depois",
+        "thenFinish": "Terminar e comemorar",
+        "timerLabel": "Temporizador visual",
+        "elapsedLabel": "Tempo nesta etapa",
+        "remainingLabel": "Tempo restante",
+        "noRushNote": "Sem pressa. Esta etapa continua aberta.",
+        "switchToRemaining": "Mostrar tempo restante",
+        "switchToElapsed": "Mostrar tempo gasto"
       }
     },
     "scratchPad": {

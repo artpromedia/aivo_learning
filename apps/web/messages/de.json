@@ -5338,6 +5338,18 @@
         "sendToChat": "An den Chat senden",
         "sentToChat": "An den Chat gesendet.",
         "drawingFallback": "Zeichnung aus dem Notizfeld"
+      },
+      "regulation": {
+        "stripLabel": "Zuerst, dann",
+        "first": "Zuerst",
+        "then": "Dann",
+        "thenFinish": "Fertig und feiern",
+        "timerLabel": "Visueller Timer",
+        "elapsedLabel": "Zeit für diesen Schritt",
+        "remainingLabel": "Verbleibende Zeit",
+        "noRushNote": "Lass dir Zeit. Dieser Schritt bleibt offen.",
+        "switchToRemaining": "Restzeit zeigen",
+        "switchToElapsed": "Verbrachte Zeit zeigen"
       }
     },
     "scratchPad": {

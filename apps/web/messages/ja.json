@@ -5338,6 +5338,18 @@
         "sendToChat": "チャットに送る",
         "sentToChat": "チャットに送りました。",
         "drawingFallback": "メモの図"
+      },
+      "regulation": {
+        "stripLabel": "最初に、それから",
+        "first": "最初に",
+        "then": "それから",
+        "thenFinish": "おわりとお祝い",
+        "timerLabel": "ビジュアルタイマー",
+        "elapsedLabel": "このステップの時間",
+        "remainingLabel": "のこり時間",
+        "noRushNote": "ゆっくりで大丈夫。このステップは開いたままです。",
+        "switchToRemaining": "のこり時間を表示",
+        "switchToElapsed": "かかった時間を表示"
       }
     },
     "scratchPad": {

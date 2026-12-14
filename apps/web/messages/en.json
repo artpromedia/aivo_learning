@@ -9453,6 +9453,18 @@
         "sendToChat": "Send to chat",
         "sentToChat": "Sent to chat.",
         "drawingFallback": "Scratchpad drawing"
+      },
+      "regulation": {
+        "stripLabel": "First, then",
+        "first": "First",
+        "then": "Then",
+        "thenFinish": "Finish and celebrate",
+        "timerLabel": "Visual timer",
+        "elapsedLabel": "Time on this step",
+        "remainingLabel": "Time left",
+        "noRushNote": "Take your time. This step stays open.",
+        "switchToRemaining": "Show time left",
+        "switchToElapsed": "Show time spent"
       }
     },
     "scratchPad": {

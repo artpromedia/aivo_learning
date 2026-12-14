@@ -173,3 +173,31 @@ export type {
   MathKeypadRegister,
 } from "./mathKeypadModel.js";
 
+// Lesson regulation supports (AG2-3 / SE-17): first-then strip and non-pressuring visual timer.
+export {
+  FirstThenStrip,
+  LessonRegulationSupports,
+  VisualTimer,
+} from "./RegulationSupports.js";
+export type {
+  FirstThenStripProps,
+  LessonRegulationSupportsProps,
+  VisualTimerProps,
+} from "./RegulationSupports.js";
+export {
+  computeVisualTimerState,
+  DEFAULT_REGULATION_SUPPORT_LABELS,
+  deriveFirstThenCopy,
+  formatClockSeconds,
+  resolveRegulationSupports,
+} from "./regulationSupportsModel.js";
+export type {
+  FirstThenCopy,
+  RegulationSupportLabels,
+  RegulationSupportSource,
+  ResolvedRegulationSupports,
+  VisualTimerDisplayState,
+  VisualTimerMode,
+} from "./regulationSupportsModel.js";
+
+

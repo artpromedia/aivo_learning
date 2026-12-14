@@ -5338,6 +5338,18 @@
         "sendToChat": "Envoyer dans le chat",
         "sentToChat": "Envoyé dans le chat.",
         "drawingFallback": "Dessin du brouillon"
+      },
+      "regulation": {
+        "stripLabel": "D’abord, puis",
+        "first": "D’abord",
+        "then": "Puis",
+        "thenFinish": "Terminer et célébrer",
+        "timerLabel": "Minuteur visuel",
+        "elapsedLabel": "Temps sur cette étape",
+        "remainingLabel": "Temps restant",
+        "noRushNote": "Prends ton temps. Cette étape reste ouverte.",
+        "switchToRemaining": "Voir le temps restant",
+        "switchToElapsed": "Voir le temps écoulé"
       }
     },
     "scratchPad": {

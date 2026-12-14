@@ -30,7 +30,16 @@ import { readsAnotherLanguage, showsLiteracyLanguageInLesson } from "@/lib/liter
 import { X } from "lucide-react";
 import { StudioLearnerAccess } from "../studio/StudioLearnerAccess";
 import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
-import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
+import {
+  AacQuickBar,
+  AnnounceOnce,
+  DEFAULT_REGULATION_SUPPORT_LABELS,
+  LessonRegulationSupports,
+  StateBanner,
+  type RegulationSupportLabels,
+  type RegulationSupportSource,
+  type SessionChipState,
+} from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { cn } from "@/lib/cn";
 import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
@@ -1548,6 +1557,52 @@ export function LessonShellClient({
       <RepresentationControls state={view.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void view.requestRepresentation(kind)} onRetry={() => void view.retryRepresentation()} tutor={tutor} revealClues={revealClues} largeText={largeText} onSpeak={(text) => view.readAloud(text)} dyslexiaDefault={!!a11yProfile?.dyslexiaFriendlyFont} />
 
       <div id="practice-response" className="mt-5">
+        <LessonRegulationSupports
+          source={rp as RegulationSupportSource | null}
+          firstLabel={t(`stages.${step.stage}`)}
+          thenLabel={
+            lesson.steps[view.stepIndex + 1]
+              ? t(`stages.${lesson.steps[view.stepIndex + 1]!.stage}`)
+              : null
+          }
+          stepKey={`${view.sessionId ?? "local"}:${step.id}`}
+          plannedSeconds={
+            rp?.extraWaitTime
+              ? null
+              : ((step as { estimatedSeconds?: number }).estimatedSeconds ?? null)
+          }
+          paused={view.onBreak}
+          reducedMotion={reducedMotion}
+          labels={(() => {
+            const read = (key: keyof RegulationSupportLabels): string => {
+              const fullKey = `regulation.${key}`;
+              const hasFn = (t as unknown as { has?: (k: string) => boolean }).has;
+              if (typeof hasFn === "function" && !hasFn(fullKey)) {
+                return DEFAULT_REGULATION_SUPPORT_LABELS[key];
+              }
+              try {
+                const resolved = t(fullKey);
+                return resolved && resolved !== fullKey && !resolved.startsWith("learner.lesson.")
+                  ? resolved
+                  : DEFAULT_REGULATION_SUPPORT_LABELS[key];
+              } catch {
+                return DEFAULT_REGULATION_SUPPORT_LABELS[key];
+              }
+            };
+            return {
+              stripLabel: read("stripLabel"),
+              first: read("first"),
+              then: read("then"),
+              thenFinish: read("thenFinish"),
+              timerLabel: read("timerLabel"),
+              elapsedLabel: read("elapsedLabel"),
+              remainingLabel: read("remainingLabel"),
+              noRushNote: read("noRushNote"),
+              switchToRemaining: read("switchToRemaining"),
+              switchToElapsed: read("switchToElapsed"),
+            };
+          })()}
+        />
         <RequiredSupportsStrip
           supports={view.supports}
           stepId={step.id}
