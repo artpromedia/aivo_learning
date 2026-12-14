@@ -31,6 +31,27 @@
  *      accessibility label (or explicitly hidden from assistive technology
  *      where the same header already names Aivo).
  *
+ *
+ * D15 (one product, 2026-12-14) extends the same rule to adults and visitors
+ * (one-product/BRIEF.md section 3.2: "The official logo once per screen,
+ * rendered by the frame ... Never typed, traced or redrawn"; findings MT-16
+ * and FA-14):
+ *
+ *   5. Every copy of an official file that an adult or public surface serves
+ *      is in BUNDLED_COPIES. A copy that is not the official bytes today is in
+ *      OPEN_COPIES with the finding that owns it.
+ *   6. Each adult or public frame in ADULT_HEADERS carries the logo: through
+ *      the web component, as an image of an official file with alt text that
+ *      names Aivo, or on native through the bundled file. No registered file
+ *      holds a typed brand (an element whose whole text is "Aivo", "AIVO" or
+ *      "Aivo Learning").
+ *   7. Every HTML page under ONE_PRODUCT_SAMPLE_ROOT (Codex's D15 samples)
+ *      marks its logo image with `data-aivo-logo`; the image is an official
+ *      file embedded whole, with alt text that names Aivo. A page with no
+ *      brand on it says so with <meta name="aivo-brand" content="none">. No
+ *      page holds a typed brand, an unmarked logo image or a redrawn one. The
+ *      folder may be absent; once it exists every page in it is checked.
+ *
  * A header with an `open` item is known not to pass yet. It is reported, not
  * failed, so the work is visible in every run; once the header passes, the
  * gate fails until the `open` marker is removed, so the list only shrinks.
@@ -64,6 +85,25 @@ export const OFFICIAL_LOGOS = {
 /** Copies that must stay byte-identical to an official file: copy -> original. */
 export const BUNDLED_COPIES = {
   "apps/mobile/assets/aivo-logo-purple.png": "apps/web/public/assets/aivo-logo-purple.png",
+  // The public site's header (components/gate3/Shell.tsx) and its JSON-LD.
+  "apps/web/public/gate3/logo.png": "apps/web/public/assets/aivo-logo-purple-sm.png",
+  "apps/web/public/family-editorial/logo.png": "apps/web/public/assets/aivo-logo-purple-sm.png",
+  // The platform console's sign-in panel and control-plane frame.
+  "apps/platform-admin/public/assets/aivo-logo-white-sm.png": "apps/web/public/assets/aivo-logo-white-sm.png",
+};
+
+/**
+ * Copies that are served under an official file's name and are NOT its bytes
+ * today: copy -> { original, open }. Each is reported, not failed, until its
+ * owner replaces the bytes; then the gate fails until the entry moves to
+ * BUNDLED_COPIES, so the list only shrinks. `open` starts with the finding id
+ * and the owning lane.
+ */
+export const OPEN_COPIES = {
+  "apps/platform-admin/public/assets/aivo-logo-purple-sm.png": {
+    original: "apps/web/public/assets/aivo-logo-purple-sm.png",
+    open: "MT-16 (codex): replace with the pinned bytes, then move this entry to BUNDLED_COPIES",
+  },
 };
 
 /** Learner design samples that must show the official logo (D11-R1). */
@@ -96,6 +136,107 @@ export const LEARNER_HEADERS = [
   },
 ];
 
+/** Codex's D15 samples. Every HTML page under it is held to checkBrandSample. */
+export const ONE_PRODUCT_SAMPLE_ROOT = "design/samples/2026-12-one-product";
+
+/**
+ * Adult and public chrome that carries the brand (D15; one-product/BRIEF.md
+ * section 3.1). `kind` says how the file is judged:
+ *
+ *   component  it renders <AivoLogo> from the brand component;
+ *   image      it renders an image whose `src` is an official file (or a
+ *              bundled copy) under `publicDir`, with alt text;
+ *   native     it shows the bundled file, labelled or explicitly decorative;
+ *   mounts     it renders the component `mounts.component`, and
+ *              `mounts.file` (itself registered here) carries the logo;
+ *   screen     a screen inside a frame that already carries the logo: it only
+ *              may not type the brand.
+ *
+ * Every kind also fails on a typed brand. `open` names the finding and the
+ * owning lane of an entry that does not pass yet; it is printed, not failed,
+ * and the gate fails once the entry passes with the marker still on it. A
+ * rebuilt frame (Phase B) is added here in the commit that first mounts it.
+ */
+export const ADULT_HEADERS = [
+  // Access frame.
+  { frame: "access", file: "apps/web/src/app/(auth)/layout.tsx", kind: "component" },
+  {
+    frame: "access (onboarding)",
+    file: "apps/web/src/app/onboarding/layout.tsx",
+    kind: "component",
+    open: "AU-12 (codex): onboarding has no shared frame; each page draws its own logo or none",
+  },
+  // Family workspace.
+  {
+    frame: "family workspace",
+    file: "apps/web/src/components/parent/ParentShell.tsx",
+    kind: "mounts",
+    mounts: { component: "ParentTopbar", file: "apps/web/src/components/parent/ParentTopbar.tsx" },
+  },
+  { frame: "family workspace", file: "apps/web/src/components/parent/ParentTopbar.tsx", kind: "component" },
+  {
+    frame: "family workspace (/family/**)",
+    file: "apps/web/src/components/family-iep/home/FamilyChrome.tsx",
+    kind: "component",
+    open: "FA-2 (codex): the family IEP pages have no shell and no logo",
+  },
+  // Educator workspace.
+  {
+    frame: "educator workspace",
+    file: "apps/web/src/components/shell/RoleAppShell.tsx",
+    kind: "mounts",
+    mounts: { component: "Topbar", file: "apps/web/src/components/shell/Topbar.tsx" },
+  },
+  { frame: "educator workspace", file: "apps/web/src/components/shell/Topbar.tsx", kind: "component" },
+  { frame: "workspace navigation", file: "apps/web/src/components/shell/DesktopSidebar.tsx", kind: "component" },
+  { frame: "workspace navigation", file: "apps/web/src/components/shell/TabletRail.tsx", kind: "component" },
+  // Assessments and the screens around them.
+  { frame: "assessment", file: "apps/web/src/components/assessment/RoleAssessmentRunner.tsx", kind: "component" },
+  { frame: "assessment", file: "apps/web/src/components/assessment/AssessmentRunner.tsx", kind: "component" },
+  {
+    frame: "assessment request",
+    file: "apps/web/src/components/prelearner/UI.tsx",
+    kind: "component",
+    open: 'MT-12 (codex): a typed "Aivo Learning" breadcrumb in the frame that already shows the logo',
+  },
+  {
+    frame: "assessment request",
+    file: "apps/web/src/components/prelearner/AccessAndLearner.tsx",
+    kind: "screen",
+    open: 'MT-12 (codex): a typed "AIVO Learning" heading on the invitation',
+  },
+  {
+    frame: "assessment request (mobile)",
+    file: "apps/mobile/src/preparation/Respondent.tsx",
+    kind: "screen",
+    open: 'MT-12 (antigravity): a typed "AIVO Learning" heading on the invitation',
+  },
+  {
+    frame: "profile review",
+    file: "apps/web/src/app/profile-review/[learnerId]/ProfileReviewClient.tsx",
+    kind: "component",
+    open: "IA-19 (codex): profile review has no shell and no logo",
+  },
+  // Public site.
+  { frame: "public site", file: "apps/web/src/components/gate3/Shell.tsx", kind: "image", publicDir: "apps/web/public" },
+  { frame: "public site", file: "apps/web/src/components/marketing/nav/SiteHeader.tsx", kind: "component" },
+  { frame: "public site (campaign)", file: "apps/web/src/components/marketing/landing/CampaignHeader.tsx", kind: "component" },
+  // Platform admin sign-in.
+  {
+    frame: "platform admin sign-in",
+    file: "apps/platform-admin/src/app/login/AuthScreenFrame.tsx",
+    kind: "image",
+    publicDir: "apps/platform-admin/public",
+    open: "AU-7 (codex): the sign-in card shows the square icon, not the official logo",
+  },
+  {
+    frame: "platform admin sign-in (control plane)",
+    file: "apps/platform-admin/src/app/login/ControlBrand.tsx",
+    kind: "image",
+    publicDir: "apps/platform-admin/public",
+  },
+];
+
 export function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
@@ -124,6 +265,28 @@ export function checkAssets(readBytes, logos = OFFICIAL_LOGOS, copies = BUNDLED_
     }
   }
   return problems;
+}
+
+/**
+ * Judge the copies known not to be the official bytes yet.
+ * @returns {{ failures: string[], open: string[] }}
+ */
+export function checkOpenCopies(readBytes, logos = OFFICIAL_LOGOS, openCopies = OPEN_COPIES) {
+  const failures = [];
+  const open = [];
+  for (const [copy, { original, open: item }] of Object.entries(openCopies)) {
+    const bytes = readBytes(copy);
+    if (!(original in logos)) failures.push(`${copy} is registered as a copy of ${original}, which is not an official file.`);
+    else if (bytes === null) {
+      failures.push(`${copy} is registered in OPEN_COPIES and does not exist. Remove its entry (${item}).`);
+    } else if (sha256(bytes) === logos[original]) {
+      failures.push(
+        `${copy} is now ${original}, byte for byte, and OPEN_COPIES still marks it open (${item}). ` +
+          `Move it to BUNDLED_COPIES so it stays pinned.`,
+      );
+    } else open.push(`${copy}: not the bytes of ${original} [${item}]`);
+  }
+  return { failures, open };
 }
 
 /** The document without scripts, styles, comments and templates: what a reader's eye can meet. */
@@ -162,20 +325,102 @@ export function checkEvidence(html, officialDigests = Object.values(OFFICIAL_LOG
   if (header !== null && header.replace(/<[^>]*>/g, "").trim() !== "") {
     problems.push("the learner header holds text; the brand is the official image, never typed");
   }
-  for (const tag of images) {
-    const src = attribute(tag, "src") ?? "";
-    const prefix = "data:image/png;base64,";
-    if (!src.startsWith(prefix)) {
-      problems.push("the logo is not embedded as a PNG data URI, so the sample does not carry it offline");
-    } else if (!digests.has(sha256(Buffer.from(src.slice(prefix.length), "base64")))) {
-      problems.push("the embedded logo is not an official file's own bytes (redrawn, re-encoded or resized)");
+  for (const tag of images) problems.push(...embeddedLogoProblems(tag, digests));
+
+  const typed = typedBrandInMarkup(visibleMarkup(html));
+  if (typed) problems.push(typed);
+  return problems;
+}
+
+/** Problems with one sample `<img>` that stands for the logo: official bytes, embedded whole, named. */
+function embeddedLogoProblems(tag, digests) {
+  const problems = [];
+  const src = attribute(tag, "src") ?? "";
+  const prefix = "data:image/png;base64,";
+  if (!src.startsWith(prefix)) {
+    problems.push("the logo is not embedded as a PNG data URI, so the sample does not carry it offline");
+  } else if (!digests.has(sha256(Buffer.from(src.slice(prefix.length), "base64")))) {
+    problems.push("the embedded logo is not an official file's own bytes (redrawn, re-encoded or resized)");
+  }
+  const alt = (attribute(tag, "alt") ?? "").trim();
+  if (!/\baivo\b/i.test(alt)) problems.push(`the logo's alt text is ${JSON.stringify(alt)}; it names Aivo`);
+  return problems;
+}
+
+/** The typed-brand problem of a sample's visible markup, or null. */
+function typedBrandInMarkup(markup) {
+  const typed = /<([a-z][\w-]*)\b[^>]*>\s*aivo(?:\s+learning)?\s*<\/\1\s*>/i.exec(markup);
+  return typed ? `a typed brand stands in for the logo: ${typed[0].replace(/\s+/g, " ").slice(0, 80)}` : null;
+}
+
+/** Whether a D15 sample page declares that it shows no brand at all. */
+function declaresNoBrand(markup) {
+  for (const tag of markup.match(/<meta\b[^>]*>/gi) ?? []) {
+    if ((attribute(tag, "name") ?? "").toLowerCase() === "aivo-brand") {
+      return (attribute(tag, "content") ?? "").trim().toLowerCase() === "none";
     }
-    const alt = (attribute(tag, "alt") ?? "").trim();
-    if (!/\baivo\b/i.test(alt)) problems.push(`the logo's alt text is ${JSON.stringify(alt)}; it names Aivo`);
+  }
+  return false;
+}
+
+const BRAND_NAME_ONLY = /^aivo(?:\s+learning)?(?:\s+logo)?$/i;
+
+/**
+ * Problems with one adult, public or document sample of D15
+ * (design/samples/2026-12-one-product/**).
+ *
+ * The logo is `<img data-aivo-logo alt="Aivo Learning" src="data:image/png;base64,...">`:
+ * an official file embedded whole. A page shows it at least once (a page may
+ * draw several screens, each with its own), unless it declares
+ * `<meta name="aivo-brand" content="none">`, as a sheet of parts with no frame
+ * does. A learner header (`<header id="learner-header">`) counts as a marked
+ * logo and is held to checkEvidence's rule by the caller.
+ *
+ * @param {string} html the sample
+ * @param {Iterable<string>} officialDigests SHA-256 of every official file
+ */
+export function checkBrandSample(html, officialDigests = Object.values(OFFICIAL_LOGOS)) {
+  const problems = [];
+  const digests = new Set(officialDigests);
+  const markup = visibleMarkup(html);
+  const hasLearnerHeader = learnerHeader(html) !== null;
+  // The learner header's own image is judged by checkEvidence.
+  const outside = markup.replace(/<header\b[^>]*\bid\s*=\s*["']learner-header["'][^>]*>[\s\S]*?<\/header\s*>/gi, "");
+
+  const marked = [];
+  for (const tag of outside.match(/<[a-z][\w-]*\b[^>]*\sdata-aivo-logo\b[^>]*>/gi) ?? []) {
+    if (/^<img\b/i.test(tag)) marked.push(tag);
+    else {
+      problems.push(
+        `data-aivo-logo is on ${tag.slice(0, 40).replace(/\s+/g, " ")}…; the logo is an <img> of the official file, never drawn`,
+      );
+    }
+  }
+  const none = declaresNoBrand(markup);
+  if (none && (marked.length > 0 || hasLearnerHeader)) {
+    problems.push('the page declares <meta name="aivo-brand" content="none"> and shows a logo; remove one');
+  }
+  if (!none && marked.length === 0 && !hasLearnerHeader) {
+    problems.push(
+      "no official logo on the page: mark the frame's logo image with data-aivo-logo, or declare " +
+        '<meta name="aivo-brand" content="none"> on a page that shows no brand',
+    );
+  }
+  for (const tag of marked) problems.push(...embeddedLogoProblems(tag, digests));
+
+  for (const tag of outside.match(/<img\b[^>]*>/gi) ?? []) {
+    if (/\sdata-aivo-logo\b/i.test(tag)) continue;
+    if (BRAND_NAME_ONLY.test((attribute(tag, "alt") ?? "").trim())) {
+      problems.push("an image named as the Aivo logo is not marked data-aivo-logo, so its bytes are not checked");
+    }
+  }
+  for (const tag of outside.match(/<svg\b[^>]*>/gi) ?? []) {
+    const name = (attribute(tag, "aria-label") ?? attribute(tag, "title") ?? "").trim();
+    if (BRAND_NAME_ONLY.test(name)) problems.push("an <svg> stands in for the logo; the logo is the official file, never redrawn");
   }
 
-  const typed = /<([a-z][\w-]*)\b[^>]*>\s*aivo(?:\s+learning)?\s*<\/\1\s*>/i.exec(visibleMarkup(html));
-  if (typed) problems.push(`a typed brand stands in for the logo: ${typed[0].replace(/\s+/g, " ").slice(0, 80)}`);
+  const typed = typedBrandInMarkup(markup);
+  if (typed) problems.push(typed);
   return problems;
 }
 
@@ -262,6 +507,110 @@ export function checkHeaders(readText, headers = LEARNER_HEADERS) {
   return { failures, open };
 }
 
+/** A typed brand in JSX: an element whose whole text is the brand name. */
+export function typedBrandInSource(source) {
+  const m = />\s*(?:aivo|Aivo|AIVO)(?:\s+[Ll]earning)?\s*<\//.exec(code(source));
+  return m ? `types the brand (${m[0].replace(/\s+/g, " ").trim()}); the brand is the official logo` : null;
+}
+
+/**
+ * Problems with a frame that shows the logo as an image of an official file.
+ * @param {string} source
+ * @param {string} publicDir the app's public folder, repository-relative
+ * @param {Iterable<string>} officialFiles repository paths that are official bytes (pinned files and bundled copies)
+ */
+export function checkImageHeader(source, publicDir, officialFiles) {
+  const official = new Set(officialFiles);
+  const tags = code(source).match(/<(?:Image|img)\b[^>]*?>/g) ?? [];
+  const logos = tags.filter((tag) => {
+    const src = attribute(tag, "src");
+    return src !== null && official.has(path.posix.join(publicDir, src));
+  });
+  if (logos.length === 0) return [`does not show an official logo file from ${publicDir}`];
+  const problems = [];
+  for (const tag of logos) {
+    const literal = attribute(tag, "alt");
+    const translated = /\salt=\{[^}]+\}/.test(tag);
+    if (!translated && !/\baivo\b/i.test(literal ?? "")) {
+      problems.push(`shows the logo with alt text ${JSON.stringify(literal ?? "")}; it names Aivo`);
+    }
+  }
+  return problems;
+}
+
+/** Problems with one adult or public header, by its kind. */
+export function checkAdultHeader(header, readText, officialFiles, headers = ADULT_HEADERS) {
+  const source = readText(header.file);
+  if (source === null) return null;
+  const problems = [];
+  if (header.kind === "component") problems.push(...checkWebHeader(source));
+  else if (header.kind === "native") problems.push(...checkNativeHeader(source));
+  else if (header.kind === "image") problems.push(...checkImageHeader(source, header.publicDir, officialFiles));
+  else if (header.kind === "mounts") {
+    const { component, file } = header.mounts;
+    const text = code(source);
+    if (!new RegExp(`<${component}\\b`).test(text) || !new RegExp(`import\\s*\\{[^}]*\\b${component}\\b[^}]*\\}\\s*from`).test(text)) {
+      problems.push(`does not render <${component}>, which carries the logo`);
+    }
+    const target = headers.find((h) => h.file === file);
+    if (!target || target.kind === "mounts" || target.open) {
+      problems.push(`mounts ${file}, which is not a registered header that carries the logo`);
+    } else {
+      const inner = checkAdultHeader(target, readText, officialFiles, headers);
+      if (inner === null) problems.push(`mounts ${file}, which does not exist`);
+      else for (const problem of inner) problems.push(`${file} ${problem}`);
+    }
+  } else if (header.kind !== "screen") problems.push(`has an unknown kind ${JSON.stringify(header.kind)}`);
+  const typed = typedBrandInSource(source);
+  if (typed) problems.push(typed);
+  return problems;
+}
+
+/**
+ * Judge the registered adult and public headers.
+ * @returns {{ failures: string[], open: string[] }}
+ */
+export function checkAdultHeaders(readText, headers = ADULT_HEADERS, officialFiles = [...Object.keys(OFFICIAL_LOGOS), ...Object.keys(BUNDLED_COPIES)]) {
+  const failures = [];
+  const open = [];
+  for (const header of headers) {
+    const problems = checkAdultHeader(header, readText, officialFiles, headers);
+    if (problems === null) {
+      failures.push(`${header.file} is registered as a header of the ${header.frame} frame and does not exist. Update ADULT_HEADERS.`);
+    } else if (header.open) {
+      if (problems.length === 0) {
+        failures.push(
+          `${header.file} now passes, and ADULT_HEADERS still marks it open (${header.open}). ` +
+            `Remove the marker so the header stays checked.`,
+        );
+      } else open.push(`${header.file}: ${problems.join("; ")} [${header.open}]`);
+    } else {
+      for (const problem of problems) failures.push(`${header.file} ${problem}`);
+    }
+  }
+  return { failures, open };
+}
+
+/** Every .html under the D15 sample folder; none when the folder is absent. */
+export function oneProductSamples(root, sampleRoot = ONE_PRODUCT_SAMPLE_ROOT) {
+  const found = [];
+  const walk = (dir) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(path.join(root, dir), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const rel = path.posix.join(dir, entry.name);
+      if (entry.isDirectory()) walk(rel);
+      else if (entry.name.endsWith(".html")) found.push(rel);
+    }
+  };
+  walk(sampleRoot);
+  return found.sort();
+}
+
 /** Every .html under the sample roots that declares a learner header. */
 function samplesWithLearnerHeader(root) {
   const found = [];
@@ -295,6 +644,8 @@ function main() {
   const readText = (file) => readBytes(file)?.toString("utf8") ?? null;
 
   const failures = checkAssets(readBytes).slice();
+  const openCopies = checkOpenCopies(readBytes);
+  failures.push(...openCopies.failures);
 
   const samples = [...new Set([...EVIDENCE, ...samplesWithLearnerHeader(repoRoot)])].sort();
   for (const sample of samples) {
@@ -316,17 +667,28 @@ function main() {
   const headers = checkHeaders(readText);
   failures.push(...headers.failures);
 
+  const adultHeaders = checkAdultHeaders(readText);
+  failures.push(...adultHeaders.failures);
+
+  const brandSamples = oneProductSamples(repoRoot);
+  for (const sample of brandSamples) {
+    for (const problem of checkBrandSample(readText(sample) ?? "")) failures.push(`${sample}: ${problem}`);
+  }
+
   if (failures.length > 0) {
     console.error("FAIL: official Aivo Learning logo (D11)\n");
     for (const failure of failures) console.error(`  - ${failure}`);
     process.exit(1);
   }
+  const copies = Object.keys(BUNDLED_COPIES).length;
   console.log(
-    `OK: ${Object.keys(OFFICIAL_LOGOS).length} official logo files and ${Object.keys(BUNDLED_COPIES).length} bundled copy match their pins; ` +
+    `OK: ${Object.keys(OFFICIAL_LOGOS).length} official logo files and ${copies} bundled ${copies === 1 ? "copy" : "copies"} match their pins; ` +
       `${samples.length} learner design sample(s) embed the official file; ` +
-      `${LEARNER_HEADERS.length - headers.open.length} of ${LEARNER_HEADERS.length} learner headers carry it.`,
+      `${LEARNER_HEADERS.length - headers.open.length} of ${LEARNER_HEADERS.length} learner headers carry it; ` +
+      `${ADULT_HEADERS.length - adultHeaders.open.length} of ${ADULT_HEADERS.length} adult and public headers carry it; ` +
+      `${brandSamples.length} one-product sample page(s) checked.`,
   );
-  for (const item of headers.open) console.log(`  open: ${item}`);
+  for (const item of [...openCopies.open, ...headers.open, ...adultHeaders.open]) console.log(`  open: ${item}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
