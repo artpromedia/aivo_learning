@@ -1511,6 +1511,10 @@ The owner confirmed the schedule in code, created the 25, 35 and 40% coupons in 
 
 `allow_promotion_codes` is false at both checkout sites in `services/billing-svc/src/lib/stripe.ts`; the household coupon path is untouched. The diff is the two values and one test file. Run by the lead: the new test with the T1 Stripe-body test, 5 of 5 on the head; the new test on the parent's `stripe.ts`, 0 of 2. Not run: the whole billing-svc suite; anything against Stripe. It reaches production only with the integration branch; after that the owner archives the three promotional coupons in Stripe.
 
+### Phase A is in; the gate page is written (second session, 2026-12-14)
+
+`staff-journeys/gate-page.md` puts the samples, the twelve proposals and the plans to the owner with a recommendation on each. The lead read all twelve proposals and loaded all 24 sample views at two widths in both languages (96 loads, no error, overflow, band or missing logo). Recommended as written: 2, 3, 9, 12 and 7 (purge off). Recommended with changes or conditions: 1, 4, 5, 6, 8, 11. Recommended in part: 10, with the audience export held. Four new questions for the owner are in its section 4. Not reviewed: Devin's fixture plan and lookup reads; Antigravity's documents line by line. Phase B has not started.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
