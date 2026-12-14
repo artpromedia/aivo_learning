@@ -61,6 +61,13 @@ FIXTURE_PATH = (
     / "packages/lesson-shell/fixtures/generated-activity-contract.json"
 )
 UPDATE = os.environ.get("UPDATE_GENERATED_ACTIVITY_FIXTURE") == "1"
+FALSE_EQUATION_RULE = (
+    '- write an equation only where it is true. The one exception is the label "t" of a choice '
+    "that is not marked correct, in a step that has a correct choice: that wrong answer may be a "
+    "false equation. Everywhere else (the correct choice, a prediction or reflection choice, a hint, "
+    '"why", feedback, teaching text) never write a false equation, not even to say it is wrong: '
+    'describe the mistake in words ("adding the bottom numbers too").'
+)
 
 
 def _load() -> dict:
@@ -244,6 +251,33 @@ def test_the_objective_coverage_label_and_worked_example_rules_are_stated():
     assert "never spend two scored steps on the same action" in prompt
     assert "a choice or tile label is only the answer term itself" in prompt
     assert "carried through to its finished answer" in prompt
+
+
+def test_false_equation_rule_is_in_every_default_band_and_accessible_fixture_prompt():
+    for grade in ("4", "7", "11"):
+        plan = lsa.default_activity_plan(grade, grade)
+        prompt = _prompt(plan, grade_target=grade, delivery_level=grade)
+        assert FALSE_EQUATION_RULE in prompt, plan["band"]
+
+    case = next(c for c in FIXTURE["cases"] if c["plan"]["accessClass"] == "aac_first")
+    plan = copy.deepcopy(case["plan"])
+    plan["accessibleActions"] = True
+    accessible_templates = {
+        "put-in-order@1",
+        "sort-into-groups@1",
+        "build-the-model@1",
+        "draw-to-show@1",
+        "explain-your-thinking@1",
+    }
+    for slot in plan["slots"]:
+        alternate = slot.get("alternateOf", {})
+        source = alternate.get("template")
+        tag = lsa.template_tag(source)
+        if alternate.get("reason") == "access_surface_unavailable" and tag in accessible_templates:
+            slot.update(template=source, kind=lsa.TEMPLATES[tag]["kind"])
+            del slot["alternateOf"]
+    assert lsa.validate_activity_plan(plan) == [], case["name"]
+    assert FALSE_EQUATION_RULE in _prompt(plan)
 
 
 def test_the_grade_goal_survives_simplified_instructions():
