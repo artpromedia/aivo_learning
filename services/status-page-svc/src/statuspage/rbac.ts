@@ -27,6 +27,14 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 const PLATFORM_ROLES = new Set(["platform_admin", "PLATFORM_ADMIN"]);
+// D18 Choice 8: DevOps declares and updates incidents and posts them to the
+// status page (super admin keeps the right).
+const INCIDENT_OPERATOR_ROLES = new Set([
+  "platform_admin",
+  "PLATFORM_ADMIN",
+  "devops",
+  "DEVOPS",
+]);
 const ADMIN_ROLES = new Set([
   "platform_admin",
   "PLATFORM_ADMIN",
@@ -82,6 +90,17 @@ export function requirePlatformAdmin() {
     const actor = await actorFromRequest(req);
     if (!actor || !PLATFORM_ROLES.has(actor.role)) {
       return reply.code(403).send({ error: "Platform admin access required" });
+    }
+    (req as any).actorRole = actor.role;
+    (req as any).actorUserId = actor.userId;
+  };
+}
+
+export function requireIncidentOperator() {
+  return async (req: FastifyRequest, reply: FastifyReply) => {
+    const actor = await actorFromRequest(req);
+    if (!actor || !INCIDENT_OPERATOR_ROLES.has(actor.role)) {
+      return reply.code(403).send({ error: "Incident operator access required" });
     }
     (req as any).actorRole = actor.role;
     (req as any).actorUserId = actor.userId;

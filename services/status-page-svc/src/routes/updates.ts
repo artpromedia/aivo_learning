@@ -6,7 +6,7 @@
 import type { FastifyInstance } from "fastify";
 import { getStatusRepo } from "../statuspage/repository.js";
 import type { IncidentLifecycle } from "../statuspage/types.js";
-import { requirePlatformAdmin } from "../statuspage/rbac.js";
+import { requireIncidentOperator } from "../statuspage/rbac.js";
 import { appendUpdate } from "./statuspage-incidents.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
 
@@ -19,7 +19,7 @@ export function registerUpdateRoutes(app: FastifyInstance): void {
 
   app.post<{ Params: { id: string }; Body: { body?: string; lifecycle?: IncidentLifecycle } }>(
     "/api/statuspage/incidents/:id/updates",
-    { preHandler: requirePlatformAdmin() },
+    { preHandler: requireIncidentOperator() },
     async (request, reply) => {
       const repo = getStatusRepo();
       const incident = await repo.getIncident(request.params.id);

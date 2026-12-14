@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { emitStatusAudit } from "../audit.js";
-import { requirePlatformAdmin } from "../rbac.js";
+import { requireIncidentOperator, requirePlatformAdmin } from "../rbac.js";
 
 describe("D18 T11 (OPS-8): status-page incident audit records actorUserId", () => {
   const realFetch = global.fetch;
@@ -41,5 +41,36 @@ describe("D18 T11 (OPS-8): status-page incident audit records actorUserId", () =
       actorUserId: "staff-devops-42",
       actorRole: "PLATFORM_ADMIN",
     });
+  });
+
+  it("D18 Choice 8: requireIncidentOperator accepts DEVOPS (audited with actor) and refuses SUPPORT", async () => {
+    let sentBody: Record<string, unknown> | null = null;
+    global.fetch = vi.fn(async (_url, init) => {
+      sentBody = JSON.parse(String(init?.body ?? "{}"));
+      return new Response(JSON.stringify({ id: "aud_status_2" }), { status: 201 });
+    }) as never;
+
+    const devopsReq = {
+      headers: { "x-actor-role": "DEVOPS", "x-actor-id": "devops-99" },
+    } as any;
+    const replyOk = { code: vi.fn().mockReturnThis(), send: vi.fn().mockReturnThis() } as any;
+    await requireIncidentOperator()(devopsReq, replyOk);
+    expect(replyOk.code).not.toHaveBeenCalled();
+    expect(devopsReq.actorRole).toBe("DEVOPS");
+    expect(devopsReq.actorUserId).toBe("devops-99");
+
+    await emitStatusAudit(devopsReq, "STATUS_INCIDENT_UPDATED", "inc-2", { lifecycle: "identified" });
+    expect(sentBody).toMatchObject({
+      action: "STATUS_INCIDENT_UPDATED",
+      actorUserId: "devops-99",
+      actorRole: "DEVOPS",
+    });
+
+    const supportReq = {
+      headers: { "x-actor-role": "SUPPORT", "x-actor-id": "sup-1" },
+    } as any;
+    const replyDenied = { code: vi.fn().mockReturnThis(), send: vi.fn().mockReturnThis() } as any;
+    await requireIncidentOperator()(supportReq, replyDenied);
+    expect(replyDenied.code).toHaveBeenCalledWith(403);
   });
 });
