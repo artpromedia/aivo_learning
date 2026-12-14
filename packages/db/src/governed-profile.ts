@@ -31,9 +31,12 @@
  * decides its legacy fallback; nothing here guesses from created_at or
  * provenance text.
  */
-import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
+import { SUPPORT_TOKENS } from "@aivo/aivo-intelligence-contracts";
 import { learnerAdaptiveProfiles } from "./schema/adaptive.js";
+import { spedAccommodationConfirmations } from "./schema/accommodation-token-mappings.js";
 import { consents } from "./schema/data-governance.js";
+import { withTenantContext } from "./tenant-context.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
@@ -220,8 +223,16 @@ export type GoverningProfileLookup =
       revision: LearnerAdaptiveProfileRevision;
       requiredAccommodations: string[];
       requiredAccommodationSources: RequiredAccommodationSource[];
+      /** Live confirmed support tokens merged from sped_accommodation_confirmations (DV2-2 Option C). */
+      confirmedSupports?: string[];
     }
-  | { status: "none_on_file" }
+  | {
+      status: "none_on_file";
+      /** Live confirmed accommodations that still apply when no adaptive profile is on file (DV2-2 Option C). */
+      requiredAccommodations?: string[];
+      requiredAccommodationSources?: RequiredAccommodationSource[];
+      confirmedSupports?: string[];
+    }
   | {
       status: "authority_withdrawn";
       reason: "guardian_changes_requested" | "consent_withdrawn" | "consent_expired";
@@ -232,6 +243,16 @@ export type GoverningProfileLookup =
 export type GoverningProfileStatus = GoverningProfileLookup["status"];
 
 const AUTHORITIES: ReadonlySet<string> = new Set(["iep", "therapist", "parent", "teacher", "baseline", "system"]);
+const SUPPORT_TOKEN_SET: ReadonlySet<string> = new Set(SUPPORT_TOKENS);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const AUTHORITY_PRECEDENCE: Record<RequiredAccommodationAuthority, number> = {
+  iep: 5,
+  therapist: 4,
+  teacher: 3,
+  parent: 2,
+  baseline: 1,
+  system: 0,
+};
 
 // ---------------------------------------------------------------------------
 // Governed accommodation entries — tolerant reads (D-D)
@@ -330,7 +351,127 @@ export function requiredAccommodationsOf(revision: { accommodations?: unknown } 
   return requiredAccommodationSourcesOf(revision).map((a) => a.accommodation);
 }
 
-async function readGoverningOnce(db: DbLike, scope: GovernedProfileScope, now: Date): Promise<GoverningProfileLookup> {
+/** Merge profile-level required supports with live confirmed accommodations (deduped, highest authority wins). */
+export function mergeRequiredAccommodationSources(
+  profileSources: readonly RequiredAccommodationSource[],
+  confirmedSources: readonly RequiredAccommodationSource[],
+): RequiredAccommodationSource[] {
+  const byToken = new Map<string, RequiredAccommodationSource>();
+  for (const entry of [...profileSources, ...confirmedSources]) {
+    const prev = byToken.get(entry.accommodation);
+    if (!prev || AUTHORITY_PRECEDENCE[entry.authority] > AUTHORITY_PRECEDENCE[prev.authority]) {
+      byToken.set(entry.accommodation, entry);
+    }
+  }
+  return [...byToken.values()].sort((x, y) => x.accommodation.localeCompare(y.accommodation));
+}
+
+/**
+ * Live confirmed accommodations for a learner from `sped_accommodation_confirmations`
+ * (DV2-2 Option C: D8, amended D5, D9).
+ *
+ * Sets `app.tenant_id` via `withTenantContext` so non-superuser roles pass
+ * `FORCE ROW LEVEL SECURITY` on `sped_accommodation_confirmations`.
+ * Uses `sped_accommodation_confirmations_learner_idx` (`(tenant_id, learner_id) WHERE superseded_at IS NULL`).
+ * Never swallows DB errors — callers receive `temporarily_unavailable` on read failure.
+ */
+async function readConfirmedAccommodationSupportsInTx(
+  tx: DbLike,
+  scope: GovernedProfileScope,
+  now: Date,
+): Promise<RequiredAccommodationSource[]> {
+  const today = now.toISOString().slice(0, 10);
+  const result = await tx.execute(sql`
+    SELECT c.support_token AS "supportToken", c.source AS "source"
+    FROM sped_accommodation_confirmations c
+    WHERE c.tenant_id = ${scope.tenantId}::uuid
+      AND c.learner_id = ${scope.learnerId}::uuid
+      AND c.superseded_at IS NULL
+      AND c.decision = 'confirmed'
+      AND (
+        (c.source = 'parent' AND c.plan_id IS NULL)
+        OR (
+          c.source IN ('iep', 'section_504')
+          AND c.plan_id IS NOT NULL
+          AND EXISTS (
+            SELECT 1
+            FROM sped_iep_plans p
+            JOIN sped_iep_versions v
+              ON v.plan_id = p.id
+             AND (
+               (p.active_version_id IS NOT NULL AND v.id = p.active_version_id)
+               OR (p.active_version_id IS NULL AND v.state = 'active')
+             )
+            JOIN sped_accommodations a
+              ON a.version_id = v.id
+             AND a.tenant_id = c.tenant_id
+             AND a.learner_id = c.learner_id
+             AND (
+               lower(btrim(a.name)) = lower(btrim(c.accommodation_text))
+               OR lower(btrim(a.description)) = lower(btrim(c.accommodation_text))
+             )
+            WHERE p.id = c.plan_id
+              AND p.tenant_id = c.tenant_id
+              AND p.learner_id = c.learner_id
+              AND p.lifecycle_state NOT IN ('archived', 'superseded')
+              AND v.state = 'active'
+              AND (v.effective_start IS NULL OR v.effective_start <= ${today}::date)
+              AND (v.effective_end IS NULL OR v.effective_end >= ${today}::date)
+          )
+        )
+      )
+  `);
+  const rows = (Array.isArray(result) ? result : ((result as { rows?: unknown[] })?.rows ?? [])) as Array<{
+    supportToken?: unknown;
+    source?: unknown;
+  }>;
+  return parseConfirmedRows(rows);
+}
+
+function parseConfirmedRows(rows: Array<{ supportToken?: unknown; source?: unknown }>): RequiredAccommodationSource[] {
+  const sources: RequiredAccommodationSource[] = [];
+  for (const r of rows) {
+    if (!r || typeof r.supportToken !== "string" || !SUPPORT_TOKEN_SET.has(r.supportToken)) continue;
+    const authority: RequiredAccommodationAuthority = r.source === "parent" ? "parent" : "iep";
+    sources.push({ accommodation: r.supportToken, authority });
+  }
+  return mergeRequiredAccommodationSources([], sources);
+}
+
+export async function readConfirmedAccommodationSupports(
+  db: DbLike,
+  scope: GovernedProfileScope,
+  now: Date = new Date(),
+): Promise<RequiredAccommodationSource[]> {
+  if (typeof db?.transaction === "function" && typeof db?.execute === "function") {
+    if (!UUID_RE.test(scope.tenantId) || !UUID_RE.test(scope.learnerId)) {
+      return [];
+    }
+    return withTenantContext(db, scope.tenantId, (tx) => readConfirmedAccommodationSupportsInTx(tx, scope, now));
+  }
+  const rows = await db
+    .select({
+      supportToken: spedAccommodationConfirmations.supportToken,
+      source: spedAccommodationConfirmations.source,
+    })
+    .from(spedAccommodationConfirmations)
+    .where(
+      and(
+        eq(spedAccommodationConfirmations.tenantId, scope.tenantId),
+        eq(spedAccommodationConfirmations.learnerId, scope.learnerId),
+        isNull(spedAccommodationConfirmations.supersededAt),
+        eq(spedAccommodationConfirmations.decision, "confirmed"),
+      ),
+    );
+  return parseConfirmedRows(rows);
+}
+
+async function readGoverningInContext(
+  db: DbLike,
+  scope: GovernedProfileScope,
+  now: Date,
+  tenantAlreadySet: boolean,
+): Promise<GoverningProfileLookup> {
   const revision = await selectGoverningRevision(db, scope);
 
   // Only the LATEST decision for the teaching-relevant purpose counts: a
@@ -355,17 +496,42 @@ async function readGoverningOnce(db: DbLike, scope: GovernedProfileScope, now: D
     }
   }
 
-  if (!revision) return { status: "none_on_file" };
-  if (revision.guardianReviewStatus === "changes_requested") {
+  if (revision?.guardianReviewStatus === "changes_requested") {
     return { status: "authority_withdrawn", reason: "guardian_changes_requested", revisionId: revision.id };
   }
-  const requiredAccommodationSources = requiredAccommodationSourcesOf(revision);
+
+  const confirmedSources = tenantAlreadySet
+    ? await readConfirmedAccommodationSupportsInTx(db, scope, now)
+    : await readConfirmedAccommodationSupports(db, scope, now);
+  const confirmedSupports = confirmedSources.map((a) => a.accommodation);
+
+  if (!revision) {
+    return {
+      status: "none_on_file",
+      requiredAccommodations: confirmedSupports,
+      requiredAccommodationSources: confirmedSources,
+      confirmedSupports,
+    };
+  }
+
+  const requiredAccommodationSources = mergeRequiredAccommodationSources(
+    requiredAccommodationSourcesOf(revision),
+    confirmedSources,
+  );
   return {
     status: "approved",
     revision,
     requiredAccommodations: requiredAccommodationSources.map((a) => a.accommodation),
     requiredAccommodationSources,
+    confirmedSupports,
   };
+}
+
+async function readGoverningOnce(db: DbLike, scope: GovernedProfileScope, now: Date): Promise<GoverningProfileLookup> {
+  if (typeof db?.transaction === "function" && typeof db?.execute === "function" && UUID_RE.test(scope.tenantId)) {
+    return withTenantContext(db, scope.tenantId, (tx) => readGoverningInContext(tx, scope, now, true));
+  }
+  return readGoverningInContext(db, scope, now, false);
 }
 
 export async function lookupGoverningProfile(

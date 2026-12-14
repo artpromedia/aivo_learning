@@ -146,10 +146,10 @@ export function resolveSessionSupports(args: {
   prefs: unknown;
 }): { supports: ContractSupports; subjectSlug: string | null } {
   const row = subjectAccessPolicyForTask({ tutorSlug: args.tutorSlug, skillCode: args.skillCode });
-  const required =
-    args.lookup.status === "approved"
-      ? args.lookup.requiredAccommodationSources.map((r) => ({ token: r.accommodation, authority: authorityOf(r.authority) }))
-      : [];
+  const required = (args.lookup.requiredAccommodationSources ?? []).map((r) => ({
+    token: r.accommodation,
+    authority: authorityOf(r.authority),
+  }));
   const supports = resolveSupportRequirements({
     governingProfileStatus: args.lookup.status,
     required,

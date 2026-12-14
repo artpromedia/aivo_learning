@@ -1425,6 +1425,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             profileRevision: reserveProfileRevision({
               approvedRevisionId: tutorsProfileLookup.status === "approved" ? tutorsProfileLookup.revision.id : null,
               brain: tutorsBrainRow ?? null,
+              confirmedSupports:
+                tutorsProfileLookup.status === "approved" || tutorsProfileLookup.status === "none_on_file"
+                  ? tutorsProfileLookup.confirmedSupports
+                  : undefined,
             }),
           }).catch(() => new Map<string, { readyDays: number; oldestCreatedAt: string | null; nextLessonTitle: string | null }>())
         : new Map<string, { readyDays: number; oldestCreatedAt: string | null; nextLessonTitle: string | null }>();
@@ -3051,7 +3055,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const governed = governedPlanningInputs({ lookup: governedLookup, tutorSlug, brainAccommodations, prefs: accessibilityPrefs });
     const { approvedRevision, requiredAccommodations, earlySupports } = governed;
     // Generated-lesson reserve: the profile revision a reserve lesson is pinned to.
-    const reserveProfileRev = reserveProfileRevision({ approvedRevisionId: approvedRevision?.id ?? null, brain: brainRow as any });
+    const reserveProfileRev = reserveProfileRevision({
+      approvedRevisionId: approvedRevision?.id ?? null,
+      brain: brainRow as any,
+      confirmedSupports: governedLookup.confirmedSupports,
+    });
     let reserveClaim: ClaimedShellReserve | null = null;
     let reserveRefill: ShellFillInput | null = null;
     // True once this pass selected generated content in a mode where the

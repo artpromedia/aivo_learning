@@ -450,22 +450,39 @@ export async function upcomingSchoolDays(db: any, learnerId: string, count: numb
 export function reserveProfileRevision(input: {
   approvedRevisionId: string | null | undefined;
   brain: { id?: string | null; version?: number | null; learningProfileRevisionId?: string | null } | null | undefined;
+  confirmedSupports?: readonly string[] | null | undefined;
 }): string {
-  if (input.approvedRevisionId) return `rev:${input.approvedRevisionId}`;
-  if (input.brain?.learningProfileRevisionId) return `rev:${input.brain.learningProfileRevisionId}`;
-  if (input.brain?.id) return `brain:${input.brain.id}:v${input.brain.version ?? 0}`;
-  return "none";
+  const base = input.approvedRevisionId
+    ? `rev:${input.approvedRevisionId}`
+    : input.brain?.learningProfileRevisionId
+      ? `rev:${input.brain.learningProfileRevisionId}`
+      : input.brain?.id
+        ? `brain:${input.brain.id}:v${input.brain.version ?? 0}`
+        : "none";
+  const tokens = [
+    ...new Set((input.confirmedSupports ?? []).filter((t): t is string => typeof t === "string" && t.length > 0)),
+  ].sort();
+  if (tokens.length === 0) return base;
+  const digest = createHash("sha256").update(tokens.join(",")).digest("hex").slice(0, 12);
+  return `${base}:accom:${digest}`;
 }
 
 /** The same revision, read fresh (the hub, the sweep). */
 export async function currentReserveProfileRevision(db: any, tenantId: string, learnerId: string): Promise<string> {
   return withReserveTenantContext(db, tenantId, async (tx) => {
     let approvedRevisionId: string | null = null;
+    let confirmedSupports: string[] = [];
     try {
       const lookup = await lookupGoverningProfile(tx, { tenantId, learnerId });
-      if (lookup.status === "approved") approvedRevisionId = lookup.revision.id;
+      if (lookup.status === "approved") {
+        approvedRevisionId = lookup.revision.id;
+        confirmedSupports = lookup.confirmedSupports ?? [];
+      } else if (lookup.status === "none_on_file") {
+        confirmedSupports = lookup.confirmedSupports ?? [];
+      }
     } catch {
       approvedRevisionId = null;
+      confirmedSupports = [];
     }
     const [brain] = await tx
       .select({ id: brainStates.id, version: brainStates.version, learningProfileRevisionId: brainStates.learningProfileRevisionId })
@@ -473,7 +490,7 @@ export async function currentReserveProfileRevision(db: any, tenantId: string, l
       .where(eq(brainStates.learnerId, learnerId))
       .orderBy(sql`${brainStates.version} desc`)
       .limit(1);
-    return reserveProfileRevision({ approvedRevisionId, brain });
+    return reserveProfileRevision({ approvedRevisionId, brain, confirmedSupports });
   });
 }
 

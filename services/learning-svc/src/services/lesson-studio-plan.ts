@@ -460,6 +460,7 @@ export interface ResolvedStudioPlan {
   /** Ids for the server's own records (lesson_sessions columns). Never sent to a client or a model. */
   server: {
     profileRevisionId: string | null;
+    confirmedSupports: string[];
     brainStateId: string | null;
     brainVersion: number | null;
     functioningLevel: string;
@@ -1038,6 +1039,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     supportContext,
     server: {
       profileRevisionId: governed.plannerInputs.profileRevision?.id ?? null,
+      confirmedSupports: lookup.confirmedSupports ?? [],
       brainStateId: brainRow.id ? String(brainRow.id) : null,
       brainVersion: typeof brainRow.version === "number" ? brainRow.version : null,
       functioningLevel,
