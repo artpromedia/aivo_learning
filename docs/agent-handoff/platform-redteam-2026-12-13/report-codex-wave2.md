@@ -833,3 +833,42 @@ A slow read leaves the measured chart and status visible. A ready response adds 
 ### 6. Remaining gaps
 
 No new product gap found. I did not run a signed-in journey against a live service, generate a report PDF, run the full monorepo test suite or perform staging, deployment or workflow operations. The sample and browser data were synthetic. The lead still needs to verify the full checkout.
+
+## CX2-7 · Typed lesson context reasons · 14 December 2026
+
+### 1. Integration record
+
+I checked `9ca1f19948f19ebfac23a69b55bca33a8952f41c`. It already includes the card (`107f0c28`) and its handoff (`6e8a3e99`). Devin narrowed the reason type in `9ca1f199`. I updated the test in `beaa49734080d9c03f8d10ff1fc93ba269c31cbe`. Its direct child adds this note.
+
+### 2. Work item and files
+
+CX2-7 compatibility fix complete. In `apps/web/src/components/iep-canonical/LessonPracticeCard.test.tsx`, two fixtures still used a value outside the new union. The test now checks that all three inapplicable responses, including consent withdrawal or a hold, leave the container empty. It checks that the service outage reason stays hidden and that a successful retry with probability 1 displays 100%. Existing coverage includes 0% and a rounded 68%. No runtime code changed.
+
+### 3. Checks and counts
+
+| Check | Before | After |
+| --- | --- | --- |
+| Scoped strict TypeScript, including the typed client, both mounts and tests | 2 TS2322 errors at lines 84 and 92 | 0 diagnostics |
+| Web Vitest on IEP, staff authoring and the canonical API test | 321 passed, 0 failed in 40 files | 323 passed, 0 failed in 40 files |
+| Lesson practice suite, included above | 17 passed | 19 passed |
+| `pnpm --filter @aivo/web typecheck` in the partial checkout | 3,864 diagnostics | 3,862 diagnostics. Only the two fixture errors cleared. Both runs had 1,467 missing-module diagnostics. |
+| `node scripts/run-all-audits.mjs` in the partial checkout | 32 passed, 35 failed including 10 missing findings files | Same outcomes and finding counts across all 67 checks |
+| `pnpm --filter @aivo/admin-ui test` | 101 passed, 0 failed | 101 passed, 0 failed |
+| Official logo and standard raw-colour checks | Both passed, 76 colour paths | Both passed, 76 colour paths |
+| Additional IEP folder raw-colour scan and design ratchets | 348 existing literals, 40 ratchet failures | Same counts |
+| `pnpm prod:gaps` and `pnpm check:admin-e2e-wiring` | Both passed, 2 P2 gaps | Same results |
+| `pnpm turbo lint`, IEP folder ESLint and the catalogue, call-site and surface-copy checks | One web task passed, 0 lint errors, 0 message defects | Same results |
+
+The concurrent full web typecheck exhausted the JavaScript heap (exit 134). I reran it separately in the baseline checkout with only the test change. The table uses that completed rerun (exit 2). I compared diagnostics by file and error code.
+
+### 4. Requests for the lead
+
+Please verify the full web typecheck and release gates on a complete checkout including the new client type and this test correction.
+
+### 5. Predicted behaviour
+
+The two fixture errors should clear in CI. Consent withdrawal and holds should leave the chart visible with no lesson card. An outage should show a generic retry without a reason code. A visible reason or a card for an inapplicable result would indicate a regression.
+
+### 6. Remaining gaps
+
+The partial checkout cannot certify the release. I did not run live-service, signed-in, native or report PDF checks. No changes to the protected release paths, services, flags or workflows.
