@@ -4076,15 +4076,15 @@
         "curriculum": "교육과정",
         "autoLocation": "학습자 위치에 따라 자동 설정"
       },
-      "confirmNote": "확인하면 테넌트와 좌석 및 권한을 만들고 첫 번째 관리자 초대를 한 번에 이메일로 보냅니다.",
+      "confirmNote": "Aivo는 파일럿을 설정하고 이용권을 배정한 다음 첫 번째 관리자에게 초대 이메일 전송을 시도합니다.",
       "back": "뒤로",
       "next": "다음",
       "provisioning": "프로비저닝 중…",
       "confirmProvision": "확인 및 프로비저닝",
       "runAction": "{name} 프로비저닝",
       "errors": {
-        "network": "네트워크 오류 — 다시 시도하세요.",
-        "failed": "프로비저닝 실패({code}).",
+        "network": "연결이 끊어졌습니다. 파일럿이 이미 생성되었을 수 있습니다. 다시 시도하기 전에 파일럿 목록을 확인하세요.",
+        "failed": "파일럿이 이미 생성되었을 수 있습니다. 다시 시도하기 전에 파일럿 목록을 확인하세요.",
         "field": "서버가 이 값을 거부했습니다({code})."
       },
       "result": {
@@ -4230,8 +4230,8 @@
           "acceptanceReference": "서명된 주문 또는 이메일 참조(선택 사항)"
         },
         "heading": "인용 부호",
-        "issueRevision": "발행 개정판 {revision}",
-        "issueToCustomer": "고객에게 발행",
+        "issueRevision": "수정본 {revision}을 발급됨으로 표시",
+        "issueToCustomer": "발급됨으로 표시",
         "newRevision": "신정",
         "noPriceOptions": "가격 옵션을 사용할 수 없습니다.",
         "pricingNotice": "가격은 USD로 표시되며 승인을 받아야 합니다.",
@@ -4901,7 +4901,7 @@
     "pilots": {
       "newPilot": "새 시범 운영",
       "newOrganizationPilot": "새 조직 / 시범 운영",
-      "provisioningDescription": "조직 테넌트 생성, 좌석 및 시범 운영 권한 할당, 첫 관리자 초대 이메일 전송을 하나의 원자적 작업으로 수행합니다. 비영리 단체와 재단에는 전용 테넌트 유형과 관리자 역할이 부여됩니다.",
+      "provisioningDescription": "Aivo는 파일럿을 설정하고 이용권을 배정한 다음 첫 번째 관리자에게 초대 이메일 전송을 시도합니다. 비영리 단체와 재단에는 별도의 조직 유형과 관리자 역할이 있습니다.",
       "organizationType": "조직 유형",
       "districtSchoolPilot": "교육구 / 학교 시범 운영",
       "nonprofit": "비영리",
@@ -4942,12 +4942,12 @@
       "expired": "만료됨",
       "noPilotsYet": "아직 시범 운영 없음",
       "emptyPilotsDescription": "생성된 시범 운영이 좌석, 학습자, 만료에 대한 최신 진단 정보와 함께 표시됩니다.",
-      "networkErrorPleaseRetry": "네트워크 오류입니다. 다시 시도하세요.",
+      "networkErrorPleaseRetry": "연결이 끊어졌습니다. 파일럿이 이미 생성되었을 수 있습니다. 다시 시도하기 전에 파일럿 목록을 확인하세요.",
       "pageDescription": "교육구, 비영리 단체, 재단의 시범 운영입니다. 테넌트, 좌석, 첫 관리자 초대를 한 번에 생성하고 여기서 활성화를 추적하세요.",
       "learnersOnboarded": "등록된 학습자",
       "seatUsage": "{capacity}개 중 {used}개 좌석 사용",
       "seatsAllocated": "{count}개 좌석 할당됨",
-      "provisionFailure": "생성 실패({error}).",
+      "provisionFailure": "파일럿이 이미 생성되었을 수 있습니다. 다시 시도하기 전에 파일럿 목록을 확인하세요.",
       "provisionAction": "시범 운영 {name} 생성",
       "supportReasonTitle": "접근 사유",
       "supportReasonIntro": "이 조직의 결제 정보는 업무상 알아야 할 사유가 있을 때만 표시됩니다. 사유는 이 조회와 함께 감사 로그에 기록됩니다.",

@@ -4076,15 +4076,15 @@
         "curriculum": "カリキュラム",
         "autoLocation": "学習者の所在地から自動判定"
       },
-      "confirmNote": "確定するとテナントを作成し、席数と権限を割り当て、最初の管理者への招待を一括でメール送信します。",
+      "confirmNote": "Aivo はパイロットを設定して利用枠を割り当てた後、最初の管理者宛てに招待メールの送信を試みます。",
       "back": "戻る",
       "next": "次へ",
       "provisioning": "プロビジョニング中…",
       "confirmProvision": "確認してプロビジョニング",
       "runAction": "{name}をプロビジョニング",
       "errors": {
-        "network": "ネットワークエラー — もう一度お試しください。",
-        "failed": "プロビジョニングに失敗しました（{code}）。",
+        "network": "接続が切れました。パイロットがすでに作成されている可能性があります。再試行する前にパイロット一覧を確認してください。",
+        "failed": "パイロットがすでに作成されている可能性があります。再試行する前にパイロット一覧を確認してください。",
         "field": "サーバーがこの値を拒否しました（{code}）。"
       },
       "result": {
@@ -4230,8 +4230,8 @@
           "acceptanceReference": "署名済み注文またはメール参照（任意）"
         },
         "heading": "引用",
-        "issueRevision": "リビジョン {revision} の問題",
-        "issueToCustomer": "顧客への発行",
+        "issueRevision": "改訂版 {revision} を発行済みにする",
+        "issueToCustomer": "発行済みにする",
         "newRevision": "新しいリビジョン",
         "noPriceOptions": "価格オプションはありません。",
         "pricingNotice": "価格は米ドルで表示されており、承認を受ける必要があります。",
@@ -4901,7 +4901,7 @@
     "pilots": {
       "newPilot": "新しい試験導入",
       "newOrganizationPilot": "新しい組織／試験導入",
-      "provisioningDescription": "組織テナントの作成、席数と試験導入権限の割り当て、最初の管理者への招待メール送信を一括処理します。非営利団体と財団には専用のテナント種別と管理者ロールを用意します。",
+      "provisioningDescription": "Aivo はパイロットを設定して利用枠を割り当てた後、最初の管理者宛てに招待メールの送信を試みます。非営利団体と財団には専用の組織種別と管理者ロールがあります。",
       "organizationType": "組織の種類",
       "districtSchoolPilot": "学区／学校の試験導入",
       "nonprofit": "非営利団体",
@@ -4942,12 +4942,12 @@
       "expired": "期限切れ",
       "noPilotsYet": "試験導入はまだありません",
       "emptyPilotsDescription": "作成済みの試験導入を、席数・学習者・有効期限の最新診断情報とともに表示します。",
-      "networkErrorPleaseRetry": "ネットワーク エラー — 再試行してください。",
+      "networkErrorPleaseRetry": "接続が切れました。パイロットがすでに作成されている可能性があります。再試行する前にパイロット一覧を確認してください。",
       "pageDescription": "学区・非営利団体・財団向け試験導入です。テナント、席数、最初の管理者招待を一度に作成し、ここで有効化を追跡できます。",
       "learnersOnboarded": "登録済み学習者",
       "seatUsage": "{capacity}席中{used}席を使用",
       "seatsAllocated": "{count}席を割り当て済み",
-      "provisionFailure": "作成に失敗しました（{error}）。",
+      "provisionFailure": "パイロットがすでに作成されている可能性があります。再試行する前にパイロット一覧を確認してください。",
       "provisionAction": "試験導入 {name} を作成",
       "supportReasonTitle": "アクセスの理由",
       "supportReasonIntro": "この組織の請求情報は、業務上の必要性を示す理由がある場合にのみ表示されます。理由はこの閲覧とともに監査ログに記録されます。",

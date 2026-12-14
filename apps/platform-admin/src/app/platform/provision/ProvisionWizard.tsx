@@ -120,7 +120,7 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
           setFieldErr({ adminEmail: t("errors.field", { code: r.error }) });
           setStep(1);
         } else {
-          setErr(r.error === "NETWORK" ? t("errors.network") : t("errors.failed", { code: r.error }));
+          setErr(r.error === "NETWORK" ? t("errors.network") : t("errors.failed"));
         }
       }
       return r;

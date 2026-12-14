@@ -4076,15 +4076,15 @@
         "curriculum": "Currículo",
         "autoLocation": "Automático pela localização do aluno"
       },
-      "confirmNote": "A confirmação cria o tenant, aloca vagas e direito de acesso e envia o convite do primeiro administrador em uma única operação.",
+      "confirmNote": "A Aivo configura o piloto e atribui as vagas antes de tentar enviar um convite por e-mail ao primeiro administrador.",
       "back": "Voltar",
       "next": "Avançar",
       "provisioning": "Provisionando…",
       "confirmProvision": "Confirmar e provisionar",
       "runAction": "Provisionar {name}",
       "errors": {
-        "network": "Erro de rede — tente novamente.",
-        "failed": "Falha no provisionamento ({code}).",
+        "network": "A conexão foi interrompida. O piloto pode já ter sido criado. Confira a lista de pilotos antes de tentar novamente.",
+        "failed": "O piloto pode já ter sido criado. Confira a lista de pilotos antes de tentar novamente.",
         "field": "O servidor rejeitou este valor ({code})."
       },
       "result": {
@@ -4230,8 +4230,8 @@
           "acceptanceReference": "Referência de pedido assinado ou e-mail (opcional)"
         },
         "heading": "Citações",
-        "issueRevision": "Emitir revisão {revision}",
-        "issueToCustomer": "Emitir para o cliente",
+        "issueRevision": "Marcar a revisão {revision} como emitida",
+        "issueToCustomer": "Marcar como emitido",
         "newRevision": "Nova revisão",
         "noPriceOptions": "Nenhuma opção de preço está disponível.",
         "pricingNotice": "Os preços são mostrados em dólares americanos e estão sujeitos a aprovação.",
@@ -4901,7 +4901,7 @@
     "pilots": {
       "newPilot": "Novo projeto-piloto",
       "newOrganizationPilot": "Nova organização / projeto-piloto",
-      "provisioningDescription": "Cria o ambiente da organização, atribui lugares e o direito ao piloto e envia o primeiro convite de administrador numa operação atómica. Entidades sem fins lucrativos e fundações recebem tipos de ambiente e funções administrativas próprios.",
+      "provisioningDescription": "A Aivo configura o piloto e atribui as vagas antes de tentar enviar um convite por e-mail ao primeiro administrador. Organizações sem fins lucrativos e fundações têm seu próprio tipo de organização e perfil de administrador.",
       "organizationType": "Tipo de organização",
       "districtSchoolPilot": "Piloto de distrito / escola",
       "nonprofit": "Sem fins lucrativos",
@@ -4942,12 +4942,12 @@
       "expired": "Expirado",
       "noPilotsYet": "Ainda não há pilotos",
       "emptyPilotsDescription": "Os pilotos criados aparecem aqui com diagnósticos atuais de lugares, alunos e validade.",
-      "networkErrorPleaseRetry": "Erro de rede – tente novamente.",
+      "networkErrorPleaseRetry": "A conexão foi interrompida. O piloto pode já ter sido criado. Confira a lista de pilotos antes de tentar novamente.",
       "pageDescription": "Pilotos de distritos, entidades sem fins lucrativos e fundações: crie ambiente, lugares e primeiro convite administrativo num passo e acompanhe a ativação aqui.",
       "learnersOnboarded": "Alunos integrados",
       "seatUsage": "{used} de {capacity} lugares usados",
       "seatsAllocated": "{count} lugares atribuídos",
-      "provisionFailure": "Falha na criação ({error}).",
+      "provisionFailure": "O piloto pode já ter sido criado. Confira a lista de pilotos antes de tentar novamente.",
       "provisionAction": "Criar piloto {name}",
       "supportReasonTitle": "Motivo do acesso",
       "supportReasonIntro": "Os dados de faturamento desta organização só são exibidos com um motivo de necessidade de conhecimento. Ele é registrado no log de auditoria com esta consulta.",

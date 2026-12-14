@@ -4076,15 +4076,15 @@
         "curriculum": "Curriculum",
         "autoLocation": "Auto by learner location"
       },
-      "confirmNote": "Confirm creates the tenant, allocates seats + entitlement, and emails the first-admin invite — atomically.",
+      "confirmNote": "Aivo sets up the pilot and assigns seats before it tries to email the first admin an invitation.",
       "back": "Back",
       "next": "Next",
       "provisioning": "Provisioning…",
       "confirmProvision": "Confirm & provision",
       "runAction": "Provision {name}",
       "errors": {
-        "network": "Network error — please retry.",
-        "failed": "Provisioning failed ({code}).",
+        "network": "The connection was interrupted. The pilot may have been created. Check the pilots list before trying again.",
+        "failed": "The pilot may have been created. Check the pilots list before trying again.",
         "field": "The server rejected this value ({code})."
       },
       "result": {
@@ -4230,8 +4230,8 @@
           "acceptanceReference": "Signed order or email reference (optional)"
         },
         "heading": "Quotes",
-        "issueRevision": "Issue revision {revision}",
-        "issueToCustomer": "Issue to customer",
+        "issueRevision": "Mark revision {revision} as issued",
+        "issueToCustomer": "Mark as issued",
         "newRevision": "New revision",
         "noPriceOptions": "No price options are available.",
         "pricingNotice": "Prices are shown in USD and are subject to approval.",
@@ -4510,7 +4510,7 @@
     "pilots": {
       "newPilot": "New pilot",
       "newOrganizationPilot": "New organization / pilot",
-      "provisioningDescription": "Creates the org tenant, allocates seats + the pilot entitlement, and emails the first admin invite — atomically. Nonprofit and foundation sponsors get their own tenant type + admin role.",
+      "provisioningDescription": "Aivo sets up the pilot and assigns seats before it tries to email the first admin an invitation. Nonprofits and foundations have their own organization type and admin role.",
       "organizationType": "Organization type",
       "districtSchoolPilot": "District / school pilot",
       "nonprofit": "Nonprofit",
@@ -4551,12 +4551,12 @@
       "expired": "Expired",
       "noPilotsYet": "No pilots yet",
       "emptyPilotsDescription": "Provisioned pilots appear here with live seat, learner, and expiry diagnostics.",
-      "networkErrorPleaseRetry": "Network error — please retry.",
+      "networkErrorPleaseRetry": "The connection was interrupted. The pilot may have been created. Check the pilots list before trying again.",
       "pageDescription": "District / nonprofit / foundation pilots — provision a pilot tenant, seats, and the first admin invite in one step, then track activation here.",
       "learnersOnboarded": "Learners onboarded",
       "seatUsage": "{used} of {capacity} seats used",
       "seatsAllocated": "{count} seats allocated",
-      "provisionFailure": "Provisioning failed ({error}).",
+      "provisionFailure": "The pilot may have been created. Check the pilots list before trying again.",
       "provisionAction": "Provision pilot {name}",
       "supportReasonTitle": "Reason for access",
       "supportReasonIntro": "Billing records for this organization are only shown with a need-to-know reason. It is recorded in the audit log with this read.",

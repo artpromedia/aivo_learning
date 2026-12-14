@@ -4076,15 +4076,15 @@
         "curriculum": "Plan de estudios",
         "autoLocation": "Automático por ubicación del estudiante"
       },
-      "confirmNote": "Al confirmar, se crea el inquilino, se asignan plazas y derechos y se envía por correo la invitación al primer administrador en una sola operación.",
+      "confirmNote": "Aivo configura el piloto y asigna las plazas antes de intentar enviar una invitación por correo electrónico al primer administrador.",
       "back": "Atrás",
       "next": "Siguiente",
       "provisioning": "Aprovisionando…",
       "confirmProvision": "Confirmar y aprovisionar",
       "runAction": "Aprovisionar {name}",
       "errors": {
-        "network": "Error de red: vuelve a intentarlo.",
-        "failed": "No se pudo aprovisionar ({code}).",
+        "network": "Se interrumpió la conexión. Es posible que el piloto ya se haya creado. Revisa la lista de pilotos antes de volver a intentarlo.",
+        "failed": "Es posible que el piloto ya se haya creado. Revisa la lista de pilotos antes de volver a intentarlo.",
         "field": "El servidor rechazó este valor ({code})."
       },
       "result": {
@@ -4230,8 +4230,8 @@
           "acceptanceReference": "Referencia de pedido firmado o correo (opcional)"
         },
         "heading": "Citas",
-        "issueRevision": "Revisión del problema {revision}",
-        "issueToCustomer": "Problema al cliente",
+        "issueRevision": "Marcar la revisión {revision} como emitida",
+        "issueToCustomer": "Marcar como emitido",
         "newRevision": "Nueva revisión",
         "noPriceOptions": "No hay opciones de precio disponibles.",
         "pricingNotice": "Los precios se muestran en USD y están sujetos a aprobación.",
@@ -4901,7 +4901,7 @@
     "pilots": {
       "newPilot": "Nuevo piloto",
       "newOrganizationPilot": "Nueva organización / piloto",
-      "provisioningDescription": "Crea el entorno de la organización, asigna plazas y derechos del piloto y envía la primera invitación administrativa en una sola operación. Las entidades sin ánimo de lucro y fundaciones reciben su propio tipo de entorno y rol administrativo.",
+      "provisioningDescription": "Aivo configura el piloto y asigna las plazas antes de intentar enviar una invitación por correo electrónico al primer administrador. Las organizaciones sin fines de lucro y las fundaciones tienen su propio tipo de organización y rol de administrador.",
       "organizationType": "Tipo de organización",
       "districtSchoolPilot": "Piloto de distrito / escuela",
       "nonprofit": "Sin ánimo de lucro",
@@ -4942,12 +4942,12 @@
       "expired": "Caducado",
       "noPilotsYet": "Aún no hay pilotos",
       "emptyPilotsDescription": "Los pilotos creados aparecen aquí con datos actualizados de plazas, alumnos y vencimiento.",
-      "networkErrorPleaseRetry": "Error de red: vuelva a intentarlo.",
+      "networkErrorPleaseRetry": "Se interrumpió la conexión. Es posible que el piloto ya se haya creado. Revisa la lista de pilotos antes de volver a intentarlo.",
       "pageDescription": "Pilotos de distritos, entidades sin ánimo de lucro y fundaciones: crea el entorno, las plazas y la primera invitación administrativa en un paso y sigue la activación aquí.",
       "learnersOnboarded": "Alumnos incorporados",
       "seatUsage": "{used} de {capacity} plazas usadas",
       "seatsAllocated": "{count} plazas asignadas",
-      "provisionFailure": "Error de creación ({error}).",
+      "provisionFailure": "Es posible que el piloto ya se haya creado. Revisa la lista de pilotos antes de volver a intentarlo.",
       "provisionAction": "Crear piloto {name}",
       "supportReasonTitle": "Motivo del acceso",
       "supportReasonIntro": "Los datos de facturación de esta organización solo se muestran con un motivo de necesidad de conocer. Se registra en el registro de auditoría con esta consulta.",

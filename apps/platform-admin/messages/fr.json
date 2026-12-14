@@ -4076,15 +4076,15 @@
         "curriculum": "Programme",
         "autoLocation": "Automatique selon l’emplacement"
       },
-      "confirmNote": "La confirmation crée le locataire, attribue les places et les droits, puis envoie l’invitation du premier administrateur de façon atomique.",
+      "confirmNote": "Aivo configure le projet pilote et attribue les places avant de tenter d’envoyer une invitation par e-mail au premier administrateur.",
       "back": "Retour",
       "next": "Suivant",
       "provisioning": "Provisionnement…",
       "confirmProvision": "Confirmer et provisionner",
       "runAction": "Provisionner {name}",
       "errors": {
-        "network": "Erreur réseau — veuillez réessayer.",
-        "failed": "Échec du provisionnement ({code}).",
+        "network": "La connexion a été interrompue. Le projet pilote a peut-être déjà été créé. Vérifiez la liste des projets pilotes avant de réessayer.",
+        "failed": "Le projet pilote a peut-être déjà été créé. Vérifiez la liste des projets pilotes avant de réessayer.",
         "field": "Le serveur a refusé cette valeur ({code})."
       },
       "result": {
@@ -4230,8 +4230,8 @@
           "acceptanceReference": "Référence de bon signé ou d'e-mail (facultatif)"
         },
         "heading": "Citations",
-        "issueRevision": "Révision du problème {revision}",
-        "issueToCustomer": "Problème au client",
+        "issueRevision": "Marquer la version {revision} comme émise",
+        "issueToCustomer": "Marquer comme émis",
         "newRevision": "Nouvelle révision",
         "noPriceOptions": "Aucune option de prix n'est disponible.",
         "pricingNotice": "Les prix sont indiqués en USD et sont sujets à approbation.",
@@ -4901,7 +4901,7 @@
     "pilots": {
       "newPilot": "Nouveau projet pilote",
       "newOrganizationPilot": "Nouvelle organisation / projet pilote",
-      "provisioningDescription": "Crée le tenant de l’organisation, attribue les places et le droit au pilote, puis envoie la première invitation administrateur, en une seule opération. Les associations et fondations disposent de leur propre type de tenant et rôle administrateur.",
+      "provisioningDescription": "Aivo configure le projet pilote et attribue les places avant de tenter d’envoyer une invitation par e-mail au premier administrateur. Les organismes à but non lucratif et les fondations disposent de leur propre type d’organisation et de leur propre rôle d’administrateur.",
       "organizationType": "Type d’organisation",
       "districtSchoolPilot": "Pilote de district / école",
       "nonprofit": "Association",
@@ -4942,12 +4942,12 @@
       "expired": "Expiré",
       "noPilotsYet": "Aucun pilote pour le moment",
       "emptyPilotsDescription": "Les pilotes créés apparaissent ici avec des diagnostics actualisés sur les places, les apprenants et l’expiration.",
-      "networkErrorPleaseRetry": "Erreur réseau : veuillez réessayer.",
+      "networkErrorPleaseRetry": "La connexion a été interrompue. Le projet pilote a peut-être déjà été créé. Vérifiez la liste des projets pilotes avant de réessayer.",
       "pageDescription": "Pilotes de districts, associations et fondations : créez le tenant, les places et la première invitation administrateur en une étape, puis suivez l’activation ici.",
       "learnersOnboarded": "Apprenants intégrés",
       "seatUsage": "{used} places utilisées sur {capacity}",
       "seatsAllocated": "{count} places attribuées",
-      "provisionFailure": "Échec de la création ({error}).",
+      "provisionFailure": "Le projet pilote a peut-être déjà été créé. Vérifiez la liste des projets pilotes avant de réessayer.",
       "provisionAction": "Créer le pilote {name}",
       "supportReasonTitle": "Motif de l’accès",
       "supportReasonIntro": "Les données de facturation de cette organisation ne s’affichent qu’avec un motif de besoin d’en connaître. Il est enregistré dans le journal d’audit avec cette consultation.",

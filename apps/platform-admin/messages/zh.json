@@ -4076,15 +4076,15 @@
         "curriculum": "课程",
         "autoLocation": "根据学习者位置自动确定"
       },
-      "confirmNote": "确认后将原子化地创建租户、分配席位和权益，并向首位管理员发送邀请邮件。",
+      "confirmNote": "Aivo 会先设置试点并分配名额，然后尝试向首位管理员发送邀请邮件。",
       "back": "返回",
       "next": "下一步",
       "provisioning": "正在配置…",
       "confirmProvision": "确认并配置",
       "runAction": "配置{name}",
       "errors": {
-        "network": "网络错误 — 请重试。",
-        "failed": "配置失败（{code}）。",
+        "network": "连接已中断。试点可能已创建。请先查看试点列表，再决定是否重试。",
+        "failed": "试点可能已创建。请先查看试点列表，再决定是否重试。",
         "field": "服务器拒绝了此值（{code}）。"
       },
       "result": {
@@ -4230,8 +4230,8 @@
           "acceptanceReference": "已签署订单或邮件参考号（可选）"
         },
         "heading": "引号",
-        "issueRevision": "问题修订版 {revision}",
-        "issueToCustomer": "问题给客户",
+        "issueRevision": "将修订版 {revision} 标记为已签发",
+        "issueToCustomer": "标记为已签发",
         "newRevision": "新改版",
         "noPriceOptions": "没有可用的价格选项。",
         "pricingNotice": "价格以美元显示并须经批准。",
@@ -4901,7 +4901,7 @@
     "pilots": {
       "newPilot": "新建试点",
       "newOrganizationPilot": "新建组织／试点",
-      "provisioningDescription": "以原子操作创建组织租户、分配席位和试点权益，并发送首位管理员邀请邮件。非营利机构和基金会资助方拥有专属租户类型及管理员角色。",
+      "provisioningDescription": "Aivo 会先设置试点并分配名额，然后尝试向首位管理员发送邀请邮件。非营利组织和基金会有各自的组织类型和管理员角色。",
       "organizationType": "机构类型",
       "districtSchoolPilot": "学区／学校试点",
       "nonprofit": "非营利组织",
@@ -4942,12 +4942,12 @@
       "expired": "已过期",
       "noPilotsYet": "暂无试点",
       "emptyPilotsDescription": "已创建的试点在此显示实时席位、学员及到期诊断信息。",
-      "networkErrorPleaseRetry": "网络错误 — 请重试。",
+      "networkErrorPleaseRetry": "连接已中断。试点可能已创建。请先查看试点列表，再决定是否重试。",
       "pageDescription": "面向学区、非营利机构和基金会的试点：一步完成租户、席位及首位管理员邀请的配置，然后在此跟踪启用情况。",
       "learnersOnboarded": "已加入学员",
       "seatUsage": "已使用 {used}／{capacity} 个席位",
       "seatsAllocated": "已分配 {count} 个席位",
-      "provisionFailure": "配置失败（{error}）。",
+      "provisionFailure": "试点可能已创建。请先查看试点列表，再决定是否重试。",
       "provisionAction": "配置试点 {name}",
       "supportReasonTitle": "访问原因",
       "supportReasonIntro": "只有提供“须知”原因时才会显示该组织的账单记录。原因会随本次读取记录在审计日志中。",
