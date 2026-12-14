@@ -96,7 +96,7 @@ export function governedPlanningInputs(args: {
   prefs: unknown;
 }): GovernedPlanningInputs {
   const approvedRevision = args.lookup.status === "approved" ? args.lookup.revision : null;
-  const requiredAccommodations = args.lookup.status === "approved" ? args.lookup.requiredAccommodations : [];
+  const requiredAccommodations = args.lookup.requiredAccommodations ?? [];
   return {
     approvedRevision,
     requiredAccommodations,

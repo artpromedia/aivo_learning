@@ -29,6 +29,7 @@
  * back, so a caller holding a larger transaction (the saga) keeps going.
  */
 import { and, asc, eq, getTableName, inArray } from "drizzle-orm";
+import { notifyParentAccommodationsAppliedOnActivation } from "./accommodation-notifications.js";
 import {
   spedExcusals,
   spedIepPlans,
@@ -583,6 +584,17 @@ export async function commitVersionActivation(
           // head governs yet or only from `effectiveStart`.
           headChangedAt: now.toISOString(),
         },
+      });
+      await notifyParentAccommodationsAppliedOnActivation(sp, {
+        tenantId: plan.tenantId,
+        learnerId: plan.learnerId,
+        planId,
+        planType: plan.planType,
+        versionId: version.id,
+        priorActiveVersionId: priorActive?.id ?? null,
+        effectiveStart: activated.effectiveStart ?? null,
+        effectiveEnd: activated.effectiveEnd ?? null,
+        now,
       });
 
       return {

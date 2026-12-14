@@ -615,7 +615,8 @@
                 "src/routes/__tests__/version-sections.test.ts": 2,
                 "src/workers/consumers.test.ts": 11,
                 "src/routes/__tests__/dv2-11-skills-and-validation.test.ts": 1,
-                "src/routes/__tests__/dv2-12-lesson-context.test.ts": 6
+                "src/routes/__tests__/dv2-12-lesson-context.test.ts": 6,
+                "src/routes/__tests__/dv2-2-parent-notifications.test.ts": 2
               },
               "web": {
                 "src/server/__tests__/web-handoffs-atomicity.pg.test.ts": 4,
@@ -822,7 +823,8 @@
                 "tests/cc9-reserve-curriculum-check.test.ts": 10,
                 "tests/cc9-reserve-curriculum-events.test.ts": 10,
                 "tests/dv11-class-objective-signal-sweep.test.ts": 4,
-                "tests/dv2-12-lesson-context-internal.integration.test.ts": 3
+                "tests/dv2-12-lesson-context-internal.integration.test.ts": 3,
+                "tests/dv2-2-iep-accommodations-in-lessons.integration.test.ts": 5
               },
               "integration-svc": {
                 "__tests__/alignment-machine-states.test.ts": 7,
