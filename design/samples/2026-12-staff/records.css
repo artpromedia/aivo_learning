@@ -1,0 +1,126 @@
+/* D14 record, timeline and board patterns. Keep form fields and conversations in flow. */
+.rd {
+  container: record / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+.rd :is(ul,ol) { margin: 0; padding: 0; list-style: none }
+.rd svg { flex: none; inline-size: 20px; block-size: 20px }
+.rd :is(.pill,.sub) svg { inline-size: 16px; block-size: 16px }
+.rd :is(h2,h3,h4,p,dl,dt,dd) { margin: 0 }
+.rd h4 { font-size: 17px; line-height: 1.35 }
+.rd .rd-split { align-items: start }
+.rd .rd-block { display: grid; gap: 15px; align-content: start }
+.rd :is(.rd-title,.rd-badge,.rd-line,.rd-meta) { display: flex; align-items: center; gap: 10px }
+.rd .rd-title { flex: 1 1 310px; gap: 16px }
+.rd .rd-title h2 { font-size: clamp(20px, 2.5cqi, 26px); margin-block-end: 4px }
+.rd .rd-meta { gap: 6px 12px; flex-wrap: wrap }
+.rd .rd-badge {
+  justify-content: center;
+  background: var(--soft);
+  flex: none;
+  border-radius: 16px;
+  inline-size: 56px;
+  block-size: 56px;
+}
+.rd .rd-badge svg { inline-size: 27px; block-size: 27px }
+.rd .rd-facts { display: grid; gap: 12px }
+.rd .rd-facts dt { color: var(--muted); font-size: 14px; margin-block-end: 2px }
+.rd .rd-facts dd { font-weight: 700 }
+.rd .rd-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px }
+.rd label { display: grid; font-weight: 700; gap: 5px }
+.rd label :is(input,select,textarea) {
+  inline-size: 100%;
+  font: inherit;
+  font-weight: 400;
+  background: var(--white);
+  border: 1px solid var(--boundary);
+  border-radius: 11px;
+  color: var(--ink);
+  padding: 9px 12px;
+}
+.rd textarea { resize: vertical; min-block-size: 88px }
+.rd .rd-preview { padding: 12px 14px; background: var(--page); border-radius: 12px }
+.rd .rd-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+  border-block-start: 1px solid var(--line);
+  padding-block: 10px;
+  padding-inline-end: 6px; /* Leave room for the rotated 20px icon on either side. */
+}
+.rd .rd-details[open] summary { margin-block-end: 6px }
+.rd .rd-details[open] summary svg { transform: rotate(45deg) }
+.rd .rd-switch { display: flex; flex-wrap: wrap; gap: 6px }
+.rd .rd-switch button { border: 1px solid var(--boundary); background: var(--white); padding-inline: 12px }
+.rd .rd-switch [aria-pressed=true] { background: var(--ink); color: var(--white); border-color: var(--ink) }
+.rd .rd-feed > li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  position: relative;
+  padding-block-end: 20px;
+}
+.rd .rd-feed > li:last-child { padding-block-end: 0 }
+.rd .rd-feed > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 19px;
+  inset-block: 40px 0;
+  border-inline-start: 2px solid var(--line);
+}
+.rd .rd-feed .rd-badge { inline-size: 40px; block-size: 40px; border-radius: 50% }
+.rd .rd-feed .rd-badge svg { inline-size: 19px; block-size: 19px }
+.rd .rd-entry { display: grid; gap: 6px; padding-block-start: 3px }
+.rd .rd-entry p { white-space: pre-line }
+.rd .rd-private .rd-entry {
+  background: var(--page);
+  border-inline-start: 3px solid var(--muted);
+  border-radius: 0 12px 12px 0;
+  padding: 12px 14px;
+}
+[dir=rtl] .rd .rd-private .rd-entry { border-radius: 12px 0 0 12px }
+.rd .rd-record { display: grid; gap: 4px }
+.rd [data-rd-receipt]:not(:empty) { font-weight: 700; color: var(--good) }
+.rd [data-rd-receipt]:empty { position: absolute; clip-path: inset(50%); width: 1px; height: 1px }
+.rd .rd-stages { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; align-items: start }
+.rd .rd-stage { padding: 12px; background: var(--soft); border-radius: 18px }
+.rd .rd-stage h3 { justify-content: space-between; padding: 2px 4px 10px }
+.rd .rd-stage h3 span { text-align: center; min-inline-size: 28px; line-height: 28px; border-radius: 20px; background: var(--white) }
+.rd .rd-stage ul { display: grid; gap: 12px }
+.rd .rd-stage article { border-radius: 14px; padding: 15px; gap: 12px }
+.rd .rd-stage h4 { min-block-size: 44px; display: flex; align-items: center }
+.rd .rd-stage h4 a { min-block-size: 44px; min-inline-size: 44px; display: inline-flex; align-items: center; text-decoration: underline }
+.rd [data-rd-menu], .rd [role=menuitem] { inline-size: 100%; justify-content: space-between }
+.rd [role=menu] { display: grid; gap: 6px }
+.rd [role=menuitem] { text-align: start; background: var(--page) }
+.rd .rd-stage-tabs { display: none }
+@container record (max-width: 1020px) {
+  .rd .rd-stages { grid-template-columns: repeat(2, minmax(0,1fr)) }
+}
+@container record (max-width: 835px) {
+  .rd .rd-stage-tabs { display: flex }
+  .rd .rd-stages { grid-template-columns: minmax(0,1fr) }
+  .rd .rd-stage:not([data-show]) { display: none }
+  .rd .rd-split { grid-template-columns: minmax(0,1fr) }
+  .rd .rd-split > * { grid-column: 1!important }
+}
+@container record (max-width: 540px) {
+  .rd .rd-pair { grid-template-columns: minmax(0,1fr) }
+  .rd .rd-title { align-items: start; gap: 12px }
+  .rd .rd-title .rd-badge { inline-size: 42px; block-size: 42px; border-radius: 12px }
+  .rd .rd-title .rd-badge svg { inline-size: 22px; block-size: 22px }
+  .rd .rd-feed > li { gap: 8px }
+  .rd .rd-feed .rd-badge { inline-size: 32px; block-size: 32px }
+  .rd .rd-feed > li:not(:last-child)::before { inset-inline-start: 15px; inset-block-start: 32px }
+  .rd .rd-meta { gap: 6px }
+  .rd .rd-switch button { flex: auto }
+}
+@media (forced-colors: active) {
+  .rd :is(.rd-stage,.rd-entry) { border: 1px solid CanvasText }
+  .rd .rd-switch [aria-pressed=true] { border: 3px double Highlight }
+}

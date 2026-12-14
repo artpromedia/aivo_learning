@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <!-- The preview frame contains the single embedded official image. -->
+  <meta name="aivo-brand" content="none">
+  <title>Staff design review · مراجعة تصميم صفحات الموظفين</title>
+  <link rel="stylesheet" href="../2026-12-admin/admin.css">
+  <style>
+    body {display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+    header {display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 16px;background:white;border-block-end:1px solid var(--line)}
+    h1 {font-size:16px;letter-spacing:normal;margin-inline-end:8px}
+    #window {overflow:auto;padding:12px;background:var(--soft)}
+    iframe {display:block;background:var(--page);border:none;box-shadow:0 0 0 1px var(--boundary);margin-inline:auto;height:100%;width:100%}
+    @media(max-width:600px){header{gap:6px;padding:6px}h1{display:none}header .btn{padding:8px}#window{padding:0}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Review width · <span lang="ar" dir="rtl">عرض المعاينة</span></h1>
+    <button class="btn primary" aria-pressed="true" data-size="0">Auto · <span lang="ar">تلقائي</span></button>
+    <button class="btn" aria-pressed="false" data-size="1440">1440</button>
+    <button class="btn" aria-pressed="false" data-size="1024">1024</button>
+    <button class="btn" aria-pressed="false" data-size="768">768</button>
+    <button class="btn" aria-pressed="false" data-size="390">390</button>
+  </header>
+  <div id="window">
+    <iframe title="Design samples · نماذج التصميم" src="index.html"></iframe>
+  </div>
+  <script>
+    const frame = document.querySelector('iframe');
+    const buttons = document.querySelectorAll('button');
+    for (const button of buttons) {
+      button.onclick = () => {
+        for (const item of buttons) {
+          item.setAttribute('aria-pressed', String(item === button));
+          item.classList.toggle('primary', item === button);
+        }
+        frame.style.width = button.dataset.size === '0' ? '100%' : button.dataset.size + 'px';
+        document.getElementById('window').scrollLeft = 0;
+      };
+    }
+  </script>
+</body>
+</html>
