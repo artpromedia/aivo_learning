@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
@@ -26,11 +27,27 @@ test("F11: e2e-plan.mjs, e2e-journey-groups.mjs, and parent-focus-center.yaml do
   );
 });
 
-test("F11: no committed Gradle cache directory exists under modules/lesson-lock/android/.gradle", () => {
-  const gradleDir = path.join(MOBILE_ROOT, "modules/lesson-lock/android/.gradle");
+test("F11: no tracked Gradle cache files exist under modules/lesson-lock/android/.gradle and the folder is git-ignored (Finding 58)", () => {
+  const tracked = execFileSync(
+    "git",
+    ["ls-files", "--", "modules/lesson-lock/android/.gradle"],
+    { cwd: MOBILE_ROOT, encoding: "utf8" },
+  ).trim();
   assert.equal(
-    fs.existsSync(gradleDir),
-    false,
-    "apps/mobile/modules/lesson-lock/android/.gradle must be removed from the tree",
+    tracked,
+    "",
+    `apps/mobile/modules/lesson-lock/android/.gradle must not contain git-tracked files (found: ${tracked})`,
+  );
+
+  // Verify the ignore rule covers the Gradle cache directory without touching
+  // or asserting on the working tree (a local or CI Gradle run may create it).
+  const ignored = execFileSync(
+    "git",
+    ["check-ignore", "modules/lesson-lock/android/.gradle/cache.properties"],
+    { cwd: MOBILE_ROOT, encoding: "utf8" },
+  ).trim();
+  assert.ok(
+    ignored.endsWith("modules/lesson-lock/android/.gradle/cache.properties"),
+    "modules/lesson-lock/android/.gradle/ must be ignored by git",
   );
 });
