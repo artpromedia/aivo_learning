@@ -3043,10 +3043,17 @@ export function resolvePlanServingSkillRefs(
 
 export type GoalLessonContextStatus = "ready" | "not_applicable" | "no_lesson_data" | "unavailable";
 
+export type GoalLessonContextReason =
+  | "no_serving_skill_ref"
+  | "already_measured_in_mastery_probability"
+  | "consent_or_hold"
+  | "service_unavailable";
+
 export interface GoalLessonContextSkillWire {
   skillGraphId: string;
   skillId: string;
   title: string;
+  /** BKT mastery probability in the closed interval [0, 1], or null when unpracticed. */
   estimate: number | null;
   computedAt: string | null;
   independentCompletions30d: number;
@@ -3055,7 +3062,7 @@ export interface GoalLessonContextSkillWire {
 
 export interface GoalLessonContextWire {
   status: GoalLessonContextStatus;
-  reason?: string;
+  reason?: GoalLessonContextReason;
   skills: GoalLessonContextSkillWire[];
 }
 

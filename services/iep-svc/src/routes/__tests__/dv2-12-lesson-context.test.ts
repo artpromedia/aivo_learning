@@ -304,8 +304,33 @@ describe("DV2-12: GET /api/iep/goals/:goalId/lesson-context", () => {
     });
     const elapsedMs = Date.now() - start;
     expect(res.statusCode, res.body).toBe(200);
-    expect(res.json().status).toBe("unavailable");
+    expect(res.json()).toEqual({ status: "unavailable", reason: "service_unavailable", skills: [] });
     expect(elapsedMs).toBeLessThan(2800);
+  });
+
+  it("answers not_applicable with closed reason when learner is on hold or consent is withdrawn (409)", async (ctx) => {
+    if (!stack) return ctx.skip("No test Postgres configured");
+    const { app, db } = stack;
+    const { authorHeaders, goalId } = await seedGoalWithPlan(app, db, { unit: "%" });
+
+    const stub = await startStubLearningServer((_req, res) => {
+      res.writeHead(409, { "content-type": "application/json" });
+      res.end(JSON.stringify({ code: "profile_authority_withdrawn", reason: "guardian_changes_requested" }));
+    });
+    process.env.LEARNING_SVC_URL = stub.url;
+    process.env.INTERNAL_SERVICE_TOKEN = "dv2-12-test-token";
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/iep/goals/${goalId}/lesson-context`,
+      headers: authorHeaders,
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json()).toEqual({
+      status: "not_applicable",
+      reason: "consent_or_hold",
+      skills: [],
+    });
   });
 
   it("enforces staff and guardian access checks identically to goal progress reads", async (ctx) => {

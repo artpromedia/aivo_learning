@@ -24,6 +24,8 @@ One prompt for each agent, written by the lead from the state of `integration/pl
 
 **State on `3bf359b2` (2026-12-14):** all nineteen findings of the second session's Wave 2 list are closed (51 and 53 by Devin's `20f1db97` and `737d0a41`, 54 by Codex's `fcd0e90d`), so nothing of that list blocks the pull request; the D15 review keeps its own list. The release-gate audits pass 67 of 67. **DV2-12, Devin's lesson practice read, is on the branch and accepted (`17471398`), with two small points owed, so CX2-7 (Codex) and AG2-10 (Antigravity) can start. The go-ahead on DV2-2 is recorded:** Devin builds option C of the revised page, under the owner's D8, D5 as amended and D9, with seven conditions and no migration. All three prompts are updated.
 
+**State on `1df38be6` (2026-12-14):** DV2-12 is closed (Devin's `9ca1f199`) and CX2-7, the lesson practice card, is accepted with one small copy point (Codex's `107f0c28`). The audits are at 67 of 67 again after the lead removed three dead allowlist pins (`4fd2d025`). Open with the agents: DV2-2 as option C (Devin), AG2-10 and R4-1 (Antigravity), CX2-7-1 (Codex). All three prompts are updated.
+
 **Added on 2026-12-14 by the owner's decision:** the IEP skill picker, so that a goal can name a real lesson skill. It is DV2-11 for Devin, straight after DV2-2, and CX2-6 for Codex, from the commit that carries Devin's list. Both prompts have it, and the items are in the two handoff files.
 
 **Changed on 2026-12-14 by the owner's decision:** Devin's two P0 special-education items, DV2-1 and DV2-2, move ahead of the dashboard work. `prompt-devin.md` has the new order; the other two prompts are unchanged.

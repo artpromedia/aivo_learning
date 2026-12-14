@@ -27652,6 +27652,18 @@
       "noticesLink": "親の権利を認めるか、事前に書面による通知をする"
     }
   },
+  "goalLessonPractice": {
+    "title": "レッスンでの練習状況（推定）",
+    "description": "自力で取り組んだ AIVO レッスンに基づく推定です。IEP の目標に対する進捗や進捗報告書には反映されません。",
+    "estimate": "モデルによる推定値",
+    "completions": "過去30日間に自力で完了したレッスン数",
+    "lastPractice": "最後に練習した日",
+    "noEstimate": "推定値はまだありません",
+    "noDate": "練習の記録はありません",
+    "empty": "このスキルをレッスンで自力で練習した記録はまだありません。",
+    "unavailable": "現在、レッスンの練習状況を表示できません。",
+    "retry": "再試行"
+  },
   "staffIep": {
     "author": {
       "denied": {

@@ -27652,6 +27652,18 @@
       "noticesLink": "承认家长权利或事先书面通知"
     }
   },
+  "goalLessonPractice": {
+    "title": "课程练习情况（估算）",
+    "description": "此估算基于独立完成的 AIVO 课程，不计入 IEP 目标进度或进度报告。",
+    "estimate": "模型估算值",
+    "completions": "过去 30 天内独立完成的课程数",
+    "lastPractice": "上次练习日期",
+    "noEstimate": "暂无估算值",
+    "noDate": "暂无练习记录",
+    "empty": "尚未在课程中独立练习这项技能。",
+    "unavailable": "暂时无法查看课程练习情况。",
+    "retry": "重试"
+  },
   "staffIep": {
     "author": {
       "denied": {

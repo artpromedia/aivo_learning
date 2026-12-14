@@ -27652,6 +27652,18 @@
       "noticesLink": "Reconhecer os direitos dos pais ou aviso prévio por escrito"
     }
   },
+  "goalLessonPractice": {
+    "title": "Prática nas aulas (estimativa)",
+    "description": "Esta estimativa se baseia nas aulas da AIVO realizadas de forma independente. Ela não conta para o progresso em relação à meta do PEI nem para os relatórios de progresso.",
+    "estimate": "Estimativa do modelo",
+    "completions": "Aulas concluídas de forma independente nos últimos 30 dias",
+    "lastPractice": "Última prática",
+    "noEstimate": "Ainda não há estimativa",
+    "noDate": "Nenhuma prática registrada",
+    "empty": "Ainda não houve prática independente desta habilidade nas aulas.",
+    "unavailable": "Os dados de prática nas aulas estão indisponíveis no momento.",
+    "retry": "Tentar novamente"
+  },
   "staffIep": {
     "author": {
       "denied": {

@@ -767,3 +767,108 @@ A staff member sees Pre-K, kindergarten, grades 1 through 12 and adult in that o
 ### 6. Remaining gaps
 
 I did not run a live service, staging, native journeys, the full monorepo unit suites or Actions. At the checked base, the DV2-12 read and web client are still absent. CX2-7 waits for both under the handoff.
+
+## CX2-7 · Lesson practice below measured goal charts · 14 December 2026
+
+### 1. Integration record
+
+I started from `73f1f554044a2564c3bed80c28023fcdbe0d6bee`. The lead added a handoff note during the work. I verified all target files against `8017e81c7e042cd1e29032b6ef43b3529b6c72bf` and based `107f0c281c8896b11be07c0d5c41048a67d88a60` on that tip. The direct child of the implementation is the report-only commit for this section. Both go to `integration/platform-redteam-2026-12-13` in one fast-forward.
+
+### 2. Work item and files
+
+**CX2-7 implemented, awaiting the lead's full-checkout verification.** The card uses Devin's `getGoalLessonContext(goalId)` from DV2-12. It has no write path. The service decides eligibility. The view never prints the service reason. The chart, its input observations, progress decision, report generator and report views are unchanged.
+
+| File | Change |
+| --- | --- |
+| `apps/web/src/components/iep-canonical/LessonPracticeCard.tsx` | Reads lesson context independently. Shows each skill title, model probability formatted as a percentage, 30-day independent completion count and last practice date. Uses existing tokens and the secondary button. Hidden in print. |
+| `apps/web/src/components/iep-canonical/LessonPracticeCard.test.tsx` | Covers all four statuses, retry, failed reads, missing values versus zero, late responses, formatting and ten catalogues. |
+| `apps/web/src/components/iep-canonical/GoalProgressDetail.tsx` | On the shared staff and parent route `/learners/[learnerId]/iep/goals/[goalId]`, mounts after the measured figure on the Chart tab for a linked goal. No read on the table or in place of an unavailable chart. |
+| `apps/web/src/components/iep-canonical/GoalProgressDetail.test.tsx` | Holds the lesson response open, checks the visible figure and progress summary, then verifies that their HTML is identical when the estimate arrives. |
+| `apps/web/src/components/iep-canonical/RecommendationReview.tsx` | On `/learners/[learnerId]/iep/recommendations/[id]`, mounts after Supporting trend when a linked goal has a non-excluded observation. |
+| `apps/web/src/components/iep-canonical/__tests__/recommendation-trend.test.tsx` | Checks sibling placement after the measured bars and the independent count. |
+| `design/samples/2026-12-one-product/iep-goal.html` | [English D15 sample](../../../design/samples/2026-12-one-product/iep-goal.html#lesson-practice) below the existing observation evidence. |
+| `design/samples/2026-12-one-product/iep-goal-ar.html` | [Arabic D15 sample](../../../design/samples/2026-12-one-product/iep-goal-ar.html#lesson-practice) with right-to-left layout. |
+| `apps/web/messages/ar.json` | Added ten Arabic messages under `goalLessonPractice`. |
+| `apps/web/messages/de.json` | Added ten German messages under `goalLessonPractice`. |
+| `apps/web/messages/en.json` | Added ten English messages under `goalLessonPractice`. |
+| `apps/web/messages/es.json` | Added ten Spanish messages under `goalLessonPractice`. |
+| `apps/web/messages/fr.json` | Added ten French messages under `goalLessonPractice`. |
+| `apps/web/messages/hi.json` | Added ten Hindi messages under `goalLessonPractice`. |
+| `apps/web/messages/ja.json` | Added ten Japanese messages under `goalLessonPractice`. |
+| `apps/web/messages/ko.json` | Added ten Korean messages under `goalLessonPractice`. |
+| `apps/web/messages/pt.json` | Added ten Portuguese messages under `goalLessonPractice`. |
+| `apps/web/messages/zh.json` | Added ten Chinese messages under `goalLessonPractice`. |
+
+I also checked the family goal and progress explanations, staff case progress tab and goal overview. They show explanations, summaries or links. None draws the goal's measured series. No lesson data was added there. The static D15 goal sample has an observation table for evidence. The product chart placement is covered by the two mount tests.
+
+### 3. Checks and counts
+
+I ran the new placement tests with the new catalogue keys and the original screens. The goal page never requested context and the section after the recommendation trend was still Sufficiency. Both tests then passed with the mounts. The scoped harness used the existing web Vitest configuration, local workspace sources and the homework journey export for the lesson-shell client dependency. The audit mirror is partial. I compared the same set of files before and after, plus the new card and its test.
+
+| Check | Before | After |
+| --- | --- | --- |
+| Web Vitest on `src/components/iep-canonical`, `src/components/staff-iep/author` and `src/lib/api/iepCanonical.test.ts` | 302 passed, 0 failed in 39 files | 321 passed, 0 failed in 40 files |
+| Two screen suites including new regression tests | 9 passed, 2 failed | 11 passed, 0 failed |
+| New card suite | No card | 17 passed, 0 failed |
+| Scoped strict `tsc --noEmit` including both mounts, tests, authoring and API | 0 diagnostics | 0 diagnostics |
+| `pnpm --filter @aivo/web typecheck` in partial checkout | Exit 2, 3,862 diagnostics, including 1,467 missing modules | Exit 2, same totals by file and error code, none in the new files |
+| `node scripts/run-all-audits.mjs` in partial checkout | 32 passed, 35 failed, 10 missing findings files | 32 passed, 35 failed, 10 missing findings files. Same gate results and counts. Mobile parity, journey inventory and i18n passed. |
+| `node scripts/ci/check-official-logo.mjs` and `node packages/design-tokens/scripts/check-raw-colours.mjs` | Both passed, 76 colour paths | Both passed, 76 colour paths |
+| Additional IEP folder raw-colour scan and global design ratchets | 348 existing literals, 37 in the two mount files combined. 40 global ratchet failures | Same counts. No raw colours in the new files. |
+| `pnpm prod:gaps` and `pnpm check:admin-e2e-wiring` | Both passed with 2 P2 gaps | Both passed with the same 2 P2 gaps |
+| `pnpm turbo lint` and IEP folder ESLint | 1 web task passed, 0 folder errors | 1 web task passed, 0 folder errors |
+| `pnpm --filter @aivo/admin-ui test` | 101 passed, 0 failed | 101 passed, 0 failed |
+| Catalogue, call-site and surface-copy checks | 0 defects, 1,260 call-site files | 0 defects, 1,261 call-site files |
+
+I rendered the actual card, client and token styles in isolated Chromium with intercepted responses. All ten locales passed keyboard retry from unavailable to ready, date rendering, absence of the private reason and print hiding. All 30 locale and width combinations fit at 390, 834 and 1280 pixels. Both static samples passed all six width and language checks. These checks did not use live learner data.
+
+### 4. Requests for the lead
+
+Please rerun the full web typecheck, the IEP and authoring tests and all 67 audits in the complete checkout. The partial mirror cannot certify the release. No other lane needs a code change for the card.
+
+### 5. Predicted behaviour
+
+A slow read leaves the measured chart and status visible. A ready response adds estimates below that chart. No lesson data gives one empty-state line. An unavailable response gives a generic message and one retry. Inapplicable results leave no card. An estimate inside the measured figure, a changed status, a service reason on screen or any lesson estimate in a printed report would signal a regression. No mobile or CI behaviour change is expected.
+
+### 6. Remaining gaps
+
+No new product gap found. I did not run a signed-in journey against a live service, generate a report PDF, run the full monorepo test suite or perform staging, deployment or workflow operations. The sample and browser data were synthetic. The lead still needs to verify the full checkout.
+
+## CX2-7 · Typed lesson context reasons · 14 December 2026
+
+### 1. Integration record
+
+I checked `9ca1f19948f19ebfac23a69b55bca33a8952f41c`. It already includes the card (`107f0c28`) and its handoff (`6e8a3e99`). Devin narrowed the reason type in `9ca1f199`. I updated the test in `beaa49734080d9c03f8d10ff1fc93ba269c31cbe`. Its direct child adds this note.
+
+### 2. Work item and files
+
+CX2-7 compatibility fix complete. In `apps/web/src/components/iep-canonical/LessonPracticeCard.test.tsx`, two fixtures still used a value outside the new union. The test now checks that all three inapplicable responses, including consent withdrawal or a hold, leave the container empty. It checks that the service outage reason stays hidden and that a successful retry with probability 1 displays 100%. Existing coverage includes 0% and a rounded 68%. No runtime code changed.
+
+### 3. Checks and counts
+
+| Check | Before | After |
+| --- | --- | --- |
+| Scoped strict TypeScript, including the typed client, both mounts and tests | 2 TS2322 errors at lines 84 and 92 | 0 diagnostics |
+| Web Vitest on IEP, staff authoring and the canonical API test | 321 passed, 0 failed in 40 files | 323 passed, 0 failed in 40 files |
+| Lesson practice suite, included above | 17 passed | 19 passed |
+| `pnpm --filter @aivo/web typecheck` in the partial checkout | 3,864 diagnostics | 3,862 diagnostics. Only the two fixture errors cleared. Both runs had 1,467 missing-module diagnostics. |
+| `node scripts/run-all-audits.mjs` in the partial checkout | 32 passed, 35 failed including 10 missing findings files | Same outcomes and finding counts across all 67 checks |
+| `pnpm --filter @aivo/admin-ui test` | 101 passed, 0 failed | 101 passed, 0 failed |
+| Official logo and standard raw-colour checks | Both passed, 76 colour paths | Both passed, 76 colour paths |
+| Additional IEP folder raw-colour scan and design ratchets | 348 existing literals, 40 ratchet failures | Same counts |
+| `pnpm prod:gaps` and `pnpm check:admin-e2e-wiring` | Both passed, 2 P2 gaps | Same results |
+| `pnpm turbo lint`, IEP folder ESLint and the catalogue, call-site and surface-copy checks | One web task passed, 0 lint errors, 0 message defects | Same results |
+
+The concurrent full web typecheck exhausted the JavaScript heap (exit 134). I reran it separately in the baseline checkout with only the test change. The table uses that completed rerun (exit 2). I compared diagnostics by file and error code.
+
+### 4. Requests for the lead
+
+Please verify the full web typecheck and release gates on a complete checkout including the new client type and this test correction.
+
+### 5. Predicted behaviour
+
+The two fixture errors should clear in CI. Consent withdrawal and holds should leave the chart visible with no lesson card. An outage should show a generic retry without a reason code. A visible reason or a card for an inapplicable result would indicate a regression.
+
+### 6. Remaining gaps
+
+The partial checkout cannot certify the release. I did not run live-service, signed-in, native or report PDF checks. No changes to the protected release paths, services, flags or workflows.

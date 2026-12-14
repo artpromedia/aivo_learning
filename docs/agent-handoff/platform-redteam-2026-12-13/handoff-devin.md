@@ -173,6 +173,8 @@ Before the push: the typecheck and build of both services, both suites on a data
 
 **Checked by the lead on 2026-12-14 (`17471398`): accepted, with two small points owed** (`evidence/wave2-dv2-2-dv2-11-2026-12-14.md`, "After the second round"). Both services typecheck and build, iep-svc passes 714 of 714, your learning-svc suite 3 of 3, the audits 67 of 67; the two suites are pinned (`3bf359b2`). Run against the real learning-svc route by the lead: `no_lesson_data`, then `ready` with the stored estimate. Owed in one commit: for a learner whose profile is on hold or whose consent is withdrawn, answer `not_applicable`, not `unavailable` with `learning_service_http_409`; keep `reason` to a closed list; and say in the client type that `estimate` is a probability from 0 to 1.
 
+**The two points are closed (lead, 2026-12-14; `9ca1f199`).** A learner on hold or with consent withdrawn answers `not_applicable` with the reason `consent_or_hold`; `reason` is one of four values; the client type says `estimate` is a probability from 0 to 1. Your suite passes 6 of 6, and 2 of the 6 fail on the route as it was; the whole iep-svc suite passes 715 of 715. The lead raised the suite's floor to 6 in the manifest and the policy (`1df38be6`). Nothing is owed on DV2-12.
+
 ## D11: adaptive exploratory learner experience (owner, 2026-12-13)
 
 Read `DECISIONS.md` D11 and the "D11" section of `lead-status.md`. Your D11 lane: validated generated-lesson contracts, learner-specific academic placement, evidence classification, authorized Virtual Brain integration and assessment integrity. Gate B is still closed: anything below that changes scoring, mastery, eligibility or templates is a proposal under D7 until the lead records approval.

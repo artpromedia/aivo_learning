@@ -27706,6 +27706,18 @@
       "announceRestored": "Se restauró su redacción anterior."
     }
   },
+  "goalLessonPractice": {
+    "title": "Práctica en las lecciones (estimación)",
+    "description": "Esta estimación se basa en las lecciones de AIVO realizadas de forma independiente. No se incluye en el progreso hacia la meta del IEP ni en los informes de progreso.",
+    "estimate": "Estimación del modelo",
+    "completions": "Lecciones completadas de forma independiente en los últimos 30 días",
+    "lastPractice": "Última práctica",
+    "noEstimate": "Aún no hay una estimación",
+    "noDate": "No hay prácticas registradas",
+    "empty": "Aún no se ha practicado esta habilidad de forma independiente en las lecciones.",
+    "unavailable": "Los datos de práctica de las lecciones no están disponibles en este momento.",
+    "retry": "Volver a intentar"
+  },
   "staffIep": {
     "author": {
       "denied": {

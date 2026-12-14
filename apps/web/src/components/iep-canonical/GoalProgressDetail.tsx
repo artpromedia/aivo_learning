@@ -13,6 +13,7 @@
  * chart/trend claim is refused.
  */
 import * as React from "react";
+import { LessonPracticeCard } from "./LessonPracticeCard";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import {
@@ -523,7 +524,10 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
             {progress?.sufficiency ? ` ${progress.sufficiency}` : ""}
           </div>
         ) : plan ? (
-          <ObservationChart plan={plan} observations={observations} missing={missing} />
+          <>
+            <ObservationChart plan={plan} observations={observations} missing={missing} />
+            {goal.skillRefs?.length > 0 && <LessonPracticeCard key={goal.id} goalId={goal.id} />}
+          </>
         ) : (
           <EmptyState title="No measurement plan" body="A measurement plan is required before the chart can plot a real unit and target." variant="compact" />
         ))}

@@ -26,6 +26,7 @@
  * plain-language summary — D06: "never raw editable JSON".
  */
 import * as React from "react";
+import { LessonPracticeCard } from "./LessonPracticeCard";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import type { IepPatch } from "@aivo/iep-contracts";
@@ -653,6 +654,9 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       </section>
 
       <TrendSection goal={goal} snapshot={progressSnapshot} observations={observations ?? []} />
+      {goal?.skillRefs?.length && observations?.some((observation) => !observation.excludedAt) ? (
+        <LessonPracticeCard key={goal.id} goalId={goal.id} />
+      ) : null}
 
       {staleBase && (
         <div role="alert" className="rounded-input border border-[#B45309]/40 bg-[#FEF7E6] px-3.5 py-3 text-sm font-bold text-[#B45309]">
