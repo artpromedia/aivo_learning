@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Nombre de questions",
+      "submissions": "Travaux remis",
+      "graded": "Travaux notés",
+      "observations": "Nombre d’observations",
+      "reportSummary": "Résumé du rapport"
+    },
     "states": {
       "deniedTitle": "Cette zone appartient à un autre rôle",
       "deniedBody": "Votre compte n'a pas accès à cette zone. Si cela vous semble une erreur, contactez l'administrateur Aivo de votre établissement.",

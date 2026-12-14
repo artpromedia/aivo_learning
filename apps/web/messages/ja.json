@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "問題数",
+      "submissions": "提出数",
+      "graded": "採点済み",
+      "observations": "観察記録",
+      "reportSummary": "レポートの概要"
+    },
     "states": {
       "deniedTitle": "このエリアは別のロール用です",
       "deniedBody": "お使いのアカウントにはこのエリアへのアクセス権がありません。誤りと思われる場合は、学校のAivo管理者にお問い合わせください。",

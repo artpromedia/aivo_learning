@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "题目数",
+      "submissions": "提交数",
+      "graded": "已评分",
+      "observations": "观察记录",
+      "reportSummary": "报告摘要"
+    },
     "states": {
       "deniedTitle": "此区域属于其他角色",
       "deniedBody": "您的账户无权访问此区域。如果您认为有误，请联系学校的 Aivo 管理员。",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useTeacherCount } from "@/components/teacher/useTeacherCount";
 import { cn } from "@/lib/cn";
 import { TeacherChip, teacherMasteryTone } from "./ui/TeacherPage";
 import type { MasteryEvidence } from "@/lib/contracts/types";
@@ -23,11 +24,15 @@ export function MasteryChip({
   pct,
   className,
 }: {
-  mastery?: MasteryEvidence;
+  mastery?: Omit<MasteryEvidence, "status" | "observationCount"> & {
+    status?: MasteryEvidence["status"];
+    observationCount?: number | null;
+  };
   /** Fallback when the caller only has the legacy percentage. */
   pct?: number | null;
   className?: string;
 }) {
+  const count = useTeacherCount();
   const t = useTranslations("teacher.mastery");
   const value = mastery ? mastery.value : (pct ?? null);
   const status = mastery?.status ?? (value === null ? "insufficient_evidence" : "measured");
@@ -58,9 +63,11 @@ export function MasteryChip({
           </span>
         )}
       </span>
-      {mastery && mastery.observationCount > 0 && (
+      {mastery && (
         <span className="text-xs text-ink-2">
-          {t("observations", { count: mastery.observationCount })}
+          {mastery.observationCount == null
+            ? count("observations")
+            : t("observations", { count: mastery.observationCount })}
         </span>
       )}
     </span>

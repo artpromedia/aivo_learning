@@ -10329,6 +10329,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Preguntas",
+      "submissions": "Entregas",
+      "graded": "Calificadas",
+      "observations": "Observaciones",
+      "reportSummary": "Resumen del informe"
+    },
     "states": {
       "deniedTitle": "Esta área pertenece a otro rol",
       "deniedBody": "Tu cuenta no tiene acceso a esta área. Si crees que es un error, consulta con el administrador de Aivo de tu escuela.",

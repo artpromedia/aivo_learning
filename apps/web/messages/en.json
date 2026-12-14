@@ -10885,6 +10885,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Questions",
+      "submissions": "Submissions",
+      "graded": "Graded",
+      "observations": "Observations",
+      "reportSummary": "Report summary"
+    },
     "states": {
       "deniedTitle": "This area belongs to another role",
       "deniedBody": "Your account doesn't have access to this area. If that seems wrong, ask your school's Aivo administrator.",

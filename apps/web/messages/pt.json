@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Perguntas",
+      "submissions": "Entregas",
+      "graded": "Avaliadas",
+      "observations": "Observações",
+      "reportSummary": "Resumo do relatório"
+    },
     "states": {
       "deniedTitle": "Esta área pertence a outro papel",
       "deniedBody": "Sua conta não tem acesso a esta área. Se isso parecer errado, fale com o administrador do Aivo da sua escola.",

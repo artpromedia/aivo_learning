@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Fragen",
+      "submissions": "Abgaben",
+      "graded": "Bewertet",
+      "observations": "Beobachtungen",
+      "reportSummary": "Berichtsübersicht"
+    },
     "states": {
       "deniedTitle": "Dieser Bereich gehört zu einer anderen Rolle",
       "deniedBody": "Dein Konto hat keinen Zugriff auf diesen Bereich. Wenn das falsch erscheint, wende dich an die Aivo-Administration deiner Schule.",

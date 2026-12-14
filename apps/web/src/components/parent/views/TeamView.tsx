@@ -171,7 +171,8 @@ function useMemberNames(learnerId: string | undefined) {
 export function TeamView() {
   const t = useTranslations("parent.team");
   const tc = useTranslations("common");
-  const { activeLearner, learners, status } = useParentLearners();
+  const roster = useTranslations("parent.learners");
+  const { activeLearner, learners, status, reload: reloadRoster } = useParentLearners();
   const [tab, setTab] = React.useState<Tab>("caregivers");
   const [grants, setGrants] = React.useState<AccessGrantSummary[]>([]);
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
@@ -249,6 +250,7 @@ export function TeamView() {
   }, [reload]);
 
   if (status === "loading") return <Loading label={tc("states.loading")} card />;
+  if (status === "error") return <ErrorState title={roster("errorTitle")} onRetry={reloadRoster} />;
   if (learners.length === 0) return <EmptyState title={t("noLearners")} body="" />;
   if (loadFailed) {
     return <ErrorState title={tc("states.errorTitle")} onRetry={() => void reload()} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;

@@ -10,6 +10,7 @@ import { weekdayShort, dayOfMonth, formatTimeRange } from "@/lib/time";
 import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { PartialDataState } from "@/components/home/HomeBits";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners, useActiveLearnerResult } from "../ParentLearnerContext";
 import { LessonShellSummariesSection } from "./LessonShellSummaryCard";
@@ -25,7 +26,8 @@ const KIND_ICON: Record<Session["kind"], { icon: LucideIcon; tint: string; tag: 
 export function SessionsView() {
   const t = useTranslations("parent.sessions");
   const tc = useTranslations("common");
-  const { activeLearner } = useParentLearners();
+  const roster = useTranslations("parent.learners");
+  const { activeLearner, status, reload } = useParentLearners();
   const name = activeLearner?.firstName ?? tc("aLearner");
 
   // Follows the active-learner context: loading until the learner list
@@ -82,6 +84,8 @@ export function SessionsView() {
     return `/onboarding/pin-gate?${qs.toString()}`;
   })();
 
+  if (status === "error") return <ErrorState title={roster("errorTitle")} onRetry={reload} />;
+
   return (
     <div>
       <header className="mb-6 border-b border-default pb-5">
@@ -90,6 +94,9 @@ export function SessionsView() {
       </header>
 
       {/* ready-now hero — wired to a "ready" lesson run */}
+      {runs.status === "error" && (
+        <PartialDataState message={tc("states.errorBody")} onRetry={runs.reload} />
+      )}
       {ready && (
         <div className="parent-hero mt-5 flex flex-wrap items-center gap-[18px] rounded-lg border border-[var(--parent-hero-border)] p-5">
           <span className="grid size-[52px] shrink-0 place-items-center rounded-lg bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]">

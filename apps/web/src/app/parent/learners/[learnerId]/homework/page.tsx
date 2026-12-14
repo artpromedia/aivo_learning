@@ -139,7 +139,7 @@ export default function HomeworkTab() {
         </div>
       )}
 
-      {uploadedAssignments.length === 0 && rows.length === 0 ? (
+      {runs.status === "success" && uploads.status === "success" && uploadedAssignments.length === 0 && rows.length === 0 ? (
         <EmptyState title={t("empty")} illustration="coach" variant="compact" />
       ) : (
         <div className="flex flex-col gap-6">

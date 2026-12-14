@@ -3,6 +3,7 @@
 import * as React from "react";
 import { TEACHER_SECONDARY_BUTTON, TeacherPage, TeacherPageHeader, TeacherSection, TeacherStateFrame, TeacherStatePanel, TeacherSkeleton, TEACHER_PRIMARY_BUTTON, TEACHER_ICON_BUTTON, TEACHER_INPUT, TEACHER_FIELD, TEACHER_LABEL, TEACHER_ROW, TEACHER_MODAL, TEACHER_TABLE_WRAP, TEACHER_TH, TEACHER_TD, teacherMasteryTone } from "@/components/teacher/ui/TeacherPage";
 import { useTranslations } from "next-intl";
+import { useTeacherCount } from "@/components/teacher/useTeacherCount";
 import { Plus, Trash2, Pencil } from "lucide-react";
 import type { GradeAssignment, GradeScoreRow } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -27,6 +28,7 @@ import { useUnsavedGuard } from "@/components/hooks/useUnsavedGuard";
 import { UnsavedGuardDialog } from "@/components/hooks/UnsavedGuardDialog";
 
 export default function TeacherAssignmentsPage() {
+  const count = useTeacherCount();
   const t = useTranslations("teacher.assignments");
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -256,7 +258,7 @@ export default function TeacherAssignmentsPage() {
                         <div className="text-xs text-ink-2">
                           {catName(a.categoryId)} · {t("pointsValue", { points: a.maxPoints })}
                           {a.dueDate ? ` · ${formatDate(a.dueDate)}` : ""} ·{" "}
-                          {t("gradedCount", { count: a.scoredCount ?? 0 })}
+                          {a.scoredCount == null ? count("graded") : t("gradedCount", { count: a.scoredCount })}
                         </div>
                       </div>
                       <button

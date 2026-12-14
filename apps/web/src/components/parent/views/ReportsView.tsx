@@ -24,6 +24,7 @@ import { downloadPdf } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { PartialDataState } from "@/components/home/HomeBits";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
 
@@ -186,7 +187,9 @@ export function ReportsView() {
   const t = useTranslations("parent.reports");
   const tc = useTranslations("common");
   const tsn = useTranslations("subjectNames");
-  const { activeLearner } = useParentLearners();
+  const roster = useTranslations("parent.learners");
+  const tData = useTranslations("states.data");
+  const { activeLearner, status, reload } = useParentLearners();
   const { toast } = useToast();
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
@@ -293,6 +296,19 @@ export function ReportsView() {
     };
   };
 
+  if (status === "error") return <ErrorState title={roster("errorTitle")} onRetry={reload} />;
+  if (status === "success" && !activeLearner) return <EmptyState title={roster("empty")} />;
+
+  const plan = iep.status === "success" && !iep.data?.degraded ? iep.data : undefined;
+  const unavailable = tData("unavailable");
+  const masteryUnavailable = mastery.status === "error";
+  const masteryFallback = masteryUnavailable ? unavailable : "—";
+  const planUnavailable = iep.status === "error" || iep.data?.degraded;
+  const retryStats = () => {
+    if (masteryUnavailable) mastery.reload();
+    if (planUnavailable) iep.reload();
+  };
+
   return (
     <div>
       <header className="mb-6 border-b border-default pb-5">
@@ -333,33 +349,36 @@ export function ReportsView() {
       <div className="mt-5 grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         <Kpi
           label={t("kpis.mastery")}
-          value={mastery.data ? `${mastery.data.overallPct}%` : "—"}
+          value={mastery.data ? `${mastery.data.overallPct}%` : masteryFallback}
           sub={mastery.data ? t("deltaPct", { pct: mastery.data.deltaPct }) : ""}
           valueClass="text-teal-700"
           subClass="text-emerald-700"
         />
         <Kpi
           label={t("kpis.lessons")}
-          value={lessons.data ? String(completedLessons) : "—"}
+          value={lessons.data ? String(completedLessons) : lessons.status === "error" ? unavailable : "—"}
           sub={lessons.data ? t("allTime") : ""}
           valueClass="text-action"
           subClass="text-muted"
         />
         <Kpi
           label={t("kpis.skills")}
-          value={mastery.data ? String(mastery.data.skills.length) : "—"}
-          sub={t("allTime")}
+          value={mastery.data ? String(mastery.data.skills.length) : masteryFallback}
+          sub={mastery.data ? t("allTime") : ""}
           valueClass="text-sky-700"
           subClass="text-muted"
         />
         <Kpi
           label={t("kpis.supports")}
-          value={iep.data ? t("supportsOn", { count: iep.data.acceptedAccommodations.length }) : "—"}
-          sub={t("active")}
+          value={plan ? t("supportsOn", { count: plan.acceptedAccommodations.length }) : planUnavailable ? unavailable : "—"}
+          sub={plan ? t("active") : ""}
           valueClass="text-teal-700"
           subClass="text-muted"
         />
       </div>
+      {(masteryUnavailable || planUnavailable) && (
+        <PartialDataState className="mt-3" message={tc("states.errorBody")} onRetry={retryStats} />
+      )}
 
       {/* district-authorized IEP records access card — always available regardless of paid subscription */}
       {id && (
@@ -505,10 +524,10 @@ export function ReportsView() {
                             typeLabel: t(`reportType.${r.type}`),
                             typeDesc: t(`reportDesc.${r.type}`),
                             generatedLabel: r.derivedLive ? t("dataAsOf") : t("generated"),
-                            masteryUnavailableLabel: t("pdf.masteryUnavailable"),
-                            iepUnavailableLabel: t("pdf.iepUnavailable"),
+                            masteryUnavailableLabel: mastery.status === "success" ? t("pdf.masteryUnavailable") : unavailable,
+                            iepUnavailableLabel: iep.status === "success" && !planUnavailable ? t("pdf.iepUnavailable") : unavailable,
                             mastery: mastery.data,
-                            iep: iep.data,
+                            iep: plan,
                             lessons: lessons.data,
                           }),
                         )
@@ -545,9 +564,7 @@ export function ReportsView() {
       <div className="mt-3">
         {lessons.status === "loading" && <Loading label={tc("states.loading")} />}
         {lessons.status === "error" && (
-          <button type="button" onClick={lessons.reload} className="text-sm font-extrabold text-action hover:underline">
-            {tc("actions.tryAgain")}
-          </button>
+          <PartialDataState message={tc("states.errorBody")} onRetry={lessons.reload} />
         )}
         {lessons.status === "success" && recentLessons.length === 0 && (
           <EmptyState title={t("empty")} body={t("plainEmpty", { learner: name })} variant="compact" />
@@ -611,7 +628,7 @@ function Kpi({ label, value, sub, valueClass, subClass }: { label: string; value
   return (
     <div className="rounded-lg border border-default bg-card p-4">
       <div className="text-xs font-extrabold text-muted">{label}</div>
-      <div className={cn("mt-1 font-heading text-2xl font-bold", valueClass)}>{value}</div>
+      <div className={cn("mt-1 break-words font-heading text-2xl font-bold", valueClass)}>{value}</div>
       {sub && <div className={cn("text-xs font-bold", subClass)}>{sub}</div>}
     </div>
   );

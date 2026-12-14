@@ -10275,6 +10275,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "문항 수",
+      "submissions": "제출 건수",
+      "graded": "채점 완료",
+      "observations": "관찰 기록",
+      "reportSummary": "보고서 요약"
+    },
     "states": {
       "deniedTitle": "이 영역은 다른 역할의 공간이에요",
       "deniedBody": "계정에 이 영역에 대한 접근 권한이 없어요. 잘못된 것 같다면 학교의 Aivo 관리자에게 문의하세요.",

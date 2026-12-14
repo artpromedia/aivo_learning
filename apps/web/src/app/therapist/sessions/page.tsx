@@ -15,7 +15,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { GentleLessonShellSummariesSection } from "@/components/parent/views/GentleLessonShellSummaries";
 import { GentleSessionRollup } from "@/components/brain/GentleSessionRollup";
-import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
+import { TherapistContextSwitcher, TherapistNameError } from "@/components/therapist/TherapistContextSwitcher";
 import {
   useRequestedTherapistLearner,
   useTherapistExactRouteOverride,
@@ -203,6 +203,7 @@ export default function TherapistSessionsPage() {
         description={t("subtitle")}
       />
 
+      {requestedLearnerId && <TherapistNameError />}
       {/* Gentle-scoring roll-up for the active client: accepted attempts,
           typed fallbacks, confidence chips and never-scored check-ins from the
           real session ledger. Renders nothing when no gentle practice exists. */}
@@ -215,7 +216,7 @@ export default function TherapistSessionsPage() {
       <div className="mt-4">
         {sessions.status === "loading" && <Loading label={tc("states.loading")} />}
         {sessions.status === "error" && (
-          <ErrorState title={t("errorTitle")} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+          <ErrorState title={t("errorTitle")} code={sessions.error?.code} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {sessions.status === "success" && rows.length === 0 && <EmptyState title={hasExactQuery ? tc("states.notFoundTitle") : t("empty")} body={hasExactQuery ? tc("states.notFoundBody") : undefined} variant="compact" />}
         {sessions.status === "success" && rows.length > 0 && (
