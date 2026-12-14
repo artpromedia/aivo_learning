@@ -130,3 +130,49 @@ Branch: `integration/platform-redteam-2026-12-13`
 1. **Legacy W2 lesson chrome button heights pinned by `lesson-chrome.test.ts`:** Existing W2 styles in `apps/mobile/src/components/lessonShellW2.tsx` (`exitBtn: minHeight 48`, `readAloudBtn: 44×44`, `supportLauncher: minHeight 56`) are asserted verbatim by regex in `apps/mobile/src/__tests__/lesson-chrome.test.ts:84-87`. Left untouched in Wave 2 so existing gates stay intact; these should lift to `64pt` in Wave 3 (`AG3-2`) alongside updating `lesson-chrome.test.ts`.
 2. **`StudioUI.tsx` generic `ui.action` default height (`44pt`) and `ui.body` (`17pt`):** `packages/studio-slices/src/native/StudioUI.tsx:143,157` still sets `minHeight: 44` and `fontSize: 17` for general Studio buttons/body outside `studio-stimulus` (`18pt`) and `GroupedBoardNative` (`64pt`). Recommend raising `ui.action` to `64pt` and `ui.body` to `18pt` in Wave 3 once Codex's D11 token migration lands.
 3. **`StudioSymbolField.tsx` / `GeneratedSymbolAnswer` AAC symbols remain text-only until D3:** Per owner decision D3 (AAC symbol licence open), no third-party symbol artwork was added.
+
+## 7. Follow-up: Wave 2 integration blockers (Findings 1 and 5)
+
+- **Follow-up starting SHA:** `a36f44f59` (after Codex's Finding 2/3/4/8 and `native.illustration` / generator commits)
+- **Follow-up code commits:**
+  - `bdbd0cdf8` — `fix(i18n): remove em-dash from stage inkBox learner copy across all locales` (Finding 1)
+  - `22fb0f2f3` — `fix(mobile): regenerate CloudCoachArt from illustration tokens` (Finding 5)
+
+### Finding 1 · Em-dash in `learner.lesson.stage.inkBox` (PR-blocking)
+- **Status:** Closed (`bdbd0cdf8`).
+- **What changed:**
+  - `apps/web/messages/{en,es,fr,de,pt,ar,hi,ja,ko,zh}.json`: replaced the em-dash (`—`) in `learner.lesson.stage.inkBox` across all 10 locales without reordering or reformatting.
+  - `apps/web/src/components/learner/stage/StageScene.inkHonesty.test.tsx`: added an assertion (`expect(stage.inkBox).not.toContain("—")`) across all 10 locales so the em-dash cannot regress.
+- **Test that proves it:** Confirmed `pnpm learner:safety` exited 1 on untouched base `a36f44f59` (`[P2] apps/web/messages/en.json:7788 em-dash in learner copy "learner.lesson.stage.inkBox"`), and passed after (`PASS: total=0 P0=0 P1=0 P2=0 P3=0`) alongside `scripts/__tests__/auditor-mutation.test.mjs` (16/16), `i18n:check -- --namespaces learner` (0 issues across 9 locales), and `StageScene.inkHonesty.test.tsx` (2/2).
+
+### Finding 5 · Regenerate mobile `CloudCoachArt.tsx` from `native.illustration` tokens (PR-blocking)
+- **Status:** Closed (`22fb0f2f3`).
+- **What changed:**
+  - `apps/mobile/src/components/CloudCoachArt.tsx`: regenerated via `node packages/brand/scripts/cloud-coach-native.mjs` after Codex moved the Cloud Coach palette into `native.illustration` (`ART.cloudCoach*`); verified byte-for-byte identical with `cmp` and zero raw hex literals (`HEX_EXEMPT_FILES` untouched).
+  - `apps/mobile/src/__tests__/components/CloudCoachArt.test.tsx`: added a hermetic Jest check asserting zero raw hex colour literals and `ART.cloudCoachBody` usage (7/7 passing).
+- **Test that proves it:** Confirmed `cd apps/mobile && npm run audit:design` failed on untouched base `a36f44f59` with 340 raw hex literals in `src/components/CloudCoachArt.tsx`, and passed with 0 raw colour literals after regeneration.
+
+### Follow-up verification commands (baseline vs final)
+
+| Command | Baseline (`a36f44f59`) | Final (`22fb0f2f3`) |
+| --- | --- | --- |
+| `pnpm learner:safety` | FAIL (exit 1; 1 P2 em-dash in `learner.lesson.stage.inkBox`) | PASS (`total=0 P0=0 P1=0 P2=0 P3=0`) |
+| `node --test scripts/__tests__/auditor-mutation.test.mjs` | 5 failed (Finding 1) | 16 passed, 0 failed |
+| `pnpm --filter @aivo/web i18n:check -- --namespaces learner` | — | 0 issues across 9 locales |
+| `pnpm --filter @aivo/web exec vitest run src/components/learner/stage/StageScene.inkHonesty.test.tsx` | fails on new no-em-dash assertion before edit | 1 file, 2 passed, 0 failed |
+| `node packages/brand/scripts/cloud-coach-native.mjs \| cmp - apps/mobile/src/components/CloudCoachArt.tsx` | mismatch (old raw-hex file vs new generator) | exit 0 (byte-identical) |
+| `cd apps/mobile && npm run audit:design` | FAIL (exit 1; 340 raw colours in `CloudCoachArt.tsx`) | PASS (0 raw colours; adult typeface and 44pt target checks pass) |
+| `cd apps/mobile && npm run audit:copy` | — | PASS (exit 0) |
+| `cd apps/mobile && npm run audit:e2e` | — | PASS (322 strings matched, tags OK) |
+| `cd apps/mobile && npm run lint:store-copy` | — | PASS (84 checks) |
+| `cd apps/mobile && npx jest --config jest.config.cjs src/__tests__/components/CloudCoachArt.test.tsx` | fails on generator parity & zero-hex assertion before regen | 1 suite, 7 passed, 0 failed |
+| `cd apps/mobile && npx jest --config jest.config.cjs` (7 Wave 2 + Finding 4/5 suites incl. `mobile-parent/components.test.tsx`) | — | 7 suites, 35 passed, 0 failed |
+| `cd apps/mobile && npm run lint` | — | 0 errors (exit 0) |
+| `cd apps/mobile && NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck` | — | 0 errors (exit 0) |
+| `cd apps/mobile && npm test` | — | 1,606 passed, 0 failed |
+| `node scripts/ci/check-official-logo.mjs` | — | PASS (6 files + 1 bundled copy, 9 samples, 4 of 4 learner headers) |
+| `node packages/design-tokens/scripts/check-raw-colours.mjs` | — | PASS (48 paths clean) |
+| `node apps/mobile/scripts/e2e-plan.mjs` | — | PASS (`plan_digest=7d857906…`) |
+
+Note: Full `cd apps/mobile && npm run test:components` (410 suites) hit the 10-minute sandbox command timeout after 40 suites passed with 0 failures; all 7 targeted Wave 2, Cloud Coach, and Finding 4 (`mobile-parent/components.test.tsx`) Jest suites ran to completion (35/35 passed).
+

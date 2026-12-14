@@ -18,6 +18,12 @@ describe("CX2-4: mobile CloudCoachArt vector component", () => {
     expect(committed).toBe(generated);
   });
 
+  it("contains zero raw hex colour literals and reads illustration colours from ART", () => {
+    const committed = fs.readFileSync(COMPONENT_PATH, "utf8");
+    expect(committed.match(/#[0-9A-Fa-f]{3,8}\b/g)).toBeNull();
+    expect(committed).toContain("ART.cloudCoachBody");
+  });
+
   it("renders decorative, non-interactive artwork (VoiceOver/TalkBack/switch-scan skip)", () => {
     const { UNSAFE_getByType } = render(<CloudCoachArt pose="wave" size={110} />);
     const rootView = UNSAFE_getByType(View);
