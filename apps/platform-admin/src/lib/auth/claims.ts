@@ -21,6 +21,8 @@ export interface PlatformSession {
   /** Platform operators are not tenant-bound; null/absent for cross-tenant scope. */
   tenantId?: string | null;
   email?: string;
+  /** Verified Cloudflare Access email bound at sign-in (D18 OPS-13). */
+  cfAccessEmail?: string;
   name?: string;
   /** Effective permission strings (from the identity-svc token claims). */
   permissions?: readonly string[];

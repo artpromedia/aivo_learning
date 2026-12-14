@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { platformLogin, type PlatformLoginFailure } from "@/lib/auth/identity";
 import { writePlatformSession } from "@/lib/auth/session";
+import { verifyCloudflareEmailBinding } from "@/lib/auth/cf-binding";
 import { SESSION } from "@/lib/env";
 import type { PlatformSession } from "@/lib/auth/claims";
 
@@ -28,6 +29,7 @@ export type LoginErrorCode =
   | "FIELDS_REQUIRED"
   | "INVALID_CREDENTIALS"
   | "ROLE_NOT_AUTHORIZED"
+  | "CF_ACCESS_EMAIL_MISMATCH"
   | "RATE_LIMITED"
   | "MFA_DELIVERY_FAILED"
   | "UNAVAILABLE";
@@ -110,6 +112,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return respond({ error: "FIELDS_REQUIRED" }, 400);
     }
 
+    // D18 OPS-13: when Cloudflare Access verified an email at the edge, it
+    // must match the staff account signing in; refuse on mismatch and audit both.
+    const cfBinding = await verifyCloudflareEmailBinding(req, email, { requestId });
+    if (!cfBinding.ok) {
+      log({ stage: "identity", outcome: "CF_ACCESS_EMAIL_MISMATCH", status: 403 });
+      return respond({ error: "CF_ACCESS_EMAIL_MISMATCH" }, 403);
+    }
+
     stage = "identity";
     const result = await platformLogin({ email, password }, { requestId });
 
@@ -156,6 +166,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       permissions: result.permissions,
       name: result.name,
       email,
+      ...(cfBinding.cfAccessEmail ? { cfAccessEmail: cfBinding.cfAccessEmail } : {}),
       audience: SESSION.audience,
       issuer: SESSION.issuer,
       mfa: true,
