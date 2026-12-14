@@ -615,7 +615,7 @@
                 "src/routes/__tests__/version-sections.test.ts": 2,
                 "src/workers/consumers.test.ts": 11,
                 "src/routes/__tests__/dv2-11-skills-and-validation.test.ts": 1,
-                "src/routes/__tests__/dv2-12-lesson-context.test.ts": 5
+                "src/routes/__tests__/dv2-12-lesson-context.test.ts": 6
               },
               "web": {
                 "src/server/__tests__/web-handoffs-atomicity.pg.test.ts": 4,

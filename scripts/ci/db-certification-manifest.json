@@ -1017,7 +1017,7 @@
         },
         {
           "file": "src/routes/__tests__/dv2-12-lesson-context.test.ts",
-          "minCases": 5
+          "minCases": 6
         },
         {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
