@@ -1507,6 +1507,10 @@ The owner confirmed the Stripe list is the live account and that the sibling cou
 
 The owner confirmed the schedule in code, created the 25, 35 and 40% coupons in live Stripe and gave the IDs. `infra/helm/aivo-service/values-production-billing-svc.yaml` now sets `STRIPE_COUPON_HOUSEHOLD_15`, `_25`, `_35` and `_40` to `SIBLING15`, `SIBLING25`, `SIBLING35` and `SIBLING40`. `AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY` stays "false". The chart renders the four values; the 67 audits pass. Not done: staging has no household coupons or settings, so the policy cannot be checked there yet; nothing is deployed; the two middle IDs are inferred from the owner's range and not confirmed against Stripe.
 
+### Choice 13 built by Devin, accepted (`bd129860`; second session, 2026-12-14)
+
+`allow_promotion_codes` is false at both checkout sites in `services/billing-svc/src/lib/stripe.ts`; the household coupon path is untouched. The diff is the two values and one test file. Run by the lead: the new test with the T1 Stripe-body test, 5 of 5 on the head; the new test on the parent's `stripe.ts`, 0 of 2. Not run: the whole billing-svc suite; anything against Stripe. It reaches production only with the integration branch; after that the owner archives the three promotional coupons in Stripe.
+
 ### Consequences the owner should know
 
 - **Marketing's home loses its email delivery-rate figure.** The figure read the outbox, which Marketing no longer holds. Family email addresses and subjects are no longer shown to Marketing in the console. The server still returns them unmasked to any role that reaches the route: Devin's half of T2 is owed.
