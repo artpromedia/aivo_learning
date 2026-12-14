@@ -27824,6 +27824,33 @@
           "noSkills": "Aún no hay habilidades vinculadas.",
           "picker": {
             "subject": "Materia",
+            "subjects": {
+              "coding": "Programación",
+              "creative_arts": "Artes creativas",
+              "ela": "Lengua y literatura en inglés",
+              "executive_function": "Funciones ejecutivas",
+              "geography": "Geografía",
+              "life_skills": "Habilidades para la vida",
+              "math": "Matemáticas",
+              "music": "Música",
+              "pe_health": "Educación física y salud",
+              "science": "Ciencias",
+              "sel": "Aprendizaje socioemocional",
+              "social_studies": "Estudios sociales",
+              "speech": "Habla y lenguaje",
+              "stem_engineering": "Ciencias, tecnología, ingeniería y matemáticas",
+              "world_languages": "Idiomas del mundo",
+              "writing": "Escritura"
+            },
+            "gradeBands": {
+              "PRE_K": "Prekínder",
+              "K": "Kínder",
+              "ADULT": "Educación de adultos"
+            },
+            "addTitle": "Añadir «{title}»",
+            "selectedTitle": "«{title}» seleccionada",
+            "replaceTitle": "Reemplazar «{title}»",
+            "removeTitle": "Quitar «{title}»",
             "allSubjects": "Todas las materias",
             "band": "Nivel de grado",
             "allBands": "Todos los niveles de grado",

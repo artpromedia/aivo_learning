@@ -27770,6 +27770,33 @@
           "noSkills": "Aucune compétence liée pour le moment.",
           "picker": {
             "subject": "Matière",
+            "subjects": {
+              "coding": "Programmation",
+              "creative_arts": "Arts créatifs",
+              "ela": "Langue et littérature anglaises",
+              "executive_function": "Fonctions exécutives",
+              "geography": "Géographie",
+              "life_skills": "Compétences de la vie courante",
+              "math": "Mathématiques",
+              "music": "Musique",
+              "pe_health": "Éducation physique et santé",
+              "science": "Sciences",
+              "sel": "Apprentissage socioémotionnel",
+              "social_studies": "Sciences sociales",
+              "speech": "Parole et langage",
+              "stem_engineering": "Sciences, technologie, ingénierie et mathématiques",
+              "world_languages": "Langues du monde",
+              "writing": "Écriture"
+            },
+            "gradeBands": {
+              "PRE_K": "Prématernelle",
+              "K": "Maternelle",
+              "ADULT": "Formation des adultes"
+            },
+            "addTitle": "Ajouter « {title} »",
+            "selectedTitle": "« {title} » sélectionnée",
+            "replaceTitle": "Remplacer « {title} »",
+            "removeTitle": "Retirer « {title} »",
             "allSubjects": "Toutes les matières",
             "band": "Niveau scolaire",
             "allBands": "Tous les niveaux scolaires",

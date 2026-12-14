@@ -27770,6 +27770,33 @@
           "noSkills": "尚未关联技能。",
           "picker": {
             "subject": "科目",
+            "subjects": {
+              "coding": "编程",
+              "creative_arts": "创意艺术",
+              "ela": "英语语言与文学",
+              "executive_function": "执行功能",
+              "geography": "地理",
+              "life_skills": "生活技能",
+              "math": "数学",
+              "music": "音乐",
+              "pe_health": "体育与健康",
+              "science": "科学",
+              "sel": "社会情感学习",
+              "social_studies": "社会研究",
+              "speech": "言语与语言",
+              "stem_engineering": "科学、技术、工程与数学",
+              "world_languages": "世界语言",
+              "writing": "写作"
+            },
+            "gradeBands": {
+              "PRE_K": "学前班",
+              "K": "幼儿园",
+              "ADULT": "成人"
+            },
+            "addTitle": "添加“{title}”",
+            "selectedTitle": "已选择“{title}”",
+            "replaceTitle": "替换“{title}”",
+            "removeTitle": "移除“{title}”",
             "allSubjects": "所有科目",
             "band": "年级段",
             "allBands": "所有年级段",

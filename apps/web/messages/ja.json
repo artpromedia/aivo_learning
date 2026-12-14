@@ -27770,6 +27770,33 @@
           "noSkills": "まだスキルが関連付けられていません。",
           "picker": {
             "subject": "教科",
+            "subjects": {
+              "coding": "プログラミング",
+              "creative_arts": "創作芸術",
+              "ela": "英語・文学",
+              "executive_function": "実行機能",
+              "geography": "地理",
+              "life_skills": "生活スキル",
+              "math": "算数・数学",
+              "music": "音楽",
+              "pe_health": "保健体育",
+              "science": "理科",
+              "sel": "社会性と感情の学習",
+              "social_studies": "社会科",
+              "speech": "発話と言語",
+              "stem_engineering": "科学・技術・工学・数学",
+              "world_languages": "世界の言語",
+              "writing": "作文"
+            },
+            "gradeBands": {
+              "PRE_K": "幼稚園入園前",
+              "K": "幼稚園",
+              "ADULT": "成人"
+            },
+            "addTitle": "{title}を追加",
+            "selectedTitle": "{title}を選択済み",
+            "replaceTitle": "{title}を置き換える",
+            "removeTitle": "{title}を削除",
             "allSubjects": "すべての教科",
             "band": "学年の区分",
             "allBands": "すべての学年",

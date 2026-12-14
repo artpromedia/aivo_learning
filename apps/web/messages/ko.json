@@ -27770,6 +27770,33 @@
           "noSkills": "연결된 기술이 아직 없습니다.",
           "picker": {
             "subject": "과목",
+            "subjects": {
+              "coding": "코딩",
+              "creative_arts": "창작 예술",
+              "ela": "영어와 문학",
+              "executive_function": "실행 기능",
+              "geography": "지리",
+              "life_skills": "생활 기술",
+              "math": "수학",
+              "music": "음악",
+              "pe_health": "체육과 보건",
+              "science": "과학",
+              "sel": "사회정서학습",
+              "social_studies": "사회",
+              "speech": "말하기와 언어",
+              "stem_engineering": "과학·기술·공학·수학",
+              "world_languages": "세계 언어",
+              "writing": "글쓰기"
+            },
+            "gradeBands": {
+              "PRE_K": "유치원 입학 전",
+              "K": "유치원",
+              "ADULT": "성인"
+            },
+            "addTitle": "{title} 추가",
+            "selectedTitle": "{title} 선택됨",
+            "replaceTitle": "{title} 교체",
+            "removeTitle": "{title} 제거",
             "allSubjects": "모든 과목",
             "band": "학년 구간",
             "allBands": "모든 학년 구간",

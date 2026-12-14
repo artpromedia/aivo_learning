@@ -27770,6 +27770,33 @@
           "noSkills": "لم يتم ربط مهارات بعد.",
           "picker": {
             "subject": "المادة",
+            "subjects": {
+              "coding": "البرمجة",
+              "creative_arts": "الفنون الإبداعية",
+              "ela": "فنون اللغة الإنجليزية",
+              "executive_function": "الوظائف التنفيذية",
+              "geography": "الجغرافيا",
+              "life_skills": "مهارات الحياة",
+              "math": "الرياضيات",
+              "music": "الموسيقى",
+              "pe_health": "التربية البدنية والصحية",
+              "science": "العلوم",
+              "sel": "التعلّم الاجتماعي والعاطفي",
+              "social_studies": "الدراسات الاجتماعية",
+              "speech": "النطق واللغة",
+              "stem_engineering": "العلوم والتكنولوجيا والهندسة والرياضيات",
+              "world_languages": "لغات العالم",
+              "writing": "الكتابة"
+            },
+            "gradeBands": {
+              "PRE_K": "ما قبل الروضة",
+              "K": "رياض الأطفال",
+              "ADULT": "تعليم الكبار"
+            },
+            "addTitle": "إضافة «{title}»",
+            "selectedTitle": "تم تحديد «{title}»",
+            "replaceTitle": "استبدال «{title}»",
+            "removeTitle": "إزالة «{title}»",
             "allSubjects": "جميع المواد",
             "band": "المرحلة الدراسية",
             "allBands": "جميع المراحل الدراسية",

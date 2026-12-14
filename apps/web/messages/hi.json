@@ -27770,6 +27770,33 @@
           "noSkills": "अभी कोई कौशल लिंक नहीं है।",
           "picker": {
             "subject": "विषय",
+            "subjects": {
+              "coding": "कोडिंग",
+              "creative_arts": "रचनात्मक कलाएँ",
+              "ela": "अंग्रेज़ी भाषा और साहित्य",
+              "executive_function": "कार्यकारी कौशल",
+              "geography": "भूगोल",
+              "life_skills": "जीवन कौशल",
+              "math": "गणित",
+              "music": "संगीत",
+              "pe_health": "शारीरिक और स्वास्थ्य शिक्षा",
+              "science": "विज्ञान",
+              "sel": "सामाजिक और भावनात्मक शिक्षा",
+              "social_studies": "सामाजिक अध्ययन",
+              "speech": "वाणी और भाषा",
+              "stem_engineering": "विज्ञान, प्रौद्योगिकी, इंजीनियरिंग और गणित",
+              "world_languages": "विश्व की भाषाएँ",
+              "writing": "लेखन"
+            },
+            "gradeBands": {
+              "PRE_K": "प्री-किंडरगार्टन",
+              "K": "किंडरगार्टन",
+              "ADULT": "वयस्क शिक्षा"
+            },
+            "addTitle": "“{title}” जोड़ें",
+            "selectedTitle": "“{title}” चुना गया",
+            "replaceTitle": "“{title}” बदलें",
+            "removeTitle": "“{title}” हटाएँ",
             "allSubjects": "सभी विषय",
             "band": "कक्षा समूह",
             "allBands": "सभी कक्षा समूह",

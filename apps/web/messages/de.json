@@ -27770,6 +27770,33 @@
           "noSkills": "Noch keine Kompetenzen verknüpft.",
           "picker": {
             "subject": "Fach",
+            "subjects": {
+              "coding": "Programmieren",
+              "creative_arts": "Kreative Künste",
+              "ela": "Englische Sprache und Literatur",
+              "executive_function": "Exekutive Funktionen",
+              "geography": "Geografie",
+              "life_skills": "Lebenskompetenzen",
+              "math": "Mathematik",
+              "music": "Musik",
+              "pe_health": "Sport und Gesundheit",
+              "science": "Naturwissenschaften",
+              "sel": "Sozial-emotionales Lernen",
+              "social_studies": "Gesellschaftskunde",
+              "speech": "Sprechen und Sprache",
+              "stem_engineering": "MINT und Ingenieurwesen",
+              "world_languages": "Fremdsprachen",
+              "writing": "Schreiben"
+            },
+            "gradeBands": {
+              "PRE_K": "Vorschule",
+              "K": "Kindergarten",
+              "ADULT": "Erwachsenenbildung"
+            },
+            "addTitle": "„{title}“ hinzufügen",
+            "selectedTitle": "„{title}“ ausgewählt",
+            "replaceTitle": "„{title}“ ersetzen",
+            "removeTitle": "„{title}“ entfernen",
             "allSubjects": "Alle Fächer",
             "band": "Klassenstufe",
             "allBands": "Alle Klassenstufen",

@@ -22,13 +22,19 @@ function refKey(ref: GoalSkillRefWire) {
   return JSON.stringify([ref.skillGraphId, ref.skillId]);
 }
 
+const schoolOrder = ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "ADULT"];
+
+function gradeName(band: string, t: ReturnType<typeof useTranslations<"staffIep.author.edit.goals.picker">>) {
+  return /^\d+$/.test(band) ? t("grade", { band }) : t(`gradeBands.${band}`);
+}
+
 function SkillLabel({ skill, descriptionId }: { descriptionId?: string; skill: ServingLessonSkillWire | ResolvedLessonSkillRefWire }) {
   const t = useTranslations("staffIep.author.edit.goals.picker");
   return (
     <div className="min-w-0 break-words">
       <bdi className={STAFF_LABEL}>{skill.title}</bdi>
       <p className={STAFF_HINT} id={descriptionId}>
-        {t("grade", { band: skill.gradeBand ?? "" })} ·{" "}
+        {skill.gradeBand && <>{gradeName(skill.gradeBand, t)} · </>}
         {skill.standardCodes.length ? <bdi>{skill.standardCodes.join(", ")}</bdi> : t("noStandards")}
       </p>
     </div>
@@ -92,19 +98,23 @@ function SkillSearch({ planId, selected, onChoose, replacing }: {
   return (
     <div className="mt-2 space-y-2">
       {replacing !== undefined && <p className={STAFF_LABEL}>{t("replacing", { title: replacing })}</p>}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <label className={STAFF_LABEL}>
           {t("subject")}
           <select className={STAFF_INPUT} value={query.subject} onChange={(e) => change({ subject: e.target.value })}>
             <option value="">{t("allSubjects")}</option>
-            {page?.subjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
+            {page?.subjects.map((subject) => (
+              <option key={subject} value={subject}>{t(`subjects.${subject}`)}</option>
+            ))}
           </select>
         </label>
         <label className={STAFF_LABEL}>
           {t("band")}
           <select className={STAFF_INPUT} value={query.gradeBand} onChange={(e) => change({ gradeBand: e.target.value })}>
             <option value="">{t("allBands")}</option>
-            {page?.gradeBands.map((band) => <option key={band} value={band}>{band}</option>)}
+            {page?.gradeBands.slice().sort((a, b) => schoolOrder.indexOf(a) - schoolOrder.indexOf(b)).map((band) => (
+              <option key={band} value={band}>{gradeName(band, t)}</option>
+            ))}
           </select>
         </label>
       </div>
@@ -147,7 +157,7 @@ function SkillSearch({ planId, selected, onChoose, replacing }: {
                   disabled={chosen}
                   aria-describedby={descriptionId}
                   className={STAFF_SECONDARY_BUTTON}
-                  aria-label={`${chosen ? t("selected") : t("add")} ${skill.title}`}
+                  aria-label={chosen ? t("selectedTitle", { title: skill.title }) : t("addTitle", { title: skill.title })}
                   onClick={() => {
                     onChoose(skill);
                     search.current?.focus();
@@ -273,7 +283,7 @@ export function LessonSkillPicker({ planId, value, onChange, readOnly, rejected 
                     <button
                       type="button"
                       className={STAFF_QUIET_BUTTON}
-                      aria-label={`${t("replace")} ${label(ref)}`}
+                      aria-label={t("replaceTitle", { title: label(ref) })}
                       onClick={() => { setReplacing(index); setOpen(true); }}
                     >
                       {t("replace")}
@@ -281,7 +291,7 @@ export function LessonSkillPicker({ planId, value, onChange, readOnly, rejected 
                     <button
                       type="button"
                       className={STAFF_QUIET_BUTTON}
-                      aria-label={`${g("removeLink")} ${label(ref)}`}
+                      aria-label={t("removeTitle", { title: label(ref) })}
                       onClick={() => {
                         setReplacing(undefined);
                         setAnnouncement("");

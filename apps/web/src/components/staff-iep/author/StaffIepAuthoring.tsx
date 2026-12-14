@@ -803,8 +803,7 @@ function GoalsSection({
     if (!objDraft.statement.trim() || !objDraft.criterion.trim()) return;
     const existing = objectivesByGoal[goalId] ?? [];
     const nextSequence = existing.reduce((maxSeq, o) => Math.max(maxSeq, o.sequence), 0) + 1;
-    // The objective POST accepts skillRefs and forwards the input unchanged.
-    const input: CreateGoalObjectiveInput & { skillRefs: GoalSkillRefWire[] } = {
+    const input: CreateGoalObjectiveInput = {
       statement: objDraft.statement.trim(),
       sequence: nextSequence,
       criterion: objDraft.criterion.trim(),

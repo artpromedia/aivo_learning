@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
+import ja from "../../../../messages/ja.json";
 import en from "../../../../messages/en.json";
 import type { GoalSkillRefWire } from "../decide/canonicalWire";
 import { LessonSkillPicker } from "./LessonSkillPicker";
@@ -22,12 +23,12 @@ const skill = {
   standardCodes: ["CCSS-Math:3.NF.A.1"],
 };
 const legacy = { skillGraphId: "earlier graph", skillId: "fraction practice" };
-const success = (data: unknown) => ({ status: "success", data });
+const success = <T,>(data: T) => ({ status: "success", data });
 const failure = { status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Technical details" } };
 const page = (skills = [skill], offset = 0, total = skills.length) =>
-  success({ skills, offset, total, limit: 10, gradeBands: ["3", "4"], subjects: ["math", "reading"] });
+  success({ skills, offset, total, limit: 10, gradeBands: ["3", "4"], subjects: ["math", "ela"] });
 
-function mount(initial: GoalSkillRefWire[] = [], readOnly = false) {
+function mount(initial: GoalSkillRefWire[] = [], readOnly = false, locale: "en" | "ja" = "en") {
   const changed = vi.fn();
   function Editor() {
     const [value, setValue] = useState(initial);
@@ -37,7 +38,7 @@ function mount(initial: GoalSkillRefWire[] = [], readOnly = false) {
     );
   }
   render(
-    <NextIntlClientProvider locale="en" timeZone="UTC" messages={{ staffIep: en.staffIep }}>
+    <NextIntlClientProvider locale={locale} timeZone="UTC" messages={{ staffIep: locale === "ja" ? ja.staffIep : en.staffIep }}>
       <Editor />
     </NextIntlClientProvider>,
   );
@@ -80,6 +81,44 @@ describe("LessonSkillPicker", () => {
     expect(list.mock.calls[1]).toEqual(list.mock.calls[0]);
     expect(changed).not.toHaveBeenCalled();
   });
+
+  it("names the filters and result rows, sorts grades and sends the original codes", async () => {
+    const bands = ["1", "10", "11", "12", "2", "3", "4", "5", "6", "7", "8", "9", "ADULT", "K", "PRE_K"];
+    const skills = ["PRE_K", "K", "ADULT"].map((gradeBand) => ({ ...skill, gradeBand, skillId: gradeBand }));
+    list.mockResolvedValue(success({
+      ...page(skills).data, gradeBands: bands, subjects: ["pe_health", "sel", "stem_engineering"],
+    }));
+    mount();
+    fireEvent.click(button(goals.addSkill));
+    const rows = within(await screen.findByRole("list", { name: t.results }));
+    const subject = screen.getByRole("combobox", { name: t.subject }) as HTMLSelectElement;
+    const grade = screen.getByRole("combobox", { name: t.band }) as HTMLSelectElement;
+    expect(Array.from(subject.options, (option) => option.text)).toEqual([
+      t.allSubjects, "Physical education and health", "Social and emotional learning", "STEM and engineering",
+    ]);
+    expect(Array.from(grade.options, (option) => option.text)).toEqual([
+      t.allBands, "Pre-K", "Kindergarten", ...Array.from({ length: 12 }, (_, i) => `Grade ${i + 1}`), "Adult",
+    ]);
+    for (const name of ["Pre-K", "Kindergarten", "Adult"]) {
+      expect(rows.getByText(`${name} ·`)).toBeTruthy();
+    }
+    fireEvent.change(subject, { target: { value: "pe_health" } });
+    fireEvent.change(grade, { target: { value: "PRE_K" } });
+    await screen.findByRole("list", { name: t.results });
+    expect(list).toHaveBeenLastCalledWith("p1", expect.objectContaining({ subject: "pe_health", gradeBand: "PRE_K" }));
+    expect(bands[1]).toBe("10");
+  });
+
+  it("places the title before the action in Japanese accessible names", async () => {
+    mount([], false, "ja");
+    fireEvent.click(button(ja.staffIep.author.edit.goals.addSkill));
+    const add = await screen.findByRole("button", { name: `${skill.title}を追加` });
+    fireEvent.click(add);
+    expect((button(`${skill.title}を選択済み`) as HTMLButtonElement).disabled).toBe(true);
+    expect(button(`${skill.title}を置き換える`)).toBeTruthy();
+    expect(button(`${skill.title}を削除`)).toBeTruthy();
+  });
+
 
   it("sends filters and title or standard searches to the server and resets paging on change", async () => {
     vi.useFakeTimers();

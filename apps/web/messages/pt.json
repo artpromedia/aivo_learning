@@ -27770,6 +27770,33 @@
           "noSkills": "Nenhuma habilidade vinculada ainda.",
           "picker": {
             "subject": "Matéria",
+            "subjects": {
+              "coding": "Programação",
+              "creative_arts": "Artes criativas",
+              "ela": "Língua e literatura inglesas",
+              "executive_function": "Funções executivas",
+              "geography": "Geografia",
+              "life_skills": "Habilidades para a vida",
+              "math": "Matemática",
+              "music": "Música",
+              "pe_health": "Educação física e saúde",
+              "science": "Ciências",
+              "sel": "Aprendizagem socioemocional",
+              "social_studies": "Estudos sociais",
+              "speech": "Fala e linguagem",
+              "stem_engineering": "Ciências, tecnologia, engenharia e matemática",
+              "world_languages": "Idiomas do mundo",
+              "writing": "Escrita"
+            },
+            "gradeBands": {
+              "PRE_K": "Pré-escola",
+              "K": "Jardim de infância",
+              "ADULT": "Educação de adultos"
+            },
+            "addTitle": "Adicionar “{title}”",
+            "selectedTitle": "“{title}” selecionada",
+            "replaceTitle": "Substituir “{title}”",
+            "removeTitle": "Remover “{title}”",
             "allSubjects": "Todas as matérias",
             "band": "Faixa de séries",
             "allBands": "Todas as faixas de séries",

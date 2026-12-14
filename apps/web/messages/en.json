@@ -27737,6 +27737,33 @@
           "noSkills": "No skills linked yet.",
           "picker": {
             "subject": "Subject",
+            "subjects": {
+              "coding": "Coding",
+              "creative_arts": "Creative arts",
+              "ela": "English language arts",
+              "executive_function": "Executive function",
+              "geography": "Geography",
+              "life_skills": "Life skills",
+              "math": "Math",
+              "music": "Music",
+              "pe_health": "Physical education and health",
+              "science": "Science",
+              "sel": "Social and emotional learning",
+              "social_studies": "Social studies",
+              "speech": "Speech and language",
+              "stem_engineering": "STEM and engineering",
+              "world_languages": "World languages",
+              "writing": "Writing"
+            },
+            "gradeBands": {
+              "PRE_K": "Pre-K",
+              "K": "Kindergarten",
+              "ADULT": "Adult"
+            },
+            "addTitle": "Add {title}",
+            "selectedTitle": "Selected {title}",
+            "replaceTitle": "Replace {title}",
+            "removeTitle": "Remove {title}",
             "allSubjects": "All subjects",
             "band": "Grade band",
             "allBands": "All grade bands",
