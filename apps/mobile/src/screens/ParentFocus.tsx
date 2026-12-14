@@ -1,7 +1,7 @@
 import * as React from "react";
-import { View, StyleSheet, Platform } from "react-native";
+import { View, StyleSheet, Platform, Modal } from "react-native";
 import { Text } from "../components/ApprovedType";
-import { C, FONT } from "@mobile/theme";
+import { C, FONT, colorWithAlpha } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import type {
@@ -99,12 +99,16 @@ export function ParentFocus({ tablet: _tablet }: { tablet?: boolean }) {
 
 function LearnerFocusCards({ learner }: { learner: Learner }) {
   const [bump, setBump] = React.useState(0);
+  const [devices, setDevices] = React.useState<FocusDeviceWire[]>([]);
   const refreshAll = React.useCallback(() => setBump((n) => n + 1), []);
+  const handleDevicesLoaded = React.useCallback((rows: FocusDeviceWire[]) => {
+    setDevices((prev) => (prev === rows || (prev.length === 0 && rows.length === 0) ? prev : rows));
+  }, []);
   return (
     <View style={{ gap: 12 }}>
       <EntitlementCard learner={learner} bump={bump} onChanged={refreshAll} />
-      <SessionCard learner={learner} bump={bump} onChanged={refreshAll} />
-      <DevicesCard learner={learner} bump={bump} />
+      <SessionCard learner={learner} devices={devices} bump={bump} onChanged={refreshAll} />
+      <DevicesCard learner={learner} bump={bump} onDevicesLoaded={handleDevicesLoaded} />
       <PairingCard learner={learner} onLinked={refreshAll} />
     </View>
   );
@@ -341,9 +345,10 @@ function displayStateOf(ent: FocusEntitlementWire): string {
 /* ------------------------ active session + release ------------------------ */
 
 function SessionCard({
-  learner, bump, onChanged,
+  learner, devices, bump, onChanged,
 }: {
   learner: Learner;
+  devices: FocusDeviceWire[];
   bump: number;
   onChanged: () => void;
 }) {
@@ -354,10 +359,14 @@ function SessionCard({
     undefined as never,
   );
   const [release, setRelease] = React.useState<FocusReleaseWire | null>(null);
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
   const active = sessionsR.status === "success" ? sessionsR.data?.active?.[0] ?? null : null;
+  const activeDeviceName = active
+    ? (devices.find((d) => d.id === active.deviceId)?.name ?? t("session.unknownDevice"))
+    : t("session.unknownDevice");
   const releaseInFlight = release !== null && !RELEASE_DONE.has(release.state) && !RELEASE_DEAD.has(release.state);
 
   // Poll the release rail while a command is in flight — the UI reflects only
@@ -380,6 +389,7 @@ function SessionCard({
 
   const requestRelease = React.useCallback(async () => {
     if (!active || busy || releaseInFlight) return;
+    setConfirmOpen(false);
     setBusy(true); setError(null);
     try {
       const res = await api.requestFocusRelease(learner.id, active.deviceId);
@@ -429,9 +439,46 @@ function SessionCard({
                 : release && RELEASE_DEAD.has(release.state)
                   ? t("release.retry")
                   : t("release.requestCta")}
-              onPress={requestRelease}
+              onPress={() => setConfirmOpen(true)}
             />
           ) : null}
+          <Modal
+            visible={confirmOpen}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setConfirmOpen(false)}
+          >
+            <View style={s.modalBackdrop}>
+              <View
+                style={s.modalCard}
+                accessibilityViewIsModal
+                testID="parent-focus-release-confirm-modal"
+              >
+                <Text style={s.cardTitle} accessibilityRole="header">
+                  {t("release.title", { learner: learnerName(learner) })}
+                </Text>
+                <Text style={s.body}>
+                  {t("release.deviceBody", {
+                    learner: learnerName(learner),
+                    device: activeDeviceName,
+                  })}
+                </Text>
+                <View style={s.modalActions}>
+                  <MobileButton
+                    testID="parent-focus-release-cancel"
+                    variant="outline"
+                    label={t("release.cancel")}
+                    onPress={() => setConfirmOpen(false)}
+                  />
+                  <MobileButton
+                    testID="parent-focus-release-confirm"
+                    label={t("release.confirm")}
+                    onPress={() => void requestRelease()}
+                  />
+                </View>
+              </View>
+            </View>
+          </Modal>
         </View>
       ) : (
         <Text style={s.hint}>{t("session.noneActive", { learner: learnerName(learner) })}</Text>
@@ -455,7 +502,13 @@ function claimFor(t: ReturnType<typeof useTranslations>, capability: string | nu
 
 /* -------------------------------- devices --------------------------------- */
 
-function DevicesCard({ learner, bump }: { learner: Learner; bump: number }) {
+function DevicesCard({
+  learner, bump, onDevicesLoaded,
+}: {
+  learner: Learner;
+  bump: number;
+  onDevicesLoaded?: (rows: FocusDeviceWire[]) => void;
+}) {
   const t = useTranslations("parent.focus");
   const tc = useTranslations("focus.capability");
   const ts = useTranslations("focus.capabilityStatus");
@@ -464,6 +517,11 @@ function DevicesCard({ learner, bump }: { learner: Learner; bump: number }) {
     [learner.id, bump],
     [],
   );
+  React.useEffect(() => {
+    if (devicesR.status === "success" && Array.isArray(devicesR.data)) {
+      onDevicesLoaded?.(devicesR.data);
+    }
+  }, [devicesR.status, devicesR.data, onDevicesLoaded]);
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("devices.title")}</Text>
@@ -686,4 +744,13 @@ const s = StyleSheet.create({
   deviceRow: { gap: 3, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border, paddingTop: 8 },
   deviceName: { fontFamily: FONT.adultExtraBold,  fontSize: 14, color: C.ink },
   code: { fontFamily: FONT.heading, fontSize: 28, letterSpacing: 4, color: C.ink, textAlign: "center" },
+  modalBackdrop: {
+    flex: 1, backgroundColor: colorWithAlpha(C.ink, 0.5),
+    justifyContent: "center", alignItems: "center", padding: 20,
+  },
+  modalCard: {
+    width: "100%", maxWidth: 400, backgroundColor: C.card,
+    borderRadius: 12, borderWidth: 1, borderColor: C.borderSoft, padding: 18, gap: 12,
+  },
+  modalActions: { gap: 8, marginTop: 4 },
 });
