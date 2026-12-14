@@ -19,7 +19,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D12 | Learning organised by subject; the Cloud Coach as the one character; the AI tutor only in homework help | Decided 2026-12-13 (see D12) | Codex CX1-2 items 1, 2 and 13 to 16 and CX3-5, Devin DV2-8 (Gate B) and DV3-6, Antigravity AG3-1, AG3-5 and AG3-6 |
 | D13 | The design works at every functioning level and every grade, and adapts to any lesson the Aivo models generate | Owner direction 2026-12-13 (see D13) | Every agent; Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6 |
 | D14 | The platform admin, district and school admin, and partner (sponsor) admin dashboards are rebuilt | Owner direction 2026-12-13 (see D14); choices 1 and 4, the data option (Gate B) and learner names on home queues decided 2026-12-13; choices 2, 3, 5 and 6 taken as recommended | Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7 |
-| D15 | One product: sign-in, the parent, caregiver, teacher and therapist workspaces, assessments, the IEP and the public site match the current visual system | **Owner direction 2026-12-14** (see D15); 30 choices open, 10 of them legal or clinical | Codex, Devin, Antigravity and the lead, per `one-product/BRIEF.md`; Phase 0 items S1 to S9 |
+| D15 | One product: sign-in, the parent, caregiver, teacher and therapist workspaces, assessments, the IEP and the public site match the current visual system | **Owner direction 2026-12-14** (see D15); claims choices 14 to 16 and the photos in 17 answered 2026-12-14; the other choices open, 10 of them legal or clinical | Codex, Devin, Antigravity and the lead, per `one-product/BRIEF.md`; Phase 0 items S1 to S9 |
 
 ## D0 · Release before 2026-12-16
 
@@ -159,6 +159,8 @@ The owner agreed on 2026-12-13 to simplify what a learner sees so that every par
 
 **Owner answer, 2026-12-13: subject names only.** Asked whether learner screens should show subject names only or keep a tutor's name beside the subject, the owner answered "subject names only". Item 1 stands as written. A sample or screen that heads a learner screen with a tutor's name (for example "Nova · Math") is changed to the subject, and a check that requires a roster of subject tutors on learner screens is changed with it. A tutor appears by name only in homework help.
 
+**Owner answer, 2026-12-14 (D15 item 14).** Tutors remain, scoped behind the Cloud Coach. The public copy about them is reworded rather than removed. Item 8 and the copy rules above are unchanged.
+
 ## D13 · Every functioning level, every grade, any generated lesson (owner direction, 2026-12-13)
 
 **Numbering and how it relates to D11.** The lead's authoring branch (`claude/laughing-ritchie-8qm4se`, commit `ef95fa16`) recorded this direction as "D11". It was renumbered D13 when that branch was merged here, because D11 on this branch is the adaptive exploratory learner experience. The two fit together: D11 approves the design direction and names the three dimensions of adaptation; D13 is the check of the platform behind them, and it adds four work items that D11's remediation list does not have (Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6). D11's acceptance gates apply to all D13 work, and D13 approves nothing that D11 does not: D3, D7 and Gate B stay separate. Where the two differ, D11 holds until the owner says otherwise. The case that matters today: the token registers put the target floor at 48 px for grades 6 to 8 and 44 px for grades 9 to 12, below D11's 64 px gate, so learner targets stay at least 64 px unless the owner approves a lower floor from Codex's CX1-4 matrix.
@@ -227,14 +229,21 @@ The owner said the next interfaces to bring up to standard are the authenticatio
 - **Phase B:** builds each area behind its own flag, in the order access, family, educator, IEP and assessments, public site, documents.
 - **Phase C:** verifies and releases. Duplicates are removed after one release without rollback.
 
-**Open choices, asked at the gate.** The 30 choices are listed in `one-product/BRIEF.md` section 8, with a recommendation for each: design (1 to 6), product and access (7 to 13), public claims (14 to 17), legal and clinical (18 to 27, needing counsel or a clinical lead) and documents (28 to 30). The lead records each answer here. The claims choices and the legal and clinical choices go to the owner as soon as Phase A opens.
+**Open choices, asked at the gate.** The 30 choices are listed in `one-product/BRIEF.md` section 8, with a recommendation for each: design (1 to 6), product and access (7 to 13), public claims (14 to 17), legal and clinical (18 to 27, needing counsel or a clinical lead) and documents (28 to 30). The lead records each answer here. The legal and clinical choices go to the owner as soon as Phase A opens.
+
+**Owner answers, 2026-12-14: public claims (items 14 to 17).**
+
+- **Tutors (14):** "Tutors remain but they are scoped behind the Aivo Cloud Coach so we just need to reword them." The tutor claims and the `/tutors` pages are reworded, not withdrawn or redirected. The Cloud Coach stays the one character and D12's copy rules stand; the tutors are described as the subject help behind it. The wording is approved with the marketing samples, and the lead rewrites `tutor-count` and `subject-count` to it.
+- **Pilot figures (15):** "Keep the pilot figures." They stay, rendered through a new `pilot-summary` registry record that names their exact source and keeps today's caveats. `efficacy-metrics` stays withdrawn.
+- **Parent quotes (16):** "Keep the 6 parent quotes we have the record but we dont want to put it on the system." The quotes stay in the case-study data (PT-01 to PT-06), and the consent records stay off the system. The data marks all six as composites with placeholder hashes, so each quote is shown only after the owner confirms it is a real parent's own words and supplies a hash of its consent record. `ParentAccounts` then publishes it.
+- **Photos (17):** "We own the rights to the photos." The photographs of children in `public/gate3` may be used. The robot tutor portraits are decided at the gate with the marketing samples.
 
 **What D15 does not approve.** It does not approve any of the following:
 
 - a change to who is admitted to any area;
 - a migration, new table or contract change (Gate B);
 - a new runtime dependency;
-- a claims-registry change;
+- a claims-registry change other than those the answers above call for;
 - consent or notice wording;
 - production deployment;
 - weakening any gate.

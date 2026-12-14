@@ -240,4 +240,4 @@ The evidence is in `evidence/one-product.md`, with five detailed reviews in `evi
 | Antigravity | `one-product/prompt-antigravity.md` |
 | Claude Code (lead) | `one-product/prompt-claude-code.md` |
 
-Phase 0 (nine small fixes for harm) can start once the lead opens it. Phase A (samples, maps, specification) changes no product code. The owner approves the samples and answers the choices in DECISIONS D15 before anything is rebuilt.
+Phase 0 (nine small fixes for harm) can start once the lead opens it. Phase A (samples, maps, specification) changes no product code. The owner approves the samples and answers the choices in DECISIONS D15 before anything is rebuilt. The public-claims choices were answered on 2026-12-14: tutors stay, reworded behind the Cloud Coach; the pilot figures stay with a registry record; the six parent quotes stay and are shown once each is confirmed; the photos are the owner's.

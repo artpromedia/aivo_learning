@@ -165,9 +165,9 @@ One record, shared by every adult who may see the learner, with tabs in the URL:
 ### 3.8 Public site
 
 - **One public shell** for every locale: no English-only header. It has the official logo, the D1 page and ink, Inter, ink calls to action with one violet brand moment, and the blue focus ring.
-- **Subject-first content** from `messages`: no tutor directory, no "14 tutors", no robot tutor portraits.
+- **Subject-first content** from `messages`. Tutors stay, reworded as the subject help behind the Cloud Coach (owner, 2026-12-14, section 8 item 14). The Cloud Coach is the one character, no tutor appears as a character of its own, and D12's copy rules stand. The `/tutors` pages stay and are reworded the same way. Whether the robot tutor portraits stay is decided with the marketing samples.
 - **The public demo** shows the lesson a signed-in learner gets now (D11, D12, the Cloud Coach, the five help actions) and carries a "Preview" label.
-- **Claims** come only from the registry, rendered the way `/trust/security` renders them. Dead pages behind redirects are deleted.
+- **Claims** come only from the registry, rendered the way `/trust/security` renders them. The 12-week pilot figures stay through a registry record (item 15). The six parent quotes stay in the case-study data and appear only through `ParentAccounts`, once each is verified (item 16). Dead pages behind redirects are deleted.
 - **Performance budget:** largest contentful paint under 2.5 s on a mid-range phone, measured.
 - The rebuild starts only after the owner approves a new marketing sample set, because the Gate A samples predate D11 and D12 (MT-2).
 
@@ -208,7 +208,7 @@ Shared files: in shell and frame files Codex owns structure and CSS, and Antigra
 
 | Phase | Codex | Devin | Antigravity | Lead |
 | --- | --- | --- | --- | --- |
-| **0 · Stop the harm** (now, existing tokens) | S2, S4, S6, S8; the screens for S3 and S5 | S1, S3, S5, S7 | S9; the same fixes on mobile where the same screen exists | Claims with the owner (MT-1, MT-4, MT-5); schedule Phase 0 after the release blockers in `../lead-status.md` |
+| **0 · Stop the harm** (now, existing tokens) | S2, S4, S6, S8; the screens for S3 and S5 | S1, S3, S5, S7 | S9; the same fixes on mobile where the same screen exists | Apply the owner's claims answers (section 8 items 14 to 17); schedule Phase 0 after the release blockers in `../lead-status.md` |
 | **A · Design, maps, specification** (no product code) | Samples for every frame, pattern and document | Role and route map; data inventory; IEP plane map; documents proposal; Gate B proposals; fixture plan | Interaction specification; mobile parity map; test plan; review of Codex's samples | Record D15; extend the checks; prepare the gate page; send the legal items to the owner |
 | **Gate (owner)** | | | | One page: the samples at four widths and in Arabic, and the choices in section 8 with a recommendation for each. A contract or schema change also needs Gate B |
 | **B · Build** (behind the area flags, in this order) | 1 shared patterns, 2 access, 3 family, 4 educator and the learner record, 5 IEP and assessments, 6 public site, 7 document designs | Data and contracts for each step, ahead of Codex | Mobile parity and web behaviour for each step, after Codex lands its structure | Flags, baselines, integration after each step |
@@ -236,16 +236,16 @@ Shared files: in shell and frame files Codex owns structure and CSS, and Antigra
 - [ ] Sign-in, onboarding, family, educator, IEP, assessment and public screens use the official logo, ink primary actions, the blue focus ring and Inter, with violet in at most one place per screen. Each converted folder is in the raw-colour check and the logo gate.
 - [ ] No failed read shows as zero, empty or "none". Every figure names its source and time. Every chart has a table.
 - [ ] Evidence shows its support level, observer and date. AI content is marked and decided by a named adult. Nothing in force changes from one tap.
-- [ ] No adult or public screen sells tutors, and the claims gate covers every public folder.
+- [ ] No adult or public screen shows a tutor as a character of its own: tutors appear only as the subject help behind the Cloud Coach. The claims gate covers every public folder.
 - [ ] Every string, including PDFs and emails, comes from the catalogue in ten locales. Arabic renders correctly on screen and in PDFs.
 - [ ] Mobile renders Inter, ink adult actions and the same destinations as web.
 - [ ] Visual baselines exist for each frame at 390, 834, 1112 and 1440 px and in Arabic, refreshed from the approved build only.
-- [ ] Duplicates are removed or have a removal date recorded by the lead: legacy sign-in, orphan staff homes, extra IEP screens, the adult workspace for families if the owner agrees, dead marketing pages and their quotes.
+- [ ] Duplicates are removed or have a removal date recorded by the lead: legacy sign-in, orphan staff homes, extra IEP screens, the adult workspace for families if the owner agrees, dead marketing pages (the six parent quotes stay in the case-study data, item 16).
 - [ ] No gate was weakened.
 
 ## 8. Open choices for the owner
 
-The lead asks these at the gate, with the recommendation first, and records each answer in `../DECISIONS.md` D15. Items 18 to 27 need counsel or a clinical lead, so the lead sends them as soon as Phase A opens.
+The lead asks these at the gate, with the recommendation first, and records each answer in `../DECISIONS.md` D15. Items 18 to 27 need counsel or a clinical lead, so the lead sends them as soon as Phase A opens. The owner answered items 14 to 16 and the photo part of item 17 on 2026-12-14; the answers replace the recommendations below.
 
 **Design (decided with the samples)**
 
@@ -266,12 +266,12 @@ The lead asks these at the gate, with the recommendation first, and records each
 12. The therapy session record: one system for sessions, notes and minutes. Which one is canonical, the family-service sessions or the IEP service deliveries?
 13. The brand name in text and alt text: "Aivo Learning", as D11's "official Aivo Learning branding" suggests, or "Aivo". It is never "AIVO".
 
-**Public claims (the lead with the owner)**
+**Public claims (owner answers, 2026-12-14)**
 
-14. Withdraw `tutor-count` and `subject-count` and redirect `/tutors` to a subjects page now (recommended), or at the rebuild.
-15. The 12-week pilot figures: keep them with a registry record and an owner, or take them down.
-16. The six "Parent in the Aivo pilot" quotes in dead code: delete them with the dead pages (recommended), unless their provenance and consent exist.
-17. The photographic children images and the robot tutor portraits under `public/gate3`: their provenance, and whether the robots go under D10 and D12 (recommended: they go).
+14. **Tutors stay, reworded.** Owner: "Tutors remain but they are scoped behind the Aivo Cloud Coach so we just need to reword them." The tutor claims are reworded, not withdrawn, and `/tutors` is not redirected. On the public site the Cloud Coach is the one character, and the tutors are described as the subject help behind it that learners meet in homework help (D12 items 3 and 8). No tutor appears as a character of its own, and D12's copy rules stand, so "14 subject tutors plus a Cloud Coach" does not return. Codex drafts the wording in the marketing samples, the owner approves it at the gate, and the lead rewrites `tutor-count` and `subject-count` to match. `subject-count` must also agree with the launch matrix, which withdrew "16 subjects" (MT-5).
+15. **The pilot figures stay.** The lead adds a `pilot-summary` record to `packages/public-claims-registry` in the same change that brings `components/gate3` under the claims gate. The record has an owner, the wording with today's caveats (families chose to take part, the measures are Aivo's own, there was no comparison group), the source of the figures and a review date. The pages render the figures through it. The source must be named exactly: the page says the averages were measured in the pilot, while the case-study data package describes its numbers as digital-twin telemetry calibrated to pilot aggregates. The lead asks the owner which report the averages come from. The modeled examples and the learning-area chart keep their "modeled" and "simulated" labels, and `efficacy-metrics` stays withdrawn.
+16. **The six parent quotes stay, and their consent record stays off the system.** Owner: "we have the record but we dont want to put it on the system." The quotes are records PT-01 to PT-06 in `packages/case-study-kit/data/public_case_study_payload.json`, and they stay there when the dead pages go, so nothing needs to move. The existing `ParentAccounts` path already fits the owner's answer: it publishes a parent account only when its status is `VERIFIED_GUARDIAN_CONSENT` or `DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE` and it carries a real hash of the consent record, never the record itself. Today all six are marked `COMPOSITE_PILOT_FEEDBACK_PREVIEW` with placeholder hashes, and the code says a composite is not a parent's account. So before a quote is shown, the owner confirms that it is a real parent's own words and supplies the hash of its consent record, computed off the system. The lead then changes that record's status and hash. A quote the owner cannot confirm stays unpublished.
+17. **The photos stay; the robot portraits are decided at the gate.** Owner: "We own the rights to the photos." The photographs of children in `public/gate3` may be used in the rebuild. Whether the robot tutor portraits stay is still open. Item 14 says no tutor appears as a character of its own, which points to removing them (recommended). Codex's marketing samples show the Cloud Coach leading, and the owner decides on the portraits there.
 
 **Legal and clinical (the owner with counsel; nothing is built that assumes an answer)**
 

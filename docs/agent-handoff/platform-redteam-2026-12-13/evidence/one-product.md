@@ -62,6 +62,11 @@ The colour counts in the theme matrix can be reproduced from the repository root
 
 Two P1 findings become P0 under a condition: MT-4 (pilot outcome figures published with no claims-registry record while efficacy claims are withdrawn) if a release relies on them, and MT-8 (31 of 68 marketing pages are dead behind redirects, and the dead code holds six unregistered parent quotes) if a redirect is removed.
 
+Checked on 2026-12-14, after the owner answered the claims choices (DECISIONS D15):
+
+- **The six quotes are composites in the data.** The six quotes in the dead `FamilyExperiences.jsx` are the same texts as records PT-01 to PT-06 in `packages/case-study-kit/data/public_case_study_payload.json`. All six have `verification_status: "COMPOSITE_PILOT_FEEDBACK_PREVIEW"` and placeholder hashes (`preview-sha256-...`). `packages/case-study-kit/src/parent-accounts.ts:103-113` publishes only `VERIFIED_GUARDIAN_CONSENT` or `DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE` records with a real consent hash, noting that "a composite is not a parent's account".
+- **The source of the pilot averages is not named.** `components/gate3/pilotData.ts` calls them "reported averages", and `pilotMessages.json` says "Measured in the pilot". The case-study payload's disclosure reads "Privacy-Preserving Digital Twin Telemetry (N=47) calibrated to multi-site pilot aggregates", and its generator is `packages/analytics-case-study/scripts/generate_calibrated_case_study.py`. The registry record has to say which source the public averages come from.
+
 ## What must stay
 
 - **Tokens and shells.** The token layer, `RoleAppShell` and `ParentShell` with ink actions, `AivoLogo` with translated alt text, one navigation registry (`@aivo/nav-registry`) for web and mobile, and the shared home contract mirrored on mobile.

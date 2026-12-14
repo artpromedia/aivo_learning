@@ -14,7 +14,7 @@ You are the lead agent on `artpromedia/aivo_learning`, working on `integration/p
 4. The three agent prompts in `one-product/`, so you know what each was told
 5. `lead-status.md`, for what is open now
 
-The direction was authored on `claude/laughing-ritchie-8qm4se`. If the `one-product` folder is not on the integration branch, merge that branch first. The findings cite the integration branch at `6749aab79`; re-read the code before acting on any of them (SHARED-BRIEF rule 8).
+The direction was authored on `claude/laughing-ritchie-8qm4se`. If the integration branch lacks any commit of that branch (the `one-product` folder, or later owner answers in D15), merge it first. The findings cite the integration branch at `6749aab79`; re-read the code before acting on any of them (SHARED-BRIEF rule 8).
 
 ## What must not slip
 
@@ -33,7 +33,12 @@ Phase 0 of this work is nine small fixes. Phase A changes no product code, so it
    - Add D15 to the order of work in `lead-status.md`.
    - Confirm the lanes in BRIEF section 5, or change them and say so in `SHARED-BRIEF.md` under a "D15 lanes" heading, as you did for D14.
    - Open Phase 0 and Phase A for the three agents, each after its current blocking items.
-2. **Claims, now, with the owner (MT-1, MT-4, MT-5, MT-8).** The live public site sells "14 tutors" and named tutors, publishes pilot figures with no registry record, and the registry still marks `tutor-count` and `subject-count` verified. Put BRIEF section 8 items 14 to 17 to the owner first. Apply the answers in the registry, and redirect `/tutors` if the owner agrees.
+2. **Claims: apply the owner's answers of 2026-12-14 (BRIEF section 8 items 14 to 17; MT-1, MT-4, MT-5, MT-8).**
+   - **Tutors** are reworded, not withdrawn, and `/tutors` is not redirected. When the owner approves Codex's wording at the gate, rewrite `tutor-count` and `subject-count` to it, and make `subject-count` agree with the launch matrix.
+   - **Pilot figures** stay. Ask the owner which report the averages come from. Then add a `pilot-summary` record with that source, today's caveats and a review date, in the same change that brings `components/gate3` under the claims gate. `efficacy-metrics` stays withdrawn.
+   - **The six parent quotes** stay in `packages/case-study-kit/data/public_case_study_payload.json`, where they are marked as composites with placeholder hashes. Change a record to a publishable status only when the owner confirms that quote is a real parent's own words and gives you a hash of its consent record. Never take the record itself.
+   - **Photos** of children in `public/gate3` stay: the owner holds the rights. The robot tutor portraits go to the gate with the marketing samples.
+   - Reconfirm or expire the 20 records past review with the owner.
 3. **Send the legal and clinical questions now.** BRIEF section 8 items 18 to 27 go to the owner as soon as Phase A opens, marked as needing counsel or a clinical lead. Nothing in the IEP build that depends on them starts before the answers are recorded in D15.
 4. **Extend the checks before anyone rebuilds, so no new drift lands (MT-7, MT-9, FA-14, IA-20).**
    - **Claims gate:** add `components/gate3`, `app/(campaign)`, `app/case-study`, `app/investor-teaser`, `app/quiz`, `app/legal` and `services/reports-svc` to `scripts/check-public-claims.mjs`.
@@ -80,12 +85,12 @@ Phase 0 of this work is nine small fixes. Phase A changes no product code, so it
     - the extra IEP screens;
     - `/family/**` routes once redirected;
     - the adult workspace for families if the owner agrees;
-    - dead marketing pages and the `approved-family` code with its quotes.
+    - dead marketing pages and the `approved-family` code (the six quotes stay in the case-study data).
 14. **Release.** Pull request to `main` under the usual rules, then production with the owner's approval at each step. D9 still governs web-only promotions.
 
 ## What to tell the owner, and when
 
-- When Phase 0 lands: what changed for parents, staff and families, and the claims answers you need.
+- When Phase 0 lands: what changed for parents, staff and families, and what you still need for the claims (the source of the pilot figures, the owner's confirmation for each parent quote).
 - When Phase A is in: the gate page and the choices.
 - When each area is on staging: the evidence file and anything still waiting on a legal answer.
 - Before production: what adults and visitors will see change on first load, and how to switch it back.
