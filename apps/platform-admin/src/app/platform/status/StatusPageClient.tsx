@@ -49,18 +49,21 @@ const fmt = (iso: string | null) => (iso ? iso.replace("T", " ").slice(0, 16) + 
 
 /**
  * Interactive island for /platform/status. Every mutation goes browser → BFF →
- * status-page-svc (which re-authorizes PLATFORM_ADMIN and audits); on success
+ * status-page-svc (which authorizes each operation and audits it); on success
  * the router refreshes so the server-read sources re-render the REAL store —
  * nothing is optimistically invented client-side. `null` rows mean the feed
  * was unavailable; that is stated, never rendered as an empty healthy list.
  */
 export function StatusPageClient({
   canManage,
+  canManageIncidents = canManage,
   components,
   incidents,
   maintenances,
 }: {
   canManage: boolean;
+  /** Declaring incidents, changing their lifecycle and posting public updates. */
+  canManageIncidents?: boolean;
   components: StatusComponentRow[] | null;
   incidents: StatusIncidentRow[] | null;
   maintenances: StatusMaintenanceRow[] | null;
@@ -107,7 +110,7 @@ export function StatusPageClient({
         resolved={resolved}
         unavailable={incidents === null}
         components={components ?? []}
-        canManage={canManage}
+        canManage={canManageIncidents}
         busy={busy}
         onCreate={(input) => run(() => createStatusIncident(input))}
         onTransition={(id, lifecycle, message) => run(() => setStatusIncidentLifecycle(id, lifecycle, message))}

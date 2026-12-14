@@ -21,13 +21,15 @@ import { getTranslations } from "next-intl/server";
  *    render as explicit states, never as an empty-but-plausible console;
  *  - there are NO fixtures here — an invented incident list is a lie about
  *    production;
- *  - mutations are re-authorized by status-page-svc itself (PLATFORM_ADMIN
- *    writes via its rbac); this page's canManage is UX only.
+ *  - status-page-svc authorizes incident writes separately from component
+ *    and maintenance writes. These controls reflect the console grants.
  */
 export default async function PlatformStatusPage() {
   const t = await getTranslations("platformB.status");
   const session = await requireConsole("status-page");
   const canManage = mayManage(session, "status-page");
+  // Keep existing access until the console grants incident management separately.
+  const canManageIncidents = canManage;
 
   const [components, incidents, maintenances] = await Promise.all([
     readStatusComponentsSource(),
@@ -39,8 +41,8 @@ export default async function PlatformStatusPage() {
     <>
       <PageHeader
         title={t("title")}
-        subtitle={canManage ? t("subtitle") : undefined}
-        actions={canManage ? undefined : <ReadOnlyPill />}
+        subtitle={canManage && canManageIncidents ? t("subtitle") : undefined}
+        actions={canManage || canManageIncidents ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         sourceId={SOURCE_IDS.statusComponents}
@@ -71,6 +73,7 @@ export default async function PlatformStatusPage() {
       />
       <StatusPageClient
         canManage={canManage}
+        canManageIncidents={canManageIncidents}
         components={components.state === "ok" || components.state === "empty" ? (components.data ?? []) : null}
         incidents={incidents.state === "ok" || incidents.state === "empty" ? (incidents.data ?? []) : null}
         maintenances={
