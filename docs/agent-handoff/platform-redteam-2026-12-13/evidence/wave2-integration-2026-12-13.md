@@ -260,7 +260,7 @@ The head adds Antigravity's eye-gaze fix (`18679869`), Codex's shared dashboard 
 | `@aivo/admin-ui`; `@aivo/admin-contracts`; platform admin suite | 74 of 74 and a clean typecheck; 216 of 216; 191 of 191 files, 1,723 tests |
 | Release-gate audits, `node scripts/run-all-audits.mjs` | 65 of 67 as pushed: `journeys:inventory` (3 P1) and `i18n:single-registry` (1 P1). 66 of 67 after the lead regenerated the inventory (`3c1517c3`) |
 
-Not run on this head when this was written: the whole web suite. Not run by this session: the admin-svc and billing-svc suites, any database suite, the mobile suites (no mobile file changed), anything in Actions, on staging or on a device.
+The whole web suite was run afterwards on `6749aab7`, the same code with the ledger and inventory changes (21 minutes): 1,311 files and 13,855 tests pass, none fail. 13 files and 48 tests did not run, the same as before: 47 tests in the 13 database files and 1 that needs a live broker. Not run by this session: the admin-svc and billing-svc suites, any database suite, the mobile suites (no mobile file changed), anything in Actions, on staging or on a device.
 
 **The route inventory.** `ae58d7e1` adds the page `apps/web/src/app/design-system/admin-dashboards/page.tsx` and did not regenerate `docs/journey-inventory.json` and the two files under `docs/completion/`. The gate says what to do, and the lead did it: `pnpm journeys:inventory:write`, committed unedited. It adds one internal route and changes no control (407 to 408 web routes). From now on a commit that adds or removes a route carries that command's output.
 
