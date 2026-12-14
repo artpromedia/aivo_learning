@@ -6363,9 +6363,12 @@ export const getIepGoalTimeline = (learnerId: ID, goalId: ID) =>
 /** Add a real accommodation (or modification) to the IEP. */
 export const addIepAccommodation = (learnerId: ID, input: { name: string; detail?: string; kind?: "accommodation" | "modification" }) =>
   call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(`/api/iep/${encodeURIComponent(learnerId)}/accommodation`, { method: "POST", body: JSON.stringify(input) });
-/** Toggle an accommodation on/off (persisted — survives reload). */
-export const toggleIepAccommodation = (learnerId: ID, accommodationId: ID, enabled: boolean) =>
-  call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(`/api/iep/${encodeURIComponent(learnerId)}/accommodation/${encodeURIComponent(accommodationId)}`, { method: "PATCH", body: JSON.stringify({ enabled }) });
+/** Toggle an accommodation on/off (persisted — survives reload). Switching off requires a reason (D15 S5). */
+export const toggleIepAccommodation = (learnerId: ID, accommodationId: ID, enabled: boolean, reason?: string) =>
+  call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(
+    `/api/iep/${encodeURIComponent(learnerId)}/accommodation/${encodeURIComponent(accommodationId)}`,
+    { method: "PATCH", body: JSON.stringify({ enabled, ...(reason !== undefined ? { reason } : {}) }) },
+  );
 /** Edit a present-levels (PLAAFP) narrative (persisted + revisioned). */
 export const editIepPlaafp = (learnerId: ID, plaafpId: ID, text: string) =>
   call<{ plaafp: { id: ID; area: string; text: string } }>(`/api/iep/${encodeURIComponent(learnerId)}/plaafp/${encodeURIComponent(plaafpId)}`, { method: "PATCH", body: JSON.stringify({ text }) });
