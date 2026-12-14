@@ -59,6 +59,19 @@ export function roleSettings(role: Role): string {
 }
 
 /**
+ * Identity-svc roles that districts can invite/provision (D15 S1) but that
+ * do not map to a web workspace yet. Must stay in sync with
+ * `DISTRICT_PROVISIONABLE_ROLES` minus `mapIdentityRoleStrict` (tested in
+ * `s1-provisionable-roles.test.ts`).
+ */
+export const UNMAPPED_PROVISIONABLE_ROLES = ["INTERVENER", "SCHOOL_NURSE"] as const;
+
+export function isUnmappedProvisionableRole(rawRole: string | null | undefined): boolean {
+  if (!rawRole) return false;
+  return (UNMAPPED_PROVISIONABLE_ROLES as readonly string[]).includes(rawRole.trim().toUpperCase());
+}
+
+/**
  * True when the layout at `roleHome(role)` currently admits `role` (D15 S1).
  * Support roles (`paraprofessional`, `counselor`, `case_manager`) have a
  * `roleHome` pointing at `/teacher` or `/therapist`, which admit only

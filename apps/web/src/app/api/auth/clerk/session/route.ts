@@ -1,4 +1,6 @@
 import { mapIdentityRoleStrict } from "@/lib/auth/identity";
+import { isUnmappedProvisionableRole } from "@/lib/auth/roles";
+import { writeRoleNotSetUpNotice } from "@/lib/auth/role-not-setup-notice";
 /**
  * Session bridge: Clerk session → AIVO session cookie (ADR 0022 Phase 6).
  *
@@ -236,11 +238,17 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
     });
   }
 
-  if (!mapIdentityRoleStrict(result.data.user.role.toUpperCase())) {
+  const rawRole = result.data.user.role.toUpperCase();
+  if (!mapIdentityRoleStrict(rawRole)) {
+    if (isUnmappedProvisionableRole(rawRole)) {
+      await writeRoleNotSetUpNotice(rawRole);
+      return err("role_not_enabled", 403, { next: "/signin/workspace-not-set-up" });
+    }
     if (accessEntryEnabled()) {
       return err("identity_review", 409);
     }
-    return err("role_not_enabled", 403);
+    await writeRoleNotSetUpNotice(rawRole);
+    return err("role_not_enabled", 403, { next: "/signin/workspace-not-set-up" });
   }
   const session = {
     ...sessionFromClerkExchange(result.data),

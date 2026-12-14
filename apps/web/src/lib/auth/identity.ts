@@ -688,7 +688,15 @@ export type IdentityAcceptResult =
   | IdentityAcceptOk
   | IdentityAcceptActivated
   | IdentityAcceptReset
-  | { ok: false; status: number; error: string; reasons?: string[]; minLength?: number };
+  | {
+      ok: false;
+      status: number;
+      error: string;
+      code?: "role_not_enabled";
+      rawRole?: string;
+      reasons?: string[];
+      minLength?: number;
+    };
 
 export async function acceptIdentityInvite(
   baseUrl: string,
@@ -742,6 +750,8 @@ export async function acceptIdentityInvite(
       ok: false,
       status: 403,
       error: "role_not_enabled",
+      code: "role_not_enabled",
+      rawRole: body.user.role || "UNKNOWN",
     };
   }
   const permissions = extractTokenPermissions(body.accessToken);

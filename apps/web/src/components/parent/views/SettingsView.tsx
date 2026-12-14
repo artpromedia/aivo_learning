@@ -57,12 +57,14 @@ export function SettingsView({
   initialTab,
   clerkAccount = false,
   accessV2 = false,
+  needsPairing = false,
 }: {
   user: User;
   tenantId: string;
   initialTab?: string;
   clerkAccount?: boolean;
   accessV2?: boolean;
+  needsPairing?: boolean;
 }) {
   const t = useTranslations("parent.settings");
   const tc = useTranslations("common");
@@ -104,7 +106,7 @@ export function SettingsView({
         {tab === "security" && (
           clerkAccount ? (
             <div className="aivo-access rounded-lg border border-default bg-card p-6">
-              <SecurityCenter accessV2={accessV2} guardian />
+              <SecurityCenter accessV2={accessV2} needsPairing={needsPairing} guardian />
             </div>
           ) : (
             <SecurityTab />

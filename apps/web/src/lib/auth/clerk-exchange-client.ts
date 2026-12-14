@@ -78,6 +78,7 @@ export type ExchangeFailureKind =
   | "signup_disabled"
   | "mfa_required"
   | "platform_surface" // platform-plane identity → control-plane handoff, no customer session
+  | "role_not_enabled" // provisionable role with no workspace yet → /signin/workspace-not-set-up
   | "account_unavailable" // K.unlinked
   | "rate_limited"
   | "offline" // offline banner, code/context intact
@@ -102,6 +103,7 @@ export type ExchangeFailureReason =
   | "signup_disabled"
   | "mfa_required"
   | "platform_surface_required"
+  | "role_not_enabled"
   | "account_unavailable"
   | "auth_provider_unavailable"
   | "unauthorized";
@@ -207,6 +209,11 @@ function mapFailure(status: number, error: string, deterministic: boolean): Mapp
         // retry can succeed. The card renders the control-plane handoff
         // using the app's own configured URL (never a server-supplied one).
         return { kind: "platform_surface", reason: "platform_surface_required", class: "terminal", retryable: false };
+      case "role_not_enabled":
+        // Provisionable role with no workspace yet (D15 S1 / Finding 18):
+        // redirect to the translated not-set-up page; never route to
+        // identity_review ("a teammate will follow up") or generic unavailable.
+        return { kind: "role_not_enabled", reason: "role_not_enabled", class: "user_state", retryable: false };
       default:
         return { kind: "account_unavailable", reason: "account_unavailable", class: "user_state", retryable: false };
     }

@@ -218,4 +218,35 @@ describe("S1 (ED-1, ED-2): every identity-svc provisionable role lands safely wi
     expect(html).toContain('href="/teacher"');
     expect(html).toContain(lookupMessage("auth.denied.goToDashboard"));
   });
+
+  it("Finding 17: RoleDenied uses no brand-colour focus-visible:ring-primary utilities", async () => {
+    const html = renderToStaticMarkup(await RoleDenied({ rawRole: "INTERVENER" }));
+    expect(html).not.toContain("ring-primary");
+  });
+
+  it("Finding 18: UNMAPPED_PROVISIONABLE_ROLES matches DISTRICT_PROVISIONABLE_ROLES minus mapIdentityRoleStrict", async () => {
+    const { UNMAPPED_PROVISIONABLE_ROLES, isUnmappedProvisionableRole } = await import("../roles");
+    const derived = DISTRICT_PROVISIONABLE_ROLES.filter((r) => mapIdentityRoleStrict(r) === null);
+    expect([...UNMAPPED_PROVISIONABLE_ROLES]).toEqual(derived);
+    expect(isUnmappedProvisionableRole("INTERVENER")).toBe(true);
+    expect(isUnmappedProvisionableRole("SCHOOL_NURSE")).toBe(true);
+    expect(isUnmappedProvisionableRole("UNKNOWN_STRANGER")).toBe(false);
+  });
+
+  it("Finding 18: clerk-exchange-client maps 403 role_not_enabled to kind role_not_enabled (not account_unavailable or identity_review)", async () => {
+    const { runContextExchange } = await import("../clerk-exchange-client");
+    const fetchImpl: typeof fetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "role_not_enabled", next: "/signin/workspace-not-set-up" }), {
+        status: 403,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const outcome = await runContextExchange({}, { fetchImpl, sleep: async () => {} });
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) {
+      expect(outcome.kind).toBe("role_not_enabled");
+      expect(outcome.reason).toBe("role_not_enabled");
+      expect(outcome.retryable).toBe(false);
+    }
+  });
 });

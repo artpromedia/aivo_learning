@@ -458,6 +458,16 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
           />
         </div>
       );
+    case "role_not_enabled":
+      // Provisionable role with no workspace yet (D15 S1 / Finding 18):
+      // the server already wrote the signed notice cookie; navigate directly
+      // to the translated /signin/workspace-not-set-up page.
+      router.replace("/signin/workspace-not-set-up");
+      return (
+        <div data-testid="auth-role-not-enabled" className="text-center">
+          <p className="text-sm font-semibold text-muted-strong">{t("redirecting")}</p>
+        </div>
+      );
     case "account_unavailable":
       return lifecycle(
         <StatusCard

@@ -149,4 +149,19 @@ describe("D15 Phase 0 S3 — educator reads report failure separately from empty
       expect(res.data).toEqual([]);
     },
   );
+
+  it.each(FAMILY_READS)(
+    "Finding 19: %s returns status='error' on SVC_401 (expired session) instead of empty success",
+    async (_name, callRead) => {
+      stubFetch(() =>
+        respond(401, {
+          status: "error",
+          error: { code: "SVC_401", message: "Session expired" },
+        }),
+      );
+      const res = await callRead();
+      expect(res.status).toBe("error");
+      expect(res.error?.code).toBe("SVC_401");
+    },
+  );
 });

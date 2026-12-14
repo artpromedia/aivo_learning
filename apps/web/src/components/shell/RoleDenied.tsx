@@ -43,7 +43,7 @@ export async function RoleDenied({ user, areaLabel, deniedPath }: RoleDeniedProp
           <SignOutForm className="mt-3 text-center">
             <button
               type="submit"
-              className="text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="text-sm font-extrabold text-primary hover:underline"
             >
               {t("auth.denied.switchAccount")}
             </button>
@@ -67,7 +67,7 @@ export async function RoleDenied({ user, areaLabel, deniedPath }: RoleDeniedProp
             <SignOutForm>
               <button
                 type="submit"
-                className="text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="text-sm font-extrabold text-primary hover:underline"
               >
                 {t("auth.shell.signOut")}
               </button>
@@ -75,14 +75,14 @@ export async function RoleDenied({ user, areaLabel, deniedPath }: RoleDeniedProp
           ) : (
             <a
               href="/signin"
-              className="text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="text-sm font-extrabold text-primary hover:underline"
             >
               {t("auth.denied.backToSignIn")}
             </a>
           )}
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
-            className="text-sm text-muted-strong underline hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="text-sm text-muted-strong underline hover:text-ink"
           >
             {t("auth.denied.helpContact")}
           </a>

@@ -81,6 +81,20 @@ export async function POST(req: Request) {
         { status: 429, ...(result.retryAfterSeconds ? { headers: { "retry-after": String(result.retryAfterSeconds) } } : {}) },
       );
     }
+    if (result.status === 403 && result.code === "role_not_enabled") {
+      return NextResponse.json(
+        {
+          status: "error",
+          error: {
+            code: "ROLE_NOT_ENABLED",
+            message: "This workspace is not set up for your role yet. Contact your school or district administrator for help.",
+            ref: "AIVO-AUTH",
+          },
+          next: "/signin/workspace-not-set-up",
+        },
+        { status: 403 },
+      );
+    }
     await checkRateLimit(rlKey, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS); // consume one failure
     return NextResponse.json(
       { status: "error", error: { code: "LOGIN_FAILED", message: result.error, ref: "AIVO-AUTH" } },

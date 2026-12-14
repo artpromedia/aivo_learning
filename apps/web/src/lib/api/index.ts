@@ -789,14 +789,14 @@ const emptyMastery = (id: ID): MasteryMap => ({ learnerId: id, overallPct: 0, de
 /**
  * Learner-scoped family-svc reads must never hard-fail a persona surface for
  * SETUP states: the learner may not exist in family-svc yet (web-BFF
- * provisioned), the guardian/teacher grant may not be synced (401/403/404),
+ * provisioned), the guardian/teacher grant may not be synced (403/404),
  * or the service may be unconfigured in a self-contained PGlite topology.
- * Genuine outages — including a configured service being unreachable
- * (SERVICE_UNREACHABLE) and 5xx — surface as errors so callers never render
- * failed reads as empty or zero (D15 Phase 0 S3 / FA-5).
+ * Genuine outages — including an expired session (SVC_401), a configured
+ * service being unreachable (SERVICE_UNREACHABLE), and 5xx — surface as errors
+ * so callers never render failed reads as empty or zero (D15 Phase 0 S3 / FA-5 / Finding 19).
  * Server-side access checks stay authoritative; this never reveals data.
  */
-const SETUP_DEGRADE_CODES = ["SERVICE_UNCONFIGURED", "SVC_401", "SVC_403", "SVC_404"];
+const SETUP_DEGRADE_CODES = ["SERVICE_UNCONFIGURED", "SVC_403", "SVC_404"];
 async function degradeSetupToEmpty<T>(read: Promise<Result<T>>, empty: () => T): Promise<Result<T>> {
   const res = await read;
   if (res.status === "error" && res.error && SETUP_DEGRADE_CODES.includes(res.error.code)) {
@@ -826,7 +826,7 @@ export const getMasteryMap = (id: ID) =>
     (w) => w, () => resolve<MasteryMap>(emptyMastery(id), emptyMastery(id))), () => emptyMastery(id));
 // Flipped → family-svc: real IEP goals (progress endpoint) + accommodations (profile endpoint).
 /** Family-svc IEP read outcomes that mean "no IEP available yet", not a broken read. */
-const IEP_SETUP_CODES = ["SVC_401", "SVC_403", "SVC_404"];
+const IEP_SETUP_CODES = ["SVC_403", "SVC_404"];
 /** Family-svc IEP read outcome when the service is unconfigured in PGlite topology: empty IEP, flagged `degraded`. */
 const IEP_UNCONFIGURED_CODES = ["SERVICE_UNCONFIGURED"];
 export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
@@ -2275,8 +2275,9 @@ const sessionsPageQuery = (page?: SessionsPage): string => {
 };
 /**
  * A failed read is returned as the error it is, instead of degrading
- * setup-state codes (unreachable, 401/403/404) to an empty list, when the
+ * setup-state codes (403/404) to an empty list, when the
  * request carries a cursor (an OLDER page) or the caller passes `opts.strict`.
+ * Unreachable services and 401 expired sessions always surface as errors.
  * The caller reads an empty older page as "end of the list", so an unreachable
  * service or an expired session must surface as an error with a retry, never
  * as a false "no older sessions". The first page without `strict` keeps the
