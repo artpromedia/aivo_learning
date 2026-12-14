@@ -9,6 +9,7 @@ const { chromium } = require(require.resolve("playwright", {
 const root = path.resolve(process.argv[2] || __dirname);
 const sizes = [[390, 844], [834, 1194], [1112, 834], [1440, 960]];
 const expected = [
+  "invitations", "family-invitations", "district-invitations", "school-link",
   "index", "access", "onboarding", "assessment", "documents", "family", "family-progress",
   "family-plan", "family-messages", "family-account", "caregiver", "teacher", "teacher-class",
   "classwork", "review", "learner-record", "therapist", "caseload", "sessions", "data-entry",

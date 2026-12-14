@@ -30,13 +30,34 @@
  const suspend=document.querySelector('[data-disable]');
  if(suspend){
   const box=document.getElementById('support-confirm'),reason=box.querySelector('textarea');
+  const historyState=document.querySelector('[data-history-state]');
+  // The native anchor jump runs before the destination panel is unhidden.
+  window.addEventListener('hashchange',()=>{
+   const title=location.hash==='#versions'?document.getElementById('history-title'):
+    location.hash==='#supports'?document.getElementById('support-heading'):null;
+   if(title){
+    title.focus({preventScroll:true});
+    title.closest('[data-case]').scrollIntoView({block:'start'});
+   }
+  });
+  const showHistory=()=>{
+   document.querySelectorAll('[data-history-view]').forEach(view=>view.hidden=view.dataset.historyView!==historyState.value);
+  };
+  historyState.onchange=showHistory;
+  document.querySelector('[data-history-retry]').onclick=()=>{
+   historyState.value='ready';showHistory();document.getElementById('history-title').focus();
+  };
   suspend.onclick=()=>{box.showModal();reason.focus()};
   reason.addEventListener('input',()=>reason.setCustomValidity(''));
   box.querySelector('[data-accept]').onclick=()=>{
    if(!reason.value.trim()){reason.setCustomValidity(ar?'أدخل سببًا للمتابعة.':'Enter a reason to continue.');reason.reportValidity();return;}
+   const entry=document.getElementById('history-entry').content.cloneNode(true);
+   entry.querySelector('[data-history-reason]').textContent=reason.value.trim();
+   document.querySelector('[data-history-view="ready"]').prepend(entry);
+   historyState.value='ready';showHistory();
    box.close();suspend.hidden=true;
    const msg=document.getElementById('support-state');
-   msg.textContent=ar?'أُوقف الدعم في المعاينة فقط. لم تُكتب بيانات في سجلّ الخطة.':'Off in this preview only. No plan history was written.';
+   msg.textContent=ar?'أُوقفت البطاقة في المعاينة فقط. يظهر السبب في سجلّ الخطة حتى تعيد تحميل الصفحة.':'Off in this preview only. Your reason appears in plan history until you reload the page.';
    msg.focus();reason.value='';
   };
  }

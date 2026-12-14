@@ -1,5 +1,63 @@
 # D15 · One product
 
+## Owner approval · Invitation expansion and next phase
+
+**Owner approval received on 13 December 2026, Chicago time.** The owner reviewed the original D15 samples at `5735ec2749d4f27dbe740db23192c173f4256152`, identified missing invitation journeys and gave advance approval to add those journeys in Phase A and proceed when complete. The owner’s instruction was “Yes proceed to add the missing journeys into Phase A once you complete proceed. record this as approval”. The owner has not claimed a separate inspection of the new files.
+
+**Condition met in the design review.** The [invitation hub](../../../design/samples/2026-12-one-product/invitations.html), [Arabic hub](../../../design/samples/2026-12-one-product/invitations-ar.html), senders, recipients, management and onboarding are in `3f166563d1a9b0db35ce5a0e1c5f53a9084d09eb`. The lead may carry this approval into the D15 gate record without another request for design approval. This instruction does not select an unchosen sign-in variant, authorize new roles or data sharing, change legal terms, waive verification, enable flags or authorize deployment.
+
+**For the fourth lead session.** Record the approval and the extension SHA in the D15 decision and status files. Apply the required integration review and open Phase B when the prerequisites are present. The first implementation step is shared primitives, their unit tests and design-system examples. The integration status at `b248b466` still schedules the review after the remaining Phase A data work. The release and service gates remain separate.
+
+## Phase A extension · Invitation journeys
+
+### 1. Revisions
+
+Started from `d43c8baff0d4c017737cb14fac7ed8d44ff456bd`. The last design commit is `3f166563d1a9b0db35ce5a0e1c5f53a9084d09eb`. All 452 files in the sample folder were compared with the GitHub tree at that commit. All hashes matched.
+
+### 2. Status and files
+
+The requested design extension is complete. The [per-page directory](../../../design/samples/2026-12-one-product/README.md#page-and-capture-directory) shows the four sizes in both directions. Each HTML change below includes its Arabic counterpart.
+
+| File under `design/samples/2026-12-one-product/` | Coverage |
+| --- | --- |
+| `index.html` | Show all three invitation routes next to the first review action. |
+| `access.html` | Add a visible invitation link outside the example selector. |
+| `family-account.html` | Add family invite, activity and family-owned school-link actions to the care team. |
+| `teacher-class.html` | Open the guardian request from My class. |
+| `invitations.html` | Provide separate send, manage and recipient entries for each sender. |
+| `invitation-hub.css` | Keep group labels and actions visible on phone, tablet and desktop. |
+| `family-invitations.html` | Choose one learner and a co-parent, caregiver, teacher or therapist, permissions and duration. |
+| `district-invitations.html` | Invite a school through its administrator, choose staff at a school, or invite a district administrator. |
+| `school-link.html` | Show the roster request separately from the family’s own sharing request. |
+| `invitations.css` | Style account, confirmation, activity and recovery states with shared tokens. |
+| `invitations.js` | Connect sender review, sample delivery, account verification and registration, decision and scoped workspace. Track pending, replaced, failed, expired, withdrawn, declined and accepted cases in memory. |
+| `invitation-roster.js` | Match a verified guardian, show correction, current parent and stale record cases, then require the recipient’s own confirmation. |
+| `invitation-link.js` | Require the family owner and destination administrator to approve the same sharing preview before final confirmation. |
+| `iep-workspace.html` | Show plan history, including reason, actor, change, date and unavailable or empty records. |
+| `clinical.js` | Add a temporary history entry after the sample confirmation and support history recovery. |
+| `README.md` | Document the routes, real source distinctions, privacy limits, walkthrough and checks. |
+| `verify.cjs` | Require four more destinations with linked captures. |
+| `verify-invitations.cjs` | Test positive and negative paths, including privacy before matching and old links after a resend. |
+| `shots/` | Add 32 bilingual first screens and refresh affected existing views. |
+
+### 3. Verification
+
+The new journey check against the previous review failed at the absent hub. Now `node verify-invitations.cjs` passes 1,408 state checks, including 96 complete paths. The first integrated run exposed a previously accepted invitation when switching directly to an email preview. The link now selects an active example. `node verify.cjs` passed 336 of 336 layouts. Both use local Playwright and Chromium with `CHROMIUM_PATH=/tmp/chromium`. No service is contacted. All 1,588 static links and fragments resolve.
+
+Chromium checked the hub, sender, activity and email views in both directions at 390, 834, 1112 and 1440 px. All 80 cases passed, with 984 keyboard stops and zero violations reported by axe. All 18 direct hub links were reached by keyboard. The accommodation history passed 50 fixture checks. `node scripts/ci/check-official-logo.mjs` passed for 72 HTML files, with the eight existing application exceptions still listed. These are sample checks, not authenticated device evidence.
+
+### 4. Requests for the lead
+
+The Phase B dependency to resolve first is guardian confirmation. At the inspected revision, `services/family-svc/src/lib/adult-journeys.ts` returns the matched subject and source. The confirmation in `packages/adult-journeys/src/invitations.ts` also requires issuer and permission data. Have the service and presenter owners agree on the source for these fields. Keep every unmatched response redacted. Confirm service support for refusal, delivery and onboarding on each district path before binding those screens. Route changes and new contracts remain separately governed.
+
+### 5. Predicted behaviour and failure indicators
+
+The owner review should work offline. A real email, persistent grant, change in live admission or access on a copied fragment would invalidate the result. A review that exposes the learner before a match or completes a record link before both parties decide fails the design. The future builds must continue to pass role-specific and disabled-flag checks.
+
+### 6. Remaining gaps
+
+These samples demonstrate the invited user’s first workspace. They simulate authentication, provider delivery, permissions and acceptance. No district is created. The interaction review at `850c1147` covers the original samples. Carry forward its cancel-focus, table semantics, disclosure and safe-area notes and apply them to this extension. Live role checks, mail delivery, native input, invitation replay and concurrent acceptance still need evidence from the appropriate implementation lanes.
+
 ## Phase 0 · Screen corrections
 
 ### 1. Revisions
