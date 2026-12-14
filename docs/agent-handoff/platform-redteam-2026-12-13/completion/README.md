@@ -12,4 +12,6 @@ One prompt for each agent, written by the lead from the state of `integration/pl
 
 **Since then (2026-12-14, on `f77e2874`):** Antigravity's D13-R2 is done and accepted, so the render matrix has no failing web cell. Finding 7, the sponsor privacy rule, is closed for the service (`769f2ae4`). Three new findings block the pull request: 9 (Codex: a hand-written list of language names in the dashboards gallery page fails a release-gate audit), 10 (Codex: the sponsor page draws a figure the rule withholds as "Unavailable") and 11 (Devin: the district overview route of Option 1). Eleven findings recorded, eight closed, three block. The whole web suite passes on `6749aab7`.
 
+**Since then (2026-12-14, on `8b15c876`):** Devin's DV2-1 is delivered (`b47c5f08`) and its link is accepted: both database certifications pass on the lead's run. It leaves finding 12 (Devin: a lesson result that matches no IEP goal opens a task for the case manager, one for each lesson skill), which blocks the pull request. Twelve findings recorded, eight closed, four block: 9 and 10 (Codex), 11 and 12 (Devin). `prompt-devin.md` has finding 12 in its order, before DV2-2.
+
 **Changed on 2026-12-14 by the owner's decision:** Devin's two P0 special-education items, DV2-1 and DV2-2, move ahead of the dashboard work. `prompt-devin.md` has the new order; the other two prompts are unchanged.
