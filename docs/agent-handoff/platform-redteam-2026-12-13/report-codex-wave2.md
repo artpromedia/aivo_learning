@@ -578,3 +578,131 @@ Run the mobile typecheck and test suite. Check the 24, 32 and 48 dp icons, quiet
 | `apps/web/src/components/primitives/CloudCoachStrip.test.tsx` | Master integrity, size limits, variants, focus and guidance tests. |
 | `packages/brand/scripts/cloud-coach-native.mjs` | Emit an offline native adapter to standard output. |
 | `packages/brand/src/cloud-coach-native.test.ts` | Verify reproducibility and equality with approved artwork. |
+
+## CX2-6 · Staff IEP lesson skills · 14 December 2026
+
+### 1. Integration record
+
+Started at `b9768803086fbab9d7cce23b8c0cdc05bedfec43` after the lead's check. Verified the intervening changes through `7cd959665ee61b73f2b92041b805df7f5aeb19c7`. The implementation is `ffda3ca1fd115b4cb37cc063833759628234ea6e` on `integration/platform-redteam-2026-12-13`. This report follows it. All 14 implementation file hashes matched the published commit.
+
+### 2. Work item and files
+
+**CX2-6 is implemented. Verification is partial.** The shared AG8 test still uses the deleted text box. The exact test update in section 4 passes locally and needs the lead's integration. No service, client declaration, measurement rule, route, package, flag or workflow changed.
+
+| File | Change |
+| --- | --- |
+| `apps/web/src/components/staff-iep/author/StaffIepAuthoring.tsx` | Use the plan ID in new and saved goals and new objectives. Preserve stored pairs exactly. Associate a refusal with the submitting draft and its affected pairs. |
+| `apps/web/src/components/staff-iep/author/LessonSkillPicker.tsx` | Search by subject, grade band, title and standard code, ten rows per page. Resolve saved pairs separately. Announce counts, return focus after selection, guard against stale searches and allow explicit replacement or removal. |
+| `apps/web/src/components/staff-iep/author/LessonSkillPicker.test.tsx` | Eight component tests cover lazy loading, empty results, retry, paging, filters, stale responses, keyboard interaction, duplicates, cancellation, lookup failures and read-only access. |
+| `apps/web/src/components/staff-iep/author/StaffIepSkills.test.tsx` | Seven authoring tests cover exact saves, old links, a failed list, goal and objective refusals and correction. The objective refusal test exercises the actual HTTP client against a simulated 400 response. |
+| `apps/web/messages/ar.json` | Added 28 Arabic messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/de.json` | Added 28 German messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/en.json` | Added 28 English messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/es.json` | Added 28 Spanish messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/fr.json` | Added 28 French messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/hi.json` | Added 28 Hindi messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/ja.json` | Added 28 Japanese messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/ko.json` | Added 28 Korean messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/pt.json` | Added 28 Portuguese messages under `staffIep.author.edit.goals.picker`. |
+| `apps/web/messages/zh.json` | Added 28 Chinese messages under `staffIep.author.edit.goals.picker`. |
+
+### 3. Checks and counts
+
+I ran the focused tests in an isolated web workspace with the real authoring dependencies. The original five files passed 38/38. I also ran the final seven authoring cases against the original screen with the new messages available. All seven failed on the missing behaviour. They passed on the implementation.
+
+| Command or check | Before | With the picker |
+| --- | --- | --- |
+| Web Vitest on `src/components/staff-iep/author` and `src/lib/api/iepCanonical.test.ts` | 24 passed, 0 failed | 39 passed, 0 failed |
+| Vitest on `src/components/iep-canonical/__tests__/ag8-iep-screens.test.tsx` | 14 passed, 0 failed | 13 passed, 1 failed. With the section 4 patch, 14 passed, 0 failed. |
+| Combined Vitest | 38 passed, 0 failed | 52 passed, 1 failed on the branch. 53 passed, 0 failed with the isolated test update. |
+| Scoped `tsc --noEmit` over authoring, the edit route and callers | 0 errors | 0 errors both with and without the AG8 patch |
+| `pnpm --filter @aivo/web typecheck` | 3,861 diagnostics | 3,861 diagnostics at the same file, line, column and error codes. Zero under authoring. Both runs include 1,466 missing-module diagnostics. |
+| `node scripts/run-all-audits.mjs` | 32 passed, 35 failed, 10 missing findings files | Same 32 passed and 35 failed, same ten missing files and no change to gate counts or failure reasons |
+| `node scripts/ci/check-official-logo.mjs` and `node packages/design-tokens/scripts/check-raw-colours.mjs` | Both passed, 76 colour paths | Both passed, 76 colour paths |
+| Additional raw-colour scan of the author folder | 4 existing literals | Same 4, two in the original authoring screen and two in the chooser tests. Zero additions. |
+| `node scripts/ci/check-design-ratchets.mjs` | 40 failures across the partial tree | Same 40. Staff IEP stays at 23 focus utilities and 31 colour literals. |
+| `pnpm prod:gaps` and `pnpm check:admin-e2e-wiring` | Both exit 0 | Both exit 0. Same two P2 orphan route reports for OAuth completion and the waitlist gateway webhook fail the stricter release runner. |
+| `pnpm turbo lint` and separate author folder ESLint | 1 web task passed, 0 author errors, 1 existing hook warning | Same. Only the web lint task is present in the three-package mirror. |
+| `pnpm --filter @aivo/admin-ui test` | 101 passed, 0 failed | 101 passed, 0 failed |
+| Catalogue, copy and call-site checks | 0 defects across 1,259 call-site files | 0 defects across 1,260 files, 41 existing staff IEP copy entries. All 280 new translations formatted successfully. |
+
+The full audit and typecheck commands ran in a partial source mirror. Their totals measure the local before/after difference only. Both `mobile:parity:strict` and `journeys:inventory` passed before and after. I did not run repository-wide unit suites, live service tests, staging, device journeys or Actions.
+
+### 4. Requests for the lead
+
+Please apply the patch below to the shared AG8 caller outside `staff-iep/author/**`. It replaces the obsolete Skill ID input interaction with selection of the grade 3 writing skill from the serving graph. It keeps the exact create payload assertion, including the standard. The source blob is `84dc8e2b0408d6421add62fcdee67d446770f777`. I verified `git apply --check` and ran the patched test in an isolated copy. Please rerun the combined tests, web typecheck and all 67 audits in the complete checkout before closing this blocker.
+
+```diff
+--- a/apps/web/src/components/iep-canonical/__tests__/ag8-iep-screens.test.tsx
++++ b/apps/web/src/components/iep-canonical/__tests__/ag8-iep-screens.test.tsx
+@@ -64,4 +64,6 @@
+ const listGoalObjectives = vi.fn();
+ const createGoalObjective = vi.fn();
++const listPlanServingSkills = vi.fn();
++const resolvePlanServingSkillRefs = vi.fn();
+ const listMeasurementPlans = vi.fn();
+ const createMeasurementPlan = vi.fn();
+@@ -78,4 +80,6 @@
+   return {
+     ...actual,
++    listPlanServingSkills: (...a: unknown[]) => listPlanServingSkills(...a),
++    resolvePlanServingSkillRefs: (...a: unknown[]) => resolvePlanServingSkillRefs(...a),
+     getGoal: (...a: unknown[]) => getGoal(...a),
+     getVersion: (...a: unknown[]) => getVersion(...a),
+@@ -343,4 +347,14 @@
+ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, edits accommodations/services/placement/transition", () => {
+   it("creates a goal with linked standardRefs and skillRefs", async () => {
++    const ref = { skillGraphId: "ccss-writing-k-8", skillId: "ccss-writing.3.W.4" };
++    const skill = {
++      ...ref, title: "Produce coherent writing for a task and audience",
++      subject: "writing", gradeBand: "3", standardCodes: ["CCSS-ELA:3.W.4"],
++    };
++    listPlanServingSkills.mockResolvedValue({
++      status: "success",
++      data: { skills: [skill], total: 1, limit: 10, offset: 0, subjects: ["writing"], gradeBands: ["3"] },
++    });
++    resolvePlanServingSkillRefs.mockResolvedValue({ status: "success", data: { resolved: [{ ...skill, valid: true }] } });
+     createVersionGoal.mockResolvedValue({
+       status: "success",
+@@ -356,5 +370,5 @@
+         objectivesRequired: true,
+         standardRefs: [{ framework: "CCSS", code: "W.3.1" }],
+-        skillRefs: [{ skillGraphId: "aivo-core", skillId: "writing.paragraph" }],
++        skillRefs: [ref],
+       },
+     });
+@@ -368,5 +382,5 @@
+     const linkStdBtn = [...container!.querySelectorAll("button")].find((b) => b.textContent === en.staffIep.author.edit.goals.addStandard)!;
+     const linkSkillBtn = [...container!.querySelectorAll("button")].find((b) => b.textContent === en.staffIep.author.edit.goals.addSkill)!;
+-    act(() => {
++    await act(async () => {
+       linkStdBtn.click();
+       linkSkillBtn.click();
+@@ -382,5 +396,8 @@
+       setInput(inputs[2]!, "3 sentences");
+       setInput(main.querySelector<HTMLInputElement>('input[aria-label="Standard code"]')!, "W.3.1");
+-      setInput(main.querySelector<HTMLInputElement>('input[aria-label="Skill ID"]')!, "writing.paragraph");
++    });
++    const addSkill = `${en.staffIep.author.edit.goals.picker.add} ${skill.title}`;
++    act(() => {
++      main.querySelector<HTMLButtonElement>(`button[aria-label="${addSkill}"]`)!.click();
+     });
+
+@@ -396,5 +413,5 @@
+       targetStatement: "3 sentences",
+       standardRefs: [{ framework: "CCSS", code: "W.3.1" }],
+-      skillRefs: [{ skillGraphId: "aivo-core", skillId: "writing.paragraph" }],
++      skillRefs: [ref],
+       objectivesRequired: false,
+     });
+```
+
+### 5. Predicted behaviour
+
+A chosen result displays its title, grade band and codes. Only the two identifiers reach the write. A failed list read allows a save without adding a reference. A failed resolution offers retry and cannot establish that a reference is old. Only an explicit invalid resolution shows the earlier reference notice. A rejected pair stays beside its own draft until corrected. A different goal containing that same pair remains unmarked.
+
+The unmodified shared test fails at the removed input. With the patch, a missing Add action, a missing objective pair, an altered legacy pair or the wrong goal payload would fail the focused tests. A new release finding or type error in authoring in the full checkout needs investigation.
+
+### 6. Remaining gaps
+
+The shared caller patch above remains pending. The existing objective client passes the POST body through unchanged, but its declared input lacks the optional skill list. This screen uses a typed local extension for that body. The client owner can add the optional field in a later contract update. The percentage measurement decision remains with the owner and service lane. This change makes no claim that linking a skill changes progress.
