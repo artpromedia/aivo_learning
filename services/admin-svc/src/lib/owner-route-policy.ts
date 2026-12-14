@@ -90,7 +90,8 @@ const READINESS_ROLES = [
   "SALES_ADMIN",
 ] as const;
 const PLATFORM_ADMIN_ONLY = ["PLATFORM_ADMIN"] as const;
-const CONTENT_SUFFICIENCY_READ = ["curriculum.read", "content.manage"] as const;
+const CONTENT_READ = ["content.read", "content.manage"] as const;
+const CONTENT_SUFFICIENCY_READ = ["content.read", "curriculum.read", "content.manage"] as const;
 const DEPLOYMENT_READ = ["tenants.read", "tenants.manage"] as const;
 
 const cap = (
@@ -280,11 +281,11 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "GET /api/admin-svc/compliance/controls": cap("platform.compliance-controls", "read", "compliance.read"),
   "GET /api/admin-svc/compliance/vendor-risk": cap("platform.compliance-vendor-risk", "read", "security.read"),
   "GET /api/admin-svc/compliance/vulnerabilities": cap("platform.compliance-vulns", "read", "security.read"),
-  "GET /api/admin-svc/curriculum/jurisdictions": cap("platform.curriculum", "read", "content.manage"),
+  "GET /api/admin-svc/curriculum/jurisdictions": anyCap("platform.curriculum", "read", CONTENT_READ),
   "POST /api/admin-svc/curriculum/jurisdictions": cap("platform.curriculum", "write", "content.manage"),
   "PATCH /api/admin-svc/curriculum/jurisdictions/:id": cap("platform.curriculum", "write", "content.manage"),
   "DELETE /api/admin-svc/curriculum/jurisdictions/:id": cap("platform.curriculum", "write", "content.manage"),
-  "POST /api/admin-svc/curriculum/jurisdictions/preview": cap("platform.curriculum", "write", "content.manage"),
+  "POST /api/admin-svc/curriculum/jurisdictions/preview": anyCap("platform.curriculum", "read", CONTENT_READ),
   "GET /api/admin-svc/leads/:leadId/deals": cap("sales.deals", "read", "sales.read"),
   "GET /api/admin-svc/orders": cap("sales.orders", "read", "sales.read"),
   "GET /api/admin-svc/deals/:dealId": cap("sales.deals", "read", "sales.read"),
@@ -300,13 +301,13 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "POST /api/admin-svc/orders/:orderId/cancel": cap("sales.orders", "write", "sales.order.cancel"),
   "POST /api/admin-svc/orders/:orderId/suspend": cap("sales.orders", "write", "sales.order.suspend"),
   "POST /api/admin-svc/orders/:orderId/resume": cap("sales.orders", "write", "sales.order.suspend"),
-  "GET /api/admin-svc/domain-items/summary": cap("platform.domain-items", "read", "content.manage"),
-  "GET /api/admin-svc/domain-items": cap("platform.domain-items", "read", "content.manage"),
+  "GET /api/admin-svc/domain-items/summary": anyCap("platform.domain-items", "read", CONTENT_READ),
+  "GET /api/admin-svc/domain-items": anyCap("platform.domain-items", "read", CONTENT_READ),
   "POST /api/admin-svc/domain-items": cap("platform.domain-items", "write", "content.manage"),
   "POST /api/admin-svc/domain-items/:id/submit": cap("platform.domain-items", "write", "content.manage"),
   "POST /api/admin-svc/domain-items/:id/approve": cap("platform.domain-items", "write", "content.manage"),
   "POST /api/admin-svc/domain-items/:id/retire": cap("platform.domain-items", "write", "content.manage"),
-  "GET /api/admin-svc/domain-items/:id/stats": cap("platform.domain-items", "read", "content.manage"),
+  "GET /api/admin-svc/domain-items/:id/stats": anyCap("platform.domain-items", "read", CONTENT_READ),
   "GET /api/admin-svc/enterprise-contracts/:contractId/collaboration-limits": cap(
     "platform.collaboration-limits",
     "read",
@@ -436,12 +437,12 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "GET /api/admin-svc/support/tickets/:id": cap("platform.support", "read", "support.read"),
   "PATCH /api/admin-svc/support/tickets/:id": cap("platform.support", "write", "support.manage"),
   "POST /api/admin-svc/support/tickets/:id/comments": cap("platform.support", "write", "support.manage"),
-  "GET /api/admin/content-cms/packs": cap("platform.content-cms", "read", "content.read"),
-  "GET /api/admin/content-cms/packs/:id": cap("platform.content-cms", "read", "content.read"),
+  "GET /api/admin/content-cms/packs": anyCap("platform.content-cms", "read", CONTENT_READ),
+  "GET /api/admin/content-cms/packs/:id": anyCap("platform.content-cms", "read", CONTENT_READ),
   "POST /api/admin/content-cms/packs/validate": cap("platform.content-cms", "write", "content.manage"),
   "POST /api/admin/content-cms/packs": cap("platform.content-cms", "write", "content.manage"),
   "POST /api/admin/content-cms/packs/:id/publish": cap("platform.content-cms", "write", "content.publish"),
-  "GET /api/admin/content-cms/packs/:id/workflow": cap("platform.content-workflow", "read", "content.read"),
+  "GET /api/admin/content-cms/packs/:id/workflow": anyCap("platform.content-workflow", "read", CONTENT_READ),
   "POST /api/admin/content-cms/packs/:id/tasks": cap("platform.content-workflow", "write", "content.author"),
   "POST /api/admin/content-cms/packs/:id/reviews": cap("platform.content-workflow", "write", "content.review"),
   "POST /api/admin/content-cms/packs/:id/publications": cap("platform.content-workflow", "write", "content.publish"),

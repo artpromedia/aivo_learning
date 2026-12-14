@@ -30,6 +30,7 @@
 import type { FastifyInstance } from "fastify";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import { appendAudit, auditEvents, learningContentReviews, users } from "@aivo/db";
+import { hasPlatformCapability, type PlatformActorClaims } from "@aivo/security";
 import { CLIENT_KEY_RE, callerOf, isAdultCaller, refuse } from "../lib/learning-experience.js";
 import { CONTENT_REVIEW_KINDS, REVIEWER_QUALIFICATIONS, findReviewableItem, listReviewableItems } from "../services/content-review/registry.js";
 import { approvalProblem, deriveItemState, listItemReviewRecords, loadReviewerSubjects } from "../services/content-review/status.js";
@@ -110,10 +111,16 @@ export function registerContentReviewRoutes(
   db: any,
   options: ContentReviewRouteOptions = {},
 ): void {
+  const hasContentRead = (request: any): boolean => {
+    const auth = (request as { auth?: PlatformActorClaims }).auth;
+    if (!auth?.sub || auth.role === "service") return false;
+    return hasPlatformCapability(auth, "content.read") || hasPlatformCapability(auth, "content.manage");
+  };
+
   app.get("/api/learning/content-reviews/items", async (request, reply) => {
     const caller = callerOf(request);
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
-    if (!(caller.role === "PLATFORM_ADMIN" || (caller.isService && caller.serviceName))) return refuse(reply, 403, "platform_admin_required", "content review status is an operator view");
+    if (!(caller.role === "PLATFORM_ADMIN" || hasContentRead(request) || (caller.isService && caller.serviceName))) return refuse(reply, 403, "platform_admin_required", "content review status is an operator view");
     const records = await listItemReviewRecords(db);
     const items = records.map(({ item: i, state, latest, registry }) => ({
       kind: i.kind,
@@ -497,7 +504,7 @@ export function registerContentReviewRoutes(
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue"), null;
     if (write && caller.isService) return refuse(reply, 403, "human_operator_required", "review routing is done by an authenticated person"), null;
     if (write && isImpersonation(request)) return refuse(reply, 403, "support_read_only", "a support view session cannot change review routing"), null;
-    if (!(caller.role === "PLATFORM_ADMIN" || (!write && caller.isService && caller.serviceName))) return refuse(reply, 403, "platform_admin_required", "review routing is an operator surface"), null;
+    if (!(caller.role === "PLATFORM_ADMIN" || (!write && (hasContentRead(request) || (caller.isService && caller.serviceName))))) return refuse(reply, 403, "platform_admin_required", "review routing is an operator surface"), null;
     return caller;
   };
 

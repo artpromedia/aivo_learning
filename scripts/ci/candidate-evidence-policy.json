@@ -823,6 +823,7 @@
                 "tests/cc9-reserve-curriculum-check.test.ts": 10,
                 "tests/cc9-reserve-curriculum-events.test.ts": 10,
                 "tests/dv11-class-objective-signal-sweep.test.ts": 4,
+                "tests/d18-choice5-content-read-rbac.integration.test.ts": 2,
                 "tests/dv2-12-lesson-context-internal.integration.test.ts": 3,
                 "tests/dv2-2-iep-accommodations-in-lessons.integration.test.ts": 8
               },

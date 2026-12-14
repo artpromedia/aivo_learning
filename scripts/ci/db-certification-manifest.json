@@ -1546,6 +1546,11 @@
           "minCases": 7
         },
         {
+          "file": "tests/d18-choice5-content-read-rbac.integration.test.ts",
+          "shard": 3,
+          "minCases": 2
+        },
+        {
           "file": "tests/dv2-12-lesson-context-internal.integration.test.ts",
           "shard": 3,
           "minCases": 3
