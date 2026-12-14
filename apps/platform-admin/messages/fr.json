@@ -3835,7 +3835,18 @@
       "unavailableTitle": "Notifications indisponibles",
       "unread": "non lu",
       "updateReverted": "La mise à jour des notifications a échoué ; son état antérieur a été restauré.",
-      "scopedUnavailable": "Le flux de notifications n’est pas configuré. Il présentera les événements des sources auxquelles vous avez accès."
+      "scopedUnavailable": "Le flux de notifications n’est pas configuré. Il présentera les événements des sources auxquelles vous avez accès.",
+      "scopedSummary": "Consultez les mises à jour des sources autorisées en lecture seule.",
+      "invalidFilters": "Filtre de notifications non valide.",
+      "incidentOpen": "Incident de sécurité ouvert",
+      "reviewAudit": "Événement à examiner dans le journal d’audit",
+      "read": "Lue",
+      "readTime": "Consulté le",
+      "sourceTime": "Données au",
+      "source": {
+        "incidents": "Incidents de sécurité",
+        "audit": "Journal d’audit"
+      }
     },
     "status": {
       "labels": {

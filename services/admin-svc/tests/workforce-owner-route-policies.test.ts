@@ -67,7 +67,7 @@ describe("admin-svc owner route policy registry and release coverage", () => {
     }
   });
 
-  it("verifies all 287 mounted routes in full release mode with zero pending and zero errors", () => {
+  it("verifies all 288 mounted routes in full release mode with zero pending and zero errors", () => {
     const result = verifyRouteRegister(
       mounted,
       {
@@ -84,7 +84,7 @@ describe("admin-svc owner route policy registry and release coverage", () => {
     );
     assert.deepEqual(result.pending, []);
     assert.deepEqual(result.errors, []);
-    assert.equal(result.checked, 287);
+    assert.equal(result.checked, 288);
     assert.deepEqual(verifyOwnerPolicyCatalog(adminRouteReview), []);
   });
 
@@ -110,14 +110,14 @@ describe("admin-svc owner route policy registry and release coverage", () => {
     }
   });
 
-  it("enforces authorized, wrong-role, wrong-scope, revoked-authority, and implicit HEAD behavior for all 240 owner routes", async () => {
+  it("enforces authorized, wrong-role, wrong-scope, revoked-authority, and implicit HEAD behavior for all 241 owner routes", async () => {
     // Build a clean isolated Fastify mirror using the EXACT route templates, HTTP
     // methods, and preHandler guard functions observed from buildApp() so every
-    // single one of the 240 routes + implicit HEAD is exercised directly without
+    // single one of the 241 routes + implicit HEAD is exercised directly without
     // touching an external database.
     const guardApp = Fastify({ logger: false });
     const policyEntries = Object.entries(OWNER_ROUTE_POLICIES);
-    assert.equal(policyEntries.length, 240);
+    assert.equal(policyEntries.length, 241);
 
     // Confirm every policy entry actually mounted on realApp with the exact guard function identity.
     const mountedByKey = new Map<string, MountedStaffRoute>();

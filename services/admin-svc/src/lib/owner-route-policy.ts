@@ -448,6 +448,7 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "POST /api/admin/content-cms/packs/:id/withdrawals": cap("platform.content-workflow", "write", "content.withdraw"),
 
   // ── Platform permission / operator-role governed routes ───────────────────
+  "GET /api/admin-svc/platform/notifications": perm("platform.platform-notifications", "read", Permission.PlatformRead),
   "GET /api/admin-svc/stats": perm("platform.stats", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/usage-trends": perm("platform.usage-trends", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/system-health": perm("platform.system-health", "read", Permission.PlatformRead),

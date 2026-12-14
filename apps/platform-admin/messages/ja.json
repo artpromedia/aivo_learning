@@ -3835,7 +3835,18 @@
       "unavailableTitle": "通知は利用できません",
       "unread": "未読",
       "updateReverted": "通知の更新に失敗しました。以前の状態が復元されました。",
-      "scopedUnavailable": "通知フィードは未設定です。アクセスできるソースのイベントが表示されます。"
+      "scopedUnavailable": "通知フィードは未設定です。アクセスできるソースのイベントが表示されます。",
+      "scopedSummary": "許可された情報源の更新を閲覧できます。",
+      "invalidFilters": "通知フィルターが無効です。",
+      "incidentOpen": "未解決のセキュリティインシデント",
+      "reviewAudit": "確認が必要な監査イベント",
+      "read": "既読",
+      "readTime": "取得日時",
+      "sourceTime": "データの基準日時",
+      "source": {
+        "incidents": "インシデント",
+        "audit": "監査"
+      }
     },
     "status": {
       "labels": {

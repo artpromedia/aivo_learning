@@ -46,6 +46,7 @@ export interface ManualReviewEntry {
 
 export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
   admin: [
+    { method: "GET", pattern: "/api/admin-svc/platform/notifications" },
     { method: "POST", pattern: "/api/admin-svc/api-keys" },
     { method: "POST", pattern: "/api/admin-svc/api-keys/:param/revoke" },
     { method: "GET", pattern: "/api/admin-svc/audit-log" },
