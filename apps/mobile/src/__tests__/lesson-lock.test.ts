@@ -254,3 +254,24 @@ test("F14: adoptServerSession and reEngage reflect unavailable/screen_pinning ho
   assert.equal(h.controller.snapshot().phase, "pinned");
   assert.equal(h.controller.snapshot().mode, "screen_pinning");
 });
+
+test("Finding 57(a): reEngage after beginLesson unavailable does not lock without a server session", async () => {
+  h.setEngageMode("unavailable");
+  const engaged = await h.controller.beginLesson("liam", "lesson-unavail-reengage");
+  assert.equal(engaged, false);
+  assert.equal(h.controller.snapshot().phase, "unavailable");
+  assert.equal(h.controller.snapshot().sessionId, null);
+
+  h.calls.length = 0;
+  h.setEngageMode("lock_task");
+  await h.controller.reEngage();
+
+  // Must not enter locked/pinned with sessionId: null and nothing queued (which
+  // would trap requestOverride in "offline" forever and hide the lock from the console).
+  const snap = h.controller.snapshot();
+  assert.equal(snap.phase, "unavailable");
+  assert.equal(snap.mode, "unavailable");
+  assert.equal(snap.sessionId, null);
+  assert.deepEqual(h.calls, []);
+  assert.equal(await h.controller.requestOverride("2468"), "not_locked");
+});

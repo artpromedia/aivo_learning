@@ -9,13 +9,14 @@
  * directly — the ONE protected-session adapter
  * (@mobile/focus/useProtectedSession) delegates into this provider for the
  * tutor-stage session types, so the Pad's v1 behavior (engage-first,
- * offline pair-cancel, unlockOn semantics, teacher override, this pill's
- * Maestro-asserted copy) is preserved byte-for-byte while the v2 Focus
- * session machine runs alongside. The root FocusDeviceAgentProvider syncs
- * BOTH protocols: v1 /api/devices/sync here (Pad policy + lock-session
- * echo) and v2 /api/devices/focus/sync in the agent. A server-verified
- * teacher override here also notifies the focus engine so the v2 session
- * settles as an adult release instead of believing protection still holds.
+ * offline pair-cancel, unlockOn semantics, teacher override, and honest
+ * mode-specific pill copy for lock_task, screen_pinning, and unavailable) is
+ * preserved while the v2 Focus session machine runs alongside. The root
+ * FocusDeviceAgentProvider syncs BOTH protocols: v1 /api/devices/sync here
+ * (Pad policy + lock-session echo) and v2 /api/devices/focus/sync in the
+ * agent. A server-verified teacher override here also notifies the focus engine
+ * so the v2 session settles as an adult release instead of believing protection
+ * still holds.
  *
  *  - Policy sync: on mount and every foreground, POST /api/devices/sync with
  *    the stored per-scope policy versions; the diff is applied to SecureStore
@@ -28,9 +29,11 @@
  *    (the lock still fails SAFE — it engages from the cached policy).
  *  - Watchdog: any AppState transition to 'active' while a session is locked
  *    re-engages the native lock.
- *  - Override UI: while locked, a discreet pill renders (global to the
- *    learner app); tapping it opens the teacher-passcode prompt →
- *    POST /api/devices/lock-sessions/:id/override. Server-verified only.
+ *  - Status & override UI: while locked or pinned, a discreet pill renders
+ *    with mode-specific copy and opens the teacher-passcode prompt →
+ *    POST /api/devices/lock-sessions/:id/override (server-verified only);
+ *    while unavailable, a non-interactive status badge renders with no
+ *    override prompt.
  *
  * On unenrolled devices (no aivo.device.* credentials) everything here is a
  * no-op and no UI renders — Lesson Lock is an AIVO Pad / managed-device

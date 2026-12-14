@@ -5,7 +5,7 @@
  * lifecycle is unit-tested under Node (src/__tests__/lesson-lock.test.ts).
  *
  * Lifecycle:
- *   idle ──beginLesson──▶ locked ──completeLesson/endSession/override──▶ idle
+ *   idle ──beginLesson──▶ locked | pinned | unavailable ──completeLesson/endSession/override──▶ idle
  *
  * Truthfulness invariants:
  *  - ENGAGE FIRST: the native lock engages before the server write; a Pad with
@@ -208,9 +208,12 @@ export class LessonLockController {
    * AppState watchdog: the app came (back) to the foreground while a session
    * is active — re-engage in case the OS dropped the lock (crash, pinning
    * escape, relaunch) and reflect the real mode returned by the OS.
+   * When `beginLesson` got `unavailable` with no server session, do not
+   * silently engage a lock that the server never recorded and cannot override.
    */
   async reEngage(): Promise<void> {
     if (this.state.phase === "idle") return;
+    if (this.state.phase === "unavailable" && !this.state.sessionId) return;
     const mode = await this.deps.native.engage();
     this.setState({ ...this.state, phase: phaseForMode(mode), mode });
   }
