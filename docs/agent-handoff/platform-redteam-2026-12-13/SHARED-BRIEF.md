@@ -56,6 +56,20 @@ For the D14 work only, each agent's lane is extended as `admin-dashboards/BRIEF.
 - **Gates:** rules 9 to 11 apply. No product code before the owner approves the samples. No migration, new table or contract change before Gate B.
 - **Phase B is additive behind a flag the lead adds.** With the flag off, nothing an administrator sees or does changes. Details are in `lead-status.md`, "D14", under "How it ships".
 
+## D15 lanes (one product; lead, 2026-12-14)
+
+For the D15 work only, each agent's lane is extended as `one-product/BRIEF.md` section 5 says. The lead has confirmed those lanes. Outside D15, the lanes in your handoff and the D14 lanes above are unchanged.
+
+- **Codex:** `design/samples/2026-12-one-product/**`. After the owner's gate: structure, CSS and page composition in the access, onboarding, family, educator, IEP, assessment, profile-review and adult-workspace folders BRIEF section 5 lists, `apps/web/src/components/gate3/**`, the marketing folders already in Codex's lane, and the platform admin login frame. Phase 0 items S2, S4, S6 and S8, and the screen half of S3 and S5.
+- **Devin:** `services/**` for identity, IEP, assessment, comms (email layout) and reports (PDF). Web server logic for these surfaces under `apps/web/src/lib/**` and `apps/web/src/server/**`: role map and role homes after the owner's answer, read hooks and their failure states, time and date formatting. Contracts, Gate B proposals and the fixtures for the adult browser lanes. Phase 0 items S1, S3, S5 and S7. For S1 only, the behaviour of `apps/web/src/components/shell/RoleDenied.tsx`.
+- **Antigravity:** everything in `apps/mobile` for sign-in, family, educator, IEP and assessment screens. On web: state, focus, keyboard and touch in the access frame and the two workspace shells, form and dialog behaviour, and tables at 390 px. Interaction hooks in new files, `e2e/tests/ui/adult-input-*.ui.spec.ts`, and the Maestro flows that touch changed screens. Phase 0 item S9.
+- **Lead only:** feature flags and their defaults, Kubernetes manifests, workflows, CI checks and their coverage, visual baselines, the claims registry (with the owner), the charter of `packages/admin-ui` or any new workspace package, Clerk configuration (with the owner's approval), pull requests, staging, release and the owner gate.
+- **Shared shell and frame files:** Codex owns structure and CSS; Antigravity owns state, focus, keyboard and touch. Read hooks are Devin's. Message catalogues follow rule 7.
+- **The ratchet ledgers:** whoever removes a focus utility, a colour literal or a hard-coded string lowers its recorded count in the same commit, with the tool (`node scripts/ci/check-design-ratchets.mjs --lower`, `node scripts/check-language-surface-copy.mjs --update-ratchet`). Nobody raises a count. Only the lead edits the strict lists, the held list of the claims gate (`scripts/release/public-claims-held.json`) and the open entries of the logo gate.
+- **Samples and the logo:** every `.html` file under `design/samples/2026-12-one-product/**` embeds an official logo file whole (`<img data-aivo-logo alt="Aivo Learning" src="data:image/png;base64,…">`) or declares `<meta name="aivo-brand" content="none">`. Run `node scripts/ci/check-official-logo.mjs` before pushing a sample.
+- **Gates:** rules 9 to 11 apply. Phase 0 uses existing tokens and needs no gate. No other product code before the owner approves the samples. No migration, new table or contract change before Gate B.
+- **Phase B is additive behind five area flags the lead has added,** all off. With a flag off, nothing a person sees or does in that area changes. Details are in `lead-status.md`, "D15: one product", under "How it ships".
+
 ## One integration branch
 
 All three agents commit to `integration/platform-redteam-2026-12-13`. The lead creates it in Wave 0 from the base recorded in `lead-status.md` (main after PR #598 merges, or the head of `claude/busy-goldberg-upcblj` if it has not). There are no per-agent branches on the remote.
