@@ -299,16 +299,29 @@ test("last-known-good: verified read persists; failure serves STALE with real ag
   }
 });
 
-test("route serves state=stale sections end-to-end when the read pool fails", { skip: SKIP }, async () => {
+test("route serves stale activity and trend snapshots when those reads fail", { skip: SKIP }, async () => {
   const ctx = await bootstrap();
   const { db, tenant } = ctx;
   const Fastify = (await import("fastify")).default;
   const { registerDistrictOverviewRoutes } = await import("../src/routes/district-overview");
   const { requireEnterpriseActor } = await import("../src/lib/namespace-guards");
   const { signJWT } = await import("@aivo/security");
-  const { users } = await import("@aivo/db");
+  const { users, learners, lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
 
   await seedLearners(ctx, tenant.id, [9, 6], 0);
+  const [activeLearner] = await db
+    .select({ id: learners.id })
+    .from(learners)
+    .where(eq(learners.tenantId, tenant.id))
+    .limit(1);
+  await db.insert(lessonSessions).values({
+    tenantId: tenant.id,
+    learnerId: activeLearner.id,
+    tutorSku: "math-tutor",
+    subject: "math",
+    startedAt: new Date(),
+  } as any);
   const [admin] = await db
     .insert(users)
     .values({
@@ -329,9 +342,15 @@ test("route serves state=stale sections end-to-end when the read pool fails", { 
   // database outage is out of LKG's reach by construction and is the web
   // transport's fallback territory).
   let broken = false;
+  const { PgDialect } = await import("drizzle-orm/pg-core");
+  const dialect = new PgDialect();
   const flakyPool = {
     execute: (q: any) => {
-      if (broken) {
+      const query = dialect.sqlToQuery(q).sql;
+      if (
+        broken &&
+        (query.includes("lesson_sessions") || query.includes("district_mastery_daily"))
+      ) {
         const err: any = new Error("connection refused");
         err.code = "08006";
         return Promise.reject(err);
@@ -366,6 +385,8 @@ test("route serves state=stale sections end-to-end when the read pool fails", { 
     const firstBody = first.json() as any;
     assert.equal(firstBody.learners.total, 15);
     assert.equal(firstBody.sources.learners.state, "ok");
+    assert.equal(firstBody.learners.activeInPeriod, 1);
+    assert.equal(firstBody.learners.activityState, "ok");
     // Wait for the tracked snapshot save to land.
     const { sql } = await import("drizzle-orm");
     const deadline = Date.now() + 5000;
@@ -379,8 +400,8 @@ test("route serves state=stale sections end-to-end when the read pool fails", { 
     }
     assert.ok(saved > 0, "verified snapshots persisted after the healthy read");
 
-    // Outage pass: the read pool fails; sections serve STALE with real data
-    // + the verified timestamp; nothing renders a fabricated zero.
+    // The activity and trend reads fail; their snapshots remain explicit and
+    // retain the values verified by the successful pass.
     broken = true;
     // New request outside the fresh window: force by waiting past the
     // coalescer's fresh reuse of the successful read.
@@ -392,10 +413,29 @@ test("route serves state=stale sections end-to-end when the read pool fails", { 
     });
     assert.equal(second.statusCode, 200, second.body);
     const body = second.json() as any;
-    assert.equal(body.sources.learners.state, "stale", JSON.stringify(body.sources.learners));
-    assert.ok(body.sources.learners.snapshotAt);
-    assert.equal(body.learners.total, 15, "stale learners keep the verified value");
-    assert.equal(body.sources.learners.reasonCode, "db_unreachable");
+    const { validateDistrictOverview } = await import("@aivo/admin-contracts");
+    const validation = validateDistrictOverview(body);
+    assert.ok(
+      validation.ok,
+      `stale district snapshot violates the shared contract: ${
+        validation.ok ? "" : validation.mismatches.join("; ")
+      }`,
+    );
+    assert.equal(body.sources.learners.state, "ok", JSON.stringify(body.sources.learners));
+    assert.equal(body.sources.learnerActivity, undefined);
+    assert.equal(body.learners.total, 15);
+    assert.equal(body.learners.activityState, "stale");
+    assert.equal(body.learners.activeInPeriod, 1);
+    assert.equal(body.learners.activeInPeriod, firstBody.learners.activeInPeriod);
+    assert.equal(body.learners.previousActiveInPeriod, firstBody.learners.previousActiveInPeriod);
+    assert.equal(body.learners.newInPeriod, firstBody.learners.newInPeriod);
+    assert.equal(body.learners.previousNewInPeriod, firstBody.learners.previousNewInPeriod);
+    assert.equal(body.sources.participationTrend.state, "stale");
+    assert.equal(body.participationTrend.previousWindowState, "stale");
+    assert.deepEqual(
+      body.participationTrend.previousWindow,
+      firstBody.participationTrend.previousWindow,
+    );
   } finally {
     await app.close();
     const { closeDb } = await import("@aivo/db");

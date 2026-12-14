@@ -260,6 +260,12 @@ export function registerDistrictOverviewRoutes(
           stale: false,
         };
       }
+      const blockState = (envelope: SourceEnvelope): "ok" | "stale" | "unavailable" =>
+        envelope.state === "ok" || envelope.state === "empty"
+          ? "ok"
+          : envelope.state === "stale"
+            ? "stale"
+            : "unavailable";
 
       // ------------------------------------------------------------------
       // Sections
@@ -408,6 +414,8 @@ export function registerDistrictOverviewRoutes(
           },
         },
       );
+      const learnerActivityState = blockState(learnerActivity.envelope);
+      const previousWindowState = blockState(trendBundle.envelope);
 
       const setupResolved = resolve(
         "setupSignals",
@@ -554,7 +562,6 @@ export function registerDistrictOverviewRoutes(
         organizationSummary: organization.envelope,
         schools: schools.envelope,
         learners: learners.envelope,
-        learnerActivity: learnerActivity.envelope,
         seats: pilots.envelope,
         participationTrend: trendBundle.envelope,
         integrationHealth: setupResolved.envelope,
@@ -595,6 +602,7 @@ export function registerDistrictOverviewRoutes(
           staleSources: Object.entries(sources)
             .filter(([, s]) => s.state === "stale")
             .map(([k]) => k),
+          learnerActivityState,
           statements: sections.statements,
         },
       });
@@ -643,31 +651,20 @@ export function registerDistrictOverviewRoutes(
         learners: learners.data
           ? {
               ...learners.data,
-              activeInPeriod: sections.learnerActivity.ok
-                ? sections.learnerActivity.value.activeInPeriod
-                : null,
-              previousActiveInPeriod: sections.learnerActivity.ok
-                ? sections.learnerActivity.value.previousActiveInPeriod
-                : null,
-              newInPeriod: sections.learnerActivity.ok
-                ? sections.learnerActivity.value.newInPeriod
-                : null,
-              previousNewInPeriod: sections.learnerActivity.ok
-                ? sections.learnerActivity.value.previousNewInPeriod
-                : null,
+              activeInPeriod: learnerActivity.data?.activeInPeriod ?? null,
+              previousActiveInPeriod: learnerActivity.data?.previousActiveInPeriod ?? null,
+              newInPeriod: learnerActivity.data?.newInPeriod ?? null,
+              previousNewInPeriod: learnerActivity.data?.previousNewInPeriod ?? null,
               previousWindow: {
                 windowStart: activityWindowStart,
                 windowEnd: activityWindowEnd,
               },
-              activityState: sections.learnerActivity.ok ? "ok" : "unavailable",
+              activityState: learnerActivityState,
             }
           : null,
         participationTrend: {
-          previousWindow:
-            sections.trend.ok && trendBundle.data
-              ? trendBundle.data.previousWindow
-              : null,
-          previousWindowState: sections.trend.ok ? "ok" : "unavailable",
+          previousWindow: trendBundle.data?.previousWindow ?? null,
+          previousWindowState,
         },
         pilots: pilots.data,
         compliance: compliance.data ?? {

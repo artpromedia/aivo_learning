@@ -82,7 +82,7 @@ const learnersSectionSchema = z
       .object({ windowStart: z.string(), windowEnd: z.string() })
       .passthrough()
       .optional(),
-    activityState: z.enum(["ok", "unavailable"]).optional(),
+    activityState: z.enum(["ok", "stale", "unavailable"]).optional(),
   })
   .passthrough();
 
@@ -99,7 +99,7 @@ const participationTrendSchema = z
       .passthrough()
       .nullable()
       .optional(),
-    previousWindowState: z.enum(["ok", "unavailable"]).optional(),
+    previousWindowState: z.enum(["ok", "stale", "unavailable"]).optional(),
   })
   .passthrough();
 

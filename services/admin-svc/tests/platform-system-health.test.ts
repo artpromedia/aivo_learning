@@ -99,7 +99,7 @@ test("one failing source degrades that signal instead of 500ing", async () => {
   assert.equal(body.degraded, true);
   assert.deepEqual(
     body.issues.map((issue: any) => issue.source).sort(),
-    ["ai_usage", "ai_usage_previous"],
+    ["ai_usage"],
   );
   assert.ok(body.issues.every((issue: any) => issue.error === 'relation "ai_usage_log" does not exist'));
   // Healthy sources still report real numbers…
@@ -125,11 +125,16 @@ test("one failing source degrades that signal instead of 500ing", async () => {
   // Per-source availability map and service rows expose exactly which source
   // is down so the UI can render an explicit degraded state.
   assert.equal(body.sources.ai_usage, "unavailable");
-  assert.equal(body.sources.ai_usage_previous, "unavailable");
+  assert.equal("ai_usage_previous" in body.sources, false);
   assert.equal(body.sources.tenants, "ok");
+  assert.equal(body.aiPrevious24hState, "unavailable");
+  assert.equal(body.aiPrevious24h.requestCount, null);
+  assert.equal(body.aiPrevious24h.avgLatencyMs, null);
+  assert.equal(body.aiPrevious24h.estimatedCostUsd, null);
   const aiService = body.services.find((s: any) => s.name === "ai_usage");
   assert.equal(aiService.tone, "down");
   assert.equal(aiService.status, "Unavailable");
+  assert.equal(body.services.some((s: any) => s.name === "ai_usage_previous"), false);
   const tenantService = body.services.find((s: any) => s.name === "tenants");
   assert.equal(tenantService.tone, "ok");
   await app.close();
@@ -228,13 +233,14 @@ test("system-health exposes the previous 24-hour AI window without changing curr
   }
 });
 
-test("system-health keeps current AI metrics when the previous 24-hour read fails", async () => {
+test("system-health previous AI failure leaves every existing field unchanged", async (t) => {
   const { aiUsageLog, learners, lessonRuns, tenants, users } = await import("@aivo/db");
   let aiReads = 0;
+  let failPrevious = false;
   const db = stubDb((table) => {
     if (table === aiUsageLog) {
       aiReads += 1;
-      if (aiReads === 2) throw missingRelation("ai_usage_log");
+      if (failPrevious && aiReads === 4) throw missingRelation("ai_usage_log");
       return [{ requestCount: 3, modelsActive: 2, avgLatencyMs: 28, estimatedCostUsd: "0.31" }];
     }
     if (table === tenants) return [];
@@ -244,14 +250,34 @@ test("system-health keeps current AI metrics when the previous 24-hour read fail
     throw new Error("unexpected table in stub");
   });
   const { app, auth } = await bootstrap(db);
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
   try {
-    const res = await app.inject({
+    const successfulRes = await app.inject({
       method: "GET",
       url: "/api/admin-svc/platform/system-health",
       headers: { authorization: auth },
     });
-    assert.equal(res.statusCode, 200);
-    const body = res.json();
+    assert.equal(successfulRes.statusCode, 200);
+    const successfulBody = successfulRes.json();
+    failPrevious = true;
+    const failedRes = await app.inject({
+      method: "GET",
+      url: "/api/admin-svc/platform/system-health",
+      headers: { authorization: auth },
+    });
+    assert.equal(failedRes.statusCode, 200);
+    const body = failedRes.json();
+    const existingFields = ({ aiPrevious24h: _previous, aiPrevious24hState: _state, ...rest }: any) =>
+      rest;
+    assert.deepEqual(existingFields(body), existingFields(successfulBody));
+    assert.deepEqual(body.sources, successfulBody.sources);
+    assert.deepEqual(body.services, successfulBody.services);
+    assert.deepEqual(body.issues, successfulBody.issues);
+    assert.equal(body.degraded, successfulBody.degraded);
+    assert.equal(body.degraded, false);
+    assert.deepEqual(body.issues, []);
+    assert.equal("ai_usage_previous" in body.sources, false);
+    assert.equal(body.services.some((s: any) => s.name === "ai_usage_previous"), false);
     assert.equal(body.aiRequests24h, 3);
     assert.equal(body.aiAvgLatencyMs24h, 28);
     assert.equal(body.aiEstimatedCostUsd24h, 0.31);
@@ -266,10 +292,8 @@ test("system-health keeps current AI metrics when the previous 24-hour read fail
         new Date(body.aiPrevious24h.windowStart).getTime(),
       24 * 60 * 60 * 1000,
     );
-    assert.equal(body.sources.ai_usage, "ok");
-    assert.equal(body.sources.ai_usage_previous, "unavailable");
-    assert.ok(body.issues.some((issue: any) => issue.source === "ai_usage_previous"));
   } finally {
+    t.mock.timers.reset();
     await app.close();
   }
 });
@@ -317,7 +341,7 @@ test("all sources failing returns 503 with the underlying cause", async () => {
   const body = res.json();
   assert.equal(body.error, "system_health_unavailable");
   assert.equal(body.detail, "connect ECONNREFUSED 10.0.0.1:6432");
-  assert.equal(body.issues.length, 6);
+  assert.equal(body.issues.length, 5);
   await app.close();
 });
 

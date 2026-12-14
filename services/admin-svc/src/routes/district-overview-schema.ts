@@ -73,7 +73,7 @@ const learnersSection = {
         windowEnd: { type: "string" },
       },
     },
-    activityState: { type: "string", enum: ["ok", "unavailable"] },
+    activityState: { type: "string", enum: ["ok", "stale", "unavailable"] },
   },
 } as const;
 
@@ -98,7 +98,7 @@ const participationTrendSection = {
         },
       ],
     },
-    previousWindowState: { type: "string", enum: ["ok", "unavailable"] },
+    previousWindowState: { type: "string", enum: ["ok", "stale", "unavailable"] },
   },
 } as const;
 
