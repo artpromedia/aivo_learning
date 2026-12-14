@@ -44,7 +44,7 @@ afterEach(() => {
 function stubPlanAndCouponFetch(options: {
   couponType: "DISCOUNT" | "SUBSCRIPTION";
   code: string;
-  onCheckout: (body: Record<string, unknown>) => void;
+  onCheckout: (body: Record<string, unknown>) => Response | void;
 }) {
   return vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
@@ -88,7 +88,8 @@ function stubPlanAndCouponFetch(options: {
     }
     if (url.includes("/checkout/session")) {
       const parsed = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
-      options.onCheckout(parsed);
+      const custom = options.onCheckout(parsed);
+      if (custom) return custom;
       return Response.json({ checkoutUrl: "https://checkout.stripe.test/cs_discounted_1" });
     }
     return Response.json({}, { status: 200 });
@@ -173,6 +174,110 @@ describe("D18 T1 (MK-1) — parent CouponRedemptionCard to checkout wire", () =>
       expect(checkoutBody).not.toBeNull();
     });
 
+    expect(checkoutBody).not.toHaveProperty("couponCode");
+  });
+
+  it("surfaces 422 campaign.plan_not_eligible in role=alert without redirecting when reserved code is for a different plan", async () => {
+    const requests: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      stubPlanAndCouponFetch({
+        couponType: "DISCOUNT",
+        code: "PROONLY20",
+        onCheckout: (body) => {
+          requests.push(body);
+          if (body.planId === "premium") {
+            return Response.json(
+              {
+                error: "Campaign code cannot be applied",
+                code: "campaign.plan_not_eligible",
+                reason: "plan_not_eligible",
+              },
+              { status: 422 },
+            );
+          }
+          return Response.json({ checkoutUrl: "https://checkout.stripe.test/cs_pro_only_ok" });
+        },
+      }),
+    );
+
+    render(
+      <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+        <LearnerPlanManager learnerId="learner-t1" tenantId="tenant-t1" />
+      </NextIntlClientProvider>,
+    );
+
+    const proCard = await screen.findByTestId("billing-plan-pro");
+    const premiumCard = await screen.findByTestId("billing-plan-premium");
+
+    // Reserve Pro-only discount code on the parent billing page.
+    fireEvent.change(screen.getByLabelText(en.billing.coupon.inputLabel), { target: { value: "PROONLY20" } });
+    fireEvent.click(screen.getByRole("button", { name: en.billing.coupon.apply }));
+    fireEvent.click(await screen.findByRole("button", { name: en.billing.coupon.redeem }));
+    await screen.findByText(en.billing.coupon.redeemed.discountTitle);
+
+    // Attempt to buy Premium (mismatched plan): refused with 422, alert shown, no redirect.
+    fireEvent.click(within(premiumCard).getByRole("checkbox"));
+    fireEvent.click(within(premiumCard).getByRole("button", { name: "Upgrade to Premium" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Campaign code cannot be applied");
+    expect(assignSpy).not.toHaveBeenCalled();
+    expect(requests[0]).toMatchObject({
+      planId: "premium",
+      couponCode: "PROONLY20",
+      termsAccepted: true,
+    });
+
+    // Parent can immediately switch to the eligible Pro plan and proceed.
+    fireEvent.click(within(proCard).getByRole("checkbox"));
+    fireEvent.click(within(proCard).getByRole("button", { name: "Upgrade to Pro" }));
+
+    await waitFor(() => {
+      expect(assignSpy).toHaveBeenCalledWith("https://checkout.stripe.test/cs_pro_only_ok");
+    });
+    expect(requests[1]).toMatchObject({
+      planId: "pro",
+      couponCode: "PROONLY20",
+      termsAccepted: true,
+    });
+  });
+
+  it("shows the refusal alert without redirecting when a server-held live reservation mismatches the chosen plan after reload", async () => {
+    let checkoutBody: Record<string, unknown> | null = null;
+    vi.stubGlobal(
+      "fetch",
+      stubPlanAndCouponFetch({
+        couponType: "DISCOUNT",
+        code: "PROONLY20",
+        onCheckout: (body) => {
+          checkoutBody = body;
+          return Response.json(
+            {
+              error: "Campaign code cannot be applied",
+              code: "campaign.plan_not_eligible",
+              reason: "plan_not_eligible",
+            },
+            { status: 422 },
+          );
+        },
+      }),
+    );
+
+    render(
+      <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+        <LearnerPlanManager learnerId="learner-t1" tenantId="tenant-t1" />
+      </NextIntlClientProvider>,
+    );
+
+    // No code typed on this mount — simulates reload with an active server-side reservation.
+    const premiumCard = await screen.findByTestId("billing-plan-premium");
+    fireEvent.click(within(premiumCard).getByRole("checkbox"));
+    fireEvent.click(within(premiumCard).getByRole("button", { name: "Upgrade to Premium" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Campaign code cannot be applied");
+    expect(assignSpy).not.toHaveBeenCalled();
     expect(checkoutBody).not.toHaveProperty("couponCode");
   });
 });
