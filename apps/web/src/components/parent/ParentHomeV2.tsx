@@ -760,7 +760,7 @@ function ProgressStoryCard({
     if (assessed <= 0) return null;
     return {
       onOwnPct: Math.round((independent / assessed) * 100),
-      withSupportPct: Math.round(((independent + withSupport) / assessed) * 100),
+      withSupportPct: Math.round((withSupport / assessed) * 100),
     };
   }, [progress]);
 
