@@ -132,3 +132,59 @@ Sponsor tests alone, before: 8 of 8. Typecheck passes. `node --test scripts/ci/_
 **For the lead.**
 - billing-svc is not in `scripts/ci/db-certification-manifest.json`, so the new real-Postgres suite (`sponsor-disclosure.postgres.test.ts`, 2 cases) runs only under billing-svc's own runner with `AIVO_REQUIRE_REAL_DB=1`. Whether to certify it is your call; nothing needs pinning today.
 - Finding 7 closes on your run of the reader test: in `services/billing-svc`, `node --test --import tsx tests/sponsor-disclosure-reader.test.ts` (about 4 minutes), or the whole suite with `pnpm --filter @aivo/billing-svc test`.
+
+### Step 2: Option 1 items 1.1, 1.2, 1.3 and 1.6 (admin-svc)
+
+There is one commit per route. Every new field is optional, each earlier window has the same length as the current one and ends where it starts, and all windows are UTC. Each earlier-window block carries `windowStart` (inclusive) and `windowEnd` (exclusive).
+
+| Item | Commit | New fields |
+| --- | --- | --- |
+| 1.1 District overview | `5eb5c0146` | `learners.activeInPeriod`, `previousActiveInPeriod`, `newInPeriod`, `previousNewInPeriod`, `previousWindow`, `activityState`; `participationTrend.previousWindow` (`daysObserved`, `avgMastery`, `avgOnTrack`) and `previousWindowState` |
+| 1.2 School overview | `829b201c7` | `activeLearnersInPeriod`, `previousActiveLearnersInPeriod`, `previousCompletionRate`, `previousSessionsInWindow`, `previousWindow`, `previousWindowState` |
+| 1.3 Usage trends | `c0db1d4d5`, `a86efd574` (types only) | `previousTotals` (`newUsers`, `newLearners`), `previousTotalsState` |
+| 1.3 System health, AI | `1e3284cb6` | `aiPrevious24h` (`requestCount`, `avgLatencyMs`, `estimatedCostUsd`), `aiPrevious24hState` |
+| 1.3 AI costs | `8a6650397` | `previousCostUsd` on each 24-hour tenant row, `previousCostState` |
+| 1.6 Tenant counts | `d9cab5b40` | `tenantCounts.nonprofit`, `foundation`, `sponsor` |
+| Follow-up | `f89555c2c` | none: keeps the new reads out of the existing state fields |
+
+How each route reads:
+- **District.** One new bounded statement (R9) counts learners with a lesson session and new learners, current and earlier. Its windows roll by exact time: `[now − W days, now)` and the W days before. Learners released from the district are excluded, as in the other learner reads. The trend statement (R4) now reads twice the window and splits it in memory, and `trend` itself is unchanged.
+- **School.** The existing sessions read is widened back one window and split in memory. Every existing figure uses only the current rows, and a test proves it. The read has no row cap.
+- **Usage trends.** The existing two queries read twice the window and split it. `points` is unchanged. If the wider read fails, the route reads the current window alone, as it did before, and reports `previousTotalsState: "unavailable"`.
+- **AI costs.** A tenant with no earlier usage gets `0`, because the read succeeded. A tenant that appears only in the earlier window is not added as a row.
+- **Tenant counts.** `B2B_NONPROFIT` and `B2B_FOUNDATION` no longer fall into `unknown`. `sponsor` is their sum, and `tenantsTotal` is unchanged. platform-admin reads `unknown` (`apps/platform-admin/src/lib/platform-api/server.ts:306,335,352`), so its unknown count falls by the number of sponsor organisations. That change is what 1.6 asks for.
+
+**A failed new read changes nothing that exists.** It nulls only its own figures and sets its own state field. It never writes a zero, and its log line carries only `errorName` and `errorCode`. Two places broke this rule and are fixed in `f89555c2c`:
+- system health had added the earlier AI read to `sources`, `services`, `issues` and `degraded`;
+- the district route had added R9 to `sources`, which the web section-state list reads.
+
+The district's new figures now come from the snapshot-aware bundles, so a stale snapshot is served with state `stale`. Tests compare the whole response with and without the failure.
+
+**No `contractVersion` was bumped.** The district contract and its response schema gained the optional fields; the other three routes' response schemas pass fields through.
+
+**Tests.** Every new route test failed on the base before its change.
+
+| admin-svc suite (real database) | Pass | Fail | Skip |
+| --- | --- | --- | --- |
+| Before (`9d40c2dcf`) | 517 | 0 | 2 |
+| After `f89555c2c` | 528 | 0 | 2 |
+
+The typecheck passes. `@aivo/admin-contracts` passes 216 of 216, with a clean typecheck.
+
+**Query plans and timings** (answer D). These were measured on a local database seeded for 20 tenants and 90 days: 10,000 and 100,000 rows in `lesson_sessions` and in `ai_usage_log`, matching learners and users, and 365 mastery rows per tenant. Each query ran 20 times. No index was added.
+
+| Query | 10k p50 / p95 ms | 100k p50 / p95 ms | Plan at 100k |
+| --- | --- | --- | --- |
+| District R4, both windows | 0.053 / 0.116 | 0.062 / 0.076 | Index scan, `idx_district_mastery_daily_unique` |
+| District R9, learner activity | 1.611 / 1.924 | 14.038 / 15.037 | Parallel seq scan on `lesson_sessions`; bitmap scans on learners (`idx_learners_tenant_unreleased`) |
+| School sessions, widened | 0.490 / 1.239 | 2.471 / 2.781 | Index scan, `lesson_sessions_learner_started_idx` |
+| Usage trends, users | 0.937 / 0.998 | 6.306 / 6.687 | Seq scan on `users` |
+| Usage trends, learners | 2.569 / 3.095 | 5.708 / 7.883 | Index-only scan, `idx_learners_tenant_school_created` |
+| System health, earlier AI | 0.167 / 0.343 | 1.244 / 1.664 | Bitmap scan, `idx_ai_usage_created` |
+| AI costs, earlier tenant | 1.177 / 1.443 | 5.103 / 6.442 | Bitmap scan on the AI log; seq scan on learners |
+
+**For the lead: the index question.**
+- R9's `lesson_sessions` scan is the one query answer D flagged that runs as a sequential scan. It stays under the 25 ms threshold at 100,000 rows: the whole plan took 17.8 ms, with 9.2 ms per worker.
+- It grows with the table, though. A tenant whose `lesson_sessions` table is much larger than 100,000 rows would cross the threshold.
+- The `learners.created_at` part uses an existing index, `idx_learners_tenant_unreleased`; there is no seq scan.
+- I propose no index now. Before the district switch is turned on, R9 should be measured at production row counts. If it crosses 25 ms, a `(tenant_id, started_at)` index on `lesson_sessions` comes back as its own Gate B item.
