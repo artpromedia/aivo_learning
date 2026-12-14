@@ -497,11 +497,17 @@ test("Mobile E2E #1635: walk-lesson-fast completes a generated-Studio challenge 
     { kind: "generated", options: 3, correct: 2, ladder: true }, // Show What You Know
     { kind: "generated", options: 3, correct: 0, ladder: true }, // Reflect
   ];
-  const targets: [string, "Android" | "iOS", Partial<ModelOptions>][] = [
-    ...DEVICES,
-    ["ios small-iphone", "iOS", { docked: true, dockedMidControl: true }],
+  const targets: [string, "Android" | "iOS", Partial<ModelOptions>, { maxSeconds?: number; maxMissedMs?: number }][] = [
+    ["android phone", "Android", { belowFold: true }, {}],
+    // R4-1: short-circuiting drive-generated-studio.yaml cuts ~200 s and ~179 s
+    // of missed tool-kind lookups on iOS (old helper with new walk-lesson-fast:
+    // ios phone 1306 s / 614 s missed; small-iphone 1315 s / 619 s missed;
+    // ios tablet 867 s / 484 s missed). These bounds fail against the old helper.
+    ["ios phone", "iOS", { docked: true }, { maxSeconds: 1200, maxMissedMs: 500_000 }],
+    ["ios tablet", "iOS", {}, { maxSeconds: 750, maxMissedMs: 400_000 }],
+    ["ios small-iphone", "iOS", { docked: true, dockedMidControl: true }, { maxSeconds: 1200, maxMissedMs: 500_000 }],
   ];
-  for (const [device, platform, extra] of targets) {
+  for (const [device, platform, extra, bounds] of targets) {
     const where = `#1635 challenge lesson on ${device}`;
     const loop = walk({ steps: challengeLesson, ...extra }, platform, "loop");
     const fast = walk({ steps: challengeLesson, ...extra }, platform, "fast+loop");
@@ -517,6 +523,18 @@ test("Mobile E2E #1635: walk-lesson-fast completes a generated-Studio challenge 
       fast.sim.missedWaitMs < loop.sim.missedWaitMs,
       `${where}: fast+loop missed-wait (${fast.sim.missedWaitMs}ms) must beat slow loop (${loop.sim.missedWaitMs}ms)`,
     );
+    if (bounds.maxSeconds !== undefined) {
+      assert.ok(
+        fast.seconds <= bounds.maxSeconds,
+        `${where}: simulated walk (${fast.seconds}s) must stay <= ${bounds.maxSeconds}s (drive-generated-studio short-circuit)`,
+      );
+    }
+    if (bounds.maxMissedMs !== undefined) {
+      assert.ok(
+        fast.sim.missedWaitMs <= bounds.maxMissedMs,
+        `${where}: missed-lookup wait (${fast.sim.missedWaitMs}ms) must stay <= ${bounds.maxMissedMs}ms (drive-generated-studio short-circuit)`,
+      );
+    }
   }
 });
 

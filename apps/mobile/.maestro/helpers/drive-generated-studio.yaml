@@ -57,11 +57,14 @@ appId: com.aivo.mobile
         id: "generated-studio-workspace-native"
     commands:
       - evalScript: '${output.gsActed = false}'
-      # ── mark (fast check when already visible on screen) ─────────────────
+      # ── mark, first try ──────────────────────────────────────────────────
       # Most generated steps (Get Ready, Try Together, Show What You Know,
       # Reflect) are mark tasks. Handling them first when studio-option-0 is
       # already in the tree avoids paying 7 missed tool-kind lookups (~49 s
       # per pass on iOS) for order/board/sketch/compose/model/observe.
+      # Centre the first option before reading the selection: the options are
+      # a short run, so with the first centred a pick anywhere in it is in
+      # the tree and `notVisible` cannot mistake an off-screen pick for none.
       - runFlow:
           when:
             visible:
@@ -84,11 +87,14 @@ appId: com.aivo.mobile
                       id: "studio-option-0"
                       retryTapIfNoChange: false
                   - evalScript: '${output.gsActed = true}'
+            # ── mark, after "not yet": move the pick one option down ─────────────
+            # "Change my answer" (studio-revise) and Send sit at the workspace's
+            # end, below the options.
+            # Reveal Send first so below-the-fold Android screens see
+            # studio-revise without falling through to the non-mark tool checks.
             - runFlow:
                 when:
                   true: '${output.gsActed != true}'
-                  visible:
-                    id: "studio-revise"
                 commands:
                   - scrollUntilVisible:
                       element:
@@ -99,102 +105,107 @@ appId: com.aivo.mobile
                   - runFlow:
                       when:
                         visible:
-                          id: "studio-send"
-                          enabled: true
+                          id: "studio-revise"
                       commands:
-                        - scrollUntilVisible:
-                            element:
-                              id: "studio-option-.*"
-                              selected: true
-                            direction: UP
-                            timeout: 6000
-                            centerElement: true
-                            optional: true
                         - runFlow:
                             when:
                               visible:
-                                id: "studio-option-3"
-                                selected: true
+                                id: "studio-send"
+                                enabled: true
                             commands:
                               - scrollUntilVisible:
                                   element:
-                                    id: "studio-option-4"
-                                  direction: DOWN
-                                  timeout: 4000
+                                    id: "studio-option-.*"
+                                    selected: true
+                                  direction: UP
+                                  timeout: 6000
                                   centerElement: true
                                   optional: true
-                              - tapOn:
-                                  id: "studio-option-4"
-                                  optional: true
-                                  retryTapIfNoChange: false
-                              - tapOn:
-                                  id: "studio-option-3"
-                                  selected: true
-                                  retryTapIfNoChange: false
-                        - runFlow:
-                            when:
-                              visible:
-                                id: "studio-option-2"
-                                selected: true
-                            commands:
-                              - scrollUntilVisible:
-                                  element:
-                                    id: "studio-option-3"
-                                  direction: DOWN
-                                  timeout: 4000
-                                  centerElement: true
-                                  optional: true
-                              - tapOn:
-                                  id: "studio-option-3"
-                                  optional: true
-                                  retryTapIfNoChange: false
-                              - tapOn:
-                                  id: "studio-option-2"
-                                  selected: true
-                                  retryTapIfNoChange: false
-                        - runFlow:
-                            when:
-                              visible:
-                                id: "studio-option-1"
-                                selected: true
-                            commands:
-                              - scrollUntilVisible:
-                                  element:
-                                    id: "studio-option-2"
-                                  direction: DOWN
-                                  timeout: 4000
-                                  centerElement: true
-                                  optional: true
-                              - tapOn:
-                                  id: "studio-option-2"
-                                  optional: true
-                                  retryTapIfNoChange: false
-                              - tapOn:
-                                  id: "studio-option-1"
-                                  selected: true
-                                  retryTapIfNoChange: false
-                        - runFlow:
-                            when:
-                              visible:
-                                id: "studio-option-0"
-                                selected: true
-                            commands:
-                              - scrollUntilVisible:
-                                  element:
-                                    id: "studio-option-1"
-                                  direction: DOWN
-                                  timeout: 4000
-                                  centerElement: true
-                                  optional: true
-                              - tapOn:
-                                  id: "studio-option-1"
-                                  optional: true
-                                  retryTapIfNoChange: false
-                              - tapOn:
-                                  id: "studio-option-0"
-                                  selected: true
-                                  retryTapIfNoChange: false
-                        - evalScript: '${output.gsActed = true}'
+                              - runFlow:
+                                  when:
+                                    visible:
+                                      id: "studio-option-3"
+                                      selected: true
+                                  commands:
+                                    - scrollUntilVisible:
+                                        element:
+                                          id: "studio-option-4"
+                                        direction: DOWN
+                                        timeout: 4000
+                                        centerElement: true
+                                        optional: true
+                                    - tapOn:
+                                        id: "studio-option-4"
+                                        optional: true
+                                        retryTapIfNoChange: false
+                                    - tapOn:
+                                        id: "studio-option-3"
+                                        selected: true
+                                        retryTapIfNoChange: false
+                              - runFlow:
+                                  when:
+                                    visible:
+                                      id: "studio-option-2"
+                                      selected: true
+                                  commands:
+                                    - scrollUntilVisible:
+                                        element:
+                                          id: "studio-option-3"
+                                        direction: DOWN
+                                        timeout: 4000
+                                        centerElement: true
+                                        optional: true
+                                    - tapOn:
+                                        id: "studio-option-3"
+                                        optional: true
+                                        retryTapIfNoChange: false
+                                    - tapOn:
+                                        id: "studio-option-2"
+                                        selected: true
+                                        retryTapIfNoChange: false
+                              - runFlow:
+                                  when:
+                                    visible:
+                                      id: "studio-option-1"
+                                      selected: true
+                                  commands:
+                                    - scrollUntilVisible:
+                                        element:
+                                          id: "studio-option-2"
+                                        direction: DOWN
+                                        timeout: 4000
+                                        centerElement: true
+                                        optional: true
+                                    - tapOn:
+                                        id: "studio-option-2"
+                                        optional: true
+                                        retryTapIfNoChange: false
+                                    - tapOn:
+                                        id: "studio-option-1"
+                                        selected: true
+                                        retryTapIfNoChange: false
+                              - runFlow:
+                                  when:
+                                    visible:
+                                      id: "studio-option-0"
+                                      selected: true
+                                  commands:
+                                    - scrollUntilVisible:
+                                        element:
+                                          id: "studio-option-1"
+                                        direction: DOWN
+                                        timeout: 4000
+                                        centerElement: true
+                                        optional: true
+                                    - tapOn:
+                                        id: "studio-option-1"
+                                        optional: true
+                                        retryTapIfNoChange: false
+                                    - tapOn:
+                                        id: "studio-option-0"
+                                        selected: true
+                                        retryTapIfNoChange: false
+                              - evalScript: '${output.gsActed = true}'
       # ── order: every tile, last served tile first ────────────────────────
       # Tile ids keep their served position (studio-tile-<index>) while the
       # others are added, so tapping from the highest index down builds the
@@ -280,6 +291,9 @@ appId: com.aivo.mobile
                                   retryTapIfNoChange: false
                   - evalScript: '${output.gsActed = true}'
       # ── grouped board, first try: every piece into the first group ───────
+      # Positional, like every other pick here: the n-th visible piece's
+      # first-group control. Re-choosing a piece's group changes nothing, so
+      # a pass may repeat after a scroll has brought later pieces on screen.
       - runFlow:
           when:
             true: '${output.gsActed != true}'
@@ -354,6 +368,9 @@ appId: com.aivo.mobile
                             optional: true
                   - evalScript: '${output.gsActed = true}'
       # ── sketch: draw a real stroke on ink-pad and describe the work ──────
+      # studioResponseFacts treats strokes alone (without placements or a
+      # description) as blank, so the learner draws on ink-pad AND writes a
+      # short description in their own words (never the prompt or seed).
       - runFlow:
           when:
             true: '${output.gsActed != true}'
@@ -676,6 +693,10 @@ appId: com.aivo.mobile
                                                     retryTapIfNoChange: false
                                           - evalScript: '${output.gsActed = true}'
       # ── grouped board, after "not yet": move the first piece ─────────────
+      # The server's verdict is up (studio-revise) and Send is armed again:
+      # revise like a learner, one piece into the second group, then send.
+      # On a later pass the move is already made and re-choosing it is a
+      # no-op; the server's ladder ends the step at solve-together.
       - runFlow:
           when:
             true: '${output.gsActed != true}'
