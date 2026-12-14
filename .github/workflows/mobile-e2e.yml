@@ -28,7 +28,7 @@ name: Mobile E2E
 #                 (no Apple credentials needed). ios-e2e shards follow,
 #                 sequenced after android-e2e's flows ONLY because both
 #                 platforms share the staging fixture identities today —
-#                 never conditional on Android's SUCCESS (always()).
+#                 never conditional on Android's SUCCESS (!cancelled()).
 #   mobile-e2e-verdict — the honest aggregate: job results AND verified
 #                 certification manifests for the exact release SHA.
 #
@@ -2957,12 +2957,12 @@ jobs:
     # run, and inside the device phase every WRITE is leased: the lane's
     # writing flows run as a gated segment that takes their domains
     # exclusively (the plan's exclusiveResources) after the read-only smoke
-    # flows ran under reader leases. Same `always()` shape as the iOS lane —
+    # flows ran under reader leases. Same `!cancelled()` shape as the iOS lane —
     # a red or skipped shard never hides device evidence, and the verdict
     # still counts a skipped lane as not-green.
     needs: [plan, seed-preflight, android-build, device-turn]
     if: >-
-      always() &&
+      !cancelled() &&
       needs.plan.outputs.device_matrix == 'true' &&
       needs.seed-preflight.result == 'success' &&
       needs.seed-preflight.outputs.run_android == 'true' &&
@@ -3710,10 +3710,22 @@ jobs:
   # ios-turn: the iOS shards, behind the Android shards. On a pull request
   # both are on the `pr` family, a whole-run family, so the gate waits
   # exactly as on the shared family.
+  # !cancelled(), not always(), on the five device gates (ios-turn,
+  # device-turn, ios-e2e, android-device-e2e, ios-device-e2e). Both let a job
+  # run when an earlier job FAILED, which is what keeps iOS reporting when
+  # Android fails. They differ when the run is CANCELLED: always() keeps a
+  # running gate alive and starts the jobs behind it, so a run that a newer
+  # staging deployment had superseded went on to start its iOS shards, which
+  # took the shared fixture leases and held them for their whole budget.
+  # Staging run 1298 (2026-12-14) lost its certification to exactly that: the
+  # nightly it cancelled at 05:43 started five iOS shards at 05:44, and shard 2
+  # still held learner.alpha.focus when the staging converge asked for it.
+  # With !cancelled() a cancelled run starts no new device work. The two cert
+  # jobs and the verdict keep always(): they take no lease and must report.
   ios-turn:
     needs: [plan, seed-preflight]
     if: >-
-      always() &&
+      !cancelled() &&
       needs.seed-preflight.result == 'success' &&
       needs.seed-preflight.outputs.run_ios == 'true'
     runs-on: ubuntu-latest
@@ -3749,7 +3761,7 @@ jobs:
   device-turn:
     needs: [plan, seed-preflight, ios-turn]
     if: >-
-      always() &&
+      !cancelled() &&
       needs.plan.outputs.device_matrix == 'true' &&
       needs.seed-preflight.result == 'success'
     runs-on: ubuntu-latest
@@ -3802,14 +3814,14 @@ jobs:
     #   • Push-notification taps and StoreKit purchases are not exercisable on
     #     a simulator; the flows already avoid depending on them.
     #
-    # needs ios-turn + always(): the ORDER against Android's device flows is
+    # needs ios-turn + !cancelled(): the ORDER against Android's device flows is
     # decided by the `ios-turn` gate, not by this job's `needs`. With one
     # shared fixture family the gate ends only when every Android shard of
     # the attempt has completed, so these shards are SEQUENCED after them
     # exactly as when this job named android-e2e itself. With a family of
     # their own (plan output ios_family == 'ios') the gate ends at once and
     # the two phases overlap. iOS is NOT conditional on Android success
-    # (Prompt 4 WS3): always() + explicit gates mean iOS runs — and reports —
+    # (Prompt 4 WS3): !cancelled() + explicit gates mean iOS runs — and reports —
     # when Android FAILS; only the ORDERING protects a shared family. A gate
     # that could not establish the turn is not `success`, and these shards
     # are skipped (a not-green verdict) rather than started beside Android.
@@ -3818,7 +3830,7 @@ jobs:
       # Forward the build attempt to the certification fan-in.
       app_attempt: ${{ steps.capture_app_attempt.outputs.app_attempt }}
     if: >-
-      always() &&
+      !cancelled() &&
       needs.seed-preflight.result == 'success' &&
       needs.seed-preflight.outputs.run_ios == 'true' &&
       needs.ios-build.result == 'success' &&
@@ -4909,7 +4921,7 @@ jobs:
     # `ios-dev` family they run beside them.
     needs: [plan, seed-preflight, ios-build, device-turn]
     if: >-
-      always() &&
+      !cancelled() &&
       needs.plan.outputs.device_matrix == 'true' &&
       needs.seed-preflight.result == 'success' &&
       needs.seed-preflight.outputs.run_ios == 'true' &&

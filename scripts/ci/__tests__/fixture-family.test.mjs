@@ -498,6 +498,40 @@ test("the job names the gates wait for are the workflow's own", () => {
   assert.equal(PHASES.android.gate, null);
 });
 
+test("a cancelled run starts no device work: the five device gates use !cancelled(), never always()", () => {
+  // Staging run 1298 (2026-12-14) cancelled the nightly it superseded; the
+  // nightly's iOS gate carried always(), kept running, and its shards started
+  // a minute later and held the fixture leases the staging converge needed.
+  const workflow = readFileSync(path.join(root, ".github/workflows/mobile-e2e.yml"), "utf8");
+  const jobText = (id) => {
+    const at = workflow.indexOf(`\n  ${id}:\n`);
+    assert.ok(at > 0, `job ${id} exists`);
+    const next = workflow.slice(at + 1).search(/\n {2}[a-z0-9-]+:\n/);
+    return workflow.slice(at, next < 0 ? undefined : at + 1 + next);
+  };
+  const jobIf = (id) => {
+    const m = /\n {4}if: (?:>-\n((?: {6}.*\n)+)|(.+)\n)/.exec(jobText(id));
+    assert.ok(m, `job ${id} has a job-level if`);
+    return (m[1] ?? m[2]).replace(/\s+/g, " ").trim();
+  };
+  // Every job that takes fixture leases on a device, and the two gates that start them.
+  for (const id of [PHASES.ios.gate, "device-turn", "ios-e2e", "android-device-e2e", "ios-device-e2e"]) {
+    const condition = jobIf(id);
+    assert.match(condition, /^!cancelled\(\) && /, `${id} must not start in a cancelled run: ${condition}`);
+    assert.doesNotMatch(condition, /always\(\)/, `${id}: always() starts the job in a cancelled run`);
+  }
+  // iOS still runs when Android FAILS: the gate names no Android result, and
+  // !cancelled() replaces the default success() check.
+  assert.doesNotMatch(jobIf("ios-e2e"), /android/);
+  assert.match(jobIf("ios-e2e"), /needs\.ios-turn\.result == 'success'/);
+  // The report jobs take no lease and still report on a cancelled run.
+  for (const id of ["android-e2e-cert", "ios-e2e-cert", "mobile-e2e-verdict"]) {
+    assert.match(jobIf(id), /^always\(\) && /, `${id} reports on every outcome`);
+  }
+  // The Android shards have no status function, so the default success() already skips them once cancelled.
+  assert.doesNotMatch(jobText("android-e2e"), /\n {4}if:.*(always|cancelled)\(\)/);
+});
+
 test("a shard phase is over only when every planned shard of the attempt has completed", () => {
   const ids = expectedShardIds(SHARDS);
   assert.deepEqual(ids, [1, 2, 3]);
