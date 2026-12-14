@@ -187,6 +187,12 @@ function QuizListPane({
             <View style={{ gap: 10 }}>
               {rows.map((q) => {
                 const selected = selectedId === q.id;
+                const hasCounts = typeof q.questionCount === "number" && Number.isFinite(q.questionCount)
+                  && typeof q.submissionCount === "number" && Number.isFinite(q.submissionCount);
+                const metaParts = [
+                  q.subject || null,
+                  hasCounts ? t("questionsSubmissions", { questions: q.questionCount!, submissions: q.submissionCount! }) : null,
+                ].filter(Boolean);
                 return (
                   <Pressable
                     key={q.id}
@@ -199,10 +205,9 @@ function QuizListPane({
                       <View style={s.row}>
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <Text style={s.name} numberOfLines={1}>{q.title}</Text>
-                          <Text style={s.meta} numberOfLines={1}>
-                            {q.subject ? `${q.subject} · ` : ""}
-                            {t("questionsSubmissions", { questions: q.questionCount ?? 0, submissions: q.submissionCount ?? 0 })}
-                          </Text>
+                          {metaParts.length > 0 ? (
+                            <Text style={s.meta} numberOfLines={1}>{metaParts.join(" · ")}</Text>
+                          ) : null}
                         </View>
                         <StatusBadge label={statusLabel(q.status, t)} tone={STATUS_TONE[q.status] ?? "info"} />
                         <Icon name="chevron" size={16} color={C.slateMutedLight} />

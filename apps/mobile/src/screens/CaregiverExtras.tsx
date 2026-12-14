@@ -58,8 +58,8 @@ function useCaregiverContext(scoped: ScopedLearners, userId: string) {
   const digest = (prefs.data as { channels?: { email?: unknown } } | undefined)?.channels?.email ?? prefs.data?.email ?? null;
   return {
     masteryPct,
-    sessionCount: sessions.data?.length ?? 0,
-    reportCount: reports.data?.length ?? 0,
+    sessionCount: sessions.status === "success" && Array.isArray(sessions.data) ? sessions.data.length : null,
+    reportCount: reports.status === "success" && Array.isArray(reports.data) ? reports.data.length : null,
     emailDigest: digest,
   };
 }
@@ -68,8 +68,8 @@ function useCaregiverContext(scoped: ScopedLearners, userId: string) {
 function CaregiverContextStrip({ ctx }: { ctx: ReturnType<typeof useCaregiverContext> }) {
   const bits = [
     ctx.masteryPct != null ? `${ctx.masteryPct}% mastery` : null,
-    ctx.sessionCount ? `${ctx.sessionCount} session${ctx.sessionCount === 1 ? "" : "s"}` : null,
-    ctx.reportCount ? `${ctx.reportCount} report${ctx.reportCount === 1 ? "" : "s"}` : null,
+    ctx.sessionCount != null && ctx.sessionCount > 0 ? `${ctx.sessionCount} session${ctx.sessionCount === 1 ? "" : "s"}` : null,
+    ctx.reportCount != null && ctx.reportCount > 0 ? `${ctx.reportCount} report${ctx.reportCount === 1 ? "" : "s"}` : null,
     ctx.emailDigest ? "email digest on" : null,
   ].filter(Boolean);
   if (bits.length === 0) return null;

@@ -393,6 +393,7 @@ function ConsentRow({
   const t = useTranslations("iep.parentReviewCanonical");
   // Family consent copy shared with the web page (`familyIep.decide.consent`).
   const tc = useTranslations("familyIep.decide.consent");
+  const tf = useTranslations("mobileFoundation");
   const errorText = useErrorText();
   const [busy, setBusy] = React.useState(false);
   // In-flight lock (D01 fix round 2): a ref checked and set SYNCHRONOUSLY
@@ -560,7 +561,14 @@ function ConsentRow({
       {consent.linkedRecommendationId ? (
         boundChange ? (
           <View style={s.changeBlock} testID="consent-bound-change">
-            <Text style={s.changeEyebrow}>{tc("change.proposedChange")}</Text>
+            <View style={s.changeHeaderRow}>
+              <Text style={s.changeEyebrow}>{tc("change.proposedChange")}</Text>
+              {boundChange.origin === "iep_agent" || boundChange.origin === "brain_engine" ? (
+                <Text style={s.aiOriginPill} testID="consent-change-ai-origin" accessibilityRole="text">
+                  {tf("aiProposalLabel")}
+                </Text>
+              ) : null}
+            </View>
             <Text style={s.changeTitle}>{boundChange.title}</Text>
             {boundChange.patches.length > 0 ? (
               boundChange.patches.flatMap((patch, i) =>
@@ -948,7 +956,9 @@ const s = StyleSheet.create({
   unreadableTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
   // D01 §3 / A08 — the exact change (from → to) above the verbatim consent text.
   changeBlock: { borderWidth: 1, borderColor: C.primaryBorderLight, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 12, marginBottom: 8, gap: 2 },
+  changeHeaderRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 },
   changeEyebrow: { fontFamily: FONT.adultBold, fontSize: 10.5, color: C.primaryDark, textTransform: "uppercase", letterSpacing: 0.4 },
+  aiOriginPill: { fontFamily: FONT.adultBold, fontSize: 11, color: C.warnInkDeep, backgroundColor: C.warnWashCream, borderWidth: 1, borderColor: C.warnBorder, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden" },
   changeTitle: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.ink, marginBottom: 4 },
   changeRow: { fontFamily: FONT.adult, fontSize: 12.5, lineHeight: 18, color: C.ink2 },
   changeLabel: { fontFamily: FONT.adultBold },

@@ -1122,7 +1122,7 @@ function Shell() {
           </NavBadgeProvider>
         )
         : authRole === "community_facilitator" ? <FacilitatorHome />
-        : accountEntryEnabled() && !["parent", "caregiver", "teacher", "therapist"].includes(authRole) ? <WorkspaceHandoff /> : <NavBadgeProvider><AdultApp tablet={tablet} invitation={invitation} /></NavBadgeProvider>}
+        : !["parent", "caregiver", "teacher", "therapist"].includes(authRole) ? <WorkspaceHandoff /> : <NavBadgeProvider><AdultApp tablet={tablet} invitation={invitation} /></NavBadgeProvider>}
     </SafeAreaView></PreparationLinkDispatch.Provider>
   );
 }
