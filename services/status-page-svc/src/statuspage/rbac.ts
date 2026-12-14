@@ -41,7 +41,12 @@ export function headerRoleAllowed(env: Record<string, string | undefined> = proc
   return env.NODE_ENV === "test";
 }
 
-async function roleFromRequest(req: FastifyRequest): Promise<string | undefined> {
+interface ActorIdentity {
+  role: string;
+  userId: string | null;
+}
+
+async function actorFromRequest(req: FastifyRequest): Promise<ActorIdentity | undefined> {
   const auth = req.headers["authorization"];
   if (typeof auth === "string" && auth.startsWith("Bearer ")) {
     // A presented Bearer is authoritative: if it does not verify, the
@@ -51,33 +56,45 @@ async function roleFromRequest(req: FastifyRequest): Promise<string | undefined>
         verifyJWT?: <T>(t: string) => Promise<T>;
       };
       if (!mod.verifyJWT) return undefined;
-      const payload = await mod.verifyJWT<{ role?: string }>(auth.slice(7));
-      return typeof payload?.role === "string" ? payload.role : undefined;
+      const payload = await mod.verifyJWT<{ sub?: string; userId?: string; role?: string }>(auth.slice(7));
+      if (typeof payload?.role !== "string") return undefined;
+      const userId =
+        typeof payload.sub === "string" && payload.sub.trim()
+          ? payload.sub.trim()
+          : typeof payload.userId === "string" && payload.userId.trim()
+            ? payload.userId.trim()
+            : null;
+      return { role: payload.role, userId };
     } catch {
       return undefined;
     }
   }
   if (!headerRoleAllowed()) return undefined;
   const headerRole = req.headers["x-actor-role"];
-  return typeof headerRole === "string" ? headerRole : undefined;
+  if (typeof headerRole !== "string") return undefined;
+  const headerUser = req.headers["x-actor-id"] ?? req.headers["x-aivo-user"];
+  const userId = typeof headerUser === "string" && headerUser.trim() ? headerUser.trim() : null;
+  return { role: headerRole, userId };
 }
 
 export function requirePlatformAdmin() {
   return async (req: FastifyRequest, reply: FastifyReply) => {
-    const role = await roleFromRequest(req);
-    if (!role || !PLATFORM_ROLES.has(role)) {
+    const actor = await actorFromRequest(req);
+    if (!actor || !PLATFORM_ROLES.has(actor.role)) {
       return reply.code(403).send({ error: "Platform admin access required" });
     }
-    (req as any).actorRole = role;
+    (req as any).actorRole = actor.role;
+    (req as any).actorUserId = actor.userId;
   };
 }
 
 export function requireAnyAdmin() {
   return async (req: FastifyRequest, reply: FastifyReply) => {
-    const role = await roleFromRequest(req);
-    if (!role || !ADMIN_ROLES.has(role)) {
+    const actor = await actorFromRequest(req);
+    if (!actor || !ADMIN_ROLES.has(actor.role)) {
       return reply.code(403).send({ error: "Admin access required" });
     }
-    (req as any).actorRole = role;
+    (req as any).actorRole = actor.role;
+    (req as any).actorUserId = actor.userId;
   };
 }
