@@ -399,3 +399,57 @@ The three therapist tests should now make it past the context switcher and exerc
 ### 6. Open gaps
 
 The case-manager shell still awaits choice 7. Dedicated message and account destinations, per-read states and unavailable data bindings remain as described in items 5, 6 and 8. Date and token consistency in item 9 and the claims record in item 11 remain open. No invitation was sent and no access grant, learner record or backend was changed.
+
+## December 14 follow-up · Release checks and finding 34
+
+### 1. Integration revisions
+
+I started at `6f74dec6ec18b18f36e02f4e7d7d68cd4461d093` and reviewed the service-only advance to `07a4880359106e5082fc07895d1e9f3229451193`. The assignment editor test fix is `89819c0643bf6b5d6794ac4f9ff67b8de44dc11b`. I ran both checks after the console correction at `e74045416ed02b537aa16ddacc979f4d3cd55d97` on `integration/platform-redteam-2026-12-13`.
+
+### 2. Work items
+
+**22 and 23 · Both checks pass.** The three inventory outputs already included `/signin/workspace-not-set-up` on the reported revision `15d2dbd44225f315b71d74968a7625c83487b34b`. The patch at `c943c117a4e9116c945d97c7967e324119d0de44` added it to each. Both check scripts and all three committed inventory outputs match the reported revision byte for byte. I changed none of them.
+
+I reproduced both failures by substituting only the three earlier web sources into a disposable copy of the current inputs. The scanners recognize direct API calls. The inventory generator lost two calls on each of six caregiver routes and one call on the teacher students route. All 408 web routes remained present. The parity check groups the teacher roster call under the teacher home entry and also catches the missing therapist call. The inventory still sees the caseload read through the shared scope.
+
+| File from the earlier revision | Effect of restoring that file alone |
+| --- | --- |
+| `apps/web/src/components/caregiver/CaregiverViews.tsx` | Lost `getIEPForLearner` and `listReports` on assignments, goals, learners, notifications, reports and sessions. Four parity errors on assignments and goals. |
+| `apps/web/src/app/teacher/students/page.tsx` | Lost `listTeacherRoster` in the inventory and one parity error under teacher home. |
+| `apps/web/src/app/therapist/goals/page.tsx` | One parity error for `listCaseload`. No inventory count change. |
+
+The direct calls restored by `ae77ccd7d69e4204bc79689cc16b170dae33a194` resolve the scanner failures. These files needed no further edit.
+
+**34 · Fixed in the focused suite.** `apps/web/src/components/teacher/AssignmentEditModal.test.tsx` now provides the number formatter used by the teacher count hook. This is the only edit for 34. The six test bodies, assertions, production code and hook are unchanged.
+
+### 3. Verification
+
+I ran `node scripts/check-mobile-parity-strict.mjs` and `node scripts/generate-journey-inventory.mjs` without changing their definitions. I verified the source inputs against Git blob digests in a partial checkout. For the comparison only, I used the generator's write mode inside a disposable copy to identify the missing calls. No generated file was committed.
+
+| Inputs | Parity P1 | Web routes | Web controls | Inventory P1 |
+| --- | ---: | ---: | ---: | ---: |
+| All three earlier files | 6 | 408 | 781 | 3 |
+| Earlier caregiver file only | 4 | 408 | 782 | 3 |
+| Earlier teacher file only | 1 | 408 | 793 | 3 |
+| Earlier therapist file only | 1 | 408 | 794 | 0 |
+| Integration source at `e7404541` | 0 | 408 | 794 | 0 |
+
+The final parity run checked 147 entries across five roles. Both final runs had zero findings at every severity. The current inventory reports 563 service controls, 231 local controls and 33 audited handlers. An initial sparse run lacked the platform and help middleware files. Including both unchanged sources resolved those two JSON metadata differences before the comparisons above.
+
+From the web package, `vitest run src/components/teacher/AssignmentEditModal.test.tsx` with the repository Vitest config, real editor and English catalogue failed all six tests on the old mock with the missing formatter error. The corrected mock passed all six tests twice, with no assertion changes.
+
+### 4. Requests for the lead
+
+Please review 34 and update the attribution for 22. The missing call sites reproduce the three stale outputs with the sign-in route present. Run the full web and release suites on the integrated checkout before the PR.
+
+### 5. Predicted behaviour
+
+Both checks should stay green with the direct reads. Replacing either the caregiver calls or the teacher roster call with a bare function reference should make all three inventory files stale again. The assignment editor suite should exercise its save, error and conflict behaviour without crashing at the formatter hook.
+
+### 6. Remaining gaps
+
+I verified the two reported checks, not the entire set of 67 audits. The comparison isolates the three earlier files and does not reconstruct every file at the historical commit. Whole-workspace typecheck and tests, staging and native certification remain unverified in this run. The backend fixes submitted at `6f74dec6` and `07a48803` require lead review. The staff skill picker still depends on the DV2-11 list.
+
+### Pre-handoff rerun
+
+After `bb1b4d4f8110421590d7ba8004ca406988409b5c` changed authentication, the shared API and parent settings, I refreshed its 16 files and reran both unchanged checks. Strict parity still passed across 147 entries in five roles with zero findings. The journey inventory still passed with 408 web routes, 794 controls and zero findings. That revision did not change any of the three generated inventory files. Other changes from that revision need their separate lead review.

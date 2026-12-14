@@ -370,3 +370,42 @@ The resolver should find the sponsor page without reporting `/admin/facilitators
 ### 6. Open gaps
 
 The complete navigation suite needs the full tree, including Next configuration. This correction alone makes no claim about other navigation, hydration, permissions or staging.
+
+## December 14 follow-up · Step 5 console frames
+
+### 1. Integration revisions
+
+I inspected the frame on `6f74dec6ec18b18f36e02f4e7d7d68cd4461d093`. Its immediate base was `89819c0643bf6b5d6794ac4f9ff67b8de44dc11b`. The correction is `e74045416ed02b537aa16ddacc979f4d3cd55d97` on the integration branch.
+
+### 2. Work item
+
+Step 5's panel mismatch is fixed in the isolated hydration tests. Sponsor navigation now distinguishes the page title, the logo action and the role. The existing admission decision, feature switch and district-to-sponsor exposure are unchanged.
+
+| File | Change |
+| --- | --- |
+| `apps/web/src/components/admin/v3/shell/ConsoleFrame.tsx` | Give the organization, help and account panels distinct stable targets in the single dashboard header. Use the neutral administrator label for sponsors. Offer a district return link to a district administrator with a verified organization, outside sponsor command search. |
+| `apps/web/src/components/admin/v3/shell/ConsoleNav.tsx` | Reuse the building icon for the district destination in the rail and drawer. |
+| `apps/web/src/components/admin/v3/shell/renderConsoleFrame.tsx` | Pass the existing localized Home section label to the frame. |
+| `apps/web/src/app/admin/__tests__/dashboard-shell.test.tsx` | Hydrate the four layouts under different React tree positions and check trigger, label and close targets. Verify both languages and the boundaries on return navigation and search. |
+
+### 3. Verification
+
+| Command | Previous code | Corrected code |
+| --- | --- | --- |
+| `vitest run src/app/admin/__tests__/dashboard-shell.test.tsx` with local aliases and isolated providers | 15 existing tests passed. With the new cases 15 passed and 7 failed | 22 passed and 0 failed, repeated |
+| `TMPDIR=$PWD/localtmp node browser.cjs` in the local frame harness | 8 hydration mismatches across 8 cases | 0 across 8. All 24 panel open, Escape and focus-return checks passed before and after |
+| `tsc --noEmit` with the partial fixture config | No complete baseline | No diagnostics in the four changed files. 19 diagnostics in support files with incomplete dependencies or fixture declarations. This run did not pass overall |
+
+The Chromium harness rendered the actual frame with isolated routing and services at 1440 px in English and 390 px in Arabic for district, sponsor, school and special education. The test reproduces a change in tree position without a change to markup. It does not identify the particular Next.js boundary in the original nine-page report.
+
+### 4. Requests for the lead
+
+Repeat the original development navigation run on all nine pages and the full web typecheck. Keep the sponsor admission decision with the owner.
+
+### 5. Predicted behaviour
+
+The browser and server should agree on panel IDs, popover targets and accessible associations on each route. An ID mismatch at a different element would point to a separate caller. Sponsor search should remain restricted to the two existing sponsor destinations.
+
+### 6. Remaining gaps
+
+The real Next.js production build, live tenant identities, device and screen-reader validation were outside this isolated exercise. No new home, access decision or rollout was made.
