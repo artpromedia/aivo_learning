@@ -23,6 +23,7 @@ vi.mock("next-intl", async () => {
   const lookup = (path: string): unknown =>
     path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), messages);
   return {
+    useFormatter: () => ({ number: (value: number) => value.toLocaleString("en-US") }),
     useTranslations: (ns: string) => (key: string, vals?: Record<string, unknown>) => {
       const raw = lookup(`${ns}.${key}`);
       if (typeof raw !== "string") throw new Error(`Missing i18n key: ${ns}.${key}`);
