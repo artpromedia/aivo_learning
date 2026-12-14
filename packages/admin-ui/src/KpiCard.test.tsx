@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { DashboardValue, SharedKpiFields, KpiDirection } from "@aivo/admin-contracts/dashboard";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -34,7 +37,19 @@ const change = {
   favorable: "Favorable",
   adverse: "Adverse",
   neutral: "Neutral",
+  // Older callers used this for every reason, even when a window was withheld.
   noHistory: "No earlier period",
+  omitted: {
+    no_historical_snapshot: "No saved history",
+    earlier_window_not_read: "Earlier period not read",
+    missing_earlier_window: "No earlier period",
+    partial_earlier_window: "Earlier period incomplete",
+    definition_changed: "Definition changed",
+    stale_current_value: "Current reading is out of date",
+    window_withheld: "Comparison withheld",
+    countdown_metric: "Countdown",
+    source_unreadable: "Cannot read source",
+  },
 };
 const props: KpiCardProps = {
   ...frame,
@@ -91,13 +106,16 @@ it("uses the signed relative change if present and the absolute change for a zer
   );
   expect(screen.getByText("+27")).toBeTruthy();
 });
-it.each(["window_withheld", "missing_earlier_window", "no_historical_snapshot"] as const)(
+it.each(Object.keys(change.omitted) as (keyof typeof change.omitted)[])(
   "omits the sparkline, point table and change on %s",
   (reason) => {
     const { container } = render(
       <KpiCard {...props} metric={{ ...metric, comparison: { kind: "none", reason } }} />,
     );
-    expect(screen.getByText(change.noHistory)).toBeTruthy();
+    expect(screen.getByText(change.omitted[reason])).toBeTruthy();
+    for (const message of Object.values(change.omitted)) {
+      if (message !== change.omitted[reason]) expect(screen.queryByText(message)).toBeNull();
+    }
     expect(container.querySelector(".adu-spark, .adu-change, table")).toBeNull();
   },
 );
@@ -167,4 +185,54 @@ it("keeps retry and disclosure outside the heading link", () => {
   expect(disclosure.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
   expect(retry).toHaveBeenCalledOnce();
+});
+
+it.each([undefined, frame.asOf])("omits a mismatched or missing stale timestamp (%j)", (asOf) => {
+  const { container } = render(
+    <KpiCard
+      {...props}
+      metric={{
+        ...metric,
+        asOf,
+        figure: { state: "stale", snapshotAt: "2026-12-07T00:00:00Z", value: 4 },
+      }}
+    />,
+  );
+  expect(screen.getByText(states.stale)).toBeTruthy();
+  expect(container.querySelector("time")).toBeNull();
+  expect(screen.getByText(frame.source)).toBeTruthy();
+  expect(screen.getByText(frame.period)).toBeTruthy();
+});
+
+it.each(["partial", "estimated", "stale"] as const)(
+  "never invents a reason for a suppressed %s change",
+  (state) => {
+    const { container } = render(
+      <KpiCard
+        {...props}
+        metric={{ ...metric, figure: { state, snapshotAt: frame.asOf.at, value: 27 } }}
+      />,
+    );
+    expect(screen.getByText(states[state])).toBeTruthy();
+    expect(container.querySelector(".adu-no-history, .adu-change, .adu-spark")).toBeNull();
+  },
+);
+
+it.each([undefined, "unrecognised"])("assigns no judgement to an unknown direction %s", (direction) => {
+  render(<KpiCard {...props} metric={{ ...metric, direction: direction as KpiDirection }} />);
+  expect(screen.getByText("+7")).toBeTruthy();
+  expect(screen.queryByText(change.favorable)).toBeNull();
+  expect(screen.queryByText(change.adverse)).toBeNull();
+});
+
+it("uses two columns inside the 16px gutters of a 390px shell", () => {
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KpiCard.css"), "utf8");
+  const available = 390 - 2 * 16;
+  const rules = [
+    ...css.matchAll(
+      /@container adu-row \(max-width:\s*(\d+)px\)\s*\{\s*\.adu-kpis\s*\{\s*grid-template-columns:\s*([^;]+)/g,
+    ),
+  ];
+  const matching = rules.filter(([, limit]) => Number(limit) >= available);
+  expect(matching.at(-1)?.[2]).toBe("repeat(2, minmax(0, 1fr))");
 });

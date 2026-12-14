@@ -95,7 +95,6 @@ export type DashboardStateProps =
 
 /** Terminal states omit prior content from the DOM, including accessible names. */
 export function DashboardState(props: DashboardStateProps) {
-  if (props.state === "ready") return <>{props.children}</>;
   if (props.state === "loading")
     return (
       <div className="adu-base adu-state" data-state={props.state}>
@@ -109,16 +108,18 @@ export function DashboardState(props: DashboardStateProps) {
     );
   const retained = props.state === "partial" || props.state === "stale";
   return (
-    <div className="adu-base adu-state" data-state={props.state}>
-      <div className="adu-card adu-notice">
-        <div>
-          <p role="status">{props.message}</p>
-          {retained && <SourceLine source={props.source} period={props.period} asOf={props.asOf} />}
+    <div className="adu-state" data-state={props.state}>
+      {props.state !== "ready" && (
+        <div className="adu-base adu-card adu-notice">
+          <div>
+            <p role="status">{props.message}</p>
+            {retained && <SourceLine source={props.source} period={props.period} asOf={props.asOf} />}
+          </div>
+          {"retry" in props && props.retry}
+          {"action" in props && props.action}
         </div>
-        {"retry" in props && props.retry}
-        {"action" in props && props.action}
-      </div>
-      {retained && props.children}
+      )}
+      {(props.state === "ready" || retained) && props.children}
     </div>
   );
 }

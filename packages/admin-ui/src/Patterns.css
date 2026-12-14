@@ -12,7 +12,7 @@
 }
 .adu-status-pill svg,
 .adu-tile svg,
-.adu-stage summary svg,
+.adu-stage > details > summary svg,
 .adu-table-tools button svg,
 .adu-move svg {
   flex: none;
@@ -132,7 +132,7 @@
   justify-content: space-between;
 }
 .adu-table-header h2,
-.adu-board h2 {
+.adu-board > h2 {
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -199,13 +199,13 @@
   padding: 0.75rem;
   background: var(--adu-soft);
 }
-.adu-stage summary {
+.adu-stage > details > summary {
   list-style: none;
 }
-.adu-stage summary::-webkit-details-marker {
+.adu-stage > details > summary::-webkit-details-marker {
   display: none;
 }
-.adu-stage h3 {
+.adu-stage > details > summary > h3 {
   display: flex;
   align-items: center;
   min-block-size: 44px;
@@ -213,28 +213,28 @@
   font-size: 1.125rem;
   font-weight: 700;
 }
-.adu-stage h3 span {
+.adu-stage > details > summary > h3 span {
   margin-inline-start: auto;
   padding: 0.125rem 0.5rem;
   border-radius: 1rem;
   background: var(--adu-surface);
 }
-.adu-stage details[open] summary svg,
+.adu-stage > details[open] > summary svg,
 .adu-move [aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
-.adu-stage ul,
+.adu-stage > details > ul,
 .adu-board-card {
   display: grid;
   gap: 0.75rem;
   grid-template-columns: minmax(0, 1fr);
 }
-.adu-stage ul {
+.adu-stage > details > ul {
   list-style: none;
   padding: 0;
   margin-block-start: 0.75rem;
 }
-.adu-stage details > p {
+.adu-stage > details > p {
   padding: 0.5rem;
   color: var(--adu-muted);
 }
@@ -245,7 +245,7 @@
   background: var(--adu-surface);
   justify-items: start;
 }
-.adu-board-card h4 {
+.adu-board-card > h4 {
   font-size: 1.0625rem;
   font-weight: 700;
 }

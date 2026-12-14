@@ -22,3 +22,12 @@ test("rejects short, opaque and alpha hex in TSX and CSS, even in utility classe
   assert.match(errors[0], /^view\.tsx:1:.*#abc /);
   assert.match(errors[3], /^theme\.css:2:.*#111122ef /);
 });
+
+test("adopts dashboard parts, styles and gallery alongside the other shared controls", () => {
+  for (const path of [
+    "packages/admin-ui/src/KpiCard.tsx",
+    "packages/admin-ui/src/shared.css",
+    "apps/web/src/app/design-system/admin-dashboards/DashboardGallery.tsx",
+    "apps/web/src/app/design-system/admin-dashboards/gallery.css",
+  ]) assert.ok(adopted.includes(path), path);
+});

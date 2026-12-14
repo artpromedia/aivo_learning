@@ -1,4 +1,4 @@
-import type { ChartLabels, StateLabels } from "@aivo/admin-ui";
+import type { ChangeLabels, ChartLabels, StateLabels } from "@aivo/admin-ui";
 
 type Locale = "en" | "es" | "fr" | "de" | "pt" | "ar" | "hi" | "ja" | "ko" | "zh";
 type GalleryLabel =
@@ -54,15 +54,7 @@ type GalleryLabel =
 interface GalleryCatalog {
   states: StateLabels;
   labels: ChartLabels;
-  change: {
-    up: string;
-    down: string;
-    flat: string;
-    favorable: string;
-    adverse: string;
-    neutral: string;
-    noHistory: string;
-  };
+  change: ChangeLabels;
   copy: Record<GalleryLabel, string>;
 }
 
@@ -81,6 +73,18 @@ export const catalogs = {
       stale: "Out of date",
     },
     labels: {
+      tableOnly: "See the table for individual readings.",
+      direction: {
+        up_good: "Higher is better",
+        down_good: "Lower is better",
+        neutral: "No preferred direction",
+      },
+      tone: {
+        ok: "On track",
+        warn: "Needs attention",
+        danger: "Urgent",
+        neutral: "Neutral",
+      },
       table: "Table",
       chart: "Chart",
       date: "Date",
@@ -96,7 +100,17 @@ export const catalogs = {
       favorable: "Favorable",
       adverse: "Adverse",
       neutral: "Neutral",
-      noHistory: "No earlier period",
+      omitted: {
+        no_historical_snapshot: "No saved history",
+        earlier_window_not_read: "Earlier period not read",
+        missing_earlier_window: "No earlier period",
+        partial_earlier_window: "Earlier period incomplete",
+        definition_changed: "Definition changed",
+        stale_current_value: "Current figure is out of date",
+        window_withheld: "Comparison withheld",
+        countdown_metric: "Countdown",
+        source_unreadable: "Source unavailable",
+      },
     },
     copy: {
       heading: "Admin dashboard components",
@@ -163,6 +177,18 @@ export const catalogs = {
       stale: "Datos desactualizados",
     },
     labels: {
+      tableOnly: "Consulta la tabla para ver los valores individuales.",
+      direction: {
+        up_good: "Es mejor un valor más alto",
+        down_good: "Es mejor un valor más bajo",
+        neutral: "Sin dirección preferida",
+      },
+      tone: {
+        ok: "En curso normal",
+        warn: "Requiere atención",
+        danger: "Urgente",
+        neutral: "Neutral",
+      },
       table: "Tabla",
       chart: "Gráfico",
       date: "Fecha",
@@ -178,7 +204,17 @@ export const catalogs = {
       favorable: "Favorable",
       adverse: "Desfavorable",
       neutral: "Neutral",
-      noHistory: "Sin período anterior",
+      omitted: {
+        no_historical_snapshot: "Sin historial guardado",
+        earlier_window_not_read: "No se consultó el período anterior",
+        missing_earlier_window: "Sin período anterior",
+        partial_earlier_window: "Período anterior incompleto",
+        definition_changed: "Cambió la definición",
+        stale_current_value: "El valor actual está desactualizado",
+        window_withheld: "Comparación oculta",
+        countdown_metric: "Cuenta regresiva",
+        source_unreadable: "Fuente no disponible",
+      },
     },
     copy: {
       heading: "Componentes del panel de administración",
@@ -245,6 +281,18 @@ export const catalogs = {
       stale: "Données obsolètes",
     },
     labels: {
+      tableOnly: "Consultez le tableau pour voir les valeurs individuelles.",
+      direction: {
+        up_good: "Une hausse est préférable",
+        down_good: "Une baisse est préférable",
+        neutral: "Aucun sens privilégié",
+      },
+      tone: {
+        ok: "En bonne voie",
+        warn: "À surveiller",
+        danger: "Urgent",
+        neutral: "Neutre",
+      },
       table: "Tableau",
       chart: "Graphique",
       date: "Date",
@@ -260,7 +308,17 @@ export const catalogs = {
       favorable: "Favorable",
       adverse: "Défavorable",
       neutral: "Neutre",
-      noHistory: "Aucune période antérieure",
+      omitted: {
+        no_historical_snapshot: "Aucun historique enregistré",
+        earlier_window_not_read: "Période précédente non consultée",
+        missing_earlier_window: "Aucune période antérieure",
+        partial_earlier_window: "Période précédente incomplète",
+        definition_changed: "Définition modifiée",
+        stale_current_value: "Valeur actuelle périmée",
+        window_withheld: "Comparaison masquée",
+        countdown_metric: "Compte à rebours",
+        source_unreadable: "Source indisponible",
+      },
     },
     copy: {
       heading: "Composants du tableau de bord d’administration",
@@ -327,6 +385,18 @@ export const catalogs = {
       stale: "Veraltet",
     },
     labels: {
+      tableOnly: "Die Einzelwerte stehen in der Tabelle.",
+      direction: {
+        up_good: "Höher ist besser",
+        down_good: "Niedriger ist besser",
+        neutral: "Keine bevorzugte Richtung",
+      },
+      tone: {
+        ok: "Im Plan",
+        warn: "Prüfung erforderlich",
+        danger: "Dringend",
+        neutral: "Neutral",
+      },
       table: "Tabelle",
       chart: "Diagramm",
       date: "Datum",
@@ -342,7 +412,17 @@ export const catalogs = {
       favorable: "Positiv",
       adverse: "Negativ",
       neutral: "Neutral",
-      noHistory: "Kein Vergleichszeitraum",
+      omitted: {
+        no_historical_snapshot: "Kein Verlauf gespeichert",
+        earlier_window_not_read: "Vorzeitraum nicht abgerufen",
+        missing_earlier_window: "Kein Vergleichszeitraum",
+        partial_earlier_window: "Vorzeitraum unvollständig",
+        definition_changed: "Definition geändert",
+        stale_current_value: "Aktueller Wert veraltet",
+        window_withheld: "Vergleich zurückgehalten",
+        countdown_metric: "Verbleibende Zeit",
+        source_unreadable: "Quelle nicht verfügbar",
+      },
     },
     copy: {
       heading: "Komponenten des Verwaltungsdashboards",
@@ -409,6 +489,18 @@ export const catalogs = {
       stale: "Dados desatualizados",
     },
     labels: {
+      tableOnly: "Consulte os valores individuais na tabela.",
+      direction: {
+        up_good: "Quanto maior, melhor",
+        down_good: "Quanto menor, melhor",
+        neutral: "Sem direção preferencial",
+      },
+      tone: {
+        ok: "No caminho certo",
+        warn: "Requer atenção",
+        danger: "Urgente",
+        neutral: "Neutro",
+      },
       table: "Tabela",
       chart: "Gráfico",
       date: "Data",
@@ -424,7 +516,17 @@ export const catalogs = {
       favorable: "Favorável",
       adverse: "Desfavorável",
       neutral: "Neutro",
-      noHistory: "Sem período anterior",
+      omitted: {
+        no_historical_snapshot: "Sem histórico salvo",
+        earlier_window_not_read: "Período anterior não consultado",
+        missing_earlier_window: "Sem período anterior",
+        partial_earlier_window: "Período anterior incompleto",
+        definition_changed: "Definição alterada",
+        stale_current_value: "Valor atual desatualizado",
+        window_withheld: "Comparação omitida",
+        countdown_metric: "Contagem regressiva",
+        source_unreadable: "Fonte indisponível",
+      },
     },
     copy: {
       heading: "Componentes do painel de administração",
@@ -491,6 +593,18 @@ export const catalogs = {
       stale: "بيانات قديمة",
     },
     labels: {
+      tableOnly: "راجع الجدول للاطلاع على كل قيمة على حدة.",
+      direction: {
+        up_good: "القيمة الأعلى أفضل",
+        down_good: "القيمة الأقل أفضل",
+        neutral: "لا اتجاه مفضل",
+      },
+      tone: {
+        ok: "وفق الخطة",
+        warn: "يتطلب الانتباه",
+        danger: "عاجل",
+        neutral: "محايد",
+      },
       table: "جدول",
       chart: "رسم بياني",
       date: "التاريخ",
@@ -506,7 +620,17 @@ export const catalogs = {
       favorable: "إيجابي",
       adverse: "سلبي",
       neutral: "محايد",
-      noHistory: "لا توجد فترة سابقة",
+      omitted: {
+        no_historical_snapshot: "لا توجد بيانات سابقة محفوظة",
+        earlier_window_not_read: "لم تُقرأ بيانات الفترة السابقة",
+        missing_earlier_window: "لا توجد فترة سابقة",
+        partial_earlier_window: "بيانات الفترة السابقة غير مكتملة",
+        definition_changed: "تغيّر التعريف",
+        stale_current_value: "القيمة الحالية قديمة",
+        window_withheld: "المقارنة محجوبة",
+        countdown_metric: "عد تنازلي",
+        source_unreadable: "المصدر غير متاح",
+      },
     },
     copy: {
       heading: "مكونات لوحة تحكم الإدارة",
@@ -573,6 +697,18 @@ export const catalogs = {
       stale: "पुराने आँकड़े",
     },
     labels: {
+      tableOnly: "हर मान को अलग से देखने के लिए तालिका देखें।",
+      direction: {
+        up_good: "अधिक होना बेहतर है",
+        down_good: "कम होना बेहतर है",
+        neutral: "कोई दिशा बेहतर नहीं है",
+      },
+      tone: {
+        ok: "सही दिशा में",
+        warn: "ध्यान दें",
+        danger: "अत्यावश्यक",
+        neutral: "तटस्थ",
+      },
       table: "तालिका",
       chart: "चार्ट",
       date: "तारीख",
@@ -588,7 +724,17 @@ export const catalogs = {
       favorable: "अनुकूल",
       adverse: "प्रतिकूल",
       neutral: "तटस्थ",
-      noHistory: "पिछली अवधि उपलब्ध नहीं है",
+      omitted: {
+        no_historical_snapshot: "कोई इतिहास सहेजा नहीं गया",
+        earlier_window_not_read: "पिछली अवधि का डेटा नहीं पढ़ा गया",
+        missing_earlier_window: "पिछली अवधि उपलब्ध नहीं है",
+        partial_earlier_window: "पिछली अवधि का डेटा अधूरा है",
+        definition_changed: "परिभाषा बदल गई है",
+        stale_current_value: "वर्तमान मान पुराना है",
+        window_withheld: "तुलना रोकी गई है",
+        countdown_metric: "उलटी गिनती",
+        source_unreadable: "स्रोत उपलब्ध नहीं है",
+      },
     },
     copy: {
       heading: "प्रशासनिक डैशबोर्ड के घटक",
@@ -655,6 +801,18 @@ export const catalogs = {
       stale: "データが古くなっています",
     },
     labels: {
+      tableOnly: "個別の測定値は表で確認できます。",
+      direction: {
+        up_good: "高いほど良い",
+        down_good: "低いほど良い",
+        neutral: "望ましい方向なし",
+      },
+      tone: {
+        ok: "順調",
+        warn: "要注意",
+        danger: "緊急",
+        neutral: "中立",
+      },
       table: "表",
       chart: "グラフ",
       date: "日付",
@@ -670,7 +828,17 @@ export const catalogs = {
       favorable: "好ましい変化",
       adverse: "好ましくない変化",
       neutral: "中立",
-      noHistory: "比較できる前の期間がありません",
+      omitted: {
+        no_historical_snapshot: "保存済みの履歴なし",
+        earlier_window_not_read: "前の期間のデータは未取得",
+        missing_earlier_window: "比較できる前の期間がありません",
+        partial_earlier_window: "前の期間のデータが不完全です",
+        definition_changed: "定義が変更されました",
+        stale_current_value: "現在の値は古い情報です",
+        window_withheld: "比較は非表示",
+        countdown_metric: "カウントダウン",
+        source_unreadable: "データ元に接続できません",
+      },
     },
     copy: {
       heading: "管理ダッシュボードの構成要素",
@@ -737,6 +905,18 @@ export const catalogs = {
       stale: "오래된 데이터",
     },
     labels: {
+      tableOnly: "개별 수치는 표에서 확인하세요.",
+      direction: {
+        up_good: "높을수록 좋음",
+        down_good: "낮을수록 좋음",
+        neutral: "선호 방향 없음",
+      },
+      tone: {
+        ok: "순조로움",
+        warn: "주의 필요",
+        danger: "긴급",
+        neutral: "중립",
+      },
       table: "표",
       chart: "차트",
       date: "날짜",
@@ -752,7 +932,17 @@ export const catalogs = {
       favorable: "긍정적",
       adverse: "부정적",
       neutral: "중립",
-      noHistory: "비교할 이전 기간 없음",
+      omitted: {
+        no_historical_snapshot: "저장된 기록 없음",
+        earlier_window_not_read: "이전 기간의 데이터를 읽지 않음",
+        missing_earlier_window: "비교할 이전 기간 없음",
+        partial_earlier_window: "이전 기간의 데이터가 불완전함",
+        definition_changed: "정의가 변경됨",
+        stale_current_value: "현재 수치가 오래됨",
+        window_withheld: "비교 정보 비공개",
+        countdown_metric: "남은 시간",
+        source_unreadable: "출처 이용 불가",
+      },
     },
     copy: {
       heading: "관리자 대시보드 구성 요소",
@@ -819,6 +1009,18 @@ export const catalogs = {
       stale: "数据已过期",
     },
     labels: {
+      tableOnly: "请在表格中查看各项数值。",
+      direction: {
+        up_good: "越高越好",
+        down_good: "越低越好",
+        neutral: "无偏好方向",
+      },
+      tone: {
+        ok: "进展顺利",
+        warn: "需要关注",
+        danger: "紧急",
+        neutral: "中性",
+      },
       table: "表格",
       chart: "图表",
       date: "日期",
@@ -834,7 +1036,17 @@ export const catalogs = {
       favorable: "有利",
       adverse: "不利",
       neutral: "中性",
-      noHistory: "无可供比较的上一时段",
+      omitted: {
+        no_historical_snapshot: "无已保存的历史记录",
+        earlier_window_not_read: "未读取上一时段的数据",
+        missing_earlier_window: "无可供比较的上一时段",
+        partial_earlier_window: "上一时段的数据不完整",
+        definition_changed: "定义已更改",
+        stale_current_value: "当前数值已过时",
+        window_withheld: "比较结果已隐藏",
+        countdown_metric: "倒计时",
+        source_unreadable: "数据源不可用",
+      },
     },
     copy: {
       heading: "管理仪表板组件",

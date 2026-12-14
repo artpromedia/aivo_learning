@@ -247,3 +247,67 @@ describe.each([DonutChart, StackedBar])("%s", (Chart) => {
     expect(["circle", "rect"]).toContain(mark?.tagName);
   });
 });
+
+it.each(["value", "total", "pct"] as const)(
+  "hides the entire ring, including its table, for a withheld %s",
+  (key) => {
+    const { container } = render(<RingChart {...props} data={{ ...ring, [key]: withheld }} />);
+    expect(screen.queryByRole("meter")).toBeNull();
+    expect(container.querySelector(".adu-plot")?.textContent).toContain(states.protects_other_group);
+    expect(openTable().getByText(states.protects_other_group)).toBeTruthy();
+    expect(container.querySelector("table")?.textContent).not.toMatch(/32|40|80/);
+    expect(container.querySelector(".adu-plot")?.textContent).not.toMatch(/32|40|80/);
+  },
+);
+
+it("offers an authorized drill-down for a failed row in both views and distinguishes a warning", () => {
+  const data: RankedRowsPanelData = {
+    ...ranking,
+    direction: "down_good",
+    rows: [{ ...ranking.rows[0], tone: "danger", value: { state: "unavailable" } }],
+  };
+  render(<RankedBars {...props} data={data} renderLink={(href, name) => <a href={href}>{name}</a>} />);
+  expect(screen.getByRole("link", { name: "West" }).getAttribute("href")).toBe("/west");
+  expect(screen.getByRole("option").querySelector("a,svg")).toBeNull();
+  expect(screen.getByRole("option").textContent).toContain(labels.tone.danger);
+  expect(screen.getByRole("option").textContent).toContain(states.unavailable);
+  const table = openTable();
+  expect(table.getByRole("link", { name: "West" }).getAttribute("href")).toBe("/west");
+  expect(table.getByText(labels.tone.danger)).toBeTruthy();
+  expect(table.getByText(labels.direction.down_good)).toBeTruthy();
+});
+
+it.each([DonutChart, StackedBar])(
+  "preserves monetary decimal slices and reports the segment tone: %s",
+  (Chart) => {
+    const data = {
+      ...mix,
+      total: ok(0.3),
+      segments: mix.segments.map((s, i) => ({ ...s, value: ok(i === 0 ? 0.1 : 0.2) })),
+    };
+    const { container } = render(<Chart {...props} basisLabel={labels.total} data={data} />);
+    expect(container.querySelectorAll("[data-adu-piece]")).toHaveLength(2);
+    expect(screen.getAllByRole("option")[1].textContent).toContain(labels.tone.warn);
+    expect(openTable().getByText(labels.tone.warn)).toBeTruthy();
+  },
+);
+
+it.each([DonutChart, StackedBar])(
+  "explains the list fallback for more than five segments: %s",
+  (Chart) => {
+    const data = {
+      ...mix,
+      total: ok(6),
+      segments: Array.from({ length: 6 }, (_, i) => ({
+        ...mix.segments[0],
+        label: String(i),
+        id: String(i),
+        value: ok(1),
+      })),
+    };
+    render(<Chart {...props} basisLabel={labels.total} data={data} />);
+    expect(screen.getByText(labels.tableOnly)).toBeTruthy();
+    expect(screen.getAllByRole("option")).toHaveLength(6);
+    expect(openTable().getAllByRole("rowheader")).toHaveLength(7);
+  },
+);

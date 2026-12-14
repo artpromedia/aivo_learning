@@ -205,3 +205,23 @@ describe("Board and BoardCard", () => {
     expect(screen.getByRole("heading", { name: "Cedar" })).toBeTruthy();
   });
 });
+
+it("contains button styling inside the tab list and outside host-provided tab and board content", () => {
+  render(
+    <>
+      <Tabs
+        label="Panels"
+        selected="one"
+        onSelect={vi.fn()}
+        items={[{ id: "one", label: "Tab", panel: <button type="button">In a tab</button> }]}
+      />
+      <BoardCard title="Card">
+        <button type="button">In a board</button>
+      </BoardCard>
+    </>,
+  );
+  expect(screen.getByRole("tab").closest(".adu-controls")).not.toBeNull();
+  for (const button of screen.getAllByRole("button")) {
+    expect(button.closest(".adu-controls, .adu-card")).toBeNull();
+  }
+});

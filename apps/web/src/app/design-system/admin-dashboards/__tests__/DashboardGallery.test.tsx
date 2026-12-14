@@ -61,9 +61,19 @@ describe("Internal admin dashboard component gallery", () => {
         "small_group",
         "protects_other_group",
         "below_source_threshold",
+        "estimated",
+        "permission_limited",
+        "not_configured",
         "unavailable",
       ] as const)
         expect(gallery?.textContent).toContain(strings.states[reason]);
+      for (const state of ["estimated", "permission_limited", "not_configured"] as const) {
+        expect(
+          screen.getByText(strings.states[state], {
+            selector: state === "estimated" ? ".adu-qualifier" : ".adu-unread",
+          }),
+        ).toBeTruthy();
+      }
       const toggles = container.querySelectorAll<HTMLButtonElement>(".adu-switch > button:last-child");
       expect(toggles).toHaveLength(6);
       for (const toggle of toggles) {

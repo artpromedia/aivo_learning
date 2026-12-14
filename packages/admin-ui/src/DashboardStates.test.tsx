@@ -113,3 +113,25 @@ it("gives charts unique controls and stable view names with keyboard-reachable t
   expect(screen.getByRole("region").tabIndex).toBe(0);
   expect(container.querySelectorAll("table")).toHaveLength(2);
 });
+
+it("preserves the same dashboard and focused input across valid refresh states", () => {
+  const child = <input aria-label="Filter" defaultValue="All" />;
+  const { rerender } = render(<DashboardState state="ready">{child}</DashboardState>);
+  const input = screen.getByRole("textbox");
+  const home = input.parentElement;
+  input.focus();
+  for (const state of ["partial", "stale"] as const) {
+    rerender(
+      <DashboardState {...frame} state={state} message={states[state]}>
+        {child}
+      </DashboardState>,
+    );
+    expect(screen.getByRole("textbox")).toBe(input);
+    expect(input.parentElement).toBe(home);
+    expect(document.activeElement).toBe(input);
+    expect(screen.getByRole("status").textContent).toBe(states[state]);
+  }
+  rerender(<DashboardState state="ready">{child}</DashboardState>);
+  expect(screen.getByRole("textbox")).toBe(input);
+  expect(screen.queryByRole("status")).toBeNull();
+});

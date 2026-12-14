@@ -25,7 +25,8 @@
 .adu-spark [data-track="0"] {
   --adu-stroke: var(--adu-accent);
 }
-.adu-trend [data-track="1"] {
+.adu-trend [data-track="1"],
+.adu-trend [data-track="3"] {
   --adu-stroke: var(--adu-ink);
 }
 .adu-trend [data-track="2"] {
@@ -178,6 +179,10 @@
   font-size: max(0.875rem, 14px);
   font-weight: 600;
   color: var(--adu-ink);
+}
+/* Reserve the readout line before keyboard focus or hover moves into it. */
+.adu-spark output[aria-hidden="true"] {
+  visibility: hidden;
 }
 .adu-spark[data-open="true"] {
   flex-basis: 100%;

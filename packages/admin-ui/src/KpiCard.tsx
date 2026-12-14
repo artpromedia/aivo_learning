@@ -1,7 +1,12 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import type { SharedKpiFields, KpiComparison, KpiDirection } from "@aivo/admin-contracts/dashboard";
+import type {
+  SharedKpiFields,
+  KpiComparison,
+  KpiComparisonNoneReason,
+  KpiDirection,
+} from "@aivo/admin-contracts/dashboard";
 import { SourceLine } from "./SourceLine";
 import { Sparkline } from "./TimeSeries";
 import type { ChartFrameProps, ValueFormatter } from "./types";
@@ -16,7 +21,7 @@ export interface ChangeLabels {
   favorable: string;
   adverse: string;
   neutral: string;
-  noHistory: string;
+  omitted: Record<KpiComparisonNoneReason, string>;
 }
 
 export interface KpiCardProps extends ChartFrameProps {
@@ -50,7 +55,7 @@ function Delta({
   const delta = relative ?? comparison.deltaAbsolute;
   const key = delta > 0 ? "up" : delta < 0 ? "down" : "flat";
   const meaning =
-    !delta || direction === "neutral"
+    !delta || (direction !== "up_good" && direction !== "down_good")
       ? "neutral"
       : delta > 0 === (direction === "up_good")
         ? "favorable"
@@ -95,6 +100,15 @@ export function KpiCard(props: KpiCardProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const valid = readable(figure);
+  const dated =
+    figure.state !== "stale"
+      ? (metric.asOf ?? asOf)
+      : figure.snapshotAt && metric.asOf?.at === figure.snapshotAt
+        ? metric.asOf
+        : undefined;
+  // A change across two verified windows is only comparable to a verified
+  // current reading. Never infer a missing historical window from its state.
+  const omitted = valid && comparison.kind === "none" ? change.omitted?.[comparison.reason] : undefined;
   const real =
     valid &&
     figure.state === "ok" &&
@@ -149,12 +163,12 @@ export function KpiCard(props: KpiCardProps) {
       {valid && figure.state !== "ok" && <span className="adu-qualifier">{states[figure.state]}</span>}
       {real ? (
         <Delta comparison={real} {...{ direction, change, formatChange, changeUnit }} />
-      ) : (
-        <span className="adu-no-history">{change.noHistory}</span>
-      )}
+      ) : omitted ? (
+        <span className="adu-no-history">{omitted}</span>
+      ) : null}
       {figure.state === "unavailable" && retry && <div className="adu-secondary">{retry}</div>}
       {figure.state === "not_configured" && setup && <div className="adu-secondary">{setup}</div>}
-      <SourceLine source={source} period={period} asOf={metric.asOf ?? asOf} />
+      <SourceLine source={source} period={period} asOf={dated} />
     </article>
   );
 }

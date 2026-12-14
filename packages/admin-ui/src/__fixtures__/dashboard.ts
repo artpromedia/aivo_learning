@@ -14,6 +14,13 @@ export const states: StateLabels = {
 };
 export const labels: ChartLabels = {
   table: "Table",
+  tableOnly: "See the table for the individual readings.",
+  direction: {
+    up_good: "Higher is better",
+    down_good: "Lower is better",
+    neutral: "No preferred direction",
+  },
+  tone: { ok: "On track", warn: "Check", danger: "Urgent", neutral: "Neutral" },
   chart: "Chart",
   date: "Date",
   value: "Value",

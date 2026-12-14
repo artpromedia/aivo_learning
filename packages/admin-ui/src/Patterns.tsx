@@ -75,7 +75,7 @@ export function CountTiles({
   retry,
 }: CountTilesProps) {
   return (
-    <div className="adu-base adu-counts">
+    <div className="adu-base adu-controls adu-counts">
       <div role="group" aria-label={label} className="adu-tiles">
         {items.map(({ id, label: name, count, tone }) => {
           const active = selected === id;
@@ -116,7 +116,7 @@ export interface TableHeaderProps {
 
 export function TableHeader({ title, search, filter, seeAll }: TableHeaderProps) {
   return (
-    <div className="adu-base adu-table-header">
+    <div className="adu-base adu-controls adu-table-header">
       <h2>{title}</h2>
       <div className="adu-table-tools">
         {search}
@@ -168,7 +168,7 @@ export function Tabs({ label, items, selected, onSelect }: TabsProps) {
   }
   return (
     <div className="adu-base adu-tabs">
-      <div role="tablist" aria-label={label}>
+      <div className="adu-controls" role="tablist" aria-label={label}>
         {items.map((item, index) => (
           <button
             key={item.id}
@@ -295,7 +295,7 @@ function MoveMenu({
   }
   return (
     <div
-      className="adu-move"
+      className="adu-controls adu-move"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}

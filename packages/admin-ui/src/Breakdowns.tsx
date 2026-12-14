@@ -18,7 +18,7 @@ type BreakdownProps<T> = ChartFrameProps & {
   percent: ValueFormatter;
 };
 
-type Row = { id: string; name: string; text: string; sublabel?: string; href?: string };
+type Row = { id: string; name: string; text: string; sublabel?: string; href?: string; tone?: string };
 type RenderLink = (href: string, label: string) => ReactNode;
 
 // The table and readout share their exact formatted values, including failure
@@ -28,6 +28,7 @@ function breakdownTable(
   rows: Row[],
   footer?: ReactNode,
   renderLink?: RenderLink,
+  direction?: string,
 ) {
   return (
     <table>
@@ -35,7 +36,10 @@ function breakdownTable(
       <thead>
         <tr>
           <th scope="col">{labels.category}</th>
-          <th scope="col">{labels.value}</th>
+          <th scope="col">
+            {labels.value}
+            {direction && <span className="adu-row-note">{direction}</span>}
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -44,6 +48,7 @@ function breakdownTable(
             <th scope="row">
               {row.href && renderLink ? renderLink(row.href, row.name) : row.name}
               {row.sublabel && <span className="adu-row-note">{row.sublabel}</span>}
+              {row.tone && <span className="adu-row-note">{row.tone}</span>}
             </th>
             <td>
               <bdi>{row.text}</bdi>
@@ -63,6 +68,20 @@ function breakdownTable(
 
 export function RingChart({ data, format, percent, ...frame }: BreakdownProps<RingPanelData>) {
   const { states, labels } = frame;
+  // Every pair of operands discloses the third. Withhold the whole ring,
+  // including its table, accessible summary and formatter inputs.
+  const hidden = [data.value, data.total, data.pct].find((v) => v.state === "withheld");
+  if (hidden) {
+    const text = states[hidden.reason];
+    return (
+      <ChartFrame
+        {...frame}
+        table={breakdownTable(frame, [{ id: "withheld", name: frame.title, text }])}
+      >
+        <p role="status">{text}</p>
+      </ChartFrame>
+    );
+  }
   const used = valueText(data.value, format, states);
   const total = valueText(data.total, format, states);
   // A stale summary or percentage can reveal a newly withheld operand.
@@ -146,7 +165,9 @@ function RowPicker({
   rows,
   mark,
   drawing,
+  renderLink,
 }: {
+  renderLink?: RenderLink;
   title: string;
   rows: Row[];
   mark: (index: number) => ReactNode;
@@ -214,6 +235,7 @@ function RowPicker({
               <span>
                 {entry.name}
                 {entry.sublabel && <span className="adu-row-note">{entry.sublabel}</span>}
+                {entry.tone && <span className="adu-row-note">{entry.tone}</span>}
               </span>
               <bdi>{entry.text}</bdi>
             </button>
@@ -221,7 +243,8 @@ function RowPicker({
         </div>
       </div>
       <output className="adu-selection" htmlFor={id} role="status" aria-live="polite" aria-atomic="true">
-        {row.name} · <bdi>{row.text}</bdi>
+        {row.href && renderLink && active === current ? renderLink(row.href, row.name) : row.name} ·{" "}
+        <bdi>{row.text}</bdi>
       </output>
     </>
   );
@@ -247,7 +270,8 @@ export function RankedBars({
   ...frame
 }: BreakdownProps<RankedRowsPanelData> & { renderLink?: RenderLink }) {
   const max = rankScale(data);
-  const rows = data.rows.map(({ id, label, sublabel, href, value, sharePct }) => {
+  const direction = frame.labels.direction?.[data.direction];
+  const rows = data.rows.map(({ id, label, sublabel, href, value, sharePct, tone }) => {
     const amount = valueText(value, format, frame.states);
     const share =
       readable(value) && sharePct && (data.total === undefined || max > 0)
@@ -257,7 +281,11 @@ export function RankedBars({
       id,
       name: label,
       sublabel,
-      href: readable(value) ? href : undefined,
+      href: readable(value) || value.state === "unavailable" ? href : undefined,
+      tone:
+        tone && value.state !== "withheld" && value.state !== "permission_limited"
+          ? frame.labels.tone?.[tone]
+          : undefined,
       text: share ? `${amount} (${share})` : amount,
     };
   });
@@ -286,9 +314,10 @@ export function RankedBars({
     </tr>
   );
   return (
-    <ChartFrame {...frame} table={breakdownTable(frame, rows, footer, renderLink)}>
+    <ChartFrame {...frame} table={breakdownTable(frame, rows, footer, renderLink, direction)}>
+      {rows.length > 0 && direction && <p className="adu-row-note">{direction}</p>}
       {rows.length ? (
-        <RowPicker title={frame.title} rows={rows} mark={mark} />
+        <RowPicker title={frame.title} rows={rows} mark={mark} renderLink={renderLink} />
       ) : (
         <p>{frame.labels.empty}</p>
       )}
@@ -312,6 +341,10 @@ function Mix({ data, format, basisLabel, shape, ...frame }: MixProps & { shape: 
   const rows = data.segments.map((s) => ({
     id: s.id,
     name: s.label,
+    tone:
+      s.value.state !== "withheld" && s.value.state !== "permission_limited"
+        ? labels.tone?.[s.tone]
+        : undefined,
     text: valueText(s.value, format, states),
   }));
   const series = data.segments.flatMap(({ value }) =>
@@ -328,7 +361,9 @@ function Mix({ data, format, basisLabel, shape, ...frame }: MixProps & { shape: 
     count > 0 &&
     data.total.state === "ok" &&
     readable(data.total) &&
-    count === data.total.value;
+    data.total.value > 0 &&
+    // Tolerate floating-point addition noise, never a missing category.
+    Math.abs(count - data.total.value) <= Number.EPSILON * data.total.value * series.length;
   const total =
     complete && (!obscured || !readable(data.total)) ? valueText(data.total, format, states) : undefined;
   const scope = !complete && !obscured ? basisLabel : undefined;
@@ -412,6 +447,7 @@ function Mix({ data, format, basisLabel, shape, ...frame }: MixProps & { shape: 
   return (
     <ChartFrame {...frame} table={breakdownTable(frame, rows, footer)}>
       {scope && <p className="adu-row-note">{scope}</p>}
+      {rows.length > 0 && !draw && <p className="adu-row-note">{labels.tableOnly ?? labels.table}</p>}
       {total && (!draw || shape === "stack") && (
         <p>
           {labels.total} ·{" "}

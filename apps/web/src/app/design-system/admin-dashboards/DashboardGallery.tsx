@@ -175,6 +175,40 @@ function Examples({ locale }: { locale: Locale }) {
       },
     },
   ];
+  const exampleFigures: Array<{
+    title: string;
+    source: string;
+    glyph: keyof typeof icons;
+    figure: DashboardValue;
+  }> = [
+    {
+      title: t.enrolled,
+      source: t.roster,
+      glyph: "group",
+      figure: { state: "withheld", reason: "small_group" },
+    },
+    {
+      title: t.complete,
+      source: t.lessons,
+      glyph: "check",
+      figure: { state: "withheld", reason: "protects_other_group" },
+    },
+    {
+      title: t.overdue,
+      source: t.register,
+      glyph: "risk",
+      figure: { state: "withheld", reason: "below_source_threshold" },
+    },
+    {
+      title: t.active,
+      source: t.roster,
+      glyph: "school",
+      figure: recovered ? ok(12) : { state: "unavailable" },
+    },
+    { title: t.assigned, source: t.roster, glyph: "group", figure: { state: "estimated", value: 1080 } },
+    { title: t.placement, source: t.register, glyph: "risk", figure: { state: "permission_limited" } },
+    { title: t.vouchers, source: t.vouchers, glyph: "school", figure: { state: "not_configured" } },
+  ];
   const retry = (
     <button
       type="button"
@@ -475,28 +509,26 @@ function Examples({ locale }: { locale: Locale }) {
           result={{ state: "clear", message: t.clear }}
         />
         <KpiRow>
-          {(
-            ["small_group", "protects_other_group", "below_source_threshold", "unavailable"] as const
-          ).map((state, i) => (
+          {exampleFigures.map(({ title, source, glyph, figure }) => (
             <KpiCard
               {...frame}
-              key={state}
-              title={[t.enrolled, t.complete, t.overdue, t.active][i]}
-              source={[t.roster, t.lessons, t.register, t.roster][i]}
-              icon={icon(cards[[0, 3, 2, 1][i]].glyph)}
+              key={title}
+              title={title}
+              source={source}
+              icon={icon(glyph)}
               change={change}
               formatChange={number}
               changeUnit="absolute"
               retry={retry}
               metric={{
                 direction: "neutral",
-                comparison: { kind: "none", reason: "window_withheld" },
-                figure:
-                  state === "unavailable"
-                    ? recovered
-                      ? ok(12)
-                      : { state }
-                    : { state: "withheld", reason: state },
+                comparison:
+                  figure.state === "withheld"
+                    ? { kind: "none", reason: "window_withheld" }
+                    : figure.state === "ok" || figure.state === "estimated"
+                      ? noComparison
+                      : { kind: "none", reason: "source_unreadable" },
+                figure,
               }}
             />
           ))}

@@ -50,18 +50,20 @@ function track(
   };
 }
 
-function aligned(
+function alignment(
   data: Pick<KpiSeries, "labels" | "granularity">,
   dates: readonly string[],
   tracks: Track[],
 ) {
-  return (
-    dates.length === data.labels.length &&
-    validateTrendSeries(
-      { labels: data.labels, series: tracks },
-      { dayKeys: "iso", contiguousDays: data.granularity === "day", nonNegative: false },
-    ).ok
+  if (dates.length !== data.labels.length) return "invalid";
+  const result = validateTrendSeries(
+    { labels: data.labels, series: tracks },
+    { dayKeys: "iso", contiguousDays: data.granularity === "day", nonNegative: false },
   );
+  if (result.ok) return "dense";
+  // A gap between valid daily buckets does not make the source unreadable.
+  // Preserve each actual dated observation, but never draw over missing days.
+  return result.issues.every((issue) => issue.code === "non_contiguous_days") ? "sparse" : "invalid";
 }
 
 interface SeriesView {
@@ -103,7 +105,7 @@ function ObservationTable({ title, dates, tracks, labels }: SeriesView) {
   );
 }
 
-const dashes = [undefined, "7 5", "2 4"] as const;
+const dashes = [undefined, "7 5", "2 4", "9 4 2 4"] as const;
 
 function Marker({ series }: { series: number }) {
   switch (series % dashes.length) {
@@ -111,6 +113,8 @@ function Marker({ series }: { series: number }) {
       return <rect x="-4" y="-4" width="8" height="8" />;
     case 2:
       return <path d="M 0 -5 L 5 4 L -5 4 Z" />;
+    case 3:
+      return <path d="M 0 -5 L 5 0 L 0 5 L -5 0 Z" />;
     default:
       return <circle r="4" />;
   }
@@ -385,7 +389,7 @@ function Plot({ dates, tracks, title, labels, area = false, mini = false, format
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          hidden={!inspecting && !expanded}
+          aria-hidden={!inspecting && !expanded}
         >
           <bdi>{dates[selected]}</bdi> <bdi>{tracks[0].text[selected]}</bdi>
         </output>
@@ -445,20 +449,36 @@ function Plot({ dates, tracks, title, labels, area = false, mini = false, format
 
 export function TrendChart({ data, dates, format, ...frame }: TrendChartProps) {
   const { title, labels, states } = frame;
-  const tracks = data.series.map((s) => track(s.label, s.points, format, states));
+  const tracks = data.series.map((s) =>
+    track(
+      [s.label, labels.direction?.[s.direction]].filter(Boolean).join(" · "),
+      s.points,
+      format,
+      states,
+    ),
+  );
   const view = { title, dates, tracks, labels };
-  const valid = aligned(data, dates, tracks);
+  const layout = alignment(data, dates, tracks);
+  const valid = layout !== "invalid";
+  const tableOnly = layout === "sparse" || tracks.length > dashes.length;
   const empty = !dates.length || !tracks.length;
   const status = <p role="status">{valid ? labels.empty : states.unavailable}</p>;
   return (
     <ChartFrame {...frame} table={valid && !empty ? <ObservationTable {...view} /> : status}>
-      {!valid || empty ? status : <Plot {...view} area={data.variant === "area"} format={format} />}
+      {!valid || empty ? (
+        status
+      ) : tableOnly ? (
+        <p role="status">{labels.tableOnly ?? labels.table}</p>
+      ) : (
+        <Plot {...view} area={data.variant === "area"} format={format} />
+      )}
     </ChartFrame>
   );
 }
 
 export function Sparkline({ series, dates, format, title, labels, states }: SparklineProps) {
   const tracks = [track(title, series.points, format, states)];
-  if (!aligned(series, dates, tracks) || !tracks[0].values.some((v) => v !== null)) return null;
+  if (alignment(series, dates, tracks) !== "dense" || !tracks[0].values.some((v) => v !== null))
+    return null;
   return <Plot {...{ title, dates, format, labels, tracks }} mini />;
 }

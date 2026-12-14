@@ -21,32 +21,48 @@
   overflow-wrap: anywhere;
 }
 .adu-base,
-.adu-base :where(*, *::before, *::after) {
+.adu-board-stages,
+.adu-stage,
+.adu-tabs > [role="tabpanel"],
+:is(.adu-controls, .adu-card, .adu-spark) :where(*, *::before, *::after) {
   box-sizing: border-box;
 }
-.adu-base [hidden] {
+/* Host content in tabs, board cards and state bodies keeps its own
+ * controls and tables. Only the parts' own content opts into this reset. */
+.adu-tabs > [role="tabpanel"][hidden],
+:is(.adu-controls, .adu-card, .adu-spark) [hidden] {
   display: none !important;
 }
-.adu-base :where(h2, h3, h4, p, dl, dd, ul, figure) {
+.adu-board > h2,
+.adu-board-card > h4,
+.adu-stage > details > :where(p, ul),
+.adu-stage > details > summary > h3,
+:is(.adu-controls, .adu-card, .adu-spark) :where(h2, h3, h4, p, dl, dd, ul, figure) {
   margin: 0;
 }
-.adu-base :where(button, a, input, select, summary, [tabindex="0"]) {
+.adu-tabs > [role="tabpanel"],
+.adu-stage > details > summary,
+:is(.adu-controls, .adu-card, .adu-spark) :where(button, a, input, select, summary, [tabindex="0"]) {
   scroll-margin-block: 6rem 1rem;
 }
-.adu-base :where(button, input, select, summary, a[href]) {
+.adu-stage > details > summary,
+:is(.adu-controls, .adu-card, .adu-spark) :where(button, input, select, summary, a[href]) {
   min-block-size: 44px;
   min-inline-size: 44px;
   font: inherit;
   color: inherit;
   overflow-wrap: anywhere;
 }
-.adu-base :where(button, summary, select) {
+.adu-stage > details > summary,
+:is(.adu-controls, .adu-card, .adu-spark) :where(button, summary, select) {
   cursor: pointer;
 }
-.adu-base :where(button:disabled) {
+:is(.adu-controls, .adu-card, .adu-spark) :where(button:disabled) {
   cursor: default;
 }
-.adu-base :focus-visible {
+.adu-tabs > [role="tabpanel"]:focus-visible,
+.adu-stage > details > summary:focus-visible,
+:is(.adu-controls, .adu-card, .adu-spark) :focus-visible {
   outline: 3px solid var(--adu-focus);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--adu-surface);
@@ -147,21 +163,21 @@
   align-items: center;
   justify-content: center;
 }
-.adu-base :where(table) {
+:is(.adu-table-scroll, .adu-spark) :where(table) {
   inline-size: 100%;
   border-collapse: collapse;
   font-size: 1rem;
   overflow-wrap: normal;
 }
-.adu-base :where(th, td) {
+:is(.adu-table-scroll, .adu-spark) :where(th, td) {
   padding: 0.625rem;
   text-align: start;
   border-block-end: 1px solid var(--adu-line);
 }
-.adu-base :where(th) {
+:is(.adu-table-scroll, .adu-spark) :where(th) {
   font-weight: 700;
 }
-.adu-base :where(thead) {
+:is(.adu-table-scroll, .adu-spark) :where(thead) {
   background: var(--adu-tint);
 }
 @media (forced-colors: active) {
@@ -179,7 +195,9 @@
     --adu-bad: CanvasText;
     --adu-warn: CanvasText;
   }
-  .adu-base :focus-visible {
+  .adu-tabs > [role="tabpanel"]:focus-visible,
+  .adu-stage > details > summary:focus-visible,
+  :is(.adu-controls, .adu-card, .adu-spark) :focus-visible {
     outline: 3px solid Highlight;
   }
   .adu-switch button[aria-pressed="true"] {
@@ -189,9 +207,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .adu-base,
-  .adu-base *,
-  .adu-base *::before,
-  .adu-base *::after {
+  :is(.adu-controls, .adu-card, .adu-spark) :where(*, *::before, *::after) {
     transition: none !important;
     animation: none !important;
   }

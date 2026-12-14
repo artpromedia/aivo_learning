@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type {
   DashboardAsOf,
   DashboardValueState,
+  DashboardPanelTone,
+  KpiDirection,
   ValueWithheldReason,
 } from "@aivo/admin-contracts/dashboard";
 
@@ -15,6 +17,9 @@ export type StateLabels = Record<
 
 export interface ChartLabels {
   table: string;
+  tableOnly: string;
+  tone: Record<DashboardPanelTone, string>;
+  direction: Record<KpiDirection, string>;
   chart: string;
   date: string;
   value: string;

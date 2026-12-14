@@ -1,11 +1,14 @@
 import type { SourceProps } from "./types";
 
-export function SourceLine({ source, period, asOf }: SourceProps) {
+// A stale snapshot can lack a localized label. Keep its source and period
+// visible without substituting a timestamp from a different read.
+type SourceLineProps = Omit<SourceProps, "asOf"> & { asOf: SourceProps["asOf"] | undefined };
+export function SourceLine({ source, period, asOf }: SourceLineProps) {
   return (
     <div className="adu-source">
       <span>{source}</span>
       <span>{period}</span>
-      <time dateTime={asOf.at}>{asOf.label}</time>
+      {asOf && <time dateTime={asOf.at}>{asOf.label}</time>}
     </div>
   );
 }

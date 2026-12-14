@@ -131,6 +131,11 @@
 .adu-selection {
   margin-block-start: 0.625rem;
 }
+.adu-selection > a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--adu-accent);
+}
 .adu-horizontal {
   inline-size: 100%;
   block-size: 10px;

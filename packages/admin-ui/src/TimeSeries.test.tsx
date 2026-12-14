@@ -208,3 +208,45 @@ describe("Sparkline", () => {
     expect(container.childElementCount).toBe(0);
   });
 });
+
+it("distinguishes a fourth series in the graph and legend and names the preferred direction", () => {
+  const series = Array.from({ length: 4 }, (_, i) => ({
+    ...data.series[0],
+    id: String(i),
+    label: "Series " + i,
+  }));
+  const { container } = render(<TrendChart {...trend} data={{ ...data, series }} />);
+  const tracks = container.querySelectorAll(".adu-ts-traces > g");
+  expect(tracks).toHaveLength(4);
+  const strokes = Array.from(tracks, (t) =>
+    t.querySelector(".adu-ts-line")?.getAttribute("stroke-dasharray"),
+  );
+  expect(new Set(strokes).size).toBe(4);
+  expect(container.querySelector(".adu-ts-readout")?.textContent).toContain(labels.direction.up_good);
+  fireEvent.click(screen.getByRole("button", { name: labels.table }));
+  expect(screen.getByRole("table").textContent).toContain(labels.direction.up_good);
+});
+
+it("keeps a sparse trend's real readings in a table without implying failure or interpolating gaps", () => {
+  const sparse = {
+    ...data,
+    labels: ["2026-12-01", "2026-12-04"],
+    series: [{ ...data.series[0], points: [ok(8), ok(5)] }],
+  };
+  render(<TrendChart {...trend} data={sparse} dates={["Dec 1", "Dec 4"]} />);
+  expect(screen.queryByText(states.unavailable)).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe(labels.tableOnly);
+  expect(screen.queryByRole("slider")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: labels.table }));
+  expect(screen.getAllByRole("cell").map((c) => c.textContent)).toEqual(["8%", "5%"]);
+});
+
+it("keeps the sparkline readout in flow before focus without announcing it", () => {
+  const { container } = render(<Sparkline {...spark} />);
+  const readout = container.querySelector("output")!;
+  expect(readout.hidden).toBe(false);
+  expect(readout.getAttribute("aria-hidden")).toBe("true");
+  fireEvent.focus(screen.getByRole("button"));
+  expect(screen.getByRole("status")).toBe(readout);
+  expect(readout.getAttribute("aria-hidden")).toBe("false");
+});
