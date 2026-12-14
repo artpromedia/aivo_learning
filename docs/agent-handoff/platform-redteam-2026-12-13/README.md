@@ -158,11 +158,12 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D14 |
+| `DECISIONS.md` | Owner decisions D0 to D15 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
 | `reference/admin-dashboards/` | The owner's admin dashboard references (D14), and what they mean for Aivo |
 | `admin-dashboards/` | The admin dashboards rebuild (D14): the shared brief and one prompt for each agent |
-| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, and the admin dashboards review |
+| `one-product/` | One product (D15): sign-in, the adult workspaces, assessments, the IEP and the public site; the shared brief and one prompt for each agent |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, and the one-product review (D15) |
 
 ## 10. Product direction decided on 2026-12-13 (D12)
 
@@ -212,3 +213,31 @@ On 2026-12-13 the owner asked for the platform admin, district admin and partner
 | Devin, follow-up after the owner's Gate B answer | `admin-dashboards/followup-devin-2.md` |
 
 Phase A (samples, data inventory, interaction specification) changes no product code. The owner approves the samples and answers six choices (DECISIONS D14) before anything is built.
+
+## 13. One product: sign-in, adult workspaces, assessments, IEP and the public site (D15)
+
+On 2026-12-14 the owner asked for the authentication interface, the parent, teacher, caregiver and therapist dashboards, the assessments those adults do, the IEP interface and the marketing site to match the current visual system, so that Aivo looks like one product everywhere.
+
+**Today.** The colours mostly match already. What breaks "one product" is structure, honesty and language:
+
+- A parent meets at least five home designs, a teacher up to seven.
+- Five web IEP interfaces sit on two data planes, and three generations of sign-in still ship.
+- Counselors, paraprofessionals and case managers are refused by the page they are sent to. Interveners and school nurses cannot sign in.
+- A "With support" figure includes independent work, and failed reads show as empty.
+- The legacy IEP claims to update itself in real time. One tap turns off an accommodation in the plan in force.
+- The public site shows English visitors the retired warm look and still sells "14 tutors".
+
+The evidence is in `evidence/one-product.md`, with five detailed reviews in `evidence/one-product/`.
+
+**The target.** One visual system across six frames (access, family workspace, educator workspace, admin consoles, learner, public site), with a shared document layout for emails and PDFs. Each adult role has one home and one shell, with at most five destinations. There is one learner record and one IEP interface per role per data plane. Every figure is honest, and every string, email and PDF is in ten locales. It is described in `one-product/BRIEF.md`.
+
+**Prompts.** Hand each file over whole:
+
+| Agent | Prompt |
+| --- | --- |
+| Codex | `one-product/prompt-codex.md` |
+| Devin | `one-product/prompt-devin.md` |
+| Antigravity | `one-product/prompt-antigravity.md` |
+| Claude Code (lead) | `one-product/prompt-claude-code.md` |
+
+Phase 0 (nine small fixes for harm) can start once the lead opens it. Phase A (samples, maps, specification) changes no product code. The owner approves the samples and answers the choices in DECISIONS D15 before anything is rebuilt.
