@@ -2974,3 +2974,66 @@ export function requestWritingAssist(
     body: input,
   });
 }
+
+/* --------------------- DV2-11: Serving lesson skill picker ----------------- */
+
+export interface ServingLessonSkillWire {
+  skillGraphId: string;
+  skillId: string;
+  title: string;
+  subject: string;
+  gradeBand: string;
+  standardCodes: string[];
+}
+
+export interface ResolvedLessonSkillRefWire {
+  skillGraphId: string;
+  skillId: string;
+  valid: boolean;
+  title: string | null;
+  subject: string | null;
+  gradeBand: string | null;
+  standardCodes: string[];
+}
+
+export interface ServingLessonSkillsPageWire {
+  skills: ServingLessonSkillWire[];
+  total: number;
+  limit: number;
+  offset: number;
+  subjects: string[];
+  gradeBands: string[];
+  resolved?: ResolvedLessonSkillRefWire[];
+}
+
+export function listPlanServingSkills(
+  planId: string,
+  query?: {
+    subject?: string;
+    gradeBand?: string;
+    q?: string;
+    limit?: number;
+    offset?: number;
+    refs?: Array<{ skillGraphId: string; skillId: string }>;
+  },
+): Promise<Result<ServingLessonSkillsPageWire>> {
+  const params = new URLSearchParams();
+  if (query?.subject) params.set("subject", query.subject);
+  if (query?.gradeBand) params.set("gradeBand", query.gradeBand);
+  if (query?.q) params.set("q", query.q);
+  if (query?.limit !== undefined) params.set("limit", String(query.limit));
+  if (query?.offset !== undefined) params.set("offset", String(query.offset));
+  if (query?.refs && query.refs.length > 0) params.set("refs", JSON.stringify(query.refs));
+  const qs = params.toString();
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/skills${qs ? `?${qs}` : ""}`);
+}
+
+export function resolvePlanServingSkillRefs(
+  planId: string,
+  refs: Array<{ skillGraphId: string; skillId: string }>,
+): Promise<Result<{ resolved: ResolvedLessonSkillRefWire[] }>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/skills/resolve`, {
+    method: "POST",
+    body: { refs },
+  });
+}
