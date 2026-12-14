@@ -280,3 +280,7 @@ node scripts/check-locale-single-registry.mjs
 ```
 
 and the gallery's own test, `src/app/design-system/admin-dashboards/__tests__/DashboardGallery.test.tsx`. `node scripts/run-all-audits.mjs` runs all 67 in about two minutes and is worth running before any push that adds a page.
+
+**Finding 9 closed (2026-12-14, `ff22b44f`, checked on `cc6d649d`).** The map is deleted. The page reads each name from `LOCALE_NATIVE_NAMES` and takes the order from `SUPPORTED_LOCALES`, both from `@aivo/i18n-contract`. `node scripts/check-locale-single-registry.mjs` reports 0 findings, and the `i18n:single-registry` gate passes in `node scripts/run-all-audits.mjs`. The gallery test passes 16 of 16: one test is added, which pins the options to the registry's order and names, and no assertion is changed or removed.
+
+On that head the 67 release-gate audits pass 66. The one that fails is not this finding: `i18n:call-sites` reports `apps/web/src/components/iep-canonical/LearnerOverviewCanonical.tsx:321`, which asks for the catalogue key `staffIep.author.edit.accommodations.appliedBadge`. Codex's `9d83d6bd` (D15 Phase 0) renamed that key to `confirmedBadge` in the ten catalogues and changed the caller in `StaffIepDraftSections.tsx`, not this one. It is passed to the lead session that reviews D15 Phase 0.
