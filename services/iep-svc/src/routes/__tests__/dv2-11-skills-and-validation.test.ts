@@ -200,4 +200,115 @@ describe("DV2-11: IEP skill picker list, write validation, authz, and DV2-1 seam
     const seamTasks = tasks.filter((t) => t.dedupeKey?.includes(goalId));
     expect(seamTasks).toHaveLength(1);
   });
+
+  async function seedLegacyGoal(app: TestStack["app"], db: TestStack["db"]) {
+    const identity = await seedIdentity(db);
+    const authorHeaders = { authorization: `Bearer ${identity.caseManager.token}` };
+    const planId = identity.planId!;
+    const versionId = await createDraftVersion(app, identity.caseManager.token, planId);
+    const legacyRef = { skillGraphId: "aivo-core", skillId: "fluency.oral" };
+    const created = await app.inject({
+      method: "POST",
+      url: `/api/iep/versions/${versionId}/goals`,
+      headers: authorHeaders,
+      payload: {
+        statement: "Legacy oral fluency goal",
+        domain: "reading",
+        baselineStatement: "40 wpm",
+        targetStatement: "80 wpm",
+      },
+    });
+    expect(created.statusCode, created.body).toBe(201);
+    const goalId = created.json().id as string;
+    await db.update(spedGoals).set({ skillRefs: [legacyRef] }).where(eq(spedGoals.id, goalId));
+    return { authorHeaders, goalId, legacyRef };
+  }
+
+  function validMeasurementPlanPayload(skillRefs: Array<{ skillGraphId: string; skillId: string }>) {
+    return {
+      skillRefs,
+      instrument: "teacher_probe",
+      metricType: "rate_per_min",
+      unit: "wpm",
+      direction: "increase",
+      baseline: { value: 40, asOf: "2026-12-01" },
+      target: { value: 80, by: "2027-06-01" },
+      decisionRule: { kind: "consecutive_vs_aimline", params: { consecutive: 3 } },
+      cadence: { period: "weekly", perPeriod: 1 },
+      responsibleCollector: { role: "special_ed_teacher" },
+      minimumObservations: 3,
+      channels: ["independent"],
+      effectivePeriod: { start: "2026-12-01", end: "2027-06-01" },
+    };
+  }
+
+  it("Finding 53: accepts a new measurement plan carrying a legacy skillRef already stored on the goal (201)", async (ctx) => {
+    if (!stack) return ctx.skip("No test Postgres configured");
+    const { app, db } = stack;
+    const { authorHeaders, goalId, legacyRef } = await seedLegacyGoal(app, db);
+
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/iep/goals/${goalId}/measurement-plans`,
+      headers: authorHeaders,
+      payload: validMeasurementPlanPayload([legacyRef]),
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    const [goalRow] = await db.select({ skillRefs: spedGoals.skillRefs }).from(spedGoals).where(eq(spedGoals.id, goalId));
+    expect(goalRow?.skillRefs).toEqual([legacyRef]);
+  });
+
+  it("Finding 53: refuses a new measurement plan carrying a different unknown skillRef not on the goal (400)", async (ctx) => {
+    if (!stack) return ctx.skip("No test Postgres configured");
+    const { app, db } = stack;
+    const { authorHeaders, goalId } = await seedLegacyGoal(app, db);
+
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/iep/goals/${goalId}/measurement-plans`,
+      headers: authorHeaders,
+      payload: validMeasurementPlanPayload([{ skillGraphId: "aivo-core", skillId: "other.unknown" }]),
+    });
+    expect(res.statusCode, res.body).toBe(400);
+    expect(res.json().code).toBe("invalid_skill_refs");
+  });
+
+  it("Finding 53: accepts a new objective carrying a legacy skillRef already stored on the goal (201)", async (ctx) => {
+    if (!stack) return ctx.skip("No test Postgres configured");
+    const { app, db } = stack;
+    const { authorHeaders, goalId, legacyRef } = await seedLegacyGoal(app, db);
+
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/iep/goals/${goalId}/objectives`,
+      headers: authorHeaders,
+      payload: {
+        statement: "Read 60 wpm by midyear",
+        sequence: 1,
+        criterion: "60 wpm across 3 probes",
+        skillRefs: [legacyRef],
+      },
+    });
+    expect(res.statusCode, res.body).toBe(201);
+  });
+
+  it("Finding 53: refuses a new objective carrying a different unknown skillRef not on the goal (400)", async (ctx) => {
+    if (!stack) return ctx.skip("No test Postgres configured");
+    const { app, db } = stack;
+    const { authorHeaders, goalId } = await seedLegacyGoal(app, db);
+
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/iep/goals/${goalId}/objectives`,
+      headers: authorHeaders,
+      payload: {
+        statement: "Read with unstored unknown ref",
+        sequence: 1,
+        criterion: "80% accuracy",
+        skillRefs: [{ skillGraphId: "aivo-core", skillId: "other.unknown" }],
+      },
+    });
+    expect(res.statusCode, res.body).toBe(400);
+    expect(res.json().code).toBe("invalid_skill_refs");
+  });
 });

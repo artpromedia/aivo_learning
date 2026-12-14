@@ -589,6 +589,7 @@ export interface CreateGoalObjectiveInput {
   sequence: number;
   criterion: string;
   targetDate?: string;
+  skillRefs?: Array<{ skillGraphId: string; skillId: string }>;
 }
 
 /** `POST /api/iep/goals/:goalId/objectives` — adds a short-term objective on a DRAFT version (AG8). */
