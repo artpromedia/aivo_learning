@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildHighRiskAuditEvent, emitPlatformAuditAcked } from "@/lib/auth/audit";
+import { buildHighRiskAuditEvent, emitPlatformAudit, emitPlatformAuditAcked } from "@/lib/auth/audit";
 import { highRiskAllowedAfter } from "@aivo/admin-contracts/receipt";
 
 const EVENT = buildHighRiskAuditEvent({
@@ -75,5 +75,21 @@ describe("audit delivery status (packet A5, AAUD-01)", () => {
   it("blocks the next high-risk operation after an unacknowledged failed delivery", () => {
     expect(highRiskAllowedAfter([{ auditStatus: "delayed" }])).toBe(true);
     expect(highRiskAllowedAfter([{ auditStatus: "failed" }])).toBe(false);
+  });
+
+  it("D18 T9 (OPS-3): sends audit-svc service bearer credential and emitPlatformAudit returns delivery status", async () => {
+    process.env.INTERNAL_SERVICE_TOKEN = "svc-audit-secret-123";
+    let sentHeaders: Record<string, string> | undefined;
+    global.fetch = vi.fn(async (_url, init) => {
+      sentHeaders = (init?.headers ?? {}) as Record<string, string>;
+      return new Response(JSON.stringify({ id: "aud_99" }), { status: 201 });
+    }) as never;
+    try {
+      const delivery = await emitPlatformAudit(EVENT);
+      expect(sentHeaders?.authorization).toBe("Bearer svc-audit-secret-123");
+      expect(delivery).toEqual({ status: "confirmed", ref: "aud_99" });
+    } finally {
+      delete process.env.INTERNAL_SERVICE_TOKEN;
+    }
   });
 });
