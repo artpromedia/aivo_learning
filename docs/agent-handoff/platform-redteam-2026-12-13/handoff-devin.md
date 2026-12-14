@@ -85,6 +85,8 @@ The flow failed in run 1628 because family-svc marked math "Source not recognise
 
 `iep.plan.accommodations_changed` is declared (`packages/events/src/index.ts:199`, `support-events.ts:5,57`) but has no producer or consumer. `IEP_VERSION_ACTIVATED` is produced (`services/iep-svc/src/lib/activation.ts:566`) with no learning-side consumer. Lessons read required accommodations only from an approved adaptive-profile revision (`packages/db/src/governed-profile.ts:313`). Produce the event on activation and amendment, consume it in assessment-svc into a new profile revision through the existing governance path, and test the round trip.
 
+**Checked by the lead on 2026-12-14 (`941ca3ec`): not accepted, findings 47 to 50** (`evidence/wave2-dv2-2-dv2-11-2026-12-14.md`). Revert it, write `proposal-iep-accommodations-in-lessons.md`, and build it again after the owner's answer to the eight tests in that file. "The existing governance path" above was too short: for a learner in the Discovery registry the only revision that governs is the one the registry released, and a new one takes a parent's or teacher's approval (`revise_discovery_brain`, migration `0433`).
+
 ### DV2-3 · Remove level switches that lower demand (SE-09, P1)
 
 Route these through `presentationFor(profile)`: `services/tutor-svc/src/agent/adaptive-state.ts:346-369,494-516` (tutor-svc reads no support profile), `apps/web/src/server/brain/tutors.ts:66-77` and `planner.ts:39,56-58` (no "advance" at NON_VERBAL or PRE_SYMBOLIC), and `packages/level-transforms/src/transforms/nonVerbal.ts:26-31` (cuts every multi-choice item to two). Test: a non-speaking learner who types and reads at grade level keeps typed responses, full choice sets and the advance path.
@@ -145,6 +147,8 @@ What exists. learning-svc already serves these skills to the teacher assignment 
 - **For the lead to run, with the owner's approval:** one read-only statement that counts goals, objectives and measurement plans by the graph id of their references, with no learner, plan or tenant identifier in its output. Write it in your report; do not run it against any environment.
 
 No migration, no table, no index, no new event type, no flag. Regenerate the API contract in the same commit (`api:generate`, then `api:check`). For this item the gateway allowlist entry for the new read (`apps/web/src/lib/services/bff-allowlist.ts`) and the client function with its types (`apps/web/src/lib/api/iepCanonical.ts`) are yours; the screen is Codex's. If the service image or its build needs a change to carry the package, name it under "Requests for the lead". **Push the list first and alone, and tell the owner the SHA: Codex starts from it.**
+
+**Checked by the lead on 2026-12-14 (`e6163bdd`, `be7b2912`): the list and the write check pass; finding 51 is left** (`evidence/wave2-dv2-2-dv2-11-2026-12-14.md`): three release gates fail on `lib/serving-skills.ts` and `routes/skills.ts`, and the certification manifest does not list the new database suite. No allowlist entry was needed for the new read: the iep-svc proxy forwards every path under its own checks.
 
 ## D11: adaptive exploratory learner experience (owner, 2026-12-13)
 
