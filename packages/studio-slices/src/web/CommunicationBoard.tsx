@@ -11,13 +11,18 @@ export type CommunicationBoardSymbol = StudioCommunicationSymbol & {
   compositionLabels?: readonly string[];
 };
 
+export type StudioChoiceProps = React.ComponentPropsWithoutRef<'input'> & {
+  /** Visible choice label rendered inside the wrapping `<label className="aivo-choice">`. */
+  children?: React.ReactNode;
+};
+
 type Access = {
   saved: CommunicationBoardSymbol[];
   locale: string;
   aac: boolean;
   /** Optional host controls register the existing tiles and sequence controls with a switch scanner. */
   Button?: React.ComponentType<React.ComponentPropsWithRef<'button'>>;
-  Choice?: React.ComponentType<React.ComponentPropsWithoutRef<'input'>>;
+  Choice?: React.ComponentType<StudioChoiceProps>;
 };
 export const StudioCommunicationContext = React.createContext<Access>({ saved: [], locale: 'en', aac: false });
 

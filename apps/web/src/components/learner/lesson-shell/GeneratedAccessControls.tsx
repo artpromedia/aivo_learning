@@ -58,14 +58,38 @@ export const GeneratedButton = React.forwardRef<HTMLButtonElement,
     }} />;
 });
 
-function GeneratedChoice(props: React.ComponentPropsWithoutRef<"input">) {
+function GeneratedChoice({
+  children,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<"input"> & { children?: React.ReactNode }) {
   const ref = React.useRef<HTMLInputElement | null>(null);
   const id = React.useId();
   const blocked = React.useContext(Disabled) || !!props.disabled;
-  const target = useLearnerAccessTarget(`generated-${id}`, props["aria-label"] ?? "", () => ref.current?.click(), !blocked);
-  return <input {...props} disabled={blocked} data-aac-highlighted={target.isHighlighted || undefined}
-    className={target.isHighlighted ? "ring-4 ring-action ring-offset-2" : props.className}
-    ref={node => { ref.current = node; target.ref(node); }} />;
+  const target = useLearnerAccessTarget(
+    `generated-${id}`,
+    props["aria-label"] ?? "",
+    () => ref.current?.click(),
+    !blocked,
+  );
+  return (
+    <label
+      ref={target.pointerRef}
+      data-aac-highlighted={target.isHighlighted || undefined}
+      className={`aivo-choice${target.isHighlighted ? " ring-4 ring-action ring-offset-2" : ""}`}
+    >
+      <input
+        {...props}
+        disabled={blocked}
+        className={className}
+        ref={(node) => {
+          ref.current = node;
+          target.focusRef(node);
+        }}
+      />
+      {children}
+    </label>
+  );
 }
 
 export function GeneratedControlScope({ disabled, children }: { disabled: boolean; children: React.ReactNode }) {
