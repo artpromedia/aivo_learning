@@ -58,7 +58,6 @@ import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-p
 import { registerPrekObservationRoutes } from "./routes/prek-observations.js";
 import { registerBaselineAccessModeRoutes } from "./routes/baseline-access-modes.js";
 import { registerSpeechEducationalProbeRoutes } from "./routes/speech-educational-probes.js";
-import { registerIepAccommodationsInternalRoutes } from "./routes/iep-accommodations-internal.js";
 import { assessmentRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("assessment-svc");
@@ -190,7 +189,6 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   // educational_probe) with a specialist-review queue; provenance is
   // reported separately from the governed clinical source.
   await registerSpeechEducationalProbeRoutes(app);
-  await registerIepAccommodationsInternalRoutes(app);
 
   // Outbox observability: backlog depth + oldest undelivered age. Internal
   // surface — requires the service token, and fails closed (503) when none
