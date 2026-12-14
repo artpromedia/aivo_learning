@@ -126,6 +126,24 @@ test("returns a district's live pilot status from real reads", async (t) => {
     assert.equal(pilot.redemptions, 1);
     assert.equal(pilot.status, "active");
     assert.ok(pilot.expiresAt);
+
+    // D18 T4 (SJ-5): GET /api/billing/admin/pilots honours ?tab=Active and ?tab=Expired
+    const activeList = await app.inject({
+      method: "GET",
+      url: `/api/billing/admin/pilots?tab=Active&q=${encodeURIComponent(code)}`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(activeList.statusCode, 200, activeList.body);
+    assert.equal(activeList.json().pilots.length, 1);
+    assert.equal(activeList.json().pilots[0].tenantId, tenant.id);
+
+    const expiredList = await app.inject({
+      method: "GET",
+      url: `/api/billing/admin/pilots?tab=Expired&q=${encodeURIComponent(code)}`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(expiredList.statusCode, 200, expiredList.body);
+    assert.equal(expiredList.json().pilots.length, 0);
   } finally {
     await app.close();
     await closeDb(db);

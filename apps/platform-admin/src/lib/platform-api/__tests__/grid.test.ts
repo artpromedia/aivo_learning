@@ -38,9 +38,25 @@ describe("identity staff directory grid contract", () => {
 });
 
 describe("service list envelopes reach the grid", () => {
-  it.each(["seats", "accounts", "jobs"])("reads rows from `%s`", (key) => {
+  it.each(["pilots", "seats", "accounts", "jobs"])("reads rows from `%s`", (key) => {
     const page = adaptPage({ [key]: [{ id: "a" }, { id: "b" }], nextCursor: "n2" }, (w) => w as { id: string });
     expect(page.rows.map((r) => r.id)).toEqual(["a", "b"]);
     expect(page.nextCursor).toBe("n2");
+  });
+
+  it("D18 T4 (SJ-5): adapts billing-svc { pilots } single-page envelope with honest total", () => {
+    const page = adaptPage(
+      {
+        pilots: [
+          { tenantId: "t1", districtName: "Oak USD", status: "active" },
+          { tenantId: "t2", districtName: "Pine USD", status: "expired" },
+        ],
+      },
+      (w) => w as { tenantId: string; districtName: string; status: string },
+    );
+    expect(page.rows).toHaveLength(2);
+    expect(page.total).toBe(2);
+    expect(page.rows[0].districtName).toBe("Oak USD");
+    expect(page.rows[1].status).toBe("expired");
   });
 });

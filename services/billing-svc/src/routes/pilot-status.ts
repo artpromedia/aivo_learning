@@ -160,26 +160,43 @@ export function registerPilotStatusRoutes(app: FastifyInstance, db: any) {
   // List active pilots (Enterprise subscriptions provisioned by the pilot
   // flow). `plan = 'district'` is matched for legacy pilots provisioned
   // before the Enterprise rename.
-  app.get("/api/billing/admin/pilots", async (req, reply) => {
-    const me = await requirePlatformPermission(req, reply, Permission.TenantRead);
-    if (!me) return;
-    const rows = asRows(
-      (await db.execute(sql`
-        SELECT DISTINCT s.tenant_id
-        FROM subscriptions s
-        WHERE s.status = 'ACTIVE'
-          AND (s.metadata ->> 'provisionedBy' = 'pilot' OR s.plan IN ('enterprise', 'district'))
-        ORDER BY s.tenant_id
-        LIMIT 500
-      `)) as Rows,
-    );
-    const pilots: PilotStatus[] = [];
-    for (const r of rows) {
-      const status = await loadPilotStatus(db, r.tenant_id);
-      if (status) pilots.push(status);
-    }
-    return { pilots };
-  });
+  app.get<{ Querystring: { tab?: string; status?: string; q?: string } }>(
+    "/api/billing/admin/pilots",
+    async (req, reply) => {
+      const me = await requirePlatformPermission(req, reply, Permission.TenantRead);
+      if (!me) return;
+      const tab = (req.query?.tab ?? req.query?.status ?? "").trim().toLowerCase();
+      const search = (req.query?.q ?? "").trim().toLowerCase();
+      const rows = asRows(
+        (await db.execute(sql`
+          SELECT DISTINCT s.tenant_id
+          FROM subscriptions s
+          WHERE s.status::text IN ('ACTIVE', 'EXPIRED', 'CANCELED')
+            AND (s.metadata ->> 'provisionedBy' = 'pilot' OR s.plan IN ('enterprise', 'district'))
+          ORDER BY s.tenant_id
+          LIMIT 500
+        `)) as Rows,
+      );
+      let pilots: PilotStatus[] = [];
+      for (const r of rows) {
+        const status = await loadPilotStatus(db, r.tenant_id);
+        if (status) pilots.push(status);
+      }
+      if (tab === "active") {
+        pilots = pilots.filter((p) => p.status === "active");
+      } else if (tab === "expired") {
+        pilots = pilots.filter((p) => p.status === "expired");
+      }
+      if (search) {
+        pilots = pilots.filter(
+          (p) =>
+            (p.districtName ?? "").toLowerCase().includes(search) ||
+            (p.couponCode ?? "").toLowerCase().includes(search),
+        );
+      }
+      return { pilots };
+    },
+  );
 
   // One pilot's live ops view.
   app.get<{ Params: { tenantId: string } }>(
