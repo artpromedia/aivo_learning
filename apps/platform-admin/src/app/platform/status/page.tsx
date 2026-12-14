@@ -1,4 +1,5 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
+import { canManageStatusIncidents } from "@/lib/rbac/roles";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import {
@@ -28,8 +29,8 @@ export default async function PlatformStatusPage() {
   const t = await getTranslations("platformB.status");
   const session = await requireConsole("status-page");
   const canManage = mayManage(session, "status-page");
-  // Keep existing access until the console grants incident management separately.
-  const canManageIncidents = canManage;
+  // D18 choice 8: incident controls follow their own grant (super, DevOps).
+  const canManageIncidents = canManage || canManageStatusIncidents(session.role);
 
   const [components, incidents, maintenances] = await Promise.all([
     readStatusComponentsSource(),

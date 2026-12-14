@@ -204,6 +204,18 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
  * lets the impersonation console and its tests state the rule directly instead
  * of inferring it from an absence.
  */
+/**
+ * D18 choice 8 (owner, 2026-12-14): who may declare and update incidents on
+ * the public status page. Narrower than `status-page: manage`, which also
+ * covers components and maintenance and stays with super. status-page-svc
+ * holds the same two roles for its incident routes (statuspage/rbac.ts,
+ * INCIDENT_OPERATOR_ROLES) and audits the actor.
+ */
+export const STATUS_INCIDENT_ROLES: readonly PlatformRole[] = ["super", "devops"] as const;
+export function canManageStatusIncidents(role: PlatformRole): boolean {
+  return STATUS_INCIDENT_ROLES.includes(role) && canSee(role, "status-page");
+}
+
 export const IMPERSONATION_ROLES: readonly PlatformRole[] = ["super", "security", "support"] as const;
 
 /**

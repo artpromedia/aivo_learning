@@ -3,7 +3,7 @@ import {
   ROLES, ROLE_ACCESS, CAP_AREAS, NAV_PERMISSION, IMPERSONATION_ROLES,
   accessLevel, canSee, canManage, navKeysWithout, NAV_MANAGE_PERMISSION, type PlatformRole,
 } from "@/lib/rbac/roles";
-import { platformRoleFromWire } from "@/lib/rbac/roles";
+import { canManageStatusIncidents, platformRoleFromWire } from "@/lib/rbac/roles";
 import { PLATFORM_NAV } from "@/components/nav/platform-admin-nav";
 import { PLATFORM_ADMIN_ROLES } from "@aivo/security/platform";
 import { createTranslator } from "next-intl";
@@ -164,6 +164,13 @@ describe("nine platform role families (doc 03)", () => {
 });
 
 describe("Customer Care is Support without impersonation", () => {
+  it("lets super and DevOps manage status incidents, and no one else (D18 choice 8)", () => {
+    expect(ROLE_IDS.filter((role) => canManageStatusIncidents(role)).sort()).toEqual(["devops", "super"]);
+    // Components and maintenance stay with super: DevOps holds no page-wide manage.
+    expect(canManage("devops", "status-page")).toBe(false);
+    expect(canManage("super", "status-page")).toBe(true);
+  });
+
   it("never grants care access to the impersonation console", () => {
     expect(canSee("care", "impersonation")).toBe(false);
     expect(IMPERSONATION_ROLES).not.toContain("care");
