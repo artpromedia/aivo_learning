@@ -82,9 +82,48 @@ describe("AG1-6 TutorSurfaceRenderer math_expression accessibility (MI-10)", () 
     const messagesDir = path.resolve(__dirname, "../../../messages");
     for (const locale of ["en", "es", "fr", "de", "pt", "ar", "hi", "ja", "ko", "zh"]) {
       const json = JSON.parse(readFileSync(path.join(messagesDir, `${locale}.json`), "utf8"));
-      const stage = json.learner.lesson.stage as Record<string, string>;
+      const stage = json.learner.lesson.stage as Record<string, unknown>;
       expect(stage.mathExpressionLabel, `${locale}.mathExpressionLabel`).toBeTruthy();
       expect(stage.mathExpressionHint, `${locale}.mathExpressionHint`).toBeTruthy();
+      const keypad = stage.mathKeypad as Record<string, string> | undefined;
+      expect(keypad, `${locale}.mathKeypad`).toBeTruthy();
+      for (const k of ["keypadLabel", "divide", "decimal", "minus", "openParen", "closeParen", "fraction", "fractionLabel", "backspace"]) {
+        expect(keypad?.[k], `${locale}.mathKeypad.${k}`).toBeTruthy();
+        expect(keypad?.[k], `${locale}.mathKeypad.${k} has no em-dash`).not.toContain("—");
+      }
     }
   });
+
+  it("AG2-2 mounts shared MathKeypad and submits fractions entered via keypad", () => {
+    const onCapture = vi.fn();
+    const [beat] = normalizeStageBeats([
+      {
+        id: "math-keypad-1",
+        type: "math_expression",
+        narration: "Enter a fraction.",
+        prompt: "What is 1/2 + 1/4?",
+      } as TutorStageBeat,
+    ]);
+
+    act(() => {
+      root.render(<TutorSurfaceRenderer beat={beat} onCapture={onCapture} />);
+    });
+
+    const keypad = container.querySelector('[data-testid="tutor-math-keypad"]');
+    expect(keypad, "shared MathKeypad must mount on math_expression surface").toBeTruthy();
+
+    act(() => {
+      container.querySelector<HTMLButtonElement>('button[data-key="fraction"]')?.click();
+      container.querySelector<HTMLButtonElement>('button[data-key="3"]')?.click();
+      container.querySelector<HTMLButtonElement>('button[data-key="4"]')?.click();
+    });
+
+    const input = container.querySelector("input") as HTMLInputElement;
+    expect(input.value).toBe("3/4");
+
+    const submit = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    act(() => submit.click());
+    expect(onCapture).toHaveBeenCalledWith({ kind: "math", value: "3/4" });
+  });
 });
+

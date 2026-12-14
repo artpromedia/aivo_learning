@@ -14,7 +14,13 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check, Send, Mic, Hash } from "lucide-react";
-import { AnnounceOnce } from "@aivo/learner-ui";
+import {
+  AnnounceOnce,
+  DEFAULT_MATH_KEYPAD_LABELS,
+  MathKeypad,
+  applyMathKeypadKey,
+  type MathKeypadLabels,
+} from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import type {
@@ -175,6 +181,35 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
   const [value, setValue] = React.useState("");
   const inputId = React.useId();
   const hintId = `${inputId}-hint`;
+  const keypadLabels = React.useMemo<Partial<MathKeypadLabels>>(() => {
+    const read = (key: keyof MathKeypadLabels): string => {
+      const fullKey = `mathKeypad.${key}`;
+      const hasFn = (tStage as unknown as { has?: (k: string) => boolean }).has;
+      if (typeof hasFn === "function" && !hasFn(fullKey)) {
+        return DEFAULT_MATH_KEYPAD_LABELS[key];
+      }
+      try {
+        const resolved = tStage(fullKey);
+        return resolved && !resolved.startsWith("learner.lesson.stage.")
+          ? resolved
+          : DEFAULT_MATH_KEYPAD_LABELS[key];
+      } catch {
+        return DEFAULT_MATH_KEYPAD_LABELS[key];
+      }
+    };
+    return {
+      keypadLabel: read("keypadLabel"),
+      divide: read("divide"),
+      decimal: read("decimal"),
+      minus: read("minus"),
+      openParen: read("openParen"),
+      closeParen: read("closeParen"),
+      fraction: read("fraction"),
+      fractionLabel: read("fractionLabel"),
+      backspace: read("backspace"),
+    };
+  }, [tStage]);
+
   return (
     <SurfaceFrame beat={beat}>
       <form
@@ -206,6 +241,15 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
         <p id={hintId} className="w-full text-xs text-muted">
           {tStage("mathExpressionHint")}
         </p>
+        <div className="w-full">
+          <MathKeypad
+            audience="learner"
+            disabled={disabled}
+            labels={keypadLabels}
+            testId="tutor-math-keypad"
+            onKey={(key) => setValue((prev) => applyMathKeypadKey(prev, key))}
+          />
+        </div>
       </form>
     </SurfaceFrame>
   );

@@ -148,3 +148,28 @@ export type {
   LevelPlacementStatus,
   MasteryLevel,
 } from "./levelVocabulary.js";
+
+// Shared math keypad (AG2-2 / MI-08): zero-dependency model exported via
+// `@aivo/learner-ui/math-keypad` for React Native, plus the web component here.
+export { MathKeypad } from "./MathKeypad.js";
+export type { MathKeypadProps } from "./MathKeypad.js";
+export {
+  applyMathKeypadKey,
+  DEFAULT_MATH_KEYPAD_LABELS,
+  hasUnfilledMathSlot,
+  MATH_FRACTION_SLOT,
+  MATH_KEYPAD_BACKSPACE_KEY,
+  MATH_KEYPAD_GRID_KEYS,
+  MATH_KEYPAD_KEYS,
+  mathKeypadTargetPx,
+  resolveMathKeypadLabel,
+} from "./mathKeypadModel.js";
+export type {
+  ApplyMathKeypadOptions,
+  MathKeypadAudience,
+  MathKeypadKeyId,
+  MathKeypadKeySpec,
+  MathKeypadLabels,
+  MathKeypadRegister,
+} from "./mathKeypadModel.js";
+

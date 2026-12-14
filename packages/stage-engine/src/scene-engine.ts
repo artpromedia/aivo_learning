@@ -301,12 +301,57 @@ export function tapZone(state: SceneEngineState, zoneIndex: number): PlaceResult
   return placeItem(state, state.selectedId, zoneIndex);
 }
 
-/** Number-pad input; entry survives wrong answers (work stays on the board). */
+const FRACTION_SLOT = "□";
+const MAX_PAD_ENTRY_LENGTH = 16;
+
+/**
+ * Math-keypad input (AG2-2 / MI-08): accepts digits 0-9, `/`, `.`, `-` / `−`,
+ * `(`, `)`, the fraction template (`"fraction"` → `□/□`), and `"del"` /
+ * `"backspace"`. Entry survives wrong answers (work stays on the board).
+ */
 export function padInput(state: SceneEngineState, key: string): SceneEngineState {
   if (state.phase !== "working" || state.paused) return state;
-  if (key === "del") return { ...state, entry: state.entry.slice(0, -1) };
-  if (!/^[0-9]$/.test(key) || state.entry.length >= 2) return state;
-  return { ...state, entry: state.entry + key };
+  const cur = state.entry;
+  if (key === "del" || key === "backspace") {
+    if (!cur) return state;
+    if (cur === `${FRACTION_SLOT}/${FRACTION_SLOT}`) return { ...state, entry: "" };
+    if (cur.endsWith(`/${FRACTION_SLOT}`)) return { ...state, entry: cur.slice(0, -2) };
+    if (cur.startsWith(`${FRACTION_SLOT}/`)) return { ...state, entry: cur.slice(2) };
+    return { ...state, entry: cur.slice(0, -1) };
+  }
+  if (key === "fraction") {
+    const trimmed = cur.trim();
+    if (!trimmed) return { ...state, entry: `${FRACTION_SLOT}/${FRACTION_SLOT}` };
+    if (trimmed.includes(FRACTION_SLOT)) return state;
+    if (/^-?\d+$/.test(trimmed) || /^\(-?\d+\)$/.test(trimmed)) {
+      if (trimmed.length + 2 <= MAX_PAD_ENTRY_LENGTH) {
+        return { ...state, entry: `${trimmed}/${FRACTION_SLOT}` };
+      }
+      if (trimmed.length + 1 <= MAX_PAD_ENTRY_LENGTH) {
+        return { ...state, entry: `${trimmed}/` };
+      }
+      return state;
+    }
+    if (!trimmed.includes("/") && trimmed.length + 1 <= MAX_PAD_ENTRY_LENGTH) {
+      return { ...state, entry: `${trimmed}/` };
+    }
+    return state;
+  }
+  if (key === "/") {
+    if (cur.endsWith(`/${FRACTION_SLOT}`) && !cur.startsWith(FRACTION_SLOT)) {
+      return { ...state, entry: cur.slice(0, -1) };
+    }
+    if (cur.endsWith("/") || cur.length >= MAX_PAD_ENTRY_LENGTH) return state;
+    return { ...state, entry: `${cur}/` };
+  }
+  const normalized = key === "−" ? "-" : key;
+  if (!/^[0-9.\-()]$/.test(normalized)) return state;
+  const slotIdx = cur.indexOf(FRACTION_SLOT);
+  if (slotIdx >= 0) {
+    return { ...state, entry: cur.slice(0, slotIdx) + normalized + cur.slice(slotIdx + 1) };
+  }
+  if (cur.length >= MAX_PAD_ENTRY_LENGTH) return state;
+  return { ...state, entry: cur + normalized };
 }
 
 export type SnapshotOutcome =
@@ -327,7 +372,7 @@ export function snapshotAnswer(state: SceneEngineState): SnapshotOutcome {
   }
   const scene = state.scene;
   const response: SceneResponse = buildResponse(state);
-  if (scene.answer.kind !== "none" && scene.answer.kind !== "placement" && state.entry === "" && response.value === undefined) {
+  if (scene.answer.kind !== "none" && scene.answer.kind !== "placement" && (state.entry === "" || response.value === undefined)) {
     const coach = "Tap the number pad, or write your answer in ink.";
     return { kind: "needs_input", state: { ...state, coach }, coach };
   }
@@ -395,7 +440,11 @@ export function resumeWorking(state: SceneEngineState): SceneEngineState {
 export function buildResponse(state: SceneEngineState): SceneResponse {
   const scene = state.scene;
   const placements = state.items.map((it) => it.zone);
-  const value = state.entry !== "" ? Number.parseInt(state.entry, 10) : undefined;
+  const raw = state.entry.trim();
+  let value: number | string | undefined;
+  if (raw !== "" && !raw.includes(FRACTION_SLOT)) {
+    value = /^-?\d+$/.test(raw) ? Number.parseInt(raw, 10) : raw;
+  }
   if (scene.answer.kind === "placement") return { placements };
   return { value, placements };
 }

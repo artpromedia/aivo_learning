@@ -26,6 +26,11 @@
       "types": "./dist/levelVocabulary.d.ts",
       "import": "./dist/levelVocabulary.js",
       "default": "./dist/levelVocabulary.js"
+    },
+    "./math-keypad": {
+      "types": "./dist/mathKeypadModel.d.ts",
+      "import": "./dist/mathKeypadModel.js",
+      "default": "./dist/mathKeypadModel.js"
     }
   },
   "files": [

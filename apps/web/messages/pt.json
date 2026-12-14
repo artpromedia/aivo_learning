@@ -3921,6 +3921,17 @@
           "stepper": "Ajuste o valor",
           "table": "Tabela de dados",
           "chart": "Gráfico de dados"
+        },
+        "mathKeypad": {
+          "keypadLabel": "Teclado de matemática",
+          "divide": "Barra de fração",
+          "decimal": "Ponto decimal",
+          "minus": "Menos",
+          "openParen": "Abrir parêntese",
+          "closeParen": "Fechar parêntese",
+          "fraction": "Fração",
+          "fractionLabel": "Modelo de fração",
+          "backspace": "Apagar"
         }
       },
       "sceneNeedsStage": "Esta atividade acontece no Palco grande — abra em um computador ou tela maior para jogar esta parte.",

@@ -3921,6 +3921,17 @@
           "stepper": "调整数值",
           "table": "数据表",
           "chart": "数据图表"
+        },
+        "mathKeypad": {
+          "keypadLabel": "数学键盘",
+          "divide": "斜杠",
+          "decimal": "小数点",
+          "minus": "负号",
+          "openParen": "左括号",
+          "closeParen": "右括号",
+          "fraction": "分数",
+          "fractionLabel": "分数模板",
+          "backspace": "退格"
         }
       },
       "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。",

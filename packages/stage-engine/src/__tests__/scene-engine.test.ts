@@ -321,3 +321,72 @@ describe("geometry", () => {
     expect(nearestZone(at.x + 40, at.y, zones, new Set())).toBe(-1);
   });
 });
+
+describe("scene engine — widened math keypad input (AG2-2)", () => {
+  function rangeScene(target: number, fraction = false): SceneSpec {
+    const result = validateSceneSpec({
+      sceneId: "range-math-keypad",
+      tutor: "nova",
+      band: "k5",
+      theme: "space",
+      skill: "4.NF.A.1",
+      primitive: "manipulate",
+      variant: "ring",
+      prompt: "Enter the value.",
+      sources: [{ label: "⭐", category: "a" }],
+      zones: [{ accepts: "*" }],
+      answer: {
+        kind: "range",
+        target,
+        tolerance: 0.001,
+        numericGrammar: { version: "numeric/v1", decimal: ".", ...(fraction ? { fraction: true } : {}) },
+      },
+      scaffolds: [],
+    });
+    if (!result.ok || !result.scene) throw new Error(result.issues.join("\n"));
+    return result.scene;
+  }
+
+  it("accepts fractions, decimals, negatives, and parentheses through padInput and snapshots them for server grading", () => {
+    const fracScene = rangeScene(0.75, true);
+    let state = working(projectSceneForClient(fracScene));
+    for (const key of ["fraction", "3", "4"]) state = padInput(state, key);
+    expect(state.entry).toBe("3/4");
+    const fracSnap = snapshotAnswer(state);
+    expect(fracSnap.kind).toBe("submit");
+    if (fracSnap.kind === "submit") {
+      expect(fracSnap.response.value).toBe("3/4");
+      expect(evaluateSceneAnswer(fracScene, fracSnap.response)).toBe("correct");
+    }
+
+    const negDecScene = rangeScene(-0.75, false);
+    let decState = working(projectSceneForClient(negDecScene));
+    for (const key of ["−", "0", ".", "7", "5"]) decState = padInput(decState, key);
+    expect(decState.entry).toBe("-0.75");
+    const decSnap = snapshotAnswer(decState);
+    expect(decSnap.kind).toBe("submit");
+    if (decSnap.kind === "submit") {
+      expect(decSnap.response.value).toBe("-0.75");
+      expect(evaluateSceneAnswer(negDecScene, decSnap.response)).toBe("correct");
+    }
+
+    let parenState = working(projectSceneForClient(fracScene));
+    for (const key of ["(", "−", "3", ")", "/", "4"]) parenState = padInput(parenState, key);
+    expect(parenState.entry).toBe("(-3)/4");
+    const parenSnap = snapshotAnswer(parenState);
+    expect(parenSnap.kind).toBe("submit");
+    if (parenSnap.kind === "submit") {
+      expect(parenSnap.response.value).toBe("(-3)/4");
+    }
+  });
+
+  it("asks for input when a fraction template slot is still empty", () => {
+    let state = working(projectSceneForClient(HERO));
+    state = padInput(state, "fraction");
+    expect(state.entry).toBe("□/□");
+    expect(snapshotAnswer(state).kind).toBe("needs_input");
+    state = padInput(state, "backspace");
+    expect(state.entry).toBe("");
+  });
+});
+

@@ -9,6 +9,8 @@ import { useSpatialWorkspace } from "@/lib/lesson-shell/useSpatialWorkspace";
 import type { StagePreferences } from "../../../../../packages/stage-ui/src/learner-stage-types";
 import { useTranslations } from "@mobile/i18n";
 import { RADIUS } from "@mobile/theme";
+import { applyMathKeypadKey } from "@aivo/learner-ui/math-keypad";
+import { MathKeypadNative } from "../MathKeypadNative";
 import { StageAction } from "./StageAction.native";
 import { StageInkLayerNative } from "./StageInkLayerNative";
 
@@ -109,7 +111,20 @@ export function SpatialWorkspaceNative({ context, scene, preferences }: { contex
       <View accessibilityLabel={t("answer")} style={{ ...card, width: compact ? "100%" : 240, display: compact && view !== "answer" ? "none" : "flex", gap: T.geometry.gap }}>
         <Text accessibilityRole="header" style={text}>{t("answer")}</Text><Text style={text}>{t("separate")}</Text>
         {scene.answer && <><Text style={text}>{scene.answer.label}</Text><TextInput ref={answerInput} accessibilityLabel={scene.answer.label} inputMode={scene.answer.format === "number" ? "decimal" : "text"} maxLength={scene.answer.maxLength} value={work.entry} onChangeText={work.setEntry} editable={work.enabled} style={{ ...text, ...card, minHeight: T.geometry.target }} />
-          {scene.answer.format === "number" && <View accessibilityLabel={t("numberPad")} style={{ flexDirection: "row", flexWrap: "wrap", gap: T.geometry.gap }}>{["1", "2", "3", "4", "5", "6", "7", "8", "9", "−", "0", "."].map((key) => action(`key-${key === "−" ? "minus" : key === "." ? "decimal" : key}`, key, () => work.setEntry((v) => (v + (key === "−" ? "-" : key)).slice(0, scene.answer!.maxLength)), !work.enabled))}{action("key-delete", t("delete"), () => work.setEntry((v) => v.slice(0, -1)))}</View>}
+          {scene.answer.format === "number" && (
+            <MathKeypadNative
+              audience="learner"
+              disabled={!work.enabled}
+              testIdPrefix="canvas-key"
+              testID="spatial-math-keypad-native"
+              labels={{ keypadLabel: t("numberPad"), backspace: t("delete") }}
+              onKey={(key) =>
+                work.setEntry((v) =>
+                  applyMathKeypadKey(v, key, { maxLength: scene.answer!.maxLength }),
+                )
+              }
+            />
+          )}
           <Text style={text}>{t("doneThenCheck")}</Text></>}
         <Text style={text}>{t("recognitionUnavailable")}</Text>{action("keep-writing", t("keepWriting"), () => { work.setWriting(true); setView("work"); })}
       </View>

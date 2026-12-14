@@ -3921,6 +3921,17 @@
           "stepper": "값 조정",
           "table": "데이터 표",
           "chart": "데이터 차트"
+        },
+        "mathKeypad": {
+          "keypadLabel": "수학 키패드",
+          "divide": "슬래시",
+          "decimal": "소수점",
+          "minus": "빼기",
+          "openParen": "여는 괄호",
+          "closeParen": "닫는 괄호",
+          "fraction": "분수",
+          "fractionLabel": "분수 틀",
+          "backspace": "지우기"
         }
       },
       "sceneNeedsStage": "이 활동은 큰 스테이지에서 해요 — 이 부분은 컴퓨터나 더 큰 화면에서 열어 주세요.",

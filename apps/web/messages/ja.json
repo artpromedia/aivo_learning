@@ -3921,6 +3921,17 @@
           "stepper": "値を調整",
           "table": "データ表",
           "chart": "データグラフ"
+        },
+        "mathKeypad": {
+          "keypadLabel": "さんすうキーパッド",
+          "divide": "スラッシュ",
+          "decimal": "小数点",
+          "minus": "マイナス",
+          "openParen": "始めかっこ",
+          "closeParen": "終わりかっこ",
+          "fraction": "分数",
+          "fractionLabel": "分数テンプレート",
+          "backspace": "けす"
         }
       },
       "sceneNeedsStage": "このアクティビティは大きなステージで遊ぶよ — この部分はパソコンや大きな画面で開いてね。",

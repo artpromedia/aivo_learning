@@ -25,6 +25,7 @@ import { CloudCoachStrip, type CloudCoachPose } from "@/components/primitives/Cl
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { STAGE_MOTION } from "@aivo/brand";
+import { DEFAULT_MATH_KEYPAD_LABELS, MathKeypad, type MathKeypadLabels } from "@aivo/learner-ui";
 import { REGISTER_PROFILES, resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import {
   IdleTracker,
@@ -239,6 +240,34 @@ export function StageScene({
   const systemReducedMotion = useReducedMotion();
   const reducedMotion = prefersReducedMotion ?? systemReducedMotion;
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
+  const mathKeypadLabels = React.useMemo<Partial<MathKeypadLabels>>(() => {
+    const read = (key: keyof MathKeypadLabels): string => {
+      const fullKey = `mathKeypad.${key}`;
+      const hasFn = (t as unknown as { has?: (k: string) => boolean }).has;
+      if (typeof hasFn === "function" && !hasFn(fullKey)) {
+        return DEFAULT_MATH_KEYPAD_LABELS[key];
+      }
+      try {
+        const resolved = t(fullKey);
+        return resolved && resolved !== fullKey && !resolved.startsWith("learner.lesson.stage.")
+          ? resolved
+          : DEFAULT_MATH_KEYPAD_LABELS[key];
+      } catch {
+        return DEFAULT_MATH_KEYPAD_LABELS[key];
+      }
+    };
+    return {
+      keypadLabel: read("keypadLabel"),
+      divide: read("divide"),
+      decimal: read("decimal"),
+      minus: read("minus"),
+      openParen: read("openParen"),
+      closeParen: read("closeParen"),
+      fraction: read("fraction"),
+      fractionLabel: read("fractionLabel"),
+      backspace: t("a11yDelete"),
+    };
+  }, [t]);
   const motion = resolveMotionFlags({ prefersReducedMotion: reducedMotion, band: scene.band, register: reg.register });
   const pack = getThemePack(state.themeKey);
   const prompt = promptLine(scene, pack);
@@ -964,7 +993,7 @@ export function StageScene({
 
           {/* answer dock (tablet/desktop; reflowed unscaled outside stage on phones) */}
           {!isPhone && state.phase === "working" && scene.answer.kind !== "placement" && (choiceAnswer || !externalPad) && (
-            <div className="absolute z-20 flex w-[264px] flex-col gap-2.5 rounded-lg p-3.5" style={{ right: 16, top: 66, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", opacity: inkOn ? 0.35 : 1, transition: "opacity .3s" }}>
+            <div className={cn("absolute z-20 flex flex-col gap-2.5 rounded-lg p-3.5", choiceAnswer ? "w-[264px]" : "w-[320px]")} style={{ right: 16, top: 66, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", opacity: inkOn ? 0.35 : 1, transition: "opacity .3s" }}>
               <div className="flex items-center justify-between gap-2">
                 <span className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-slate-500">{t("myAnswer")}</span>
                 <span className="grid h-10 min-w-[60px] place-items-center rounded-lg border-2 border-slate-200 bg-slate-50 px-2.5 font-heading text-2xl font-bold text-slate-900" role="status">
@@ -1000,26 +1029,18 @@ export function StageScene({
                   </div>
                 </>
               ) : (
-                <div className="grid grid-cols-3 gap-1.5">
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-label={key === "del" ? t("a11yDelete") : key}
-                      onClick={() => {
-                        sound.cue("tap");
-                        setState((s) => padInput(s, key));
-                      }}
-                      className={cn("h-[46px] rounded-lg border border-slate-100 bg-white font-heading text-xl font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
-                      style={{
-                        minHeight: Math.max(46, Math.ceil(44 / scale)),
-                        minWidth: Math.max(44, Math.ceil(44 / scale)),
-                      }}
-                    >
-                      {key === "del" ? "⌫" : key}
-                    </button>
-                  ))}
-                </div>
+                <MathKeypad
+                  audience="learner"
+                  register={reg.register}
+                  stageScale={scale}
+                  disabled={awaitingNext}
+                  labels={mathKeypadLabels}
+                  testId="stage-math-keypad"
+                  onKey={(key) => {
+                    sound.cue("tap");
+                    setState((s) => padInput(s, key));
+                  }}
+                />
               )}
               <button
                 type="button"
@@ -1323,23 +1344,17 @@ export function StageScene({
                   </div>
                 </>
               ) : (
-                <div className="grid grid-cols-3 gap-2">
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-label={key === "del" ? t("a11yDelete") : key}
-                      onClick={() => {
-                        sound.cue("tap");
-                        setState((s) => padInput(s, key));
-                      }}
-                      className={cn("min-h-[64px] min-w-[64px] rounded-lg border border-slate-200 bg-white font-heading text-xl font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
-                      style={{ minHeight: 64, minWidth: 64 }}
-                    >
-                      {key === "del" ? "⌫" : key}
-                    </button>
-                  ))}
-                </div>
+                <MathKeypad
+                  audience="learner"
+                  register={reg.register}
+                  disabled={awaitingNext}
+                  labels={mathKeypadLabels}
+                  testId="stage-math-keypad"
+                  onKey={(key) => {
+                    sound.cue("tap");
+                    setState((s) => padInput(s, key));
+                  }}
+                />
               )}
             </>
           )}

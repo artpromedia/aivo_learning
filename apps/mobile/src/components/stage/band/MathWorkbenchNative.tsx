@@ -5,7 +5,9 @@ import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { functionFormula, geometryDimensions, initialMathWork, mathControls, mathRows, notationText, summarizeData, type MathWorkbench, type Notation } from "../../../../../../packages/content-pack/src/math-workbench";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import { parseLocaleNumber } from "@aivo/lesson-shell/client";
+import { applyMathKeypadKey } from "@aivo/learner-ui/math-keypad";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
+import { MathKeypadNative } from "../../MathKeypadNative";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useLocale } from "@mobile/i18n";
 import { C } from "@mobile/theme";
@@ -15,9 +17,15 @@ import { useMathTranslations } from "./mathMessagesNative";
 import type { BandRendererNativeProps } from "./bandNativeUi";
 import { useBandStatus } from "./bandNativeUi";
 
+function readLocaleDecimalSeparator(locale: string): string {
+  const part = new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === "decimal")?.value;
+  return part && part.length === 1 ? part : ".";
+}
+
 export function MathWorkbenchNative({activity,register,prompt,locked = false,status,onSubmit,onHint}: {activity:MathWorkbench;register:AgeBand;prompt:string;locked?:boolean;status?:string;onSubmit:(response:SceneResponse)=>void;onHint?:()=>void}) {
   const t = useMathTranslations();
   const {locale} = useLocale();
+  const decimalGlyph = React.useMemo(() => readLocaleDecimalSeparator(locale), [locale]);
   const tokens=NATIVE_TOKENS.register[register];
   const labelId=React.useId();
   const textStyle={fontSize:tokens.typeBody,color:C.ink};
@@ -63,6 +71,15 @@ export function MathWorkbenchNative({activity,register,prompt,locked = false,sta
       </View>:model.mode!=="equation"&&model.mode!=="function"&&<View style={{gap:tokens.gap}}>
         <Text nativeID={labelId+"-answer"} style={textStyle}>{t("answer",{precision:activity.precision})}</Text>
         <TextInput testID="math-answer" accessibilityLabelledBy={labelId+"-answer"} accessibilityLabel={t("answer",{precision:activity.precision})} value={answer} onChangeText={setAnswer} editable={!locked} keyboardType="numbers-and-punctuation" style={{minHeight:tokens.target,borderWidth:1,borderColor:C.border,color:C.ink,fontSize:tokens.typeBody,padding:tokens.gap}} />
+        <MathKeypadNative
+          audience="learner"
+          register={register}
+          disabled={locked}
+          decimalGlyph={decimalGlyph}
+          testIdPrefix="math-workbench-key"
+          testID="math-workbench-keypad-native"
+          onKey={(key)=>setAnswer((prev)=>applyMathKeypadKey(prev,key,{decimalSeparator:decimalGlyph}))}
+        />
       </View>}
       <Text nativeID={labelId+"-note"} style={textStyle}>{t("workNote")}</Text>
       <TextInput multiline accessibilityLabelledBy={labelId+"-note"} accessibilityLabel={t("workNote")} value={note} onChangeText={setNote} editable={!locked} style={{minHeight:tokens.target,borderWidth:1,borderColor:C.border,color:C.ink,fontSize:tokens.typeBody,padding:tokens.gap}} />

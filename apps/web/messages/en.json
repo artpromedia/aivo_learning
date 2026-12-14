@@ -8036,6 +8036,17 @@
           "stepper": "Adjust value",
           "table": "Data table",
           "chart": "Data chart"
+        },
+        "mathKeypad": {
+          "keypadLabel": "Math keypad",
+          "divide": "Slash",
+          "decimal": "Decimal point",
+          "minus": "Minus",
+          "openParen": "Open parenthesis",
+          "closeParen": "Close parenthesis",
+          "fraction": "Fraction",
+          "fractionLabel": "Fraction template",
+          "backspace": "Backspace"
         }
       },
       "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",

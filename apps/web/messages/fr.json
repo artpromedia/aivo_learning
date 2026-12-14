@@ -3921,6 +3921,17 @@
           "stepper": "Ajuster la valeur",
           "table": "Tableau de données",
           "chart": "Graphique de données"
+        },
+        "mathKeypad": {
+          "keypadLabel": "Clavier mathématique",
+          "divide": "Barre de fraction",
+          "decimal": "Point décimal",
+          "minus": "Moins",
+          "openParen": "Parenthèse ouvrante",
+          "closeParen": "Parenthèse fermante",
+          "fraction": "Fraction (a/b)",
+          "fractionLabel": "Modèle de fraction",
+          "backspace": "Effacer"
         }
       },
       "sceneNeedsStage": "Cette activité se joue sur la grande Scène — ouvre-la sur un ordinateur ou un écran plus grand pour jouer cette partie.",

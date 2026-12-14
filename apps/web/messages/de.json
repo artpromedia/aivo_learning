@@ -3921,6 +3921,17 @@
           "stepper": "Wert anpassen",
           "table": "Datentabelle",
           "chart": "Datendiagramm"
+        },
+        "mathKeypad": {
+          "keypadLabel": "Mathe-Tastatur",
+          "divide": "Bruchstrich",
+          "decimal": "Dezimalkomma",
+          "minus": "Minuszeichen",
+          "openParen": "Klammer auf",
+          "closeParen": "Klammer zu",
+          "fraction": "Bruch",
+          "fractionLabel": "Bruchvorlage",
+          "backspace": "Löschen"
         }
       },
       "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen.",

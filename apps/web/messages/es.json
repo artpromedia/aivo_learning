@@ -3975,6 +3975,17 @@
           "stepper": "Ajusta el valor",
           "table": "Tabla de datos",
           "chart": "Gráfico de datos"
+        },
+        "mathKeypad": {
+          "keypadLabel": "Teclado de matemáticas",
+          "divide": "Barra de fracción",
+          "decimal": "Punto decimal",
+          "minus": "Menos",
+          "openParen": "Abrir paréntesis",
+          "closeParen": "Cerrar paréntesis",
+          "fraction": "Fracción",
+          "fractionLabel": "Plantilla de fracción",
+          "backspace": "Borrar"
         }
       },
       "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte.",

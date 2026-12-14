@@ -47,6 +47,7 @@
         "../../packages/security/src/password-policy-shared"
       ],
       "@aivo/learner-ui/level-vocabulary": ["../../packages/learner-ui/src/levelVocabulary"],
+      "@aivo/learner-ui/math-keypad": ["../../packages/learner-ui/src/mathKeypadModel"],
       "@aivo/learner-ui/presentation": [
         "../../packages/learner-ui/src/presentation/safeUnknown"
       ],
