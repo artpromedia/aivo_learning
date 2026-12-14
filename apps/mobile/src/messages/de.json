@@ -405,10 +405,16 @@
     "errorTitle": "Laden fehlgeschlagen",
     "errorBody": "Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen.",
     "selectLearner": "Lernende auswählen",
-    "canonicalNotEnabled": "Kanonische IEP-Datensätze sind für diese Organisation nicht aktiviert.",
+    "canonicalNotEnabled": "Dieser Lernplan wird für Ihre Organisation im Web geöffnet.",
     "noPlan": "Für diese Person ist kein kanonischer IEP-Plan verfügbar.",
     "noLearner": "Wählen Sie eine Person aus, um ihren IEP anzuzeigen.",
-    "cacheUnavailable": "Auf diesem Gerät ist kein IEP gespeichert. Erneut verbinden und versuchen."
+    "cacheUnavailable": "Auf diesem Gerät ist kein IEP gespeichert. Erneut verbinden und versuchen.",
+    "openPlanOnWeb": "Plan im Web öffnen",
+    "keptOnDeviceForWeb": "Auf diesem Gerät gespeichert, damit Sie sie im Web fertig eintragen können.",
+    "roleNotSetUpTitle": "Diese Rolle ist auf Mobilgeräten noch nicht eingerichtet",
+    "roleNotSetUpBody": "Ihr Konto ({role}) hat noch keinen mobilen Arbeitsbereich. Wechseln Sie zu einer anderen Rolle, kontaktieren Sie die Hilfe oder melden Sie sich ab.",
+    "contactHelp": "Hilfe kontaktieren",
+    "aiProposalLabel": "KI-Vorschlag"
   },
   "mobileLearnerAuthA": {
     "accessScope": {

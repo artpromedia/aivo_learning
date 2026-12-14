@@ -405,10 +405,16 @@
     "errorTitle": "読み込めませんでした",
     "errorBody": "リクエストに失敗しました。再試行してください。",
     "selectLearner": "学習者を選択",
-    "canonicalNotEnabled": "この組織では正規 IEP 記録が有効になっていません。",
+    "canonicalNotEnabled": "この学習プランはお使いの組織ではウェブで開きます。",
     "noPlan": "この学習者の正規 IEP 計画は利用できません。",
     "noLearner": "IEP を表示する学習者を選択してください。",
-    "cacheUnavailable": "この端末に保存された IEP はありません。再接続して再試行してください。"
+    "cacheUnavailable": "この端末に保存された IEP はありません。再接続して再試行してください。",
+    "openPlanOnWeb": "ウェブでプランを開く",
+    "keptOnDeviceForWeb": "ウェブで入力を完了できるよう、この端末に保持しました。",
+    "roleNotSetUpTitle": "この役割はまだモバイルに設定されていません",
+    "roleNotSetUpBody": "アカウント（{role}）にはまだモバイル作業スペースがありません。別の役割に切り替えるか、ヘルプに問い合わせるか、サインアウトしてください。",
+    "contactHelp": "ヘルプに問い合わせる",
+    "aiProposalLabel": "AI の提案"
   },
   "mobileLearnerAuthA": {
     "accessScope": {

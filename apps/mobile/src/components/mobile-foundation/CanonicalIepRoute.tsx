@@ -1,5 +1,7 @@
 import * as React from "react";
 import { AppState, StyleSheet, Text, View } from "react-native";
+import * as WebBrowser from "expo-web-browser";
+import { apiUrl } from "@/lib/api/wire/base";
 import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
 import {
@@ -211,8 +213,18 @@ export function CanonicalIepRoute({ audience, render }: {
     const code = result.error?.code ?? "";
     const reason = code === "IEP_CANONICAL_NOT_ENABLED" ? t("canonicalNotEnabled")
       : code === "IEP_CANONICAL_NO_PLAN" ? t("noPlan") : offline ? t("cacheUnavailable") : undefined;
+    const webIepPath = audience === "family" ? `/parent/learners/${learnerId}/iep` : `/learners/${learnerId}/iep`;
     content = denied ? (
       <MobileState kind="permission" reason={reason} />
+    ) : code === "IEP_CANONICAL_NOT_ENABLED" ? (
+      <View style={s.webFallbackStack}>
+        <MobileState kind="unavailable" reason={reason} onRetry={result.reload} />
+        <MobileButton
+          testID="canonical-open-web-iep"
+          label={t("openPlanOnWeb")}
+          onPress={() => void WebBrowser.openBrowserAsync(apiUrl(webIepPath)).catch(() => {})}
+        />
+      </View>
     ) : (
       <MobileState kind="unavailable" reason={reason} onRetry={result.reload} />
     );
@@ -228,6 +240,9 @@ export function CanonicalIepRoute({ audience, render }: {
 }
 
 const s = StyleSheet.create({
+  webFallbackStack: {
+    gap: 12,
+  },
   freshnessBar: {
     borderWidth: 1,
     borderColor: C.border,

@@ -405,10 +405,16 @@
     "errorTitle": "Não foi possível carregar",
     "errorBody": "O pedido falhou. Tente novamente.",
     "selectLearner": "Escolher um aluno",
-    "canonicalNotEnabled": "Os registos IEP canónicos não estão ativados para esta organização.",
+    "canonicalNotEnabled": "Este plano de aprendizagem abre na web para a sua organização.",
     "noPlan": "Não há um plano IEP canónico disponível para este aluno.",
     "noLearner": "Escolha um aluno para ver o seu IEP.",
-    "cacheUnavailable": "Não há um IEP guardado neste dispositivo. Ligue-se e tente novamente."
+    "cacheUnavailable": "Não há um IEP guardado neste dispositivo. Ligue-se e tente novamente.",
+    "openPlanOnWeb": "Abrir plano na web",
+    "keptOnDeviceForWeb": "Mantidos neste dispositivo para você terminar de preenchê-los na web.",
+    "roleNotSetUpTitle": "Esta função ainda não está configurada no aplicativo",
+    "roleNotSetUpBody": "Sua conta ({role}) ainda não tem um espaço móvel. Troque para outra função, fale com a Ajuda ou saia.",
+    "contactHelp": "Falar com a ajuda",
+    "aiProposalLabel": "Proposta de IA"
   },
   "mobileLearnerAuthA": {
     "accessScope": {

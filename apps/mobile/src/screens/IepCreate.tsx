@@ -1,9 +1,11 @@
 import * as React from "react";
 import { View, Pressable, StyleSheet } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 import { Text, TextInput } from "../components/ApprovedType";
 import { C, FONT, SPACE } from "@mobile/theme";
 import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
+import { apiUrl } from "@/lib/api/wire/base";
 import type { AuthorableLearner, IepPerson, CreateIepDraftInput } from "@/lib/api";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
@@ -47,6 +49,24 @@ const emptyDraft = (learnerId = ""): Draft => ({
   presentLevels: [], goals: [], accommodations: [], services: [], signers: [],
 });
 
+/** Keep every entry that `saveWizardToCanonical` cannot persist to the server (D15 Phase 0 / IA-9). */
+function retainUnsavedDraft(draft: Draft): Draft {
+  return {
+    learnerId: draft.learnerId,
+    schoolYear: draft.schoolYear,
+    reviewDate: draft.reviewDate,
+    reevalDue: draft.reevalDue,
+    eligibilityPrimary: draft.eligibilityPrimary,
+    eligibilitySecondary: draft.eligibilitySecondary,
+    signLangs: draft.signLangs,
+    presentLevels: [],
+    goals: draft.goals.filter((g) => g.measure.trim() || g.standard.trim()),
+    accommodations: draft.accommodations.filter((a) => a.kind === "modification"),
+    services: draft.services,
+    signers: draft.signers,
+  };
+}
+
 /** On-device wizard resume blob (best-effort; SecureStore values are small). */
 const DRAFT_KEY = IEP_CREATE_DRAFT_KEY;
 
@@ -61,6 +81,7 @@ export function IepCreate() {
   const t = useTranslations("iep.create");
   const errorText = useErrorText();
   const tm = useTranslations("iep.mobile");
+  const tf = useTranslations("mobileFoundation");
   const { detail, setDetail, setScreen, currentUser } = useApp();
   // The draft is stamped with the actor/tenant/role it was written under and
   // is discarded (never offered) under any other scope.
@@ -79,6 +100,7 @@ export function IepCreate() {
   const canonicalIds = React.useRef<ItemIds>({});
   const [canonicalSaved, setCanonicalSaved] = React.useState<{ submitted: boolean; notSavedHere: NotSavedHere[]; wantedReview: boolean } | null>(null);
   const hydrated = React.useRef(false);
+  const pendingWebEntryRef = React.useRef<NotSavedHere[] | null>(null);
 
   // Offer to resume a locally saved wizard session (explicit — never silent).
   React.useEffect(() => {
@@ -104,7 +126,7 @@ export function IepCreate() {
 
   // Mirror every edit to the device store (fire-and-forget, size-capped store).
   React.useEffect(() => {
-    if (!hydrated.current || !currentUser?.userId) return;
+    if (!hydrated.current || !currentUser?.userId || pendingWebEntryRef.current) return;
     secureKeyValueStore.setItem(DRAFT_KEY, JSON.stringify({ draft, stepIdx, scope: draftScope })).catch(() => {});
   }, [draft, stepIdx, draftScope, currentUser?.userId]);
 
@@ -151,8 +173,21 @@ export function IepCreate() {
     if (canonical.kind !== "not_enabled") {
       setBusy(false);
       if (canonical.kind === "saved") {
-        // The record now holds these entries; the device copy is no longer the only one.
-        clearLocalDraft();
+        if (canonical.notSavedHere.length > 0) {
+          // D15 Phase 0 / IA-9: never discard entries the server did not save.
+          // Keep them on this device with pendingWebEntry so the educator can
+          // finish entering them on the web without re-typing from scratch.
+          const retained = retainUnsavedDraft(draft);
+          pendingWebEntryRef.current = canonical.notSavedHere;
+          secureKeyValueStore.setItem(
+            DRAFT_KEY,
+            JSON.stringify({ draft: retained, stepIdx, scope: draftScope, pendingWebEntry: canonical.notSavedHere }),
+          ).catch(() => {});
+        } else {
+          // Every entered field landed on the canonical record; safe to clear the device copy.
+          pendingWebEntryRef.current = null;
+          clearLocalDraft();
+        }
         setCanonicalSaved({ submitted: canonical.submitted, notSavedHere: canonical.notSavedHere, wantedReview: kind === "submit" });
       } else if (canonical.kind === "incomplete") {
         setError(tm("canonical.incomplete", { gaps: canonical.gaps.join("; ") }));
@@ -166,6 +201,7 @@ export function IepCreate() {
     const res = await api.createIepDraft(toInput());
     setBusy(false);
     if (res.status === "success" && res.data) {
+      pendingWebEntryRef.current = null;
       clearLocalDraft();
       const learner = (learners.data ?? []).find((l) => l.id === res.data!.learnerId);
       setDetail({ kind: "learner", id: res.data.learnerId, title: learner?.name ?? "" });
@@ -193,9 +229,20 @@ export function IepCreate() {
           <Text style={s.resumeText}>{canonicalSaved.submitted ? tm("canonical.submittedBody") : tm("canonical.savedBody")}</Text>
           {canonicalSaved.wantedReview && !canonicalSaved.submitted ? <Text style={s.resumeText}>{tm("canonical.refusal.notReady")}</Text> : null}
           {canonicalSaved.notSavedHere.length > 0 ? (
-            <Text style={s.resumeText} testID="iep-create-not-saved-here">
-              {tm("canonical.notSavedHere", { items: canonicalSaved.notSavedHere.map((item) => tm(`canonical.item.${item}`)).join(", ") })}
-            </Text>
+            <View style={{ gap: 6 }}>
+              <Text style={s.resumeText} testID="iep-create-not-saved-here">
+                {tm("canonical.notSavedHere", { items: canonicalSaved.notSavedHere.map((item) => tm(`canonical.item.${item}`)).join(", ") })}
+              </Text>
+              <Text style={s.resumeText}>{tf("keptOnDeviceForWeb")}</Text>
+              <Pressable
+                testID="iep-create-open-web"
+                accessibilityRole="button"
+                onPress={() => void WebBrowser.openBrowserAsync(apiUrl(`/learners/${draft.learnerId}/iep`)).catch(() => {})}
+                style={{ minHeight: 44, justifyContent: "center" }}
+              >
+                <Text style={[s.resumeText, { fontWeight: "800", color: C.primary }]}>{tf("openPlanOnWeb")}</Text>
+              </Pressable>
+            </View>
           ) : null}
           <Pressable
             testID="iep-create-canonical-continue"
