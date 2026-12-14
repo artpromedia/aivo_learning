@@ -176,3 +176,38 @@ Branch: `integration/platform-redteam-2026-12-13`
 
 Note: Full `cd apps/mobile && npm run test:components` (410 suites) hit the 10-minute sandbox command timeout after 40 suites passed with 0 failures; all 7 targeted Wave 2, Cloud Coach, and Finding 4 (`mobile-parent/components.test.tsx`) Jest suites ran to completion (35/35 passed).
 
+## 8. Completion item 1 (2026-12-14): D13-R2 eye-gaze dwell area on Studio choices
+
+- **Starting SHA:** `b2d9a2a0c` (rebased onto `829b201c7` on push)
+- **Code commit:** `18679869a` — `fix(learner): register full Studio choice label as eye-gaze dwell target`
+
+### D13-R2 · Full Studio choice label as eye-gaze dwell target
+- **Status:** Closed (`18679869a`); `scripts/ci/render-matrix/open-cells.json` left untouched for the lead to re-measure and retire.
+- **Root cause:** `Mark` in `packages/studio-slices/src/web/StudioWorkSurface.tsx` rendered `<label className="aivo-choice"><Choice ... />{option.label}</label>`, so `GeneratedChoice` in `apps/web/src/components/learner/lesson-shell/GeneratedAccessControls.tsx` could only attach `useLearnerAccessTarget` and `data-aac-highlighted` to the 20.7 px `<input type="checkbox">`, excluding the surrounding choice label from `GazeTargetMapper` hit-testing and dwell highlighting.
+- **What changed:**
+  - `packages/studio-slices/src/web/CommunicationBoard.tsx`: exported `StudioChoiceProps` (`React.ComponentPropsWithoutRef<'input'> & { children?: React.ReactNode }`) and typed `Access.Choice` with it.
+  - `packages/studio-slices/src/web/StudioWorkSurface.tsx`: added `DefaultChoice` wrapping `<label className="aivo-choice"><input ... />{children}</label>` and updated `Mark` to render `<Choice ...>{option.label}</Choice>`.
+  - `apps/web/src/components/learner/access/LearnerAccessInputProvider.tsx`: exposed `focusRef` (for switch-scan focus via `useAACTarget`) and `pointerRef` (for eye-gaze / head-pointer dwell hit-testing via `attachPointerElement`) on `useLearnerAccessTarget`, keeping `ref` backwards-compatible.
+  - `apps/web/src/components/learner/lesson-shell/GeneratedAccessControls.tsx`: updated `GeneratedChoice` to render `<label className="aivo-choice ..." ref={target.pointerRef} data-aac-highlighted={target.isHighlighted || undefined}>` around `<input ... ref={node => { ref.current = node; target.focusRef(node); }} />{children}`.
+  - `apps/web/src/components/learner/lesson-shell/GeneratedStudioChoiceDwell.test.tsx`: new jsdom test suite realizing all six choice templates (`choose-answer@1`, `work-it-together@1`, `find-the-evidence@1`, `predict-first@1`, `read-the-results@1`, `look-back@1`) directly from `packages/lesson-shell/fixtures/generated-activity-contract.json` at `prek2` (72 px floor) and `g35` (64 px floor), asserting eye-gaze dwell start and completion from the label text away from the checkbox, full-label dwell area on the checkbox center, and switch-scan focus on `<input>` with full-label highlight.
+- **What was seen on a device vs component tree:** Verified in jsdom component tree (all 6 fixture templates realized through `realizeGeneratedLesson` + `lessonSchema` + `projectLessonForClient`, `LearnerAccessInputProvider`, and `GeneratedAccessControls.css`); not yet measured in live Chromium or on a physical device.
+
+### Verification commands (baseline vs final)
+
+| Command | Baseline (`b2d9a2a0c`) | Final (`18679869a`) |
+| --- | --- | --- |
+| `pnpm --filter @aivo/web exec vitest run src/components/learner/lesson-shell/GeneratedStudioChoiceDwell.test.tsx` | 13 failed, 1 passed (all 12 eye-gaze cells + switch label highlight failed) | 1 file, 14 passed, 0 failed |
+| `pnpm --filter @aivo/web exec vitest run` (5 suites: `GeneratedStudioChoiceDwell`, `GeneratedActions.access`, `GeneratedWorkspace`, `ag5-assistive-input`, `CommunicationBoard.aac`) | 3 baseline suites: 50 passed, 0 failed | 5 files, 66 passed, 0 failed |
+| `pnpm --filter @aivo/web exec vitest run src/components/learner/lesson-shell/StepActivity.studioOwner.test.tsx` | — | 1 file, 5 passed, 0 failed |
+| `pnpm --filter @aivo/web exec eslint` (3 touched web files) | — | 0 errors, 0 warnings |
+| `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit` | — | 0 errors in any touched file (6 pre-existing errors in Codex's new `DashboardGallery.tsx` / `catalog.ts` because `@aivo/admin-ui` was not yet linked via `pnpm install`) |
+| `pnpm learner:safety` | PASS (`total=0`) | PASS (`total=0 P0=0 P1=0 P2=0 P3=0`) |
+| `node packages/design-tokens/scripts/check-raw-colours.mjs` | — | PASS (48 paths clean) |
+| `node scripts/ci/check-official-logo.mjs` | — | PASS (6 files + 1 copy, 9 samples, 4 of 4 learner headers) |
+| `cd apps/mobile && npm run audit:design && npm run audit:copy && npm run audit:e2e` | — | All PASS (0 raw colours, 322 Maestro strings matched, tags OK) |
+
+### Requests for the lead
+1. **Re-measure the web render matrix for D13-R2 (`18679869a`):** All 88 `dwell-area` cells across the six Studio choice templates (`choose-answer@1`, `work-it-together@1`, `find-the-evidence@1`, `predict-first@1`, `read-the-results@1`, `look-back@1`) should now measure the full `label.aivo-choice` rect (`>= 72 px` in `prek2`, `>= 64 px` elsewhere) with zero `dwell-area` failures, allowing the lead to remove the D13-R2 entry from `scripts/ci/render-matrix/open-cells.json`.
+   - *If diagnosis were wrong:* A Studio choice template that renders its options outside `Mark` in `StudioWorkSurface.tsx` (or hides `label.aivo-choice` under an overlapping element) would still report a sub-floor `dwell-area` box.
+
+
