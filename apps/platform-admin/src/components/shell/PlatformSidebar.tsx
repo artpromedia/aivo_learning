@@ -81,8 +81,7 @@ export function PlatformSidebar({
     });
   }, [pathname, groups]);
 
-  // The rail sits under the sticky header; track its height (the internal
-  // banner can wrap in longer locales) so the rail never hides beneath it.
+  // Keep the rail below the sticky header as its height changes.
   const [headerH, setHeaderH] = useState(0);
   useLayoutEffect(() => {
     if (!rail) return;
