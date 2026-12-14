@@ -80,7 +80,7 @@ export function ConsoleFrame({
   // directory or its recent destinations into the sponsor command palette.
   const groups: readonly Section[] = sponsor ? [
     { id: "home", href: home, label: words.goHome, items: [] },
-    { id: "facilitators", href: home + "/facilitators", label: t("admin.nav.facilitators"), items: [] },
+    { id: "facilitators", href: "/admin/sponsor/facilitators", label: t("admin.nav.facilitators"), items: [] },
   ] : role === "district_admin"
     ? [...sections, { id: "sponsor", href: "/admin/sponsor", label: sponsorTitle, items: [] }]
     : sections;
