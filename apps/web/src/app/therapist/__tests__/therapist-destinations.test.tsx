@@ -53,9 +53,12 @@ vi.mock("@/lib/api", () => ({
 }));
 vi.mock("@/components/therapist/TherapistScope", async () => {
   const React = await import("react");
+  const { useResult } = await import("@/lib/api/useResult");
   return {
     useTherapistScope: () => mocks.scope,
     useRequestedTherapistLearner: (requestedLearnerId: string | null) => {
+      // The scope supplies the profile result to the page, including on deep links.
+      const caseload = useResult(() => mocks.listCaseload(), []);
       const requestedLearnerAvailable = Boolean(
         requestedLearnerId && mocks.scope.hasLearner(requestedLearnerId),
       );
@@ -80,7 +83,7 @@ vi.mock("@/components/therapist/TherapistScope", async () => {
         }
       }, [requestedLearnerId, requestedLearnerAvailable]);
       return {
-        scope: mocks.scope,
+        scope: { ...mocks.scope, caseload },
         selectionLoading: Boolean(
           requestedLearnerId &&
             requestedLearnerAvailable &&
@@ -112,6 +115,7 @@ vi.mock("@/components/therapist/TherapistScope", async () => {
   };
 });
 vi.mock("@/components/therapist/TherapistContextSwitcher", () => ({
+  TherapistNameError: () => null,
   TherapistContextSwitcher: ({ onContextChange }: { onContextChange?: () => void }) => (
     <button type="button" onClick={() => {
       mocks.scope.activeLearnerId = "learner-b";
@@ -198,6 +202,7 @@ describe("therapist exact-record destinations", () => {
     expect(await screen.findByText("Goal B")).toBeTruthy();
     expect(await screen.findByRole("heading", { name: "therapist.goals.title Learner B" })).toBeTruthy();
     expect(screen.queryByText("Goal A")).toBeNull();
+    expect(mocks.listCaseload).toHaveBeenCalledTimes(1);
     expect(mocks.listTherapyGoals).toHaveBeenCalledWith("learner-b");
     expect(mocks.scope.selectLearner).toHaveBeenCalledWith("learner-b");
   });

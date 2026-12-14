@@ -135,12 +135,14 @@ describe("S3 therapist reads (ED-19)", () => {
     reads.listCaseload.mockResolvedValue(failure);
     openPage(<Page />);
     await screen.findByText(therapist.caseload.errorTitle);
+    expect(reads.listCaseload).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(therapist.caseload.noAccessTitle)).toBeNull();
     expect(screen.queryByText("0 goals")).toBeNull();
     if (Page === Goals) expect(screen.queryByText(therapist.goals.empty)).toBeNull();
     reads.listCaseload.mockResolvedValue(success([profile]));
     retry();
     await screen.findByText(recovered);
+    expect(reads.listCaseload).toHaveBeenCalledTimes(2);
     if (Page === Notes) await screen.findByRole("heading", { name: /Sam R\./ });
     expect(access.listAccessibleLearners).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alert")).toBeNull();

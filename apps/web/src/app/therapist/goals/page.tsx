@@ -12,8 +12,9 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
-import { TherapistContextSwitcher, TherapistNameError } from "@/components/therapist/TherapistContextSwitcher";
+import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
 import {
+  TherapistCaseloadErrorPanel,
   useRequestedTherapistLearner,
   useTherapistExactRouteOverride,
 } from "@/components/therapist/TherapistScope";
@@ -78,7 +79,7 @@ export default function TherapistGoalsPage() {
     return (
       <CarePage>
         <CarePageHeader title={t("titleGeneric")} description={t("subtitle")} />
-        <TherapistNameError />
+        <TherapistCaseloadErrorPanel />
       </CarePage>
     );
   }

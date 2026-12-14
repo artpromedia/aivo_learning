@@ -19,7 +19,9 @@
 
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { displayName } from "@aivo/identity-display";
+import { ErrorState } from "@/components/states/ErrorState";
 import * as api from "@/lib/api";
 import { useResult, type UseResultState } from "@/lib/api/useResult";
 import type { RosterStudent } from "@/lib/contracts/types";
@@ -97,6 +99,15 @@ export function useTherapistScope(): TherapistScopeValue {
   const v = React.useContext(Ctx);
   if (!v) throw new Error("useTherapistScope must be used within <TherapistScopeProvider>");
   return v;
+}
+
+/** Retry the same profile read used by the scope's name lookup and client selection. */
+export function TherapistCaseloadErrorPanel() {
+  const { caseload } = useTherapistScope();
+  const t = useTranslations("therapist.caseload");
+  return caseload.status === "error" ? (
+    <ErrorState title={t("errorTitle")} code={caseload.error?.code} onRetry={caseload.reload} />
+  ) : null;
 }
 
 export function useTherapistGate(key: string): boolean {

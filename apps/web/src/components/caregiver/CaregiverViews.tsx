@@ -367,7 +367,7 @@ export function CaregiverGoalsView() {
 function GoalsContent() {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.goals");
-  const goals = useActiveLearnerResult(api.getIEPForLearner);
+  const goals = useActiveLearnerResult((id) => api.getIEPForLearner(id));
   if (goals.status === "loading") return <Loading label={tc("states.loading")} card={false} />;
   if (goals.status !== "success" || goals.data?.degraded || !Array.isArray(goals.data?.goals)) {
     return <ReadUnavailable retry={goals.reload} />;
@@ -476,7 +476,7 @@ export function CaregiverReportsView() {
 function ReportsContent() {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.reports");
-  const reports = useActiveLearnerResult(api.listReports);
+  const reports = useActiveLearnerResult((id) => api.listReports(id));
   const canDownload = useCaregiverScope().has("caregiver.reports.download");
   // The PDF carries the learner's REAL mastery snapshot (scope-checked read),
   // not just the report row's title/period metadata.

@@ -25,8 +25,8 @@ export default function TeacherStudentsPage() {
   const t = useTranslations("teacher.students");
   const tc = useTranslations("common");
   const tWorkspace = useTranslations("adultWorkspace.entry");
-  const students = useTeacherList(api.listStudentsForTeacher);
-  const roster = useTeacherList(api.listTeacherRoster);
+  const students = useTeacherList(() => api.listStudentsForTeacher());
+  const roster = useTeacherList(() => api.listTeacherRoster());
   const rows = students.rows;
   const ready = rows !== undefined && roster.rows !== undefined;
   const loading = students.loading || roster.loading;
