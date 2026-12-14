@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { type ReactNode } from "react";
+import { hydrateRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { ConsoleNav } from "@/components/admin/v3/shell/ConsoleNav";
-import { orgSections } from "@/components/admin/v2/sections";
+import labels from "@/components/admin/v2/shell/labels.json";
+import { orgSections, sectionLabel } from "@/components/admin/v2/sections";
 import en from "../../../../messages/en.json";
 import ar from "../../../../messages/ar.json";
 import AdminLayout from "../layout";
@@ -151,10 +154,80 @@ describe("admin layout boundary", () => {
     expect(screen.getByRole("img", { name: en.brand.logoAlt })).toBeTruthy();
   });
 
+  it.each([
+    ["district_admin", "/admin"],
+    ["district_admin", "/admin/sponsor"],
+    ["school_admin", "/admin/school/classes"],
+    ["sped_lead", "/admin/school/sped"],
+  ])("hydrates the %s frame at %s with matching panel controls", async (adminRole, path) => {
+    role(adminRole);
+    state.path = path;
+    const frame = (
+      <NextIntlClientProvider locale="en" messages={shellMessages("en")} timeZone="UTC">
+        {await AdminLayout({ children: <p>Current page</p> })}
+      </NextIntlClientProvider>
+    );
+    // The route can occupy a different React tree slot in the browser
+    // without changing the HTML. Reproduce that with an empty sibling.
+    const container = document.createElement("div");
+    document.body.append(container);
+    const errors: unknown[] = [];
+    const log = vi.spyOn(console, "error").mockImplementation((...args) => { errors.push(args); });
+    let root: Root | undefined;
+    try {
+      container.innerHTML = renderToString(<>{frame}{null}</>);
+      await act(async () => {
+        root = hydrateRoot(container, <>{null}{frame}</>, {
+          onRecoverableError: (error) => { errors.push(error); },
+        });
+      });
+      expect(errors).toEqual([]);
+      const triggers = [...container.querySelectorAll("header button[popovertarget][aria-controls]")];
+      expect(triggers).toHaveLength(3);
+      const ids = triggers.map(button => button.getAttribute("aria-controls"));
+      expect(new Set(ids).size).toBe(3);
+      for (const button of triggers) {
+        const target = button.getAttribute("popovertarget")!;
+        expect(button.getAttribute("aria-controls")).toBe(target);
+        const panel = document.getElementById(target);
+        expect(panel?.getAttribute("role")).toBe("dialog");
+        expect(panel?.getAttribute("aria-label")).toBe(button.getAttribute("aria-label"));
+        expect(panel?.querySelector("button[popovertargetaction=hide]")?.getAttribute("popovertarget")).toBe(target);
+      }
+    } finally {
+      log.mockRestore();
+      await act(async () => { root?.unmount(); });
+      container.remove();
+    }
+  });
+
+  it.each(["en", "ar"] as const)("names the sponsor home and uses a neutral role for %s", async locale => {
+    state.path = "/admin/sponsor";
+    state.locale = locale;
+    await show();
+    const words = labels[locale];
+    const nav = within(screen.getByRole("navigation"));
+    expect(nav.getByRole("link", { current: "page" }).textContent).toBe(sectionLabel(locale, "Home"));
+    expect(screen.getByRole("banner").querySelector("small")?.textContent).toBe(words.admin);
+    expect(screen.getByRole("link", { name: words.goHome }).getAttribute("href")).toBe(state.path);
+  });
+
+  it("offers a verified district administrator a way back without importing district search", async () => {
+    state.path = "/admin/sponsor";
+    state.query = "period=30d";
+    await show();
+    const back = screen.getByRole("link", { name: labels.en.district });
+    expect(back.getAttribute("href")).toBe("/admin?period=30d");
+    await userEvent.setup().keyboard("{Control>}k{/Control}");
+    expect(await screen.findByRole("combobox")).toBeTruthy();
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+  });
+
   it("uses only existing sponsor pages in navigation and command search", async () => {
     state.path = "/admin/sponsor";
     state.context.mockResolvedValue(null);
     await show(await SponsorPage());
+    expect(screen.queryByRole("link", { name: labels.en.district })).toBeNull();
     const scope = within(screen.getByRole("navigation"));
     expect(scope.getAllByRole("link").map(a => a.getAttribute("href"))).toEqual([
       "/admin/sponsor", "/admin/sponsor/facilitators",
@@ -181,6 +254,7 @@ describe("admin layout boundary", () => {
     role("school_admin");
     state.path = "/admin/sponsor/facilitators";
     await show(<p>Denied</p>);
+    expect(screen.queryByRole("link", { name: labels.en.district })).toBeNull();
     expect(screen.getByRole("link", { current: "page" }).getAttribute("href")).toBe(state.path);
     expect(within(screen.getByRole("main")).getByText("Denied")).toBeTruthy();
   });

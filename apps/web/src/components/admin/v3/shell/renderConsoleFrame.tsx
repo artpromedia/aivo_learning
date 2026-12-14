@@ -10,7 +10,7 @@ import type { User } from "@/lib/contracts/types";
 import { AdminAccountAvatar } from "../../shell/AdminAccountAvatar";
 import { AdminSectionStateProvider } from "../../ui/AdminSectionState";
 import { campusOptions } from "../../v2/shell/OrgShell";
-import { orgSections } from "../../v2/sections";
+import { orgSections, sectionLabel } from "../../v2/sections";
 import labels from "../../v2/shell/labels.json";
 import { ConsoleFrame } from "./ConsoleFrame";
 import styles from "./console.module.css";
@@ -39,7 +39,7 @@ export async function renderConsoleFrame({ user, orgName, fallback, children }: 
       {...campus}
       fallback={fallback}
       role={user.role}
-      words={words}
+      words={{ ...words, home: sectionLabel(locale, "Home") }}
       orgName={orgName}
       sections={orgName ? orgSections(user.role, locale) : []}
       name={name}

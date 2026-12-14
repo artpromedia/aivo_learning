@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams, useSelectedLayoutSegment } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -19,7 +19,7 @@ import styles from "./console.module.css";
 
 interface Props {
   role: Role;
-  words: typeof labels.en;
+  words: typeof labels.en & { home: string };
   sections: readonly Section[];
   orgName?: string;
   primary: string | null;
@@ -35,13 +35,16 @@ interface Props {
 
 // Native named disclosures keep identity and language controls outside menu
 // semantics. The browser supplies the invoker relationship and light dismissal.
-function Panel({ label, trigger, children, className }: {
+function Panel({ panel, label, trigger, children, className }: {
+  panel: "organization" | "help" | "account";
   label: string;
   trigger: ReactNode;
   children: ReactNode;
   className: string;
 }) {
-  const id = useId();
+  // One frame per document. Like the rail, each panel has a fixed target
+  // independent of its position in the server and browser component trees.
+  const id = `admin-dashboard-${panel}`;
   const close = useTranslations("common.actions");
   return (
     <>
@@ -79,7 +82,7 @@ export function ConsoleFrame({
   // Only these two sponsor routes have shipped. Do not mix the district
   // directory or its recent destinations into the sponsor command palette.
   const groups: readonly Section[] = sponsor ? [
-    { id: "home", href: home, label: words.goHome, items: [] },
+    { id: "home", href: home, label: words.home, items: [] },
     { id: "facilitators", href: "/admin/sponsor/facilitators", label: t("admin.nav.facilitators"), items: [] },
   ] : role === "district_admin"
     ? [...sections, { id: "sponsor", href: "/admin/sponsor", label: sponsorTitle, items: [] }]
@@ -92,14 +95,20 @@ export function ConsoleFrame({
   const campusName = campuses.find(c => c.id === campus)?.name ??
     (request && !campus ? words.denied : words.unavailable);
   const hrefFor = (href: string) => scopedHref(href, request, period);
-  const roleLabel = role === "district_admin" ? t("admin.roles.district_admin")
+  const roleLabel = sponsor ? words.admin
+    : role === "district_admin" ? t("admin.roles.district_admin")
     : role === "school_admin" ? t("admin.roles.school_admin")
     : role === "sped_lead" ? t("admin.roles.sped_lead")
     : words.admin;
   const search = t("admin.consoleShell.search");
   const destinations = commands(groups);
+  // A return link belongs in both navigation layouts, outside the sponsor
+  // command palette, only when the server confirmed the district context.
+  const navigation = sponsor && orgName && role === "district_admin"
+    ? [...groups, { id: "district", href: "/admin", label: words.district, items: [] }]
+    : groups;
   const nav = (onNavigate?: () => void) => (
-    <ConsoleNav groups={groups} path={path} label={sponsor ? sponsorTitle : words.admin}
+    <ConsoleNav groups={navigation} path={path} label={sponsor ? sponsorTitle : words.admin}
       hrefFor={hrefFor} onNavigate={onNavigate} />
   );
 
@@ -116,7 +125,7 @@ export function ConsoleFrame({
           </summary>
         </details>
         {orgName ? (
-          <Panel key={path + request} className={styles.identity}
+          <Panel panel="organization" key={path + request} className={styles.identity}
             label={[orgName, roleLabel, school ? campusName : null, words.scope].filter(Boolean).join(" · ")} trigger={
             <>
               <span><bdi>{orgName}</bdi><small>{roleLabel}</small>{school && <small>{campusName}</small>}</span>
@@ -145,13 +154,13 @@ export function ConsoleFrame({
             workspace={{ destinations, searchLabel: search, hrefFor }} />
         </div>
         <div className={styles.bell}><AdminNotificationsBell /></div>
-        <Panel className={styles.icon} label={words.help} trigger={<CircleHelp size={22} aria-hidden />}>
+        <Panel panel="help" className={styles.icon} label={words.help} trigger={<CircleHelp size={22} aria-hidden />}>
           <dl className={styles.keys}>
             <div><dt>{search}</dt><dd><kbd dir="ltr">Ctrl / ⌘ + K</kbd></dd></div>
             <div><dt>{words.close}</dt><dd><kbd>Esc</kbd></dd></div>
           </dl>
         </Panel>
-        <Panel className={styles.icon} label={`${words.account} · ${name}`} trigger={avatar}>
+        <Panel panel="account" className={styles.icon} label={`${words.account} · ${name}`} trigger={avatar}>
           {account}
         </Panel>
       </header>

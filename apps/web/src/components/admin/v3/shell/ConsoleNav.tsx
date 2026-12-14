@@ -14,7 +14,7 @@ import styles from "./console.module.css";
 const icons: Record<string, LucideIcon> = {
   home: House, setup: Settings2, people: UsersRound, learning: BookOpen,
   "special-education": HeartHandshake, safety: ShieldCheck,
-  sponsor: HandHelping, facilitators: UsersRound, schools: School, staff: UsersRound,
+  district: Building2, sponsor: HandHelping, facilitators: UsersRound, schools: School, staff: UsersRound,
   classes: LayoutGrid, learners: GraduationCap, invitations: Mail, sso: KeyRound,
   reports: FileText, deployment: Building2, compliance: ClipboardCheck, pinned: Pin,
   import: CloudUpload, classrooms: LayoutGrid, provision: UserPlus, families: HeartHandshake,
