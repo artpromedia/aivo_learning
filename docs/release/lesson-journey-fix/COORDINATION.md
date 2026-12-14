@@ -1118,3 +1118,10 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - Checks: that file 10/10, plus `mobile-e2e-verdict` 24/24, `fixture-family` 25/25, `e2e-certification` 35/35 and the other suites that read `mobile-e2e.yml`. actionlint and zizmor are not installed here.
   - It takes effect only once it is on main, because the scheduled and dispatched runs use main's workflow.
 - **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-14 18:15 UTC, main ef4731fa: my cancelled-run fix duplicates open PR #602; reverted on the lead branch
+
+- PR #602 (another session, `claude/gifted-babbage-cdnidh`, open) makes the same `mobile-e2e.yml` change as my `e82b88bc`. The same five jobs gate on `!cancelled()`, and the cert jobs and the verdict stay `always()`. Its test is in `fixture-family.test.mjs`, and it also changes the journey assert and the device grouping.
+- To keep one implementation, I reverted `e82b88bc` on the lead branch. The branch again differs from main only by the readiness rotation fix and this board. The 07:20 entry's diagnosis stands; the fix to land is #602's.
+- The cancelled scheduled run 49207841560 finished as `cancelled` at 11:02, more than five hours after the deploy cancelled it.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
