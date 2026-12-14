@@ -153,6 +153,7 @@ export function ContentSufficiencyListClient({ canManage = false }: { canManage?
 
   const createScope = async (event: FormEvent) => {
     event.preventDefault();
+    if (!canManage) return;
     setError("");
     if (
       !scopeKey.trim() ||
@@ -354,10 +355,12 @@ export function ContentSufficiencyListClient({ canManage = false }: { canManage?
 }
 
 function ScenarioFields({
+  disabled = false,
   scenario,
   setScenario,
   t,
 }: {
+  disabled?: boolean;
   scenario: ScenarioInput;
   setScenario: (value: ScenarioInput) => void;
   t: ReturnType<typeof useTranslations>;
@@ -391,7 +394,7 @@ function ScenarioFields({
     </label>
   );
   return (
-    <fieldset className="grid gap-3 rounded border p-3 md:col-span-2 md:grid-cols-3">
+    <fieldset disabled={disabled} className="grid gap-3 rounded border p-3 md:col-span-2 md:grid-cols-3">
       <legend className="px-1">{t("scenario.title")}</legend>
       {numberField("learners", scenario.learners, 0)}
       {numberField("sessionsPerWeek", scenario.sessionsPerWeek, 0)}
@@ -569,6 +572,7 @@ export function ContentSufficiencyDetailClient({
 
   const saveScenario = async (event: FormEvent) => {
     event.preventDefault();
+    if (!canManage) return;
     if (stale || !scope || !isValidScenario(scenario)) {
       setMessage(t("states.validation"));
       return;
@@ -598,7 +602,7 @@ export function ContentSufficiencyDetailClient({
 
   const runForecast = () =>
     runOnce(forecastLock, async () => {
-      if (stale || !scope) return;
+      if (!canManage || stale || !scope) return;
       setBusy(true);
       setMessage(t("states.pending"));
       const result = await runContentSufficiencyForecast(
@@ -633,7 +637,7 @@ export function ContentSufficiencyDetailClient({
     }));
   };
   const reviewTask = async (task: ReplenishmentTask) => {
-    if (stale) return;
+    if (!canManage || stale) return;
     const draft = reviewDrafts[task.id] ?? {
       state: "in_review",
       note: "",
@@ -736,14 +740,18 @@ export function ContentSufficiencyDetailClient({
             </button>
           ) : null}
         </div>
-        <form className="mt-4" onSubmit={saveScenario}>
-          <ScenarioFields scenario={scenario} setScenario={setScenario} t={t} />
-          {canManage ? (
+        {canManage ? (
+          <form className="mt-4" onSubmit={saveScenario}>
+            <ScenarioFields scenario={scenario} setScenario={setScenario} t={t} />
             <Button type="submit" disabled={busy || stale} className="mt-3">
               {t("actions.saveScenario")}
             </Button>
-          ) : null}
-        </form>
+          </form>
+        ) : (
+          <div className="mt-4">
+            <ScenarioFields scenario={scenario} setScenario={setScenario} t={t} disabled />
+          </div>
+        )}
       </section>
       <section className="rounded-xl border bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

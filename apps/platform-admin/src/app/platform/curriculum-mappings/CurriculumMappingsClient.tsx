@@ -257,9 +257,14 @@ export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) 
 
   return (
     <>
-      <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
-        {" "}{copy("authoringWritesPersistAndDriveLearnerCurriculum")}{" "}<code className="mx-1 rounded bg-amber-100 px-1">{"CURRICULUM_PERSISTENCE=postgres"}</code>
-        {" "}{copy("or")}{" "}<code className="mx-1 rounded bg-amber-100 px-1">{"memory"}</code> {" "}{copy("inDevInTheDefaultSnapshotMode")}{" "}</div>
+      {canManage ? (
+        <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+          {copy("authoringWritesPersistAndDriveLearnerCurriculum")}{" "}
+          <code className="mx-1 rounded bg-amber-100 px-1">{"CURRICULUM_PERSISTENCE=postgres"}</code>
+          {copy("or")}{" "}<code className="mx-1 rounded bg-amber-100 px-1">{"memory"}</code>{" "}
+          {copy("inDevInTheDefaultSnapshotMode")}
+        </div>
+      ) : null}
       <p className="mb-4 text-xs text-muted">{copy("legacyAliasNote")}</p>
       <PreviewPanel />
       {canManage ? (
@@ -274,13 +279,13 @@ export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) 
         fetcher={fetcher}
         rowName={(r) => r.name}
         canManage={canManage}
-        rowActions={rowActions}
+        rowActions={canManage ? rowActions : undefined}
         queryControls={false}
         emptyTitle={copy("noCurriculumMappingsYet")}
-        emptyBody={copy("createAMappingToRouteALocation")}
+        emptyBody={canManage ? copy("createAMappingToRouteALocation") : undefined}
         reloadKey={reload}
       />
-      {dialog ? (
+      {canManage && dialog ? (
         <MappingDialog
           initial={dialog.mode === "edit" ? dialog.row : undefined}
           onCancel={() => setDialog(null)}
@@ -298,7 +303,7 @@ export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) 
           }}
         />
       ) : null}
-      <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
+      <ConfirmDialog config={canManage ? confirm : null} onClose={() => setConfirm(null)} />
     </>
   );
 }

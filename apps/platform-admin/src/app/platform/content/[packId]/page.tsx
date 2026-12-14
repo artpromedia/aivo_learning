@@ -1,4 +1,4 @@
-import { requireConsole } from "@/lib/auth/console";
+import { mayManage, requireConsole } from "@/lib/auth/console";
 import {
   readContentDetail,
   readContentWorkflow,
@@ -11,6 +11,7 @@ export default async function ContentPackPage({
   params: Promise<{ packId: string }>;
 }) {
   const session = await requireConsole("content");
+  const canManage = mayManage(session, "content");
   const { packId } = await params;
   const [pack, workflow] = await Promise.all([
     readContentDetail(packId),
@@ -18,7 +19,8 @@ export default async function ContentPackPage({
   ]);
   return (
     <ContentWorkflowClient
-      key={`${session.operatorId}:${packId}`}
+      key={`${session.operatorId}:${packId}:${canManage}`}
+      readOnly={!canManage}
       packId={packId}
       operatorId={session.operatorId}
       tenantId="platform"

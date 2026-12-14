@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { BatchFiveSurface } from "@/components/platform-admin-a/BatchFiveSurface";
 import Link from "next/link";
-import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
+import { isConsoleAllowed, requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
 import { getFocusOpsSummary } from "@/lib/platform-api/server";
@@ -37,9 +37,12 @@ export default async function FocusOpsPage() {
       <FocusOpsClient canManage={canManage} operator={operatorOf(session)} />
       <p className="mt-4 text-xs font-semibold text-slate-500">
         {" "}{copy("everyReleaseQuarantineLandsInThe")}{" "}
-        <Link href="/platform/audit?q=focus" className="underline underline-offset-2">
-          {" "}{copy("globalAuditTrail")}{" "}</Link>
-        {" "}{copy("metricsWithoutAPersistedCounterAreOmitted")}{s.omitted.length ? ` (${s.omitted.map((o) => o.metric).join(", ")})` : ""} {" "}{copy("neverInvented")}{" "}</p>
+        {isConsoleAllowed(session, "audit") ? (
+          <Link href="/platform/audit?q=focus" className="underline underline-offset-2">
+            {copy("globalAuditTrail")}
+          </Link>
+        ) : copy("globalAuditTrail")}
+        {copy("metricsWithoutAPersistedCounterAreOmitted")}{s.omitted.length ? ` (${s.omitted.map((o) => o.metric).join(", ")})` : ""} {" "}{copy("neverInvented")}{" "}</p>
     </BatchFiveSurface>
   );
 }

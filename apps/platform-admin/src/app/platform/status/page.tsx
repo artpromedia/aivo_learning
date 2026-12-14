@@ -39,7 +39,7 @@ export default async function PlatformStatusPage() {
     <>
       <PageHeader
         title={t("title")}
-        subtitle={t("subtitle")}
+        subtitle={canManage ? t("subtitle") : undefined}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip

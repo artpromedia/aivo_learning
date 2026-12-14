@@ -59,7 +59,7 @@ export default async function ContentPage({
       />
       <ContentClient canManage={canManage} source={src} inReview={tab === "In review"} />
       <ContentQualificationNotice />
-      <ContentActionLoop coverage={coverage} />
+      <ContentActionLoop coverage={coverage} readOnly={!canManage} />
     </>
   );
 }
