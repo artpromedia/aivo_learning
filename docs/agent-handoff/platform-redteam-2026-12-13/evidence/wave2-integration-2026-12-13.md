@@ -207,3 +207,35 @@ Codex asked for three files outside its lane so it could correct colours on the 
 ### Stored screenshots
 
 Ten specs under `e2e/tests/ui/` compare 92 stored screenshots and run only with `E2E_VISUAL=1`. No workflow sets it. They were captured before the token values changed and have not been run since. They are not a gate and do not block the pull request.
+
+## The fixes, checked (2026-12-14)
+
+Codex's `d83a9549`, `0f3dd405`, `58c923c0`, `e76efe24`, `ee3fcd39`, `d9dc2e3f`, `808b294f`, `5d67e084` and `a36f44f5`, and Antigravity's `bdbd0cdf`. Run on `8a727c70` unless a row says otherwise. Docker, helm 3.16.4, kustomize 5.6.0 and kubeconform 0.6.7 run in the lead's container from this point, so no gate below was skipped.
+
+| Finding or item | Fix | Check | Result |
+| --- | --- | --- | --- |
+| 1, the long dash | `bdbd0cdf` (Antigravity) | `pnpm learner:safety`; `pnpm audit:mutation`; the key in all ten locales; `StageScene.inkHonesty.test.tsx` | Pass; 16 of 16; no dash in any locale; 2 of 2. **Closed** |
+| 2, callers of the rebuilt controls | `ee3fcd39` (Codex) | The six files, with the primitives, menu and Home tests: `vitest run` on 13 files; `pnpm turbo lint` | 234 of 234; lint 4 of 4 tasks, no `react/jsx-key` error. **Closed** |
+| 2, rule 4 | the same | Read every changed assertion | Class-name checks became checks of the rendered attribute (`data-variant`, `data-tone`, `data-size`) or of the CSS rule that matches the mounted control, resolved to the token floor. None was deleted. The two safety queue controls may now move to a new row; each label stays on one line and each control keeps 44 px on both axes. A contrast check of the eight delivery states was added |
+| 3, the evidence page | `0f3dd405` (Codex) | `pnpm prod:gaps`; `pnpm check:admin-e2e-wiring`; `admin-rail-nav.test.tsx` | Pass, 0 findings; pass; pass. **Closed.** F05 stays open until the page moves to the platform console (D14) |
+| 4, the pinned mobile colour | `58c923c0` (Codex) | `npx jest src/__tests__/screens/mobile-parent/components.test.tsx` | 9 of 9. **Closed** |
+| 5, the mobile Cloud Coach | `e76efe24` (Codex's half) | `@aivo/brand` and `@aivo/design-tokens` suites; the generator's output | 87 of 87 and 78 of 78; the output holds no hex literal and reads `ART` from the theme. **Still open:** the committed mobile file is the old one, so `npm run audit:design` still exits 1 |
+| 5, what is left | Antigravity | On a scratch copy, the generator's output written over `apps/mobile/src/components/CloudCoachArt.tsx`, then `npm run audit:design`, `npx tsc --noEmit`, `CloudCoachArt.test.tsx`; the file restored afterwards | Audit passes, typecheck clean, 6 of 6. Regenerating and committing the file closes the finding |
+| 8, the logo gate | `d83a9549` (Codex) | `node scripts/ci/check-official-logo.mjs` and its test | Pass: 9 samples embed the official file; 14 of 14. **Closed** |
+| Learner Home colours | `d9dc2e3f` (Codex) | The five conditions in `lead-status.md`; the three test files; every colour variable the Home now uses is defined | All five met: colour only, no hex left in the three files, the theme test compiles both classes with the app's Tailwind and asserts `background-color: var(--canvas)`, both theme classes kept, one commit that names the six screenshots and regenerates none |
+| D13-R1, control sizes | `808b294f` (Codex) | The render matrix in a browser, 1,472 cells (12.1 minutes); `GeneratedActions.access.test.tsx` | 0 target-size failures (1,388 before). Smallest control in a cell: 72 px in pre-K to grade 2 and 64 px elsewhere, on both renderers (44 px before). 21 of 21. The three D13-R1 ledger entries are removed; the judge reports 0 new, 88 open (dwell area, D13-R2), none stale |
+| Font loaders, F22 | `5d67e084` (Codex) | `@aivo/design-tokens` suite; web typecheck | 78 of 78; clean |
+| Raw colours | several | `check-raw-colours.mjs` and its test | 48 paths, clean; 2 of 2. Paths were only added |
+
+| Whole-tree check | Result |
+| --- | --- |
+| `pnpm install --frozen-lockfile`; `pnpm turbo build --filter="./packages/*"` | Pass; 62 of 62 |
+| The 43 static gates | 43 pass. The Docker build-context probe and the guardrail flag render ran for the first time here |
+| Release-gate audits, `node scripts/run-all-audits.mjs` | 67 of 67 |
+| `pnpm ci:k8s-validate` | Every deploy target renders and passes kubeconform |
+| NetworkPolicy render, admin-svc chart render, rendered web environment, learner-surface flag flows | Pass, each |
+| Web and platform admin typechecks; `pnpm turbo lint` | Clean; clean; 4 of 4 |
+| `@aivo/admin-contracts` (Devin's `ac14fcca`) | 216 of 216. The review of the types is the third session's |
+| The whole web suite | Running on this head as this is written; the result goes in the lead log |
+
+Not run again: the whole mobile component suite, the platform admin suite, the database suites (the third session's, for finding 6), anything in Actions, on staging or on a device.
