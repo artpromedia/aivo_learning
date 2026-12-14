@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { LOCALE_NATIVE_NAMES, SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 import DashboardComponentsPage, { metadata } from "../page";
 import DashboardGallery from "../DashboardGallery";
 import { catalogs } from "../catalog";
@@ -24,6 +25,19 @@ describe("Internal admin dashboard component gallery", () => {
     expect(metadata.robots.index).toBe(false);
     vi.stubEnv("AIVO_SHOW_DESIGN_SYSTEM", "1");
     expect(DashboardComponentsPage().type).toBe(DashboardGallery);
+  });
+
+  it("offers the catalogues in registry order with their native names", () => {
+    render(<DashboardGallery />);
+    const selector = screen.getByRole("combobox", { name: "Language" }) as HTMLSelectElement;
+    const options = Array.from(selector.options);
+    expect(options.map(({ value, lang, text }) => [value, lang, text])).toEqual(
+      SUPPORTED_LOCALES.filter((code) => code in catalogs).map((code) => [
+        code,
+        code,
+        LOCALE_NATIVE_NAMES[code],
+      ]),
+    );
   });
 
   it("names the language selector independently of the page title as the locale changes", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LOCALE_NATIVE_NAMES, SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 import type { DashboardValue, KpiSeries, SharedKpiFields } from "@aivo/admin-contracts/dashboard";
 import { formatMetricOr, METRIC_FORMATS } from "@aivo/admin-contracts/metric-format";
 import {
@@ -25,18 +26,7 @@ import "./gallery.css";
 
 // Internal demonstration only. No reads, tenant data, writes or stored preferences.
 type Locale = keyof typeof catalogs;
-const names: Record<Locale, string> = {
-  en: "English",
-  es: "Español",
-  fr: "Français",
-  de: "Deutsch",
-  pt: "Português",
-  ar: "العربية",
-  hi: "हिन्दी",
-  ja: "日本語",
-  ko: "한국어",
-  zh: "中文",
-};
+const galleryLocales = SUPPORTED_LOCALES.filter((code) => code in catalogs);
 const ok = (value: number): DashboardValue => ({ state: "ok", value });
 const days = [
   "2026-12-04",
@@ -88,9 +78,9 @@ export default function DashboardGallery() {
         <label>
           {t.language}
           <select value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
-            {Object.entries(names).map(([code, name]) => (
+            {galleryLocales.map((code) => (
               <option lang={code} key={code} value={code}>
-                {name}
+                {LOCALE_NATIVE_NAMES[code]}
               </option>
             ))}
           </select>
