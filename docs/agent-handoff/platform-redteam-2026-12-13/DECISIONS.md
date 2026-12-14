@@ -306,7 +306,7 @@ The owner described the feature this way. Teachers or parents give Aivo the clas
 
 The owner said that Aivo Focus, the lesson lock, has been one of the key failures when pushing code, and asked for it to be investigated and fixed in design, in function and end to end on web, iOS and Android, with prompts for the agents and Claude Code as the integration agent.
 
-**What the review found.** `evidence/aivo-focus.md`, with three detailed reviews in `evidence/aivo-focus/`, has 63 findings, 11 of them P0:
+**What the review found.** `evidence/aivo-focus.md`, with three detailed reviews in `evidence/aivo-focus/`, has 64 findings, 12 of them P0:
 
 - **The lock is not what fails.** The five staging Focus journeys need two fresh reviewed lessons (`lesson.servable`). When the lesson reserve cannot stock them, the journeys skip, `journey-evidence` turns red, `certify` is skipped and no build reaches production. This happened in 14 of the last 29 completed staging runs. When a lesson opened, all five lock journeys passed.
 - **The Focus check required before merge is flaky.** 11 of its 33 green runs needed a retry, because of the test's own timing.
@@ -314,12 +314,13 @@ The owner said that Aivo Focus, the lesson lock, has been one of the key failure
 - **Adults and learners are told things that are not true:** alerts that reach no one in real time, a request that was never made, release roles that no route admits, an emergency exit no screen offers, and a Pad lock that says "locked" when it is not.
 - **A native lock would have no safe way out on the device,** and switch and gaze learners cannot operate the leave card.
 - **No Focus screen has an approved design.**
+- **Deploy — Staging 1298 (2026-12-14) failed on a fixture lease, not on the lesson.** A Mobile E2E run that staging had cancelled kept running its iOS shards, which held the Focus fixture domain they did not use (FC-7, FC-13). The lead fixed both on the integration branch; they are not yet on `main`.
 
 **Where it is written.** The target, rules, lanes, phases, Phase 0 items and the owner's choices are in `aivo-focus/BRIEF.md`. The prompts are `aivo-focus/prompt-claude-code.md`, `prompt-codex.md`, `prompt-devin.md` and `prompt-antigravity.md`.
 
 **How it runs.**
 
-- **Phase 0:** fifteen items (F1 to F15).
+- **Phase 0:** sixteen items (F1 to F16).
   - The Focus journeys run on a pinned, reviewed lesson, so a red run names lesson supply when that is the cause.
   - A rejected draft no longer ends a reserve fill.
   - The required lane stops depending on retries.

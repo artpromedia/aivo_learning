@@ -130,6 +130,7 @@ Affects: iOS and Android Focus, whenever it returns to scope. Fix direction: a n
 **FC-7 (P1) Fixture lease contention on `learner.alpha.focus`.**
 What: the mobile `learner-work` group leases `learner.alpha.focus` exclusively (`apps/mobile/scripts/e2e-journey-groups.mjs:191-195`); its only lock-tagged flow, `learner-lesson-lock`, runs in no lane. The web converge needs the same lease for `focus.entitlement`. Run 1630 failed on it; Deploy — Staging #1089 once lost certification to it (`deploy-staging.yml:542-549`). Whether another `learner-work` flow writes Focus state is not confirmed.
 Fix direction: lease the Focus domain only when a Focus flow is selected, or give Focus its own fixture learner. Lane: Lead.
+Status, 2026-12-14: it caused Deploy — Staging 1298 to fail, together with FC-13. Fixed on the integration branch in `43b5b257f`, not on `main`. That commit states that the other nineteen `learner-work` flows reach no lock or Focus surface, and adds a test that fails if one does.
 
 **FC-8 (P1) The launch ledger `focus` block was never produced.**
 What: `launch-ledger-blocks.yml` has zero runs, so the certificate cannot record Focus as NOT_APPLICABLE from the committed decision (12-11 F-1 "done when"). Lane: Lead (operator dispatch, question 4).
@@ -146,13 +147,18 @@ Evidence: section 3, F-1 row. Fix direction: stamp the bound target objective on
 **FC-12 (P2) The Focus lane's comment sits on the wrong matrix entry.**
 `e2e.yml:453-460`: the Focus comment is above `marketing-gate3`. Lane: Lead.
 
+**FC-13 (P0) A cancelled Mobile E2E run still starts its iOS shards.**
+What: at `b0172b18a` the gates of `ios-turn`, `device-turn`, `ios-e2e`, `android-device-e2e` and `ios-device-e2e` begin with `always()` (`.github/workflows/mobile-e2e.yml:3516`, `:3552`, `:3621`, `:2792`, `:4681`). GitHub does not cancel a running job whose condition is still true, so a run cancelled by Deploy — Staging's `supersede-mobile-e2e` keeps going. In Deploy — Staging 1298, `ios-turn` of the cancelled run `49207841560` ended as success a minute after the cancel request, its five iOS shards started, and shard 2 held `learner.alpha.focus` and `learner.alpha.progress` past the web converge's 1,200-second wait (see `../aivo-focus.md`, "Run 1298").
+Fix direction: gate device work on `!cancelled()`, which still runs a job after an earlier job failed; keep `always()` only on the jobs that take no lease and must report. Lane: Lead. Status: done on the integration branch in `35894415d`, pinned by `fixture-family.test.mjs`, not on `main`, and not yet seen on a cancelled run.
+
 ## 6. Smallest set of changes for reliable Focus evidence before merge, without weakening a gate
 
 1. FC-3: fix journey 1's clock and warm the prepare route (one spec file). This removes the retry dependence of the required check.
 2. FC-5: add the tab-close journey to the same lane, so every strict promise has pre-merge browser evidence.
 3. FC-1: a pinned reviewed lesson alias for the learner's current cell, selected in the web converge; the staging Focus spec reads it instead of `lesson.servable`; `lesson.servable` stays selected and required. Focus evidence after deploy then fails only on the lock.
 4. FC-7: stop leasing `learner.alpha.focus` in lanes that run no Focus flow.
-5. FC-6: a non-shipping native compile job.
+5. FC-13: a cancelled Mobile E2E run starts no device work, so it cannot hold a lease the staging converge needs.
+6. FC-6: a non-shipping native compile job.
 Not recommended: removing the journeys, lowering the floor, longer waits, or re-running failed jobs.
 
 ## 7. What must stay
@@ -173,5 +179,5 @@ Not recommended: removing the journeys, lowering the floor, longer waits, or re-
 
 ## 9. Counts
 
-By severity: P0 1, P1 7, P2 4 (12 findings).
+By severity: P0 2, P1 7, P2 4 (13 findings). FC-13 was added on 2026-12-14 from Deploy — Staging 1298.
 Map rows by status (17): built 15 (M1 to M11 and M14 to M17; of these M1 is flaky, M2 and M3 are behind a flag that is off in production, and M15 and the M16 importer have never run); dead code in CI 1 (M12); not compiled by any CI job 1 (M13); partial 0; missing 0.

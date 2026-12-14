@@ -284,7 +284,7 @@ On 2026-12-14 the owner said Aivo Focus, the lesson lock, has been one of the ke
 - **Learner safety:** switch users cannot press the leave card's buttons, and a native lock would have no way out on the device.
 - **No Focus screen has an approved design.**
 
-The evidence is in `evidence/aivo-focus.md`, with three detailed reviews in `evidence/aivo-focus/` (63 findings, 11 P0).
+The evidence is in `evidence/aivo-focus.md`, with three detailed reviews in `evidence/aivo-focus/` (64 findings, 12 P0). FC-13 and item F16 were added after Deploy — Staging 1298 failed on a fixture lease held by a cancelled Mobile E2E run.
 
 **The target.** A red run names what broke. The lock is proven before merge without retries, and on hardware before any native build ships. Every statement is true. A learner under a lock can always reach help, and an adult can always unlock. Every Focus surface matches an approved sample. It is described in `aivo-focus/BRIEF.md`.
 
@@ -297,4 +297,4 @@ The evidence is in `evidence/aivo-focus.md`, with three detailed reviews in `evi
 | Antigravity | `aivo-focus/prompt-antigravity.md` |
 | Claude Code (integration lead) | `aivo-focus/prompt-claude-code.md` |
 
-Phase 0 (fifteen items) follows the release blockers. Three of its items, the pinned lesson, the stable required lane and the honest red summary, are scheduled first because they shorten every later release. Focus stays out of store builds and off in production until the owner decides otherwise, platform by platform.
+Phase 0 (sixteen items) follows the release blockers. Three of its items, the pinned lesson, the stable required lane and the honest red summary, are scheduled first because they shorten every later release. Focus stays out of store builds and off in production until the owner decides otherwise, platform by platform.
