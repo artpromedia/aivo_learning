@@ -12,7 +12,7 @@
 
 Every pattern in this document obeys all invariants in `admin-dashboards/interaction-spec.md` §0 plus the following D18 floors:
 
-- **One console:** All ten patterns ship exclusively inside `PlatformShell` (`one-console-plan.md` §2). No new pattern is built in `PlaneFrame` or `WorkforceConsole`.
+- **One console (Choice 1 & Choice 14 adopted 2026-12-14):** All ten patterns ship exclusively inside `PlatformShell` (`one-console-plan.md` §2) with **no red internal band** (following the approved D14 platform sample). No new pattern is built in `PlaneFrame` or `WorkforceConsole`.
 - **Breakpoints & reflow:** `1440 px`, `1112 px`, `834 px`, `390 px`, `320 CSS px` (WCAG 1.4.10), and `200% zoom` (WCAG 1.4.4) with zero horizontal document overflow (`scrollWidth <= clientWidth + 1`).
 - **Target size (`SD-7`):** Every interactive control (buttons, icon buttons, picker clear/remove chips, disclosure toggles, tab buttons, stage-move triggers, pagination controls, checkbox/radio hit boxes) has a minimum clickable/tappable area of **44 × 44 CSS px** (`min-h-11 min-w-11` where standalone). Adjacent controls keep at least `4 px` separation.
 - **Typography (`SD-6`):** Body and form-input text ≥ `16 px` (`1rem`, preventing iOS Safari auto-zoom on focus); metadata, timestamps, and helper captions ≥ `14 px`.
@@ -161,14 +161,14 @@ Every approval flows through the exact same states in one shared `<ApprovalStep>
      - The Approve action is **never active** (`disabled` / omitted, replaced by a clear `role="status"` callout: `"You drafted this request. Another authorized reviewer in <Owning Team> must approve it."`).
      - Drafter still retains `"Withdraw draft"` / `"Edit draft"` (when draft status permits).
      - Server independently enforces `drafter !== approver` and returns `403 self_approval_forbidden`; if reached via stale UI, the error renders inline in `role="alert"`.
-2. **Reason & Second-Approver Gate (Threshold Policy — Choice 6):**
+2. **Reason & Second-Approver Gate (Threshold Policy — Choice 6 adopted):**
    - Required **Reason / justification** textarea (`minLength` enforced, `aria-required="true"`, `aria-describedby` hint).
-   - If the operation crosses an owner threshold (100% discount code, provisioning batch, refund or batch above threshold):
+   - If the operation crosses an owner threshold (**every 100% discount code, every provisioning code batch, and every refund or code batch above USD 500**):
      - Shows an explicit **Two-person approval tracker**: `Step 1 of 2: First approval` → `Step 2 of 2: Second approval required`.
      - After the first reviewer approves, the record enters `pending_second_approval`, records reviewer #1 + reason + timestamp, disables approve for both the drafter AND reviewer #1 (`"You already gave first approval. A second reviewer must complete this approval."`), and notifies eligible reviewers.
      - Both `"Approve"` and `"Refuse"` require a reason; `"Refuse"` immediately closes the request with a receipt and notifies the drafter.
-3. **Step-Up Authentication Handoff:**
-   - If `stepUpUntil < now` (or scope mismatch), submitting `"Approve"` opens the shared step-up verification challenge (`role="dialog"`, `aria-modal="true"`) **without unmounting or clearing the Approval Step form or reason**.
+3. **Step-Up Authentication Handoff (Choice 2 adopted — Passkey / Security Key):**
+   - If `stepUpUntil < now` (or scope mismatch), submitting `"Approve"` opens the shared step-up verification challenge (`role="dialog"`, `aria-modal="true"`, re-confirming via passkey / hardware security key in the console) **without unmounting or clearing the Approval Step form or reason**.
    - On successful step-up verification, the step-up modal closes, returns focus to the Approval Step confirmation button (or proceeds automatically with an explicit `"Verified — submitting approval…"` live announcement), and sends the mutation carrying:
      - Scoped step-up token;
      - Client-generated **Idempotency-Key** header (reused on retry of the same attempt);
@@ -282,28 +282,29 @@ Pointer drag-and-drop is an optional enhancement; keyboard and touch users have 
 
 ---
 
-## 10. Pattern 10 — Staff Sign-In & MFA (Both Methods)
+## 10. Pattern 10 — Staff Sign-In, Cloudflare Access Gate & Step-Up (Choice 2 Adopted)
 
-Used in: **`/login`** and **`/login/mfa`** (`OPS-4`, `OPS-6`, `AU-7`, `one-console-plan.md`).
+Used in: **`/login`**, **`/login/mfa`**, and **in-console step-up** (`OPS-4`, `OPS-13`, `AU-7`, `DECISIONS.md` D18 Choice 2).
 
-### 10.1 One Sign-In Frame, Two Methods, One Console
-- Retire the V2 monochrome sign-in branch (`ControlBrand.tsx`, `ControlLogin.module.css`) upon owner approval of Choice 1. Both methods live on one D1/D15-styled `AuthScreenFrame` with the official Aivo Learning logo.
-- **Method presentation:**
-  - When Okta SSO is configured (`PLATFORM_SSO_*` set) and `PLATFORM_STAFF_SSO_REQUIRED="false"`: show `"Sign in with company SSO"` (`≥ 44 px` primary button) alongside a clear divider (`"or sign in with email and password"`) and the password form.
-  - When `PLATFORM_STAFF_SSO_REQUIRED="true"`: show only the SSO button and recovery guidance (never a dead password form).
-  - After `one-console-plan.md` R1–R3 land, **both** sign-in methods produce a unified session carrying one of the nine role families and full effective permissions, and land directly in `PlatformShell` at `/platform` (or the validated same-origin `next` `/platform/*` path).
+### 10.1 One Sign-In Frame, Cloudflare Access Outer Gate, One Console
+- **Choice 1 & Choice 2 adopted (2026-12-14):** Okta is dropped and its sign-in path/settings are retired; the unused V2 monochrome sign-in branch (`ControlBrand.tsx`, `ControlLogin.module.css`) is removed. **Cloudflare Access** (backed by the company email directory, one-time email codes off, MFA required at the identity source, session ≤ 8 hours) is the outer staff gate (`middleware.ts:115-124`).
+- **Cloudflare identity binding (`OPS-13`):** The verified Cloudflare Access email (`x-aivo-cf-access-email`) must match the console session identity; a mismatch refuses access fail-closed with a non-disclosing alert and redirects to re-authenticate rather than mixing identities.
+- **One console:** Every authenticated staff member lands directly in `PlatformShell` at `/platform` (or the validated same-origin `next` `/platform/*` path) with one of the nine role families and full effective permissions.
 - **Multi-role switcher (when `R4` lands):** Staff holding more than one assignment land in their primary assignment and can switch active role via the topbar operator menu (`aria-haspopup="menu"`, `≥ 44 px`), which confirms the switch, re-renders the role-filtered sidebar, and announces `"Active role switched to <Role>"`.
 
-### 10.2 Form, Error & MFA Interaction Rules
-- **Email & Password:**
+### 10.2 Form, Error, Passkey/Security-Key Step-Up & MFA Interaction Rules
+- **Console Sign-In (Email & Password / Local & Recovery):**
   - Standard `<input type="email" autocomplete="username">` and `<input type="password" autocomplete="current-password">` with a `≥ 44 × 44 px` `"Show password"` toggle (`aria-pressed`, `aria-controls`).
-  - Failed login shows a single non-disclosing `role="alert"` (`"Check your email and password and try again."` or lockout countdown), preserves the email value, clears only the password, and moves focus to the alert (with `"Try again"` / password field next in Tab order).
+  - Failed login shows a single non-disclosing `role="alert"` (`"Check your email and password and try again."` or lockout countdown), preserves the email value, clears only the password, and moves focus to the alert.
+- **Privileged Action Step-Up (Passkey / Security Key — Choice 2):**
+  - Privileged writes (money writes, pilot creation, config/access changes, impersonation) re-confirm in-console via **WebAuthn passkey or hardware security key** inside the shared `StepUpDialog` (`role="dialog"`, `aria-modal="true"`), keeping any underlying form/approval draft intact.
+  - Shows clear prompts during browser WebAuthn ceremony (`"Touch your security key or complete passkey verification…"`), explicit cancellation/timeout recovery (`"Verification cancelled — try again"`, `≥ 44 px`), and a `"Use recovery/TOTP fallback"` path only where policy permits.
 - **MFA Challenge (`/login/mfa`):**
   - Single 6-digit code input (`inputMode="numeric"`, `autocomplete="one-time-code"`, `maxLength={6}`, `min-h-11`, `text-base`) — never six fragmented single-char inputs that break paste and screen-reader cursor navigation.
   - Explicit `"Use a recovery code instead"` toggle button (`≥ 44 px`) switching the label/hint/format cleanly and announcing the switch.
-  - Failed verification renders inline `role="alert"` bound via `aria-describedby` without losing the active challenge, keeps focus on the code input (selecting the invalid code for quick overwrite), and surfaces lockout/rate-limit timers clearly.
-- **Session Revocation / Suspension (`OPS-5`):**
-  - When a staff member is suspended or their role is downgraded, the BFF refuses subsequent requests within the bounded revocation window (`T10`), clears the console cookie, and redirects to `/login?reason=session_ended` where a clear `role="status"` notice explains `"Your session ended. Sign in again or contact platform security."`
+  - Failed verification renders inline `role="alert"` bound via `aria-describedby` without losing the active challenge, keeps focus on the code input, and surfaces lockout/rate-limit timers clearly.
+- **Session Expiry (≤ 8h) & Revocation / Suspension (`OPS-5`):**
+  - When a staff member is suspended, their role changes, or the 8-hour Cloudflare/console session expires, the BFF refuses subsequent requests within the bounded revocation window (`T10`), clears the console cookie, and redirects to `/login?reason=session_ended` where a clear `role="status"` notice explains `"Your session ended. Sign in again or contact platform security."`
 
 ---
 
