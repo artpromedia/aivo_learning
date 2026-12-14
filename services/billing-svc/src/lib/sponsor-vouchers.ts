@@ -44,6 +44,7 @@ import {
   type DisclosureRowState,
   type DisclosureUsageReason,
   type SponsorDisclosureDecision,
+  type SponsorDisclosureRow,
 } from "./sponsor-disclosure.js";
 
 export const sponsorVoucherLogger = createLogger("billing-svc.sponsor-vouchers");
@@ -64,6 +65,74 @@ function errorFields(error: unknown): { errorName: string | null; errorCode: str
 
 function activeIdsFromSeconds(secondsByLearner: ReadonlyMap<string, number>): Set<string> {
   return new Set([...secondsByLearner].filter(([, seconds]) => seconds > 0).map(([id]) => id));
+}
+
+export interface SponsorDashboardActivity {
+  activityState: "ok" | "suppressed" | "unavailable";
+  activitySuppressed: boolean;
+  activitySuppressionReason: `small_cell_n_lt_${number}` | `small_cell_pair_lt_${number}` | null;
+  active: number | null;
+  dormant: number | null;
+  costPerActiveLearnerCents: number | null;
+  costPerActiveLearnerState: "ok" | "empty" | "suppressed" | "unavailable";
+}
+
+export function shapeSponsorDashboardActivity(input: {
+  totalDisclosure: SponsorDisclosureRow;
+  activeIds: ReadonlySet<string> | null;
+  seatCount: number;
+  totalContractCents: number;
+}): SponsorDashboardActivity {
+  const { totalDisclosure, activeIds, seatCount, totalContractCents } = input;
+  const activityState: SponsorDashboardActivity["activityState"] =
+    totalDisclosure.usage === "empty" ? "ok" : totalDisclosure.usage;
+  const activitySuppressed = activityState === "suppressed";
+  const activitySuppressionReason =
+    totalDisclosure.usageReason === "small_cell"
+      ? `small_cell_n_lt_${MIN_SPONSOR_CELL_SIZE}` as const
+      : totalDisclosure.usageReason === "pair_lt_min"
+        ? `small_cell_pair_lt_${MIN_SPONSOR_CELL_SIZE}` as const
+        : null;
+
+  if (activityState === "unavailable") {
+    return {
+      activityState,
+      activitySuppressed,
+      activitySuppressionReason,
+      active: null,
+      dormant: null,
+      costPerActiveLearnerCents: null,
+      costPerActiveLearnerState: "unavailable",
+    };
+  }
+  if (activitySuppressed) {
+    return {
+      activityState,
+      activitySuppressed,
+      activitySuppressionReason,
+      active: null,
+      dormant: null,
+      costPerActiveLearnerCents: null,
+      costPerActiveLearnerState: "suppressed",
+    };
+  }
+
+  const activeCount = activeIds === null
+    ? 0
+    : totalDisclosure.countedIds.filter((learnerId) => activeIds.has(learnerId)).length;
+  const hasSeats = seatCount > 0;
+  const hasActiveLearners = activeCount > 0 && hasSeats;
+  return {
+    activityState,
+    activitySuppressed,
+    activitySuppressionReason,
+    active: activeCount,
+    dormant: totalDisclosure.countedIds.length - activeCount,
+    costPerActiveLearnerCents: hasActiveLearners
+      ? Math.round(totalContractCents / activeCount)
+      : null,
+    costPerActiveLearnerState: hasActiveLearners ? "ok" : "empty",
+  };
 }
 
 export interface SponsorVoucherMeta {
@@ -736,44 +805,12 @@ export async function buildSponsorDashboard(db: any, sponsorTenantId: string, no
   const totalContractCents = bought * perSeatCents;
 
   const totalDisclosure = disclosure.total;
-  const activityState: "ok" | "suppressed" | "unavailable" =
-    totalDisclosure.usage === "empty" ? "ok" : totalDisclosure.usage;
-  const activitySuppressed = activityState === "suppressed";
-  const activitySuppressionReason =
-    totalDisclosure.usageReason === "small_cell"
-      ? `small_cell_n_lt_${MIN_SPONSOR_CELL_SIZE}`
-      : totalDisclosure.usageReason === "pair_lt_min"
-        ? `small_cell_pair_lt_${MIN_SPONSOR_CELL_SIZE}`
-        : null;
-  let active: number | null;
-  let dormant: number | null;
-  let costPerActiveLearnerCents: number | null;
-  let costPerActiveLearnerState: "ok" | "empty" | "suppressed" | "unavailable";
-
-  if (activityState === "unavailable") {
-    active = null;
-    dormant = null;
-    costPerActiveLearnerCents = null;
-    costPerActiveLearnerState = "unavailable";
-  } else if (activitySuppressed) {
-    active = null;
-    dormant = null;
-    costPerActiveLearnerCents = null;
-    costPerActiveLearnerState = "suppressed";
-  } else {
-    const activeCount = activeIds === null
-      ? 0
-      : totalDisclosure.countedIds.filter((learnerId) => activeIds.has(learnerId)).length;
-    active = activeCount;
-    dormant = assigned - activeCount;
-    if (activeCount > 0) {
-      costPerActiveLearnerCents = Math.round(totalContractCents / activeCount);
-      costPerActiveLearnerState = "ok";
-    } else {
-      costPerActiveLearnerCents = null;
-      costPerActiveLearnerState = "empty";
-    }
-  }
+  const activity = shapeSponsorDashboardActivity({
+    totalDisclosure,
+    activeIds,
+    seatCount: assigned,
+    totalContractCents,
+  });
 
   const endsAt: Date | null = contract?.endsAt ? new Date(contract.endsAt) : null;
   const startsAt: Date | null = contract?.startsAt ? new Date(contract.startsAt) : null;
@@ -795,20 +832,20 @@ export async function buildSponsorDashboard(db: any, sponsorTenantId: string, no
     seats: {
       bought,
       assigned,
-      active,
-      dormant,
+      active: activity.active,
+      dormant: activity.dormant,
       available,
       waitlisted: waitlist.length,
-      activityState,
-      activitySuppressed,
-      activitySuppressionReason,
+      activityState: activity.activityState,
+      activitySuppressed: activity.activitySuppressed,
+      activitySuppressionReason: activity.activitySuppressionReason,
     },
     economics: {
       currency: "usd",
       perSeatCents,
       totalContractCents,
-      costPerActiveLearnerCents,
-      costPerActiveLearnerState,
+      costPerActiveLearnerCents: activity.costPerActiveLearnerCents,
+      costPerActiveLearnerState: activity.costPerActiveLearnerState,
     },
     term: {
       status: contract?.status ?? "active",

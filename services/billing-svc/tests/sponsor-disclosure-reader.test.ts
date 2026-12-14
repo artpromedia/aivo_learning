@@ -7,7 +7,9 @@ import {
 } from "../src/lib/sponsor-disclosure.js";
 import {
   formatSponsorImpactCsv,
+  shapeSponsorDashboardActivity,
   shapeSponsorImpactReport,
+  type SponsorDashboardActivity,
   type SponsorImpactReport,
 } from "../src/lib/sponsor-vouchers.js";
 
@@ -192,6 +194,13 @@ function publicReaderKey(
   return JSON.stringify([jsonView, csvView]);
 }
 
+function readerOutputKey(
+  reportKey: string,
+  dashboard: SponsorDashboardActivity,
+): string {
+  return JSON.stringify([reportKey, dashboard]);
+}
+
 interface WorldUsage {
   activeIds: Set<string>;
   secondsByLearner: Map<string, number>;
@@ -225,7 +234,29 @@ function decideWorld(
     cohorts,
     minCellSize: MIN,
   });
-  return { disclosure, secondsByLearner: usage.secondsByLearner };
+  return {
+    disclosure,
+    activeIds: usage.activeIds,
+    secondsByLearner: usage.secondsByLearner,
+  };
+}
+
+function dashboardActivityFor(
+  prepared: ReturnType<typeof materialize>,
+  activeIds: ReadonlySet<string>,
+): SponsorDashboardActivity {
+  const dashboardDisclosure = decideSponsorDisclosure({
+    seatHolderIds: prepared.seatHolderIds,
+    activeIds,
+    cohorts: [],
+    minCellSize: MIN,
+  });
+  return shapeSponsorDashboardActivity({
+    totalDisclosure: dashboardDisclosure.total,
+    activeIds,
+    seatCount: prepared.seatHolderIds.length,
+    totalContractCents: 12_345,
+  });
 }
 
 function reportProjectionKey(
@@ -283,14 +314,24 @@ function shapeLayout(
     secondsByLearner,
   });
   const csv = formatSponsorImpactCsv(report);
-  return { report, csv, key: publicReaderKey(layout, report, csv, activeCounts, minuteCache) };
+  return {
+    report,
+    csv,
+    reportKey: publicReaderKey(layout, report, csv, activeCounts, minuteCache),
+  };
 }
 
 function readLayout(layout: Layout, activeCounts: readonly number[]) {
   const prepared = materialize(layout);
   const usage = createWorldUsage();
-  const { disclosure, secondsByLearner } = decideWorld(layout, activeCounts, prepared, usage);
-  const { report, csv, key } = shapeLayout(
+  const { disclosure, activeIds, secondsByLearner } = decideWorld(
+    layout,
+    activeCounts,
+    prepared,
+    usage,
+  );
+  const dashboard = dashboardActivityFor(prepared, activeIds);
+  const { report, csv, reportKey } = shapeLayout(
     layout,
     activeCounts,
     prepared,
@@ -298,7 +339,36 @@ function readLayout(layout: Layout, activeCounts: readonly number[]) {
     secondsByLearner,
     new Map(),
   );
-  return { disclosure, report, csv, key };
+  return {
+    disclosure,
+    report,
+    csv,
+    dashboard,
+    key: readerOutputKey(reportKey, dashboard),
+  };
+}
+
+function assertWithheldCohortUsage(
+  report: SponsorImpactReport,
+  csv: string,
+  expectedCountReason: "small_cell_n_lt_5" | "complementary_region_lt_5",
+): void {
+  assert.equal(report.cohorts.length, 1);
+  const cohort = report.cohorts[0]!;
+  assert.equal(cohort.state, "suppressed");
+  assert.equal(cohort.suppressionReason, expectedCountReason);
+  assert.notEqual(cohort.usageState, "ok");
+  assert.deepEqual(
+    [
+      cohort.learningMinutes,
+      cohort.avgMinutesPerLearner,
+      cohort.attendanceRatePct,
+      cohort.masteryGrowthPct,
+    ],
+    [null, null, null, null],
+  );
+  const csvCohortCells = csv.trimEnd().split("\n")[2]!.split(",");
+  assert.deepEqual(csvCohortCells.slice(5, 8), ["suppressed", "suppressed", "suppressed"]);
 }
 
 function encodeWorld(combo: readonly number[]): number {
@@ -325,20 +395,27 @@ function leaks(layout: Layout): string[] {
 
   function enumerate(index: number): void {
     if (index === regions.length) {
-      const { disclosure, secondsByLearner } = decideWorld(layout, combo, prepared, usage);
+      const { disclosure, activeIds, secondsByLearner } = decideWorld(
+        layout,
+        combo,
+        prepared,
+        usage,
+      );
+      const dashboard = dashboardActivityFor(prepared, activeIds);
       const projectionKey = reportProjectionKey(layout, disclosure, combo);
-      let key = reportCache.get(projectionKey);
-      if (key === undefined) {
-        key = shapeLayout(
+      let reportKey = reportCache.get(projectionKey);
+      if (reportKey === undefined) {
+        reportKey = shapeLayout(
           layout,
           combo,
           prepared,
           disclosure,
           secondsByLearner,
           minuteCache,
-        ).key;
-        reportCache.set(projectionKey, key);
+        ).reportKey;
+        reportCache.set(projectionKey, reportKey);
       }
+      const key = readerOutputKey(reportKey, dashboard);
       let group = classes.get(key);
       if (!group) {
         group = {
@@ -584,6 +661,12 @@ test("reader oracle covers the lead's named worked examples and Finding 7a–7g"
   });
   assert.equal(sevenB.cohorts?.[0].countedIds.length, 1);
   assert.equal(sevenB.cohorts?.[0].row, "suppressed");
+  const sevenBReader = readLayout(examples[3].layout, [1]);
+  assertWithheldCohortUsage(
+    sevenBReader.report,
+    sevenBReader.csv,
+    "small_cell_n_lt_5",
+  );
 
   const exampleOne = readLayout(examples[0].layout, [5, 0]);
   assert.equal(exampleOne.report.overall.usageState, "ok");
@@ -619,6 +702,20 @@ test("reader oracle covers the lead's named worked examples and Finding 7a–7g"
   assert.equal(sevenDView.report.cohorts[0].suppressionReason, "complementary_region_lt_5");
   assert.equal(sevenDView.report.cohorts[0].learnerCount, null);
   assert.equal(sevenDView.report.cohorts[0].attendanceRatePct, null);
+  assertWithheldCohortUsage(
+    sevenDView.report,
+    sevenDView.csv,
+    "complementary_region_lt_5",
+  );
+  assert.deepEqual(sevenDView.dashboard, {
+    activityState: "suppressed",
+    activitySuppressed: true,
+    activitySuppressionReason: "small_cell_pair_lt_5",
+    active: null,
+    dormant: null,
+    costPerActiveLearnerCents: null,
+    costPerActiveLearnerState: "suppressed",
+  });
 });
 
 test("count-only rule prevents small-cell combinations and keeps the total count", () => {
@@ -632,6 +729,26 @@ test("count-only rule prevents small-cell combinations and keeps the total count
   }
 });
 
+test("dashboard dormant count uses the total disclosure seat set", () => {
+  const seatHolderIds = Array.from({ length: 10 }, (_, index) => `seat-${index}`);
+  const activeIds = new Set(seatHolderIds.slice(0, 5));
+  const totalDisclosure = decideSponsorDisclosure({
+    seatHolderIds,
+    activeIds,
+    cohorts: [],
+    minCellSize: MIN,
+  }).total;
+  const dashboard = shapeSponsorDashboardActivity({
+    totalDisclosure,
+    activeIds,
+    seatCount: 12,
+    totalContractCents: 10_000,
+  });
+  assert.equal(dashboard.active, 5);
+  assert.equal(dashboard.dormant, 5);
+  assert.equal(dashboard.costPerActiveLearnerCents, 2_000);
+});
+
 test("nothing withheld publishes exact counts and usage numbers in JSON and CSV", () => {
   const layout = makeLayout(
     "nothing-withheld",
@@ -639,7 +756,7 @@ test("nothing withheld publishes exact counts and usage numbers in JSON and CSV"
     [[], ["Alpha"], ["Beta"], ["Alpha", "Beta"]],
     [5, 5, 5, 5],
   );
-  const { disclosure, report, csv } = readLayout(layout, [5, 5, 5, 5]);
+  const { disclosure, report, csv, dashboard } = readLayout(layout, [5, 5, 5, 5]);
   assert.deepEqual(
     disclosure.cohorts?.map((row) => [row.id, row.row, row.usage]),
     [["Alpha", "ok", "ok"], ["Beta", "ok", "ok"]],
@@ -652,6 +769,15 @@ test("nothing withheld publishes exact counts and usage numbers in JSON and CSV"
   assert.equal(report.overall.usageSuppressionReason, null);
   assert.equal(report.overall.learningMinutes, 20);
   assert.equal(report.overall.attendanceRatePct, 100);
+  assert.deepEqual(dashboard, {
+    activityState: "ok",
+    activitySuppressed: false,
+    activitySuppressionReason: null,
+    active: 20,
+    dormant: 0,
+    costPerActiveLearnerCents: 617,
+    costPerActiveLearnerState: "ok",
+  });
   assert.deepEqual(
     report.cohorts.map((row) => [
       row.learnerCount,
