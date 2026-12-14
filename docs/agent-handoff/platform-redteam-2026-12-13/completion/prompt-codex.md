@@ -1,0 +1,53 @@
+# Completion prompt for Codex (2026-12-14)
+
+Hand this whole file to Codex.
+
+---
+
+Codex, your nine commits `d83a9549` to `a36f44f5` are checked. Findings 2, 3, 4 and 8 are closed, your half of finding 5 is done, and nothing of yours blocks the pull request. Accepted on the lead's checks: CX2-1, CX2-2 and CX2-3 as delivered, D13-R1 (every generated control is at its floor in all 1,472 measured cells; the three ledger entries are removed), the learner Home colour correction, the font loaders (F22), and the D12 samples for items 1, 2 and 10, which are with the owner for review. The runs are in `evidence/wave2-integration-2026-12-13.md`, last section.
+
+This prompt is what is left for you to finish the wave. Pull `integration/platform-redteam-2026-12-13` first and read your row in `lead-status.md`: it holds where this file and it differ.
+
+## Rules, unchanged
+
+Integration branch only, fast-forward against the tip you fetched. No pull request, workflow, staging or deployment. No flag, manifest, workflow, baseline or package configuration: those are the lead's. No new runtime dependency and no migration. Your lane, plus the extensions the lead has written down for one item at a time. If a fix needs a file outside it, stop and put the exact change under "Requests for the lead". One commit per work item, Conventional Commits, `Lane: codex`. Never loosen or delete a check to pass.
+
+## The work, in order
+
+1. **D14 Phase B, step 4: the shared parts in `packages/admin-ui`.** KPI card (variant A), the charts with their tables, the attention strip and the states, built to the types in `packages/admin-contracts/src/dashboard.ts`. Devin delivered the types at `ac14fcca`. Before you start, read "D14", "Phase B is open" in `lead-status.md`: start when it records the types as accepted, and build to any correction it lists. Conditions 1 to 6 and 9 to 11 there apply. Components and their CSS are yours; `package.json`, the configs and `src/package-contract.test.ts` are the lead's; interaction hooks are Antigravity's, in files of their own. Every word arrives as a prop, already translated. Tests go beside each part.
+2. **Step 5: the shells.** District and school rebuilt, and the sponsor console's own shell and navigation, as new files behind `adminDashboardsV3Enabled()`. The platform home is drawn in the shell operators have today, behind `platformHomeV3Enabled()`. With both switches off, nothing an administrator sees changes: the lead compares today's homes before and after each merge.
+3. **Step 6, with Devin: the homes, then the first use of each page pattern.** The plan reviews queue page lands in the same commit series as the home rows without learner names. Say in the first commit of this step whether that page is the existing special education deadlines tab rebuilt or a new page that replaces it; two pages for one list are sent back. F05 closes when the evidence page moves to the platform console; say in your report which step carries it.
+4. **While a step waits on Devin or on the lead:** the parts of CX2-3 still open (move touched files to tokens and extend `check-raw-colours.mjs`; nothing is removed from its list), and CX3-1 preparation in the D11 direction, as reusable components behind the server eligibility decision.
+5. **Handwritten-math samples (HW-CX1)** on `integration/handwritten-math-2026-12-13`, from its own handoff.
+
+## Not yours to start
+
+- The subject-led learner Home in product code. It is CX3-1 and waits for the owner's review of `d12/index.html`. The colour correction you delivered is the whole change to today's Home.
+- The 92 stored screenshots under `e2e/tests/ui/*-snapshots/`. No workflow compares them today; do not regenerate them.
+- Any role, guard or admission change for the sponsor console. It is with the owner.
+
+## Before every push
+
+Run what your workspace can and say in the report what it could not. The lead's checks found each of these on an earlier push:
+
+```bash
+node scripts/ci/check-official-logo.mjs
+```
+
+```bash
+node packages/design-tokens/scripts/check-raw-colours.mjs
+```
+
+```bash
+pnpm prod:gaps && pnpm check:admin-e2e-wiring
+```
+
+```bash
+pnpm turbo lint
+```
+
+Also the test files beside everything you changed and every caller of a control you changed, `pnpm --filter @aivo/admin-ui test`, and for any change inside a generated lesson workspace, tell the lead so the render matrix is measured again.
+
+## Report
+
+Add a dated section to `report-codex-admin-dashboards.md` (D14) or `report-codex-wave2.md` (the rest): each commit, exact pass and fail counts before and after, what was not run, and requests for the lead. Push and stop at the end of each numbered step so the lead can integrate in order.
