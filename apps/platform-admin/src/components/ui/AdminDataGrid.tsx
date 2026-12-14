@@ -81,6 +81,7 @@ export function AdminDataGrid<Row extends { id: string }>({
   queryControls = true,
   renderFilters,
   formatUpdated,
+  hidePreviousPage = false,
   sourceId,
 }: {
   heading: string;
@@ -109,6 +110,8 @@ export function AdminDataGrid<Row extends { id: string }>({
   /** A domain filter form replaces the raw filter chips, retaining the grid's URL and cursor handling. */
   renderFilters?: (filters: readonly GridFilter[], apply: (next: readonly GridFilter[]) => void) => ReactNode;
   formatUpdated?: (asOf: string) => string;
+  /** Do not present a previous query's rows, totals, or cursors as current. */
+  hidePreviousPage?: boolean;
   /**
    * Provenance label of the read behind this list (SOURCE_IDS). A StatStrip
    * with the same id shows Unavailable when this list fails; omit for
@@ -157,8 +160,9 @@ export function AdminDataGrid<Row extends { id: string }>({
   }, []);
 
   // ── data ───────────────────────────────────────────────────────────────────
-  const [page, setPage] = useState<GridPage<Row> | null>(null);
+  const [lastPage, setPage] = useState<GridPage<Row> | null>(null);
   const [status, setStatus] = useState<GridStatus>("loading");
+  const page = hidePreviousPage && status !== "ready" ? null : lastPage;
   const [, startTransition] = useTransition();
   const requestSeq = useRef(0);
 

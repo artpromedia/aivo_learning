@@ -173,6 +173,7 @@ export function AuditClient({ canManage }: { canManage: boolean }) {
       fetcher={fetchAuditPage}
       renderFilters={(filters, apply) => <AuditFilters key={JSON.stringify(filters)} filters={filters} apply={apply} />}
       formatUpdated={localTime}
+      hidePreviousPage
       rowName={(r) => t("rowName", { action: r.action, actor: r.actor })}
       canManage={canManage}
       emptyTitle={t("emptyTitle")}

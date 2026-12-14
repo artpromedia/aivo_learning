@@ -1,12 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useSyncExternalStore, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useSectionSource } from "@/components/ui/SectionState";
 import { worstFreshness } from "@/lib/section-state";
 import { FreshnessBadge, SourceLine } from "@/components/ui/FreshnessBadge";
 import { freshnessOf, utcTime } from "@/lib/dashboard/provenance";
 import type { OverviewReadState } from "@/lib/platform-api/types";
+
+// The server and the first hydration render use UTC. The browser can
+// resolve its own time zone once React switches to the client snapshot.
+const subscribe = () => () => {};
 
 type Tone = "neutral" | "ok" | "warn" | "danger" | "info";
 const DOT: Record<Tone, string> = {
@@ -44,13 +48,27 @@ export function StatStrip({
   items,
   provenance,
   sourceId,
+  localTimestamps = false,
 }: {
   items: StatItem[];
   provenance?: StatProvenance;
   /** Overrides `provenance.source` as the section-state key. */
   sourceId?: string;
+  /** Opt in to dated, zone-labelled read and stale times in the browser. */
+  localTimestamps?: boolean;
 }) {
   const t = useTranslations("platformOverview");
+  const locale = useLocale();
+  const local = useSyncExternalStore(subscribe, () => localTimestamps, () => false);
+  const formatter = local ? new Intl.DateTimeFormat(locale, {
+    year: "numeric", month: "short", day: "numeric", hour: "numeric",
+    minute: "2-digit", second: "2-digit", timeZoneName: "short",
+  }) : null;
+  const timestamp = (raw: string) => {
+    if (!formatter) return `${utcTime(raw)} ${t("utc")}`;
+    const date = new Date(raw);
+    return Number.isNaN(date.valueOf()) ? t("kpiUnavailable") : formatter.format(date);
+  };
   const own = provenance ? freshnessOf(provenance.state) : null;
   const section = useSectionSource(
     sourceId ?? provenance?.source,
@@ -89,9 +107,11 @@ export function StatStrip({
         <div data-e2e="provenance" className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 px-1">
           <FreshnessBadge
             freshness={shown}
-            asOf={provenance.sourceAsOf ? utcTime(provenance.sourceAsOf) : undefined}
+            asOf={provenance.sourceAsOf
+              ? (localTimestamps ? timestamp(provenance.sourceAsOf) : utcTime(provenance.sourceAsOf))
+              : undefined}
           />
-          <SourceLine source={provenance.source} updated={t("readFromSource", { time: `${utcTime(provenance.readAt)} ${t("utc")}` })} />
+          <SourceLine source={provenance.source} updated={t("readFromSource", { time: timestamp(provenance.readAt) })} />
         </div>
       ) : null}
     </div>
