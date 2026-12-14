@@ -63,17 +63,31 @@ describe("focus-strict-lock.ui.spec.ts invariants (F3, F8)", () => {
   });
 });
 
-describe("focus-browser-strict-lock.spec.ts retry reuse (FC-10)", () => {
+describe("focus-browser-strict-lock.spec.ts invariants (Finding 55)", () => {
   const src = fs.readFileSync(STAGING_SPEC_PATH, "utf8");
 
-  it("reuses the first session on serial-block retry so retries do not consume an extra fresh lesson", () => {
+  it("always starts fresh when a saved lesson is offered and never clicks Keep going on retry", () => {
+    const openFreshMatch = src.match(/async function openFreshLesson[\s\S]*?^}/m);
+    assert.ok(openFreshMatch, "openFreshLesson helper must exist");
+    const openFreshBody = openFreshMatch[0];
     assert.ok(
-      src.includes("resumeChoiceTestId"),
-      "staging spec must select resume vs fresh via resumeChoiceTestId so retries reuse the first session",
+      openFreshBody.includes('getByTestId("lesson-resume-start-fresh").click()'),
+      "openFreshLesson must always press lesson-resume-start-fresh when a saved lesson is offered",
     );
-    assert.ok(
-      src.includes("testInfo.retry > 0"),
-      "beforeAll must pass retry state to openFreshLesson",
+    assert.equal(
+      openFreshBody.includes("lesson-resume-keep-going"),
+      false,
+      "openFreshLesson must never press Keep going on an unverified saved lesson (Finding 55)",
+    );
+    assert.equal(
+      src.includes("resumeChoiceTestId") || src.includes("allowResumeOnRetry"),
+      false,
+      "staging spec must not select Keep going via retry helpers (Finding 55)",
+    );
+    assert.equal(
+      src.includes("testInfo.retry"),
+      false,
+      "staging beforeAll must not alter lesson-open behaviour on retry",
     );
     assert.ok(
       src.includes("formatLessonPrerequisiteError"),

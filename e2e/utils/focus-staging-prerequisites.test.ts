@@ -8,7 +8,6 @@ import {
   hasVerifiedManifestAlias,
   hasVerifiedServableLesson,
   resolveServableTutorSlug,
-  resumeChoiceTestId,
 } from "./focus-staging-prerequisites.ts";
 
 describe("focus-staging-prerequisites", () => {
@@ -93,10 +92,5 @@ describe("focus-staging-prerequisites", () => {
         err.message === `${LESSON_PREREQUISITE_PREFIX} stage prepare timed out after 60000ms` &&
         err.cause === rootCause,
     );
-  });
-
-  it("reuses the offered session on serial-block retry instead of opening another fresh lesson (FC-10)", () => {
-    assert.equal(resumeChoiceTestId(false), "lesson-resume-start-fresh");
-    assert.equal(resumeChoiceTestId(true), "lesson-resume-keep-going");
   });
 });
