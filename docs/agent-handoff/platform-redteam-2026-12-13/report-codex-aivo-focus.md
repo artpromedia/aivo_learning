@@ -95,3 +95,75 @@ F4 should omit a request line during normal sessions and render one localized li
 ### 6. Open gaps
 
 The chip countdown, stale heartbeat interpretation and complete visual redesign wait for Phase B. The ten languages passed structural and rendering checks. Independent language review is outstanding. The active flags keep Focus outside production and store builds. Native release, emergency exit, alert delivery, verified device lock and real account authorizations require separate evidence.
+
+## Phase A · Interactive design review
+
+### 1. Integration revisions
+
+The direct base is `2da0a5a5df447a4e4fd6ff23f817cd230ec8eb19`. The design and evidence commit is `713b6eeecfd239cba7642b23ba94059184634717`. It contains 194 files under `design/samples/2026-12-focus/` and no product changes.
+
+### 2. Work and screenshots
+
+The [interactive review](../../../design/samples/2026-12-focus/index.html) and [bilingual screen directory](../../../design/samples/2026-12-focus/README.md#screen-directory) cover all 166 examples. The directory is the file-by-file screenshot manifest. Each row gives the English and Arabic routes, one WebP of both languages at 390, 834, 1112 and 1440 px, the finding, brief section and applicable owner decisions. These are initial viewports. Open the live example to scroll, change grade or test controls.
+
+| Work | Status | Review evidence |
+| --- | --- | --- |
+| Learner, 40 states | Phase A complete | [Strict leave](../../../design/samples/2026-12-focus/shots/learner-strict.webp), [waiting for an answer](../../../design/samples/2026-12-focus/shots/learner-waiting.webp), [send failure](../../../design/samples/2026-12-focus/shots/learner-send-failed.webp), [Pad fallback](../../../design/samples/2026-12-focus/shots/learner-pad-failed.webp) and [iOS shield](../../../design/samples/2026-12-focus/shots/learner-shield.webp). Four registers and standard, low stimulation, AAC, pre-symbolic and switch presentations. The shield only offers a return action. |
+| Parent, 78 states | Phase A complete | [Home](../../../design/samples/2026-12-focus/shots/family-home.webp), [requests](../../../design/samples/2026-12-focus/shots/family-requests.webp), [stale](../../../design/samples/2026-12-focus/shots/family-stale.webp), [release](../../../design/samples/2026-12-focus/shots/family-release.webp), [delivery failure](../../../design/samples/2026-12-focus/shots/family-undelivered.webp). Device setup, recovery, account, policy, history and alerts use fictional data. |
+| School, caregiver, commerce, admin and public, 48 states | Phase A complete | [Class](../../../design/samples/2026-12-focus/shots/more-class.webp), [caregiver](../../../design/samples/2026-12-focus/shots/more-caregiver.webp), [billing](../../../design/samples/2026-12-focus/shots/more-billing.webp), [fleet](../../../design/samples/2026-12-focus/shots/more-fleet.webp), [browser operations](../../../design/samples/2026-12-focus/shots/more-browsers.webp), [unavailable](../../../design/samples/2026-12-focus/shots/more-unavailable.webp). Proposals confer no new role and perform no transaction. |
+
+| File | Purpose |
+| --- | --- |
+| `README.md` | Route and image directory, owner questions, state comparisons, provenance and reproduction. |
+| `index.html` | Review entry with the embedded official logo. |
+| `screen.html` | Standalone frame with the same official bytes. |
+| `common.js` | Route registry, validated display options, language and platform transitions. |
+| `core.js` | Local scenario navigation and interactions. |
+| `review.js` | Search, display options, paired scenarios and preservation of in-frame decisions. |
+| `review.css` | Review layout, tablet and phone frames and right-to-left scaling. |
+| `base.css` | D1 tokens, type and focus cues. |
+| `icons.js` | Locally bundled line icons. |
+| `learner.js` | Lesson, help, communication, outcomes, setup and device states with the existing Cloud Coach poses. |
+| `learner.css` | Learner controls, reading size and alternative presentations. |
+| `family.js` | Parent navigation, requests, pairing, configuration, history and error handling. |
+| `family.css` | Family navigation, responsive forms and dialogs. |
+| `more.js` | School, caregiver, commerce, email, admin, help and public examples. |
+| `more.css` | Adult layouts and phone adaptations. |
+| `assets/inter.woff2` | Inter regular. |
+| `assets/inter-bold.woff2` | Inter bold. |
+| `assets/arabic.woff2` | Arabic regular. |
+| `assets/arabic-bold.woff2` | Arabic bold. |
+| `assets/Inter-OFL.txt` | Inter license. |
+| `assets/Noto-LICENSE.txt` | Arabic type license. |
+| `assets/Lucide-license.txt` | Icon license. |
+| `assets/lesson.webp` | English tablet preview. |
+| `assets/lesson-ar.webp` | Arabic tablet preview. |
+| `assets/request.webp` | English phone preview. |
+| `assets/request-ar.webp` | Arabic phone preview. |
+| `verify.cjs` | Validate all default layouts and optionally regenerate all screenshots. |
+| `verify-journeys.cjs` | Exercise scenarios in the frame and optional offline HTML export. |
+
+### 3. Commands and results
+
+There was no D17 sample directory or runnable baseline before this work. The release checks for product changes are in Phase 0. All following checks used local files.
+
+| Check | Result |
+| --- | --- |
+| `CHROMIUM_PATH=/tmp/chromium node verify.cjs --capture` and repeat without capture | Each run measured all 1,328 layouts with 0 errors. 166 paired sheets saved. |
+| `CHROMIUM_PATH=/tmp/chromium node verify-journeys.cjs <standalone-html>` | 8 folder and 8 standalone combinations passed. Tested Calm and return to strict mode, request comparison, iOS continuity, confirmation, saved policy, language, width and search. No external HTTP requests. |
+| Additional local Playwright and axe-core learner checks | 2,000 layouts including 320 px, 46 interactions and 200 mobile accessibility cases passed. No automated violations in those cases. |
+| Additional local Playwright and axe-core family checks | 624 layouts, 88 interaction visits and 156 mobile accessibility checks passed. |
+| Additional adult Playwright checks | 384 layouts, 1,896 route occurrences and 80 actions checked without errors. These layout checks overlap the primary matrix. |
+| `node scripts/ci/check-official-logo.mjs` | 72 one-product pages pass, 8 existing exceptions. The script on this base does not yet enumerate the D17 folder. Direct invocation of its `checkBrandSample` on both new HTML entries returned 0 defects. Moving the initial logo out of a template resolved the two earlier errors. |
+
+### 4. Requests for the lead
+
+Include the [15 open questions](../../../design/samples/2026-12-focus/README.md#owner-choices) with these samples at the owner gate. Extend automatic logo enumeration to this folder. Confirm alert truth and the stale-session threshold with service owners. Route device safety and emergency-exit claims to clinical or safety review before enabling or advertising them. The previous D15 invitation approval is separate.
+
+### 5. Predicted behaviour
+
+A layout check should reject missing assets, broken destinations, blank frames, incorrect direction, overflow or external traffic. The journey test should reject a lost return context or policy edit. No build, staging, native or release result should change solely because of these samples.
+
+### 6. Remaining gaps
+
+Device pairing, delivery, lock scope, recovery, purchases, staff access and emergency exit are simulated. A browser frame cannot prove OS enforcement, network delivery or assistive technology behaviour. Hardware, screen reader, independent Arabic review and full application integration remain open. Phase B awaits the owner gate and applicable contract and safety decisions. No PR, workflow or deployment was initiated.
