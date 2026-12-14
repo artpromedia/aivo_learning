@@ -16,16 +16,41 @@ Branch: `integration/platform-redteam-2026-12-13`
   - `2e4712f6` — `test(web): add d18 t1 parent discount-card to checkout integration test` (Phase 0 · T1 / MK-1, paired with Devin's `bfc92ef4`)
   - `c0d52da2` — `test(billing-svc,platform-admin): add hermetic d18 t8/t14 tests and t14 console contract` (Phase 0 · T8 / MK-7 & T14 / MK-4, paired with Devin's `9a919338` & `ad7bc609`)
   - `b09e66c6` — `test(platform-admin): add unmocked d18 t4 pilots grid and tab test` (Phase 0 · T4 / SJ-5, paired with Devin's `37058953`)
-  - This commit (`docs(handoff): align d18 phase a docs with owner choices and record t1/t4/t8/t14 tests`) aligns `interaction-spec.md` and `test-plan.md` with the owner's adopted D18 choices (`4d9898a1`, `ba41a740`) and updates this report (no product code changed).
+  - `62e551e1` — `docs(handoff): align d18 phase a docs with owner choices and record t1/t4/t8/t14 tests` (aligned `interaction-spec.md`, `test-plan.md`, and report with the owner's adopted D18 choices)
+  - `9658ff99` — `test(web,billing-svc): verify t1 card-to-stripe body and plan-mismatch refusal` (T1 card → wire → Stripe Checkout Session body + explicit & implicit live-reservation plan-mismatch refusal)
+  - `9873fb54` — `test(platform-admin): add ops-13 cloudflare access email mismatch tests` (OPS-13 login + session Cloudflare Access email binding tests, `it.fails` on mismatch until Devin lands OPS-13)
+  - `95df699b` — `test(e2e): add hermetic 9-role platform-admin journey suite` (`e2e/tests/plane/plane-role-journeys.plane.spec.ts`, passing under `--retries=0`)
+  - This commit (`docs(handoff): update d18 test plan and report for adopted choices and role journeys`) updates `test-plan.md` for all adopted D18 choices and records the follow-up test evidence in this report.
 
 ## 2. Per work item
 
-### Phase 0 · T1 (MK-1): Parent discount-card to checkout integration test
-- **Status:** Closed (`2e4712f6`), paired with Devin's `bfc92ef4`.
+### Phase 0 · T1 (MK-1): Parent discount-card → wire → Stripe session body & plan-mismatch refusal
+- **Status:** Closed (`2e4712f6`, extended in `9658ff99`), paired with Devin's `bfc92ef4`.
 - **What changed:**
-  - `apps/web/src/components/parent/__tests__/t1-discount-checkout.test.tsx`: renders the real `LearnerPlanManager` + `CouponRedemptionCard` + `lib/api` wire client (stubbing only `fetch` and `window.location.assign`), verifying (1) validating + reserving a `DISCOUNT` code (`SAVE20`) and completing terms consent + `"Upgrade to Pro"` sends `couponCode: "SAVE20"` in `POST /api/bff/billing/api/billing/checkout/session` and redirects to the returned discounted checkout URL, and (2) redeeming a non-`DISCOUNT` (`SUBSCRIPTION`) code does not attach `couponCode` to a subsequent checkout.
-- **Test that proves it:** `t1-discount-checkout.test.tsx` (2/2 passed; fails on pre-`bfc92ef4` base where `CouponRedemptionCard` had no `onDiscountReserved` prop and `startLearnerCheckout` omitted `couponCode`), alongside `checkout-tutor-fallback.test.ts` (8/8 passed) and `LearnerPlanManager.test.tsx` (3/3 passed).
-- **What could not be verified:** Live Stripe Checkout Session discount calculation (no live Stripe API calls in sandbox).
+  - `apps/web/src/components/parent/__tests__/t1-discount-checkout.test.tsx`: renders the real `LearnerPlanManager` + `CouponRedemptionCard` + `lib/api` wire client (stubbing only `fetch` and `window.location.assign`), verifying:
+    1. Validating + reserving a `DISCOUNT` code (`SAVE20`) and completing terms consent + `"Upgrade to Pro"` sends `couponCode: "SAVE20"` in `POST /api/bff/billing/api/billing/checkout/session` and redirects to the returned discounted checkout URL;
+    2. Redeeming a non-`DISCOUNT` (`SUBSCRIPTION`) code does not attach `couponCode` to a subsequent checkout;
+    3. Reserving a Pro-only `DISCOUNT` code (`PROONLY20`) and clicking `"Upgrade to Premium"` sends `{ planId: "premium", couponCode: "PROONLY20" }`, receives HTTP 422 `{ code: "campaign.plan_not_eligible", reason: "plan_not_eligible" }`, surfaces `"Campaign code cannot be applied"` in `role="alert"`, does not redirect, and keeps `"Upgrade to Pro"` usable;
+    4. When the parent reloads (no code typed in the card) while holding an active server-side Pro-only reservation and clicks `"Upgrade to Premium"`, wire omits `couponCode`, server returns 422 `campaign.plan_not_eligible`, and `LearnerPlanManager` shows the refusal in `role="alert"` without redirecting.
+  - `services/billing-svc/tests/t1-checkout-stripe-body.test.ts`: DB-free hermetic `node:test` suite (never skipped) exercising real `registerCouponRoutes` + `registerPlanRoutes` + `reserveDiscount` + `findLiveReservationForUserTenant` + `priceCampaignGate` + `ensureStripeCouponForDiscount` + `createPlanCheckoutSession` against an injected Stripe test client (`setStripeClientForTests`), verifying:
+    1. Card redeem → checkout wire (`planId: "pro"`, `couponCode: "SAVE20"`) creates Stripe coupon `AIVO-DISC-SAVE20-20` (`percent_off: 20`, `duration: "once"`) and calls `stripe.checkout.sessions.create` with `discounts: [{ coupon: "AIVO-DISC-SAVE20-20" }]`, `allow_promotion_codes: undefined` (non-stacking), `metadata.aivo_discount_code === "SAVE20"`, `metadata.aivo_discount_reservation_id`, matching `subscription_data.metadata`, `:disc:<reservationId>` in `idempotencyKey`, and transitions the reservation to `checkout_created`;
+    2. Omitting `couponCode` on the wire auto-attaches the caller's live reservation and sends the exact same Stripe `discounts` body;
+    3. Holding a live Pro-only reservation (`PROONLY20`, `plan_ids: ["pro"]`) while buying `planId: "premium"` — **both with explicit `couponCode` and with omitted `couponCode` (auto-attached via `findLiveReservationForUserTenant`)** — refuses with HTTP 422 `campaign.plan_not_eligible`, creates **0** Stripe coupons/sessions, and leaves the reservation in `"reserved"`.
+- **Test that proves it:** `t1-discount-checkout.test.tsx` (4/4 passed) and `services/billing-svc/tests/t1-checkout-stripe-body.test.ts` (3/3 passed; combined DB-free `billing-svc` suite 7/7 passed).
+- **What could not be verified:** Live Stripe API round-trip (uses `setStripeClientForTests` to inspect the exact SDK call body without network calls).
+
+### OPS-13 (Choice 2): Cloudflare Access email mismatch tests
+- **Status:** Landed (`9873fb54`), ready to flip `it.fails` → `it` when Devin's OPS-13 change lands.
+- **What changed:**
+  - `apps/platform-admin/src/app/api/auth/login/__tests__/ops13-cf-email-binding.test.ts`: verifies `POST /api/auth/login` allows matching `x-aivo-cf-access-email` (case-insensitive) and local dev without the header, and pins (`it.fails`, never skipped) that a mismatched `x-aivo-cf-access-email` must return HTTP 403 (`cache-control: no-store`) without calling `writePlatformSession` or setting MFA challenge cookies.
+  - `apps/platform-admin/src/lib/auth/__tests__/ops13-session-cf-binding.test.ts`: verifies `readPlatformSession()` and `getCurrentPlatformUser()` accept a sealed session when `x-aivo-cf-access-email` matches case-insensitively or is absent, and pins (`it.fails`) that both must return `null` when `x-aivo-cf-access-email` differs from `session.email`.
+- **Test that proves it:** `ops13-cf-email-binding.test.ts` (3/3 passed) + `ops13-session-cf-binding.test.ts` (3/3 passed) + `login-contract.test.ts` (29/29 passed); `platform-admin` typecheck & lint exit 0.
+
+### Hermetic 9-role platform-admin journey suite
+- **Status:** Landed (`95df699b`), picked up automatically by `.github/workflows/platform-admin-browser.yml` under `--retries=0`.
+- **What changed:**
+  - `e2e/tests/plane/plane-role-journeys.plane.spec.ts`: 9 hermetic Chromium tests (one per adopted role family under the single-sign-in matrix, zero Okta journey) asserting HTTP 200, visible `<h1>`, zero uncaught `pageerror`s, sidebar filtering, read-only restrictions (Marketing on `/platform/content` per Choice 5; Care on `/platform/status` + `/platform/focus-ops` per Choice 7 with zero `/platform/impersonation` nav or access), Sales managing `/platform/pilots` (T3), Finance managing `/platform/coupons` (Choice 4 issuer side), DevOps on health/jobs/status, Security on security/audit/compliance, Engineering read-only, Super Admin across all consoles, and in-place HTTP 403 on forbidden routes.
+- **Test that proves it:** Full `E2E_CHROMIUM_PATH=/usr/bin/google-chrome pnpm --dir e2e exec playwright test -c playwright.plane.config.ts --retries=0 --trace off` — **42 passed, 9 skipped (`E2E_VISUAL` goldens), 0 failed**.
 
 ### Phase 0 · T4 (SJ-5): Unmocked pilots grid & Active/Expired tab test
 - **Status:** Closed (`b09e66c6`), paired with Devin's `37058953`.
@@ -66,7 +91,7 @@ Branch: `integration/platform-redteam-2026-12-13`
 - **Test that proves it:**
   - On base `console.ts`: `console-denied.test.ts` failed 9/9 (`Expected "NEXT_HTTP_ERROR_FALLBACK;403", Received "NEXT_REDIRECT:/platform"`).
   - With `forbidden()` in `page.tsx` only (before pre-stream layout gate): `plane-denied.plane.spec.ts` failed 8/8 in Chromium (`Expected: 403, Received: 200` due to `loading.tsx` streaming).
-  - After fix (with Codex's `dd7bd78c` copy wired): `console-denied.test.ts` 11/11 passed, `DeniedState.test.tsx` 1/1 passed, `plane-layout.test.tsx` 5/5 passed, `plane-denied.plane.spec.ts` 8/8 passed in real Chromium, and full `playwright.plane.config.ts` 33/33 passed (9 `E2E_VISUAL` skipped, 0 failed).
+  - After fix (with Codex's `dd7bd78c` copy wired): `console-denied.test.ts` 11/11 passed, `DeniedState.test.tsx` 1/1 passed, `plane-layout.test.tsx` 5/5 passed, `plane-denied.plane.spec.ts` 8/8 passed in real Chromium, and full `playwright.plane.config.ts` (including the 9 new role journeys) 42/42 passed (9 `E2E_VISUAL` skipped, 0 failed).
 - **What could not be verified:** Screen-reader speech output with physical NVDA/VoiceOver/JAWS (verified via DOM roles, accessible names, and `toBeFocused()` in Chromium).
 
 ### Phase 0 · T6 (OPS-9): Security registers role & BFF access tests
@@ -99,26 +124,24 @@ Branch: `integration/platform-redteam-2026-12-13`
 - **What could not be verified:** Live HTTP call against Devin's new internal intake route (not yet implemented).
 
 ### Phase A · Interaction Specification, Role Journey Test Plan & Accessibility Plan
-- **Status:** Closed (`eab1f614`, updated in this commit to reflect all 14 adopted owner choices in `DECISIONS.md` D18: Cloudflare Access + passkey/security-key step-up replacing Okta, USD 500 second-person threshold, no red internal band; no product code changed).
+- **Status:** Updated in this commit for all 14 adopted owner choices in `DECISIONS.md` D18 and `one-console-plan.md` §10: one sign-in (password + MFA behind Cloudflare Access; no Okta journey), Marketing read-only on learning content (Choice 5), Care reading `/platform/status` and `/platform/focus-ops` (Choice 7), Sales managing `/platform/pilots` (T3), DevOps posting incidents to `/platform/status` after Devin's service change (Choice 8), maker-checker for coupons (Choice 4) with USD 500 second-person threshold (Choice 6), and no red internal band (Choice 14).
 - **What changed:**
-  - `docs/agent-handoff/platform-redteam-2026-12-13/staff-journeys/interaction-spec.md`: complete interaction specification for all 10 missing staff patterns plus the 5-part Accessibility Plan (keyboard-only pass, screen reader pass, 3:1 field & neutral role-chip contrast audit, 44 px target audit, and Arabic RTL mirroring pass).
-  - `docs/agent-handoff/platform-redteam-2026-12-13/staff-journeys/test-plan.md`: full Playwright role journey plan for all 9 staff roles (`BRIEF.md` §3.2) specifying per-step fixtures, writes, expected Activity Log entries under each role, role & cross-tenant refusals, and the exact split between hermetic CI (`platform-admin-browser.yml`) and staging-only specs.
-- **What could not be verified:** Devin's Phase A fixture plan (`fixture-plan.md`) has not landed yet; fixture aliases in `test-plan.md` §2 are named cleanly for Devin to map into the staging fixture controller.
+  - `docs/agent-handoff/platform-redteam-2026-12-13/staff-journeys/interaction-spec.md`: complete interaction specification for all 10 missing staff patterns plus the 5-part Accessibility Plan.
+  - `docs/agent-handoff/platform-redteam-2026-12-13/staff-journeys/test-plan.md`: full Playwright role journey plan for all 9 staff roles (`BRIEF.md` §3.2) specifying per-step fixtures, writes, expected Activity Log entries under each role, role & cross-tenant refusals, hermetic CI lane (`platform-admin-browser.yml`), and regression matrix covering T1, T4, T6, T7, T8, T12, T13, T14, OPS-13, CS-2, and the landed 9-role suite.
 
 ## 3. Commands run
 
 | Command | Baseline / Before Fix | Final |
 | --- | --- | --- |
-| `pnpm --filter @aivo/web exec vitest run src/components/parent/__tests__/t1-discount-checkout.test.tsx src/components/parent/LearnerPlanManager.test.tsx src/lib/api/checkout-tutor-fallback.test.ts` | Fails on pre-`bfc92ef4` base (`couponCode` undefined) | **13 passed / 0 failed** (3 files: 2 + 3 + 8) |
+| `pnpm --filter @aivo/web exec vitest run src/components/parent/__tests__/t1-discount-checkout.test.tsx` | Fails on pre-`bfc92ef4` base (`couponCode` undefined) | **4 passed / 0 failed** (incl. explicit + reload/implicit plan-mismatch cases) |
+| `node --test --test-force-exit --import tsx tests/t1-checkout-stripe-body.test.ts tests/t8-t14-hermetic.test.ts` (cwd `services/billing-svc`) | Fails on pre-`bfc92ef4` / pre-`9a919338` / pre-`ad7bc609` bases | **7 passed / 0 failed** (3 T1 Stripe body + plan-mismatch + 4 T8/T14, DB-free, 0 skipped) |
+| `pnpm --filter @aivo/billing-svc exec tsc --noEmit` | — | **0 errors** |
+| `pnpm --filter @aivo/platform-admin exec vitest run src/app/api/auth/login/__tests__/ops13-cf-email-binding.test.ts src/app/api/auth/login/__tests__/login-contract.test.ts src/lib/auth/__tests__/ops13-session-cf-binding.test.ts` | — | **35 passed / 0 failed** (6 OPS-13 incl. 2 `it.fails` mismatch pins + 29 `login-contract`) |
 | `pnpm --filter @aivo/platform-admin exec vitest run src/app/platform/pilots/__tests__/pilots-grid-unmocked-t4.test.tsx src/app/platform/pilots/__tests__/PilotsClient.test.tsx src/lib/platform-api/__tests__/grid.test.ts` | Fails on pre-`37058953` base (`adaptPage` ignored `pilots`) | **26 passed / 0 failed** (3 files: 1 + 16 + 9) |
-| `node --test --test-force-exit --import tsx tests/t8-t14-hermetic.test.ts` (cwd `services/billing-svc`) | Fails on pre-`9a919338` / pre-`ad7bc609` base | **4 passed / 0 failed** (DB-free) |
 | `pnpm --filter @aivo/platform-admin exec vitest run src/app/platform/coupons/__tests__/t14-coupon-console-contract.test.ts` | — | **2 passed (`it.fails`) / 0 failed** (pins console-client 428/401 gap) |
 | `pnpm --filter @aivo/platform-admin exec vitest run src/lib/auth/__tests__/console-denied.test.ts` | 9 failed / 0 passed (old `redirect("/platform")`) | **11 passed / 0 failed** |
-| `pnpm --filter @aivo/platform-admin exec vitest run src/app/platform/audit/__tests__/audit-t7.test.tsx src/app/platform/system-health/__tests__/t12-honest-counts.test.tsx src/components/ui/__tests__/DeniedState.test.tsx src/components/shell/__tests__/plane-layout.test.tsx "src/app/api/bff/[svc]/[...path]/__tests__/bff-route-allowlist.test.ts"` | `plane-layout.test.tsx` 2 failed before `headers()` guard | **22 passed / 0 failed** (with `console-denied.test.ts`: **33 passed / 0 failed**) |
-| `pnpm --filter @aivo/platform-admin test` (full 194-file suite before rebase) | 193 passed, 1 failed (`plane-layout.test.tsx`) before guard | **193 passed + `plane-layout.test.tsx` 5/5 passed = 194/194 files, 1,740/1,740 tests** |
-| `pnpm --filter @aivo/platform-admin typecheck && pnpm --filter @aivo/platform-admin lint` | — | **0 errors** (2 pre-existing warnings in untouched files) |
-| `E2E_CHROMIUM_PATH=/usr/bin/google-chrome pnpm --dir e2e exec playwright test -c playwright.plane.config.ts --project=plane tests/plane/plane-denied.plane.spec.ts` (with Codex T13 copy) | 8 failed / 0 passed (`Expected: 403, Received: 200` due to `loading.tsx` streaming) | **8 passed / 0 failed** |
-| `E2E_CHROMIUM_PATH=/usr/bin/google-chrome pnpm --dir e2e exec playwright test -c playwright.plane.config.ts --retries=0 --trace off` | Lead baseline: 25 passed, 9 skipped (`E2E_VISUAL`) | **33 passed, 9 skipped (`E2E_VISUAL`), 0 failed** |
+| `pnpm --filter @aivo/platform-admin typecheck && pnpm --filter @aivo/platform-admin lint` | — | **0 errors** (both app and `tsconfig.tests.json`; 2 pre-existing lint warnings in untouched files) |
+| `E2E_CHROMIUM_PATH=/usr/bin/google-chrome pnpm --dir e2e exec playwright test -c playwright.plane.config.ts --retries=0 --trace off` | Lead baseline: 25 passed, 9 skipped (`E2E_VISUAL`) | **42 passed, 9 skipped (`E2E_VISUAL`), 0 failed** (incl. 8 T13 denied + 9 hermetic role journeys) |
 | `node --test --test-force-exit --import tsx tests/security-registers-t6.test.ts` (cwd `services/admin-svc`) | — | **3 passed / 0 failed** |
 | `pnpm --filter @aivo/help-center typecheck && pnpm --filter @aivo/help-center test` | — | **0 tsc errors; 24 files passed, 190 passed / 0 failed** (includes `it.fails` CS-2 contract test) |
 | `node apps/web/scripts/extract-bff-calls.mjs --check --target platform-admin` | — | **PASS** (237 BFF call sites, 272 requests) |
@@ -127,17 +150,25 @@ Branch: `integration/platform-redteam-2026-12-13`
 
 ## 4. Requests for the lead
 
-1. **T14 console-client mismatch (`ad7bc609` vs `/platform/coupons`):** Devin's `ad7bc609` now requires `Idempotency-Key` (428) and `x-step-up-token` (`config:update`, 401) on `POST /api/billing/admin/coupons` and `/bulk` and returns `auditDelivered`, but `apps/platform-admin/src/lib/platform-api/index.ts:187-198` (`createCoupon`, `bulkGenerateCoupons`) and `CouponsClient.tsx:241, 259` pass neither header and ignore `auditDelivered`. Creating or bulk-generating coupons from `/platform/coupons` will fail with 428/401 until Devin updates the adapter and Codex/Antigravity wire `StepUpDialog` + `auditDelivered` into `CouponsClient.tsx`. Pinned as `it.fails` in `t14-coupon-console-contract.test.ts`.
-2. **T6 `security.read` scope (`lead-status.md:1441`):** Confirm whether Devin should narrow `admin-svc` security register reads (`owner-route-policy.ts:403-417`) away from `DEVOPS` and `ENGINEERING` (who hold `security.read` today even though `/platform/security` returns HTTP 403 for them). `security-registers-t6.test.ts` explicitly pins the current overlap so any narrowing is deliberate.
-3. **Devin fixture plan alignment:** Once Devin lands the Phase A fixture plan, confirm the exact staging fixture alias names so `staff-journeys/test-plan.md` §2 aligns 1:1 before Phase B begins.
+1. **T1 live-reservation plan-mismatch UX (`lead-status.md:1470`):** Verified end-to-end in `t1-checkout-stripe-body.test.ts` and `t1-discount-checkout.test.tsx`. Today, if a parent holds a live Pro-only reservation (`PROONLY20`, 60-minute TTL) and tries to buy Premium — even after reloading the page without re-entering the code — `billing-svc` auto-attaches the live reservation (`plans.ts:591-594`), `priceCampaignGate` refuses with **HTTP 422 `campaign.plan_not_eligible`** (creating 0 Stripe sessions), and `LearnerPlanManager` shows `"Campaign code cannot be applied"` in `role="alert"`. That safely prevents silently charging full price or misapplying a Pro discount to Premium, **but** because `CouponRedemptionCard` has no "remove / clear reserved code" action, a parent who changes their mind from Pro to Premium is blocked from buying Premium until the 60-minute reservation expires. Flagging for Devin/Codex if the lead wants a release-reservation endpoint/button or different auto-attach rule for ineligible plans.
+2. **Pre-existing `apps/web` TypeScript errors from Devin's `bfc92ef4`:** Running `NODE_OPTIONS=--max-old-space-size=4096 pnpm --filter @aivo/web exec tsc --noEmit` showed zero errors in Antigravity's files and two TS errors in `bfc92ef4`:
+   - `apps/web/src/components/parent/CouponRedemptionCard.tsx(125,40): error TS2339: Property 'code' does not exist on type 'CouponRedemptionInfo'.`
+   - `apps/web/src/lib/api/checkout-tutor-fallback.test.ts(138,22): error TS2339: Property 'couponCode' does not exist on type 'never'.`
+   Left untouched per lane rules.
+3. **T14 console-client mismatch (`ad7bc609` vs `/platform/coupons`):** Devin's `ad7bc609` now requires `Idempotency-Key` (428) and `x-step-up-token` (`config:update`, 401) on `POST /api/billing/admin/coupons` and `/bulk` and returns `auditDelivered`, but `apps/platform-admin/src/lib/platform-api/index.ts:187-198` (`createCoupon`, `bulkGenerateCoupons`) and `CouponsClient.tsx:241, 259` pass neither header and ignore `auditDelivered`. Pinned as `it.fails` in `t14-coupon-console-contract.test.ts`.
+4. **OPS-13 flip on Devin's change:** When Devin lands OPS-13 (`POST /api/auth/login` and session verification refusing mismatched `x-aivo-cf-access-email`), flip the two `it.fails` cases in `ops13-cf-email-binding.test.ts` and `ops13-session-cf-binding.test.ts` to `it`.
+5. **T6 `security.read` scope (`lead-status.md:1441`):** Confirm whether Devin should narrow `admin-svc` security register reads (`owner-route-policy.ts:403-417`) away from `DEVOPS` and `ENGINEERING`. `security-registers-t6.test.ts` pins the current overlap so any narrowing is deliberate.
+6. **Devin fixture plan alignment:** Once Devin lands the Phase A fixture plan, confirm the exact staging fixture alias names so `staff-journeys/test-plan.md` §2 aligns 1:1 before Phase B begins.
 
 ## 5. Predicted behaviour
 
-- **`platform-admin-browser.yml` CI lane (`.github/workflows/platform-admin-browser.yml`):** Next run on a PR touching `apps/platform-admin/**` or `e2e/tests/plane/**` should report **33 passed, 9 skipped (`E2E_VISUAL` goldens), 0 failed** (up from 25 passed / 9 skipped).
-- **`apps/help-center` and `apps/platform-admin` CI unit suites:** Both `support-intake-contract.test.ts` (CS-2) and `t14-coupon-console-contract.test.ts` (T14 console client) execute as `it.fails` (never skipped) and exit 0 today; as soon as each upstream fix lands, Vitest will fail the `it.fails` assertion so the test is immediately flipped to `it`.
+- **`platform-admin-browser.yml` CI lane (`.github/workflows/platform-admin-browser.yml`):** Next run on a PR touching `apps/platform-admin/**` or `e2e/tests/plane/**` should report **42 passed, 9 skipped (`E2E_VISUAL` goldens), 0 failed** (up from 25 passed / 9 skipped baseline).
+- **`apps/help-center` and `apps/platform-admin` CI unit suites:** `support-intake-contract.test.ts` (CS-2), `t14-coupon-console-contract.test.ts` (T14 console client), and the two mismatch cases in `ops13-cf-email-binding.test.ts` + `ops13-session-cf-binding.test.ts` (OPS-13) execute as `it.fails` (never skipped) and exit 0 today; as soon as each upstream fix lands, Vitest will flag the `it.fails` assertion so the test is immediately flipped to `it`.
 
 ## 6. New gaps found and did not fix
 
-1. **T14 `/platform/coupons` create & bulk-generate break on `ad7bc609` (see Request #1):** `createCoupon` and `bulkGenerateCoupons` in `apps/platform-admin/src/lib/platform-api/index.ts:187-198` are in Devin's adapter lane and `CouponsClient.tsx` has no step-up dialog or `auditDelivered` display yet. Left untouched per lane rules and pinned in `t14-coupon-console-contract.test.ts`.
-2. **Streaming `loading.tsx` swallows `notFound()` HTTP 404 inside `/platform/*` pages:** Fixed for console-level `forbidden()` in `PlatformLayout` (T13); page-level `notFound()` status codes were left untouched as outside T13 scope.
-3. **Unrelated design-ratchet drift on base:** Running `node scripts/ci/check-design-ratchets.mjs` reported two pre-existing mismatches outside D18 (`apps/mobile/src/components` 85 vs 86 recorded; `packages/learner-ui` 136 vs 110 recorded) and zero issues in `apps/platform-admin`. Left untouched per lane rules.
+1. **Pre-existing `apps/web` TypeScript errors in Devin's `bfc92ef4` (see Request #2):** Left untouched per lane rules.
+2. **T1 live-reservation plan-mismatch cannot be cleared by the parent before TTL expiry (see Request #1):** Safely fails closed with HTTP 422 `campaign.plan_not_eligible` and zero Stripe session; no UI clear/release action exists yet.
+3. **T14 `/platform/coupons` create & bulk-generate break on `ad7bc609` (see Request #3):** Left untouched per lane rules and pinned in `t14-coupon-console-contract.test.ts`.
+4. **Streaming `loading.tsx` swallows `notFound()` HTTP 404 inside `/platform/*` pages:** Fixed for console-level `forbidden()` in `PlatformLayout` (T13); page-level `notFound()` status codes were left untouched as outside T13 scope.
+5. **Unrelated design-ratchet drift on base:** Running `node scripts/ci/check-design-ratchets.mjs` reported two pre-existing mismatches outside D18 (`apps/mobile/src/components` 85 vs 86 recorded; `packages/learner-ui` 136 vs 110 recorded) and zero issues in `apps/platform-admin`. Left untouched per lane rules.
