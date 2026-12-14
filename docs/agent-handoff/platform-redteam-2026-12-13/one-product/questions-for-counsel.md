@@ -2,6 +2,8 @@
 
 From the lead to the owner, 2026-12-14. These are choices 18 to 27 of `BRIEF.md` section 8. They are sent now, at the opening of Phase A, because their answers take longer than the design choices and the IEP build cannot start without them. The design choices (1 to 13 and 28 to 30) come later, on the gate page, with Codex's samples.
 
+**Answered, 2026-12-14.** The owner's answer to all ten: "Keep as is." Today's behaviour, described under "Today" in each question, stays, and what each "Held back" line names is not built. The questions are kept below as the record of what was asked. Recorded in `DECISIONS.md` D15.
+
 **How to answer.** One line per question is enough: the answer, who gave it (counsel, the clinical lead, or you) and the date. The lead records each answer in `DECISIONS.md` D15. Until an answer is recorded, nothing is built that assumes it. What each question holds back is in its last line.
 
 **What is being fixed now, without waiting.** Phase 0 (BRIEF section 6) fixes the harm that does not depend on these answers: switching off an accommodation asks for a confirmation and a reason and is recorded (S5); the parent consent card lists every change, marks the ones that came from AI and gives Decline the same weight as Approve (S6); the claims "Live", "real time" and "Applied in lessons" are removed (S4).
