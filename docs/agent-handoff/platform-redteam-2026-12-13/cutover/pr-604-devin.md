@@ -121,3 +121,33 @@ Two smaller findings from the same logs:
 - learning-svc reports this refusal to its caller as `ai_unreachable` (`classifyAiSvcFailure` treats every 503 without a safety code that way). ai-svc had answered: `dependency-unavailable`, route outcome `test_bridge_validation_failed`. A reason of its own would have named the cause in the job log.
 - ai-svc logged "audit emit non-2xx" after each generation that passed validation (12:10:43, 12:12:33 and 12:14:20 UTC). Please check whether the audit record of those generations exists on staging.
 
+
+## Added 2026-12-15: the review of the 23 commits the commit-message gate refuses
+
+The owner asked the lead to check those commits for defects before their subjects are accepted. The findings, with file and line and how each was checked, are in `evidence/review-23-commits-2026-12-15.md`. Sixteen of the 23 commits are yours. The numbers below are that file's. Please answer each in your report under "Pull request 604". None is fixed by the lead. A fix that changes a capability, a migration or a contract goes to the owner as a Gate B line first (rule 11).
+
+**New, and they change what a user gets:**
+
+- **S1, lesson practice beside IEP goals (`174713984`).** The count of independent completions is wrong in both directions: it needs rung 0 where lessons start at rung 1, and its exclusion list names outcomes that `persistMasteryEvidence` never writes. Please take the rule from the stored outcome (`mastered_independent`), and seed the test with outcomes the writer produces. Say also whether `estimate` can be anything but null in production.
+- **S3 to S6, the reserved discount code at checkout (`bfc92ef43`).** A single-use code that a parent reserves is refused at checkout as exhausted (reproduced on Postgres with the route's functions: after the reservation `validateCouponRow` returns `exhausted` with 1 of 1 used). A reservation that checkout refuses stops every checkout for that user and tenant, at full price too, for up to an hour. A parent who comes back from the payment page without paying gets the next session at full price with no message. A second checkout re-binds the reservation, so two learners can be discounted on one redemption. The owner is asked two questions about the intended rule (O5 and O6); please wait for them before changing the plan-mismatch refusal or the per-learner rule, and fix the single-use case now.
+- **S7, the help-center intake (`839910b5d`).** The free-text "Account or organization ID" field is sent as `tenantId`, and the intake answers 400 to anything but a UUID, so that request never reaches the queue. The proposal says the tenant comes from verified caller context and is null for an unauthenticated visitor. Please stop taking a tenant from the form, and carry what the visitor typed as text on the case.
+- **S8, learner context with no requester account (`8bbb4545d`).** It returns 20 learners of the whole tenant. The owner is asked (O4); the lead's recommendation is none.
+
+**New, and they fail closed (the feature does not work):**
+
+- **F1:** "Resend invitation" and "sign-in recovery" post bodies that comms-svc refuses (no `acceptUrl`, no `resetUrl`), and neither creates an invitation or a reset token. The proposal said to call identity-svc's recovery endpoints.
+- **F2 and F3:** the step-up scopes `mfa:reset` and `impersonation:start` are not registered, so MFA reset and the Support View request always answer 401 where step-up is enforced. The registered scope for impersonation is `user:impersonate`. A new scope is a contract change.
+- **F5:** `support_consent_requests` (migration `0515`) is a second consent store that nothing reads. Support View start reads `support_view_consent_requests`, which the proposal said to reuse. Please say which it is to be; if the new table goes, that is a migration change for the owner.
+
+**New, and live as soon as the above are fixed. Please fix them in the same change:**
+
+- **L1:** `support_consent_requests.subject_user_id` has no delete rule, so deleting or erasing a user who is the subject of one request fails on the foreign key (reproduced on Postgres).
+- **L2:** the MFA reset leaves `mfa_method`, the WebAuthn credentials and the recovery codes.
+- **L3:** the target account is matched with an unescaped `ilike`, first row, no order, and platform-wide for a case without a tenant.
+- **L4:** the learner list by `userId` has no tenant condition; it matters once `canAccessTicket` gets the tenant id (support finding 5 above).
+
+**Already with you and found again:** S2 (the hand-off team rule), F4 (`canAccessTicket`), S9 (migration `0513` on a fenced user), and the two reply-path points.
+
+**Minor, in the same file:** M1, M2, M4, M8, and the lines under `b403801d6`, `8bbb4545d` and `839910b5d`.
+
+**Waiting for the owner, do not build yet:** O1 and O2 (what a holder of `content.read` may read in corrections and in the reviewer registry), O3 (Marketing and safety incidents), O7 (confirmed supports in tutor sessions), O8 (what account lookup unmasks).

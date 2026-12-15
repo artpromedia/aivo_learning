@@ -1777,6 +1777,40 @@ Either way the post-rollout verdict stays HOLD while run 472 is queued and `medi
 
 **The 23 older subjects.** The owner asked the lead to check those commits for defects before the subjects are accepted. All 23 were already in the seventh head, where 131 checks passed and none of the six failures traced to them. The review of their code is in progress; the result and the owner's decision are recorded when made.
 
+### The 23 commits the commit-message gate refuses: checked for defects at the owner's request (2026-12-15)
+
+The owner asked the lead to check the 23 commits before their subjects are accepted. The full result is `evidence/review-23-commits-2026-12-15.md`: a verdict for each commit, each finding with file and line, and how it was checked. Four independent reviewers read the commits by area, and the lead checked every serious finding against the code at `a0dea98d5`.
+
+**The build is not what is at risk.** All 23 were already in the seventh head, where 131 checks passed and none of the six failures came from them. What the review found is in the features themselves.
+
+| Group | Commits | Count |
+| --- | --- | --- |
+| No defect | `7e37c35db`, `4a8ec5a97`, `941ca3ec5` (reverted in full by `33bf3999b`), `33bf3999b`, `e6163bddc`, `d1f5c33db`, `737d0a414`, `2f9354206` | 8 |
+| Minor findings only | `b47c5f089`, `8f84e97fc`, `370589533`, `d816bb0cf`, `9190397bd`, `c0d52da20` | 6 |
+| A feature that nothing switches on | `c496233ca` (the first-then strip and the visual timer) | 1 |
+| Wrong for a user or an operator, or needs the owner's decision | `174713984`, `bfc92ef43`, `3accddaef`, `839910b5d`, `6c778ee69`, `b403801d6`, `8bbb4545d`, `b09f9a0c5` | 8 |
+
+**What a user would meet after a deploy** (the evidence file's numbers):
+
+- **S1:** the count of independent lesson completions beside an IEP goal is wrong in both directions, on web and mobile (`174713984`).
+- **S3 and S4:** a parent who reserves a single-use discount code cannot use it, and a reservation that checkout refuses stops every checkout for that parent, at full price too, for up to an hour. The lead reproduced the refusal on Postgres with the route's functions (`bfc92ef43`).
+- **S10:** after the fraction key, the second digit of a numerator goes into the denominator. The lead ran the keypad model: fraction, 1, 2, 5 gives `1/25` (`3accddaef`).
+- **S7:** a help-center request with anything but a UUID in the optional organisation field never reaches the staff queue, once the intake is configured (`839910b5d`).
+- **S8 and O1:** two reads that reach learner data more widely than the proposals say: learner context for a case with no requester account returns 20 learners of the tenant (`8bbb4545d`), and a holder of `content.read`, which Marketing is, reads correction impact records with learner ids across tenants (`b09f9a0c5`). D18 does not approve widening a role's access to learner data, so both are the owner's.
+- **S9:** migration `0513` on a fenced user's ticket, recorded earlier.
+
+**What fails closed.** Four support actions do not work: resend invitation and sign-in recovery send nothing (F1), and MFA reset and the Support View request always answer 401 where step-up is enforced, because their scopes are not registered (F2, F3). The consent table of migration `0515` is a second store that nothing reads (F5). The lead already holds the console's door to the D18 support routes (the patch and its proxy entries), so staff do not reach these through the console.
+
+**What waits behind those.** Four defects become live when the fail-closed ones are fixed, so they are to be fixed in the same change: the consent table's foreign key stops the deletion or erasure of a user (reproduced on Postgres), the MFA reset leaves the method and the other factors, the target account is matched with an unescaped pattern, and the learner list by user has no tenant condition (L1 to L4).
+
+**Routing.** Devin has sixteen of the commits and Antigravity five; each has a part added to `cutover/pr-604-devin.md` and `cutover/pr-604-antigravity.md` that names the findings by number. Nothing is fixed by the lead.
+
+**Eight questions are the owner's** (O1 to O8 in the evidence file, each with the lead's recommendation): what a holder of `content.read` may read in corrections and in the reviewer registry; whether Marketing reads safety incidents; whether a case with no requester account shows learners; whether a reserved code may stop a checkout that sent no code; whether one code discounts more than one learner; whether a confirmed support is required in a tutor session with no approved profile; and what account lookup unmasks.
+
+**The subjects.** The lead's recommendation is to accept the 23 subjects. The gate checks the form of a commit message; the commits are in the branch whatever it says, the branch is never force-pushed, and each defect above is fixed by a new commit. Accepting the subjects accepts none of the code. The owner has not decided yet; the change to `commitlint.yml` is prepared and not committed.
+
+**What this means for the merge of #604.** The lead recommends that the pull request is not merged until S1, S3, S4, S7 and S10 are fixed and O1 and O4 are answered, because those reach parents, learners' records and IEP teams as soon as the branch deploys. That is the owner's decision.
+
 ### The four reviews of N1 (2026-12-15)
 
 Four reviews ran on the fix while the checks ran: other ways to a learner session, the changed staging spec, the stage from pull request to merge, and the stage from merge to production. A second reader then tried to refute each statement: of 108, it confirmed 83 as written, corrected 25 in part and refuted none. What follows uses the corrected form. The lead checked four statements itself and marks them.
@@ -2405,3 +2439,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **#605 merged at 14:34 UTC by the owner's account** (merge commit `322fa5d58`), before three of the ten required checks had reported and with none failed. The lead cancelled its check-in for #605, reads the runs on the merge commit and the staging run that follows, and has prepared the update of #604 (`f4be05ccf` on the session branch: 0 behind `main`, six files against the integration head). It is not pushed to the integration branch: that push dismisses #604's approval and waits for the owner's word.
 - 2026-12-15 (first lead session): on the owner's word ("Push #604 update") the lead pushed the eighth head of #604: the seventh head plus the record commits, the smoke script fix and a merge of `main` at `322fa5d58`. The branch is up to date with `main`. The push dismissed the approval of 11:49 UTC and restarted every check; the six known causes are expected red again. The pull request stays a draft.
 - 2026-12-15 (first lead session): **the owner approved migration `0521`** (the erasure fence on the three D20 tables; "Approve migration 0521", about 15:10 UTC). The lead re-tested it at `a0dea98d5` (the failing test 8 of 8, the migration cycle with a window of nine, the D20 suites 21 of 21) and committed it as `343ea998c` off the integration branch; it goes in with the next push, together with whatever the owner decides on the 23 older commit subjects. Six checks on the eighth head have failed so far, each for its recorded cause.
+- 2026-12-15 (first lead session): **the 23 commits the commit-message gate refuses were checked for defects at the owner's request** (`evidence/review-23-commits-2026-12-15.md`). Eight have no defect, six minor findings only, one adds a feature nothing switches on, and eight are wrong for a user or an operator or need the owner's decision. Reproduced by the lead: a single-use discount code is refused at checkout after the parent reserved it; the fraction key puts a numerator's second digit in the denominator; a consent request stops the deletion of its subject's account. The findings are routed to Devin and Antigravity by number, eight questions are with the owner, and the lead recommends accepting the subjects and not merging #604 until the defects that reach users are fixed.
