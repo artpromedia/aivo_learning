@@ -783,3 +783,44 @@ test("parent-curriculum-sources-plans centres every weekly-plans control it reve
   }
 });
 
+test("D19 M1: teacher-curriculum-web-handoff leaves the Chrome Custom Tab via Close tab with a bounded Back fallback citing run 49390751469", () => {
+  const flow = readFlow("teacher-curriculum-web-handoff.yaml");
+  assert.match(flow, /49390751469/, "comment must cite run 49390751469");
+
+  const shotIdx = flow.indexOf("- takeScreenshot: teacher-curriculum-web-handoff-chrome");
+  const sourceBackIdx = flow.indexOf('id: "source-back"');
+  assert.ok(shotIdx >= 0 && sourceBackIdx > shotIdx, "handoff chrome screenshot and source-back must stay intact");
+
+  const leaveSection = flow.slice(shotIdx, sourceBackIdx);
+  // Keep the first-run handling and pre-leave assertions intact.
+  assert.match(flow, /Use without an account\.\*/);
+  assert.match(flow, /text:\s*'\.\*web\\\.aivo-handoff\\\.test\.\*'/);
+  assert.match(flow, /text:\s*"\.\*Close\.\*"/);
+  assert.match(flow, /assertNotVisible:\s*\n\s*id:\s*"source-view"/);
+
+  // Must tap "Close tab" instead of relying on a single unconditional Back press.
+  assert.doesNotMatch(
+    leaveSection,
+    /takeScreenshot: teacher-curriculum-web-handoff-chrome\s*\n- pressKey: Back\s*\n- extendedWaitUntil:/,
+    "must not rely on a single unconditional pressKey: Back after the screenshot",
+  );
+  assert.match(
+    leaveSection,
+    /- tapOn:\s*\n\s+text:\s*"(?:\.\*)?Close tab(?:\.\*)?"\s*\n\s+optional:\s*true/,
+    "must tap the Custom Tab's Close tab control",
+  );
+  // Bounded fallback loop: press Back, check for source-view, at most 3 times.
+  assert.match(
+    leaveSection,
+    /- repeat:\s*\n\s+while:\s*\n\s+notVisible:\s*\n\s+id:\s*"source-view"\s*\n\s+times:\s*3\s*\n\s+commands:\s*\n\s+- pressKey: Back\s*\n\s+- extendedWaitUntil:\s*\n\s+visible:\s*\n\s+id:\s*"source-view"/,
+    "fallback must be a bounded (times: 3) Back-press loop checking source-view",
+  );
+  // Final hard wait for source-view remains intact.
+  assert.match(
+    leaveSection,
+    /\n- extendedWaitUntil:\s*\n\s+visible:\s*\n\s+id:\s*"source-view"\s*\n\s+timeout:\s*15000\s*\n/,
+    "hard 15s wait for source-view must remain intact",
+  );
+});
+
+

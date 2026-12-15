@@ -153,7 +153,32 @@ tags:
 - assertNotVisible:
     id: "source-view"
 - takeScreenshot: teacher-curriculum-web-handoff-chrome
-- pressKey: Back
+# Exact-release 49390751469 (android-shard1): after Chrome's first-run screen,
+# a single Back press left the Custom Tab open on "This site can't be reached"
+# for web.aivo-handoff.test and timed out waiting for source-view. The run's
+# screen digest showed the tab's "Close tab" control, so tap it directly first;
+# if it is not found, fall back to at most three Back presses stopping as soon
+# as source-view returns to the foreground.
+- tapOn:
+    text: ".*Close tab.*"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "source-view"
+    timeout: 5000
+    optional: true
+- repeat:
+    while:
+      notVisible:
+        id: "source-view"
+    times: 3
+    commands:
+      - pressKey: Back
+      - extendedWaitUntil:
+          visible:
+            id: "source-view"
+          timeout: 5000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: "source-view"
