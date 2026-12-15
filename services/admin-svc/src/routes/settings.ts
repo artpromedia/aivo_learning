@@ -99,18 +99,42 @@ function countsFrom(rows: Array<{ key: unknown; n: unknown }>): Record<string, n
   return out;
 }
 
-function mapEmail(r: any) {
+const UNMASKED_OUTBOX_ROLES = new Set([
+  "PLATFORM_ADMIN",
+  "SUPER_ADMIN",
+  "SUPPORT",
+  "SUPPORT_AGENT",
+]);
+
+/** D18 T2 (MK-2): only super and support roles may read unmasked outbox PII. */
+export function canReadUnmaskedOutbox(role: string | null | undefined): boolean {
+  return UNMASKED_OUTBOX_ROLES.has(String(role ?? "").trim().toUpperCase());
+}
+
+/** Mask an email address on the server so neither local-part nor family domain leaks. */
+export function maskOutboxEmail(email: string | null | undefined): string {
+  if (!email) return "***";
+  const at = email.indexOf("@");
+  if (at <= 0) return "***";
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1);
+  const dot = domain.lastIndexOf(".");
+  const tld = dot > 0 ? domain.slice(dot) : "";
+  return `${local[0]}***@***${tld}`;
+}
+
+function mapEmail(r: any, unmasked: boolean) {
   return {
     id: r.id,
-    toEmail: r.toEmail,
-    subject: r.subject ?? null,
+    toEmail: unmasked ? r.toEmail : maskOutboxEmail(r.toEmail),
+    subject: unmasked ? (r.subject ?? null) : (r.subject != null ? "[redacted]" : null),
     sendKind: r.sendKind,
     templateAlias: r.templateAlias ?? null,
     tag: r.tag ?? null,
     status: r.status,
     attempt: num(r.attempt),
     maxAttempts: num(r.maxAttempts),
-    lastError: r.lastError ?? null,
+    lastError: unmasked ? (r.lastError ?? null) : (r.lastError != null ? "[redacted]" : null),
     providerMessageId: r.providerMessageId ?? null,
     tenantId: r.tenantId ?? null,
     createdAt: iso(r.createdAt),
@@ -169,7 +193,9 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/settings/emails",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
-      if (!(await requireCapability(req, reply, "platform.read"))) return;
+      const actor = await requireCapability(req, reply, "platform.read");
+      if (!actor) return;
+      const unmasked = canReadUnmaskedOutbox((actor as any).role);
       const q = req.query ?? {};
       const statuses = q.status && EMAIL_STATUSES.has(q.status) ? [q.status] : emailTabStatuses(q.tab);
       // Addendum C6 (additive): `template` filter (a template alias, or
@@ -198,18 +224,19 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
         {
           sortable: {
             createdAt: emailOutbox.createdAt,
-            toEmail: emailOutbox.toEmail,
+            ...(unmasked ? { toEmail: emailOutbox.toEmail } : {}),
             status: emailOutbox.status,
             attempt: emailOutbox.attempt,
             templateAlias: emailOutbox.templateAlias,
           },
           idColumn: emailOutbox.id,
-          searchColumn: emailOutbox.toEmail,
+          // D18 T2 (MK-2): masked roles cannot probe recipient emails via ?q=
+          searchColumn: unmasked ? emailOutbox.toEmail : emailOutbox.templateAlias,
           coalesce: { templateAlias: "" },
         },
         { ...q, sort: q.sort || "createdAt:desc" },
       );
-      const rows = (env.rows as any[]).map(mapEmail);
+      const rows = (env.rows as any[]).map((r) => mapEmail(r, unmasked));
       return {
         ...env,
         rows,
@@ -367,8 +394,8 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
         operation: AdminOperationSummary,
         receipt: OperationReceipt,
       ) => ({
-        email: mapEmail(r.attempt),
-        supersededEmail: mapEmail(r.superseded),
+        email: mapEmail(r.attempt, canReadUnmaskedOutbox(actor.role)),
+        supersededEmail: mapEmail(r.superseded, canReadUnmaskedOutbox(actor.role)),
         operation,
         receipt: toOperationReceiptWire(receipt, {
           actorDisplayName: names.actor,

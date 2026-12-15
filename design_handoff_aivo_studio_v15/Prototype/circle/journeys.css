@@ -1,0 +1,101 @@
+.jr{margin-inline:auto;max-width:1160px;color:var(--ink);display:grid;gap:20px;container-type:inline-size;min-width:0;overflow-wrap:anywhere}
+.jr *{min-width:0}
+.jr .jrKicker,.jr .jrEyebrow{font-size:.9rem;letter-spacing:.015em;color:var(--muted);font-weight:790}
+.jr .jrHeading h1{margin-block-start:5px}
+.jr .jrHeading{gap:15px;align-items:center}
+.jr .jrButtons,.jr .jrRoles,.jr .jrRoleName,.jr .jrTrail li,.jr .jrStatus,.jr .jrBar,.jr .jrOptions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jr .jrButtons:empty{display:none}
+.jr .jrRoles{background:var(--surface);border:1px solid var(--line);border-radius:18px;gap:5px;padding:7px}
+.jr .jrRoles>span{padding-inline:12px;color:var(--muted);font-size:.92rem;font-weight:830}
+.jr .jrRoles button{flex:1;border-color:transparent;min-height:46px}
+.jr .jrRoles button[aria-pressed=true],.jr .jrOptions button[aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:#cfbff1;box-shadow:inset 0 -3px currentColor}
+.jr .jrRoleName{gap:12px}
+.jr .jrRoleName>.avatar{flex:none}
+.jr .jrRoleName small{display:block;color:var(--muted);font-size:.92rem}
+.jr .jrBar{justify-content:space-between;border-bottom:1px solid var(--line);padding-block-end:16px;gap:15px}
+.jr .jrBody{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(260px,1fr);gap:20px;align-items:start}
+.jr :is(.jrCard,.jrAside,.jrGroup,.jrForm,.jrChildCard,.jrTask){display:grid;align-content:start;gap:16px}
+.jr .jrCard h2{font-size:1.45rem}
+.jr .jrCard>p{line-height:1.55}
+.jr .jrCard :is(h2,h3):focus,.jr .jrChildCard h1:focus{outline:none}
+.jr .jrAside{gap:14px}
+.jr .jrStatus{width:fit-content;background:var(--tint);color:var(--accent);border-radius:10px;padding:6px 10px;gap:7px;font-size:.91rem;font-weight:820}
+.jr .jrDone{color:#075e45;background:#e7f9f2}
+.jr .jrCallout{display:grid;gap:5px;padding:15px 17px;background:var(--soft);border-radius:16px;border:1px solid var(--line)}
+.jr .jrCallout strong{font-size:1.04rem}
+.jr .jrFact{margin:0;display:grid}
+.jr .jrFact>div{padding-block:11px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(105px,.77fr) minmax(0,1.65fr);gap:5px 16px}
+.jr .jrFact dt{font-weight:800;color:var(--muted)}
+.jr .jrFact dd{margin:0}
+.jr .jrTrail{list-style:none;margin:0;padding:0;display:grid;gap:15px}
+.jr .jrTrail li{flex-wrap:nowrap;align-items:start;position:relative;gap:12px}
+.jr .jrTrail li>span:first-child{display:grid;place-items:center;color:var(--accent);background:var(--tint);width:32px;height:32px;flex:none;border-radius:50%}
+.jr .jrTrail li>span.jrChecked{background:#e7f9f2;color:var(--green)}
+.jr .jrTrail li+li:before{content:"";position:absolute;inset-inline-start:15px;bottom:100%;height:15px;border-inline-start:1px solid var(--line)}
+.jr .jrTrail strong,.jr .jrTrail small{display:block}
+.jr .jrTrail small{font-size:.92rem;color:var(--muted);margin-block-start:2px}
+.jr .jrTask{border:1px solid var(--line);padding:16px;border-radius:15px;gap:10px}
+.jr .jrTask p,.jr .jrAside p,.jr .jrForm .subtle{color:var(--muted)}
+.jr .jrForm label{display:grid;gap:7px}
+.jr .jrForm :is(input,textarea,select){width:100%;max-width:100%}
+.jr .jrForm textarea{min-height:112px}
+.jr .jrBreakdown{overflow:auto}
+.jr .jrBreakdown table{table-layout:fixed}
+.jr .jrBreakdown th:first-child{width:31%}
+.jr .jrBreakdown th:not(:first-child),.jr .jrBreakdown td{text-align:center}
+.jr .jrHint{padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.94rem}
+.jr .jrHint strong{color:var(--ink)}
+.jr .jrChoose{margin:0;padding:0;border:0;display:grid;gap:10px}
+.jr .jrChoose legend{font-weight:820;margin-block-end:8px}
+.jr .jrChoice{display:flex!important;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.jr .jrChoice input{width:20px;flex:none}
+.jr .jrEnd{max-width:660px;justify-self:center;width:100%;display:grid;gap:12px;text-align:center;justify-items:center;padding-block:32px}
+.jr .jrEnd>svg{color:var(--accent)}
+.jr .jrAfter{font-size:.91rem;color:var(--muted);justify-content:space-between;padding-inline:2px}
+.jr .jrOptions{gap:6px}
+.jr .jrOptions button{flex:auto}
+.jr .jrWarn{color:#714804;background:#fff5dc;border-radius:12px;padding:14px}
+.jr .jrScale{display:grid;gap:10px}
+.jr .jrPair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jr .jrPair>button{min-height:52px}
+.jr .jrCompact{font-size:.92rem}
+.jr .jrMute{color:var(--muted)}
+.jr.jrChild{padding:clamp(15px,3vw,36px);max-width:920px;min-height:60vh;align-content:center}
+.jr.jrChild button{min-height:64px;min-width:64px;font-size:1.07rem}
+.jr.jrChild .jrButtons>button{flex:1 auto}
+.jr .jrChildCard{padding:clamp(20px,4vw,38px);gap:22px}
+.jr .jrChildCard h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.24}
+.jr .jrChildCard p{font-size:1.15rem;line-height:1.5}
+.jr .jrChildTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.jr .jrChildTop img{width:103px;max-height:52px;object-fit:contain}
+.jr .jrBoxes{display:flex;align-items:center;justify-content:center;gap:11px;flex-wrap:wrap;padding-block:8px}
+.jr .jrBox{padding:12px;display:grid;place-items:center;background:var(--tint);color:var(--accent);border:1.5px solid #d3c2fb;border-radius:13px;width:57px;height:57px}
+.jr .jrTarget{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jr .jrTarget button{display:flex;flex-direction:column;gap:8px;padding:15px 6px;background:var(--soft);color:var(--accent);border-color:#ccb9f6}
+.jr .jrTarget .jrBoxes{padding-block:4px;gap:4px;min-height:32px}
+.jr .jrWord{padding:17px;border-radius:15px;margin:0;background:var(--tint);font-size:1.2rem;line-height:1.6}
+.jr .jrWord mark{background:#f9dc87;color:var(--ink);padding-inline:2px;border-radius:4px}
+.jr .jrCallout blockquote{margin:0;white-space:pre-wrap;font-weight:650}
+.jr [lang=es]{hyphens:auto}
+@container(max-width:830px){
+ .jr .jrRoles>span{width:100%;padding-block-start:5px}
+ .jr .jrRoles button{flex:auto;min-width:100px;padding-inline:8px}
+ .jr .jrBody{grid-template-columns:1fr;gap:15px}
+ .jr .jrTrail li+li:before{display:none}
+ .jr .jrAside .jrTrail{grid-template-columns:repeat(auto-fit,minmax(195px,1fr))}
+}
+@container(max-width:520px){
+ .jr .jrHeading h1{font-size:1.65rem}
+ .jr .jrButtons{gap:8px}
+ .jr .jrButtons button{flex:auto}
+ .jr .jrRoles button{font-size:.93rem;min-width:104px}
+ .jr .jrRoleName{gap:10px}
+ .jr .jrFact>div{grid-template-columns:1fr;padding-block:10px;gap:3px}
+ .jr .jrCard h2{font-size:1.28rem}
+ .jr .jrTask,.jr .jrCallout{padding:12px}
+ .jr .jrPair{grid-template-columns:1fr;gap:8px}
+ .jr .jrBreakdown table{font-size:.84rem}
+ .jr .jrBreakdown :is(th,td){padding:9px 2px}
+ .jr .jrAfter{gap:4px}
+ .jr .jrSide .jrTrail{grid-template-columns:1fr}
+}

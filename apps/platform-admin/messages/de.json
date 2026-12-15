@@ -565,7 +565,7 @@
         "tutor-ops": "Tutor-Betrieb",
         "model-readiness": "Modellbereitschaft",
         "compliance": "Compliance",
-        "audit": "Globales Audit",
+        "audit": "Prüfprotokoll der Verwaltung",
         "impersonation": "Identitätsübernahme",
         "exports": "Exporte",
         "access": "Zugriff & Rollen",
@@ -828,7 +828,9 @@
     "ssoInvalid": "Die SSO-Anmeldung konnte nicht überprüft werden. Versuchen Sie es erneut.",
     "ssoExpired": "Ihre SSO-Anmeldung ist abgelaufen. Versuchen Sie es erneut.",
     "ssoNotAuthorized": "Ihre SSO-Identität ist für die Plattform-Steuerungsebene nicht berechtigt.",
-    "ssoUnreachable": "Der SSO-Anbieter ist nicht erreichbar. Versuchen Sie es in einigen Minuten erneut."
+    "ssoUnreachable": "Der SSO-Anbieter ist nicht erreichbar. Versuchen Sie es in einigen Minuten erneut.",
+    "consoleDeniedTitle": "Mit Ihrer Rolle können Sie „{page}“ nicht öffnen",
+    "consoleDeniedBody": "Bitten Sie den Plattform-Superadministrator um Zugriff."
   },
   "intel": {
     "search": {
@@ -3455,14 +3457,14 @@
       "incidentsEmptyBody": "Für diese Seite wurden keine Moderationsvorfälle zurückgegeben."
     },
     "audit": {
-      "title": "Globales Audit",
-      "subtitle": "Mandantenübergreifende Audit-Ereignisse. Kennzahlen beziehen sich auf die geladene Seite.",
-      "gapTitle": "Verifizierung, Filter und Belege",
-      "gapBody": "Die BFF stellt keine Hashkettenprüfung bereit. Mandanten-/Ergebnisfilter und Ereignisbelege sind hier nicht verfügbar.",
-      "events": "Ereignisse (geladene Seite)",
+      "title": "Prüfprotokoll der Verwaltung",
+      "subtitle": "Hier erscheinen nur Ereignisse aus dem Verwaltungsprotokoll. Allgemeine Ereignisse, Integrationen, Unternehmen, Mitarbeitende und Schulbezirke haben eigene Protokolle.",
+      "gapTitle": "Welche Einträge sind enthalten?",
+      "gapBody": "Diese Seite liest admin_audit_log. Ausgenommen sind audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Letzte Ereignisse (bis zu 50, ungefiltert)",
       "successes": "Erfolge (geladene Seite)",
       "failures": "Fehler (geladene Seite)",
-      "actors": "Akteure (geladene Seite)",
+      "actors": "Beteiligte Personen",
       "columns": {
         "time": "Zeit",
         "actor": "Akteur",
@@ -3483,7 +3485,7 @@
       "title": "Konformität",
       "subtitle": "Rahmenwerke, Kontrollen und Nachweise.",
       "gapTitle": "Lieferantenrisiko und Schwachstellen",
-      "gapBody": "Keine API liefert Lieferantenrisiken oder Schwachstellen. Nicht verfügbar bedeutet nicht keine.",
+      "gapBody": "Lieferantenrisiken und festgestellte Schwachstellen werden separat erfasst. Diese Einträge erscheinen auf dieser Seite nicht.",
       "verified": "Verifiziert",
       "observed": "Beobachtet",
       "configured": "Nur konfiguriert",
@@ -4076,15 +4078,15 @@
         "curriculum": "Lehrplan",
         "autoLocation": "Automatisch nach Lernstandort"
       },
-      "confirmNote": "Mit der Bestätigung werden Mandant, Plätze und Berechtigung erstellt und die Einladung der ersten Administration atomar per E-Mail versendet.",
+      "confirmNote": "Aivo richtet das Pilotprojekt ein und weist Plätze zu. Danach versucht Aivo, die Einladung für den ersten Admin per E-Mail zu versenden.",
       "back": "Zurück",
       "next": "Weiter",
       "provisioning": "Wird bereitgestellt…",
       "confirmProvision": "Bestätigen und bereitstellen",
       "runAction": "{name} bereitstellen",
       "errors": {
-        "network": "Netzwerkfehler — bitte erneut versuchen.",
-        "failed": "Bereitstellung fehlgeschlagen ({code}).",
+        "network": "Die Verbindung wurde unterbrochen. Das Pilotprojekt wurde möglicherweise bereits erstellt. Prüfen Sie die Liste der Pilotprojekte, bevor Sie es erneut versuchen.",
+        "failed": "Das Pilotprojekt wurde möglicherweise bereits erstellt. Prüfen Sie die Liste der Pilotprojekte, bevor Sie es erneut versuchen.",
         "field": "Der Server hat diesen Wert abgelehnt ({code})."
       },
       "result": {
@@ -4230,8 +4232,8 @@
           "acceptanceReference": "Signierte Bestell- oder E-Mail-Referenz (optional)"
         },
         "heading": "Zitate",
-        "issueRevision": "Ausgaberevision {revision}",
-        "issueToCustomer": "Ausgabe an den Kunden",
+        "issueRevision": "Version {revision} als ausgegeben markieren",
+        "issueToCustomer": "Als ausgegeben markieren",
         "newRevision": "Neue Überarbeitung",
         "noPriceOptions": "Es sind keine Preisoptionen verfügbar.",
         "pricingNotice": "Die Preise sind in USD angegeben und unterliegen der Genehmigung.",
@@ -4403,10 +4405,10 @@
     },
     "support": {
       "title": "Plattform-Support",
-      "subtitle": "Mandantenübergreifende Support-Werkzeuge und Eskalation.",
+      "subtitle": "Prüfen Sie Anfragen, verfolgen Sie den Fortschritt und halten Sie Notizen für Ihr Team fest.",
       "back": "Zurück zum Dashboard",
       "open": "Offen",
-      "openFoot": "plattformweit",
+      "openFoot": "unter den 50 neuesten Fällen",
       "escalated": "Eskaliert",
       "urgent": "Dringend",
       "closed": "Geschlossen",
@@ -4420,8 +4422,8 @@
       "columns": {
         "priority": "Priorität",
         "status": "Zustand",
-        "subject": "Thema",
-        "tenant": "Mieter",
+        "subject": "Betreff",
+        "tenant": "Organisation",
         "ticket": "Fall",
         "updated": "Aktualisiert"
       },
@@ -4434,11 +4436,11 @@
         "errors": {
           "subjectRequired": "Geben Sie einen Betreff ein."
         },
-        "optional": "Freiwillig",
-        "subject": "Thema",
+        "optional": "Optionales Feld",
+        "subject": "Betreff",
         "subjectPlaceholder": "Beschreiben Sie kurz das Problem",
-        "tenantId": "Mieter-ID",
-        "tenantPlaceholder": "Mieter-ID",
+        "tenantId": "Organisations-ID",
+        "tenantPlaceholder": "Kennung der Organisation",
         "title": "Neuer Supportfall",
         "userId": "Benutzer-ID",
         "userPlaceholder": "Benutzerkennung"
@@ -4446,23 +4448,23 @@
       "drawer": {
         "activity": "Aktivität",
         "activityLine": "Aktivität: {body} — {time}",
-        "assignToMe": "Weisen Sie es mir zu",
-        "assignee": "Bevollmächtigter",
+        "assignToMe": "Mir zuweisen",
+        "assignee": "Zuständige Person",
         "assigneePlaceholder": "Betreiber-ID",
         "caseId": "Fall {id}",
         "close": "Schließen",
-        "comment": "Kommentar",
+        "comment": "Interne Notiz",
         "commentBy": "Kommentar von {author} — {time}",
-        "commentPlaceholder": "Fügen Sie einen internen Kommentar hinzu",
+        "commentPlaceholder": "Schreiben Sie eine Notiz nur für Mitarbeitende",
         "emptyActivity": "Noch keine Aktivität.",
         "operator": "Bearbeiter",
-        "postComment": "Kommentar posten",
+        "postComment": "Interne Notiz speichern",
         "reloadActivity": "Aktivität neu laden",
         "resolutionHint": "Fügen Sie eine Lösungsnotiz hinzu, bevor Sie den Fall abschließen.",
         "resolutionNote": "Lösungshinweis",
         "resolutionPlaceholder": "Fassen Sie die Lösung zusammen",
         "resolve": "Fall lösen",
-        "tenant": "Mandant {tenant}",
+        "tenant": "Organisation {tenant}",
         "title": "Falldetails",
         "unassign": "Zuweisung aufheben"
       },
@@ -4472,9 +4474,9 @@
       },
       "errors": {
         "assigneeNotEligible": "Diese Person kann diesem Fall nicht zugewiesen werden. Wählen Sie eine aktive Support-Fachkraft, die den Fall öffnen kann.",
-        "commentUncertain": "Der Kommentar wurde möglicherweise gespeichert. Laden Sie die Aktivität neu, bevor Sie es erneut versuchen.",
+        "commentUncertain": "Die Notiz wurde möglicherweise gespeichert. Laden Sie die Aktivität neu, bevor Sie es erneut versuchen.",
         "denied": "Sie sind nicht berechtigt, diesen Fall zu ändern.",
-        "invalidAssignee": "Geben Sie die zuständige Person als Operator-ID ein.",
+        "invalidAssignee": "Wählen Sie ein berechtigtes Teammitglied aus.",
         "invalidResolution": "Die Lösungsnotiz konnte nicht gelesen werden. Geben Sie sie erneut als Text ein.",
         "mutationFailed": "Der Fall konnte nicht aktualisiert werden.",
         "notFound": "Dieser Fall existiert nicht mehr.",
@@ -4496,15 +4498,49 @@
       "statuses": {
         "closed": "Geschlossen",
         "escalated": "Eskaliert",
-        "inProgress": "Im Gange",
+        "inProgress": "In Bearbeitung",
         "open": "Offen",
         "resolved": "Gelöst"
       },
       "tabs": {
         "escalated": "Eskaliert",
-        "inProgress": "Im Gange",
+        "inProgress": "In Bearbeitung",
         "open": "Offen",
         "resolved": "Gelöst"
+      },
+      "casework": {
+        "number": "Fallnummer",
+        "requester": "Anfragende Person",
+        "opened": "Geöffnet am",
+        "age": "Zeit seit Eröffnung",
+        "unavailable": "Nicht verfügbar",
+        "you": "Sie",
+        "assigned": "Zugewiesen",
+        "unassigned": "Nicht zugewiesen",
+        "directory": "Das Teamverzeichnis ist nicht verfügbar.",
+        "conversation": "Unterhaltung",
+        "request": "Ursprüngliche Anfrage",
+        "internal": "Interne Notiz · Nur für Mitarbeitende",
+        "privateHint": "Nur Mitarbeitende können diese Notiz lesen. Sie wird nicht per E-Mail an den Kunden gesendet.",
+        "event": "Interner Vorgang zum Fall",
+        "reply": "Dem Kunden antworten",
+        "replyUnavailable": "Antworten per E-Mail sind nicht verfügbar. Es wird keine Nachricht gesendet.",
+        "handoffs": "Übergaben",
+        "inbox": "Eingehende Übergaben",
+        "handoffUnavailable": "Die Übergabeprotokolle sind nicht verfügbar.",
+        "lookup": "Kontosuche",
+        "lookupUnavailable": "Die Kontosuche ist nicht verfügbar.",
+        "lookupHint": "Sie können einen Fall erstellen, ohne ein Konto zu verknüpfen.",
+        "supportView": "Supportansicht",
+        "consentUnavailable": "Die Zustimmung der Eltern kann derzeit nicht angefragt werden.",
+        "denied": "Sie sind nicht berechtigt, diesen Fall zu öffnen.",
+        "eventUpdate": "Fall aktualisiert",
+        "notLinked": "Nicht verknüpft",
+        "caseInfo": "Fallinformationen",
+        "caseActions": "Fall verwalten",
+        "resolution": "Lösung",
+        "summaryUnavailable": "Die Gesamtzahlen der Warteschlange sind nicht verfügbar.",
+        "previousResolution": "Bisherige Lösung vor der Wiedereröffnung"
       }
     },
     "complianceWork": {
@@ -4901,7 +4937,7 @@
     "pilots": {
       "newPilot": "Neues Pilotprojekt",
       "newOrganizationPilot": "Neue Organisation / neues Pilotprojekt",
-      "provisioningDescription": "Erstellt den Organisationsmandanten, weist Plätze und Pilotberechtigung zu und versendet die erste Admineinladung — atomar. Gemeinnützige Träger und Stiftungen erhalten eigene Mandantenarten und Adminrollen.",
+      "provisioningDescription": "Aivo richtet das Pilotprojekt ein und weist Plätze zu. Danach versucht Aivo, die Einladung für den ersten Admin per E-Mail zu versenden. Gemeinnützige Organisationen und Stiftungen haben einen eigenen Organisationstyp und eine eigene Adminrolle.",
       "organizationType": "Organisationstyp",
       "districtSchoolPilot": "Schulbezirks- / Schulpilot",
       "nonprofit": "Gemeinnützig",
@@ -4942,12 +4978,12 @@
       "expired": "Abgelaufen",
       "noPilotsYet": "Noch keine Pilotprojekte",
       "emptyPilotsDescription": "Bereitgestellte Pilotprojekte erscheinen hier mit aktuellen Platz-, Lernenden- und Ablaufdiagnosen.",
-      "networkErrorPleaseRetry": "Netzwerkfehler – bitte versuchen Sie es erneut.",
+      "networkErrorPleaseRetry": "Die Verbindung wurde unterbrochen. Das Pilotprojekt wurde möglicherweise bereits erstellt. Prüfen Sie die Liste der Pilotprojekte, bevor Sie es erneut versuchen.",
       "pageDescription": "Pilotprojekte für Schulbezirke, gemeinnützige Träger und Stiftungen — Mandant, Plätze und erste Admineinladung in einem Schritt bereitstellen und hier die Aktivierung verfolgen.",
       "learnersOnboarded": "Aufgenommene Lernende",
       "seatUsage": "{used} von {capacity} Plätzen belegt",
       "seatsAllocated": "{count} Plätze zugewiesen",
-      "provisionFailure": "Bereitstellung fehlgeschlagen ({error}).",
+      "provisionFailure": "Das Pilotprojekt wurde möglicherweise bereits erstellt. Prüfen Sie die Liste der Pilotprojekte, bevor Sie es erneut versuchen.",
       "provisionAction": "Pilotprojekt {name} bereitstellen",
       "supportReasonTitle": "Grund für den Zugriff",
       "supportReasonIntro": "Die Abrechnungsdaten dieser Organisation werden nur mit einem begründeten Informationsbedarf angezeigt. Der Grund wird mit diesem Abruf im Audit-Protokoll gespeichert.",
@@ -8150,29 +8186,41 @@
       "flagFallback": "Meldung"
     },
     "audit": {
-      "title": "Globales Audit",
-      "subtitle": "Mandantenübergreifende Audit-Ereignisse. Kennzahlen beziehen sich auf die geladene Seite.",
-      "gapTitle": "Verifizierung, Filter und Belege",
-      "gapBody": "Die BFF stellt keine Hashkettenprüfung bereit. Mandanten-/Ergebnisfilter und Ereignisbelege sind hier nicht verfügbar.",
-      "events": "Ereignisse (geladene Seite)",
+      "title": "Prüfprotokoll der Verwaltung",
+      "subtitle": "Hier erscheinen nur Ereignisse aus dem Verwaltungsprotokoll. Allgemeine Ereignisse, Integrationen, Unternehmen, Mitarbeitende und Schulbezirke haben eigene Protokolle.",
+      "gapTitle": "Welche Einträge sind enthalten?",
+      "gapBody": "Diese Seite liest admin_audit_log. Ausgenommen sind audit_events, audit_events_v2, enterprise_audit_events, staff_audit_ledger, district_activity_log.",
+      "events": "Letzte Ereignisse (bis zu 50, ungefiltert)",
       "successes": "Erfolge (geladene Seite)",
       "failures": "Fehler (geladene Seite)",
-      "actors": "Akteure (geladene Seite)",
+      "actors": "Beteiligte Personen",
       "columns": {
         "time": "Zeit",
         "actor": "Akteur",
         "action": "Aktion",
         "target": "Ziel",
-        "outcome": "Ergebnis"
+        "outcome": "Ergebnis",
+        "role": "Rolle"
       },
       "outcomes": {
         "success": "Erfolgreich",
-        "failure": "Fehlgeschlagen"
+        "failure": "Fehlgeschlagen",
+        "partial": "Teilweise"
       },
       "gridHeading": "Audit-Ereignisse",
       "rowName": "{action} von {actor}",
       "emptyTitle": "Keine Audit-Ereignisse",
-      "emptyBody": "Für diese Seite wurden keine Audit-Ereignisse zurückgegeben."
+      "emptyBody": "Für diese Seite wurden keine Audit-Ereignisse zurückgegeben.",
+      "filters": {
+        "label": "Ereignisse nach Ziel, Ergebnis oder lokalem Datum filtern",
+        "resourceId": "Ressourcen-ID",
+        "tenantId": "Organisations-ID",
+        "tenantFormat": "Geben Sie die Organisations-ID im UUID-Format ein.",
+        "from": "Von",
+        "to": "Bis einschließlich",
+        "apply": "Filter anwenden",
+        "dateRange": "Das Enddatum darf nicht vor dem Startdatum liegen."
+      }
     },
     "emails": {
       "title": "E-Mail-Zustellung",
@@ -8239,7 +8287,7 @@
       "subtitle": "Rahmenwerke, Kontrollen und Nachweise.",
       "privacyRequestsLink": "Datenschutzanfragen",
       "gapTitle": "Lieferantenrisiko und Schwachstellen",
-      "gapBody": "Keine API liefert Lieferantenrisiken oder Schwachstellen. Nicht verfügbar bedeutet nicht keine.",
+      "gapBody": "Lieferantenrisiken und festgestellte Schwachstellen werden separat erfasst. Diese Einträge erscheinen auf dieser Seite nicht.",
       "verified": "Verifiziert",
       "observed": "Beobachtet",
       "configured": "Nur konfiguriert",

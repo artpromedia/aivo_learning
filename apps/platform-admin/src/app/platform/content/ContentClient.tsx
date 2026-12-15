@@ -182,7 +182,7 @@ export function ContentClient({
           { key: "updated", label: copy("updated"), cell: (pack) => pack.updatedAt === "Not recorded" ? copy("unavailable") : pack.updatedAt },
         ]} />}
     </section>
-    {importing ? <ImportPackDialog onCancel={() => setImporting(false)} onImported={() => { setImporting(false); router.refresh(); }} /> : null}
+    {canManage && importing ? <ImportPackDialog onCancel={() => setImporting(false)} onImported={() => { setImporting(false); router.refresh(); }} /> : null}
     </>}
   </>;
 }

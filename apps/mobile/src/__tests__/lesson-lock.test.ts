@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import {
   LessonLockController,
   type LessonLockDeps,
+  type LessonLockMode,
   type LessonLockPolicy,
   type StartResult,
 } from "../lessonLock/lessonLockController.ts";
@@ -26,6 +27,7 @@ interface Harness {
   calls: string[];
   queued: { starts: string[]; completes: string[] };
   setPolicy(p: LessonLockPolicy | null): void;
+  setEngageMode(m: LessonLockMode): void;
   setStartResult(r: StartResult): void;
   setOverrideResult(r: "released" | "denied" | "offline"): void;
 }
@@ -34,6 +36,7 @@ function makeHarness(policy: LessonLockPolicy | null = basePolicy): Harness {
   const calls: string[] = [];
   const queued = { starts: [] as string[], completes: [] as string[] };
   let currentPolicy = policy;
+  let engageMode: LessonLockMode = "lock_task";
   let startResult: StartResult = { ok: true, sessionId: "ls-1" };
   let overrideResult: "released" | "denied" | "offline" = "released";
 
@@ -42,7 +45,7 @@ function makeHarness(policy: LessonLockPolicy | null = basePolicy): Harness {
     native: {
       engage: async () => {
         calls.push("native.engage");
-        return "lock_task";
+        return engageMode;
       },
       release: async () => {
         calls.push("native.release");
@@ -84,6 +87,9 @@ function makeHarness(policy: LessonLockPolicy | null = basePolicy): Harness {
     queued,
     setPolicy: (p) => {
       currentPolicy = p;
+    },
+    setEngageMode: (m) => {
+      engageMode = m;
     },
     setStartResult: (r) => {
       startResult = r;
@@ -211,4 +217,61 @@ test("watchdog reEngage re-locks only while a session is active", async () => {
   h.calls.length = 0;
   await h.controller.reEngage();
   assert.deepEqual(h.calls, ["native.engage"]);
+});
+
+test("F14: engage returning unavailable never reports phase locked and starts no server lock session", async () => {
+  h.setEngageMode("unavailable");
+  const engaged = await h.controller.beginLesson("liam", "lesson-unavail");
+  assert.equal(engaged, false);
+  const snap = h.controller.snapshot();
+  assert.equal(snap.phase, "unavailable");
+  assert.equal(snap.mode, "unavailable");
+  assert.equal(snap.sessionId, null);
+  assert.deepEqual(h.calls, ["native.engage"]);
+  assert.equal(await h.controller.requestOverride("2468"), "not_locked");
+  assert.equal(await h.controller.endSession(), "released");
+  assert.equal(h.controller.snapshot().phase, "idle");
+});
+
+test("F14: engage returning screen_pinning reports phase pinned (not locked) and keeps mode screen_pinning", async () => {
+  h.setEngageMode("screen_pinning");
+  const engaged = await h.controller.beginLesson("liam", "lesson-pin");
+  assert.equal(engaged, true);
+  const snap = h.controller.snapshot();
+  assert.equal(snap.phase, "pinned");
+  assert.equal(snap.mode, "screen_pinning");
+  assert.equal(snap.sessionId, "ls-1");
+});
+
+test("F14: adoptServerSession and reEngage reflect unavailable/screen_pinning honestly instead of claiming locked", async () => {
+  h.setEngageMode("unavailable");
+  await h.controller.adoptServerSession({ id: "ls-unavail", lessonRef: "lesson-9", learnerId: "liam" });
+  assert.equal(h.controller.snapshot().phase, "unavailable");
+  assert.equal(h.controller.snapshot().mode, "unavailable");
+
+  h.setEngageMode("screen_pinning");
+  await h.controller.reEngage();
+  assert.equal(h.controller.snapshot().phase, "pinned");
+  assert.equal(h.controller.snapshot().mode, "screen_pinning");
+});
+
+test("Finding 57(a): reEngage after beginLesson unavailable does not lock without a server session", async () => {
+  h.setEngageMode("unavailable");
+  const engaged = await h.controller.beginLesson("liam", "lesson-unavail-reengage");
+  assert.equal(engaged, false);
+  assert.equal(h.controller.snapshot().phase, "unavailable");
+  assert.equal(h.controller.snapshot().sessionId, null);
+
+  h.calls.length = 0;
+  h.setEngageMode("lock_task");
+  await h.controller.reEngage();
+
+  // Must not enter locked/pinned with sessionId: null and nothing queued (which
+  // would trap requestOverride in "offline" forever and hide the lock from the console).
+  const snap = h.controller.snapshot();
+  assert.equal(snap.phase, "unavailable");
+  assert.equal(snap.mode, "unavailable");
+  assert.equal(snap.sessionId, null);
+  assert.deepEqual(h.calls, []);
+  assert.equal(await h.controller.requestOverride("2468"), "not_locked");
 });

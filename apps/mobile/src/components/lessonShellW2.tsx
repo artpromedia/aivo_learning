@@ -36,9 +36,11 @@
  *     zero animation). Tile words come from learner.lesson.presym.tiles.*.
  */
 import * as React from "react";
-import { AccessibilityInfo, findNodeHandle, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Image, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Text } from "./ApprovedType";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
+
+const AIVO_LOGO = require("@assets/aivo-logo-purple.png");
 import { LinearGradient } from "expo-linear-gradient";
 import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type {
@@ -160,6 +162,17 @@ export interface LessonShellHeaderProps {
  */
 export function LessonShellHeader({ tutor, narrow, sessionState, sessionLabel, onExit, exiting, children }: LessonShellHeaderProps) {
   const t = useTranslations("learner.lesson");
+  const tBrand = useTranslations("brand");
+  const brandLogo = (
+    <Image
+      source={AIVO_LOGO}
+      resizeMode="contain"
+      accessibilityRole="image"
+      accessibilityLabel={tBrand("logoAlt")}
+      testID="lesson-chrome-logo"
+      style={narrow ? w.headerLogoNarrow : w.headerLogo}
+    />
+  );
   const exitControl = (
     <ScanTarget onActivate={onExit} label={t("a11y.exitLesson")} radius={RADIUS.pill}>
       <Pressable
@@ -178,7 +191,10 @@ export function LessonShellHeader({ tutor, narrow, sessionState, sessionLabel, o
     return (
       <View style={[w.header, { flexDirection: "column", alignItems: "stretch", gap: 6 }]}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-          <TutorTile tutorId={tutor.slug} size={42} tintOverride={tutor.tint} />
+          <View style={w.headerBrandGroup}>
+            {brandLogo}
+            <TutorTile tutorId={tutor.slug} size={42} tintOverride={tutor.tint} />
+          </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             {children}
             {sessionState ? <SessionChip state={sessionState} label={sessionLabel} /> : null}
@@ -193,6 +209,7 @@ export function LessonShellHeader({ tutor, narrow, sessionState, sessionLabel, o
   }
   return (
     <View style={w.header}>
+      {brandLogo}
       <TutorTile tutorId={tutor.slug} size={46} tintOverride={tutor.tint} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={w.headerNameRow}>
@@ -241,6 +258,7 @@ export interface StageRoadmapProps {
  */
 export function StageRoadmap({ variant, stageIndex, tutor, started }: StageRoadmapProps) {
   const t = useTranslations("learner.lesson");
+  const [expanded, setExpanded] = React.useState(false);
   const clamped = Math.min(Math.max(stageIndex, 0), STAGE_KEYS.length - 1);
   const items = STAGE_KEYS.map((key, i) => {
     const state: "done" | "current" | "upcoming" = i < clamped ? "done" : i === clamped ? "current" : "upcoming";
@@ -253,30 +271,85 @@ export function StageRoadmap({ variant, stageIndex, tutor, started }: StageRoadm
   });
 
   if (variant === "top") {
+    const toggle = () => setExpanded((prev) => !prev);
     return (
-      <View style={w.topBar} accessibilityLabel={t("a11y.roadmap")} testID="lesson-roadmap-top">
-        <View style={w.topBarSegments}>
-          {items.map(({ key, state, aria }) => (
-            <View
-              key={key}
-              accessibilityLabel={aria}
-              style={[
-                w.topSegment,
-                state === "done" && { backgroundColor: C.green },
-                state === "current" && { backgroundColor: C.primary, flex: 2 },
-                state === "upcoming" && { backgroundColor: C.warmStageIdle },
-              ]}
-            />
-          ))}
-        </View>
-        {/* lesson-step-counter: the stable STEP-PROGRESS anchor the lifecycle
-            flows assert by id (state-contract response WS1) — an invisible
-            testID on the EXISTING stage label, never test-only content. The
-            visible copy stays free to change. Invariant W1: the anchor exists
-            only after START_LESSON; the welcome screen keeps the plain label. */}
-        <Text style={w.topBarLabel} testID={started ? "lesson-step-counter" : undefined}>
-          {items[clamped].label}
-        </Text>
+      <View style={w.topBarWrap} accessibilityLabel={t("a11y.roadmap")} testID="lesson-roadmap-top">
+        <ScanTarget asChild onActivate={toggle} label={t("a11y.roadmap")} radius={RADIUS.md}>
+          <Pressable
+            onPress={toggle}
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.roadmap")}
+            accessibilityState={{ expanded }}
+            testID="lesson-roadmap-toggle"
+            style={w.topBar}
+          >
+            <View style={w.topBarSegments}>
+              {items.map(({ key, state, aria }) => (
+                <View
+                  key={key}
+                  accessibilityLabel={aria}
+                  style={[
+                    w.topSegment,
+                    state === "done" && { backgroundColor: C.green },
+                    state === "current" && { backgroundColor: C.primary, flex: 2 },
+                    state === "upcoming" && { backgroundColor: C.warmStageIdle },
+                  ]}
+                />
+              ))}
+            </View>
+            {/* lesson-step-counter: the stable STEP-PROGRESS anchor the lifecycle
+                flows assert by id (state-contract response WS1) — an invisible
+                testID on the EXISTING stage label, never test-only content. The
+                visible copy stays free to change. Invariant W1: the anchor exists
+                only after START_LESSON; the welcome screen keeps the plain label. */}
+            <Text style={w.topBarLabel} testID={started ? "lesson-step-counter" : undefined}>
+              {items[clamped].label}
+            </Text>
+          </Pressable>
+        </ScanTarget>
+        {expanded && (
+          <View style={w.topBarExpanded} testID="lesson-roadmap-expanded">
+            {items.map(({ key, label, state, aria }, i) => (
+              <View
+                key={key}
+                testID={`lesson-roadmap-step-${i}`}
+                accessibilityLabel={aria}
+                style={[w.topBarExpandedRow, state === "current" && { backgroundColor: tutor.tint }]}
+              >
+                <View
+                  style={[
+                    w.railDot,
+                    state === "done" && { backgroundColor: C.sessionSavedBg },
+                    state === "current" && { backgroundColor: C.primary },
+                    state === "upcoming" && { backgroundColor: C.warmCardBorder },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      w.railDotText,
+                      state === "done" && { color: C.sessionSavedFg },
+                      state === "current" && { color: C.white },
+                      state === "upcoming" && { color: C.warmInkSoft },
+                    ]}
+                  >
+                    {state === "done" ? "✓" : i + 1}
+                  </Text>
+                </View>
+                <Text
+                  testID={`lesson-roadmap-step-label-${i}`}
+                  style={[
+                    w.topBarExpandedLabel,
+                    state === "done" && { color: C.sessionSavedFg },
+                    state === "current" && { color: tutor.color, fontWeight: "800" },
+                    state === "upcoming" && { color: C.warmInkSoft },
+                  ]}
+                >
+                  {label}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
     );
   }
@@ -286,7 +359,7 @@ export function StageRoadmap({ variant, stageIndex, tutor, started }: StageRoadm
     <View style={w.rail} accessibilityLabel={t("a11y.roadmap")} testID="lesson-roadmap-side">
       <Text style={w.railHeader}>{t("myLesson")}</Text>
       {items.map(({ key, label, state, aria }, i) => (
-        <View key={key} accessibilityLabel={aria} style={[w.railRow, state === "current" && { backgroundColor: tutor.tint }]}>
+        <View key={key} testID={`lesson-roadmap-side-step-${i}`} accessibilityLabel={aria} style={[w.railRow, state === "current" && { backgroundColor: tutor.tint }]}>
           <View
             style={[
               w.railDot,
@@ -1087,6 +1160,9 @@ const w = StyleSheet.create({
 
   // W2 §4.1 header.
   header: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.warmDivider, borderRadius: RADIUS.lg, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, ...shadow(3) },
+  headerBrandGroup: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
+  headerLogo: { width: 88, height: 26, resizeMode: "contain" },
+  headerLogoNarrow: { width: 72, height: 22, resizeMode: "contain" },
   headerNameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.warmInk, flexShrink: 1 },
   subjectPill: { borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 },
@@ -1096,11 +1172,15 @@ const w = StyleSheet.create({
   exitBtnText: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft },
   disabled: { opacity: 0.6 },
 
-  // W2 §4.3 top segment bar.
-  topBar: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
+  // W2 §4.3 top segment bar (collapsible 6-step path on phone, D6/D11-R5).
+  topBarWrap: { marginBottom: 12 },
+  topBar: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 64, paddingHorizontal: 10, paddingVertical: 8, borderRadius: RADIUS.lg, backgroundColor: C.card, borderWidth: 1, borderColor: C.warmDivider },
   topBarSegments: { flex: 1, flexDirection: "row", gap: 4 },
   topSegment: { flex: 1, height: 8, borderRadius: RADIUS.pill },
-  topBarLabel: { fontSize: 11.5, fontWeight: "800", color: C.warmInkSoft },
+  topBarLabel: { fontSize: 14, fontWeight: "800", color: C.warmInkSoft },
+  topBarExpanded: { marginTop: 8, backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmDivider, borderRadius: RADIUS.lg, padding: 10, gap: 6 },
+  topBarExpandedRow: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: RADIUS.md, paddingHorizontal: 8, paddingVertical: 8 },
+  topBarExpandedLabel: { flex: 1, fontSize: 18, lineHeight: 24, fontWeight: "700" },
 
   // W2 §4.3 side rail.
   rail: { backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmDivider, borderRadius: RADIUS.xl, paddingHorizontal: 10, paddingVertical: 12, marginBottom: 12 },

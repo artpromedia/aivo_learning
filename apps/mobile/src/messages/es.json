@@ -405,10 +405,16 @@
     "errorTitle": "No se pudo cargar",
     "errorBody": "La solicitud falló. Inténtalo de nuevo.",
     "selectLearner": "Elige un estudiante",
-    "canonicalNotEnabled": "Los registros IEP canónicos no están habilitados para esta organización.",
+    "canonicalNotEnabled": "Este plan de aprendizaje se abre en la web para tu organización.",
     "noPlan": "No hay un plan IEP canónico disponible para este estudiante.",
     "noLearner": "Elige un estudiante para ver su IEP.",
-    "cacheUnavailable": "No hay un IEP guardado en este dispositivo. Conéctate y reintenta."
+    "cacheUnavailable": "No hay un IEP guardado en este dispositivo. Conéctate y reintenta.",
+    "openPlanOnWeb": "Abrir plan en la web",
+    "keptOnDeviceForWeb": "Se guardaron en este dispositivo para que puedas terminar de ingresarlos en la web.",
+    "roleNotSetUpTitle": "Este rol aún no está configurado en el móvil",
+    "roleNotSetUpBody": "Tu cuenta ({role}) aún no tiene un espacio de trabajo móvil. Cambia a otro rol de tu cuenta, contacta con Ayuda o cierra sesión.",
+    "contactHelp": "Contactar con ayuda",
+    "aiProposalLabel": "Propuesta de IA"
   },
   "mobileLearnerAuthA": {
     "accessScope": {
@@ -3895,7 +3901,7 @@
       "resumeAt": "Reanuda en la pregunta {number} de {total}.",
       "readDraft": "Lee tu borrador guardado para volver a la pregunta exacta.",
       "howUsedTitle": "Cómo se usarán tus observaciones",
-      "consentBody": "Estás respondiendo sobre {name} para esta ronda de descubrimiento {source, select, district {escolar} other {familiar}}. Tu envío incluye tu nombre, tu rol y la hora del envío. El coordinador puede revisarlo y AIVO puede usarlo para planificar el descubrimiento. Los demás informantes y el estudiante no ven aquí tus respuestas individuales.",
+      "consentBody": "Estás respondiendo sobre {name} para esta ronda de descubrimiento {source, select, district {escolar} other {familiar}}. Tu envío incluye tu nombre, tu rol y la hora del envío. El coordinador puede revisarlo y Aivo puede usarlo para planificar el descubrimiento. Los demás informantes y el estudiante no ven aquí tus respuestas individuales.",
       "resumeAtThisQuestion": "Reanudar en esta pregunta",
       "beginAssessment": "Empezar la evaluación",
       "declineNote": "Rechazar deja esta solicitud en el tablero del coordinador. Puede eliminarla o reemplazarla.",

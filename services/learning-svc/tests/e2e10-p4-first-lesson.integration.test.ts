@@ -93,7 +93,7 @@ test("P4's first Studio lesson is generated and served with the brain's function
   const context = exchange.body.studio_request.context;
   const supports: string[] = context.supports;
   assert.equal(context.functioningLevel, "NON_VERBAL");
-  assert.ok(supports.includes("Learner functioning level: NON_VERBAL. Design every step for how this learner responds."), supports.join(" | "));
+  assert.ok(supports.every((line) => !line.toLowerCase().includes("functioning level")), supports.join(" | "));
   assert.ok(supports.includes("Permit a response through the learner's AAC board."), supports.join(" | "));
   // The learner context lower-cases the theme before it is told to generation.
   const firstInterest = BRAIN.functioningLevelProfile.interests[0]!.label.toLowerCase();

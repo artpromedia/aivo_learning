@@ -8,7 +8,9 @@ import type {
 
 export function ContentActionLoop({
   coverage,
+  readOnly = false,
 }: {
+  readOnly?: boolean;
   coverage?: TutorEvidenceRead<TutorCoverage>;
 }) {
   const copy = useTranslations("paA.content");
@@ -29,9 +31,15 @@ export function ContentActionLoop({
             {" "}{copy("inspectContentSufficiency")}{" "}</Link>
           {" "}{copy("forecastCellsArePlanningInputsNotQualification")}{" "}</li>
         <li>{t("contentLoopWorkflow")}</li>
-        <li>
-          <strong>{copy("reviewedVersionImportValidateAvailable")}</strong> {" "}{copy("useTheExistingImportPackDialogBelow")}{" "}</li>
-        <li>{t("contentLoopPublish")}</li>
+        {!readOnly ? (
+          <>
+            <li>
+              <strong>{copy("reviewedVersionImportValidateAvailable")}</strong>{" "}
+              {copy("useTheExistingImportPackDialogBelow")}
+            </li>
+            <li>{t("contentLoopPublish")}</li>
+          </>
+        ) : null}
         <li>{t("contentLoopServing")}</li>
         <li>
           <Link

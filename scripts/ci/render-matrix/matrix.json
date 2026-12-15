@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "about": "Owner direction D13 (docs/agent-handoff/platform-redteam-2026-12-13/DECISIONS.md): every generated activity renders for every grade register and every key learner presentation. Lead item L2-6. Read by scripts/ci/render-matrix.mjs, by the web harness page (apps/web/src/app/design-system/render-matrix) and by e2e/tests/ui/render-matrix.ui.spec.ts. A presentation's minTargetPx stays null until the apps are told the learner's own minimum (Devin DV2-9); the floor is then the larger of the register floor and the D11 floor.",
+  "contractFixture": "packages/lesson-shell/fixtures/generated-activity-contract.json",
+  "contractVersion": "generated-activity/v1",
+  "d11MinTargetPx": 64,
+  "registers": [
+    {
+      "id": "prek2",
+      "label": "Pre-K to grade 2",
+      "floorPx": 72
+    },
+    {
+      "id": "g35",
+      "label": "Grades 3 to 5",
+      "floorPx": 64
+    },
+    {
+      "id": "g68",
+      "label": "Grades 6 to 8",
+      "floorPx": 48
+    },
+    {
+      "id": "g912",
+      "label": "Grades 9 to 12",
+      "floorPx": 44
+    }
+  ],
+  "viewports": [
+    {
+      "id": "phone-390",
+      "width": 390,
+      "height": 844,
+      "noHorizontalScroll": true
+    },
+    {
+      "id": "desktop-1280",
+      "width": 1280,
+      "height": 800,
+      "noHorizontalScroll": true
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "studio",
+      "label": "Learning Studio task (the step carries a studioTask)"
+    },
+    {
+      "id": "work",
+      "label": "Learner-work activity (the same step without a studioTask)"
+    }
+  ],
+  "presentations": [
+    {
+      "id": "standard",
+      "label": "Standard",
+      "accessClasses": [
+        "standard"
+      ],
+      "persona": "typical",
+      "inputMethod": "touch",
+      "responseMethod": "tap",
+      "minTargetPx": null,
+      "render": {}
+    },
+    {
+      "id": "two-choices-no-reading",
+      "label": "Two choices, no reading",
+      "accessClasses": [
+        "reduced_choices"
+      ],
+      "persona": "tomi",
+      "inputMethod": "touch",
+      "responseMethod": "tap",
+      "minTargetPx": null,
+      "render": {
+        "reducedChoices": true,
+        "readAloudAuto": true,
+        "simplifiedCopy": true,
+        "visualsFirst": true
+      }
+    },
+    {
+      "id": "switch-scanning",
+      "label": "Switch scanning",
+      "accessClasses": [
+        "aac_first",
+        "standard"
+      ],
+      "persona": "tomi",
+      "inputMethod": "switch_1",
+      "responseMethod": "switch",
+      "minTargetPx": null,
+      "render": {
+        "switchScan": true
+      }
+    },
+    {
+      "id": "eye-gaze",
+      "label": "Eye gaze",
+      "accessClasses": [
+        "aac_first",
+        "standard"
+      ],
+      "persona": "daniel",
+      "inputMethod": "eye_gaze",
+      "responseMethod": "look",
+      "dwellMs": 900,
+      "minTargetPx": null,
+      "render": {}
+    },
+    {
+      "id": "aac",
+      "label": "AAC",
+      "accessClasses": [
+        "aac_first",
+        "standard"
+      ],
+      "persona": "maya",
+      "inputMethod": "touch",
+      "responseMethod": "aac",
+      "aac": true,
+      "minTargetPx": null,
+      "render": {
+        "lowStimulation": true
+      }
+    },
+    {
+      "id": "cvi-low-stimulation",
+      "label": "CVI with low stimulation",
+      "accessClasses": [
+        "standard"
+      ],
+      "persona": "grace",
+      "inputMethod": "touch",
+      "responseMethod": "tap",
+      "minTargetPx": null,
+      "render": {
+        "lowStimulation": true,
+        "highContrast": true,
+        "reducedMotion": true,
+        "largeText": true
+      }
+    },
+    {
+      "id": "extended-pacing-confirm",
+      "label": "Extended pacing with confirm before submit",
+      "accessClasses": [
+        "standard"
+      ],
+      "persona": "ava",
+      "inputMethod": "touch",
+      "responseMethod": "tap",
+      "confirmBeforeSubmit": true,
+      "minTargetPx": null,
+      "render": {
+        "extraWaitTime": true
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "renders",
+      "label": "The expected renderer mounts and shows the activity: not a blank zone, and not the fallback, \"unsupported\" or \"changed\" surface"
+    },
+    {
+      "id": "reachable-control",
+      "label": "At least one enabled control is visible; under switch scanning the scanner moves focus to an activity control; under eye gaze, resting on at least one control starts a dwell"
+    },
+    {
+      "id": "target-size",
+      "label": "Every enabled learner control is at least the larger of the register floor, the D11 floor and the presentation's own minimum, in both directions. Under eye gaze the area that starts a dwell is measured as well (detail \"dwell-area\"): it fails when it is under the floor and smaller than the control the learner sees"
+    },
+    {
+      "id": "no-horizontal-scroll",
+      "label": "Neither the page nor the activity scrolls sideways"
+    },
+    {
+      "id": "axe",
+      "label": "No serious or critical axe violation (WCAG 2.0, 2.1 and 2.2, A and AA)"
+    }
+  ],
+  "tiers": [
+    {
+      "id": "web",
+      "runner": "e2e/tests/ui/render-matrix.ui.spec.ts"
+    },
+    {
+      "id": "mobile",
+      "runner": null
+    }
+  ],
+  "harness": {
+    "scanDelayMs": 300,
+    "dwellMs": 5000,
+    "note": "The harness scans faster than any learner's setting so the run stays short, and dwells longer than any learner's so that a pointer resting on a control to see whether a dwell starts never completes one. Whether the scanner reaches a control, and whether a dwell starts, do not depend on either value."
+  }
+}

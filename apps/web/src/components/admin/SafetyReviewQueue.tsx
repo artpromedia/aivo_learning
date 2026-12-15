@@ -15,6 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ADMIN_TOKENS } from "@aivo/design-tokens";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import type {
@@ -44,9 +45,8 @@ import { useToast } from "@/components/primitives/Toast";
  * accepted = provider took it, delivered = provider confirmed it, failed,
  * suppressed = cancelled before send after the adult lost access,
  * acknowledged = the adult's own action on the notice) and `overdue` is the
- * server's own verdict on `escalation_due_at`. Hexes are the audited AIVO
- * state palette the IEP canonical chips already use; the label is supplied
- * per render from `trust.review.delivery.*` so it is localized.
+ * server's own verdict on `escalation_due_at`. Labels come from
+ * `trust.review.delivery.*` on each render.
  */
 /** Every delivery status the queue can label — the finite value set behind
  * the `trust.review.delivery.${status}` template keys below (the i18n
@@ -55,15 +55,20 @@ import { useToast } from "@/components/primitives/Toast";
  * lands on an object key such as `delivery.next` cannot slip through). */
 const STATUS = ["queued", "claimed", "accepted", "delivered", "failed", "suppressed", "acknowledged", "overdue"] as const;
 type DeliveryVisualStatus = (typeof STATUS)[number];
+// Pill also uses the resolved foreground to derive a translucent border.
+function deliveryTone(tone: "warning" | "info" | "success" | "danger") {
+  return { text: ADMIN_TOKENS.status[`${tone}-fg`], bg: ADMIN_TOKENS.status[`${tone}-bg`] };
+}
+
 const DELIVERY_VISUALS: Record<DeliveryVisualStatus, Omit<StateVisual, "label">> = {
-  queued: { glyph: "", Icon: Clock3, iconName: "clock-3", text: "#B45309", bg: "#FEF7E6" },
-  claimed: { glyph: "", Icon: CircleDashed, iconName: "circle-dashed", text: "#B45309", bg: "#FEF7E6" },
-  accepted: { glyph: "", Icon: CircleCheck, iconName: "circle-check", text: "#075985", bg: "#E0F2FE" },
-  delivered: { glyph: "", Icon: BadgeCheck, iconName: "badge-check", text: "#047857", bg: "#ECFDF5" },
-  failed: { glyph: "", Icon: CircleAlert, iconName: "circle-alert", text: "#B91C1C", bg: "#FEECEB" },
-  suppressed: { glyph: "", Icon: CircleSlash, iconName: "circle-slash", text: "#475569", bg: "#F1F5F9" },
-  acknowledged: { glyph: "", Icon: ListChecks, iconName: "list-checks", text: "#047857", bg: "#ECFDF5" },
-  overdue: { glyph: "", Icon: AlarmClock, iconName: "alarm-clock", text: "#B91C1C", bg: "#FEECEB" },
+  queued: { glyph: "", Icon: Clock3, iconName: "clock-3", ...deliveryTone("warning") },
+  claimed: { glyph: "", Icon: CircleDashed, iconName: "circle-dashed", ...deliveryTone("warning") },
+  accepted: { glyph: "", Icon: CircleCheck, iconName: "circle-check", ...deliveryTone("info") },
+  delivered: { glyph: "", Icon: BadgeCheck, iconName: "badge-check", ...deliveryTone("success") },
+  failed: { glyph: "", Icon: CircleAlert, iconName: "circle-alert", ...deliveryTone("danger") },
+  suppressed: { glyph: "", Icon: CircleSlash, iconName: "circle-slash", text: ADMIN_TOKENS.muted, bg: ADMIN_TOKENS.plane[100] },
+  acknowledged: { glyph: "", Icon: ListChecks, iconName: "list-checks", ...deliveryTone("success") },
+  overdue: { glyph: "", Icon: AlarmClock, iconName: "alarm-clock", ...deliveryTone("danger") },
 };
 
 /** services/safety/authority.ts reason codes a `suppressed` row can carry (D01 §4). */
@@ -616,17 +621,22 @@ export function SafetyReviewQueue() {
                         free space, so the auto margin is 0; on the phone line the
                         controls wrapped onto by themselves it keeps them at the end,
                         as in the confirmation dialog. */}
-                    <div className="ms-auto flex flex-col items-end gap-1">
-                      <div className="flex gap-2">
-                        {/* ≥44px hit targets (handoff a11y): the next actions send the
-                            operator to Escalate, including at phone width, so neither
-                            control may fall below the target (size "sm" is 40px). */}
-                        <Button variant="secondary" size="md" onClick={() => setConfirming({ item, decision: "clear" })}>
+                    <div className="ms-auto flex max-w-full flex-col items-end gap-1">
+                      {/* Long translations may move a whole action to the next
+                          line. Keep each label intact and the learner visible. */}
+                      <div className="flex max-w-full flex-wrap justify-end gap-2">
+                        <Button
+                          variant="secondary"
+                          size="md"
+                          style={{ whiteSpace: "nowrap" }}
+                          onClick={() => setConfirming({ item, decision: "clear" })}
+                        >
                           {t("review.clear")}
                         </Button>
                         <Button
                           variant="danger"
                           size="md"
+                          style={{ whiteSpace: "nowrap" }}
                           disabled={counselorInFlight}
                           aria-describedby={counselorInFlight ? `escalate-note-${item.id}` : undefined}
                           onClick={() => setConfirming({ item, decision: "escalate" })}
@@ -679,7 +689,7 @@ export function SafetyReviewQueue() {
         )}
         {/* ≥44px hit targets here too (verify-3 F-3): every urgent next action
             sends the operator through this dialog's commit control, including
-            at phone width — size "sm" is 40px. */}
+            at phone width. */}
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button type="button" variant="ghost" size="md" disabled={busy} onClick={() => setConfirming(null)}>
             {tc("actions.cancel")}

@@ -112,6 +112,32 @@ describe("F-34 startLearnerCheckout fallback", () => {
       expect(res.error?.message).toMatch(/no payment provider is configured/i);
     }
   });
+
+  it("D18 T1 (MK-1): carries reserved couponCode on the wire to billing-svc checkout", async () => {
+    // Assigned inside the fetch callback; the cast keeps the compiler from narrowing it to null.
+    let sentBody = null as Record<string, unknown> | null;
+    routeFetch((url, init) => {
+      if (url.includes("/api/bff/billing/")) {
+        sentBody = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ checkoutUrl: "https://stripe.test/discounted-session" }),
+        } as unknown as Response;
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    });
+
+    const res = await startLearnerCheckout("tenant-1", {
+      planId: "pro",
+      learnerId: "L1",
+      termsAccepted: true,
+      couponCode: " SAVE20 ",
+    });
+    expect(res.status).toBe("success");
+    expect(sentBody).not.toBeNull();
+    expect(sentBody?.couponCode).toBe("SAVE20");
+  });
 });
 
 describe("F-10 listTutorsForLearner fallback", () => {

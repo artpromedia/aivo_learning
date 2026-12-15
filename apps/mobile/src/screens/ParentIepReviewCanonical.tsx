@@ -55,6 +55,7 @@ import {
   provenanceVisual,
 } from "@mobile/lib/iepCanonicalTokens";
 import { DirArrow } from "@mobile/components/DirArrow";
+import { LessonPracticeCard } from "@mobile/components/iep/LessonPracticeCard";
 
 /** Announce a state change ONCE (no token-by-token narration — 03-agent-spec.md). */
 function useAnnounceOnce(message: string | null) {
@@ -209,30 +210,35 @@ function ParentIepReviewCanonicalContent({
         {overview.goals.length > 0 ? (
           overview.goals.map((g) => (
             <View key={g.id} style={s.item}>
-              <Text style={s.itemEyebrow}>{g.domain}</Text>
-              <Text style={s.itemTitle}>{g.statement}</Text>
-              <Text style={s.body}>{g.progress && g.progress.trim() ? g.progress : ti("noReleasedProgress")}</Text>
-              {g.snapshotAsOf === null ? (
-                <Text style={s.mutedNote} testID={`goal-no-released-progress-${g.id}`}>
-                  {ti("noReleasedProgress")}
-                </Text>
-              ) : null}
-              {g.snapshotAsOf ? (
-                <Text style={s.mutedNote} testID={`goal-snapshot-as-of-${g.id}`}>
-                  {ti("snapshotAsOf", { date: g.snapshotAsOf })}
-                </Text>
-              ) : null}
-              {g.latestObservationAt ? (
-                <Text style={s.mutedNote} testID={`goal-latest-observation-${g.id}`}>
-                  {ti("latestObservation", { date: g.latestObservationAt })}
-                </Text>
-              ) : null}
-              {g.snapshotStale === true ? (
-                <View style={s.staleSnapshotBox} testID={`goal-snapshot-stale-${g.id}`} accessibilityRole="text">
-                  <Text style={s.staleSnapshotText}>
-                    {ti("releasedSnapshotStale")}
+              <View testID={`parent-goal-measured-${g.id}`}>
+                <Text style={s.itemEyebrow}>{g.domain}</Text>
+                <Text style={s.itemTitle}>{g.statement}</Text>
+                <Text style={s.body}>{g.progress && g.progress.trim() ? g.progress : ti("noReleasedProgress")}</Text>
+                {g.snapshotAsOf === null ? (
+                  <Text style={s.mutedNote} testID={`goal-no-released-progress-${g.id}`}>
+                    {ti("noReleasedProgress")}
                   </Text>
-                </View>
+                ) : null}
+                {g.snapshotAsOf ? (
+                  <Text style={s.mutedNote} testID={`goal-snapshot-as-of-${g.id}`}>
+                    {ti("snapshotAsOf", { date: g.snapshotAsOf })}
+                  </Text>
+                ) : null}
+                {g.latestObservationAt ? (
+                  <Text style={s.mutedNote} testID={`goal-latest-observation-${g.id}`}>
+                    {ti("latestObservation", { date: g.latestObservationAt })}
+                  </Text>
+                ) : null}
+                {g.snapshotStale === true ? (
+                  <View style={s.staleSnapshotBox} testID={`goal-snapshot-stale-${g.id}`} accessibilityRole="text">
+                    <Text style={s.staleSnapshotText}>
+                      {ti("releasedSnapshotStale")}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              {planStatus === "in_force" && !offline ? (
+                <LessonPracticeCard goalId={g.id} style={s.lessonPracticeCard} />
               ) : null}
             </View>
           ))
@@ -393,6 +399,7 @@ function ConsentRow({
   const t = useTranslations("iep.parentReviewCanonical");
   // Family consent copy shared with the web page (`familyIep.decide.consent`).
   const tc = useTranslations("familyIep.decide.consent");
+  const tf = useTranslations("mobileFoundation");
   const errorText = useErrorText();
   const [busy, setBusy] = React.useState(false);
   // In-flight lock (D01 fix round 2): a ref checked and set SYNCHRONOUSLY
@@ -560,7 +567,14 @@ function ConsentRow({
       {consent.linkedRecommendationId ? (
         boundChange ? (
           <View style={s.changeBlock} testID="consent-bound-change">
-            <Text style={s.changeEyebrow}>{tc("change.proposedChange")}</Text>
+            <View style={s.changeHeaderRow}>
+              <Text style={s.changeEyebrow}>{tc("change.proposedChange")}</Text>
+              {boundChange.origin === "iep_agent" || boundChange.origin === "brain_engine" ? (
+                <Text style={s.aiOriginPill} testID="consent-change-ai-origin" accessibilityRole="text">
+                  {tf("aiProposalLabel")}
+                </Text>
+              ) : null}
+            </View>
             <Text style={s.changeTitle}>{boundChange.title}</Text>
             {boundChange.patches.length > 0 ? (
               boundChange.patches.flatMap((patch, i) =>
@@ -896,6 +910,7 @@ const s = StyleSheet.create({
   bodyStrong: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
   mutedNote: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, lineHeight: 18 },
   item: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.border },
+  lessonPracticeCard: { marginTop: 10 },
   itemEyebrow: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
   itemTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, marginTop: 2 },
   rowBetween: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
@@ -948,7 +963,9 @@ const s = StyleSheet.create({
   unreadableTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
   // D01 §3 / A08 — the exact change (from → to) above the verbatim consent text.
   changeBlock: { borderWidth: 1, borderColor: C.primaryBorderLight, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 12, marginBottom: 8, gap: 2 },
+  changeHeaderRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 },
   changeEyebrow: { fontFamily: FONT.adultBold, fontSize: 10.5, color: C.primaryDark, textTransform: "uppercase", letterSpacing: 0.4 },
+  aiOriginPill: { fontFamily: FONT.adultBold, fontSize: 11, color: C.warnInkDeep, backgroundColor: C.warnWashCream, borderWidth: 1, borderColor: C.warnBorder, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden" },
   changeTitle: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.ink, marginBottom: 4 },
   changeRow: { fontFamily: FONT.adult, fontSize: 12.5, lineHeight: 18, color: C.ink2 },
   changeLabel: { fontFamily: FONT.adultBold },

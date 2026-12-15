@@ -66,7 +66,6 @@ import {
   createLearnerContextResolver,
   type GenerationLearnerContext,
   type LoadGovernedIepGoalsDeps,
-  functioningLevelSupports,
 } from "./generation-learner-context.js";
 import {
   LESSON_STUDIO_DENY_SENSITIVE,
@@ -461,6 +460,7 @@ export interface ResolvedStudioPlan {
   /** Ids for the server's own records (lesson_sessions columns). Never sent to a client or a model. */
   server: {
     profileRevisionId: string | null;
+    confirmedSupports: string[];
     brainStateId: string | null;
     brainVersion: number | null;
     functioningLevel: string;
@@ -859,7 +859,6 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
         subject: planRecord.subject,
         lookup,
         accessPlan: access,
-        functioningLevel,
         activeAccommodations: governed.plannerInputs.activeAccommodations,
         resolveInterestTheme: options.resolveInterestTheme ?? defaultResolveInterestTheme,
         learnerNames: [learnerRow.name],
@@ -932,7 +931,6 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
       ...themeSupports,
       ...(planRecord.supports ?? []),
       ...goalSupports,
-      ...functioningLevelSupports(approvedLevel),
     ]),
   ].slice(0, 18);
   const readingGrade = gradeOf(access.readingDemand) ?? targetGrade;
@@ -1041,6 +1039,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     supportContext,
     server: {
       profileRevisionId: governed.plannerInputs.profileRevision?.id ?? null,
+      confirmedSupports: lookup.confirmedSupports ?? [],
       brainStateId: brainRow.id ? String(brainRow.id) : null,
       brainVersion: typeof brainRow.version === "number" ? brainRow.version : null,
       functioningLevel,

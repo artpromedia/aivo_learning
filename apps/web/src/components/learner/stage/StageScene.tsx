@@ -21,17 +21,17 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CircleDot, Volume2 } from "lucide-react";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
+import { CloudCoachStrip, type CloudCoachPose } from "@/components/primitives/CloudCoachStrip";
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { STAGE_MOTION } from "@aivo/brand";
+import { DEFAULT_MATH_KEYPAD_LABELS, MathKeypad, type MathKeypadLabels } from "@aivo/learner-ui";
 import { REGISTER_PROFILES, resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import {
   IdleTracker,
   STAGE_HEIGHT,
   STAGE_WIDTH,
   STAGE_THEME_KEYS,
-  StubInkAssessor,
   applyVerdict,
   fitStageScale,
   getThemePack,
@@ -160,7 +160,6 @@ export interface StageSceneProps {
 }
 
 const RING_COLORS = ["#A78BFA", "#67E8F9"];
-const inkAssessor = new StubInkAssessor();
 
 export function StageScene({
   scene,
@@ -201,6 +200,8 @@ export function StageScene({
   }, []);
   /** The value the server revealed on solve-together (rendered in the celebration). */
   const [revealedValue, setRevealedValue] = React.useState<string | null>(null);
+  /** True only after a verified "correct" verdict from the server (never on solve-together support). */
+  const [verifiedCorrect, setVerifiedCorrect] = React.useState(false);
   const wrongDropsRef = React.useRef(0);
   const [oopsToast, setOopsToast] = React.useState<string | null>(null);
   const oopsTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -215,6 +216,7 @@ export function StageScene({
   const dragRef = React.useRef<{ id: string; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null);
   const [hoverZone, setHoverZone] = React.useState(-1);
   const [scale, setScale] = React.useState(0.5);
+  const [hostWidth, setHostWidth] = React.useState(0);
 
   // LearnerEvent stream + idle detection (> 20 s without interaction).
   const emitEvent = React.useCallback(
@@ -238,6 +240,34 @@ export function StageScene({
   const systemReducedMotion = useReducedMotion();
   const reducedMotion = prefersReducedMotion ?? systemReducedMotion;
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
+  const mathKeypadLabels = React.useMemo<Partial<MathKeypadLabels>>(() => {
+    const read = (key: keyof MathKeypadLabels): string => {
+      const fullKey = `mathKeypad.${key}`;
+      const hasFn = (t as unknown as { has?: (k: string) => boolean }).has;
+      if (typeof hasFn === "function" && !hasFn(fullKey)) {
+        return DEFAULT_MATH_KEYPAD_LABELS[key];
+      }
+      try {
+        const resolved = t(fullKey);
+        return resolved && resolved !== fullKey && !resolved.startsWith("learner.lesson.stage.")
+          ? resolved
+          : DEFAULT_MATH_KEYPAD_LABELS[key];
+      } catch {
+        return DEFAULT_MATH_KEYPAD_LABELS[key];
+      }
+    };
+    return {
+      keypadLabel: read("keypadLabel"),
+      divide: read("divide"),
+      decimal: read("decimal"),
+      minus: read("minus"),
+      openParen: read("openParen"),
+      closeParen: read("closeParen"),
+      fraction: read("fraction"),
+      fractionLabel: read("fractionLabel"),
+      backspace: t("a11yDelete"),
+    };
+  }, [t]);
   const motion = resolveMotionFlags({ prefersReducedMotion: reducedMotion, band: scene.band, register: reg.register });
   const pack = getThemePack(state.themeKey);
   const prompt = promptLine(scene, pack);
@@ -262,7 +292,10 @@ export function StageScene({
   React.useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const update = () => setScale(Math.max(0.1, fitStageScale(host.clientWidth, (host.clientWidth * STAGE_HEIGHT) / STAGE_WIDTH)));
+    const update = () => {
+      setHostWidth(host.clientWidth);
+      setScale(Math.max(0.1, fitStageScale(host.clientWidth, (host.clientWidth * STAGE_HEIGHT) / STAGE_WIDTH)));
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(host);
@@ -491,12 +524,14 @@ export function StageScene({
       interpretation.status !== "valid"
     ) {
       setRevealedValue(null);
+      setVerifiedCorrect(false);
       setState((s) => setCoach(resumeWorking(s), tLesson(`responseInterpretation.${interpretation.status}`)));
       stageRef.current?.focus();
       return;
     }
     emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attempts + 1 });
     const serverVerdict = toServerVerdict(verdict.result);
+    setVerifiedCorrect(serverVerdict === "correct");
     const revealed = verdict.result === "support" ? verdict.reveal?.sceneResponse?.value : undefined;
     setRevealedValue(revealed === undefined ? null : String(revealed));
     // The celebration line is the verdict's feedback (the scene's win, never
@@ -566,16 +601,6 @@ export function StageScene({
 
   const runCheck = () => {
     if (awaitingNext || submittingRef.current || state.phase !== "working") return;
-    // Ink-only answers go to the assessor first (ADR-003 stub → pad ask).
-    if (state.entry === "" && strokesRef.current.length > 0 && scene.answer.kind !== "placement") {
-      void inkAssessor.assess({ strokes: strokesRef.current, png: null }).then((assessment) => {
-        if (assessment.confidence < 0.5 || assessment.value == null) {
-          setState((s) => setCoach(s, t("inkFallback")));
-          sound.cue("soft");
-        }
-      });
-      return;
-    }
     const outcome = snapshotAnswer(state);
     setState(outcome.state);
     touchIdle();
@@ -655,7 +680,7 @@ export function StageScene({
     void requestHelp(rung);
   };
 
-  const checkDisabled = state.entry === "" && strokesRef.current.length === 0 && scene.answer.kind !== "placement";
+  const checkDisabled = state.entry === "" && scene.answer.kind !== "placement";
   // Choice answers render as option chips ("number pad or choice chips" —
   // scene-spec). REDUCED CHOICES RULE (design §5): with the reducedChoices
   // render flag on and the scene serving `answer.reduced`, only that
@@ -680,6 +705,44 @@ export function StageScene({
     { label: t("ladderStrategy"), rung: 1 },
     { label: t("ladderShowMe"), rung: 2 },
   ];
+  const isPhone = hostWidth > 0 && hostWidth < 640;
+  const externalPad = isPhone || scale * 46 < 44;
+  const coachPose: CloudCoachPose =
+    reading >= 0
+      ? "reading"
+      : state.phase === "celebration" && verifiedCorrect
+        ? "well-done"
+        : state.scaffoldOn
+          ? "pointing"
+          : state.helpUsed > 0
+            ? "hint"
+            : "listening";
+  const visibleHelpRungs = state.helpUsed === 0 ? helpRungs.slice(0, 1) : helpRungs;
+  const helpGroup =
+    state.phase === "working"
+      ? {
+          label: t("a11yHelp"),
+          controls: (
+            <>
+              {visibleHelpRungs.map(({ label, rung }) => {
+                const locked = rung > state.helpUsed;
+                return (
+                  <button
+                    key={rung}
+                    type="button"
+                    disabled={locked && rung !== 0}
+                    onClick={() => help(rung)}
+                    className={cn("min-h-[64px] min-w-[64px] rounded-lg px-4 text-lg font-extrabold", FOCUS_RING)}
+                    style={{ minHeight: 64, minWidth: 64 }}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </>
+          ),
+        }
+      : undefined;
 
   return (
     <div ref={hostRef} className="w-full min-w-0 overflow-hidden" data-register={reg.register} data-content-band={scene.band} data-stage-phase={state.phase}>
@@ -851,7 +914,7 @@ export function StageScene({
               D01 §1: OFFLINE (online !== true) the Stage owns the state — "back online" copy and
               its own "Send it again"; ONLINE the host's sync card is the alert + "Try again", so
               this stays a short polite status with only "Change my answer" (one retry per tap). */}
-          {state.phase === "awaiting" && (
+          {!isPhone && state.phase === "awaiting" && (
             <div
               className="absolute left-1/2 top-1/2 z-[45] w-[560px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-lg p-6 text-center"
               style={{ background: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)" }}
@@ -885,8 +948,8 @@ export function StageScene({
             </div>
           )}
 
-          {/* prompt card */}
-          {(state.phase === "working" || state.phase === "celebration") && (
+          {/* prompt card (tablet/desktop; reflowed unscaled below stage on phones) */}
+          {!isPhone && (state.phase === "working" || state.phase === "celebration") && (
             <div className="absolute z-20 flex items-start gap-3 rounded-lg p-3.5 pr-4" style={{ left: 16, top: 68, maxWidth: 440, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
               <button
                 type="button"
@@ -928,9 +991,9 @@ export function StageScene({
             </div>
           )}
 
-          {/* answer dock */}
-          {state.phase === "working" && scene.answer.kind !== "placement" && (
-            <div className="absolute z-20 flex w-[264px] flex-col gap-2.5 rounded-lg p-3.5" style={{ right: 16, top: 66, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", opacity: inkOn ? 0.35 : 1, transition: "opacity .3s" }}>
+          {/* answer dock (tablet/desktop; reflowed unscaled outside stage on phones) */}
+          {!isPhone && state.phase === "working" && scene.answer.kind !== "placement" && (choiceAnswer || !externalPad) && (
+            <div className={cn("absolute z-20 flex flex-col gap-2.5 rounded-lg p-3.5", choiceAnswer ? "w-[264px]" : "w-[320px]")} style={{ right: 16, top: 66, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", opacity: inkOn ? 0.35 : 1, transition: "opacity .3s" }}>
               <div className="flex items-center justify-between gap-2">
                 <span className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-slate-500">{t("myAnswer")}</span>
                 <span className="grid h-10 min-w-[60px] place-items-center rounded-lg border-2 border-slate-200 bg-slate-50 px-2.5 font-heading text-2xl font-bold text-slate-900" role="status">
@@ -966,22 +1029,18 @@ export function StageScene({
                   </div>
                 </>
               ) : (
-                <div className="grid grid-cols-3 gap-1.5">
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-label={key === "del" ? t("a11yDelete") : key}
-                      onClick={() => {
-                        sound.cue("tap");
-                        setState((s) => padInput(s, key));
-                      }}
-                      className={cn("h-[46px] rounded-lg border border-slate-100 bg-white font-heading text-xl font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
-                    >
-                      {key === "del" ? "⌫" : key}
-                    </button>
-                  ))}
-                </div>
+                <MathKeypad
+                  audience="learner"
+                  register={reg.register}
+                  stageScale={scale}
+                  disabled={awaitingNext}
+                  labels={mathKeypadLabels}
+                  testId="stage-math-keypad"
+                  onKey={(key) => {
+                    sound.cue("tap");
+                    setState((s) => padInput(s, key));
+                  }}
+                />
               )}
               <button
                 type="button"
@@ -995,8 +1054,8 @@ export function StageScene({
             </div>
           )}
 
-          {/* placement scenes: check button only */}
-          {state.phase === "working" && scene.answer.kind === "placement" && (
+          {/* placement scenes: check button only (tablet/desktop; reflowed unscaled on phones) */}
+          {!isPhone && state.phase === "working" && scene.answer.kind === "placement" && (
             <div className="absolute bottom-5 right-5 z-20">
               <button
                 type="button"
@@ -1009,47 +1068,6 @@ export function StageScene({
               </button>
             </div>
           )}
-
-          {/* coach */}
-          <div className="absolute bottom-4 left-4 z-20 flex items-end gap-3">
-            <div className="flex flex-col items-center gap-1">
-              <div className={cn("relative", motion.bobEnabled && "motion-safe:animate-floaty")} style={{ width: REGISTER_PROFILES[reg.register].coachPx }}>
-                <img src="/assets/cloud-coach.png" alt="" aria-hidden className="relative w-full" style={{ filter: "drop-shadow(0 8px 16px rgba(2,6,23,.4))" }} />
-                <span className="absolute -right-1 bottom-0" aria-hidden>
-                  <TutorAvatar slug={tutor.slug} size={24} />
-                </span>
-              </div>
-              <span className="font-heading text-sm font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>{tutor.name}</span>
-            </div>
-            <div className="mb-2.5 flex flex-col gap-2">
-              <div aria-live="polite" className="max-w-[300px] rounded-[18px_18px_18px_4px] px-3.5 py-2.5 text-base font-bold leading-relaxed text-slate-800" style={{ background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
-                {state.coach}
-              </div>
-              {state.phase === "working" && (
-                <div className="flex gap-1.5" role="group" aria-label={t("a11yHelp")}>
-                  {helpRungs.map(({ label, rung }) => {
-                    const locked = rung > state.helpUsed;
-                    return (
-                      <button
-                        key={rung}
-                        type="button"
-                        disabled={locked && rung !== 0}
-                        onClick={() => help(rung)}
-                        className={cn("h-[34px] rounded-pill px-3 text-sm font-extrabold", FOCUS_RING)}
-                        style={
-                          locked && rung !== 0
-                            ? { background: "rgba(255,255,255,.15)", color: "rgba(255,255,255,.7)", opacity: 0.45 }
-                            : { background: "var(--card)", color: "var(--brand-800)" }
-                        }
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
 
           {/* theme dots */}
           <div className="absolute right-3.5 top-3 z-[32] flex gap-1.5 rounded-pill border p-1.5" style={{ background: "rgba(255,255,255,.1)", borderColor: "rgba(255,255,255,.2)", backdropFilter: "blur(6px)" }}>
@@ -1088,13 +1106,13 @@ export function StageScene({
               touchIdle();
               emitEvent("stage_ink_strokes", { strokeCount: strokes.length });
             }}
-            answerBoxLabel={t("inkBox", { tutor: tutor.name })}
+            answerBoxLabel={t("inkBox")}
             targetScale={scale}
             disabled={state.phase !== "working"}
           />
 
-          {/* instruction overlay */}
-          {state.phase === "instruction" && (
+          {/* instruction overlay (tablet/desktop; reflowed unscaled below stage on phones) */}
+          {!isPhone && state.phase === "instruction" && (
             <div className="absolute inset-0 z-40 grid place-items-center" style={{ background: "rgba(15,23,42,.5)", backdropFilter: "blur(5px)" }}>
               <div className="mx-6 max-w-[620px] rounded-lg p-8 motion-safe:animate-pop-in" style={{ background: "rgba(255,255,255,.97)" }}>
                 <div className="mb-3 text-sm font-extrabold uppercase tracking-[.12em] text-primary">{pack.name} · {scene.skill}</div>
@@ -1178,6 +1196,190 @@ export function StageScene({
           )}
         </div>
       </div>
+
+      {/* phone instruction card — unscaled outside the stage so targets stay >= 64px */}
+      {isPhone && state.phase === "instruction" && (
+        <div
+          data-testid="stage-phone-instruction"
+          className="mt-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+        >
+          <div className="mb-2 text-xs font-extrabold uppercase tracking-[.12em] text-primary">
+            {pack.name} · {scene.skill}
+          </div>
+          <div className="flex items-start gap-3">
+            <button
+              type="button"
+              aria-label={t("a11yReadAloud")}
+              onClick={readAloudSweep}
+              className={cn("grid min-h-[64px] min-w-[64px] shrink-0 place-items-center rounded-full", FOCUS_RING)}
+              style={{ background: "var(--brand-100)", color: "var(--brand-600)", minHeight: 64, minWidth: 64 }}
+            >
+              <Volume2 className="size-6" aria-hidden />
+            </button>
+            <p className="font-heading text-lg font-semibold leading-snug text-slate-900">{prompt}</p>
+          </div>
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                setState((s) => toWorking(s));
+                sound.cue("tap");
+              }}
+              className={cn("min-h-[64px] min-w-[64px] w-full rounded-pill px-6 font-heading text-lg font-semibold text-white", FOCUS_RING)}
+              style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)", minHeight: 64, minWidth: 64 }}
+            >
+              {t("letsGo")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* phone awaiting verification — unscaled outside the stage */}
+      {isPhone && state.phase === "awaiting" && (
+        <div
+          className="mt-3 rounded-lg border border-slate-200 bg-white p-4 text-center shadow-sm"
+          data-testid="stage-awaiting"
+          data-stage-awaiting={state.unverified ? (online === true ? "unverified-online" : "unverified-offline") : "checking"}
+        >
+          <p role="status" aria-live="polite" className="font-heading text-lg font-semibold text-slate-900">
+            {state.unverified ? (online === true ? t("unverifiedOnline") : t("unverified")) : t("checking")}
+          </p>
+          {state.unverified && (
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {online !== true && (
+                <button
+                  type="button"
+                  onClick={retryUnverified}
+                  className={cn("min-h-[64px] min-w-[64px] flex-1 rounded-pill px-5 font-heading text-lg font-semibold text-white", FOCUS_RING)}
+                  style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)", minHeight: 64, minWidth: 64 }}
+                >
+                  {t("retrySend")}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={discardUnverified}
+                className={cn("min-h-[64px] min-w-[64px] flex-1 rounded-pill bg-slate-100 px-5 text-lg font-extrabold text-slate-700", FOCUS_RING)}
+                style={{ minHeight: 64, minWidth: 64 }}
+              >
+                {t("editAnswer")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* phone prompt card — reflowed outside the scaled artwork */}
+      {isPhone && (state.phase === "working" || state.phase === "celebration") && (
+        <div
+          data-testid="stage-phone-prompt"
+          className="mt-3 flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm"
+        >
+          <button
+            type="button"
+            aria-label={t("a11yReadAloud")}
+            onClick={readAloudSweep}
+            className={cn("grid min-h-[64px] min-w-[64px] shrink-0 place-items-center rounded-full", FOCUS_RING)}
+            style={{ background: "var(--brand-100)", color: "var(--brand-600)", minHeight: 64, minWidth: 64 }}
+          >
+            <Volume2 className="size-6" aria-hidden />
+          </button>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex flex-wrap text-lg font-bold leading-relaxed text-slate-900">
+              <span className="sr-only">{prompt}</span>
+              <span aria-hidden>
+                {words.map((word, i) => (
+                  <span key={`${i}-${word}`} className="rounded-sm px-[3px]" style={reading === i ? { background: "var(--brand-200)" } : undefined}>
+                    {word}{" "}
+                  </span>
+                ))}
+              </span>
+            </div>
+            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-600">{scene.skill}</div>
+          </div>
+        </div>
+      )}
+
+      {/* unscaled response dock on phones (all answer kinds) or when scaled pad keys shrink below 44px */}
+      {state.phase === "working" && (isPhone || (scene.answer.kind !== "placement" && !choiceAnswer && externalPad)) && (
+        <div
+          data-testid={isPhone ? "stage-phone-response" : "stage-external-pad"}
+          className="mt-3 flex flex-col gap-2.5 rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm"
+          style={{ opacity: inkOn ? 0.45 : 1, transition: "opacity .3s" }}
+        >
+          {scene.answer.kind !== "placement" && (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <span className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-slate-600">{t("myAnswer")}</span>
+                <span className="grid h-12 min-w-[64px] place-items-center rounded-lg border-2 border-slate-200 bg-slate-50 px-3 font-heading text-2xl font-bold text-slate-900" role="status">
+                  {state.entry === "" ? "—" : state.entry}
+                </span>
+              </div>
+              {choiceAnswer ? (
+                <>
+                  {choiceAnswer.question && (
+                    <p className="text-lg font-extrabold leading-snug text-slate-800">{choiceAnswer.question}</p>
+                  )}
+                  <div className="flex flex-wrap gap-2" role="group" aria-label={choiceAnswer.question ?? t("myAnswer")}>
+                    {choiceOptionIndexes.map((optionIndex) => {
+                      const option = choiceAnswer.options[optionIndex];
+                      const picked = state.entry !== "" && state.entry === String(option);
+                      return (
+                        <button
+                          key={optionIndex}
+                          type="button"
+                          aria-pressed={picked}
+                          onClick={() => pickChoice(option)}
+                          className={cn("min-h-[64px] min-w-[64px] flex-1 rounded-lg border-2 bg-white font-heading text-xl font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
+                          style={{
+                            borderColor: picked ? tutor.color : "#E2E8F0",
+                            minHeight: 64,
+                            minWidth: 64,
+                          }}
+                        >
+                          {String(option)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <MathKeypad
+                  audience="learner"
+                  register={reg.register}
+                  disabled={awaitingNext}
+                  labels={mathKeypadLabels}
+                  testId="stage-math-keypad"
+                  onKey={(key) => {
+                    sound.cue("tap");
+                    setState((s) => padInput(s, key));
+                  }}
+                />
+              )}
+            </>
+          )}
+          <button
+            type="button"
+            disabled={checkDisabled || awaitingNext}
+            onClick={runCheck}
+            className={cn("min-h-[64px] min-w-[64px] rounded-pill font-heading text-lg font-semibold text-white", FOCUS_RING)}
+            style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)", opacity: checkDisabled ? 0.55 : 1, minHeight: 64, minWidth: 64 }}
+          >
+            {t("check")}
+          </button>
+        </div>
+      )}
+
+      {/* CloudCoachStrip mounted below the scaled artwork, outside any scaled canvas */}
+      <CloudCoachStrip
+        subject={tutor.subject || tutor.shellName || tutor.shell}
+        message={state.coach}
+        pose={coachPose}
+        size={REGISTER_PROFILES[reg.register].coachPx}
+        quiet={reducedMotion}
+        teen={reg.register === "g912"}
+        help={helpGroup}
+      />
     </div>
   );
 }

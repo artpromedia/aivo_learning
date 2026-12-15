@@ -1,0 +1,9 @@
+[data-method=scan] .scanbar .pad,[data-method=scan] .pop-pad .pad{user-select:none;touch-action:none;-webkit-touch-callout:none;min-height:64px;min-width:64px;font-weight:850}
+[data-method=scan] .pop-pad:has([data-scan-op=choose]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+[data-method=scan] .scanbar:has([data-scan-op=choose]) button{padding:7px 12px}
+[data-method=scan] .scan-options{display:grid;grid-template-columns:1fr;gap:8px;padding:12px;background:var(--tint);border-radius:18px;width:100%;max-height:42dvh;overflow:auto;scroll-padding-block:9px}
+[data-method=scan] .scan-options button{min-height:64px;overflow-wrap:anywhere}
+[data-method=scan] .scan-options button[aria-pressed=true]{border:2px solid var(--accent)}
+@container frame (max-width:440px){
+ [data-method=scan] .scanbar:has([data-scan-op=choose]) button{padding:5px;gap:4px;flex:1;line-height:1.1;font-size:.95rem}
+}

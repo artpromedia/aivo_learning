@@ -389,7 +389,8 @@ describe("lesson shell: strict Focus card lifecycle", () => {
     await click(document.querySelector('[data-testid="focus-guard-ask-unlock"]')!);
     expect(server.state).toBe("active");
     expect(card()).toBeTruthy();
-    expect(document.body.textContent).toContain("We let your grown-up know");
+    expect(document.body.textContent).toContain("Your grown-up can see your request in Aivo.");
+    expect(document.body.textContent).not.toContain("We let your grown-up know");
     // And a refused strict terminal release does not release anything either.
     await tabWakes();
     expect(card()).toBeTruthy();

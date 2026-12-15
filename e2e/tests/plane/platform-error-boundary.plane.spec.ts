@@ -25,7 +25,8 @@ test("a console render error shows the platform error boundary inside the shell"
   await expect(heading).toBeFocused();
   await expect(page.getByText("The page hit an error. Your work on other pages is not affected.")).toBeVisible();
   await expect(page.getByText("Application error: a server-side exception has occurred")).toHaveCount(0);
-  await expect(page.getByText("AIVO INTERNAL CONTROL PLANE")).toBeVisible();
+  await expect(page.getByText("AIVO INTERNAL CONTROL PLANE")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Navigation" })).toBeVisible();
 
   await page.getByRole("link", { name: "Back to overview" }).click();
   await expect(page).toHaveURL(/\/platform$/);

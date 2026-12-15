@@ -299,7 +299,9 @@ export function LessonContentReviewClient({ canManage }: { canManage: boolean })
         () => null,
       ),
       bffGet<ReviewItemsResponse>("learning/api/learning/content-reviews/items", () => null),
-      bffGet<ReviewersResponse>("learning/api/learning/content-reviewers", () => null),
+      canManage
+        ? bffGet<ReviewersResponse>("learning/api/learning/content-reviewers", () => null)
+        : null,
     ]);
     if (queueRead.status !== "success" || itemsRead.status !== "success") {
       setError(refusalCopy(queueRead.status !== "success" ? queueRead : itemsRead));
@@ -309,12 +311,12 @@ export function LessonContentReviewClient({ canManage }: { canManage: boolean })
     const nextQueue = queueRead.data.queue.filter((item) => item.kind === "scored_lesson_forms");
     setQueue(nextQueue);
     setItems(itemsRead.data.items.filter((item) => item.kind === "scored_lesson_forms"));
-    if (reviewerRead.status === "success") {
+    if (reviewerRead?.status === "success") {
       setReviewers(reviewerRead.data.reviewers.filter((reviewer) => reviewer.active));
       setReviewersUnavailable(false);
     } else {
       setReviewers([]);
-      setReviewersUnavailable(true);
+      setReviewersUnavailable(canManage);
     }
     setSelectedKey((current) =>
       current && nextQueue.some((item) => queueKey(item) === current)
@@ -324,7 +326,7 @@ export function LessonContentReviewClient({ canManage }: { canManage: boolean })
           : "",
     );
     setLoading(false);
-  }, []);
+  }, [canManage]);
 
   useEffect(() => {
     void load();
@@ -657,7 +659,7 @@ export function LessonContentReviewClient({ canManage }: { canManage: boolean })
                 </article>
 
                 <section aria-label="Review decisions" className="space-y-3">
-                  <h3 className="font-heading text-lg font-bold text-ink">Record a review</h3>
+                  {canManage ? <h3 className="font-heading text-lg font-bold text-ink">Record a review</h3> : null}
                   {!canManage ? <p className="rounded-lg bg-amber-50 p-3 text-sm">Your account has read-only access to lesson reviews.</p> : null}
                   {item.requiredGroups.map((group) => {
                     const groupFormKey = `${queueKey(selected)}:${group.id}`;
@@ -728,10 +730,10 @@ export function LessonContentReviewClient({ canManage }: { canManage: boolean })
                             ) : null}
                           </div>
                         ) : null}
-                        {missing ? (
+                        {canManage && missing ? (
                           <>
                           {reviewersUnavailable ? <p role="alert" className="mt-3 text-sm font-semibold text-amber-800">Reviewer list unavailable. Retry.</p> : null}
-                          <fieldset disabled={!canManage || busy !== null || reviewersUnavailable} className="mt-4 space-y-2 disabled:opacity-60">
+                          <fieldset disabled={busy !== null || reviewersUnavailable} className="mt-4 space-y-2 disabled:opacity-60">
                             <legend className="font-semibold">Review details</legend>
                             <label className="block text-sm">Reviewer
                               <select value={form.reviewerId} onChange={(event) => selectReviewer(groupFormKey, event.target.value)} className="mt-1 block w-full rounded border px-2 py-1">

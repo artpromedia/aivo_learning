@@ -33,3 +33,11 @@ env:
   AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"
   STRIPE_PRICE_PRO_TRIAL30: "price_1UelrAGfp5ieRP4Zy4WA3USU"
   STRIPE_PRICE_PREMIUM_TRIAL30: "price_1Uels4Gfp5ieRP4ZMSqSF3nT"
+  # Household (sibling) discount coupons in the live Stripe account, one per
+  # percentage of the household-graduated.v3 schedule (2nd to 5th paid
+  # learner). Coupon IDs, not secrets. billing-svc reads them only when the
+  # household policy above is on, and refuses checkout when one is missing.
+  STRIPE_COUPON_HOUSEHOLD_15: "SIBLING15"
+  STRIPE_COUPON_HOUSEHOLD_25: "SIBLING25"
+  STRIPE_COUPON_HOUSEHOLD_35: "SIBLING35"
+  STRIPE_COUPON_HOUSEHOLD_40: "SIBLING40"

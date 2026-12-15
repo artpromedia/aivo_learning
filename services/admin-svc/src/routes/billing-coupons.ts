@@ -19,6 +19,11 @@
  * (canonical platform policy — Finance holds both); the
  * upstream billing-svc enforces the same, so non-platform roles get 403 at
  * both hops.
+ *
+ * Coupon create and bulk create also carry the caller's `Idempotency-Key`
+ * and `x-step-up-token` to billing-svc, which requires both (D18 T14) and
+ * owns their validation. This hop adds neither and checks neither: a
+ * request without them gets billing-svc's own 428 or 401.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { requireCapability } from "../lib/auth.js";
@@ -37,12 +42,30 @@ function requireUrl(name: string, devDefault: string): string {
 
 const BILLING_URL = requireUrl("BILLING_SVC_URL", "http://localhost:3009");
 
+/**
+ * The two request headers billing-svc requires on coupon create and bulk
+ * create. They are the only caller headers besides the bearer that cross
+ * this hop, and only on those two routes.
+ */
+const COUPON_WRITE_HEADERS = ["idempotency-key", "x-step-up-token"] as const;
+
+/** The coupon-write headers the caller actually sent, unchanged. */
+function couponWriteHeaders(req: FastifyRequest): Record<string, string> {
+  const forwarded: Record<string, string> = {};
+  for (const name of COUPON_WRITE_HEADERS) {
+    const value = req.headers[name];
+    if (typeof value === "string" && value.length > 0) forwarded[name] = value;
+  }
+  return forwarded;
+}
+
 async function proxyToBilling(
   req: FastifyRequest,
   reply: FastifyReply,
   downstreamPath: string,
   method: "GET" | "POST" | "DELETE",
   body?: unknown,
+  forwardedHeaders: Record<string, string> = {},
 ): Promise<void> {
   const url = new URL(downstreamPath, BILLING_URL);
   let res: Response;
@@ -50,6 +73,7 @@ async function proxyToBilling(
     res = await fetch(url, {
       method,
       headers: {
+        ...forwardedHeaders,
         authorization: (req.headers.authorization as string) ?? "",
         // Only claim a JSON body when one is actually sent: Fastify parses
         // DELETE bodies whenever content-type is set, so a body-less DELETE
@@ -116,7 +140,7 @@ export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void
     if (!me) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     const code = typeof body.code === "string" ? body.code.trim() : null;
-    await proxyToBilling(req, reply, "/api/billing/admin/coupons", "POST", body);
+    await proxyToBilling(req, reply, "/api/billing/admin/coupons", "POST", body, couponWriteHeaders(req));
     // BFF audit row: billing-svc itself emits the canonical
     // billing.coupon.created event on its own audit stream; this row records
     // the admin-app actor on admin_audit_log so the platform-admin trail also
@@ -140,7 +164,7 @@ export function registerBillingCouponRoutes(app: FastifyInstance, db: any): void
     const me = await requireCapability(req, reply, "billing.manage");
     if (!me) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
-    await proxyToBilling(req, reply, "/api/billing/admin/coupons/bulk", "POST", body);
+    await proxyToBilling(req, reply, "/api/billing/admin/coupons/bulk", "POST", body, couponWriteHeaders(req));
     // BFF audit row (batch metadata only — never the generated codes; see the
     // POST handler comment above for the two-trail rationale).
     await logAuditEvent(db, {

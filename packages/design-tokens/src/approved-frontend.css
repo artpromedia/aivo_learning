@@ -1,8 +1,10 @@
+@import "./fonts/faces.css";
+
 /* The approved public site supplies the palette and type. Authenticated layouts
    retain their existing columns, density, release flags and navigation. */
 :root[data-aivo-app][data-workspace-theme="warm"] {
   --header-surface: var(--canvas);
-  --focus-ring-color: var(--action-bg);
+  --focus-ring-color: var(--access-focus);
 }
 :root[data-aivo-app][data-workspace-theme="warm"] body {
   font-family: var(--font-body);
@@ -19,7 +21,7 @@
 :root[data-aivo-app][data-workspace-theme="warm"] .aivo-control {
   font-family: var(--font-body);
   font-weight: 700;
-  min-block-size: 44px;
+  min-block-size: var(--primitive-target, var(--access-adult-target));
 }
 :root[data-workspace-theme="warm"] [data-aivo-masthead] {
   background: var(--canvas);
@@ -75,7 +77,7 @@
   font-weight: 700;
 }
 :root[data-aivo-app="shop"][data-workspace-theme="warm"] .hero-copy h1 em {
-  font-family: Georgia, Cambria, serif;
+  font-family: var(--font-heading);
   font-weight: 400;
   color: var(--action-bg);
 }
@@ -86,7 +88,7 @@
   max-inline-size: 72ch;
 }
 :root[data-aivo-app="platform-admin"][data-workspace-theme="warm"]:not([data-contrast="high"]):not([data-sensory="focus"]) {
-  --action-bg: var(--family-editorial-violet);
+  --action-bg: var(--access-adult-action);
   --radius-md: 10px;
 }
 @media (forced-colors: active) {

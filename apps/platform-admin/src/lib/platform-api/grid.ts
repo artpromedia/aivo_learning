@@ -45,7 +45,7 @@ export function adaptPage<Row>(wire: unknown, adaptRow: (w: unknown) => Row): Gr
   const w = wire as Record<string, unknown>;
   const list = Array.isArray(wire)
     ? (wire as unknown[])
-    : firstArray(w, "rows", "items", "staff", "learners", "tenants", "seats", "accounts", "jobs", "data");
+    : firstArray(w, "rows", "items", "pilots", "tickets", "staff", "learners", "tenants", "seats", "accounts", "jobs", "data");
   const rows = list.map(adaptRow);
   const paginated = !Array.isArray(wire) && ("nextCursor" in w || "prevCursor" in w || "offset" in w);
   return {
@@ -54,7 +54,7 @@ export function adaptPage<Row>(wire: unknown, adaptRow: (w: unknown) => Row): Gr
     prevCursor: paginated && typeof w.prevCursor === "string" ? w.prevCursor : null,
     total: paginated
       ? (typeof w.total === "number" ? w.total : null)
-      : rows.length, // single-page response: the honest total IS the page
+      : (!Array.isArray(wire) && typeof w?.total === "number" ? w.total : rows.length),
     offset: paginated && typeof w.offset === "number" ? w.offset : 1,
     hiddenColumns: Array.isArray(w?.hiddenColumns)
       ? (w.hiddenColumns as GridPage<Row>["hiddenColumns"])

@@ -1,0 +1,104 @@
+.adu-record-header,
+.adu-record-actions,
+.adu-entry-heading,
+.adu-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.adu-record-header > :first-child {
+  flex: 1 1 19rem;
+  min-inline-size: 0;
+}
+.adu-record-header h2 {
+  margin-block: 0.25rem;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  line-height: 1.3;
+}
+.adu-record-meta {
+  font-size: max(0.875rem, 14px);
+  color: var(--adu-muted);
+}
+.adu-record-actions,
+.adu-record-actions > * {
+  max-inline-size: 100%;
+}
+.adu-record-actions a[href] {
+  display: inline-flex;
+  align-items: center;
+}
+.adu-timeline,
+.adu-entry,
+.adu-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.adu-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 1rem;
+}
+.adu-entry {
+  padding: 0.75rem 0.875rem;
+  border-inline-start: 4px solid var(--adu-ink);
+  border-start-end-radius: 0.75rem;
+  border-end-end-radius: 0.75rem;
+  background: var(--adu-surface);
+}
+.adu-entry[data-kind="note"] {
+  background: var(--adu-soft);
+  border-inline-start: 4px dashed var(--adu-muted);
+}
+.adu-entry[data-kind="event"] {
+  padding-block: 0.25rem;
+  gap: 0.25rem;
+  border-inline-start-color: var(--adu-line);
+}
+.adu-entry-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.adu-entry-kind svg {
+  flex: none;
+}
+.adu-entry-body {
+  unicode-bidi: plaintext;
+  white-space: pre-line;
+}
+.adu-compose {
+  gap: 1rem;
+  padding: 1rem;
+}
+.adu-compose h3 {
+  font-size: 1.125rem;
+}
+.adu-field > label {
+  font-weight: 700;
+}
+.adu-field :where(input:not([type="radio"], [type="checkbox"]), select, textarea) {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--adu-edge);
+  border-radius: 0.6875rem;
+  color: var(--adu-ink);
+  background: var(--adu-surface);
+  font: inherit;
+  scroll-margin-block: calc(var(--admin-header-height, 5rem) + 1rem) 1rem;
+}
+.adu-field textarea {
+  min-block-size: 88px;
+  resize: vertical;
+}
+.adu-field :where(input, textarea)::placeholder {
+  color: var(--adu-muted);
+  opacity: 1;
+}
+.adu-field [aria-invalid="true"] {
+  border-color: var(--adu-bad);
+}

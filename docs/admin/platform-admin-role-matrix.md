@@ -15,11 +15,11 @@ Each pair gives **read-only keys / manage keys**. A manage key also allows the o
 | DevOps | `DEVOPS` | 3 / 2 | – | – | 1 / 0 | 14 / 0 | 2 / 0 | 2 / 1 |
 | Engineering | `ENGINEERING` | 5 / 0 | – | – | 1 / 0 | 14 / 0 | 2 / 0 | 3 / 0 |
 | Finance | `FINANCE` | 2 / 0 | 1 / 0 | 0 / 7 | – | – | 2 / 0 | 1 / 0 |
-| Sales | `SALES` | 2 / 0 | 0 / 3 | 7 / 0 | – | – | – | 1 / 0 |
-| Marketing | `MARKETING` | 2 / 0 | 1 / 0 | 0 / 1 | 0 / 5 | 3 / 0 | – | 2 / 0 |
+| Sales | `SALES` | 2 / 0 | 0 / 4 | 7 / 0 | – | – | – | 1 / 0 |
+| Marketing | `MARKETING` | 2 / 0 | 1 / 0 | 0 / 1 | 5 / 0 | 3 / 0 | – | 1 / 0 |
 | Security | `SECURITY` | 3 / 0 | 1 / 0 | – | 1 / 0 | 11 / 3 | 1 / 5 | 2 / 0 |
 | Support | `SUPPORT` | 3 / 0 | 2 / 1 | – | – | – | 2 / 1 | 1 / 0 |
-| Customer Care | `CUSTOMER_CARE` | 2 / 0 | 2 / 1 | – | – | – | – | 1 / 0 |
+| Customer Care | `CUSTOMER_CARE` | 2 / 0 | 2 / 1 | – | – | – | 1 / 0 | 2 / 0 |
 
 ## How the decision is made
 
@@ -36,7 +36,7 @@ The [route map](platform-admin-route-map.md) lists child-page restrictions. Cons
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `overview` | `platform:read` | R | R | R | R | R | R | R | R | R |
 | `system-health` | `platform:read` → `jobs:manage` | M | M | R | – | – | – | – | – | – |
-| `status-page` | `platform:read` → `*` | M | R | R | – | – | – | R | R | – |
+| `status-page` | `platform:read` → `*` | M | R | R | – | – | – | R | R | R |
 | `jobs` | `jobs:read` → `jobs:manage` | M | M | R | – | – | – | – | – | – |
 | `notifications` | `platform:read` | R | R | R | R | R | R | R | R | R |
 
@@ -46,7 +46,7 @@ The [route map](platform-admin-route-map.md) lists child-page restrictions. Cons
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `tenants` | `tenant:read` → `tenant:write` | M | – | – | R | M | R | – | R | R |
 | `provision` | `tenant:write` → same | M | – | – | – | M | – | – | – | – |
-| `pilots` | `tenant:read` → `tenant:write` | M | – | – | – | – | – | – | – | – |
+| `pilots` | `tenant:read` → `tenant:write` | M | – | – | – | M | – | – | – | – |
 | `leads` | `platform:read` → same | M | – | – | – | M | – | – | – | – |
 | `learners` | `learner:read` → `user:manage` | M | – | – | – | – | – | R | R | R |
 | `support` | `support:read` → `support:manage` | M | – | – | – | – | – | – | M | M |
@@ -68,11 +68,11 @@ The [route map](platform-admin-route-map.md) lists child-page restrictions. Cons
 | Console key | Read → manage | Super Admin | DevOps | Engineering | Finance | Sales | Marketing | Security | Support | Customer Care |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `learning-evidence` | `platform:read` | R | – | – | – | – | – | – | – | – |
-| `content` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
-| `content-sufficiency` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
-| `item-bank` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
-| `corrections` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
-| `curriculum-mappings` | `content:manage` → same | M | – | – | – | – | M | – | – | – |
+| `content` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
+| `content-sufficiency` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
+| `item-bank` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
+| `corrections` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
+| `curriculum-mappings` | `content:manage` → same | M | – | – | – | – | R | – | – | – |
 | `curriculum-ops` | `platform:read` → `*` | M | – | – | – | – | – | – | – | – |
 | `generation-health` | `ai:read` → same | M | R | R | – | – | – | R | – | – |
 | `continuity` | `*` → same | M | – | – | – | – | – | – | – | – |
@@ -105,7 +105,7 @@ The [route map](platform-admin-route-map.md) lists child-page restrictions. Cons
 | `audit` | `audit:read` → `audit:write` | M | R | R | – | – | – | M | – | – |
 | `impersonation` | `platform:read` → `impersonation:start` | M | – | – | – | – | – | M | M | – |
 | `exports` | `platform:read` → same | M | – | – | R | – | – | M | R | – |
-| `focus-ops` | `platform:read` → `device:manage` | M | R | R | – | – | – | R | R | – |
+| `focus-ops` | `platform:read` → `device:manage` | M | R | R | – | – | – | R | R | R |
 
 ### Platform
 
@@ -113,7 +113,7 @@ The [route map](platform-admin-route-map.md) lists child-page restrictions. Cons
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `feature-flags` | `feature_flags:read` → `feature_flags:write` | M | M | R | – | – | – | – | – | – |
 | `platform-config` | `feature_flags:read` → `security:write` | M | R | R | – | – | – | R | – | – |
-| `emails` | `platform:read` → `security:write` | M | – | – | – | – | R | – | – | – |
+| `emails` | `platform:read` → `security:write` | M | – | – | – | – | – | – | – | – |
 | `integrations` | `platform:read` | R | R | R | R | R | R | R | R | R |
 | `access` | `user:read` → `role:grant` | M | – | – | – | – | – | – | – | – |
 
@@ -128,7 +128,7 @@ Use these checks when deciding which links, panels and commands to send. Page ev
 | Area | Decision and evidence |
 |---|---|
 | Command | `system-health/page.tsx` is observational. DevOps can work in Jobs but cannot post to the public status page. The current notification source combines incident and audit data. Only admit evidence after B10a filters it. The proposed first projection has no eligible source for Sales, Marketing, Finance, Support or Care. Do not imply those operators have read all events. |
-| Tenants and Learners | Sales and Super Admin can reach Provision. Finance, Marketing, Support and Care can inspect permitted tenant facts only. Sales and Finance have no Pilots key. A permission to see Learners cannot revive the retired list, detail or profile reads in `services/admin-svc/src/routes/platform.ts:1026–1080`. B4 needs an independent assigned-case decision. |
+| Tenants and Learners | Sales and Super Admin can reach Provision. Finance, Marketing, Support and Care can inspect permitted tenant facts only. Sales holds the Pilots key (manage, D18 T3); Finance has none. A permission to see Learners cannot revive the retired list, detail or profile reads in `services/admin-svc/src/routes/platform.ts:1026–1080`. B4 needs an independent assigned-case decision. |
 | Sales and Finance | `leads/[leadId]/deal/page.tsx` and `billing/page.tsx` keep quote issue and commercial authorization distinct. Sales can issue a quote with `sales:manage` and `quote:issue`. Finance uses the order queue under Billing with `sales:read`, `billing:manage` and `order:authorize`. No Leads link for Finance. The readiness child always passes false for management and creation. |
 | Revenue exceptions | `lib/platform-api/service-cost-access.ts` admits only Super Admin and Finance. The seat-limit PATCH requires `tenant:write` in `services/admin-svc/src/lib/owner-route-policy.ts:473`. Finance lacks it. Sales can only read Seats. Marketing may draft price campaigns. Publishing or revoking requires billing management and `pricing:publish`. |
 | Learning and content | The common entry permission for Content, Corrections, Sufficiency, Item bank and Curriculum mappings is `content:manage`. Removing it closes those consoles. Do not invent a reader role. `generation-health/page.tsx` currently derives rollback from Feature flags alone. Keep the DevOps read-only page free of change controls. Recheck both gates for a change in that context. |

@@ -17,6 +17,7 @@ import { bearer, capture, throwingDb } from "./ws2-helpers.js";
 const url = process.env.DATABASE_URL;
 const OPERATOR = { sub: "c6c10000-3333-4000-8000-0000000000c1", role: "PLATFORM_ADMIN", email: "ws2-ai@aivo.dev" };
 const TENANT = "c6c10000-1111-4000-8000-0000000000a1";
+const EARLIER_ONLY_TENANT = "c6c10000-1111-4000-8000-0000000000b1";
 
 async function buildApp(db: unknown) {
   const { registerPlatformRoutes } = await import("../src/routes/platform.js");
@@ -24,6 +25,34 @@ async function buildApp(db: unknown) {
   registerPlatformRoutes(app, db);
   await app.ready();
   return app;
+}
+
+function aiCostsStub(rowsFor: (table: unknown, readNumber: number) => unknown[]) {
+  const reads = new Map<unknown, number>();
+  return {
+    select() {
+      let table: unknown;
+      const chain: any = {
+        from(value: unknown) {
+          table = value;
+          return chain;
+        },
+        leftJoin: () => chain,
+        where: () => chain,
+        groupBy: () => chain,
+        orderBy: () => chain,
+        limit: () => chain,
+        then(onFulfilled: any, onRejected: any) {
+          const readNumber = (reads.get(table) ?? 0) + 1;
+          reads.set(table, readNumber);
+          return Promise.resolve()
+            .then(() => rowsFor(table, readNumber))
+            .then(onFulfilled, onRejected);
+        },
+      };
+      return chain;
+    },
+  };
 }
 
 test("ai-costs: typed 403, 422s and fail-closed 503", async () => {
@@ -54,6 +83,92 @@ test("ai-costs: typed 403, 422s and fail-closed 503", async () => {
     assert.equal(down.statusCode, 503);
     assert.equal(down.json().code, "temporarily_unavailable");
     capture("ai-costs.503", down);
+  } finally {
+    await app.close();
+  }
+});
+
+test("ai-costs adds prior costs only to current tenant rows after a successful read", async () => {
+  const { aiUsageLog, tenants } = await import("@aivo/db");
+  const db = aiCostsStub((table, readNumber) => {
+    if (table === tenants) return [{ id: TENANT, name: "Current tenant", type: "B2B_DISTRICT" }];
+    if (table === aiUsageLog) {
+      if (readNumber === 1) {
+        return [{
+          tenantId: TENANT,
+          requestCount: 2,
+          estimatedCostUsd: "0.4",
+          inputTokens: "10",
+          outputTokens: "5",
+          avgLatencyMs: 12,
+        }];
+      }
+      if (readNumber === 2) {
+        return [{ tenantId: EARLIER_ONLY_TENANT, estimatedCostUsd: "9.9" }];
+      }
+      return [];
+    }
+    throw new Error("unexpected table in stub");
+  });
+  const app = await buildApp(db);
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/admin-svc/platform/ai-costs",
+      headers: await bearer(OPERATOR),
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    assert.equal(body.previousCostState, "ok");
+    assert.equal(body.tenants.length, 1);
+    assert.equal(body.tenants[0].tenantId, TENANT);
+    assert.equal(body.tenants[0].requestCount24h, 2);
+    assert.equal(body.tenants[0].estimatedCostUsd24h, 0.4);
+    assert.equal(body.tenants[0].previousCostUsd, 0);
+    assert.ok(body.summary && Array.isArray(body.events));
+  } finally {
+    await app.close();
+  }
+});
+
+test("ai-costs keeps current summaries and omits prior cost when the previous read fails", async () => {
+  const { aiUsageLog, tenants } = await import("@aivo/db");
+  const db = aiCostsStub((table, readNumber) => {
+    if (table === tenants) return [{ id: TENANT, name: "Current tenant", type: "B2B_DISTRICT" }];
+    if (table === aiUsageLog) {
+      if (readNumber === 1) {
+        return [{
+          tenantId: TENANT,
+          requestCount: 3,
+          estimatedCostUsd: "0.6",
+          inputTokens: "15",
+          outputTokens: "8",
+          avgLatencyMs: 24,
+        }];
+      }
+      if (readNumber === 2) {
+        throw Object.assign(new Error("previous cost read unavailable"), { code: "08006" });
+      }
+      return [];
+    }
+    throw new Error("unexpected table in stub");
+  });
+  const app = await buildApp(db);
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/admin-svc/platform/ai-costs",
+      headers: await bearer(OPERATOR),
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    assert.equal(body.previousCostState, "unavailable");
+    assert.equal(body.tenants.length, 1);
+    assert.equal(body.tenants[0].tenantId, TENANT);
+    assert.equal(body.tenants[0].requestCount24h, 3);
+    assert.equal(body.tenants[0].estimatedCostUsd24h, 0.6);
+    assert.equal(Object.hasOwn(body.tenants[0], "previousCostUsd"), false);
+    assert.ok(body.summary && Array.isArray(body.events));
   } finally {
     await app.close();
   }
@@ -99,8 +214,8 @@ test("ai-costs: cursor/search/type filters; full-window spend by model family", 
       ev("claude-3-5-sonnet-latest", "anthropic", "0.030000", 15),
       ev("gpt-4o-mini-2024-07-18", "openai", "0.001000", 20),
       ev("gpt-4o-mini", "openai", null, 25, false),
-      // Outside the default 1-day window, inside a 3-day window.
-      ev("gpt-4o-mini", "openai", "0.500000", 2 * 24 * 60),
+      // Outside the current 24-hour window, inside the previous 24-hour window and 3-day window.
+      ev("gpt-4o-mini", "openai", "0.500000", 36 * 60),
     ] as never);
 
     const auth = await bearer(OPERATOR);
@@ -116,6 +231,10 @@ test("ai-costs: cursor/search/type filters; full-window spend by model family", 
     assert.ok(b.eventsNextCursor);
     assert.equal(b.spendByModelFamily.days, 1);
     assert.equal(b.spendByModelFamily.requestCount, 5);
+    assert.equal(b.previousCostState, "ok");
+    const tenantSummary = b.tenants.find((row: any) => row.tenantId === TENANT);
+    assert.ok(tenantSummary);
+    assert.ok(tenantSummary.previousCostUsd >= 0.5);
     const fam = Object.fromEntries(b.spendByModelFamily.families.map((f: any) => [f.family, f]));
     assert.deepEqual(Object.keys(fam).sort(), ["claude-3-5-sonnet", "gpt-4o-mini"]);
     assert.equal(fam["claude-3-5-sonnet"].requestCount, 3);

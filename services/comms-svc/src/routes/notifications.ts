@@ -968,6 +968,71 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  // D18 Proposal 2 (Choice 10): outbound customer-visible support case reply.
+  app.post(
+    "/api/comms/internal/support-case-reply",
+    {
+      preValidation: async (request, reply) => {
+        if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+          return reply.status(401).send({ error: "Unauthorized" });
+        }
+      },
+    },
+    async (request, reply) => {
+      const { to, ticketId, caseNumber, subject, body } = (request.body as any) || {};
+      if (!isSingleAddress(to)) {
+        return reply.code(400).send({ error: "to must be a single email address" });
+      }
+      if (typeof body !== "string" || !body.trim()) {
+        return reply.code(400).send({ error: "body required" });
+      }
+      if (!(await relayRateLimit(db, "comms:support-reply", "internal", SUPPORT_ACK_RATE.caller, reply))) return reply;
+      if (!(await relayRateLimit(db, "comms:support-reply:recipient", hashAddress(to)!, SUPPORT_ACK_RATE.recipient, reply))) return reply;
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        return reply.code(202).send({ status: "dev_mode" });
+      }
+      const safeCase = typeof caseNumber === "string" && caseNumber.trim() ? caseNumber.trim().slice(0, 40) : String(ticketId ?? "");
+      const safeSubject = typeof subject === "string" && subject.trim()
+        ? `Re: [${safeCase}] ${subject.trim().slice(0, 140)}`
+        : `Update on your Aivo support case ${safeCase}`;
+      const escapedBody = body
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\n/g, "<br/>");
+      try {
+        const result = await sendEmail({
+          to,
+          subject: safeSubject,
+          htmlBody: `<p>${escapedBody}</p>`,
+          textBody: body,
+          tag: "support_case_reply",
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "support_case_reply", ticketId, caseNumber: safeCase, status: result.status },
+        });
+        return reply.code(202).send({ status: "queued", messageId: result.messageId });
+      } catch (err: any) {
+        logger.error({ err, toHash: hashAddress(to), ticketId }, "Failed to queue support case reply email");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "support_case_reply", ticketId, error: err.message },
+        });
+        return reply.code(500).send({ error: "Failed to queue support case reply" });
+      }
+    },
+  );
+
   app.post(
     "/api/comms/internal/mfa-code",
     { schema: internalMfaCodeSchema },

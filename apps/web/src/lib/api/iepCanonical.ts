@@ -589,6 +589,7 @@ export interface CreateGoalObjectiveInput {
   sequence: number;
   criterion: string;
   targetDate?: string;
+  skillRefs?: Array<{ skillGraphId: string; skillId: string }>;
 }
 
 /** `POST /api/iep/goals/:goalId/objectives` — adds a short-term objective on a DRAFT version (AG8). */
@@ -2973,4 +2974,103 @@ export function requestWritingAssist(
     method: "POST",
     body: input,
   });
+}
+
+/* --------------------- DV2-11: Serving lesson skill picker ----------------- */
+
+export interface ServingLessonSkillWire {
+  skillGraphId: string;
+  skillId: string;
+  title: string;
+  subject: string;
+  gradeBand: string;
+  standardCodes: string[];
+}
+
+export interface ResolvedLessonSkillRefWire {
+  skillGraphId: string;
+  skillId: string;
+  valid: boolean;
+  title: string | null;
+  subject: string | null;
+  gradeBand: string | null;
+  standardCodes: string[];
+}
+
+export interface ServingLessonSkillsPageWire {
+  skills: ServingLessonSkillWire[];
+  total: number;
+  limit: number;
+  offset: number;
+  subjects: string[];
+  gradeBands: string[];
+  resolved?: ResolvedLessonSkillRefWire[];
+}
+
+export function listPlanServingSkills(
+  planId: string,
+  query?: {
+    subject?: string;
+    gradeBand?: string;
+    q?: string;
+    limit?: number;
+    offset?: number;
+    refs?: Array<{ skillGraphId: string; skillId: string }>;
+  },
+): Promise<Result<ServingLessonSkillsPageWire>> {
+  const params = new URLSearchParams();
+  if (query?.subject) params.set("subject", query.subject);
+  if (query?.gradeBand) params.set("gradeBand", query.gradeBand);
+  if (query?.q) params.set("q", query.q);
+  if (query?.limit !== undefined) params.set("limit", String(query.limit));
+  if (query?.offset !== undefined) params.set("offset", String(query.offset));
+  if (query?.refs && query.refs.length > 0) params.set("refs", JSON.stringify(query.refs));
+  const qs = params.toString();
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/skills${qs ? `?${qs}` : ""}`);
+}
+
+export function resolvePlanServingSkillRefs(
+  planId: string,
+  refs: Array<{ skillGraphId: string; skillId: string }>,
+): Promise<Result<{ resolved: ResolvedLessonSkillRefWire[] }>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/skills/resolve`, {
+    method: "POST",
+    body: { refs },
+  });
+}
+
+/* ---------------- DV2-12 (SE-03): Lesson practice context beside goal ------- */
+
+export type GoalLessonContextStatus = "ready" | "not_applicable" | "no_lesson_data" | "unavailable";
+
+export type GoalLessonContextReason =
+  | "no_serving_skill_ref"
+  | "already_measured_in_mastery_probability"
+  | "consent_or_hold"
+  | "service_unavailable";
+
+export interface GoalLessonContextSkillWire {
+  skillGraphId: string;
+  skillId: string;
+  title: string;
+  /** BKT mastery probability in the closed interval [0, 1], or null when unpracticed. */
+  estimate: number | null;
+  computedAt: string | null;
+  independentCompletions30d: number;
+  lastPracticedAt: string | null;
+}
+
+export interface GoalLessonContextWire {
+  status: GoalLessonContextStatus;
+  reason?: GoalLessonContextReason;
+  skills: GoalLessonContextSkillWire[];
+}
+
+/**
+ * `GET /api/iep/goals/:goalId/lesson-context` — read-only lesson practice
+ * estimate context beside an IEP goal measured in a non-probability unit.
+ * Never enters measured progress or progress reports.
+ */
+export function getGoalLessonContext(goalId: string): Promise<Result<GoalLessonContextWire>> {
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}/lesson-context`);
 }

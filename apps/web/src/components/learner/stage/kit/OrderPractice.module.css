@@ -1,0 +1,124 @@
+.gallery, .board {
+  --order-target: max(64px, var(--order-floor, 72px), var(--access-learner-target), var(--stage-access-target, 0px));
+  color: var(--access-ink);
+  font-size: max(18px, 1.125rem);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.gallery {
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  padding: clamp(12px, 3vw, 32px);
+}
+.header, .board {
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  padding: clamp(12px, 2.5vw, 24px);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block-end: 16px;
+}
+.logo { inline-size: 104px; block-size: auto; }
+.path {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-evenly;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+  color: var(--access-muted);
+  text-align: center;
+}
+.path li { flex: 1; }
+.path [aria-current] {
+  padding: 8px;
+  background: var(--access-tint);
+  border-radius: var(--access-field-radius);
+  color: var(--access-accent);
+  font-weight: 750;
+}
+.header details { display: none; }
+.board { display: grid; gap: 16px; }
+.board h1, .review h2 {
+  margin: 0;
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.board section {
+  /* Sequencer reads these spacing and register variables from its host. */
+  --space-3: 1rem;
+  --space-6: 2rem;
+  --register-prek2-target: var(--order-target);
+  --register-g35-target: var(--order-target);
+  --register-g68-target: var(--order-target);
+  --register-g912-target: var(--order-target);
+  --register-prek2-type-body: max(20px, 1.25rem);
+  --register-g35-type-body: max(18px, 1.125rem);
+  --register-g68-type-body: max(18px, 1.125rem);
+  --register-g912-type-body: max(18px, 1.125rem);
+  --border-default: var(--access-control);
+  --ink: var(--access-ink);
+  --card: var(--access-surface);
+}
+.board ol { margin: 0; list-style: decimal; padding-inline-start: 2rem; }
+.board li { min-inline-size: 0; }
+.board li::marker { font-weight: 700; color: var(--access-muted); }
+.board section > div button { flex: 1 1 7rem; }
+.board button, .header summary {
+  min-block-size: var(--order-target);
+  min-inline-size: var(--order-target);
+  border-radius: var(--access-button-radius);
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: 650;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  padding: 10px 16px;
+}
+.board button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--access-accent);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.board button:focus-visible, .header summary:focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.board button:disabled { opacity: .55; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.actions button, .header summary {
+  border: 1px solid var(--access-control);
+  background: var(--access-surface);
+  color: var(--access-ink);
+}
+.actions .confirm {
+  border-color: var(--access-accent);
+  background: var(--access-accent);
+  color: var(--access-surface);
+}
+.review li { padding-block: 8px; }
+.live {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 47.99rem) {
+  .header { flex-wrap: wrap; padding-block: 8px; }
+  .header > .path { display: none; }
+  .header details { display: block; }
+  .header details[open] { flex: 1 1 100%; }
+  .header summary { padding-block: 22px; }
+  .path { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 12px; }
+  .actions button { flex: 1 1 auto; }
+}

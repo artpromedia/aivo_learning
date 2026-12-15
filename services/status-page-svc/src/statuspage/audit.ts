@@ -39,7 +39,7 @@ export async function emitStatusAudit(
     resourceType: "status_page",
     resourceId,
     tenantId: null,
-    actorUserId: (req as any).actorRole ? null : null,
+    actorUserId: (req as any).actorUserId ?? null,
     actorRole: (req as any).actorRole ?? "service",
     details,
   };

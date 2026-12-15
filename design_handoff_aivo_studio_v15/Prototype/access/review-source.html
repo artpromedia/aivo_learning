@@ -1,0 +1,508 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Repository evidence</title><link rel="stylesheet" href="../adult/base.css"><link rel="stylesheet" href="guide.css"></head><body><main><div class="eyebrow">Aivo · Account access · Gate 2</div><h1>Repository evidence</h1><p class="lead">Source review for the two design gates. The references document the inspected revision. Live deployment and provider settings were not inspected.</p><article class="box pDoc"><h1 id="account-access--gate-1-source-audit">Account access · Gate 1 source audit</h1>
+<p>Reviewed <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/tree/968c65146efb15f83afe0ce67d05d1ebb1875392">artpromedia/aivo_learning at 968c65146efb</a> on 9 December 2026. All source links below point to this commit. This is a read-only comparison of source and test assertions. Deployed flags, provider settings, mail delivery, device credentials and test outcomes were not checked.</p>
+<p><strong>The active entry path determines the design.</strong> Use the V2 family flow for the new-parent walkthrough. Show phone sign-in only in the older Clerk configuration that enables it. The legacy registration response reveals duplicate addresses. Visual changes alone cannot provide the same server response for both outcomes.</p>
+<h2 id="entry-and-method-availability--3ac">Entry and method availability · 3a–c</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Path</th>
+<th>Actual behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signin/page.tsx#L20-L80">Web routing</a></td>
+<td>A signed-in visitor resumes an invitation, a validated same-site return or their role home. With V2, an invitation precedes ordinary entry. A remembered device with usable learner profiles goes to <code>/signin/learner</code> unless signup, adult, recovery, return or plan context is present. Use <code>/signin?adult=1</code> for the explicit adult path.</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/provider-mode.ts#L25-L80">Mode</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/access-entry.ts#L1-L6">V2 gate</a></td>
+<td>Web V2 requires dual or Clerk mode, a publishable key and <code>AIVO_AUTH_ENTRY_V2=true</code>. Clerk without V2 uses the unified start. When Clerk web is off, the default is the legacy password form with a district variant. No deployed mode is assumed.</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L442-L477">V2 identifier</a></td>
+<td>One email field and Continue. Optional Google, Apple and Microsoft in that order. Family creation or return to sign-in, learner sign-in, recovery help and privacy follow. The adult’s role never selects a pre-auth method. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L83-L116">Passkey autofill</a> runs only when available, supported and outside registration or invite entry. Cancel leaves the email form usable. No dedicated web V2 passkey button, phone entry or magic-link sign-in.</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/capabilities.ts#L203-L242">Capabilities</a></td>
+<td>Only <code>available</code> renders. Email code and password remain if optional certification fails. Policy flags gate SMS and social. Missing methods in a supplied manifest, stale certification or a malformed manifest suppress optional methods. With no manifest configured, flags alone decide. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/account-entry-v2-release.md#L13-L25">Release prerequisites</a> include strict enumeration protection, disabled hosted phone entry for V2 and separate verification of live provider configuration.</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/UnifiedStart.tsx#L266-L366">Older Clerk start</a></td>
+<td>The email flow and other methods use separate routes. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signin/phone/page.tsx#L8-L24">Phone entry</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signin/phone/verify/page.tsx#L8-L21">SMS verification</a> both require Clerk, V2 off and available phone code. Both redirect to adult entry under V2. Unavailable SMS is absent, including for deep links.</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L225-L255">Native V2</a></td>
+<td>Separate <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/accountEntry.ts#L1-L8">build flag</a>. Native can offer an explicit <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/nativePasskeys.ts#L1-L11">supported passkey</a>, in addition to gated social methods. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L120-L146">Native recovery</a> rechecks the address and distinguishes provider-reported expiry. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L168-L172">Family creation</a> opens hosted sign-up and returns to the app. Do not substitute the web form for the hosted step.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="v2-web-sequence">V2 web sequence</h2>
+<ol type="1">
+<li><strong>Email → domain discovery.</strong> <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L184-L224">AccessEntry</a> posts the trimmed email to <code>/api/bff/identity/api/auth/discover</code>. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/identity-svc/src/routes/sso.ts#L106-L163">Identity service</a> checks enabled district domains. A matching domain starts enterprise SSO through a validated organization path. Otherwise <code>password</code> leads to the password screen, family signup code or recovery code according to the entry intent. An unrecognized mode or invalid SSO target shows a service error. HTTP 429 has a separate wait state.</li>
+<li><strong>Password or code.</strong> <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L316-L376">Password entry</a> keeps the email visible, offers Change email and allows show/hide password. Its primary action is Sign in. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L414-L441">Forgot password?</a> requests the reset code immediately. Email me a code instead requests a sign-in code. Changing the address retains the email and clears the secret, current attempt, notice and error. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/OtpInput.tsx#L7-L16">One input</a> supports paste and autofill across six visual cells. V2 first-factor verification requires explicit Continue after six digits. Resend is available after 30 seconds. This delay is separate from provider limits.</li>
+<li><strong>Recovery.</strong> <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/RecoveryScreen.tsx#L23-L78">Help</a> offers email, backup code, trusted device, support and review. V2 excludes SMS. Email routes to <code>/signin?adult=1&amp;recovery=1</code>. Both <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/forgot-password/page.tsx#L9-L18">forgot</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/reset-password/page.tsx#L9-L22">reset</a> aliases use that route under V2. After proof, only <code>needs_new_password</code> opens the <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L226-L267">new-password form</a>. Save requests sign-out of other sessions. The backup-code link needs a pending second-factor challenge. Without one the <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/MfaScreen.tsx#L114-L128">verify page restarts entry</a>.</li>
+<li><strong>Extra verification.</strong> <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L69-L81">Completion or challenge</a> depends on the provider result. Second factor and new-device trust both use <code>/signin/verify</code>. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/MfaScreen.tsx#L44-L74">Factor order</a> is authenticator, SMS outside V2 only, email, backup code, restricted to factors supplied. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/MfaScreen.tsx#L209-L263">Numeric MFA</a> submits on completion and also has a button. Backup codes use a separate text field. Do not require exactly six numeric characters for a backup code.</li>
+<li><strong>Provider return.</strong> <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L269-L283">Social sign-in</a> and enterprise SSO use <code>/signin/callback/oauth</code> then <code>/signin/callback/complete</code>. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/CallbackScreen.tsx#L66-L155">Callback handling</a> separates cancellation, popup blocking, provider outage, invalid redirect, rate limits and offline. Retry returns to entry. Email fallback points to <code>/signin/email</code>, which <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signin/email/page.tsx#L8-L18">redirects to V2 adult entry</a>. No automatic claim that an email was sent.</li>
+<li><strong>Finishing sign-in.</strong> A provider session alone does not prove an AIVO session. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/api/auth/clerk/session/route.ts#L170-L193">web session bridge</a> exchanges proof and signed context. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/clerk-exchange-client.ts#L1-L30">Retry handling</a> uses <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/clerk-exchange-client.ts#L341-L348">15-second attempts</a>, at most three transient retries with 1, 2 and 4 seconds of backoff, one refreshed-token retry for 401, and no automatic retry for deterministic faults. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/clerk-exchange-client.ts#L443-L457">429</a> permits one retry when the delay is at most 120 seconds, defaulting to five seconds without a supplied number. Offline pauses retries. Use the existing wait interval in words. A 1.5-second explanatory message does not alter these limits.</li>
+<li><strong>Authorized destination.</strong> <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/clerk-exchange-client.ts#L237-L262">Routing order</a> is invitation, validated recipient review, parent onboarding, ambiguous or pending context, safe return, then <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/roles.ts#L18-L49">role home</a>. Parent → <code>/parent/home</code>, caregiver → <code>/caregiver</code>, teacher → <code>/teacher</code>, therapist → <code>/therapist</code>. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/api/auth/clerk/session/route.ts#L283-L307">Required password setup</a> takes precedence. A <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/ExchangeRunner.tsx#L88-L111">remembered learner</a> can skip the chooser only when current authorization confirms that learner and learner choice is the sole ambiguity. No universal role confirmation screen.</li>
+</ol>
+<h2 id="family-creation-and-consent--3d">Family creation and consent · 3d</h2>
+<p><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signup/page.tsx#L15-L31">Signup</a> preserves plan and safe return in <code>/signin?intent=signup</code>. After domain discovery, the email path requests a signup code. A supported social provider can handle proof instead. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/identity-svc/src/services/clerk-account-resolution.ts#L802-L832">Identity resolution</a> requires enabled parent signup, explicit family intent and a verified primary email for a new V2 account. The service assigns PARENT. No learner, subscription, assessment or parental consent is created by sign-in. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/identity-svc/src/routes/clerk-exchange.ts#L546-L559">Onboarding status</a> can also send a returning parent without learners to welcome.</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/welcome/page.tsx#L24-L49">Protected welcome</a> shows a validated carried plan if present, a masked verified identifier or phone-only notice, then two unchecked boxes in <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/WelcomeScreen.tsx#L131-L173">this exact order</a>.</p>
+<ol type="1">
+<li>“I agree to the Terms of Use and Privacy Policy.” Each named document opens separately.</li>
+<li>“I'm a parent or legal guardian, 18 or older, setting up Aivo for my family.”</li>
+</ol>
+<p>The child-data note and Continue follow. Missing checks show <code>consentMissing</code>. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/WelcomeScreen.tsx#L35-L95">Save</a> sends two distinct versioned records in parallel through <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/api/parent/onboarding/confirmations/route.ts#L31-L64">the parent endpoint</a>. Each is <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/identity-svc/src/routes/onboarding-confirmations.ts#L1-L18">idempotent per user, kind and version</a>. A failed record keeps the parent here with <code>confirmSaveError</code>. After both succeed, a validated plan continues to <code>/onboarding/learner/new?plan={id}</code>. Without one, continue to <code>/parent/home</code>. Stop the access design there. The bundled consent catalog copies all 14 <code>auth.bootstrap</code> fields in ten languages from <code>apps/web/messages/{locale}.json</code>, preserving <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/messages/en.json#L1704-L1719">the source markup</a>.</p>
+<h2 id="b4--one-message-for-either-address">B4 · One message for either address</h2>
+<p>These are the current <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/messages/access/en.json#L7-L21">English access strings</a>. Reuse the same key for both outcomes within each purpose. Do not show delivery receipts or account status before proof.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Pre-proof condition</th>
+<th>Key</th>
+<th>Wording</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unrecognized email or wrong password</td>
+<td><code>access.noMatch</code></td>
+<td>That email and password didn't match.</td>
+</tr>
+<tr class="even">
+<td>Sign-in code requested, including absent address or suppressed send</td>
+<td><code>access.inbox</code></td>
+<td>If you can use this email to sign in, check your inbox for a code.</td>
+</tr>
+<tr class="odd">
+<td>Family signup requested, including existing email</td>
+<td><code>access.familyInbox</code></td>
+<td>Check your inbox to continue setting up your family account.</td>
+</tr>
+<tr class="even">
+<td>Reset requested, including unknown email</td>
+<td><code>access.resetInbox</code></td>
+<td>If you can reset your password with this email, check your inbox for a code.</td>
+</tr>
+<tr class="odd">
+<td>Wrong code, expired V2 first-factor code, absent or stale attempt</td>
+<td><code>access.badCode</code></td>
+<td>That code didn’t work. Try again or ask for a new one.</td>
+</tr>
+<tr class="even">
+<td>Resend accepted or suppressed</td>
+<td><code>access.resent</code></td>
+<td>Check for a new code.</td>
+</tr>
+<tr class="odd">
+<td>Legacy forgot-password acknowledgment</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/messages/en.json#L1362-L1370"><code>auth.forgot.sentBody</code></a></td>
+<td>If an account matches the email you entered, we’ve sent a password reset link with next steps. Be sure to check your inbox and spam folder.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L138-L182">Request handling</a> suppresses account-specific outcomes. Verification requires the current challenge. Offline, rate limits and operational errors are separate from unknown-address outcomes. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/identity-svc/src/routes/auth.ts#L2502-L2578">Legacy reset service</a> returns a generic acknowledgment. For <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/EmailEntry.tsx#L113-L180">older email</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/PhoneEntry.tsx#L104-L156">SMS</a>, an unknown identifier can start provider signup behind the same verification interface. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/CodeVerifyScreen.tsx#L34-L104">Older code verification</a> has a ten-second verification timeout, delayed SMS help after 45 seconds, and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/CodeVerifyScreen.tsx#L208-L288">explicit expiry, abuse pause and resend states</a>. The V2 first-factor web form does not expose that same distinction.</p>
+<h2 id="gaps-to-keep-separate-from-presentation">Gaps to keep separate from presentation</h2>
+<ul>
+<li><strong>Legacy registration can disclose an address.</strong> <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/identity-svc/src/routes/auth.ts#L1018-L1030">Non-V2 identity</a> returns a duplicate-specific 409. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/api/auth/register/route.ts#L52-L67">The BFF</a> maps it to <code>EMAIL_TAKEN</code>, and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/SignupForm.tsx#L75-L98">the form</a> can display the message. Hiding the text alone leaves different responses and navigation. Equalizing the behavior requires separate approval. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/SignupForm.tsx#L18-L24">Legacy role selection</a> also differs from V2 family creation.</li>
+<li><strong>Availability is uneven.</strong> The V2 family link is rendered on the identifier screen even when server-side registration will be refused. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/RecoveryScreen.tsx#L23-L51">Recovery</a> filters SMS but always lists backup and trusted-device routes. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/CallbackScreen.tsx#L118-L141">callback</a> has a default provider name for an unlabelled blocked popup. Verify actual availability before naming a fallback. Do not invent capabilities or change a redirect in the design.</li>
+<li><strong>Error detail differs by path.</strong> The generic V2 <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L119-L135">request wrapper</a> distinguishes offline and rate limits but often lacks a precise outage cause or retry time. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/messages/en.json#L1523-L1534">existing code copy</a> supplies an approximate wait. Do not present a fabricated reset time, delivery guarantee or new expiry branch. End-to-end equality for every provider, locale and error remains unverified.</li>
+</ul>
+<h2 id="test-evidence-for-the-later-implementation-gate">Test evidence for the later implementation gate</h2>
+<p>These files define checks. No test run or deployed success is claimed.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Existing checks</th>
+<th>Preserve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.test.tsx#L94-L169">AccessEntry.test.tsx</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/e2e/tests/staging/exact-sha-journeys.spec.ts#L103-L166">staging journey</a></td>
+<td>Same known and new address path, password alert and field association, verified family intent, no registration during sign-in, unchanged email on Change. Preserve <code>auth-entry-v2</code>, <code>#aivo-entry-email</code>, <code>#aivo-entry-password</code>, exact role and accessible names.</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/WelcomeScreen.test.tsx#L74-L146">WelcomeScreen.test.tsx</a></td>
+<td><code>auth-welcome</code>, consent before navigation, separate versioned records and both plan outcomes.</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/__tests__/capabilities.test.ts#L45-L135">Capabilities</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/UnifiedStart.test.tsx#L172-L199">unified start</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/EmailEntry.test.tsx#L134-L180">email</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/PhoneEntry.test.tsx#L115-L148">phone</a></td>
+<td>Optional methods absent when unavailable, password and email retained, channel outage distinct from malformed input.</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/CallbackScreen.test.tsx#L87-L162">Callback</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts#L65-L259">exchange failures</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts#L335-L433">redirects</a></td>
+<td>Provider return states, bounded retries, pending context, invitation priority, plan preservation and authorized role destination.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Missing proof includes live known-versus-unknown parity across reset, signup and resend, actual mail/SMS delivery, supported-device passkeys, hosted native consent return and full assistive-technology checks. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/account-entry-v2-release.md#L39-L56">Release notes</a> also distinguish prior fixture results from live integration acceptance.</p>
+</article><article class="box pDoc"><h1 id="account-access--web-and-native-evidence">Account access · Web and native evidence</h1>
+<p>Source review of <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/commit/968c65146efb15f83afe0ce67d05d1ebb1875392">Aivo Learning 968c6514</a>, December 9, 2026. This records the checked-in behavior. Live provider configuration, device credentials, SMS delivery and app-store releases were not tested.</p>
+<h2 id="gate-1-design-decisions">Gate 1 design decisions</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Web</th>
+<th>Native iOS and Android</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Language</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/i18n-contract/src/index.ts#L27-L38">shared registry</a> defines en, es, fr, de, pt, zh, ja, ko, ar and hi. Arabic is right-to-left.</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/i18n.tsx#L76-L105">native catalogs</a> use the same ten codes and fall back to English per missing key. Device language detection applies. Test Arabic on an actual build, including any required restart.</td>
+</tr>
+<tr class="even">
+<td>Routing</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signin/page.tsx#L32-L52">Sign-in</a> resumes the invitation first for an existing session, then a safe local return or role home. V2 can route a paired family device to the learner picker on an ordinary return. Adult, recovery, signup, invitation and explicit return contexts take precedence.</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/Login.tsx#L154-L184">Login</a> restores a paired family. Invitation, reset and PIN destinations precede ordinary adult entry. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/Login.tsx#L299-L320">adult component choice</a> preserves legacy, unified and V2 variants.</td>
+</tr>
+<tr class="odd">
+<td>Adult sign-in</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L184-L223">Email discovery</a> returns school SSO or the password step. The password view offers email code and recovery. The school provider returns through /signin/callback/oauth and /signin/callback/complete.</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L97-L132">AccountEntry</a> uses the same discovery endpoint. School SSO and OAuth return to aivo://sso-callback. Email code is an alternative at the <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L239-L255">password step</a>. Neither V2 start offers a generic magic-link action.</td>
+</tr>
+<tr class="even">
+<td>Passkeys</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L83-L112">Conditional WebAuthn autofill</a> runs only on a supported, eligible sign-in identifier field. It excludes registration and invited email. Cancellation leaves the email path available.</td>
+<td>A supported device gets an <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L225-L238">explicit discoverable passkey button</a>. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/nativePasskeys.ts#L3-L10">The adapter</a> requires the V2 build flag, configured passkey domain, installed module and device support. Conditional native passkey autofill is unavailable. No separate biometric sign-in was found in these entry components.</td>
+</tr>
+<tr class="odd">
+<td>Family creation</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signup/page.tsx#L15-L27">Signup</a> preserves signup intent, approved plan and safe return. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L138-L181">V2</a> uses an email code after non-school discovery. Eligible social options can also be shown.</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L168-L171">Create family account</a> opens provider-hosted signup and returns to aivo://account-return. Only a successful provider session proceeds to the family exchange. A closed flow can be retried. Preserve the provider boundary and existing consent text.</td>
+</tr>
+<tr class="even">
+<td>Verification</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L378-L441">code form</a> accepts six digits and keeps the 30-second resend delay. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signin/verify/page.tsx#L9-L16">V2 verification</a> excludes phone. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/MfaScreen.tsx#L55-L71">MFA</a> follows the supplied factors.</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/components/auth/OtpInput.tsx#L7-L15">single native input</a> filters pasted digits and uses iOS oneTimeCode and Android sms-otp autofill hints. The hint does not enable SMS. Email code, authenticator and backup methods depend on <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L190-L200">available factors</a>. Unsupported second factors lead to help.</td>
+</tr>
+<tr class="odd">
+<td>Phone</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signin/phone/page.tsx#L14-L19">V2 redirects phone entry</a> to adult sign-in. The older unified path can present SMS only when permitted.</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/ClerkAuth.tsx#L897-L919">Older unified entry</a> checks phone capability. V2 excludes SMS entry and phone-based reset. A separate verified recovery contact after sign-in does not create a phone login method.</td>
+</tr>
+<tr class="even">
+<td>Launch</td>
+<td>Preserve the existing authorized redirect. No artificial delay.</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/account-entry-v2-release.md#L9-L11">Cold launch</a> uses the Aivo emblem on #FBFAFE, with Android safe-circle padding. Warm returns keep context. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/launch/launchState.ts#L1-L16">Launch state</a> switches to slow copy at 1.5 seconds and retry at 8 seconds. Ready, failed and offline states override elapsed time. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/launch/LaunchSurface.tsx#L39-L48">Retry</a> is available for failure or offline. A sign-in alternative requires a failed restore and a supplied handler.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="visibility-and-deployment-checks">Visibility and deployment checks</h2>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/access-entry.ts#L3-L6">Web V2</a> requires AIVO_AUTH_ENTRY_V2=true and an enabled <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/provider-mode.ts#L25-L59">Clerk web mode</a> with a publishable key. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/accountEntry.ts#L1-L12">Native V2</a> uses EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2=true and the <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/authProvider.ts#L30-L46">native provider gate</a>. A missing or invalid provider selection falls back to legacy. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/eas.json#L23-L52">production build profile</a> specifies dual, V2 enabled and SMS off. Preview does not explicitly enable V2 there. These files cannot establish the deployed tenant's configuration.</li>
+<li>Google, Apple and Microsoft are conditional. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/capabilities.ts#L206-L245">Web capabilities</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/authCapabilities.ts#L9-L29">native capabilities</a> distinguish policy, certification, region and runtime. Optional methods disappear for stale, malformed or future-dated certification. The default maximum age is 168 hours. With no manifest, policy flags govern. Email code and password are baseline factors. SSO depends on organization discovery. Never render an unavailable option as a disabled choice.</li>
+<li><strong>Parity issue to verify.</strong> The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L229-L235">native V2 component</a> checks method availability for social buttons, but calls nativePasskeys() directly for the passkey action. Confirm whether the build suppresses uncertified passkeys upstream. Any new behavior gate requires separate approval.</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/app.config.js#L14-L35">Build configuration</a> embeds V2 and domain associations. Native splash assets, passkey adapter installation and changes to platform entitlements or link handling need a suitable new native build. Preserve the signed mobile build until platform verification is complete.</li>
+</ul>
+<h2 id="learner-handoff-for-gate-2">Learner handoff for Gate 2</h2>
+<p>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/LearnerProfileForm.tsx#L310-L341">web picker</a> offers paired pictures, an existing learner ID and PIN, and school badge entry. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/LearnerProfileForm.tsx#L476-L488">QR image reading</a> requires compatible APIs. Manual badge entry remains possible. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/LearnerProfileForm.tsx#L197-L233">web gate</a> distinguishes a wrong PIN, paused access and a service issue. Offer adult help after five attempts or a paused gate.</p>
+<p>Native <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/Login.tsx#L435-L459">Login</a> renders the stored learner roster with initials and first names. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/PinGate.tsx#L41-L53">V2 PIN gate</a> includes spoken instructions and an adult-help action when provided. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/components/PinPad.tsx#L24-L78">keypad</a> accepts four to six digits with Done in variable mode. Its ordinary fixed-length mode auto-submits at four digits. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/lib/learnerPinErrorCopy.ts#L14-L23">Refusal copy</a> distinguishes wrong PIN, retry delay, unavailable setup and offline. No equivalent mobile badge button appeared in the inspected picker. Treat additional methods, digit-reveal controls and pre-auth support capabilities as unconfirmed until separately verified.</p>
+</article><article class="box pDoc"><h1 id="school-sign-in-role-review-and-link-verification">School sign-in, role review and link verification</h1>
+<p>I checked <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/tree/968c65146efb15f83afe0ce67d05d1ebb1875392">the December 9 source revision</a>. This is a local design simulation. The provider return, identity exchange, review receipt, email and course handoffs use fictional examples. They do not collect or submit credentials, authenticate a person, call a school, deliver a message or issue a signed link.</p>
+<h2 id="review-paths">Review paths</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Entry</th>
+<th>What to do</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>school</code></td>
+<td>Use example details, Continue, then Return to Aivo.</td>
+<td>The provider handoff returns through the exchange to Teacher at Cedar School. The example button replaces the external provider interaction. The single verified workspace has no extra confirmation step.</td>
+</tr>
+<tr class="even">
+<td><code>schoolfind</code></td>
+<td>Enter <code>alex@nosso.example</code>. Replace it with <code>alex@cedar.example</code> and try again.</td>
+<td>The older organization form gives one neutral message for failed discovery. A configured organization leads to its sign-in.</td>
+</tr>
+<tr class="odd">
+<td><code>schooldistrict</code></td>
+<td>Fill the example credentials and submit. Try <code>000000</code> for an error and then fill the example code.</td>
+<td>The sample district account requires a second factor and reaches its district workspace. Organization sign-in is a separate choice on this form.</td>
+</tr>
+<tr class="even">
+<td><code>schoolchoose</code></td>
+<td>Pick the verified teacher or parent context, or select the learner in the web example.</td>
+<td>Only the returned contexts are listed. A learner selection returns to learner entry. <code>schoolswitch</code> keeps the choices after failure. <code>schoolpending</code> models no available roles.</td>
+</tr>
+<tr class="odd">
+<td><code>schoolreview</code> and <code>schooladopt</code></td>
+<td>Request review. Test <code>schoolretry</code> separately.</td>
+<td>The example receipt has a reference. Unresolved identity never reveals another account, role or school.</td>
+</tr>
+<tr class="even">
+<td><code>schoollegacy</code></td>
+<td>Choose a role label and fill the sample credentials. Use the password <code>wrong</code> to see the neutral failure.</td>
+<td>The demonstration uses a matching fictional membership for each role. Only a server response can establish a real role. Follow the separate signup and recovery links for older accounts.</td>
+</tr>
+<tr class="odd">
+<td><code>schoolverify</code></td>
+<td>Request another link, then open the example link. Compare <code>schoolotherdevice</code>, <code>schoolexpired</code>, <code>schoolnoaddress</code> and <code>schoolresendfail</code>.</td>
+<td>Verification returns to sign-in. There is no session transfer. Missing email context removes resend. A failed request makes no delivery claim.</td>
+</tr>
+<tr class="even">
+<td><code>schoolcourse</code>, <code>schoolpicker</code> and <code>schoolassignment</code></td>
+<td>Open a verified course, select sample activities or follow a bound assignment.</td>
+<td>Each starts from a different launch context. The signed return example shows the manual fallback. Instructor preview has no learner action. Missing launch, disabled tool, mapping, access, mismatch and archive examples stop at course return.</td>
+</tr>
+<tr class="odd">
+<td><code>schooldeeplink</code></td>
+<td>Select Native, sign in with the example and return to the app.</td>
+<td>A held teacher assignments link reopens that destination. <code>schoolbrowser</code> illustrates the web boundary for email verification. The invitation module covers missing, wrong-role and unsupported links.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="source-boundaries">Source boundaries</h2>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L184-L223">V2 email discovery</a> validates the organization target, starts enterprise sign-in and returns through the OAuth callback and completion exchange. A password response goes to the password step. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/SsoScreen.tsx#L39-L67">Older SSO</a> uses the domain helper and district provider. The dedicated page redirects to ordinary adult entry under V2. No searchable school directory is added.</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/DistrictSigninForm.tsx#L39-L110">District login</a> is separate from ordinary teacher sign-in. The credential response controls any <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/MfaChallenge.tsx#L282-L367">challenge</a>. Resend belongs to email only. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/SigninForm.tsx#L88-L179">legacy form</a> retains four adult role labels. Native legacy registration is parent-only. The older web registration selector comes from <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/SignupForm.tsx#L18-L24">SignupForm</a>. A duplicate-specific legacy 409 still needs separate security review.</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/context/page.tsx#L19-L78">Context resolution</a> uses a fresh exchange. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/IdentityReview.tsx#L4-L24">Identity review</a> is distinct from choosing a workspace. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/roles.ts#L18-L49">Role homes</a> remain /teacher, /parent/home, /caregiver, /therapist and /admin for authorized school or district administration. No internal administration destination is linked.</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/lti/launch/page.tsx#L10-L66">Course launches</a> require an active session and tenant availability. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/lti/deep-link/DeepLinkPickerClient.tsx#L189-L198">The selection return</a> normally posts automatically. The access concept uses two local sample activities to demonstrate the boundary. It excludes catalog search and the full course editor. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/lti/activities/%5BassignmentId%5D/LtiActivityClient.tsx#L50-L67">The assigned task</a> carries assignment, topic and mode into the stage or uses the existing homework route.</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/VerifyEmailView.tsx#L21-L74">Web email verification</a> exchanges the link token, handles resend failure and returns to sign-in with a validated local destination. The other-device screen illustrates the same success without claiming device detection. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L97-L118">Native entry</a> uses the configured school provider and aivo://sso-callback. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/linking.ts#L58-L133">Native link parsing</a> preserves the query and fragment. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/App.tsx#L910-L970">Post-auth replay</a> checks role context. A dedicated native verify-email token route was not established. A new handler or app association requires separate approval, build and device verification.</li>
+</ul>
+<h2 id="handoff">Handoff</h2>
+<p>The module reuses the access shell, status banner, password reveal, email field, one-time-code field, selection cards and primary action. The role group uses a labelled fieldset with native radios, a 48 px minimum label height, 8 px gaps and wrapping columns. The assigned activity button has a 64 px minimum. No new colors, fonts or motion tokens are introduced. Review strings are keyed separately from example organization names and reference numbers. The bundled page registry contains the source path, branch and visual change for each state. Browser speech output, external provider behavior, signed LTI returns and native delivery still require live verification.</p>
+</article><article class="box pDoc"><h1 id="recovery-and-account-security--gate-2">Recovery and account security · Gate 2</h1>
+<p>The 57 review states use simulated data. The prototype sends no messages, touches no credentials and changes no sessions. Source links point to <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/tree/968c65146efb15f83afe0ce67d05d1ebb1875392">the reviewed main commit</a>. Provider enrollment, signed requests, delivery and real device returns require integration testing.</p>
+<h2 id="try-the-locked-out-parent-journey">Try the locked-out parent journey</h2>
+<p>Start at <strong>Recover a parent account</strong> in web mode. Choose <strong>Email me a code</strong>. Use the example details on each form. Send the code, continue and save the new password. The exchange screen precedes the restored account. Open <strong>Account security</strong> to try phone replacement, password changes and device management.</p>
+<p>The example code <code>000000</code> returns the neutral error. Its value has no special meaning in production. The example details control fills <code>246810</code>. Resend unlocks after 30 seconds. Open <strong>Resend available</strong> directly to inspect it without waiting.</p>
+<h2 id="source-decisions">Source decisions</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Scope</th>
+<th>Existing behavior and prototype boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3h · Entry</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/RecoveryScreen.tsx#L23-L81">recovery menu</a> offers email, backup code, a known device, support and identity review. The earlier Clerk path can show text messages. V2 <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L138-L182">requests a reset code</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L226-L267">sets a new password only after proof</a>. The same words cover a missing address and a suppressed send. A backup code needs a live challenge. Older <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/ResetPasswordView.tsx#L25-L91">reset links</a> require a token and matching new passwords, then send the adult to sign in.</td>
+</tr>
+<tr class="even">
+<td>3h · Human help</td>
+<td>A <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/api/auth/clerk/review/route.ts#L35-L83">review request</a> needs a provider token. Direct signed-out access cannot generate a receipt. The prototype keeps support available and shows the returned reference as a separate authenticated fixture. The contact page is a handoff. No ticket is sent.</td>
+</tr>
+<tr class="odd">
+<td>3h · Recovery phone</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessSecurity.tsx#L85-L105">Contact management</a> uses a verification challenge and session proof. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/docs/auth/account-entry-v2-release.md#L21-L25">release contract</a> gives a challenge ten minutes and preserves the old contact until replacement succeeds. A recovery number cannot sign someone in or prove ownership by itself. The code for a new phone is distinct from a code verifying the adult. The country list is illustrative. Production retains the repository list.</td>
+</tr>
+<tr class="even">
+<td>3k · Extra check</td>
+<td>Web uses provider-managed <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessSecurity.tsx#L85-L119">reverification</a> for contact changes, password changes and device removal. The example models a required check. The provider decides when it is needed. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountStepUp.tsx#L9-L55">Native</a> offers enrolled email for first-factor proof and an authenticator or backup code for second-factor proof. Cancel returns to the unfinished action. Successful verification resumes that action.</td>
+</tr>
+<tr class="odd">
+<td>3l · Security</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/account/security/page.tsx#L21-L47">route guard</a> redirects learners, signed-out people and non-Clerk sessions. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/SecurityCenter.tsx#L179-L333">Methods</a> preserve the primary email and last viable method. V2 hides phone sign-in enrollment. A privileged adult cannot disable required two-step verification. The example models a parent. A cancelled device prompt leaves passkeys unchanged. Browser and OS prompts are represented by handoff cards.</td>
+</tr>
+<tr class="even">
+<td>3l · Devices</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessSecurity.tsx#L289-L350">Active Clerk sessions</a> are revoked individually. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/parent/views/SettingsView.tsx#L1431-L1445">Parent Settings</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/Settings.tsx#L158-L176">native Settings</a> separately provide the bulk action for other sessions. The preview groups these tasks for review. End other sessions and then sign out locally. There is no demonstrated single action covering both scopes.</td>
+</tr>
+<tr class="odd">
+<td>3m · Leaving</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signout/page.tsx#L9-L31">Sign-out</a> returns to the appropriate sign-in destination. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/SignOutScreen.tsx#L25-L65">finisher</a> distinguishes incomplete provider sign-out from failed local cleanup. Retry is available for each. The rendered confirmation is a preview of the signed-out transition. Production immediately replaces the document on success.</td>
+</tr>
+<tr class="even">
+<td>6 · Native</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountSecurity.tsx#L40-L113">Native security</a> can change a password, manage the recovery phone, enroll a supported passkey and open the web security page. V2 requests the current password only when one exists. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/ChangePassword.tsx#L14-L46">Older native settings</a> also require confirmation. Native recovery uses a full international number. Existing Expo passkey support requires a configured domain and an installed binary with the <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/nativePasskeys.ts#L1-L11">native adapter</a>. No native build was attempted.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="verify-before-implementation">Verify before implementation</h2>
+<ul>
+<li>Avoid inferring a provider session from arrival on the review page. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/IdentityReview.tsx#L87-L127">current review screen</a> can show an identity-confirmed label before the request succeeds. The anonymous preview uses neutral wording.</li>
+<li>The security center <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/SecurityCenter.tsx#L429-L438">lists unconnected providers</a> without the entry page’s certification check. The example uses an explicit provider-enabled configuration. Reconcile the source difference before changing method availability.</li>
+<li>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/design_handoff_recovery_access_states/README.md#L6-L30">archived recovery brief</a> describes other product recovery states. Its guidance on truthful receipts, retained work and announced failure informs this review. Authentication contracts come from current source.</li>
+<li>Isolated Chromium rendered all 57 routes in ten languages at a 390 px viewport. The check covered one main heading, horizontal overflow and unresolved substitutions. A local click test walked from locked-out parent to restored access, replaced and removed a phone, and changed a password. This does not certify assistive technology, mail, SMS, provider UI or native behavior.</li>
+</ul>
+</article><article class="box pDoc"><h1 id="invitations-codes-and-mobile-links">Invitations, codes and mobile links</h1>
+<p>Reviewed <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/tree/968c65146efb15f83afe0ce67d05d1ebb1875392">artpromedia/aivo_learning at 968c65146efb</a>. This is a static design review. Examples use fictitious identities and local state. They cannot send a message, verify a person, change an invitation, apply a voucher or open a real workspace.</p>
+<h2 id="try-these-paths">Try these paths</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Start</th>
+<th>Actions and expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>invite</code></td>
+<td>The therapist is signed in with a personal address. Switch account, check the read-only clinic address, continue, use example details, verify and accept. The service would recheck the recipient before granting access.</td>
+</tr>
+<tr class="even">
+<td><code>inviteexpiredcode</code></td>
+<td>A caregiver’s <strong>email code</strong> has expired after the resend interval. Send a new code, use example details and verify. Native proof resumes acceptance. A second resend waits 30 seconds. <code>inviteexpired</code> instead shows a dead <strong>invitation</strong>. Requesting a replacement cannot extend the old code.</td>
+</tr>
+<tr class="odd">
+<td><code>inviteproof</code></td>
+<td>Sign in with the invited address. Use example details for the address and password, or choose an email code. Return to signed-in review. <code>invitereview</code> also opens this state directly. Accept and decline have identical weight. Decline opens a confirmation with a way back.</td>
+</tr>
+<tr class="even">
+<td><code>invitemobile</code></td>
+<td>Open a native invitation, verify by email or set up invited access. <code>invitebrowser</code> shows the conditional browser handoff. <code>inviterole</code>, <code>inviteaccount</code>, <code>inviteweb</code> and <code>invitestale</code> show the four link recovery cases.</td>
+</tr>
+<tr class="odd">
+<td><code>invitepick</code></td>
+<td>Choose a learner in the signed-in billing context. The sample link supplies <code>AIVO-DEMO</code>. Use <code>ELIGIBLE</code> for a required attestation, <code>WAIT</code> for a waitlist receipt, or <code>PAST</code>, <code>USED</code> and <code>INVALID</code> for failed redemptions. The reviewer sees the reason. The current client gives the family one generic failure.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example codes use <code>246810</code>. The preview keeps typed values in memory and treats the last screen as a handoff. A successful code in this preview represents the required downstream checks succeeding. The app must await the actual proof, acceptance, exchange and authorized destination. Never implement the demo’s local examples as real validation.</p>
+<h2 id="what-the-current-clients-do">What the current clients do</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>Source and constraints</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Web V2</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessInvitation.tsx#L50-L98">AccessInvitation</a> exchanges the token for context and removes the raw token from the browser path. An explicit context miss can forward to recipient review with the revision. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L184-L188">Invited entry</a> sends a sign-in or setup code to the bound address. A <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessInvitation.tsx#L117-L166">signed-in recipient</a> can accept or switch. An MFA request retries the same acceptance after proof. Show optional inviter, organization and role only when supplied. Use the authorized receipt to select the workspace.</td>
+</tr>
+<tr class="even">
+<td>Private or legacy web</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/accept-invite/page.tsx#L65-L166">Accept-invite</a> separates password activation, signed-in collaboration and recipient-bound offers. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/invite/WelcomeAcceptForm.tsx#L89-L137">guardian form</a> requires two matching passwords of at least eight characters, then hands off to parent assessment. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/adult-workspace/ColdInvitation.tsx#L39-L86">ColdInvitation</a> resolves the recipient, credential and revision before showing details. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/invite/AcceptInviteClient.tsx#L530-L618">Team review</a> supports explicit decline and confirmation. An address mismatch prevents acceptance. Never infer a learner from an unverified link.</td>
+</tr>
+<tr class="odd">
+<td>Terminal states</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/invite/InviteUnavailable.tsx#L19-L34">InviteUnavailable</a> separates retryable errors from requestable reasons. Request-new also requires a retained token. A request receipt confirms a request only. V2 can return an unavailable state without any reusable token. The four named reason frames apply to an explicit reason. Ambiguous failures remain generic.</td>
+</tr>
+<tr class="even">
+<td>Native entry and links</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountInvitation.tsx#L15-L36">AccountInvitation</a> sends 404 to the fallback, ends on 410 and offers retry on transport errors. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L70-L88">AccountEntry</a> submits acceptance immediately after invited proof. A refused acceptance signs out. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L134-L167">Verification</a> distinguishes expiry for existing sign-in codes. The setup branch has a generic code error. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/InviteGate.tsx#L42-L79">InviteGate</a> clears terminal holds and preserves transient ones.</td>
+</tr>
+<tr class="odd">
+<td>Recovery</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/App.tsx#L770-L839">App routing</a> distinguishes invitation tokens from record or email nudges, guards external links and holds authorized returns. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/LinkRecovery.tsx#L33-L131">LinkRecovery</a> retries an existing role only, preserves link context and keeps the parental gate on learner web handoff. A known invitation can lead to verification. I did not verify a dedicated direct native email-verification URL. Keep the existing web fallback until app associations and device behavior are proven.</td>
+</tr>
+<tr class="even">
+<td>Voucher</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/redeem/page.tsx#L3-L6">Redeem</a> redirects to <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/parent/billing/page.tsx#L19-L36">parent billing</a> with the code preserved through sign-in. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/parent/VoucherLearnerPicker.tsx#L6-L15">Learner selection</a> offers reload or adding a learner when needed. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/api/useSponsorVoucher.ts#L16-L40">web and native shared hook</a> resets eligibility on edit, validates coverage receipts and treats a waitlist separately. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/billing-svc/src/lib/sponsor-vouchers.ts#L272-L313">billing service</a> already distinguishes invalid, expired and redeemed codes. The hook currently collapses them to a single failed flag.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="component-and-implementation-notes">Component and implementation notes</h2>
+<ul>
+<li>The invitation summary uses a definition list with optional inviter, organization or permitted learner, role and address. Wrap addresses inside an isolated left-to-right span. Rows use 11 px vertical padding, 16 px inset, a 14 px radius and the existing soft surface. No new colors or typography tokens.</li>
+<li>Decision buttons reuse the full primary style, 53 px minimum height and a 12 px gap. Below 376 px stack them in reading order. Error announcements precede the affected field. Use autocomplete for email, passwords and the single verification field. Accept pasted codes. Protect secret fields from logging.</li>
+<li>Preserve existing test IDs, invitation revision, account context, legal text, sponsor disclosure and server-provided eligibility language during slicing. Sample scope and sponsor text must be replaced with approved, authorized content. Keep missing information absent.</li>
+<li>A universal decline action, new verification deep-link handler or additional sign-in method would need separate approval. Named voucher failure messages would require an approved change to the shared client mapping. Never pass through raw server errors. Changes to native URL associations or platform entitlements require a native build and device verification.</li>
+<li>Local checks covered 49 states in English and Arabic with a markup harness, plus the therapist, caregiver and decline handlers. Ten-language key and placeholder checks passed. The harness cannot verify native links, real email delivery, password managers, focus order, actual grants, assistive technology or deployed configuration.</li>
+</ul>
+</article><article class="box pDoc"><h1 id="learner-entry-and-protected-return">Learner entry and protected return</h1>
+<p>This is an interactive design prototype using fictitious examples. No session, credential, camera, mail or account API is used. The examples live in memory and disappear on reload. The codes below are for reviewers only.</p>
+<h2 id="review-paths">Review paths</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Where to start</th>
+<th>What to try</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>kid</code></td>
+<td>Choose Alex and enter 2468. Choose Done. Try Jordan with 654321.</td>
+<td>The learner reaches the Studio handoff. The app variant uses paired initials.</td>
+</tr>
+<tr class="even">
+<td><code>kidpin</code></td>
+<td>Enter a short PIN, use Show and Hide, paste digits, or make five wrong attempts.</td>
+<td>A short entry stays editable. A rejected PIN clears. The adult handoff retains the selected learner’s delay even after changing learners.</td>
+</tr>
+<tr class="odd">
+<td><code>kid</code> on web</td>
+<td>Choose Jordan, then <strong>I forgot my PIN</strong>. Hand the device to an adult. Choose a sample account and verify with 135790. Enter 8642, choose Done and repeat it.</td>
+<td>Only after verification and permission does Jordan’s reset appear. The return gate accepts 8642 for Jordan. Alex still uses 2468. The app variant saves one entry, following its existing flow.</td>
+</tr>
+<tr class="even">
+<td><code>kidreset</code> or <code>kidnativereset</code></td>
+<td>Open directly. Try the account without permission. Verify, switch to the authorized example and try again.</td>
+<td>Direct entry requires proof. A refusal does not reveal the roster or a learner name. A new verified account can try again.</td>
+</tr>
+<tr class="odd">
+<td><code>kidrepeat</code>, <code>kiddifferent</code>, <code>kidcancelled</code>, <code>kidrefused</code></td>
+<td>Reach these screens through the protected path. Try different PINs, then cancel.</td>
+<td>A mismatch discards both entries. Cancellation discards the reset and returns to the same learner’s sign-in. Direct links never bypass verification.</td>
+</tr>
+<tr class="even">
+<td><code>kidcreate</code> and <code>kidgate</code></td>
+<td>Enter a new four-digit PIN twice. Use different numbers to see recovery.</td>
+<td>Setup advances automatically at four digits. The ordinary return gate accepts four to six digits with Done. The legacy return gate submits four digits automatically.</td>
+</tr>
+<tr class="odd">
+<td><code>kidid</code>, <code>kidbadge</code>, <code>kidqr</code></td>
+<td>Enter ALEX with 2468 or SCHOOL42. Try another ID or badge.</td>
+<td>A neutral error allows another try. No lookup tells the learner that an ID exists. The badge image control requires compatible APIs. Its example demonstrates manual recovery only.</td>
+</tr>
+<tr class="even">
+<td><code>kidstudy</code>, <code>kidexit</code></td>
+<td>Finish for now. Go back, or end learning and verify an adult.</td>
+<td>Only the verified example can reach the adult boundary. Starting again requires a PIN.</td>
+</tr>
+<tr class="odd">
+<td><code>kidended</code>, <code>kidunsynced</code></td>
+<td>Return to learning and enter the PIN.</td>
+<td>The first state has a save receipt. The second makes no save claim. A successful session resumes the activity.</td>
+</tr>
+<tr class="even">
+<td>Any learner screen</td>
+<td>Use Talk board, Calm, or One switch. Tap Space to advance. Hold Space for at least 550 ms and release to select.</td>
+<td>Manual scanning does not advance on a timer. The grouped keyboard supports sample IDs, badges and verification codes. The board speaks a local phrase when speech is available. It sends no alert.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The early register uses Studio artwork and short greetings. Middle uses smaller pictures and instructional captions. Teen uses compact initials, neutral copy and the text typeface. These changes do not affect PIN length, skill, or placement. Only the instruction is read aloud. Spoken prompts use the browser voice and word boundary events where supported. Speech is suppressed in proof comparisons and automatic speech is off in calm mode.</p>
+<h2 id="repository-comparison">Repository comparison</h2>
+<p>Reviewed revision <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/tree/968c65146efb15f83afe0ce67d05d1ebb1875392">968c651</a>. Behavior may depend on release flags. These are source observations, not live sign-in results.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Evidence</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/LearnerProfileForm.tsx#L138-L233">Web learner form</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/LearnerProfileForm.tsx#L310-L341">picker</a></td>
+<td>Paired profiles, an existing learner ID with PIN and a school badge are supported. The reviewed forgotten-PIN action returns the adult to parent home. Class-code entry is absent here.</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/onboarding/create-pin/page.tsx#L44-L84">Web PIN setup</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/onboarding/pin-gate/PinGate.tsx#L71-L100">adult return gate</a></td>
+<td>Setup uses two four-digit entries. The adult return gate checks the learner PIN separately. A service-connected help request from an authenticated gate is different from showing an unsigned handoff. The preview sends no request.</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/Login.tsx#L222-L250">Native sign-in</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/GuardianPinReset.tsx#L19-L40">guardian reset</a></td>
+<td>Native keeps the selected reset destination through adult sign-in and checks the learner against the authoritative roster. Reset uses one variable-length PIN. No school badge button was confirmed in this native picker.</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/packages/security/src/learner-pin-policy.ts#L21-L46">PIN policy</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/components/PinPad.tsx#L24-L78">native keypad</a></td>
+<td>The example models five invalid attempts within ten minutes and a fifteen-minute pause. The server must remain authoritative. The learner sees a next-try time without a running countdown.</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/learner/exit/page.tsx#L16-L60">Learner exit</a></td>
+<td>Ending the learner session precedes adult sign-in. A save receipt and a safe activity return are additional integration dependencies for session expiry.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="approved-change-and-implementation-dependencies">Approved change and implementation dependencies</h2>
+<p>The requested web forgotten-PIN correction changes the post-verification destination for this specific intent. Normal exit still leads to ordinary adult sign-in. Preserve the provider’s existing authentication and step-up checks. Bind a short-lived, single-use reset intent to the selected learner and the intended action. Do not put a PIN, learner name or raw learner identifier in a return URL, analytics event or log. After sign-in, resolve the intent and verify current guardian authority for that learner. Recheck authorization on write. A missing link, revoked permission, stale intent or cancellation must leave the old PIN unchanged. Only a successful reset receipt should clear the intent and return the adult to the same learner’s locked entry. The prototype simulates these server decisions with an example verification code and two account outcomes.</p>
+<p>Before implementation, check whether the existing guardian reset endpoint and safe return mechanism cover web. Add a scoped server-side intent and receipt only if missing. Confirm reliable save status, safe activity restoration and device-local availability of pre-auth supports. Keep account-specific AAC content private until authenticated. Validate the native changes in a new app build on supported devices. Speech, scanning hardware, password managers, screen readers, barcode recognition and live identity-provider returns require separate device testing.</p>
+<h2 id="scope-of-checks">Scope of checks</h2>
+<p>A local synthetic harness exercised 33 routes across two languages, three registers and two platforms, giving 396 render checks. It also exercised correct and incorrect learner PINs, delay isolation, adult exit, wrong verification, mismatch, permission denial, cancellation, sibling isolation, creation, badge and ID examples, session return and native reset. These checks cover generated markup and transition logic only. They do not establish live backend behavior, visual quality, assistive-technology behavior or WCAG conformance.</p>
+</article><nav class="under"><a href="./#journeys" target="_top">All journeys</a><a href="./#compare" target="_top">Compare</a><a href="./#flow" target="_top">Flow map</a><a href="./#coverage" target="_top">Coverage</a><a href="./#wording" target="_top">Privacy wording</a><a href="./#handoff" target="_top">Handoff</a></nav></main></body></html>

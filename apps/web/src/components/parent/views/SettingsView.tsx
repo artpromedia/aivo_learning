@@ -34,6 +34,7 @@ import { formatDate } from "@/lib/time";
 import { downloadPdf, downloadCsv, downloadJson } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
 import { ConnectedAccountsPanel } from "@/components/account/ConnectedAccountsPanel";
+import { SecurityCenter } from "@/components/auth/clerk/SecurityCenter";
 import { AccountDeletionSection } from "@/components/account/AccountDeletionSection";
 import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
@@ -50,7 +51,21 @@ import { formatQuietHoursPreview, localTimeZone } from "@/lib/notification-prefe
 type Tab = "account" | "notifications" | "privacy" | "billing" | "team" | "security";
 const TABS: Tab[] = ["account", "notifications", "privacy", "billing", "team", "security"];
 
-export function SettingsView({ user, tenantId, initialTab }: { user: User; tenantId: string; initialTab?: string }) {
+export function SettingsView({
+  user,
+  tenantId,
+  initialTab,
+  clerkAccount = false,
+  accessV2 = false,
+  needsPairing = false,
+}: {
+  user: User;
+  tenantId: string;
+  initialTab?: string;
+  clerkAccount?: boolean;
+  accessV2?: boolean;
+  needsPairing?: boolean;
+}) {
   const t = useTranslations("parent.settings");
   const tc = useTranslations("common");
   const { activeLearner } = useParentLearners();
@@ -88,7 +103,15 @@ export function SettingsView({ user, tenantId, initialTab }: { user: User; tenan
         {tab === "privacy" && <PrivacyTab />}
         {tab === "billing" && <BillingTab key={JSON.stringify([user.id, tenantId])} actorId={user.id} tenantId={tenantId} name={name} learnerId={activeLearner?.id} />}
         {tab === "team" && <TeamTab learnerId={activeLearner?.id ?? ""} name={name} />}
-        {tab === "security" && <SecurityTab />}
+        {tab === "security" && (
+          clerkAccount ? (
+            <div className="aivo-access rounded-lg border border-default bg-card p-6">
+              <SecurityCenter accessV2={accessV2} needsPairing={needsPairing} guardian />
+            </div>
+          ) : (
+            <SecurityTab />
+          )
+        )}
       </div>
     </div>
   );
@@ -278,7 +301,7 @@ function FamilyOverviewCard() {
           const active = l.status === "active";
           return (
             <div key={l.id} className="flex items-center gap-3.5 rounded-lg border border-subtle px-3.5 py-3">
-              <img src={l.avatarUrl ?? AV[l.id] ?? "/assets/cloud-coach.png"} alt="" className="size-10 rounded-full object-cover" />
+              <img src={l.avatarUrl ?? AV[l.id] ?? "/assets/cloud-coach/icon.svg"} alt="" className="size-10 rounded-full object-cover" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-extrabold text-ink">{l.firstName} {l.lastName}</div>
                 <div className="text-xs text-muted">{unknownPlacementText(tMeta, l) ?? tl("ageGrade", { age: l.age, grade: learnerGradeText(tMeta, l) ?? "" })}</div>

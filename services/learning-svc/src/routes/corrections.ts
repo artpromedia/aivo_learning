@@ -40,7 +40,7 @@ import {
   resolveLearnerAccess,
   type LearningCorrectionIncidentKind,
 } from "@aivo/db";
-import { isPlatformRole, matchesInternalServiceToken } from "@aivo/security";
+import { hasPlatformCapability, isPlatformRole, matchesInternalServiceToken } from "@aivo/security";
 import { emitLessonAudit } from "../lib/audit.js";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import {
@@ -68,7 +68,7 @@ export interface CorrectionOperator {
   actorRole: string;
   /** null = platform-wide authority; a uuid = may only act inside this tenant. */
   tenantScope: string | null;
-  authority: "platform_admin" | "tenant_admin" | "service";
+  authority: "platform_admin" | "tenant_admin" | "service" | "content_reader";
 }
 
 /** Server-owned operator gate. UI visibility is never authorization. */
@@ -107,6 +107,19 @@ export function resolveCorrectionOperator(request: FastifyRequest): CorrectionOp
   return null;
 }
 
+/** Read-only gate for platform correction incident views (D18 Choice 5: content:read or content:manage). */
+export function resolveCorrectionReader(request: FastifyRequest): CorrectionOperator | null {
+  const op = resolveCorrectionOperator(request);
+  if (op) return op;
+  const auth = (request as FastifyRequest & { auth?: { sub?: string; role?: string; tenantId?: string; permissions?: string[]; impersonatedBy?: string; imp?: boolean } }).auth;
+  if (!auth?.sub || !auth.role || auth.role === "service") return null;
+  if (auth.impersonatedBy || auth.imp === true) return null;
+  if (hasPlatformCapability(auth, "content.read") || hasPlatformCapability(auth, "content.manage")) {
+    return { actorId: auth.sub, actorRole: auth.role, tenantScope: null, authority: "content_reader" };
+  }
+  return null;
+}
+
 function refuse(reply: FastifyReply, status: number, code: string, message: string, extra: Record<string, unknown> = {}) {
   return reply.code(status).send({ error: { code, message, retryable: false, ...extra } });
 }
@@ -139,8 +152,8 @@ export interface CorrectionRouteDeps extends JobDeps {}
 
 export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: CorrectionRouteDeps = {}) {
   /** Load + scope check; sends the refusal itself. */
-  async function loadScoped(request: FastifyRequest, reply: FastifyReply, id: string) {
-    const operator = resolveCorrectionOperator(request);
+  async function loadScoped(request: FastifyRequest, reply: FastifyReply, id: string, allowReadOnly = false) {
+    const operator = allowReadOnly ? resolveCorrectionReader(request) : resolveCorrectionOperator(request);
     if (!operator) {
       await emitLessonAudit({ db, request, eventType: "CORRECTION_EXECUTION_REFUSED", tenantId: "", learnerId: "", details: { incidentId: id } });
       refuse(reply, 403, "forbidden", "correction incidents require content authority");
@@ -234,7 +247,7 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
   });
 
   app.get("/api/learning/corrections/incidents", async (request, reply) => {
-    const operator = resolveCorrectionOperator(request);
+    const operator = resolveCorrectionReader(request);
     if (!operator) return refuse(reply, 403, "forbidden", "correction incidents require content authority");
     const rows = await db
       .select()
@@ -246,7 +259,7 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
   });
 
   app.get<{ Params: { id: string } }>("/api/learning/corrections/incidents/:id", async (request, reply) => {
-    const scoped = await loadScoped(request, reply, request.params.id);
+    const scoped = await loadScoped(request, reply, request.params.id, true);
     if (!scoped) return;
     const report = await latestImpactReport(db, scoped.incident.id);
     const jobs = await db.select().from(learningCorrectionJobs).where(eq(learningCorrectionJobs.incidentId, scoped.incident.id)).orderBy(desc(learningCorrectionJobs.createdAt));
@@ -286,7 +299,7 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
   app.get<{ Params: { id: string }; Querystring: { classification?: string; limit?: string; offset?: string } }>(
     "/api/learning/corrections/incidents/:id/impact-records",
     async (request, reply) => {
-      const scoped = await loadScoped(request, reply, request.params.id);
+      const scoped = await loadScoped(request, reply, request.params.id, true);
       if (!scoped) return;
       const report = await latestImpactReport(db, scoped.incident.id);
       if (!report) return { records: [], total: 0, coverage: null };
@@ -457,7 +470,7 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
   app.get<{ Params: { id: string }; Querystring: { outcome?: string; limit?: string; offset?: string } }>(
     "/api/learning/corrections/incidents/:id/receipts",
     async (request, reply) => {
-      const scoped = await loadScoped(request, reply, request.params.id);
+      const scoped = await loadScoped(request, reply, request.params.id, true);
       if (!scoped) return;
       const limit = Math.min(500, Math.max(1, Number(request.query.limit ?? 100)));
       const offset = Math.max(0, Number(request.query.offset ?? 0));
@@ -518,7 +531,7 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
   );
 
   app.get<{ Params: { jobId: string } }>("/api/learning/corrections/jobs/:jobId", async (request, reply) => {
-    const operator = resolveCorrectionOperator(request);
+    const operator = resolveCorrectionReader(request);
     if (!operator) return refuse(reply, 403, "forbidden", "correction jobs require content authority");
     if (!UUID_RE.test(request.params.jobId)) return refuse(reply, 404, "job_not_found", "job not found");
     const job = await getJob(db, request.params.jobId);

@@ -613,7 +613,10 @@
                 "src/routes/__tests__/signatures.test.ts": 1,
                 "src/routes/__tests__/team.test.ts": 2,
                 "src/routes/__tests__/version-sections.test.ts": 2,
-                "src/workers/consumers.test.ts": 11
+                "src/workers/consumers.test.ts": 11,
+                "src/routes/__tests__/dv2-11-skills-and-validation.test.ts": 1,
+                "src/routes/__tests__/dv2-12-lesson-context.test.ts": 6,
+                "src/routes/__tests__/dv2-2-parent-notifications.test.ts": 3
               },
               "web": {
                 "src/server/__tests__/web-handoffs-atomicity.pg.test.ts": 4,
@@ -680,6 +683,7 @@
                 "tests/d07-d08-studio-prepare-gates.integration.test.ts": 2,
                 "tests/d1-project-capabilities-auth.test.ts": 4,
                 "tests/d10-plan-brain-state-seq-pin.test.ts": 2,
+                "tests/d11-exploration-evidence.test.ts": 1,
                 "tests/d2-summaries-month.test.ts": 4,
                 "tests/db-certification-gate.test.ts": 3,
                 "tests/discovery-release-learning-surfaces.integration.test.ts": 3,
@@ -818,7 +822,11 @@
                 "tests/lesson-video-served-level.integration.test.ts": 4,
                 "tests/cc9-reserve-curriculum-check.test.ts": 10,
                 "tests/cc9-reserve-curriculum-events.test.ts": 10,
-                "tests/dv11-class-objective-signal-sweep.test.ts": 4
+                "tests/dv11-class-objective-signal-sweep.test.ts": 4,
+                "tests/d18-choice5-content-read-rbac.integration.test.ts": 2,
+                "tests/dv2-12-lesson-context-internal.integration.test.ts": 3,
+                "tests/dv2-2-iep-accommodations-in-lessons.integration.test.ts": 8,
+                "tests/readiness-recent-rotation.test.ts": 4
               },
               "integration-svc": {
                 "__tests__/alignment-machine-states.test.ts": 7,
@@ -847,7 +855,17 @@
                 "src/__tests__/workstream1-classroom-sync.test.ts": 7,
                 "src/__tests__/ws3-ops-fixtures-providers.test.ts": 3,
                 "src/__tests__/ws3-platform-integrations.test.ts": 5,
-                "src/__tests__/ws5-classwork-provider-connection.test.ts": 8
+                "src/__tests__/ws5-classwork-provider-connection.test.ts": 8,
+                "src/__tests__/d20-n2-tenant-isolation-and-sis-rbac.test.ts": 2,
+                "src/__tests__/d20-n3-sis-import-real-receivers.test.ts": 2,
+                "src/__tests__/d20-n6-n7-posture-and-clever-routes.test.ts": 2,
+                "src/__tests__/d20-n8-four-small-fixes.test.ts": 4,
+                "src/__tests__/d20-proposal2-post-sync-convergence.test.ts": 1,
+                "src/__tests__/d20-proposal3-student-matching.test.ts": 1,
+                "src/__tests__/d20-proposal4-roster-upkeep-and-clever-v3.test.ts": 3,
+                "src/__tests__/d20-proposal5-guardians-and-family-notice.test.ts": 2,
+                "src/__tests__/d20-proposal6-disconnect-revoke-and-purge.test.ts": 1,
+                "src/__tests__/d20-proposal7-token-encryption-key-and-rotation.test.ts": 3
               },
               "assessment-svc": {
                 "test/accessibility-preferences-web-learner-db.test.ts": 2,

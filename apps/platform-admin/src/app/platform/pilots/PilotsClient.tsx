@@ -448,7 +448,7 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
               } else if (r.status === "error" && r.error !== "step_up_required") {
                 if (r.field === "adminEmail") hooks.onFieldError("adminEmail", r.error);
                 else hooks.onBannerError(
-                  r.error === "NETWORK" ? t("networkErrorPleaseRetry") : t("provisionFailure", { error: r.error }),
+                  r.error === "NETWORK" ? t("networkErrorPleaseRetry") : t("provisionFailure"),
                 );
               }
               return r;

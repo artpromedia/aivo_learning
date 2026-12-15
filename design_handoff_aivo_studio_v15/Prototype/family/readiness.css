@@ -1,0 +1,13 @@
+.onLab .rdList,.onLab .rdReview{display:grid;gap:12px;min-width:0}
+.onLab .rdItem,.onLab .rdReview{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.onLab .rdItem,.onLab .rdLabel,.onLab .rdLinks{display:flex;align-items:center;gap:10px;min-width:0}
+.onLab .rdItem{justify-content:space-between;flex-wrap:wrap}
+.onLab .rdLabel svg{color:var(--accent);flex-shrink:0}
+.onLab .rdLabel small{display:block;margin-top:4px;color:var(--muted);font-size:.9rem}
+.onLab .rdLinks{flex-wrap:wrap}
+.onLab .rdLinks button{background:white;max-width:100%}
+.onLab .onField input[type=date]{min-height:48px;max-width:100%}
+@container(max-width:590px){
+ .onLab .rdItem{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .onLab .rdLinks button{flex:1 1 100%;white-space:normal}
+}

@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Build from pieces • model fields • build-from-pieces@1",
+  "type": "object",
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S",
+      "description": "One visible action, also read aloud"
+    },
+    "tutorLines": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "\\S",
+        "description": "One captioned tutor line"
+      },
+      "description": "Introduction and modelling lines"
+    },
+    "feedback": {
+      "type": "object",
+      "properties": {
+        "did": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S",
+          "description": "Describe the observed action only"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S",
+          "description": "Name why the verified action works or what an open response records"
+        },
+        "wait": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S",
+          "description": "Offer time without a timer"
+        },
+        "cue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S",
+          "description": "Name an available visual or tactile landmark"
+        },
+        "partial": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S",
+          "description": "Model one part on a parallel example"
+        },
+        "full": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S",
+          "description": "Show the whole method on a parallel example"
+        }
+      },
+      "required": [
+        "did",
+        "why",
+        "wait",
+        "cue",
+        "partial",
+        "full"
+      ],
+      "additionalProperties": false,
+      "x-server-only": true
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/assetId",
+          "description": "Word strip, circuit or construction base"
+        },
+        "pieces": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e",
+                  "f",
+                  "g",
+                  "h",
+                  "i",
+                  "j"
+                ],
+                "minLength": 1,
+                "maxLength": 1,
+                "description": "Unique local piece ID"
+              },
+              "assetId": {
+                "$ref": "#/$defs/assetId",
+                "description": "Picture or subject tool"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "\\S",
+                "description": "Short accessible name"
+              }
+            },
+            "required": [
+              "id",
+              "assetId",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Movable objects"
+        },
+        "sockets": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e",
+                  "f",
+                  "g",
+                  "h",
+                  "i",
+                  "j"
+                ],
+                "minLength": 1,
+                "maxLength": 1,
+                "description": "Unique local piece ID"
+              },
+              "assetId": {
+                "$ref": "#/$defs/assetId",
+                "description": "Picture or subject tool"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "\\S",
+                "description": "Short accessible name"
+              }
+            },
+            "required": [
+              "id",
+              "assetId",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Visible connection points"
+        },
+        "fits": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "pieceId": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e",
+                  "f",
+                  "g",
+                  "h",
+                  "i",
+                  "j"
+                ],
+                "minLength": 1,
+                "maxLength": 1,
+                "description": "Local ID"
+              },
+              "socketId": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e",
+                  "f",
+                  "g",
+                  "h",
+                  "i",
+                  "j"
+                ],
+                "minLength": 1,
+                "maxLength": 1,
+                "description": "Local ID"
+              }
+            },
+            "required": [
+              "pieceId",
+              "socketId"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Unique valid assembly",
+          "x-server-only": true
+        }
+      },
+      "required": [
+        "base",
+        "pieces",
+        "sockets",
+        "fits"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "prompt",
+    "tutorLines",
+    "feedback",
+    "content"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "assetId": {
+      "type": "string",
+      "enum": [
+        "kit.art.brush",
+        "kit.art.canvas",
+        "kit.art.palette",
+        "kit.art.shape",
+        "kit.balance.beam",
+        "kit.balance.pan",
+        "kit.balance.weight",
+        "kit.circuits.cell",
+        "kit.circuits.lamp",
+        "kit.circuits.switch",
+        "kit.circuits.wire",
+        "kit.code.block",
+        "kit.code.cursor",
+        "kit.code.grid",
+        "kit.code.trace",
+        "kit.coordinates.grid",
+        "kit.coordinates.point",
+        "kit.coordinates.segment",
+        "kit.feelings.body",
+        "kit.feelings.calm",
+        "kit.feelings.face",
+        "kit.feelings.marker",
+        "kit.feelings.smile",
+        "kit.feelings.tears",
+        "kit.feelings.tense",
+        "kit.fractions.bar",
+        "kit.fractions.circle",
+        "kit.fractions.piece",
+        "kit.investigation.chart",
+        "kit.investigation.control",
+        "kit.investigation.sample",
+        "kit.investigation.table",
+        "kit.language.letter",
+        "kit.language.sound",
+        "kit.language.syllable",
+        "kit.language.word",
+        "kit.map.compass",
+        "kit.map.pin",
+        "kit.map.route",
+        "kit.map.tile",
+        "kit.movement.observe",
+        "kit.movement.seated",
+        "kit.movement.standing",
+        "kit.number-line.interval",
+        "kit.number-line.line",
+        "kit.number-line.marker",
+        "kit.passage.highlight",
+        "kit.passage.panel",
+        "kit.passage.sentence",
+        "kit.place-value.cube",
+        "kit.place-value.flat",
+        "kit.place-value.mat",
+        "kit.place-value.rod",
+        "kit.place-value.unit",
+        "kit.rhythm.beat",
+        "kit.rhythm.pad",
+        "kit.rhythm.rest",
+        "kit.rhythm.strip",
+        "kit.steps.card",
+        "kit.steps.pair",
+        "kit.steps.slot",
+        "kit.structures.beam",
+        "kit.structures.joint",
+        "kit.structures.load",
+        "kit.structures.support",
+        "kit.ten-frame.counter",
+        "kit.ten-frame.frame",
+        "kit.timeline.axis",
+        "kit.timeline.event",
+        "kit.timeline.period",
+        "world.backdrop",
+        "world.character1",
+        "world.character2",
+        "world.character3",
+        "world.completion",
+        "world.countable",
+        "world.mover",
+        "world.whole",
+        "world.zone"
+      ],
+      "minLength": 10,
+      "maxLength": 25,
+      "description": "Logical ID resolved against the selected pack and register"
+    }
+  }
+}

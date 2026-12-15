@@ -21,6 +21,8 @@ import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { displayName } from "@aivo/identity-display";
 import * as api from "@/lib/api";
+import { useResult, type UseResultState } from "@/lib/api/useResult";
+import type { RosterStudent } from "@/lib/contracts/types";
 import {
   listAccessibleLearners,
   type EndedGrantRef,
@@ -62,6 +64,7 @@ function learnerBelongsToContext(
 
 interface TherapistScopeValue {
   status: "loading" | "ready" | "no-access" | "error";
+  errorCode?: string;
   /** D04: grants that ended for this caller in the last 30 days — drives the
    * AccessEndedGate vs the generic no-access empty state. */
   endedGrants: EndedGrantRef[];
@@ -84,6 +87,8 @@ interface TherapistScopeValue {
    * clients, and an id in a clinical note is a liability, not a label.
    */
   nameFor: (learnerId: string) => string | null;
+  /** Profile details only. Authorization still comes from the access reads. */
+  caseload: UseResultState<RosterStudent[]>;
   reload: () => void;
 }
 
@@ -188,6 +193,13 @@ export function useTherapistExactRouteOverride() {
   return { unpinned, clearExactRoute };
 }
 
+// The access client throws HTTP errors. Keep 401/403 distinct from a transient outage.
+function scopeErrorCode(error: unknown) {
+  if (!error || typeof error !== "object") return undefined;
+  if ("status" in error && (error.status === 401 || error.status === 403)) return `SVC_${error.status}`;
+  return "code" in error && typeof error.code === "string" ? error.code : undefined;
+}
+
 export function TherapistScopeProvider({ children }: { children: React.ReactNode }) {
   const [allLearners, setAllLearners] = React.useState<TherapistAccessibleLearner[]>([]);
   const [contexts, setContexts] = React.useState<TherapistContextId[]>([]);
@@ -195,6 +207,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
   const [activeLearnerId, setActiveLearnerId] = React.useState<string | null>(null);
   const [effective, setEffective] = React.useState<EffectivePermissionResult | null>(null);
   const [status, setStatus] = React.useState<TherapistScopeValue["status"]>("loading");
+  const [errorCode, setErrorCode] = React.useState<string>();
   const [endedGrants, setEndedGrants] = React.useState<EndedGrantRef[]>([]);
   const [version, setVersion] = React.useState(0);
   const [loadedVersion, setLoadedVersion] = React.useState<number | null>(null);
@@ -274,7 +287,11 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
         setActiveContextIdx((i) => (i < allContexts.length ? i : 0));
         setLoadedVersion(version);
       })
-      .catch(() => !cancelled && setStatus("error"));
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setErrorCode(scopeErrorCode(error));
+        setStatus("error");
+      });
     return () => {
       cancelled = true;
     };
@@ -316,7 +333,11 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
         setEffective(res);
         setStatus("ready");
       })
-      .catch(() => !cancelled && setStatus("error"));
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setErrorCode(scopeErrorCode(error));
+        setStatus("error");
+      });
     return () => {
       cancelled = true;
     };
@@ -362,24 +383,22 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
     [activeContextIdx, allLearners, contexts],
   );
 
-  // The caseload read is the therapist's authorized source of client names.
-  const [names, setNames] = React.useState<Record<string, string>>({});
-  React.useEffect(() => {
-    let cancelled = false;
-    void api.listCaseload().then((res) => {
-      if (cancelled || res.status !== "success") return;
-      const next: Record<string, string> = {};
-      for (const row of res.data ?? []) {
-        const name = displayName(row.name);
-        if (name) next[row.id] = name;
-      }
-      setNames(next);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [version]);
-  const nameFor = React.useCallback((learnerId: string) => names[learnerId] ?? null, [names]);
+  // Share one result and retry between the roster and the pages that need
+  // names. A failed refresh must not leave the previous names in the picker.
+  const pathname = usePathname();
+  const caseload = useResult(() => api.listCaseload(), [pathname, version], {
+    // Goals owns its independent heading lookup. Never issue the same read twice.
+    enabled: !pathname?.endsWith("/therapist/goals"),
+  });
+  const names = React.useMemo(() => {
+    const next = new Map<string, string>();
+    for (const row of caseload.data ?? []) {
+      const name = displayName(row.name);
+      if (name) next.set(row.id, name);
+    }
+    return next;
+  }, [caseload.data]);
+  const nameFor = React.useCallback((learnerId: string) => names.get(learnerId) ?? null, [names]);
 
   // D04: ended grants purge learner-scoped caches — a stale selection must
   // never shadow the ended-access gate.
@@ -390,6 +409,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
   const value = React.useMemo<TherapistScopeValue>(
     () => ({
       status,
+      errorCode: status === "error" ? errorCode : undefined,
       endedGrants,
       contexts,
       activeContextIdx,
@@ -421,9 +441,10 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
         return matching.some((g) => g.permissions.includes(key));
       },
       nameFor,
+      caseload,
       reload: () => setVersion((v) => v + 1),
     }),
-    [status, endedGrants, contexts, activeContextIdx, learners, activeLearner, activeLearnerId, hasLearner, selectLearner, effective, activeContext, nameFor, chooseContext],
+    [status, errorCode, endedGrants, contexts, activeContextIdx, learners, activeLearner, activeLearnerId, hasLearner, selectLearner, effective, activeContext, nameFor, caseload, chooseContext],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

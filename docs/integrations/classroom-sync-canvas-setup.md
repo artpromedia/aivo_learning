@@ -3,8 +3,10 @@
 Audience: platform operators + district admins connecting a district's Canvas
 instance to AIVO (ADR 0016). Canvas is an **instructional** source: courses,
 modules, assignments, pages/files/links, submission state and the course
-syllabus. Import is read-only. AIVO does **not** write grades, submissions or
-anything else back to Canvas.
+syllabus. Classroom Sync REST import is read-only. Optional grade passback
+exists separately via Canvas **LTI 1.3 Assignment and Grade Services (AGS)**
+when explicitly configured and enabled for a tenant (`routes/lti.ts`,
+`passback/writers.ts`).
 
 ## 1. What the district admin needs
 
@@ -13,7 +15,8 @@ anything else back to Canvas.
 - One of:
   - **Developer Key (recommended)**: a Canvas account admin creates an
     *API Developer Key* (Admin → Developer Keys → + API Key) with redirect URI
-    `https://<integration-svc>/api/integrations/oauth/callback`, turns it
+    `https://api.aivolearning.com/api/integrations/oauth/callback` (from Helm
+    values), turns it
     **ON**, and gives the district admin its client ID and secret.
   - **Admin API token (pilots only)**: an access token generated from a
     Canvas admin account (Account → Settings → + New Access Token). It does

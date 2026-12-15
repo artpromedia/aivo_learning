@@ -41,6 +41,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { dbSuiteDatabaseUrl } from "./helpers/db-gate.js";
+import { withReconciliationSweepLock } from "./helpers/reconciliation-sweep-lock.js";
 import {
   createBaselineRunFixture,
   holdUncommitted,
@@ -422,29 +423,33 @@ test("a run awaiting finalization whose consent is withdrawn is parked at finali
   const refused = await fx.finalize(learner.learnerId, fx.parentToken, sessionId);
   assert.equal(refused.statusCode, 409, refused.body);
   assert.deepEqual(refused.json(), CONSENT_PARKED(sessionId));
-  // The worker must not derive a profile from it either.
-  await fx.db.execute(sql`UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '1 hour' WHERE id = ${sessionId}`);
-  const log = { info() {}, warn() {}, error() {} };
-  await reconcileUnfinalizedBaselinesOnce(fx.db, log, { estimator: "sgd", limit: 50 });
-  const parked = await fx.session(sessionId);
-  assert.equal(parked.status, "awaiting_finalization");
-  assert.equal(parked.finalized_at, null);
-  assert.equal(parked.collection_hold_reason, "guardian_consent_not_effective");
-  assert.equal(parked.last_finalize_outcome, "consent_required");
-  assert.equal(await revisionCount(learner.learnerId), 0);
-  // /start still returns this run, parked — never a new one.
-  const start = await fx.start(learner.learnerId, fx.parentToken);
-  assert.equal(start.statusCode, 409, start.body);
-  assert.deepEqual(start.json(), CONSENT_PARKED(sessionId));
+  // Other files of the suite sweep the same database, so from the back-dating
+  // to the last assertion this test takes one turn at the sweep.
+  await withReconciliationSweepLock(fx.db, async () => {
+    // The worker must not derive a profile from it either.
+    await fx.db.execute(sql`UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '1 hour' WHERE id = ${sessionId}`);
+    const log = { info() {}, warn() {}, error() {} };
+    await reconcileUnfinalizedBaselinesOnce(fx.db, log, { estimator: "sgd", limit: 50 });
+    const parked = await fx.session(sessionId);
+    assert.equal(parked.status, "awaiting_finalization");
+    assert.equal(parked.finalized_at, null);
+    assert.equal(parked.collection_hold_reason, "guardian_consent_not_effective");
+    assert.equal(parked.last_finalize_outcome, "consent_required");
+    assert.equal(await revisionCount(learner.learnerId), 0);
+    // /start still returns this run, parked — never a new one.
+    const start = await fx.start(learner.learnerId, fx.parentToken);
+    assert.equal(start.statusCode, 409, start.body);
+    assert.deepEqual(start.json(), CONSENT_PARKED(sessionId));
 
-  await fx.setConsent(learner.learnerId, true);
-  const ok = await fx.finalize(learner.learnerId, fx.parentToken, sessionId);
-  assert.equal(ok.statusCode, 200, ok.body);
-  const done = await fx.session(sessionId);
-  assert.equal(done.status, "completed");
-  assert.equal(done.collection_hold_reason, null);
-  assert.equal(done.last_finalize_outcome, "finalized");
-  assert.equal(await revisionCount(learner.learnerId), 1);
+    await fx.setConsent(learner.learnerId, true);
+    const ok = await fx.finalize(learner.learnerId, fx.parentToken, sessionId);
+    assert.equal(ok.statusCode, 200, ok.body);
+    const done = await fx.session(sessionId);
+    assert.equal(done.status, "completed");
+    assert.equal(done.collection_hold_reason, null);
+    assert.equal(done.last_finalize_outcome, "finalized");
+    assert.equal(await revisionCount(learner.learnerId), 1);
+  });
 });
 
 test("the consent check is serialized against the withdrawal, in both orders", { skip: SKIP }, async () => {

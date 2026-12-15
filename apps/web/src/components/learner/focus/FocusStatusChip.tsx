@@ -218,13 +218,13 @@ function FocusDetailsSheet({
         aria-hidden
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-slate-900/40"
       />
       <div
         ref={containerRef}
         {...focusTrapDialogLabelledBy(titleId)}
         data-testid="focus-details-sheet"
-        className="relative w-full max-w-sm rounded-lg border border-subtle bg-card p-4 shadow-modal motion-safe:animate-pop-in"
+        className="relative min-w-0 max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-lg border border-subtle bg-card p-4 shadow-modal"
       >
         <FocusStatePanel
           learnerId={learnerId}
@@ -239,7 +239,7 @@ function FocusDetailsSheet({
         <button
           type="button"
           onClick={onClose}
-          className="mt-3 min-h-[44px] w-full rounded-lg border border-subtle bg-card px-4 text-sm font-extrabold text-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-3 min-h-[max(64px,var(--learner-min-target,0px))] w-full rounded-lg border border-subtle bg-card px-4 text-lg font-extrabold text-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2"
         >
           {t("card.close")}
         </button>

@@ -51,7 +51,53 @@ test("with only the shared parent pair, the whole iOS family is derived from it"
   // A device family takes no explicit secrets: MAESTRO_IOS_* names the iOS shards' family only.
   const withIosSecrets = { ...SHARED, MAESTRO_IOS_PARENT_EMAIL: "ios.parent@example.test", MAESTRO_IOS_PARENT_PASSWORD: "Ios-Parent-1!" };
   assert.equal(resolveFamily("ios-dev", withIosSecrets).accounts.PARENT.email, "Fixture.Parent+e2e-ios-dev@example.test");
-  assert.deepEqual(resolveFamily("billing", { ...SHARED }), { ok: false, error: 'unknown fixture family "billing" (expected one of ios, android-dev, ios-dev)' });
+  assert.deepEqual(resolveFamily("billing", { ...SHARED }), { ok: false, error: 'unknown fixture family "billing" (expected one of ios, android-dev, ios-dev, pr)' });
+});
+
+test("the pull-request family derives from the shared parent pair, takes no secrets and shares no address", () => {
+  const pr = resolveFamily("pr", { ...SHARED });
+  assert.equal(pr.ok, true);
+  assert.equal(FAMILIES.pr.tag, "e2e-pr");
+  assert.equal(FAMILIES.pr.secrets, null);
+  assert.equal(FAMILIES.pr.wholeRun, true);
+  const { PARENT, CAREGIVER, TEACHER, THERAPIST } = pr.accounts;
+  assert.equal(PARENT.email, "Fixture.Parent+e2e-pr@example.test");
+  assert.equal(PARENT.password, "Sh4red-Parent!Pr2!");
+  assert.equal(PARENT.source, "derived:MAESTRO_PARENT_EMAIL/MAESTRO_PARENT_PASSWORD");
+  assert.equal(CAREGIVER.email, "Fixture.Parent+e2e-pr+e2e-caregiver@example.test");
+  assert.equal(CAREGIVER.password, "Sh4red-Parent!Pr2!Cg5!");
+  assert.equal(TEACHER.email, "Fixture.Parent+e2e-pr+e2e-teacher@example.test");
+  assert.equal(TEACHER.password, "Sh4red-Parent!Pr2!Tc3!");
+  assert.equal(THERAPIST.email, "Fixture.Parent+e2e-pr+e2e-therapist@example.test");
+  assert.equal(THERAPIST.password, "Sh4red-Parent!Pr2!Th5!");
+  // Every address of every family is its own: 4 families x 4 roles, none of
+  // them a shared-family account.
+  const families = ["ios", "android-dev", "ios-dev", "pr"].map((name) => resolveFamily(name, { ...SHARED }));
+  const all = families.flatMap((family) => Object.values(family.accounts).map((a) => a.email.toLowerCase()));
+  assert.equal(new Set(all).size, 16);
+  assert.ok(!all.includes(SHARED.MAESTRO_PARENT_EMAIL.toLowerCase()));
+  // The shared family's configured role accounts are none of them either.
+  const sharedRoles = {
+    ...SHARED,
+    MAESTRO_CAREGIVER_EMAIL: "fixture.caregiver@example.test",
+    MAESTRO_TEACHER_EMAIL: "fixture.teacher@example.test",
+    MAESTRO_THERAPIST_EMAIL: "fixture.therapist@example.test",
+  };
+  const prWithShared = resolveFamily("pr", sharedRoles);
+  assert.equal(prWithShared.ok, true);
+  for (const [role, account] of Object.entries(prWithShared.accounts)) {
+    assert.ok(![sharedRoles.MAESTRO_CAREGIVER_EMAIL, sharedRoles.MAESTRO_TEACHER_EMAIL, sharedRoles.MAESTRO_THERAPIST_EMAIL].includes(account.email.toLowerCase()), role);
+  }
+  assert.equal(Object.keys(prWithShared.accounts).length, 1 + ROLES.length);
+  // It takes no explicit secrets: MAESTRO_IOS_* names the iOS shards' family only.
+  const withIosSecrets = { ...SHARED, MAESTRO_IOS_PARENT_EMAIL: "ios.parent@example.test", MAESTRO_IOS_PARENT_PASSWORD: "Ios-Parent-1!" };
+  assert.equal(resolveFamily("pr", withIosSecrets).accounts.PARENT.email, "Fixture.Parent+e2e-pr@example.test");
+  // A configured family that lands on the pr family's parent is refused.
+  const clash = resolveFamily("ios", { ...SHARED, MAESTRO_IOS_PARENT_EMAIL: "fixture.parent+e2e-pr@example.test", MAESTRO_IOS_PARENT_PASSWORD: "x" });
+  assert.equal(clash.ok, false);
+  assert.match(clash.error, /the ios family's parent is the same address as the pr family's parent/);
+  // Its lease key space is valid and its own.
+  assert.equal(controllerEnv("pr", pr.accounts).FIXTURE_FAMILY, "pr");
 });
 
 test("an explicitly configured family that lands on another family's address is refused", () => {
@@ -237,6 +283,10 @@ test("the families of a run come from the plan's outputs, each slot naming only 
   // A slot that names another slot's family, an unknown value or nothing is an error, never "shared".
   for (const bad of [{ ...plan, IOS_FAMILY: "ios-dev" }, { ...plan, IOS_DEVICE_FAMILY: "ios" }, { ...plan, ANDROID_DEVICE_FAMILY: "none" }, { ...plan, IOS_FAMILY: "" }, { IOS_FAMILY: "shared", ANDROID_DEVICE_FAMILY: "shared" }]) {
     assert.throws(() => familiesOfRun(bad), /must be shared or (ios|android-dev|ios-dev), got/);
+  }
+  // The pr family is seeded by the seed job's own steps, never by this script.
+  for (const slot of ["IOS_FAMILY", "ANDROID_DEVICE_FAMILY", "IOS_DEVICE_FAMILY"]) {
+    assert.throws(() => familiesOfRun({ ...plan, [slot]: "pr" }), /must be shared or (ios|android-dev|ios-dev), got "pr"/, slot);
   }
   assert.throws(() => familiesOfRun({ ...plan, IOS_SELECTED_FLOWS: "  " }), /the ios family has no flows to seed for/);
   assert.throws(() => familiesOfRun({ ...plan, ANDROID_DEVICES: "[]" }), /a device matrix is empty/);
@@ -599,6 +649,28 @@ test("on the shared family the iOS shards wait through the Android build and sha
   assert.equal(result.waitedMs, 5 * 30_000);
   assert.equal(result.reason, "all 3 android shard(s) have completed");
   assert.ok(logged.length >= 3 && new Set(logged).size === logged.length, "progress is logged when it changes, not on every poll");
+});
+
+test("on a pull request's pr family the lanes take turns exactly as on the shared family", async () => {
+  // The iOS gate reads the API and waits for every Android shard.
+  const build = job("android-build", "completed", "success");
+  const timeline = [[build, ...shards(["in_progress"], done, done)], [build, ...shards(done, done, done)]];
+  let calls = 0;
+  const ios = await waitForTurn({ ...IOS_GATE, laneFamilies: "pr", ...clock(), list: async () => timeline[Math.min(calls++, timeline.length - 1)] });
+  assert.equal(calls, 2);
+  assert.equal(ios.reason, "all 3 android shard(s) have completed");
+  // The device gate waits for both platforms when both device groups are on pr,
+  // and when only one device group is in the run.
+  const builds = [job("android-build", "completed", "success"), job("ios-build", "completed", "success")];
+  const turn = job("ios-turn", "completed", "success");
+  for (const laneFamilies of ["pr pr", "pr none", "none pr"]) {
+    let reads = 0;
+    const device = await waitForTurn({ ...DEVICE_GATE, laneFamilies, ...clock(), list: async () => { reads += 1; return [...builds, ...shards(done, done, done), turn, ...shardsOf("ios", done, done)]; } });
+    assert.equal(reads, 1, laneFamilies);
+    assert.equal(device.reason, "all 3 android shard(s) have completed; all 2 ios shard(s) have completed", laneFamilies);
+  }
+  // Only the pr family is a whole-run family: the split-mode families still run free.
+  assert.deepEqual(Object.keys(FAMILIES).filter((name) => FAMILIES[name].wholeRun === true), ["pr"]);
 });
 
 test("on the shared family the device lanes wait for the shards of BOTH platforms", async () => {

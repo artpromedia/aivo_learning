@@ -799,7 +799,7 @@ test("generated serve persists full provenance + source event; second learner hi
   // IEP that was not read. Two learners with the same profile shared a cell.
   const sent = aiBodies[aiBodies.length - 1]!;
   assert.equal(sent.activity_plan.version, "generated-activity-plan/1");
-  assert.equal(sent.learner_context.version, "generation-learner-context/2");
+  assert.equal(sent.learner_context.version, "generation-learner-context/3");
   assert.deepEqual(sent.learner_context.iep, { state: "not_read" });
   assert.equal(sent.learner_context.profileStatus, "none_on_file");
   assert.doesNotMatch(JSON.stringify(sent.learner_context), new RegExp(`${famA.learnerId}|${famB.learnerId}`));

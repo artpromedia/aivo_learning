@@ -30,6 +30,8 @@ import { isHostAllowed } from "@/lib/host";
 
 export const EDGE_IDENTITY_HEADER_PREFIX = "x-aivo-cf-";
 export const CF_ACCESS_EMAIL_HEADER = "x-aivo-cf-access-email";
+/** Internal request pathname header stamped by middleware (always overwrites client input). */
+export const PLATFORM_PATHNAME_HEADER = "x-aivo-platform-pathname";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const LOCAL_DEV_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);

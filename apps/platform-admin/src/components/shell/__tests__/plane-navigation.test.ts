@@ -36,7 +36,8 @@ describe("control plane server navigation", () => {
   });
   it("never serializes restricted labels, actions, URLs or source keys for Customer Care", () => {
     const result = nav("care", permissionsForRole("CUSTOMER_CARE"));
-    expect(result.groups.map((g) => g.groupKey)).toEqual(["command", "customers", "platform"]);
+    // D18 choice 7: Care reads the status page (platform) and Focus ops (trust).
+    expect(result.groups.map((g) => g.groupKey)).toEqual(["command", "customers", "trust", "platform"]);
     expect(JSON.stringify(result)).not.toMatch(/impersonation|support-view-state|generateKey|inviteOperator|privacy-jobs|providers/i);
     expect(result.actions).toEqual([]);
   });

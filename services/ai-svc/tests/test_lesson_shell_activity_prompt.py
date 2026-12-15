@@ -23,7 +23,7 @@ Three things are pinned here:
    are available, the reflection has something to press, and the grade goal
    survives simplified instructions.
 
-3. The LEARNER PROFILE block (generation-learner-context/2): what a learner
+3. The LEARNER PROFILE block (generation-learner-context/3): what a learner
    with no IEP, a learner with an IEP link and accommodations, and a learner
    with another response method each get; that it never replaces the
    objective; that its values are quoted as data; that nothing of it is
@@ -340,7 +340,6 @@ def _context(**overrides) -> dict:
     ctx = {
         "version": lsa.LEARNER_CONTEXT_VERSION,
         "profileStatus": "none_on_file",
-        "functioningLevel": "STANDARD",
         "response": {"mode": "touch"},
         "reading": {"readingDemand": "4", "languageComplexity": "4"},
         "supports": {
@@ -410,6 +409,25 @@ def test_a_learner_with_no_iep_gets_a_profile_block_and_no_iep_line():
     assert "could not be read" not in block
     # The lesson contract itself is the same one a profile-less request gets.
     assert lsa.extract_lesson_example(prompt) == lsa.extract_lesson_example(_prompt())
+
+
+def test_legacy_functioning_level_is_not_rendered_or_read_from_context():
+    standard = _context(version="generation-learner-context/2", functioningLevel="STANDARD")
+    non_verbal = _context(version="generation-learner-context/2", functioningLevel="NON_VERBAL")
+    assert lsa.validate_learner_context(non_verbal) == []
+    assert lsa.build_learner_profile_block(standard) == lsa.build_learner_profile_block(non_verbal)
+    prompt = _prompt(
+        functioning_level="NON_VERBAL",
+        learner_context=non_verbal,
+    )
+    assert "functioning level" not in prompt.lower()
+    assert "NON_VERBAL" not in prompt
+
+
+def test_generation_learner_context_v3_is_accepted_without_a_functioning_level():
+    context = _context(version="generation-learner-context/3")
+    assert "functioningLevel" not in context
+    assert lsa.validate_learner_context(context) == []
 
 
 def test_an_iep_link_and_accommodations_shape_supports_never_the_objective():

@@ -58,7 +58,18 @@ export function parseAccessibilityPatch(input: unknown): AccessibilityPatch | nu
  * pure defaults.
  */
 export function resolveAccessibilityProfile(input: unknown): AccessibilityProfile {
-  const patch = parseAccessibilityPatch(input) ?? {};
+  let candidate: unknown = input;
+  if (input && typeof input === "object" && !Array.isArray(input)) {
+    const picked: Record<string, unknown> = {};
+    const record = input as Record<string, unknown>;
+    for (const key of Object.keys(ACCESSIBILITY_DEFAULTS)) {
+      if (Object.prototype.hasOwnProperty.call(record, key) && record[key] !== undefined) {
+        picked[key] = record[key];
+      }
+    }
+    candidate = picked;
+  }
+  const patch = parseAccessibilityPatch(candidate) ?? {};
   return applyAccessibilityPatch(ACCESSIBILITY_DEFAULTS, patch);
 }
 

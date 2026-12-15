@@ -6,7 +6,7 @@
  *     envelope at a parseable grade with a BCP-47 locale, and a passing
  *     /prepare carries a readability receipt that RAN (passed), not not_run.
  *   - D-08: an approved smaller_step variation reaches the generation request.
- *   - S13: the functioning level rides on the ai-svc studio request context.
+ *   - S13: the legacy level remains a wire field, not a support prompt line.
  *
  * LABEL: ci-local-synthetic. Learners and reviewer replies are synthetic.
  */
@@ -90,8 +90,11 @@ test("D-07: a passing /prepare measures readability at a grade and a BCP-47 loca
   assert.ok(reviewCalls.length > 0, "the WS9 reviewer ran");
 });
 
-test("D-08 + S13: an approved smaller_step variation and the functioning level reach the ai-svc studio request", { skip: SKIP }, async () => {
+test("D-08 + S13: an approved smaller_step variation reaches generation without a functioning-level support line", { skip: SKIP }, async () => {
   const fam = await learner(t.h, { grade: "4" });
+  await t.h.db.execute(
+    t.h.orm.sql`update brain_states set functioning_level_profile = ${JSON.stringify({ level: "NON_VERBAL" })}::jsonb where learner_id = ${fam.learnerId}`,
+  );
   const alignment = {
     grade_band: "4",
     delivery_level_variations: {
@@ -108,8 +111,9 @@ test("D-08 + S13: an approved smaller_step variation and the functioning level r
   assert.ok(sent.length > 0, "generation called ai-svc");
   const context = sent[0].studioRequest?.context ?? sent[0].studio_request?.context;
   assert.ok(context, `the studio request context: ${Object.keys(sent[0]).join(",")}`);
-  assert.equal(typeof context.functioningLevel, "string", "S13: the functioning level is a field of the request, not only a support line");
+  assert.equal(context.functioningLevel, "NON_VERBAL", "the legacy level stays on the wire");
   const supports: string[] = context.supports;
+  assert.ok(supports.every((line) => !line.toLowerCase().includes("functioning level")), supports.join(" | "));
   assert.ok(supports.some((line) => line.startsWith("Approved smaller step")), supports.join(" | "));
   assert.ok(supports.some((line) => line.startsWith("Lead each step with a picture")), "the variation's added support is told to generation");
 });

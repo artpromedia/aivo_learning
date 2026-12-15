@@ -7,10 +7,11 @@
  * the existing TutorSurfaceRenderer; this file owns the flow around it.
  */
 import * as React from "react";
-import { Image, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Text } from "../../../components/ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { Card, Pill } from "@mobile/components/ui";
+import { CloudCoachArt } from "@mobile/components/CloudCoachArt";
 import { useTranslations } from "@mobile/i18n";
 import { announce, learnerTargetFor, MIN_TARGET, useReducedMotion } from "../accessibility/a11y";
 import { emitActivationEvent } from "../analytics/events";
@@ -75,7 +76,7 @@ export function LearnerIntroScreen(p: {
   return (
     <View style={{ flex: 1, backgroundColor: C.primaryWash }} testID="act-learner-intro">
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 28 }}>
-        <Image source={require("../../../../assets/cloud-coach.png")} accessible={false} style={{ height: 120, width: 150, resizeMode: "contain" }} />
+        <CloudCoachArt pose="wave" size={120} quiet={p.calmMotion} />
         <Text accessibilityRole="header" style={{ fontFamily: FONT.heading, fontWeight: "600", fontSize: 27, color: C.ink, marginTop: 16 }}>
           {t("introGreeting", { name: p.learnerName })}
         </Text>

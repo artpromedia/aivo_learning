@@ -25,10 +25,22 @@ let mockSnapshot: { state: string; session: { localDeadline: number } | null } =
   state: "idle",
   session: null,
 };
+let mockLastBlocked: { at: number; target: string } | null = null;
+let mockScanning = false;
 
 jest.mock("@mobile/focus/FocusDeviceAgentProvider", () => ({
   useFocusSession: () => ({ snapshot: mockSnapshot }),
-  useFocusAgent: () => ({ lastBlocked: null }),
+  useFocusAgent: () => ({ lastBlocked: mockLastBlocked }),
+}));
+
+jest.mock("@mobile/learnerProfile", () => ({
+  useLearnerProfile: () => ({
+    scanning: mockScanning,
+    audioFirst: false,
+    scanDelayMs: 1200,
+    aacInputMethod: mockScanning ? "switch_2" : "touch",
+    dwellMs: 0,
+  }),
 }));
 
 jest.mock("@mobile/AppContext", () => ({
@@ -61,10 +73,12 @@ jest.mock("@/lib/api/learner-notify", () => {
 });
 
 import {
+  FocusBlockedCard,
   FocusDegradedBanner,
   FocusStatusChip,
   _resetNativeFocusReadForTests,
 } from "@mobile/components/FocusSessionChrome";
+import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { LEARNER_FOCUS_STATES, type LearnerFocusState } from "@mobile/focusLearnerView";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 
@@ -120,6 +134,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   _resetNativeFocusReadForTests();
   mockSnapshot = { state: "idle", session: null };
+  mockLastBlocked = null;
+  mockScanning = false;
   mockFocusResult = () => payload("engaged");
   mockNotify.mockResolvedValue({ delivery: "sent", requestId: "n-1", pending: 0, offline: false });
 });
@@ -269,4 +285,46 @@ test("ended states age out honestly: a session settled long ago renders no chip"
   await act(async () => {});
   await waitFor(() => expect(screen.queryByTestId("focus-status-chip")).toBeNull(), WAIT);
   expect(view.toJSON()).toBeNull();
+});
+
+test("FocusBlockedCard exposes ScanControlBar and reaches Ask an adult and Keep going via switch scan (F12)", async () => {
+  mockScanning = true;
+  mockSnapshot = { state: "active", session: { localDeadline: Date.now() + 600_000 } };
+  mockLastBlocked = { at: Date.now(), target: "nav-home" };
+
+  render(
+    <SwitchScanProvider>
+      <FocusBlockedCard />
+    </SwitchScanProvider>,
+  );
+
+  // The modal must re-host ScanControlBar inline so switch users can operate it.
+  const bar = await screen.findByTestId("switch-scan-bar-inline", {}, WAIT);
+  expect(bar).toBeTruthy();
+
+  const scanAndSelect = (expectedLabel: string) => {
+    for (let i = 0; i < 6; i += 1) {
+      const current = screen.getAllByTestId("switch-scan-current");
+      if (current.some((node) => node.props.children === expectedLabel)) {
+        const selectButtons = screen.getAllByTestId("switch-scan-select");
+        fireEvent.press(selectButtons[selectButtons.length - 1]);
+        return;
+      }
+      const nextButtons = screen.getAllByTestId("switch-scan-next");
+      fireEvent.press(nextButtons[nextButtons.length - 1]);
+    }
+    throw new Error(`switch scanner never reached "${expectedLabel}" inside FocusBlockedCard`);
+  };
+
+  scanAndSelect("Find a grown-up nearby");
+  await waitFor(
+    () =>
+      expect(
+        screen.getByTestId("focus-blocked-hint"),
+      ).toBeTruthy(),
+    WAIT,
+  );
+
+  scanAndSelect("Keep going");
+  await waitFor(() => expect(screen.queryByTestId("switch-scan-bar-inline")).toBeNull(), WAIT);
 });

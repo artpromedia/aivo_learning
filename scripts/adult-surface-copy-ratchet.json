@@ -1,0 +1,137 @@
+{
+  "note": "Hard-coded copy on the adult and public surfaces of D15, counted per folder by scripts/check-language-surface-copy.mjs. A count may only fall, and the record is lowered with it (--update-ratchet refuses to raise one). \"strict\": true holds a folder at 0; the lead sets it when the folder is converted, and it is never set back.",
+  "folders": {
+    "apps/web/src/app/(auth)": {
+      "count": 0,
+      "strict": false
+    },
+    "apps/web/src/components/auth": {
+      "count": 1,
+      "strict": false
+    },
+    "apps/web/src/app/onboarding": {
+      "count": 9,
+      "strict": false
+    },
+    "apps/web/src/components/onboarding": {
+      "count": 1,
+      "strict": false
+    },
+    "apps/web/src/app/parent": {
+      "count": 7,
+      "strict": false
+    },
+    "apps/web/src/components/parent": {
+      "count": 43,
+      "strict": false
+    },
+    "apps/web/src/components/parent-adaptive": {
+      "count": 0,
+      "strict": false
+    },
+    "apps/web/src/app/caregiver": {
+      "count": 0,
+      "strict": false
+    },
+    "apps/web/src/components/caregiver": {
+      "count": 1,
+      "strict": false
+    },
+    "apps/web/src/app/family": {
+      "count": 10,
+      "strict": false
+    },
+    "apps/web/src/components/family-iep": {
+      "count": 14,
+      "strict": false
+    },
+    "apps/web/src/app/adult-workspace": {
+      "count": 0,
+      "strict": false
+    },
+    "apps/web/src/components/adult-workspace": {
+      "count": 12,
+      "strict": false
+    },
+    "apps/web/src/app/teacher": {
+      "count": 3,
+      "strict": false
+    },
+    "apps/web/src/components/teacher": {
+      "count": 3,
+      "strict": false
+    },
+    "apps/web/src/components/teacher-adaptive": {
+      "count": 0,
+      "strict": false
+    },
+    "apps/web/src/app/therapist": {
+      "count": 3,
+      "strict": false
+    },
+    "apps/web/src/components/therapist": {
+      "count": 3,
+      "strict": false
+    },
+    "apps/web/src/app/(staff)": {
+      "count": 1,
+      "strict": false
+    },
+    "apps/web/src/components/staff-iep": {
+      "count": 41,
+      "strict": false
+    },
+    "apps/web/src/app/facilitator": {
+      "count": 0,
+      "strict": false
+    },
+    "apps/web/src/components/facilitator": {
+      "count": 31,
+      "strict": false
+    },
+    "apps/web/src/components/shell": {
+      "count": 0,
+      "strict": false
+    },
+    "apps/web/src/app/(iep-workspace)": {
+      "count": 1,
+      "strict": false
+    },
+    "apps/web/src/components/iep": {
+      "count": 100,
+      "strict": false
+    },
+    "apps/web/src/components/iep-canonical": {
+      "count": 335,
+      "strict": false
+    },
+    "apps/web/src/app/assessment": {
+      "count": 0,
+      "strict": false
+    },
+    "apps/web/src/app/assessment-request": {
+      "count": 0,
+      "strict": false
+    },
+    "apps/web/src/components/assessment": {
+      "count": 4,
+      "strict": false
+    },
+    "apps/web/src/app/profile-review": {
+      "count": 4,
+      "strict": false
+    },
+    "apps/web/src/components/prelearner": {
+      "count": 117,
+      "strict": false
+    },
+    "apps/web/src/components/discovery": {
+      "count": 74,
+      "strict": false
+    },
+    "apps/web/src/components/gate3": {
+      "count": 185,
+      "strict": false
+    }
+  }
+}

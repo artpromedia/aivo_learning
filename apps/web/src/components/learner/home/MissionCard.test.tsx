@@ -147,6 +147,19 @@ afterEach(() => {
   tracked.length = 0;
 });
 
+describe("MissionCard surface", () => {
+  it("uses the neutral card and solid learner action without a decorative gradient", () => {
+    const el = render(baseMission);
+    const card = el.querySelector<HTMLElement>('[data-testid="mission-card"]');
+    const cta = el.querySelector<HTMLAnchorElement>('[data-testid="mission-cta"]');
+    expect(card?.outerHTML).not.toContain("gradient(");
+    expect(card?.style.boxShadow).toBe("var(--shadow-card)");
+    expect(cta?.style.minHeight).toBe("56px");
+    expect(cta?.classList.contains("bg-[var(--access-accent)]")).toBe(true);
+    expect(cta?.style.boxShadow).toBe("0 4px 10px rgb(var(--access-ink-rgb) / 0.11)");
+  });
+});
+
 describe("MissionCard progress honesty", () => {
   it("renders the step line and one segment per step when both fields are present", () => {
     const el = render(baseMission);

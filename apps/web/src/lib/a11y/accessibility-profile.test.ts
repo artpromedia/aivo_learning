@@ -41,6 +41,20 @@ describe("resolveAccessibilityProfile", () => {
   it("falls back to pure defaults for an invalid payload", () => {
     expect(resolveAccessibilityProfile({ bogus: 1 })).toEqual(ACCESSIBILITY_DEFAULTS);
   });
+
+  it("Finding 60: preserves aacInputMethod when stored prefs also carry access-support keys like lowStimulation", () => {
+    const p = resolveAccessibilityProfile({
+      aacInputMethod: "switch_1",
+      aacScanDelayMs: 900,
+      lowStimulation: true,
+      photosensitive: true,
+      cviPresentation: true,
+      extraHints: true,
+      checkWhenUnresponsive: true,
+    });
+    expect(p.aacInputMethod).toBe("switch_1");
+    expect(p.aacScanDelayMs).toBe(900);
+  });
 });
 
 describe("readingPrefCssVars — canonical --learner-* mapping", () => {

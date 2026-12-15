@@ -1,0 +1,300 @@
+.adu-status-pill {
+  display: inline-flex;
+  max-inline-size: 100%;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 1.5rem;
+  background: var(--adu-soft);
+  font-size: max(0.875rem, 14px);
+  font-weight: 700;
+  color: var(--adu-muted);
+}
+.adu-status-pill svg,
+.adu-tile svg,
+.adu-stage > details > summary svg,
+.adu-table-tools button svg,
+.adu-move svg {
+  flex: none;
+}
+.adu-status-pill[data-tone="ok"],
+.adu-tile-icon[data-tone="ok"] {
+  color: var(--adu-good);
+}
+.adu-status-pill[data-tone="warn"],
+.adu-tile-icon[data-tone="warn"] {
+  color: var(--adu-warn);
+}
+.adu-status-pill[data-tone="danger"],
+.adu-tile-icon[data-tone="danger"] {
+  color: var(--adu-bad);
+}
+.adu-status-pill:not([data-tone="neutral"]) {
+  background: color-mix(in srgb, currentColor 7%, var(--adu-surface));
+}
+
+.adu-counts {
+  container: adu-counts / inline-size;
+}
+.adu-tiles {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.adu-counts .adu-tile {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-block-size: 76px;
+  gap: 0.25rem 0.625rem;
+  padding: 1rem;
+  background: var(--adu-surface);
+  color: var(--adu-muted);
+  text-align: start;
+  border: 1px solid var(--adu-edge);
+  border-radius: var(--access-card-radius);
+}
+.adu-tile-icon {
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 0.875rem;
+  background: var(--adu-soft);
+}
+.adu-tile strong {
+  grid-column: 2 / -1;
+  color: var(--adu-ink);
+}
+.adu-tile strong[data-number="true"] {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+.adu-tile[aria-pressed="true"] {
+  border-color: var(--adu-accent);
+  box-shadow: inset 0 0 0 1px var(--adu-accent);
+  font-weight: 700;
+}
+.adu-tile[aria-pressed="true"] .adu-tile-icon {
+  background: var(--adu-tint);
+}
+.adu-tile[aria-pressed="true"] > svg {
+  color: var(--adu-accent);
+}
+@media (max-width: 834px) {
+  .adu-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container adu-counts (max-width: 740px) {
+  .adu-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+@container adu-counts (max-width: 445px) {
+  .adu-counts .adu-tile {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.75rem;
+  }
+  .adu-tile-icon {
+    grid-row: 1;
+    inline-size: 32px;
+    block-size: 32px;
+  }
+  .adu-tile > span:nth-child(2),
+  .adu-tile strong {
+    grid-column: 1 / -1;
+  }
+  .adu-tile > svg {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .adu-tile strong[data-number="true"] {
+    font-size: 1.5rem;
+  }
+}
+@container adu-counts (max-width: 310px) {
+  .adu-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.adu-table-header,
+.adu-table-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.adu-table-header {
+  justify-content: space-between;
+}
+.adu-table-header h2,
+.adu-board > h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.adu-table-tools {
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.adu-table-tools > * {
+  max-inline-size: 100%;
+}
+.adu-table-tools :is(button, a),
+.adu-move button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+}
+.adu-table-tools button,
+.adu-move button {
+  border: 1px solid var(--adu-edge);
+  background: var(--adu-surface);
+  text-align: start;
+}
+.adu-table-tools a {
+  color: var(--adu-accent);
+  text-decoration: underline;
+}
+.adu-tabs > [role="tablist"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-block-end: 1px solid var(--adu-line);
+}
+.adu-tabs > [role="tablist"] > button {
+  background: transparent;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  padding: 0.5rem 1rem;
+  color: var(--adu-muted);
+  font-weight: 700;
+}
+.adu-tabs > [role="tablist"] > [aria-selected="true"] {
+  border-block-end-color: var(--adu-accent);
+  color: var(--adu-accent);
+}
+.adu-tabs > [role="tabpanel"] {
+  margin-block-start: 1rem;
+}
+
+.adu-board {
+  container: adu-board / inline-size;
+}
+.adu-board-stages {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  margin-block-start: 1rem;
+}
+.adu-stage {
+  border-radius: 1.125rem;
+  padding: 0.75rem;
+  background: var(--adu-soft);
+}
+.adu-stage > details > summary {
+  list-style: none;
+}
+.adu-stage > details > summary::-webkit-details-marker {
+  display: none;
+}
+.adu-stage > details > summary > h3 {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.adu-stage > details > summary > h3 span {
+  margin-inline-start: auto;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--adu-surface);
+}
+.adu-stage > details[open] > summary svg,
+.adu-move [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.adu-stage > details > ul,
+.adu-board-card {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.adu-stage > details > ul {
+  list-style: none;
+  padding: 0;
+  margin-block-start: 0.75rem;
+}
+.adu-stage > details > p {
+  padding: 0.5rem;
+  color: var(--adu-muted);
+}
+.adu-board-card {
+  padding: 1rem;
+  border: 1px solid var(--adu-line);
+  border-radius: 0.875rem;
+  background: var(--adu-surface);
+  justify-items: start;
+}
+.adu-board-card > h4 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.adu-move,
+.adu-move button {
+  inline-size: 100%;
+}
+.adu-move button {
+  justify-content: space-between;
+}
+.adu-move [role="menu"] button {
+  margin-block-start: 0.5rem;
+}
+.adu-move button:is(:hover, :focus-visible),
+.adu-table-tools button:hover,
+.adu-counts .adu-tile:hover {
+  background: var(--adu-tint);
+}
+@container adu-board (max-width: 924px) {
+  .adu-board-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container adu-board (max-width: 650px) {
+  .adu-board-stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 834px) {
+  .adu-board-stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .adu-stage,
+  .adu-board-card,
+  .adu-status-pill {
+    border: 1px solid CanvasText;
+  }
+  .adu-counts .adu-tile[aria-pressed="true"] {
+    border: 3px solid Highlight;
+    outline: 2px solid Highlight;
+  }
+  .adu-tabs [role="tab"][aria-selected="true"] {
+    border-block-end: 3px solid Highlight;
+    text-decoration: underline;
+  }
+  .adu-move [role="menuitem"]:focus {
+    color: HighlightText;
+    background: Highlight;
+  }
+}

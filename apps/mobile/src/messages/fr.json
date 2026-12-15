@@ -405,10 +405,16 @@
     "errorTitle": "Échec du chargement",
     "errorBody": "La demande a échoué. Réessayez.",
     "selectLearner": "Choisir un élève",
-    "canonicalNotEnabled": "Les dossiers IEP canoniques ne sont pas activés pour cet organisme.",
+    "canonicalNotEnabled": "Ce plan d’apprentissage s’ouvre sur le web pour votre organisation.",
     "noPlan": "Aucun plan IEP canonique n’est disponible pour cet élève.",
     "noLearner": "Choisissez un élève pour consulter son IEP.",
-    "cacheUnavailable": "Aucun IEP n’est enregistré sur cet appareil. Reconnectez-vous et réessayez."
+    "cacheUnavailable": "Aucun IEP n’est enregistré sur cet appareil. Reconnectez-vous et réessayez.",
+    "openPlanOnWeb": "Ouvrir le plan sur le web",
+    "keptOnDeviceForWeb": "Conservés sur cet appareil pour que vous puissiez finir de les saisir sur le web.",
+    "roleNotSetUpTitle": "Ce rôle n’est pas encore configuré sur mobile",
+    "roleNotSetUpBody": "Votre compte ({role}) n’a pas encore d’espace de travail mobile. Passez à un autre rôle, contactez l’aide ou déconnectez-vous.",
+    "contactHelp": "Contacter l’aide",
+    "aiProposalLabel": "Proposition IA"
   },
   "mobileLearnerAuthA": {
     "accessScope": {
@@ -3895,7 +3901,7 @@
       "resumeAt": "Reprenez à la question {number} sur {total}.",
       "readDraft": "Lisez votre brouillon enregistré pour revenir à la question exacte.",
       "howUsedTitle": "Comment vos observations seront utilisées",
-      "consentBody": "Vous répondez au sujet de {name} pour ce cycle de découverte {source, select, district {de l’école} other {de la famille}}. Votre envoi inclut votre nom, votre rôle et l’heure de l’envoi. Le coordinateur peut le consulter et AIVO peut l’utiliser pour planifier la découverte. Les autres répondants et l’apprenant ne voient pas vos réponses individuelles ici.",
+      "consentBody": "Vous répondez au sujet de {name} pour ce cycle de découverte {source, select, district {de l’école} other {de la famille}}. Votre envoi inclut votre nom, votre rôle et l’heure de l’envoi. Le coordinateur peut le consulter et Aivo peut l’utiliser pour planifier la découverte. Les autres répondants et l’apprenant ne voient pas vos réponses individuelles ici.",
       "resumeAtThisQuestion": "Reprendre à cette question",
       "beginAssessment": "Commencer l’évaluation",
       "declineNote": "Refuser laisse cette demande sur le tableau du coordinateur. Il peut la retirer ou la remplacer.",

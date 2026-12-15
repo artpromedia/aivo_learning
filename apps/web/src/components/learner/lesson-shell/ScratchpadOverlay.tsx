@@ -40,6 +40,7 @@ export function ScratchpadOverlay({
   reducedMotion,
   contextText,
   acceptsStrokes = false,
+  submitsAnswer = true,
   onTurnIn,
   onClose,
 }: {
@@ -49,11 +50,15 @@ export function ScratchpadOverlay({
   contextText?: string | null;
   /** True only when the active step accepts drawing strokes directly (e.g. ink steps). */
   acceptsStrokes?: boolean;
+  /** True when onTurnIn submits a step answer; false when it only prefills chat. */
+  submitsAnswer?: boolean;
   /** AT7 / AG5: keyboard, switch, or AAC turn-in for scratch-pad work. */
   onTurnIn?: (payload: ScratchpadTurnInPayload) => void;
   onClose: () => void;
 }) {
   const t = useTranslations("learner.lesson");
+  const submitLabel = submitsAnswer ? t("scratchpadTurnIn.submit") : t("scratchpadTurnIn.sendToChat");
+  const submittedLabel = submitsAnswer ? t("scratchpadTurnIn.turnedIn") : t("scratchpadTurnIn.sentToChat");
   const dialogRef = useFocusTrap<HTMLDivElement>({ active: true, onClose });
   const [value, setValue] = React.useState<CanvasInkValue>(() => {
     try {
@@ -127,7 +132,7 @@ export function ScratchpadOverlay({
   );
   const turnInTarget = useLearnerAccessTarget(
     "scratchpad-turn-in",
-    t("scratchpadTurnIn.submit"),
+    submitLabel,
     () => submitTurnIn(true),
     canTurnIn,
   );
@@ -267,7 +272,7 @@ export function ScratchpadOverlay({
 
         {submittedNotice && (
           <p role="status" data-testid="scratchpad-turn-in-status" className="mt-2 text-sm font-bold text-ink">
-            {t("scratchpadTurnIn.turnedIn")}
+            {submittedLabel}
           </p>
         )}
 
@@ -290,7 +295,7 @@ export function ScratchpadOverlay({
                   turnInTarget.isHighlighted && "ring-2 ring-action ring-offset-2",
                 )}
               >
-                {t("scratchpadTurnIn.submit")}
+                {submitLabel}
               </button>
             )}
             <button

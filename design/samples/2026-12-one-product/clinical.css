@@ -1,0 +1,28 @@
+
+.caseperson{display:flex;align-items:center;gap:14px}
+.caseperson a{min-block-size:44px}
+.caseperson strong{font-size:19px}
+.iep-rail{display:grid;gap:12px}
+.iep-rail:before{content:"";display:block;inline-size:44px;block-size:4px;border-radius:4px;background:var(--ink)}
+.revision{border-block-start:1px solid var(--line);padding-block-start:18px}
+.case-tabs>a{flex:1 1 auto}
+.case-copy{font-size:18px;max-inline-size:62ch}
+.case-form input{margin-block-start:8px}
+.case-form label{gap:4px}
+.case-form output{font-weight:700}
+.evidence-list{display:grid;gap:12px;align-content:start}
+.evidence-list .between{align-items:start}
+.statusmark{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-weight:700;font-size:14px}
+.sample-dates{font-variant-numeric:tabular-nums}
+@media(max-width:520px){.case-tabs>a{flex:1 1 40%}.case-tabs{gap:3px}.case-tabs a{font-size:15px}.case-copy{font-size:17px}}
+
+#lesson-skills .pick-fields{display:grid;grid-template-columns:1fr .85fr 1.4fr;align-items:end;gap:14px}
+#lesson-skills .pick-list{padding:0;list-style:none}
+#lesson-skills .pick-list:empty{display:none}
+#lesson-skills .pick-list .item{margin:0}
+#lesson-skills .pick-info{flex:1 1 350px}
+#lesson-skills .pick-info strong{display:block;text-align:match-parent}
+#lesson-skills .pick-info p{margin-block-start:5px}
+#lesson-skills output{flex:1 1 240px}
+#lesson-skills .notice{background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--ink)}
+@media(max-width:760px){#lesson-skills .pick-fields{grid-template-columns:1fr}}

@@ -6,7 +6,7 @@ import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { useFocusAgent, useFocusSession } from "@mobile/focus/FocusDeviceAgentProvider";
 import { useApp } from "@mobile/AppContext";
-import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
+import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import * as api from "@/lib/api";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import {
@@ -771,29 +771,40 @@ export function FocusBlockedCard() {
     setAskAdult(false);
     setDismissedAt(Date.now());
   }, []);
+  const handleAskAdult = React.useCallback(() => {
+    setAskAdult(true);
+  }, []);
 
   if (!visible) return null;
   return (
     <Modal transparent animationType="fade" onRequestClose={dismiss}>
-      <View style={s.scrim}>
-        <View style={s.cardBox} accessibilityViewIsModal accessibilityLiveRegion="polite">
-          <Text style={s.blockedTitle} accessibilityRole="header">{t("guard.title")}</Text>
-          <Text style={s.blockedBody}>{t("guard.body")}</Text>
-          {askAdult ? <Text style={s.blockedHint}>{t("guard.askAdultHint")}</Text> : null}
-          <Pressable onPress={dismiss} accessibilityRole="button" style={s.primaryBtn}>
-            <Text style={s.primaryBtnText}>{t("guard.keepGoing")}</Text>
-          </Pressable>
-          {!askAdult ? (
-            <Pressable
-              onPress={() => setAskAdult(true)}
-              accessibilityRole="button"
-              style={s.secondaryBtn}
-            >
-              <Text style={s.secondaryBtnText}>{t("guard.askAdult")}</Text>
-            </Pressable>
-          ) : null}
+      <ScanModalScope visible={visible}>
+        <View style={s.scrim}>
+          <View style={s.cardBox} accessibilityViewIsModal accessibilityLiveRegion="polite" testID="focus-blocked-card">
+            <ScanControlBar inline />
+            <Text style={s.blockedTitle} accessibilityRole="header">{t("guard.title")}</Text>
+            <Text style={s.blockedBody}>{t("guard.body")}</Text>
+            {askAdult ? <Text style={s.blockedHint} testID="focus-blocked-hint">{t("guard.askAdultHint")}</Text> : null}
+            <ScanTarget onActivate={dismiss} label={t("guard.keepGoing")} radius={RADIUS.md}>
+              <Pressable onPress={dismiss} accessibilityRole="button" style={s.primaryBtn} testID="focus-blocked-keep-going">
+                <Text style={s.primaryBtnText}>{t("guard.keepGoing")}</Text>
+              </Pressable>
+            </ScanTarget>
+            {!askAdult ? (
+              <ScanTarget onActivate={handleAskAdult} label={t("guard.askAdult")} radius={RADIUS.md}>
+                <Pressable
+                  onPress={handleAskAdult}
+                  accessibilityRole="button"
+                  style={s.secondaryBtn}
+                  testID="focus-blocked-ask-adult"
+                >
+                  <Text style={s.secondaryBtnText}>{t("guard.askAdult")}</Text>
+                </Pressable>
+              </ScanTarget>
+            ) : null}
+          </View>
         </View>
-      </View>
+      </ScanModalScope>
     </Modal>
   );
 }

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Responsive redlines · Aivo Learning</title>
+<link rel="stylesheet" href="../adult/base.css"><link rel="stylesheet" href="redlines.css"></head>
+<body><main>
+<header><div><p class="eyebrow">Design handoff · Adult workspaces</p><h1>Responsive redlines</h1></div><button id="toggle" type="button" aria-pressed="true">Show guides</button></header>
+<p class="intro">Compare the same home screen at three sizes. Select a measurement to see where it applies. All measurements are in CSS pixels before scaling.</p>
+<section class="sheet controls" aria-label="Redline controls">
+<div><h2>Workspace</h2><div id="roles" class="group" role="group" aria-label="Workspace"></div></div>
+<div><h2>Display</h2><div id="displays" class="group" role="group" aria-label="Frame size"></div></div>
+<label>Direction<select id="direction"><option value="ltr">Left to right</option><option value="rtl">Right to left</option></select></label>
+</section>
+<section class="compare" id="frames" aria-label="Measured examples"></section>
+<p id="status" role="status" class="subtle"></p>
+<section class="sheet rules"><h2>When the layout changes</h2><p id="specific"></p><div id="breakpoints"></div></section>
+<section class="sheet rules"><h2>Shared specifications</h2><div class="tokens">
+<article><h3>Text</h3><p>Nunito at 16 px with 1.45 line height. The adult section title is 20 px by default. Professional detail reduces spacing in selected records.</p></article>
+<article><h3>Controls</h3><p>Adult buttons start at 44 × 44 px. The main action is at least 48 px high. The base button radius is 14 px. Embedded learner controls retain the learner specification of 64 px.</p></article>
+<article><h3>Focus and direction</h3><p>Shared focus uses a 4 px blue outline with a 3 px offset. Direction changes mirror the layout. The example copy stays in English.</p></article>
+</div></section>
+</main><script src="icons.js"></script><script src="redlines.js"></script></body></html>

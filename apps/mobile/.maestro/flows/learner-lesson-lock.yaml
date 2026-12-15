@@ -82,10 +82,16 @@ tags:
 - tapOn:
     id: "tutor-preview-start"
 # The stage boots the real session; once the first step renders the provider
-# has engaged the lock and the global pill is visible.
+# has engaged Lock Task Mode and the global pill is visible. Under F14,
+# "Lesson Lock on" renders ONLY for genuine `lock_task` (never `screen_pinning`
+# or `unavailable`).
 - extendedWaitUntil:
-    visible: "Lesson Lock on"
+    visible:
+      id: "lesson-lock-pill"
     timeout: 30000
+- assertVisible: "Lesson Lock on"
+- assertNotVisible: "Screen pinned"
+- assertNotVisible: "Device lock unavailable"
 # Attempt to leave: on the AIVO Pad (device owner → Lock Task Mode) the home
 # press is swallowed and the lesson stays on screen.
 - pressKey: home
@@ -94,7 +100,8 @@ tags:
 - assertVisible: "Step .*"
 # The teacher-unlock prompt exists but a wrong passcode is refused (server-
 # verified) — the lock survives.
-- tapOn: "Lesson Lock on"
+- tapOn:
+    id: "lesson-lock-pill"
 - extendedWaitUntil:
     visible: "Teacher unlock"
     timeout: 5000

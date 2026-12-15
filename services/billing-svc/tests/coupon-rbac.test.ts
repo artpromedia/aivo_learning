@@ -13,8 +13,33 @@
  * DB is a stub — RBAC decisions must not depend on Postgres, so this suite
  * always runs (no DATABASE_URL skip).
  */
-import { test } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert";
+import http from "node:http";
+import { randomUUID } from "node:crypto";
+import type { AddressInfo } from "node:net";
+
+let identityStub: http.Server | null = null;
+const prevIdentityUrl = process.env.IDENTITY_SVC_URL;
+before(async () => {
+  identityStub = http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      const body = JSON.parse(raw || "{}");
+      const valid = body.token === "valid-step-up" && body.scope === "config:update";
+      res.writeHead(valid ? 200 : 401, { "content-type": "application/json" });
+      res.end(JSON.stringify(valid ? { valid: true, jti: randomUUID(), scope: body.scope } : { valid: false, reason: "missing_or_invalid" }));
+    });
+  });
+  await new Promise<void>((resolve) => identityStub!.listen(0, "127.0.0.1", resolve));
+  process.env.IDENTITY_SVC_URL = `http://127.0.0.1:${(identityStub.address() as AddressInfo).port}`;
+});
+after(async () => {
+  if (identityStub) await new Promise<void>((resolve) => identityStub!.close(() => resolve()));
+  if (prevIdentityUrl === undefined) delete process.env.IDENTITY_SVC_URL;
+  else process.env.IDENTITY_SVC_URL = prevIdentityUrl;
+});
 
 async function bootstrap() {
   const Fastify = (await import("fastify")).default;
@@ -25,6 +50,8 @@ async function bootstrap() {
   // (emitBillingAudit catches its own failures), so statuses are pure authz.
   const db: any = {
     execute: async () => ({ rows: [{ code: "RBAC_TEST" }] }),
+    select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }),
+    insert: () => ({ values: () => ({ onConflictDoUpdate: async () => undefined }) }),
     transaction: async (fn: (tx: any) => Promise<void>) => fn(db),
   };
   const app = Fastify();
@@ -39,7 +66,12 @@ async function bootstrap() {
     app.inject({
       method: "POST",
       url: "/api/billing/admin/coupons",
-      headers: { "content-type": "application/json", ...(auth ? { authorization: auth } : {}) },
+      headers: {
+        "content-type": "application/json",
+        "idempotency-key": `coupon-rbac-${randomUUID()}`,
+        "x-step-up-token": "valid-step-up",
+        ...(auth ? { authorization: auth } : {}),
+      },
       payload: createBody,
     });
   const list = async (auth?: string) =>

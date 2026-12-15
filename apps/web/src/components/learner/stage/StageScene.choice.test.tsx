@@ -174,12 +174,16 @@ describe("StageScene choice answers", () => {
     const stored = choiceScene();
     const scene = renderWorking(stored, { learnerAgeBand: "g912" });
     const stage = container.querySelector<HTMLElement>("[data-register]");
-    const coach = container.querySelector<HTMLImageElement>('img[src="/assets/cloud-coach.png"]')?.parentElement;
+    const coachStrip = container.querySelector<HTMLElement>("[data-stage-coach]");
+    const coachImg = coachStrip?.querySelector<HTMLImageElement>('img[src="/assets/cloud-coach/teen.svg"]');
 
     expect(stage?.dataset.register).toBe("g912");
     expect(stage?.dataset.contentBand).toBe("k5");
-    expect(coach?.style.width).toBe("58px");
-    expect(coach?.className).not.toContain("animate-floaty");
+    expect(container.querySelector('img[src="/assets/cloud-coach.png"]')).toBeNull();
+    expect(coachImg).toBeTruthy();
+    expect(coachImg?.getAttribute("width")).toBe("58");
+    expect(coachStrip?.className).not.toContain("animate-floaty");
+    expect(coachImg?.className).not.toContain("animate-floaty");
     expect(scene.band).toBe(stored.band);
     expect(scene.prompt).toBe(stored.prompt);
     expect(scene.sources).toEqual(stored.sources);

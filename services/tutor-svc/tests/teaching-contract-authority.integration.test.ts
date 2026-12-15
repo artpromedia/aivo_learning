@@ -379,3 +379,67 @@ test("an unreadable profile is a retryable refusal, never a contract without its
 
   assert.deepEqual(result, { status: "refused", code: "profile_temporarily_unavailable", httpStatus: 503, retryable: true });
 });
+
+test("DV2-2 Test 8: tutor-svc resolveSessionTeaching reads live confirmed accommodations for both approved and none_on_file learners", { skip: SKIP }, async () => {
+  const { spedAccommodationConfirmations } = await import("@aivo/db");
+  const { eq, sql } = await import("drizzle-orm");
+  const ids = await seed({ gradeLevel: "4" }); // no adaptive profile -> none_on_file
+  const [learnerRow] = await db.select({ parentId: schema.learners.parentId }).from(schema.learners).where(eq(schema.learners.id, ids.learnerId));
+
+  await db.transaction(async (tx) => {
+    await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${ids.tenantId}'`));
+    await tx.insert(spedAccommodationConfirmations).values({
+      tenantId: ids.tenantId,
+      learnerId: ids.learnerId,
+      planId: null,
+      source: "parent",
+      accommodationText: "Read aloud at home",
+      supportToken: "read_aloud",
+      decision: "confirmed",
+      decidedBy: learnerRow!.parentId!,
+      decidedRole: "parent",
+    });
+  });
+
+  const teaching = resolved(
+    await resolveSessionTeaching(db, {
+      ...ids,
+      tutorKey: "nova",
+      subjectRequested: "math",
+      brainFetch: brain(),
+    }),
+  );
+
+  assert.equal(teaching.contract.plan.status, "none_on_file");
+  assert.ok(teaching.requiredAccommodations.includes("read_aloud"), "tutor-svc must read live confirmed accommodations for none_on_file");
+
+  // And for a learner with an approved profile, the live confirmed accommodation is
+  // merged into BOTH teaching.requiredAccommodations AND contract.supports.required!
+  const approvedIds = await seed({ gradeLevel: "4", revision: { enrolledGrade: "4", required: [{ accommodation: "extended_time", source: "baseline" }] } });
+  const [approvedLearner] = await db.select({ parentId: schema.learners.parentId }).from(schema.learners).where(eq(schema.learners.id, approvedIds.learnerId));
+  await db.transaction(async (tx) => {
+    await tx.execute(sql.raw(`SET LOCAL app.tenant_id = '${approvedIds.tenantId}'`));
+    await tx.insert(spedAccommodationConfirmations).values({
+      tenantId: approvedIds.tenantId,
+      learnerId: approvedIds.learnerId,
+      planId: null,
+      source: "parent",
+      accommodationText: "Read aloud at home",
+      supportToken: "read_aloud",
+      decision: "confirmed",
+      decidedBy: approvedLearner!.parentId!,
+      decidedRole: "parent",
+    });
+  });
+  const approvedTeaching = resolved(
+    await resolveSessionTeaching(db, {
+      ...approvedIds,
+      tutorKey: "nova",
+      subjectRequested: "math",
+      brainFetch: brain(),
+    }),
+  );
+  assert.equal(approvedTeaching.contract.plan.status, "approved");
+  assert.ok(approvedTeaching.requiredAccommodations.includes("read_aloud"));
+  assert.ok(approvedTeaching.contract.supports.required.some((s) => s.key === "read_aloud"));
+});

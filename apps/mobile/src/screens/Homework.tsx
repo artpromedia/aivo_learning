@@ -38,8 +38,8 @@ import { ScanTarget } from "@mobile/components/SwitchScan";
 import { discoveryFailure } from "@/lib/discovery-hold";
 import { useHomeworkCapabilities } from "@mobile/lib/homeworkHelper";
 import { DirArrow } from "@mobile/components/DirArrow";
-
-const CLOUD = require("@assets/cloud-coach.png");
+import { CloudCoachArt } from "@mobile/components/CloudCoachArt";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 
 function nextRequestKey(prefix: string): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -129,6 +129,7 @@ function HomeworkCapture({ learnerId, tablet }: { learnerId: string; tablet: boo
   // profile, else the SUPPORTED composition · the safer-not-less-supported
   // default the server DTO also uses. Never the retired standard fallback.
   const learner = useData(() => api.getLearner(learnerId), [learnerId], undefined as never);
+  const { lowStimulation } = useLearnerProfile();
   const resolution = useLearnerPresentationResolution(learnerId, learner);
   const pres = homeworkCapturePresentation(resolution.profile ?? "supported");
 
@@ -1071,7 +1072,7 @@ function HomeworkCapture({ learnerId, tablet }: { learnerId: string; tablet: boo
 
         {screen.kind === "ocrError" ? (
           <View style={[s.card, s.centerCard]} testID="homework-ocr-error">
-            <Image source={CLOUD} style={{ width: 90, height: 70, opacity: 0.9 }} resizeMode="contain" accessibilityElementsHidden />
+            <CloudCoachArt pose="listening" size={70} quiet={lowStimulation} teen={resolution.ageBand === "g912"} />
             <Text style={[s.cardTitle, { fontSize: homeworkHeadingSize(pres.vars.h2), textAlign: "center" }]} accessibilityRole="header">{t("ocrErrTitle")}</Text>
             <Text style={[s.cardBody, { textAlign: "center" }]}>{t("ocrErrBody")}</Text>
             <Pressable onPress={retakeOrUpload} accessibilityRole="button" style={[s.primary, { alignSelf: "stretch" }]}>

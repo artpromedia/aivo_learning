@@ -4,10 +4,11 @@
  * Never the words "diagnosis" or "Virtual Brain" on these surfaces.
  */
 import * as React from "react";
-import { Image, View } from "react-native";
+import { View } from "react-native";
 import { Text } from "../../../components/ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { GradientButton, Pill } from "@mobile/components/ui";
+import { CloudCoachArt } from "@mobile/components/CloudCoachArt";
 import { useTranslations } from "@mobile/i18n";
 import type { ActivationApiClient, StarterPreview } from "../api/activationApi";
 import { pollStarterPreview } from "../api/activationApi";
@@ -75,7 +76,7 @@ export function PreviewScreen(p: {
     return (
       <ActivationScaffold testID="act-preview-generating">
         <View style={{ alignItems: "center", marginTop: 30 }}>
-          <Image source={require("../../../../assets/cloud-coach.png")} accessible={false} style={{ height: 110, width: 140, resizeMode: "contain" }} />
+          <CloudCoachArt pose="presenting" size={110} quiet={p.calmMotion} />
           <Text accessibilityRole="header" style={{ fontFamily: FONT.heading, fontWeight: "600", fontSize: 22, color: C.ink, marginTop: 20 }}>
             {t("generatingTitle", { name: p.learnerName })}
           </Text>

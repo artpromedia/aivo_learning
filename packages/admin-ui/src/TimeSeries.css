@@ -1,0 +1,231 @@
+.adu-trend {
+  container: adu-time / inline-size;
+  display: grid;
+  gap: 1rem;
+}
+.adu-ts-readout,
+.adu-ts-readout span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+}
+.adu-ts-readout strong {
+  border-inline-end: 1px solid var(--adu-edge);
+  padding-inline-end: 0.875rem;
+}
+.adu-ts-readout span {
+  gap: 0.375rem;
+  color: var(--adu-muted);
+}
+.adu-ts-readout b {
+  color: var(--adu-ink);
+}
+.adu-trend [data-track="0"],
+.adu-spark [data-track="0"] {
+  --adu-stroke: var(--adu-accent);
+}
+.adu-trend [data-track="1"],
+.adu-trend [data-track="3"] {
+  --adu-stroke: var(--adu-ink);
+}
+.adu-trend [data-track="2"] {
+  --adu-stroke: var(--adu-muted);
+}
+.adu-ts-key {
+  color: var(--adu-stroke);
+  flex: none;
+}
+.adu-ts-readout [data-emphasis="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 700;
+}
+
+.adu-ts-grid {
+  display: grid;
+  grid-template-columns: fit-content(28%) minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-inline-end: 0.625rem;
+  font-size: max(0.875rem, 14px);
+  color: var(--adu-muted);
+}
+
+.adu-ts-scale {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  margin-block: -0.7em;
+  text-align: end;
+}
+.adu-ts-axis {
+  grid-column: 2;
+}
+.adu-ts-axis [data-ticks] {
+  display: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+.adu-ts-axis span {
+  grid-area: 1 / 1;
+  position: relative;
+  justify-self: start;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.adu-ts-axis span:first-child:not(:only-child) {
+  transform: none;
+  text-align: start;
+}
+.adu-ts-axis span:last-child:not(:only-child) {
+  transform: translateX(-100%);
+  text-align: end;
+}
+@container adu-time (width < 24rem) {
+  .adu-ts-axis [data-ticks="3"] {
+    display: grid;
+  }
+}
+@container adu-time (24rem <= width < 35rem) {
+  .adu-ts-axis [data-ticks="4"] {
+    display: grid;
+  }
+}
+@container adu-time (width >= 35rem) {
+  .adu-ts-axis [data-ticks="6"] {
+    display: grid;
+  }
+}
+.adu-ts-plot {
+  position: relative;
+  min-block-size: 11.25rem;
+  border-block: 1px dashed var(--adu-line);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.adu-ts-plot::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-block-start: 1px dashed var(--adu-line);
+}
+.adu-ts-traces {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.adu-ts-traces svg {
+  overflow: visible;
+}
+.adu-ts-guide {
+  stroke: var(--adu-edge);
+  stroke-dasharray: 3 4;
+}
+.adu-ts-line {
+  fill: none;
+  stroke: var(--adu-stroke);
+  stroke-width: 2.75;
+  stroke-linejoin: round;
+}
+.adu-ts-traces [data-emphasis="true"] .adu-ts-line {
+  stroke-width: 4.5;
+}
+.adu-ts-area {
+  fill: var(--adu-tint);
+}
+.adu-ts-marker {
+  fill: var(--adu-stroke);
+  stroke: var(--adu-surface);
+  stroke-width: 1.25;
+}
+.adu-ts-marker[data-selected="true"] {
+  fill: var(--adu-surface);
+  stroke: var(--adu-stroke);
+  stroke-width: 3;
+}
+
+.adu-spark {
+  position: relative;
+  min-inline-size: 44px;
+  max-inline-size: 100%;
+  flex: 0 1 40%;
+  z-index: 1;
+}
+.adu-spark button {
+  display: block;
+  position: relative;
+  inline-size: 100%;
+  block-size: max(44px, 2.875rem);
+  background: transparent;
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0;
+  touch-action: pan-y;
+}
+.adu-spark button:hover {
+  background: var(--adu-soft);
+}
+.adu-spark .adu-ts-traces {
+  inset: 8px;
+  inline-size: calc(100% - 16px);
+  block-size: calc(100% - 16px);
+}
+.adu-spark .adu-ts-line {
+  stroke-width: 2.25;
+}
+.adu-spark output {
+  display: block;
+  font-size: max(0.875rem, 14px);
+  font-weight: 600;
+  color: var(--adu-ink);
+}
+/* Reserve the readout line before keyboard focus or hover moves into it. */
+.adu-spark output[aria-hidden="true"] {
+  visibility: hidden;
+}
+.adu-spark[data-open="true"] {
+  flex-basis: 100%;
+  inline-size: 100%;
+}
+.adu-spark table {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.adu-spark :is(th, td) {
+  padding: 0.375rem 0.125rem;
+}
+@container adu-time (min-width: 35rem) {
+  .adu-ts-plot {
+    min-block-size: 11.5rem;
+  }
+}
+@media (forced-colors: active) {
+  .adu-ts-traces .adu-ts-line {
+    stroke: CanvasText;
+  }
+  .adu-ts-marker {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+  .adu-ts-marker[data-selected="true"] {
+    fill: Canvas;
+    stroke: Highlight;
+  }
+  .adu-ts-grid {
+    color: CanvasText;
+  }
+  .adu-ts-guide {
+    stroke: Highlight;
+  }
+  .adu-ts-plot,
+  .adu-ts-plot::before {
+    border-color: GrayText;
+  }
+  .adu-ts-key {
+    color: CanvasText;
+  }
+  .adu-spark button {
+    border: 1px solid ButtonText;
+  }
+}

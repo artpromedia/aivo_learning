@@ -22,6 +22,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { Result, SafetyDelivery, SafetyReview, TrustSafetyData } from "@/lib/contracts/types";
 import enMessages from "../../../messages/en.json";
+import { expectButtonTarget } from "@/components/primitives/primitiveStyles.test-utils";
 
 vi.mock("next-intl", () => {
   const lookup = (path: string): unknown =>
@@ -206,8 +207,11 @@ describe("D01 safety probe v4 — restored fail-by-design cases (fixed in fix-5)
     expect(headerRow.className).toContain("flex-wrap");
     const controlsCol = Array.from(headerRow.children).find((c) => c.querySelector("button"))! as HTMLElement;
     const buttons = Array.from(controlsCol.querySelectorAll("button"));
-    expect(buttons.map((b) => b.className)).toEqual(expect.arrayContaining([expect.stringContaining("min-h-[44px]")]));
-    expect(buttons.every((b) => b.className.includes("whitespace-nowrap"))).toBe(true);
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      expectButtonTarget(button, "adult");
+      expect(getComputedStyle(button).whiteSpace).toBe("nowrap");
+    }
     const learnerHasBasis = /\bbasis-(?!0\b)|\bw-full\b|\bsm:basis-|\bmin-w-\[/.test(learnerCol.className);
     const controlsWrap = /\bw-full\b|\bbasis-full\b/.test(controlsCol.className);
     expect({ learnerCol: learnerCol.className, controlsCol: controlsCol.className, ok: learnerHasBasis || controlsWrap }).toMatchObject({ ok: true });

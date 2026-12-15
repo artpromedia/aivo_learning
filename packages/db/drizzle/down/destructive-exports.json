@@ -1,4 +1,50 @@
 {
+  "0520_integration_disconnect_receipts": [
+    { "table": "integration_disconnect_receipts" }
+  ],
+  "0519_student_match_queue": [
+    { "table": "student_match_queue" }
+  ],
+  "0518_roster_guardian_contacts_and_family_notices": [
+    { "table": "integration_family_notices" },
+    { "table": "roster_guardian_contacts" }
+  ],
+  "0517_roster_sync_upkeep": [
+    { "table": "roster_sync_schedules" },
+    {
+      "table": "roster_entity_links",
+      "columns": ["id", "last_seen_run_id", "absent_consecutive_runs"],
+      "where": "last_seen_run_id IS NOT NULL OR absent_consecutive_runs <> 0"
+    }
+  ],
+  "0516_user_external_identities": [
+    { "table": "user_external_identities" }
+  ],
+  "0515_support_consent_requests": [
+    { "table": "support_consent_requests" }
+  ],
+  "0514_support_replies_and_handoffs": [
+    { "table": "support_case_handoffs" },
+    {
+      "table": "support_ticket_comments",
+      "columns": ["id", "visibility", "delivery_status", "comms_outbox_id"],
+      "where": "visibility <> 'internal' OR delivery_status IS NOT NULL OR comms_outbox_id IS NOT NULL"
+    }
+  ],
+  "0513_support_tickets_case_number_and_sla": [
+    {
+      "table": "support_tickets",
+      "columns": ["id", "case_number", "first_response_at"],
+      "where": "case_number IS NOT NULL OR first_response_at IS NOT NULL"
+    }
+  ],
+  "0512_support_tickets_intake_columns": [
+    {
+      "table": "support_tickets",
+      "columns": ["id", "requester_email", "requester_name", "requester_role", "source_channel", "source_request_id", "topic"],
+      "where": "requester_email IS NOT NULL OR requester_name IS NOT NULL OR requester_role IS NOT NULL OR source_channel <> 'console' OR source_request_id IS NOT NULL OR topic IS NOT NULL"
+    }
+  ],
   "0471_redteam_review_verdict_basis": [
     {
       "table": "redteam_review_verdicts",

@@ -1113,7 +1113,12 @@
       "title": "Você não tem acesso a esta área",
       "body": "Você está conectado como {role}. Este espaço é para outra função — vá para o seu próprio painel ou entre com a conta correta.",
       "goToDashboard": "Ir para o meu painel",
-      "switchAccount": "Entrar com outra conta"
+      "switchAccount": "Entrar com outra conta",
+      "notSetUpTitle": "Este espaço de trabalho não está configurado para a sua função",
+      "notSetUpBody": "O espaço de trabalho de {area} ainda não está configurado para a sua função. Saia da conta ou entre em contato com o administrador da sua escola ou distrito para obter ajuda.",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "Entrar em contato com o suporte",
+      "backToSignIn": "Voltar para o login"
     },
     "shell": {
       "signedInAs": "Conectado como {name}",
@@ -1444,6 +1449,7 @@
       "signOut": "Sair"
     },
     "bootstrap": {
+      "newTab": "abre em uma nova aba",
       "title": "Boas-vindas ao Aivo Learning",
       "subtitle": "Alguns detalhes concluem sua conta de pai, mãe ou responsável.",
       "planPreserved": "Plano {plan} salvo. O pagamento vem depois da configuração do seu aluno — cancele quando quiser.",
@@ -3673,8 +3679,10 @@
         "a11yTenFrame": "Quadro de dez: {filled} de 10 preenchidos",
         "a11yTheme": "Mundo {name}",
         "check": "Conferir minha resposta",
-        "inkBox": "Escreva sua resposta aqui — {tutor} lê",
-        "inkFallback": "Não consegui ler bem sua letra — toque também no teclado numérico, para eu ter certeza.",
+        "inkBox": "Faça seus cálculos aqui. Digite sua resposta no teclado numérico.",
+        "inkFallback": "Use o teclado numérico para digitar sua resposta.",
+        "mathExpressionLabel": "Resposta de matemática",
+        "mathExpressionHint": "Frações como 3/4 são aceitas",
         "ladderNudge": "Um empurrãozinho",
         "ladderShowMe": "Me mostre",
         "ladderStrategy": "Uma estratégia",
@@ -3913,6 +3921,17 @@
           "stepper": "Ajuste o valor",
           "table": "Tabela de dados",
           "chart": "Gráfico de dados"
+        },
+        "mathKeypad": {
+          "keypadLabel": "Teclado de matemática",
+          "divide": "Barra de fração",
+          "decimal": "Ponto decimal",
+          "minus": "Menos",
+          "openParen": "Abrir parêntese",
+          "closeParen": "Fechar parêntese",
+          "fraction": "Fração",
+          "fractionLabel": "Modelo de fração",
+          "backspace": "Apagar"
         }
       },
       "sceneNeedsStage": "Esta atividade acontece no Palco grande — abra em um computador ou tela maior para jogar esta parte.",
@@ -5316,7 +5335,21 @@
         "keyboardPlaceholder": "Digite sua resposta para entregar...",
         "submit": "Entregar trabalho",
         "turnedIn": "Seu trabalho foi enviado.",
+        "sendToChat": "Enviar para o chat",
+        "sentToChat": "Enviado para o chat.",
         "drawingFallback": "Desenho do rascunho"
+      },
+      "regulation": {
+        "stripLabel": "Primeiro, depois",
+        "first": "Primeiro",
+        "then": "Depois",
+        "thenFinish": "Terminar e comemorar",
+        "timerLabel": "Temporizador visual",
+        "elapsedLabel": "Tempo nesta etapa",
+        "remainingLabel": "Tempo restante",
+        "noRushNote": "Sem pressa. Esta etapa continua aberta.",
+        "switchToRemaining": "Mostrar tempo restante",
+        "switchToElapsed": "Mostrar tempo gasto"
       }
     },
     "scratchPad": {
@@ -5388,7 +5421,11 @@
       "cancel": "Cancelar",
       "unlock": "Destravar",
       "denied": "Essa senha não funcionou. Tente de novo.",
-      "offline": "Para destravar é preciso ter conexão com a internet — a senha é verificada pelo servidor da escola."
+      "offline": "Para destravar é preciso ter conexão com a internet — a senha é verificada pelo servidor da escola.",
+      "pinnedPill": "Tela fixada",
+      "pinnedPillA11y": "A fixação de tela está ativa. Toque para o desbloqueio do professor.",
+      "pinnedModalBody": "Esta tela está fixada no Aivo enquanto a lição está ativa. Um professor ou responsável pode desafixar ou inserir a senha de desbloqueio.",
+      "unavailablePill": "Bloqueio do dispositivo indisponível"
     },
     "nav": {
       "home": "Início",
@@ -5486,17 +5523,17 @@
         "a11yStateTime": "Foco, {state}, faltam {minutes} min"
       },
       "guard": {
-        "title": "Uma coisa de cada vez 🎯",
+        "title": "Uma coisa de cada vez",
         "body": "Vamos terminar ou pedir ajuda a um adulto antes de sair desta atividade.",
         "keepGoing": "Continuar",
-        "askAdult": "Pedir ajuda a um adulto",
-        "askAdultHint": "Um adulto por perto pode ajudar você a terminar, ou encerrar o Focus no app Aivo dele.",
+        "askAdult": "Encontrar um adulto por perto",
+        "askAdultHint": "Peça a um adulto que esteja por perto para ficar com você.",
         "saveExit": "Salvar e sair",
         "strictTitle": "Vamos concluir esta atividade",
-        "strictBody": "Sair por esta aula exige que um adulto desbloqueie. Ele não impede que você feche a aba ou saia do navegador, e o adulto será avisado se você sair. Seu trabalho é salvo enquanto você avança.",
+        "strictBody": "Você pode terminar a aula ou pedir ao seu adulto que ajude você a sair.",
         "askUnlock": "Pedir a um adulto para desbloquear",
-        "unlockRequested": "Seu adulto foi avisado. Continue enquanto espera.",
-        "unlockFailed": "Não conseguimos falar com seu adulto. Tente novamente ou use a ajuda de emergência."
+        "unlockRequested": "Seu adulto pode ver seu pedido no Aivo. Você pode continuar enquanto espera.",
+        "unlockFailed": "Não foi possível enviar seu pedido. Tente de novo ou escolha “Pedir ajuda agora”."
       },
       "degraded": "O foco está pausado, este dispositivo desligou a proteção. Seu trabalho está seguro.",
       "emergency": "Pedir ajuda agora",
@@ -9132,7 +9169,7 @@
         "noneActive": "Nenhuma sessão do Focus está em andamento para {learner} agora.",
         "claim": {
           "deviceLocked": "Dispositivo bloqueado no Aivo",
-          "pinned": "Fixado no Aivo — um adulto pode sair com o desbloqueio deste dispositivo",
+          "pinned": "Fixado no Aivo agora. No Android, o primeiro passo para desafixar o Aivo é usar o gesto do dispositivo para desafixar a tela.",
           "shields": "Protegendo os apps que você escolheu",
           "guardOnly": "O Focus protege o próprio Aivo — os outros apps deste dispositivo continuam abertos",
           "scheduledEnd": "Término programado"
@@ -9176,10 +9213,10 @@
         "requestCta": "Liberar esta sessão",
         "requesting": "Solicitando…",
         "requestFailed": "A solicitação de liberação não pôde ser enviada. Tente novamente.",
-        "recoveryCta": "Obter um código de recuperação offline",
+        "recoveryCta": "Obter um código de recuperação",
         "recoveryMinting": "Criando o código…",
-        "recoveryTitle": "Código de recuperação offline",
-        "recoveryBody": "Digite ou escaneie no dispositivo para liberar a sessão sem internet. Funciona uma única vez e expira em {minutes} minutos (às {expires}).",
+        "recoveryTitle": "Código de recuperação",
+        "recoveryBody": "Use este código no dispositivo do aluno para desbloquear a sessão. O dispositivo precisa de conexão com a internet para verificar o código. O código só pode ser usado uma vez e expira em {minutes} minutos (às {expires}).",
         "recoveryOnce": "Mostrado uma única vez — nunca armazenamos nem registramos o código em si.",
         "recoveryFailed": "O código de recuperação não pôde ser criado. Tente novamente.",
         "title": "Desbloquear a aula de {learner}?",
@@ -9188,7 +9225,8 @@
         "cancel": "Manter o Focus ativado",
         "done": "Desbloqueado por você · {time} · registrado",
         "roleNotAllowed": "Sua função não permite desbloquear esta sessão",
-        "failed": "Não foi possível desbloquear esta aula. Tente novamente."
+        "failed": "Não foi possível desbloquear esta aula. Tente novamente.",
+        "deviceBody": "Solicitar o desbloqueio da sessão de {learner} em {device}? Aguarde a confirmação do dispositivo."
       },
       "devices": {
         "title": "Dispositivos vinculados",
@@ -9218,7 +9256,7 @@
         "android": {
           "locked": "Bloqueado no Aivo (bloqueio gerenciado verificado)",
           "pinned": "Fixado no Aivo agora",
-          "pinnedHonest": "A fixação de tela é uma ótima ajuda, não um bloqueio total — dá para sair com o gesto de desbloqueio do próprio dispositivo.",
+          "pinnedHonest": "No Android, o primeiro passo para desafixar o Aivo é usar o gesto do dispositivo para desafixar a tela.",
           "pinningReady": "Fixação de tela pronta — confirmada a cada sessão no dispositivo",
           "managedOption": "Sobre a opção de dispositivo gerenciado",
           "factoryResetWarning": "Transformar um tablet em dispositivo totalmente gerenciado exige uma restauração de fábrica — isso apaga o tablet, então faça backup antes. A configuração acontece na tela de primeira inicialização do dispositivo."
@@ -9314,11 +9352,11 @@
           "allowHint": "As sessões podem rodar só com o Focus Guard, e sempre dizem isso honestamente."
         },
         "pinning": "Permitir fixação de tela no Android",
-        "pinningHint": "A fixação é uma ótima ajuda, não um bloqueio total — um adulto pode sair com o desbloqueio do próprio dispositivo.",
+        "pinningHint": "No Android, o primeiro passo para desafixar o Aivo é usar o gesto do dispositivo para desafixar a tela.",
         "iosShields": "Exigir escudos de apps no iPhone / iPad",
         "iosShieldsHint": "A sessão não fica pronta até os apps escolhidos estarem protegidos. A escolha dos apps permanece no dispositivo.",
         "releaseRoles": "Quem pode liberar uma sessão",
-        "releaseRolesHint": "As liberações sempre usam o login do próprio adulto — não existe código-mestre compartilhado.",
+        "releaseRolesHint": "Só a mãe ou o pai com a conta conectada pode desbloquear uma sessão aqui.",
         "role": {
           "parent": "Mãe/pai",
           "caregiver": "Cuidador(a)",
@@ -9347,7 +9385,7 @@
         "browserLock": {
           "label": "Bloqueio de aula no navegador dentro do app",
           "saveExit": "Normal: salve e saia quando quiser",
-          "strict": "Rigoroso — sair pela aula exige um adulto; não impede o fechamento da aba e avisa você se o aluno sair"
+          "strict": "No modo rigoroso, seu filho precisa da autorização da mãe ou do pai para sair pela tela da aula. Ainda é possível fechar a aba. A Central do Focus mostra o horário da última atividade na aula."
         }
       },
       "history": {
@@ -9366,8 +9404,8 @@
       "privacy": {
         "title": "Segurança e privacidade",
         "iosCounts": "No iPhone e iPad, os apps que você escolhe proteger ficam privados no dispositivo — a Aivo só vê números como \"6 apps, 2 categorias protegidas\", nunca nomes.",
-        "neverBlocked": "Ajuda de emergência, pausas, leitura em voz alta, CAA (AAC) e varredura por acionador nunca são bloqueadas pelo Focus — e ativá-las nunca exige um adulto.",
-        "identityRelease": "As sessões são liberadas com o login do próprio adulto ou um código de recuperação de uso único — não existe código-mestre compartilhado.",
+        "neverBlocked": "Na aula pelo navegador, escolha “Pedir ajuda agora” para abrir o Cantinho da calma ou “Chamar meu adulto” para pedir ajuda a um adulto.",
+        "identityRelease": "A mãe ou o pai pode entrar na conta e pedir o desbloqueio na Central do Focus. O Aivo Pad também pode usar um código de acesso compartilhado no dispositivo.",
         "honestTiers": "Cada etiqueta de proteção reflete uma capacidade real e testada do dispositivo. \"Dispositivo bloqueado\" só aparece quando o próprio dispositivo verificou o bloqueio.",
         "noContentChange": "O Focus nunca muda tutores, matérias, minutos de aprendizado nem qualquer outra coisa do plano de aprendizado."
       },
@@ -9448,10 +9486,10 @@
       },
       "browser": {
         "unavailableTitle": "O Focus não foi iniciado para esta aula",
-        "row": "{learner} · Navegador · somente esta aba · {mode} · {minutes} min restantes · desbloqueio solicitado há {ago}",
+        "row": "{learner} · Navegador · somente esta aba · {mode} · {minutes} min restantes",
         "mode": {
-          "save_and_exit": "ordinary",
-          "strict": "strict"
+          "save_and_exit": "normal",
+          "strict": "rigoroso"
         },
         "unlock": "Desbloquear agora",
         "loading": "Carregando sessões do Focus no navegador…",
@@ -9464,7 +9502,9 @@
         "historyTitle": "Sessões recentes do navegador",
         "historyOutcome": {
           "exited": "Encerrada"
-        }
+        },
+        "title": "Aulas no navegador",
+        "requested": "{minutes, plural, =0 {Acabou de pedir o desbloqueio} one {Pediu o desbloqueio há # minuto} other {Pediu o desbloqueio há # minutos}}"
       },
       "reason": {
         "rollout": "O Focus ainda não está disponível para sua escola.",
@@ -10265,6 +10305,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Perguntas",
+      "submissions": "Entregas",
+      "graded": "Avaliadas",
+      "observations": "Observações",
+      "reportSummary": "Resumo do relatório"
+    },
     "states": {
       "deniedTitle": "Esta área pertence a outro papel",
       "deniedBody": "Sua conta não tem acesso a esta área. Se isso parecer errado, fale com o administrador do Aivo da sua escola.",
@@ -11725,6 +11772,7 @@
       }
     },
     "watchDemo": {
+      "preview": "Prévia",
       "title": "Veja o Aivo em ação",
       "close": "Fechar a demonstração",
       "openNewTab": "Abrir em uma nova aba"
@@ -13364,7 +13412,7 @@
           },
           {
             "title": "Acolhedor por concepção",
-            "body": "Pausas, leitura em voz alta e ferramentas de acessibilidade continuam disponíveis em toda sessão, e a saída de emergência nunca é bloqueada."
+            "body": "Durante uma aula no navegador, seu filho pode fazer uma pausa, usar a leitura em voz alta e as ferramentas de acessibilidade, abrir o Cantinho da calma ou pedir ajuda a um adulto."
           },
           {
             "title": "Os pais mantêm o controle",
@@ -13384,11 +13432,11 @@
           },
           {
             "title": "Níveis de proteção honestos",
-            "body": "Só dizemos “bloqueado” quando um dispositivo está bloqueado de forma verificável. Cada nível é indicado com clareza para você e para seu filho."
+            "body": "No navegador, o Focus só atua na aba da aula do Aivo. Seu filho pode fechar essa aba."
           },
           {
-            "title": "Acessibilidade nunca bloqueada",
-            "body": "A ajuda de emergência, as pausas, a leitura em voz alta e as ferramentas de acessibilidade das quais seu filho depende ficam sempre disponíveis."
+            "title": "Ajuda durante a aula",
+            "body": "Na aula pelo navegador, escolha “Pedir ajuda agora” para abrir o Cantinho da calma ou “Chamar meu adulto” para pedir ajuda a um adulto."
           },
           {
             "title": "Privado por padrão",
@@ -13416,7 +13464,7 @@
         "items": [
           {
             "q": "O Aivo Focus bloqueia o dispositivo do meu filho?",
-            "a": "Só onde isso é realmente possível — e sempre dizemos com honestidade. Um Aivo Pad ou um dispositivo Android gerenciado pela escola pode ser totalmente bloqueado no Aivo. Um Android comum fixa o app do Aivo — uma grande ajuda que seu filho pode encerrar com o desbloqueio do próprio aparelho. Um iPhone ou iPad protege os apps que você escolher com as ferramentas de Tempo de Uso da Apple. Em qualquer outra configuração, o Focus Guard protege o próprio app do Aivo enquanto os demais apps continuam abertos."
+            "a": "O Focus não bloqueia o dispositivo durante uma aula no navegador. Os aplicativos atuais para celulares e tablets não incluem o Focus. No Android, o primeiro passo para desafixar o Aivo é usar o gesto do dispositivo para desafixar a tela."
           },
           {
             "q": "Quanto custa o Aivo Focus?",
@@ -13436,7 +13484,7 @@
           },
           {
             "q": "Meu filho pode sair em uma emergência?",
-            "a": "Sempre. A saída de emergência não precisa de aprovação de um adulto, e as pausas, a leitura em voz alta e os apoios de acessibilidade nunca são bloqueados."
+            "a": "Pedir ajuda não desbloqueia o dispositivo. Durante uma aula no navegador, seu filho pode tocar uma vez em “Chamar meu adulto” para pedir ajuda a um adulto de confiança. O Aivo mostra se o pedido foi enviado."
           }
         ]
       },
@@ -18661,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "Sincronização de turmas do Clever concluída para 3 escolas",
-          "time": "Hoje, 9h12"
-        },
-        {
           "emoji": "➕",
           "text": "Novo administrador de escola convidado — Maplewood",
           "time": "Hoje, 8h40"
@@ -19526,6 +19569,29 @@
           "add": "Adicionar",
           "addDeployment": "Adicionar implantação",
           "remove": "Remover"
+        },
+        "clever": {
+          "statusNotConfigured": "Não configurado",
+          "statusNotConnected": "Não conectado",
+          "statusConnecting": "Conectando…",
+          "statusConnected": "Conectado",
+          "statusAuthorized": "Autorizado — pronto para sincronizar",
+          "statusSyncRunning": "Sincronização em andamento",
+          "statusSyncFailed": "Falha na sincronização",
+          "statusNeedsReauth": "Reautorização necessária",
+          "notConfiguredReason": "As credenciais do Clever não estão configuradas para este ambiente. Contate o suporte do Aivo para ativar o Clever.",
+          "connectingStatus": "Conectando ao Clever…",
+          "syncRunningStatus": "A sincronização de turmas do Clever está em andamento…",
+          "syncFailedFallback": "A última sincronização de turmas do Clever falhou.",
+          "needsReauthFallback": "A autorização do Clever expirou ou foi revogada. Reconecte o Clever para retomar a sincronização.",
+          "connect": "Conectar",
+          "connecting": "Conectando…",
+          "reconnect": "Reconectar",
+          "sync": "Sincronizar",
+          "syncing": "Sincronizando…",
+          "syncStarted": "Sincronização de turmas do Clever iniciada",
+          "recordsCount": "{count} registros",
+          "lastSyncAt": "Última sincronização {when}"
         }
       }
     },
@@ -19637,7 +19703,6 @@
       "managingToast": "Gerenciando {name}…",
       "onboardConfirm": "Integrar distrito",
       "onboardedToast": "Integração de {name} iniciada",
-      "onboardNote": "Vamos enfileirar a sincronização de turmas do Clever/SSO e um DPA COPPA/FERPA para assinatura após a criação.",
       "onboardSub": "Crie um locatário, convide seu administrador e enfileire a configuração de SIS/SSO.",
       "onboardTitle": "Integrar distrito empresarial",
       "plan": "Plano",
@@ -21576,6 +21641,11 @@
       "working": "Processando…"
     },
     "consoleShell": {
+      "search": "Pesquisar ou ir para…",
+      "sponsor": "Painel do patrocinador",
+      "pinned": "Páginas fixadas",
+      "pin": "Fixar {page}",
+      "unpin": "Desafixar {page}",
       "closeMenu": "Fechar navegação",
       "drawerTitle": "Navegação",
       "homeLink": "Visão geral da administração Aivo",
@@ -26780,6 +26850,11 @@
   },
   "iep": {
     "accom": {
+      "offTitle": "Desativar «{accommodation}» para {learner}?",
+      "offEffect": "O IEP atual mostrará esta adaptação como desativada. O histórico do plano indicará quem fez a alteração, quando e por quê.",
+      "offReason": "Motivo da desativação (obrigatório)",
+      "offConfirm": "Desativar a adaptação",
+      "saving": "Salvando…",
       "modifications": "Modificações",
       "modSubtitle": "Alterar o que é ensinado ou avaliado. Requer aprovação da equipe.",
       "stateNote": "Tempo estendido (1,5×), ambiente de pequeno grupo e texto para fala estão aprovados para a avaliação estadual. A leitura em voz alta de trechos de leitura não é permitida pela política estadual.",
@@ -26794,11 +26869,8 @@
     "amend": "Alterar IEP",
     "back": "Voltar à lista de casos",
     "banner": {
-      "body": "A Aivo atualiza os níveis atuais e o progresso das metas em tempo real a partir do engajamento de {name}. A equipe revisa e concorda — transformando um documento estático anual em um que reflete esta semana.",
       "from": "de {source}",
-      "lastUpdate": "Última atualização automática",
-      "live": "Ao vivo",
-      "title": "Um IEP vivo"
+      "lastUpdate": "Última alteração feita pela equipe"
     },
     "caseload": {
       "empty": "Ainda não há alunos na sua lista de casos.",
@@ -26807,7 +26879,7 @@
       "noIep": "Nenhum IEP registrado",
       "openIep": "Abrir IEP",
       "reviewIn": "Revisar em {n}d",
-      "subtitle": "IEPs vivos para seus alunos — a Aivo mantém os níveis atuais e as metas atualizados.",
+      "subtitle": "IEPs vivos para seus alunos.",
       "title": "Lista de casos de IEP",
       "implementationCta": "Caixa de implementação"
     },
@@ -27620,6 +27692,18 @@
       "noticesLink": "Reconhecer os direitos dos pais ou aviso prévio por escrito"
     }
   },
+  "goalLessonPractice": {
+    "title": "Prática nas aulas (estimativa)",
+    "description": "Esta estimativa se baseia nas aulas da AIVO realizadas de forma independente. Ela não conta para o progresso em relação à meta do IEP nem para os relatórios de progresso.",
+    "estimate": "Estimativa do modelo",
+    "completions": "Aulas concluídas de forma independente nos últimos 30 dias",
+    "lastPractice": "Última prática",
+    "noEstimate": "Ainda não há estimativa",
+    "noDate": "Nenhuma prática registrada",
+    "empty": "Ainda não houve prática independente desta habilidade nas aulas.",
+    "unavailable": "Os dados de prática nas aulas estão indisponíveis no momento.",
+    "retry": "Tentar novamente"
+  },
   "staffIep": {
     "author": {
       "denied": {
@@ -27740,6 +27824,63 @@
           "skillsLabel": "Habilidades vinculadas",
           "addSkill": "+ Vincular habilidade",
           "noSkills": "Nenhuma habilidade vinculada ainda.",
+          "picker": {
+            "subject": "Matéria",
+            "subjects": {
+              "coding": "Programação",
+              "creative_arts": "Artes criativas",
+              "ela": "Língua e literatura inglesas",
+              "executive_function": "Funções executivas",
+              "geography": "Geografia",
+              "life_skills": "Habilidades para a vida",
+              "math": "Matemática",
+              "music": "Música",
+              "pe_health": "Educação física e saúde",
+              "science": "Ciências",
+              "sel": "Aprendizagem socioemocional",
+              "social_studies": "Estudos sociais",
+              "speech": "Fala e linguagem",
+              "stem_engineering": "Ciências, tecnologia, engenharia e matemática",
+              "world_languages": "Idiomas do mundo",
+              "writing": "Escrita"
+            },
+            "gradeBands": {
+              "PRE_K": "Pré-escola",
+              "K": "Jardim de infância",
+              "ADULT": "Educação de adultos"
+            },
+            "addTitle": "Adicionar “{title}”",
+            "selectedTitle": "“{title}” selecionada",
+            "replaceTitle": "Substituir “{title}”",
+            "removeTitle": "Remover “{title}”",
+            "allSubjects": "Todas as matérias",
+            "band": "Faixa de séries",
+            "allBands": "Todas as faixas de séries",
+            "grade": "Série {band}",
+            "search": "Título da habilidade ou código do padrão",
+            "results": "Habilidades das aulas",
+            "count": "Resultados de {first} a {last} de {total}",
+            "loading": "Buscando habilidades…",
+            "none": "Nenhuma habilidade encontrada. Tente outra busca ou altere os filtros.",
+            "unavailable": "Não foi possível carregar as habilidades. Você ainda pode salvar sem adicionar uma habilidade.",
+            "retry": "Tentar novamente",
+            "previous": "Página anterior",
+            "next": "Próxima página",
+            "add": "Adicionar",
+            "selected": "Selecionada",
+            "added": "“{title}” adicionada.",
+            "checking": "Verificando as habilidades salvas…",
+            "unverified": "Não foi possível verificar as habilidades salvas. Suas referências foram mantidas.",
+            "legacy": "Referência anterior",
+            "legacyHint": "Não é possível associar os resultados das aulas a esta referência. Ela será mantida até que você a remova ou substitua.",
+            "replace": "Substituir",
+            "replacing": "Escolha uma habilidade para substituir “{title}”.",
+            "replaced": "Substituída por “{title}”.",
+            "refused": "Esta habilidade não foi aceita. Escolha outra ou remova esta e salve novamente.",
+            "saveError": "Uma habilidade não foi aceita. Verifique as habilidades selecionadas e salve novamente.",
+            "noStandards": "Nenhum código de padrão informado",
+            "close": "Fechar pesquisa"
+          },
           "skillGraphLabel": "Grafo de habilidades",
           "skillIdLabel": "ID da habilidade",
           "removeLink": "Remover",
@@ -27789,9 +27930,9 @@
           "create": "Criar adaptação",
           "remove": "Remover",
           "cancel": "Cancelar",
-          "appliedBadge": "Aplicado nas aulas: {support}",
-          "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
-          "suggestedBannerBody": "Configurações sugeridas não são aplicadas às aulas do aluno até que o gestor de caso as confirme.",
+          "confirmedBadge": "Mapeamento confirmado: {support}",
+          "suggestedBadge": "Mapeamento sugerido: {support}",
+          "suggestedBannerBody": "O gestor de casos pode confirmar ou recusar cada mapeamento sugerido.",
           "declinedBadge": "Recusado — apoio manual em sala",
           "agentCheckedBadge": "Verificado por agente",
           "confirmAction": "Confirmar",

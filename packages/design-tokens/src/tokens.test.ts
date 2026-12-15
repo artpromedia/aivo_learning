@@ -54,17 +54,9 @@ describe("token build", () => {
 
   it("resolves every var() reference it emits", () => {
     const declared = new Set(Array.from(css.matchAll(/^\s*(--[a-z0-9-]+):/gim), (m) => m[1]));
-    const referenced = Array.from(css.matchAll(/var\((--[a-z0-9-]+)\)/g), (m) => m[1]);
-    // next/font injects --font-fredoka / --font-nunito / --font-quicksand /
-    // --font-jetbrains at runtime; everything else must be declared here.
-    const external = new Set([
-      "--font-fredoka",
-      "--font-nunito",
-      "--font-quicksand",
-      "--font-jetbrains",
-      "--font-manrope",
-      "--font-dm-sans",
-    ]);
+    const referenced = Array.from(css.matchAll(/var\((--[a-z0-9-]+)(?=[,)])/g), (m) => m[1]);
+    // Font stacks declare a local fallback if a font has not loaded.
+    const external = new Set(["--font-inter", "--font-fredoka", "--font-nunito", "--font-jetbrains", "--font-atkinson-hyperlegible"]);
     const dangling = referenced.filter((v) => !declared.has(v) && !external.has(v));
     expect(dangling).toEqual([]);
   });
@@ -81,7 +73,7 @@ describe("token build", () => {
     expect(variableFrom(rootBody, "--fs-5xl")).toBe("3rem");
     expect(variableFrom(rootBody, "--fs-6xl")).toBe("3.5rem");
     expect(variableFrom(rootBody, "--fs-mono")).toBe("0.8125rem");
-    expect(variableFrom(rootBody, "--radius-input")).toBe("1rem");
+    expect(variableFrom(rootBody, "--radius-input")).toBe("var(--access-field-radius)");
     expect(variableFrom(rootBody, "--radius-pill")).toBe("9999px");
     expect(warmVariable("--radius-sm")).toBe("6px");
     expect(warmVariable("--radius-md")).toBe("8px");
@@ -89,37 +81,28 @@ describe("token build", () => {
     expect(warmVariable("--radius-xl")).toBe("12px");
     expect(warmVariable("--radius-2xl")).toBe("12px");
     expect(warmVariable("--radius-3xl")).toBe("12px");
-    expect(warmVariable("--radius-input")).toBe("10px");
+    expect(warmVariable("--radius-input")).toBe("14px");
     expect(warmVariable("--radius-pill")).toBe("999px");
-    expect(warmVariable("--radius-action")).toBe("999px");
-    expect(warmVariable("--radius-card")).toBe("16px");
+    expect(warmVariable("--radius-action")).toBe("16px");
+    expect(warmVariable("--radius-card")).toBe("20px");
   });
 });
 
 describe("web ↔ native parity", () => {
-  /**
-   * The values apps/mobile/src/theme.ts used to hand-maintain. Two entries are
-   * deliberate RECONCILIATIONS the token package exists to make (design-system
-   * decision record 03, "current drift examples this closes"):
-   *   bg           #F8F7FD → #F4F1FA  (== web --canvas-cool)
-   *   primaryLight #8B5CF6 stays, while web's --aivo-primary-light tint
-   *                (#A78BFA) is now the separate, named brand.400 step.
-   * Everything else must round-trip byte-identical, which is what makes the
-   * theme.ts rewrite a pure re-export rather than a restyle.
-   */
+  // Preserve each historical name and pin its approved resolved value.
   const LEGACY_NATIVE_COLORS: Record<string, string> = {
-    bg: "#F4F1FA",
-    bgRadial: "#EEE9FB",
-    ink: "#1C1733",
-    ink2: "#5B5470",
-    muted: "#6B6384",
-    muted2: "#5B5470",
-    headerName: "#3A352E",
+    bg: "#F9F8FE",
+    bgRadial: "#F9F8FE",
+    ink: "#28233F",
+    ink2: "#28233F",
+    muted: "#5D5671",
+    muted2: "#5D5671",
+    headerName: "#28233F",
     card: "#FFFFFF",
-    border: "#ECE7F6",
-    borderSoft: "#E4DDF4",
-    divider: "#F4F2FB",
-    primary: "#7C3AED",
+    border: "#E4E0EC",
+    borderSoft: "#E4E0EC",
+    divider: "#E4E0EC",
+    primary: "#6331C8",
     primaryLight: "#8B5CF6",
     primaryDeep: "#6D28D9",
     primaryDeeper: "#5B21B6",
@@ -133,32 +116,21 @@ describe("web ↔ native parity", () => {
     blueWash: "#EAF4FE",
     pink: "#EC4899",
     green: "#10B981",
-    slateBg: "#FFFFFF",
-    slateSurface: "#F8FAFC",
-    slateInk: "#0F172A",
-    slateInk2: "#334155",
-    slateMuted: "#64748B",
-    slateMutedLight: "#94A3B8",
-    slateBorder: "#E2E8F0",
-    slateBorderSoft: "#F1F5F9",
+    slateBg: "#F9F8FE",
+    slateSurface: "#FFFFFF",
+    slateInk: "#28233F",
+    slateInk2: "#28233F",
+    slateMuted: "#5D5671",
+    slateMutedLight: "#475569",
+    slateBorder: "#E4E0EC",
+    slateBorderSoft: "#E4E0EC",
   };
 
-  it("emits the same colour values the mobile theme shipped", () => {
-    // Every legacy name must still resolve to its exact original value — that
-    // is the guarantee this block exists for, and a changed hex still fails
-    // here loudly.
-    //
-    // It is deliberately a SUBSET check rather than `toEqual`. Exact equality
-    // also forbade ever ADDING a token, which is a stricter claim than the
-    // round-trip guarantee above and is not what the package is for: the
-    // apps/mobile colour-literal migration added ~120 semantic tokens without
-    // touching any of these values. `toEqual` would have forced that additive
-    // work to either edit this list (defeating it as a frozen record of what
-    // shipped) or weaken it wholesale.
+  it("emits the approved colours under legacy names", () => {
     for (const [name, value] of Object.entries(LEGACY_NATIVE_COLORS)) {
       expect(
         (NATIVE_TOKENS.color as Record<string, string>)[name],
-        `native colour "${name}" drifted from the value apps/mobile shipped`,
+        `native colour "${name}" drifted from the approved value`,
       ).toBe(value);
     }
   });
@@ -263,10 +235,10 @@ describe("web ↔ native parity", () => {
     expect(warm.pillActive).toBe(WEB_VARS["--workspace-warm-pill-active"]);
     expect(warm.pillActiveFg).toBe(WEB_VARS["--workspace-warm-pill-active-fg"]);
     expect(warm.pillHover).toBe(WEB_VARS["--workspace-warm-pill-hover"]);
-    expect(warm.seriesPrimary).toBe("#7C3AED");
+    expect(warm.seriesPrimary).toBe("#6331C8");
     expect(warm.seriesSecondary).toBe("#DB2777");
     expect(warm.radiusPanel).toBe(20);
-    expect(warm.radiusCard).toBe(16);
+    expect(warm.radiusCard).toBe(20);
     expect(warm.radiusRow).toBe(10);
     expect(warm.ink).toBe(WEB_VARS["--workspace-warm-fg-1"]);
     expect(warm.muted).toBe(WEB_VARS["--workspace-warm-fg-3"]);
@@ -274,8 +246,8 @@ describe("web ↔ native parity", () => {
     expect(warm.primaryDark).toBe(WEB_VARS["--workspace-warm-primary-dark"]);
     expect(warm.primaryLight).toBe(WEB_VARS["--workspace-warm-primary-light"]);
     expect(warm.card).toBe("#FFFFFF");
-    expect(NATIVE_TOKENS.workspace.canvas).toBe("#FFFFFF");
-    expect(NATIVE_TOKENS.workspace.panel).toBe("#F6F5FB");
+    expect(NATIVE_TOKENS.workspace.canvas).toBe("#F9F8FE");
+    expect(NATIVE_TOKENS.workspace.panel).toBe("#FFFFFF");
     expect(WEB_VARS["--workspace-canvas"]).toBe(NATIVE_TOKENS.workspace.canvas);
     expect(css).toContain("--workspace-canvas: var(--workspace-warm-canvas);");
     expect(css).toContain("--workspace-pill-active: var(--workspace-warm-pill-active);");
@@ -297,14 +269,15 @@ describe("web ↔ native parity", () => {
   it("keeps warm web and native neutral/brand values in parity", () => {
     expect(warmVariable("--canvas")).toBe(NATIVE_TOKENS.colorWarm.bg);
     expect(warmVariable("--fg-1")).toBe(NATIVE_TOKENS.colorWarm.ink);
-    expect(warmVariable("--brand-400")).toBe(NATIVE_TOKENS.colorWarm.primaryLight);
+    expect(warmVariable("--brand-400")).toBe(NATIVE_TOKENS.colorWarm.primaryTint);
+    expect(warmVariable("--brand-500")).toBe(NATIVE_TOKENS.colorWarm.primaryLight);
     expect(warmVariable("--workspace-warm-primary")).toBe(NATIVE_TOKENS.colorWarm.primary);
     expect(warmVariable("--brand-wash")).toBe(NATIVE_TOKENS.colorWarm.primaryWash);
     expect(warmVariable("--journey-ink")).toBe(WEB_VARS["--journey-ink"]);
     expect(warmVariable("--fg-3")).toBe(NATIVE_TOKENS.colorWarm.muted);
     expect(warmVariable("--fg-4")).toBe(NATIVE_TOKENS.colorWarm.muted2);
-    expect(warmVariable("--marketing-footer-surface")).toBe("#FFFAF1");
-    expect(warmVariable("--admin-plane-50")).toBe("#FAFBF7");
+    expect(warmVariable("--marketing-footer-surface")).toBe("#F9F8FE");
+    expect(warmVariable("--admin-plane-50")).toBe("#F9F8FE");
   });
 
   it.each(["fg-1", "fg-2", "fg-3", "fg-4"])("keeps warm workspace %s at 4.5:1 on every text surface", (foreground) => {
@@ -402,24 +375,24 @@ describe("web ↔ native parity", () => {
   });
 
   it("uses the approved warm action palette and shape tokens", () => {
-    expect(warmVariable("--action-bg")).toBe("#6836AA");
-    expect(warmVariable("--action-hover")).toBe("#42256D");
+    expect(warmVariable("--action-bg")).toBe("#6331C8");
+    expect(warmVariable("--action-hover")).toBe("#5B21B6");
     expect(warmVariable("--action-fg")).toBe("#FFFFFF");
-    expect(warmVariable("--radius-action")).toBe("999px");
+    expect(warmVariable("--radius-action")).toBe("16px");
     expect(warmVariable("--radius-chip")).toBe("12px");
     expect(warmVariable("--workspace-warm-radius-panel")).toBe("20px");
-    expect(warmVariable("--workspace-warm-radius-card")).toBe("16px");
+    expect(warmVariable("--workspace-warm-radius-card")).toBe("20px");
     expect(warmVariable("--workspace-warm-radius-row")).toBe("10px");
     expect(NATIVE_TOKENS.colorWarm.actionBg).toBe(warmVariable("--action-bg"));
     expect(NATIVE_TOKENS.colorWarm.actionHover).toBe(warmVariable("--action-hover"));
     expect(NATIVE_TOKENS.colorWarm.actionFg).toBe(warmVariable("--action-fg"));
-    expect(NATIVE_TOKENS.color.actionBg).toBe("#7C3AED");
+    expect(NATIVE_TOKENS.color.actionBg).toBe("#6331C8");
     expect(NATIVE_TOKENS.color.actionHover).toBe("#5B21B6");
     expect(NATIVE_TOKENS.color.actionFg).toBe("#FFFFFF");
-    expect(warmVariable("--marketing-home-hero-surface-warm")).toBe("#E8EDDE");
-    expect(NATIVE_TOKENS.radiusWarm.action).toBe(99);
+    expect(warmVariable("--marketing-home-hero-surface-warm")).toBe("#F1F0F6");
+    expect(NATIVE_TOKENS.radiusWarm.action).toBe(16);
     expect(NATIVE_TOKENS.radiusWarm.chip).toBe(12);
-    expect(NATIVE_TOKENS.radiusWarm.card).toBe(16);
+    expect(NATIVE_TOKENS.radiusWarm.card).toBe(20);
   });
 
   it("keeps warm action and focus-ring contrast above WCAG thresholds", () => {
@@ -442,8 +415,8 @@ describe("web ↔ native parity", () => {
     expect(warmFont).toBeGreaterThan(-1);
     expect(lowStim).toBeGreaterThan(warmFont);
     expect(focus).toBeGreaterThan(lowStim);
-    expect(css).toContain("--font-body-learner: var(--font-dm-sans)");
-    expect(css).toContain("--font-rounded: var(--font-dm-sans)");
+    expect(css).toContain("--font-body-learner: var(--font-inter, Inter)");
+    expect(css).toContain("--font-rounded: var(--font-nunito, Nunito)");
   });
 });
 
@@ -461,5 +434,60 @@ describe("accessibility minimums (03 type scale)", () => {
 
   it("declares the responsive breakpoint ladder the shells switch on", () => {
     expect(Object.values(BREAKPOINTS)).toEqual([320, 375, 390, 768, 820, 1024, 1280, 1440]);
+  });
+});
+
+describe("the shared access palette", () => {
+  const expected = {
+    page: "#F9F8FE", ink: "#28233F", muted: "#5D5671", accent: "#6331C8",
+    focus: "#1649AD", control: "#817D94", surface: "#FFFFFF", mark: "#7C3AED",
+  } as const;
+
+  it("keeps each shell on the approved palette regardless of the saved theme", () => {
+    for (const [slot, color] of Object.entries(expected)) {
+      expect(WEB_VARS[`--access-${slot}`], slot).toBe(color);
+      expect(warmVariable(`--access-${slot}`), slot).toBe(color);
+      expect(NATIVE_TOKENS.access[slot as keyof typeof expected], slot).toBe(color);
+    }
+    for (const palette of [NATIVE_TOKENS.color, NATIVE_TOKENS.colorWarm]) {
+      expect(palette.actionBg).toBe(expected.accent);
+      expect(palette.bg).toBe(expected.page);
+      expect(palette.focus).toBe(expected.focus);
+    }
+    for (const workspace of [NATIVE_TOKENS.workspace, NATIVE_TOKENS.workspaceWarm]) {
+      expect(workspace.actionBg).toBe(expected.ink);
+      expect(workspace.canvas).toBe(expected.page);
+      expect(workspace.panel).toBe(expected.surface);
+    }
+    expect(WEB_VARS["--access-adult-action"]).toBe(expected.ink);
+    expect(WEB_VARS["--focus-ring-color"]).toBe(expected.focus);
+    expect(WEB_VARS["--admin-workspace-canvas"]).toBe(expected.page);
+    expect(WEB_VARS["--admin-workspace-surface"]).toBe(expected.surface);
+    expect(WEB_VARS["--admin-ink"]).toBe(expected.ink);
+  });
+
+  it("keeps text, focus and control boundaries legible on white, page and soft fills", () => {
+    for (const background of [expected.surface, expected.page, WEB_VARS["--access-soft"]]) {
+      for (const key of ["ink", "muted", "accent", "success", "warning", "danger"]) {
+        expect(contrastRatio(WEB_VARS[`--access-${key}`], background), key).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const color of [expected.focus, expected.control]) {
+        expect(contrastRatio(color, background)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it("reserves rounded faces for opt-in reading and preserves script-aware stacks", () => {
+    expect(WEB_VARS["--font-display"]).toContain("Inter");
+    expect(WEB_VARS["--font-body-learner"]).toContain("Inter");
+    expect(WEB_VARS["--font-reading"]).toContain("Atkinson Hyperlegible");
+    expect(NATIVE_TOKENS.font.body).toBe("Inter_400Regular");
+    expect(NATIVE_TOKENS.fontWarm.heading).toBe("Inter_700Bold");
+    expect(NATIVE_TOKENS.fontRounded.heading).toBe("Fredoka_700Bold");
+    expect(NATIVE_TOKENS.fontRounded.body).toContain("Nunito");
+    expect(NATIVE_TOKENS.fontReading.regular).toContain("AtkinsonHyperlegible");
+    for (const lang of ["ar", "hi", "ja", "ko", "zh"]) {
+      expect(variableFrom(selectorBody(`:root[lang="${lang}"]`), "--font-body-learner")).toContain("Noto");
+    }
   });
 });

@@ -53,7 +53,7 @@ describe("admin token namespace", () => {
     };
     walk(ADMIN_TOKENS);
     expect(literals.filter((v) => v.includes("{") || v.includes("var("))).toEqual([]);
-    expect(ADMIN_TOKENS.chart["1"]).toBe(WEB_VARS["--brand-600"]);
+    expect(ADMIN_TOKENS.chart["1"]).toBe(WEB_VARS["--access-accent"]);
     expect(ADMIN_TOKENS.plane["50"]).toBe(WEB_VARS["--slate-50"]);
   });
 

@@ -1,0 +1,99 @@
+.page-title h1 + p {
+  margin-block-start: 8px;
+}
+
+.senders {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sender {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 18px;
+}
+
+@media (min-width: 780px) {
+  @supports (grid-template-rows: subgrid) {
+    .sender {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+  }
+}
+
+.sender-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sender-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  background: var(--soft);
+  border-radius: 17px;
+}
+
+.sender-icon svg.lucide {
+  inline-size: 29px;
+  block-size: 29px;
+  stroke-width: 1.7;
+}
+
+.sender .action {
+  min-block-size: 52px;
+  margin-block-start: 4px;
+}
+
+.sender-links {
+  display: grid;
+  gap: 4px;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 12px;
+}
+
+main .sender .sender-links a {
+  gap: 12px;
+  padding-block: 9px;
+  border-radius: 10px;
+  text-decoration: none;
+  line-height: 1.45;
+}
+
+.sender-links a svg:last-child {
+  margin-inline-start: auto;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.sender-links a:is(:hover,:focus-visible) span {
+  text-decoration: underline;
+}
+
+.invitation-note {
+  justify-self: start;
+  margin-inline-start: 4px;
+}
+
+@media (min-width: 780px) and (max-width: 970px) {
+  .senders { gap: 12px; }
+  .sender { padding: 18px; }
+  .sender .action { padding-inline: 8px; }
+  .sender-title { gap: 10px; }
+  .sender-icon { inline-size: 44px; block-size: 44px; border-radius: 14px; }
+  .sender-icon svg.lucide { inline-size: 24px; block-size: 24px; }
+  main .sender .sender-links a { gap: 7px; }
+}
+
+@media (max-width: 779px) {
+  .senders { grid-template-columns: 1fr; }
+  .sender { gap: 12px; }
+  .sender-icon { inline-size: 46px; block-size: 46px; border-radius: 14px; }
+  .sender-icon svg.lucide { inline-size: 24px; block-size: 24px; }
+  .sender-links { gap: 2px; padding-block-start: 6px; }
+}

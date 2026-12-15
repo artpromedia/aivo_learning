@@ -1,9 +1,9 @@
 {
-  "signIn": "AIVO에 로그인",
+  "signIn": "Aivo에 로그인",
   "family": "가족 계정 만들기",
   "familyHint": "부모님과 보호자를 위한 계정입니다. 초대를 받으셨다면 초대장을 열어 시작하세요.",
   "learner": "학습자 로그인",
-  "privacy": "AIVO가 내 정보를 어떻게 사용하는지 알아보세요.",
+  "privacy": "Aivo가 내 정보를 어떻게 사용하는지 알아보세요.",
   "password": "비밀번호를 입력하세요",
   "changeEmail": "이메일 주소 변경",
   "noMatch": "이메일 주소와 비밀번호가 일치하지 않습니다.",

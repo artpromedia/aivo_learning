@@ -4,6 +4,16 @@ import * as React from "react";
 import { Briefcase, UserCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTherapistScope } from "./TherapistScope";
+import { ErrorState } from "@/components/states/ErrorState";
+
+/** Name-only consumers can retain independently available session data. */
+export function TherapistNameError() {
+  const { caseload } = useTherapistScope();
+  const t = useTranslations("therapist.caseload");
+  return caseload.status === "error" ? (
+    <ErrorState title={t("errorTitle")} code={caseload.error?.code} onRetry={caseload.reload} />
+  ) : null;
+}
 
 /**
  * Visible context selector. Renders a row of toggles, one per district

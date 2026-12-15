@@ -1,0 +1,81 @@
+﻿Brief,Role,View,Journey reaches its end,Phone 390,Tablet 820,Desktop 1280,RTL 390,First use,Nothing yet,Not measured,Not permitted,Loading,Error,Offline,Waiting,Review link
+3c,Parent,Home,Browser view,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/home
+3a,Parent,Set up a family,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/start
+3a,Parent,Existing IEP or 504,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/iep
+3b,Parent,Learning profile,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/profile
+3h,Parent,Calendar and breaks,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/calendar
+3g,Parent,Learn together,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/together
+3d,Parent,Learning progress,Browser view,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/learning
+3d,Parent,Levels and goals,Browser view,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/levels
+3d,Parent,Sessions and work,Browser view,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/sessions
+3d,Parent,Homework and classwork,Browser view,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/assignments
+3d,Parent,Gradebook,Browser view,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/gradebook
+3d,Parent,Adult observations,Browser action,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/observations
+3d,Parent,Reports and digest,Browser view,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/reports
+3e,Parent,Proposed changes,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/decision
+3f,Parent,Learner supports,Browser view,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/supports
+3f,Parent,Screen time and focus,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/focus
+3j,Parent,Education plan,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/plan
+3k,Parent,Life after school,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/transition
+3i,Parent,Team and access,Browser action,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/team
+3i,Parent,Family invitations,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/invitations
+3i,Parent,District invitations,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/district
+3i,Parent,Messages,Browser action,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/messages
+3l,Parent,Requests and alerts,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/alerts
+3l,Parent,Lesson corrections,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/corrections
+3l,Parent,Help and support,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/help
+3m,Parent,Account and billing,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/account
+3m,Parent,Family resources,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/resources
+3n,Parent,Privacy and consent,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#parent/privacy
+4b,Caregiver,Today,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/home
+4a,Caregiver,Caregiver invitation,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/invite
+4c,Caregiver,Sit beside a learner,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/session
+4d,Caregiver,My tasks,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/tasks
+4e,Caregiver,Observations,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/observations
+4f,Caregiver,Shared progress,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/progress
+4a,Caregiver,My access,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/access
+4g,Caregiver,Messages,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/messages
+4g,Caregiver,Notifications,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/alerts
+4g,Caregiver,Calendar,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/calendar
+4g,Caregiver,Resources,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/resources
+4g,Caregiver,Help,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/help
+4g,Caregiver,Settings,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#caregiver/settings
+5b,Teacher,My class,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/home
+5a,Teacher,Class setup,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/setup
+5c,Teacher,Student overview,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/student
+5d,Teacher,Weekly plan,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/plan
+5e,Teacher,Teach a lesson,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/teach
+5f,Teacher,Assignments and review,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/assign
+5g,Teacher,Classroom supports,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/supports
+5h,Teacher,Teacher input,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/input
+5i,Teacher,Learning reports,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/reports
+5i,Teacher,Messages,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/messages
+5i,Teacher,Notifications,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/alerts
+5i,Teacher,Calendar,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/calendar
+5i,Teacher,Resources,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/resources
+5i,Teacher,Help,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/help
+5i,Teacher,Settings,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#teacher/settings
+6b,Therapist,My caseload,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/home
+6a,Therapist,Assignment access,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/access
+6c,Therapist,Client overview,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/client
+6d,Therapist,Therapy goals,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/goals
+6e,Therapist,Session,Browser + simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/session
+6f,Therapist,Discipline tools,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/tools
+6g,Therapist,Session notes,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/notes
+6g,Therapist,Progress report,Browser + simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/reports
+6g,Therapist,Plan input,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/input
+6h,Therapist,Propose a change,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/proposals
+6g,Therapist,Messages,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/messages
+6g,Therapist,Notifications,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/alerts
+6g,Therapist,Calendar,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/calendar
+6g,Therapist,Resources,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/resources
+6g,Therapist,Help,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/help
+6g,Therapist,Settings,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#therapist/settings
+J1,Journeys,A new learner,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#j1
+J2,Journeys,A proposed change,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#j2
+J3,Journeys,One education plan,Browser + simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#j3
+J4,Journeys,Asking for an adult,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#j4
+J5,Journeys,A difficult week,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#j5
+J6,Journeys,A week of care,Browser + simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#j6
+J7,Journeys,After a long break,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#j7
+J8,Journeys,Consent and account access,Simulation,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,Pass,https://aivo-studio-design-review.iamofem1.chatgpt.site/circle/#j8

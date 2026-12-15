@@ -2,6 +2,7 @@ process.env.NODE_ENV = "test";
 
 import { beforeAll, expect, it } from "vitest";
 import { createDraftVersion, seedIdentity, setupTestStack, type TestStack } from "./helpers.js";
+import { allServingSkillEntries } from "../../lib/serving-skills.js";
 
 let stack: TestStack | null = null;
 beforeAll(async () => { stack = await setupTestStack(); }, 120_000);
@@ -24,10 +25,12 @@ it("accepts valid objective links, rejects malformed elements and reads the save
   const objective = { statement: "Read the first paragraph", sequence: 1, criterion: "90% accuracy" };
   const post = (payload: object) => app.inject({ method: "POST", url, headers, payload: { ...objective, ...payload } });
   expect((await post({ skillRefs: [{ skillId: "read" }] })).statusCode).toBe(400);
+  expect((await post({ skillRefs: [{ skillGraphId: "aivo-core", skillId: "read" }] })).statusCode).toBe(400);
   expect((await post({ standardRefs: [{ framework: "CCSS", code: "" }] })).statusCode).toBe(400);
   expect(await hash()).toBe(before);
+  const serving = allServingSkillEntries()[0]!;
   const links = {
-    skillRefs: [{ skillGraphId: "reading", skillId: "read" }],
+    skillRefs: [{ skillGraphId: serving.skillGraphId, skillId: serving.skillId }],
     standardRefs: [{ framework: "CCSS", code: "RL.1.1", description: "Reading" }],
   };
   const created = await post(links);

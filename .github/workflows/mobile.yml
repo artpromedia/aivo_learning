@@ -70,6 +70,11 @@ on:
       - "packages/security/**"
       - "packages/stage-engine/**"
       - "packages/state-contract/**"
+      # The Focus contract is not a tsconfig alias: apps/mobile/src/focus
+      # mirrors it, and the unit suite (aivo-focus-contract.test.ts and the
+      # other Focus tests) reads packages/focus-contract to keep the mirror
+      # true. A contract change on main must rerun that suite (finding FF-21).
+      - "packages/focus-contract/**"
       # Dependency graph + compiler baseline for everything above.
       - "pnpm-lock.yaml"
       - "tsconfig.base.json"

@@ -1,0 +1,631 @@
+# Owner decisions
+
+The lead records each answer here with its date. Agents treat an open decision as a stop: build the parts that do not depend on it and say what waits.
+
+| ID | Decision | Status | Blocks |
+| --- | --- | --- | --- |
+| D0 | Production release before the hosted-vendor window closes | Decided 2026-12-13 (see D0) | Wave 0 |
+| D1 | Visual system | Decided 2026-12-13 at Gate A (see D1) | Codex Wave 2 onward |
+| D2 | Serving model and data agreement for 2027 | Open | Devin DV2-6, production AI |
+| D3 | AAC symbol licence | Open, needs legal review | Pre-symbolic and AAC work |
+| D4 | Crisis resources by locale and clinical sign-off | Open | Devin DV2-5 |
+| D5 | Mobile E2E fixture isolation for PR runs | Decided 2026-12-13: split | Lead Wave 1 |
+| D6 | Phone lesson layout deviates from V2 | Decided 2026-12-13 at Gate A (see D6) | Codex CX1-2, Antigravity AG3-2 |
+| D7 | V2 backend extensions (Gate B) | Open, after Devin's DV2-7 proposal | Devin Wave 3, V2 rollout |
+| D8 | Branch and pull-request clean-up policy | Open | Lead Wave 2 |
+| D9 | Web-only production promotions while mobile evidence is red | Decided 2026-12-13 (see D9) | Lead Wave 0 and 1 |
+| D10 | Cloud Coach character | Decided 2026-12-13 (see D10) | Codex CX2-4 |
+| D11 | Adaptive exploratory learner experience | APPROVED BY OWNER — 2026-12-13 (see D11) | Codex CX2-1 to CX2-3 and CX3-1, Antigravity AG3 and the mobile logo, Devin DV2-7 and DV3 contracts |
+| D12 | Learning organised by subject; the Cloud Coach as the one character; the AI tutor only in homework help | Decided 2026-12-13 (see D12) | Codex CX1-2 items 1, 2 and 13 to 16 and CX3-5, Devin DV2-8 (Gate B) and DV3-6, Antigravity AG3-1, AG3-5 and AG3-6 |
+| D13 | The design works at every functioning level and every grade, and adapts to any lesson the Aivo models generate | Owner direction 2026-12-13 (see D13) | Every agent; Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6 |
+| D14 | The platform admin, district and school admin, and partner (sponsor) admin dashboards are rebuilt | Owner direction 2026-12-13 (see D14); choices 1 and 4, the data option (Gate B) and learner names on home queues decided 2026-12-13; choices 2, 3, 5 and 6 taken as recommended | Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7 |
+| D15 | One product: sign-in, the parent, caregiver, teacher and therapist workspaces, assessments, the IEP and the public site match the current visual system | **Owner direction 2026-12-14** (see D15); claims choices 14 to 16 and the photos in 17 answered 2026-12-14; the other choices open, 10 of them legal or clinical | Codex, Devin, Antigravity and the lead, per `one-product/BRIEF.md`; Phase 0 items S1 to S9 |
+| D16 | Classroom sync: the class syllabus or weekly plan steers what Aivo teaches each week, with every teacher, parent, caregiver, therapist, case manager, counselor and paraprofessional step built to the current design | **Owner direction 2026-12-14** (see D16); 20 choices open, choice 1 reverses the accepted default O16 | Codex, Devin, Antigravity and the lead, per `classroom-sync/BRIEF.md`; Phase 0 items C1 to C9 |
+| D17 | Aivo Focus fixed in design, function and end to end on web, iOS and Android, with Focus evidence that stops blocking releases for the wrong reason | **Owner direction 2026-12-14** (see D17); 15 choices open, choice 10 needs a clinical or safety lead | Codex, Devin, Antigravity and the lead, per `aivo-focus/BRIEF.md`; Phase 0 items F1 to F15 |
+| D18 | Every staff team (sales, marketing, finance, support, care, DevOps, security, engineering and the super admin) can do its whole job in one console in the current design, with every write saved and audited in one activity log | **Owner direction 2026-12-14** (see D18); 14 choices open, choice 12 for the owner or counsel | Codex, Devin, Antigravity and the lead, per `staff-journeys/BRIEF.md`; Phase 0 items T1 to T15 |
+| D19 | Mobile E2E green on both platforms, a store release from that SHA, and new store images in the one-product design | **Owner direction 2026-12-14** (see D19); 8 choices open | The lead, Antigravity, Devin and Codex, per `store-release/BRIEF.md`; items M1 to M8, R1 to R6 and I1 to I6 |
+| D20 | District integrations: Clever, Google Classroom and Canvas (and Canva if confirmed) connected by districts, with teachers' work there steering lessons through the D16 pipeline, and the unchecked learner sign-in closed first | **Owner direction 2026-12-14** (see D20); 12 choices open, choice 12 for counsel | The lead, Devin, Antigravity and Codex, per `integrations/BRIEF.md`; Phase 0 items N1 to N9, N1 first |
+| D21 | Completion review of D0 to D20, then the integration branch through its pull request, `main` and staging into production, with every existing frontend retired for the new design | **Owner direction 2026-12-15** (see D21); choice 1 answered 2026-12-15 (Path A: the N1 fix, then `main` if the fix is not certified in time); choices 2 to 7 open | The lead, per `cutover/prompt-claude-code.md`; agents as the lead assigns |
+| D22 | Eight access, checkout and support rules that the review of 23 commits raised | **Decided 2026-12-15** (see D22): the owner adopted the lead's recommendation on all eight; the eighth goes to the clinical lead | Devin (seven fixes), Codex (the console for the third), the clinical lead (the eighth), and the merge of the integration pull request for the first and fourth |
+
+## D0 · Release before 2026-12-16
+
+On `main`, `infra/helm/aivo-service/values-production-ai-svc.yaml` sets `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-16"`. After that date production ai-svc stops using the hosted model and lessons fall back to authored templates. `claude/busy-goldberg-upcblj` (PR #598) moves the date to 2026-12-27 and carries the production host-routing fixes from #596 and #597. The lead needs the owner's approval to merge PR #598 and run Deploy — Production before 2026-12-16. The 11-day extension only buys time for D2.
+
+**Owner's answer (2026-12-13).** Merge PR #598 after Mobile E2E run 1633 (the only device run on its SHA) finishes, through the owner's admin bypass of the one-review rule (all ten required checks green; the owner's account authored the PR and cannot approve it). Staging redeploys `main`; once staging certifies the merge SHA, the lead runs Deploy — Production and verifies the ai-svc date, `smoke-host-routing` and post-rollout evidence. The owner confirmed both operator steps from PR #598 are done: `CF_ACCESS_AUD` in Vault `aivo-prod/platform-admin`, and the GitHub secrets `CF_ACCESS_AUD`, `PLATFORM_GATE_CF_ACCESS_CLIENT_ID` and `PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET`.
+
+**Still open on 2026-12-15.** No production deploy has run since 2026-12-12, so production still carries the 2026-12-16 date. The owner chose how to close D0 in D21, choice 1 (Path A).
+
+## D1 · Visual system
+
+**Direction given (2026-12-12):** keep Aivo's colours (violet) and make the platform as clean as the reference in `reference/clean-direction/`: neutral canvas, white cards, one accent used sparingly, one restrained type system, generous space. This supersedes the forest-green palette of the Gate 1 proposal (`design/proposal.md`) unless the owner says otherwise.
+
+**What "our colours" covers.** Violet is the action colour in V2 (`#6331C8`), the canonical tokens (`#7C3AED`) and the live warm theme (`#6836AA`). The live warm theme that production web and mobile show today also uses a cream page (`#FFFAF1`) and forest-green ink (`#143F35`) with Manrope and DM Sans (`packages/design-tokens/tokens.json:42-46`). The V2 review recommends V2's action `#6331C8` for interface use, `#7C3AED` for the logo only, V2's blue focus ring (`#1649AD`), and one token source built from the `root.access` group in `tokens.json`, which already matches V2 (`evidence/v2-ux.md` section 3.3).
+
+**Still to choose at Gate A, from Codex's samples:**
+
+- Whether the forest ink and cream page of today's warm theme are part of "our colours" to keep, or give way to V2's violet-tinted ink (`#28233F`) and near-white page (`#F9F8FE`) as in the clean direction.
+- Learner type: V2's Fredoka headings and Nunito body, or one neutral sans across the platform. Fredoka and Nunito cover Latin only, so Arabic and other scripts need a paired family either way.
+- Adult primary buttons: ink (`#28233F`) with violet kept for brand moments, or violet.
+- Whether to license the reference template. Without a licence, agents use it as reference only and copy none of its assets, copy or layouts.
+
+**Owner's answer (2026-12-13, Gate A).** The owner approved Gate A, including D1, in a message to the lead, confirming the approval Codex reported from 2026-12-12. The approved treatments are the ones in `report-codex-wave1.md` ("Owner decisions") and the samples in `design/samples/2026-12-clean/`:
+
+- Palette: cool white page, white cards, violet-tinted ink. Forest ink on cream is not the default.
+- Learner type: Inter by default. Fredoka and Nunito stay available as the rounded option for younger readers, and the reading and low-stimulation settings work on their own. Arabic and other non-Latin scripts still need a paired family (CX2-1).
+- Adult primary action: ink (`#28233F`). Violet is kept for brand moments and at most one other place per screen, the most important task or the selected item.
+- Colours: learner Start `#6331C8`, the mark `#7C3AED`, adult actions `#28233F`, focus `#1649AD`.
+- Template: not licensed. The original Aivo treatment is used, and no template assets, layouts, testimonials or logos are imported.
+
+## D2 · Serving model for 2027
+
+Production lesson generation runs on a hosted test bridge with a dated window, no owned or fine-tuned model, and no sealed evaluation scorecard (`evidence/special-ed.md`, SE-02, SE-04). Options: a contracted hosted vendor under a signed data-processing agreement and parental consent covering learner data; a self-hosted model; or authored templates only. Needs the owner and legal counsel. Devin's evaluation harness (DV2-6) measures whichever is chosen.
+
+## D3 · AAC symbol licence
+
+Learners who communicate with symbols get no symbols today (SE-07). Candidate sets: Mulberry Symbols (published under CC BY-SA, which allows commercial use with attribution and share-alike), ARASAAC (CC BY-NC-SA, non-commercial, so legal review is needed before use in a paid product), or a commercial licence such as SymbolStix or PCS. Licence terms must be confirmed by counsel before any symbol ships.
+
+## D4 · Crisis resources
+
+`CRISIS_RESOURCES` is an empty list (SE-15), so a learner who discloses distress gets no locale-appropriate help line. The owner provides an approved list per supported locale (ten in the web catalogue), names the clinician who signs it off, and sets a review date. Devin wires it in DV2-5; no agent invents numbers.
+
+## D5 · Mobile E2E fixture isolation
+
+Three Mobile E2E runs (#1632 PR #598, #1633 integration branch, #1634 scheduled `main`) ran at once and contended for the same fixture leases. Options: set `MOBILE_E2E_FIXTURE_FAMILIES=split` so PR lanes use their own fixture family (more staging capacity), or serialise PR lanes behind the exact-release lane (longer queues). Recommendation: split for PR lanes, and one concurrency group for exact-release and scheduled runs.
+
+**Owner's answer (2026-12-13).** Split: PR lanes use their own fixture family (`MOBILE_E2E_FIXTURE_FAMILIES=split`); exact-release and scheduled runs share one concurrency group (lead L1-2).
+
+## D6 · Phone lesson layout
+
+On a 390 × 844 phone, V2's lesson puts the activity below the fold. Fixing it means collapsing the six-beat path on phones, which changes an approved design. Codex samples the fix (CX1-2 item 2); the owner approves or rejects it at Gate A.
+
+**Owner's answer (2026-12-13, Gate A).** Approved: on phones the lesson shows the current step and collapses the path behind an expandable control, and all six steps remain available. Tablets show all six steps. In Codex's samples the collapsed path gains 32 px in English and 37 px in Arabic.
+
+## D7 · V2 backend extensions (Gate B)
+
+V2 needs server changes before it can be switched on for any learner: an eligibility decision, 18 new template IDs, a cap of two selection-type slots per lesson (32 of 44 stored plans exceed it), the "Spark" band and "Muse" scoring. Devin writes the proposal in DV2-7; the owner approves it before Devin's Wave 3.
+
+## D8 · Branch and pull-request clean-up
+
+The repository has 847 remote branches and 42 open pull requests, the oldest from July. Proposal from the lead in Wave 2: close pull requests with no activity for 60 days after a comment that names the replacement, delete branches whose pull requests merged, and keep one integration branch per handoff. Closing pull requests is visible to everyone, so it waits for the owner's yes.
+
+## D9 · Web-only promotions while mobile evidence is red
+
+Deploy — Production #125 passed `verify-mobile-evidence` through an emergency waiver (`require_mobile=false`, "Web/backend-only promotion approved by @artpromedia; no store release in this candidate"). Decide whether that waiver stays allowed for web and backend releases until Mobile E2E is green, and for how long. No store release ships under the waiver.
+
+**Owner's answer (2026-12-13).** Allowed for web and backend-only promotions until the first green exact-release Mobile E2E run, and never after 2027-01-10. No store release ships under it. Each run that uses it records this decision in `mobile_waiver_reason`.
+
+## D10 · Cloud Coach character
+
+Codex redrew Aivo's Cloud Coach as vector artwork (CX1-2 item 14, which the owner assigned to Codex directly): nine poses, the icon, the teen and low-stimulation treatments, and a mirrored lesson example. The artwork is in `design/samples/2026-12-clean/cloud-coach/` at `61013169`, and the reviewed sheet at `0831ddc6`. The design notes record that the drawing was machine-assisted, with no human illustrator, and ask for counsel to review protection of the character (a human illustration pass, a trademark filing) before launch.
+
+**Owner's answer (2026-12-13).** The owner approved the character sheet and confirmed that Aivo owns the Cloud Coach character and has the right to use it across the platform. Codex may put it into the product (CX2-4) and coordinates the mobile side with Antigravity. The counsel review the design notes ask for is not settled by this answer. It is recorded as open and does not block CX2-4 on the integration branch.
+
+## D11 · Adaptive exploratory learner experience
+
+**APPROVED BY OWNER — 2026-12-13.** Adaptive exploratory learner experience, with exploration preferred for practice, structured instruction preserved, independent checks protected, adult-confirmed access needs, subject-specific personalization, compatibility with generated lessons and mandatory official Aivo Learning branding.
+
+**What the owner reviewed.** Codex's adaptive exploratory learner design: design commit `8b0b2156b9a66b39e314ee96098d73de05d77335`, report commit `0aff23d32ae90b14b4e583543655f73960ee4603`, the folder `design/samples/2026-12-clean/adaptive-explore/` and `report-codex-wave2.md`. The lead reran its six checks on 2026-12-13 and got Codex's results; the lead's review and the remediation items are in `lead-status.md` under "D11".
+
+**What the owner approved (2026-12-13), in the owner's terms:**
+
+1. **Direction.** The adaptive exploratory learner interface is the approved design direction for Aivo's learner-facing experiences across web, tablet and mobile. Exploration is the preferred default for practice. Structured instruction remains available whenever the learner's preferences, educational plan or instructional objective requires it. Independent assessments remain separate from coached practice. D11 supersedes the button-heavy sequential design wherever educational requirements permit. Keep the Cloud Coach, immersive subject workspaces, restrained controls, visible learning objectives and accessible answer mechanisms.
+2. **Official Aivo Learning branding (mandatory acceptance criterion for CX2-1, CX2-2, CX2-3, CX3-1 and the corresponding mobile work).**
+   - The official logo appears throughout the learner experience and the design evidence, and replaces the typed lowercase "aivo" in Codex's samples. Assets: `apps/web/public/assets/aivo-logo-purple.png`, `aivo-logo-purple-sm.png`, `aivo-logo-white.png`, `aivo-logo-white-sm.png` and `aivo-logo-dark.png` (mobile bundles `apps/mobile/assets/aivo-logo-purple.png`).
+   - Preserve the original logo, symbol, typography, colours and proportions. Use the complete identity where space permits.
+   - Place it consistently in the learner header, visible without competing with the activity, with accessible alt text, responsive on phone, tablet and desktop.
+   - Embed it in offline prototypes and include it in regenerated PDF evidence.
+   - Never substitute manually typed, reconstructed or AI-generated branding.
+   - The Cloud Coach stays as approved under D10.
+3. **Three independent dimensions of adaptation.**
+   - A. Age and grade presentation, Pre-K to Grade 12, age-respectful for older learners working on foundational skills.
+   - B. Academic functioning by subject, skill and concept. Never impose a single global academic level across subjects.
+   - C. Accessibility and communication: independent or guided exploration, short directions, nonverbal, cause-and-effect, switch, AAC, low stimulation, high contrast, enlarged text and alternative input.
+   - Adults confirm communication needs and accommodations with the learner and their educational plan. The Virtual Brain may recommend changes for human review. It must not remove required accommodations on its own or infer disability-related needs from academic performance.
+4. **Generated lessons.** Lessons render through validated, reusable renderers. The seven examples are references, not limits. An inventory maps every supported activity template, subject, grade band and response modality to an appropriate renderer, covering ClientSceneSpec, `aivo.studio-task.v2`, `generated-activity/v1`, `learner-work/v1` and the lesson-shell step kinds and templates. Objectives, accessibility, answer withholding, response contracts and assessment integrity are preserved. An unsupported activity gets a safe fallback, and the instructional objective is never silently reduced.
+5. **Assessment and Virtual Brain integrity.** Instructional exposure, exploration, participation, guided practice, supported practice, independent assessment and confirmed responses stay distinct. Exploratory taps, drafts and similar actions never become evidence of failure. Only authorized learning evidence updates mastery. Independent checks stay fresh and protected, and access supports stay available during them. LJ-D6 stands.
+6. **Evidence.** Codex's checks are reproduced by the lead, and Antigravity supplies equivalent native evidence. Any failed verification becomes a documented remediation item. No existing gate is weakened.
+
+**Assignments under D11.**
+
+| Agent | D11 responsibility |
+| --- | --- |
+| Codex | Design system, official branding, reusable web activity components, adaptive presentation, accessibility |
+| Antigravity | Native mobile and tablet parity, responsive layouts, input mechanisms, handwriting integration, accessibility |
+| Devin | Validated generated-lesson contracts, learner-specific academic placement, evidence classification, authorized Virtual Brain integration, assessment integrity |
+| Claude Code (lead) | Integration, cross-agent coordination, acceptance criteria, regression gates, release readiness |
+
+**What D11 does not approve.** D3 (AAC symbol licensing), D7 or Gate B, production deployment, consent or privacy changes, unverified mastery or scoring changes, or bypassing any gate. Wave 2 priorities continue, and Codex prepares CX3-1 in this direction. Implementation dependencies are tracked separately in `lead-status.md`; they did not delay this entry.
+
+## D12 · Subjects first, one guide, the tutor in homework help (decided 2026-12-13)
+
+**Numbering.** The lead's authoring branch (`claude/laughing-ritchie-8qm4se`, commits `e2c5aae5` to `8fd0e903`) recorded this decision as "D10". It was renumbered D12 when that branch was merged here, because D10 on this branch is the approval of the Cloud Coach character, which is item 8 of this decision. Codex read the decision on that branch at `8fd0e903`, so the "D10" in the Cloud Coach section of `report-codex-wave1.md` means this decision.
+
+The owner agreed on 2026-12-13 to simplify what a learner sees so that every part of it adds learning value. Today the 14 "tutors" are the 14 subjects with a character on each (`packages/billing-entitlements/src/tutors.ts`), learner paths are keyed by tutor (`/learner/path/[tutorId]`), the tutor chats inside lessons, and the learner navigation has 10 items.
+
+**Decided:**
+
+1. **Direct learning is organised by subject, then topic area, then skill,** using the skill map that already exists (`packages/skill-graphs/data/catalogue.generated.json`, fields `subject` and `subDomain`: for example 19 math topic areas and 10 science branches). The learner sees "Math: Fractions", not a tutor's name. The AI keeps adapting every lesson to the learner's profile behind the scenes.
+2. **One consistent guide in every lesson,** not 14 personalities. It reads aloud, models, hints and gives feedback. There is no free chat in lessons; help is a closed set of actions: Read it to me, Show me again, Hint, Break, Get my adult.
+3. **The conversational AI tutor lives only in homework help:** one helper that detects the subject (it exists at `/learner/homework`), with the no-answers guardrails unchanged.
+4. **The special-education areas are first-class:** social-emotional learning (`social`), executive function, speech and AAC, life skills (`life`) and handwriting (`writing`, sub-domain `handwriting-transcription`, 26 skills from pre-K to grade 5).
+5. **Handwriting practice:** letter formation on screen, checked against model strokes (start point, direction, stroke order, size on the lines, spacing), using pressure and tilt where the stylus reports them. No handwriting recognition is needed. Grip cannot be seen by a tablet, so it is taught with a short model and an adult's check (did it alone, with a prompt, shown how). Printable practice sheets come from the same skills, and the adult records the result in one tap. Depends on the pen fixes AG1-5 and AG2-5 (AG2-5 is now HW-AG1-2 in the handwritten-math handoff). This is letter-formation practice, not the reading of handwritten math that LJ-D6 covers.
+6. **Four learner destinations:** Today, Subjects, Homework help and My work, with the Calm corner always reachable. Quizzes, rewards, play and the other extras stop being separate destinations. Projects, portfolio and voice stay off.
+7. **Subjects shown by default:** Reading, Writing, Math, Science, Social studies and Geography (owner, 2026-12-13), plus the four support areas. Coding, music, art, PE and health, world languages and engineering appear only when a parent or teacher turns them on. No content is deleted.
+
+8. **The guide is the Cloud Coach** (owner, 2026-12-13): the existing mascot (`apps/web/public/assets/cloud-coach.png`, the same file as `apps/mobile/assets/cloud-coach.png`), already shown in about 20 web components and 7 mobile screens. It is the one character a learner engages with, in lessons and in homework help; subject expertise stays behind it, and the subject tutors' characters leave learner screens. Before it carries that role it needs the list below. **Status (2026-12-13):** Codex's vector sheet (nine poses, the icon, the teen and low-stimulation treatments, an outline that clears 3:1 on the three sample pages) was approved under D10 and is in the product on web through CX2-4. The copy changes and counsel's review are still open.
+   - a pose set for the guide's jobs (presenting, showing on the work, hint, reading aloud and listening, break, getting an adult, a quiet well done) plus a small icon version, replacing the art planned for the subject tutors;
+   - a backdrop or outline on light pages, because its white body measures 1.04:1 against V2's page (`#F9F8FE`) and only soft shading defines its shape;
+   - a teen treatment (smaller, simpler, less often on screen), since a round cloud with rosy cheeks can read as young for teenagers;
+   - a static, smaller form in low-stimulation mode, with no animation anywhere;
+   - copy changes: no "cheering for you" tied to badges, no "14 subject tutors plus a Cloud Coach", no "infinite";
+   - a redraw by Codex, the design lead, as a vector master character sheet (the current art is one 472 KB raster image, made with Claude Code, owner, 2026-12-13);
+   - a rights check by counsel before launch: the character is machine-made, and art without human authorship may not be protectable by copyright in some countries (the US among them), so ask whether a human illustrator's final pass or a trademark filing is needed to protect it as the face of the product.
+
+**Unchanged:** tutor keys stay as internal IDs (`nova` means math) in billing, the persona registry and existing routes; plans already bundle by subject, so billing needs no migration.
+
+**Consequences:** marketing stops selling "14 AI tutors" (copy and `packages/public-claims-registry`); V2's Tutors tab becomes Subjects and its tutor bubble becomes the Cloud Coach; Maestro and Playwright flows that open a tutor change with the screens.
+
+**Owner answer, 2026-12-13: subject names only.** Asked whether learner screens should show subject names only or keep a tutor's name beside the subject, the owner answered "subject names only". Item 1 stands as written. A sample or screen that heads a learner screen with a tutor's name (for example "Nova · Math") is changed to the subject, and a check that requires a roster of subject tutors on learner screens is changed with it. A tutor appears by name only in homework help.
+
+**Owner answer, 2026-12-14 (D15 item 14).** Tutors remain, scoped behind the Cloud Coach. The public copy about them is reworded rather than removed. Item 8 and the copy rules above are unchanged.
+
+## D13 · Every functioning level, every grade, any generated lesson (owner direction, 2026-12-13)
+
+**Numbering and how it relates to D11.** The lead's authoring branch (`claude/laughing-ritchie-8qm4se`, commit `ef95fa16`) recorded this direction as "D11". It was renumbered D13 when that branch was merged here, because D11 on this branch is the adaptive exploratory learner experience. The two fit together: D11 approves the design direction and names the three dimensions of adaptation; D13 is the check of the platform behind them, and it adds four work items that D11's remediation list does not have (Codex CX1-4, Devin DV2-9, Antigravity AG2-8, lead L2-6). D11's acceptance gates apply to all D13 work, and D13 approves nothing that D11 does not: D3, D7 and Gate B stay separate. Where the two differ, D11 holds until the owner says otherwise. The case that matters today: the token registers put the target floor at 48 px for grades 6 to 8 and 44 px for grades 9 to 12, below D11's 64 px gate, so learner targets stay at least 64 px unless the owner approves a lower floor from Codex's CX1-4 matrix.
+
+The owner's direction to Codex, in summary: the design must work for learners at every functioning level and in every grade, so that each of them can still use it, and it must adapt to the lessons the Aivo learning models generate.
+
+What it means in the platform's terms (`evidence/d13-alignment.md`):
+
+- **Functioning levels** are served through the learner's support profile and its presentation (`presentationFor`): choice load 2, 3, 4 or 6; reading load none, symbols, short or grade; response modes typing, speech, touch, switch, eye gaze, AAC and partner-assisted; pacing; low stimulation; CVI presentation; captions; audio; confirm before submit; plus the access settings (minimum target size, one-handed use, scan and dwell timing). The five legacy labels are combinations of these.
+- **Grades** are served through the four registers (pre-K to 2, grades 3 to 5, 6 to 8, 9 to 12). The register follows the learner's age or enrolled grade; the content level follows the placement; target size is the larger of the register floor and the learner's own minimum.
+- **Generated lessons** are served by designing per carrier (choose, guided, check-in, reflect, order, manipulate, draw, speak) and per Studio task, so any lesson built from the template contract renders. A new activity design names its template and carrier so the generator can fill it and the server can check it.
+
+What has to change for it to hold: lessons must stop being refused for low-verbal, non-verbal and pre-symbolic learners (DV1-1, done on the integration branch in `8f680887`); the apps must be told the full presentation (DV2-9, AG2-8); the design must cover the whole matrix (CX1-4); and CI must check that every carrier renders across registers and key presentations (L2-6).
+
+## D14 · Admin dashboards rebuilt (owner direction, 2026-12-13)
+
+The owner said the platform admin, district admin and partner admin dashboards can be better designed, shared screen recordings of two third-party admin templates they like, and asked for a prompt for each of the four agents to rebuild the dashboards.
+
+**What it means.** Each home shows the state of the organisation in the first screen: what needs attention, four figures with their change over time, one large chart and one target. The consoles share one shell (grouped sidebar that collapses to a rail, a top bar with search, notifications and profile), one set of card and chart parts, and three page patterns (queue, pipeline, settings). What Aivo already does right stays: no invented figures, a failed read never shows zero, every figure names its source and time, and what needs attention comes first. The templates are reference only under D1.
+
+**Where it is written.** The target, rules, lanes, phases and the definition of done are in `admin-dashboards/BRIEF.md`. The prompts are `admin-dashboards/prompt-codex.md`, `prompt-devin.md`, `prompt-antigravity.md` and `prompt-claude-code.md`. The stills are in `reference/admin-dashboards/`. The review of today's dashboards is `evidence/admin-dashboards.md` (AD-1 to AD-18, and the lead's additions AD-19 to AD-22).
+
+**How it runs.** Phase A is samples (Codex), a data inventory (Devin) and an interaction specification (Antigravity), with no product code. The owner then approves the samples at a gate, as SHARED-BRIEF rule 10 requires. A contract or migration change also needs Gate B. Phase B builds; Phase C verifies and releases. D0 and the open wave keep their priority.
+
+**Open choices, asked at the gate.** The lead records each answer here.
+
+1. Is "partner admin" the sponsor console for foundations and non-profits at `/admin/sponsor`? **Decided 2026-12-13: yes, and it gets a separate dashboard.** The owner's words: "yes partner admin is the sponsor console … and we need to make a separate dashboard for it." Sponsor administrators get their own console and home. Today they do not have one: both sponsor roles are mapped to the district web role (`apps/web/src/lib/auth/identity.ts:25-26`), so they work in the district console with different words, and `/admin/sponsor` is a single page behind a "Billing" link. What that changes is in `admin-dashboards/BRIEF.md` section 11. How the web app tells a sponsor administrator from a district administrator, which district pages move, and who is admitted are proposed by Devin (`admin-dashboards/followup-devin-1.md`) and decided by the owner before Phase B, because they change who can open what.
+2. KPI cards: white with a small tinted icon tile (recommended, follows D1), or whole cards tinted in pastel as in one reference.
+3. Charts: extend Aivo's hand-built charts (recommended), or approve a chart library as a new runtime dependency.
+4. Platform console: switch on the newer home (`AIVO_PLATFORM_CONTROL_PLANE_V2`, set in no manifest today) and rebuild that one (recommended), then remove the older home. **Decided 2026-12-13: the rebuilt platform home gets its own switch.** It is not switched on with the whole newer control plane. Devin's check found that flag would disable the notifications and learners pages and leave four tenant panes unconfigured (`admin-dashboards/data-inventory.md` section 5). `AIVO_PLATFORM_CONTROL_PLANE_V2` stays unset; the lead adds a separate server-only flag, off by default and on in staging first.
+   - **Lead's note (2026-12-13).** That variable does not switch on the home alone. It also changes both sign-in pages, the console's shell, and the tenants, access, learners and notifications pages and the 16 pages under `/platform/intel` (27 files read it), and `apps/platform-admin/CONTROL_PLANE.md` lists service work those pages still wait on. So the choice has two parts: rebuild the newer home (recommended), and switch it on either with the whole control plane or on its own under a separate variable. The lead recommends on its own, unless Devin's check in Phase A shows the whole control plane is ready. Details: `lead-status.md`, "D14", and `evidence/admin-dashboards.md` AD-19.
+5. Mobile app: the dashboards stay responsive web and the app gets no admin dashboard (default).
+6. Dark mode: not in this work (default).
+
+**Gate B for the dashboard data: Option 1 approved, 2026-12-13.** The owner's words: "yes to all three, approve option 1". Option 1 of `proposal-d14-dashboard-data.md` adds optional fields to seven existing read routes in `admin-svc` and `billing-svc`, and the shared view-model types, with no migration and no new dependency. It includes the answers Devin added on trend buckets, two windows, time zone and cost. Options 2 and 3 are not approved: no snapshot tables. The lead records this in `lead-status.md` before Devin builds (SHARED-BRIEF rule 11).
+
+**Learner names leave the home queues, decided 2026-12-13.** The school and special education homes list plan reviews that are due with the learner's name (`apps/web/src/lib/admin-dashboard/school-builders.ts:340`, `sped-builders.ts:327`). The owner decided that the names move to the plan reviews queue page, one click from the home. A home row says what is due and when, with no name in what is shown or in what a screen reader announces. The change ships together with the queue page, not before it, so staff never lose sight of whose review is due.
+
+**Gate A, as Codex recorded it.** `report-codex-admin-dashboards.md` says the owner approved the samples on 2026-12-13 with one approval and no separate answers to choices 2, 3, 5 and 6, and that Codex took the recommended option for each: white cards with a tinted icon tile, hand-built charts, no admin dashboard in the mobile app, no dark mode. Those four stand as recommended unless the owner says otherwise.
+
+**Still for the owner.** Devin's addendum (`admin-dashboards/data-inventory.md` sections 7.3 and 7.4) proposes how the web app tells a sponsor administrator from a district administrator (one new web role for both sponsor roles) and who is admitted to the sponsor console (sponsor roles on their own sponsor tenant only; operators through audited impersonation; the district role removed). Both change who can open what, and neither is built until the owner answers.
+
+**Recorded by the lead, 2026-12-13.** `lead-status.md` ("D14") records the Gate B approval and opens Phase B, as rule 11 asks. The platform home's switch is `AIVO_PLATFORM_HOME_V3`; the flag for the district, school and sponsor consoles is `AIVO_FEATURE_ADMIN_DASHBOARDS_V3`. Both are off everywhere. What the Option 1 approval does not cover, in the lead's reading: an index (the proposal's answer D flags three queries that may need one; a measured need comes back as its own Gate B item), and "reading twice" on sponsor figures, where a sponsor changes a cohort by one learner and reads again (finding 7e in `evidence/wave2-followup-2026-12-13.md`; Devin proposes the options and the answer is the owner's). The lead has put the removal of learner names on the rebuilt path, behind the flag, so that it and the queue page cannot ship apart; the owner is asked to confirm that timing in `lead-status.md`, "Open with the owner".
+
+## D15 · One product (owner direction, 2026-12-14)
+
+The owner said the next interfaces to bring up to standard are the authentication interface, the dashboards for parents, teachers, caregivers and therapists, the assessments those adults do and the IEP interface. They are to be built to the current visual system. The marketing website is to match it as well, so that the product looks like one product across every interface. The work is implemented on the integration branch, with the lead working with Codex, Devin and Antigravity as in the earlier waves.
+
+**What it means.** "The current visual system" is D1 (cool page, white cards, violet-tinted ink, ink adult actions, violet in at most one place besides the brand, blue focus, Inter), the official logo rule in D11, the approved samples, and the D14 admin parts. The review (`evidence/one-product.md`, 131 findings) found that the colours already mostly match. The work is structure, honesty and language:
+
+- one home and one shell per adult role, with at most five destinations;
+- one IEP interface per role per data plane;
+- one sign-in frame;
+- screens that never present a failed read as empty and never claim what the data cannot show;
+- consent and plan changes that are safe;
+- every string, email and PDF in ten locales;
+- a public site with one shell for every locale that sells subjects, not tutors.
+
+**Where it is written.** The target, rules, lanes, phases, Phase 0 items and the owner's choices are in `one-product/BRIEF.md`. The prompts are `one-product/prompt-claude-code.md`, `prompt-codex.md`, `prompt-devin.md` and `prompt-antigravity.md`.
+
+**How it runs.**
+
+- **Phase 0:** nine small fixes for harm found in the review (S1 to S9, BRIEF section 6). These include staff who cannot get in, a misleading support figure, failed reads shown as empty, false "Live" and "Applied in lessons" claims, one-tap removal of an accommodation, and the parent consent card.
+- **Phase A:** samples from Codex, a role map, data inventory, IEP plane map and documents proposal from Devin, and an interaction specification and mobile parity map from Antigravity, with no product code.
+- **The gate:** the owner approves the samples and answers the choices.
+- **Phase B:** builds each area behind its own flag, in the order access, family, educator, IEP and assessments, public site, documents.
+- **Phase C:** verifies and releases. Duplicates are removed after one release without rollback.
+
+**Open choices, asked at the gate.** The 30 choices are listed in `one-product/BRIEF.md` section 8, with a recommendation for each: design (1 to 6), product and access (7 to 13), public claims (14 to 17), legal and clinical (18 to 27, needing counsel or a clinical lead) and documents (28 to 30). The lead records each answer here. The legal and clinical choices go to the owner as soon as Phase A opens.
+
+**Owner answers, 2026-12-14: public claims (items 14 to 17).**
+
+- **Tutors (14):** "Tutors remain but they are scoped behind the Aivo Cloud Coach so we just need to reword them." The tutor claims and the `/tutors` pages are reworded, not withdrawn or redirected. The Cloud Coach stays the one character and D12's copy rules stand; the tutors are described as the subject help behind it. The wording is approved with the marketing samples, and the lead rewrites `tutor-count` and `subject-count` to it.
+- **Pilot figures (15):** "Keep the pilot figures." They stay, rendered through a new `pilot-summary` registry record that names their exact source and keeps today's caveats. `efficacy-metrics` stays withdrawn.
+- **Parent quotes (16):** "Keep the 6 parent quotes we have the record but we dont want to put it on the system." The quotes stay in the case-study data (PT-01 to PT-06), and the consent records stay off the system. The data marks all six as composites with placeholder hashes, so each quote is shown only after the owner confirms it is a real parent's own words and supplies a hash of its consent record. `ParentAccounts` then publishes it.
+- **Photos (17):** "We own the rights to the photos." The photographs of children in `public/gate3` may be used. The robot tutor portraits are decided at the gate with the marketing samples.
+
+**What D15 does not approve.** It does not approve any of the following:
+
+- a change to who is admitted to any area;
+- a migration, new table or contract change (Gate B);
+- a new runtime dependency;
+- a claims-registry change other than those the answers above call for;
+- consent or notice wording;
+- production deployment;
+- weakening any gate.
+
+Each needs its own approval, as SHARED-BRIEF rules 9 to 11 and BRIEF section 4 say.
+
+**Recorded by the lead, 2026-12-14.** `lead-status.md` ("D15: one product") opens Phase 0 and Phase A and gives each agent the place of D15 in its order; the lanes are in `SHARED-BRIEF.md` ("D15 lanes"). The five area flags are `oneProductAccess`, `oneProductFamily`, `oneProductEducator`, `oneProductIep` and `oneProductPublicSite` (`AIVO_FEATURE_ONE_PRODUCT_<AREA>`), all off; how each sits with `AIVO_AUTH_ENTRY_V2`, `adultExperienceV2` and `AIVO_FEATURE_IEP_CANONICAL_CUTOVER` is under "How it ships" there. Choices 18 to 27 are written out for counsel and a clinical lead in `one-product/questions-for-counsel.md`; nothing that depends on one is built until it is answered here. Still needed from the owner for the answers above: the report the pilot averages come from (15), a confirmation and a consent-record hash for each of PT-01 to PT-06 (16), and a reconfirmation or an expiry for the 20 registry records past their review date. One thing the wider claims gate found is live today and is not waiting for D15: two trust pages say Aivo runs its own models in production, against the registry's `model-disclosure` record (finding 13, Codex).
+
+**Owner answers, 2026-12-14 (second set).** In the owner's words, with what each changes:
+
+- **Release PR #601:** "PR 601 is approved." Merged as `ef4731fa`.
+- **Finding 13:** "No it should ship when the integration brand goes live." The correction to the trust pages does not go ahead as a fix of its own. It ships with the integration branch.
+- **Pilot figures (15):** "It came from an average of the outcomes of the 47 learners." This is the source the `pilot-summary` record names. The record is verified on this statement; the learners' own records are held by Aivo and are not in the repository.
+- **Caveats:** "Remove caveats if there are QUESTIONS we will answer them." The lead first read this as the limits on the pilot page and removed them. **The owner corrected it the same day: "oh those caveats should remain."** So the answer to 15 above stands as written: the pilot figures keep today's caveats (families or schools chose to take part, the measures are Aivo's own, there was no comparison group, lessons were in English without live speech assessment), and the `pilot-summary` record carries them as its disclosure. Which caveats the owner meant to remove is not yet recorded.
+- **Parent quotes (16):** "We have the records that should suffice we do not need to state where it came from." No hash of a consent record is asked for and nothing about the record comes onto the system. The quotes are published on the owner's attestation once the owner confirms that the six texts in the repository are the parents' own words (the data still calls them composites).
+- **Registry records past review:** "Registry records should stay as they are." None is changed.
+- **Choices 18 to 27:** "Keep as is." Today's behaviour stays on all ten, and what each question held back is not built (`lead-status.md`, "Legal and clinical questions", lists the ten). No question goes to counsel or a clinical lead from this work.
+- **The investor page:** "Remove investor teaser." `/investor-teaser` and its `/admin/investor-teaser` address are removed.
+- **The order of work:** "Order approved."
+
+## D16 · Classroom sync (owner direction, 2026-12-14)
+
+The owner described the feature this way. Teachers or parents give Aivo the class syllabus or curriculum, which says what is taught each week, and it becomes part of the lesson generation pipeline. If fractions are taught in school this week, Aivo teaches fractions too, so the classroom and Aivo are synchronised and the learner can follow both. The owner asked for a check of the parent, teacher, therapist and paraprofessional journeys, so that every screen each journey needs exists, is coded and matches the current product design, and for the work to be split between the agents with Claude Code as the lead. ("Syllables" in the request is read as syllabus, and "Ivo" as Aivo.)
+
+**What the review found.** `evidence/classroom-sync.md`, with four detailed reviews in `evidence/classroom-sync/`, has 85 findings, 11 of them P0:
+
+- **The loop is open.** A published syllabus reaches the lesson planner, but an objective steers a lesson only when its skill match is confirmed, and no screen lets a teacher decide one (CS-1). Units have no dates in production, so the resolver guesses the first unit and stays on its first objective (CS-5, CS-6).
+- **People are told it worked when it did not:** the learner's "From your class this week" chip for a guessed unit (CS-2), the teacher's "Pacing updated" when no learner was updated (CS-3), and the parent's "now follows the teacher's published plan" (CS-4).
+- **Parents cannot give Aivo the syllabus for a child in school** (PJ-1), though the catalogue says they can, and mobile offers a save that always fails (PJ-2).
+- **Support roles have no screens.** Paraprofessionals never get the aide seat (TH-2), and therapists cannot see the class week (TH-3). The mobile message that sent them to a refusing web page (TH-1) was fixed by D15 S1 on 2026-12-14.
+- **Most steps have no approved sample,** and the existing teacher screens diverge from D1.
+
+**Where it is written.** The target, rules, lanes, phases, Phase 0 items and the owner's choices are in `classroom-sync/BRIEF.md`. The prompts are `classroom-sync/prompt-claude-code.md`, `prompt-codex.md`, `prompt-devin.md` and `prompt-antigravity.md`.
+
+**How it runs.**
+
+- **Phase 0:** nine fixes (C1 to C9) that stop false statements to learners, teachers and parents, hide a save that always fails, add confirmations to changes in force, clean up navigation, and stop a refusal showing as a retryable error.
+- **Phase A:** samples from Codex for every step in BRIEF section 3.2; a pipeline map, Gate B proposals and a fixture plan from Devin; an interaction specification, mobile parity map and test plan from Antigravity. No product code.
+- **The gate:** the owner approves the samples and answers the choices.
+- **Phase B:** builds in the order teacher Curriculum and Review, parent Home, Plan and Progress, the learner chip and panel, the support-role views, notices. Screens ship behind `oneProductEducator` and `oneProductFamily`; every change to what a learner is taught ships behind a new server-only flag, `classroomAlignmentV2`, off by default.
+- **Phase C:** one staging spec proves the whole loop, from a teacher's upload to the learner's lesson to the parent's view, and names the stage that broke when it fails.
+
+**Open choices, asked at the gate.** The 20 choices are in `classroom-sync/BRIEF.md` section 8, with a recommendation for each: who gives Aivo the plan (1 to 7), who is taught what (8 to 11), who sees what (12 to 17) and tools (18 to 20).
+
+**Choice 1 contradicts an earlier owner answer.** O16 (`docs/handoff/2026-11-15/handoff/decision-sheet.md:61`, accepted 2026-11-15) kept weekly-plan creation teacher-only: parents may list, change, withdraw and resolve plans, but not create them. On 2026-12-14 the owner said parents can give Aivo the syllabus. Until the owner answers choice 1, O16 stands: Phase 0 removes the parent promise and the failing mobile save, and nothing admits parents to plan creation.
+
+**What D16 does not approve.** It does not approve:
+
+- a change to who may do what (choices 1, 4, 8, 10 and 15 each need the owner's answer and their own tests);
+- a migration, new route or contract change (Gate B);
+- a new runtime dependency, such as a mobile document picker;
+- turning `classroomAlignmentV2` on in production;
+- any change to consent, notices or accommodations in the plan in force (D15 choices 18 to 27 stay as they are);
+- production deployment;
+- weakening any gate.
+
+## D17 · Aivo Focus (owner direction, 2026-12-14)
+
+The owner said that Aivo Focus, the lesson lock, has been one of the key failures when pushing code, and asked for it to be investigated and fixed in design, in function and end to end on web, iOS and Android, with prompts for the agents and Claude Code as the integration agent.
+
+**What the review found.** `evidence/aivo-focus.md`, with three detailed reviews in `evidence/aivo-focus/`, has 64 findings, 12 of them P0:
+
+- **The lock is not what fails.** The five staging Focus journeys need two fresh reviewed lessons (`lesson.servable`). When the lesson reserve cannot stock them, the journeys skip, `journey-evidence` turns red, `certify` is skipped and no build reaches production. This happened in 14 of the last 29 completed staging runs. When a lesson opened, all five lock journeys passed.
+- **The Focus check required before merge is flaky.** 11 of its 33 green runs needed a retry, because of the test's own timing.
+- **Web works. The iOS and Android modules have never been compiled by CI,** and nothing has run on hardware.
+- **Adults and learners are told things that are not true:** alerts that reach no one in real time, a request that was never made, release roles that no route admits, an emergency exit no screen offers, and a Pad lock that says "locked" when it is not.
+- **A native lock would have no safe way out on the device,** and switch and gaze learners cannot operate the leave card.
+- **No Focus screen has an approved design.**
+- **Deploy — Staging 1298 (2026-12-14) failed on a fixture lease, not on the lesson.** A Mobile E2E run that staging had cancelled kept running its iOS shards, which held the Focus fixture domain they did not use (FC-7, FC-13). The lead fixed both on the integration branch; they are not yet on `main`.
+
+**Where it is written.** The target, rules, lanes, phases, Phase 0 items and the owner's choices are in `aivo-focus/BRIEF.md`. The prompts are `aivo-focus/prompt-claude-code.md`, `prompt-codex.md`, `prompt-devin.md` and `prompt-antigravity.md`.
+
+**How it runs.**
+
+- **Run 1298 (owner direction, 2026-12-14).** The owner asked for prompts to fix run 1298's causes. They are in `staging-1298/`: the lead moves F10, F16, F7 and the lease summary line to `main` in one narrow release pull request, which the owner merges; Antigravity classifies the iOS lesson-complete failure seen in the cancelled run.
+- **Phase 0:** sixteen items (F1 to F16).
+  - The Focus journeys run on a pinned, reviewed lesson, so a red run names lesson supply when that is the cause.
+  - A rejected draft no longer ends a reserve fill.
+  - The required lane stops depending on retries.
+  - Every false statement is corrected, and switch users can operate the leave card.
+  - A CI job compiles the native modules without shipping them.
+- **Phase A:** samples from Codex for every Focus surface; proposals from Devin for alert delivery, release roles, the device request and the contract; a native safety specification, interaction specification, parity map and test plan from Antigravity; the native compile job and the device lane plan from the lead. No product code.
+- **The gate:** the owner approves the samples and answers the choices.
+- **Phase B:** native safety first, then the learner surfaces, the parent Focus Center on web and mobile, platform admin, and the public page and emails.
+- **Phase C:** hardware certification for each target in `docs/release/focus-certification-evidence.json`. Then the owner decides, platform by platform, whether Focus returns to scope.
+
+**Open choices, asked at the gate.** The 15 choices are in `aivo-focus/BRIEF.md` section 8, with a recommendation for each: release evidence (1 to 3), who can do what (4 to 9), safety and alerts (10 to 12), shipping (13 and 14) and placement (15). Choice 10, the native emergency exit, needs a clinical or safety lead's sign-off before any claim is made.
+
+**What D17 does not approve.** It does not approve:
+
+- bringing Focus back into scope, or any Focus flag or build switch in production (the 2026-12-11 scope decision stands);
+- a native build outside the CI compile job and the device lane;
+- a change to who may release (choices 4 and 8);
+- a migration, new route or contract change (Gate B);
+- a new runtime dependency, such as a push service;
+- removing a journey, lowering a floor, lengthening a wait, adding a retry or re-running a failed job to get green;
+- weakening any gate.
+
+## D18 · Staff journeys (owner direction, 2026-12-14)
+
+The owner asked whether each staff team can do its whole job in the system when it signs in, with every feature designed and built through to the backend:
+
+- sales provisioning pilots, working the whole sales journey, reaching out to people and keeping a log of that outreach;
+- the admin seeing what every team does;
+- customer service doing its work;
+- marketing creating coupons end to end.
+
+The owner asked for every gap to be shared among the four agents, with prompts, and for the fixes to follow the new design as one product.
+
+**What the review found.** `evidence/staff-journeys.md`, with five detailed reviews in `evidence/staff-journeys/`, has 79 findings, 17 of them P0:
+
+- **Sales can sell but cannot record outreach.** It cannot see a lead's email or message, and nothing logs a contact, call, meeting, email, task or reminder. "Issue to customer" sends nothing. Sales cannot open the pilots it creates. The pilots list is empty for everyone, and a pilot stops at creation.
+- **Customer service cannot serve a customer end to end.** In production the help center's Contact Support stores nothing and reaches no one. The bridge to the case queue is broken in code. Support cannot reply to the customer, find the account, fix the common problems or hand them off.
+- **Marketing does not create coupons, finance and super do.** A parent's discount code is never sent to checkout, so the parent pays full price. Marketing can read every transactional email, with parent addresses next to children's names. Coupon writes skip the price campaign controls.
+- **The admin cannot see all activity.** "Global audit" reads one of six audit stores. The sign-in method decides which of two consoles a person gets, and production's Okta settings point at a trial org. Security's register APIs exist, but the console says they do not.
+- **The staff console is not one product with the rest.** There are three consoles with three looks, no staff page uses the D14 parts, and ten page types the journeys need have no approved sample.
+
+**Where it is written.** The target, rules, lanes, phases, Phase 0 items and the owner's choices are in `staff-journeys/BRIEF.md`. The prompts are `staff-journeys/prompt-claude-code.md`, `prompt-codex.md`, `prompt-devin.md` and `prompt-antigravity.md`.
+
+**How it runs.**
+
+- **Phase 0:** fifteen items (T1 to T15), after the release blockers. Four come first because they touch money and family data:
+  - discount codes reach checkout (T1);
+  - marketing loses family email (T2);
+  - pilot codes need a tenant admin (T8);
+  - coupon writes need step-up (T14).
+
+  The rest: sales sees its pilots and the list fills; the security registers are allowlisted; the audit page says what it reads; console audit reaches audit-svc; a suspended operator loses access; denied pages say so; every false statement is corrected. The lead also writes the production settings list for the owner.
+- **Phase A:**
+  - **Codex:** samples for the ten missing patterns and one screen per team.
+  - **Devin:** twelve Gate B proposals, support intake first.
+  - **Antigravity:** an interaction specification and a journey test plan for each role.
+  - **Lead:** the one-console plan and a CI lane for the platform browser tests.
+
+  No product code.
+- **The gate:** the owner approves the samples and proposals and answers the choices.
+- **Phase B:** support, then sales and pilots, oversight, then marketing and finance, then every remaining staff page onto the D14 parts.
+- **Phase C:** each role's journey passes on staging, with every write in the activity log under that role. The owner then switches the console on, team by team.
+
+**Open choices, asked at the gate.** The 14 choices are in `staff-journeys/BRIEF.md` section 8, with a recommendation for each:
+
+- one console and identity (1 to 3);
+- who can do what (4 to 9);
+- customer contact and data (10 to 13);
+- design (14).
+
+Choice 12, how long unconverted leads are kept, is for the owner or counsel.
+
+**What D18 does not approve.** It does not approve:
+
+- a production setting, secret or Okta change without the owner's approval of that line;
+- widening any role's access to family or learner personal data;
+- a migration, new route or contract change (Gate B);
+- a new runtime dependency, such as an inbound email provider or a CRM;
+- switching on `AIVO_PLATFORM_CONTROL_PLANE_V2`, or the rebuilt console in production;
+- removing, skipping or loosening a test, or weakening any gate.
+
+**Answers (owner).**
+
+- **Choice 2, 2026-12-14: Okta is dropped. Cloudflare is the staff identity gate.** Recorded by the lead from the owner's message. What follows from it, for the lead to plan and nothing built yet: the Okta sign-in path and its settings are retired, not moved to a production Okta organisation; the Cloudflare Access check that production already enforces (`apps/platform-admin/src/middleware.ts:115-124`) becomes the one outer gate; and finding OPS-13, binding the Cloudflare identity to the console session, moves up. Still for the owner: which identity source Cloudflare Access uses for staff, and how a privileged action is re-confirmed now that Okta's phishing-resistant check goes. See `staff-journeys/production-settings.md` section 2 and `staff-journeys/one-console-plan.md` section 10.
+- **All fourteen choices and the lead's recommendations, 2026-12-14: adopted.** Recorded by the lead from the owner's message ("Recommendations adopted"). This is the owner's gate answer on the choices; it is not approval of the Phase A samples or of any Gate B proposal, which are not written yet, and it applies no production setting.
+  1. **One console:** `PlatformShell`, for the one sign-in. The unused V2 sign-in screen may be removed now.
+  2. **Identity:** Okta dropped, Cloudflare Access the gate. Its identity source is the company directory staff use for email, with one-time email codes off, MFA required there and a session of 8 hours or less. The Cloudflare email is bound to the console session (OPS-13). A privileged action is re-confirmed with a passkey or security key in the console.
+  3. **Super seat:** two existing super admins approve; a script records both in the activity log; nothing in the product grants it; one sealed break-glass account with its own alert.
+  4. **Coupons:** maker-checker. Marketing requests, finance issues.
+  5. **Learner content:** a content seat, held by super until someone is named. Marketing reads.
+  6. **Second person:** every 100% code, every provisioning batch, and refunds or code batches above USD 500 to start.
+  7. **Care:** Support without the support view, plus status and Focus read.
+  8. **DevOps:** declares and updates incidents and posts them to the status page, audited with the actor. Super keeps the right.
+  9. **Support's own fixes:** resend invitations, recover sign-in, reset MFA. Refunds, privacy requests, Focus releases and content corrections are hand-offs linked to the case.
+  10. **Support replies:** outbound email through comms-svc, logged on the case. Inbound threading later.
+  11. **Sales email:** one at a time from a lead or deal, logged, honouring opt-outs. No bulk sends.
+  12. **Lead retention:** 24 months from last contact, then an automatic purge across the three lead stores; erasure within 30 days of a request. **Counsel confirms the period before the purge job runs.**
+  13. **Stripe dashboard codes:** off at checkout, after finance confirms none is in use; any that is, is recreated as an Aivo coupon first.
+  14. **The internal band:** follow the approved sample; no red band.
+  - **Help center settings (lines 1.1 to 1.5 of `staff-journeys/production-settings.md`):** adopted as a set, from the secret store. Not applied: DevOps first creates the database, the role and the three secrets, and the owner approves the deploy.
+  - **CRM:** none for now. `CRM_WEBHOOK_URL` stays unset.
+- **Choice 13, 2026-12-14: go ahead.** The owner showed the lead the Stripe dashboard's coupon list and said no code has been shared publicly. The list holds five active coupons, each with zero redemptions: ONE MONTH OFF (100% off one invoice), Launch Promo Discount (50% off one invoice), First Purchase discount (20% off one invoice), 1st Sibling Discount (10% forever) and 2nd Sibling Discount (15% forever). So nothing is migrated first. Devin sets `allow_promotion_codes` to false at `services/billing-svc/src/lib/stripe.ts:635` and `:1104`. The two sibling coupons are **kept**: billing-svc applies a household discount by coupon ID from `STRIPE_COUPON_HOUSEHOLD_<percent>` and refuses checkout when it is missing (`stripe.ts:689-700`). The other three are archived in Stripe by the owner after the change is live. Not confirmed: that the list shown is the live account and not a test one, and that production's household settings name these two coupons.
+- **Stripe, 2026-12-14, two more facts from the owner:** the coupon list shown is the live account, and the sibling coupons are meant to be the ones the household discount uses but are not wired yet. The lead then found that the schedule in code (15, 25, 35 and 40% for the 2nd to 5th paid learner) does not match the two coupons in Stripe (10% and 15%). The household policy is off in production, so no family is affected today. The schedule, the coupons and the settings are lines 5.1 to 5.4 of `staff-journeys/production-settings.md`, for the owner.
+- **Sibling discount schedule, 2026-12-14: the schedule in code stands** (15, 25, 35 and 40% for the 2nd to 5th paid learner, `household-graduated.v3`). The owner creates the missing 25%, 35% and 40% coupons in live Stripe and sends the lead the four coupon IDs. The 10% coupon is unused. The policy stays off in production until the settings are deployed, checked on staging, and the owner approves switching it on.
+- **The gate, 2026-12-14: approved.** Recorded by the lead from the owner's message, answering `staff-journeys/gate-page.md` section 5 point by point.
+  1. **Samples:** approved as the design for Phase B (`design/samples/2026-12-staff/`).
+  2. **The twelve proposals:** approved as the lead recommended, each with its condition or change from the gate page, section 2. That includes each proposal's additive migration (rule 9); the lead checks the number and a dry run when each is built. Held: the audience export in proposal 10.
+  3. **Support cases** are kept 24 months after closure, confirmed by counsel together with the lead retention period before any purge runs.
+  4. **The activity log** is read by oversight roles only in the first build. Teams reading their own slice is not approved.
+  5. **Marketing's audience export** is held. It needs its own decision, with counsel.
+  6. **Passkeys:** super, Finance and Security enrol first; enforcement follows enrolment.
+  - **Phase B is open,** in the order of `BRIEF.md` 6.3, starting with support (proposals 1, 2, 3 and 12). Still not approved by this: any production setting, any deploy, switching on the household discount, the purge jobs, or a new runtime dependency.
+- **2026-12-14, the three items the lead had left with the owner: approved, "please implement".**
+  - **Retention:** 24 months for unconverted leads (from last contact) and for support cases (after closure) is the owner's decision. The counsel hold in proposal 7 is lifted; the purge job's gate is the owner's approval recorded here. Running a purge in production is still a production action and is announced before it first runs.
+  - **Help center:** no new database or secret is needed. The shared secret `aivo-common-env` and the config map `aivo-svc-urls`, which web-learner already requires in staging and production, carry every value. The lead wired them in `infra/k8s/web/base/web-help-center.yaml` (`082da4ea`). The lead's earlier statement that DevOps had to create a database and a secret was wrong.
+  - **Sibling coupons on staging:** the four settings are written for staging with the same IDs (`fe191118`). The coupons must also exist in Stripe's test account.
+
+## D19 · Store release and store images (owner direction, 2026-12-14)
+
+The owner sent the shard 5 job of the Mobile E2E exact-release run after staging (run 49390751469, commit `7eaba0228`). The owner asked how to fix Android shards 1 and 5, for prompts that get the run green and the app released to the stores, and for prompts that produce new store images in the one-product design.
+
+**What the review found.** `evidence/mobile-e2e-49390751469.md`:
+
+- **Shard 1:** `teacher-curriculum-web-handoff` fails because one Back press does not close Chrome's Custom Tab after its first-run screen. A test fix.
+- **Shard 5, failure:** `language-family-parent` failed twice at the same point and was labelled infrastructure. The log has no reason, because the failure digest reads only the newest Maestro folder. The cause is in the run's artifacts, which the lead must read.
+- **Shard 5, budget:** three first-attempt failures cost about 580 s of retries, so three flows did not run.
+- **Certification:** 64 of 69 Android flows; a store release for that SHA is refused. iOS shards 1, 3, 4 and 5 passed; shard 2 was still running.
+- **Store images:** pre-D1 palette and type, drawn mockups rather than the app, and a "14 AI tutors" caption that D15 answer 14 asks to reword.
+
+**Where it is written.** `store-release/BRIEF.md` and the prompts `store-release/prompt-claude-code.md`, `prompt-antigravity.md`, `prompt-devin.md` and `prompt-codex.md`.
+
+**How it runs.**
+
+- **Now:** the lead reads the artifacts; Antigravity fixes the web handoff flow and the slow text helper; the lead makes every failure readable and rebalances the shards from measured times.
+- **First pull request,** merged by the owner, then one exact-release run.
+- **Gate S1:** the owner approves Codex's store samples and answers the choices.
+- **Captures:** a manual store-capture run on the certified SHA, with Devin's fixture data, framed by Codex's export.
+- **Gate S2:** the owner approves the images, captions and listing text, and confirms the store checklist.
+- **Release:** internal tracks, then production after the owner approves `mobile-production`. The owner uploads the images.
+
+**Open choices.** The 8 choices are in `store-release/BRIEF.md` section 9, with a recommendation for each: captures or mockups, locales, screen order and claims, children's photos, generated imagery, when the images ship, a sixth Android shard, and the internal track first.
+
+**What D19 does not approve.**
+
+- Raising a per-flow cap, a budget or a retry count, or skipping a flow, to get green.
+- A store submission, a console change or a `mobile-production` approval by an agent.
+- A claims record marked verified without product approval.
+- Generated imagery, or a child's photo, in a screenshot.
+- Focus in this release's listing or images.
+
+## D20 · District integrations (owner direction, 2026-12-14)
+
+The owner asked whether districts can connect Aivo to Clever, Canva and Google Classroom, so that work a teacher pushes there to enrolled students appears in Aivo and guides what Aivo teaches, like uploaded coursework. The owner also asked whether engineering can put the providers' credentials in the backend so districts can connect, and for prompts to finish what is not done.
+
+**What the review found.** `evidence/integrations.md`, findings IN-1 to IN-20. Not end to end, in any environment:
+
+- **A security hole.** The learner "instant login" route mints a learner session from a tenant ID and an email or external ID, with no Clever check, and the web BFF exposes it without a session. It has been in production code since the 2026-12-12 rollout (IN-1).
+- **Credentials.** Google's can go in Vault today. Clever's are empty in production and not seeded in staging. Canvas uses each district's own key. There is no Canva code.
+- **Connecting and roster.** Districts cannot connect Clever (no button). The import job sends only IDs, so a roster creates nobody. There is no Clever sign-in. No sync worker is deployed (inferred).
+- **Teaching.** Imported Google Classroom and Canvas work shows as an extra item in the learner's Work list, but never becomes curriculum or steers a lesson. Students are not matched automatically, and the steering flag is off everywhere.
+- **Safety and privacy.** Course matching reads every tenant's classrooms. Families are not told. The privacy policy and public claims say more than production does.
+
+**Where it is written.** `integrations/BRIEF.md` and the prompts `integrations/prompt-claude-code.md`, `prompt-devin.md`, `prompt-antigravity.md` and `prompt-codex.md`.
+
+**How it runs.**
+
+- **N1 first, ahead of release work:** the instant login refuses every request, the BFF entry is removed, refusal tests are added, and the owner approves the production deploy. Written 15 Dec in commit `40b6dbaa3`; it awaits the pull request, the merge and the deploy.
+- **Phase 0 (N2 to N9):**
+  - tenant filter and role checks;
+  - full records in the import job;
+  - the sync worker deployed;
+  - public routes confirmed;
+  - the credential list for engineering;
+  - Clever controls in the console;
+  - smaller fixes;
+  - every false statement corrected.
+- **Phase A:** Codex samples; Devin's nine Gate B proposals, Clever sign-in first; Antigravity's interaction spec and journey test plan; the lead's sandbox and pilot plans. No product code.
+- **The gate:** the owner approves the samples and proposals and answers the choices.
+- **Phase B:** Clever roster and sign-in, then Google Classroom, then Canvas, then disconnect and family notice, then attachments and Canva if chosen.
+- **Phase C:** live sandbox tests on staging, then one pilot district in production by tenant override.
+
+**Open choices.** The 12 choices are in `integrations/BRIEF.md` section 8, with a recommendation for each. Choice 1 asks whether the owner meant Canva (the design tool) or Canvas (the Instructure LMS). Choice 12, the sub-processor listing, is for counsel.
+
+**What D20 does not approve.**
+
+- A production deploy, setting, secret or flag change without the owner's approval of that line. N1's deploy included.
+- A new Google Drive, Canva or other provider scope, or a new learner or guardian field, before the gate.
+- Any sign-in path that does not check a provider token server-side.
+- Imported work steering lessons without a named adult's confirmation, unless the owner decides otherwise.
+- Removing, skipping or loosening a test, the instant login end-to-end test included.
+
+**Answers (owner).**
+
+- **The gate, 2026-12-14 (Chicago): proposals 1 to 7 and choices 2 to 10 approved; the pilot deferred.** Recorded by the lead on 2026-12-15 from Codex's report (`report-codex-integrations.md`, commit `1b2295c0d`), which quotes the owner, and which the owner relayed to the lead's session. The lead did not receive these words first hand.
+  - The owner's words on the proposals and choices: "Yes, record proposals 1–7 and the recommended choices 2–10".
+  - The owner's words on the pilot: "Defer the pilot selection to the lead’s plan".
+  1. **Proposals 1 to 7: approved for implementation on the integration branch,** with their five additive migrations (rule 9): `0516` (verified Clever sign-in and optional district-enabled Google student sign-in, `625decc6`), `0517` (nightly roster upkeep and reversible removals, `f3cf4119`), `0518` (Clever guardian names, emails, learner links and family notices, `301f48a0`), `0519` (student matching and the school review queue, `0c393548`), `0520` (disconnect, token revocation, scheduled deletion and receipts, `80f20ddf`). Proposals 2 (imported assignments in the D16 syllabus review, `048558bf`) and 7 (provider-token encryption key and rotation, `8aac1c68`) have no migration.
+  2. **Choice 1, answered earlier:** Canvas LMS, alongside Clever and Google Classroom. Canva and proposal 9 are excluded for now.
+  3. **Choices 2 to 10: the recommendations in `integrations/BRIEF.md` section 8 are adopted.** District administrators connect providers, school administrators see status, teachers see whether their class is connected and whom to ask (2). Imported work guides a lesson only after the teacher confirms the objective in D16 (3). Students are matched within the district by SIS ID, then verified email, and unresolved or ambiguous records go to a school administrator (4). Assignment titles and descriptions only; attachment contents and proposal 8 wait for a separate Google Drive scope review (5). Clever sign-in is verified on the server; instant login stays closed; no new badge or QR sign-in (6). The district's authorization basis is recorded before connecting, families get a notice naming the source and how to contact the school, and existing consent requirements stay in force (7). Grade return stays off for teacher-authored work and is disclosed for Aivo-created assignments wherever enabled (8). One administrator's Google grant for the pilot, with the courses it covers documented; domain-wide access is deferred (9). Public claims are limited to what works in production until Phase C passes (10).
+  4. **Choice 11: deferred to the lead's pilot plan.** No district or provider is selected and no pilot is authorized to start.
+  5. **Choice 12 stays with counsel:** how the providers are described in the subprocessor disclosures.
+  6. **The design samples** (`design/samples/2026-12-integrations/`, at `cf0841682a02`) were approved earlier, recorded in `d48d4191`.
+- **Not approved by this, in the owner's terms as Codex records them:** any production deployment, migration run, credential, secret, flag or tenant override, each of which the owner approves separately; and the deletion schedule, which counsel sets. The 30 days in the sample are an illustration. `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset.
+- **Outside the approval, found after it (2026-12-15):**
+  - **Guardian phone numbers.** Migration `0518` has a nullable phone column, the import service reads and writes phone numbers, and its test expects them. Proposal 5's field list and the approval question name guardian names, emails and learner links, not phones. Collecting them is a new guardian field, which D20 does not approve without the owner's word. With Devin: omit phone values and test that they stay absent, unless the owner extends the scope. Found by Codex.
+  - **Three of this work's tables have no privacy erasure fence:** `user_external_identities` (0516), `roster_guardian_contacts` and `integration_family_notices` (0518). The `database` job of pull request 604 refuses them. With Devin. Found by the lead.
+
+## D21 · Completion review and the cutover to the new design (owner direction, 2026-12-15)
+
+The owner's words: "now write a prompt for the lead to conduct a review to ensure that D0-D20 have been all implemented and ensure that once integration branch passes PR, passes main and staging it can be deployed as our production code all existing frontend willl be retired for this new design".
+
+**What the baseline found.** `evidence/cutover-baseline.md`, read on 2026-12-15:
+
+- **Production is behind, and a date is close.** Production still runs `8771b9f1a` (12 Dec). Its ai-svc values end the hosted-model window on 2026-12-16; after that, the values file says, ai-svc refuses to boot with those settings and running pods stop hosted egress. `main` at `7eaba0228` carries 2026-12-27 and is staging-certified (run 1299), but has not been deployed.
+- **The instant-login hole (IN-1)** is still in production. The fix, `40b6dbaa3`, is on the integration branch; the owner held its pull request on 15 Dec.
+- **The integration branch** is 595 commits ahead of `main` and 6 behind. It has no pull request, and no CI has run on its head. It adds eight migrations (`0512` to `0519`).
+- **The new design is switched off** in production, and all but the Unified Learning Studio are off in staging. A green staging run today certifies the old design.
+- **Not every decision is done or decided:**
+  - D2, D3, D4, D7 and D8 are open;
+  - D16 was recorded as not opened;
+  - D20 Phase B work is on the branch without a recorded gate answer;
+  - legal and clinical choices are open in D15, D17 and D20.
+- **Mobile.** I found no forced-update gate, so installed copies of the app would keep the old design.
+
+**Where it is written.** `cutover/prompt-claude-code.md`, for the lead.
+
+**How it runs.**
+
+- **Step 0, today:** the owner chooses the production deploy before the 16 Dec cut-off (choice 1).
+- **Steps 1 and 2:**
+  - a completion matrix for every D0 to D20 item, with evidence on the commit to be merged;
+  - a surface map of every frontend: new version, old version, switch, and what retiring the old one removes.
+- **Step 3:** staging shows the new design: switches on in staging, with the full checks run that way.
+- **Steps 4 and 5:** the integration pull request (10 required checks, strict, one review), the merge, and staging certification of the merge commit with the new design on.
+- **Step 6:** a production plan the owner approves line by line: commit, switch lines and order, hosted-model date, mobile scope, migrations, checks, rollback, people.
+- **Step 7:** after the soak, the old frontend is deleted through the same path.
+
+**Open choices.** Each has a recommendation.
+
+1. **Production before 16 Dec.**
+   - A, recommended: ship N1 through a narrow pull request now, and promote its merge commit if staging certifies it before the cut-off. If not, promote `7eaba0228` before the cut-off and N1 straight after.
+   - B: promote `7eaba0228` only, keeping the N1 hold.
+   - C: no deploy, and production AI stops using the hosted model after 16 Dec.
+
+   Recommended because it keeps lessons running and closes a child-safety hole that is live today.
+2. **How the old frontend retires.** Two steps, recommended: switch the new design on, wait out a soak, then delete the old code. Or one step: delete it with the switch. Recommended because turning a switch back restores the old design only while the old code exists.
+3. **The soak length per audience before deletion.** I suggest at least the first full school week after the switch, with no rollback and no open P0. Late December has few school days (an inference), so a calendar week may prove little.
+4. **All audiences at once, or one at a time** (learners, families, educators, district and school admins, the public site, platform staff), each when its new version is accepted. One at a time is recommended: the D15 switches are already split by audience, and a defect then reaches fewer people.
+5. **Retiring the old mobile design.** Build a minimum-version gate and turn it on once the D19 store release is live, recommended. Or let old installs age out. Without a gate, the old design stays on every phone that does not update.
+6. **The help center and the shop,** if the lead finds they have no new-design version. Redesign them before the cutover, or leave them out of it with a redesign scheduled. Leaving them out is recommended, so that the main product is not held. It departs from "all existing frontend", so it is the owner's call.
+7. **The one approving review for the integration pull request.** A second maintainer reviews it, or the owner uses the admin bypass, as for PR #598, once the 10 checks pass. The lead never bypasses on its own.
+
+**Owner's answer, choice 1 (2026-12-15): Path A.** The owner chose "fix then main":
+
+1. The lead opens the narrow N1 pull request from `main` now. It is `claude/gifted-babbage-cdnidh`: two commits on `7eaba0228`, the fix (`6428c9a04`) and the audit exemptions for the closed route (`ffd8a88cb`).
+2. If its merge commit is staging-certified in time, the owner approves Deploy — Production of that commit, with the D9 waiver.
+3. If not, the owner approves Deploy — Production of `7eaba0228` before the cut-off, at the end of 2026-12-16 (UTC), and N1 follows straight after.
+
+This answer lifts the 15 Dec hold for the N1 pull request only. The store-release pull request stays on hold. Each production run still needs the owner's approval in the `production` environment.
+
+**Owner's addition to the N1 pull request (2026-12-15): "Add hardening commit".** The automated review of #603 noted that a malformed or unsupported body was answered by the body parser (400, 413 or 415) and not by the refusal. Nobody could be signed in that way. The owner chose to fix it in #603. The pull request now has five commits: the two above, `0c82893b1` (the refusal is sent before the body is parsed), `562e6d672` (the two audit exemptions name the exact route, not the prefix) and `bc232c21d` (both audits match that route exactly, not as a substring, after a second review).
+
+**Owner's direction (2026-12-15): one branch and one pull request, now.** The owner's words: "pull these branches into one branch, resolve conflicts and open a PR", naming `claude/laughing-ritchie-8qm4se`, `ccr-586d77dd-r9ib4p` and the integration branch, and then: "remember integration branch takes precedence in conflict".
+
+- **What it changes.** The integration pull request is opened now, ahead of the conditions in Step 4 of the lead's prompt. `ccr-586d77dd-r9ib4p`, which contains `main`, is merged into the integration branch; every conflict takes the integration branch's side.
+- **What it does not change.** #603 stays a separate pull request (the owner's "Keep N1 separate" of the same day). The merge of the integration pull request is the owner's, after the 10 required checks pass on its latest head and Step 4's conditions hold. Nothing here approves a production run, a switch line or the retirement of any frontend.
+- **The lead's choice, for the owner to overrule:** the pull request, #604, is opened as a draft, because Step 1 (the completion matrix) is not started. A draft runs every check and cannot be merged by accident.
+
+The detail is in `lead-status.md`, "D21", "One branch and one pull request".
+
+**What D21 does not approve.**
+
+- Any production run, switch line, setting or secret without the owner's approval of that line, Step 0's deploy included.
+- Deleting old frontend code before the owner confirms the soak for that audience.
+- Marking an item done without evidence on the merged commit; skipping, loosening or deleting a test or gate.
+- Anything that waits on D2, D3, D4, D7 or D8, or on an open legal or clinical choice.
+
+## D22 · Rules the review of the 23 commits raised (decided 2026-12-15)
+
+The lead checked the 23 commits that the commit-message gate refuses on the integration pull request (`evidence/review-23-commits-2026-12-15.md`). Eight questions were the owner's. The lead put each to the owner with what the code does today and a recommendation. **The owner's answer, 2026-12-15: "Adopt all eight".** The numbers in brackets are the evidence file's.
+
+| # | Question | Decided | Who builds it |
+| --- | --- | --- | --- |
+| 1 (O1) | May Marketing read learner-level correction records? | **No.** A holder of `content.read` sees the incident summary. Impact records, receipts and jobs stay with the platform admin and the tenant's own administrator | Devin |
+| 2 (O2) | May a holder of `content.read` read the reviewer registry (name, contact email, user id, qualification)? | **No** | Devin |
+| 3 (O3) | Should Marketing read safety incidents? | **No.** The console does not show Marketing a page that answers 403 | Codex for the console, with Devin |
+| 4 (O4) | Should a support case with no requester account show any learners? | **None** | Devin |
+| 5 (O8) | What does account lookup unmask? | **Unmasked results are limited to the tenant of the open case the operator names, and the audit row records the query** | Devin |
+| 6 (O5) | May a reserved code that does not fit the chosen plan stop a checkout that sent no code? | **No.** The checkout goes ahead at full price and says which code did not apply | Devin |
+| 7 (O6) | May one code discount more than one learner in a household? | **Once per code, in line with the code's per-user limit, unless a campaign says otherwise** | Devin |
+| 8 (O7) | Must a confirmed support be required in a tutor session when the learner has no approved profile? | **The code stays as it is, and the question goes to the clinical lead** | The clinical lead, through the owner |
+
+**A note on the third.** The lead's recommendation said to remove the AI governance screen from Marketing's console table. The lead then read the screen: it holds two grids, tenant AI costs and safety incidents, and Marketing may read the first (`ai:read`, kept for that purpose in `packages/security/src/permissions.ts`). The decision is that Marketing does not read safety incidents and is not shown a broken page. The smallest change that does both hides the incident grid from a role that cannot read it and keeps the costs grid. The owner is told and can ask for the whole screen to go.
+
+**What D22 does not approve.**
+
+- A change to the capability policy, a migration, a new route or a contract change. Each comes to the owner as its own Gate B line with the proposal (rule 11). The answers say what the rule is; they do not approve how it is built.
+- Any widening of a role's access. Every answer above narrows access or keeps it.
+- A change to the tutor teaching contract before the clinical lead answers the eighth.
+- The merge of the integration pull request, a production run, or the acceptance of the 23 commit subjects, which is a separate question to the owner.

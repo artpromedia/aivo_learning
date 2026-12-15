@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evidence by platform | Aivo Learning</title><link rel="stylesheet" href="../Guide.css"></head>
+<body id="top"><header class="mast"><div class="wrap"><a class="brand" href="../START-HERE.html"><img src="../Prototype/aivo.png" alt="Aivo Learning">Studio handoff</a><nav aria-label="Handoff"><a href="../START-HERE.html#review">Design</a><a href="../Integration/Implementation.html">Build plan</a><a href="../Integration/Evidence.html">Platform evidence</a><a href="../Integration/Acceptance.csv">QA matrix</a></nav></div></header>
+<main class="wrap"><article class="sheet"><div class="eyebrow">Studio v15 • Evidence by platform</div><h1 id="what-the-design-represents">What the design represents</h1>
+<p><strong>Reviewed December 12, 2026</strong> · <a href="https://aivo-studio-design-review.iamofem1.chatgpt.site/">Design v15</a> · <a href="https://github.com/artpromedia/aivo_learning/commit/8771b9f1a2de0dd5bbf902fa3867b87250166149">Aivo main 8771b9f1</a> · <a href="https://github.com/artpromedia/aivo_learning/pull/571">Merged PR 571</a></p>
+<p>The design is a credible target for Aivo's learner and adult workflows. It is not a reliable picture of what every family sees today. The source contains functioning product features and several partial redesigns. The complete Studio review was not found wired into the learner entry points checked. A signed-in production learner comparison, device inspection and a live configuration read were outside this review. The findings below distinguish checked source, recorded workflow results and proposed behavior.</p>
+<h2 id="trace-the-differences">Trace the differences</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Evidence from the review</th>
+<th>Main and release implication</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Home and navigation</td>
+<td>The opening Studio uses a fictional plan, three tutor choices and four worlds. The learner catalog has 33 states.</td>
+<td><a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/web/src/components/learner/today/TodayGate.tsx">TodayGate</a> and <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/mobile/src/screens/LearnerHome.tsx">LearnerHome</a> own current entry behavior. Render the live plan and roster. The opening page is one view of the product.</td>
+</tr>
+<tr class="even">
+<td>Lesson experience</td>
+<td>Scripted examples and browser state demonstrate the interaction. The deeper reviews provide eight-slot examples.</td>
+<td>The tutor route and assigned sequence use different clients. Preserve the <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/web/src/lib/studio-slices/api.ts">lesson-studio adapter</a> and <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/services/learning-svc/src/routes/lesson-studio.ts">service operations</a> for assigned sequences. Use existing tutor sessions for the stage.</td>
+</tr>
+<tr class="odd">
+<td>Scope of replacement</td>
+<td>Design review controls select profiles and simulate success, errors, role and frame.</td>
+<td><a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/packages/feature-flags/src/enterprise-flags.ts">Enterprise flags</a> defines learnerExperienceV2 with a false default. <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/web/src/server/services/lesson-shell/store.ts">Lesson projection</a> and <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/services/learning-svc/src/routes/sessions.ts">learning sessions</a> already read that control. Flipping it alone cannot install these screens.</td>
+</tr>
+<tr class="even">
+<td>Existing Studio host</td>
+<td>The review shows both phone and desktop frames.</td>
+<td><a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/mobile/eas.json">Native build profiles</a> enable EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO for preview and explicitly disable it in production profiles. <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/infra/k8s/web/overlays/staging/kustomization.yaml">Web staging overlay</a> enables the existing web host. These are separate from eligibility for the complete redesign. Verify actual release settings.</td>
+</tr>
+<tr class="odd">
+<td>Generated activities</td>
+<td>29 proposed tags, 11 retained IDs at v2 and 18 new IDs at v1.</td>
+<td>The <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/packages/lesson-shell/src/generated-activity.ts#L164-L220">current registry</a> and <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/packages/lesson-shell/fixtures/generated-activity-contract.json">fixture</a> list 11 v1 tags. There are zero identical ID/version pairs. This describes one generated-activity contract, not the size of the whole studio ecosystem. Supporting shared IDs does not establish v2 behavior.</td>
+</tr>
+<tr class="even">
+<td>Placement</td>
+<td>K–12 examples describe per-subject content with age-appropriate language.</td>
+<td>The <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/infra/helm/aivo-service/values-staging-assessment-svc.yaml">staging assessment values</a> set policy 2. The <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/infra/helm/aivo-service/values-production-assessment-svc.yaml">production override</a> leaves the <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/packages/scoring/src/delivery-level.ts#L370-L419">policy 1 default</a> in effect absent another setting. Verify effective flags, bank and approvals separately. The <a href="../Prototype/gate3b/Placement-release.md">original note</a> uses an older revision.</td>
+</tr>
+<tr class="odd">
+<td>Access and adults</td>
+<td>233 account route records, 72 role surfaces and eight journeys. The adult permission design contains 108 rows.</td>
+<td>The <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/web/src/app/%28auth%29/signin/page.tsx">sign-in selector</a> and <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/web/src/lib/auth/access-entry.ts">entry switch</a> preserve provider dependencies. <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/infra/k8s/web/base/feature-flags-configmap.yaml">Web configuration</a> lists adult experience false and auth entry true. <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/web/src/app/parent/home/page.tsx">Parent Home</a> already renders ParentHomeV2. A workspace flag alone cannot describe every adult screen.</td>
+</tr>
+<tr class="even">
+<td>Discovery, consent and school</td>
+<td>Proposed flows connect adults, assessment and school sharing.</td>
+<td><a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/services/assessment-svc/src/services/discovery-opening-evidence.ts">Family input</a>, <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/services/assessment-svc/src/services/discovery-first-activity.ts">first activity</a>, <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/web/src/components/parent/Continuity.tsx">parent continuity</a> and <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/apps/web/src/components/admin/ContinuityInbox.tsx">school inbox</a> already exist. Preserve each boundary. <a href="https://github.com/artpromedia/aivo_learning/blob/8771b9f1a2de0dd5bbf902fa3867b87250166149/services/family-svc/src/routes/therapist.ts#L639-L718">Therapist goal creation</a> rejects a proposed IEP link.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The named files are navigation aids for an authorized engineer. GitHub may require access. The original design contains references to earlier main revision 968c6514. Use the latest approved checkout for implementation.</p>
+<h2 id="what-the-lesson-examples-prove">What the lesson examples prove</h2>
+<ul>
+<li><a href="../Prototype/gate3b/coverage.csv">Coverage</a> contains 14 tutors × 13 grades plus a second Nova grade 12 example. All 183 are labelled illustrative. Every row reports a simulated route to reflection. One row, “Count to five”, additionally records browser completion through My work. This is the design's own record of a review. Neither a simulation nor this browser record proves a production lesson ran.</li>
+<li><a href="Template-crosswalk.csv">Crosswalk</a> matches 29 proposed templates by identifier and then by version. Twenty appear in the 183 examples. Nine need a reviewed example for this set. A template can appear multiple times in one lesson. Structural welcome and teach steps are excluded from the count.</li>
+<li><a href="Example-dependencies.csv">Dependencies</a> shows 158 examples use at least one new ID. The other 25 still propose version changes. Eight slots across five Spark examples are outside the listed bands for prediction or results reading. See <a href="../Reference/Activities/band-proposals.json">band proposals</a>. Each of the 13 Muse examples proposes a keyed check template while describing the experience as unscored. Keep that decision separate.</li>
+<li><a href="../Prototype/gate1/assets.json">Asset list</a> contains 480 descriptions and 79 bindings. Use it to scope illustration work. The package also contains actual review images, fonts and the original source. It does not include 480 finished original illustrations.</li>
+<li>The design's slot descriptions stay within two selection demands in all 183 cases before substitutions. In a separate replay of the current repository's 44 cases, <strong>32 of 44</strong> stored plans exceed two. Applying the current planner with <code>accessibleActions: true</code> gives <strong>26 of 44</strong> over two. These are distinct inputs, not a before-and-after experiment on live learners. A selection count describes a response type. It does not measure lesson quality or the number of items visible at once.</li>
+</ul>
+<h2 id="reproduce-the-counts">Reproduce the counts</h2>
+<p>From this extracted handoff, run the following with Python 3.9 or later. The first command uses the bundled inventory. The second accepts a fresh contract fixture. The design check compares names, versions, band and tutor rules. It does not validate full lesson semantics.</p>
+<pre class="sh"><code>python3 Tools/check-design.py --output review.csv
+python3 Tools/check-design.py --fixture &quot;$AIVO_ROOT/packages/lesson-shell/fixtures/generated-activity-contract.json&quot; --output refreshed-review.csv</code></pre>
+<p>For the live code replay, set HANDOFF to the extracted folder and AIVO_ROOT to an authorized Aivo checkout with the workspace dependencies installed and shared packages built. Work from the lesson-shell package so Node can resolve its tsx dependency.</p>
+<pre class="sh"><code>cd &quot;$AIVO_ROOT/packages/lesson-shell&quot;
+node --import tsx &quot;$HANDOFF/Tools/check-planner.mjs&quot; &gt; replay.csv</code></pre>
+<p>The <a href="Planner-replay.csv">saved output</a> comes from the pinned planner, fixture and required dependency sources loaded locally with Node 24.24.0 and tsx, using local source aliases for content-pack and the tutor protocol. The diagnostic counts registered selection demands in stored plans and recomputes the same fixture inputs with accessible actions enabled. It neither changes the planner nor runs the full Aivo test suite. Record any different result with its source revision.</p>
+<h2 id="release-evidence-at-the-reviewed-commit">Release evidence at the reviewed commit</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr class="header">
+<th>GitHub Actions</th>
+<th>Recorded result</th>
+<th>What it establishes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://github.com/artpromedia/aivo_learning/actions/runs/48912319918">CI 4794</a> and <a href="https://github.com/artpromedia/aivo_learning/actions/runs/48938356662">API and UI 4777</a></td>
+<td>Passed</td>
+<td>The reviewed commit passed those checks. The older 4753 failure is not the latest result for this snapshot.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/artpromedia/aivo_learning/actions/runs/48917717741/job/150469272605">Staging 1295, journey evidence</a></td>
+<td>Passed</td>
+<td>The fixture group passed 20/20, including five Focus tests and the invitation cases. Core passed 16/16, contract 5/5 and Clerk 21/21. The optional exchange group had 3 passes and 18 not run. This covers the deployed staging build, without establishing the new design is present or that objective drift can never recur.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/artpromedia/aivo_learning/actions/runs/48941701434">Mobile 2992</a>, <a href="https://github.com/artpromedia/aivo_learning/actions/runs/48925160766">exact release 1628</a> and <a href="https://github.com/artpromedia/aivo_learning/actions/runs/48926746078">scheduled 1629</a></td>
+<td>Mobile workflow passed. Both native E2E runs failed.</td>
+<td>Seed preflight passed. Android and iOS release journeys and device certification remain unproven.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/artpromedia/aivo_learning/actions/runs/48928001595/job/150506031198">Production 125, smoke checks</a></td>
+<td>Failed after deployment jobs</td>
+<td>The admin health check encountered a 302 instead of 200. The pricing path redirected from /pricing?x=1 to /families/pricing?x=1. Verify routing contracts independently of Studio. The failure does not itself show that learner Home was down.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/artpromedia/aivo_learning/actions/runs/48935095907/job/150506398180">Production certificate 28</a></td>
+<td>HOLD</td>
+<td>3 of 24 met, 11 on hold, 10 blocked on real-environment evidence. Recheck at release time.</td>
+</tr>
+</tbody>
+</table></div>
+<p>No repository change, production toggle or deployment was performed as part of this comparison.</p>
+<p><a href="Evidence.md">Markdown source</a></p></article></main><footer><div class="wrap foot"><span>Aivo Learning &nbsp; / &nbsp; Design v15 &nbsp; / &nbsp; December 12, 2026 &nbsp; / &nbsp; Main 8771b9f1</span><a href="#top">Back to top ↑</a></div></footer></body></html>

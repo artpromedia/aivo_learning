@@ -108,3 +108,17 @@ test("device metadata rides in the result verbatim", () => {
   });
   assert.deepEqual(r.device, deviceInfo);
 });
+
+test("a repeated failure has its own class, fails the lane, and is not reported as infrastructure", () => {
+  const r = buildLaneResult({
+    journalEntries: [
+      final("a.yaml", "failed", "repeated-failure", { failureMessage: "repeated failure: both attempts failed at inputText (command 37), running" }),
+      final("b.yaml", "passed", "passed"),
+    ],
+    plannedFlows: ["a.yaml", "b.yaml"],
+    lane: "android-shard5",
+    platform: "android",
+  });
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.failureClasses, ["repeated_failure"]);
+});

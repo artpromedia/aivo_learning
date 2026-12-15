@@ -127,13 +127,21 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   }
 
+  const rawSupportReason = req.headers.get("x-support-reason") ?? req.nextUrl.searchParams.get("reason") ?? "";
+  let operatorReason = "";
+  try {
+    operatorReason = decodeURIComponent(rawSupportReason).trim();
+  } catch {
+    operatorReason = rawSupportReason.trim();
+  }
+
   const requestId = crypto.randomUUID();
   const auditBase = {
     actor: session.userId,
     role: session.role,
     permission: Permission.LearnerRead,
     action: "learner.profile.view",
-    reason: "console:learner-profile-view",
+    reason: operatorReason || "unspecified",
     targetTenant: session.tenantId ?? null,
     targetResource: `learner:${id}`,
     mfaAssurance: session.assuranceLevel,
@@ -169,6 +177,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
         "x-aivo-user": session.userId,
         "x-aivo-active-role": session.role,
         "x-aivo-surface": "platform-admin",
+        ...(operatorReason ? { "x-support-reason": encodeURIComponent(operatorReason) } : {}),
         ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
       },
       cache: "no-store",

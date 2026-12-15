@@ -521,9 +521,9 @@ export async function loadCampaignMetrics(
 export type CampaignGateReason = "inactive" | "plan_not_eligible" | "channel_not_eligible";
 
 /**
- * Plan/channel eligibility for a code that has a console campaign row.
- * Returns null when the code has no campaign row (legacy DISCOUNT coupons
- * keep their previous behaviour) or when the plan and channel are eligible.
+ * Checkout gate (D18 T14 / MK-4): every DISCOUNT code must have a published
+ * `billing_price_campaigns` row whose plan and channel allow the checkout.
+ * Codes without a campaign row are refused (`"inactive"`).
  */
 export async function priceCampaignGate(
   db: any,
@@ -539,7 +539,7 @@ export async function priceCampaignGate(
     `)) as Rows,
   );
   const row = rows[0];
-  if (!row) return null;
+  if (!row) return "inactive";
   if (row.lifecycle !== "published") return "inactive";
   const plans: string[] = Array.isArray(row.plan_ids) ? row.plan_ids : [];
   const channels: string[] = Array.isArray(row.channels) ? row.channels : [];

@@ -52,6 +52,7 @@ export enum Permission {
   BrainManage = "brain:manage",
   IntegrationsManage = "integrations:manage",
   TrustManage = "trust:manage",
+  ContentRead = "content:read",
   ContentManage = "content:manage",
   LearnParticipate = "learn:participate",
   DeviceManage = "device:manage",
@@ -258,12 +259,13 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.SalesRead,
     Permission.SalesManage,
   ],
-  // MARKETING: owns content packs + curriculum mappings ("content: manage",
-  // "curriculum-mappings: manage") and reads tenant directory context.
+  // MARKETING (D18 Choice 5): read-only on learner content packs & curriculum
+  // mappings; a dedicated content seat (held by PLATFORM_ADMIN until named)
+  // owns content:manage writes.
   [Role.MARKETING]: [
     Permission.PlatformRead,
     Permission.ReportsRead,
-    Permission.ContentManage,
+    Permission.ContentRead,
     Permission.CurriculumRead,
     Permission.TenantRead,
     // Read-only AI governance context ("ai-governance/tutor-ops/model-readiness: read").

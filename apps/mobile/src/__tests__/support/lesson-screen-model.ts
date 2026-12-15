@@ -10,7 +10,7 @@
  * lessonShellGeneratedActivity.tsx and studio-slices' StudioWorkSurface). The behaviour is the
  * documented contract of those components, reduced to what a walk can see.
  */
-import type { Element, Screen } from "./maestro-sim.ts";
+import type { Element, Screen, Selector } from "./maestro-sim.ts";
 
 export type Step =
   | { kind: "teach" }
@@ -45,6 +45,35 @@ export type Step =
    * every piece is placed. `key[piece]` is the piece's right group.
    */
   | { kind: "generatedBoard"; pieces: number; groups: number; key: number[]; ladder?: boolean }
+  /**
+   * A generated free board (StudioWorkSurface Board): 6×4 grid (`cell-A1`..`cell-F4`),
+   * pieces (`studio-board-piece-N`), Send enabled once at least one cell is placed.
+   */
+  | { kind: "generatedFreeBoard"; pieces: number; ladder?: boolean }
+  /**
+   * A generated sketch task (StudioWorkSurface sketch): `ink-pad`, optional free board,
+   * and `studio-sketch-description`. Mirrors `studioResponseFacts`: strokes alone
+   * (without placements or non-empty description) are held as blank clarification.
+   */
+  | { kind: "generatedSketch"; hasBoard?: boolean; hasDescription?: boolean; ladder?: boolean }
+  /**
+   * A generated compose task (StudioWorkSurface compose): one or more fields
+   * (`studio-compose-field-N`). Typing text equal to a served frame is held as
+   * `unchangedSeed` (`studioResponseFacts`).
+   */
+  | { kind: "generatedCompose"; fields: number; frames?: string[]; ladder?: boolean }
+  /**
+   * A generated observe task (StudioWorkSurface observe): report field
+   * (`studio-observe-report`), observation options (`studio-observe-option-N`),
+   * support levels (`studio-observe-support-<value>`), and observer note (`studio-observe-note`).
+   */
+  | { kind: "generatedObserve"; options: number; canObserve?: boolean; ladder?: boolean }
+  /**
+   * A generated model task (StudioWorkSurface model / Quantity): increment/decrement
+   * controls (`studio-model-inc-N` / `studio-model-dec-N`), count input (`studio-model-input-N`),
+   * and `studio-model-record`.
+   */
+  | { kind: "generatedModel"; quantities: number; ladder?: boolean }
   | { kind: "unknown" }
   | { kind: "error" };
 
@@ -54,6 +83,8 @@ export interface ModelOptions {
   belowFold?: boolean;
   /** iOS phone: Support docks under the column and clips its last control. */
   docked?: boolean;
+  /** iOS small phone: non-ending controls (options/choices) start clipped behind Support until centred. */
+  dockedMidControl?: boolean;
   /** ms the server takes to score an answer */
   latencyMs?: number;
   /** show `lesson-finish-armed` when the last step's final Next is up */
@@ -80,9 +111,21 @@ export class LessonScreen implements Screen {
   /** generated Studio: the options picked now, and every pick already sent */
   picked = new Set<number>();
   sent: string[] = [];
-  /** generated order / grouped board: the work on screen, and the holds so far */
+  /** generated order / grouped board / free board / sketch / compose / observe / model state */
   ordered: number[] = [];
   placed = new Map<number, number>();
+  freeBoardCells = new Map<string, number>();
+  freeBoardPiece = 0;
+  inkStrokes = 0;
+  descriptionText = "";
+  composeFields = new Map<number, string>();
+  observeReport = "";
+  observeOption: number | null = null;
+  observeSupport = "";
+  observeNote = "";
+  modelCounts = new Map<number, number>();
+  modelRecorded = false;
+  focusedInput: string | null = null;
   holds = 0;
   /** clarification holds over the whole lesson (never reset) */
   heldSends = 0;
@@ -97,6 +140,7 @@ export class LessonScreen implements Screen {
   private pending: (() => void) | null = null;
   private revealed = false;
   private settled = false;
+  private centered = new Set<string>();
   private topOvershoot = false;
   private scrolledToTop = false;
   private opts: ModelOptions;
@@ -114,8 +158,10 @@ export class LessonScreen implements Screen {
     this.phase = phase ?? (step?.kind === "studio" ? "model" : "ask");
     this.revealed = false;
     this.settled = false;
+    this.centered = new Set();
     this.topOvershoot = false;
     this.scrolledToTop = false;
+    this.focusedInput = null;
   }
   private later(ms: number, then: () => void, now: number) {
     this.pendingUntil = now + ms;
@@ -139,6 +185,12 @@ export class LessonScreen implements Screen {
       this.attempts = 0; this.beat = 0; this.parts = new Set(); this.solved = false; this.hinted = false; this.increments = 0;
       this.picked = new Set(); this.sent = [];
       this.ordered = []; this.placed = new Map(); this.holds = 0; this.verdict = "feedback-ok";
+      this.freeBoardCells = new Map(); this.freeBoardPiece = 0;
+      this.inkStrokes = 0; this.descriptionText = "";
+      this.composeFields = new Map();
+      this.observeReport = ""; this.observeOption = null; this.observeSupport = ""; this.observeNote = "";
+      this.modelCounts = new Map(); this.modelRecorded = false;
+      this.focusedInput = null;
       this.enter();
     }, now);
   }
@@ -148,12 +200,19 @@ export class LessonScreen implements Screen {
    * until the column is scrolled to it. On an iOS phone the Teach card's
    * advance, a band's Check and a studio's buttons sit under the docked
    * Support bar until the column is dragged (run 42525438724); the verdict's
-   * Next does not, which is why the flows have always tapped it unsettled.
+   * Next can also sit under the bar on small phones if not settled.
    */
   private ending(id: string, enabled = true): Element | null {
     if (this.opts.belowFold && !this.revealed) return null;
-    const clipped = this.opts.docked && !this.settled && id !== "lesson-next";
+    const clipped = this.opts.docked && !this.settled && (id !== "lesson-next" || this.opts.dockedMidControl === true);
     return { id, enabled, y: clipped ? SLOT_Y + 50 : SLOT_Y - 100 };
+  }
+
+  /** Y-coordinate of a mid-column control when dockedMidControl simulates small-iPhone overlap. */
+  private midY(id: string, baseY: number): number {
+    if (!this.opts.docked || !this.opts.dockedMidControl) return baseY;
+    if (this.centered.has(id) || this.settled) return Math.min(baseY, 320);
+    return SLOT_Y + 30;
   }
 
   elements(now: number): Element[] {
@@ -176,7 +235,10 @@ export class LessonScreen implements Screen {
       case "choice": {
         const n = step.choices ?? 3;
         const open = this.phase === "ask" || this.phase === "retry";
-        for (let i = 0; i < n; i += 1) out.push({ id: `lesson-choice-${i}`, enabled: open, y: 200 + i * 60 });
+        for (let i = 0; i < n; i += 1) {
+          const cid = `lesson-choice-${i}`;
+          out.push({ id: cid, enabled: open, y: i === 1 ? this.midY(cid, 200 + i * 60) : 200 + i * 60 });
+        }
         if (this.phase === "retry") out.push({ id: "feedback-retry", y: 420 });
         if (this.phase === "feedback") {
           out.push({ id: this.attempts > 1 ? "feedback-support" : "feedback-ok", y: 420 }, { id: "attempt-sync-saved", y: 400 });
@@ -188,7 +250,7 @@ export class LessonScreen implements Screen {
       case "speak":
       case "scene": {
         const id = step.kind === "speak" ? "lesson-speak-attest" : "lesson-scene-attest";
-        if (this.phase === "ask") out.push({ id, y: 300 });
+        if (this.phase === "ask") out.push({ id, y: this.midY(id, 300) });
         if (this.phase === "feedback") {
           out.push({ id: "feedback-accepted", y: 420 });
           push(this.ending("lesson-next"));
@@ -197,7 +259,7 @@ export class LessonScreen implements Screen {
         break;
       }
       case "move":
-        out.push({ id: "lesson-move", y: 300 });
+        out.push({ id: "lesson-move", y: this.midY("lesson-move", 300) });
         break;
       case "band":
         if (this.phase === "ask" || this.phase === "retry") {
@@ -230,7 +292,10 @@ export class LessonScreen implements Screen {
       case "generated": {
         const open = this.phase === "ask" || this.phase === "retry";
         out.push({ id: "generated-studio-workspace-native", y: 150 });
-        for (let i = 0; i < step.options; i += 1) out.push({ id: `studio-option-${i}`, enabled: open, selected: this.picked.has(i), y: 200 + i * 50 });
+        for (let i = 0; i < step.options; i += 1) {
+          const oid = `studio-option-${i}`;
+          out.push({ id: oid, enabled: open, selected: this.picked.has(i), y: this.midY(oid, 200 + i * 50) });
+        }
         if (this.phase !== "ask") out.push({ id: "studio-revise", y: 460 });
         // The shell's wrong-verdict banner shows over a generated step too
         // (lessonShell.tsx feedback-retry; iOS run 47707721442 shard 1).
@@ -254,10 +319,77 @@ export class LessonScreen implements Screen {
           out.push({ id: "generated-grouped-board-native", y: 190 });
           for (let p = 0; p < step.pieces; p += 1) {
             for (let g = 0; g < step.groups; g += 1) {
-              out.push({ id: `grouped-board-piece:p${p}-group:${g}`, enabled: open, selected: this.placed.get(p) === g, y: 200 + p * 40 + g * 10 });
+              const gid = `grouped-board-piece:p${p}-group:${g}`;
+              out.push({ id: gid, enabled: open, selected: this.placed.get(p) === g, y: this.midY(gid, 200 + p * 40 + g * 10) });
             }
           }
           ready = this.placed.size === step.pieces;
+        }
+        if (this.phase !== "ask") out.push({ id: "studio-revise", y: 460 });
+        if (this.phase === "retry") out.push({ id: "feedback-retry", y: 420 });
+        if (this.phase === "hold") out.push({ id: "attempt-sync-saved", y: 400 }, { id: "feedback-accepted", y: 420 });
+        push(this.ending("studio-send", open && ready));
+        if (this.phase === "feedback") {
+          out.push({ id: this.verdict, y: 420 });
+          push(this.ending("lesson-next"));
+          if (this.opts.finishArmed && lastFeedback) out.push({ id: "lesson-finish-armed", y: 10 });
+        }
+        break;
+      }
+      case "generatedFreeBoard":
+      case "generatedSketch":
+      case "generatedCompose":
+      case "generatedObserve":
+      case "generatedModel": {
+        const open = this.phase === "ask" || this.phase === "retry" || this.phase === "hold";
+        out.push({ id: "generated-studio-workspace-native", y: 150 });
+        let ready = false;
+        if (step.kind === "generatedFreeBoard") {
+          out.push({ id: "studio-free-board", y: 180 });
+          for (let i = 0; i < step.pieces; i += 1) {
+            out.push({ id: `studio-board-piece-${i}`, enabled: open, selected: this.freeBoardPiece === i, y: 200 });
+          }
+          for (const cid of ["A1", "B1", "A2", "B2"]) {
+            out.push({ id: `cell-${cid}`, enabled: open, y: 250 });
+          }
+          ready = this.freeBoardCells.size > 0;
+        } else if (step.kind === "generatedSketch") {
+          out.push({ id: "ink-pad", enabled: open, y: 200 });
+          if (step.hasBoard) {
+            out.push({ id: "studio-free-board", y: 260 }, { id: "studio-board-piece-0", enabled: open, selected: true, y: 270 }, { id: "cell-A1", enabled: open, y: 300 });
+          }
+          if (step.hasDescription !== false) {
+            out.push({ id: "studio-sketch-description", enabled: open, text: this.descriptionText, y: 360 });
+          }
+          ready = this.inkStrokes > 0 || this.freeBoardCells.size > 0 || this.descriptionText.trim().length > 0;
+        } else if (step.kind === "generatedCompose") {
+          for (let i = 0; i < step.fields; i += 1) {
+            out.push({ id: `studio-compose-field-${i}`, enabled: open, text: this.composeFields.get(i) ?? "", y: 200 + i * 70 });
+          }
+          ready = [...this.composeFields.values()].some((v) => v.trim().length > 0);
+        } else if (step.kind === "generatedObserve") {
+          out.push({ id: "studio-observe-report", enabled: open, text: this.observeReport, y: 200 });
+          if (step.canObserve !== false) {
+            for (let i = 0; i < step.options; i += 1) {
+              out.push({ id: `studio-observe-option-${i}`, enabled: open, selected: this.observeOption === i, y: 260 });
+            }
+            for (const sup of ["independent", "prompted", "partner-assisted", "not-observed"]) {
+              out.push({ id: `studio-observe-support-${sup}`, enabled: open, selected: this.observeSupport === sup, y: 320 });
+            }
+            out.push({ id: "studio-observe-note", enabled: open, text: this.observeNote, y: 380 });
+          }
+          ready = Boolean(this.observeReport.trim() || this.observeOption !== null || this.observeSupport || this.observeNote.trim());
+        } else {
+          for (let i = 0; i < step.quantities; i += 1) {
+            out.push(
+              { id: `studio-model-dec-${i}`, enabled: open && (this.modelCounts.get(i) ?? 0) > 0, y: 200 + i * 60 },
+              { id: `studio-model-input-${i}`, enabled: open, text: String(this.modelCounts.get(i) ?? ""), y: 200 + i * 60 },
+              { id: `studio-model-inc-${i}`, enabled: open, y: 200 + i * 60 },
+            );
+          }
+          out.push({ id: "studio-model-record", enabled: open, y: 360 });
+          out.push({ id: "studio-model-reset", enabled: open && this.modelRecorded, y: 360 });
+          ready = this.modelRecorded;
         }
         if (this.phase !== "ask") out.push({ id: "studio-revise", y: 460 });
         if (this.phase === "retry") out.push({ id: "feedback-retry", y: 420 });
@@ -322,7 +454,13 @@ export class LessonScreen implements Screen {
     }
   }
 
-  scroll(direction: "UP" | "DOWN") {
+  scroll(direction: "UP" | "DOWN", _now?: number, opts?: { center?: boolean; selector?: Selector }) {
+    if (opts?.center && opts.selector?.id) {
+      const re = new RegExp(`^(?:${opts.selector.id})$`);
+      for (const el of this.elements(_now ?? 0)) {
+        if (el.id && re.test(el.id)) this.centered.add(el.id);
+      }
+    }
     if (direction === "DOWN") {
       this.revealed = true;
       this.scrolledToTop = false;
@@ -343,6 +481,61 @@ export class LessonScreen implements Screen {
     this.settled = true;
     this.revealed = true;
     this.scrolledToTop = false;
+  }
+  swipeOn(element: Element, _direction: string, now: number) {
+    this.settle(now);
+    const id = element.id ?? "";
+    if (this.opts.docked && (element.y ?? 0) > SLOT_Y) { this.supportSheet = true; return; }
+    if (id === "ink-pad" && this.step?.kind === "generatedSketch") {
+      this.inkStrokes += 1;
+    }
+  }
+  inputText(text: string, now: number) {
+    this.settle(now);
+    const id = this.focusedInput;
+    if (!id) { this.wasted.push("inputText (no focused input)"); return; }
+    if (id === "studio-sketch-description") {
+      this.descriptionText += text;
+      return;
+    }
+    const compose = /^studio-compose-field-(\d+)$/.exec(id);
+    if (compose) {
+      const idx = Number(compose[1]);
+      this.composeFields.set(idx, (this.composeFields.get(idx) ?? "") + text);
+      return;
+    }
+    if (id === "studio-observe-report") {
+      this.observeReport += text;
+      return;
+    }
+    if (id === "studio-observe-note") {
+      this.observeNote += text;
+      return;
+    }
+    const modelInput = /^studio-model-input-(\d+)$/.exec(id);
+    if (modelInput) {
+      const idx = Number(modelInput[1]);
+      const n = Number(text.trim());
+      if (Number.isFinite(n)) {
+        this.modelCounts.set(idx, n);
+        this.modelRecorded = true;
+      }
+      return;
+    }
+    this.wasted.push(`inputText (${id})`);
+  }
+  eraseText(_count: number, now: number) {
+    this.settle(now);
+    const id = this.focusedInput;
+    if (!id) return;
+    if (id === "studio-sketch-description") this.descriptionText = "";
+    const compose = /^studio-compose-field-(\d+)$/.exec(id);
+    if (compose) this.composeFields.set(Number(compose[1]), "");
+    if (id === "studio-observe-report") this.observeReport = "";
+    if (id === "studio-observe-note") this.observeNote = "";
+  }
+  hideKeyboard(_now: number) {
+    this.focusedInput = null;
   }
 
   tap(element: Element, now: number) {
@@ -420,6 +613,90 @@ export class LessonScreen implements Screen {
           : step.key.every((g, p) => this.placed.get(p) === g);
         const advance = right || (step.ladder === true && this.attempts > 1);
         return this.later(latency, () => { this.verdict = right ? "feedback-ok" : "feedback-support"; this.enter(advance ? "feedback" : "retry"); }, now);
+      }
+    }
+    if (
+      (step.kind === "generatedFreeBoard" ||
+        step.kind === "generatedSketch" ||
+        step.kind === "generatedCompose" ||
+        step.kind === "generatedObserve" ||
+        step.kind === "generatedModel") &&
+      (this.phase === "ask" || this.phase === "retry" || this.phase === "hold")
+    ) {
+      if (id === "ink-pad" && step.kind === "generatedSketch") { this.inkStrokes += 1; return; }
+      if (id === "studio-sketch-description" && step.kind === "generatedSketch") { this.focusedInput = id; return; }
+      const boardPiece = /^studio-board-piece-(\d+)$/.exec(id);
+      if (boardPiece && (step.kind === "generatedFreeBoard" || (step.kind === "generatedSketch" && step.hasBoard))) {
+        this.freeBoardPiece = Number(boardPiece[1]);
+        return;
+      }
+      const boardCell = /^cell-([A-F][1-4])$/.exec(id);
+      if (boardCell && (step.kind === "generatedFreeBoard" || (step.kind === "generatedSketch" && step.hasBoard))) {
+        this.freeBoardCells.set(boardCell[1]!, this.freeBoardPiece);
+        return;
+      }
+      const composeField = /^studio-compose-field-(\d+)$/.exec(id);
+      if (composeField && step.kind === "generatedCompose") { this.focusedInput = id; return; }
+      if ((id === "studio-observe-report" || id === "studio-observe-note") && step.kind === "generatedObserve") {
+        this.focusedInput = id;
+        return;
+      }
+      const obsOpt = /^studio-observe-option-(\d+)$/.exec(id);
+      if (obsOpt && step.kind === "generatedObserve") {
+        const n = Number(obsOpt[1]);
+        this.observeOption = this.observeOption === n ? null : n;
+        return;
+      }
+      const obsSup = /^studio-observe-support-(.+)$/.exec(id);
+      if (obsSup && step.kind === "generatedObserve") {
+        this.observeSupport = this.observeSupport === obsSup[1]! ? "" : obsSup[1]!;
+        return;
+      }
+      const modelInc = /^studio-model-inc-(\d+)$/.exec(id);
+      if (modelInc && step.kind === "generatedModel") {
+        const idx = Number(modelInc[1]);
+        this.modelCounts.set(idx, Math.min(100, (this.modelCounts.get(idx) ?? 0) + 1));
+        this.modelRecorded = true;
+        return;
+      }
+      const modelDec = /^studio-model-dec-(\d+)$/.exec(id);
+      if (modelDec && step.kind === "generatedModel") {
+        const idx = Number(modelDec[1]);
+        this.modelCounts.set(idx, Math.max(0, (this.modelCounts.get(idx) ?? 0) - 1));
+        this.modelRecorded = true;
+        return;
+      }
+      const modelInput = /^studio-model-input-(\d+)$/.exec(id);
+      if (modelInput && step.kind === "generatedModel") { this.focusedInput = id; return; }
+      if (id === "studio-model-record" && step.kind === "generatedModel") { this.modelRecorded = true; return; }
+      if (id === "studio-model-reset" && step.kind === "generatedModel") {
+        this.modelCounts = new Map();
+        this.modelRecorded = false;
+        return;
+      }
+      if (id === "studio-send") {
+        // Mirror studioResponseFacts: blank sketch (no placements and no description) or
+        // unchanged compose seed is held as clarification request.
+        const blankSketch =
+          step.kind === "generatedSketch" &&
+          this.freeBoardCells.size === 0 &&
+          this.descriptionText.trim().length === 0;
+        const unchangedCompose =
+          step.kind === "generatedCompose" &&
+          [...this.composeFields.entries()].every(([idx, text]) => {
+            const cleaned = text.replace(/\s+/g, " ").trim();
+            const frame = (step.frames?.[idx] ?? "").replace(/\s+/g, " ").trim();
+            return cleaned.length === 0 || (frame.length > 0 && cleaned === frame);
+          });
+        if (blankSketch || unchangedCompose) {
+          const close = this.holds >= 2;
+          this.holds += 1;
+          this.heldSends += 1;
+          return this.later(latency, () => { this.verdict = "feedback-accepted"; this.enter(close ? "feedback" : "hold"); }, now);
+        }
+        this.attempts += 1;
+        const advance = !step.ladder || this.attempts >= 1;
+        return this.later(latency, () => { this.verdict = "feedback-accepted"; this.enter(advance ? "feedback" : "retry"); }, now);
       }
     }
     if (step.kind === "studio") {

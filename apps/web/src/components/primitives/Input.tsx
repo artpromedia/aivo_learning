@@ -1,17 +1,14 @@
 import * as React from "react";
 import { AlertCircle, Check } from "lucide-react";
 import { cn } from "@/lib/cn";
+import styles from "./Primitives.module.css";
+import type { RegisterProps } from "./sizeRegister";
 
 export type FieldState = "default" | "error" | "success";
 
-const stateStyles: Record<FieldState, string> = {
-  default:
-    "border-default bg-card focus-within:border-action focus-within:outline focus-within:outline-2 focus-within:outline-action",
-  error: "border-error bg-error/5 focus-within:ring-4 focus-within:ring-error/15",
-  success: "border-success bg-card focus-within:ring-4 focus-within:ring-success/15",
-};
-
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
+export interface InputProps
+  extends RegisterProps,
+    Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
   state?: FieldState;
   leftIcon?: React.ReactNode;
   /** trailing node; when omitted, a check/alert icon is shown for success/error */
@@ -20,34 +17,30 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
-  { state = "default", leftIcon, rightIcon, containerClassName, className, ...rest },
+  { state = "default", leftIcon, rightIcon, sizeRegister, containerClassName, className, ...rest },
   ref,
 ) {
   const autoIcon =
     rightIcon ??
     (state === "error" ? (
-      <AlertCircle className="size-[18px] text-error" aria-hidden />
+      <AlertCircle className="size-[18px]" aria-hidden />
     ) : state === "success" ? (
-      <Check className="size-[18px] text-success" aria-hidden />
+      <Check className="size-[18px]" aria-hidden />
     ) : null);
 
   return (
     <div
-      className={cn(
-        "flex items-center gap-2.5 min-h-[48px] rounded-sm border-[1.5px] px-3.5 transition-shadow",
-        stateStyles[state],
-        containerClassName,
-      )}
+      data-state={state}
+      data-primitive-register={sizeRegister}
+      className={cn(styles.field, containerClassName)}
     >
       {leftIcon && <span className="flex text-ink-2">{leftIcon}</span>}
       <input
         ref={ref}
         aria-invalid={state === "error" || undefined}
-        className={cn(
-          "flex-1 bg-transparent border-none outline-none text-base text-ink",
-          "placeholder:text-muted",
-          className,
-        )}
+        data-primitive="Input"
+        data-primitive-register={sizeRegister}
+        className={cn(styles.primitive, styles.control, styles.input, className)}
         {...rest}
       />
       {autoIcon}
@@ -56,13 +49,15 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
 });
 
 export function Label({
+  sizeRegister,
   className,
   children,
   ...rest
-}: React.LabelHTMLAttributes<HTMLLabelElement>) {
+}: RegisterProps & React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("block text-sm font-bold text-slate-700 mb-2", className)}
+      data-primitive-register={sizeRegister}
+      className={cn(styles.primitive, styles.label, className)}
       {...rest}
     >
       {children}

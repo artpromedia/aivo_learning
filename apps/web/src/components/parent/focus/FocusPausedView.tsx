@@ -22,7 +22,7 @@ import { FocusSessionHistoryCard } from "./FocusSessionHistoryCard";
 export function FocusPausedView({ initialLearnerId }: { initialLearnerId?: string }) {
   const t = useTranslations("parent.focus");
   const tc = useTranslations("common");
-  const { status, learners, activeLearner, setActiveLearnerId } = useParentLearners();
+  const { status, errorCode, reload, learners, activeLearner, setActiveLearnerId } = useParentLearners();
 
   const applied = React.useRef(false);
   React.useEffect(() => {
@@ -50,7 +50,7 @@ export function FocusPausedView({ initialLearnerId }: { initialLearnerId?: strin
   };
 
   if (status === "loading") return <Loading label={tc("states.loading")} />;
-  if (status === "error") return <ErrorState retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+  if (status === "error") return <ErrorState code={errorCode} onRetry={reload} />;
 
   const header = (
     <>
@@ -106,7 +106,10 @@ export function FocusPausedView({ initialLearnerId }: { initialLearnerId?: strin
           {/* A loading or FAILED session read is never rendered as "no active session". */}
           {(sessions.status === "loading" || devices.status === "loading") && <Loading label={tc("states.loading")} />}
           {sessions.status === "error" && (
-            <ErrorState onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+            <ErrorState code={sessions.error?.code} onRetry={sessions.reload} />
+          )}
+          {devices.status === "error" && (
+            <ErrorState code={devices.error?.code} onRetry={devices.reload} />
           )}
           {sessions.status === "success" && devices.status !== "loading" && (
             <FocusActiveSessionPanel

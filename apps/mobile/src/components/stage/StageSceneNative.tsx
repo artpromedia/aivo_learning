@@ -57,6 +57,7 @@ import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C, colorWithAlpha } from "@mobile/theme";
 import { StageShowMeTrace } from "./StageShowMeTrace.native";
+import { MathKeypadNative } from "../MathKeypadNative";
 import type { ShowMePlan } from "@aivo/stage-engine/scene-engine";
 
 export interface StageSceneNativeProps {
@@ -731,25 +732,15 @@ export function StageSceneNative({ step, revision, scene, learnerAgeBand, tutor,
               {state.entry === "" ? "—" : state.entry}
             </Text>
           </View>
-          <View style={n.padGrid}>
-            {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => {
-              const press = () => setState((s) => padInput(s, key));
-              const keyLabel = key === "del" ? t("stage.a11yDelete") : key;
-              return (
-                <ScanTarget key={key} onActivate={press} label={keyLabel} enabled={!awaitingNext} radius={12} style={n.padKeyWrap}>
-                  <Pressable
-                    onPress={press}
-                    disabled={awaitingNext}
-                    accessibilityRole="button"
-                    accessibilityLabel={keyLabel}
-                    style={n.padKey}
-                  >
-                    <Text style={n.padKeyText}>{key === "del" ? "⌫" : key}</Text>
-                  </Pressable>
-                </ScanTarget>
-              );
-            })}
-          </View>
+          <MathKeypadNative
+            audience="learner"
+            register={reg.register}
+            disabled={awaitingNext}
+            labels={{ backspace: t("stage.a11yDelete") }}
+            testIdPrefix="stage-pad-key"
+            testID="stage-math-keypad-native"
+            onKey={(key) => setState((s) => padInput(s, key))}
+          />
           <ScanTarget onActivate={runCheck} label={t("stage.check")} enabled={!awaitingNext && state.entry !== ""} radius={999}>
             <Pressable
               onPress={runCheck}

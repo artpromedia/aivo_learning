@@ -195,12 +195,6 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
             >
               ← Public Case Study
             </Link>
-            <Link
-              href="/investor-teaser"
-              className="rounded-lg bg-action px-3 py-1.5 text-action-fg hover:bg-action-hover"
-            >
-              1-Page Investor PDF →
-            </Link>
           </div>
         </div>
       </header>

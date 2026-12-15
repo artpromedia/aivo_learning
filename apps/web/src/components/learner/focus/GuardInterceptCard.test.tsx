@@ -29,7 +29,25 @@ vi.mock("next-intl", () => {
   };
 });
 
+const mockNotifyMyAdult = vi.fn(async () => ({
+  delivery: "sent" as const,
+  requestId: "req-switch-1",
+  deliveredTo: [],
+  pending: 0,
+  offline: false,
+}));
+
+vi.mock("@/lib/api/learner-notify", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api/learner-notify")>("@/lib/api/learner-notify");
+  return {
+    ...actual,
+    notifyMyAdult: (...args: unknown[]) => mockNotifyMyAdult(...(args as [])),
+  };
+});
+
 import { GuardInterceptCard } from "./GuardInterceptCard";
+import { EmergencyAssist } from "./EmergencyAssist";
+import { LearnerAccessInputProvider } from "@/components/learner/access/LearnerAccessInputProvider";
 import { browserGuardSnapshot } from "@/lib/focus/useBrowserFocusSession";
 import { guardDecision } from "@/lib/focus/guard";
 import type { BrowserFocusSessionViewWire } from "@/lib/api/wire/focus";
@@ -39,6 +57,7 @@ const guardCopy = (enMessages as { learner: { focus: { guard: Record<string, str
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
 afterEach(() => {
+  mockNotifyMyAdult.mockClear();
   if (root) act(() => root!.unmount());
   container?.remove();
   root = null;
@@ -103,7 +122,8 @@ describe("GuardInterceptCard", () => {
     expect(document.querySelector('[data-testid="focus-guard-save-exit"]')).toBeNull();
     click(document.querySelector('[data-testid="focus-guard-ask-unlock"]')!);
     await act(async () => {});
-    expect(document.body.textContent).toContain("We let your grown-up know");
+    expect(document.body.textContent).toContain("Your grown-up can see your request in Aivo.");
+    expect(document.body.textContent).not.toContain("We let your grown-up know");
   });
 
   it("ordinary mode saves and exits through the callback", async () => {
@@ -136,16 +156,20 @@ describe("GuardInterceptCard", () => {
     const dialog = document.body.querySelector('[role="dialog"]')!;
     const text = (dialog.textContent ?? "").toLowerCase();
     expect(text).not.toContain("stays open");
-    expect(text).toContain("can't stop the tab from closing");
+    expect(text).toContain("finish the lesson");
+    expect(text).not.toContain("tab");
     expect(text).toContain("grown-up");
-    expect(text).toContain("told");
+    expect(text).toContain("ask your grown-up to help you leave");
+    expect(text).not.toContain("told");
 
     const policyStrict = (
       enMessages as { parent: { focus: { policy: { browserLock: { strict: string } } } } }
     ).parent.focus.policy.browserLock.strict.toLowerCase();
     expect(policyStrict).not.toContain("stays open");
-    expect(policyStrict).toContain("can't stop the tab from closing");
-    expect(policyStrict).toContain("grown-up");
+    expect(policyStrict).toContain("the tab can still close");
+    expect(policyStrict).toContain("requires a parent");
+    expect(policyStrict).toContain("check focus center");
+    expect(policyStrict).not.toContain("alerts you");
   });
 
   it("tears down the dialog and backdrop with no reload when an adult release settles the session on reconcile (A-6)", async () => {
@@ -192,7 +216,8 @@ describe("GuardInterceptCard", () => {
     expect(document.body.querySelector('[data-testid="focus-guard-card"]')).toBeTruthy();
     click(document.body.querySelector('[data-testid="focus-guard-ask-unlock"]')!);
     await act(async () => {});
-    expect(document.body.querySelector('[role="status"]')?.textContent).toContain("We let your grown-up know");
+    expect(document.body.querySelector('[role="status"]')?.textContent).toContain("Your grown-up can see your request in Aivo.");
+    expect(document.body.textContent).not.toContain("We let your grown-up know");
 
     // Reconcile adopts the adult-released session: dialog and backdrop disappear immediately, no reload.
     renderForSession({
@@ -211,5 +236,179 @@ describe("GuardInterceptCard", () => {
     renderForSession({ ...baseSession, id: "bfs-a6-2" });
     expect(document.body.querySelector('[data-testid="focus-guard-card"]')).toBeTruthy();
     expect(document.body.querySelector('[role="status"]')?.textContent).toBe("");
+  });
+
+  it("portals inside the learner access root so low stimulation, reduced motion, and reading font apply (F12 / FD-13)", () => {
+    render(
+      <div
+        data-testid="learner-access-root"
+        data-learner-lesson-shell=""
+        data-low-stimulation="true"
+        data-learner-reading-surface="dyslexia"
+        className="shell-reduced-motion"
+        style={{ ["--learner-font-family" as string]: "OpenDyslexic, sans-serif" }}
+      >
+        <GuardInterceptCard open mode="strict" onKeepGoing={() => {}} />
+      </div>,
+    );
+    const accessRoot = document.querySelector('[data-testid="learner-access-root"]')!;
+    const card = document.querySelector('[data-testid="focus-guard-card"]')!;
+    expect(card).toBeTruthy();
+    expect(accessRoot.contains(card)).toBe(true);
+    expect(card.closest('[data-low-stimulation="true"]')).toBe(accessRoot);
+    expect(card.closest(".shell-reduced-motion")).toBe(accessRoot);
+    expect(card.closest('[data-learner-reading-surface="dyslexia"]')).toBe(accessRoot);
+  });
+
+  it("registers every guard action and emergency assist action for switch scanning (F12 / FD-03)", async () => {
+    const pressSwitch = (key: "ArrowRight" | " ") =>
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      });
+    const scanToAndActivate = async (testId: string) => {
+      for (let i = 0; i < 12; i += 1) {
+        const el = document.querySelector(`[data-testid="${testId}"]`);
+        if (el?.getAttribute("data-aac-highlighted") === "true") {
+          pressSwitch(" ");
+          await act(async () => {});
+          return;
+        }
+        pressSwitch("ArrowRight");
+      }
+      throw new Error(`switch scanner never reached target ${testId}`);
+    };
+
+    const onKeepGoing = vi.fn();
+    const onAskUnlock = vi.fn(async () => ({
+      notified: true,
+      throttled: false,
+      releaseRequestedAt: "2026-12-14T12:00:00.000Z",
+    }));
+    const onEmergencyAssist = vi.fn();
+
+    render(
+      <LearnerAccessInputProvider inputMethodOverride="switch_2" enabledOverride>
+        <GuardInterceptCard
+          open
+          mode="strict"
+          learnerId="liam"
+          onKeepGoing={onKeepGoing}
+          onAskUnlock={onAskUnlock}
+          onEmergencyAssist={onEmergencyAssist}
+        />
+      </LearnerAccessInputProvider>,
+    );
+
+    await scanToAndActivate("focus-guard-keep-going");
+    expect(onKeepGoing).toHaveBeenCalledTimes(1);
+    await scanToAndActivate("focus-guard-ask-unlock");
+    expect(onAskUnlock).toHaveBeenCalledTimes(1);
+    await scanToAndActivate("focus-calm-corner");
+    expect(onEmergencyAssist).toHaveBeenCalledTimes(1);
+    await scanToAndActivate("emergency-assist-button");
+    expect(mockNotifyMyAdult).toHaveBeenCalledWith({ learnerId: "liam", reason: "get_my_adult" });
+
+    const onAskAdult = vi.fn();
+    const onSaveExit = vi.fn();
+    render(
+      <LearnerAccessInputProvider inputMethodOverride="switch_2" enabledOverride>
+        <GuardInterceptCard
+          open
+          mode="save_and_exit"
+          learnerId="liam"
+          onKeepGoing={onKeepGoing}
+          onAskAdult={onAskAdult}
+          onSaveExit={onSaveExit}
+          onEmergencyAssist={onEmergencyAssist}
+        />
+      </LearnerAccessInputProvider>,
+    );
+
+    await scanToAndActivate("focus-guard-ask-adult");
+    expect(onAskAdult).toHaveBeenCalledTimes(1);
+    await scanToAndActivate("focus-guard-save-exit");
+    expect(onSaveExit).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps EmergencyAssist switch targets registered when a second instance mounts and unmounts (Finding 56(c))", async () => {
+    const pressSwitch = (key: "ArrowRight" | " ") =>
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      });
+    const scanFirstInstanceAndActivate = async (testId: string) => {
+      for (let i = 0; i < 12; i += 1) {
+        const el = document.querySelector(`[data-testid="first-instance"] [data-testid="${testId}"]`);
+        if (el?.getAttribute("data-aac-highlighted") === "true") {
+          pressSwitch(" ");
+          await act(async () => {});
+          return;
+        }
+        pressSwitch("ArrowRight");
+      }
+      throw new Error(`first EmergencyAssist instance lost switch target ${testId}`);
+    };
+
+    const onCalmFirst = vi.fn();
+    const renderPair = (showSecond: boolean) =>
+      render(
+        <LearnerAccessInputProvider inputMethodOverride="switch_2" enabledOverride>
+          <div data-testid="first-instance">
+            <EmergencyAssist
+              learnerId="liam"
+              placement="inline"
+              showCalmCorner
+              onEmergencyAssist={onCalmFirst}
+            />
+          </div>
+          {showSecond ? (
+            <div data-testid="second-instance">
+              <EmergencyAssist learnerId="liam" placement="inline" showCalmCorner onEmergencyAssist={vi.fn()} />
+            </div>
+          ) : null}
+        </LearnerAccessInputProvider>,
+      );
+
+    // Mount two instances together, then unmount the second (e.g. closing GuardInterceptCard
+    // while a pinned EmergencyAssist remains mounted).
+    renderPair(true);
+    act(() =>
+      root!.render(
+        <LearnerAccessInputProvider inputMethodOverride="switch_2" enabledOverride>
+          <div data-testid="first-instance">
+            <EmergencyAssist
+              learnerId="liam"
+              placement="inline"
+              showCalmCorner
+              onEmergencyAssist={onCalmFirst}
+            />
+          </div>
+        </LearnerAccessInputProvider>,
+      ),
+    );
+
+    await scanFirstInstanceAndActivate("focus-calm-corner");
+    expect(onCalmFirst).toHaveBeenCalledTimes(1);
+    await scanFirstInstanceAndActivate("emergency-assist-button");
+    expect(mockNotifyMyAdult).toHaveBeenCalledWith({ learnerId: "liam", reason: "get_my_adult" });
+  });
+
+  it("shows recorded unlock success whenever releaseRequestedAt is returned even when notified and throttled are false (Finding 38)", async () => {
+    render(
+      <GuardInterceptCard
+        open
+        mode="strict"
+        onKeepGoing={() => {}}
+        onAskUnlock={async () => ({
+          notified: false,
+          throttled: false,
+          releaseRequestedAt: "2026-12-14T12:00:00.000Z",
+        })}
+      />,
+    );
+    click(document.querySelector('[data-testid="focus-guard-ask-unlock"]')!);
+    await act(async () => {});
+    const status = document.querySelector('[role="status"]')?.textContent ?? "";
+    expect(status).toContain(guardCopy.unlockRequested);
+    expect(status).not.toContain(guardCopy.unlockFailed);
   });
 });

@@ -13,16 +13,20 @@ export interface SponsorDashboardData {
   seats: {
     bought: number;
     assigned: number;
-    active: number;
-    dormant: number;
+    active: number | null;
+    dormant: number | null;
     available: number;
     waitlisted: number;
+    activityState?: "ok" | "suppressed" | "unavailable";
+    activitySuppressed?: boolean;
+    activitySuppressionReason?: string | null;
   };
   economics: {
     currency: string;
     perSeatCents: number;
     totalContractCents: number;
     costPerActiveLearnerCents: number | null;
+    costPerActiveLearnerState?: "ok" | "empty" | "suppressed" | "unavailable";
   };
   term: {
     status: string;
@@ -35,27 +39,67 @@ export interface SponsorDashboardData {
   asOf: string;
 }
 
+interface ImpactRow {
+  learnerCount: number | null;
+  suppressed: boolean;
+  suppressionReason?: string | null;
+  state?: "ok" | "empty" | "suppressed" | "unavailable";
+  usageState?: "ok" | "empty" | "suppressed" | "unavailable";
+  usageSuppressionReason?: string | null;
+  learningMinutes: number | null;
+  attendanceRatePct: number | null;
+  masteryGrowthPct: number | null;
+}
+
 export interface SponsorImpactData {
   privacyPosture: string;
   minCellSize: number;
   windowDays: number;
-  overall: {
-    learnerCount: number | null;
-    suppressed: boolean;
-    learningMinutes: number | null;
-    attendanceRatePct: number | null;
-    masteryGrowthPct: number | null;
-  };
-  cohorts: Array<{
+  usageState?: "ok" | "unavailable";
+  cohortsState?: "ok" | "unavailable";
+  overall: ImpactRow;
+  cohorts: Array<ImpactRow & {
     cohortId: string;
     cohortName: string;
     siteLabel: string;
-    learnerCount: number | null;
-    suppressed: boolean;
-    learningMinutes: number | null;
-    attendanceRatePct: number | null;
-    masteryGrowthPct: number | null;
   }>;
+}
+
+function withheld(reason: string | null | undefined, minCellSize: number) {
+  return reason === `small_cell_n_lt_${minCellSize}`
+    ? `< ${minCellSize} (suppressed)`
+    : "Withheld for privacy";
+}
+
+// A count may be visible even when the service withholds both usage metrics.
+function ImpactCells({ row, minCellSize }: { row: ImpactRow; minCellSize: number }) {
+  function usage(value: number | null, unit: string) {
+    switch (row.usageState) {
+      case "suppressed":
+        return withheld(row.usageSuppressionReason, minCellSize);
+      case "empty":
+        return "No learners";
+      case "ok":
+        break;
+      case undefined: // Earlier services only reported suppression on the row.
+        if (row.suppressed) return "Suppressed";
+        if (row.state === "unavailable") return "Unavailable";
+        break;
+      default:
+        return "Unavailable";
+    }
+    return value == null ? "Unavailable" : `${value}${unit}`;
+  }
+
+  return (
+    <>
+      <td className="py-2 pr-4">
+        {row.suppressed ? withheld(row.suppressionReason, minCellSize) : row.learnerCount ?? "Unavailable"}
+      </td>
+      <td className="py-2 pr-4">{usage(row.learningMinutes, " min")}</td>
+      <td className="py-2 pr-4">{usage(row.attendanceRatePct, "%")}</td>
+    </>
+  );
 }
 
 function fmtUsd(cents: number | null): string {
@@ -65,7 +109,8 @@ function fmtUsd(cents: number | null): string {
 
 export function SponsorDashboard({ tenantId }: { tenantId: string }) {
   const [dashboard, setDashboard] = React.useState<SponsorDashboardData | null>(null);
-  const [impact, setImpact] = React.useState<SponsorImpactData | null>(null);
+  const [impact, setImpact] = React.useState<SponsorImpactData | "unavailable" | null>(null);
+  const [reportRevision, refreshReport] = React.useReducer((n: number) => n + 1, 0);
   const [issuedVouchers, setIssuedVouchers] = React.useState<Array<{ code: string; redeemUrl: string }>>([]);
   const [voucherCount, setVoucherCount] = React.useState(1);
   const [requireAttestation, setRequireAttestation] = React.useState(false);
@@ -76,19 +121,12 @@ export function SponsorDashboard({ tenantId }: { tenantId: string }) {
   const load = React.useCallback(async () => {
     setError(null);
     try {
-      const [dashRes, impRes] = await Promise.all([
-        fetch(`/api/bff/billing/api/billing/sponsors/${encodeURIComponent(tenantId)}/dashboard`, {
-          cache: "no-store",
-        }),
-        fetch(`/api/bff/billing/api/billing/sponsors/${encodeURIComponent(tenantId)}/impact-report`, {
-          cache: "no-store",
-        }),
-      ]);
+      const dashRes = await fetch(
+        `/api/bff/billing/api/billing/sponsors/${encodeURIComponent(tenantId)}/dashboard`,
+        { cache: "no-store" },
+      );
       if (!dashRes.ok) throw new Error(`Unable to load sponsor dashboard (${dashRes.status})`);
       setDashboard((await dashRes.json()) as SponsorDashboardData);
-      if (impRes.ok) {
-        setImpact((await impRes.json()) as SponsorImpactData);
-      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load sponsor dashboard.");
     }
@@ -97,6 +135,28 @@ export function SponsorDashboard({ tenantId }: { tenantId: string }) {
   React.useEffect(() => {
     void load();
   }, [load]);
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function loadReport() {
+      setImpact(null);
+      try {
+        const response = await fetch(
+          `/api/bff/billing/api/billing/sponsors/${encodeURIComponent(tenantId)}/impact-report`,
+          { cache: "no-store", signal },
+        );
+        if (!response.ok) throw new Error("Report unavailable");
+        const report: SponsorImpactData = await response.json();
+        if (!report?.overall || !Array.isArray(report.cohorts)) throw new Error("Invalid report");
+        if (!signal.aborted) setImpact(report);
+      } catch {
+        if (!signal.aborted) setImpact("unavailable");
+      }
+    }
+    void loadReport();
+    return () => controller.abort();
+  }, [tenantId, reportRevision]);
 
   async function handleIssueVouchers() {
     setBusy(true);
@@ -144,6 +204,7 @@ export function SponsorDashboard({ tenantId }: { tenantId: string }) {
       );
       if (!res.ok) throw new Error("Could not submit renewal request.");
       setStatusMessage("Renewal request submitted to AIVO billing.");
+      refreshReport();
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not submit renewal request.");
@@ -221,13 +282,28 @@ export function SponsorDashboard({ tenantId }: { tenantId: string }) {
         <Card padding="md">
           <div className="text-xs font-bold uppercase text-muted">Active / dormant (30d)</div>
           <div className="mt-1 font-heading text-2xl font-bold text-ink">
-            {dashboard.seats.active} active · {dashboard.seats.dormant} dormant
+            {dashboard.seats.activityState === "unavailable"
+              ? "Unavailable"
+              : dashboard.seats.activityState === "suppressed" ||
+                  dashboard.seats.activitySuppressed ||
+                  dashboard.seats.active == null ||
+                  dashboard.seats.dormant == null
+                ? dashboard.seats.activitySuppressionReason &&
+                  dashboard.seats.activitySuppressionReason !== `small_cell_n_lt_${dashboard.minCellSize}`
+                  ? "Withheld for privacy"
+                  : `Withheld (< ${dashboard.minCellSize} learners)`
+                : `${dashboard.seats.active} active · ${dashboard.seats.dormant} dormant`}
           </div>
         </Card>
         <Card padding="md">
           <div className="text-xs font-bold uppercase text-muted">Cost per active learner</div>
           <div className="mt-1 font-heading text-2xl font-bold text-ink">
-            {fmtUsd(dashboard.economics.costPerActiveLearnerCents)}
+            {dashboard.economics.costPerActiveLearnerState === "unavailable"
+              ? "Unavailable"
+              : dashboard.economics.costPerActiveLearnerState === "suppressed" ||
+                  dashboard.seats.activitySuppressed
+                ? "Withheld for privacy"
+                : fmtUsd(dashboard.economics.costPerActiveLearnerCents)}
           </div>
           <div className="mt-1 text-xs text-muted">
             Contract total: {fmtUsd(dashboard.economics.totalContractCents)}/mo
@@ -284,7 +360,13 @@ export function SponsorDashboard({ tenantId }: { tenantId: string }) {
         )}
       </Card>
 
-      {impact && (
+      {impact === "unavailable" ? (
+        <Card padding="lg">
+          <h2 className="font-heading text-lg font-bold text-ink">Funder impact report</h2>
+          <p className="my-3 text-sm text-muted" role="alert">Unavailable</p>
+          <Button variant="secondary" onClick={refreshReport}>Retry</Button>
+        </Card>
+      ) : impact && (
         <Card padding="lg">
           <h2 className="font-heading text-lg font-bold text-ink">
             Funder impact report ({impact.windowDays} days)
@@ -305,28 +387,19 @@ export function SponsorDashboard({ tenantId }: { tenantId: string }) {
               <tbody>
                 <tr className="border-b border-default font-semibold">
                   <td className="py-2 pr-4">All sponsored learners</td>
-                  <td className="py-2 pr-4">
-                    {impact.overall.suppressed ? `< ${impact.minCellSize} (suppressed)` : impact.overall.learnerCount}
-                  </td>
-                  <td className="py-2 pr-4">
-                    {impact.overall.suppressed ? "Suppressed" : `${impact.overall.learningMinutes ?? 0} min`}
-                  </td>
-                  <td className="py-2 pr-4">
-                    {impact.overall.suppressed ? "Suppressed" : `${impact.overall.attendanceRatePct ?? 0}%`}
-                  </td>
+                  <ImpactCells row={impact.overall} minCellSize={impact.minCellSize} />
                 </tr>
+                {impact.cohortsState === "unavailable" && (
+                  <tr className="border-b border-default text-muted">
+                    <td className="py-2 pr-4" colSpan={4}>
+                      Cohort breakdown is temporarily unavailable.
+                    </td>
+                  </tr>
+                )}
                 {impact.cohorts.map((c) => (
                   <tr key={c.cohortId} className="border-b border-default">
                     <td className="py-2 pr-4">{c.cohortName}</td>
-                    <td className="py-2 pr-4">
-                      {c.suppressed ? `< ${impact.minCellSize} (suppressed)` : c.learnerCount}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {c.suppressed ? "Suppressed" : `${c.learningMinutes ?? 0} min`}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {c.suppressed ? "Suppressed" : `${c.attendanceRatePct ?? 0}%`}
-                    </td>
+                    <ImpactCells row={c} minCellSize={impact.minCellSize} />
                   </tr>
                 ))}
               </tbody>

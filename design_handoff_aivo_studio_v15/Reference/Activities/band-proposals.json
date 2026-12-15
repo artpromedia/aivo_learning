@@ -1,0 +1,35 @@
+{
+  "predict-first": {
+    "scope": "Proposed for K–5 science in this review only. Keep the prior bands unchanged.",
+    "tutors": [
+      "spark"
+    ],
+    "objectCount": 1,
+    "zoneCount": 2,
+    "interaction": "Move one object into one of two pictured zones. Keep an unscored prediction separate from observed results."
+  },
+  "read-the-results": {
+    "scope": "Proposed for K–5 science and math in this review only. Keep the prior bands unchanged.",
+    "tutors": [
+      "spark",
+      "nova"
+    ],
+    "readings": [
+      2,
+      4
+    ],
+    "minimum": 0,
+    "maxByTutor": {
+      "spark": 10,
+      "nova": 20
+    },
+    "wholeNumbers": true,
+    "sharedUnit": true,
+    "relation": [
+      "highest",
+      "lowest"
+    ],
+    "uniqueExtremum": true,
+    "interaction": "Mark one bar. Show value and unit in an accessible label. Never send a keyed target to the learner."
+  }
+}

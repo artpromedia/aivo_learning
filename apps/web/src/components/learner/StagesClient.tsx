@@ -483,7 +483,7 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
               border: "1px solid var(--learner-warm-card-border)",
             }}
           >
-            <img src="/assets/cloud-coach.png" alt="" aria-hidden className="h-[76px] w-auto opacity-90" />
+            <img src={ageBand === "g912" ? "/assets/cloud-coach/teen.svg" : "/assets/cloud-coach/presenting.svg"} alt="" aria-hidden className="h-[76px] w-auto" />
             <h2 className="font-heading text-xl font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
               {t("registryDownTitle")}
             </h2>

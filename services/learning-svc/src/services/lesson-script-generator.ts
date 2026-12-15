@@ -174,7 +174,7 @@ export interface LeveledCell {
    */
   instructionContract?: LessonInstructionContract | null;
   /**
-   * C9 / CR-E: the de-identified learner context (generation-learner-context/2)
+   * C9 / CR-E: the de-identified learner context (generation-learner-context/3)
    * the lesson is generated for: response method, reading load, supports,
    * accommodations, a scenario theme, the learner's IEP goal links and the
    * bounded, de-identified statements of the goals relevant to this lesson.
@@ -617,7 +617,7 @@ export function scriptGroundingKey(cell: LeveledCell): string {
     .sort((a, b) => a.sourceId.localeCompare(b.sourceId));
   const authorizationScope = c?.sources.authorizationScope ?? "global";
   const bundle = {
-    keyVersion: "script-grounding-key/1",
+    keyVersion: "script-grounding-key/2",
     tutorSlug: cell.tutorSlug,
     subjectKey: canonicalSubjectKey(cell.subject) ?? cell.subject,
     skillCode: cell.skillCode,
@@ -625,7 +625,6 @@ export function scriptGroundingKey(cell: LeveledCell): string {
     deliveryLevel: cell.deliveryLevel,
     readingDemand: cell.readingDemand ?? null,
     locale: cell.locale,
-    functioningLevel: cell.functioningLevel,
     curriculum: c
       ? {
           authority: c.curriculum.authority,

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aivo Focus owner gate</title>
+<meta name="claude:search" content="The owner's decision page for the Aivo Focus work. It lists the 15 open choices with the recommended answer first, says what the lead's review found, and shows every Focus design sample as a sheet of four widths in English and Arabic. The owner picks answers, adds notes and copies them as text. A light review page with cards, a sample gallery and a viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column of decision cards, then a gallery of capture strips grouped by frame. */
+:root {
+  color-scheme: light;
+  --page: #F9F8FE;
+  --paper: #FFFFFF;
+  --inset: #F1F0F6;
+  --line: #E4E0EC;
+  --edge: #817D94;
+  --ink: #28233F;
+  --muted: #5D5671;
+  --accent: #6331C8;
+  --focus: #1649AD;
+  --warn: #8A4B00;
+  --warn-bg: #FFF4E0;
+  --ok: #1F6B3A;
+  --ok-bg: #E8F5EC;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.55; }
+a { color: var(--ink); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: 30px; font-weight: 700; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.col { max-width: 780px; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 10px; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 4px 16px; flex: 1; }
+.bar nav a { font-weight: 500; padding: 10px 2px; min-height: 44px; display: inline-flex; align-items: center; }
+.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+button { font: inherit; cursor: pointer; }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-weight: 600; }
+.btn.quiet { background: var(--paper); color: var(--ink); border-color: var(--edge); }
+header.top { padding: 36px 0 8px; }
+header.top p { margin-top: 12px; color: var(--muted); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+section { padding: 28px 0; }
+section > .wrap > h2 { margin-bottom: 6px; }
+.lede { color: var(--muted); margin-bottom: 20px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.group-title { margin: 28px 0 4px; font-size: 20px; font-weight: 700; }
+.group-note { color: var(--muted); margin-bottom: 12px; }
+.q-head { display: flex; gap: 12px; align-items: baseline; }
+.q-num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); min-width: 2ch; }
+.q-text { font-weight: 600; font-size: 18px; }
+.q-why { color: var(--muted); margin-top: 6px; }
+.opts { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--edge); border-radius: 10px; min-height: 44px; cursor: pointer; }
+.opt input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); flex: none; }
+.opt:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tag { display: inline-block; font-size: 14px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--edge); margin-inline-start: 8px; white-space: nowrap; }
+.see { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.see a { margin-inline-end: 10px; }
+textarea { width: 100%; min-height: 44px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 10px; font: inherit; color: var(--ink); background: var(--paper); resize: vertical; }
+label.note { display: block; margin-top: 12px; font-size: 14px; color: var(--muted); }
+.note-box { border-inline-start: 4px solid var(--edge); background: var(--inset); padding: 12px 14px; border-radius: 0 10px 10px 0; margin-top: 12px; }
+.note-box.warn { border-color: var(--warn); background: var(--warn-bg); }
+.note-box b { font-weight: 600; }
+.answered { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.answered div { padding: 12px 14px; background: var(--inset); border-radius: 10px; }
+.answered q { font-style: italic; }
+ul.plain { margin: 8px 0 0; padding-inline-start: 20px; }
+ul.plain li { margin-top: 6px; }
+.sample { scroll-margin-top: 76px; }
+.sample h3 span { font-weight: 400; color: var(--muted); font-size: 14px; margin-inline-start: 8px; }
+.sample p { color: var(--muted); margin-top: 4px; }
+.strip { display: flex; gap: 12px; overflow-x: auto; padding: 14px 2px 10px; scroll-snap-type: x proximity; }
+.shot { flex: none; scroll-snap-align: start; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--inset); overflow: hidden; display: flex; flex-direction: column; text-align: start; }
+.shot img { display: block; height: 240px; width: auto; max-width: none; background: var(--inset); }
+.linklike { font: inherit; color: var(--ink); background: none; border: 0; padding: 4px 2px; margin-inline-end: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tile { scroll-margin-top: 76px; cursor: pointer; }
+.tile img { width: 100%; height: auto; aspect-ratio: 289 / 387; object-fit: cover; object-position: top; }
+.tile span b { display: block; color: var(--ink); font-weight: 600; }
+.tile span i { font-style: normal; }
+.tile:target { outline: 3px solid var(--focus, #1649AD); outline-offset: 2px; }
+.shot span { font-size: 14px; color: var(--muted); padding: 6px 8px; background: var(--paper); border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.viewer { position: fixed; inset: 0; z-index: 20; background: rgba(40, 35, 63, .88); display: none; flex-direction: column; }
+.viewer.open { display: flex; }
+.viewer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; background: var(--paper); }
+.viewer-bar p { flex: 1; min-width: 180px; font-weight: 600; }
+.viewer-body { flex: 1; overflow: auto; padding: 16px; text-align: center; }
+.viewer-body img { max-width: 100%; height: auto; border-radius: 8px; background: var(--paper); }
+.toast { position: fixed; inset-inline: 0; bottom: 20px; margin: 0 auto; width: max-content; max-width: calc(100% - 32px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 10px; display: none; z-index: 30; }
+.toast.show { display: block; }
+#copy-fallback { display: none; margin-top: 12px; }
+#copy-fallback.show { display: block; }
+#copy-fallback textarea { min-height: 220px; font-size: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+.table-wrap { overflow-x: auto; }
+th, td { text-align: start; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; font-size: 14px; color: var(--muted); }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+footer { padding: 28px 0 60px; color: var(--muted); font-size: 14px; }
+@media (max-width: 520px) { h1 { font-size: 26px; } .shot img { height: 200px; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="wrap">
+    <nav aria-label="Sections">
+      <a href="#choices">Choices</a>
+      <a href="#review">What the review found</a>
+      <a href="#samples">Samples</a>
+      <a href="#answered">Already decided</a>
+    </nav>
+    <span class="count" id="count" aria-live="polite"></span>
+    <button class="btn" id="copy" type="button">Copy my answers</button>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="col">
+      <h1>Aivo Focus: the owner gate</h1>
+      <p>Aivo Focus is out of the current release and switched off in production, and it stays that way whatever is answered here. These 15 choices, and one more about test devices (14a), decide what is built behind its flag. Pick an answer for each, add a note where you want something different, then press <b>Copy my answers</b> and paste the text into the conversation with the lead. Nothing on this page is sent anywhere by itself. The recommended answer is listed first and is not preselected.</p>
+      <p>Each sample below is one sheet: English on the left and Arabic on the right, at 390, 834, 1112 and 1440 px from top to bottom. The samples use fictional people and records, and several show proposals that exist nowhere yet.</p>
+    </div>
+  </div>
+</header>
+
+<section id="choices">
+  <div class="wrap">
+    <div class="col">
+      <h2>Choices</h2>
+      <p class="lede">Grouped as the brief groups them. Choice 10 also needs a clinical or safety lead to sign it before anything is claimed.</p>
+      <div id="choice-list" class="stack"></div>
+      <div id="copy-fallback" class="card">
+        <label for="copy-text"><b>Your answers.</b> Copying was not allowed here, so select this text and copy it.</label>
+        <textarea id="copy-text" readonly></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="review">
+  <div class="wrap">
+    <div class="col">
+      <h2>What the review found</h2>
+      <p class="lede">The lead checked the samples against the brief before this page was made. These are the things to know while you look.</p>
+      <div id="review-list" class="stack"></div>
+    </div>
+  </div>
+</section>
+
+<section id="samples">
+  <div class="wrap">
+    <h2>Samples</h2>
+    <p class="lede">Select a sample to see its sheet at full size. The numbers under a title are the choices that screen bears on.</p>
+    <div id="sample-list" class="stack"></div>
+  </div>
+</section>
+
+<section id="answered">
+  <div class="wrap">
+    <div class="col">
+      <h2>Already decided</h2>
+      <p class="lede">Nothing here needs another answer; it is listed so the whole set is in one place.</p>
+      <div class="answered" id="answered-list"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><p id="foot"></p></div>
+</footer>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+  <div class="viewer-bar">
+    <p id="viewer-title"></p>
+    <button class="btn quiet" id="v-prev" type="button">Previous</button>
+    <button class="btn quiet" id="v-next" type="button">Next</button>
+    <button class="btn" id="v-close" type="button">Close</button>
+  </div>
+  <div class="viewer-body"><img id="viewer-img" alt=""></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="gate-data" type="application/json">
+{"groups": [{"title": "Release evidence", "note": "These three decide what a staging run must prove while Focus is out of the release. They have no screens.", "choices": [{"id": "1", "num": "1.", "short": "Staging Focus journeys while Focus is out of scope", "q": "While Focus is out of the release, do its browser journeys still have to pass for staging to certify?", "options": [{"label": "Yes, on a pinned reviewed lesson, so the lock stays proven and lesson generation does not decide the release", "rec": true, "detail": null}, {"label": "They run and are reported, and cannot fail a release until Focus is back in scope", "rec": false, "detail": null}], "why": "In 14 of the last 29 completed staging runs, certification failed because the lesson reserve could not stock two fresh reviewed lessons for the Focus journeys. The lock itself passed whenever a lesson opened."}, {"id": "2", "num": "2.", "short": "How much lesson reserve blocks a release", "q": "How many ready lessons must the fixture learner have for a release to pass?", "options": [{"label": "One served next lesson for the fixture learner's own place in the curriculum, once the Focus journeys use a pinned lesson. The check stays required and is named in the summary", "rec": true, "detail": null}, {"label": "Keep today's floor of two claimable lessons", "rec": false, "detail": null}], "why": "The floor of two was set because the Focus journeys opened two fresh lessons on every run. On a pinned lesson they no longer draw on the reserve. The floor stays at two until you answer."}, {"id": "3", "num": "3.", "short": "Pinning a reviewed lesson for the fixture learner", "q": "May the test fixture pin a reviewed lesson for the fixture learner?", "options": [{"label": "Yes, for any objective the learner is on, written only from reviewed lessons", "rec": true, "detail": null}, {"label": "No, the fixture learner takes whatever the supply serves", "rec": false, "detail": null}], "why": "A pinned lesson is what lets choice 1 hold without lesson generation deciding a release. Only a lesson that has passed review can be pinned."}]}, {"title": "Who can do what", "choices": [{"id": "4", "num": "4.", "short": "Who may release a Focus session", "q": "Which adults may end one learner's Focus session?", "options": [{"label": "Parents now. Caregivers when the parent's policy names them. A teacher for learners in their own class during the school day, once a class screen exists. District admins set fleet policy and do not release single sessions", "rec": true, "detail": null}, {"label": "Parents only", "rec": false, "detail": null}, {"label": "Something else (say who in the note)", "rec": false, "detail": null}], "why": "Today the policy screen offers release by teachers and by school and district admins, but every release route admits only a parent or guardian. The samples draw the recommended answer. The teacher and caregiver screens are proposals, and no sample draws the other answers.", "see": [["family-requests", "Open request"], ["family-release", "Confirm device release"], ["more-class", "My class"], ["more-teacher-confirm", "Class release review"], ["more-caregiver-session", "One delegated session"], ["more-fleet", "District fleet"], ["more-ops", "Focus Ops"]]}, {"id": "5", "num": "5.", "short": "Remote start", "q": "Can an adult start Focus on a learner's device from somewhere else?", "options": [{"label": "Not now. Focus starts when the learner opens a lesson", "rec": true, "detail": null}, {"label": "Yes, an adult can start it remotely", "rec": false, "detail": null}], "see": [["learner-start", "Start Focus"], ["learner-home", "Back to Today"], ["more-class", "My class"]]}, {"id": "6", "num": "6.", "short": "Strict mode on phones and tablets", "q": "What does strict mean on a phone or tablet?", "options": [{"label": "On a managed device, the learner asks and an adult releases. Until that is built, the parent is told plainly that on a phone or tablet the learner can end Focus from the lesson", "rec": true, "detail": null}, {"label": "Strict is not offered on phones and tablets until it is built", "rec": false, "detail": null}, {"label": "Something else (say what in the note)", "rec": false, "detail": null}], "why": "On a phone or tablet today, “Save and exit” ends the lock with no adult, and the parent is not told. The samples say this to the parent on the platforms screen. Strict on a managed device is a proposal and is not built.", "see": [["learner-strict", "Permission to leave"], ["learner-leave", "Leave the lesson"], ["learner-pin", "Android pinning"], ["learner-shield", "iOS app shield"], ["learner-degraded", "In-app guard only"], ["family-platforms", "Protection by platform"], ["family-setup", "Choose protection"]]}, {"id": "7", "num": "7.", "short": "Answering “not yet”", "q": "May an adult answer a learner's request with “not yet”?", "options": [{"label": "Yes. The learner sees a calm “Your grown-up says not yet. Keep going”, with Get my adult and the Calm corner still there", "rec": true, "detail": null}, {"label": "No. An adult approves, or the request stays unanswered", "rec": false, "detail": null}], "see": [["learner-not-yet", "Not yet"], ["learner-no-answer", "No answer yet"], ["learner-waiting", "Waiting for an answer"], ["family-later", "Not yet, as the parent sends it"], ["family-timed-out", "Request timed out"]]}, {"id": "8", "num": "8.", "short": "Caregivers", "q": "What may a caregiver see and do in Focus?", "options": [{"label": "Caregivers do not see the family's Focus settings. A caregiver may release a session only if the parent's policy names caregivers, and then sees only that session", "rec": true, "detail": null}, {"label": "Caregivers never see or release anything in Focus", "rec": false, "detail": null}, {"label": "Caregivers keep the Focus Center, as the mobile app allows today", "rec": false, "detail": null}], "why": "The approved permission table says caregivers never see a family's Focus settings. The mobile app lets them into the Focus Center today. The samples show the caregiver's view of one session; they do not yet show where a parent names a caregiver.", "see": [["more-caregiver", "Caregiver home"], ["more-caregiver-session", "One delegated session"], ["more-caregiver-confirm", "Caregiver review"], ["family-policy", "Schedule and limits"], ["learner-no-adult", "No linked adult"]]}, {"id": "9", "num": "9.", "short": "The Pad override", "q": "How does an adult override the lock on an Aivo Pad?", "options": [{"label": "With the adult's own sign-in on the device, and the prompt opens only from an adult gesture. The shared passcode goes", "rec": true, "detail": null}, {"label": "Keep the shared device passcode", "rec": false, "detail": null}], "why": "The Pad's override today is one shared passcode, while the product's own copy says there is none. The sample does not draw the recommended answer: it puts a “Grown-up sign-in” button on the learner's card, where the recommendation opens the prompt only from an adult gesture. The designer has been asked to redraw it.", "see": [["learner-pad-access", "Pad • adult override"], ["learner-pad-locked", "Pad • verified lock"], ["learner-pad-pinned", "Pad • pinned"], ["learner-pad-failed", "Pad • lock unavailable"], ["learner-recovery", "Offline adult recovery"]]}]}, {"title": "Safety and alerts", "choices": [{"id": "10", "num": "10.", "short": "The native emergency exit", "q": "On a phone, tablet or Pad under a device lock, how does a learner get out to reach help?", "options": [{"label": "The learner can always end the lock to reach help, with no adult approval. The parent is told at once, and the lock does not come back until the next lesson", "rec": true, "detail": null}, {"label": "The exit needs an adult's approval", "rec": false, "detail": null}, {"label": "Something else (say what in the note)", "rec": false, "detail": null}], "why": "Today a locked phone or tablet gives the learner no way out on the device: the emergency release sits on a screen a locked device does not show. The samples draw the learner's side only. The parent's side, being told at once and the lock staying off until the next lesson, is not drawn yet.", "see": [["learner-emergency", "Emergency exit"], ["learner-emergency-off", "Emergency exit confirmed"], ["learner-emergency-failed", "Exit unconfirmed"], ["learner-calm", "Calm corner"], ["family-messages", "Messages and alerts"]], "flag": "<b>This one needs a second signature.<\/b> A clinical or safety lead signs the answer before any claim about an emergency exit is made anywhere. Please name that person in the note; the lead sends them the question as soon as you do.", "noteLabel": "Who signs as clinical or safety lead, and any change to the answer"}, {"id": "11", "num": "11.", "short": "How an adult is alerted", "q": "How does a parent learn that a learner left a lesson or asked to leave?", "options": [{"label": "A notification in the parent workspace and a push to the parent app, sent by the server within a minute. Email when the family turns it on", "rec": true, "detail": null}, {"label": "A notification in the parent workspace only", "rec": false, "detail": null}, {"label": "In the workspace, by push and by email, always", "rec": false, "detail": null}], "why": "Today nothing alerts an adult in real time. The leave alert is worked out only when someone opens the session, there is no push, and email depends on a setting no environment has. The samples draw the alert for a request, in the workspace and as a push. They do not yet draw the alert for a learner who left, or the switch that turns email on.", "see": [["family-messages", "Messages and alerts"], ["family-push", "Push preview"], ["family-alerts", "Delivery status"], ["family-undelivered", "Alert delivery failed"], ["more-email-alert", "Release request"], ["learner-asked", "Request recorded"], ["learner-send-failed", "Request failed"]]}, {"id": "12", "num": "12.", "short": "Countdowns", "q": "Do learners ever see the time left in a Focus session?", "options": [{"label": "No. No learner Focus screen shows minutes left; adults still see the time left", "rec": true, "detail": null}, {"label": "Older learners may see the time left", "rec": false, "detail": null}], "see": [["learner-lesson", "Lesson indicator"], ["learner-details", "Focus details"], ["learner-time-up", "Focus time ended"], ["family-live", "Current sessions"]]}]}, {"title": "Shipping", "choices": [{"id": "13", "num": "13.", "short": "The launch ledger's Focus block", "q": "How does the launch record show Focus while it is out of the release?", "options": [{"label": "The lead records it with no evidence attached, so the certificate shows Focus as not applicable, from the decision already committed", "rec": true, "detail": null}, {"label": "Leave the Focus block out until Focus is back in scope", "rec": false, "detail": null}], "why": "The launch record has one block for each product area. With no evidence attached, the certificate reads “not applicable” for Focus, taken from your decision of 11 December that Focus is out of this release."}, {"id": "14", "num": "14.", "short": "The order in which Focus returns", "q": "In what order may Focus come back into the release?", "options": [{"label": "Web first, since it works. Then Android on managed devices after its certification runs. Then iOS after Apple grants the distribution entitlement and its runs pass. Each step needs your approval", "rec": true, "detail": null}, {"label": "All platforms together, when the last one qualifies", "rec": false, "detail": null}, {"label": "Another order (say which in the note)", "rec": false, "detail": null}], "see": [["more-available", "Focus available"], ["more-unavailable", "Focus unavailable"], ["more-pricing", "Pricing card"], ["family-ios", "Screen Time permission"], ["family-managed", "Check managed mode"], ["more-billing", "Focus add-on"]]}, {"id": "dev", "num": "14a.", "short": "Devices for certification", "q": "No device lane exists: nobody on the programme has the hardware the certification needs. Who runs it?", "options": [{"label": "I will name a person who has the devices (in the note)", "rec": false, "detail": null}, {"label": "Use a hosted device service; the lead proposes one and its cost", "rec": false, "detail": null}, {"label": "Not now. Device certification waits", "rec": false, "detail": null}], "why": "The native locks have never run on a real device, and Apple has not granted the entitlement that iOS distribution needs. The lead can compile the native code in CI but cannot hold a device. Until this is answered, the Android and iOS steps of choice 14 cannot start."}]}, {"title": "Placement", "choices": [{"id": "15", "num": "15.", "short": "Where Focus sits in the family workspace", "q": "Where do a family's Focus screens live?", "options": [{"label": "Settings, devices and pairing in the account menu, beside Billing and plan. A live session or an open request on Home, under things to decide. Focus alerts in Messages", "rec": true, "detail": null}, {"label": "A fifth destination, Focus, in the family workspace", "rec": false, "detail": null}, {"label": "Somewhere else (say where in the note)", "rec": false, "detail": null}], "see": [["family-home", "Family home"], ["family-account", "Account menu"], ["family-settings", "Focus Center"], ["family-requests", "Open request"], ["family-messages", "Messages and alerts"], ["family-live", "Current sessions"]]}]}], "review": [{"title": "What was checked, and what passed", "text": "The samples are 166 screens, each at four widths in English and Arabic. The lead ran the designer's checks and had the samples measured in a browser.", "items": ["<b>Learner sizes.<\/b> 3,840 learner layouts measured: no tap target under 64 px, no text under 18 px, nothing clipped, nothing scrolling sideways.", "<b>No countdown.<\/b> No learner screen shows minutes left in any grade or mode. Adults do see the time.", "<b>Help stays in reach.<\/b> Get my adult, the Calm corner and the talk board are on 39 of the 40 learner screens. The one without them is the iOS app shield.", "<b>Keyboard focus.<\/b> 3,520 tab stops checked: every one shows the agreed focus ring and stays in view.", "<b>Release is never one tap.<\/b> Every adult release, by parent, teacher, caregiver or operations, passes a confirmation first.", "<b>The designer's own checks.<\/b> 166 screens and 1,328 layouts with 0 errors, and the journey check passes at four widths in both languages. The official logo rule passes.", "<b>The sheets are current.<\/b> All 1,328 tiles were captured again and compared. Nine small English tiles differ by about 1% in text width, with the same content."]}, {"title": "Drawn as if it exists, but it is a proposal", "text": "None of these is built, and all stay switched off. Only 16 of the 166 screens carry the word “Proposed”, so please read every phone, tablet and Pad screen as a proposal. The designer has been asked to mark each one with its choice number.", "items": ["The emergency exit on a locked device (choice 10).", "The adult's own sign-in on a Pad (choice 9), and the offline recovery code.", "“Verified lock” and “Device locked to Aivo” shown as live status on the family home, the live session, the fleet and the operations screens.", "The learner's “not yet” screen (choice 7), the email alert (choice 11), and release by a teacher or a caregiver (choices 4 and 8).", "In English, the availability and set-up help pages say “Planned support” for iPhone, iPad and Android. The Arabic says proposed, which is the accurate word."]}, {"title": "Where a drawing falls short of its choice", "items": ["<b>Choice 9.<\/b> The sample shows a sign-in button on the learner's card. The recommended answer has no such button.", "<b>Choice 10.<\/b> Only the learner's side is drawn. No parent screen shows that the exit was used.", "<b>Choice 11.<\/b> No alert for a learner who left or closed the tab, and no control for turning email on.", "<b>Choice 8.<\/b> No control for a parent to name a caregiver, although a caregiver's release screen is drawn.", "<b>Choices 5, 9, 10, 12, 14 and 15<\/b> show the recommended answer only. <b>Choices 1, 2, 3 and 13<\/b> have no screen, by their nature.", "<b>Teacher and caregiver.<\/b> Their confirm screens offer “End this session” or “Keep Focus on” only: no “not yet”, and no failed or timed-out state.", "<b>Set-up steps on the learner's device<\/b> are drawn inside the parent's workspace, with the parent's account showing."]}, {"title": "What the sheets do not show", "text": "Each sheet shows a screen's default presentation: primary grade, standard mode.", "items": ["The low-stimulation, symbol, switch and pre-symbolic versions exist in the samples and passed the measurements above, but appear in no sheet.", "Four different grade wordings exist on 4 of the 40 learner screens. The other 36 have two English wordings and one Arabic wording for all four grades.", "Gaze or dwell input is not drawn anywhere.", "The iOS app shield is drawn with more on it than the lead believes the system allows. This has not been checked against Apple's documentation.", "The phone and tablet screens share one generic device frame, and the learner wording is the same on iOS and Android on 38 of 40 screens."]}, {"title": "Arabic", "text": "Direction is right on all 166 screens and nothing is clipped at the narrowest width. Four things are open with the designer. No native reader has read the Arabic.", "items": ["Western and Arabic-Indic digits are mixed on 42 screens.", "The product name is spelled three ways, and “Android” appears in both scripts.", "One sentence, “Your place is safe”, is missing from the reconnecting screen.", "Two icons, for leaving and going back, do not flip for right-to-left."]}, {"title": "Statements in the samples that could not be confirmed", "text": "The price, no trial, the separate add-on and the Pad inclusion match the price table in the code. Three billing statements are not in that table, and nothing is built on them until someone confirms them.", "items": ["“One subscription covers a learner's linked personal devices.”", "The add-on “stays active during the retry period” after a failed payment.", "“Access through 14 January 2027” after a cancellation."]}, {"title": "What the native safety specification adds to your choices", "text": "The mobile specification arrived on 14 December, after this page was first made. It is a plan; none of it is built. These points bear on choices 6, 9 and 10. The lead has read the specification and checked the two points marked as confirmed in the code; the platform limits are the specification's reading of Apple's and Android's rules and have not been tried on a device.", "items": ["<b>Choice 10, as the specification would build it.<\/b> “Get help now” opens the Calm corner in one tap and leaves the lock on. Inside help, a separate action, “I need to leave right now”, ends the lock with no adult approval, tells the parent, and takes nothing away from the learner. It asks whether that action should need a press-and-hold or a confirm. That is a question for the clinical or safety lead who signs this choice.", "<b>Choice 9, when the device has no connection.<\/b> An adult's own sign-in needs the server. For a device that is offline, the specification proposes a recovery code that the device can check by itself, or a PIN or fingerprint that the pairing adult sets on that device. The lead's caution: a PIN set once on a shared school Pad becomes a shared passcode again.", "<b>Today's “Offline recovery code” needs a connection<\/b> (confirmed in the code). The parent screen says it releases the session “without internet”. The wording is being corrected; a code that works offline is part of the plan above.", "<b>On an iPhone or iPad, the screen over a blocked app can hold two buttons and nothing else.<\/b> It cannot open Aivo and cannot send a message. “Ask an adult nearby” there means an adult in the room. The sample of that screen shows more than the system allows and will be redrawn. Its text exists in 5 of the 10 languages today.", "<b>If Aivo is closed completely on an iPhone or iPad,<\/b> the blocks can stay up for about 16 minutes from the start even when the lesson was shorter. The specification gives this as Apple's minimum, and parents would be told before they turn Focus on.", "<b>A locked Android tablet does not lock itself again after a restart<\/b> until Aivo is opened, by design, so a child is never caught in a restart loop. Emergency calling and the power menu stay available on every locked device (confirmed in the Android code; to be proven on hardware).", "<b>Choice 6:<\/b> strict on phones and tablets needs one new setting in the stored policy. If you choose it, that change comes back to you as its own question."]}, {"title": "Not in yet, and not checked", "items": ["<b>The backend proposals are not written.<\/b> Alert delivery, release roles and the device request are still to come. Your answers here do not wait for them. Any change to stored data they need comes back to you as its own question.", "<b>Not checked:<\/b> a real phone, tablet or Pad; a screen reader; switch or gaze hardware; colour contrast; any browser except Chromium; the Arabic by a native reader."]}], "frames": [{"title": "Lesson and learner", "samples": [{"key": "learner-start", "sheet": "learner-start.webp", "title": "Start Focus", "choices": ["5"]}, {"key": "learner-pin", "sheet": "learner-pin.webp", "title": "Android pinning", "choices": ["6"]}, {"key": "learner-setup", "sheet": "learner-setup.webp", "title": "Screen Time setup", "choices": []}, {"key": "learner-lesson", "sheet": "learner-lesson.webp", "title": "Lesson indicator", "choices": ["12"]}, {"key": "learner-details", "sheet": "learner-details.webp", "title": "Focus details", "choices": ["12"]}, {"key": "learner-leave", "sheet": "learner-leave.webp", "title": "Leave the lesson", "choices": ["6"]}, {"key": "learner-strict", "sheet": "learner-strict.webp", "title": "Permission to leave", "choices": ["6"]}, {"key": "learner-asked", "sheet": "learner-asked.webp", "title": "Request recorded", "choices": ["11"]}, {"key": "learner-waiting", "sheet": "learner-waiting.webp", "title": "Waiting for an answer", "choices": ["7"]}, {"key": "learner-no-adult", "sheet": "learner-no-adult.webp", "title": "No linked adult", "choices": ["8"]}, {"key": "learner-send-failed", "sheet": "learner-send-failed.webp", "title": "Request failed", "choices": ["11"]}, {"key": "learner-already", "sheet": "learner-already.webp", "title": "Already asked", "choices": []}, {"key": "learner-yes", "sheet": "learner-yes.webp", "title": "Permission granted", "choices": []}, {"key": "learner-not-yet", "sheet": "learner-not-yet.webp", "title": "Not yet", "choices": ["7"]}, {"key": "learner-no-answer", "sheet": "learner-no-answer.webp", "title": "No answer yet", "choices": ["7"]}, {"key": "learner-time-up", "sheet": "learner-time-up.webp", "title": "Focus time ended", "choices": ["12"]}, {"key": "learner-done", "sheet": "learner-done.webp", "title": "Lesson completed", "choices": []}, {"key": "learner-ended", "sheet": "learner-ended.webp", "title": "An adult ended Focus", "choices": []}, {"key": "learner-saved", "sheet": "learner-saved.webp", "title": "Saved and left", "choices": ["6"]}, {"key": "learner-home", "sheet": "learner-home.webp", "title": "Back to Today", "choices": ["5"]}, {"key": "learner-offline", "sheet": "learner-offline.webp", "title": "Offline", "choices": []}, {"key": "learner-reconnecting", "sheet": "learner-reconnecting.webp", "title": "Reconnecting", "choices": []}, {"key": "learner-unknown", "sheet": "learner-unknown.webp", "title": "Could not check", "choices": []}, {"key": "learner-degraded", "sheet": "learner-degraded.webp", "title": "In-app guard only", "choices": ["6"]}, {"key": "learner-recovery", "sheet": "learner-recovery.webp", "title": "Offline adult recovery", "choices": ["9"]}, {"key": "learner-recover-failed", "sheet": "learner-recover-failed.webp", "title": "Recovery refused", "choices": []}, {"key": "learner-unsupported", "sheet": "learner-unsupported.webp", "title": "Cannot use Focus", "choices": []}, {"key": "learner-shield", "sheet": "learner-shield.webp", "title": "iOS app shield", "choices": ["6"]}, {"key": "learner-emergency", "sheet": "learner-emergency.webp", "title": "Emergency exit", "choices": ["10"]}, {"key": "learner-emergency-off", "sheet": "learner-emergency-off.webp", "title": "Emergency exit confirmed", "choices": ["10"]}, {"key": "learner-emergency-failed", "sheet": "learner-emergency-failed.webp", "title": "Exit unconfirmed", "choices": ["10"]}, {"key": "learner-pad-locked", "sheet": "learner-pad-locked.webp", "title": "Pad • verified lock", "choices": ["9"]}, {"key": "learner-pad-pinned", "sheet": "learner-pad-pinned.webp", "title": "Pad • pinned", "choices": ["9"]}, {"key": "learner-pad-failed", "sheet": "learner-pad-failed.webp", "title": "Pad • lock unavailable", "choices": ["9"]}, {"key": "learner-pad-access", "sheet": "learner-pad-access.webp", "title": "Pad • adult override", "choices": ["9"]}, {"key": "learner-calm", "sheet": "learner-calm.webp", "title": "Calm corner", "choices": ["10"]}, {"key": "learner-adult", "sheet": "learner-adult.webp", "title": "Ask for help", "choices": []}, {"key": "learner-adult-failed", "sheet": "learner-adult-failed.webp", "title": "Help request failed", "choices": []}, {"key": "learner-board", "sheet": "learner-board.webp", "title": "Talk board", "choices": []}, {"key": "learner-break", "sheet": "learner-break.webp", "title": "Take a break", "choices": []}]}, {"title": "Family workspace", "samples": [{"key": "family-home", "sheet": "family-home.webp", "title": "Family home", "choices": ["11", "15"]}, {"key": "family-progress", "sheet": "family-progress.webp", "title": "Progress", "choices": ["15"]}, {"key": "family-plan", "sheet": "family-plan.webp", "title": "Learning plan", "choices": ["15"]}, {"key": "family-account", "sheet": "family-account.webp", "title": "Account menu", "choices": ["6", "15"]}, {"key": "family-settings", "sheet": "family-settings.webp", "title": "Focus Center", "choices": ["6", "15"]}, {"key": "family-requests", "sheet": "family-requests.webp", "title": "Open request", "choices": ["4", "7", "11", "15"]}, {"key": "family-confirm", "sheet": "family-confirm.webp", "title": "Confirm browser unlock", "choices": ["4"]}, {"key": "family-approved", "sheet": "family-approved.webp", "title": "Browser released", "choices": ["4"]}, {"key": "family-later", "sheet": "family-later.webp", "title": "Not yet", "choices": ["7"]}, {"key": "family-timed-out", "sheet": "family-timed-out.webp", "title": "Request timed out", "choices": ["7"]}, {"key": "family-messages", "sheet": "family-messages.webp", "title": "Messages and alerts", "choices": ["10", "11", "15"]}, {"key": "family-push", "sheet": "family-push.webp", "title": "Push preview", "choices": ["11"]}, {"key": "family-alerts", "sheet": "family-alerts.webp", "title": "Delivery status", "choices": ["11"]}, {"key": "family-undelivered", "sheet": "family-undelivered.webp", "title": "Alert delivery failed", "choices": ["11"]}, {"key": "family-live", "sheet": "family-live.webp", "title": "Current sessions", "choices": ["12", "15"]}, {"key": "family-loading", "sheet": "family-loading.webp", "title": "Checking sessions", "choices": []}, {"key": "family-stale", "sheet": "family-stale.webp", "title": "Last seen", "choices": []}, {"key": "family-unavailable", "sheet": "family-unavailable.webp", "title": "Status unavailable", "choices": []}, {"key": "family-empty", "sheet": "family-empty.webp", "title": "No active sessions", "choices": []}, {"key": "family-paused", "sheet": "family-paused.webp", "title": "Focus paused", "choices": []}, {"key": "family-history", "sheet": "family-history.webp", "title": "Session history", "choices": []}, {"key": "family-history-error", "sheet": "family-history-error.webp", "title": "History unavailable", "choices": []}, {"key": "family-release", "sheet": "family-release.webp", "title": "Confirm device release", "choices": ["4"]}, {"key": "family-pending", "sheet": "family-pending.webp", "title": "Waiting for device", "choices": ["4"]}, {"key": "family-failed", "sheet": "family-failed.webp", "title": "Release failed", "choices": []}, {"key": "family-no-reply", "sheet": "family-no-reply.webp", "title": "Release timed out", "choices": []}, {"key": "family-released", "sheet": "family-released.webp", "title": "Verified release", "choices": ["4"]}, {"key": "family-recovery", "sheet": "family-recovery.webp", "title": "Recovery code", "choices": []}, {"key": "family-recovery-failed", "sheet": "family-recovery-failed.webp", "title": "Recovery unavailable", "choices": []}, {"key": "family-platforms", "sheet": "family-platforms.webp", "title": "Protection by platform", "choices": ["6"]}, {"key": "family-privacy", "sheet": "family-privacy.webp", "title": "Privacy", "choices": ["4", "6"]}, {"key": "family-policy", "sheet": "family-policy.webp", "title": "Schedule and limits", "choices": ["4", "6", "8"]}, {"key": "family-saved", "sheet": "family-saved.webp", "title": "Rules saved", "choices": []}, {"key": "family-save-failed", "sheet": "family-save-failed.webp", "title": "Rules not saved", "choices": ["6"]}, {"key": "family-devices", "sheet": "family-devices.webp", "title": "Linked devices", "choices": []}, {"key": "family-remove", "sheet": "family-remove.webp", "title": "Confirm removal", "choices": []}, {"key": "family-removed", "sheet": "family-removed.webp", "title": "Device removed", "choices": []}, {"key": "family-pair", "sheet": "family-pair.webp", "title": "Link a device", "choices": ["5"]}, {"key": "family-code", "sheet": "family-code.webp", "title": "One-time pairing code", "choices": []}, {"key": "family-enter", "sheet": "family-enter.webp", "title": "Enter code on learner device", "choices": []}, {"key": "family-waiting", "sheet": "family-waiting.webp", "title": "Awaiting approval", "choices": []}, {"key": "family-connect", "sheet": "family-connect.webp", "title": "Parent confirmation", "choices": []}, {"key": "family-reassign", "sheet": "family-reassign.webp", "title": "Confirm reassignment", "choices": []}, {"key": "family-linked", "sheet": "family-linked.webp", "title": "Link confirmed", "choices": []}, {"key": "family-setup", "sheet": "family-setup.webp", "title": "Choose protection", "choices": ["6"]}, {"key": "family-pad", "sheet": "family-pad.webp", "title": "Enrolled Pad", "choices": []}, {"key": "family-ios", "sheet": "family-ios.webp", "title": "Screen Time permission", "choices": ["14"]}, {"key": "family-ios-select", "sheet": "family-ios-select.webp", "title": "Choose shields", "choices": []}, {"key": "family-ios-check", "sheet": "family-ios-check.webp", "title": "Check shields", "choices": []}, {"key": "family-android", "sheet": "family-android.webp", "title": "Check pinning", "choices": []}, {"key": "family-managed", "sheet": "family-managed.webp", "title": "Check managed mode", "choices": ["14"]}, {"key": "family-ready", "sheet": "family-ready.webp", "title": "Setup complete", "choices": []}, {"key": "family-guard", "sheet": "family-guard.webp", "title": "Guard only", "choices": []}, {"key": "family-remove-failed", "sheet": "family-remove-failed.webp", "title": "Couldn’t remove device", "choices": []}, {"key": "family-pair-failed", "sheet": "family-pair-failed.webp", "title": "Couldn’t create a code", "choices": []}, {"key": "family-invalid", "sheet": "family-invalid.webp", "title": "Check the code", "choices": []}, {"key": "family-offline", "sheet": "family-offline.webp", "title": "Can’t reach the service", "choices": []}, {"key": "family-expired", "sheet": "family-expired.webp", "title": "Code expired", "choices": []}, {"key": "family-denied", "sheet": "family-denied.webp", "title": "Couldn’t link this device", "choices": []}, {"key": "family-declined", "sheet": "family-declined.webp", "title": "Link declined", "choices": []}, {"key": "family-revoked", "sheet": "family-revoked.webp", "title": "Code cancelled", "choices": []}, {"key": "family-already", "sheet": "family-already.webp", "title": "Already linked", "choices": []}, {"key": "family-duplicate", "sheet": "family-duplicate.webp", "title": "Device already enrolled", "choices": []}, {"key": "family-link-failed", "sheet": "family-link-failed.webp", "title": "Link not confirmed", "choices": []}, {"key": "family-entitlement-failed", "sheet": "family-entitlement-failed.webp", "title": "Can’t check Focus access", "choices": []}, {"key": "family-missing", "sheet": "family-missing.webp", "title": "Device protection unavailable", "choices": []}, {"key": "family-ios-denied", "sheet": "family-ios-denied.webp", "title": "Permission declined", "choices": []}, {"key": "family-ios-restricted", "sheet": "family-ios-restricted.webp", "title": "Screen Time restricted", "choices": []}, {"key": "family-ios-auth-failed", "sheet": "family-ios-auth-failed.webp", "title": "Permission check interrupted", "choices": []}, {"key": "family-ios-none", "sheet": "family-ios-none.webp", "title": "Nothing selected", "choices": []}, {"key": "family-ios-readback", "sheet": "family-ios-readback.webp", "title": "Shield not verified", "choices": []}, {"key": "family-ios-schedule", "sheet": "family-ios-schedule.webp", "title": "End time not scheduled", "choices": []}, {"key": "family-ios-extension", "sheet": "family-ios-extension.webp", "title": "No background response", "choices": []}, {"key": "family-ios-clear", "sheet": "family-ios-clear.webp", "title": "Shield removal unverified", "choices": []}, {"key": "family-ios-unknown", "sheet": "family-ios-unknown.webp", "title": "Shield check incomplete", "choices": []}, {"key": "family-android-cancel", "sheet": "family-android-cancel.webp", "title": "Pinning postponed", "choices": []}, {"key": "family-android-engage", "sheet": "family-android-engage.webp", "title": "Couldn’t start protection", "choices": []}, {"key": "family-android-release", "sheet": "family-android-release.webp", "title": "Unlock not verified", "choices": []}]}, {"title": "School, billing and administration", "samples": [{"key": "more-class", "sheet": "more-class.webp", "title": "My class", "choices": ["4", "5"]}, {"key": "more-teacher-confirm", "sheet": "more-teacher-confirm.webp", "title": "Class release review", "choices": ["4"]}, {"key": "more-teacher-answer", "sheet": "more-teacher-answer.webp", "title": "Class release status", "choices": ["4"]}, {"key": "more-caregiver", "sheet": "more-caregiver.webp", "title": "Caregiver home", "choices": ["8"]}, {"key": "more-caregiver-session", "sheet": "more-caregiver-session.webp", "title": "One delegated session", "choices": ["4", "8"]}, {"key": "more-caregiver-confirm", "sheet": "more-caregiver-confirm.webp", "title": "Caregiver review", "choices": ["4", "8"]}, {"key": "more-caregiver-answer", "sheet": "more-caregiver-answer.webp", "title": "Caregiver response", "choices": ["4", "8"]}, {"key": "more-billing", "sheet": "more-billing.webp", "title": "Focus add-on", "choices": ["14"]}, {"key": "more-purchase", "sheet": "more-purchase.webp", "title": "Review purchase", "choices": []}, {"key": "more-store", "sheet": "more-store.webp", "title": "Buy in the store", "choices": []}, {"key": "more-store-pending", "sheet": "more-store-pending.webp", "title": "Store confirmation pending", "choices": []}, {"key": "more-store-active", "sheet": "more-store-active.webp", "title": "Managed by the store", "choices": []}, {"key": "more-store-empty", "sheet": "more-store-empty.webp", "title": "No purchase to restore", "choices": []}, {"key": "more-pending", "sheet": "more-pending.webp", "title": "Payment pending", "choices": []}, {"key": "more-failure", "sheet": "more-failure.webp", "title": "Checkout unavailable", "choices": []}, {"key": "more-active", "sheet": "more-active.webp", "title": "Subscription active", "choices": []}, {"key": "more-cancel", "sheet": "more-cancel.webp", "title": "Confirm cancellation", "choices": []}, {"key": "more-cancelled", "sheet": "more-cancelled.webp", "title": "Scheduled to end", "choices": []}, {"key": "more-payment", "sheet": "more-payment.webp", "title": "Payment retry", "choices": []}, {"key": "more-included", "sheet": "more-included.webp", "title": "Included on the Pad", "choices": []}, {"key": "more-billing-unavailable", "sheet": "more-billing-unavailable.webp", "title": "Billing status unavailable", "choices": []}, {"key": "more-email-alert", "sheet": "more-email-alert.webp", "title": "Release request", "choices": ["11"]}, {"key": "more-email-billing", "sheet": "more-email-billing.webp", "title": "Purchase receipt", "choices": []}, {"key": "more-email-cancel", "sheet": "more-email-cancel.webp", "title": "Cancellation receipt", "choices": []}, {"key": "more-email-payment", "sheet": "more-email-payment.webp", "title": "Payment reminder", "choices": []}, {"key": "more-fleet", "sheet": "more-fleet.webp", "title": "District fleet", "choices": ["4"]}, {"key": "more-policy", "sheet": "more-policy.webp", "title": "District policy", "choices": ["4"]}, {"key": "more-policy-review", "sheet": "more-policy-review.webp", "title": "Review changes", "choices": []}, {"key": "more-policy-saved", "sheet": "more-policy-saved.webp", "title": "Saved district policy", "choices": []}, {"key": "more-ops", "sheet": "more-ops.webp", "title": "Focus Ops", "choices": ["4"]}, {"key": "more-browsers", "sheet": "more-browsers.webp", "title": "Browser sessions", "choices": []}, {"key": "more-devices", "sheet": "more-devices.webp", "title": "Registered devices", "choices": []}, {"key": "more-releases", "sheet": "more-releases.webp", "title": "Release history", "choices": []}, {"key": "more-subscriptions", "sheet": "more-subscriptions.webp", "title": "Access records", "choices": []}, {"key": "more-ops-confirm", "sheet": "more-ops-confirm.webp", "title": "Release confirmation", "choices": ["4"]}, {"key": "more-step-up", "sheet": "more-step-up.webp", "title": "Verify identity", "choices": []}, {"key": "more-ops-queued", "sheet": "more-ops-queued.webp", "title": "Awaiting a device", "choices": []}, {"key": "more-quarantine", "sheet": "more-quarantine.webp", "title": "Restrict a device", "choices": []}, {"key": "more-verify-quarantine", "sheet": "more-verify-quarantine.webp", "title": "Verify restriction", "choices": []}, {"key": "more-isolated", "sheet": "more-isolated.webp", "title": "Device restricted", "choices": []}, {"key": "more-ops-refused", "sheet": "more-ops-refused.webp", "title": "Verification failed", "choices": []}, {"key": "more-ops-unavailable", "sheet": "more-ops-unavailable.webp", "title": "Missing service data", "choices": []}, {"key": "more-available", "sheet": "more-available.webp", "title": "Focus available", "choices": ["6", "14"]}, {"key": "more-unavailable", "sheet": "more-unavailable.webp", "title": "Focus unavailable", "choices": ["14"]}, {"key": "more-pricing", "sheet": "more-pricing.webp", "title": "Pricing card", "choices": ["14"]}, {"key": "more-help", "sheet": "more-help.webp", "title": "Help centre", "choices": []}, {"key": "more-help-setup", "sheet": "more-help-setup.webp", "title": "Set up Focus", "choices": ["6", "14"]}, {"key": "more-help-release", "sheet": "more-help-release.webp", "title": "Help someone leave", "choices": []}]}], "answered": [["Focus is out of the current release.", "You approved this on 11 December 2026. Nothing on this page brings it back. Choice 14 sets the order, and each step needs your approval."], ["Focus stays off in production and out of the store builds.", "The switches change only by the lead's commit, and in production only with your approval."], ["Learner screens keep the learner rules.", "Targets of 64 px or more, text of 18 px or more, the agreed focus ring, and help always in reach. Choice 12 asks you to confirm the rule on countdowns."], ["No gate is weakened to get Focus through.", "No journey is removed, no floor lowered, no wait lengthened, no retry added and no failed run repeated to turn it green."]], "foot": "Made by the lead on 14 December 2026 from the integration branch. The samples are the designer's, with fictional people and records. Answers are recorded in DECISIONS.md under D17."}
+</script>
+<script>
+(function () {
+  var DATA = JSON.parse(document.getElementById("gate-data").textContent);
+  var SHOTS = "shots/";
+  var REPO_SHOTS = "../../../../../design/samples/2026-12-focus/shots/";
+  var WIDTHS = [390, 834, 1112, 1440];
+  var STORE = "aivo-focus-gate-v1";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) { saved = {}; }
+  function persist() { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) {} }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") n.textContent = attrs[k]; else if (k === "html") n.innerHTML = attrs[k]; else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+
+  var keyIndex = {};
+
+  /* Choices */
+  var list = document.getElementById("choice-list");
+  var total = 0;
+  DATA.groups.forEach(function (g) {
+    list.appendChild(el("h3", { class: "group-title", text: g.title }));
+    if (g.note) list.appendChild(el("p", { class: "group-note", text: g.note }));
+    g.choices.forEach(function (c) {
+      total += 1;
+      var card = el("div", { class: "card", id: "choice-" + c.id });
+      card.appendChild(el("div", { class: "q-head" }, [el("span", { class: "q-num", text: c.num }), el("span", { class: "q-text", id: "q-" + c.id, text: c.q })]));
+      if (c.why) card.appendChild(el("p", { class: "q-why", text: c.why }));
+      if (c.flag) card.appendChild(el("div", { class: "note-box warn", html: c.flag }));
+      var opts = el("div", { class: "opts", role: "radiogroup", "aria-labelledby": "q-" + c.id });
+      c.options.forEach(function (o, i) {
+        var id = "o-" + c.id + "-" + i;
+        var input = el("input", { type: "radio", name: "c-" + c.id, id: id, value: o.label });
+        if (saved[c.id] && saved[c.id].pick === o.label) input.checked = true;
+        input.addEventListener("change", function () { saved[c.id] = saved[c.id] || {}; saved[c.id].pick = o.label; persist(); count(); });
+        var text = el("span", {}, [document.createTextNode(o.label)]);
+        if (o.rec) text.appendChild(el("span", { class: "tag", text: "Recommended" }));
+        if (o.detail) { text.appendChild(el("br")); text.appendChild(el("span", { style: "color:var(--muted);font-size:14px", text: o.detail })); }
+        opts.appendChild(el("label", { class: "opt", for: id }, [input, text]));
+      });
+      card.appendChild(opts);
+      if (c.see && c.see.length) {
+        var see = el("p", { class: "see", text: "Look at: " });
+        c.see.forEach(function (s) {
+          var b = el("button", { class: "linklike", type: "button", text: s[1] });
+          b.addEventListener("click", function () { if (keyIndex[s[0]] !== undefined) openViewer(keyIndex[s[0]], b); });
+          see.appendChild(b);
+        });
+        card.appendChild(see);
+      }
+      var ta = el("textarea", { id: "n-" + c.id, rows: "1" });
+      ta.value = (saved[c.id] && saved[c.id].note) || "";
+      ta.addEventListener("input", function () { saved[c.id] = saved[c.id] || {}; saved[c.id].note = ta.value; persist(); count(); });
+      card.appendChild(el("label", { class: "note", for: "n-" + c.id, text: c.noteLabel || "Note, or your own answer (optional)" }));
+      card.appendChild(ta);
+      list.appendChild(card);
+    });
+  });
+  function answered(c) { var s = saved[c.id]; return !!(s && (s.pick || (s.note && s.note.trim()))); }
+  function count() {
+    var n = 0;
+    DATA.groups.forEach(function (g) { g.choices.forEach(function (c) { if (answered(c)) n += 1; }); });
+    document.getElementById("count").textContent = n + " of " + total + " answered";
+  }
+  count();
+
+  function answersText() {
+    var lines = ["Aivo Focus gate (D17): owner answers", ""];
+    DATA.groups.forEach(function (g) {
+      lines.push(g.title);
+      g.choices.forEach(function (c) {
+        var s = saved[c.id] || {};
+        var line = c.num + " " + c.short + ": " + (s.pick || (s.note && s.note.trim() ? "see note" : "not answered"));
+        if (s.note && s.note.trim()) line += " | Note: " + s.note.trim().replace(/\s+/g, " ");
+        lines.push(line);
+      });
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+  var toast = document.getElementById("toast"), toastTimer;
+  function say(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 4000); }
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = answersText();
+    function fallback() {
+      var box = document.getElementById("copy-fallback"), ta = document.getElementById("copy-text");
+      box.classList.add("show"); ta.value = text; box.scrollIntoView({ block: "center" }); ta.focus(); ta.select();
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () { say("Answers copied. Paste them into the conversation with the lead."); }, fallback);
+    } catch (e) { fallback(); }
+  });
+
+  /* Review notes and answered items */
+  var rv = document.getElementById("review-list");
+  DATA.review.forEach(function (r) {
+    var card = el("div", { class: "card" }, [el("h3", { text: r.title })]);
+    if (r.text) card.appendChild(el("p", { style: "margin-top:8px", html: r.text }));
+    if (r.items) { var ul = el("ul", { class: "plain" }); r.items.forEach(function (i) { ul.appendChild(el("li", { html: i })); }); card.appendChild(ul); }
+    rv.appendChild(card);
+  });
+  var an = document.getElementById("answered-list");
+  DATA.answered.forEach(function (a) { an.appendChild(el("div", { html: "<b>" + a[0] + "</b> " + a[1] })); });
+  document.getElementById("foot").textContent = DATA.foot;
+
+  /* Samples */
+  var frames = [], sl = document.getElementById("sample-list");
+  DATA.frames.forEach(function (f) {
+    sl.appendChild(el("h3", { class: "group-title", text: f.title + " (" + f.samples.length + ")" }));
+    if (f.note) sl.appendChild(el("p", { class: "group-note", text: f.note }));
+    var grid = el("div", { class: "grid" });
+    f.samples.forEach(function (s) {
+      var idx = frames.length; frames.push({ name: s.sheet, label: s.title }); keyIndex[s.key] = idx;
+      var img = el("img", { loading: "lazy", alt: s.title + ": sheet of four widths in English and Arabic", src: SHOTS + s.sheet, width: "289", height: "387" });
+      img.addEventListener("error", function once() { img.removeEventListener("error", once); img.src = REPO_SHOTS + s.sheet; });
+      var cap = el("span", {}, [el("b", { text: s.title })]);
+      if (s.choices && s.choices.length) cap.appendChild(el("i", { text: "Choice " + s.choices.join(", ") }));
+      var b = el("button", { class: "shot tile", type: "button", id: "s-" + s.key }, [img, cap]);
+      b.addEventListener("click", function () { openViewer(idx, b); });
+      grid.appendChild(b);
+    });
+    sl.appendChild(grid);
+  });
+
+  /* Viewer */
+  var viewer = document.getElementById("viewer"), vimg = document.getElementById("viewer-img"), vtitle = document.getElementById("viewer-title");
+  var current = 0, opener = null;
+  function show(i) {
+    current = (i + frames.length) % frames.length;
+    var f = frames[current];
+    vtitle.textContent = f.label; vimg.alt = f.label;
+    vimg.onerror = function () { vimg.onerror = null; vimg.src = REPO_SHOTS + f.name; };
+    vimg.src = SHOTS + f.name;
+  }
+  function openViewer(i, from) { opener = from; show(i); viewer.classList.add("open"); document.getElementById("v-close").focus(); }
+  function closeViewer() { viewer.classList.remove("open"); if (opener) opener.focus(); }
+  document.getElementById("v-close").addEventListener("click", closeViewer);
+  document.getElementById("v-prev").addEventListener("click", function () { show(current - 1); });
+  document.getElementById("v-next").addEventListener("click", function () { show(current + 1); });
+  viewer.addEventListener("click", function (e) { if (e.target === viewer || e.target.classList.contains("viewer-body")) closeViewer(); });
+  document.addEventListener("keydown", function (e) {
+    if (!viewer.classList.contains("open")) return;
+    if (e.key === "Escape") closeViewer();
+    else if (e.key === "ArrowRight") show(current + 1);
+    else if (e.key === "ArrowLeft") show(current - 1);
+    else if (e.key === "Tab") {
+      var b = viewer.querySelectorAll("button"), first = b[0], last = b[b.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -318,6 +318,10 @@ export function useLearnerAccessTarget(
   enabled = true,
 ): {
   ref: (el: HTMLElement | null) => void;
+  /** Attach to the focusable element when switch focus and pointer dwell bounds sit on different elements (e.g. checkbox inside label). */
+  focusRef: (el: HTMLElement | null) => void;
+  /** Attach to the full visual hit area for eye-gaze / head-pointer dwell hit-testing. */
+  pointerRef: (el: HTMLElement | null) => void;
   isHighlighted: boolean;
   isDwelling: boolean;
   dwellProgress: number;
@@ -338,18 +342,34 @@ export function useLearnerAccessTarget(
     });
   }, [enabled, id, label, pointer]);
 
-  const combinedRef = React.useCallback(
+  const focusRef = React.useCallback(
+    (el: HTMLElement | null) => {
+      aac.ref(el);
+    },
+    [aac],
+  );
+
+  const pointerRef = React.useCallback(
     (el: HTMLElement | null) => {
       elRef.current = el;
-      aac.ref(el);
       pointer.attachPointerElement(id, el);
     },
-    [aac, id, pointer],
+    [id, pointer],
+  );
+
+  const combinedRef = React.useCallback(
+    (el: HTMLElement | null) => {
+      focusRef(el);
+      pointerRef(el);
+    },
+    [focusRef, pointerRef],
   );
 
   const isDwelling = enabled && pointer.dwellTargetId === id;
   return {
     ref: combinedRef,
+    focusRef,
+    pointerRef,
     isHighlighted: aac.isHighlighted || isDwelling,
     isDwelling,
     dwellProgress: isDwelling ? pointer.dwellProgress : 0,

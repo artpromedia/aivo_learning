@@ -1,0 +1,11 @@
+.invitePanel .ivSummary{display:grid;margin:0;padding:3px 16px;border-radius:14px;background:var(--soft);font-size:.95rem}
+.invitePanel .ivSummary>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;justify-content:space-between;padding:11px 0}
+.invitePanel .ivSummary>div+div{border-top:1px solid var(--line)}
+.invitePanel .ivSummary dt{font-weight:620;color:var(--muted)}
+.invitePanel .ivSummary dd{font-weight:790;margin:0;min-width:0}
+.invitePanel .ivPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.invitePanel .ivError:empty{display:none}
+.invitePanel .ivPair button{padding-inline:8px}
+.invitePanel input[readonly]{background:var(--soft)}
+.invitePanel .choices>button .flip{flex:0}
+@media(max-width:375px){.invitePanel .ivPair{grid-template-columns:1fr}}

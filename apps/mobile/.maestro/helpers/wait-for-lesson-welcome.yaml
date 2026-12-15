@@ -1,0 +1,29 @@
+# Wait for the lesson shell to reach WELCOME, failing fast with an explicit
+# hierarchy dump and screenshot if an error root appears or welcome never arrives.
+#
+# The wait covers the prepare path the server and app are built for:
+# learning-svc holds the POST for up to AIVO_PREPARE_INTERACTIVE_BUDGET_MS
+# (25 s) and then answers 202 `preparing`; the app polls every 2 s for up to
+# PREPARE_RECONCILE_BUDGET_MS (120 s) before it shows an error. Waiting on
+# either `lesson-root-welcome` or `lesson-root-error-recoverable` avoids
+# burning the rest of the 120 s once an error card appears, and routing the
+# missing-welcome path through `takeScreenshot` + explicit `assertNotVisible`
+# / `assertVisible` ensures Maestro records a failure screenshot and screen
+# hierarchy on every device lane (including iOS device lanes).
+appId: com.aivo.mobile
+---
+- extendedWaitUntil:
+    visible:
+      id: "lesson-root-(welcome|error-recoverable)"
+    timeout: 120000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: "lesson-root-welcome"
+    commands:
+      - takeScreenshot: lesson-welcome-missing
+- assertNotVisible:
+    id: "lesson-root-error-recoverable"
+- assertVisible:
+    id: "lesson-root-welcome"

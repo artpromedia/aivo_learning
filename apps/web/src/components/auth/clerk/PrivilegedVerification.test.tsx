@@ -164,7 +164,7 @@ describe("verified administrator step-up", () => {
     proceed();
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("mfa.reverificationRequired");
-    expect(document.activeElement?.contains(alert)).toBe(true);
+    await waitFor(() => expect(document.activeElement?.contains(alert)).toBe(true));
     expect(fixture.done).not.toHaveBeenCalled();
   });
   it("shows the in-form banner when verifyTOTP still ends on session_reverification_required", async () => {
@@ -180,7 +180,7 @@ describe("verified administrator step-up", () => {
     await enterCode();
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("mfa.reverificationRequired");
-    expect(document.activeElement?.contains(alert)).toBe(true);
+    await waitFor(() => expect(document.activeElement?.contains(alert)).toBe(true));
     expect(fixture.done).not.toHaveBeenCalled();
   });
   it("runs createTOTP and verifyTOTP under Clerk's re-verification, so its dialog can open and the call repeats", async () => {
@@ -234,7 +234,7 @@ describe("verified administrator step-up", () => {
     proceed();
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("mfa.enrollmentUnavailable");
-    expect(document.activeElement?.contains(alert)).toBe(true);
+    await waitFor(() => expect(document.activeElement?.contains(alert)).toBe(true));
   });
   it("shows code-not-accepted copy and moves focus to the banner when an authenticator code is rejected", async () => {
     fixture.session.startVerification.mockResolvedValue(challenge);
@@ -246,7 +246,7 @@ describe("verified administrator step-up", () => {
     await enterCode();
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("mfa.incorrect");
-    expect(document.activeElement?.contains(alert)).toBe(true);
+    await waitFor(() => expect(document.activeElement?.contains(alert)).toBe(true));
     expect(screen.getByLabelText("mfa.inputLabel").getAttribute("aria-invalid")).toBe("true");
   });
   it("keeps generic access.service copy for unknown failures and focuses the banner", async () => {
@@ -255,7 +255,7 @@ describe("verified administrator step-up", () => {
     proceed();
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("access.service");
-    expect(document.activeElement?.contains(alert)).toBe(true);
+    await waitFor(() => expect(document.activeElement?.contains(alert)).toBe(true));
   });
   it("focuses the announced error banner on mount when verificationRejected is true", () => {
     render(<PrivilegedVerification onVerified={fixture.done} verificationRejected />);
@@ -330,7 +330,7 @@ describe("verified administrator step-up", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("mfa.incorrect");
     expect(screen.getByText("ENROLL-BAD-CODE")).toBeTruthy();
-    expect(document.activeElement?.contains(alert)).toBe(true);
+    await waitFor(() => expect(document.activeElement?.contains(alert)).toBe(true));
     expect(fixture.done).not.toHaveBeenCalled();
   });
   it("ships non-empty step-up error copy across all locales without vendor names or error codes", async () => {

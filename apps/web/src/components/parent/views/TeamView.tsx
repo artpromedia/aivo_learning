@@ -171,7 +171,8 @@ function useMemberNames(learnerId: string | undefined) {
 export function TeamView() {
   const t = useTranslations("parent.team");
   const tc = useTranslations("common");
-  const { activeLearner, learners, status } = useParentLearners();
+  const roster = useTranslations("parent.learners");
+  const { activeLearner, learners, status, errorCode, reload: reloadRoster } = useParentLearners();
   const [tab, setTab] = React.useState<Tab>("caregivers");
   const [grants, setGrants] = React.useState<AccessGrantSummary[]>([]);
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
@@ -186,7 +187,7 @@ export function TeamView() {
     text: string;
   } | null>(null);
 
-  const [loadFailed, setLoadFailed] = React.useState(false);
+  const [loadFailure, setLoadFailure] = React.useState<{ code?: string } | null>(null);
   const learnerId = activeLearner?.id;
   const memberFor = useMemberNames(learnerId);
   const [readiness, setReadiness] = React.useState<BaselineReadiness | null>(null);
@@ -224,7 +225,7 @@ export function TeamView() {
   const reload = React.useCallback(async () => {
     if (!learnerId) return;
     setLoading(true);
-    setLoadFailed(false);
+    setLoadFailure(null);
     try {
       const cached = catalogueRef.current;
       const [g, inv, cat] = await Promise.all([
@@ -235,10 +236,12 @@ export function TeamView() {
       setGrants(g.grants);
       setInvitations(inv.invitations);
       setCatalogue(cat);
-    } catch {
+    } catch (error) {
       // A failed access-grant read must NOT render as "no team members" —
       // that masks an outage as an empty team.
-      setLoadFailed(true);
+      const failure = error as { status?: number; code?: string } | undefined;
+      const http = failure?.status;
+      setLoadFailure({ code: http === 401 || http === 403 ? String(http) : failure?.code });
     } finally {
       setLoading(false);
     }
@@ -249,9 +252,10 @@ export function TeamView() {
   }, [reload]);
 
   if (status === "loading") return <Loading label={tc("states.loading")} card />;
+  if (status === "error") return <ErrorState code={errorCode} title={roster("errorTitle")} onRetry={reloadRoster} />;
   if (learners.length === 0) return <EmptyState title={t("noLearners")} body="" />;
-  if (loadFailed) {
-    return <ErrorState title={tc("states.errorTitle")} onRetry={() => void reload()} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
+  if (loadFailure) {
+    return <ErrorState code={loadFailure.code} title={tc("states.errorTitle")} onRetry={() => void reload()} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
 
   const learnerName = activeLearner ? activeLearner.firstName : tc("aLearner");

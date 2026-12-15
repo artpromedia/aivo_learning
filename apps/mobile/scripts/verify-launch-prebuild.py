@@ -15,7 +15,15 @@ def png_size(path):
 
 
 def inspect_launch(project):
-    fonts = {"AivoBody.ttf", "AivoHeading.ttf", "AivoButton.ttf", "AivoLabel.ttf", "AivoEyebrow.ttf"}
+    fonts = {
+        "AivoBody.ttf",
+        "AivoHeading.ttf",
+        "AivoButton.ttf",
+        "AivoLabel.ttf",
+        "AivoEyebrow.ttf",
+        "Inter_400Regular.ttf",
+        "Inter_700Bold.ttf",
+    }
     ios = next((project / "ios").glob("*/SplashScreen.storyboard")).parent
     storyboard = ET.parse(ios / "SplashScreen.storyboard")
     mark = storyboard.find(".//image[@name='SplashScreenLogo']")
@@ -30,7 +38,7 @@ def inspect_launch(project):
     xcassets = ios / "Images.xcassets"
     rgb = json.loads((xcassets / "SplashScreenBackground.colorset/Contents.json").read_text())
     color = rgb["colors"][0]["color"]["components"]
-    assert tuple(round(float(color[key]) * 255) for key in ("red", "green", "blue")) == (251, 250, 254)
+    assert tuple(round(float(color[key]) * 255) for key in ("red", "green", "blue")) == (249, 248, 254)
     imageset = xcassets / "SplashScreenLogo.imageset"
     for entry in json.loads((imageset / "Contents.json").read_text())["images"]:
         width = 128 * int(entry["scale"][0])
@@ -46,7 +54,7 @@ def inspect_launch(project):
     assert launcher.find("item[@name='windowSplashScreenAnimatedIcon']").text == "@drawable/splashscreen_logo"
     assert launcher.find("item[@name='windowSplashScreenBackground']").text == "@color/splashscreen_background"
     colors = ET.parse(res / "values/colors.xml")
-    assert colors.find("color[@name='splashscreen_background']").text.upper() == "#FBFAFE"
+    assert colors.find("color[@name='splashscreen_background']").text.upper() == "#F9F8FE"
     strings = ET.parse(res / "values/strings.xml")
     assert strings.find("string[@name='expo_system_ui_user_interface_style']").text == "light"
     assert fonts <= {f.name for f in (main / "assets/fonts").glob("*.ttf")}
@@ -55,7 +63,7 @@ def inspect_launch(project):
         assert png_size(res / f"drawable-{density}/splashscreen_logo.png") == (width, width)
 
     print("Verified generated iOS and Android launch resources, centered iOS sizing, light UI, "
-          "status bars, colors, five font aliases, three iOS scales and five Android densities.")
+          "status bars, #F9F8FE splash canvas, embedded Aivo and Inter font files, three iOS scales and five Android densities.")
 
 
 if __name__ == "__main__":

@@ -60,6 +60,7 @@ import { internalSenderSecret, signJWT } from "@aivo/security";
 import { deriveTaskActivationCommandId, deriveTaskOccurrenceId } from "@aivo/tutor-surface-protocol";
 import { correctAnswerFor, isScoredKind, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { graphsForSubject } from "../src/services/serving-subject-graphs.js";
 
 const SKIP = dbSuiteSkip();
 
@@ -310,6 +311,7 @@ async function effects(fam: Family, sessionId: string) {
     outboxDistinctKeys: new Set(rows.map((r) => r.idempotencyKey)).size,
     observations: byType("learning.mastery_observations"),
     signals: byType("learning.mastery_signals"),
+    iepMasteryEvents: rows.filter((r) => r.eventType === "brain.mastery.updated" && r.audience === "iep-svc"),
     // Two audiences share the event type by design: the engagement-svc award
     // (`lesson-completed:<session>`) and the integration-svc LMS activity
     // event (`lms:learning.lesson_completed:<session>`). Exactly one of EACH.
@@ -376,6 +378,21 @@ test("B11-1 graded completion persists evidence once; one mastery_observations a
   assert.equal(e1.milestones, 1);
   assert.equal(e1.completedEvents, 1);
   assert.ok(e1.evidenceRows > 0, "mastery evidence rows written");
+  const matchingMathGraphs = graphsForSubject("math")
+    .filter((graph) => graph.skills.some((skill) => skill.id === primaryGraphSkill));
+  assert.equal(matchingMathGraphs.length, 1, "the lesson skill belongs to exactly one math serving graph");
+  assert.equal(e1.iepMasteryEvents.length, 1, "exactly one IEP mastery event is enqueued");
+  assert.deepEqual(
+    (e1.iepMasteryEvents[0]!.payload as any).payload.goalLinks.skillRefs,
+    [{ skillGraphId: matchingMathGraphs[0]!.id, skillId: primaryGraphSkill }],
+  );
+  const recommendationMovement = (e1.signals[0]!.payload as any).signals
+    .find((signal: any) => signal.metadata.skillId === primaryGraphSkill);
+  assert.equal(
+    Object.hasOwn(recommendationMovement.metadata, "goalLinks"),
+    false,
+    "completion-derived refs do not change the recommendation event",
+  );
   const review = await L(fam.learnerToken, "GET", `/api/learning/lesson-shell/${sessionId}/summary`);
   assert.equal(review.status, 200, review.raw);
   assert.ok(review.body.skillProgress.some((skill: any) => skill.skillId === primaryGraphSkill && skill.subject === "math"));
@@ -423,6 +440,7 @@ test("B11-1 graded completion persists evidence once; one mastery_observations a
     ...e,
     observations: e.observations.length,
     signals: e.signals.length,
+    iepMasteryEvents: e.iepMasteryEvents.length,
     lessonCompleted: e.lessonCompleted.length,
     lmsEvents: e.lmsEvents.length,
     foldCommands: e.foldCommands.length,

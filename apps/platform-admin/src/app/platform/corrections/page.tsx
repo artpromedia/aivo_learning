@@ -14,7 +14,7 @@ export default async function CorrectionsPage() {
     <BatchFiveSurface>
       <PageHeader
         title={copy("corrections")}
-        subtitle={copy("reviewAndResolveLearningCorrectionIncidentsImpact")}
+        subtitle={canManage ? copy("reviewAndResolveLearningCorrectionIncidentsImpact") : undefined}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
 

@@ -34,6 +34,7 @@ without a live network.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -57,6 +58,8 @@ from brain_svc.services.calendar_resolution import (
 )
 from brain_svc.services.next_grade import (
     ZIP_STATUS_RESOLVED,
+    ZIP_STATUS_UNAVAILABLE,
+    _empty_jurisdiction,
     catalogue_district_id,
     catalogue_subject,
     ccss_short_code,
@@ -1973,6 +1976,9 @@ def _zip_catalogue_content(zj: dict, content: dict) -> dict:
 # ---------------------------------------------------------------------------
 # Async orchestration
 # ---------------------------------------------------------------------------
+LESSON_CATALOGUE_BUDGET_SECONDS = 2.5
+
+
 async def resolve_curriculum_context(
     db: Any,
     learner_id: str,
@@ -2005,7 +2011,49 @@ async def resolve_curriculum_context(
     tier's curriculum-svc lookup, injectable like ``fetch_units``.
     """
     started = time.monotonic()
+    catalogue_deadline = (
+        started + LESSON_CATALOGUE_BUDGET_SECONDS
+        if requested_activity == "lesson"
+        else None
+    )
     on = on_date or date.today().isoformat()
+
+    original_fetch_units = fetch_units
+    original_fetch_jurisdiction = fetch_jurisdiction
+    original_validate_codes = validate_codes
+
+    async def run_catalogue_call(callback: Callable[..., Awaitable[Any]], *args, **kwargs):
+        if catalogue_deadline is None:
+            return await callback(*args, **kwargs)
+        remaining = catalogue_deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError
+        return await asyncio.wait_for(callback(*args, **kwargs), timeout=remaining)
+
+    async def budgeted_fetch_units(*args, **kwargs):
+        try:
+            return await run_catalogue_call(original_fetch_units, *args, **kwargs)
+        except TimeoutError as exc:
+            raise ResolverStoreError("catalogue_budget_exceeded", exc) from exc
+
+    async def budgeted_fetch_jurisdiction(*args, **kwargs):
+        try:
+            return await run_catalogue_call(original_fetch_jurisdiction, *args, **kwargs)
+        except TimeoutError:
+            return _empty_jurisdiction(ZIP_STATUS_UNAVAILABLE)
+
+    async def budgeted_validate_codes(*args, **kwargs):
+        validator = original_validate_codes
+        if validator is None:
+            from brain_svc.services.curriculum_validator import validate_against_catalogue
+
+            validator = validate_against_catalogue
+        return await run_catalogue_call(validator, *args, **kwargs)
+
+    if catalogue_deadline is not None:
+        fetch_units = budgeted_fetch_units
+        fetch_jurisdiction = budgeted_fetch_jurisdiction
+        validate_codes = budgeted_validate_codes
 
     try:
         learner = (
@@ -2288,41 +2336,44 @@ async def resolve_curriculum_context(
     # actually supplied the served content (zipJurisdiction.contentSource
     # names a source only then — never a pacing week's or a break preview's).
     zip_content_supplied = False
-    if school_bound and current_week:
-        content = await _week_content(
-            learner=learner,
-            subject=subject,
-            grade_level=grade_level,
-            content=content,
-            current_week=current_week,
-            next_week=next_week,
-            all_weeks=all_weeks,
-            fetch_units=fetch_units,
-            preview_band=preview["previewBand"],
-        )
-    elif school_bound and delivery_mode in _BREAK_MODES:
-        content = await _break_day_content(
-            learner=learner,
-            subject=subject,
-            content=content,
-            preview_band=preview["previewBand"],
-            fetch_units=fetch_units,
-        )
-    elif source_tier == TIER_ZIP_JURISDICTION and zj and not public_pick:
-        content = _zip_catalogue_content(zj, content)
-        zip_content_supplied = bool(zj.get("units"))
-    elif not school_bound and is_authoritative_source(curriculum_source) and not picked_assignment:
-        # F12-5: a published home-mode plan is NOT backfilled from the
-        # jurisdiction catalogue — the version's own units/objectives are the
-        # target (filled below), and an empty catalogue must never demote a
-        # published plan to grade fallback.
-        content = await _catalogue_content(
-            learner=learner,
-            subject=subject,
-            grade_level=grade_level,
-            content=content,
-            fetch_units=fetch_units,
-        )
+    try:
+        if school_bound and current_week:
+            content = await _week_content(
+                learner=learner,
+                subject=subject,
+                grade_level=grade_level,
+                content=content,
+                current_week=current_week,
+                next_week=next_week,
+                all_weeks=all_weeks,
+                fetch_units=fetch_units,
+                preview_band=preview["previewBand"],
+            )
+        elif school_bound and delivery_mode in _BREAK_MODES:
+            content = await _break_day_content(
+                learner=learner,
+                subject=subject,
+                content=content,
+                preview_band=preview["previewBand"],
+                fetch_units=fetch_units,
+            )
+        elif source_tier == TIER_ZIP_JURISDICTION and zj and not public_pick:
+            content = _zip_catalogue_content(zj, content)
+            zip_content_supplied = bool(zj.get("units"))
+        elif not school_bound and is_authoritative_source(curriculum_source) and not picked_assignment:
+            # F12-5: a published home-mode plan is NOT backfilled from the
+            # jurisdiction catalogue — the version's own units/objectives are the
+            # target (filled below), and an empty catalogue must never demote a
+            # published plan to grade fallback.
+            content = await _catalogue_content(
+                learner=learner,
+                subject=subject,
+                grade_level=grade_level,
+                content=content,
+                fetch_units=fetch_units,
+            )
+    except ResolverStoreError as store_err:
+        return _unavailable(store_err.op)
     break_mode = school_bound and content["delivery_mode"] in _BREAK_MODES
 
     # ----- published-version grounding (assignment-backed sources) -----------
@@ -2431,10 +2482,13 @@ async def resolve_curriculum_context(
             bt_standards = _uniq_codes(c for o in bt_objectives for c in o["standardCodes"])
         else:
             next_term_source = NEXT_TERM_SKILL_GRAPH
-            units = await _preview_units(
-                content, learner=learner, subject=subject,
-                preview_band=preview["previewBand"], fetch_units=fetch_units,
-            )
+            try:
+                units = await _preview_units(
+                    content, learner=learner, subject=subject,
+                    preview_band=preview["previewBand"], fetch_units=fetch_units,
+                )
+            except ResolverStoreError as store_err:
+                return _unavailable(store_err.op)
             bt_objectives = skill_graph_preview_objectives(units)
             proposed = _uniq_codes(c for o in bt_objectives for c in o["standardCodes"])
             if proposed:

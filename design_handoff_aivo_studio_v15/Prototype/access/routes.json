@@ -1,0 +1,2099 @@
+{
+  "splash": {
+    "title": "Launch",
+    "sec": "2",
+    "src": "apps/mobile/src/launch/LaunchSurface.tsx",
+    "next": "Resume the permitted destination or show entry. A slow start displays a message.",
+    "change": "Center the emblem with one line of status text on the launch background.",
+    "group": "Get started",
+    "area": "entry"
+  },
+  "slow": {
+    "title": "Slow launch",
+    "sec": "2",
+    "src": "apps/mobile/src/launch/LaunchSurface.tsx",
+    "next": "Complete initialization or offer a retry.",
+    "change": "Center the emblem with one line of status text on the launch background.",
+    "group": "Get started",
+    "area": "entry"
+  },
+  "restore": {
+    "title": "Retry startup",
+    "sec": "2",
+    "src": "apps/mobile/src/launch/LaunchSurface.tsx",
+    "next": "Retry initialization, then enter the available account route.",
+    "change": "Center the emblem with one line of status text on the launch background.",
+    "group": "Get started",
+    "area": "entry"
+  },
+  "email": {
+    "title": "Sign in with email",
+    "sec": "3a",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Continue with password, school handoff or a supported provider. Edit the address after an error.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Get started",
+    "area": "entry"
+  },
+  "family": {
+    "title": "Create a family account",
+    "sec": "3d",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Verify the parent address, then confirm both statements. Return to sign-in if needed.",
+    "change": "Group the family task and its explanation above one action. Keep consent text and checkboxes separate.",
+    "group": "Get started",
+    "area": "entry"
+  },
+  "hosted": {
+    "title": "Native family handoff",
+    "sec": "3d",
+    "src": "apps/mobile/src/screens/AccountEntry.tsx",
+    "next": "Use hosted family creation, then return to the app.",
+    "change": "Group the family task and its explanation above one action. Keep consent text and checkboxes separate.",
+    "group": "Get started",
+    "area": "entry"
+  },
+  "consent": {
+    "title": "Confirm family details",
+    "sec": "3d",
+    "src": "apps/web/src/app/(auth)/welcome/page.tsx",
+    "next": "Check both statements to continue. Missing confirmation or save failure keeps this step open.",
+    "change": "Group the family task and its explanation above one action. Keep consent text and checkboxes separate.",
+    "group": "Get started",
+    "area": "entry"
+  },
+  "setup": {
+    "title": "Onboarding handoff",
+    "sec": "3d",
+    "src": "apps/web/src/app/(auth)/welcome/page.tsx",
+    "next": "Continue to onboarding with the carried plan or the parent landing when applicable.",
+    "change": "Group the family task and its explanation above one action. Keep consent text and checkboxes separate.",
+    "group": "Get started",
+    "area": "entry"
+  },
+  "password": {
+    "title": "Enter password",
+    "sec": "3b",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Continue to the callback, request a code or start reset. A mismatch keeps the address.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "code": {
+    "title": "Email code",
+    "sec": "3b",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Verify to finish. Retry, resend or change the method.",
+    "change": "Replace visual digit slots with one labeled field. Keep the code, inline message and resend control together.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "register": {
+    "title": "Family verification",
+    "sec": "3d",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Verify before consent. Retry the code or correct the email.",
+    "change": "Replace visual digit slots with one labeled field. Keep the code, inline message and resend control together.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "passkey": {
+    "title": "Device passkey",
+    "sec": "3b",
+    "src": "apps/mobile/src/screens/AccountEntry.tsx",
+    "next": "Complete the device prompt or cancel to email entry.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "provider": {
+    "title": "Provider return",
+    "sec": "3b",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Return to the callback. A provider failure offers another method.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "callback": {
+    "title": "Finishing sign-in",
+    "sec": "3b",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Complete the verified return to the permitted destination. Failed exchange returns to entry.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "factor": {
+    "title": "Additional verification",
+    "sec": "3b",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Complete the existing additional check or return to sign-in.",
+    "change": "Replace visual digit slots with one labeled field. Keep the code, inline message and resend control together.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "resetcode": {
+    "title": "Password reset code",
+    "sec": "3b",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Verify the reset code to choose a password. Retry or request a fresh code.",
+    "change": "Replace visual digit slots with one labeled field. Keep the code, inline message and resend control together.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "reset": {
+    "title": "New password",
+    "sec": "3b",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Save the new password or edit it after rejection.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "success": {
+    "title": "Signed in",
+    "sec": "3b",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Continue to the permitted workspace.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Sign in and verify",
+    "area": "entry"
+  },
+  "methods": {
+    "title": "Available methods",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Select an available method or go back.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Shared components",
+    "area": "entry"
+  },
+  "phone": {
+    "title": "Phone and country",
+    "sec": "3c",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Enter a country and number to request a text code. Return to entry if unavailable.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Shared components",
+    "area": "entry"
+  },
+  "sms": {
+    "title": "Text message code",
+    "sec": "3c",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Verify the text code. Resend when eligible or switch methods.",
+    "change": "Replace visual digit slots with one labeled field. Keep the code, inline message and resend control together.",
+    "group": "Shared components",
+    "area": "entry"
+  },
+  "link": {
+    "title": "Email link example",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Reference only. Open the emailed link if supported. Email-first web does not offer it.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Shared components",
+    "area": "entry"
+  },
+  "chooser": {
+    "title": "Account chooser",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Select a previously verified membership to confirm.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Shared components",
+    "area": "entry"
+  },
+  "role": {
+    "title": "Role confirmation",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Continue to that membership or return to choose again.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Shared components",
+    "area": "entry"
+  },
+  "help": {
+    "title": "Help",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Return to sign-in after reviewing help.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Shared components",
+    "area": "entry"
+  },
+  "loading": {
+    "title": "Checking details",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Resolve to the intended step or retry after an interruption.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Shared components",
+    "area": "entry"
+  },
+  "schoolhandoff": {
+    "title": "School handoff",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Continue to the configured school provider. Return to entry if cancelled.",
+    "change": "Use the adult type scale, one centered task card and a distinct primary action.",
+    "group": "Shared components",
+    "area": "entry"
+  },
+  "wrong": {
+    "title": "Wrong code",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Correct the entry, request a fresh code or change methods.",
+    "change": "Replace visual digit slots with one labeled field. Keep the code, inline message and resend control together.",
+    "group": "Code and channel states",
+    "area": "entry"
+  },
+  "expired": {
+    "title": "Expired code",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Request another code and use the newest one.",
+    "change": "Replace visual digit slots with one labeled field. Keep the code, inline message and resend control together.",
+    "group": "Code and channel states",
+    "area": "entry"
+  },
+  "ready": {
+    "title": "Resend available",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Request another code or use the one already received.",
+    "change": "Replace visual digit slots with one labeled field. Keep the code, inline message and resend control together.",
+    "group": "Code and channel states",
+    "area": "entry"
+  },
+  "resent": {
+    "title": "Another code requested",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Verify the latest code. Wait before requesting another.",
+    "change": "Replace visual digit slots with one labeled field. Keep the code, inline message and resend control together.",
+    "group": "Code and channel states",
+    "area": "entry"
+  },
+  "limit": {
+    "title": "Too many tries",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Return to the prior step. Retry only after the stated time.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Code and channel states",
+    "area": "entry"
+  },
+  "outage": {
+    "title": "Delivery unavailable",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Return to an available method.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Code and channel states",
+    "area": "entry"
+  },
+  "failed": {
+    "title": "Provider unavailable",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Choose an available sign-in method.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Code and channel states",
+    "area": "entry"
+  },
+  "badpassword": {
+    "title": "Password mismatch",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Retry the password, use a code or start reset.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Code and channel states",
+    "area": "entry"
+  },
+  "offline": {
+    "title": "Offline",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Restore the connection and retry the interrupted step.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Access states",
+    "area": "entry"
+  },
+  "session": {
+    "title": "Session ended",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Sign in again to resume the allowed destination.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Access states",
+    "area": "entry"
+  },
+  "elsewhere": {
+    "title": "Signed in elsewhere",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Return to sign-in and verify again.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Access states",
+    "area": "entry"
+  },
+  "paused": {
+    "title": "Account paused",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Read the support options. Return to sign-in.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Access states",
+    "area": "entry"
+  },
+  "denied": {
+    "title": "Not permitted",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Get help or return to sign-in.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Access states",
+    "area": "entry"
+  },
+  "error": {
+    "title": "Unable to finish",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Retry the interrupted step.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Access states",
+    "area": "entry"
+  },
+  "saved": {
+    "title": "Password updated",
+    "sec": "2",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Continue after a successful password change.",
+    "change": "Put the status in the heading or by the field and give the recovery action visual priority.",
+    "group": "Access states",
+    "area": "entry"
+  },
+  "school": {
+    "title": "Teacher sign-in",
+    "sec": "3e",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Enter a school email. Configured enterprise sign-in opens the provider. A non-school result follows the password path.",
+    "change": "The common email field gets a short school cue. The domain still determines the next step.",
+    "group": "School and review · 3e",
+    "area": "school"
+  },
+  "schoolprovider": {
+    "title": "School provider handoff",
+    "sec": "3e",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Complete proof with the provider. Cancel to return to entry. The example button stands in for the external return.",
+    "change": "The common email field gets a short school cue. The domain still determines the next step.",
+    "group": "School and review · 3e",
+    "area": "school"
+  },
+  "schoolreturn": {
+    "title": "School callback",
+    "sec": "3e",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "The successful callback exchanges proof for a session and opens the teacher workspace. Failed exchange returns to entry.",
+    "change": "The common email field gets a short school cue. The domain still determines the next step.",
+    "group": "School and review · 3e",
+    "area": "school"
+  },
+  "schoolfailed": {
+    "title": "School sign-in unavailable",
+    "sec": "3e",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Return to entry and retry. No alternate school access is granted.",
+    "change": "The common email field gets a short school cue. The domain still determines the next step.",
+    "group": "School and review · 3e",
+    "area": "school"
+  },
+  "schoolcancel": {
+    "title": "School sign-in cancelled",
+    "sec": "3e",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Return to the same entry without starting a session.",
+    "change": "The common email field gets a short school cue. The domain still determines the next step.",
+    "group": "School and review · 3e",
+    "area": "school"
+  },
+  "schoolfind": {
+    "title": "Find your organization",
+    "sec": "3e",
+    "src": "apps/web/src/components/auth/clerk/SsoScreen.tsx",
+    "next": "The older organization entry sends the work domain to discovery. Back returns to sign-in.",
+    "change": "One work email and a neutral status replace dense discovery instructions.",
+    "group": "School and review · 3e",
+    "area": "school"
+  },
+  "schoolunknown": {
+    "title": "Organization not configured",
+    "sec": "3e",
+    "src": "apps/web/src/components/auth/clerk/SsoScreen.tsx",
+    "next": "Correct the work address or return to sign-in. Unknown domains and configuration failures share one message.",
+    "change": "One work email and a neutral status replace dense discovery instructions.",
+    "group": "School and review · 3e",
+    "area": "school"
+  },
+  "schooldistrict": {
+    "title": "District staff sign-in",
+    "sec": "3f",
+    "src": "apps/web/src/components/auth/DistrictSigninForm.tsx",
+    "next": "Submit credentials and complete the supplied challenge, or use organization sign-in. Back returns to ordinary entry.",
+    "change": "The district caption separates the password and organization routes from family access.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schooldistrictmiss": {
+    "title": "District without single sign-on",
+    "sec": "3f",
+    "src": "apps/web/src/components/auth/DistrictSigninForm.tsx",
+    "next": "The work email remains editable. Use the password route or correct the domain.",
+    "change": "The district caption separates the password and organization routes from family access.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolteacher": {
+    "title": "Teacher workspace",
+    "sec": "3g",
+    "src": "apps/web/src/lib/auth/roles.ts",
+    "next": "The verified teacher goes to /teacher. End the preview.",
+    "change": "One destination card labels the verified workspace. The last button closes the preview.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schooladmin": {
+    "title": "District workspace",
+    "sec": "3g",
+    "src": "apps/web/src/lib/auth/roles.ts",
+    "next": "Eligible school and district staff go to /admin. End the preview.",
+    "change": "One destination card labels the verified workspace. The last button closes the preview.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schoolhome": {
+    "title": "Adult workspace",
+    "sec": "3g",
+    "src": "apps/web/src/lib/auth/roles.ts",
+    "next": "Parent goes to /parent/home, caregiver to /caregiver and therapist to /therapist. End the preview.",
+    "change": "One destination card labels the verified workspace. The last button closes the preview.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schoolchoose": {
+    "title": "Choose a workspace",
+    "sec": "3g",
+    "src": "apps/web/src/components/auth/clerk/ContextChooser.tsx",
+    "next": "Choose a confirmed organization and role. The server switches context before opening that destination. A learner choice continues to the picker.",
+    "change": "Role and organization share a large labelled row. Only returned memberships are offered.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schoolswitch": {
+    "title": "Workspace change failed",
+    "sec": "3g",
+    "src": "apps/web/src/components/auth/clerk/ContextChooser.tsx",
+    "next": "Keep the original session and retry from the verified list.",
+    "change": "Role and organization share a large labelled row. Only returned memberships are offered.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schoolpending": {
+    "title": "No workspace yet",
+    "sec": "3g",
+    "src": "apps/web/src/components/auth/clerk/ContextChooser.tsx",
+    "next": "An exchange with no available workspaces offers access support in V2.",
+    "change": "Role and organization share a large labelled row. Only returned memberships are offered.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schoolreview": {
+    "title": "Review sign-in details",
+    "sec": "3g",
+    "src": "apps/web/src/components/auth/clerk/IdentityReview.tsx",
+    "next": "Request review, contact support, use organization sign-in or try another method.",
+    "change": "A neutral review card keeps all identity collisions indistinguishable. No new registration is implied.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schooladopt": {
+    "title": "First sign-in needs review",
+    "sec": "3g",
+    "src": "apps/web/src/components/auth/clerk/IdentityReview.tsx",
+    "next": "Request review or use a different method. No workspace is created.",
+    "change": "A neutral review card keeps all identity collisions indistinguishable. No new registration is implied.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schoolsent": {
+    "title": "Review requested",
+    "sec": "3g",
+    "src": "apps/web/src/components/auth/clerk/IdentityReview.tsx",
+    "next": "Read the reference. Return to entry or contact support.",
+    "change": "A neutral review card keeps all identity collisions indistinguishable. No new registration is implied.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schoolretry": {
+    "title": "Review request failed",
+    "sec": "3g",
+    "src": "apps/web/src/components/auth/clerk/IdentityReview.tsx",
+    "next": "Retry the request or use another method.",
+    "change": "A neutral review card keeps all identity collisions indistinguishable. No new registration is implied.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schoolsupport": {
+    "title": "Access support handoff",
+    "sec": "3g",
+    "src": "apps/web/src/components/auth/clerk/IdentityReview.tsx",
+    "next": "The contact page opens outside entry. Return to sign-in.",
+    "change": "A neutral review card keeps all identity collisions indistinguishable. No new registration is implied.",
+    "group": "School and review · 3g",
+    "area": "school"
+  },
+  "schoollegacy": {
+    "title": "Legacy adult sign-in",
+    "sec": "3i",
+    "src": "apps/web/src/components/auth/SigninForm.tsx",
+    "next": "Choose a role label and submit credentials. Only the server response controls the destination.",
+    "change": "The original four role labels, password and organization sign-in remain in their original order.",
+    "group": "School and review · 3i",
+    "area": "school"
+  },
+  "schoolmismatch": {
+    "title": "Legacy sign-in failed",
+    "sec": "3i",
+    "src": "apps/web/src/components/auth/SigninForm.tsx",
+    "next": "A single message covers an unknown address and wrong password. Correct the fields or use recovery.",
+    "change": "The original four role labels, password and organization sign-in remain in their original order.",
+    "group": "School and review · 3i",
+    "area": "school"
+  },
+  "schoolsignup": {
+    "title": "Legacy account creation",
+    "sec": "3i",
+    "src": "apps/web/src/components/auth/SignupForm.tsx",
+    "next": "Enter name, email, a new password and an eligible role. Continue to the verification inbox.",
+    "change": "The registration fields stack above the existing role selector.",
+    "group": "School and review · 3i",
+    "area": "school"
+  },
+  "schoolforgot": {
+    "title": "Legacy recovery",
+    "sec": "3i",
+    "src": "apps/web/src/components/auth/ForgotForm.tsx",
+    "next": "Request a reset link or return to sign-in.",
+    "change": "One email field or one neutral acknowledgment replaces duplicate instructions.",
+    "group": "School and review · 3i",
+    "area": "school"
+  },
+  "schoolreset": {
+    "title": "Legacy reset requested",
+    "sec": "3i",
+    "src": "apps/web/src/components/auth/ForgotForm.tsx",
+    "next": "The response is identical for any address. Return to sign-in.",
+    "change": "One email field or one neutral acknowledgment replaces duplicate instructions.",
+    "group": "School and review · 3i",
+    "area": "school"
+  },
+  "schoolmfa": {
+    "title": "Authenticator challenge",
+    "sec": "3i",
+    "src": "apps/web/src/components/auth/MfaChallenge.tsx",
+    "next": "Verify the authenticator code or use a backup code. Back discards the challenge.",
+    "change": "The factor supplied for this challenge stays separate from the recovery field.",
+    "group": "School and review · 3i",
+    "area": "school"
+  },
+  "schoolmail": {
+    "title": "Email challenge",
+    "sec": "3i",
+    "src": "apps/web/src/components/auth/MfaChallenge.tsx",
+    "next": "Use the emailed code, request another, or use recovery.",
+    "change": "The factor supplied for this challenge stays separate from the recovery field.",
+    "group": "School and review · 3i",
+    "area": "school"
+  },
+  "schoolkey": {
+    "title": "Security key challenge",
+    "sec": "3i",
+    "src": "apps/web/src/components/auth/MfaChallenge.tsx",
+    "next": "Complete the device prompt or use the recovery code when supported.",
+    "change": "The factor supplied for this challenge stays separate from the recovery field.",
+    "group": "School and review · 3i",
+    "area": "school"
+  },
+  "schoolbackup": {
+    "title": "Recovery code",
+    "sec": "3i",
+    "src": "apps/web/src/components/auth/MfaChallenge.tsx",
+    "next": "Enter the complete recovery code, including letters, or return to the original challenge.",
+    "change": "The factor supplied for this challenge stays separate from the recovery field.",
+    "group": "School and review · 3i",
+    "area": "school"
+  },
+  "schoolverify": {
+    "title": "Verification inbox",
+    "sec": "3j",
+    "src": "apps/web/src/components/auth/VerifyEmailView.tsx",
+    "next": "Open the emailed link in the browser. Resend is offered only with email context.",
+    "change": "Email verification shows a single result. A link on another device cannot start a session by itself.",
+    "group": "School and review · 3j",
+    "area": "school"
+  },
+  "schoolresent": {
+    "title": "Verification requested",
+    "sec": "3j",
+    "src": "apps/web/src/components/auth/VerifyEmailView.tsx",
+    "next": "Check the inbox and open the newest example link. The request action no longer repeats.",
+    "change": "Email verification shows a single result. A link on another device cannot start a session by itself.",
+    "group": "School and review · 3j",
+    "area": "school"
+  },
+  "schoolresendfail": {
+    "title": "Verification request failed",
+    "sec": "3j",
+    "src": "apps/web/src/components/auth/VerifyEmailView.tsx",
+    "next": "Retry sending or return to sign-in. Do not claim delivery.",
+    "change": "Email verification shows a single result. A link on another device cannot start a session by itself.",
+    "group": "School and review · 3j",
+    "area": "school"
+  },
+  "schoolverified": {
+    "title": "Email verified",
+    "sec": "3j",
+    "src": "apps/web/src/components/auth/VerifyEmailView.tsx",
+    "next": "Sign in again with the validated return destination.",
+    "change": "Email verification shows a single result. A link on another device cannot start a session by itself.",
+    "group": "School and review · 3j",
+    "area": "school"
+  },
+  "schoolotherdevice": {
+    "title": "Link opened on another device",
+    "sec": "3j",
+    "src": "apps/web/src/components/auth/VerifyEmailView.tsx",
+    "next": "Verification completes in this browser. Continue to sign-in on the preferred device.",
+    "change": "Email verification shows a single result. A link on another device cannot start a session by itself.",
+    "group": "School and review · 3j",
+    "area": "school"
+  },
+  "schoolexpired": {
+    "title": "Invalid verification link",
+    "sec": "3j",
+    "src": "apps/web/src/components/auth/VerifyEmailView.tsx",
+    "next": "With email context, request another link or return to entry.",
+    "change": "Email verification shows a single result. A link on another device cannot start a session by itself.",
+    "group": "School and review · 3j",
+    "area": "school"
+  },
+  "schoolnoaddress": {
+    "title": "Verification without an address",
+    "sec": "3j",
+    "src": "apps/web/src/components/auth/VerifyEmailView.tsx",
+    "next": "Return to sign-in. Resend is unavailable without an address.",
+    "change": "Email verification shows a single result. A link on another device cannot start a session by itself.",
+    "group": "School and review · 3j",
+    "area": "school"
+  },
+  "schoolcourse": {
+    "title": "Open from a class tool",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/launch/page.tsx",
+    "next": "An active course launch continues to the role workspace. Assignment launches open the bound activity instead.",
+    "change": "A single course card distinguishes a verified launch from a missing session or disabled connection.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolsession": {
+    "title": "Course session required",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/launch/page.tsx",
+    "next": "Relaunch from the course. No direct access is available here.",
+    "change": "A single course card distinguishes a verified launch from a missing session or disabled connection.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schooldisabled": {
+    "title": "Course tool disabled",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/launch/page.tsx",
+    "next": "Check with the school and return to the course.",
+    "change": "A single course card distinguishes a verified launch from a missing session or disabled connection.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolpicker": {
+    "title": "Course activity selection",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/deep-link/DeepLinkPickerClient.tsx",
+    "next": "Choose an activity and return the signed selection. Cancel goes back to the course.",
+    "change": "The selected lesson, title and grading controls share one compact card with a separate signed return.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolsigned": {
+    "title": "Return activity link",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/deep-link/DeepLinkPickerClient.tsx",
+    "next": "The learning system normally receives an automatic signed return. Use the existing manual fallback if blocked.",
+    "change": "The selected lesson, title and grading controls share one compact card with a separate signed return.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolunmapped": {
+    "title": "Course not connected",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/deep-link/DeepLinkPickerClient.tsx",
+    "next": "Ask the school to link the class and reopen the activity selector.",
+    "change": "The selected lesson, title and grading controls share one compact card with a separate signed return.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolrestricted": {
+    "title": "Instructor access required",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/deep-link/DeepLinkPickerClient.tsx",
+    "next": "Return to the course. No selection is available.",
+    "change": "The selected lesson, title and grading controls share one compact card with a separate signed return.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolassignment": {
+    "title": "Open a class assignment",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/activities/[assignmentId]/LtiActivityClient.tsx",
+    "next": "Launch the bound lesson with the assignment and topic preserved. Homework uses its own destination.",
+    "change": "A labelled class activity distinguishes learner launch, instructor preview and access limits.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolpreview": {
+    "title": "Instructor preview",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/activities/[assignmentId]/LtiActivityClient.tsx",
+    "next": "View the assignment without a learner launch. Return to the class tool.",
+    "change": "A labelled class activity distinguishes learner launch, instructor preview and access limits.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolclosed": {
+    "title": "Assignment archived",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/activities/[assignmentId]/LtiActivityClient.tsx",
+    "next": "Return to the course. New submissions are closed.",
+    "change": "A labelled class activity distinguishes learner launch, instructor preview and access limits.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolconflict": {
+    "title": "Assignment mismatch",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/activities/[assignmentId]/LtiActivityClient.tsx",
+    "next": "Relaunch the correct link in the course. Never replace the existing assignment binding.",
+    "change": "A labelled class activity distinguishes learner launch, instructor preview and access limits.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoollesson": {
+    "title": "Assigned activity handoff",
+    "sec": "3f",
+    "src": "apps/web/src/app/lti/activities/[assignmentId]/LtiActivityClient.tsx",
+    "next": "Continue at the assigned learner stage. End the preview.",
+    "change": "A labelled class activity distinguishes learner launch, instructor preview and access limits.",
+    "group": "School and review · 3f",
+    "area": "school"
+  },
+  "schoolmobile": {
+    "title": "Native school return",
+    "sec": "6",
+    "src": "apps/mobile/App.tsx",
+    "next": "Model the aivo://sso-callback exchange. Verified access returns to the teacher workspace.",
+    "change": "The same school callback restores the held destination without exposing course details before proof.",
+    "group": "School and review · 6",
+    "area": "school"
+  },
+  "schooldeeplink": {
+    "title": "Held teacher link",
+    "sec": "6",
+    "src": "apps/mobile/App.tsx",
+    "next": "Sign in first. Replay the protected native destination under the verified role.",
+    "change": "The same school callback restores the held destination without exposing course details before proof.",
+    "group": "School and review · 6",
+    "area": "school"
+  },
+  "schoolassignments": {
+    "title": "Teacher assignments handoff",
+    "sec": "6",
+    "src": "apps/mobile/App.tsx",
+    "next": "The held /teacher/assignments route opens instead of the default home.",
+    "change": "The same school callback restores the held destination without exposing course details before proof.",
+    "group": "School and review · 6",
+    "area": "school"
+  },
+  "schoolbrowser": {
+    "title": "Verification in a browser",
+    "sec": "6",
+    "src": "apps/mobile/App.tsx",
+    "next": "Use the web verification result. A dedicated native email-token receiver was not established.",
+    "change": "The same school callback restores the held destination without exposing course details before proof.",
+    "group": "School and review · 6",
+    "area": "school"
+  },
+  "recover": {
+    "title": "Recover a parent account",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/RecoveryScreen.tsx",
+    "next": "Choose email, a pending backup challenge, a familiar device, contact or review. SMS appears only on the older enabled path.",
+    "change": "Give email the primary position. Keep alternatives labelled and separate from contact management.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverrestart": {
+    "title": "Backup code without a challenge",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/RecoveryScreen.tsx",
+    "next": "Restart sign-in or return to recovery. A saved backup code cannot bypass the first factor.",
+    "change": "Give email the primary position. Keep alternatives labelled and separate from contact management.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoversupport": {
+    "title": "Support handoff",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/RecoveryScreen.tsx",
+    "next": "Open the contact page or return to recovery. No credentials or codes are collected.",
+    "change": "Give email the primary position. Keep alternatives labelled and separate from contact management.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoveremail": {
+    "title": "Recovery email",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Enter the email. Domain discovery can redirect to school sign-in. Other addresses receive the same prompt.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recovercode": {
+    "title": "Reset code",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Enter six digits or wait for resend. Change the address or switch methods.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverwrong": {
+    "title": "Code not accepted",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "The same message covers unknown addresses and failed codes. Retry or request another code.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverready": {
+    "title": "Resend available",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Request a fresh code and return to the same field.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverreset": {
+    "title": "Reset password",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Save a new password, then finish the exchange. A rejection keeps the field editable.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverreject": {
+    "title": "Reset password rejected",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Review the provider guidance and try again.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverfactor": {
+    "title": "Recovery with extra verification",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Use an enrolled authenticator or saved backup code to complete this challenge.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverbackup": {
+    "title": "Recovery backup code",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Verify a saved code within the existing challenge or return to the authenticator.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverfinish": {
+    "title": "Finishing recovery",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "The exchange must finish before access resumes.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recovered": {
+    "title": "Parent access restored",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Continue to the parent workspace. Security is available for review.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverrate": {
+    "title": "Recovery rate limit",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Wait or switch methods. No new resend interval is introduced.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoveroffline": {
+    "title": "Recovery offline",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Reconnect, then retry with the original entries.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverfailure": {
+    "title": "Recovery exchange failed",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Retry the exchange without re-entering the code.",
+    "change": "Reuse the labelled email, single code field, quiet resend notice and password controls.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverreview": {
+    "title": "Request an access review",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/IdentityReview.tsx",
+    "next": "A provider session is required. Request review or choose support.",
+    "change": "Separate a request, a returned reference and a failed send. Keep contact help visible.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverreviewdenied": {
+    "title": "Review needs sign-in",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/IdentityReview.tsx",
+    "next": "Sign in or use contact support. A request has not been accepted.",
+    "change": "Separate a request, a returned reference and a failed send. Keep contact help visible.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverreviewsent": {
+    "title": "Review reference",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/IdentityReview.tsx",
+    "next": "Keep the returned reference or open support. Access stays pending.",
+    "change": "Separate a request, a returned reference and a failed send. Keep contact help visible.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverreviewfailed": {
+    "title": "Review request failed",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/IdentityReview.tsx",
+    "next": "Retry from review. Show no success reference.",
+    "change": "Separate a request, a returned reference and a failed send. Keep contact help visible.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recovercontact": {
+    "title": "Add recovery phone",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "Enter an international number. Recent proof may be requested before sending.",
+    "change": "Show only a masked current contact. Keep it visible during replacement and separate proof from the new phone code.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverreplace": {
+    "title": "Replace recovery phone",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "The old contact remains verified until the replacement succeeds.",
+    "change": "Show only a masked current contact. Keep it visible during replacement and separate proof from the new phone code.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoververify": {
+    "title": "Verify recovery phone",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "Confirm the session-bound code, then return to contact settings.",
+    "change": "Show only a masked current contact. Keep it visible during replacement and separate proof from the new phone code.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverremove": {
+    "title": "Remove recovery phone",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "Confirm removal or cancel without changing the saved number.",
+    "change": "Show only a masked current contact. Keep it visible during replacement and separate proof from the new phone code.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recovercontactfailed": {
+    "title": "Recovery verification failed",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "Retry or begin again. Do not discard the previous verified phone.",
+    "change": "Show only a masked current contact. Keep it visible during replacement and separate proof from the new phone code.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverunavailable": {
+    "title": "Recovery texts unavailable",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "No send action is available. Return to security. An existing number can still be removed.",
+    "change": "Show only a masked current contact. Keep it visible during replacement and separate proof from the new phone code.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverproof": {
+    "title": "Verify a sensitive change",
+    "sec": "3k",
+    "src": "apps/mobile/src/screens/AccountStepUp.tsx",
+    "next": "Begin the required level of verification or return to the unmodified form.",
+    "change": "Name the pending action above the proof field and preserve it across factor changes and cancellation.",
+    "group": "Recovery and security · 3k",
+    "area": "recover"
+  },
+  "recoverproofemail": {
+    "title": "First factor for changes",
+    "sec": "3k",
+    "src": "apps/mobile/src/screens/AccountStepUp.tsx",
+    "next": "Enter the email code to resume the pending operation.",
+    "change": "Name the pending action above the proof field and preserve it across factor changes and cancellation.",
+    "group": "Recovery and security · 3k",
+    "area": "recover"
+  },
+  "recoverprooftotp": {
+    "title": "Authenticator for changes",
+    "sec": "3k",
+    "src": "apps/mobile/src/screens/AccountStepUp.tsx",
+    "next": "Enter a code or switch to an enrolled backup code.",
+    "change": "Name the pending action above the proof field and preserve it across factor changes and cancellation.",
+    "group": "Recovery and security · 3k",
+    "area": "recover"
+  },
+  "recoverproofbackup": {
+    "title": "Backup for changes",
+    "sec": "3k",
+    "src": "apps/mobile/src/screens/AccountStepUp.tsx",
+    "next": "Use one saved code or return to the authenticator.",
+    "change": "Name the pending action above the proof field and preserve it across factor changes and cancellation.",
+    "group": "Recovery and security · 3k",
+    "area": "recover"
+  },
+  "recoverproofdenied": {
+    "title": "Verification unavailable",
+    "sec": "3k",
+    "src": "apps/mobile/src/screens/AccountStepUp.tsx",
+    "next": "Return to the original form. No action was completed.",
+    "change": "Name the pending action above the proof field and preserve it across factor changes and cancellation.",
+    "group": "Recovery and security · 3k",
+    "area": "recover"
+  },
+  "recoversecurity": {
+    "title": "Account security",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/SecurityCenter.tsx",
+    "next": "Open methods, password, contact details or active devices.",
+    "change": "Group methods by purpose, with readable status labels, masked details and one task per view.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recovermethods": {
+    "title": "Sign-in methods",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/SecurityCenter.tsx",
+    "next": "Manage verified addresses, authenticator and registered passkeys. Preserve the last viable method.",
+    "change": "Group methods by purpose, with readable status labels, masked details and one task per view.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoveraddemail": {
+    "title": "Add a sign-in email",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/SecurityCenter.tsx",
+    "next": "Send a code to the new address or cancel.",
+    "change": "Group methods by purpose, with readable status labels, masked details and one task per view.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoveraddphone": {
+    "title": "Add a sign-in phone · earlier Clerk only",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/SecurityCenter.tsx",
+    "next": "Send a code or cancel. This method is absent in V2.",
+    "change": "Group methods by purpose, with readable status labels, masked details and one task per view.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoveraddverify": {
+    "title": "Verify a new method",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/SecurityCenter.tsx",
+    "next": "Verify before showing the method as active. Return to methods.",
+    "change": "Group methods by purpose, with readable status labels, masked details and one task per view.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recovertotp": {
+    "title": "Set up an authenticator",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/SecurityCenter.tsx",
+    "next": "Enter the setup key in an authenticator and verify its code.",
+    "change": "Group methods by purpose, with readable status labels, masked details and one task per view.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoverpasskey": {
+    "title": "Register a passkey",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/SecurityCenter.tsx",
+    "next": "Use the supported device prompt. Cancellation returns to methods without adding anything.",
+    "change": "Group methods by purpose, with readable status labels, masked details and one task per view.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoverconnect": {
+    "title": "Connect a provider",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/SecurityCenter.tsx",
+    "next": "Return from an available provider or cancel.",
+    "change": "Group methods by purpose, with readable status labels, masked details and one task per view.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoversecurityfailed": {
+    "title": "Security change failed",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/SecurityCenter.tsx",
+    "next": "Return to the original task without claiming a change.",
+    "change": "Group methods by purpose, with readable status labels, masked details and one task per view.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoverpassword": {
+    "title": "Change password",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "Enter the current password if one exists. Save the new one and close other sessions.",
+    "change": "Separate password fields, saved profiles and active devices. Make the affected device explicit.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoversetup": {
+    "title": "Password setup after migration",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "Set the new password and return to session reconciliation.",
+    "change": "Separate password fields, saved profiles and active devices. Make the affected device explicit.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoversessions": {
+    "title": "Active devices",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "Review the current session and sign out another device.",
+    "change": "Separate password fields, saved profiles and active devices. Make the affected device explicit.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoverrevoke": {
+    "title": "Confirm device removal",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "Confirm the specific session or return. Verification may be required.",
+    "change": "Separate password fields, saved profiles and active devices. Make the affected device explicit.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoverprofiles": {
+    "title": "Remove saved learner profiles",
+    "sec": "3l",
+    "src": "apps/web/src/components/auth/clerk/AccessSecurity.tsx",
+    "next": "Confirm removal from this device or cancel.",
+    "change": "Separate password fields, saved profiles and active devices. Make the affected device explicit.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoverothers": {
+    "title": "Sign out other sessions",
+    "sec": "3l",
+    "src": "apps/web/src/components/parent/views/SettingsView.tsx",
+    "next": "Confirm in parent settings. Sign out here separately to end the current session too.",
+    "change": "Make the scope of the existing settings action explicit.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recovernative": {
+    "title": "Native account security",
+    "sec": "3l",
+    "src": "apps/mobile/src/screens/AccountSecurity.tsx",
+    "next": "Manage a recovery number, change a password or open browser security. Passkey enrollment requires device support.",
+    "change": "Distinguish native controls from security settings that open in a browser.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recovernativepassword": {
+    "title": "Native change password · earlier settings",
+    "sec": "3l",
+    "src": "apps/mobile/src/screens/ChangePassword.tsx",
+    "next": "Confirm a matching new password or return to settings.",
+    "change": "Keep the current, new and confirmation fields separate for the earlier native flow.",
+    "group": "Recovery and security · 3l",
+    "area": "recover"
+  },
+  "recoversignout": {
+    "title": "Sign out here",
+    "sec": "3m",
+    "src": "apps/web/src/components/auth/clerk/SignOutScreen.tsx",
+    "next": "Confirm this device only, or stay signed in.",
+    "change": "Label device scope and separate account failure from local cleanup failure. On success, return to sign-in.",
+    "group": "Recovery and security · 3m",
+    "area": "recover"
+  },
+  "recoverexiting": {
+    "title": "Signing out",
+    "sec": "3m",
+    "src": "apps/web/src/components/auth/clerk/SignOutScreen.tsx",
+    "next": "End the provider session and clear browser drafts before returning to entry.",
+    "change": "Label device scope and separate account failure from local cleanup failure. On success, return to sign-in.",
+    "group": "Recovery and security · 3m",
+    "area": "recover"
+  },
+  "recoversignfail": {
+    "title": "Account sign-out failed",
+    "sec": "3m",
+    "src": "apps/web/src/components/auth/clerk/SignOutScreen.tsx",
+    "next": "Retry sign-out. Do not claim the account closed.",
+    "change": "Label device scope and separate account failure from local cleanup failure. On success, return to sign-in.",
+    "group": "Recovery and security · 3m",
+    "area": "recover"
+  },
+  "recoverstorage": {
+    "title": "Device cleanup failed",
+    "sec": "3m",
+    "src": "apps/web/src/components/auth/clerk/SignOutScreen.tsx",
+    "next": "Account closed. Retry device cleanup.",
+    "change": "Label device scope and separate account failure from local cleanup failure. On success, return to sign-in.",
+    "group": "Recovery and security · 3m",
+    "area": "recover"
+  },
+  "recoverout": {
+    "title": "Signed out",
+    "sec": "3m",
+    "src": "apps/web/src/components/auth/clerk/SignOutScreen.tsx",
+    "next": "The signed-out state returns to the sign-in form.",
+    "change": "Label device scope and separate account failure from local cleanup failure. On success, return to sign-in.",
+    "group": "Recovery and security · 3m",
+    "area": "recover"
+  },
+  "recoverlink": {
+    "title": "Reset link from email · legacy",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/ResetPasswordView.tsx",
+    "next": "Open the link to enter and confirm a new password. A missing or invalid link goes back to forgot password.",
+    "change": "Separate one-time reset links from the V2 email-code journey.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverlinkinvalid": {
+    "title": "Expired reset link · legacy",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/ResetPasswordView.tsx",
+    "next": "Request another link using the legacy forgot-password form.",
+    "change": "Separate one-time reset links from the V2 email-code journey.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverlinksaved": {
+    "title": "New password saved · legacy",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/ResetPasswordView.tsx",
+    "next": "Return to legacy sign-in with the new password. No automatic session.",
+    "change": "Separate one-time reset links from the V2 email-code journey.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "recoverolder": {
+    "title": "Email recovery · earlier Clerk",
+    "sec": "3h",
+    "src": "apps/web/src/components/auth/clerk/EmailEntry.tsx",
+    "next": "Request a sign-in code and verify it. Return to recovery for other options.",
+    "change": "The older Clerk path collects an address before the email code.",
+    "group": "Recovery and security · 3h",
+    "area": "recover"
+  },
+  "invite": {
+    "title": "Therapist · wrong email",
+    "sec": "4b",
+    "src": "apps/web/src/components/auth/clerk/AccessInvitation.tsx",
+    "next": "After the service rejects the current address, switch accounts, sign in with the invited address and return to review.",
+    "change": "Use labelled address rows and a single account switch action.",
+    "group": "Invitations and codes · 4b",
+    "area": "invite"
+  },
+  "inviteother": {
+    "title": "Signed in as another person",
+    "sec": "4b",
+    "src": "apps/web/src/components/invite/AcceptInviteClient.tsx",
+    "next": "Switch to the intended recipient. No new access is granted.",
+    "change": "Use labelled address rows and a single account switch action.",
+    "group": "Invitations and codes · 4b",
+    "area": "invite"
+  },
+  "inviteopen": {
+    "title": "Invitation · signed out",
+    "sec": "4a",
+    "src": "apps/web/src/components/auth/clerk/AccessInvitation.tsx",
+    "next": "Sign in or set up invited access with the bound address. Return to the same invitation.",
+    "change": "Show the invitation scope in a compact summary above the existing actions.",
+    "group": "Invitations and codes · 4a",
+    "area": "invite"
+  },
+  "invitesignin": {
+    "title": "Invited address",
+    "sec": "4c",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "The address is read-only. Continue to email proof or return.",
+    "change": "Use labelled address rows and a single account switch action.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "invitesetup": {
+    "title": "Set up invited access",
+    "sec": "4c",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Send a setup code to the invited address. Go back to choose existing access.",
+    "change": "Use labelled address rows and a single account switch action.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "invitecode": {
+    "title": "Verify the invited email",
+    "sec": "4c",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Submit six digits. Wrong codes keep the input. Request another code when eligible.",
+    "change": "Use a single pasteable code field with the address and recovery action in reading order.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "invitewrongcode": {
+    "title": "Code did not work",
+    "sec": "4c",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Retry the current code or request a replacement when eligible.",
+    "change": "Use a single pasteable code field with the address and recovery action in reading order.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "inviteexpiredcode": {
+    "title": "Caregiver · verification code expired",
+    "sec": "4c",
+    "src": "apps/mobile/src/screens/AccountEntry.tsx",
+    "next": "An existing recipient’s sign-in code expired. The resend interval has passed. Resend, verify and continue through native acceptance.",
+    "change": "Use a single pasteable code field with the address and recovery action in reading order.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "inviteresent": {
+    "title": "Caregiver · new code requested",
+    "sec": "4c",
+    "src": "apps/mobile/src/screens/AccountEntry.tsx",
+    "next": "Enter the newest code. A new request restarts the 30-second interval.",
+    "change": "Use a single pasteable code field with the address and recovery action in reading order.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "inviteproof": {
+    "title": "Verified sign-in required",
+    "sec": "4c",
+    "src": "apps/web/src/app/accept-invite/page.tsx",
+    "next": "Keep private details hidden. After verified sign-in return to the team review.",
+    "change": "Use labelled address rows and a single account switch action.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "inviteemail": {
+    "title": "Recipient sign-in",
+    "sec": "4c",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Enter the invited address and continue to the usual sign-in method.",
+    "change": "Use labelled address rows and a single account switch action.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "invitepassword": {
+    "title": "Recipient password",
+    "sec": "4c",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Sign in with a password or request an email code. Return to the held invitation.",
+    "change": "Use labelled address rows and a single account switch action.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "invitereview": {
+    "title": "Invitation · verified recipient",
+    "sec": "4a",
+    "src": "apps/web/src/components/invite/AcceptInviteClient.tsx",
+    "next": "Accept or decline. Decline opens confirmation. Go back to keep the offer pending.",
+    "change": "Give both actions identical treatment and make the role and approved scope visible.",
+    "group": "Invitations and codes · 4a",
+    "area": "invite"
+  },
+  "invitedecline": {
+    "title": "Confirm decline",
+    "sec": "4a",
+    "src": "apps/web/src/components/invite/AcceptInviteClient.tsx",
+    "next": "Decline or go back to review. Only a successful response ends the invitation.",
+    "change": "Show the invitation scope in a compact summary above the existing actions.",
+    "group": "Invitations and codes · 4a",
+    "area": "invite"
+  },
+  "invitedeclined": {
+    "title": "Invitation declined",
+    "sec": "4a",
+    "src": "apps/web/src/components/invite/AcceptInviteClient.tsx",
+    "next": "Return to the existing workspace with no additional access.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4a",
+    "area": "invite"
+  },
+  "inviteaccept": {
+    "title": "Invitation · signed in",
+    "sec": "4a",
+    "src": "apps/web/src/components/auth/clerk/AccessInvitation.tsx",
+    "next": "Accept or switch account. A required extra check resumes acceptance. No decline operation on this route.",
+    "change": "Show the invitation scope in a compact summary above the existing actions.",
+    "group": "Invitations and codes · 4a",
+    "area": "invite"
+  },
+  "invitemfa": {
+    "title": "Invitation · extra check",
+    "sec": "4c",
+    "src": "apps/web/src/components/auth/clerk/AccessInvitation.tsx",
+    "next": "Complete the requested factor to retry acceptance. Cancel to return.",
+    "change": "Use a single pasteable code field with the address and recovery action in reading order.",
+    "group": "Invitations and codes · 4c",
+    "area": "invite"
+  },
+  "inviteaccepted": {
+    "title": "Invitation accepted",
+    "sec": "4a",
+    "src": "apps/web/src/components/auth/clerk/AccessInvitation.tsx",
+    "next": "After exchange, open only the workspace authorized by the receipt.",
+    "change": "Show the invitation scope in a compact summary above the existing actions.",
+    "group": "Invitations and codes · 4a",
+    "area": "invite"
+  },
+  "invitelegacy": {
+    "title": "Guardian · school invitation",
+    "sec": "4a",
+    "src": "apps/web/src/components/invite/WelcomeAcceptForm.tsx",
+    "next": "Choose and confirm a password. Hand off to parent assessment after success.",
+    "change": "Show the invitation scope in a compact summary above the existing actions.",
+    "group": "Invitations and codes · 4a",
+    "area": "invite"
+  },
+  "inviteassessment": {
+    "title": "Guardian · handoff",
+    "sec": "4a",
+    "src": "apps/web/src/components/invite/WelcomeAcceptForm.tsx",
+    "next": "Parent assessment begins here. Stop the access preview at the handoff.",
+    "change": "Show the invitation scope in a compact summary above the existing actions.",
+    "group": "Invitations and codes · 4a",
+    "area": "invite"
+  },
+  "inviteexpired": {
+    "title": "Expired invitation",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Request a replacement when a token remains. This is separate from a verification code.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "inviteused": {
+    "title": "Already used invitation",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Request a replacement when a token remains or return to sign-in.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "invitewithdrawn": {
+    "title": "Withdrawn invitation",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Request a replacement when a token remains or return to sign-in.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "inviteinvalid": {
+    "title": "Invalid invitation",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Request a replacement when a token remains or return to sign-in.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "inviteunknown": {
+    "title": "Unavailable invitation",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Without a requestable token, return to sign-in.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "inviterequest": {
+    "title": "Request received",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Return to sign-in. This confirms the request only.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "invitefailed": {
+    "title": "Request failed",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Retry the request or return to sign-in.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "inviteoffline": {
+    "title": "Invitation offline",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Reconnect and retry the lookup.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "invitebusy": {
+    "title": "Checking invitation",
+    "sec": "4d",
+    "src": "apps/web/src/components/auth/clerk/AccessInvitation.tsx",
+    "next": "Wait for context or go back.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "invitelimit": {
+    "title": "Too many attempts",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Retry after the service-provided delay.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "inviteerror": {
+    "title": "Invitation service unavailable",
+    "sec": "4d",
+    "src": "apps/web/src/components/invite/InviteUnavailable.tsx",
+    "next": "Retry the lookup or return to sign-in.",
+    "change": "Pair the reason with a next step. Do not show private invitation details.",
+    "group": "Invitations and codes · 4d",
+    "area": "invite"
+  },
+  "invitepick": {
+    "title": "Voucher · choose a learner",
+    "sec": "4e",
+    "src": "apps/web/src/components/parent/VoucherLearnerPicker.tsx",
+    "next": "A redemption link routes to parent billing. Choose the learner before applying the code.",
+    "change": "Keep the selected learner, sponsor privacy notice and editable code together.",
+    "group": "Invitations and codes · 4e",
+    "area": "invite"
+  },
+  "inviteredeem": {
+    "title": "Redeem a code",
+    "sec": "4e",
+    "src": "apps/web/src/components/parent/SponsorVoucher.tsx",
+    "next": "Apply the code to this learner. A failed attempt keeps the entry.",
+    "change": "Keep the selected learner, sponsor privacy notice and editable code together.",
+    "group": "Invitations and codes · 4e",
+    "area": "invite"
+  },
+  "inviteinvalidvoucher": {
+    "title": "Invalid code",
+    "sec": "4e",
+    "src": "apps/web/src/lib/api/useSponsorVoucher.ts",
+    "next": "Retry with a different code. Current billing uses the same message for all unclassified errors.",
+    "change": "Keep the selected learner, sponsor privacy notice and editable code together.",
+    "group": "Invitations and codes · 4e",
+    "area": "invite"
+  },
+  "inviteoldvoucher": {
+    "title": "Expired code",
+    "sec": "4e",
+    "src": "apps/web/src/lib/api/useSponsorVoucher.ts",
+    "next": "Enter another code. The existing response is generic.",
+    "change": "Keep the selected learner, sponsor privacy notice and editable code together.",
+    "group": "Invitations and codes · 4e",
+    "area": "invite"
+  },
+  "inviteusedvoucher": {
+    "title": "Already used code",
+    "sec": "4e",
+    "src": "apps/web/src/lib/api/useSponsorVoucher.ts",
+    "next": "Enter a different code. The existing response is generic.",
+    "change": "Keep the selected learner, sponsor privacy notice and editable code together.",
+    "group": "Invitations and codes · 4e",
+    "area": "invite"
+  },
+  "inviteattest": {
+    "title": "Eligibility confirmation",
+    "sec": "4e",
+    "src": "apps/web/src/lib/api/useSponsorVoucher.ts",
+    "next": "Confirm the supplied eligibility statement or edit the code to reset the prompt.",
+    "change": "Keep the selected learner, sponsor privacy notice and editable code together.",
+    "group": "Invitations and codes · 4e",
+    "area": "invite"
+  },
+  "invitevalid": {
+    "title": "Code redeemed",
+    "sec": "4e",
+    "src": "apps/web/src/lib/api/useSponsorVoucher.ts",
+    "next": "A matching receipt confirms coverage. Return to billing.",
+    "change": "Keep the selected learner, sponsor privacy notice and editable code together.",
+    "group": "Invitations and codes · 4e",
+    "area": "invite"
+  },
+  "invitewaitlist": {
+    "title": "Sponsor waitlist",
+    "sec": "4e",
+    "src": "apps/web/src/lib/api/useSponsorVoucher.ts",
+    "next": "A waitlist receipt shows the position. Return to billing without claiming coverage.",
+    "change": "Keep the selected learner, sponsor privacy notice and editable code together.",
+    "group": "Invitations and codes · 4e",
+    "area": "invite"
+  },
+  "invitemobile": {
+    "title": "App · invitation link",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/AccountInvitation.tsx",
+    "next": "The held invitation loads the read-only address. Acceptance starts email proof. Setup is separate.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "invitemobilecode": {
+    "title": "App · invitation verification",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/AccountEntry.tsx",
+    "next": "Verification resumes acceptance automatically. A wrong code can be retried.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "invitemobilewrong": {
+    "title": "App · wrong account",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/AccountEntry.tsx",
+    "next": "The app signs out after a refused acceptance. Retry the invitation with the intended account.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "invitebrowser": {
+    "title": "App · invitation in browser",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/AccountEntry.tsx",
+    "next": "Continue in the browser if setup requires it, or go back.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "inviteended": {
+    "title": "App · invitation ended",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/AccountInvitation.tsx",
+    "next": "No action can accept this link. Go back.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "inviterole": {
+    "title": "Link · switch role",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/LinkRecovery.tsx",
+    "next": "Switch to an already held role and resolve the same link again, or go home.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "inviteaccount": {
+    "title": "Link · role not held",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/LinkRecovery.tsx",
+    "next": "Return home without switching roles.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "invitestale": {
+    "title": "Link · no saved destination",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/LinkRecovery.tsx",
+    "next": "Return home.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "inviteweb": {
+    "title": "Link · browser handoff",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/LinkRecovery.tsx",
+    "next": "Open the same web-only path in the browser or go home.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "invitedestination": {
+    "title": "Link · return destination",
+    "sec": "6",
+    "src": "apps/mobile/src/screens/LinkRecovery.tsx",
+    "next": "Preview ends at the authorized target.",
+    "change": "Explain the link outcome before the next available action.",
+    "group": "Invitations and codes · 6",
+    "area": "invite"
+  },
+  "kid": {
+    "title": "Who is learning?",
+    "sec": "5a",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Choose Alex or Jordan on the paired device. The web picker also has a learner ID and school badge. Adult entry leaves the picker.",
+    "change": "Use the Studio picture cards. Teen and native variants use initials. No grade, surname or adult details.",
+    "group": "Learner access · 5a",
+    "area": "kid"
+  },
+  "kidpin": {
+    "title": "Learner PIN",
+    "sec": "5a",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Enter 2468 for Alex or 654321 for Jordan and choose Done. Return to change learners.",
+    "change": "Use one pasteable private field, an optional reveal and a large keypad.",
+    "group": "Learner access · 5a",
+    "area": "kid"
+  },
+  "kidwrong": {
+    "title": "Try the PIN again",
+    "sec": "5b",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Retry with a fresh PIN. After five recent failed attempts, show the adult handoff.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5b",
+    "area": "kid"
+  },
+  "kidpaused": {
+    "title": "Adult help after repeated tries",
+    "sec": "5b",
+    "src": "packages/security/src/learner-pin-policy.ts",
+    "next": "Ask an adult or change learners. Preserve the delay for the affected account.",
+    "change": "Offer a handoff with the next available time. Do not show a countdown.",
+    "group": "Learner access · 5b",
+    "area": "kid"
+  },
+  "kidmissing": {
+    "title": "No PIN set",
+    "sec": "5b",
+    "src": "apps/mobile/src/lib/learnerPinErrorCopy.ts",
+    "next": "An adult must set up the PIN. Return to the picker to change learners.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5b",
+    "area": "kid"
+  },
+  "kidservice": {
+    "title": "PIN check unavailable",
+    "sec": "5b",
+    "src": "apps/mobile/src/lib/learnerPinErrorCopy.ts",
+    "next": "Retry the check or get adult help.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5b",
+    "area": "kid"
+  },
+  "kidoffline": {
+    "title": "PIN check offline",
+    "sec": "5b",
+    "src": "apps/mobile/src/lib/learnerPinErrorCopy.ts",
+    "next": "Reconnect to retry. Preserve the entry in memory only.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5b",
+    "area": "kid"
+  },
+  "kidhelp": {
+    "title": "Forgotten PIN · handoff",
+    "sec": "5c",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Hand the device to an adult. Retain the paired learner during adult sign-in. Reset only after checking permission.",
+    "change": "Approved web change. Hold the reset destination instead of losing it at parent home. No message is sent.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kidguardian": {
+    "title": "Adult sign-in boundary",
+    "sec": "5c",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Use the verified example for the protected handoff. Real sign-in uses the adult access flow. Back reveals no adult data.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kidreset": {
+    "title": "Guardian PIN reset",
+    "sec": "5c",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Verify the adult, then check the selected learner’s roster link. Enter four to six digits. Native saves once. Web confirms the new PIN.",
+    "change": "Approved web change. Carry the learner through verification using an opaque, single-use return intent.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kidverify": {
+    "title": "Verify guardian · email code",
+    "sec": "5c",
+    "src": "apps/web/src/components/auth/clerk/AccessEntry.tsx",
+    "next": "Enter the sample code 135790. Check the verified adult’s permission for this learner before displaying reset. A wrong code stays here.",
+    "change": "The example proof is local. Production must retain the existing provider and any additional checks.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kidrepeat": {
+    "title": "Confirm the reset PIN · web",
+    "sec": "5c",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Re-enter the new PIN. Only matching entries with valid permission can update this learner.",
+    "change": "Approved web confirmation before the reset request. No PIN enters navigation history.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kiddifferent": {
+    "title": "Reset PIN mismatch · web",
+    "sec": "5c",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Discard both entries and let the authorized adult start again. No change has been saved.",
+    "change": "Approved web reset. Reuse the setup mismatch message and the variable-length keypad.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kidcancelled": {
+    "title": "Reset cancelled",
+    "sec": "5c",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Clear the proposed PIN and verification. Return to the same learner. The old PIN still works.",
+    "change": "Approved web reset. Give a neutral receipt without disclosing the name or PIN.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kidrefused": {
+    "title": "Guardian · learner not in roster",
+    "sec": "5c",
+    "src": "apps/mobile/src/screens/GuardianPinReset.tsx",
+    "next": "Do not reveal the learner or allow a reset. Sign in with a different adult account.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kidadult": {
+    "title": "Verified adult home · boundary",
+    "sec": "5c",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "After a regular exit the preview stops at adult home. A forgotten PIN has a separate protected return. Return to learning through the PIN gate.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kidcreate": {
+    "title": "Create a PIN",
+    "sec": "5d",
+    "src": "apps/web/src/app/onboarding/create-pin/page.tsx",
+    "next": "Enter four digits. This step follows verified setup. Re-enter the same digits on the next screen.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5d",
+    "area": "kid"
+  },
+  "kidconfirm": {
+    "title": "Confirm the new PIN",
+    "sec": "5d",
+    "src": "apps/web/src/app/onboarding/create-pin/page.tsx",
+    "next": "Matching four-digit entries finish setup. A mismatch clears both entries and starts again.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5d",
+    "area": "kid"
+  },
+  "kidmismatch": {
+    "title": "Choose a PIN again",
+    "sec": "5d",
+    "src": "apps/web/src/app/onboarding/create-pin/page.tsx",
+    "next": "Start again with four digits, then confirm.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5d",
+    "area": "kid"
+  },
+  "kidsaved": {
+    "title": "PIN saved",
+    "sec": "5d",
+    "src": "apps/web/src/app/onboarding/create-pin/page.tsx",
+    "next": "Return through the PIN gate with the new sample PIN.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5d",
+    "area": "kid"
+  },
+  "kidgate": {
+    "title": "From adult area to learner",
+    "sec": "5d",
+    "src": "apps/web/src/app/onboarding/pin-gate/PinGate.tsx",
+    "next": "Enter the selected learner’s PIN. Ask for adult help if needed. Legacy mode submits at four digits.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5d",
+    "area": "kid"
+  },
+  "kidid": {
+    "title": "Existing learner ID · web",
+    "sec": "5e",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Enter the sample learner ID ALEX with 2468. Invalid entries have one generic response. Return to the picker.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5e",
+    "area": "kid"
+  },
+  "kidbadge": {
+    "title": "School badge · web",
+    "sec": "5e",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Enter SCHOOL42 or open the supported-device photo preview. No class-code login is added.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5e",
+    "area": "kid"
+  },
+  "kidinvalid": {
+    "title": "Badge not accepted",
+    "sec": "5e",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Edit the badge code or ask a teacher. No learner details are disclosed.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5e",
+    "area": "kid"
+  },
+  "kidqr": {
+    "title": "Badge photo · cannot read",
+    "sec": "5e",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "Use manual entry after a photo cannot be read. The design preview never opens the camera or a file.",
+    "change": "Expose photo reading only on supported browsers. Keep manual entry available.",
+    "group": "Learner access · 5e",
+    "area": "kid"
+  },
+  "kidstudy": {
+    "title": "Learner home · boundary",
+    "sec": "5f",
+    "src": "apps/web/src/components/auth/LearnerProfileForm.tsx",
+    "next": "The learner session has started. Finish for now to open exit confirmation.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5f",
+    "area": "kid"
+  },
+  "kidexit": {
+    "title": "End learning",
+    "sec": "5f",
+    "src": "apps/web/src/app/learner/exit/page.tsx",
+    "next": "Return to the learner area or end the session. Adult access requires sign-in.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5f",
+    "area": "kid"
+  },
+  "kidended": {
+    "title": "Session ended · save confirmed",
+    "sec": "5g",
+    "src": "apps/web/src/app/learner/exit/page.tsx",
+    "next": "Return to the PIN check. A verified session resumes the activity. Show saved copy only with a save receipt.",
+    "change": "Separate the save receipt from the authentication state. No adult controls appear.",
+    "group": "Learner access · 5g",
+    "area": "kid"
+  },
+  "kidunsynced": {
+    "title": "Session ended · save not confirmed",
+    "sec": "5g",
+    "src": "apps/web/src/app/learner/exit/page.tsx",
+    "next": "Reauthenticate before resuming. This branch makes no saved-work promise.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5g",
+    "area": "kid"
+  },
+  "kidresume": {
+    "title": "Return to the activity",
+    "sec": "5g",
+    "src": "apps/web/src/app/onboarding/pin-gate/PinGate.tsx",
+    "next": "The selected learner has passed the PIN check. Return to the safe activity or finish for now.",
+    "change": "Keep the learner controls in the same place. Use large targets, private feedback and a caption with replay.",
+    "group": "Learner access · 5g",
+    "area": "kid"
+  },
+  "kidnativereset": {
+    "title": "App · guardian PIN reset",
+    "sec": "5c",
+    "src": "apps/mobile/src/screens/GuardianPinReset.tsx",
+    "next": "Sign in as a guardian. Check the roster, set a four to six digit PIN once and return to the selected learner.",
+    "change": "Keep the app’s existing learner-bound reset and single-entry save.",
+    "group": "Learner access · 5c",
+    "area": "kid"
+  },
+  "kidnative": {
+    "title": "App · paired learners",
+    "sec": "5h",
+    "src": "apps/mobile/src/screens/Login.tsx",
+    "next": "Choose initials and first name. Enter a PIN or hand the device to an adult.",
+    "change": "Keep initials from the existing app. The age register changes presentation only.",
+    "group": "Learner access · 5h",
+    "area": "kid"
+  },
+  "kidnativepin": {
+    "title": "App · PIN and spoken prompt",
+    "sec": "5i",
+    "src": "apps/mobile/src/components/PinPad.tsx",
+    "next": "Use the four to six digit keypad, replay the instruction or get adult help.",
+    "change": "Keep the PIN private during speech and talk-board use. Enable manual scanning without a timer.",
+    "group": "Learner access · 5i",
+    "area": "kid"
+  }
+}

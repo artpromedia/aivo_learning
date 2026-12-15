@@ -59,9 +59,15 @@ export async function AdminConsoleTopbar({ user, areaLabel }: { user: User; area
       >
         <AivoLogo className="h-7 w-auto" />
       </Link>
+      {/* The area label gives way before the controls do: it truncates (its
+          full text stays in `title`), while a control pushed past the edge of a
+          320px screen cannot be reached. Without the weight, the tools on the
+          right take most of any shortfall, and the account button (48px since
+          the adult target size applied to it) left the viewport for the role
+          with the longest label. */}
       <span
         title={areaLabel}
-        className="min-w-0 max-w-[8rem] truncate rounded-sm border border-default px-2 py-0.5 text-xs font-bold text-ink-2 md:max-w-[14rem]"
+        className="min-w-0 max-w-[8rem] shrink-[1000] truncate rounded-sm border border-default px-2 py-0.5 text-xs font-bold text-ink-2 md:max-w-[14rem]"
       >
         {areaLabel}
       </span>

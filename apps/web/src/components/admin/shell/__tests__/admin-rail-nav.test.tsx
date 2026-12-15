@@ -14,7 +14,8 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { NextIntlClientProvider } from "next-intl";
 import enMessages from "../../../../../messages/en.json";
-import { adminNavGroups, navItemsForRole } from "@/components/shell/nav-config";
+import { orgSections } from "@/components/admin/v2/sections";
+import { adminNavGroups, adminPhoneLayout, navItemsForRole } from "@/components/shell/nav-config";
 import { AdminRailNav } from "../AdminRailNav";
 import { AdminNavDrawer } from "../AdminNavDrawer";
 import { isAdminNavItemActive } from "../nav-active";
@@ -50,6 +51,25 @@ describe("customer-admin nav registry (R4)", () => {
       expect(roleHrefs).not.toContain("/admin/evidence");
     }
   });
+
+  it.each(["district_admin", "school_admin", "sped_lead"] as const)(
+    "keeps evidence district-only in the %s workspace, groups and phone menu",
+    (role) => {
+      const sections = orgSections(role, "en").flatMap(({ items }) => items);
+      const groups = adminNavGroups(role).flatMap(({ items }) => items);
+      const { tabs, more } = adminPhoneLayout(role);
+      const landmark = role === "district_admin" ? "/admin/district/learners" : "/admin/school/sped";
+      for (const items of [sections, groups, [...tabs, ...more]]) {
+        const destinations = items.map(({ href }) => href);
+        expect(destinations).toContain(landmark);
+        if (role === "district_admin") {
+          expect(destinations.filter((href) => href === "/admin/evidence")).toHaveLength(1);
+        } else {
+          expect(destinations).not.toContain("/admin/evidence");
+        }
+      }
+    },
+  );
 
   it("groups the district console like the approved rail", () => {
     const groups = adminNavGroups("district_admin");

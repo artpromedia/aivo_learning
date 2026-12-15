@@ -77,6 +77,15 @@ interface LearnerProfileState {
   dwellMs: number;
   /** AT3 / AG5: configured assistive input method (touch, switch_1, switch_2, eye_gaze, head_pointer, partner_assisted). */
   aacInputMethod: "touch" | "switch_1" | "switch_2" | "eye_gaze" | "head_pointer" | "partner_assisted";
+  /** SE-18 / AG2-4: smaller chunks & relaxed pacing (matches web learnerDeliveryPrefs / lesson-shell store). */
+  shorterSteps: boolean;
+  setShorterSteps: (v: boolean) => void;
+  /** SE-18 / AG2-4: periodic break reminders during lessons (matches web). */
+  breakReminders: boolean;
+  setBreakReminders: (v: boolean) => void;
+  /** SE-18 / AG2-4: prefer keyboard / typed responses when no switch/AAC method overrides (matches web). */
+  keyboardOptimized: boolean;
+  setKeyboardOptimized: (v: boolean) => void;
   theme: TierTheme;
   a11y: A11ySettings;
 }
@@ -135,7 +144,10 @@ function extractAccessSupport(prefs: RawPrefsBlob): AccessSupportSettings {
   });
 }
 
-function pushPrefs(learnerId: string, patch: Partial<AccessibilityProfile>): void {
+function pushPrefs(
+  learnerId: string,
+  patch: Partial<AccessibilityProfile> & Partial<AccessSupportSettings>,
+): void {
   // Device-local application is immediate and genuinely functional; the write
   // makes the setting roam to other devices. Best-effort by design · a failed
   // sync never breaks the local accessibility control, and we make no UI claim
@@ -199,6 +211,9 @@ export function LearnerProfileProvider({
   const [checkWhenUnresponsive, setCheckWhenUnresponsive] = React.useState<boolean>(false);
   const [dwellMs, setDwellMs] = React.useState<number>(ACCESS_SUPPORT_DEFAULTS.dwellMs);
   const [aacInputMethod, setAacInputMethod] = React.useState<LearnerProfileState["aacInputMethod"]>("touch");
+  const [shorterSteps, setShorterStepsState] = React.useState<boolean>(ACCESSIBILITY_DEFAULTS.shorterSteps);
+  const [breakReminders, setBreakRemindersState] = React.useState<boolean>(ACCESSIBILITY_DEFAULTS.breakReminders);
+  const [keyboardOptimized, setKeyboardOptimizedState] = React.useState<boolean>(ACCESSIBILITY_DEFAULTS.keyboardOptimized);
   const [systemReduceMotion, setSystemReduceMotion] = React.useState(false);
   const { dimmed: calmDimmed, setDimmed: setCalmDimmed, toggleDimmed: toggleCalmDimmed } =
     useMobileCalmDim(learnerId);
@@ -263,6 +278,9 @@ export function LearnerProfileProvider({
         rawRecord.checkWhenUnresponsive === true || healthSafety?.checkWhenUnresponsive === true,
       );
       setDwellMs(support.dwellMs);
+      setShorterStepsState(prefs.shorterSteps === true);
+      setBreakRemindersState(prefs.breakReminders === true);
+      setKeyboardOptimizedState(prefs.keyboardOptimized === true);
     });
     if (!userChoseTierRef.current && !userGradeBand && typeof api?.getLearner === "function") {
       void Promise.resolve(api.getLearner(learnerId))
@@ -317,6 +335,18 @@ export function LearnerProfileProvider({
     setExtraHintsState(v);
     if (learnerId) pushPrefs(learnerId, { extraHints: v });
   }, [learnerId]);
+  const setShorterSteps = React.useCallback((v: boolean) => {
+    setShorterStepsState(v);
+    if (learnerId) pushPrefs(learnerId, { shorterSteps: v });
+  }, [learnerId]);
+  const setBreakReminders = React.useCallback((v: boolean) => {
+    setBreakRemindersState(v);
+    if (learnerId) pushPrefs(learnerId, { breakReminders: v });
+  }, [learnerId]);
+  const setKeyboardOptimized = React.useCallback((v: boolean) => {
+    setKeyboardOptimizedState(v);
+    if (learnerId) pushPrefs(learnerId, { keyboardOptimized: v });
+  }, [learnerId]);
 
   const effectiveLowStimulation = calmDimmed || profileLowStimulation || photosensitive || cviPresentation;
   const effectiveReduceMotion = systemReduceMotion || profileReducedMotion || effectiveLowStimulation || photosensitive;
@@ -346,6 +376,9 @@ export function LearnerProfileProvider({
         checkWhenUnresponsive,
         dwellMs,
         aacInputMethod,
+        shorterSteps, setShorterSteps,
+        breakReminders, setBreakReminders,
+        keyboardOptimized, setKeyboardOptimized,
         theme: TIERS[tierId],
         a11y,
       };
@@ -362,6 +395,7 @@ export function LearnerProfileProvider({
       extraHints, setExtraHints,
       calmAudioCues, quietCelebration,
       confirmBeforeSubmit, readAloudRate, checkWhenUnresponsive, dwellMs, aacInputMethod,
+      shorterSteps, setShorterSteps, breakReminders, setBreakReminders, keyboardOptimized, setKeyboardOptimized,
     ],
   );
   return (
@@ -400,6 +434,9 @@ export function useLearnerProfile(): LearnerProfileState {
     checkWhenUnresponsive: false,
     dwellMs: ACCESS_SUPPORT_DEFAULTS.dwellMs,
     aacInputMethod: "touch",
+    shorterSteps: ACCESSIBILITY_DEFAULTS.shorterSteps, setShorterSteps: () => {},
+    breakReminders: ACCESSIBILITY_DEFAULTS.breakReminders, setBreakReminders: () => {},
+    keyboardOptimized: ACCESSIBILITY_DEFAULTS.keyboardOptimized, setKeyboardOptimized: () => {},
     theme: TIERS.early, a11y: safeUnknownA11y(1, false),
   };
 }

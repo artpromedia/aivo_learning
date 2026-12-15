@@ -310,6 +310,10 @@
           "minCases": 4
         },
         {
+          "file": "test/d18-proposal12-support-consent.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/d2-calendar-month.test.ts",
           "minCases": 4
         },
@@ -1012,6 +1016,18 @@
           "minCases": 1
         },
         {
+          "file": "src/routes/__tests__/dv2-11-skills-and-validation.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/routes/__tests__/dv2-12-lesson-context.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "src/routes/__tests__/dv2-2-parent-notifications.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
           "minCases": 18
         },
@@ -1252,6 +1268,9 @@
           "tests/lesson-shell-c03-probe-wire-copy-full-credit.test.ts",
           "tests/lesson-shell-worked-example-practice.test.ts",
           "tests/lesson-shell-d01-practice-on-wire.test.ts"
+        ],
+        "d11-exploration-evidence": [
+          "tests/d11-exploration-evidence.test.ts"
         ],
         "free-plan-weekly-usage-ledger": [
           "tests/usage-ledger.test.ts",
@@ -1529,6 +1548,21 @@
           "file": "tests/cc5-instructional-target.test.ts",
           "shard": 3,
           "minCases": 7
+        },
+        {
+          "file": "tests/d18-choice5-content-read-rbac.integration.test.ts",
+          "shard": 3,
+          "minCases": 2
+        },
+        {
+          "file": "tests/dv2-12-lesson-context-internal.integration.test.ts",
+          "shard": 3,
+          "minCases": 3
+        },
+        {
+          "file": "tests/dv2-2-iep-accommodations-in-lessons.integration.test.ts",
+          "shard": 3,
+          "minCases": 8
         },
         {
           "file": "tests/cc6-teacher-material.test.ts",
@@ -1911,6 +1945,11 @@
           "minCases": 1
         },
         {
+          "file": "tests/d11-exploration-evidence.test.ts",
+          "shard": 2,
+          "minCases": 1
+        },
+        {
           "file": "tests/lesson-shell-c03-probe-wire-copy-full-credit.test.ts",
           "shard": 1,
           "minCases": 1
@@ -2281,6 +2320,11 @@
           "file": "tests/ws5-mobile-read-states.test.ts",
           "shard": 3,
           "minCases": 5
+        },
+        {
+          "file": "tests/readiness-recent-rotation.test.ts",
+          "shard": 3,
+          "minCases": 4
         }
       ]
     },
@@ -2351,6 +2395,22 @@
         ],
         "ix03-lms-calendar-import": [
           "src/__tests__/ix03-calendar-sync-step.test.ts"
+        ],
+        "d20-tenant-isolation-sis-roles-and-posture": [
+          "src/__tests__/d20-n2-tenant-isolation-and-sis-rbac.test.ts",
+          "src/__tests__/d20-n3-sis-import-real-receivers.test.ts",
+          "src/__tests__/d20-n6-n7-posture-and-clever-routes.test.ts",
+          "src/__tests__/d20-n8-four-small-fixes.test.ts"
+        ],
+        "d20-roster-sync-matching-and-guardian-notice": [
+          "src/__tests__/d20-proposal2-post-sync-convergence.test.ts",
+          "src/__tests__/d20-proposal3-student-matching.test.ts",
+          "src/__tests__/d20-proposal4-roster-upkeep-and-clever-v3.test.ts",
+          "src/__tests__/d20-proposal5-guardians-and-family-notice.test.ts"
+        ],
+        "d20-disconnect-receipt-and-token-encryption": [
+          "src/__tests__/d20-proposal6-disconnect-revoke-and-purge.test.ts",
+          "src/__tests__/d20-proposal7-token-encryption-key-and-rotation.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -2483,6 +2543,46 @@
         {
           "file": "src/__tests__/workstream1-classroom-sync.test.ts",
           "minCases": 7
+        },
+        {
+          "file": "src/__tests__/d20-n2-tenant-isolation-and-sis-rbac.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/__tests__/d20-n3-sis-import-real-receivers.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/__tests__/d20-n6-n7-posture-and-clever-routes.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/__tests__/d20-n8-four-small-fixes.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/__tests__/d20-proposal2-post-sync-convergence.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/__tests__/d20-proposal3-student-matching.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/__tests__/d20-proposal4-roster-upkeep-and-clever-v3.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/__tests__/d20-proposal5-guardians-and-family-notice.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/__tests__/d20-proposal6-disconnect-revoke-and-purge.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/__tests__/d20-proposal7-token-encryption-key-and-rotation.test.ts",
+          "minCases": 3
         }
       ]
     },

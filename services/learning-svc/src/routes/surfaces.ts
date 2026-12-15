@@ -399,6 +399,7 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
         }
         return { kind: "already_answered" as const, row: locked };
       }
+      if (scored.verdict === "unreadable") return { kind: "unreadable" as const };
       const now = new Date();
       const [updated] = await tx
         .update(mathSurfaceAttempts)
@@ -438,6 +439,19 @@ export function registerSurfaceRoutes(app: FastifyInstance, db: any): void {
     }
     if (outcome.kind === "race") {
       return reply.code(409).send({ error: "this attempt was answered concurrently", code: "attempt_already_answered", retry: true });
+    }
+    if (outcome.kind === "unreadable") {
+      return reply.code(200).send({
+        contractVersion: MATH_SURFACE_CONTRACT_VERSION,
+        attemptId,
+        taskId: attempt.taskId,
+        taskVersion: attempt.taskVersion,
+        verdict: "unreadable",
+        accepted: { form: scored.evidence.form, precision: scored.evidence.precision },
+        description: describeSurface("math", response),
+        deduped: false,
+        retryable: true,
+      });
     }
     const row = outcome.row;
     const deduped = outcome.kind === "replay";

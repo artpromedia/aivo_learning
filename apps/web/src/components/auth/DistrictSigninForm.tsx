@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Mail, Building2, ShieldCheck } from "lucide-react";
 import { signInWithRole } from "@/lib/auth/actions";
@@ -24,8 +25,13 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
  * correct district / school dashboard. The district-login endpoint admits
  * DISTRICT_ADMIN, SCHOOL_ADMIN, SPED_LEAD, and PLATFORM_ADMIN.
  */
-export function DistrictSigninForm({ returnTo }: { returnTo?: string } = {}) {
+export function DistrictSigninForm({
+  returnTo,
+  errorCode: initialErrorCode,
+}: { returnTo?: string; errorCode?: string } = {}) {
   const t = useTranslations("auth");
+  const params = useSearchParams();
+  const errorCode = initialErrorCode ?? params.get("error");
   const [email, setEmail] = React.useState("");
   const [ssoError, setSsoError] = React.useState<string | null>(null);
 
@@ -64,8 +70,19 @@ export function DistrictSigninForm({ returnTo }: { returnTo?: string } = {}) {
       <h1 className="aivo-access-heading text-center font-heading text-2xl font-bold text-ink">{t("district.title")}</h1>
       <p className="aivo-access-lede mb-6 mt-1.5 text-center text-base text-muted">{t("district.subtitle")}</p>
 
+      {errorCode && (
+        <p id="district-signin-error" role="alert" className="aivo-access-alert mb-4 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-bold text-red-700">
+          {errorCode === "missing_credentials"
+            ? t("signin.errors.missing_credentials")
+            : errorCode === "identity_unconfigured"
+              ? t("signin.errors.identity_unconfigured")
+              : t("signin.errors.login_failed")}
+        </p>
+      )}
+
       <form action={signInAction}>
         <input type="hidden" name="role" value="district_admin" />
+        <input type="hidden" name="door" value="district" />
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
         <Label htmlFor="district-email">{t("signin.email")}</Label>
         <Input

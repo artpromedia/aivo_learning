@@ -48,9 +48,10 @@ export const IOS_EXCLUDED_TAGS = ["android", "android-only", "universal-link", "
  * and sells no store product there — so running them against a release build
  * asserts on screens that cannot open.
  *
- * EXCLUDED, NOT DELETED: the flows stay in the tree and run against the
- * `production-focus-future` profile, matching how the feature itself is
- * preserved. Deleting them would mean rewriting the coverage when Focus ships.
+ * EXCLUDED, NOT DELETED: the flows stay in the tree and are excluded until a
+ * Focus-enabled mobile build lane exists (no workflow builds
+ * `production-focus-future` yet). Deleting them would mean rewriting the
+ * coverage when Focus ships.
  */
 export const POST_V1_EXCLUDED_TAGS = ["post-v1"];
 

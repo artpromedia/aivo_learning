@@ -916,6 +916,18 @@ const mapSupportRow = (r: any): SupportTicketRow => ({
 
 const adaptSupportRows = (w: any): SupportTicketRow[] => A(w, "tickets", "items").map(mapSupportRow);
 
+export interface SupportCasesPage {
+  rows: SupportTicketRow[];
+  total: number | null;
+}
+
+/** D18 T12 (CS-11): expose admin-svc's authoritative `total` alongside the page of support tickets. */
+export const adaptSupportPage = (w: any): SupportCasesPage => {
+  const rows = adaptSupportRows(w);
+  const total = typeof w?.total === "number" && Number.isFinite(w.total) ? w.total : null;
+  return { rows, total };
+};
+
 export const getSupportCases = (): Promise<SupportTicketRow[]> =>
   read("admin", "/api/admin-svc/support/tickets",
     adaptSupportRows,
@@ -1466,6 +1478,19 @@ export const readSupportSource = (): Promise<OverviewSourceResult<SupportTicketR
     source: "admin-svc · support tickets",
     adapt: adaptSupportRows,
     fixture: getSupportCases,
+    sourceAsOf: (w) => (typeof w?.asOf === "string" ? w.asOf : undefined),
+  });
+
+export const readSupportPageSource = (): Promise<OverviewSourceResult<SupportCasesPage>> =>
+  readSource({
+    svc: "admin",
+    path: "/api/admin-svc/support/tickets",
+    source: "admin-svc · support tickets",
+    adapt: adaptSupportPage,
+    fixture: async () => {
+      const rows = await getSupportCases();
+      return { rows, total: rows.length };
+    },
     sourceAsOf: (w) => (typeof w?.asOf === "string" ? w.asOf : undefined),
   });
 

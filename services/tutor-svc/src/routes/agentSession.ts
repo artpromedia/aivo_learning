@@ -1045,7 +1045,10 @@ export function registerAgentSessionRoutes(
       (): SessionTeachingResolution => ({
         status: "unavailable",
         reason: "resolution_error",
-        requiredAccommodations: governLookup.status === "approved" ? [...governLookup.requiredAccommodations] : [],
+        requiredAccommodations:
+          governLookup.status === "approved" || governLookup.status === "none_on_file"
+            ? [...(governLookup.requiredAccommodations ?? [])]
+            : [],
       }),
     );
     if (openedTeaching.status === "refused") {

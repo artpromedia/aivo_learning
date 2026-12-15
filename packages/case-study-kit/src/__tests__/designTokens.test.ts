@@ -16,7 +16,6 @@ const REPO = path.resolve(__dirname, "../../../..");
 const SCREENS = [
   "apps/web/src/app/case-study/CaseStudyDashboardClient.tsx",
   "apps/web/src/app/console/pilot-monitor/ConsolePilotMonitorClient.tsx",
-  "apps/web/src/app/investor-teaser/InvestorTeaserClient.tsx",
   "packages/case-study-kit/src/components/LearnerSpotlightModal.tsx",
   "packages/case-study-kit/src/components/ParentTestimonialsSection.tsx",
 ];

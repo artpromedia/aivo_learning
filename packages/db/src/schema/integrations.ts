@@ -5,6 +5,7 @@ import {
   timestamp,
   jsonb,
   integer,
+  boolean,
   text,
   pgEnum,
   uniqueIndex,
@@ -249,4 +250,177 @@ export const familySettings = pgTable(
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [index("idx_family_settings_user").on(table.userId)],
+);
+
+/**
+ * D20 Phase B Proposal 4: nightly roster upkeep schedules per integration connection.
+ */
+export const rosterSyncSchedules = pgTable(
+  "roster_sync_schedules",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    connectionId: uuid("connection_id")
+      .notNull()
+      .unique()
+      .references(() => integrationConnections.id, { onDelete: "cascade" }),
+    enabled: boolean("enabled").notNull().default(true),
+    cadenceHours: integer("cadence_hours").notNull().default(24),
+    nextRunAt: timestamp("next_run_at", { withTimezone: true }).defaultNow().notNull(),
+    lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+    lastRunStatus: text("last_run_status"),
+    lastSummary: jsonb("last_summary").$type<Record<string, unknown>>().notNull().default({}),
+    consecutiveFailures: integer("consecutive_failures").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_roster_sync_schedules_due").on(table.enabled, table.nextRunAt),
+    index("idx_roster_sync_schedules_tenant").on(table.tenantId),
+  ],
+);
+
+/**
+ * D20 Phase B Proposal 5: Clever contacts / guardians linked to rostered students.
+ */
+export const rosterGuardianContacts = pgTable(
+  "roster_guardian_contacts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    externalContactId: text("external_contact_id").notNull(),
+    externalStudentId: text("external_student_id").notNull(),
+    learnerId: uuid("learner_id").references(() => learners.id, { onDelete: "set null" }),
+    fullName: text("full_name").notNull(),
+    email: text("email"),
+    phone: text("phone"),
+    relationship: text("relationship"),
+    status: text("status").notNull().default("active"),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_roster_guardian_contacts_pair").on(
+      table.tenantId,
+      table.provider,
+      table.externalContactId,
+      table.externalStudentId,
+    ),
+    index("idx_roster_guardian_contacts_learner").on(table.tenantId, table.learnerId),
+  ],
+);
+
+/**
+ * D20 Phase B Proposal 5: idempotent family notice log naming which district system feeds Aivo.
+ */
+export const integrationFamilyNotices = pgTable(
+  "integration_family_notices",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    connectionId: uuid("connection_id")
+      .notNull()
+      .references(() => integrationConnections.id, { onDelete: "cascade" }),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learners.id, { onDelete: "cascade" }),
+    guardianContactId: uuid("guardian_contact_id").references(() => rosterGuardianContacts.id, {
+      onDelete: "set null",
+    }),
+    recipientEmail: text("recipient_email").notNull(),
+    providerDisplayName: text("provider_display_name").notNull(),
+    noticeKind: text("notice_kind").notNull().default("district_system_notice"),
+    deliveryStatus: text("delivery_status").notNull().default("queued"),
+    idempotencyKey: varchar("idempotency_key", { length: 128 }).notNull().unique(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_integration_family_notices_tenant").on(table.tenantId, table.connectionId),
+  ],
+);
+
+/**
+ * D20 Phase B Proposal 3: school-admin queue for unmatched or ambiguous external students.
+ */
+export const studentMatchQueue = pgTable(
+  "student_match_queue",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    connectionId: uuid("connection_id")
+      .notNull()
+      .references(() => integrationConnections.id, { onDelete: "cascade" }),
+    schoolId: uuid("school_id"),
+    provider: text("provider").notNull(),
+    externalStudentId: text("external_student_id").notNull(),
+    externalSisId: text("external_sis_id"),
+    externalEmail: text("external_email"),
+    displayName: text("display_name").notNull(),
+    reason: text("reason").notNull(),
+    candidateLearnerIds: jsonb("candidate_learner_ids").$type<string[]>().notNull().default([]),
+    status: text("status").notNull().default("pending"),
+    resolvedLearnerId: uuid("resolved_learner_id").references(() => learners.id, {
+      onDelete: "set null",
+    }),
+    resolvedByUserId: uuid("resolved_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_student_match_queue_conn_ext").on(
+      table.tenantId,
+      table.connectionId,
+      table.externalStudentId,
+    ),
+    index("idx_student_match_queue_pending").on(table.tenantId, table.connectionId, table.status),
+  ],
+);
+
+/**
+ * D20 Phase B Proposal 6: disconnect receipts, provider token revocation status,
+ * and gated scheduled data-purge tracking.
+ */
+export const integrationDisconnectReceipts = pgTable(
+  "integration_disconnect_receipts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    connectionId: uuid("connection_id")
+      .notNull()
+      .references(() => integrationConnections.id, { onDelete: "cascade" }),
+    connectorId: text("connector_id").notNull(),
+    disconnectedByUserId: uuid("disconnected_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    disconnectedAt: timestamp("disconnected_at", { withTimezone: true }).defaultNow().notNull(),
+    tokenRevocationStatus: text("token_revocation_status").notNull(),
+    tokenRevocationDetail: text("token_revocation_detail"),
+    purgeWindowDays: integer("purge_window_days").notNull().default(30),
+    scheduledPurgeAt: timestamp("scheduled_purge_at", { withTimezone: true }).notNull(),
+    purgeStatus: text("purge_status").notNull().default("scheduled"),
+    purgedAt: timestamp("purged_at", { withTimezone: true }),
+    receiptHash: varchar("receipt_hash", { length: 64 }).notNull(),
+    summary: jsonb("summary").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_integration_disconnect_receipts_tenant_conn").on(table.tenantId, table.connectionId),
+    index("idx_integration_disconnect_receipts_due").on(table.purgeStatus, table.scheduledPurgeAt),
+  ],
 );

@@ -1,0 +1,234 @@
+﻿Route,Section,Title,Phone 390,Tablet 820,Landscape 1024,Desktop 1280,Arabic RTL,Keyboard only,Screen reader order,Early,Middle,Teen,Calm,Switch,Talk board,Native device
+splash,2,Launch,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+slow,2,Slow launch,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+restore,2,Retry startup,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+email,3a,Sign in with email,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+family,3d,Create a family account,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+hosted,3d,Native family handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+consent,3d,Confirm family details,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+setup,3d,Onboarding handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+password,3b,Enter password,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+code,3b,Email code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+register,3d,Family verification,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+passkey,3b,Device passkey,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+provider,3b,Provider return,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+callback,3b,Finishing sign-in,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+factor,3b,Additional verification,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+resetcode,3b,Password reset code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+reset,3b,New password,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+success,3b,Signed in,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+methods,2,Available methods,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+phone,3c,Phone and country,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+sms,3c,Text message code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+link,2,Email link example,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+chooser,2,Account chooser,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+role,2,Role confirmation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+help,2,Help,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+loading,2,Checking details,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolhandoff,2,School handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+wrong,2,Wrong code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+expired,2,Expired code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+ready,2,Resend available,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+resent,2,Another code requested,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+limit,2,Too many tries,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+outage,2,Delivery unavailable,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+failed,2,Provider unavailable,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+badpassword,2,Password mismatch,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+offline,2,Offline,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+session,2,Session ended,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+elsewhere,2,Signed in elsewhere,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+paused,2,Account paused,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+denied,2,Not permitted,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+error,2,Unable to finish,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+saved,2,Password updated,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+school,3e,Teacher sign-in,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolprovider,3e,School provider handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolreturn,3e,School callback,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolfailed,3e,School sign-in unavailable,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolcancel,3e,School sign-in cancelled,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolfind,3e,Find your organization,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolunknown,3e,Organization not configured,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schooldistrict,3f,District staff sign-in,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schooldistrictmiss,3f,District without single sign-on,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolteacher,3g,Teacher workspace,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schooladmin,3g,District workspace,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolhome,3g,Adult workspace,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolchoose,3g,Choose a workspace,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolswitch,3g,Workspace change failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolpending,3g,No workspace yet,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolreview,3g,Review sign-in details,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schooladopt,3g,First sign-in needs review,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolsent,3g,Review requested,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolretry,3g,Review request failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolsupport,3g,Access support handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoollegacy,3i,Legacy adult sign-in,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolmismatch,3i,Legacy sign-in failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolsignup,3i,Legacy account creation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolforgot,3i,Legacy recovery,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolreset,3i,Legacy reset requested,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolmfa,3i,Authenticator challenge,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolmail,3i,Email challenge,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolkey,3i,Security key challenge,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolbackup,3i,Recovery code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolverify,3j,Verification inbox,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolresent,3j,Verification requested,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolresendfail,3j,Verification request failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolverified,3j,Email verified,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolotherdevice,3j,Link opened on another device,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolexpired,3j,Invalid verification link,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolnoaddress,3j,Verification without an address,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolcourse,3f,Open from a class tool,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolsession,3f,Course session required,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schooldisabled,3f,Course tool disabled,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolpicker,3f,Course activity selection,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolsigned,3f,Return activity link,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolunmapped,3f,Course not connected,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolrestricted,3f,Instructor access required,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolassignment,3f,Open a class assignment,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolpreview,3f,Instructor preview,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolclosed,3f,Assignment archived,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolconflict,3f,Assignment mismatch,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoollesson,3f,Assigned activity handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolmobile,6,Native school return,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schooldeeplink,6,Held teacher link,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolassignments,6,Teacher assignments handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+schoolbrowser,6,Verification in a browser,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recover,3h,Recover a parent account,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverrestart,3h,Backup code without a challenge,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoversupport,3h,Support handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoveremail,3h,Recovery email,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recovercode,3h,Reset code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverwrong,3h,Code not accepted,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverready,3h,Resend available,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverreset,3h,Reset password,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverreject,3h,Reset password rejected,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverfactor,3h,Recovery with extra verification,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverbackup,3h,Recovery backup code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverfinish,3h,Finishing recovery,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recovered,3h,Parent access restored,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverrate,3h,Recovery rate limit,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoveroffline,3h,Recovery offline,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverfailure,3h,Recovery exchange failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverreview,3h,Request an access review,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverreviewdenied,3h,Review needs sign-in,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverreviewsent,3h,Review reference,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverreviewfailed,3h,Review request failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recovercontact,3h,Add recovery phone,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverreplace,3h,Replace recovery phone,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoververify,3h,Verify recovery phone,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverremove,3h,Remove recovery phone,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recovercontactfailed,3h,Recovery verification failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverunavailable,3h,Recovery texts unavailable,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverproof,3k,Verify a sensitive change,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverproofemail,3k,First factor for changes,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverprooftotp,3k,Authenticator for changes,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverproofbackup,3k,Backup for changes,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverproofdenied,3k,Verification unavailable,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoversecurity,3l,Account security,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recovermethods,3l,Sign-in methods,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoveraddemail,3l,Add a sign-in email,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoveraddphone,3l,Add a sign-in phone · earlier Clerk only,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoveraddverify,3l,Verify a new method,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recovertotp,3l,Set up an authenticator,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverpasskey,3l,Register a passkey,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverconnect,3l,Connect a provider,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoversecurityfailed,3l,Security change failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverpassword,3l,Change password,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoversetup,3l,Password setup after migration,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoversessions,3l,Active devices,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverrevoke,3l,Confirm device removal,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverprofiles,3l,Remove saved learner profiles,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverothers,3l,Sign out other sessions,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recovernative,3l,Native account security,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recovernativepassword,3l,Native change password · earlier settings,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoversignout,3m,Sign out here,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverexiting,3m,Signing out,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoversignfail,3m,Account sign-out failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverstorage,3m,Device cleanup failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverout,3m,Signed out,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverlink,3h,Reset link from email · legacy,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverlinkinvalid,3h,Expired reset link · legacy,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverlinksaved,3h,New password saved · legacy,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+recoverolder,3h,Email recovery · earlier Clerk,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invite,4b,Therapist · wrong email,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteother,4b,Signed in as another person,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteopen,4a,Invitation · signed out,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitesignin,4c,Invited address,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitesetup,4c,Set up invited access,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitecode,4c,Verify the invited email,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitewrongcode,4c,Code did not work,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteexpiredcode,4c,Caregiver · verification code expired,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteresent,4c,Caregiver · new code requested,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteproof,4c,Verified sign-in required,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteemail,4c,Recipient sign-in,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitepassword,4c,Recipient password,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitereview,4a,Invitation · verified recipient,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitedecline,4a,Confirm decline,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitedeclined,4a,Invitation declined,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteaccept,4a,Invitation · signed in,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitemfa,4c,Invitation · extra check,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteaccepted,4a,Invitation accepted,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitelegacy,4a,Guardian · school invitation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteassessment,4a,Guardian · handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteexpired,4d,Expired invitation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteused,4d,Already used invitation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitewithdrawn,4d,Withdrawn invitation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteinvalid,4d,Invalid invitation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteunknown,4d,Unavailable invitation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviterequest,4d,Request received,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitefailed,4d,Request failed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteoffline,4d,Invitation offline,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitebusy,4d,Checking invitation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitelimit,4d,Too many attempts,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteerror,4d,Invitation service unavailable,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitepick,4e,Voucher · choose a learner,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteredeem,4e,Redeem a code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteinvalidvoucher,4e,Invalid code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteoldvoucher,4e,Expired code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteusedvoucher,4e,Already used code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteattest,4e,Eligibility confirmation,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitevalid,4e,Code redeemed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitewaitlist,4e,Sponsor waitlist,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitemobile,6,App · invitation link,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitemobilecode,6,App · invitation verification,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitemobilewrong,6,App · wrong account,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitebrowser,6,App · invitation in browser,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteended,6,App · invitation ended,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviterole,6,Link · switch role,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteaccount,6,Link · role not held,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitestale,6,Link · no saved destination,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+inviteweb,6,Link · browser handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+invitedestination,6,Link · return destination,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,N/A,N/A,N/A,N/A,N/A,N/A,Unchecked
+kid,5a,Who is learning?,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidpin,5a,Learner PIN,Rendered,Rendered,Rendered,Rendered,Rendered,PIN keys sampled,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidwrong,5b,Try the PIN again,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidpaused,5b,Adult help after repeated tries,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidmissing,5b,No PIN set,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidservice,5b,PIN check unavailable,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidoffline,5b,PIN check offline,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidhelp,5c,Forgotten PIN · handoff,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidguardian,5c,Adult sign-in boundary,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidreset,5c,Guardian PIN reset,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidverify,5c,Verify guardian · email code,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidrepeat,5c,Confirm the reset PIN · web,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kiddifferent,5c,Reset PIN mismatch · web,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidcancelled,5c,Reset cancelled,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidrefused,5c,Guardian · learner not in roster,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidadult,5c,Verified adult home · boundary,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidcreate,5d,Create a PIN,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidconfirm,5d,Confirm the new PIN,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidmismatch,5d,Choose a PIN again,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidsaved,5d,PIN saved,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidgate,5d,From adult area to learner,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidid,5e,Existing learner ID · web,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidbadge,5e,School badge · web,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidinvalid,5e,Badge not accepted,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidqr,5e,Badge photo · cannot read,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidstudy,5f,Learner home · boundary,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidexit,5f,End learning,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidended,5g,Session ended · save confirmed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidunsynced,5g,Session ended · save not confirmed,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidresume,5g,Return to the activity,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidnativereset,5c,App · guardian PIN reset,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidnative,5h,App · paired learners,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked
+kidnativepin,5i,App · PIN and spoken prompt,Rendered,Rendered,Rendered,Rendered,Rendered,Unchecked,Unchecked,Rendered,Rendered,Rendered,Rendered,Mode rendered,Mode rendered,Unchecked

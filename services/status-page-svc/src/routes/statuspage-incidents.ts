@@ -23,7 +23,7 @@ import type {
   IncidentUpdate,
   StatusIncident,
 } from "../statuspage/types.js";
-import { requirePlatformAdmin } from "../statuspage/rbac.js";
+import { requireIncidentOperator } from "../statuspage/rbac.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
 import { notifyIncidentCreated, notifyIncidentResolved } from "../statuspage/notifier.js";
 
@@ -72,7 +72,7 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
 
   app.post<{ Body: Partial<StatusIncident> & { message?: string } }>(
     base,
-    { preHandler: requirePlatformAdmin() },
+    { preHandler: requireIncidentOperator() },
     async (request, reply) => {
       const b = request.body ?? {};
       if (!b.title) return reply.code(400).send({ error: "title is required" });
@@ -86,7 +86,7 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
         affectedComponentIds: b.affectedComponentIds ?? [],
         affectedTenants: b.affectedTenants ?? [],
         postmortemUrl: b.postmortemUrl ?? null,
-        createdBy: (request as any).actorRole ?? "platform_admin",
+        createdBy: (request as any).actorUserId ?? (request as any).actorRole ?? "platform_admin",
         autoCreated: false,
         createdAt: now,
         updatedAt: now,
@@ -119,7 +119,7 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
   app.patch<{
     Params: { id: string };
     Body: { lifecycle?: IncidentLifecycle; message?: string; postmortemUrl?: string };
-  }>(`${base}/:id`, { preHandler: requirePlatformAdmin() }, async (request, reply) => {
+  }>(`${base}/:id`, { preHandler: requireIncidentOperator() }, async (request, reply) => {
     const repo = getStatusRepo();
     const current = await repo.getIncidentWithVersion(request.params.id);
     if (!current) return reply.code(404).send({ error: "Incident not found" });
@@ -173,7 +173,7 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
   // audited exactly like a PATCH transition.
   app.post<{ Params: { id: string }; Body?: { message?: string } }>(
     `${base}/:id/escalate`,
-    { preHandler: requirePlatformAdmin() },
+    { preHandler: requireIncidentOperator() },
     async (request, reply) => {
       const repo = getStatusRepo();
       const current = await repo.getIncidentWithVersion(request.params.id);

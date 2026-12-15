@@ -2041,6 +2041,14 @@ export interface RosterConnection {
   provider?: string;
   /** Canonical integration-svc connection uuid — the id every /api/classroom-sync/connections/* route takes. */
   remoteConnectionId?: string | null;
+  /** D20 N6/N7: whether platform OAuth credentials are configured for this provider. */
+  configured?: boolean;
+  /** D20 N7: canonical integration-svc status (active, authorized, syncing, error, needs_reauth, not_configured). */
+  remoteStatus?: string;
+  /** D20 N7: human-readable error reason from the last failed sync or watchdog error. */
+  lastSyncError?: string | null;
+  /** D20 N7: true when the provider grant has expired or been revoked and requires Reconnect. */
+  needsReauth?: boolean;
 }
 export interface WritebackConnector {
   id: ID; name: string; icon: string; iconBg: string; detail: string;

@@ -328,14 +328,19 @@ export function useBrowserFocusSession(input: {
     if (!current || !learnerId) return null;
     const res = await api.requestBrowserFocusRelease(current.id, learnerId);
     if (res.status !== "success" || !res.data) return null;
+    const result = {
+      notified: res.data.notified,
+      throttled: res.data.throttled,
+      releaseRequestedAt: res.data.session?.releaseRequestedAt ?? null,
+    };
     // Asking is not being granted: the row comes back still active, only
     // marked as requested. Adopt it only while it is still this tab's session.
     if (!isCurrent(current.id) || res.data.session.id !== current.id) {
-      return { notified: res.data.notified, throttled: res.data.throttled };
+      return result;
     }
     adopt(res.data.session);
     requestLearnerFocusRefresh();
-    return { notified: res.data.notified, throttled: res.data.throttled };
+    return result;
   }, [learnerId, adopt, isCurrent]);
 
   return {

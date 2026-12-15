@@ -1,0 +1,82 @@
+/* All unqualified Studio sizing, colours, paths and card styles come from studio.css. */
+.g2home .g2greeting,.g2home .pname,.g2home .paused,.g2home .hcopy,.g2home .g2plan,.g2home .friend,.g2home .piece{min-width:0;overflow-wrap:anywhere}
+.g2home .g2worldpic,.g2home .g2thumb{display:inline-flex;align-items:center;justify-content:center;flex:none;max-width:100%}
+.g2home .world .g2worldpic{display:flex;width:45px;height:45px}
+.g2home .g2thumb :is(svg,img),.g2home .g2worldpic :is(svg,img){max-width:100%;max-height:100%;object-fit:contain}
+.g2home .plan .g2thumb{width:clamp(52px,5cqi,70px);height:70px}
+.g2home .g2plan{display:flex;flex-direction:column;gap:14px}
+.g2home .g2plan .plan{flex:1}
+.g2home .g2hw{width:100%;color:var(--accent)}
+.g2home .g2tutorTitle{margin-block:5px;color:var(--muted)}
+.g2home .g2link{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.g2home .herosaved span,.g2home .savedline{white-space:normal;overflow-wrap:anywhere}
+.g2home .g2section{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:850px;margin:0 auto}
+.g2home .g2sechead,.g2home .g2sechead h1{display:flex;gap:12px;align-items:center}
+.g2home .g2sechead h1{flex-wrap:wrap;gap:6px 10px}
+.g2home .g2sechead h1 .ico{color:var(--accent)}
+.g2home .g2section :is(.friends,.works){margin-block-start:0}
+.g2home .g2section .friend .bot{width:min(145px,85%)}
+.g2home .g2section .madepic{min-height:148px}
+.g2home .g2section .works{row-gap:25px}
+.g2home .g2section .piece small{font-size:1rem;line-height:1.4}
+.g2home .g2section .friend{justify-content:flex-start}
+.g2home .g2section .friend .g2link{margin-block-start:auto}
+.g2home .g2see{margin-top:12px}
+.g2home.g2simple :is(.maincols,.welcome){max-width:945px;margin-inline:auto}
+.g2home.g2simple .maincols{grid-template-columns:minmax(0,1fr)}
+.g2home.g2simple .hero:not(.rest){min-height:clamp(330px,31cqi,425px)}
+.g2home .g2expand{align-self:flex-start}
+.g2home .g2detail{font-size:1rem}
+.g2home .rest>*:first-child{flex:none;max-width:38%}
+.g2home .hcopy h2,.g2home .hcopy .go{overflow-wrap:anywhere}
+.g2home .row,.g2home .friend,.g2home .piece{min-height:64px;min-width:64px}
+.g2home .friend small,.g2home .piece small{line-height:1.35}
+.g2home .madepic>*{max-width:100%}
+[data-age=teen] .g2home .g2greeting{grid-column:1/3}
+[data-age=teen] .g2home .friend .g2thumb{min-height:72px}
+[data-age=teen] .g2home .hcopy h2{max-width:100%;font-weight:850}
+[data-age=early] .g2home .g2detail{display:inline}
+@container frame (max-width:1150px){
+  .g2home .plan .g2thumb{width:50px;height:60px}
+  .g2home .g2detail{font-size:.92rem}
+}
+@container frame (max-width:960px){
+  .g2home .plan .g2thumb{width:65px;height:60px}
+  .g2home .world .g2worldpic{display:flex}
+}
+@container frame (max-width:660px){
+  .g2home .g2section .madepic{min-height:96px}
+  .g2home .plan .g2thumb{width:54px;height:52px}
+  .g2home .g2section{gap:12px}
+  .g2home .g2sechead h1{font-size:1.83rem}
+  .g2home :is(.resume,.welcome) .hello{min-width:0}
+  .g2home .plan .status{padding:5px 8px}
+  .g2home .resume .outline{max-width:100%}
+}
+@container frame (max-width:500px){
+  .g2home .g2section .works{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .g2home .g2section .friends{display:flex;flex-direction:column;gap:8px}
+  .g2home .g2section .friend{display:grid;grid-template-columns:74px minmax(0,1fr);justify-items:start;align-items:center;text-align:start;gap:5px 10px;padding:8px}
+  .g2home .g2section .friend :is(.bot,.g2thumb){grid-row:1/5;grid-column:1;width:74px;max-width:100%}
+  .g2home .g2section .friend :is(b,small,.g2tutorTitle,.g2link){grid-column:2}
+  .g2home .g2section .friend .g2tutorTitle{margin:0}
+  .g2home .world .g2worldpic{width:40px;height:40px}
+  .g2home .hero .hcopy:before{content:"";order:4;min-height:108px;flex:1;pointer-events:none}
+  .g2home .hero .hcopy .go{order:5}
+  .g2home .hero .hcopy>*:not(.go){order:1}
+  .g2home .hero .hcopy .herosaved{order:2}
+  .g2home .hero:has(.herosaved)>.scenery{height:43%}
+  .g2home .resume .paused{min-width:0}
+  .g2home .resume .outline{flex-basis:100%}
+  .g2home .g2detail{max-width:100%;font-size:.9rem}
+  .g2home .plan .row{gap:8px}
+  .g2home .g2expand{width:100%}
+}
+@container frame (max-width:355px){
+  .g2home .plan .g2thumb{width:44px;height:44px}
+  .g2home .plan .row{padding-inline:7px;gap:6px}
+  .g2home .g2section .works{grid-template-columns:1fr}
+  .g2home .welcome .bot{max-width:52px}
+}
+@media (forced-colors:active){.g2home .plan .Now .row{border:3px double CanvasText}}
+.g2home[data-section=home] .g2summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--muted)}

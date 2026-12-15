@@ -772,3 +772,67 @@ test("run 1298: a refused fixture lease is named as the cause, with its holder, 
   assert.match(plain.out, /fixture converge failed on invite\.collaboration_existing_account \(convergence_failed\)/);
   assert.deepEqual(plain.summary.refusedLeases, []);
 });
+
+test("a lease the converge could not release is not reported as released, nor as refused by another holder", () => {
+  // The controller marks a lease it had taken and could not give back as
+  // "refused" too, with its own detail. The summary said "released its other
+  // leases" whatever that cleanup did.
+  const HOLDER = 'lease "learner.alpha.focus" is held by artpromedia/aivo_learning/49207841560/1#ios-shard2 until 2026-12-14T08:10:20.131Z';
+  const STUCK = "could not release after a partial acquisition (contended)";
+  const diagnostics = {
+    schemaVersion: "aivo.staging-fixture-diagnostics/v1",
+    readinessStatus: "not-ready",
+    failedAliasCount: 2,
+    selectedAliases: [
+      { alias: LESSON_ALIAS, status: "verified", action: "reused", blockedByDependency: false, safeReasonCode: null, detail: "3 reviewed lesson(s)" },
+      { alias: "brain.approved", status: "failed", action: "reused", blockedByDependency: false, safeReasonCode: "convergence_failed", detail: "blocked: the learner.alpha.progress exclusive lease is required" },
+    ],
+    primaryFailure: { alias: "brain.approved", safeReasonCode: "convergence_failed", detail: "blocked", requestId: null, failedGates: [], refusal: null, prepareAttempts: null, hint: null },
+    blockedDependencies: [],
+  };
+  const dir = tmp();
+  const diagPath = path.join(dir, "d.json");
+  const manifestPath = path.join(dir, "m.json");
+  fs.writeFileSync(diagPath, JSON.stringify(diagnostics));
+  const manifest = (mutable) =>
+    fs.writeFileSync(manifestPath, JSON.stringify({ entries: [], lease: { mutable }, readiness: { status: "not-ready", failedAliases: [], failedPostconditions: ["lease.exclusive"] } }));
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(allPass)));
+  const lane = () => run(dir, "r.json", ["--expect", EXPECT, "--lane", "fixture", "--fixture-diagnostics", diagPath, "--fixture-manifest", manifestPath], { MIN_JOURNEYS: "20" });
+
+  // One lease refused by another run, and one of this run's own that stayed held.
+  manifest([
+    { resource: "invite.collaboration", mode: "exclusive", status: "refused", detail: STUCK },
+    { resource: "tenant.entitlements", mode: "shared", status: "released", detail: "released immediately" },
+    { resource: "learner.alpha.focus", mode: "exclusive", status: "refused", detail: HOLDER },
+  ]);
+  const r = lane();
+  assert.equal(r.code, 1, r.out);
+  assert.ok(
+    r.out.includes(
+      `FIXTURE LEASE REFUSED: learner.alpha.focus (${HOLDER}). The converge changed nothing and could NOT release 1 lease(s) it had taken: invite.collaboration (${STUCK}). Each may stay held until it expires; 2 alias(es) failed behind the refusal, the first of them brain.approved`,
+    ),
+    r.out,
+  );
+  assert.doesNotMatch(r.out, /released its other leases/);
+  assert.deepEqual(r.summary.refusedLeases, [{ resource: "learner.alpha.focus", detail: HOLDER }], "only the lease another run holds is a refusal");
+  assert.deepEqual(r.summary.unreleasedLeases, [{ resource: "invite.collaboration", detail: STUCK }]);
+  assert.equal(r.summary.verdict, "fail");
+  assert.doesNotMatch(r.out, RUN_AGAIN_ADVICE);
+
+  // Every release went through: the line is as it was.
+  manifest([
+    { resource: "invite.collaboration", mode: "exclusive", status: "released", detail: "released immediately" },
+    { resource: "learner.alpha.focus", mode: "exclusive", status: "refused", detail: HOLDER },
+  ]);
+  const clean = lane();
+  assert.ok(clean.out.includes(`FIXTURE LEASE REFUSED: learner.alpha.focus (${HOLDER}). The converge released its other leases and changed nothing; 2 alias(es) failed behind the refusal`), clean.out);
+  assert.deepEqual(clean.summary.unreleasedLeases, []);
+
+  // Only a failed release is on record (a cancel before any lease was refused).
+  manifest([{ resource: "invite.collaboration", mode: "exclusive", status: "refused", detail: STUCK }]);
+  const only = lane();
+  assert.equal(only.code, 1);
+  assert.ok(only.out.includes(`FIXTURE LEASE CLEANUP FAILED: the converge changed nothing and could NOT release 1 lease(s) it had taken: invite.collaboration (${STUCK})`), only.out);
+  assert.doesNotMatch(only.out, /FIXTURE LEASE REFUSED/);
+  assert.deepEqual(only.summary.refusedLeases, []);
+});

@@ -397,7 +397,7 @@ function AssignmentsPanel({ r, cats, catName, onChanged, onEnterScores }: {
                     catName(a.categoryId),
                     t("points", { count: a.maxPoints }),
                     a.dueDate ? t("due", { date: formatDate(a.dueDate, locale) }) : null,
-                    t("graded", { count: a.scoredCount ?? 0 }),
+                    typeof a.scoredCount === "number" && Number.isFinite(a.scoredCount) ? t("graded", { count: a.scoredCount }) : null,
                   ].filter(Boolean).join(" · ")}
                 </Text>
               </View>

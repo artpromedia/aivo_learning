@@ -4,6 +4,7 @@ import {
   Permission,
   hasEffectivePermission,
   isPlatformRole,
+  matchesInternalServiceToken,
   matchesLegacyInternalSecret,
   verifyJWT,
   type PlatformCapability,
@@ -25,7 +26,7 @@ export type OwnerRoutePolicy =
       resource: string;
       action: "read" | "write";
       scope: "internal-machine";
-      secretMode: "internal-jobs-secret" | "internal-service-key" | "governance-internal-key";
+      secretMode: "internal-jobs-secret" | "internal-service-key" | "internal-service-token" | "governance-internal-key";
     }
   | {
       disposition: "schoolAdmin";
@@ -90,7 +91,8 @@ const READINESS_ROLES = [
   "SALES_ADMIN",
 ] as const;
 const PLATFORM_ADMIN_ONLY = ["PLATFORM_ADMIN"] as const;
-const CONTENT_SUFFICIENCY_READ = ["curriculum.read", "content.manage"] as const;
+const CONTENT_READ = ["content.read", "content.manage"] as const;
+const CONTENT_SUFFICIENCY_READ = ["curriculum.read", "content.read", "content.manage"] as const;
 const DEPLOYMENT_READ = ["tenants.read", "tenants.manage"] as const;
 
 const cap = (
@@ -175,7 +177,7 @@ const dual = (
 
 const internal = (
   resource: string,
-  secretMode: "internal-jobs-secret" | "internal-service-key" | "governance-internal-key",
+  secretMode: "internal-jobs-secret" | "internal-service-key" | "internal-service-token" | "governance-internal-key",
 ): OwnerRoutePolicy => ({
   disposition: "internalService",
   resource,
@@ -190,11 +192,14 @@ const internal = (
  * standalone workforce/compliance handlers verified directly by function identity).
  */
 export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = Object.freeze({
-  // ── Internal machine-to-machine routes (4) ────────────────────────────────
+  // ── Internal machine-to-machine routes (5) ────────────────────────────────
   "POST /__governance/erase": internal("governance.erase", "governance-internal-key"),
   "POST /__governance/export": internal("governance.export", "governance-internal-key"),
   "POST /internal/jobs/:jobName/run-now": internal("jobs.internal-trigger", "internal-jobs-secret"),
   "POST /api/admin-svc/internal/moderation": internal("moderation.ingest", "internal-service-key"),
+  // The help center holds INTERNAL_SERVICE_TOKEN, not INTERNAL_SERVICE_KEY, so
+  // this route takes the shared service token on either header.
+  "POST /api/admin-svc/internal/support/intake": internal("support.intake", "internal-service-token"),
 
   // ── School-scoped customer-admin routes (23) ──────────────────────────────
   "GET /admin/schools/:schoolId/overview": school("school.overview", "read", SCHOOL_OVERVIEW_ROLES),
@@ -280,11 +285,11 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "GET /api/admin-svc/compliance/controls": cap("platform.compliance-controls", "read", "compliance.read"),
   "GET /api/admin-svc/compliance/vendor-risk": cap("platform.compliance-vendor-risk", "read", "security.read"),
   "GET /api/admin-svc/compliance/vulnerabilities": cap("platform.compliance-vulns", "read", "security.read"),
-  "GET /api/admin-svc/curriculum/jurisdictions": cap("platform.curriculum", "read", "content.manage"),
+  "GET /api/admin-svc/curriculum/jurisdictions": anyCap("platform.curriculum", "read", CONTENT_READ),
   "POST /api/admin-svc/curriculum/jurisdictions": cap("platform.curriculum", "write", "content.manage"),
   "PATCH /api/admin-svc/curriculum/jurisdictions/:id": cap("platform.curriculum", "write", "content.manage"),
   "DELETE /api/admin-svc/curriculum/jurisdictions/:id": cap("platform.curriculum", "write", "content.manage"),
-  "POST /api/admin-svc/curriculum/jurisdictions/preview": cap("platform.curriculum", "write", "content.manage"),
+  "POST /api/admin-svc/curriculum/jurisdictions/preview": anyCap("platform.curriculum", "read", CONTENT_READ),
   "GET /api/admin-svc/leads/:leadId/deals": cap("sales.deals", "read", "sales.read"),
   "GET /api/admin-svc/orders": cap("sales.orders", "read", "sales.read"),
   "GET /api/admin-svc/deals/:dealId": cap("sales.deals", "read", "sales.read"),
@@ -300,13 +305,13 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "POST /api/admin-svc/orders/:orderId/cancel": cap("sales.orders", "write", "sales.order.cancel"),
   "POST /api/admin-svc/orders/:orderId/suspend": cap("sales.orders", "write", "sales.order.suspend"),
   "POST /api/admin-svc/orders/:orderId/resume": cap("sales.orders", "write", "sales.order.suspend"),
-  "GET /api/admin-svc/domain-items/summary": cap("platform.domain-items", "read", "content.manage"),
-  "GET /api/admin-svc/domain-items": cap("platform.domain-items", "read", "content.manage"),
+  "GET /api/admin-svc/domain-items/summary": anyCap("platform.domain-items", "read", CONTENT_READ),
+  "GET /api/admin-svc/domain-items": anyCap("platform.domain-items", "read", CONTENT_READ),
   "POST /api/admin-svc/domain-items": cap("platform.domain-items", "write", "content.manage"),
   "POST /api/admin-svc/domain-items/:id/submit": cap("platform.domain-items", "write", "content.manage"),
   "POST /api/admin-svc/domain-items/:id/approve": cap("platform.domain-items", "write", "content.manage"),
   "POST /api/admin-svc/domain-items/:id/retire": cap("platform.domain-items", "write", "content.manage"),
-  "GET /api/admin-svc/domain-items/:id/stats": cap("platform.domain-items", "read", "content.manage"),
+  "GET /api/admin-svc/domain-items/:id/stats": anyCap("platform.domain-items", "read", CONTENT_READ),
   "GET /api/admin-svc/enterprise-contracts/:contractId/collaboration-limits": cap(
     "platform.collaboration-limits",
     "read",
@@ -432,16 +437,40 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "POST /api/admin-svc/lessons/:lessonId/steps": cap("platform.lesson-steps", "write", "content.manage"),
   "GET /api/admin-svc/services": cap("platform.services", "read", "platform.read"),
   "GET /api/admin-svc/support/tickets": cap("platform.support", "read", "support.read"),
+  "GET /api/admin-svc/support/tickets/summary": cap("platform.support", "read", "support.read"),
   "POST /api/admin-svc/support/tickets": cap("platform.support", "write", "support.manage"),
   "GET /api/admin-svc/support/tickets/:id": cap("platform.support", "read", "support.read"),
   "PATCH /api/admin-svc/support/tickets/:id": cap("platform.support", "write", "support.manage"),
   "POST /api/admin-svc/support/tickets/:id/comments": cap("platform.support", "write", "support.manage"),
-  "GET /api/admin/content-cms/packs": cap("platform.content-cms", "read", "content.manage"),
-  "GET /api/admin/content-cms/packs/:id": cap("platform.content-cms", "read", "content.manage"),
+  "POST /api/admin-svc/support/tickets/:id/replies": cap("platform.support", "write", "support.manage"),
+  "POST /api/admin-svc/support/tickets/:id/actions/resend-invite": cap("platform.support", "write", "support.manage"),
+  "POST /api/admin-svc/support/tickets/:id/actions/recover-signin": cap("platform.support", "write", "support.manage"),
+  "POST /api/admin-svc/support/tickets/:id/actions/reset-mfa": cap("platform.support", "write", "support.manage"),
+  "POST /api/admin-svc/support/tickets/:id/handoffs": cap("platform.support", "write", "support.manage"),
+  "GET /api/admin-svc/support/handoffs": anyCap("platform.support", "read", [
+    "support.read",
+    "billing.read",
+    "security.read",
+    "platform.read",
+    "content.read",
+    "content.manage",
+  ]),
+  "PATCH /api/admin-svc/support/handoffs/:handoffId": anyCap("platform.support", "write", [
+    "billing.manage",
+    "billing.read",
+    "security.read",
+    "platform.read",
+    "content.manage",
+  ]),
+  "GET /api/admin-svc/support/lookup": cap("platform.support", "read", "support.read"),
+  "GET /api/admin-svc/support/cases/:caseId/learner-context": cap("platform.support", "read", "support.read"),
+  "POST /api/admin-svc/support/cases/:caseId/support-view/request": cap("platform.support", "write", "impersonation.start"),
+  "GET /api/admin/content-cms/packs": anyCap("platform.content-cms", "read", CONTENT_READ),
+  "GET /api/admin/content-cms/packs/:id": anyCap("platform.content-cms", "read", CONTENT_READ),
   "POST /api/admin/content-cms/packs/validate": cap("platform.content-cms", "write", "content.manage"),
   "POST /api/admin/content-cms/packs": cap("platform.content-cms", "write", "content.manage"),
   "POST /api/admin/content-cms/packs/:id/publish": cap("platform.content-cms", "write", "content.publish"),
-  "GET /api/admin/content-cms/packs/:id/workflow": cap("platform.content-workflow", "read", "content.manage"),
+  "GET /api/admin/content-cms/packs/:id/workflow": anyCap("platform.content-workflow", "read", CONTENT_READ),
   "POST /api/admin/content-cms/packs/:id/tasks": cap("platform.content-workflow", "write", "content.author"),
   "POST /api/admin/content-cms/packs/:id/reviews": cap("platform.content-workflow", "write", "content.review"),
   "POST /api/admin/content-cms/packs/:id/publications": cap("platform.content-workflow", "write", "content.publish"),
@@ -617,6 +646,17 @@ export async function requireInternalServicePolicy(req: FastifyRequest, reply: F
     }
     if (!secretMatchesSha256(req.headers["x-aivo-internal-secret"], expected)) {
       reply.code(401).send({ error: "internal_secret_required" });
+    }
+    return;
+  }
+  if (policy.secretMode === "internal-service-token") {
+    // What a sender built on the shared service token presents: either
+    // header, matched against every configured internal service secret.
+    const key = req.headers["x-internal-key"];
+    const token = req.headers["x-service-token"];
+    const offered = (typeof key === "string" && key) || (typeof token === "string" && token) || "";
+    if (!offered || !matchesInternalServiceToken(offered)) {
+      reply.code(401).send({ error: "internal_auth_required", code: "internal_auth_required" });
     }
     return;
   }

@@ -159,3 +159,27 @@ test("AG5 mobile HomeworkScratchpadSheet never fabricates text when drawing-only
   fireEvent.press(screen.getByTestId("scratchpad-turn-in-button"));
   expect(onTurnIn).not.toHaveBeenCalled();
 });
+
+test('AG1-7 mobile HomeworkScratchpadSheet labels button "Send to chat" when submitsAnswer is false', () => {
+  const { readFileSync } = require("node:fs") as typeof import("node:fs");
+  const path = require("node:path") as typeof import("node:path");
+
+  render(
+    <HomeworkScratchpadSheet
+      learnerId="l-1"
+      assignmentId="asg-chat"
+      acceptsStrokes={false}
+      submitsAnswer={false}
+      onTurnIn={jest.fn()}
+      onClose={jest.fn()}
+      hitTarget={56}
+    />,
+  );
+  expect(screen.getByText("Send to chat")).toBeTruthy();
+
+  const tutorStageSrc = readFileSync(path.resolve(__dirname, "../../screens/TutorStage.tsx"), "utf8");
+  expect(tutorStageSrc).toMatch(
+    /submitsAnswer=\{\s*session\.step\?\.kind === "ink" \|\|\s*session\.step\?\.kind === "speak" \|\|\s*session\.step\?\.kind === "intake"\s*\}/,
+  );
+});
+

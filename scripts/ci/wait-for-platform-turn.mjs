@@ -7,7 +7,9 @@
  * shared family the iOS shards start only after every Android shard, and the
  * device lanes only after every shard of both platforms. Lanes that have a
  * family of their own (scripts/ci/fixture-family.mjs) share nothing with the
- * others and have nothing to wait for.
+ * others and have nothing to wait for. A family that every lane group of the
+ * run is on (`wholeRun`, the `pr` family of a pull-request run) is the one
+ * shared family of that run: its lanes take turns exactly as on `shared`.
  *
  * `needs:` is static in GitHub Actions, so a job cannot depend on the shard
  * jobs in one mode and not in the other. The lane jobs depend on a gate
@@ -33,7 +35,8 @@
  * Env:
  *   LANE_FAMILIES  the family of each lane group behind the gate, space
  *                  separated: `shared`, `none` (that group is not in the
- *                  run) or a family name. The gate waits when any is shared.
+ *                  run) or a family name. The gate waits when any is shared
+ *                  or a whole-run family (FAMILIES[name].wholeRun).
  *   WAIT_FOR       the phases to wait for: `android` or `android ios`.
  *   RUN_ANDROID, RUN_IOS            true | false
  *   ANDROID_SHARDS, IOS_SHARDS      the plan's JSON matrices
@@ -149,7 +152,9 @@ export async function waitForTurn({
       throw new Error(`RUN_${platform.toUpperCase()} must be true or false, got "${selected[platform] ?? ""}"`);
     }
   }
-  if (!families.includes("shared")) {
+  // A whole-run family is every lane group's family, so the lanes behind the
+  // gate share it with the phases before them, exactly as on `shared`.
+  if (!families.some((family) => family === "shared" || FAMILIES[family]?.wholeRun === true)) {
     return { waitedMs: 0, reason: "every lane behind this gate has a fixture family of its own: nothing to wait for" };
   }
   const matrices = { android: androidShardsJson, ios: iosShardsJson };

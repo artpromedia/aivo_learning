@@ -342,7 +342,8 @@ export function registerContentSufficiencyRoutes(
   const dbAny = db as any;
   const now = deps.now ?? (() => new Date());
 
-  const READ = ["curriculum.read", "content.manage"] as const;
+  // A refusal names the first entry, so the curriculum capability stays first.
+  const READ = ["curriculum.read", "content.read", "content.manage"] as const;
 
   async function loadScope(id: string): Promise<ScopeRow | null> {
     if (!UUID_RE.test(id)) return null;

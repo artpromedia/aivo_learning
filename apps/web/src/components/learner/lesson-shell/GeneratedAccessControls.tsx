@@ -1,9 +1,32 @@
 "use client";
 
 import * as React from "react";
+import { NATIVE_TOKENS } from "@aivo/design-tokens";
+import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { StudioCommunicationContext } from "@aivo/studio-slices/web";
 import type { AnswerRequest, ClientStep, ResponseMethod } from "@aivo/lesson-shell/client";
 import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
+import "./GeneratedAccessControls.css";
+
+export interface GeneratedTargetSettings {
+  learnerAgeBand?: AgeBand | null;
+  minTargetPx?: number | null;
+}
+
+// Keep the largest register floor until the learner's age band is known.
+// The task's gradeLabel describes content and must never shrink the controls.
+export function generatedWorkspaceProps({ learnerAgeBand, minTargetPx }: GeneratedTargetSettings) {
+  const { access, register } = NATIVE_TOKENS;
+  const floor = Math.max(
+    access.learnerTarget,
+    register[learnerAgeBand ?? "prek2"].target,
+    typeof minTargetPx === "number" && Number.isFinite(minTargetPx) ? minTargetPx : 0,
+  );
+  return {
+    "data-generated-workspace": "",
+    style: { "--generated-target": `${floor}px` } as React.CSSProperties,
+  };
+}
 
 const Disabled = React.createContext(false);
 
@@ -26,7 +49,7 @@ export const GeneratedButton = React.forwardRef<HTMLButtonElement,
   const label = scanLabel ?? props["aria-label"] ?? String(props.children);
   const target = useLearnerAccessTarget(`generated-${id}`, label, () => ref.current?.click(), !blocked);
   return <button {...props} disabled={blocked} data-aac-highlighted={target.isHighlighted || undefined}
-    className={`${className ?? ""} min-h-11 min-w-11 ${target.isHighlighted ? "ring-4 ring-action ring-offset-2" : ""}`}
+    className={`${className ?? ""} ${target.isHighlighted ? "ring-4 ring-action ring-offset-2" : ""}`}
     ref={node => {
       ref.current = node;
       target.ref(node);
@@ -35,14 +58,38 @@ export const GeneratedButton = React.forwardRef<HTMLButtonElement,
     }} />;
 });
 
-function GeneratedChoice(props: React.ComponentPropsWithoutRef<"input">) {
+function GeneratedChoice({
+  children,
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<"input"> & { children?: React.ReactNode }) {
   const ref = React.useRef<HTMLInputElement | null>(null);
   const id = React.useId();
   const blocked = React.useContext(Disabled) || !!props.disabled;
-  const target = useLearnerAccessTarget(`generated-${id}`, props["aria-label"] ?? "", () => ref.current?.click(), !blocked);
-  return <input {...props} disabled={blocked} data-aac-highlighted={target.isHighlighted || undefined}
-    className={target.isHighlighted ? "ring-4 ring-action ring-offset-2" : props.className}
-    ref={node => { ref.current = node; target.ref(node); }} />;
+  const target = useLearnerAccessTarget(
+    `generated-${id}`,
+    props["aria-label"] ?? "",
+    () => ref.current?.click(),
+    !blocked,
+  );
+  return (
+    <label
+      ref={target.pointerRef}
+      data-aac-highlighted={target.isHighlighted || undefined}
+      className={`aivo-choice${target.isHighlighted ? " ring-4 ring-action ring-offset-2" : ""}`}
+    >
+      <input
+        {...props}
+        disabled={blocked}
+        className={className}
+        ref={(node) => {
+          ref.current = node;
+          target.focusRef(node);
+        }}
+      />
+      {children}
+    </label>
+  );
 }
 
 export function GeneratedControlScope({ disabled, children }: { disabled: boolean; children: React.ReactNode }) {

@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@aivo/admin-contracts": "workspace:*",
+    "@aivo/admin-ui": "workspace:*",
     "@aivo/design-tokens": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
     "@aivo/language-picker": "workspace:*",

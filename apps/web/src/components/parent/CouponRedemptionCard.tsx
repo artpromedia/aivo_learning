@@ -82,7 +82,13 @@ export function grantSummary(info: api.CouponValidationInfo, t: CouponTranslate)
   return t("grant.subscription", { access });
 }
 
-export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
+export function CouponRedemptionCard({
+  tenantId,
+  onDiscountReserved,
+}: {
+  tenantId: string;
+  onDiscountReserved?: (code: string, result: api.CouponRedemptionInfo) => void;
+}) {
   const t = useTranslations("billing.coupon");
   const locale = useLocale();
   const [code, setCode] = React.useState("");
@@ -115,6 +121,10 @@ export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
     const res = await api.redeemCoupon(tenantId, code.trim());
     if (res.status === "success" && res.data?.ok) {
       setPhase({ step: "redeemed", result: res.data });
+      if (res.data.couponType === "DISCOUNT") {
+        // billing-svc answers a reservation without the code, so the typed code is the one reserved.
+        onDiscountReserved?.(code.trim(), res.data);
+      }
       return;
     }
     const details = res.status === "error" ? (res.error?.details as Record<string, unknown> | undefined) : undefined;

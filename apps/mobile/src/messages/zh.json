@@ -405,10 +405,16 @@
     "errorTitle": "无法加载",
     "errorBody": "请求失败。请重试。",
     "selectLearner": "选择学习者",
-    "canonicalNotEnabled": "此机构尚未启用规范 IEP 记录。",
+    "canonicalNotEnabled": "此学习计划需在您机构的网页端打开。",
     "noPlan": "此学习者暂无可用的规范 IEP 计划。",
     "noLearner": "请选择学习者以查看其 IEP。",
-    "cacheUnavailable": "此设备上没有保存的 IEP。请重新连接并重试。"
+    "cacheUnavailable": "此设备上没有保存的 IEP。请重新连接并重试。",
+    "openPlanOnWeb": "在网页端打开计划",
+    "keptOnDeviceForWeb": "已保留在此设备上，以便您在网页端继续完成填写。",
+    "roleNotSetUpTitle": "此角色尚未在移动端设置",
+    "roleNotSetUpBody": "您的账户（{role}）尚未开通移动端工作区。请切换为其他角色、联系帮助或退出登录。",
+    "contactHelp": "联系帮助",
+    "aiProposalLabel": "AI 建议"
   },
   "mobileLearnerAuthA": {
     "accessScope": {
@@ -3895,7 +3901,7 @@
       "resumeAt": "从第 {number} 题继续（共 {total} 题）。",
       "readDraft": "查看你已保存的草稿，回到当时所在的题目。",
       "howUsedTitle": "你的观察将如何被使用",
-      "consentBody": "你正在为这次{source, select, district {学校} other {家庭}}探索轮次回答关于 {name} 的问题。你的提交会包含你的姓名、角色和提交时间。协调员可以查看，AIVO 会用它来规划探索。其他受访者和学习者在这里看不到你的个人回答。",
+      "consentBody": "你正在为这次{source, select, district {学校} other {家庭}}探索轮次回答关于 {name} 的问题。你的提交会包含你的姓名、角色和提交时间。协调员可以查看，Aivo 会用它来规划探索。其他受访者和学习者在这里看不到你的个人回答。",
       "resumeAtThisQuestion": "从这道题继续",
       "beginAssessment": "开始评估",
       "declineNote": "拒绝后，此请求仍会保留在协调员的看板上，协调员可以移除或替换它。",

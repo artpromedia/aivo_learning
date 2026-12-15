@@ -195,15 +195,10 @@ export function MissionCard({
       style={{
         borderRadius: p.vars.radius,
         border: "1px solid var(--learner-warm-card-border)",
-        boxShadow: "0 10px 28px rgb(var(--brand-600-rgb)/0.10)",
+        boxShadow: "var(--shadow-card)",
         padding: narrow ? 16 : dense ? 18 : 22,
       }}
     >
-      <span
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-1.5 opacity-90"
-        style={{ background: "linear-gradient(90deg, var(--brand-600), var(--brand-700))" }}
-      />
       <div className={cn("flex gap-4", safeUnknown ? "flex-col items-center text-center" : "items-start")}>
         {slug && (
           <TutorAvatar
@@ -216,7 +211,7 @@ export function MissionCard({
         <div className={cn("min-w-0", safeUnknown ? "w-full" : "flex-1")}>
           <div
             className="text-xs font-extrabold uppercase tracking-[0.06em]"
-            style={{ color: "var(--brand-800)" }}
+            style={{ color: "var(--access-muted)" }}
           >
             {kicker}
           </div>
@@ -250,13 +245,13 @@ export function MissionCard({
                     style={{
                       background:
                         i < displayStep - 1
-                          ? "var(--brand-700)"
+                          ? "var(--access-accent)"
                           : i === displayStep - 1
                             ? "var(--brand-400)"
                             : "var(--learner-warm-stage-idle)",
                       outline:
                         i === displayStep - 1
-                          ? "2px solid var(--brand-600)"
+                          ? "2px solid var(--access-accent)"
                           : undefined,
                     }}
                   />
@@ -294,9 +289,9 @@ export function MissionCard({
                 data-testid="mission-due"
                 className="inline-flex items-center rounded-pill px-3 py-1 text-sm font-extrabold"
                 style={{
-                  background: "var(--state-degraded-bg, #FFFBEB)",
-                  color: "var(--state-degraded-fg, #92400E)",
-                  border: "1px solid var(--state-degraded-fg, #92400E)",
+                  background: "var(--state-degraded-bg)",
+                  color: "var(--state-degraded-fg)",
+                  border: "1px solid var(--state-degraded-fg)",
                   minHeight: 32,
                 }}
               >
@@ -311,7 +306,7 @@ export function MissionCard({
             {offline && mission.offlineAvailability === "cached" && (
               <span
                 className="inline-flex items-center rounded-pill px-3 py-1 text-sm font-extrabold"
-                style={{ background: "var(--session-saved-bg, #D1FAE5)", color: "var(--session-saved-fg, #047857)" }}
+                style={{ background: "var(--session-saved-bg)", color: "var(--session-saved-fg)" }}
               >
                 {t("mission.readyOffline")}
               </span>
@@ -319,7 +314,7 @@ export function MissionCard({
             {offline && mission.offlineAvailability === "requires_network" && (
               <span
                 className="inline-flex items-center rounded-pill px-3 py-1 text-sm font-extrabold"
-                style={{ background: "var(--slate-100, #F1F5F9)", color: "var(--slate-500, #64748B)" }}
+                style={{ background: "var(--slate-100)", color: "var(--slate-500)" }}
               >
                 {t("mission.needsInternet")}
               </span>
@@ -353,18 +348,18 @@ export function MissionCard({
                 });
               }}
               style={{
-                background: "var(--brand-wash)",
-                border: "1px solid var(--brand-400)",
+                background: "var(--access-soft)",
+                border: "1px solid var(--access-line)",
               }}
             >
               <summary
                 className="cursor-pointer list-none text-sm font-extrabold"
-                style={{ color: "var(--brand-900, #4C1D95)", minHeight: 24 }}
+                style={{ color: "var(--access-ink)", minHeight: 24 }}
               >
                 {warm && <Lightbulb className="me-1 inline size-4" aria-hidden />}
                 {t("mission.whyThis")}
               </summary>
-              <p className="mt-1 text-sm" style={{ color: "var(--brand-900, #4C1D95)" }}>
+              <p className="mt-1 text-sm" style={{ color: "var(--access-ink)" }}>
                 {t(`mission.why.${whyKey}`, whyValues)}
               </p>
             </details>
@@ -389,12 +384,13 @@ export function MissionCard({
                 }
               }}
               style={{
+                boxShadow: "0 4px 10px rgb(var(--access-ink-rgb) / 0.11)",
                 minHeight: ctaMinHeight,
                 minWidth: safeUnknown ? 280 : undefined,
                 fontSize: p.vars.ctaFont,
               }}
               className={cn(
-                "action-primary inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-action bg-primary px-[26px] font-heading font-semibold text-white min-[480px]:w-auto",
+                "action-primary inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-action bg-[var(--access-accent)] px-[26px] font-heading font-semibold text-white min-[480px]:w-auto",
                 !still && "transition-transform active:scale-[0.98] motion-reduce:transition-none",
               )}
             >
@@ -410,11 +406,10 @@ export function MissionCard({
             {mission.kind !== "chooseTutor" && (
               <Link
                 href="/learner/stages"
-                className="inline-flex items-center rounded-pill bg-white px-[18px] text-sm font-extrabold text-primary hover:bg-slate-50"
+                className="inline-flex items-center rounded-pill bg-white px-[18px] text-sm font-extrabold text-ink hover:bg-slate-50"
                 style={{
                   minHeight: Math.max(48, Math.min(ctaMinHeight, 72)),
                   border: "1.5px solid var(--learner-warm-control-border)",
-                  color: "var(--color-primary)",
                 }}
               >
                 {t("chooseDifferent")}

@@ -1,0 +1,159 @@
+{
+  "profile": [
+    [
+      "amount",
+      "Options shown at once",
+      "2",
+      {
+        "1": "One",
+        "2": "Two",
+        "3": "Three",
+        "4": "Four",
+        "all": "All"
+      },
+      "Page through available places. Keep the whole scale visible."
+    ],
+    [
+      "symbols",
+      "Symbol support",
+      "off",
+      {
+        "off": "Words",
+        "on": "Words + symbols"
+      },
+      "Add symbol frames to scene controls. The board stays available either way."
+    ],
+    [
+      "home",
+      "Simplified home",
+      "off",
+      {
+        "off": "Off",
+        "on": "On"
+      },
+      "Show one next activity before optional sections. This setting applies only on Home."
+    ],
+    [
+      "output",
+      "Speech output",
+      "on",
+      {
+        "on": "Speak messages",
+        "off": "Display only"
+      },
+      "Use the communication language for board messages. Tutor speech has its own control."
+    ],
+    [
+      "confirm",
+      "Confirm before submit",
+      "on",
+      {
+        "on": "Ask first",
+        "off": "One press"
+      },
+      "Review a placement before sending it for checking."
+    ],
+    [
+      "calm",
+      "Calm mode",
+      "off",
+      {
+        "off": "Standard",
+        "on": "Calm"
+      },
+      "Set the starting appearance. The learner can change it during the task."
+    ],
+    [
+      "method",
+      "Response method",
+      "tap",
+      {
+        "tap": "Pick then place",
+        "drag": "Drag",
+        "keyboard": "Keyboard",
+        "scan": "One switch",
+        "gaze": "Eye gaze"
+      },
+      "Every route places the same marker. Eye gaze uses device click events."
+    ],
+    [
+      "speed",
+      "Read-aloud speed",
+      "1",
+      {
+        "0.75": "Slower · 0.75×",
+        "1": "Usual · 1×",
+        "1.2": "Faster · 1.2×"
+      },
+      "Adjust Nova’s speech without changing the words."
+    ],
+    [
+      "size",
+      "Text size",
+      "regular",
+      {
+        "regular": "Standard",
+        "large": "Larger",
+        "xl": "Largest"
+      },
+      "Allow the layout to grow and wrap."
+    ],
+    [
+      "font",
+      "Readable font",
+      "standard",
+      {
+        "standard": "Studio",
+        "readable": "Spaced sans serif"
+      },
+      "Increase letter spacing and line height."
+    ]
+  ],
+  "language": "es",
+  "symbolFrame": "licensed symbol set (Mulberry)",
+  "board": {
+    "en": [
+      "I need help",
+      "I need a break",
+      "I feel sick",
+      "I hurt",
+      "Bathroom",
+      "Too loud",
+      "I am scared",
+      "Yes",
+      "No",
+      "I do not know",
+      "More",
+      "Finished"
+    ],
+    "es": [
+      "Necesito ayuda",
+      "Necesito un descanso",
+      "Me siento mal",
+      "Me duele",
+      "Necesito ir al baño",
+      "Hay mucho ruido",
+      "Tengo miedo",
+      "Sí",
+      "No",
+      "No sé",
+      "Más",
+      "Terminé"
+    ]
+  },
+  "exampleContext": {
+    "slot": "s7",
+    "template": "place-on-a-line",
+    "tutor": "nova",
+    "register": "middle",
+    "axis": "kit.number-line.line",
+    "marker": "kit.number-line.marker",
+    "spokenMarker": "one third",
+    "parallelHints": [
+      "Take your time. Look at the line.",
+      "Look at this other whole. Find the two ends.",
+      "This other whole has two equal parts. I start at the left end.",
+      "I move one of the two equal spaces. I stop at one half."
+    ]
+  }
+}

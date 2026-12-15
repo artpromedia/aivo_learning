@@ -405,10 +405,16 @@
     "errorTitle": "Laden fehlgeschlagen",
     "errorBody": "Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen.",
     "selectLearner": "Lernende auswählen",
-    "canonicalNotEnabled": "Kanonische IEP-Datensätze sind für diese Organisation nicht aktiviert.",
+    "canonicalNotEnabled": "Dieser Lernplan wird für Ihre Organisation im Web geöffnet.",
     "noPlan": "Für diese Person ist kein kanonischer IEP-Plan verfügbar.",
     "noLearner": "Wählen Sie eine Person aus, um ihren IEP anzuzeigen.",
-    "cacheUnavailable": "Auf diesem Gerät ist kein IEP gespeichert. Erneut verbinden und versuchen."
+    "cacheUnavailable": "Auf diesem Gerät ist kein IEP gespeichert. Erneut verbinden und versuchen.",
+    "openPlanOnWeb": "Plan im Web öffnen",
+    "keptOnDeviceForWeb": "Auf diesem Gerät gespeichert, damit Sie sie im Web fertig eintragen können.",
+    "roleNotSetUpTitle": "Diese Rolle ist auf Mobilgeräten noch nicht eingerichtet",
+    "roleNotSetUpBody": "Ihr Konto ({role}) hat noch keinen mobilen Arbeitsbereich. Wechseln Sie zu einer anderen Rolle, kontaktieren Sie die Hilfe oder melden Sie sich ab.",
+    "contactHelp": "Hilfe kontaktieren",
+    "aiProposalLabel": "KI-Vorschlag"
   },
   "mobileLearnerAuthA": {
     "accessScope": {
@@ -3895,7 +3901,7 @@
       "resumeAt": "Fortsetzen bei Frage {number} von {total}.",
       "readDraft": "Lesen Sie Ihren gespeicherten Entwurf, um genau zu dieser Frage zurückzukehren.",
       "howUsedTitle": "Wie Ihre Beobachtungen verwendet werden",
-      "consentBody": "Sie antworten über {name} für diese Entdeckungsrunde der {source, select, district {Schule} other {Familie}}. Ihre Einreichung umfasst Ihren Namen, Ihre Rolle und den Zeitpunkt der Einreichung. Die koordinierende Person kann sie prüfen, und AIVO kann sie nutzen, um die Entdeckung zu planen. Andere Befragte und der Lernende sehen Ihre einzelnen Antworten hier nicht.",
+      "consentBody": "Sie antworten über {name} für diese Entdeckungsrunde der {source, select, district {Schule} other {Familie}}. Ihre Einreichung umfasst Ihren Namen, Ihre Rolle und den Zeitpunkt der Einreichung. Die koordinierende Person kann sie prüfen, und Aivo kann sie nutzen, um die Entdeckung zu planen. Andere Befragte und der Lernende sehen Ihre einzelnen Antworten hier nicht.",
       "resumeAtThisQuestion": "Bei dieser Frage fortsetzen",
       "beginAssessment": "Einschätzung beginnen",
       "declineNote": "Bei einer Ablehnung bleibt diese Anfrage auf dem Board der koordinierenden Person. Sie kann sie entfernen oder ersetzen.",

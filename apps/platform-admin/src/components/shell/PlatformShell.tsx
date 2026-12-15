@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ShieldAlert } from "lucide-react";
 import { PlatformNavDrawer } from "./PlatformNavDrawer";
 import { PlatformTopbar } from "./PlatformTopbar";
 import { ContextNav } from "./WorkflowNav";
@@ -21,15 +20,14 @@ import type { LanguageAnnouncements } from "@/i18n/announcements";
 import { AdminLanguagePicker } from "@/components/language/AdminLanguagePicker";
 
 /**
- * The control-plane chrome: a sticky header holding the mandatory red
- * internal-use banner and the workspace topbar (logo, tools, environment
- * chip), then the grouped left rail (icons 834–1023, drawer <834) beside the
- * location crumb and a centred workspace. Each page's KPIs and lists share one
- * section state (SectionStateProvider) so a failed read is explained once. The document scrolls — not an inner pane — so
- * zoom, find-in-page and scroll restoration behave natively. Rendered by app/platform/layout.tsx
- * with the verified server session so nav is filtered BEFORE it reaches the
- * client (no "hide after render"). Icons can't cross the RSC boundary, so the
- * sidebar/palette receive serialisable groups and resolve icons client-side.
+ * Staff workspace with a sticky topbar and a grouped left rail (icons at
+ * 834–1023px, drawer below 834px). Each page's KPIs and lists share one
+ * SectionStateProvider so a failed read is explained once. Native document
+ * scrolling preserves zoom, find-in-page and scroll restoration.
+ *
+ * The platform layout passes a verified session. The server filters
+ * navigation before sending serialisable groups to the sidebar and
+ * palette, which resolve their icons on the client.
  *
  * i18n: every display label is resolved HERE, at the server boundary, from the
  * `shell` catalog namespace — the nav registry carries identifiers only. The
@@ -82,16 +80,6 @@ export function PlatformShell({
         {t("skipToContent")}
       </a>
       <header id="platform-header" className="sticky top-0 z-30">
-        {/* The band's claim is one the system can keep: actions are RECORDED, and
-            each action's receipt carries the true delivery status (pending /
-            confirmed / delayed / failed). The old "Every action is audited" was
-            written when emission was fire-and-forget — an overclaim (D3). */}
-        <div className="flex items-center gap-2 bg-[var(--danger-strong)] px-4 py-1.5 text-xs font-bold tracking-[0.02em] text-white sm:px-6">
-          <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span className="min-w-0 opacity-95">
-            {t("banner.label")} — {t("banner.body")}
-          </span>
-        </div>
         <PlatformTopbar
           env={env}
           envLabel={t(`env.${env}`)}

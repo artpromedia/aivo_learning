@@ -332,6 +332,10 @@ describe("F05: lesson-shell completion is one transaction", () => {
           `lms:learning.lesson_completed:${SESSION_ID}`,
           `mastery-observations:${SESSION_ID}:${LEARNER_ID}`,
           `mastery-signals:${SESSION_ID}`,
+          // IEP-01: the mastery event for iep-svc, one per moved skill that
+          // sits in a serving graph (this lesson's one skill), in the same
+          // transaction.
+          `mastery-updated:${SESSION_ID}:ccss-math.3.NF.A.1`,
         ].sort(),
         "every deterministic effect key committed exactly once",
       );

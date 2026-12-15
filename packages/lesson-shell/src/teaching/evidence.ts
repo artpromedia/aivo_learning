@@ -26,6 +26,18 @@ export const TEACHING_EVIDENCE_KINDS = [
 ] as const;
 export type TeachingEvidenceKind = (typeof TEACHING_EVIDENCE_KINDS)[number];
 
+export const D11_ACTIVITY_KINDS = ["instructional_exposure", "exploration", "participation", "guided_practice", "supported_practice", "independent_assessment", "confirmed_response"] as const;
+export type D11ActivityKind = (typeof D11_ACTIVITY_KINDS)[number];
+export const D11_EVIDENCE_MAP: Readonly<Record<D11ActivityKind, { evidenceKind: TeachingEvidenceKind | null; ledger: string; masteryEligible: boolean }>> = {
+  instructional_exposure: { evidenceKind: "instructional_exposure", ledger: "exposure ledger + teaching events", masteryEligible: false },
+  exploration:            { evidenceKind: null, ledger: "task drafts (draft receipts) + stage/support events; never the outcome ledger", masteryEligible: false },
+  participation:          { evidenceKind: "participation", ledger: "outcome ledger (accepted/recorded)", masteryEligible: false },
+  guided_practice:        { evidenceKind: "guided_practice", ledger: "outcome ledger, practice: guided", masteryEligible: false },
+  supported_practice:     { evidenceKind: "supported", ledger: "outcome ledger (hint, retry, exposed answer)", masteryEligible: false },
+  independent_assessment: { evidenceKind: "independent", ledger: "outcome ledger: correct, first try, unassisted. teaching-runtime/v1 grants it only to a clean independent_check; classic completion (progress-evidence.ts independentMasteryEstimate) also counts unguided first-try practice outcomes (Gate B proposal, report-devin-wave2.md)", masteryEligible: true },
+  confirmed_response:     { evidenceKind: null, ledger: "precondition, not a kind: only a learner-confirmed response is scored (LJ-D6); it is then classified by the rows above", masteryEligible: false },
+};
+
 /**
  * The guided-practice classification a teaching step forces, or null. The
  * runtime passes this to `applyAnswer` (as `practice`) when no stronger

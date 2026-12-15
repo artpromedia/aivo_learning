@@ -1,0 +1,243 @@
+/* Read-only reference diagrams. No provider, forms, secrets or session state.
+   Pinned source links and exact screenshots are catalogued in planning/before.json. */
+;(() => {
+'use strict'
+const escape = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const views=Object.create(null)
+function add(ids,title,lines,note=''){
+ for(const id of ids.split(' ')) views[id]={title,lines,note}
+}
+const sign=':Email address|+Continue|/or|=Continue with Google|=Continue with Apple|=Continue with Microsoft|~Create a family account|~Learner sign-in|~Need help getting back in?|~Read how AIVO uses your information.'
+const pass='guest@example.org · Change email|:Password|+Sign in|~Forgot password?|~Email me a code instead'
+const otp='@|+Continue|~Send another code'
+const code='If you can use this email to sign in, check your inbox for a code.|'+otp
+const who='guest@example.org · Change email|'
+const error='!We couldn’t finish that just now. Try again.'
+const review='*What happens next|1. Request a review|2. Account details are checked|3. Watch for a reply'
+const reviewLinks='~Contact support|~Organization sign-in|~Try another method'
+const mfa='Enter an authenticator code.|@|+Verify|~Use a backup code'
+const backup=':Backup code|+Verify|~Use an authenticator code'
+const security='*Sign-in methods|>Email · Verified|>Passkey|>Authenticator|=Add email|=Add passkey|*Connected accounts'
+const phone='*Recovery phone|This number is for assisted recovery. It cannot be used to sign in.'
+const proof='Confirm your identity to make this change.'
+const org=':Work email|+Continue|~Back to sign in'
+const legacy='#Parent,Caregiver,Teacher,Therapist|:Email address|:Password|~Forgot password?|+Sign in|=Organization sign-in|~Create an account|~District sign-in'
+const invite='You were invited to join an organization.|*Therapist|Inviter name|guest@example.org'
+const schoolInvite='*Invitation details|Invited role and organization'
+const voucher='*Sponsor privacy|Sponsor information and sharing notice|:Voucher code'
+const end='~Return to sign in'
+const codeErr='!That code didn’t work. Try again or ask for a new one.'
+const launchNote='Native launch source. A still frame cannot establish launch duration or device behavior.'
+const handoff='This transition has no separate Aivo form. The diagram shows the destination only.'
+const conditional='Provider methods depend on the active configuration. This example uses the enabled fixture.'
+const contact='Help opens the contact page. No proof is collected here.'
+add('email school recoverout','Sign in to AIVO',sign,conditional)
+add('family','Create a family account','For parents and guardians. If someone invited you, open your invitation to get started.|'+sign.replace('Create a family account','Already have an account?'),conditional)
+add('splash','','%',launchNote)
+add('slow','','%|/Opening Aivo',launchNote)
+add('restore','Unable to start','%|+Retry',launchNote)
+add('hosted','Family account setup','>Browser · Family registration',handoff)
+add('consent','Parent or guardian confirmation',':Relationship to learner|?Parent or guardian confirmation|?Optional partner AI permission|+Continue')
+add('setup','Family setup','>Parent onboarding',handoff)
+add('password','Enter your password',pass)
+add('invitepassword','Enter your password',pass.replace(' · Change email',''))
+add('badpassword','Enter your password','!That email and password didn’t match.|'+pass)
+add('code','Enter your code',who+code)
+add('invitecode','Enter your code','guest@example.org|'+code)
+add('register','Enter your code',who+'Check your inbox to continue setting up your family account.|'+otp)
+add('passkey','Sign in','>Device passkey prompt|~Return to sign in','Device-owned prompt. Its controls vary by operating system.')
+add('provider schoolprovider','Sign in','>Identity provider|/Return to Aivo',handoff)
+add('callback schoolreturn schoolmobile recoverfinish','Finishing sign-in','/Checking your account','The exchange runs automatically.')
+add('factor recoverfactor','Verify your identity',mfa)
+add('resetcode recovercode recoverready','Enter your code',who+'If you can reset your password with this email, check your inbox for a code.|'+otp)
+add('reset recoverreset','Choose a new password',who+':New password|+Save password')
+add('success invitedestination inviteaccepted','', '>Authorized destination',handoff)
+add('schoolhome','', '>Adult workspace',handoff)
+add('schooladmin','', '>District workspace',handoff)
+add('schoolteacher','', '>Teacher workspace',handoff)
+add('schoolassignments','', '>Teacher assignments',handoff)
+add('schoollesson','', '>Assigned lesson',handoff)
+add('recovered','', '>Parent workspace',handoff)
+add('inviteassessment','', '>Parent assessment',handoff)
+add('methods','Sign in',':Email address|+Continue|/Other ways to sign in|=Use a phone|=Use a passkey|=Use a password|~Sign in with your organization','Earlier Clerk entry. Only available methods appear.')
+add('phone','Sign in with your phone',':Country or region|:Phone number|+Continue|~Back to sign in')
+add('sms','Enter your code','Text message code|'+otp+'|~Change phone number')
+add('link','Email link','>Email inbox|/Open the link in a browser','This is an illustrative channel. The V2 identifier form does not offer a magic link.')
+add('chooser schoolchoose','Choose a workspace','>Organization · Role|>Other available membership|*Learners|>Linked learner','Lists depend on memberships returned by the account service.')
+add('role','Workspace','>Verified role and organization','Role routing is determined by the authenticated account.')
+add('help recover','Get help signing in','>Use email|>Use a backup code|>Use a familiar device|>Contact support|*None of these work?|~Request a review|~Back to sign in','Earlier phone-enabled configurations also show text messages. V2 omits that option.')
+add('loading invitebusy','Checking details','/Loading')
+add('wrong recoverwrong invitewrongcode','Enter your code',codeErr+'|'+otp)
+add('expired inviteexpiredcode','Enter your code','!Code expired|'+otp,'A code can expire while the invitation itself remains valid.')
+add('ready','Enter your code',otp)
+add('resent inviteresent','Enter your code','Check for a new code.|@|+Continue|/Resend waiting period')
+add('limit recoverrate','Enter your code','!Too many attempts|@|/Try again later')
+add('outage','Enter your code',error+'|'+otp)
+add('failed schoolfailed schoolcancel','Sign in to AIVO',error+'|:Email address|+Continue')
+add('offline recoveroffline','Enter your code','!Connection unavailable|@|+Continue')
+add('session elsewhere paused denied','Account access','!{title}|~Return to sign in','Account state or access boundary. A dedicated screen for this state was not verified.')
+add('error recoverfailure','Finishing sign-in',error+'|+Retry')
+add('saved','Password updated','>Continue to your account',handoff)
+add('recoverrestart','Start sign-in again','No verification challenge is open.|+Sign in')
+add('recoversupport schoolsupport','Contact support','>Contact page',contact)
+add('recoveremail inviteemail','Sign in to AIVO',':Email address|+Continue|~Need help getting back in?')
+add('recoverreject','Choose a new password','!Choose a stronger password and try again.|:New password|+Save password')
+add('recoverbackup','Verify your identity',backup)
+add('recoverreview schoolreview','Review your sign-in details',review+'|+Request a review|'+reviewLinks)
+add('schooladopt','First sign-in',review+'|+Request a review|~Switch method')
+add('recoverreviewdenied','Review your sign-in details','!Sign-in required|'+reviewLinks)
+add('recoverreviewsent schoolsent','Review requested','*Reference number|Keep your reference.|'+reviewLinks)
+add('recoverreviewfailed schoolretry','Review your sign-in details','!Request failed|+Request a review|'+reviewLinks)
+add('recovercontact','Account security',phone+'|:Country|:Phone number with country code|+Send verification code')
+add('recoverreplace','Account security',phone+'|>Verified contact|:Country|:Phone number with country code|+Send verification code|~Remove recovery phone')
+add('recoververify','Account security',phone+'|@|+Verify')
+add('recovercontactfailed','Account security',phone+'|'+error+'|@|+Verify')
+add('recoverremove','Account security',phone+'|*Remove recovery phone|+Confirm removal|~Cancel')
+add('recoverunavailable','Account security',phone+'|!Service unavailable|~Remove recovery phone','Removal is available only if a contact is already saved.')
+add('recoverproof','Account security',proof+'|+Continue|~Cancel')
+add('recoverproofemail','Account security',proof+'|:Email code|+Verify|~Cancel')
+add('recoverprooftotp','Account security',proof+'|'+mfa+'|~Cancel')
+add('recoverproofbackup','Account security',proof+'|'+backup+'|~Cancel')
+add('recoverproofdenied','Account security',proof+'|'+error+'|~Cancel')
+add('recoversecurity recovermethods','Account security',security,'Methods are conditional. The current screen keeps add and verify forms in the same list.')
+add('recoveraddemail','Account security',security+'|:New email address|+Send code|~Cancel')
+add('recoveraddphone','Account security',security+'|:Phone number|+Send code|~Cancel','Available only in a phone-enabled configuration.')
+add('recoveraddverify','Account security','*Sign-in methods|Verification code sent|@|+Verify|~Cancel')
+add('recovertotp','Account security','*Authenticator|Setup key|:Authenticator code|+Verify|~Cancel')
+add('recoverpasskey','Account security',security+'|>Device passkey prompt','The operating system supplies the credential prompt.')
+add('recoverconnect','Account security','*Connected accounts|=Connect an available provider|>Provider authorization')
+add('recoversecurityfailed','Account security',error+'|'+security)
+add('recoverpassword','Account security','*Password|:Current password|:New password|+Save password|*Recovery phone|*Signed-in devices')
+add('recoversetup','Choose a new password','You’ve verified your email. Choose a new password for your next visit.|:New password|+Save password')
+add('recoversessions','Account security','*Signed-in devices|>This device|~Sign out|>Another device|=Sign out this device')
+add('recoverrevoke','Account security','*Signed-in devices|>This device|~Sign out|>Another device|=Confirm removal')
+add('recoverprofiles','Account security','*Remove saved learner profiles|=Confirm removal|~Cancel')
+add('recoverothers','Settings','*Security|=Sign out other sessions')
+add('recovernative','Settings','*Account security|=Manage password, passkeys and two-step sign-in|=Reset learner PIN|*Recovery phone|=Remove saved learner profiles')
+add('recovernativepassword','Change password',':Current password|:New password|:Confirm password|+Save password')
+add('recoversignout','Sign out of this device?','Your account will close on this device.|+Sign out|~Stay signed in')
+add('recoverexiting','Signing out','/Closing your session')
+add('recoversignfail','Signing out','!The account service could not finish signing you out.|+Retry sign-out')
+add('recoverstorage','Signing out','!Your account is signed out. Device storage could not be cleared.|+Retry sign-out')
+add('recoverlink','Reset password',':New password|:Confirm password|+Reset password')
+add('recoverlinkinvalid','Reset link unavailable','~Request a new reset link')
+add('recoverlinksaved','Password updated','~Sign in')
+add('recoverolder','Sign in with email',':Email address|+Send code|~Back to sign in')
+add('schoolhandoff','School sign-in','>School identity provider',handoff)
+add('schoolfind','Sign in with your organization',org)
+add('schoolunknown','Sign in with your organization','!Organization unavailable|'+org)
+add('schooldistrict schooldistrictmiss','District sign-in','*School or district|:Email address|:Password|~Forgot password?|+Sign in|=Organization sign-in|~Back to family sign-in','A domain without configured single sign-on can continue with credentials.')
+add('schoolswitch','Choose a workspace','!Unable to switch|>Organization · Role|>Other available membership')
+add('schoolpending','No workspace available','+Contact support','In the earlier entry flow the fallback returns to sign-out.')
+add('schoollegacy','Sign in',legacy)
+add('schoolmismatch','Sign in','!Sign-in failed|'+legacy)
+add('schoolsignup','Create an account',':Full name|:Email address|:Password|*I am a|#Parent,Caregiver,Teacher,Therapist|+Create account|~Sign in')
+add('schoolforgot','Forgot password?',':Email address|+Request reset link|~Back to sign in')
+add('schoolreset','Check your inbox','Reset request received.|~Return to sign in')
+add('schoolmfa','Verify your identity',mfa+'|~Back to sign in')
+add('schoolmail','Verify your identity','Email code|@|+Verify|~Resend|~Use recovery code')
+add('schoolkey','Verify your identity','=Use security key|~Use recovery code')
+add('schoolbackup','Verify your identity',':Recovery code|+Verify|~Back')
+add('schoolverify','Check your inbox','Open the verification link.|=Resend email|~Back')
+add('schoolresent','Check your inbox','Another verification message was requested.|~Back')
+add('schoolresendfail','Check your inbox','!Request failed|=Resend email|~Back')
+add('schoolverified schoolotherdevice','Email verified','+Sign in','Verification by itself does not start a session.')
+add('schoolexpired','Verification failed','!Invalid verification link|=Resend email|~Back')
+add('schoolnoaddress','Verification failed','!Invalid verification link|~Back')
+add('schoolcourse','Course launch','>Role workspace or assigned activity',handoff)
+add('schoolsession schooldisabled schoolunmapped schoolrestricted schoolclosed schoolconflict','Course access','!{title}|/Course launch boundary','A valid course launch and access to the resource are required.')
+add('schoolpicker','Choose an activity','>Available lesson|:Title|?Graded activity|+Return selection|~Cancel')
+add('schoolsigned','Returning to the course','/Sending the signed selection|~Continue','Manual continuation is a fallback if the automatic return is blocked.')
+add('schoolassignment','Class assignment','*Assignment and topic|>Assigned activity')
+add('schoolpreview','Class assignment','*Instructor preview|>Assignment details')
+add('schooldeeplink','Sign in','>Held teacher destination|:Email address|+Continue','The app keeps the requested destination during authentication.')
+add('schoolbrowser','Verify email','>Web verification page',handoff)
+add('invite','Your invitation',invite+'|!The signed-in email does not match.|+Accept invitation|~Switch account','The signed-in card retains its actions after a rejected acceptance.')
+add('inviteother','Review invitation',schoolInvite+'|!Wrong account|~Switch account|/Accept unavailable|~Decline')
+add('inviteopen','Your invitation',invite+'|+Sign in|=Set up sign-in')
+add('invitesignin','Sign in to AIVO','*Invited email|guest@example.org|+Continue','The bound email cannot be changed here.')
+add('invitesetup','Set up sign-in','*Invited email|guest@example.org|+Continue')
+add('inviteproof','Sign in required','+Sign in','The invitation details stay hidden until the recipient signs in.')
+add('invitereview','Review invitation',schoolInvite+'|+Accept|~Decline')
+add('invitedecline','Decline invitation?',schoolInvite+'|+Decline|~Back')
+add('invitedeclined','Invitation declined','>Existing workspace',handoff)
+add('inviteaccept','Your invitation',invite+'|+Accept invitation|~Switch account')
+add('invitemfa','Verify your identity','Authenticator setup or verification|@|+Continue|~I’ve lost my sign-in device')
+add('invitelegacy','Guardian invitation',':Password|:Confirm password|+Continue')
+add('inviteexpired inviteused invitewithdrawn inviteinvalid','','!{title}|+Request a new invitation|'+end,'A replacement request requires a usable token. The tokenless fallback only offers a return to sign-in.')
+add('inviteunknown inviteended','Invitation unavailable',end)
+add('inviterequest','Invitation unavailable','Request received.|'+end)
+add('invitefailed','Invitation unavailable','!Request failed|+Try again|'+end)
+add('inviteoffline invitelimit inviteerror','Your invitation','!{title}|+Retry')
+add('invitepick','Billing','*Choose a learner|>Learner profile|'+voucher+'|+Redeem')
+add('inviteredeem','Billing',voucher+'|+Redeem')
+add('inviteinvalidvoucher inviteoldvoucher inviteusedvoucher','Billing',voucher+'|+Redeem|!Unable to redeem the code','The billing hook uses one generic failure for these outcomes.')
+add('inviteattest','Billing',voucher+'|?Eligibility statement|+Redeem')
+add('invitevalid','Billing',voucher+'|*Coverage confirmed|Sponsor and plan')
+add('invitewaitlist','Billing',voucher+'|*Waitlist|Sponsor and position')
+add('invitemobile','Your invitation','*Invited email|guest@example.org|+Accept invitation|=Set up sign-in|~Back')
+add('invitemobilecode','Your invitation','*Invited email|:Email code|+Continue|~Resend|~Back')
+add('invitemobilewrong','Your invitation','!Wrong account|>Sign out|>Return to held invitation','The native flow signs out after refused acceptance.')
+add('invitebrowser','Your invitation','>Browser setup|~Back')
+add('inviterole','Switch roles','+Switch role|~Go home')
+add('inviteaccount invitestale','Link unavailable','{title}|+Go home')
+add('inviteweb','Open in your browser','+Open in browser|~Go home')
+const pad='^|+Done'
+const pin='Enter your 4- to 6-digit PIN. Then choose Done.|~Hear instructions|'+pad+'|~Who’s learning today?|~I’m a grown-up|~I forgot my PIN'
+const badge=':School badge code|=Badge photo|+Continue'
+const pinNote='The web link opens adult sign-in with /parent/home as its return. It does not open a web PIN reset.'
+add('kid','Who’s learning today?','~Hear instructions|#Alex,Jordan|=Use an existing PIN|=School badge|~I’m a grown-up|~I forgot my PIN')
+add('kidpin','Who’s learning today?',pin)
+add('kidwrong','Who’s learning today?','!PIN not accepted|'+pin)
+add('kidpaused kidmissing kidservice kidoffline','Who’s learning today?','!{title}|~Who’s learning today?|~I’m a grown-up|~I forgot my PIN','PIN policy and error handling determine the status. The diagram uses a short description of the outcome.')
+add('kidverify','Enter your code',code+'|>Parent home',pinNote)
+add('kidrepeat kiddifferent kidcancelled','I forgot my PIN','>Adult sign-in|>Parent home','No equivalent web reset step was verified. Adult sign-in returns to /parent/home. On mobile, the guardian PIN pad saves after a single entry.')
+add('kidhelp','I forgot my PIN','>Adult sign-in|>Parent home',pinNote)
+add('kidadult','Parent home','>Parent workspace',handoff)
+add('kidguardian','Adult sign-in',':Email address|+Continue|>Guardian verification','On mobile the protected reset request is retained.')
+add('kidreset','I forgot my PIN','>Adult sign-in|>Parent home',pinNote)
+add('kidrefused','Reset learner PIN','!Learner unavailable|~Back')
+add('kidcreate','Create a PIN','Enter four digits.|^')
+add('kidconfirm','Confirm your PIN','Enter the same four digits.|^')
+add('kidmismatch','Create a PIN','!PINs did not match.|^')
+add('kidsaved','PIN saved','>PIN gate',handoff)
+add('kidgate','Enter your PIN','*Selected learner|'+pad+'|~Ask for help','The legacy fixed-length pad submits after four digits.')
+add('kidid','Existing learner',':Learner ID|'+pad+'|~Cancel')
+add('kidbadge','School badge',badge)
+add('kidinvalid','School badge',badge+'|!Badge not accepted')
+add('kidqr','School badge',badge+'|!Photo could not be read')
+add('kidstudy','Learner home','>Learner workspace',handoff)
+add('kidexit','End learning?','+End learning|~Back')
+add('kidended kidunsynced','Session ended','>PIN check|>Resume activity','The saved state depends on synchronization. A visual confirmation cannot establish that a save succeeded.')
+add('kidresume','Learning activity','>Previously opened activity',handoff)
+add('kidnativereset','Reset learner PIN','*Select a learner|=Alex|=Jordan|*Create a PIN|'+pad+'|~Back','The native route checks the verified guardian and roster, then saves the PIN in one step.')
+add('kidnative','Who’s learning today?','#A · Alex,J · Jordan|~I’m a grown-up')
+add('kidnativepin','Enter your PIN','~Hear instructions|'+pad+'|~I forgot my PIN|~Back')
+function line(x){
+ const a=escape(x.slice(1)),wrap=(style,s=a)=>'<div class="pr-'+style+'">'+s+'</div>'
+ switch(x[0]){
+  case ':':return wrap('field',a+'<span></span>')
+  case '?':return wrap('check',a)
+  case '+':return wrap('action')
+  case '=':return wrap('secondary')
+  case '~':return wrap('link')
+  case '/':return wrap('quiet')
+  case '!':return wrap('alert')
+  case '*':return wrap('label')
+  case '>':return wrap('row')
+  case '%':return '<img class="pr-emblem" src="emblem.png" alt="Aivo">'
+  case '#':return wrap('choices',a.split(',').map(v=>'<span>'+v+'</span>').join(''))
+  case '@':return wrap('slots','<span></span>'.repeat(6)+'<span class="pr-sr">Six digit code</span>')
+  case '^':return wrap('pad','123456789 0⌫'.split('').map(v=>'<span>'+v+'</span>').join(''))
+  default:return wrap('text',escape(x))
+ }
+}
+window.prior=(id,meta={})=>{
+ const v=views[id]||{title:meta.title,lines:'/No separate view verified',note:'Source evidence is limited to the route or state.'}
+ const title=meta.title||'Account access', launch=['splash','slow','restore'].includes(id)
+ const native=String(meta.src||'').includes('mobile/'),mini=id.startsWith('kid'),plain=launch||native
+ const all=v.lines.split('|').map(l=>line(l.replace('{title}',()=>title))).join('')
+ const actions=v.note?'<div class="pr-foot">'+escape(v.note)+'</div>':''
+ return '<div class="pr-ref'+(launch?' pr-launch':'')+(mini?' pr-kid':'')+'" role="group" aria-label="Read-only reconstruction of '+escape(title)+'"><div class="pr-tag">Source reconstruction · Read only</div><div class="pr-canvas">'+(plain?'':'<img class="pr-brand" src="../aivo.png" alt="Aivo Learning">')+'<div class="pr-sheet">'+(launch||!v.title?'':'<div class="pr-head">'+escape(v.title)+'</div>')+all+(launch&&v.title?'<div class="pr-head">'+escape(v.title)+'</div>':'')+'</div></div>'+actions+'</div>'
+}
+})()

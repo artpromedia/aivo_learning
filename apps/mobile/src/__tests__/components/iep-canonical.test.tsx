@@ -181,7 +181,7 @@ beforeEach(() => {
 });
 
 describe("1. flag-off — canonical-only routes are honestly unavailable", () => {
-  it("teacher route reports canonical records are not enabled instead of legacy fallback", async () => {
+  it("teacher route reports the plan opens on the web instead of legacy fallback", async () => {
     render(
       <AppProvider>
         <WithLearner id="l-1" name="Ana Reed">
@@ -189,12 +189,13 @@ describe("1. flag-off — canonical-only routes are honestly unavailable", () =>
         </WithLearner>
       </AppProvider>,
     );
-    await waitFor(() => expect(screen.getByText("Canonical IEP records are not enabled for this organization.")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("This learning plan opens on the web for your organization.")).toBeTruthy());
+    expect(screen.getByTestId("canonical-open-web-iep")).toBeTruthy();
     expect(screen.queryByText("Canonical record")).toBeNull();
     expect(screen.queryByText(/CURRENT ACTIVE/)).toBeNull();
   });
 
-  it("parent route reports canonical records are not enabled instead of legacy fallback", async () => {
+  it("parent route reports the plan opens on the web instead of legacy fallback", async () => {
     render(
       <AppProvider>
         <WithLearner id="l-1" name="Ana Reed">
@@ -202,12 +203,13 @@ describe("1. flag-off — canonical-only routes are honestly unavailable", () =>
         </WithLearner>
       </AppProvider>,
     );
-    await waitFor(() => expect(screen.getByText("Canonical IEP records are not enabled for this organization.")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("This learning plan opens on the web for your organization.")).toBeTruthy());
+    expect(screen.getByTestId("canonical-open-web-iep")).toBeTruthy();
     expect(screen.queryByText("Your child's IEP")).toBeNull();
     expect(screen.queryByText("Consent center")).toBeNull();
   });
 
-  it("shows the selected learner's name with the not-enabled reason", async () => {
+  it("shows the selected learner's name with the web-opening reason", async () => {
     render(
       <AppProvider>
         <WithLearner id="l-1" name="Ana Reed">
@@ -215,7 +217,8 @@ describe("1. flag-off — canonical-only routes are honestly unavailable", () =>
         </WithLearner>
       </AppProvider>,
     );
-    expect(await screen.findByText("Canonical IEP records are not enabled for this organization.")).toBeTruthy();
+    expect(await screen.findByText("This learning plan opens on the web for your organization.")).toBeTruthy();
+    expect(screen.getByTestId("canonical-open-web-iep")).toBeTruthy();
     expect(screen.getByText("Ana Reed")).toBeTruthy();
   });
 });

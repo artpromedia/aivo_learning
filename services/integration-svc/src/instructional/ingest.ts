@@ -521,10 +521,14 @@ export async function resolveLearnerAssignments(
   for (const item of items) {
     const assigneeExternalIds: string[] | undefined = (item.metadata as any)?.assigneeExternalIds;
     let targets: Array<{ learnerId: string; providerUserId: string }>;
-    if (item.assigneeMode === "INDIVIDUAL" && Array.isArray(assigneeExternalIds)) {
-      targets = assigneeExternalIds
-        .map((ext) => ({ providerUserId: String(ext), learnerId: learnerByExternal.get(String(ext)) ?? "" }))
-        .filter((t) => t.learnerId !== "" && enrolledLearnerIds.has(t.learnerId));
+    if (item.assigneeMode === "INDIVIDUAL") {
+      // D20 N8: fail closed — if override/individual student IDs are missing or
+      // unreadable, assign to nobody rather than falling back to the whole class.
+      targets = Array.isArray(assigneeExternalIds)
+        ? assigneeExternalIds
+            .map((ext) => ({ providerUserId: String(ext), learnerId: learnerByExternal.get(String(ext)) ?? "" }))
+            .filter((t) => t.learnerId !== "" && enrolledLearnerIds.has(t.learnerId))
+        : [];
     } else {
       // ALL_LEARNERS: every enrolled learner with a linked provider identity.
       const externalByLearner = new Map<string, string>();

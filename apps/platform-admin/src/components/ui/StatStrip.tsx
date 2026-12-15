@@ -1,12 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useSyncExternalStore, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useSectionSource } from "@/components/ui/SectionState";
 import { worstFreshness } from "@/lib/section-state";
 import { FreshnessBadge, SourceLine } from "@/components/ui/FreshnessBadge";
 import { freshnessOf, utcTime } from "@/lib/dashboard/provenance";
 import type { OverviewReadState } from "@/lib/platform-api/types";
+
+// The server and the first hydration render use UTC. The browser can
+// resolve its own time zone once React switches to the client snapshot.
+const subscribe = () => () => {};
 
 type Tone = "neutral" | "ok" | "warn" | "danger" | "info";
 const DOT: Record<Tone, string> = {
@@ -14,6 +18,8 @@ const DOT: Record<Tone, string> = {
 };
 
 export interface StatItem {
+  /** Stable key for the tile (`data-stat`), so a browser test selects it without its translated label. */
+  id?: string;
   label: string;
   /** null = the summary read failed — renders an explicit Unavailable, never 0. */
   value: string | null;
@@ -44,13 +50,27 @@ export function StatStrip({
   items,
   provenance,
   sourceId,
+  localTimestamps = false,
 }: {
   items: StatItem[];
   provenance?: StatProvenance;
   /** Overrides `provenance.source` as the section-state key. */
   sourceId?: string;
+  /** Opt in to dated, zone-labelled read and stale times in the browser. */
+  localTimestamps?: boolean;
 }) {
   const t = useTranslations("platformOverview");
+  const locale = useLocale();
+  const local = useSyncExternalStore(subscribe, () => localTimestamps, () => false);
+  const formatter = local ? new Intl.DateTimeFormat(locale, {
+    year: "numeric", month: "short", day: "numeric", hour: "numeric",
+    minute: "2-digit", second: "2-digit", timeZoneName: "short",
+  }) : null;
+  const timestamp = (raw: string) => {
+    if (!formatter) return `${utcTime(raw)} ${t("utc")}`;
+    const date = new Date(raw);
+    return Number.isNaN(date.valueOf()) ? t("kpiUnavailable") : formatter.format(date);
+  };
   const own = provenance ? freshnessOf(provenance.state) : null;
   const section = useSectionSource(
     sourceId ?? provenance?.source,
@@ -64,7 +84,7 @@ export function StatStrip({
         {items.map((s) => {
           const value = kpisAvailable ? s.value : null;
           return (
-            <div key={s.label} className="rounded-md border border-plane-200 bg-white px-4 py-3">
+            <div key={s.label} data-stat={s.id} className="rounded-md border border-plane-200 bg-white px-4 py-3">
               <div className="flex items-center gap-2">
                 <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${value == null ? "bg-slate-300" : DOT[s.tone ?? "neutral"]}`} />
                 <span className="text-xs font-bold text-slate-600">{s.label}</span>
@@ -80,7 +100,7 @@ export function StatStrip({
               ) : (
                 <div className="mt-1.5 font-heading text-xl font-semibold tabular-nums text-ink">{value}</div>
               )}
-              {s.foot && value != null ? <div className="mt-px text-xs font-semibold text-slate-600">{s.foot}</div> : null}
+              {s.foot && value != null ? <div data-stat-foot className="mt-px text-xs font-semibold text-slate-600">{s.foot}</div> : null}
             </div>
           );
         })}
@@ -89,9 +109,11 @@ export function StatStrip({
         <div data-e2e="provenance" className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 px-1">
           <FreshnessBadge
             freshness={shown}
-            asOf={provenance.sourceAsOf ? utcTime(provenance.sourceAsOf) : undefined}
+            asOf={provenance.sourceAsOf
+              ? (localTimestamps ? timestamp(provenance.sourceAsOf) : utcTime(provenance.sourceAsOf))
+              : undefined}
           />
-          <SourceLine source={provenance.source} updated={t("readFromSource", { time: `${utcTime(provenance.readAt)} ${t("utc")}` })} />
+          <SourceLine source={provenance.source} updated={t("readFromSource", { time: timestamp(provenance.readAt) })} />
         </div>
       ) : null}
     </div>

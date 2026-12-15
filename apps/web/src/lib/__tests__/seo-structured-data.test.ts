@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 vi.mock("next-intl/server", () => ({ getLocale: async () => "en" }));
 
-import { SITE_URL, softwareApplicationSchema, familyPlanSoftwareOffers, padProductSchema } from "../seo";
+import { SITE_URL, organizationSchema, softwareApplicationSchema, familyPlanSoftwareOffers, padProductSchema } from "../seo";
 import { AIVO_PAD_CONFIG, AIVO_PAD_VARIANTS, type AivoPadConfig } from "@/lib/aivo-pad";
 import type { FamilyPricingViewModel, FamilyPlanVM } from "@/lib/marketing/family-pricing-types";
 import { planDecision } from "@/lib/marketing/plan-decision";
@@ -99,6 +99,12 @@ function priceBearers(root: unknown): Node[] {
 const json = (v: unknown) => JSON.stringify(v);
 
 /* -------------------------------------------------- softwareApplicationSchema */
+
+it("uses the public brand name in the organization and optional plan descriptions", () => {
+  expect(organizationSchema().description).toContain("Aivo Learning");
+  const offers = familyPlanSoftwareOffers(focusVm, "/pricing") as Node[];
+  expect(offers[3].description).toContain("Aivo Learning");
+});
 
 describe("softwareApplicationSchema", () => {
   it("is the one application entity, under a stable @id, with the genuinely-free entry offer by default", () => {

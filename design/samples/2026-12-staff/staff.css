@@ -1,0 +1,120 @@
+/* D14 provides type, card, focus, tokens, buttons and the desktop / tablet shell. */
+:root {color-scheme:light}
+body {min-height:100dvh}
+a,button,summary {touch-action:manipulation}
+a:not(.skip),summary {min-inline-size:44px;min-block-size:44px;display:inline-flex;align-items:center}
+button,input,select,textarea,summary {font-size:16px}
+textarea {border:1px solid var(--boundary);border-radius:11px;padding:10px 12px;min-height:92px;resize:vertical}
+#app .staff-nav .navrow,#pages .navrow {display:flex}
+#app .staff-nav nav {margin-block-start:4px}
+.staff-nav .logo{padding-block:10px}
+.staff-nav h2,#pages .results h2{font-size:14px;color:var(--muted);padding:18px 11px 5px;letter-spacing:normal}
+.staff-nav h2:first-child {padding-block-start:4px}
+.staff-nav .navrow {line-height:1.32}
+.staff-nav .side-foot{padding:18px 10px}
+.s-top .brand {width:112px}
+.s-top .ib {background:var(--page);border:1px solid var(--line)}
+.s-top .ib:hover,.s-top .ib:focus-visible {background:var(--soft)}
+.s-top .quick {max-inline-size:340px}
+.s-top .identity {margin-inline-start:auto;padding-inline-end:14px}
+.s-top .s-logo {display:none}
+.s-role {padding:6px 12px;border-radius:20px;background:var(--soft);font-size:14px;font-weight:700}
+.s-page {min-width:0}
+.s-meta {font-size:14px;letter-spacing:0;color:var(--muted);font-weight:400}
+.s-title {display:grid;gap:4px}
+.s-topic {display:flex;align-items:center;gap:10px}
+.s-topic::before {content:"";display:inline-block;border-radius:99px;width:7px;height:7px;background:var(--good)}
+
+.s-frame {max-width:1020px}
+.s-frame .s-title {margin-block-start:8px}
+.s-frame.narrow {max-width:660px}
+.s-frame.narrow .card{padding:clamp(18px,4vw,32px)}
+.s-frame.narrow .s-title h1{font-size:clamp(26px,4vw,32px)}
+.s-public {max-width:1100px;margin-inline:auto}
+.s-public .s-top {background:none;border-block-end:1px solid var(--line);position:static;min-height:84px}
+.s-public .s-top .s-logo{display:inline-flex}
+.s-public .s-top .brand {width:132px}
+.s-public .tools {margin-inline-start:auto}
+.s-public .s-top .quick,.s-public .s-top .identity{display:none}
+.s-state {margin-block:20px;align-items:start;max-width:740px}
+.s-state .s-symbol {width:52px;height:52px}
+.s-state .s-symbol svg{width:26px;height:26px}
+.s-stubs {display:grid;gap:12px;width:100%}
+.s-stubs span{height:24px;border-radius:8px;background:var(--soft)}
+.s-stubs span:nth-child(2){width:75%}
+.s-stubs span:last-child{width:52%}
+.s-symbol{background:var(--soft);border-radius:13px;width:44px;height:44px;display:inline-grid;place-items:center;flex:none}
+.s-ops {display:grid;gap:var(--gap);align-content:start;grid-template-columns:minmax(0,1fr)}
+.s-row {padding:15px 0;border-block-end:1px solid var(--line)}
+.s-row:last-child {border:0;padding-block-end:0}
+.s-row:first-child {padding-block-start:0}
+.s-row p {margin-block-start:3px}
+.s-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.s-ops label,#options label {display:grid;gap:6px;font-weight:700}
+.s-ops label :is(input,textarea,select),#options select{font-weight:400;width:100%}
+.s-ops .s-check {display:flex;min-height:44px;align-items:center;gap:12px;cursor:pointer}
+.s-ops input[type=checkbox] {width:22px;height:22px;min-width:22px;min-height:22px;accent-color:var(--ink)}
+.s-ops .pill {justify-self:start}
+.s-ops .s-block {border-radius:14px;background:var(--page);padding:16px}
+.s-ops table {border-collapse:collapse;width:100%}
+.s-ops th,.s-ops td {padding:16px 10px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle}
+.s-ops thead th {font-size:14px;color:var(--muted);background:var(--page)}
+.s-ops td:before {display:none}
+.s-ops :is(h2,h3)+p {margin-top:4px}
+.s-ops h2,.s-ops h3{line-height:1.35}
+.s-ops .s-sum {font-size:28px;letter-spacing:-.025em}
+.s-ops .s-note {padding:13px 16px;border-inline-start:4px solid var(--good);background:var(--page);border-radius:4px 12px 12px 4px}
+.s-ops details>summary {font-weight:700;gap:12px;cursor:pointer;display:flex;justify-content:space-between}
+.s-ops details>summary:after{content:"+";font-size:22px}
+.s-ops details[open]>summary:after{content:"−"}
+.s-ops details p {padding-block:8px}
+.s-ops .s-register {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.s-register button {display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.s-register button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.s-register strong {font-size:26px}
+.s-register button span:last-child {width:100%;font-weight:700}
+#pages {width:min(620px,94vw)}
+#pages .navrow {text-decoration:none}
+#pages [aria-current] {font-weight:700;background:var(--soft)}
+#pages .results{max-height:58vh}
+#pages a.navrow:hover {background:var(--page)}
+#options .stack {gap:16px}
+@media(max-width:1111px){
+ .s-top .s-logo{display:inline-flex}
+ .s-top .quick{max-width:none}
+ .s-top {flex-wrap:wrap}
+}
+@media(max-width:900px){
+ .s-top .quick {display:none}
+ .s-top .identity {flex:0 1 auto}
+ .s-top .s-role {background:none;padding-inline:0}
+ .s-ops .s-register {grid-template-columns:1fr 1fr}
+ .s-ops table,.s-ops tbody,.s-ops tbody tr {display:grid;gap:12px}
+ .s-ops table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .s-ops tbody tr {border:1px solid var(--line);border-radius:14px;padding:14px}
+ .s-ops tbody td,.s-ops tbody th {display:grid;gap:10px;grid-template-columns:minmax(80px,1fr) minmax(0,2fr);padding:0;border:0}
+ .s-ops tbody [data-label]::before {content:attr(data-label);display:block;color:var(--muted);font-size:14px;font-weight:400}
+}
+@media(max-width:640px){
+ .s-top .identity {order:3;flex:1 0 100%;margin-inline-start:4px}
+ .s-top .tools {margin-inline-start:auto;gap:5px}
+ .s-grid {grid-template-columns:1fr}
+ .s-top .brand,.s-public .s-top .brand {width:104px}
+ .s-top .ib {background:none;border:none}
+ .s-top .btn {font-size:15px}
+ .s-top .s-review {display:none}
+
+ .s-title h1 {line-height:1.32}
+}
+@media(max-width:360px){.s-top .brand,.s-public .s-top .brand{width:85px}.s-top .tools{gap:0}}
+.s-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.5fr);gap:14px;align-items:end}
+.s-top .logo {min-height:44px;padding:0}
+.s-top .s-logo:empty{display:none}
+.s-top .s-logo .logo {min-height:44px}
+.s-top .tools {gap:10px}
+.s-page .s-top .identity {padding-inline-end:0;border:0}
+.s-top .s-role {line-height:1.3}
+@media(max-width:800px){.s-filters{grid-template-columns:1fr 1fr}.s-filters label:last-child{grid-column:1/-1}}
+@media(max-width:520px){.s-filters{grid-template-columns:1fr}.s-top .tools{gap:3px}}
+/* Allow for the extra vertical metrics of Noto Arabic in native text controls. */
+html[lang=ar] #sample input:is([type=text],[type=number],:not([type])) {line-height:normal;padding-block:6px}

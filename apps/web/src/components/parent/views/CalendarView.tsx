@@ -39,7 +39,8 @@ function startOfWeekUtc(d: Date) {
 export function CalendarView() {
   const t = useTranslations("parent.calendar");
   const tc = useTranslations("common");
-  const { activeLearner } = useParentLearners();
+  const roster = useTranslations("parent.learners");
+  const { activeLearner, status, errorCode, reload } = useParentLearners();
   const { toast } = useToast();
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
@@ -177,6 +178,9 @@ export function CalendarView() {
     .sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
   const focus = upcoming[0];
 
+  if (status === "error") return <ErrorState code={errorCode} title={roster("errorTitle")} onRetry={reload} />;
+  if (status === "success" && !activeLearner) return <EmptyState title={roster("empty")} />;
+
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -222,7 +226,7 @@ export function CalendarView() {
         <div className="rounded-lg border border-default bg-card p-[18px] ">
           {events.status === "loading" && <Loading label={tc("states.loading")} />}
           {events.status === "error" && (
-            <ErrorState title={t("errorTitle")} onRetry={events.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+            <ErrorState title={t("errorTitle")} code={events.error?.code} onRetry={events.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
           )}
           {events.status === "success" && (
             <>
@@ -365,7 +369,7 @@ export function CalendarView() {
             <div className="mb-3 font-heading text-base font-bold text-ink">{t("upcoming")}</div>
             {sessions.status === "loading" && <div className="py-2"><Loading label={tc("states.loading")} card={false} /></div>}
             {sessions.status === "error" && (
-              <button type="button" onClick={sessions.reload} className="text-sm font-extrabold text-action hover:underline">{tc("actions.tryAgain")}</button>
+              <ErrorState code={sessions.error?.code} onRetry={sessions.reload} />
             )}
             {sessions.status === "success" && upcoming.length === 0 && (
               <EmptyState title={t("empty")} body={t("emptyBody", { learner: name })} variant="compact" />

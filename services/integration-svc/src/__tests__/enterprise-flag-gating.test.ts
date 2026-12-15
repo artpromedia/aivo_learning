@@ -77,9 +77,9 @@ describe("sisSync gating", () => {
       url: "/api/sis/import-export",
       payload: { vendor: "clever", export: {} },
     });
-    // Registered and past the gate: fails validation (no export payload
-    // fields / no tenant context with skipAuth), never feature_disabled.
-    expect(res.statusCode).toBe(400);
+    // Registered and past the feature gate (409): with skipAuth (no admin role),
+    // D20 N2's district/platform admin role check returns 403, never feature_disabled.
+    expect(res.statusCode).toBe(403);
   });
 });
 
@@ -139,7 +139,7 @@ describe("lti13 gating", () => {
       url: "/api/sis/import-export",
       payload: { vendor: "clever", export: {} },
     });
-    expect(sis.statusCode).toBe(400);
+    expect(sis.statusCode).toBe(403);
     const lti = await a.inject({
       method: "POST",
       url: "/api/lti/validate",

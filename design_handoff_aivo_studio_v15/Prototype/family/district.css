@@ -1,0 +1,47 @@
+.dsLab{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px;overflow-wrap:anywhere;container-type:inline-size}
+.dsLab *{min-width:0}
+.dsLab :is(button,select,input:not([type=checkbox]),summary){min-height:48px}
+.dsLab :is(.dsBrand,.dsHead,.dsLine,.dsNote,.dsTools,.dsTools>div,.dsTools>span,.dsGrant,.dsBadge,.dsFlash){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dsLab .dsBrand img{height:44px;width:98px}
+.dsLab .dsBrand b{padding-inline-start:14px;border-inline-start:1px solid var(--line)}
+.dsLab .dsTools{padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:white}
+.dsLab .dsTools>span{padding:6px;color:var(--muted);font-size:.91rem;font-weight:800}
+.dsLab .dsTools>div{gap:4px}
+.dsLab .dsTools>div button{border-color:transparent;padding-inline:12px;font-size:.94rem}
+.dsLab .dsTools>div button[aria-pressed=true]{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.dsLab .dsTools>button{margin-inline-start:auto}
+.dsLab .dsHead{justify-content:space-between;gap:12px}
+.dsLab .dsHead h1{font-size:1.8rem;margin-top:5px}
+.dsLab .dsMicro{font-size:.94rem;color:var(--muted);font-weight:780}
+.dsLab .dsBadge{display:inline-flex;font-size:.88rem;font-weight:800;background:var(--tint);border-radius:12px;gap:7px;padding:7px 10px;color:var(--accent);width:fit-content}
+.dsLab .dsFlash,.dsLab .good{color:var(--green);background:#ecfdf5}
+.dsLab .dsBody,.dsLab .dsCard,.dsLab .dsPerson,.dsLab form,.dsLab form>label{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px}
+.dsLab .dsPair{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.dsLab .dsCard:only-child{max-width:780px;width:100%;margin:auto}
+.dsLab .dsPerson{border:1px solid var(--line);background:var(--soft);border-radius:16px;gap:9px;padding:16px}
+.dsLab .dsPerson .dsLine{margin-block-start:4px}
+.dsLab .dsNote,.dsLab .dsFlash{padding:16px;border-radius:15px;gap:12px;flex-wrap:nowrap;align-items:flex-start}
+.dsLab .dsNote{background:var(--tint)}
+.dsLab .dsNote strong{display:block;margin-bottom:4px}
+.dsLab .dsNote svg{color:var(--accent)}
+.dsLab .dsGrant{color:var(--muted);font-size:.94rem;font-weight:730;gap:8px}
+.dsLab summary{color:var(--accent);padding-block:12px}
+.dsLab details .dsLine,.dsLab .dsHistory p{margin-block-start:12px}
+.dsLab :is(.dsHistory ol,.dsList){padding-inline-start:24px}
+.dsLab li+li{margin-block-start:8px}
+.dsLab .dsHistory{padding-block:10px}
+.dsLab dl{margin:0}
+.dsLab dl>div{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:14px;padding-block:12px}
+.dsLab dl>div+div{border-block-start:1px solid var(--line)}
+.dsLab dt{font-weight:800;color:var(--muted)}
+.dsLab dd{margin:0}
+.dsLab form>label{gap:6px}
+.dsLab fieldset{padding:0;border:none;margin:0}
+.dsLab legend{font-weight:820;margin-block-end:8px}
+.dsLab .dsCheck{display:flex;gap:12px;align-items:center;min-height:52px;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.dsLab .dsCheck:has(:checked){background:var(--tint);border-color:var(--accent)}
+.dsLab .dsCheck+.dsCheck{margin-top:8px}
+.dsLab .dsCheck input{flex:none}
+.dsLab .dsBody h1[tabindex="-1"]:focus,.dsLab h2[tabindex="-1"]:focus{outline:none}
+@container(max-width:875px){.dsLab .dsPair{grid-template-columns:minmax(0,1fr)}.dsLab .dsTools{gap:8px}.dsLab .dsTools>button{margin-inline-start:0}}
+@container(max-width:550px){.dsLab .dsLine,.dsLab .dsTools>div{width:100%}.dsLab .dsLine>button,.dsLab .dsTools>button{width:100%}.dsLab .dsTools>div button{flex:1 1 112px}.dsLab .dsCard,.dsLab .dsPerson,.dsLab .dsNote{padding:14px}.dsLab .dsTools{padding:10px}.dsLab .dsHead h1{font-size:1.48rem}.dsLab dl>div{grid-template-columns:minmax(0,1fr);gap:4px}.dsLab .dsGrant,.dsLab .dsBadge{flex-wrap:nowrap}.dsLab .dsHistory{padding-inline:16px}}

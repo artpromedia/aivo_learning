@@ -9,6 +9,16 @@
  * LS4 rubric scorer, never a guessed verdict).
  */
 
+import {
+  close,
+  fraction,
+  gcd,
+  isUnsimplifiedFraction,
+  normalizeTypedMath,
+  sameValues,
+  valuesOf,
+} from "./math-equivalence.js";
+
 export const SUBJECT_CHECKER_VERSION = "subject-checker/1" as const;
 
 export type SubjectCheckSpec =
@@ -90,127 +100,6 @@ const asText = (response: SubjectResponse): string =>
 
 /* --------------------------------- Math ----------------------------------- */
 
-type Token = { t: "num"; v: number } | { t: "var"; v: string } | { t: "op"; v: string };
-
-function tokenize(src: string, variables: readonly string[]): Token[] | null {
-  const out: Token[] = [];
-  const text = src.replace(/\u2212/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/\s+/g, "");
-  let i = 0;
-  while (i < text.length) {
-    const c = text[i]!;
-    const num = /^\d+(?:\.\d+)?|^\.\d+/.exec(text.slice(i));
-    if (num) {
-      out.push({ t: "num", v: Number(num[0]) });
-      i += num[0].length;
-      if (text[i] === "%") {
-        out.push({ t: "op", v: "/" }, { t: "num", v: 100 });
-        i += 1;
-      }
-      continue;
-    }
-    if (/[a-z]/i.test(c)) {
-      if (!variables.includes(c.toLowerCase())) return null;
-      out.push({ t: "var", v: c.toLowerCase() });
-      i += 1;
-      continue;
-    }
-    if ("+-*/^()".includes(c)) {
-      out.push({ t: "op", v: c });
-      i += 1;
-      continue;
-    }
-    return null;
-  }
-  // Implicit multiplication: 2x, 3(…), x(…), )(…), )x.
-  const withImplicit: Token[] = [];
-  for (const tok of out) {
-    const prev = withImplicit[withImplicit.length - 1];
-    const prevEndsValue = prev && (prev.t === "num" || prev.t === "var" || (prev.t === "op" && prev.v === ")"));
-    const startsValue = tok.t === "num" || tok.t === "var" || (tok.t === "op" && tok.v === "(");
-    if (prevEndsValue && startsValue && !(prev!.t === "num" && tok.t === "num")) withImplicit.push({ t: "op", v: "*" });
-    withImplicit.push(tok);
-  }
-  return withImplicit;
-}
-
-/** A recursive-descent evaluator: + - * / ^, unary minus, parentheses. Null when unreadable. */
-function evaluate(tokens: Token[], scope: Readonly<Record<string, number>>): number | null {
-  let pos = 0;
-  const peek = () => tokens[pos];
-  const isOp = (v: string) => peek()?.t === "op" && peek()!.v === v;
-  function primary(): number | null {
-    const tok = peek();
-    if (!tok) return null;
-    if (tok.t === "num") return (pos++, tok.v);
-    if (tok.t === "var") return (pos++, scope[tok.v] ?? null);
-    if (isOp("(")) {
-      pos++;
-      const v = sum();
-      if (!isOp(")")) return null;
-      pos++;
-      return v;
-    }
-    if (isOp("-")) return (pos++, ((v) => (v === null ? null : -v))(power()));
-    if (isOp("+")) return (pos++, power());
-    return null;
-  }
-  function power(): number | null {
-    const base = primary();
-    if (base === null) return null;
-    if (isOp("^")) {
-      pos++;
-      const exp = power();
-      return exp === null ? null : base ** exp;
-    }
-    return base;
-  }
-  function product(): number | null {
-    let v = power();
-    while (v !== null && (isOp("*") || isOp("/"))) {
-      const op = tokens[pos++]!.v;
-      const r = power();
-      if (r === null) return null;
-      v = op === "*" ? v * r : v / r;
-    }
-    return v;
-  }
-  function sum(): number | null {
-    let v = product();
-    while (v !== null && (isOp("+") || isOp("-"))) {
-      const op = tokens[pos++]!.v;
-      const r = product();
-      if (r === null) return null;
-      v = op === "+" ? v + r : v - r;
-    }
-    return v;
-  }
-  const value = sum();
-  return value !== null && pos === tokens.length && Number.isFinite(value) ? value : null;
-}
-
-/** Mixed numbers ("1 1/2") read as their sum before tokenizing. */
-const readMixed = (text: string) => text.trim().replace(/^(-?)(\d+)\s+(\d+)\/(\d+)$/, (_m, s, w, n, d) => `${s}(${w}+${n}/${d})`);
-
-const SAMPLE_POINTS = [-2.5, -1, 0.5, 1.75, 3, 7.25];
-
-function valuesOf(expr: string, variables: readonly string[]): number[] | null {
-  const tokens = tokenize(readMixed(expr), variables);
-  if (!tokens || tokens.length === 0) return null;
-  const used = [...new Set(tokens.filter((t) => t.t === "var").map((t) => t.v as string))];
-  const points = used.length ? SAMPLE_POINTS : [0];
-  const out: number[] = [];
-  for (const p of points) {
-    const scope = Object.fromEntries(variables.map((v, i) => [v, p + i * 0.37]));
-    const v = evaluate(tokens, scope);
-    if (v === null) return null;
-    out.push(v);
-  }
-  return out;
-}
-
-const close = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-const sameValues = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => close(v, b[i]!));
-
 /** Whether two math expressions are symbolically equivalent (equal at every sample point). */
 function mathEquivalent(a: string, b: string, variables: readonly string[] = ["x", "y", "n"]): boolean {
   const va = valuesOf(a, variables);
@@ -218,13 +107,10 @@ function mathEquivalent(a: string, b: string, variables: readonly string[] = ["x
   return Boolean(va && vb && sameValues(va, vb));
 }
 
-const fraction = (s: string) => /^\s*(-?\d+)\s*\/\s*(\d+)\s*$/.exec(s);
-const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
-
 function checkMath(spec: Extract<SubjectCheckSpec, { kind: "math_equivalence" }>, response: string): SubjectCheckResult {
   const kind = spec.kind;
   const variables = spec.variables ?? ["x", "y", "n"];
-  const answer = response.trim();
+  const answer = normalizeTypedMath(response, variables);
   if (!answer) return result(kind, "blank");
   const got = valuesOf(answer, variables);
   if (!got) {
@@ -236,11 +122,12 @@ function checkMath(spec: Extract<SubjectCheckSpec, { kind: "math_equivalence" }>
   const expected = spec.accept.map((a) => valuesOf(a, variables)).filter((v): v is number[] => v !== null);
   if (expected.some((v) => sameValues(v, got))) {
     const f = fraction(answer);
-    if (spec.simplest && f && gcd(Number(f[1]), Number(f[2])) > 1) {
+    if (spec.simplest && isUnsimplifiedFraction(answer) && f) {
+      const divisor = gcd(Number(f[1]), Number(f[2]));
       return result(kind, "not_met", {
         right: "Your fraction has the right value.",
         fix: "Write it in simplest form.",
-        hint: `Divide the top and bottom by ${gcd(Number(f[1]), Number(f[2]))}.`,
+        hint: `Divide the top and bottom by ${divisor}.`,
       }, "not_simplified");
     }
     return result(kind, "met", { right: "Your answer is equivalent to the correct value." });

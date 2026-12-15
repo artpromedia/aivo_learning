@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "about": "Cells of the D13 render matrix that are known to fail, each with the work item that fixes it, an owner and an expiry at most 30 days out. A failure not listed here fails the run. An entry never passes a cell: it only keeps a known failure from hiding a new one. See scripts/ci/render-matrix/README.md.",
+  "entries": [
+    {
+      "rule": "tier",
+      "tier": "mobile",
+      "cause": "The mobile lesson walk added for AG2-8 walks seven hand-written step lists. The register and the presentation are labels in its loop, not inputs to the walk, and it measures no target. No mobile cell is measured until a mobile runner takes its lessons from the contract fixture and writes one result for each cell.",
+      "item": "D13-R3",
+      "owner": "Antigravity",
+      "added": "2026-12-13",
+      "expires": "2027-01-12"
+    }
+  ]
+}

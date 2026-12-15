@@ -147,7 +147,12 @@ export interface EmitArgs {
   details?: Record<string, unknown>;
 }
 
-export async function emitBillingAudit(db: any, log: Logger, args: EmitArgs): Promise<void> {
+export interface EmitBillingAuditResult {
+  delivered: boolean;
+  error?: string;
+}
+
+export async function emitBillingAudit(db: any, log: Logger, args: EmitArgs): Promise<EmitBillingAuditResult> {
   try {
     await appendAudit(db, "audit_events", auditEvents, {
       tenantId: args.tenantId ?? null,
@@ -157,12 +162,15 @@ export async function emitBillingAudit(db: any, log: Logger, args: EmitArgs): Pr
       resourceId: args.resourceId ?? null,
       details: args.details ?? {},
     } as any);
+    return { delivered: true };
   } catch (err: any) {
     if (args.strict) throw err;
+    const msg = err?.message ?? String(err);
     log.warn("billing audit append failed", {
-      err: err?.message ?? String(err),
+      err: msg,
       eventType: args.eventType,
       tenantId: args.tenantId,
     });
+    return { delivered: false, error: msg };
   }
 }

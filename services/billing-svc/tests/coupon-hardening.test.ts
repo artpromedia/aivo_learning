@@ -15,10 +15,49 @@
  *
  * Skips when DATABASE_URL is unset (mirrors the other billing-svc tests).
  */
-import { test } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
+import { randomUUID } from "node:crypto";
+import type { AddressInfo } from "node:net";
 
 const SKIP = !process.env.DATABASE_URL;
+
+let identityStub: http.Server | null = null;
+const prevIdentityUrl = process.env.IDENTITY_SVC_URL;
+
+before(async () => {
+  if (SKIP) return;
+  identityStub = http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      const body = JSON.parse(raw || "{}");
+      const valid = body.token === "valid-step-up" && body.scope === "config:update";
+      res.writeHead(valid ? 200 : 401, { "content-type": "application/json" });
+      res.end(JSON.stringify(valid ? { valid: true, jti: randomUUID(), scope: body.scope } : { valid: false, reason: "missing_or_invalid" }));
+    });
+  });
+  await new Promise<void>((resolve) => identityStub!.listen(0, "127.0.0.1", resolve));
+  const addr = identityStub.address() as AddressInfo;
+  process.env.IDENTITY_SVC_URL = `http://127.0.0.1:${addr.port}`;
+});
+
+after(async () => {
+  if (identityStub) await new Promise<void>((resolve) => identityStub!.close(() => resolve()));
+  if (prevIdentityUrl === undefined) delete process.env.IDENTITY_SVC_URL;
+  else process.env.IDENTITY_SVC_URL = prevIdentityUrl;
+});
+
+function adminWriteHeaders(adminAuth: string, idemKey?: string, stepUpToken: string | null = "valid-step-up") {
+  const h: Record<string, string> = {
+    authorization: adminAuth,
+    "content-type": "application/json",
+  };
+  if (idemKey !== "") h["idempotency-key"] = idemKey ?? `coupon-hard-${randomUUID()}`;
+  if (stepUpToken) h["x-step-up-token"] = stepUpToken;
+  return h;
+}
 
 function uniq(prefix: string): string {
   return `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2, 8)}`.toUpperCase();
@@ -101,7 +140,7 @@ async function createCoupon(app: any, adminAuth: string, payload: Record<string,
   const res = await app.inject({
     method: "POST",
     url: "/api/billing/admin/coupons",
-    headers: { authorization: adminAuth, "content-type": "application/json" },
+    headers: adminWriteHeaders(adminAuth),
     payload: JSON.stringify(payload),
   });
   assert.equal(res.statusCode, 201, res.body);
@@ -380,7 +419,7 @@ test("bulk generation mints unique redeemable codes; CSV email binding works", {
     const res = await app.inject({
       method: "POST",
       url: "/api/billing/admin/coupons/bulk",
-      headers: { authorization: adminAuth, "content-type": "application/json" },
+      headers: adminWriteHeaders(adminAuth),
       payload: JSON.stringify({
         count: 25,
         prefix: "PILOT",
@@ -411,7 +450,7 @@ test("bulk generation mints unique redeemable codes; CSV email binding works", {
     const mismatch = await app.inject({
       method: "POST",
       url: "/api/billing/admin/coupons/bulk",
-      headers: { authorization: adminAuth, "content-type": "application/json" },
+      headers: adminWriteHeaders(adminAuth),
       payload: JSON.stringify({
         count: 2,
         prefix: "PILOT",
@@ -427,7 +466,7 @@ test("bulk generation mints unique redeemable codes; CSV email binding works", {
     const bound = await app.inject({
       method: "POST",
       url: "/api/billing/admin/coupons/bulk",
-      headers: { authorization: adminAuth, "content-type": "application/json" },
+      headers: adminWriteHeaders(adminAuth),
       payload: JSON.stringify({
         count: 1,
         prefix: "PILOT",
@@ -527,6 +566,210 @@ test("ledger records succeeded and failed attempts; analytics aggregates them", 
     assert.ok(
       stats.failureReasons.some((f: any) => f.reason === "exhausted"),
       "failure reasons aggregated",
+    );
+  } finally {
+    await teardown(app, db);
+  }
+});
+
+// ── D18 T8 (MK-7): PROVISIONING coupon role & catalogue validation ───────────
+
+test("D18 T8 (MK-7): PROVISIONING coupon refuses parent/teacher and invalid tier/plan, accepts tenant admin", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  try {
+    const { signJWT } = await import("@aivo/security");
+    const { sql } = await import("drizzle-orm");
+    const adminAuth = `Bearer ${await seedAdminToken(db)}`;
+    const parent = await seedParent(db);
+
+    // 1. Creation rejects bogus tier or plan not in catalogue.
+    const badTier = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth),
+      payload: JSON.stringify({
+        code: uniq("T8BADTIER"),
+        couponType: "PROVISIONING",
+        grantsTier: "BOGUS_TIER",
+        grantsPlan: "enterprise",
+        grantsDurationDays: 30,
+      }),
+    });
+    assert.equal(badTier.statusCode, 400);
+    assert.equal(badTier.json().error, "invalid_provisioning_tier");
+
+    const badPlan = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth),
+      payload: JSON.stringify({
+        code: uniq("T8BADPLAN"),
+        couponType: "PROVISIONING",
+        grantsTier: "B2B_SEAT_LICENSED",
+        grantsPlan: "unlimited_forever_fake",
+        grantsDurationDays: 30,
+      }),
+    });
+    assert.equal(badPlan.statusCode, 400);
+    assert.equal(badPlan.json().error, "invalid_provisioning_plan");
+
+    // 2. Valid PROVISIONING coupon refuses PARENT and TEACHER tokens (403).
+    const code = uniq("T8PILOT");
+    await createCoupon(app, adminAuth, {
+      code,
+      couponType: "PROVISIONING",
+      grantsTier: "B2B_SEAT_LICENSED",
+      grantsPlan: "district",
+      grantsSeatLimit: 25,
+      grantsDurationDays: 90,
+      maxRedemptions: 5,
+    });
+
+    const parentRes = await redeem(app, parent.token, code, parent.tenantId);
+    assert.equal(parentRes.statusCode, 403, parentRes.body);
+    assert.equal(parentRes.json().error, "provisioning_requires_tenant_admin");
+
+    const teacherToken = await signJWT({
+      sub: parent.userId,
+      tenantId: parent.tenantId,
+      role: "TEACHER",
+      email: parent.email,
+    } as any);
+    const teacherRes = await redeem(app, teacherToken, code, parent.tenantId);
+    assert.equal(teacherRes.statusCode, 403, teacherRes.body);
+    assert.equal(teacherRes.json().error, "provisioning_requires_tenant_admin");
+
+    // 3. DISTRICT_ADMIN for the same tenant succeeds and provisions the entitlement.
+    const districtAdminToken = await signJWT({
+      sub: parent.userId,
+      tenantId: parent.tenantId,
+      role: "DISTRICT_ADMIN",
+      email: parent.email,
+    } as any);
+    const adminRes = await redeem(app, districtAdminToken, code, parent.tenantId);
+    assert.equal(adminRes.statusCode, 200, adminRes.body);
+    assert.equal(adminRes.json().ok, true);
+    assert.equal(adminRes.json().couponType, "PROVISIONING");
+
+    // 4. Even a pre-existing DB coupon with an uncatalogued tier/plan is refused at redeem time.
+    const corruptCode = uniq("T8CORRUPT");
+    await db.execute(sql`
+      INSERT INTO billing_coupons (
+        code, discount_pct, coupon_type, grants_tier, grants_plan, grants_duration_days, active
+      ) VALUES (${corruptCode}, 0, 'PROVISIONING', 'NOT_A_TIER', 'not_a_plan', 30, true)
+    `);
+    const corruptRes = await redeem(app, districtAdminToken, corruptCode, parent.tenantId);
+    assert.equal(corruptRes.statusCode, 422, corruptRes.body);
+    assert.equal(corruptRes.json().reason, "invalid_provisioning_catalogue");
+  } finally {
+    await teardown(app, db);
+  }
+});
+
+// ── D18 T14 (MK-4): coupon create/bulk step-up, idempotency, campaign gate, audit ──
+
+test("D18 T14 (MK-4): coupon create & bulk require step-up and idempotency, report auditDelivered, and gate uncampaigned DISCOUNT codes", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  try {
+    const { priceCampaignGate } = await import("../src/lib/price-campaigns.js");
+    const adminAuth = `Bearer ${await seedAdminToken(db)}`;
+    const code = uniq("T14CREATE");
+    const payload = { code, couponType: "DISCOUNT", discountPct: 15 };
+
+    // 1. Missing Idempotency-Key -> 428
+    const noIdem = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth, "", "valid-step-up"),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(noIdem.statusCode, 428);
+    assert.equal(noIdem.json().code, "idempotency_key_required");
+
+    // 2. Missing step-up -> 401 and does NOT consume the idempotency key
+    const idemKey = `t14-create-${randomUUID()}`;
+    const noStepUp = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth, idemKey, null),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(noStepUp.statusCode, 401);
+    assert.equal(noStepUp.json().code, "step_up_required");
+
+    // 3. Valid step-up + idempotency key -> 201 with auditDelivered: true
+    const ok = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth, idemKey, "valid-step-up"),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(ok.statusCode, 201, ok.body);
+    assert.equal(ok.json().auditDelivered, true);
+
+    // 4. Replay with same Idempotency-Key + same body -> 201 replayed, no duplicate
+    const replay = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth, idemKey, null),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(replay.statusCode, 201, replay.body);
+    assert.equal(replay.json().replayed, true);
+    assert.equal(replay.json().code, code);
+
+    // 5. Same Idempotency-Key + different body -> 409 idempotency_conflict
+    const conflict = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth, idemKey, "valid-step-up"),
+      payload: JSON.stringify({ code: uniq("T14OTHER"), couponType: "DISCOUNT", discountPct: 25 }),
+    });
+    assert.equal(conflict.statusCode, 409);
+    assert.equal(conflict.json().code, "idempotency_conflict");
+
+    // 6. Bulk create also enforces idempotency + step-up + auditDelivered + replay
+    const bulkNoIdem = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons/bulk",
+      headers: adminWriteHeaders(adminAuth, "", "valid-step-up"),
+      payload: JSON.stringify({ count: 2, prefix: "T14B", couponType: "DISCOUNT", discountPct: 10 }),
+    });
+    assert.equal(bulkNoIdem.statusCode, 428);
+
+    const bulkKey = `t14-bulk-${randomUUID()}`;
+    const bulkPayload = { count: 2, prefix: "T14B", couponType: "DISCOUNT", discountPct: 10 };
+    const bulkNoStepUp = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons/bulk",
+      headers: adminWriteHeaders(adminAuth, bulkKey, null),
+      payload: JSON.stringify(bulkPayload),
+    });
+    assert.equal(bulkNoStepUp.statusCode, 401);
+
+    const bulkOk = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons/bulk",
+      headers: adminWriteHeaders(adminAuth, bulkKey, "valid-step-up"),
+      payload: JSON.stringify(bulkPayload),
+    });
+    assert.equal(bulkOk.statusCode, 201, bulkOk.body);
+    assert.equal(bulkOk.json().auditDelivered, true);
+
+    const bulkReplay = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons/bulk",
+      headers: adminWriteHeaders(adminAuth, bulkKey, null),
+      payload: JSON.stringify(bulkPayload),
+    });
+    assert.equal(bulkReplay.statusCode, 201, bulkReplay.body);
+    assert.equal(bulkReplay.json().replayed, true);
+    assert.deepEqual(bulkReplay.json().codes, bulkOk.json().codes);
+
+    // 7. Campaign gate applies to EVERY DISCOUNT code, even one with NO campaign row
+    assert.equal(
+      await priceCampaignGate(db, code, { planId: "pro", channel: "web_checkout" }),
+      "inactive",
     );
   } finally {
     await teardown(app, db);

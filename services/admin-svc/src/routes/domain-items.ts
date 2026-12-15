@@ -20,7 +20,7 @@
  */
 import { internalServiceToken } from "@aivo/security/internal-service-token";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { requireCapability } from "../lib/auth.js";
+import { requireAnyCapability, requireCapability } from "../lib/auth.js";
 import { sql } from "drizzle-orm";
 import { logAuditEvent } from "./audit.js";
 import { rowsOf, sendUnavailable } from "../lib/console-reads.js";
@@ -80,8 +80,10 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
   // versions). Read directly from the shared Postgres table learning-svc
   // owns (counts only — no payload or answer key is read). content.manage,
   // like every other item-bank route. Store failure → 503.
+  const CONTENT_READ = ["content.read", "content.manage"] as const;
+
   app.get("/api/admin-svc/domain-items/summary", { preHandler: requirePlatformCapabilityPolicy }, async (req: FastifyRequest, reply: FastifyReply) => {
-    if (!(await requireCapability(req, reply, "content.manage"))) return;
+    if (!(await requireAnyCapability(req, reply, CONTENT_READ))) return;
     try {
       const rows = rowsOf<{ schema: string; status: string; n: number }>(
         await db.execute(sql`SELECT schema, status, count(*)::int AS n FROM domain_items GROUP BY schema, status`),
@@ -126,7 +128,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
   });
 
   app.get("/api/admin-svc/domain-items", { preHandler: requirePlatformCapabilityPolicy }, async (req: FastifyRequest, reply: FastifyReply) => {
-    if (!(await requireCapability(req, reply, "content.manage"))) return;
+    if (!(await requireAnyCapability(req, reply, CONTENT_READ))) return;
     const qs = rawQueryString(req.url);
     const r = await callLearning(`/api/learning/domain-items${qs ? `?${qs}` : ""}`, "GET");
     reply.status(r.status);
@@ -172,7 +174,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
   }
 
   app.get("/api/admin-svc/domain-items/:id/stats", { preHandler: requirePlatformCapabilityPolicy }, async (req: FastifyRequest, reply: FastifyReply) => {
-    if (!(await requireCapability(req, reply, "content.manage"))) return;
+    if (!(await requireAnyCapability(req, reply, CONTENT_READ))) return;
     const { id } = req.params as { id: string };
     const r = await callLearning(`/api/learning/domain-items/${encodeURIComponent(id)}/stats`, "GET");
     reply.status(r.status);

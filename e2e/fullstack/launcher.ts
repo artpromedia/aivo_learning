@@ -32,6 +32,12 @@
  *                                           access token, passkey step-up
  *                                           proof) for a staff principal
  *                                           enrolled on a support case
+ *   POST /step-up-proof {principal, scope}  a fresh single-use step-up proof
+ *                                           for a platform principal, signed
+ *                                           by identity-svc's own issuer and
+ *                                           bound to that principal's login
+ *                                           session; only the pairs listed
+ *                                           in STEP_UP_GRANTS are issued
  *
  * Everything the specs need lands in e2e/.fullstack/runtime.json; the
  * launcher prints FULLSTACK_STACK_READY and waits for SIGTERM.
@@ -190,6 +196,8 @@ async function main() {
   let workforceSignIn:
     | ((principal: string) => Promise<Record<string, string> | null>)
     | null = null;
+  // Installed with it: a single-use step-up proof for a platform principal.
+  let issueStepUpProof: ((principal: string, scope: string) => Promise<string | null>) | null = null;
   const dbmod = await import("../../packages/db/src/index.js");
   const sidecarDb = dbmod.createDb(servicesDbUrl);
   const sidecar = http.createServer(async (req, res) => {
@@ -248,6 +256,18 @@ async function main() {
         if (!login) return send(404, { error: "principal has no workforce enrolment" });
         return send(200, login);
       }
+      if (url.pathname === "/step-up-proof" && req.method === "POST") {
+        if (!issueStepUpProof) return send(503, { error: "stack not ready" });
+        let raw = "";
+        for await (const chunk of req) raw += chunk;
+        const { principal, scope } = JSON.parse(raw || "{}") as { principal?: string; scope?: string };
+        const stepUp =
+          typeof principal === "string" && typeof scope === "string"
+            ? await issueStepUpProof(principal, scope)
+            : null;
+        if (!stepUp) return send(404, { error: "principal has no step-up grant for that scope" });
+        return send(200, { stepUp });
+      }
       if (url.pathname.startsWith("/comms-proxy/")) {
         if (commsMode === "fail") return send(503, { error: "comms outage (certification lever)" });
         const target = `http://127.0.0.1:${PORTS.comms}${url.pathname.replace("/comms-proxy", "")}${url.search}`;
@@ -297,6 +317,11 @@ async function main() {
   spawnService("billing", path.join(ROOT, "services", "billing-svc", "src", "index.ts"), {
     ...common,
     PORT: String(PORTS.billing),
+    // billing-svc has identity-svc verify and consume a step-up proof before
+    // a coupon or price-campaign write (lib/step-up-internal.ts). Without
+    // this it asks the development default port and refuses every such
+    // write as "verifier_unreachable".
+    IDENTITY_SVC_URL: `http://127.0.0.1:${PORTS.identity}`,
   });
   spawnService("comms", path.join(ROOT, "services", "comms-svc", "src", "index.ts"), {
     ...common,
@@ -399,9 +424,12 @@ async function main() {
   };
 
   const users: Record<string, unknown> = {};
+  // Each principal's login session: a step-up proof is bound to it.
+  const principalSessions: Record<string, string> = {};
   for (const [key, u] of Object.entries(CERT_USERS)) {
     const available = activeCampuses(u.id);
     const sid = await signInSession(u.id);
+    principalSessions[key] = sid;
     const bearer = await signJWT(
       {
         sub: u.id,
@@ -464,6 +492,26 @@ async function main() {
   const { issueStepUpToken } = await import(
     "../../services/identity-svc/src/services/step-up.js"
   );
+  // A platform operator completes a passkey challenge before a high-risk
+  // write. The stand-in is the one the workforce login below uses:
+  // identity-svc's own issuer signs a single-use proof bound to the
+  // principal's login session, and the service that receives it has
+  // identity-svc verify and consume it. Nothing outside this list is issued.
+  const STEP_UP_GRANTS: Record<string, string[]> = {
+    // Coupon create and bulk create (billing-svc, D18 T14).
+    finance: ["config:update"],
+  };
+  issueStepUpProof = async (key: string, scope: string) => {
+    const principal = certUsers[key];
+    const sid = principalSessions[key];
+    if (!principal || !sid || !STEP_UP_GRANTS[key]?.includes(scope)) return null;
+    return issueStepUpToken(
+      { sub: principal.id, tenantId: principal.tenantId, role: principal.role },
+      scope as Parameters<typeof issueStepUpToken>[1],
+      "webauthn",
+      sid,
+    );
+  };
   workforceSignIn = async (key: string) => {
     const staff = certUsers[key];
     const enrolled = workforceCases[key];

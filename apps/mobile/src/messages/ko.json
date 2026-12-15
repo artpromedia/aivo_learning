@@ -405,10 +405,16 @@
     "errorTitle": "불러오지 못함",
     "errorBody": "요청에 실패했습니다. 다시 시도하세요.",
     "selectLearner": "학습자 선택",
-    "canonicalNotEnabled": "이 조직에서는 정식 IEP 기록이 활성화되지 않았습니다.",
+    "canonicalNotEnabled": "이 학습 계획은 소속 기관의 웹에서 열립니다.",
     "noPlan": "이 학습자의 정식 IEP 계획을 사용할 수 없습니다.",
     "noLearner": "IEP를 볼 학습자를 선택하세요.",
-    "cacheUnavailable": "이 기기에 저장된 IEP가 없습니다. 다시 연결하고 재시도하세요."
+    "cacheUnavailable": "이 기기에 저장된 IEP가 없습니다. 다시 연결하고 재시도하세요.",
+    "openPlanOnWeb": "웹에서 계획 열기",
+    "keptOnDeviceForWeb": "웹에서 마저 입력할 수 있도록 이 기기에 보관했습니다.",
+    "roleNotSetUpTitle": "이 역할은 아직 모바일에 설정되지 않았습니다",
+    "roleNotSetUpBody": "계정({role})에는 아직 모바일 작업 공간이 없습니다. 다른 역할로 전환하거나 도움말에 문의하거나 로그아웃하세요.",
+    "contactHelp": "도움말 문의",
+    "aiProposalLabel": "AI 제안"
   },
   "mobileLearnerAuthA": {
     "accessScope": {
@@ -3895,7 +3901,7 @@
       "resumeAt": "{total}개 질문 중 {number}번 질문부터 이어하세요.",
       "readDraft": "저장된 초안을 읽고 정확히 해당 질문으로 돌아가세요.",
       "howUsedTitle": "관찰이 사용되는 방식",
-      "consentBody": "이 {source, select, district {학교} other {가족}} 탐험 회차에서 {name}에 대해 응답하고 계십니다. 제출물에는 이름, 역할, 제출 시각이 포함됩니다. 코디네이터가 이를 검토할 수 있으며 AIVO는 탐험을 계획하는 데 사용할 수 있습니다. 다른 응답자와 학습자는 여기에서 회원님의 개별 응답을 볼 수 없습니다.",
+      "consentBody": "이 {source, select, district {학교} other {가족}} 탐험 회차에서 {name}에 대해 응답하고 계십니다. 제출물에는 이름, 역할, 제출 시각이 포함됩니다. 코디네이터가 이를 검토할 수 있으며 Aivo는 탐험을 계획하는 데 사용할 수 있습니다. 다른 응답자와 학습자는 여기에서 회원님의 개별 응답을 볼 수 없습니다.",
       "resumeAtThisQuestion": "이 질문부터 이어하기",
       "beginAssessment": "평가 시작",
       "declineNote": "거절해도 이 요청은 코디네이터의 보드에 남습니다. 코디네이터가 제거하거나 교체할 수 있습니다.",

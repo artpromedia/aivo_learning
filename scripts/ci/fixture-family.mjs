@@ -12,11 +12,22 @@
  * and run side by side.
  *
  * The families (FAMILIES below):
- *   ios          the iOS shards
- *   android-dev  the Android device lanes
- *   ios-dev      the iOS device lanes
- * The Android shards stay on the unnamed family, the one a deployment
- * already has.
+ *   ios          the iOS shards (split mode)
+ *   android-dev  the Android device lanes (split mode)
+ *   ios-dev      the iOS device lanes (split mode)
+ *   pr           every lane of a pull-request run
+ * On every event but a pull request the Android shards stay on the unnamed
+ * family, the one a deployment already has, and so does every lane group
+ * the split mode does not move.
+ *
+ * The pull-request rule. A pull-request run never signs in as an account
+ * an exact-release or scheduled run uses: the plan puts every lane group of
+ * a pull-request run on `pr`, in either mode. Inside such a run the lanes
+ * take turns on `pr` exactly as they take turns on the unnamed family in
+ * the shared mode (wait-for-platform-turn.mjs reads `wholeRun`). Two
+ * pull-request runs share `pr` with each other and arbitrate through its
+ * leases; they never meet a release run's leases, which stay in the
+ * unnamed key space.
  *
  * No account has to be created by hand. The controller registers the parent
  * and the teacher, seeds the caregiver and the therapist, and creates the
@@ -50,13 +61,17 @@
  * Usage:
  *   node scripts/ci/fixture-family.mjs --family ios --mode check
  *   node scripts/ci/fixture-family.mjs --family ios --mode export
+ *   node scripts/ci/fixture-family.mjs --family pr --mode export
  *
  * `--mode export` writes FAMILY_<ROLE>_EMAIL / _PASSWORD for the job's
  * account chains and FIXTURE_FAMILY=<name>, which makes every later
  * controller call of the job keep its leases in the family's own key space
  * (scripts/ops/fixture-lease.mts). The seed job, which converges several
- * families, does not export: it calls resolveFamily from
+ * families, does not export for them: it calls resolveFamily from
  * seed-fixture-families.mjs and hands each controller its own environment.
+ * The one exception is `pr`, the family of the seed job's own converge on a
+ * pull request: that job exports it like a lane job, before its first
+ * controller call.
  */
 import { appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -65,6 +80,8 @@ import { resolve } from "node:path";
 /**
  * The named families. `tag` and `suffix` make the derived parent;
  * `secrets` is the secret prefix of an explicitly configured family.
+ * `wholeRun` marks a family that every lane group of a run is on: its lanes
+ * take turns exactly as on the unnamed family, so a turn gate waits for them.
  * A name is also the lease key space and part of the manifest artifact name
  * (scripts/ops/fixture-lease.mts FIXTURE_FAMILY_RE).
  */
@@ -72,6 +89,7 @@ export const FAMILIES = {
   ios: { tag: "e2e-ios", suffix: "Io6!", secrets: "MAESTRO_IOS", lanes: "the iOS shards" },
   "android-dev": { tag: "e2e-android-dev", suffix: "Ad4!", secrets: null, lanes: "the Android device lanes" },
   "ios-dev": { tag: "e2e-ios-dev", suffix: "Id7!", secrets: null, lanes: "the iOS device lanes" },
+  pr: { tag: "e2e-pr", suffix: "Pr2!", secrets: null, lanes: "every lane of a pull-request run", wholeRun: true },
 };
 
 /**

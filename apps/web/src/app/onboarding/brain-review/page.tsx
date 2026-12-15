@@ -341,7 +341,7 @@ function LegacyBrainReviewPage() {
                 <div>
                   <div className="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-muted">{t("suggestedGuide")}</div>
                   <div className="flex items-center gap-2.5 rounded-lg border border-subtle px-3.5 py-2.5">
-                    <img src="/assets/cloud-coach.png" alt="" className="size-9 object-contain" aria-hidden />
+                    <img src="/assets/cloud-coach/icon.svg" alt="" className="size-9 object-contain" aria-hidden />
                     <div>
                       <div className="text-sm font-bold text-ink">{b.tutorPersona}</div>
                       <div className="text-xs text-muted">

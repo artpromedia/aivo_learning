@@ -148,3 +148,56 @@ export type {
   LevelPlacementStatus,
   MasteryLevel,
 } from "./levelVocabulary.js";
+
+// Shared math keypad (AG2-2 / MI-08): zero-dependency model exported via
+// `@aivo/learner-ui/math-keypad` for React Native, plus the web component here.
+export { MathKeypad } from "./MathKeypad.js";
+export type { MathKeypadProps } from "./MathKeypad.js";
+export {
+  applyMathKeypadKey,
+  DEFAULT_MATH_KEYPAD_LABELS,
+  hasUnfilledMathSlot,
+  MATH_FRACTION_SLOT,
+  MATH_KEYPAD_BACKSPACE_KEY,
+  MATH_KEYPAD_GRID_KEYS,
+  MATH_KEYPAD_KEYS,
+  mathKeypadTargetPx,
+  resolveMathKeypadLabel,
+} from "./mathKeypadModel.js";
+export type {
+  ApplyMathKeypadOptions,
+  MathKeypadAudience,
+  MathKeypadKeyId,
+  MathKeypadKeySpec,
+  MathKeypadLabels,
+  MathKeypadRegister,
+} from "./mathKeypadModel.js";
+
+// Lesson regulation supports (AG2-3 / SE-17): first-then strip and non-pressuring visual timer.
+export {
+  FirstThenStrip,
+  LessonRegulationSupports,
+  VisualTimer,
+} from "./RegulationSupports.js";
+export type {
+  FirstThenStripProps,
+  LessonRegulationSupportsProps,
+  VisualTimerProps,
+} from "./RegulationSupports.js";
+export {
+  computeVisualTimerState,
+  DEFAULT_REGULATION_SUPPORT_LABELS,
+  deriveFirstThenCopy,
+  formatClockSeconds,
+  resolveRegulationSupports,
+} from "./regulationSupportsModel.js";
+export type {
+  FirstThenCopy,
+  RegulationSupportLabels,
+  RegulationSupportSource,
+  ResolvedRegulationSupports,
+  VisualTimerDisplayState,
+  VisualTimerMode,
+} from "./regulationSupportsModel.js";
+
+

@@ -616,7 +616,11 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
           const readyTutors = await readyTutorsFor(db, {
             tenantId: who.tenantId,
             learnerId: who.learnerId,
-            profileRevision: reserveProfileRevision({ approvedRevisionId: resolved.server.profileRevisionId, brain: { id: resolved.server.brainStateId, version: resolved.server.brainVersion } }),
+            profileRevision: reserveProfileRevision({
+              approvedRevisionId: resolved.server.profileRevisionId,
+              brain: { id: resolved.server.brainStateId, version: resolved.server.brainVersion },
+              confirmedSupports: resolved.server.confirmedSupports,
+            }),
             excludeTutorSlug: assignment.tutorSlug,
             subjectOf: (slug) => (isTutorKey(slug) ? getTutorShell(slug)?.subject ?? null : null),
           });

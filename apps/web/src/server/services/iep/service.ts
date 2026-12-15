@@ -248,17 +248,64 @@ export async function addAccommodation(db: Db, actor: Actor, learnerId: string, 
   return { accommodation: { id: row.id, name: row.name, detail: row.detail, enabled: row.enabled } };
 }
 
-/** Toggle an accommodation on/off — persisted, so the state survives reload. */
-export async function toggleAccommodation(db: Db, actor: Actor, learnerId: string, accommodationId: string, enabled: boolean) {
+/**
+ * Toggle an accommodation on/off — persisted, so the state survives reload.
+ * D15 Phase 0 S5 (IA-2): switching off an accommodation in the plan in force
+ * requires a non-empty reason and records who, when, and the reason in both
+ * `iep_revisions` and `audit_log` (no schema migration).
+ */
+export async function toggleAccommodation(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+  accommodationId: string,
+  enabled: boolean,
+  reason?: string,
+) {
   await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const trimmedReason = reason?.trim() ?? "";
+  if (!enabled && !trimmedReason) {
+    throw new Error("accommodation_disable_reason_required");
+  }
   const profile = await requireProfile(db, actor, learnerId);
   const [existing] = await db.select().from(s.iepAccommodations).where(and(eq(s.iepAccommodations.tenantId, actor.tenantId), eq(s.iepAccommodations.id, accommodationId), eq(s.iepAccommodations.profileId, profile.id)));
   if (!existing) throw new Error("accommodation_not_found");
+  const changedAt = new Date().toISOString();
   const [row] = await db.update(s.iepAccommodations).set({ enabled }).where(eq(s.iepAccommodations.id, accommodationId)).returning();
-  await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: profile.id, section: "accommodation", summary: `${enabled ? "Enabled" : "Disabled"} accommodation: ${existing.name}`, diff: { id: accommodationId, enabled }, authorId: actor.id });
+  await db.insert(s.iepRevisions).values({
+    tenantId: actor.tenantId,
+    profileId: profile.id,
+    section: "accommodation",
+    summary: trimmedReason
+      ? `${enabled ? "Enabled" : "Disabled"} accommodation: ${existing.name} — ${trimmedReason}`
+      : `${enabled ? "Enabled" : "Disabled"} accommodation: ${existing.name}`,
+    diff: {
+      id: accommodationId,
+      enabled,
+      ...(trimmedReason ? { reason: trimmedReason } : {}),
+      actorId: actor.id,
+      actorRole: actor.role,
+      changedAt,
+    },
+    authorId: actor.id,
+  });
   await bumpProfile(db, actor.tenantId, profile.id, "accommodation toggled by team");
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "toggle_accommodation", resource: `iep/accommodation/${accommodationId}`, subjectId: learnerId, details: { enabled } });
+  await appendAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "toggle_accommodation",
+    resource: `iep/accommodation/${accommodationId}`,
+    subjectId: learnerId,
+    details: {
+      enabled,
+      ...(trimmedReason ? { reason: trimmedReason } : {}),
+      changedBy: actor.id,
+      changedByRole: actor.role,
+      changedAt,
+    },
+  });
   return { accommodation: { id: row.id, name: row.name, detail: row.detail, enabled: row.enabled } };
 }
 

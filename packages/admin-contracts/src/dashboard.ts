@@ -258,3 +258,196 @@ export function isCustomerAdminRole(value: string | null | undefined): value is 
 
 /** Maximum primary KPI cards on any admin dashboard (SPEC §8 / platform rule). */
 export const MAX_PRIMARY_KPIS = 6;
+
+// ---------------------------------------------------------------------------
+// D14 rebuilt homes: shared view-model types (Phase B step 1)
+// ---------------------------------------------------------------------------
+//
+// Both apps' builders produce these; the parts in `@aivo/admin-ui` only draw
+// them. Labels are generic: apps/web passes its translated text type,
+// apps/platform-admin passes `string`. Nothing here is worked out in the
+// browser: every number, change, share and "as of" text comes from the server.
+
+/** What a rise means for a figure. Every figure declares one; there is no default. */
+export type KpiDirection = "up_good" | "down_good" | "neutral";
+
+export const KPI_DIRECTIONS: readonly KpiDirection[] = ["up_good", "down_good", "neutral"] as const;
+
+/**
+ * Why a value the read knows is not shown. Three different things, drawn with
+ * three different words, and none of them says how small the group is.
+ */
+export type ValueWithheldReason =
+  /** The group is too small to show. */
+  | "small_group"
+  /** Shown, this figure would let another group's figure be worked out. */
+  | "protects_other_group"
+  /** The source itself gives no number in this range (e.g. plan reviews 1 to 9). */
+  | "below_source_threshold";
+
+export const VALUE_WITHHELD_REASONS: readonly ValueWithheldReason[] = [
+  "small_group",
+  "protects_other_group",
+  "below_source_threshold",
+] as const;
+
+/**
+ * One figure and its state. A part draws from `state` and never guesses it from
+ * a missing number. Loading is a state of the whole home, not of a value.
+ */
+export type DashboardValue =
+  | { state: "ok" | "partial" | "estimated"; value: number }
+  | { state: "stale"; value: number; snapshotAt: string }
+  /** Read fine, nothing observed. Not zero. */
+  | { state: "empty" }
+  | { state: "withheld"; reason: ValueWithheldReason }
+  /** Read failed, was refused, or the integration is absent. Never zero. */
+  | { state: "unavailable" | "permission_limited" | "not_configured" };
+
+export type DashboardValueState = DashboardValue["state"];
+
+export const DASHBOARD_VALUE_STATES: readonly DashboardValueState[] = [
+  "ok",
+  "partial",
+  "estimated",
+  "stale",
+  "empty",
+  "withheld",
+  "unavailable",
+  "permission_limited",
+  "not_configured",
+] as const;
+
+/** Why a figure has no change shown. The card then shows no pill and no sparkline. */
+export type KpiComparisonNoneReason =
+  /** The source is a point-in-time value with no stored history. */
+  | "no_historical_snapshot"
+  /** The read does not return the earlier window (yet). */
+  | "earlier_window_not_read"
+  /** Nothing is stored for the earlier window. */
+  | "missing_earlier_window"
+  /** The earlier window is incomplete (e.g. a new tenant or contract). */
+  | "partial_earlier_window"
+  /** The figure's definition changed between the windows. */
+  | "definition_changed"
+  /** The current value is stale. */
+  | "stale_current_value"
+  /** The figure is withheld in either window. */
+  | "window_withheld"
+  /** A countdown (e.g. days left in a term). */
+  | "countdown_metric"
+  /** The current read failed, was refused, or is not configured. */
+  | "source_unreadable";
+
+export const KPI_COMPARISON_NONE_REASONS: readonly KpiComparisonNoneReason[] = [
+  "no_historical_snapshot",
+  "earlier_window_not_read",
+  "missing_earlier_window",
+  "partial_earlier_window",
+  "definition_changed",
+  "stale_current_value",
+  "window_withheld",
+  "countdown_metric",
+  "source_unreadable",
+] as const;
+
+/**
+ * A change, computed only on the server from two real windows of equal length.
+ * Replaces the optional `deltaPct?: number` on both apps' KPI views.
+ */
+export type KpiComparison<TLabel = string> =
+  | {
+      kind: "real";
+      previousValue: number;
+      /** current - previous. */
+      deltaAbsolute: number;
+      /** (current - previous) / previous * 100; null when previous is 0. */
+      deltaPct: number | null;
+      /** E.g. "vs previous 30 days (UTC)", already translated. */
+      periodLabel: TLabel;
+      /** ISO 8601 UTC bounds of the earlier window, start inclusive, end exclusive. */
+      windowStart: string;
+      windowEnd: string;
+    }
+  | { kind: "none"; reason: KpiComparisonNoneReason };
+
+/** When a figure is as of, with the zone named; the part prints `label` and does not format time. */
+export interface DashboardAsOf<TLabel = string> {
+  /** ISO 8601 UTC. */
+  at: string;
+  /** E.g. "As of 13 Dec 2026, 14:00 UTC", already translated. */
+  label: TLabel;
+}
+
+/** A KPI's sparkline: only where a real series exists. A gap is a point, never zero. */
+export interface KpiSeries {
+  granularity: "day" | "week";
+  /** UTC bucket keys ("YYYY-MM-DD"; for weeks, the Monday), ascending. */
+  labels: string[];
+  /** One per label. */
+  points: DashboardValue[];
+}
+
+/** Fields both apps' KPI views adopt for the rebuilt homes. */
+export interface SharedKpiFields<TLabel = string> {
+  figure: DashboardValue;
+  direction: KpiDirection;
+  comparison: KpiComparison<TLabel>;
+  series?: KpiSeries;
+  asOf?: DashboardAsOf<TLabel>;
+}
+
+export type DashboardPanelTone = "ok" | "warn" | "danger" | "neutral";
+
+/** `trend`, with an area variant; every chart also renders as a table from the same data. */
+export interface TrendPanelData<TLabel = string> {
+  kind: "trend";
+  variant: "line" | "area";
+  granularity: "day" | "week";
+  /** UTC bucket keys, ascending. */
+  labels: string[];
+  series: Array<{ id: string; label: TLabel; direction: KpiDirection; points: DashboardValue[] }>;
+}
+
+/** A target ring. With no readable total it draws no percentage. */
+export interface RingPanelData<TLabel = string> {
+  kind: "ring";
+  value: DashboardValue;
+  /** A real denominator, never an invented goal. */
+  total: DashboardValue;
+  /** Computed on the server; `ok` only when value and total are. */
+  pct: DashboardValue;
+  summary: TLabel;
+}
+
+/** A ranked breakdown (schools, tenants, cohorts) with thin bars. */
+export interface RankedRowsPanelData<TLabel = string> {
+  kind: "ranked_rows";
+  direction: KpiDirection;
+  /** Bar denominator; when absent, bars scale to the largest `ok` row. */
+  total?: DashboardValue;
+  rows: Array<{
+    id: string;
+    label: TLabel;
+    sublabel?: TLabel;
+    value: DashboardValue;
+    /** Share of `total`, computed on the server. */
+    sharePct?: DashboardValue;
+    tone?: DashboardPanelTone;
+    href?: string;
+  }>;
+}
+
+/** A composition bar. `basis` says whether the total is complete or a row limit. */
+export interface StackedBarPanelData<TLabel = string> {
+  kind: "stacked_bar";
+  total: DashboardValue;
+  basis: { kind: "complete" } | { kind: "latest_rows"; limit: number };
+  segments: Array<{ id: string; label: TLabel; value: DashboardValue; tone: DashboardPanelTone }>;
+}
+
+export type SharedPanelData<TLabel = string> =
+  | TrendPanelData<TLabel>
+  | RingPanelData<TLabel>
+  | RankedRowsPanelData<TLabel>
+  | StackedBarPanelData<TLabel>;

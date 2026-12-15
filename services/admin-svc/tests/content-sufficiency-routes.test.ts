@@ -388,9 +388,13 @@ test("F3 content sufficiency routes", { skip: SKIP }, async (t) => {
       const engPatch = await call("PATCH", `${BASE}/scopes/${scopeId}`, eng, { expectedVersion: 1, name: "nope" });
       assert.equal(engPatch.statusCode, 403);
 
-      // MARKETING holds content.manage.
-      const mkt = await call("POST", `${BASE}/scopes/${scopeId}/forecasts`, await tokenFor("MARKETING"), {});
-      assert.equal(mkt.statusCode, 201);
+      // D18 Choice 5: MARKETING reads learner content/curriculum but cannot write (no content.manage).
+      const mktTok = await tokenFor("MARKETING");
+      const mktRead = await call("GET", `${BASE}/scopes/${scopeId}`, mktTok);
+      assert.equal(mktRead.statusCode, 200);
+      const mkt = await call("POST", `${BASE}/scopes/${scopeId}/forecasts`, mktTok, {});
+      assert.equal(mkt.statusCode, 403);
+      assert.deepEqual(mkt.json(), { error: "forbidden", code: "capability_required", required_capability: "content.manage", reason: "missing_permission" });
 
       // Revoked session (empty bag) and impersonation tokens never pass.
       const revoked = await call("GET", `${BASE}/scopes/${scopeId}`, await tokenFor("PLATFORM_ADMIN", { permissions: [] }));

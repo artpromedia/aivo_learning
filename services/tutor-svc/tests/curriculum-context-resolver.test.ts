@@ -318,7 +318,7 @@ function makeDb(tables: {
   };
   captured: Captured;
 }) {
-  return {
+  const fake: any = {
     select() {
       return {
         from(table: unknown) {
@@ -349,12 +349,9 @@ function makeDb(tables: {
     },
     // The discovery release gate reads this learner as unmanaged (no registry row).
     execute: withUnmanagedDiscovery(async () => ({ rows: [] })),
-    transaction: async () => {
-      // Audit appends run through db.transaction; emitTutorAudit swallows
-      // the failure, so the fake never needs a working chain here.
-      throw new Error("fake db has no transaction support");
-    },
-  } as any;
+    transaction: async (fn: (tx: any) => Promise<unknown>) => fn(fake),
+  };
+  return fake;
 }
 
 // ---- app builders ---------------------------------------------------------

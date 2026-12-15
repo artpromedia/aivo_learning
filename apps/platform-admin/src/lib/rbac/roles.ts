@@ -135,11 +135,21 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // lifecycle forward, retry a failed CRM handoff. Server-gated to the same
     // two roles (admin-svc requireLeadAccess).
     leads: "manage",
+    // D18 T3 (SJ-4, SJ-8): Sales creates pilots (provision) and now opens the
+    // pilots page and gets its pilot figures on the sales home. Backed by the
+    // SALES baseline's tenant:write, the same permission provision rests on.
+    pilots: "manage",
   },
   marketing: {
-    overview: "read", notifications: "read", content: "manage", corrections: "manage", "content-sufficiency": "manage", "curriculum-mappings": "manage", "item-bank": "manage", tenants: "read",
+    // D18 choice 5 (owner, 2026-12-14): Marketing reads what learners see and
+    // no longer authors or approves it. Content, corrections, the item bank
+    // and curriculum mappings are managed by the content seat, which super
+    // holds until someone is named.
+    overview: "read", notifications: "read", content: "read", corrections: "read", "content-sufficiency": "read", "curriculum-mappings": "read", "item-bank": "read", tenants: "read",
     campaigns: "manage",
-    "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read", emails: "read",
+    // D18 T2 (MK-2): no `emails`. The outbox shows parent addresses beside
+    // learners' names in subjects, and Marketing holds no reason to read them.
+    "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read",
     integrations: "read",
   },
   security: {
@@ -182,6 +192,9 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   care: {
     overview: "read", notifications: "read", support: "manage", tenants: "read", learners: "read",
     integrations: "read",
+    // D18 choice 7 (owner, 2026-12-14): Care answers "is it down?" and "why is
+    // my child's device locked?", so it reads the status page and Focus ops.
+    "status-page": "read", "focus-ops": "read",
   },
 };
 
@@ -191,6 +204,18 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
  * lets the impersonation console and its tests state the rule directly instead
  * of inferring it from an absence.
  */
+/**
+ * D18 choice 8 (owner, 2026-12-14): who may declare and update incidents on
+ * the public status page. Narrower than `status-page: manage`, which also
+ * covers components and maintenance and stays with super. status-page-svc
+ * holds the same two roles for its incident routes (statuspage/rbac.ts,
+ * INCIDENT_OPERATOR_ROLES) and audits the actor.
+ */
+export const STATUS_INCIDENT_ROLES: readonly PlatformRole[] = ["super", "devops"] as const;
+export function canManageStatusIncidents(role: PlatformRole): boolean {
+  return STATUS_INCIDENT_ROLES.includes(role) && canSee(role, "status-page");
+}
+
 export const IMPERSONATION_ROLES: readonly PlatformRole[] = ["super", "security", "support"] as const;
 
 /**
@@ -399,11 +424,13 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   // Permission.DeviceManage + the `focus:release` step-up scope in admin-svc.
   "focus-ops": Permission.PlatformRead,
   support: Permission.SupportRead,
-  content: Permission.ContentManage,
-  corrections: Permission.ContentManage,
-  "content-sufficiency": Permission.ContentManage,
-  "curriculum-mappings": Permission.ContentManage,
-  "item-bank": Permission.ContentManage,
+  // D18 choice 5: seeing learner content is content:read; changing it stays
+  // content:manage (NAV_MANAGE_PERMISSION), which the content seat holds.
+  content: Permission.ContentRead,
+  corrections: Permission.ContentRead,
+  "content-sufficiency": Permission.ContentRead,
+  "curriculum-mappings": Permission.ContentRead,
+  "item-bank": Permission.ContentRead,
   // Curriculum ingestion/coverage ops feed — read-only observability, so the
   // broad platform-read permission gates the console; the identity-svc route
   // itself is PLATFORM_ADMIN-only.

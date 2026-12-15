@@ -302,8 +302,8 @@ test.describe("AOVR-ladder — overview responsive behavior", () => {
       const page = await context.newPage();
       await openOverview(page);
       await noHorizontalOverflow(page);
-      // The internal band and env chip never collapse.
-      await expect(page.getByText("AIVO INTERNAL CONTROL PLANE")).toBeVisible();
+      // D18 choice 14: the red internal band is absent; the env chip never collapses.
+      await expect(page.getByText("AIVO INTERNAL CONTROL PLANE")).toHaveCount(0);
       await expect(page.getByText(/Production|Staging|Sandbox|Local fixtures|Development/).first()).toBeVisible();
       await context.close();
     });

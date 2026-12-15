@@ -273,6 +273,34 @@ if (parentToken && (learner1 || learner2)) {
   }
 }
 
+// 7d-1. The parent's curriculum-sources screen reads this same BFF route with
+//       the parent session and today's local calendar date.
+if (parentToken && learner1) {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const weekOf = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const r = await bffGet(
+    `/api/bff/family/api/family/learners/${encodeURIComponent(learner1)}/curriculum/effective-sources?weekOf=${encodeURIComponent(weekOf)}`,
+    parentToken,
+  );
+  const degradedSubjects = Array.isArray(r.body?.degradedSubjects)
+    ? r.body.degradedSubjects.map((subject) => String(subject))
+    : [];
+  const unknownSources = Array.isArray(r.body?.sources)
+    ? r.body.sources
+      .filter((source) => source?.kind === "unknown")
+      .map((source) => `${String(source.subject ?? "(unknown subject)")}:${String(source.reason ?? "(missing reason)")}`)
+    : [];
+  const detail = `HTTP ${r.status}; degraded=${String(r.body?.degraded)}; degradedSubjects=[${degradedSubjects.join(", ")}]; unknownSources=[${unknownSources.join(", ")}]`;
+  record(
+    "VERIFIED",
+    "learner ONE effective curriculum sources are not degraded",
+    r.ok && r.body?.degraded === false,
+    detail,
+    "MAESTRO_LEARNER_ID",
+  );
+}
+
 // 7b. Learner TWO has a NOT-STARTED lesson run visible on the parent homework
 //     tab (the PIN-handoff journey's precondition — run #111's missing Start CTA).
 //     When the leased manifest names the EXACT run (MAESTRO_LESSON_RUN_ID),

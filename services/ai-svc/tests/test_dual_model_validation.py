@@ -350,6 +350,30 @@ def test_an_equation_posed_as_a_question_is_not_a_statement():
         ), stated
 
 
+def test_sentence_final_arithmetic_claims_are_read_without_truncation():
+    for false_claim in (
+        "2/8 + 3/8 = 5/16.",
+        "2 + 2 = 4. Then 3 + 3 = 7.",
+        "1 + 1 = 2.5",
+    ):
+        assert verdicts(validate_output(false_claim, ctx()))["deterministic_math"] == (
+            "fail",
+            "arithmetic-statement-false",
+        ), false_claim
+
+    for true_claim in (
+        "2/8 + 3/8 = 5/8.",
+        "1.5 + 1 = 2.5.",
+        "1/4 + 1/4 = 2/4.",
+        "1/2 + 1 = 1 1/2.",
+        "Is 2/8 + 3/8 = 5/16?",
+    ):
+        assert verdicts(validate_output(true_claim, ctx()))["deterministic_math"] == (
+            "pass",
+            "ok",
+        ), true_claim
+
+
 def test_a_fraction_word_claim_is_read_as_the_fraction_it_names():
     """``2/8 + 3/8 = 5 eighths`` was read as claiming 5, so a true unit-fraction
     statement, the language of ccss-math.4.NF.B.3, failed this stage."""

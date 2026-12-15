@@ -7,7 +7,9 @@ import { nextPrepareOutcome, pathnameOf, type PrepareObservation } from "../../u
  *
  * Drives the real `/learner/stage/nova` shell and `/api/learn/focus/**` +
  * `/api/parent/learners/:id/focus/**` routes against the local hermetic web
- * stack (authored lesson, zero model calls, zero route mocks).
+ * stack (authored lesson, zero model calls; journeys 1–8 use zero route mocks,
+ * while journey 9 stubs only GET /api/bff/assessment/api/assessments/accessibility-preferences/**
+ * because assessment-svc is not started in this web-only lane).
  *
  * Required local server environment:
  *   AIVO_FEATURE_FOCUS_SESSIONS=1
@@ -38,6 +40,8 @@ interface ParentSessionRow {
   state: string;
   outcome: string | null;
   releaseReason: string | null;
+  leftAt?: string | null;
+  presence?: { state: "in_lesson" | "last_seen" | "left"; sinceAt: string } | null;
 }
 
 const isFocusStartResponse = (response: Response) =>
@@ -94,10 +98,16 @@ function firstResponse(page: Page, matches: (response: Response) => boolean) {
   };
   page.on("response", onResponse);
   return {
-    async within(ms: number, message: string): Promise<Response> {
-      await expect.poll(() => hit !== undefined, { timeout: ms, message }).toBe(true);
+    cancel() {
       page.off("response", onResponse);
-      return hit!;
+    },
+    async within(ms: number, message: string): Promise<Response> {
+      try {
+        await expect.poll(() => hit !== undefined, { timeout: ms, message }).toBe(true);
+        return hit!;
+      } finally {
+        page.off("response", onResponse);
+      }
     },
   };
 }
@@ -158,35 +168,44 @@ async function releaseAllOwned(parentContext: BrowserContext, ids: Iterable<stri
 async function openFreshLesson(
   learnerPage: Page,
 ): Promise<{ lessonSessionId: string; browserFocusSessionId: string }> {
-  const focusStartPromise = learnerPage
-    .waitForResponse(isFocusStartResponse, { timeout: 60_000 })
-    .then(observeFocusStart, () => null);
-  let observed = await awaitPrepareReady(learnerPage, () => learnerPage.goto(`/learner/stage/${TUTOR_SLUG}`));
-  if (observed.envelope?.status === "resume") {
-    observed = await awaitPrepareReady(learnerPage, () =>
-      learnerPage.getByTestId("lesson-resume-start-fresh").click(),
+  // Listen from before navigation so the start cannot be missed, but start the
+  // 60 s clock only once the lesson shell is on screen (F3 / FC-3).
+  const focusStart = firstResponse(learnerPage, isFocusStartResponse);
+  try {
+    let observed = await awaitPrepareReady(learnerPage, () => learnerPage.goto(`/learner/stage/${TUTOR_SLUG}`));
+    if (observed.envelope?.status === "resume") {
+      observed = await awaitPrepareReady(learnerPage, () =>
+        learnerPage.getByTestId("lesson-resume-start-fresh").click(),
+      );
+    }
+    expect(observed.httpStatus, "local lesson-shell prepare must succeed").toBeLessThan(400);
+    expect(observed.envelope?.status, "local lesson-shell prepare must answer ready").toBe("ready");
+    expect(observed.envelope?.sessionId, "ready prepare must carry a sessionId").toBeTruthy();
+    const lessonSessionId = observed.envelope!.sessionId!;
+
+    await expect(learnerPage.getByTestId("lesson-shell-root")).toBeVisible({ timeout: 60_000 });
+    await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
+
+    const focusStartRes = await focusStart.within(
+      60_000,
+      "useBrowserFocusSession must POST a browser Focus start after the lesson shell is visible",
     );
+    const focusObserved = await observeFocusStart(focusStartRes);
+    expect(
+      focusObserved.httpStatus,
+      `POST ${BROWSER_FOCUS_START_PATH} answered HTTP ${focusObserved.httpStatus} ${focusObserved.code ?? ""} ` +
+        "(ensure AIVO_FEATURE_FOCUS_SESSIONS=1, WEB_TEST_MODE=1, and FIXTURE_AUTH_TOKEN are set)",
+    ).toBeLessThan(400);
+    expect(focusObserved.browserFocusSessionId, "accepted start must carry a browser Focus session id").toBeTruthy();
+    if (focusObserved.sessionRef !== null) {
+      expect(focusObserved.sessionRef, "browser Focus session must bind to the active lesson session").toBe(
+        lessonSessionId,
+      );
+    }
+    return { lessonSessionId, browserFocusSessionId: focusObserved.browserFocusSessionId! };
+  } finally {
+    focusStart.cancel();
   }
-  expect(observed.httpStatus, "local lesson-shell prepare must succeed").toBeLessThan(400);
-  expect(observed.envelope?.status, "local lesson-shell prepare must answer ready").toBe("ready");
-  expect(observed.envelope?.sessionId, "ready prepare must carry a sessionId").toBeTruthy();
-  const lessonSessionId = observed.envelope!.sessionId!;
-
-  await expect(learnerPage.getByTestId("lesson-shell-root")).toBeVisible({ timeout: 60_000 });
-  await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
-
-  const focusStart = await focusStartPromise;
-  expect(focusStart, "useBrowserFocusSession must POST a browser Focus start").toBeTruthy();
-  expect(
-    focusStart!.httpStatus,
-    `POST ${BROWSER_FOCUS_START_PATH} answered HTTP ${focusStart!.httpStatus} ${focusStart!.code ?? ""} ` +
-      "(ensure AIVO_FEATURE_FOCUS_SESSIONS=1, WEB_TEST_MODE=1, and FIXTURE_AUTH_TOKEN are set)",
-  ).toBeLessThan(400);
-  expect(focusStart!.browserFocusSessionId, "accepted start must carry a browser Focus session id").toBeTruthy();
-  if (focusStart!.sessionRef !== null) {
-    expect(focusStart!.sessionRef, "browser Focus session must bind to the active lesson session").toBe(lessonSessionId);
-  }
-  return { lessonSessionId, browserFocusSessionId: focusStart!.browserFocusSessionId! };
 }
 
 test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
@@ -238,6 +257,7 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
     const compileOnly: Array<[string, Record<string, string>]> = [
       ["/learner/stages", learnerHeaders],
       ["/api/learner/stage-config", learnerHeaders],
+      ["/api/lesson-shell/prepare", learnerHeaders],
       [`/api/learn/focus/session?learnerId=${LEARNER_ID}`, learnerHeaders],
       [`/api/learn/focus/browser-session/${warmupId}/reconcile`, learnerHeaders],
       [`/api/learn/focus/browser-session/${warmupId}/terminal`, learnerHeaders],
@@ -258,6 +278,16 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
       const res = await request.get(route, { headers, timeout: 180_000 });
       expect(res.status(), `compile warm-up ${route}`).toBeLessThan(500);
     }
+    // Compile the BFF proxy route too; in local hermetic mode learning-svc is
+    // unconfigured so the proxy answers 503 before dual() degrades to web-local.
+    const bffWarm = await request.get("/api/bff/learning/api/learning/lesson-shell/prepare", {
+      headers: learnerHeaders,
+      timeout: 180_000,
+    });
+    expect(
+      bffWarm.status() < 500 || bffWarm.status() === 503,
+      `compile warm-up /api/bff/learning/api/learning/lesson-shell/prepare answered ${bffWarm.status()}`,
+    ).toBe(true);
 
     const grantRes = await request.post("/api/e2e-fixtures/focus-entitlement", {
       headers: {
@@ -493,37 +523,42 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
       const initial = await openFreshLesson(learnerPage);
       owned.add(initial.browserFocusSessionId);
 
-      const focusStartPromise = learnerPage
-        .waitForResponse(isFocusStartResponse, { timeout: 60_000 })
-        .then(observeFocusStart, () => null);
-      let observed = await awaitPrepareReady(learnerPage, () => learnerPage.reload());
-      if (observed.envelope?.status === "resume") {
-        observed = await awaitPrepareReady(learnerPage, () =>
-          learnerPage.getByTestId("lesson-resume-keep-going").click(),
-        );
-      }
-      expect(observed.httpStatus).toBeLessThan(400);
-      expect(observed.envelope?.status).toBe("ready");
-      await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
+      const focusStart = firstResponse(learnerPage, isFocusStartResponse);
+      try {
+        let observed = await awaitPrepareReady(learnerPage, () => learnerPage.reload());
+        if (observed.envelope?.status === "resume") {
+          observed = await awaitPrepareReady(learnerPage, () =>
+            learnerPage.getByTestId("lesson-resume-keep-going").click(),
+          );
+        }
+        expect(observed.httpStatus).toBeLessThan(400);
+        expect(observed.envelope?.status).toBe("ready");
+        await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
 
-      const rebound = await focusStartPromise;
-      expect(rebound).toBeTruthy();
-      expect(rebound!.httpStatus).toBeLessThan(400);
-      expect(rebound!.browserFocusSessionId).toBeTruthy();
-      owned.add(rebound!.browserFocusSessionId!);
-
-      const afterReload = await listParentSessions(parentCtx);
-      expect(afterReload.active.map((row) => row.id)).toContain(rebound!.browserFocusSessionId!);
-      if (rebound!.browserFocusSessionId !== initial.browserFocusSessionId) {
-        const predecessor = [...afterReload.active, ...afterReload.history].find(
-          (row) => row.id === initial.browserFocusSessionId,
+        const reboundRes = await focusStart.within(
+          60_000,
+          "reloaded lesson never posted a browser Focus start after the shell was visible",
         );
-        expect(predecessor).toBeTruthy();
-        expect(predecessor).toMatchObject({
-          state: "settled",
-          outcome: "superseded",
-          releaseReason: "session_end",
-        });
+        const rebound = await observeFocusStart(reboundRes);
+        expect(rebound.httpStatus).toBeLessThan(400);
+        expect(rebound.browserFocusSessionId).toBeTruthy();
+        owned.add(rebound.browserFocusSessionId!);
+
+        const afterReload = await listParentSessions(parentCtx);
+        expect(afterReload.active.map((row) => row.id)).toContain(rebound.browserFocusSessionId!);
+        if (rebound.browserFocusSessionId !== initial.browserFocusSessionId) {
+          const predecessor = [...afterReload.active, ...afterReload.history].find(
+            (row) => row.id === initial.browserFocusSessionId,
+          );
+          expect(predecessor).toBeTruthy();
+          expect(predecessor).toMatchObject({
+            state: "settled",
+            outcome: "superseded",
+            releaseReason: "session_end",
+          });
+        }
+      } finally {
+        focusStart.cancel();
       }
     } finally {
       await releaseAllOwned(parentCtx, owned);
@@ -573,46 +608,256 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
       // origin while giving the new tab its own sessionStorage (new browserContextId).
       const newerTab = await learnerCtx.newPage();
       const newerFocusStart = firstResponse(newerTab, isFocusStartResponse);
-      let observed = await awaitPrepareReady(newerTab, () => newerTab.goto(`/learner/stage/${TUTOR_SLUG}`));
-      if (observed.envelope?.status === "resume") {
-        observed = await awaitPrepareReady(newerTab, () =>
-          newerTab.getByTestId("lesson-resume-keep-going").click(),
+      try {
+        let observed = await awaitPrepareReady(newerTab, () => newerTab.goto(`/learner/stage/${TUTOR_SLUG}`));
+        if (observed.envelope?.status === "resume") {
+          observed = await awaitPrepareReady(newerTab, () =>
+            newerTab.getByTestId("lesson-resume-keep-going").click(),
+          );
+        }
+        expect(observed.httpStatus).toBeLessThan(400);
+        expect(observed.envelope?.status).toBe("ready");
+        expect(observed.envelope?.sessionId, "newer tab must attach to the same lesson session").toBe(
+          first.lessonSessionId,
         );
+
+        // The lesson is ready in the newer tab; its Focus start follows within the minute.
+        const newerStart = await observeFocusStart(
+          await newerFocusStart.within(60_000, "newer tab never started a browser Focus session"),
+        );
+        expect(newerStart.httpStatus).toBeLessThan(400);
+        expect(newerStart.browserFocusSessionId).toBeTruthy();
+        expect(newerStart.browserFocusSessionId).not.toBe(first.browserFocusSessionId);
+        owned.add(newerStart.browserFocusSessionId!);
+
+        // Older tab must receive the BroadcastChannel claim and settle its session.
+        const standDownRes = await olderStandDown.within(
+          30_000,
+          "older tab never settled its session after the newer tab claimed the lesson",
+        );
+        expect(standDownRes.status()).toBe(200);
+        owned.delete(first.browserFocusSessionId);
+
+        await expect
+          .poll(async () => (await listParentSessions(parentCtx)).active.map((row) => row.id), { timeout: 15_000 })
+          .toContain(newerStart.browserFocusSessionId!);
+        await expect
+          .poll(async () => (await listParentSessions(parentCtx)).active.map((row) => row.id), { timeout: 15_000 })
+          .not.toContain(first.browserFocusSessionId);
+
+        // Newer tab owns the Focus guard for this lesson.
+        await expect(newerTab.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
+        await newerTab.getByTestId("lesson-exit").click();
+        await expect(newerTab.getByTestId("focus-guard-card")).toBeVisible();
+      } finally {
+        newerFocusStart.cancel();
+        olderStandDown.cancel();
       }
-      expect(observed.httpStatus).toBeLessThan(400);
-      expect(observed.envelope?.status).toBe("ready");
-      expect(observed.envelope?.sessionId, "newer tab must attach to the same lesson session").toBe(
-        first.lessonSessionId,
-      );
+    } finally {
+      await releaseAllOwned(parentCtx, owned);
+      await learnerCtx.close();
+      await parentCtx.close();
+    }
+  });
 
-      // The lesson is ready in the newer tab; its Focus start follows within the minute.
-      const newerStart = await observeFocusStart(
-        await newerFocusStart.within(60_000, "newer tab never started a browser Focus session"),
-      );
-      expect(newerStart!.httpStatus).toBeLessThan(400);
-      expect(newerStart!.browserFocusSessionId).toBeTruthy();
-      expect(newerStart!.browserFocusSessionId).not.toBe(first.browserFocusSessionId);
-      owned.add(newerStart!.browserFocusSessionId!);
+  test("8. learner closes the tab: parent row turns Left the lesson and one focus_learner_left notice is queued", async ({
+    browser,
+    baseURL,
+  }) => {
+    const parentCtx = await authedContext(browser, baseURL!, "parent", PARENT_ID);
+    const learnerCtx = await authedContext(browser, baseURL!, "learner", LEARNER_ID);
+    const owned = new Set<string>();
+    try {
+      await setFocusPolicy(parentCtx, "strict");
+      const learnerPage = await learnerCtx.newPage();
+      const { browserFocusSessionId } = await openFreshLesson(learnerPage);
+      owned.add(browserFocusSessionId);
 
-      // Older tab must receive the BroadcastChannel claim and settle its session.
-      const standDownRes = await olderStandDown.within(
-        30_000,
-        "older tab never settled its session after the newer tab claimed the lesson",
-      );
-      expect(standDownRes.status()).toBe(200);
-      owned.delete(first.browserFocusSessionId);
+      // Confirm the session starts with active in-lesson presence before closing.
+      await expect
+        .poll(
+          async () =>
+            (await listParentSessions(parentCtx)).active.find((row) => row.id === browserFocusSessionId)?.presence
+              ?.state ?? null,
+          { timeout: 15_000 },
+        )
+        .toBe("in_lesson");
+
+      // Closing the tab fires pagehide, which sends the /left beacon.
+      await learnerPage.close({ runBeforeUnload: true });
+
+      // The /left beacon records leftAt without settling the session; once the
+      // real 60 s BROWSER_LEAVE_GRACE_MS elapses, server reads mark presence
+      // "left" and lazily queue exactly one focus_learner_left notice.
+      await expect
+        .poll(
+          async () =>
+            Boolean(
+              (await listParentSessions(parentCtx)).active.find((row) => row.id === browserFocusSessionId)?.leftAt,
+            ),
+          { timeout: 15_000, message: "closing the learner tab must record leftAt via the pagehide beacon" },
+        )
+        .toBe(true);
 
       await expect
-        .poll(async () => (await listParentSessions(parentCtx)).active.map((row) => row.id), { timeout: 15_000 })
-        .toContain(newerStart!.browserFocusSessionId!);
-      await expect
-        .poll(async () => (await listParentSessions(parentCtx)).active.map((row) => row.id), { timeout: 15_000 })
-        .not.toContain(first.browserFocusSessionId);
+        .poll(
+          async () =>
+            (await listParentSessions(parentCtx)).active.find((row) => row.id === browserFocusSessionId)?.presence
+              ?.state ?? null,
+          {
+            timeout: 75_000,
+            intervals: [5_000],
+            message: "browser Focus session presence must turn left once BROWSER_LEAVE_GRACE_MS elapses",
+          },
+        )
+        .toBe("left");
 
-      // Newer tab owns the Focus guard for this lesson.
-      await expect(newerTab.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
-      await newerTab.getByTestId("lesson-exit").click();
-      await expect(newerTab.getByTestId("focus-guard-card")).toBeVisible();
+      const parentPage = await parentCtx.newPage();
+      await parentPage.goto(`/parent/focus?learner=${encodeURIComponent(LEARNER_ID)}`);
+      const row = parentPage.locator(
+        `[data-testid="focus-browser-session-row"][data-session-id="${browserFocusSessionId}"]`,
+      );
+      await expect(row).toBeVisible({ timeout: 30_000 });
+      const presenceBadge = row.getByTestId("focus-browser-session-presence");
+      await expect(presenceBadge).toHaveAttribute("data-presence", "left");
+      await expect(presenceBadge).toContainText("Left the lesson");
+
+      // Exactly one focus_learner_left notification is queued for this episode.
+      const notifRes = await parentCtx.request.get("/api/iep/notifications");
+      expect(notifRes.ok()).toBeTruthy();
+      const rows = (await responseData(notifRes)) as Array<{
+        kind?: string;
+        payload?: { browserSessionId?: string } | null;
+      }>;
+      const matches = rows.filter(
+        (n) => n.kind === "focus_learner_left" && n.payload?.browserSessionId === browserFocusSessionId,
+      );
+      expect(matches, "exactly one focus_learner_left notification must be queued for the closed tab").toHaveLength(1);
+    } finally {
+      await releaseAllOwned(parentCtx, owned);
+      await learnerCtx.close();
+      await parentCtx.close();
+    }
+  });
+
+  test("9. switch-only access: GuardInterceptCard portals inside learner access root and every action is operable via switch scanning (F12)", async ({
+    browser,
+    baseURL,
+  }) => {
+    const parentCtx = await authedContext(browser, baseURL!, "parent", PARENT_ID);
+    const learnerCtx = await authedContext(browser, baseURL!, "learner", LEARNER_ID);
+    const owned = new Set<string>();
+    const scanToAndActivate = async (page: Page, testId: string, scope: Pick<Page, "locator"> = page) => {
+      for (let i = 0; i < 40; i += 1) {
+        const highlighted = await scope
+          .locator(`[data-testid="${testId}"]`)
+          .first()
+          .getAttribute("data-aac-highlighted")
+          .catch(() => null);
+        if (highlighted === "true") {
+          await page.keyboard.press("Space");
+          return;
+        }
+        await page.keyboard.press("ArrowRight");
+      }
+      throw new Error(`switch scanner never reached target ${testId}`);
+    };
+    try {
+      await setFocusPolicy(parentCtx, "strict");
+      const enableSwitchAndSensoryProfile = async (page: Page) => {
+        await page.addInitScript((learnerId: string) => {
+          window.localStorage.setItem(`aivo.calm.dimEverything.v1:${learnerId}`, "1");
+        }, LEARNER_ID);
+        // Supply the learner's persisted strict-schema AccessibilityProfile
+        // (switch_2 + reducedMotion + dyslexiaFriendlyFont) when assessment-svc
+        // is not running in this web-only lane.
+        await page.route("**/api/bff/assessment/api/assessments/accessibility-preferences/**", async (route) => {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({
+              prefs: {
+                aacEnabled: true,
+                aacInputMethod: "switch_2",
+                aacScanDelayMs: 600,
+                reducedMotion: true,
+                dyslexiaFriendlyFont: true,
+              },
+            }),
+          });
+        });
+      };
+
+      const learnerPage = await learnerCtx.newPage();
+      await enableSwitchAndSensoryProfile(learnerPage);
+
+      const strict = await openFreshLesson(learnerPage);
+      owned.add(strict.browserFocusSessionId);
+
+      // Open GuardInterceptCard in strict mode and confirm it portals INSIDE
+      // the learner access root so low stimulation, reduced motion, and
+      // reading font apply (FD-13).
+      await learnerPage.getByTestId("lesson-exit").click();
+      const card = learnerPage.getByTestId("focus-guard-card");
+      await expect(card).toBeVisible();
+      const insideAccessRoot = await card.evaluate((el) =>
+        Boolean(
+          el.closest(
+            '[data-low-stimulation="true"][data-learner-reading-surface="dyslexia"].shell-reduced-motion',
+          ),
+        ),
+      );
+      expect(insideAccessRoot, "GuardInterceptCard must portal inside the learner access root").toBe(true);
+
+      // Activate Ask unlock via switch scanning alone (ArrowRight + Space).
+      const unlockPromise = learnerPage.waitForResponse(
+        (res) =>
+          res.request().method() === "POST" &&
+          pathnameOf(res.url()) === `${BROWSER_FOCUS_START_PATH}/${strict.browserFocusSessionId}/release-request`,
+      );
+      await scanToAndActivate(learnerPage, "focus-guard-ask-unlock", card);
+      expect((await unlockPromise).status()).toBe(200);
+      await expect(card.locator('p[role="status"]')).toContainText("Your grown-up can see your request");
+
+      // Activate Get my adult via switch scanning alone and verify the notify POST fires.
+      const notifyReqPromise = learnerPage.waitForRequest(
+        (req) =>
+          req.method() === "POST" &&
+          pathnameOf(req.url()) === "/api/bff/family/api/family/notify",
+      );
+      await scanToAndActivate(learnerPage, "emergency-assist-button", card);
+      const notifyReq = await notifyReqPromise;
+      expect(notifyReq.postDataJSON()).toMatchObject({
+        learnerId: LEARNER_ID,
+        reason: "get_my_adult",
+      });
+
+      // Activate Keep going via switch scanning alone to dismiss the guard.
+      await scanToAndActivate(learnerPage, "focus-guard-keep-going", card);
+      await expect(card).toHaveCount(0);
+
+      // Reopen the guard and activate Calm corner via switch scanning alone.
+      await learnerPage.getByTestId("lesson-exit").click();
+      await expect(card).toBeVisible();
+      await scanToAndActivate(learnerPage, "focus-calm-corner", card);
+      await expect(learnerPage).toHaveURL(/\/learner\/calm/, { timeout: 30_000 });
+
+      // Switch to save-and-exit mode and activate Save & exit via switch scanning.
+      await releaseAllOwned(parentCtx, owned);
+      owned.clear();
+      await setFocusPolicy(parentCtx, "save_and_exit");
+      const ordinaryPage = await learnerCtx.newPage();
+      await enableSwitchAndSensoryProfile(ordinaryPage);
+      const ordinary = await openFreshLesson(ordinaryPage);
+      owned.add(ordinary.browserFocusSessionId);
+      await ordinaryPage.getByTestId("lesson-exit").click();
+      const ordinaryCard = ordinaryPage.getByTestId("focus-guard-card");
+      await expect(ordinaryCard).toBeVisible();
+      await scanToAndActivate(ordinaryPage, "focus-guard-ask-adult", ordinaryCard);
+      await expect(ordinaryCard.locator('p[role="status"]')).not.toBeEmpty();
+      await scanToAndActivate(ordinaryPage, "focus-guard-save-exit", ordinaryCard);
+      await expect(ordinaryPage).toHaveURL(/\/learner\/stages/, { timeout: 30_000 });
+      owned.delete(ordinary.browserFocusSessionId);
     } finally {
       await releaseAllOwned(parentCtx, owned);
       await learnerCtx.close();

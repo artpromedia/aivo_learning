@@ -212,15 +212,25 @@ async function createTicket(
       attachmentCount > 0
         ? `\nAttachments: ${attachmentCount} file(s) — retrieve via help-center GET /api/support/attachments/{id}/download (internal service token or requester session).`
         : "";
-    const res = await fetch(`${url.replace(/\/$/, "")}/api/admin-svc/support/tickets`, {
+    const res = await fetch(`${url.replace(/\/$/, "")}/api/admin-svc/internal/support/intake`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        ...(process.env.INTERNAL_SERVICE_TOKEN ? { authorization: `Bearer ${process.env.INTERNAL_SERVICE_TOKEN}` } : {}),
+        "x-internal-service": "help-center",
+        ...(process.env.INTERNAL_SERVICE_TOKEN ? { "x-internal-key": process.env.INTERNAL_SERVICE_TOKEN } : {}),
       },
       body: JSON.stringify({
         subject: `[${input.topic}] ${input.subject}`,
         body: `From: ${input.name} <${input.email}> (role: ${input.role})\nRequest: ${requestId}${attachmentNote}\n\n${input.description}`,
+        requesterEmail: input.email,
+        requesterName: input.name,
+        requesterRole: input.role,
+        role: input.role,
+        sourceChannel: "help_center",
+        sourceRequestId: requestId,
+        requestId,
+        topic: input.topic,
+        ...(input.orgId ? { tenantId: input.orgId } : {}),
       }),
       signal: AbortSignal.timeout(5000),
     });
@@ -228,8 +238,8 @@ async function createTicket(
       console.warn("[support] ticket create returned", res.status, "- request will persist as 'received'");
       return undefined;
     }
-    const json = (await res.json()) as { id?: string };
-    return json.id;
+    const json = (await res.json()) as { id?: string; ticket?: { id?: string } };
+    return json.ticket?.id ?? json.id;
   } catch (err) {
     console.warn("[support] ticket create failed; request still persisted", (err as Error).message);
     return undefined;

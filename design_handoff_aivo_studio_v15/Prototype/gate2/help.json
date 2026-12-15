@@ -1,0 +1,116 @@
+{
+  "nova": {
+    "s2": [
+      "Look at the whole before you cut.",
+      "Compare the spaces on each side of your cut.",
+      "On another strip, I count the spaces from each end.",
+      "On a strip with six spaces, I fold the ends together. Three spaces on each side make two equal parts."
+    ],
+    "s4": [
+      "Look at the six spaces.",
+      "Count spaces between cuts, including both ends of the strip.",
+      "On a different bar, I count from the left edge to my first cut.",
+      "I use a bar with eight spaces. One cut after four spaces gives me two equal lengths."
+    ],
+    "s5": [
+      "Look at the ends of the whole.",
+      "Compare the length of each part with the first one.",
+      "I mark a short length on another strip. I repeat that length.",
+      "I divide a six-space strip into thirds. I cut after two spaces and again after two more. All three lengths match."
+    ],
+    "s6": [
+      "Count the people and the pieces.",
+      "Compare each share with the next one.",
+      "I give one counter to each person in a different group.",
+      "I share six counters between two people. I give each person one at a time until each has three."
+    ],
+    "s7": [
+      "Look at the line from zero to one.",
+      "Count the spaces between the marks.",
+      "On another line I trace one of two equal spaces.",
+      "My other line has two equal spaces from zero to one. I mark the end of the first space to show one half."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "sage": {
+    "s2": [
+      "Read or listen to the whole passage.",
+      "Notice what both people are doing.",
+      "In another passage, I read about a new ramp and a wider door.",
+      "I mark “The library made the entrance easier to use.” A new ramp and a wider door both support that idea."
+    ],
+    "s4": [
+      "Read the first sentence again.",
+      "Look for what the leaves do.",
+      "In another passage I look for a detail about how a coat keeps me dry.",
+      "I mark “The outer layer stops rain from reaching my shirt.” It explains how the coat keeps me dry."
+    ],
+    "s5": [
+      "Read each sentence at your own pace.",
+      "Look for the sentences that give one example.",
+      "In another text, “Boats carry people” is a broad idea.",
+      "I put “Boats carry people” with main ideas. I put “A ferry takes Pat to work” with details."
+    ],
+    "s6": [
+      "Look at the sentences first.",
+      "Find the action that includes the other two.",
+      "In my example, two details describe travel on a river.",
+      "I put “People cross the river” under Main idea. I place “Some take a ferry” and “Others walk across a bridge” under Details."
+    ],
+    "s7": [
+      "Read or listen to the entire passage.",
+      "Look for a sentence that connects both changes.",
+      "I read about benches and drinking fountains in another park.",
+      "I mark “The park added places for visitors to rest.” Both the benches and drinking fountains support that idea."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  },
+  "harmony": {
+    "s2": [
+      "You can pause or pass.",
+      "Look at the places on the body map.",
+      "On a different map, I notice my shoulders feel tight.",
+      "I put a worried feeling near my shoulders on my map. Someone else might put it in a different place."
+    ],
+    "s4": [
+      "Take time to look at the scene.",
+      "Find a place Sam could use.",
+      "On my page, I choose a place by the window.",
+      "I move my pause card to the window seat. There I can ask for time to rest."
+    ],
+    "s5": [
+      "You can wait or pass.",
+      "Look at what Sam could use.",
+      "In my scene, I choose to sit near someone I know.",
+      "I move a rest card to a bench near a friend. That is one way I can ask for quiet time."
+    ],
+    "s6": [
+      "You can look at all three cards.",
+      "Notice where the card starts.",
+      "In another example, I take a book off the shelf.",
+      "I take a book off the shelf. I read it. Then I put it back on the shelf."
+    ],
+    "s7": [
+      "Take time to read or hear each step.",
+      "Think about what Sam can reach at the start.",
+      "In another example, I find a folded mat.",
+      "I unfold a mat. I lay it flat. Then I sit on it. Each action makes the next one possible."
+    ],
+    "s8": [
+      "You can look at your work first.",
+      "Find a place you want to see again.",
+      "I can mark a step on my own page.",
+      "On my page, I mark the place where I tried a new way. I can find that place again."
+    ]
+  }
+}

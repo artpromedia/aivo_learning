@@ -3,7 +3,7 @@ import {
   ROLES, ROLE_ACCESS, CAP_AREAS, NAV_PERMISSION, IMPERSONATION_ROLES,
   accessLevel, canSee, canManage, navKeysWithout, NAV_MANAGE_PERMISSION, type PlatformRole,
 } from "@/lib/rbac/roles";
-import { platformRoleFromWire } from "@/lib/rbac/roles";
+import { canManageStatusIncidents, platformRoleFromWire } from "@/lib/rbac/roles";
 import { PLATFORM_NAV } from "@/components/nav/platform-admin-nav";
 import { PLATFORM_ADMIN_ROLES } from "@aivo/security/platform";
 import { createTranslator } from "next-intl";
@@ -29,11 +29,11 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   // status-page-svc itself only accepts PLATFORM_ADMIN writes; the families
   // that run (devops), audit (security), communicate (support) and debug
   // (engineering) incidents read it.
-  "status-page": { super: "M", devops: "R", security: "R", support: "R", engineering: "R" },
+  "status-page": { super: "M", devops: "R", security: "R", support: "R", engineering: "R", care: "R" },
   jobs: { super: "M", devops: "M", engineering: "R" },
   tenants: { super: "M", finance: "R", sales: "M", marketing: "R", support: "R", care: "R" },
   provision: { super: "M", sales: "M" },
-  pilots: { super: "M" },
+  pilots: { super: "M", sales: "M" },
   // Sales inbox (D01 §5 / C12): the public enquiry queue. Manage for the two
   // families admin-svc's requireLeadAccess admits — PLATFORM_ADMIN and SALES —
   // and nobody else (org admins never browse unrelated business leads).
@@ -71,19 +71,19 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   // requires device:manage + a fresh `focus:release` step-up, so this row is
   // UX truth backed by a server wall. Debug (devops/engineering), audit
   // (security) and support families read the queues.
-  "focus-ops": { super: "M", devops: "R", security: "R", support: "R", engineering: "R" },
+  "focus-ops": { super: "M", devops: "R", security: "R", support: "R", engineering: "R", care: "R" },
   "feature-flags": { super: "M", devops: "M", engineering: "R" },
   "platform-config": { super: "M", devops: "R", security: "R", engineering: "R" },
   impersonation: { super: "M", security: "M", support: "M" },
   support: { super: "M", support: "M", care: "M" },
-  content: { super: "M", marketing: "M" },
-  corrections: { super: "M", marketing: "M" },
-  "content-sufficiency": { super: "M", marketing: "M" },
-  "curriculum-mappings": { super: "M", marketing: "M" },
-  "item-bank": { super: "M", marketing: "M" },
+  content: { super: "M", marketing: "R" },
+  corrections: { super: "M", marketing: "R" },
+  "content-sufficiency": { super: "M", marketing: "R" },
+  "curriculum-mappings": { super: "M", marketing: "R" },
+  "item-bank": { super: "M", marketing: "R" },
   "curriculum-ops": { super: "M" },
   continuity: { super: "M" },
-  emails: { super: "M", marketing: "R" },
+  emails: { super: "M" },
   access: { super: "M" },
   exports: { super: "M", finance: "R", security: "M", support: "R" },
   // Classroom Sync fleet health — its own navKey per the command-center spec.
@@ -148,7 +148,8 @@ describe("nine platform role families (doc 03)", () => {
     expect(NAV_PERMISSION.corrections).toBe(NAV_PERMISSION.content);
     expect(NAV_MANAGE_PERMISSION.corrections).toBe(NAV_MANAGE_PERMISSION.content);
     expect(accessLevel("super", "corrections")).toBe("manage");
-    expect(accessLevel("marketing", "corrections")).toBe("manage");
+    // D18 choice 5: Marketing reads corrections and cannot manage them.
+    expect(accessLevel("marketing", "corrections")).toBe("read");
     for (const role of ROLE_IDS.filter((role) => role !== "super" && role !== "marketing")) {
       expect(accessLevel(role, "corrections")).toBeNull();
     }
@@ -163,6 +164,13 @@ describe("nine platform role families (doc 03)", () => {
 });
 
 describe("Customer Care is Support without impersonation", () => {
+  it("lets super and DevOps manage status incidents, and no one else (D18 choice 8)", () => {
+    expect(ROLE_IDS.filter((role) => canManageStatusIncidents(role)).sort()).toEqual(["devops", "super"]);
+    // Components and maintenance stay with super: DevOps holds no page-wide manage.
+    expect(canManage("devops", "status-page")).toBe(false);
+    expect(canManage("super", "status-page")).toBe(true);
+  });
+
   it("never grants care access to the impersonation console", () => {
     expect(canSee("care", "impersonation")).toBe(false);
     expect(IMPERSONATION_ROLES).not.toContain("care");

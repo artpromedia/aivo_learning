@@ -1113,7 +1113,12 @@
       "title": "您无权访问此区域",
       "body": "您当前以 {role} 身份登录。此空间面向其他角色 — 请前往您自己的仪表板，或使用正确的账户登录。",
       "goToDashboard": "前往我的仪表板",
-      "switchAccount": "使用其他账户登录"
+      "switchAccount": "使用其他账户登录",
+      "notSetUpTitle": "此工作区尚未为您的角色配置",
+      "notSetUpBody": "{area} 工作区尚未为您的角色配置。请退出登录，或联系您的学校或学区管理员寻求帮助。",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "联系支持团队",
+      "backToSignIn": "返回登录"
     },
     "shell": {
       "signedInAs": "已登录为 {name}",
@@ -1444,6 +1449,7 @@
       "signOut": "退出登录"
     },
     "bootstrap": {
+      "newTab": "在新标签页中打开",
       "title": "欢迎来到 Aivo Learning",
       "subtitle": "再填几项信息，即可完成您的家长或监护人账户。",
       "planPreserved": "已保存{plan}套餐。结账在您的学习者设置完成之后进行——可随时取消。",
@@ -3673,8 +3679,10 @@
         "a11yTenFrame": "十格阵:已填 {filled}/10",
         "a11yTheme": "{name}世界",
         "check": "检查我的答案",
-        "inkBox": "把答案写在这里 — {tutor}会读",
-        "inkFallback": "我没看清你写的字 — 也点一下数字键盘,让我确认。",
+        "inkBox": "在这里演算，请在数字键盘上输入答案。",
+        "inkFallback": "请使用数字键盘输入你的答案。",
+        "mathExpressionLabel": "数学答案",
+        "mathExpressionHint": "可以输入像 3/4 这样的分数",
         "ladderNudge": "小提示",
         "ladderShowMe": "示范给我看",
         "ladderStrategy": "一个方法",
@@ -3913,6 +3921,17 @@
           "stepper": "调整数值",
           "table": "数据表",
           "chart": "数据图表"
+        },
+        "mathKeypad": {
+          "keypadLabel": "数学键盘",
+          "divide": "斜杠",
+          "decimal": "小数点",
+          "minus": "负号",
+          "openParen": "左括号",
+          "closeParen": "右括号",
+          "fraction": "分数",
+          "fractionLabel": "分数模板",
+          "backspace": "退格"
         }
       },
       "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。",
@@ -5316,7 +5335,21 @@
         "keyboardPlaceholder": "输入要提交的内容……",
         "submit": "提交作答",
         "turnedIn": "你的作答已发送。",
+        "sendToChat": "发送到聊天",
+        "sentToChat": "已发送到聊天。",
         "drawingFallback": "草稿本绘图"
+      },
+      "regulation": {
+        "stripLabel": "先，然后",
+        "first": "先",
+        "then": "然后",
+        "thenFinish": "完成并庆祝",
+        "timerLabel": "视觉计时器",
+        "elapsedLabel": "本步用时",
+        "remainingLabel": "剩余时间",
+        "noRushNote": "慢慢来，这一步一直为你保留。",
+        "switchToRemaining": "显示剩余时间",
+        "switchToElapsed": "显示已用时间"
       }
     },
     "scratchPad": {
@@ -5388,7 +5421,11 @@
       "cancel": "取消",
       "unlock": "解锁",
       "denied": "密码不正确。请再试一次。",
-      "offline": "解锁需要连接互联网——密码需由学校服务器验证。"
+      "offline": "解锁需要连接互联网——密码需由学校服务器验证。",
+      "pinnedPill": "屏幕已固定",
+      "pinnedPillA11y": "屏幕固定已开启。点按以由教师解锁。",
+      "pinnedModalBody": "课程进行期间此屏幕已固定在 Aivo 上。教师或家长可以取消固定或输入解锁密码。",
+      "unavailablePill": "设备锁定不可用"
     },
     "nav": {
       "home": "首页",
@@ -5486,17 +5523,17 @@
         "a11yStateTime": "专注，{state}，还剩 {minutes} 分钟"
       },
       "guard": {
-        "title": "一次做一件事 🎯",
+        "title": "一次做一件事",
         "body": "先完成，或者请大人帮忙，再离开这个活动吧。",
         "keepGoing": "继续加油",
-        "askAdult": "请大人帮忙",
-        "askAdultHint": "身边的大人可以帮你完成，或在他们自己的 Aivo 应用里结束专注模式。",
+        "askAdult": "找一找身边的大人",
+        "askAdultHint": "请身边的大人留下来陪你。",
         "saveExit": "保存并退出",
         "strictTitle": "完成此活动",
-        "strictBody": "从课程中退出需要成人解锁。无法阻止你关闭标签页或离开浏览器，如果你离开，系统会通知成人。学习内容会随时保存。",
+        "strictBody": "你可以完成这节课，也可以请大人帮你退出。",
         "askUnlock": "请求成人解锁",
-        "unlockRequested": "我们已通知你的家长。等待期间请继续学习。",
-        "unlockFailed": "无法联系到你的家长。请重试，或使用紧急帮助。"
+        "unlockRequested": "你的大人可以在 Aivo 里看到你的请求。等回复时，你可以继续上课。",
+        "unlockFailed": "请求没有发出去。你可以再试一次，或者选择“马上找人帮忙”。"
       },
       "degraded": "专注暂停了，这台设备关掉了保护。你的作品是安全的。",
       "emergency": "马上找人帮忙",
@@ -9132,7 +9169,7 @@
         "noneActive": "{learner}目前没有进行中的 Focus 学习时段。",
         "claim": {
           "deviceLocked": "设备已锁定在 Aivo",
-          "pinned": "已固定在 Aivo——成人可用本设备的解锁方式退出",
+          "pinned": "当前已固定在 Aivo。在 Android 上取消固定 Aivo 时，第一步是使用设备的屏幕取消固定手势。",
           "shields": "正在屏蔽您选择的应用",
           "guardOnly": "Focus 保护的是 Aivo 本身——设备上的其他应用仍可打开",
           "scheduledEnd": "计划结束"
@@ -9176,10 +9213,10 @@
         "requestCta": "解除此时段",
         "requesting": "正在请求…",
         "requestFailed": "解除请求发送失败。请重试。",
-        "recoveryCta": "获取离线恢复码",
+        "recoveryCta": "获取恢复码",
         "recoveryMinting": "正在生成…",
-        "recoveryTitle": "离线恢复码",
-        "recoveryBody": "在设备上输入或扫描它即可在无网络时解除该时段。仅可使用一次，{minutes} 分钟后（{expires}）过期。",
+        "recoveryTitle": "恢复码",
+        "recoveryBody": "在学习者的设备上使用此恢复码解除课程锁定。设备需要联网才能验证恢复码。恢复码只能使用一次，将在 {minutes} 分钟后（{expires}）失效。",
         "recoveryOnce": "仅显示一次——我们绝不存储或记录恢复码本身。",
         "recoveryFailed": "恢复码生成失败。请重试。",
         "title": "要解锁 {learner} 的课程吗？",
@@ -9188,7 +9225,8 @@
         "cancel": "保持 Focus 开启",
         "done": "已由你解锁 · {time} · 已记录",
         "roleNotAllowed": "你的角色无权解锁此会话",
-        "failed": "无法解锁此课程。请重试。"
+        "failed": "无法解锁此课程。请重试。",
+        "deviceBody": "要向 {device} 发送请求，解除 {learner} 的本次课程锁定吗？请等待设备确认。"
       },
       "devices": {
         "title": "已关联设备",
@@ -9218,7 +9256,7 @@
         "android": {
           "locked": "已锁定在 Aivo（受管锁定已验证）",
           "pinned": "当前已固定在 Aivo",
-          "pinnedHonest": "屏幕固定是有力的辅助，但不是完全锁定——可通过设备自身的解锁手势退出。",
+          "pinnedHonest": "在 Android 上取消固定 Aivo 时，第一步是使用设备的屏幕取消固定手势。",
           "pinningReady": "屏幕固定已就绪——每次时段都会在设备上确认",
           "managedOption": "关于受管设备选项",
           "factoryResetWarning": "将平板变为完全受管设备需要恢复出厂设置——这会清空平板，请先备份。设置需从设备的首次开机界面进行。"
@@ -9314,11 +9352,11 @@
           "allowHint": "时段可以只用 Focus Guard 运行，并且总会诚实说明。"
         },
         "pinning": "允许 Android 屏幕固定",
-        "pinningHint": "固定是有力的辅助，不是完全锁定——成人可用设备自身的解锁方式退出。",
+        "pinningHint": "在 Android 上取消固定 Aivo 时，第一步是使用设备的屏幕取消固定手势。",
         "iosShields": "在 iPhone / iPad 上要求应用屏蔽",
         "iosShieldsHint": "所选应用被屏蔽前，时段不会就绪。应用选择只保存在设备上。",
         "releaseRoles": "谁可以解除时段",
-        "releaseRolesHint": "解除始终使用成人自己的账号——不存在共享的万能密码。",
+        "releaseRolesHint": "只有已登录的家长才能在这里解除本次课程锁定。",
         "role": {
           "parent": "家长",
           "caregiver": "照护者",
@@ -9347,7 +9385,7 @@
         "browserLock": {
           "label": "浏览器内的应用课程锁定",
           "saveExit": "普通：随时保存并退出",
-          "strict": "严格 — 从课程中退出需要成人解锁；无法阻止关闭标签页，离开时会通知您"
+          "strict": "在严格模式下，孩子需要家长同意才能从课程页面退出。浏览器标签页仍可关闭。您可以在专注中心查看课程上次活跃的时间。"
         }
       },
       "history": {
@@ -9366,8 +9404,8 @@
       "privacy": {
         "title": "安全与隐私",
         "iosCounts": "在 iPhone 和 iPad 上，您选择屏蔽的应用只保存在设备上——Aivo 只能看到类似「已屏蔽 6 个应用、2 个类别」的数量，永远看不到名称。",
-        "neverBlocked": "紧急求助、休息、朗读、AAC 和开关扫描永远不会被 Focus 阻止——启用它们也永远不需要成人。",
-        "identityRelease": "时段通过成人自己的账号或一次性恢复码解除——不存在共享的万能密码。",
+        "neverBlocked": "在浏览器中上课时，选择“马上找人帮忙”可以打开“宁静角”，选择“找我的大人”可以向大人求助。",
+        "identityRelease": "家长登录后可以在专注中心申请解锁。Aivo Pad 也可能使用共用的设备密码。",
         "honestTiers": "每个保护标签都反映经过真实测试的设备能力。只有设备自身验证了锁定，才会显示「设备已锁定」。",
         "noContentChange": "Focus 永远不会改变辅导老师、科目、学习时长或学习计划中的任何内容。"
       },
@@ -9448,10 +9486,10 @@
       },
       "browser": {
         "unavailableTitle": "Focus 未为此课程启动",
-        "row": "{learner} · 浏览器 · 仅此标签页 · {mode} · 剩余 {minutes} 分钟 · {ago} 前请求解锁",
+        "row": "{learner} · 浏览器 · 仅此标签页 · {mode} · 剩余 {minutes} 分钟",
         "mode": {
-          "save_and_exit": "ordinary",
-          "strict": "strict"
+          "save_and_exit": "普通",
+          "strict": "严格"
         },
         "unlock": "立即解锁",
         "loading": "正在加载浏览器 Focus 会话…",
@@ -9464,7 +9502,9 @@
         "historyTitle": "最近的浏览器会话",
         "historyOutcome": {
           "exited": "已结束"
-        }
+        },
+        "title": "浏览器课程",
+        "requested": "{minutes, plural, =0 {刚刚申请解锁} one {# 分钟前申请解锁} other {# 分钟前申请解锁}}"
       },
       "reason": {
         "rollout": "你的学校暂时还无法使用 Focus。",
@@ -10265,6 +10305,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "题目数",
+      "submissions": "提交数",
+      "graded": "已评分",
+      "observations": "观察记录",
+      "reportSummary": "报告摘要"
+    },
     "states": {
       "deniedTitle": "此区域属于其他角色",
       "deniedBody": "您的账户无权访问此区域。如果您认为有误，请联系学校的 Aivo 管理员。",
@@ -11725,6 +11772,7 @@
       }
     },
     "watchDemo": {
+      "preview": "预览",
       "title": "观看 Aivo 实际演示",
       "close": "关闭演示",
       "openNewTab": "在新标签页中打开"
@@ -13364,7 +13412,7 @@
           },
           {
             "title": "以支持为本的设计",
-            "body": "休息、朗读和无障碍工具在每次会话中都可用，紧急退出永远不会被阻止。"
+            "body": "在浏览器中上课时，孩子可以休息、使用朗读和无障碍工具、打开“宁静角”或向大人求助。"
           },
           {
             "title": "家长掌控一切",
@@ -13384,11 +13432,11 @@
           },
           {
             "title": "如实的保护级别",
-            "body": "只有当设备可验证地锁定时，我们才说“已锁定”。每个级别都会为你和孩子清晰标注。"
+            "body": "在浏览器中，专注模式仅适用于打开 Aivo 课程的标签页。孩子仍然可以关闭这个标签页。"
           },
           {
-            "title": "无障碍永不被阻止",
-            "body": "紧急求助、休息、朗读以及孩子依赖的无障碍工具始终可用。"
+            "title": "上课时寻求帮助",
+            "body": "在浏览器中上课时，选择“马上找人帮忙”可以打开“宁静角”，选择“找我的大人”可以向大人求助。"
           },
           {
             "title": "默认保护隐私",
@@ -13416,7 +13464,7 @@
         "items": [
           {
             "q": "Aivo Focus 会锁定孩子的设备吗？",
-            "a": "只有在确实可行的情况下才会，而且我们始终如实说明。Aivo Pad 或学校管理的 Android 设备可以完全锁定在 Aivo。普通 Android 设备会固定 Aivo 应用——这是一个有力的帮手，孩子可以用设备自身的解锁方式退出。iPhone 或 iPad 会用 Apple 的屏幕使用时间工具屏蔽你选择的应用。在其他任何配置下，Focus Guard 会保护 Aivo 应用本身，其他应用保持开放。"
+            "a": "在浏览器中上课时，专注模式不会锁定设备。目前的手机和平板电脑应用尚未提供专注模式。在 Android 上取消固定 Aivo 时，第一步是使用设备的屏幕取消固定手势。"
           },
           {
             "q": "Aivo Focus 多少钱？",
@@ -13436,7 +13484,7 @@
           },
           {
             "q": "紧急情况下孩子能退出吗？",
-            "a": "永远可以。紧急退出无需成人批准，休息、朗读和无障碍支持永远不会被阻止。"
+            "a": "求助不会解除设备锁定。在浏览器中上课时，孩子只需轻点一次“找我的大人”，就可以向信任的大人求助。Aivo 会显示请求是否已发出。"
           }
         ]
       },
@@ -18661,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "已为 3 所学校完成 Clever 花名册同步",
-          "time": "今天 上午 9:12"
-        },
-        {
           "emoji": "➕",
           "text": "已邀请新的学校管理员——Maplewood",
           "time": "今天 上午 8:40"
@@ -19526,6 +19569,29 @@
           "add": "添加",
           "addDeployment": "添加部署",
           "remove": "移除"
+        },
+        "clever": {
+          "statusNotConfigured": "未配置",
+          "statusNotConnected": "未连接",
+          "statusConnecting": "正在连接…",
+          "statusConnected": "已连接",
+          "statusAuthorized": "已授权 — 可开始同步",
+          "statusSyncRunning": "正在同步",
+          "statusSyncFailed": "同步失败",
+          "statusNeedsReauth": "需要重新授权",
+          "notConfiguredReason": "当前环境尚未配置 Clever 凭据。请联系 Aivo 支持团队以启用 Clever。",
+          "connectingStatus": "正在连接 Clever…",
+          "syncRunningStatus": "正在运行 Clever 名册同步…",
+          "syncFailedFallback": "上次 Clever 名册同步失败。",
+          "needsReauthFallback": "Clever 授权已过期或被撤销。请重新连接 Clever 以恢复名册同步。",
+          "connect": "连接",
+          "connecting": "正在连接…",
+          "reconnect": "重新连接",
+          "sync": "同步",
+          "syncing": "正在同步…",
+          "syncStarted": "已开始 Clever 名册同步",
+          "recordsCount": "{count} 条记录",
+          "lastSyncAt": "上次同步 {when}"
         }
       }
     },
@@ -19637,7 +19703,6 @@
       "managingToast": "正在管理 {name}…",
       "onboardConfirm": "入驻学区",
       "onboardedToast": "{name} 的入驻已开始",
-      "onboardNote": "创建后，我们将排队执行 Clever/SSO 花名册同步，并准备一份 COPPA/FERPA DPA 供签署。",
       "onboardSub": "创建租户、邀请其管理员，并排队进行 SIS/SSO 设置。",
       "onboardTitle": "入驻企业学区",
       "plan": "套餐",
@@ -21576,6 +21641,11 @@
       "working": "处理中…"
     },
     "consoleShell": {
+      "search": "搜索或跳转至…",
+      "sponsor": "资助方控制台",
+      "pinned": "已固定",
+      "pin": "固定{page}",
+      "unpin": "取消固定{page}",
       "closeMenu": "关闭导航",
       "drawerTitle": "导航",
       "homeLink": "Aivo 管理概览",
@@ -26780,6 +26850,11 @@
   },
   "iep": {
     "accom": {
+      "offTitle": "要为{learner}停用“{accommodation}”吗？",
+      "offEffect": "当前 IEP 将显示此项便利措施已停用。计划历史记录将注明更改人、更改时间和原因。",
+      "offReason": "停用原因（必填）",
+      "offConfirm": "停用便利措施",
+      "saving": "正在保存…",
       "modifications": "调整内容",
       "modSubtitle": "更改教学或测评的内容。需经团队签字确认。",
       "stateNote": "延长时间（1.5 倍）、小组环境以及文字转语音已获州级测评批准。根据州政策，不允许朗读阅读篇章。",
@@ -26794,11 +26869,8 @@
     "amend": "修订 IEP",
     "back": "返回个案清单",
     "banner": {
-      "body": "Aivo 根据 {name} 的参与情况实时更新现有水平和目标进度。团队进行审核并确认——从而把一份每年一次的静态文档变成能反映本周情况的活文档。",
       "from": "来自 {source}",
-      "lastUpdate": "上次自动更新",
-      "live": "实时",
-      "title": "动态 IEP"
+      "lastUpdate": "团队上次更改"
     },
     "caseload": {
       "empty": "你的个案清单中暂无学生。",
@@ -26807,7 +26879,7 @@
       "noIep": "无存档 IEP",
       "openIep": "打开 IEP",
       "reviewIn": "{n} 天后复审",
-      "subtitle": "为你的学生提供动态 IEP——Aivo 让现有水平和目标保持最新。",
+      "subtitle": "为你的学生提供动态 IEP。",
       "title": "IEP 个案清单",
       "implementationCta": "实施收件箱"
     },
@@ -27620,6 +27692,18 @@
       "noticesLink": "承认家长权利或事先书面通知"
     }
   },
+  "goalLessonPractice": {
+    "title": "课程练习情况（估算）",
+    "description": "此估算基于独立完成的 AIVO 课程，不计入 IEP 目标进度或进度报告。",
+    "estimate": "模型估算值",
+    "completions": "过去 30 天内独立完成的课程数",
+    "lastPractice": "上次练习日期",
+    "noEstimate": "暂无估算值",
+    "noDate": "暂无练习记录",
+    "empty": "尚未在课程中独立练习这项技能。",
+    "unavailable": "暂时无法查看课程练习情况。",
+    "retry": "重试"
+  },
   "staffIep": {
     "author": {
       "denied": {
@@ -27740,6 +27824,63 @@
           "skillsLabel": "关联技能",
           "addSkill": "+ 关联技能",
           "noSkills": "尚未关联技能。",
+          "picker": {
+            "subject": "科目",
+            "subjects": {
+              "coding": "编程",
+              "creative_arts": "创意艺术",
+              "ela": "英语语言与文学",
+              "executive_function": "执行功能",
+              "geography": "地理",
+              "life_skills": "生活技能",
+              "math": "数学",
+              "music": "音乐",
+              "pe_health": "体育与健康",
+              "science": "科学",
+              "sel": "社会情感学习",
+              "social_studies": "社会研究",
+              "speech": "言语与语言",
+              "stem_engineering": "科学、技术、工程与数学",
+              "world_languages": "世界语言",
+              "writing": "写作"
+            },
+            "gradeBands": {
+              "PRE_K": "学前班",
+              "K": "幼儿园",
+              "ADULT": "成人"
+            },
+            "addTitle": "添加“{title}”",
+            "selectedTitle": "已选择“{title}”",
+            "replaceTitle": "替换“{title}”",
+            "removeTitle": "移除“{title}”",
+            "allSubjects": "所有科目",
+            "band": "年级段",
+            "allBands": "所有年级段",
+            "grade": "{band} 年级",
+            "search": "技能名称或标准代码",
+            "results": "课程技能",
+            "count": "共 {total} 条结果，显示第 {first} 至 {last} 条",
+            "loading": "正在查找技能…",
+            "none": "未找到匹配的技能。请尝试其他搜索词或更改筛选条件。",
+            "unavailable": "无法加载技能。你仍然可以在不添加新技能的情况下保存。",
+            "retry": "重试",
+            "previous": "上一页",
+            "next": "下一页",
+            "add": "添加",
+            "selected": "已选择",
+            "added": "已添加“{title}”。",
+            "checking": "正在核对已保存的技能…",
+            "unverified": "无法核对已保存的技能。原有的关联仍然保留。",
+            "legacy": "原有关联",
+            "legacyHint": "课程结果无法关联到此项。在你移除或替换之前，此关联会一直保留。",
+            "replace": "替换",
+            "replacing": "请选择一项技能来替换“{title}”。",
+            "replaced": "已替换为“{title}”。",
+            "refused": "未能接受此技能。请选择其他技能或移除此技能，然后重新保存。",
+            "saveError": "有一项技能未被接受。请检查已选择的技能，然后重新保存。",
+            "noStandards": "未列出标准代码",
+            "close": "关闭搜索"
+          },
           "skillGraphLabel": "技能图谱",
           "skillIdLabel": "技能 ID",
           "removeLink": "移除",
@@ -27789,9 +27930,9 @@
           "create": "创建调整",
           "remove": "移除",
           "cancel": "取消",
-          "appliedBadge": "已在课程中应用：{support}",
-          "suggestedBadge": "建议：确认后应用 — {support}",
-          "suggestedBannerBody": "建议的课程设置在个案管理者确认之前不会应用到学习者的课程中。",
+          "confirmedBadge": "已确认的对应关系：{support}",
+          "suggestedBadge": "建议的对应关系：{support}",
+          "suggestedBannerBody": "个案管理者可以逐一确认或拒绝建议的对应关系。",
           "declinedBadge": "已拒绝 — 课堂人工支持",
           "agentCheckedBadge": "智能体核验",
           "confirmAction": "确认",

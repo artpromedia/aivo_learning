@@ -33,7 +33,7 @@ interface ChecklistRow {
 }
 
 const CHECKLIST_ITEMS: readonly ChecklistRow[] = [
-  { key: "sso", label: "Single Sign-On (SAML / OIDC / Clever / ClassLink)", href: "/admin/district/sso", cta: "Configure SSO" },
+  { key: "sso", label: "Single Sign-On (SAML / OIDC)", href: "/admin/district/sso", cta: "Configure SSO" },
   { key: "rostering", label: "Class & SIS Rostering", href: "/admin/district/integrations", cta: "Set up rostering" },
   { key: "dataAgreement", label: "Data Privacy Agreement (FERPA / COPPA)", href: "/admin/district/compliance-packs", cta: "Review agreement" },
   { key: "seats", label: "Seat Pool Allocation", href: "/admin/district/usage", cta: "Manage seats" },

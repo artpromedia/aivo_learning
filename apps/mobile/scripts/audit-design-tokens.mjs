@@ -7,34 +7,34 @@
  * every build or quietly bless a real gap.
  *
  * 1. TYPEFACE PER AUDIENCE — BLOCKING, and currently clean.
- *    On native the token names invert the web's: `FONT.body` is the LEARNER
- *    face (Quicksand) and `FONT.adult*` is the adult face (Nunito). Nine adult
- *    surfaces — billing, care team, caregiver home, invitation acceptance,
- *    password change, the Main Brain watch — were setting body copy in the
- *    children's rounded typeface while the rest of the same app used Nunito.
- *    The heuristic is the one the codebase already encodes: a style that uses
- *    the slate palette is an adult surface, so it must not use the learner
- *    face.
+ *    Adult surfaces use the adult font tokens (`FONT.adult*`); learner
+ *    surfaces use `FONT.body*` / `FONT.heading*`. A style that uses the slate
+ *    adult palette must not reference the learner body token.
  *
  * 2. RAW COLOUR LITERALS — BLOCKING, and currently clean.
  *    `packages/design-tokens/tokens.json` is the one source for both
  *    platforms, and a hex typed into a StyleSheet is a value the web will
- *    never get and a theme change will never reach. There were 410 across 60
- *    files; all 410 are now tokens, and the replacement was proven
- *    value-preserving (every token resolves to the exact hex it replaced), so
- *    the migration changed no rendered colour.
+ *    never get and a theme change will never reach.
  *
  *    Exempt: theme.ts / tierTheme.ts, which re-export the generated tokens,
  *    and pure white/black, which are compositing values rather than brand
  *    colours.
  *
+ * 3. REGISTERED TOKEN FONT FAMILIES — BLOCKING (CX2-1 / MT-11).
+ *    Every font family named in `NATIVE_TOKENS.font` and `NATIVE_TOKENS.fontWarm`
+ *    must exist on disk under `apps/mobile/assets/`, be listed in `app.json`
+ *    under the `expo-font` plugin, and be registered via `loadFonts(...)` in
+ *    `App.tsx`. A font family named in tokens without native registration
+ *    silently falls back to the OS default typeface.
+ *
  * Usage:  node scripts/audit-design-tokens.mjs [--json]
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const REPO_ROOT = resolve(ROOT, "..", "..");
 const SRC = join(ROOT, "src");
 
 /**
@@ -122,6 +122,57 @@ function checkLearnerPressables(rel, source, findings) {
   }
 }
 
+function checkTokenFontRegistration(findings) {
+  const tokensPath = join(REPO_ROOT, "packages/design-tokens/src/generated/tokens.ts");
+  if (!existsSync(tokensPath)) return;
+  const tokensSource = readFileSync(tokensPath, "utf8");
+  const families = new Set();
+  for (const blockName of ["font", "fontWarm"]) {
+    const blockMatch = tokensSource.match(new RegExp(`\\b${blockName}:\\s*\\{([\\s\\S]*?)\\n\\s*\\},`));
+    if (!blockMatch) continue;
+    const valRe = /:\s*"([A-Za-z0-9_.-]+)"/g;
+    let vm;
+    while ((vm = valRe.exec(blockMatch[1]))) {
+      families.add(vm[1]);
+    }
+  }
+  if (families.size === 0) return;
+
+  const appTsx = readFileSync(join(ROOT, "App.tsx"), "utf8");
+  const appJson = JSON.parse(readFileSync(join(ROOT, "app.json"), "utf8"));
+  const fontPlugin = (appJson.expo?.plugins ?? []).find((p) => Array.isArray(p) && p[0] === "expo-font");
+  const embeddedPaths = Array.isArray(fontPlugin?.[1]?.fonts) ? fontPlugin[1].fonts : [];
+  const embeddedByStem = new Map(embeddedPaths.map((p) => [basename(p).replace(/\.(ttf|otf)$/i, ""), p]));
+
+  for (const family of families) {
+    const registeredInApp = new RegExp(`\\b${family}\\b\\s*(?::|,|\\})`).test(appTsx);
+    if (!registeredInApp) {
+      findings.push({
+        file: "App.tsx",
+        line: 1,
+        rule: "unregistered-font-family",
+        detail: `${family} is named in NATIVE_TOKENS but not registered via loadFonts in App.tsx`,
+      });
+    }
+    const embeddedRel = embeddedByStem.get(family);
+    if (!embeddedRel) {
+      findings.push({
+        file: "app.json",
+        line: 1,
+        rule: "unregistered-font-family",
+        detail: `${family} is named in NATIVE_TOKENS but not embedded in app.json expo-font.fonts`,
+      });
+    } else if (!existsSync(resolve(ROOT, embeddedRel))) {
+      findings.push({
+        file: "app.json",
+        line: 1,
+        rule: "unregistered-font-family",
+        detail: `${family} points to missing font asset ${embeddedRel}`,
+      });
+    }
+  }
+}
+
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
@@ -159,17 +210,28 @@ for (const file of walk(SRC)) {
   checkLearnerPressables(rel, source, findings);
 }
 
+checkTokenFontRegistration(findings);
+
 const rawColour = findings.filter((f) => f.rule === "raw-colour");
 const typeface = findings.filter((f) => f.rule === "learner-face-on-adult-surface");
 const smallPressables = findings.filter((f) => f.rule === "small-learner-pressable");
+const unregisteredFonts = findings.filter((f) => f.rule === "unregistered-font-family");
 
 if (process.argv.includes("--json")) {
-  console.log(JSON.stringify({ findings, summary: { rawColour: rawColour.length, typeface: typeface.length, smallPressables: smallPressables.length } }, null, 2));
+  console.log(JSON.stringify({
+    findings,
+    summary: {
+      rawColour: rawColour.length,
+      typeface: typeface.length,
+      smallPressables: smallPressables.length,
+      unregisteredFonts: unregisteredFonts.length,
+    },
+  }, null, 2));
 } else {
   if (typeface.length) {
     console.error(`✗ ${typeface.length} adult surface(s) using the learner typeface:\n`);
     for (const f of typeface) console.error(`  ${f.file}:${f.line}  ${f.detail}`);
-    console.error("\nAdult surfaces use FONT.adult* (Nunito); FONT.body* is the learner face (Quicksand).");
+    console.error("\nAdult surfaces must use FONT.adult*; FONT.body* is reserved for learner surfaces.");
   } else {
     console.log("✓ every adult surface uses the adult typeface");
   }
@@ -191,6 +253,14 @@ if (process.argv.includes("--json")) {
     console.error(`\nUse minTarget(a11y) / TARGET.min (>= ${MIN_HIT_TARGET}pt) or add hitSlop to meet the floor.`);
   } else {
     console.log(`✓ learner Pressables meet the ${MIN_HIT_TARGET}pt hit-target floor`);
+  }
+
+  if (unregisteredFonts.length) {
+    console.error(`\n✗ ${unregisteredFonts.length} unregistered NATIVE_TOKENS font family finding(s):\n`);
+    for (const f of unregisteredFonts) console.error(`  ${f.file}:${f.line}  ${f.detail}`);
+    console.error("\nBundle the TTF in apps/mobile/assets/fonts/, list it in app.json expo-font.fonts, and register it via loadFonts in App.tsx.");
+  } else {
+    console.log("✓ every NATIVE_TOKENS font family is bundled and registered");
   }
 }
 

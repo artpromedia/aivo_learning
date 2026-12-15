@@ -1409,6 +1409,15 @@
         }
       }
     },
+    "/api/comms/internal/support-case-reply": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/comms/internal/mfa-code": {
       "post": {
         "operationId": "internalSendMfaCode",

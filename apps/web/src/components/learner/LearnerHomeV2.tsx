@@ -28,6 +28,7 @@
  */
 
 import * as React from "react";
+import { WEB_VARS } from "@aivo/design-tokens";
 import { displayNameFor } from "@aivo/identity-display";
 import {
   ArrowRight,
@@ -115,16 +116,16 @@ function missionFromLessonRun(run: LessonRun): MissionDTO {
 }
 /**
  * Tutor-accented SMALL TEXT ink: most raw tutor hues fail WCAG AA on light
- * surfaces (Sage's #10B981 on white is 2.5:1), so text keeps the raw hue only
+ * surfaces (Sage's green on white is 2.5:1), so text keeps the raw hue only
  * when it already passes and otherwise uses the brand's contrast-guarded
  * per-tutor accentInk, the same rule the lesson shell's tutorInk applies.
  */
 const tutorTextInk = (tutorId: string): string => {
   const shell = getTutorShell(tutorId);
-  if (!shell) return "var(--brand-600)";
-  const ratio = contrastRatio(shell.color, "#FFFFFF");
+  if (!shell) return "var(--access-accent)";
+  const ratio = contrastRatio(shell.color, WEB_VARS["--access-surface"]);
   if (ratio !== null && ratio >= CONTRAST_AA_NORMAL) return shell.color;
-  return (TUTOR_THEMES as Record<string, { accentInk: string } | undefined>)[shell.slug]?.accentInk ?? "#1F1B16";
+  return (TUTOR_THEMES as Record<string, { accentInk: string } | undefined>)[shell.slug]?.accentInk ?? "var(--access-ink)";
 };
 
 /** Deterministic identity-flavored action verb per tutor. */
@@ -334,7 +335,7 @@ function LegacyLearnerHomeV2({ userId, name, holidayPlans = false }: { userId: s
             style={{
               background: "var(--brand-wash)",
               border: "1px solid var(--brand-400)",
-              color: "var(--brand-900, #4C1D95)",
+              color: "var(--brand-900)",
             }}
           >
             {tSafe("banner")}
@@ -349,8 +350,8 @@ function LegacyLearnerHomeV2({ userId, name, holidayPlans = false }: { userId: s
             style={{
               width: p.vars.avatar,
               height: p.vars.avatar,
-              border: "2.5px solid #FFFFFF",
-              boxShadow: "0 2px 8px rgba(31,27,22,0.12)",
+              border: "2.5px solid var(--access-surface)",
+              boxShadow: "var(--shadow-card)",
               background: avatarUrl
                 ? `var(--brand-wash) url(${avatarUrl}) center/cover`
                 : "var(--brand-wash)",
@@ -455,9 +456,9 @@ function LegacyLearnerHomeV2({ userId, name, holidayPlans = false }: { userId: s
                         key={run.id}
                         href={`/learner/stages/${run.tutorId}`}
                         className={cn(
-                          "flex items-start gap-3 bg-white p-3.5 shadow-[0_2px_8px_rgba(31,27,22,0.05)]",
+                          "flex items-start gap-3 bg-white p-3.5 shadow-[0_2px_8px_rgb(var(--access-ink-rgb)/0.05)]",
                           density.motionBudget > 0 &&
-                            "transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)] motion-reduce:transition-none",
+                            "transition-shadow hover:shadow-[0_8px_22px_rgb(var(--access-ink-rgb)/0.10)] motion-reduce:transition-none",
                         )}
                         style={{
                           borderRadius: p.vars.radius,
@@ -557,9 +558,9 @@ function SafeUnknownSupports({
     "flex items-center justify-center gap-2.5 rounded-lg bg-white text-lg font-extrabold";
   const cellStyle: React.CSSProperties = {
     minHeight: Math.max(72, hitTarget),
-    border: "2px solid var(--learner-floor-border, #A7F3D0)",
-    background: "var(--learner-floor-bg, #ECFDF5)",
-    color: "var(--learner-floor-fg, #065F46)",
+    border: "2px solid var(--learner-floor-border)",
+    background: "var(--learner-floor-bg)",
+    color: "var(--learner-floor-fg)",
   };
   return (
     <section aria-label={labels.aria} data-testid="safe-unknown-supports">
@@ -617,7 +618,7 @@ function JourneyStrip({
         {stars !== null && (
           <span
             className="inline-flex items-center gap-1.5 rounded-pill bg-white px-3 py-1 text-sm font-extrabold"
-            style={{ border: "1px solid #F1E4C8", color: "#946300" }}
+            style={{ border: "1px solid var(--access-line)", color: "var(--access-warning)" }}
           >
             <Star className="size-4 fill-current" aria-hidden /> {t(hs ? "pts" : "stars", { count: stars })}
           </span>
@@ -631,7 +632,7 @@ function JourneyStrip({
               className="w-[132px] flex-none rounded-lg px-3 py-2.5"
               style={
                 marker === "current"
-                  ? { background: "var(--card)", border: "2px solid var(--brand-600)" }
+                  ? { background: "var(--card)", border: "2px solid var(--access-accent)" }
                   : marker === "done"
                     ? { background: "var(--card)", border: "1px solid var(--learner-warm-stage-idle)" }
                     : { border: "1.5px dashed var(--learner-warm-dashed-idle)", color: "var(--learner-warm-ink-soft)" }
@@ -727,8 +728,8 @@ function PreSymbolicHome({
           aria-hidden
           className="size-16 shrink-0 rounded-full bg-cover bg-center"
           style={{
-            border: "3px solid #FFFFFF",
-            boxShadow: "0 2px 10px rgba(31,27,22,0.14)",
+            border: "3px solid var(--access-surface)",
+            boxShadow: "var(--shadow-card)",
             background: avatarUrl
               ? `var(--brand-wash) url(${avatarUrl}) center/cover`
               : "var(--brand-wash)",
@@ -753,7 +754,7 @@ function PreSymbolicHome({
               {i > 0 && (
                 <ArrowRight
                   className="size-5 shrink-0 rtl:-scale-x-100"
-                  style={{ color: "#B9AFA2" }}
+                  style={{ color: "var(--access-muted)" }}
                   aria-hidden
                 />
               )}
@@ -763,8 +764,12 @@ function PreSymbolicHome({
                   className="grid aspect-[1.5] w-full place-items-center rounded-2xl text-4xl"
                   style={{
                     background:
-                      tile.style === "now" ? "#D1FAE5" : tile.style === "done" ? "var(--brand-wash)" : "#FEF3C7",
-                    border: tile.style === "now" ? "3px solid var(--aivo-success, #10B981)" : undefined,
+                      tile.style === "now"
+                        ? "var(--session-saved-bg)"
+                        : tile.style === "done"
+                          ? "var(--brand-wash)"
+                          : "var(--session-saving-bg)",
+                    border: tile.style === "now" ? "3px solid var(--aivo-success)" : undefined,
                   }}
                 >
                   <Icon className="size-8" aria-hidden />
@@ -774,7 +779,7 @@ function PreSymbolicHome({
                   style={{
                     color:
                       tile.style === "done"
-                        ? "var(--session-saved-fg, #047857)"
+                        ? "var(--session-saved-fg)"
                         : tile.style === "now"
                           ? "var(--learner-warm-ink)"
                           : "var(--learner-warm-ink-soft)",
@@ -794,15 +799,15 @@ function PreSymbolicHome({
         href={href}
         className="flex min-h-[180px] flex-1 flex-col items-center justify-center gap-3 rounded-lg text-white"
         style={{
-          background: "linear-gradient(150deg, var(--brand-600), var(--brand-700))",
-          boxShadow: "0 14px 34px rgba(91,33,182,0.35)",
+          backgroundColor: "var(--access-accent)",
+          boxShadow: "0 4px 10px rgb(var(--access-ink-rgb) / 0.11)",
         }}
       >
         {missionTutorSlug && (
           <TutorAvatar
             name={tutorName(missionTutorSlug)}
             src={tutorAvatarSrc(missionTutorSlug)}
-            tintColor="rgba(255,255,255,0.2)"
+            tintColor="rgb(var(--access-surface-rgb) / 0.2)"
             size={96}
           />
         )}
@@ -816,7 +821,11 @@ function PreSymbolicHome({
           type="button"
           onClick={() => openHelp()}
           className="flex min-h-24 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-lg font-extrabold"
-          style={{ border: "2.5px solid #F4D9A6", background: "#FFF7E6", color: "#8A5A00" }}
+          style={{
+            border: "2.5px solid var(--session-offline-border)",
+            background: "var(--session-offline-bg)",
+            color: "var(--session-offline-fg)",
+          }}
         >
           <Hand className="size-8" aria-hidden /> {t("presymHelp")}
         </button>

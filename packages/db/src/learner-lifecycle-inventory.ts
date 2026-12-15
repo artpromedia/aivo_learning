@@ -577,6 +577,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "assessment-svc/document-subscriber",
   ],
   ["instructionalGroupMembers", "instructional_group_members", ["learner_id"], "learning-svc/export+erase"],
+  // D20 (0518): which family was told that a district system shares roster data.
+  // No export or erase handler yet.
+  ["integrationFamilyNotices", "integration_family_notices", ["learner_id"], "review_required"],
   ["interventions", "interventions", ["learner_id"], "review_required"],
   ["languageProfiles", "language_profiles", ["learner_id"], "review_required"],
   [
@@ -1153,6 +1156,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ],
   ["reportRuns", "report_runs", ["learner_id"], "review_required"],
   ["roleTaskRequests", "role_task_requests", ["learner_id"], "review_required"],
+  // D20 (0518): guardian contacts imported from a roster provider. The foreign
+  // key only clears learner_id when the child goes. No export or erase handler yet.
+  ["rosterGuardianContacts", "roster_guardian_contacts", ["learner_id"], "review_required"],
   [
     "rubricAssessmentDimensions",
     "rubric_assessment_dimensions",

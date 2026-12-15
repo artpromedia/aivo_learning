@@ -31,7 +31,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { adminAuditLog, appendAudit } from "@aivo/db";
-import { requireCapability } from "../lib/auth.js";
+import { requireAnyCapability, requireCapability } from "../lib/auth.js";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import {
   PackStoreError,
@@ -140,11 +140,13 @@ export function registerContentCmsRoutes(
   const audit: ContentCmsAuditFn | undefined = deps.audit ?? (db ? defaultDbAudit(db) : undefined);
   const runFloor = deps.validateFloor ?? validateAuthoredPackFloor;
 
+  const CONTENT_READ = ["content.read", "content.manage"] as const;
+
   app.get(
     "/api/admin/content-cms/packs",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
-      if (!(await requireCapability(req, reply, "content.manage"))) return;
+      if (!(await requireAnyCapability(req, reply, CONTENT_READ))) return;
       const packs = await store.list();
       return { packs, count: packs.length };
     },
@@ -154,7 +156,7 @@ export function registerContentCmsRoutes(
     "/api/admin/content-cms/packs/:id",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
-      if (!(await requireCapability(req, reply, "content.manage"))) return;
+      if (!(await requireAnyCapability(req, reply, CONTENT_READ))) return;
       const r = await store.get(req.params.id);
       if (!r) return reply.status(404).send({ error: "Pack not found" });
       return r;

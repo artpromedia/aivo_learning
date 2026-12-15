@@ -185,31 +185,56 @@ function manifestFailureDetails(manifestFile) {
  * release every other lease and change nothing, so each alias that needed one
  * then fails as "blocked": the lease and its holder are the cause, and the
  * aliases are behind it. Text only, like every other read of the manifest.
+ *
+ * The controller writes "refused" for a second thing too: a lease this run
+ * HAD taken and could not give back after the refusal (its release came back
+ * contended or with a store error). That lease was not refused by anyone, and
+ * it may still be held, so it is returned apart, as `unreleased`.
  */
-function refusedLeases(manifestFile) {
-  if (!manifestFile || !fs.existsSync(manifestFile)) return [];
+const UNRELEASED_DETAIL = /^could not release after a partial acquisition\b/;
+
+function leaseRefusals(manifestFile) {
+  const none = { refused: [], unreleased: [] };
+  if (!manifestFile || !fs.existsSync(manifestFile)) return none;
   try {
     const parsed = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
     const seen = new Set();
-    const out = [];
+    const refused = [];
+    const unreleased = [];
     for (const lease of Array.isArray(parsed?.lease?.mutable) ? parsed.lease.mutable : []) {
-      if (lease?.status !== "refused" || typeof lease.resource !== "string" || seen.has(lease.resource)) continue;
-      seen.add(lease.resource);
-      out.push({ resource: lease.resource, detail: typeof lease.detail === "string" ? lease.detail.replace(/\s+/g, " ").trim().slice(0, 300) : "" });
+      if (lease?.status !== "refused" || typeof lease.resource !== "string") continue;
+      const detail = typeof lease.detail === "string" ? lease.detail.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+      const own = UNRELEASED_DETAIL.test(detail);
+      const key = `${own ? "own" : "held-elsewhere"}:${lease.resource}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      (own ? unreleased : refused).push({ resource: lease.resource, detail });
     }
-    return out;
+    return { refused, unreleased };
   } catch {
-    return [];
+    return none;
   }
 }
 
-/** The refused-lease reason line, or null when the converge was refused no lease. */
-function refusedLeaseReason(refused, diag, pf) {
-  if (refused.length === 0) return null;
+/**
+ * The refused-lease reason line, or null when the converge was refused no
+ * lease. It says the other leases were released only when the manifest
+ * records no failed release.
+ */
+function refusedLeaseReason({ refused, unreleased }, diag, pf) {
+  if (refused.length === 0 && unreleased.length === 0) return null;
+  const list = (leases) => leases.map((l) => (l.detail ? `${l.resource} (${l.detail})` : l.resource)).join("; ");
   const failedCount = Number.isFinite(diag?.failedAliasCount) ? diag.failedAliasCount : null;
+  const notReleased = `could NOT release ${unreleased.length} lease(s) it had taken: ${list(unreleased)}. Each may stay held until it expires`;
+  if (refused.length === 0) {
+    return (
+      `FIXTURE LEASE CLEANUP FAILED: the converge changed nothing and ${notReleased}` +
+      (failedCount ? `; ${failedCount} alias(es) failed, the first of them ${pf?.alias ?? "unknown"}` : "")
+    );
+  }
   return (
-    `FIXTURE LEASE REFUSED: ${refused.map((l) => (l.detail ? `${l.resource} (${l.detail})` : l.resource)).join("; ")}. ` +
-    `The converge released its other leases and changed nothing` +
+    `FIXTURE LEASE REFUSED: ${list(refused)}. ` +
+    (unreleased.length === 0 ? `The converge released its other leases and changed nothing` : `The converge changed nothing and ${notReleased}`) +
     (failedCount ? `; ${failedCount} alias(es) failed behind the refusal, the first of them ${pf?.alias ?? "unknown"}` : "")
   );
 }
@@ -308,6 +333,8 @@ const summary = {
   fixtureFailureReason: null,
   // Leases the converge was refused (resource, the holder's line). Text only.
   refusedLeases: [],
+  // Leases the converge had taken and could not release after a refusal.
+  unreleasedLeases: [],
   primaryFailure: null,
   // One entry per failed fixture alias that journeys skipped for: the alias,
   // its refusal and the ids that did not run because of it. Those ids stay in
@@ -342,9 +369,10 @@ if (!fs.existsSync(file)) {
     summary.blockedReason = pf
       ? `blocked before Playwright: fixture converge failed on ${pf.alias ?? "unknown"} (${pf.safeReasonCode ?? "unknown"})`
       : "blocked before Playwright: fixture convergence did not reach ready";
-    const refused = refusedLeases(FIXTURE_MANIFEST_FILE);
-    summary.refusedLeases = refused;
-    const leaseReason = refusedLeaseReason(refused, diag, pf);
+    const leases = leaseRefusals(FIXTURE_MANIFEST_FILE);
+    summary.refusedLeases = leases.refused;
+    summary.unreleasedLeases = leases.unreleased;
+    const leaseReason = refusedLeaseReason(leases, diag, pf);
     if (leaseReason) {
       summary.fixtureFailureReason = leaseReason;
       summary.blockedReason = `blocked before Playwright: ${leaseReason}`;
@@ -560,9 +588,10 @@ if (fixtureDiag && fixtureDiag.readinessStatus !== "ready") {
   // A refused lease is the cause, and the aliases that failed are behind it
   // (staging run 1298 was reported as an invitation alias failing when another
   // run held learner.alpha.focus). The verdict is the same; the name is right.
-  const refused = refusedLeases(FIXTURE_MANIFEST_FILE);
-  summary.refusedLeases = refused;
-  summary.fixtureFailureReason = refusedLeaseReason(refused, fixtureDiag, pf) ?? summary.fixtureFailureReason;
+  const leases = leaseRefusals(FIXTURE_MANIFEST_FILE);
+  summary.refusedLeases = leases.refused;
+  summary.unreleasedLeases = leases.unreleased;
+  summary.fixtureFailureReason = refusedLeaseReason(leases, fixtureDiag, pf) ?? summary.fixtureFailureReason;
   problems.push(
     `${summary.fixtureFailureReason} — the journeys ran against a fixture set that was not fully established, so this lane cannot pass` +
       (pf?.hint ? `\n        · ${pf.hint}` : ""),

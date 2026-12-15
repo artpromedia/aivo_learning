@@ -4,42 +4,48 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { FileBarChart } from "lucide-react";
 import * as api from "@/lib/api";
-import { useResult } from "@/lib/api/useResult";
+import { TeacherReadFailure, useTeacherList } from "@/components/teacher/TeacherListRead";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/time";
 import { downloadPdf } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
 import { kpiLabel } from "@/lib/kpi-i18n";
-import { ErrorState } from "@/components/states/ErrorState";
-import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStat, TeacherStateFrame, TeacherStatePanel, TeacherSkeleton, TEACHER_ROW, TEACHER_SECONDARY_BUTTON } from "@/components/teacher/ui/TeacherPage";
+import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStat, TeacherStatePanel, TeacherSkeleton, TEACHER_ROW, TEACHER_SECONDARY_BUTTON } from "@/components/teacher/ui/TeacherPage";
 
 export default function TeacherReportsPage() {
   const t = useTranslations("teacher.reports");
   const tc = useTranslations("common");
   const tr = useTranslations("teacher.reportPdf");
   const { toast } = useToast();
-  const kpis = useResult(() => api.getTeacherReportKpis(), []);
-  const reports = useResult(() => api.listTeacherReports(), []);
+  const labels = useTranslations("teacher.reads");
+  const state = useTranslations("states.data");
+  const kpis = useTeacherList(() => api.getTeacherReportKpis());
+  const reports = useTeacherList(() => api.listTeacherReports());
 
   return (
     <TeacherPage>
       <TeacherPageHeader title={t("title")} description={t("subtitle")} />
 
-      <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 min-[834px]:grid-cols-4">
-        {kpis.status === "success" && kpis.data!.map((k) => (
-          <TeacherStat key={k.label} label={kpiLabel(t, k.label)} value={k.value} hint={k.delta} />
-        ))}
-      </div>
+      <section aria-label={labels("reportSummary")}>
+        {kpis.loading && <TeacherSkeleton label={tc("states.loading")} rows={1} />}
+        {kpis.failed && <TeacherReadFailure title={labels("reportSummary")} read={kpis} />}
+        {kpis.rows?.length === 0 && <TeacherStatePanel kind="empty" title={tc("states.empty")} />}
+        {kpis.rows && kpis.rows.length > 0 && (
+          <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 min-[834px]:grid-cols-4">
+            {kpis.rows.map((k) => (
+              <TeacherStat key={k.label} label={kpiLabel(t, k.label)} value={k.value ?? state("unavailable")} hint={k.delta} />
+            ))}
+          </div>
+        )}
+      </section>
 
       <TeacherSection aria-label={t("title")}>
-        {reports.status === "loading" && <TeacherSkeleton label={tc("states.loading")} />}
-        {reports.status === "error" && (
-          <TeacherStateFrame><ErrorState title={t("errorTitle")} onRetry={reports.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></TeacherStateFrame>
-        )}
-        {reports.status === "success" && (reports.data?.length ?? 0) === 0 && <TeacherStatePanel kind="empty" title={t("empty")} />}
-        {reports.status === "success" && (reports.data?.length ?? 0) > 0 && (
+        {reports.loading && <TeacherSkeleton label={tc("states.loading")} />}
+        {reports.failed && <TeacherReadFailure title={t("errorTitle")} read={reports} />}
+        {reports.rows?.length === 0 && <TeacherStatePanel kind="empty" title={t("empty")} />}
+        {reports.rows && reports.rows.length > 0 && (
           <div className="flex flex-col gap-2.5">
-            {reports.data!.map((r) => (
+            {reports.rows.map((r) => (
               <div key={r.id} className={cn(TEACHER_ROW, "flex flex-wrap items-center gap-3")}>
                 <span className="hidden size-10 shrink-0 place-items-center rounded-md bg-surface min-[834px]:grid">
                   <FileBarChart className="size-5 text-ink-2" aria-hidden />

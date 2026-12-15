@@ -67,6 +67,8 @@ const TOUCHED_ENV = [
   "AIVO_TEST_BRIDGE_ENABLED",
   "AIVO_TEST_BRIDGE_TENANTS",
   "AIVO_UNIFIED_ENVELOPE_GATES",
+  "LEARNING_TEST_MODE",
+  "FIXTURE_AUTH_TOKEN",
   "AIVO_REDTEAM_VERDICT_SECRET",
   "LESSON_CHOICE_SHUFFLE",
   TEST_BRIDGE_AUTHORED_FALLBACK_ENV,
@@ -175,6 +177,8 @@ async function clearSuiteCache() {
 before(async () => {
   if (SKIP) return;
   for (const key of TOUCHED_ENV) SAVED_ENV[key] = process.env[key];
+  process.env.LEARNING_TEST_MODE = "1";
+  process.env.FIXTURE_AUTH_TOKEN = "dv1-6-reserve-depth-test-token";
   h = await bootHarness();
   reserve = await import("../src/services/lesson-reserve.js");
   runner = await import("../src/services/lesson-reserve-runner.js");
@@ -256,6 +260,17 @@ async function seedLearner(): Promise<Family> {
 
 async function items(fam: Family, tutorSlug = TUTOR): Promise<any[]> {
   return rowsOf(await h.db.execute(sql`SELECT * FROM lesson_reserve_items WHERE learner_id = ${fam.learnerId}::uuid AND tutor_slug = ${tutorSlug} ORDER BY plan_day, created_at`));
+}
+
+async function fixtureReserveDepth(fam: Family, tutorSlug = TUTOR): Promise<Record<string, any>> {
+  const res = await h.app.inject({
+    method: "POST",
+    url: "/api/__test__/lesson-reserve-depth",
+    headers: { "x-fixture-auth": "dv1-6-reserve-depth-test-token" },
+    payload: { learnerId: fam.learnerId, tutorSlug },
+  });
+  assert.equal(res.statusCode, 200, res.body.slice(0, 500));
+  return res.json() as Record<string, any>;
 }
 
 /** A row's school day, YYYY-MM-DD. */
@@ -356,6 +371,97 @@ test("[stub generation] one gate refusal does not end the fill", { skip: SKIP, t
   assert.equal(unreachable.filled, 0, JSON.stringify(unreachable));
   assert.equal(aiRequests.length, 2, "an unreachable provider stops both objective fills at their first call");
   assert.equal((await items(down)).length, 0);
+});
+
+test("[stub generation] reserve depth diagnoses approved profile revision changes without invalidating rows", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  const { learnerAdaptiveProfiles } = h.dbm;
+  const [revisionOne] = await h.db.insert(learnerAdaptiveProfiles).values({
+    tenantId: fam.tenantId,
+    learnerId: fam.learnerId,
+    profileVersion: 1,
+    enrolledGrade: GRADE,
+    targetCurriculumGrade: GRADE,
+    accommodations: [],
+    reviewStatus: "approved",
+    guardianReviewStatus: "acknowledged",
+  } as any).returning();
+  const beforeRevision = await reserve.currentReserveProfileRevision(h.db, fam.tenantId, fam.learnerId);
+  const filled = await fill(fam);
+  assert.equal(filled.filled, 5);
+  const stocked = (await items(fam)).filter((row) => row.state === "ready");
+  assert.equal(stocked.length, 5);
+
+  await h.db.update(learnerAdaptiveProfiles)
+    .set({ reviewStatus: "superseded" })
+    .where(h.orm.eq(learnerAdaptiveProfiles.id, revisionOne.id));
+  await h.db.insert(learnerAdaptiveProfiles).values({
+    tenantId: fam.tenantId,
+    learnerId: fam.learnerId,
+    profileVersion: 2,
+    enrolledGrade: GRADE,
+    targetCurriculumGrade: GRADE,
+    accommodations: [],
+    reviewStatus: "approved",
+    guardianReviewStatus: "acknowledged",
+  } as any);
+  const afterRevision = await reserve.currentReserveProfileRevision(h.db, fam.tenantId, fam.learnerId);
+  assert.notEqual(afterRevision, beforeRevision, "the approved profile revision is the active reserve pin");
+
+  const depth = await fixtureReserveDepth(fam);
+  assert.equal(depth.probe, "reserve_depth");
+  assert.equal(depth.claimable, 0);
+  assert.deepEqual(depth.mismatch, { profile_revision_changed: stocked.length });
+  assert.equal((await items(fam)).filter((row) => row.state === "ready").length, stocked.length, "the diagnostic is read-only");
+});
+
+test("[stub generation] reserve depth diagnoses active IEP accommodation changes", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  const { districtSettings, spedIepPlans, spedIepVersions, brainStates } = h.dbm;
+  await h.db.insert(districtSettings).values({
+    tenantId: fam.tenantId,
+    featureOverrides: { iepCanonicalCutover: true },
+  } as any);
+  const scope = {
+    tenantId: fam.tenantId,
+    districtId: fam.tenantId,
+    schoolId: fam.tenantId,
+    learnerId: fam.learnerId,
+  };
+  const [plan] = await h.db.insert(spedIepPlans).values({ ...scope, lifecycleState: "active" } as any).returning();
+  const [version] = await h.db.insert(spedIepVersions).values({
+    ...scope,
+    planId: plan.id,
+    versionNumber: 1,
+    state: "active",
+    contentHash: `sha256:${"a".repeat(64)}`,
+    reason: "initial",
+    effectiveStart: "2020-01-01",
+    effectiveEnd: "2099-12-31",
+    activatedAt: new Date("2020-01-01T00:00:00Z"),
+  } as any).returning();
+  await h.db.update(spedIepPlans)
+    .set({ activeVersionId: version.id } as any)
+    .where(h.orm.eq(spedIepPlans.id, plan.id));
+  const beforeDigest = await reserve.currentLearnerContextDigest(h.db, fam.tenantId, fam.learnerId);
+  assert.ok(beforeDigest, "the synthetic canonical IEP is in force");
+  const filled = await fill(fam);
+  assert.equal(filled.filled, 5);
+  const stocked = (await items(fam)).filter((row) => row.state === "ready");
+  assert.equal(stocked.length, 5);
+
+  await h.db.update(brainStates)
+    .set({ activeAccommodations: ["read_aloud"] })
+    .where(h.orm.eq(brainStates.learnerId, fam.learnerId));
+  const afterDigest = await reserve.currentLearnerContextDigest(h.db, fam.tenantId, fam.learnerId);
+  assert.notEqual(afterDigest, beforeDigest);
+
+  const depth = await fixtureReserveDepth(fam);
+  assert.equal(depth.probe, "reserve_depth");
+  assert.equal(depth.claimable, 0);
+  const applicableRows = stocked.filter((row) => row.objective_id === depth.objectiveId);
+  assert.deepEqual(depth.mismatch, { learner_context_digest_changed: applicableRows.length });
+  assert.equal((await items(fam)).filter((row) => row.state === "ready").length, stocked.length, "the diagnostic is read-only");
 });
 
 test("[stub generation] lookahead acceptance: a lesson stored for the NEXT objective is served first, with no model call, when the learner really reaches that objective", { skip: SKIP, timeout: 180_000 }, async () => {
@@ -515,7 +621,7 @@ test("[stub generation] a depth probe counts only what the next lesson start wou
     payload: { learnerId: fam.learnerId, tutorSlug: TUTOR, mode: "lesson", reserveFill: true, reserveShare: "depth" },
   });
   assert.equal(depth.statusCode, 200, depth.body.slice(0, 300));
-  assert.deepEqual(depth.json(), { status: "reserve_depth", claimable: reserve.RESERVE_CURRENT_OBJECTIVE_LESSONS, objectiveId: r.objectiveId });
+  assert.deepEqual(depth.json(), { status: "reserve_depth", claimable: reserve.RESERVE_CURRENT_OBJECTIVE_LESSONS, mismatch: {}, objectiveId: r.objectiveId });
   assert.equal((await items(fam)).length, 5, "the probe stores nothing");
   assert.equal(await sessionCount(h, fam.learnerId), 0, "the probe starts no session");
 });

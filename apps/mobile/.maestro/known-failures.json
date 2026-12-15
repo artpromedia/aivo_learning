@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "flow": "learner-lesson-complete",
+      "platforms": ["android", "ios"],
+      "message": "lesson-root-welcome",
+      "cause": "Staging could not serve a reviewed lesson for learner.alpha's Nova cell (4.NF.B.3d): the reserve was empty and generation was refused, so the app showed its lesson-not-ready screen. Seen in run 1633 on Android shard 1 and iOS shard 1.",
+      "issue": "https://github.com/artpromedia/aivo_learning/pull/601",
+      "owner": "lead (release PR 601), with Devin (DV1-6b)",
+      "added": "2026-12-13",
+      "expires": "2026-12-20"
+    },
+    {
+      "flow": "learner-lesson-complete-recovery",
+      "platforms": ["android"],
+      "message": "lesson-root-welcome",
+      "cause": "Same fault as learner-lesson-complete: no reviewed lesson could be served for the 4.NF.B.3d cell, so the flow met the lesson-not-ready screen. Seen in run 1633 on Android shard 1.",
+      "issue": "https://github.com/artpromedia/aivo_learning/pull/601",
+      "owner": "lead (release PR 601), with Devin (DV1-6b)",
+      "added": "2026-12-13",
+      "expires": "2026-12-20"
+    }
+  ]
+}

@@ -697,6 +697,10 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // homograph: Kindergarten is the German word English borrowed.
   "K–5",
   "Kindergarten",
+  // Homograph (one-product, D15): "Radar", the chart name in the pilot
+  // catalogue, is the same word in es, fr and pt. The other locales of that
+  // catalogue translate it.
+  "Radar",
   // Verified identical after translation (Day-One adaptive surfaces): the
   // es/fr homograph Flexible, the fr homograph Fragile, the fr/de homograph
   // Signal, and the ICU-only digest date-range template.

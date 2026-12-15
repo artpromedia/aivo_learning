@@ -186,36 +186,141 @@ async function loadDefaultAuditClient(): Promise<AuditClient | null> {
   }
 }
 
-interface CanonicalRecords {
-  orgs: Array<{ sourcedId: string }>;
-  terms: Array<{ sourcedId: string }>;
-  courses: Array<{ sourcedId: string }>;
-  classes: Array<{ sourcedId: string }>;
-  users: Array<{ sourcedId: string }>;
-  enrollments: Array<{ sourcedId: string }>;
+export interface CanonicalOrgPayload {
+  sourcedId: string;
+  name: string;
+  type: "school";
+  identifier: string;
 }
 
-function toCanonical(input: SisImportJobInput): CanonicalRecords {
+export interface CanonicalTermPayload {
+  sourcedId: string;
+  title: string;
+  type: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface CanonicalClassPayload {
+  sourcedId: string;
+  title: string;
+  schoolSourcedId: string;
+  grades?: string[];
+  subjects?: string[];
+  termSourcedIds?: string[];
+}
+
+export interface CanonicalUserPayload {
+  sourcedId: string;
+  primaryRole: "teacher" | "student";
+  enabled: boolean;
+  givenName: string;
+  familyName: string;
+  email?: string;
+  username: string;
+  grades?: string[];
+  orgSourcedIds: string[];
+}
+
+export interface CanonicalEnrollmentPayload {
+  sourcedId: string;
+  classSourcedId: string;
+  userSourcedId: string;
+  role: "teacher" | "student";
+  primary?: boolean;
+}
+
+export interface CanonicalRecords {
+  orgs: CanonicalOrgPayload[];
+  terms: CanonicalTermPayload[];
+  courses: Array<{ sourcedId: string }>;
+  classes: CanonicalClassPayload[];
+  users: CanonicalUserPayload[];
+  enrollments: CanonicalEnrollmentPayload[];
+}
+
+/**
+ * Project a SIS import job payload into full canonical records understood by
+ * identity-svc (`/internal/roster/users/upsert`) and tenant-svc
+ * (`/internal/roster/{orgs,terms,classes,enrollments}/upsert`) (D20 N3, IN-8).
+ */
+export function toCanonical(input: SisImportJobInput): CanonicalRecords {
   // External ids are unique within (vendor, tenant); namespace per kind to
   // avoid collisions when the same id appears as both school and class.
-  const orgs = input.schools.map((s) => ({ sourcedId: `${input.vendor}:school:${s.externalId}` }));
-  const users = [
-    ...input.teachers.map((t) => ({ sourcedId: `${input.vendor}:teacher:${t.externalId}` })),
-    ...input.students.map((s) => ({ sourcedId: `${input.vendor}:student:${s.externalId}` })),
+  const orgs: CanonicalOrgPayload[] = input.schools.map((s) => ({
+    sourcedId: `${input.vendor}:school:${s.externalId}`,
+    name: s.name,
+    type: "school",
+    identifier: s.externalId,
+  }));
+
+  const terms: CanonicalTermPayload[] = ((input as any).terms ?? []).map((t: any) => ({
+    sourcedId: `${input.vendor}:term:${t.externalId}`,
+    title: t.title,
+    type: t.type ?? "term",
+    ...(t.startDate ? { startDate: t.startDate } : {}),
+    ...(t.endDate ? { endDate: t.endDate } : {}),
+  }));
+
+  const users: CanonicalUserPayload[] = [
+    ...input.teachers.map((t): CanonicalUserPayload => ({
+      sourcedId: `${input.vendor}:teacher:${t.externalId}`,
+      primaryRole: "teacher",
+      enabled: true,
+      givenName: t.givenName,
+      familyName: t.familyName,
+      ...(t.email ? { email: t.email } : {}),
+      username: t.email ?? `${input.vendor}:teacher:${t.externalId}`,
+      orgSourcedIds: (t.schoolExternalIds ?? []).map((id) => `${input.vendor}:school:${id}`),
+    })),
+    ...input.students.map((s): CanonicalUserPayload => ({
+      sourcedId: `${input.vendor}:student:${s.externalId}`,
+      primaryRole: "student",
+      enabled: true,
+      givenName: s.givenName,
+      familyName: s.familyName,
+      ...(s.email ? { email: s.email } : {}),
+      username: s.email ?? `${input.vendor}:student:${s.externalId}`,
+      ...(s.grade ? { grades: [s.grade] } : {}),
+      orgSourcedIds: s.schoolExternalId ? [`${input.vendor}:school:${s.schoolExternalId}`] : [],
+    })),
   ];
-  const classes = input.classes.map((c) => ({
+
+  const classes: CanonicalClassPayload[] = input.classes.map((c) => ({
     sourcedId: `${input.vendor}:class:${c.externalId}`,
+    title: c.name,
+    schoolSourcedId: `${input.vendor}:school:${c.schoolExternalId}`,
+    ...(c.grades?.length ? { grades: c.grades } : {}),
+    ...(c.subjects?.length ? { subjects: c.subjects } : {}),
+    ...(c.termExternalIds?.length
+      ? { termSourcedIds: c.termExternalIds.map((id) => `${input.vendor}:term:${id}`) }
+      : {}),
   }));
-  const enrollments = input.enrollments.map((e) => ({
+
+  const teacherEnrollments: CanonicalEnrollmentPayload[] = input.classes.flatMap((c) =>
+    (c.teacherExternalIds ?? []).map((teacherExtId, idx) => ({
+      sourcedId: `${input.vendor}:enr:teacher:${c.externalId}:${teacherExtId}`,
+      classSourcedId: `${input.vendor}:class:${c.externalId}`,
+      userSourcedId: `${input.vendor}:teacher:${teacherExtId}`,
+      role: "teacher" as const,
+      primary: idx === 0,
+    })),
+  );
+
+  const studentEnrollments: CanonicalEnrollmentPayload[] = input.enrollments.map((e) => ({
     sourcedId: `${input.vendor}:enr:${e.classExternalId}:${e.studentExternalId}`,
+    classSourcedId: `${input.vendor}:class:${e.classExternalId}`,
+    userSourcedId: `${input.vendor}:student:${e.studentExternalId}`,
+    role: "student" as const,
   }));
+
   return {
     orgs,
-    terms: [],
+    terms,
     courses: [],
     classes,
     users,
-    enrollments,
+    enrollments: [...teacherEnrollments, ...studentEnrollments],
   };
 }
 

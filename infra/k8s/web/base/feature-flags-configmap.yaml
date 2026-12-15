@@ -115,6 +115,24 @@ data:
   # district and school; it replaces the previous console (owner decision,
   # PR 573). AIVO_KILL_ORG_ADMIN_V2 turns it off without a deploy.
   AIVO_FEATURE_ORG_ADMIN_V2: "true"
+  # D14: the rebuilt district, school and sponsor dashboards. Off here and in
+  # production until the owner approves each step; the staging overlay turns
+  # it on when the lead integrates the rebuilt homes. Off, the current shell,
+  # Home and sponsor page render as before. AIVO_KILL_ADMIN_DASHBOARDS_V3
+  # turns it off without a deploy.
+  AIVO_FEATURE_ADMIN_DASHBOARDS_V3: "false"
+  # D15 "one product" (lead, 2026-12-14): one gate per area for the rebuilt
+  # access frame, family workspace, educator workspace, IEP and assessment
+  # screens, and public site. All off here and in production until the owner
+  # approves each step; the staging overlay turns an area on when the lead
+  # integrates it. Off, nothing an adult or visitor sees changes. None decides
+  # who may open anything. AIVO_KILL_ONE_PRODUCT_<AREA> turns an area off
+  # without a deploy.
+  AIVO_FEATURE_ONE_PRODUCT_ACCESS: "false"
+  AIVO_FEATURE_ONE_PRODUCT_FAMILY: "false"
+  AIVO_FEATURE_ONE_PRODUCT_EDUCATOR: "false"
+  AIVO_FEATURE_ONE_PRODUCT_IEP: "false"
+  AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE: "false"
   AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
   # Teacher-only Nova topic browser / generated TeachingStudio preview: the
   # code default is ON outside production. ON in production (owner decision
@@ -196,6 +214,13 @@ data:
   AIVO_FEATURE_LEARNER_VOICE: "false"
   # Preserve the default until the adult workspace rollout is enabled.
   AIVO_FEATURE_ADULT_EXPERIENCE_V2: "false"
+  # Learner experience v2 (the grade-free Studio task projection). The web
+  # lesson-shell routes and learning-svc both read it, and until 2026-12-13 it
+  # was in no map because the reachability gate did not see
+  # `enterpriseFeatureFlags.<key>` reads. Declared at its code default so the
+  # "off" is a recorded decision. Turning it on is an owner decision (Gate B)
+  # and happens in this map and aivo-enterprise-flags together.
+  AIVO_FEATURE_LEARNER_EXPERIENCE_V2: "false"
   # ON for launch (decision D1, 2026-12-05): account entry v2 ships, together
   # with identity (infra/k8s/base/enterprise) and platform-admin. Deploy only
   # after steps 1-2 of docs/auth/account-entry-v2-release.md (migrations, Clerk

@@ -15,8 +15,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ learne
     const db = await getDb();
     const { learnerId, accommodationId } = await params;
     const actor = await scopeActorToLearner(db, auth.actor, learnerId);
-    const body = (await req.json().catch(() => ({}))) as { enabled?: boolean };
+    const body = (await req.json().catch(() => ({}))) as { enabled?: boolean; reason?: string };
     if (typeof body.enabled !== "boolean") return fail("BAD_REQUEST", "enabled boolean required", 400);
-    return ok(await toggleAccommodation(db, actor, learnerId, accommodationId, body.enabled));
+    if (!body.enabled && !(typeof body.reason === "string" && body.reason.trim())) {
+      return fail(
+        "REASON_REQUIRED",
+        "A reason is required to switch off an accommodation in the plan in force.",
+        400,
+      );
+    }
+    return ok(await toggleAccommodation(db, actor, learnerId, accommodationId, body.enabled, body.reason));
   });
 }

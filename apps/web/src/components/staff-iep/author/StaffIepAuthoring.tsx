@@ -59,8 +59,11 @@ import {
   getVersion,
   listGoalObjectives,
   type CanonicalVersionDetailWire,
+  type CreateGoalObjectiveInput,
   type GoalObjectiveWire,
 } from "@/lib/api/iepCanonical";
+import type { Result } from "@/lib/contracts/types";
+import { LessonSkillPicker } from "./LessonSkillPicker";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -142,6 +145,7 @@ const AUTHORING_REFUSAL_KEYS: Readonly<Record<string, string>> = {
   plan_in_force: "refusal.planInForce",
   draft_under_review: "refusal.underReview",
   IEP_CAPABILITY_REQUIRED: "refusal.notAuthorized",
+  invalid_skill_refs: "goals.picker.saveError",
   no_goals_on_504_plan: "refusal.noGoalsOn504",
 };
 
@@ -382,6 +386,8 @@ function AuthoringBody({
           )}
           {section === "goals" && (
             <GoalsSection
+              key={`${planId}:${versionId}`}
+              planId={planId}
               learnerId={learnerId}
               versionId={versionId}
               planType={planType}
@@ -622,6 +628,7 @@ function PresentLevelsSection({
 /* ---------------------------------- Goals ---------------------------------- */
 
 function GoalsSection({
+  planId,
   learnerId,
   versionId,
   planType,
@@ -630,6 +637,7 @@ function GoalsSection({
   runSave,
   onSaved,
 }: {
+  planId: string;
   learnerId: string;
   versionId: string;
   planType: CanonicalPlanType;
@@ -663,7 +671,9 @@ function GoalsSection({
   const [newGoal, setNewGoal] = React.useState<GoalDraft>(emptyGoalDraft);
   const [objectivesByGoal, setObjectivesByGoal] = React.useState<Record<string, GoalObjectiveWire[]>>({});
   const [addingObjectiveFor, setAddingObjectiveFor] = React.useState<string | null>(null);
-  const [objDraft, setObjDraft] = React.useState({ statement: "", criterion: "", targetDate: "" });
+  const emptyObjective = () => ({ statement: "", criterion: "", targetDate: "", skillRefs: [] as GoalSkillRefWire[] });
+  const [objDraft, setObjDraft] = React.useState(emptyObjective);
+  const [rejections, setRejections] = React.useState<Record<string, GoalSkillRefWire[] | undefined>>({});
 
   React.useEffect(() => {
     if (!rows || rows.length === 0) return;
@@ -713,21 +723,49 @@ function GoalsSection({
         ...(r.description?.trim() ? { description: r.description.trim() } : {}),
       }));
 
-  const cleanSkills = (refs: GoalSkillRefWire[]) =>
-    refs
-      .filter((r) => r.skillGraphId.trim() && r.skillId.trim())
-      .map((r) => ({ skillGraphId: r.skillGraphId.trim(), skillId: r.skillId.trim() }));
+  // A refusal belongs to the draft that was sent, even if another goal uses the same skill.
+  const saveWithSkills = <T,>(row: string, op: () => Promise<Result<T>>) =>
+    runSave(async () => {
+      const result = await op();
+      const invalid = result.error?.details?.invalidSkillRefs;
+      let rejected: GoalSkillRefWire[] | undefined;
+      if (result.error?.code === "invalid_skill_refs") {
+        rejected = Array.isArray(invalid) ? invalid.filter((ref): ref is GoalSkillRefWire =>
+          typeof ref?.skillGraphId === "string" && typeof ref?.skillId === "string",
+        ) : [];
+      }
+      setRejections((prev) => ({ ...prev, [row]: rejected }));
+      return result;
+    });
+
+  const skillPicker = (row: string, refs: GoalSkillRefWire[], update: (refs: GoalSkillRefWire[]) => void) => (
+    <LessonSkillPicker
+      planId={planId}
+      value={refs}
+      readOnly={readOnly}
+      rejected={rejections[row]}
+      onChange={(next) => {
+        setRejections((prev) => {
+          const remaining = prev[row]?.filter((item) => next.some((ref) =>
+            ref.skillGraphId === item.skillGraphId && ref.skillId === item.skillId,
+          ));
+          return { ...prev, [row]: remaining?.length ? remaining : undefined };
+        });
+        update(next);
+      }}
+    />
+  );
 
   const save = async (g: VersionGoalWire) => {
     const draft = draftFor(g);
-    const updated = await runSave(() =>
+    const updated = await saveWithSkills(g.id, () =>
       updateVersionGoal(g.id, {
         statement: draft.statement,
         domain: draft.domain,
         baselineStatement: draft.baselineStatement,
         targetStatement: draft.targetStatement,
         standardRefs: cleanStandards(draft.standardRefs),
-        skillRefs: cleanSkills(draft.skillRefs),
+        skillRefs: draft.skillRefs,
         objectivesRequired: draft.objectivesRequired,
       }),
     );
@@ -743,14 +781,14 @@ function GoalsSection({
 
   const add = async () => {
     if (!newGoal.statement.trim() || !newGoal.domain.trim() || !newGoal.baselineStatement.trim() || !newGoal.targetStatement.trim()) return;
-    const created = await runSave(() =>
+    const created = await saveWithSkills("new", () =>
       createVersionGoal(versionId, {
         statement: newGoal.statement,
         domain: newGoal.domain,
         baselineStatement: newGoal.baselineStatement,
         targetStatement: newGoal.targetStatement,
         standardRefs: cleanStandards(newGoal.standardRefs),
-        skillRefs: cleanSkills(newGoal.skillRefs),
+        skillRefs: newGoal.skillRefs,
         objectivesRequired: newGoal.objectivesRequired,
       }),
     );
@@ -765,25 +803,26 @@ function GoalsSection({
     if (!objDraft.statement.trim() || !objDraft.criterion.trim()) return;
     const existing = objectivesByGoal[goalId] ?? [];
     const nextSequence = existing.reduce((maxSeq, o) => Math.max(maxSeq, o.sequence), 0) + 1;
-    const created = await runSave(() =>
-      createGoalObjective(goalId, {
-        statement: objDraft.statement.trim(),
-        sequence: nextSequence,
-        criterion: objDraft.criterion.trim(),
-        targetDate: objDraft.targetDate || undefined,
-      }),
-    );
+    const input: CreateGoalObjectiveInput = {
+      statement: objDraft.statement.trim(),
+      sequence: nextSequence,
+      criterion: objDraft.criterion.trim(),
+      targetDate: objDraft.targetDate || undefined,
+      skillRefs: objDraft.skillRefs,
+    };
+    const created = await saveWithSkills(`objective:${goalId}`, () => createGoalObjective(goalId, input));
     if (created) {
       setObjectivesByGoal((prev) => ({
         ...prev,
         [goalId]: [...(prev[goalId] ?? []), created as GoalObjectiveWire],
       }));
       setAddingObjectiveFor(null);
-      setObjDraft({ statement: "", criterion: "", targetDate: "" });
+      setObjDraft(emptyObjective());
     }
   };
 
   const goalFields = (
+    row: string,
     draft: GoalDraft,
     update: (patch: Partial<GoalDraft>) => void,
     disabled: boolean,
@@ -791,7 +830,7 @@ function GoalsSection({
     <>
       <label className="block">
         <span className="mb-1 block text-xs font-bold text-muted">
-          {t("statementLabel")} <span aria-hidden className="text-[#B91C1C]">*</span>
+          {t("statementLabel")} <span aria-hidden className="text-journey-status-failure-fg">*</span>
         </span>
         <textarea rows={3} readOnly={disabled} value={draft.statement} onChange={(e) => update({ statement: e.target.value })} className={`${inputCls} resize-y leading-relaxed`} />
       </label>
@@ -881,64 +920,7 @@ function GoalsSection({
         )}
       </div>
 
-      {/* Linked skills (AG8) */}
-      <div className="mt-2.5 rounded-md border border-default bg-surface/60 p-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-bold text-muted">{t("skillsLabel")}</span>
-          {!disabled && (
-            <button
-              type="button"
-              onClick={() => update({ skillRefs: [...draft.skillRefs, { skillGraphId: "aivo-core", skillId: "" }] })}
-              className="text-xs font-bold text-action underline underline-offset-2"
-            >
-              {t("addSkill")}
-            </button>
-          )}
-        </div>
-        {draft.skillRefs.length === 0 ? (
-          <p className="mt-1 text-xs text-muted">{t("noSkills")}</p>
-        ) : (
-          <div className="mt-2 flex flex-col gap-2">
-            {draft.skillRefs.map((ref, idx) => (
-              <div key={idx} className="grid gap-2 sm:grid-cols-[180px_1fr_auto]">
-                <input
-                  readOnly={disabled}
-                  aria-label={t("skillGraphLabel")}
-                  placeholder={t("skillGraphLabel")}
-                  value={ref.skillGraphId}
-                  onChange={(e) => {
-                    const next = [...draft.skillRefs];
-                    next[idx] = { ...next[idx]!, skillGraphId: e.target.value };
-                    update({ skillRefs: next });
-                  }}
-                  className={inputCls}
-                />
-                <input
-                  readOnly={disabled}
-                  aria-label={t("skillIdLabel")}
-                  placeholder={t("skillIdLabel")}
-                  value={ref.skillId}
-                  onChange={(e) => {
-                    const next = [...draft.skillRefs];
-                    next[idx] = { ...next[idx]!, skillId: e.target.value };
-                    update({ skillRefs: next });
-                  }}
-                  className={inputCls}
-                />
-                {!disabled && (
-                  <button
-                    type="button"
-                    onClick={() => update({ skillRefs: draft.skillRefs.filter((_, i) => i !== idx) })}
-                    className="text-xs font-bold text-muted underline"
-                  >
-                    {t("removeLink")}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      {skillPicker(row, draft.skillRefs, (skillRefs) => update({ skillRefs }))}
 
       <label className="mt-2.5 flex items-center gap-2 text-xs font-semibold text-ink-2">
         <input
@@ -984,7 +966,7 @@ function GoalsSection({
                 </Link>
               </div>
             </div>
-            {goalFields(draft, (patch) => setDrafts((d) => ({ ...d, [g.id]: { ...draft, ...patch } })), readOnly)}
+            {goalFields(g.id, draft, (patch) => setDrafts((d) => ({ ...d, [g.id]: { ...draft, ...patch } })), readOnly)}
             {!readOnly && (
               <button
                 type="button"
@@ -1004,8 +986,9 @@ function GoalsSection({
                   <button
                     type="button"
                     onClick={() => {
+                      setRejections((prev) => ({ ...prev, [`objective:${g.id}`]: undefined }));
                       setAddingObjectiveFor(g.id);
-                      setObjDraft({ statement: "", criterion: "", targetDate: "" });
+                      setObjDraft(emptyObjective());
                     }}
                     className="text-xs font-bold text-action underline underline-offset-2"
                   >
@@ -1055,6 +1038,9 @@ function GoalsSection({
                       />
                     </label>
                   </div>
+                  {skillPicker(`objective:${g.id}`, objDraft.skillRefs, (skillRefs) =>
+                    setObjDraft((draft) => ({ ...draft, skillRefs })),
+                  )}
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -1090,7 +1076,7 @@ function GoalsSection({
       )}
       {!readOnly && adding && (
         <div className="rounded-lg border-[1.5px] border-dashed border-subtle bg-card p-4">
-          {goalFields(newGoal, (patch) => setNewGoal((g) => ({ ...g, ...patch })), false)}
+          {goalFields("new", newGoal, (patch) => setNewGoal((g) => ({ ...g, ...patch })), false)}
           <div className="mt-2.5 flex gap-2">
             <button
               type="button"
@@ -1166,7 +1152,7 @@ function ReviewSubmitSection({
             <span className="mb-1 block text-xs font-bold text-muted">{t("reasonLabel")}</span>
             <input value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls} />
           </label>
-          {error && <p role="alert" className="mt-2 text-xs font-bold text-[#B91C1C]">{error}</p>}
+          {error && <p role="alert" className="mt-2 text-xs font-bold text-journey-status-failure-fg">{error}</p>}
           <button
             type="button"
             disabled={busy}

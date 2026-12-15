@@ -56,7 +56,7 @@ describe("buildGoogleClassroomOAuthScopes (Deliverable 1)", () => {
     expect(scopes).toContain("https://www.googleapis.com/auth/classroom.rosters.readonly");
     expect(scopes).toContain("https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly");
     expect(scopes).toContain("https://www.googleapis.com/auth/classroom.student-submissions.students.readonly");
-    expect(scopes).toContain("https://www.googleapis.com/auth/classroom.announcements.readonly");
+    expect(scopes).not.toContain("https://www.googleapis.com/auth/classroom.announcements.readonly");
     expect(scopes).toContain("https://www.googleapis.com/auth/classroom.topics.readonly");
     expect(scopes).not.toContain("https://www.googleapis.com/auth/classroom.coursework.students");
     expect(scopes).not.toContain("https://www.googleapis.com/auth/classroom.push-notifications");

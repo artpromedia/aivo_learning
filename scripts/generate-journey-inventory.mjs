@@ -134,8 +134,6 @@ const SEGMENT_PERSONAS = {
   "case-study": "public",
   // Platform console sandbox for Virtual Brain check-in walkthroughs (/console/pilot-monitor).
   console: "staff",
-  // Standalone printable 1-page investor outcome brief (/investor-teaser, rewritten from /admin/investor-teaser).
-  "investor-teaser": "internal",
   // Adult workspace (/adult-workspace, design adult-journeys afb50e5c): the
   // signed-in adult's cross-role chooser/workspace (invitations, school-staff
   // selection, authority grants). Any signed-in adult reaches it; learners are

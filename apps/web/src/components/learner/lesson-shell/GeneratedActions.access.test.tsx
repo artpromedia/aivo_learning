@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import * as React from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AACScanRoot, AACTargetProvider } from "@aivo/aac-bridge";
 import type { ClientStep, LearnerWork } from "@aivo/lesson-shell/client";
+import { StepActivity, type StepActivityProps } from "./StepActivity";
 import { GeneratedActivityWorkspace } from "./GeneratedActivityWorkspace";
 import { GeneratedStudioWorkspace } from "./GeneratedStudioWorkspace";
 
@@ -79,6 +82,42 @@ const group = (piece: string, label: string) =>
 
 for (const studio of [false, true]) {
   const path = studio ? "Studio" : "learner-work";
+  it.each([
+    ["prek2", 48, 72],
+    ["g35", null, 64],
+    ["g68", 48, 64],
+    ["g912", 44, 64],
+    ["g912", 96, 96],
+    [null, null, 72],
+  ] as const)(path + " sizes controls for register %s and personal minimum %s", (learnerAgeBand, minTargetPx, expected) => {
+    const step = stepFor("mcq", studio);
+    const props = {
+      step,
+      lesson: { steps: [step] },
+      learnerAgeBand,
+      minTargetPx,
+      generatedTask: { planVersion: 1, revision: 0, saveDraft: vi.fn() },
+      awaitingNext: false,
+      onAnswer: vi.fn(),
+      onExit: vi.fn(),
+    } as unknown as StepActivityProps;
+    // Vitest does not load side-effect CSS. Apply the shipping selectors to
+    // the real controls here. L2-6 measures their resolved boxes in Chromium.
+    const css = readFileSync(resolve(__dirname, "GeneratedAccessControls.css"), "utf8");
+    render(<><style>{css}</style><StepActivity {...props} /></>);
+    const root = screen.getByTestId(studio ? "generated-studio-workspace" : "generated-activity-workspace");
+    expect(root.style.getPropertyValue("--generated-target")).toBe(expected + "px");
+    const choice = within(root).getByRole(studio ? "checkbox" : "button", { name: "First label" });
+    const hitArea = studio ? choice.closest("label")! : choice;
+    for (const control of [hitArea, send()]) {
+      const style = getComputedStyle(control);
+      expect(style.minBlockSize).toBe("var(--generated-control-size)");
+      expect(style.minInlineSize).toBe("var(--generated-control-size)");
+    }
+    expect(getComputedStyle(root).getPropertyValue("--generated-control-size")).toContain("var(--generated-target)");
+    expect(props.onAnswer).not.toHaveBeenCalled();
+  });
+
   it(path + " requires an actual sequence and keeps the served item order on the wire", async () => {
     const { onAnswer } = mount(stepFor("order", studio));
     expect(send().disabled).toBe(true);

@@ -255,6 +255,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     teamEntitlements: [],
     focusEntitlement: [],
     lessonReserveDepth: [],
+    lessonPinnedAlpha: [],
     entryCheckReset: [],
   };
 
@@ -859,7 +860,20 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         // A waited read sees what the refill produced; a plain read sees the store as it is.
         // `reserveDepth` is what the current cell's claim accepts; `reserveTotal` every ready row (any objective).
         const claimable = (input.atLeast === undefined ? state.reserveDepth : state.reserveDepthAfterRefill ?? state.reserveDepth) ?? 2;
-        return { claimable, readyTotal: Math.max(claimable, state.reserveTotal ?? claimable), objectiveId: "3.NF.d", probe: "reserve_depth" };
+        return { claimable, readyTotal: Math.max(claimable, state.reserveTotal ?? claimable), objectiveId: "3.NF.d", probe: "reserve_depth", mismatch: {} };
+      },
+      async lessonPinnedAlpha(input) {
+        calls.lessonPinnedAlpha.push({ ...input });
+        return {
+          status: "reserve_pinned",
+          objectiveId: "ccss-math.4.NF.B.3d",
+          contentHash: "a".repeat(64),
+          generationId: "generation-pinned-alpha",
+          stocked: 2,
+          reused: false,
+          claimable: 2,
+          mismatch: {},
+        };
       },
       async entryCheckReset(input) {
         calls.entryCheckReset.push({ ...input });
@@ -4582,7 +4596,7 @@ test("a lane holding NO lease on the locale never writes it — a writer may own
   assert.match(pc.detail, /holds no lease on parent\.language-preferences/);
 });
 
-test("a READER heals locale RESIDUE (no writer can be active while it holds the shared lease)", async () => {
+test("a READER refuses non-canonical shared domain by name (D19 M2: domain, field, expected, found) and releases its shared lease", async () => {
   const { api, calls, state, env } = await convergedFixture();
   const leaseStore = new InMemoryLeaseStore();
   state.uiLocaleNative = "ar"; // a dead writer's leftover
@@ -4593,9 +4607,15 @@ test("a READER heals locale RESIDUE (no writer can be active while it holds the 
       leaseResources: ["lesson_run.beta"], leaseSharedResources: [LOCALE],
     }),
   );
-  assert.equal(reader.blockingFailures.length, 0);
-  assert.deepEqual(calls.languageSet, [{ transport: "native", uiLocale: "en" }]);
-  assert.equal(state.uiLocaleNative, "en");
+  assert.ok(reader.blockingFailures.length > 0, "reader must refuse non-canonical shared domain");
+  const pc = pcOf(reader, "parent.uiLocale");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /domain=parent\.language-preferences/);
+  assert.match(pc.detail, /field=uiLocale/);
+  assert.match(pc.detail, /expected=en/);
+  assert.match(pc.detail, /found=ar/);
+  assert.deepEqual(calls.languageSet, [], "shared reader must not mutate the domain");
+  assert.equal(state.uiLocaleNative, "ar");
 });
 
 test("RESTORE ON RELEASE: the writer's cleanup returns the account canonical before it lets readers in", async () => {
@@ -5893,12 +5913,19 @@ test("Mobile E2E #596: a 403 is NOT trusted when learner.alpha's team read fails
 
 test("Deploy-Staging #917: Focus entitlement reads the web envelope; lesson-shell convergence goes through learning-svc and names gate states", async () => {
   const seen = [];
+  const abandonRequests = [];
+  const abandonStatuses = [204, 200, 500];
   const realFetch = globalThis.fetch;
   let prepareBody = { status: "ready", sessionId: "s-1" };
   globalThis.fetch = async (url, init) => {
     const u = String(url);
     seen.push(`${init?.method ?? "GET"} ${u.slice(BASE.length)}`);
     const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+    if (u.endsWith("/api/bff/learning/api/learning/lesson-shell/s%2F1/abandon")) {
+      abandonRequests.push({ method: init?.method, path: u.slice(BASE.length), body: JSON.parse(String(init?.body ?? "{}")) });
+      const status = abandonStatuses.shift();
+      return status === 204 ? new Response(null, { status }) : json({}, status);
+    }
     if (u.endsWith("/api/parent/learners/l-1/focus/entitlement")) {
       return json({ status: "success", data: { resolution: { granted: true, decision: "granted", source: "contract" } } });
     }
@@ -5934,6 +5961,14 @@ test("Deploy-Staging #917: Focus entitlement reads the web envelope; lesson-shel
     assert.deepEqual(await live.family.focusEntitlement(parent, "l-1"), { granted: true, decision: "granted", source: "contract" });
     assert.deepEqual(await live.lessonShell.prepare(parent, { learnerId: "l-1", tutorSlug: "nova" }), { sessionId: "s-1" });
     assert.deepEqual(await live.lessonShell.complete(parent, "s-1"), { sessionId: "s-1", status: "COMPLETED" });
+    assert.deepEqual(await live.lessonShell.abandon(parent, "s/1"), { ok: true });
+    assert.deepEqual(await live.lessonShell.abandon(parent, "s/1"), { ok: true });
+    assert.deepEqual(await live.lessonShell.abandon(parent, "s/1"), { ok: false });
+    assert.deepEqual(abandonRequests, [
+      { method: "POST", path: "/api/bff/learning/api/learning/lesson-shell/s%2F1/abandon", body: {} },
+      { method: "POST", path: "/api/bff/learning/api/learning/lesson-shell/s%2F1/abandon", body: {} },
+      { method: "POST", path: "/api/bff/learning/api/learning/lesson-shell/s%2F1/abandon", body: {} },
+    ]);
     assert.equal((await live.lessonShell.summaries(parent, "l-1"))[0].sessionId, "s-1");
     prepareBody = { status: "baseline_required" };
     await assert.rejects(() => live.lessonShell.prepare(parent, { learnerId: "l-1", tutorSlug: "nova" }), /prepare failed: HTTP 200 baseline_required/);
@@ -7002,7 +7037,7 @@ test("the read allow-list names only operations the ControllerApi fake actually 
   const tripwired = Object.keys(api.fixtures).filter((op) => !CONTROLLER_READ_OPS.fixtures.includes(op));
   assert.deepEqual(tripwired.sort(), [
     "baselineProfile", "brainState", "brainStateLocal", "entryCheckReset", "focusEntitlement", "homeworkAssignment",
-    "iepCaseManager", "inAppNotification", "learnerReadiness", "lessonSession", "mintInvite", "proEntitlement",
+    "iepCaseManager", "inAppNotification", "learnerReadiness", "lessonPinnedAlpha", "lessonSession", "mintInvite", "proEntitlement",
     "proEntitlementLocal", "quizFixture", "seedAccount", "teacherClassroom", "therapySession",
   ]);
 });
@@ -7664,6 +7699,7 @@ const WEB_LANE_ALIASES = [
   "brain.approved",
   "session.completed_alpha",
   "lesson.servable",
+  "lesson.pinned_alpha",
   "notification.destination_rows",
   "focus.entitlement",
   "invite.identity_new_account",
@@ -8861,6 +8897,106 @@ test("lesson.servable: an empty reserve is refilled through one ordinary lesson 
   assert.deepEqual({ tutorSlug: opened.tutorSlug, mode: opened.mode, startFresh: opened.startFresh }, { tutorSlug: "nova", mode: "lesson", startFresh: true });
 });
 
+test("lesson.servable: abandons its prepare session before waiting for reserve depth", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 2 } } });
+  const order = [];
+  const abandoned = [];
+  let servableStarted = false;
+  const realDepth = api.fixtures.lessonReserveDepth;
+  api.fixtures.lessonReserveDepth = async (input) => {
+    const depth = await realDepth(input);
+    if (input.atLeast === undefined) {
+      servableStarted = true;
+      order.push("depth-initial");
+    } else {
+      order.push("depth-wait");
+    }
+    return depth;
+  };
+  const realPrepare = api.lessonShell.prepare;
+  api.lessonShell.prepare = async (session, input) => {
+    const prepared = await realPrepare(session, input);
+    if (!servableStarted) return prepared;
+    order.push("prepare");
+    return { ...prepared, sessionId: "servable-prepare-session" };
+  };
+  api.lessonShell.abandon = async (_session, sessionId) => {
+    abandoned.push(sessionId);
+    order.push(`abandon:${sessionId}`);
+    return { ok: true };
+  };
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-abandon-order", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "verified");
+  assert.deepEqual(abandoned, ["servable-prepare-session"]);
+  assert.equal(order.filter((event) => event.startsWith("abandon:")).length, 1);
+  assert.ok(order.indexOf("abandon:servable-prepare-session") < order.indexOf("depth-wait"), order.join(" -> "));
+});
+
+test("lesson.servable: an abandon failure annotates detail without changing either verdict", async () => {
+  const run = async (reserveDepthAfterRefill, abandonResult) => {
+    const { api } = makeFakeApi({
+      capabilities: { fixtures: true },
+      seed: { state: { reserveDepth: 0, reserveDepthAfterRefill } },
+    });
+    api.lessonShell.abandon = async () => {
+      if (abandonResult === "throw") throw new Error("abandon transport failed");
+      return { ok: abandonResult };
+    };
+    const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+    const result = await runController(...opts("converge", api, {
+      env,
+      platform: "web",
+      namespace: `web-515151-abandon-${reserveDepthAfterRefill}-${String(abandonResult)}`,
+      only: WEB_LANE_ALIASES,
+    }));
+    return entryOf(result.manifest, "lesson.servable").verification;
+  };
+
+  for (const [reserveDepth, expectedStatus] of [[2, "verified"], [1, "failed"]]) {
+    const abandoned = await run(reserveDepth, true);
+    const notAbandoned = await run(reserveDepth, false);
+    assert.equal(abandoned.status, expectedStatus);
+    assert.equal(notAbandoned.status, abandoned.status);
+    assert.doesNotMatch(abandoned.detail, /Prepare session NOT abandoned\./);
+    assert.match(notAbandoned.detail, /Prepare session NOT abandoned\./);
+  }
+
+  const thrown = await run(2, "throw");
+  assert.equal(thrown.status, "verified");
+  assert.match(thrown.detail, /Prepare session NOT abandoned\./);
+});
+
+test("lesson.servable: a refused prepare has no session to abandon", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 1 } } });
+  const realDepth = api.fixtures.lessonReserveDepth;
+  let servableStarted = false;
+  api.fixtures.lessonReserveDepth = async (input) => {
+    if (input.atLeast === undefined) servableStarted = true;
+    return realDepth(input);
+  };
+  const realPrepare = api.lessonShell.prepare;
+  api.lessonShell.prepare = async (session, input) => {
+    if (servableStarted) {
+      throw new Error("lesson-shell prepare failed: HTTP 503 lesson_gate_failed (failedGates: objective_drift) [requestId=req-515156]");
+    }
+    return realPrepare(session, input);
+  };
+  let abandonCalls = 0;
+  api.lessonShell.abandon = async () => {
+    abandonCalls += 1;
+    return { ok: true };
+  };
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-refused-prepare", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /last refusal: lesson_gate_failed objective_drift \[requestId=req-515156\]/);
+  assert.doesNotMatch(entry.verification.detail, /Prepare session NOT abandoned\./);
+  assert.equal(abandonCalls, 0);
+});
+
 test("lesson.servable: a reserve that stays below the floor fails the alias by name, with the lesson start's own refusal", async () => {
   const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 1 } } });
   const realPrepare = api.lessonShell.prepare;
@@ -8934,7 +9070,7 @@ test("buildFixturesApi lessonReserveDepth reads claimable, waits on it, and refu
   const input = { learnerId: "l-1", tutorSlug: "nova" };
 
   answers = [{ claimable: 0, readyTotal: 2, readyLessons: 0, objectiveId: "3.NF.d", probe: "reserve_depth" }];
-  assert.deepEqual(await fx.lessonReserveDepth(input), { claimable: 0, readyTotal: 2, objectiveId: "3.NF.d", probe: "reserve_depth" });
+  assert.deepEqual(await fx.lessonReserveDepth(input), { claimable: 0, readyTotal: 2, objectiveId: "3.NF.d", probe: "reserve_depth", mismatch: {} });
   assert.match(seen[0].url, /\/__test__\/lesson-reserve-depth$/);
   assert.deepEqual(seen[0].body, input);
 
@@ -8949,6 +9085,153 @@ test("buildFixturesApi lessonReserveDepth reads claimable, waits on it, and refu
 
   answers = [{ readyLessons: 2 }];
   await assert.rejects(fx.lessonReserveDepth(input), /answered without claimable\/readyTotal/);
+});
+
+test("buildFixturesApi lessonPinnedAlpha reuses the mobile stage request shape and preserves refusal details", async () => {
+  const answers = [
+    {
+      status: "reserve_pinned",
+      objectiveId: "ccss-math.4.NF.B.3d",
+      contentHash: "a".repeat(64),
+      generationId: "generation-1",
+      stocked: 2,
+      reused: false,
+      claimable: 2,
+    },
+    {
+      error: "objective_drift",
+      objectiveId: "ccss-math.4.G.A.1",
+      mismatch: { profile_revision_changed: 3 },
+    },
+  ];
+  const seen = [];
+  const fakeFetch = async (url, init) => {
+    seen.push({ url: String(url), body: JSON.parse(String(init?.body ?? "{}")) });
+    return new Response(JSON.stringify(answers.shift()), { status: seen.length === 1 ? 200 : 409 });
+  };
+  const transport = createHttpTransport({ fetchImpl: fakeFetch, log: () => {} });
+  const fx = buildFixturesApi(BASE, FIXTURE_TOKEN, fakeFetch, async () => {}, transport);
+  const input = { learnerId: "l-1", tutorSlug: "nova", expectObjectivePrefix: "ccss-math.4.NF." };
+  const success = await fx.lessonPinnedAlpha(input);
+  const { MOBILE_STAGE_CLIENT_CAPABILITIES, mobileStagePrepareBody } = await import("../e2e/lesson-servability.mjs");
+  assert.match(seen[0].url, /\/__test__\/lesson-pinned-alpha$/);
+  assert.deepEqual(seen[0].body, {
+    learnerId: input.learnerId,
+    tutorSlug: input.tutorSlug,
+    clientCapabilities: { ...MOBILE_STAGE_CLIENT_CAPABILITIES },
+    acceptsStatuses: mobileStagePrepareBody(input).acceptsStatuses,
+    copies: 2,
+    expectObjectivePrefix: input.expectObjectivePrefix,
+  });
+  assert.deepEqual(success, {
+    status: "reserve_pinned",
+    error: undefined,
+    claimable: 2,
+    objectiveId: "ccss-math.4.NF.B.3d",
+    contentHash: "a".repeat(64),
+    generationId: "generation-1",
+    stocked: 2,
+    reused: false,
+    refusalCodes: [],
+    mismatch: {},
+  });
+  const drifted = await fx.lessonPinnedAlpha(input);
+  assert.equal(drifted.error, "objective_drift");
+  assert.deepEqual(drifted.mismatch, { profile_revision_changed: 3 });
+});
+
+test("lesson.pinned_alpha: leased convergence verifies the planned objective and reviewed content hash", async () => {
+  const { api, calls, first } = await convergedFixture();
+  const entry = entryOf(first.manifest, "lesson.pinned_alpha");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.match(entry.verification.detail, /objective ccss-math\.4\.NF\.B\.3d/);
+  assert.match(entry.verification.detail, /content a{12}…/);
+  assert.ok(calls.lessonPinnedAlpha[0].learnerId);
+  assert.equal(calls.lessonPinnedAlpha[0].tutorSlug, "nova");
+  assert.equal(calls.lessonPinnedAlpha[0].expectObjectivePrefix, "ccss-math.4.NF.");
+});
+
+test("lesson.pinned_alpha: read-only verbs and missing progress lease never call the write route", async () => {
+  const { api, calls, env } = await convergedFixture();
+  calls.lessonPinnedAlpha.length = 0;
+  calls.lessonReserveDepth.length = 0;
+  const leaseStore = new InMemoryLeaseStore();
+  const unleased = await runController(...opts("converge", api, {
+    env,
+    platform: "web",
+    namespace: "web-pinned-unleased",
+    lane: "web-pinned-unleased",
+    leaseStore,
+    leaseResources: ["parent.roster"],
+    only: WEB_LANE_ALIASES,
+  }));
+  assert.equal(calls.lessonPinnedAlpha.length, 0);
+  assert.ok(calls.lessonReserveDepth.length > 0, "unleased converge uses the read-only depth route");
+  assert.equal(entryOf(unleased.manifest, "lesson.pinned_alpha").verification.status, "verified");
+
+  calls.lessonReserveDepth.length = 0;
+  const verified = await runController(...opts("verify", api, {
+    env,
+    platform: "web",
+    namespace: "web-pinned-unleased",
+    only: WEB_LANE_ALIASES,
+  }));
+  assert.equal(calls.lessonPinnedAlpha.length, 0);
+  assert.ok(calls.lessonReserveDepth.length > 0);
+  assert.equal(entryOf(verified.manifest, "lesson.pinned_alpha").verification.status, "verified");
+});
+
+test("lesson.pinned_alpha: objective drift and served-gate refusals include refusal and mismatch details", async () => {
+  const { api, calls, env } = await convergedFixture();
+  api.fixtures.lessonPinnedAlpha = async (input) => {
+    calls.lessonPinnedAlpha.push({ ...input });
+    return {
+      status: "reserve_refused",
+      error: "objective_drift",
+      objectiveId: "ccss-math.4.G.A.1",
+      stocked: 0,
+      reused: false,
+      claimable: 0,
+      mismatch: { profile_revision_changed: 2 },
+    };
+  };
+  const drifted = await runController(...opts("converge", api, {
+    env,
+    platform: "web",
+    namespace: "web-pinned-drift",
+    only: WEB_LANE_ALIASES,
+  }));
+  const driftEntry = entryOf(drifted.manifest, "lesson.pinned_alpha");
+  assert.equal(driftEntry.verification.status, "failed");
+  assert.match(driftEntry.verification.detail, /the pinned-alpha route refused\. objective_drift/);
+  assert.match(driftEntry.verification.detail, /objective_drift \(objective ccss-math\.4\.G\.A\.1\)/);
+  assert.doesNotMatch(driftEntry.verification.detail, /the learner\.alpha\.progress lease is not held/);
+  assert.match(driftEntry.verification.detail, /Mismatch counts: profile_revision_changed=2/);
+
+  api.fixtures.lessonPinnedAlpha = async (input) => {
+    calls.lessonPinnedAlpha.push({ ...input });
+    return {
+      status: "reserve_refused",
+      error: "reserve_refused",
+      objectiveId: "ccss-math.4.NF.B.3d",
+      stocked: 0,
+      reused: true,
+      claimable: 1,
+      refusalCodes: ["served_lesson_gate"],
+      mismatch: { learner_context_digest_changed: 1 },
+    };
+  };
+  const refused = await runController(...opts("converge", api, {
+    env,
+    platform: "web",
+    namespace: "web-pinned-refused",
+    only: WEB_LANE_ALIASES,
+  }));
+  const refusedEntry = entryOf(refused.manifest, "lesson.pinned_alpha");
+  assert.equal(refusedEntry.verification.status, "failed");
+  assert.match(refusedEntry.verification.detail, /reserve_refused/);
+  assert.match(refusedEntry.verification.detail, /refusalCodes=served_lesson_gate/);
+  assert.match(refusedEntry.verification.detail, /Mismatch counts: learner_context_digest_changed=1/);
 });
 
 test("lesson.servable: a read-only verb and a mutating verb without the progress lease never open a lesson", async () => {

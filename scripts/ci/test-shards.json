@@ -82,6 +82,7 @@
         "@aivo/adaptive-baseline",
         "@aivo/adaptive-states",
         "@aivo/admin-contracts",
+        "@aivo/admin-ui",
         "@aivo/answer-withholding",
         "@aivo/api-client",
         "@aivo/audit-client",

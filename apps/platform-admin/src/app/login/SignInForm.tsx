@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Eye, EyeOff, AlertCircle, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/primitives";
 import { queryErrorKey, submitLogin } from "./login-response";
-import styles from "./ControlLogin.module.css";
 
 /**
  * Sign-in form. Posts to /api/auth/login via submitLogin, which resolves every
@@ -17,13 +16,11 @@ import styles from "./ControlLogin.module.css";
  */
 export function SignInForm({
   next,
-  controlPlane = false,
   initialError,
   ssoEnabled = false,
   ssoOnly = false,
 }: {
   next?: string;
-  controlPlane?: boolean;
   initialError?: string;
   ssoEnabled?: boolean;
   ssoOnly?: boolean;
@@ -65,8 +62,6 @@ export function SignInForm({
     window.location.href = `/api/auth/sso/start${next ? `?next=${encodeURIComponent(next)}` : ""}`;
   }
 
-  const Title = controlPlane ? "h1" : "h2";
-  const advance = controlPlane && <ArrowRight size={19} className="rtl:rotate-180" aria-hidden="true" />;
   if (ssoOnly) {
     let problem = initialKey ? tErrors(initialKey) : null;
     if (!ssoEnabled || initialKey === "ssoUnavailable") problem = t("staffSsoUnavailable");
@@ -77,11 +72,11 @@ export function SignInForm({
         <p className="mt-2 text-base text-slate-600">{t("staffSsoIntro")}</p>
         {problem && <p role="alert" className="mt-4 text-sm text-red-700">{problem}</p>}
         {ssoEnabled ? (
-          <Button onClick={sso} disabled={busy} className={controlPlane ? styles.primary : "mt-5 min-h-12 w-full"}>
-            {t("staffContinue")}{advance}
+          <Button onClick={sso} disabled={busy} className="mt-5 min-h-12 w-full">
+            {t("staffContinue")}
           </Button>
         ) : (
-          <Button onClick={() => router.refresh()} className={controlPlane ? styles.primary : "mt-5 min-h-12 w-full"}>{t("staffRetry")}{advance}</Button>
+          <Button onClick={() => router.refresh()} className="mt-5 min-h-12 w-full">{t("staffRetry")}</Button>
         )}
       </div>
     );
@@ -92,7 +87,7 @@ export function SignInForm({
 
   return (
     <div>
-      <Title className="font-heading text-xl font-semibold text-ink">{t("title")}</Title>
+      <h1 className="font-heading text-xl font-semibold text-ink">{t("title")}</h1>
       <p className="mt-1.5 text-sm text-slate-500">{t("subtitle")}</p>
 
       {ssoEnabled ? <button
@@ -102,7 +97,7 @@ export function SignInForm({
         aria-describedby={ssoEnabled ? undefined : "pa-sso-unconfigured"}
         data-testid="pa-sso-button"
         data-sso-enabled={ssoEnabled ? "true" : "false"}
-        className={controlPlane ? styles.primary : "mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-action text-sm font-bold text-action-fg transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-60"}
+        className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-action text-sm font-bold text-action-fg transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         <ShieldCheck className="h-[19px] w-[19px]" aria-hidden="true" />
         {t("sso")}
@@ -123,7 +118,7 @@ export function SignInForm({
         <fieldset disabled={busy} className="space-y-4">
           <label className="block">
             <span className="mb-1.5 block text-sm font-bold text-slate-700">{t("emailLabel")}</span>
-            <input type="email" dir={controlPlane ? "ltr" : undefined} autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("emailPlaceholder")} className={inputCls} />
+            <input type="email" dir="ltr" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("emailPlaceholder")} className={inputCls} />
           </label>
           <div>
             <label htmlFor="pa-password" className="mb-1.5 block text-sm font-bold text-slate-700">{t("passwordLabel")}</label>
@@ -153,14 +148,14 @@ export function SignInForm({
             type="submit"
             disabled={busy}
             variant={ssoEnabled ? "secondary" : "primary"}
-            className={controlPlane ? (ssoEnabled ? styles.secondary : styles.primary) : "h-12 w-full"}
+            className="h-12 w-full"
           >
-            {busy ? t("submitting") : t("submit")}{advance}
+            {busy ? t("submitting") : t("submit")}
           </Button>
         </fieldset>
       </form>
 
-      <p className={controlPlane ? styles.legal : "mt-[18px] text-xs leading-relaxed text-slate-500"}>
+      <p className="mt-[18px] text-xs leading-relaxed text-slate-500">
         {t("legal")}
       </p>
     </div>

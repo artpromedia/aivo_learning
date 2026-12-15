@@ -13,6 +13,7 @@
  * chart/trend claim is refused.
  */
 import * as React from "react";
+import { LessonPracticeCard } from "./LessonPracticeCard";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import {
@@ -136,7 +137,7 @@ function ObservationChart({
           y1={padding.top}
           x2={padding.left}
           y2={padding.top + plotH}
-          stroke="#94A3B8"
+          stroke="var(--access-control)"
           strokeWidth={1}
         />
         <line
@@ -144,12 +145,12 @@ function ObservationChart({
           y1={padding.top + plotH}
           x2={padding.left + plotW}
           y2={padding.top + plotH}
-          stroke="#94A3B8"
+          stroke="var(--access-control)"
           strokeWidth={1}
         />
         {/* Target reference line — dashed, never implied as an interpolated trend. */}
-        <line x1={padding.left} y1={targetY} x2={padding.left + plotW} y2={targetY} stroke="#7C3AED" strokeDasharray="4 4" strokeWidth={1.5} />
-        <text x={padding.left + plotW} y={targetY - 4} textAnchor="end" fontSize={10} fill="#334155">
+        <line x1={padding.left} y1={targetY} x2={padding.left + plotW} y2={targetY} stroke="var(--workspace-series-primary)" strokeDasharray="4 4" strokeWidth={1.5} />
+        <text x={padding.left + plotW} y={targetY - 4} textAnchor="end" fontSize={10} fill="var(--fg-2)">
           target {plan.targetValue}{plan.unit}
         </text>
 
@@ -158,7 +159,7 @@ function ObservationChart({
           const px = x(new Date(m.periodStart).getTime());
           return (
             <g key={`m-${i}`}>
-              <line x1={px} y1={padding.top + plotH} x2={px} y2={padding.top + plotH + 6} stroke="#B45309" strokeWidth={2} />
+              <line x1={px} y1={padding.top + plotH} x2={px} y2={padding.top + plotH + 6} stroke="var(--journey-status-decision-fg)" strokeWidth={2} />
             </g>
           );
         })}
@@ -174,8 +175,8 @@ function ObservationChart({
               cx={cx}
               cy={cy}
               r={4.5}
-              fill={independent ? "#047857" : "none"}
-              stroke="#047857"
+              fill={independent ? "var(--journey-status-complete-fg)" : "none"}
+              stroke="var(--journey-status-complete-fg)"
               strokeWidth={independent ? 0 : 2}
             >
               <title>
@@ -191,7 +192,7 @@ function ObservationChart({
         {unknownIncluded.map((o) => {
           const px = x(new Date(o.observedAt).getTime());
           return (
-            <text key={o.id} x={px} y={padding.top + plotH - 4} textAnchor="middle" fontSize={11} fontWeight={800} fill="#B45309">
+            <text key={o.id} x={px} y={padding.top + plotH - 4} textAnchor="middle" fontSize={11} fontWeight={800} fill="var(--journey-status-decision-fg)">
               ?
               <title>
                 {o.channel} — not reported on {o.observedAt.slice(0, 10)} (the source reported no measurement)
@@ -206,7 +207,7 @@ function ObservationChart({
           const cy = y(o.valueRaw!);
           return (
             <g key={o.id} opacity={0.6}>
-              <circle cx={cx} cy={cy} r={4.5} fill="url(#hatch)" stroke="#B91C1C" strokeWidth={1.5} strokeDasharray="2 2">
+              <circle cx={cx} cy={cy} r={4.5} fill="url(#hatch)" stroke="var(--journey-status-failure-fg)" strokeWidth={1.5} strokeDasharray="2 2">
                 <title>
                   excluded — {o.excludedReason} ({o.valueRaw}
                   {plan.unit} on {o.observedAt.slice(0, 10)})
@@ -218,22 +219,22 @@ function ObservationChart({
 
         <defs>
           <pattern id="hatch" patternUnits="userSpaceOnUse" width={4} height={4} patternTransform="rotate(45)">
-            <line x1={0} y1={0} x2={0} y2={4} stroke="#B91C1C" strokeWidth={1.5} />
+            <line x1={0} y1={0} x2={0} y2={4} stroke="var(--journey-status-failure-fg)" strokeWidth={1.5} />
           </pattern>
         </defs>
       </svg>
       <figcaption className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-full bg-[#047857]" aria-hidden /> independent (filled)
+          <span className="inline-block size-2.5 rounded-full bg-journey-status-complete-fg" aria-hidden /> independent (filled)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-full border-2 border-[#047857]" aria-hidden /> supported (outlined)
+          <span className="inline-block size-2.5 rounded-full border-2 border-journey-status-complete-fg" aria-hidden /> supported (outlined)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-full border border-dashed border-[#B91C1C]" aria-hidden /> excluded (hatched)
+          <span className="inline-block size-2.5 rounded-full border border-dashed border-journey-status-failure-fg" aria-hidden /> excluded (hatched)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-0.5 w-3 bg-[#B45309]" aria-hidden /> missing period
+          <span className="inline-block h-0.5 w-3 bg-journey-status-decision-fg" aria-hidden /> missing period
         </span>
       </figcaption>
     </figure>
@@ -523,7 +524,10 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
             {progress?.sufficiency ? ` ${progress.sufficiency}` : ""}
           </div>
         ) : plan ? (
-          <ObservationChart plan={plan} observations={observations} missing={missing} />
+          <>
+            <ObservationChart plan={plan} observations={observations} missing={missing} />
+            {goal.skillRefs?.length > 0 && <LessonPracticeCard key={goal.id} goalId={goal.id} />}
+          </>
         ) : (
           <EmptyState title="No measurement plan" body="A measurement plan is required before the chart can plot a real unit and target." variant="compact" />
         ))}
@@ -558,7 +562,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                     {o.valueRaw === null ? (
                       // Explicit unknown (C7): the source reported no
                       // measurement — never rendered as 0 or left blank.
-                      <span className="font-semibold text-[#B45309]">not reported</span>
+                      <span className="font-semibold text-journey-status-decision-fg">not reported</span>
                     ) : (
                       <>
                         {o.valueRaw}

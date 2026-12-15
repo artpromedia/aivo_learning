@@ -2,13 +2,15 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
+import styles from "./Primitives.module.css";
+import type { RegisterProps } from "./sizeRegister";
 
 export interface TabItem {
   id: string;
   label: React.ReactNode;
 }
 
-export interface TabsProps {
+export interface TabsProps extends RegisterProps {
   items: TabItem[];
   value: string;
   onValueChange: (id: string) => void;
@@ -22,16 +24,25 @@ export function Tabs({
   value,
   onValueChange,
   variant = "segmented",
+  sizeRegister,
   className,
   "aria-label": ariaLabel,
 }: TabsProps) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
   function onKeyDown(e: React.KeyboardEvent, index: number) {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
-    const dir = e.key === "ArrowRight" ? 1 : -1;
-    const next = (index + dir + items.length) % items.length;
+    const direction =
+      getComputedStyle(e.currentTarget).direction ||
+      e.currentTarget.closest("[dir]")?.getAttribute("dir");
+    const step = (e.key === "ArrowRight" ? 1 : -1) * (direction === "rtl" ? -1 : 1);
+    const next =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? items.length - 1
+          : (index + step + items.length) % items.length;
     onValueChange(items[next].id);
     refs.current[next]?.focus();
   }
@@ -40,12 +51,9 @@ export function Tabs({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={cn(
-        variant === "segmented"
-          ? "inline-flex gap-1.5 rounded-2xl bg-slate-100 p-1.5"
-          : "flex gap-1 border-b border-default",
-        className,
-      )}
+      data-variant={variant}
+      data-primitive-register={sizeRegister}
+      className={cn(styles.tabs, className)}
     >
       {items.map((item, i) => {
         const active = item.id === value;
@@ -61,21 +69,9 @@ export function Tabs({
             tabIndex={active ? 0 : -1}
             onClick={() => onValueChange(item.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={cn(
-              "inline-flex items-center gap-2 text-sm font-extrabold transition-colors",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-              variant === "segmented"
-                ? cn(
-                    "rounded-xl px-4 py-2",
-                    active ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink",
-                  )
-                : cn(
-                    "-mb-px border-b-2 px-4 py-2.5",
-                    active
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted hover:text-ink",
-                  ),
-            )}
+            data-primitive="Tabs"
+            data-primitive-register={sizeRegister}
+            className={cn(styles.primitive, styles.control, styles.tab)}
           >
             {item.label}
           </button>

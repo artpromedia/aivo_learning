@@ -213,7 +213,7 @@ export function AccommodationsSection({
                     className="rounded-chip bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800"
                   >
                     <span aria-hidden>✓ </span>
-                    {t("appliedBadge", { support: tSupports(tok) })}
+                    {t("confirmedBadge", { support: tSupports(tok) })}
                   </span>
                   <AgentCheckedBadge reviewOrigin={tokMapping.reviewOrigin} labelOverride={t("agentCheckedBadge")} />
                 </React.Fragment>
