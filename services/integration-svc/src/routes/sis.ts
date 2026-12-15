@@ -38,6 +38,9 @@ export function sisImportIdempotencyKey(
     .digest("hex");
 }
 
+/** Roles permitted to trigger a tenant SIS roster import (D20 N2, IN-9). */
+const SIS_IMPORT_ADMIN_ROLES = new Set(["DISTRICT_ADMIN", "PLATFORM_ADMIN"]);
+
 export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOptions = {}): void {
   // Sync-triggering SIS routes are gated on the sisSync enterprise flag
   // (AIVO_FEATURE_SIS_SYNC): while it is off they answer
@@ -55,6 +58,20 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       }),
     },
     async (request, reply) => {
+    const ctx = (request as any).enterpriseContext ?? (request as any).auth;
+    const rawRole =
+      ctx?.tenant?.role ??
+      (typeof ctx?.role === "string" ? ctx.role : null) ??
+      (request as any).user?.role ??
+      null;
+    const normalizedRole = typeof rawRole === "string" ? rawRole.trim().toUpperCase() : "";
+    if (!SIS_IMPORT_ADMIN_ROLES.has(normalizedRole)) {
+      return reply.code(403).send({
+        error: "forbidden",
+        message: "District admin or platform admin role is required to run SIS roster imports.",
+      });
+    }
+
     if (!request.body?.vendor || !request.body?.export) {
       return reply.code(400).send({ error: "vendor and export are required" });
     }
@@ -62,7 +79,6 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
     // The enterprise auth hook (registerEnterpriseAuthHook) places
     // tenantId on request.auth; refuse the import if it's missing so
     // we never normalize a roster into the wrong tenant boundary.
-    const ctx = (request as any).enterpriseContext ?? (request as any).auth;
     const tenantId = ctx?.tenant?.tenantId ?? ctx?.tenantId ?? null;
     if (!tenantId) {
       return reply.code(400).send({ error: "tenantId is required (auth context)" });
