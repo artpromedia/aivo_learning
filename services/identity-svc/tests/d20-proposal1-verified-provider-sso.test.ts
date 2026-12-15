@@ -20,6 +20,15 @@ import { registerVerifiedProviderSsoRoutes } from "../src/routes/verified-provid
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
+const BROWSER_COOKIE = "aivo_sso_browser";
+
+/** The cookie a browser holds after it called a start route. */
+function browserOf(start: any): Record<string, string> {
+  const set = start.cookies.find((c: any) => c.name === BROWSER_COOKIE);
+  assert.ok(set, "the start route gives the browser its binding cookie");
+  return { [BROWSER_COOKIE]: set.value };
+}
+
 test(
   "D20 Phase B Proposal 1 (real Postgres): verified Clever teacher/learner OAuth sign-in, unrostered 403 (no JIT), state replay 403, district mismatch 403, consent gate, Google graceful fallback & instant-login stays closed",
   { skip: !DATABASE_URL },
@@ -157,6 +166,7 @@ test(
       const tCb = await app.inject({
         method: "GET",
         url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(tState)}`,
+        cookies: browserOf(tStart),
       });
       assert.equal(tCb.statusCode, 200, `tCb=${tCb.body}`);
       assert.equal(tCb.json().user.id, teacher.id);
@@ -167,9 +177,82 @@ test(
       const replay = await app.inject({
         method: "GET",
         url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(tState)}`,
+        cookies: browserOf(tStart),
       });
       assert.equal(replay.statusCode, 403);
       assert.equal(replay.json().error, "invalid_state");
+
+      // 2a. The start route binds the transaction to the browser: an HttpOnly cookie,
+      // never echoed in the body, and not derivable from the state.
+      const aStart = await app.inject({
+        method: "GET",
+        url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
+      });
+      const aSet = aStart.cookies.find((c: any) => c.name === BROWSER_COOKIE) as any;
+      assert.ok(aSet, "start sets the binding cookie");
+      assert.match(aSet.value, /^[A-Za-z0-9_-]{43}$/);
+      assert.equal(aSet.httpOnly, true);
+      assert.equal(String(aSet.sameSite).toLowerCase(), "lax");
+      assert.equal(aSet.path, "/");
+      assert.ok(!aStart.body.includes(aSet.value), "the binding value is not in the response body");
+      assert.ok(!aStart.json().authorizationUrl.includes(aSet.value), "the binding value is not sent to the provider");
+      const aState = aStart.json().state;
+      const aCallback = `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(aState)}`;
+      nextCleverIdentity = { id: `clever-t-${suffix}`, district: `dist-${suffix}` };
+
+      // 2b. Another browser that was handed the unused callback link is refused,
+      // with no cookie at all ...
+      const noCookie = await app.inject({ method: "GET", url: aCallback });
+      assert.equal(noCookie.statusCode, 403);
+      assert.equal(noCookie.json().error, "invalid_state");
+      assert.equal(noCookie.cookies.find((c: any) => c.name === "refreshToken"), undefined);
+
+      // ... with the cookie of a sign-in it started itself ...
+      const bStart = await app.inject({
+        method: "GET",
+        url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
+      });
+      assert.notEqual(browserOf(bStart)[BROWSER_COOKIE], aSet.value);
+      const otherBrowser = await app.inject({ method: "GET", url: aCallback, cookies: browserOf(bStart) });
+      assert.equal(otherBrowser.statusCode, 403);
+      assert.equal(otherBrowser.json().error, "invalid_state");
+      assert.equal(otherBrowser.cookies.find((c: any) => c.name === "refreshToken"), undefined);
+
+      // ... and with a value that is not a binding at all.
+      const malformed = await app.inject({ method: "GET", url: aCallback, cookies: { [BROWSER_COOKIE]: "x" } });
+      assert.equal(malformed.statusCode, 403);
+      assert.equal(malformed.json().error, "invalid_state");
+
+      // 2c. None of those attempts consumed the transaction: the browser that
+      // started the sign-in still completes it, once.
+      const aOk = await app.inject({ method: "GET", url: aCallback, cookies: browserOf(aStart) });
+      assert.equal(aOk.statusCode, 200, `aOk=${aOk.body}`);
+      assert.equal(aOk.json().user.id, teacher.id);
+      const aReplay = await app.inject({ method: "GET", url: aCallback, cookies: browserOf(aStart) });
+      assert.equal(aReplay.statusCode, 403);
+
+      // 2d. Two sign-ins started in one browser (two tabs) share the binding and
+      // both complete; a start that receives a malformed cookie replaces it.
+      const tab1 = await app.inject({
+        method: "GET",
+        url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
+        cookies: browserOf(bStart),
+      });
+      assert.deepEqual(browserOf(tab1), browserOf(bStart));
+      for (const start of [bStart, tab1]) {
+        const done = await app.inject({
+          method: "GET",
+          url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(start.json().state)}`,
+          cookies: browserOf(bStart),
+        });
+        assert.equal(done.statusCode, 200, `tab=${done.body}`);
+      }
+      const reissued = await app.inject({
+        method: "GET",
+        url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
+        cookies: { [BROWSER_COOKIE]: "x" },
+      });
+      assert.match(browserOf(reissued)[BROWSER_COOKIE], /^[A-Za-z0-9_-]{43}$/);
 
       // 3. Learner sign-in WITHOUT district student-data consent fails closed (403 consent_missing)
       const sStart1 = await app.inject({
@@ -180,6 +263,7 @@ test(
       const sNoConsent = await app.inject({
         method: "GET",
         url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(sStart1.json().state)}`,
+        cookies: browserOf(sStart1),
       });
       assert.equal(sNoConsent.statusCode, 403);
       assert.equal(sNoConsent.json().error, "consent_missing");
@@ -197,6 +281,7 @@ test(
       const sOk = await app.inject({
         method: "GET",
         url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(sStart2.json().state)}`,
+        cookies: browserOf(sStart2),
       });
       assert.equal(sOk.statusCode, 200, `sOk=${sOk.body}`);
       assert.equal(sOk.json().user.id, studentUser.id);
@@ -212,6 +297,7 @@ test(
       const uCb = await app.inject({
         method: "GET",
         url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(uStart.json().state)}`,
+        cookies: browserOf(uStart),
       });
       assert.equal(uCb.statusCode, 403);
       assert.equal(uCb.json().error, "account_not_rostered");
@@ -227,6 +313,7 @@ test(
       const dCb = await app.inject({
         method: "GET",
         url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(dStart.json().state)}`,
+        cookies: browserOf(dStart),
       });
       assert.equal(dCb.statusCode, 403);
       assert.equal(dCb.json().error, "district_mismatch");
@@ -260,9 +347,18 @@ test(
         url: `/api/auth/sso/google/student/start?tenantId=${tenant.id}`,
       });
       assert.equal(gStart1.statusCode, 200);
+      // The Google callback is bound to the starting browser in the same way.
+      const gNoCookie = await app.inject({
+        method: "GET",
+        url: `/api/auth/sso/google/student/callback?code=g1&state=${encodeURIComponent(gStart1.json().state)}`,
+      });
+      assert.equal(gNoCookie.statusCode, 403);
+      assert.equal(gNoCookie.json().error, "invalid_state");
+      assert.equal(gNoCookie.cookies.find((c: any) => c.name === "refreshToken"), undefined);
       const gOk = await app.inject({
         method: "GET",
         url: `/api/auth/sso/google/student/callback?code=g1&state=${encodeURIComponent(gStart1.json().state)}`,
+        cookies: browserOf(gStart1),
       });
       assert.equal(gOk.statusCode, 200, `gOk=${gOk.body}`);
       assert.equal(gOk.json().user.id, studentUser.id);
@@ -275,6 +371,7 @@ test(
       const gRefuse = await app.inject({
         method: "GET",
         url: `/api/auth/sso/google/student/callback?code=g2&state=${encodeURIComponent(gStart2.json().state)}`,
+        cookies: browserOf(gStart2),
       });
       assert.equal(gRefuse.statusCode, 403);
       assert.equal(gRefuse.json().error, "account_not_rostered");

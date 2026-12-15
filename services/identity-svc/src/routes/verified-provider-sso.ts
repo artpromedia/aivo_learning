@@ -43,6 +43,62 @@ function pkceChallenge(verifier: string): string {
   return crypto.createHash("sha256").update(verifier).digest("base64url");
 }
 
+/**
+ * Browser binding for an OAuth transaction.
+ *
+ * A single-use `state` held on the server says that a sign-in was started. It
+ * does not say WHERE. Without more, whoever presents an unused callback link is
+ * signed in: a person can start a sign-in, authenticate as themselves at the
+ * provider, and pass the callback link to someone else, whose browser then
+ * holds the first person's session.
+ *
+ * So the start route gives the browser a random value in an HttpOnly cookie,
+ * and the transaction is stored under the hash of state AND that value. The
+ * callback can only find the transaction with both. A browser without the
+ * cookie, or with another browser's, matches no row: it is refused, and the
+ * transaction stays unconsumed for the browser that started it.
+ *
+ * The value is reused while it lives, so two sign-ins started in two tabs of
+ * one browser both complete. It is never sent to the provider or returned in a
+ * response body.
+ */
+const BROWSER_BINDING_TTL_SECONDS = Math.floor(OAUTH_TX_TTL_MS / 1000);
+const BROWSER_BINDING_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+function browserBindingIsSecure(): boolean {
+  return process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging";
+}
+
+/**
+ * `__Host-` makes the browser accept the cookie only from this host over
+ * HTTPS, so a sibling subdomain cannot plant a value of its own choosing. It
+ * needs Secure, so plain-HTTP development and tests use the bare name.
+ */
+function browserBindingCookieName(): string {
+  return browserBindingIsSecure() ? "__Host-aivo_sso_browser" : "aivo_sso_browser";
+}
+
+function readBrowserBinding(req: any): string | null {
+  const raw = req.cookies?.[browserBindingCookieName()];
+  return typeof raw === "string" && BROWSER_BINDING_PATTERN.test(raw) ? raw : null;
+}
+
+function ensureBrowserBinding(req: any, reply: any): string {
+  const binding = readBrowserBinding(req) ?? crypto.randomBytes(32).toString("base64url");
+  reply.setCookie(browserBindingCookieName(), binding, {
+    httpOnly: true,
+    secure: browserBindingIsSecure(),
+    sameSite: "lax",
+    path: "/",
+    maxAge: BROWSER_BINDING_TTL_SECONDS,
+  });
+  return binding;
+}
+
+function boundStateHash(state: string, browserBinding: string): string {
+  return sha256Hex(`${state}.${browserBinding}`);
+}
+
 function clientIp(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
 }
@@ -144,7 +200,10 @@ export async function registerVerifiedProviderSsoRoutes(
 
   /**
    * GET /api/auth/sso/clever/start?tenantId=<uuid>
-   * Public: creates a single-use PKCE + state transaction and returns the Clever authorize URL.
+   * Public: creates a single-use PKCE + state transaction, bound to this browser by a
+   * cookie, and returns the Clever authorize URL. The browser itself must make this
+   * request (a redirect, or a fetch with credentials), or it never holds the cookie
+   * the callback needs.
    */
   app.get("/api/auth/sso/clever/start", async (req: any, reply: any) => {
     const env = getEnv();
@@ -167,6 +226,7 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
+    const stateHash = boundStateHash(state, ensureBrowserBinding(req, reply));
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.CLEVER_SSO_REDIRECT_URI?.trim() ||
@@ -175,7 +235,7 @@ export async function registerVerifiedProviderSsoRoutes(
     await db.insert(ssoOauthTransactions).values({
       tenantId: tenant.id,
       provider: "clever",
-      stateHash: sha256Hex(state),
+      stateHash,
       codeVerifier,
       redirectUri,
       expiresAt: new Date(Date.now() + OAUTH_TX_TTL_MS),
@@ -194,7 +254,7 @@ export async function registerVerifiedProviderSsoRoutes(
       tenantId: tenant.id,
       action: "auth.sso.clever.started",
       entityType: "sso_oauth_transaction",
-      entityId: sha256Hex(state),
+      entityId: stateHash,
       ipAddress: clientIp(req),
       details: { provider: "clever" },
     });
@@ -210,7 +270,8 @@ export async function registerVerifiedProviderSsoRoutes(
 
   /**
    * GET /api/auth/sso/clever/callback?code=...&state=...
-   * Public: verifies state (single-use), exchanges code server-side at Clever,
+   * Public: verifies state (single-use, and only from the browser that started the
+   * sign-in), exchanges code server-side at Clever,
    * checks /v3.0/me, resolves existing bound user in `user_external_identities`
    * (never creates an account), enforces consent & suspension, and mints a session.
    */
@@ -229,6 +290,13 @@ export async function registerVerifiedProviderSsoRoutes(
       return reply.code(400).send({ error: "invalid_state" });
     }
 
+    // The browser that started the sign-in holds the other half of the key.
+    // Without it nothing is looked up and nothing is consumed.
+    const browserBinding = readBrowserBinding(req);
+    if (!browserBinding) {
+      return reply.code(403).send({ error: "invalid_state" });
+    }
+
     // Atomic single-use state consumption
     const now = new Date();
     const [tx] = await db
@@ -237,7 +305,7 @@ export async function registerVerifiedProviderSsoRoutes(
       .where(
         and(
           eq(ssoOauthTransactions.provider, "clever"),
-          eq(ssoOauthTransactions.stateHash, sha256Hex(state)),
+          eq(ssoOauthTransactions.stateHash, boundStateHash(state, browserBinding)),
           isNull(ssoOauthTransactions.consumedAt),
           gt(ssoOauthTransactions.expiresAt, now),
         ),
@@ -450,6 +518,7 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
+    const stateHash = boundStateHash(state, ensureBrowserBinding(req, reply));
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.GOOGLE_STUDENT_SSO_REDIRECT_URI?.trim() ||
@@ -458,7 +527,7 @@ export async function registerVerifiedProviderSsoRoutes(
     await db.insert(ssoOauthTransactions).values({
       tenantId: tenant.id,
       provider: "google",
-      stateHash: sha256Hex(state),
+      stateHash,
       codeVerifier,
       redirectUri,
       expiresAt: new Date(Date.now() + OAUTH_TX_TTL_MS),
@@ -496,6 +565,11 @@ export async function registerVerifiedProviderSsoRoutes(
       return reply.code(400).send({ error: "invalid_state" });
     }
 
+    const browserBinding = readBrowserBinding(req);
+    if (!browserBinding) {
+      return reply.code(403).send({ error: "invalid_state" });
+    }
+
     const now = new Date();
     const [tx] = await db
       .update(ssoOauthTransactions)
@@ -503,7 +577,7 @@ export async function registerVerifiedProviderSsoRoutes(
       .where(
         and(
           eq(ssoOauthTransactions.provider, "google"),
-          eq(ssoOauthTransactions.stateHash, sha256Hex(state)),
+          eq(ssoOauthTransactions.stateHash, boundStateHash(state, browserBinding)),
           isNull(ssoOauthTransactions.consumedAt),
           gt(ssoOauthTransactions.expiresAt, now),
         ),
