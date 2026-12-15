@@ -27932,7 +27932,7 @@
           "cancel": "Cancelar",
           "confirmedBadge": "Mapeamento confirmado: {support}",
           "suggestedBadge": "Mapeamento sugerido: {support}",
-          "suggestedBannerBody": "O responsável pelo caso pode confirmar ou recusar cada mapeamento sugerido.",
+          "suggestedBannerBody": "O gestor de casos pode confirmar ou recusar cada mapeamento sugerido.",
           "declinedBadge": "Recusado — apoio manual em sala",
           "agentCheckedBadge": "Verificado por agente",
           "confirmAction": "Confirmar",

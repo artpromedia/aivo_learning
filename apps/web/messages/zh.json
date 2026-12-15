@@ -27932,7 +27932,7 @@
           "cancel": "取消",
           "confirmedBadge": "已确认的对应关系：{support}",
           "suggestedBadge": "建议的对应关系：{support}",
-          "suggestedBannerBody": "个案负责人可以逐一确认或拒绝建议的对应关系。",
+          "suggestedBannerBody": "个案管理者可以逐一确认或拒绝建议的对应关系。",
           "declinedBadge": "已拒绝 — 课堂人工支持",
           "agentCheckedBadge": "智能体核验",
           "confirmAction": "确认",

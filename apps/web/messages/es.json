@@ -27986,7 +27986,7 @@
           "cancel": "Cancelar",
           "confirmedBadge": "Correspondencia confirmada: {support}",
           "suggestedBadge": "Correspondencia sugerida: {support}",
-          "suggestedBannerBody": "La persona responsable del caso puede confirmar o rechazar cada correspondencia sugerida.",
+          "suggestedBannerBody": "El gestor de casos puede confirmar o rechazar cada correspondencia sugerida.",
           "declinedBadge": "Rechazado — apoyo manual en el aula",
           "agentCheckedBadge": "Verificado por agente",
           "confirmAction": "Confirmar",
