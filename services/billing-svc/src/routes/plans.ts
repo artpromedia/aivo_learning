@@ -67,7 +67,9 @@ import { lookupCoupon, validateCouponRow } from "../lib/coupon-store.js";
 import { priceCampaignGate } from "../lib/price-campaigns.js";
 import {
   attachReservationToCheckout,
+  findLiveBoundReservationForUserTenant,
   findLiveReservationForUserTenant,
+  findLiveUnattachedReservation,
   reserveDiscount,
   DiscountReservationError,
 } from "../lib/discount-reservations.js";
@@ -588,69 +590,102 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       // Non-DISCOUNT codes (subscription/provisioning grants) keep riding as
       // attribution metadata only — they are entitlement grants, not prices.
       let discount: CheckoutDiscountArgs | null = null;
-      const effectiveCouponCode =
-        body.couponCode?.trim() ||
-        (await findLiveReservationForUserTenant(db, user.sub, body.tenantId))?.code ||
-        null;
+      let unappliedDiscount: { code: string; reason: string } | null = null;
+      const explicitCouponCode = body.couponCode?.trim() || null;
+      const implicitReservation = !explicitCouponCode
+        ? await findLiveReservationForUserTenant(db, user.sub, body.tenantId)
+        : null;
+      let effectiveCouponCode: string | null =
+        explicitCouponCode || implicitReservation?.code || null;
+
+      if (!effectiveCouponCode) {
+        // S5: if the caller omitted couponCode after returning from an uncompleted
+        // Stripe Checkout session, surface that their discount is already bound to
+        // an open checkout session rather than silently charging full price.
+        const boundReservation = await findLiveBoundReservationForUserTenant(db, user.sub, body.tenantId);
+        if (boundReservation) {
+          unappliedDiscount = {
+            code: boundReservation.code,
+            reason: "checkout_already_in_progress",
+          };
+        }
+      }
+
       if (effectiveCouponCode) {
+        const isImplicit = !explicitCouponCode;
+        const rejectOrSkip = (reason: string) => {
+          if (isImplicit) {
+            // S4 / D22 O5: a checkout that sent no code is never blocked by an
+            // incompatible implicit reservation; proceed at full price and tell
+            // the caller which code did not apply.
+            unappliedDiscount = { code: effectiveCouponCode!, reason };
+            effectiveCouponCode = null;
+            discount = null;
+            return null;
+          }
+          return reply.code(422).send({
+            error: "Campaign code cannot be applied",
+            code: `campaign.${reason}`,
+            reason,
+          });
+        };
+
         const couponRow = await lookupCoupon(db, effectiveCouponCode);
         if (couponRow && (couponRow.coupon_type ?? "DISCOUNT") === "DISCOUNT") {
-          const check = validateCouponRow(couponRow);
+          // S3: if this caller already holds a live 'reserved' slot for this code,
+          // skip the aggregate max_redemptions budget check so single-use codes
+          // reserved by this buyer are not refused as exhausted before reserveDiscount().
+          const callerHold =
+            implicitReservation ??
+            (await findLiveUnattachedReservation(db, couponRow.code, user.sub, body.tenantId));
+          const check = validateCouponRow(
+            callerHold ? { ...couponRow, max_redemptions: null } : couponRow,
+          );
           if (!check.valid) {
-            return reply.code(422).send({
-              error: "Campaign code cannot be applied",
-              code: `campaign.${check.reason}`,
-              reason: check.reason,
-            });
-          }
-          if (
+            const refused = rejectOrSkip(check.reason);
+            if (refused) return refused;
+          } else if (
             couponRow.assigned_email &&
             String(couponRow.assigned_email).toLowerCase() !== (user.email ?? "").toLowerCase()
           ) {
-            return reply.code(422).send({
-              error: "Campaign code cannot be applied",
-              code: "campaign.customer_restricted",
-              reason: "customer_restricted",
+            const refused = rejectOrSkip("customer_restricted");
+            if (refused) return refused;
+          } else {
+            // Round-2 S2: a console price campaign may be limited to some
+            // plans and checkout channels; this is the web checkout channel.
+            const gate = await priceCampaignGate(db, couponRow.code, {
+              planId: selfServePlan,
+              channel: "web_checkout",
             });
-          }
-          // Round-2 S2: a console price campaign may be limited to some
-          // plans and checkout channels; this is the web checkout channel.
-          const gate = await priceCampaignGate(db, couponRow.code, {
-            planId: selfServePlan,
-            channel: "web_checkout",
-          });
-          if (gate) {
-            return reply.code(422).send({
-              error: "Campaign code cannot be applied",
-              code: `campaign.${gate}`,
-              reason: gate,
-            });
-          }
-          try {
-            const { reservation } = await db.transaction((tx: any) =>
-              reserveDiscount(tx, {
-                code: couponRow.code,
-                discountPct: couponRow.discount_pct ?? 0,
-                userId: user.sub,
-                tenantId: body.tenantId,
-                learnerId: body.learnerId ?? null,
-                maxRedemptionsPerUser: couponRow.max_redemptions_per_user ?? null,
-              }),
-            );
-            const stripeCouponId = await ensureStripeCouponForDiscount(
-              couponRow.code,
-              couponRow.discount_pct ?? 0,
-            );
-            discount = { stripeCouponId, code: couponRow.code, reservationId: reservation.id };
-          } catch (err) {
-            if (err instanceof DiscountReservationError) {
-              return reply.code(422).send({
-                error: "Campaign code cannot be applied",
-                code: `campaign.${err.reason}`,
-                reason: err.reason,
-              });
+            if (gate) {
+              const refused = rejectOrSkip(gate);
+              if (refused) return refused;
+            } else {
+              try {
+                const { reservation } = await db.transaction((tx: any) =>
+                  reserveDiscount(tx, {
+                    code: couponRow.code,
+                    discountPct: couponRow.discount_pct ?? 0,
+                    userId: user.sub,
+                    tenantId: body.tenantId,
+                    learnerId: body.learnerId ?? null,
+                    maxRedemptionsPerUser: couponRow.max_redemptions_per_user ?? null,
+                  }),
+                );
+                const stripeCouponId = await ensureStripeCouponForDiscount(
+                  couponRow.code,
+                  couponRow.discount_pct ?? 0,
+                );
+                discount = { stripeCouponId, code: couponRow.code, reservationId: reservation.id };
+              } catch (err) {
+                if (err instanceof DiscountReservationError) {
+                  const refused = rejectOrSkip(err.reason);
+                  if (refused) return refused;
+                } else {
+                  return handleStripeError(err, reply);
+                }
+              }
             }
-            return handleStripeError(err, reply);
           }
         }
       }
@@ -725,6 +760,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           discount: discount
             ? { code: discount.code, reservationId: discount.reservationId, status: "checkout_created" }
             : null,
+          unappliedDiscount,
         };
       } catch (err) {
         return handleStripeError(err, reply);

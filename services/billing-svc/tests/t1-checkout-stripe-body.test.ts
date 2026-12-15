@@ -19,9 +19,19 @@
  *      exact same Stripe `discounts` payload.
  *   3. When the caller holds a live reservation for a DIFFERENT plan than the
  *      one bought (e.g., `PROONLY20` scoped to `["pro"]` while buying
- *      `"premium"`), BOTH explicit `couponCode` and omitted `couponCode`
- *      (auto-attached live reservation) fail closed with HTTP 422
- *      `campaign.plan_not_eligible` and NEVER call `stripe.checkout.sessions.create`.
+ *      `"premium"`):
+ *        - explicit `couponCode` fails closed with HTTP 422 `campaign.plan_not_eligible`;
+ *        - omitted `couponCode` proceeds at full price (HTTP 200) and reports
+ *          `unappliedDiscount: { code: "PROONLY20", reason: "plan_not_eligible" }`
+ *          without consuming or mutating the reservation (D22 O5 / S4).
+ *   4. S3: a single-use code (`max_redemptions = 1`) reserved by this buyer
+ *      applies at checkout instead of failing with `campaign.exhausted`.
+ *   5. S5: returning from an uncompleted checkout without sending `couponCode`
+ *      proceeds at full price with `unappliedDiscount.reason === "checkout_already_in_progress"`.
+ *   6. S6 / D22 O6: a second checkout for another learner never re-binds an
+ *      already-bound reservation; it fails with `per_user_limit_reached` unless
+ *      the campaign allows >1 redemption per user (in which case it claims a
+ *      second distinct reservation slot).
  */
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
@@ -440,6 +450,9 @@ function createInMemoryBillingDb(seeds: CouponSeed[]) {
         const code = String(params[0] ?? "").trim().toUpperCase();
         const row = coupons.get(code);
         if (!row || !row.active) return { rows: [] };
+        if (row.max_redemptions != null && row.redemptions >= row.max_redemptions) {
+          return { rows: [] };
+        }
         row.redemptions += 1;
         return { rows: [{ redemptions: row.redemptions }] };
       }
@@ -482,6 +495,7 @@ function createInMemoryBillingDb(seeds: CouponSeed[]) {
       }
       return { rows: [] };
     },
+    coupons,
     transaction: async (fn: (tx: any) => Promise<any>) => fn(db),
   };
 
@@ -681,7 +695,7 @@ test("D18 T1: live reservation auto-attaches to Stripe session body when checkou
   }
 });
 
-test("D18 T1: live reservation for a different plan (Pro-only vs Premium checkout) refuses with 422 and creates no Stripe session", async () => {
+test("D18 T1 / D22 O5: Pro-only reservation on Premium checkout refuses explicit couponCode with 422, proceeds at full price with unappliedDiscount when omitted", async () => {
   const stripe = installFakeStripe();
   const db = createInMemoryBillingDb([
     { code: "PROONLY20", discount_pct: 20, plan_ids: ["pro"], channels: ["web_checkout"] },
@@ -724,9 +738,12 @@ test("D18 T1: live reservation for a different plan (Pro-only vs Premium checkou
       reason: "plan_not_eligible",
     });
 
-    // Case B: checkout omits couponCode (e.g. after reload), so findLiveReservationForUserTenant
-    // resolves the Pro-only reservation while buying Premium. Must still refuse with 422 rather
-    // than silently charging full price or applying a Pro coupon to Premium.
+    // Case B (D22 O5 / S4 — rewritten from 422 refusal under rule 4: changed rule):
+    // checkout omits couponCode (e.g. after reload), so findLiveReservationForUserTenant
+    // resolves the Pro-only reservation while buying Premium. Per D22 O5, a checkout
+    // that sent no code is NOT blocked by a reserved code that does not fit it: it
+    // proceeds at full price and reports which code did not apply, keeping the
+    // reservation intact for an eligible plan.
     const implicitMismatch = await app.inject({
       method: "POST",
       url: "/api/billing/checkout/session",
@@ -738,17 +755,194 @@ test("D18 T1: live reservation for a different plan (Pro-only vs Premium checkou
         termsAccepted: true,
       }),
     });
-    assert.equal(implicitMismatch.statusCode, 422);
-    assert.deepEqual(implicitMismatch.json(), {
-      error: "Campaign code cannot be applied",
-      code: "campaign.plan_not_eligible",
+    assert.equal(implicitMismatch.statusCode, 200);
+    const implicitBody = implicitMismatch.json();
+    assert.equal(implicitBody.discount, null);
+    assert.deepEqual(implicitBody.unappliedDiscount, {
+      code: "PROONLY20",
       reason: "plan_not_eligible",
     });
 
-    // Neither attempt may create a Stripe coupon or Checkout Session, and the live reservation stays intact.
+    // Full-price session created without Stripe coupon; live reservation stays intact.
     assert.equal(stripe.createdCoupons.length, 0);
-    assert.equal(stripe.createdSessions.length, 0);
+    assert.equal(stripe.createdSessions.length, 1);
+    assert.equal(stripe.createdSessions[0]!.body.discounts, undefined);
     assert.equal(db.reservations[0]!.status, "reserved");
+    assert.equal(db.reservations[0]!.checkoutSessionId, null);
+  } finally {
+    await app.close();
+  }
+});
+
+test("S3: a parent who reserves a single-use discount code (max_redemptions = 1) applies it at checkout", async () => {
+  const stripe = installFakeStripe();
+  const db = createInMemoryBillingDb([
+    {
+      code: "ONCE25",
+      discount_pct: 25,
+      plan_ids: ["pro"],
+      channels: ["web_checkout"],
+      max_redemptions: 1,
+      max_redemptions_per_user: 1,
+    },
+  ]);
+  const app = Fastify({ logger: false });
+  registerCouponRoutes(app, db);
+  registerPlanRoutes(app, db);
+  await app.ready();
+
+  try {
+    const token = await parentJwt();
+    const redeemRes = await app.inject({
+      method: "POST",
+      url: "/api/billing/coupons/redeem",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({ code: "ONCE25", tenantId: TENANT_ID }),
+    });
+    assert.equal(redeemRes.statusCode, 200);
+    assert.equal(db.coupons.get("ONCE25")!.redemptions, 1);
+
+    const checkoutRes = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_ID,
+        termsAccepted: true,
+        couponCode: "ONCE25",
+      }),
+    });
+    assert.equal(checkoutRes.statusCode, 200, checkoutRes.body);
+    const body = checkoutRes.json();
+    assert.equal(body.discount?.code, "ONCE25");
+    assert.equal(body.unappliedDiscount, null);
+    assert.equal(stripe.createdSessions.length, 1);
+    assert.deepEqual(stripe.createdSessions[0]!.body.discounts, [{ coupon: "AIVO-DISC-ONCE25-25" }]);
+  } finally {
+    await app.close();
+  }
+});
+
+test("S6 / D22 O6: a second checkout for another learner cannot re-bind a bound reservation unless campaign allows >1 per user", async () => {
+  const LEARNER_2 = "d1800000-0001-4000-8000-000000000004";
+  const stripe = installFakeStripe();
+  const db = createInMemoryBillingDb([
+    {
+      code: "ONEPERUSER20",
+      discount_pct: 20,
+      plan_ids: ["pro"],
+      channels: ["web_checkout"],
+      max_redemptions: 10,
+      max_redemptions_per_user: null,
+    },
+    {
+      code: "TWOPERUSER20",
+      discount_pct: 20,
+      plan_ids: ["pro"],
+      channels: ["web_checkout"],
+      max_redemptions: 10,
+      max_redemptions_per_user: 2,
+    },
+  ]);
+  const app = Fastify({ logger: false });
+  registerCouponRoutes(app, db);
+  registerPlanRoutes(app, db);
+  await app.ready();
+
+  try {
+    const token = await parentJwt();
+
+    // 1. Default (max_redemptions_per_user null -> 1 per user per D22 O6):
+    // First learner gets the discount; second learner is refused with 422 per_user_limit_reached
+    // and the first reservation keeps its original checkoutSessionId.
+    const first = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_ID,
+        termsAccepted: true,
+        couponCode: "ONEPERUSER20",
+      }),
+    });
+    assert.equal(first.statusCode, 200, first.body);
+    const firstSessionId = first.json().sessionId;
+    assert.equal(db.reservations.length, 1);
+    assert.equal(db.reservations[0]!.checkoutSessionId, firstSessionId);
+
+    const secondSameCode = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_2,
+        termsAccepted: true,
+        couponCode: "ONEPERUSER20",
+      }),
+    });
+    assert.equal(secondSameCode.statusCode, 422);
+    assert.equal(secondSameCode.json().reason, "per_user_limit_reached");
+    assert.equal(db.reservations.length, 1);
+    assert.equal(db.reservations[0]!.checkoutSessionId, firstSessionId, "first bound reservation must never be overwritten");
+
+    // S5: omitting couponCode while a checkout_created reservation exists proceeds at full price
+    // AND surfaces unappliedDiscount with reason 'checkout_already_in_progress'.
+    const retryWithoutCode = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_ID,
+        termsAccepted: true,
+      }),
+    });
+    assert.equal(retryWithoutCode.statusCode, 200);
+    assert.equal(retryWithoutCode.json().discount, null);
+    assert.deepEqual(retryWithoutCode.json().unappliedDiscount, {
+      code: "ONEPERUSER20",
+      reason: "checkout_already_in_progress",
+    });
+
+    // 2. Campaign explicitly allowing 2 per user: claims TWO distinct slots / reservations.
+    const multi1 = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_ID,
+        termsAccepted: true,
+        couponCode: "TWOPERUSER20",
+      }),
+    });
+    const multi2 = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_2,
+        termsAccepted: true,
+        couponCode: "TWOPERUSER20",
+      }),
+    });
+    assert.equal(multi1.statusCode, 200, multi1.body);
+    assert.equal(multi2.statusCode, 200, multi2.body);
+    const twoRes = db.reservations.filter((r) => r.code === "TWOPERUSER20");
+    assert.equal(twoRes.length, 2, "must claim two distinct reservations for two subscriptions");
+    assert.notEqual(twoRes[0]!.id, twoRes[1]!.id);
+    assert.notEqual(twoRes[0]!.checkoutSessionId, twoRes[1]!.checkoutSessionId);
+    assert.equal(db.coupons.get("TWOPERUSER20")!.redemptions, 2);
   } finally {
     await app.close();
   }

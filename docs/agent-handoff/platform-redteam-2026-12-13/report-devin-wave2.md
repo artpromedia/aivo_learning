@@ -343,3 +343,20 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - Before: `MARKETING` received 200 on `/content-reviewers`, `/impact-records`, `/receipts`, and `/jobs/:jobId`.
   - After: **2/2 passed** on real Postgres 16 (`MARKETING` default and narrowed `content:read` get 403 on all four routes and empty `jobs` on `GET /incidents/:id`; `PLATFORM_ADMIN` gets 200 on all).
 - **Not run:** full `learning-svc` DB certification suite.
+
+### S3–S6 (D22 O5 & O6) — Reserved discount codes at checkout (`billing-svc`)
+
+- **Commit:** `84faa83bc` (`fix(billing-svc): resolve checkout reserved-coupon defects S3-S6 (D22 O5/O6)`)
+- **What changed:**
+  - **S3 (`plans.ts`, `discount-reservations.ts`):** when the caller already holds a live `'reserved'` slot for `couponRow.code`, `validateCouponRow` skips the aggregate `max_redemptions` cap so a single-use code reserved by this buyer applies at checkout instead of failing with `campaign.exhausted`.
+  - **S4 / D22 O5 (`plans.ts`, `schemas.ts`, `t1-checkout-stripe-body.test.ts`):** when checkout omits `couponCode` and the implicit reservation does not fit (e.g. `plan_not_eligible`), checkout proceeds at full price and returns `unappliedDiscount: { code, reason }` while keeping the reservation intact; explicit `couponCode` mismatches still return 422. Rewrote Case B of `t1-checkout-stripe-body.test.ts` to the new D22 O5 rule (rule 4).
+  - **S5 (`plans.ts`, `discount-reservations.ts`):** when checkout omits `couponCode` while the caller holds a live `'checkout_created'` reservation (`findLiveBoundReservationForUserTenant`), checkout proceeds at full price and returns `unappliedDiscount: { code, reason: "checkout_already_in_progress" }` instead of silently charging full price.
+  - **S6 / D22 O6 (`discount-reservations.ts`):** `reserveDiscount` now reuses only unattached `'reserved'` holds, `attachReservationToCheckout` guards on `status = 'reserved'` so a bound reservation is never overwritten, and the per-user cap defaults to `1` when `max_redemptions_per_user` is unset so a second learner checkout cannot carry the discount unless the campaign explicitly allows `> 1` per user (in which case it claims a second distinct reservation slot).
+- **Failing-before / passing-after test command:**
+  ```bash
+  pnpm --filter @aivo/billing-svc exec tsc --noEmit && \
+    pnpm --filter @aivo/billing-svc exec tsx --test tests/t1-checkout-stripe-body.test.ts
+  ```
+  - Before: S3 failed (`campaign.exhausted`), S4/O5 returned 422 instead of 200 + `unappliedDiscount`, S5 returned no `unappliedDiscount`, S6 re-bound the first reservation to the second learner's session.
+  - After: `tsc --noEmit` 0 errors, **7/7 passed**.
+- **Not run:** full `billing-svc` DB suite.

@@ -75,7 +75,30 @@ export async function releaseExpiredReservations(ex: any, code?: string): Promis
   return released.length;
 }
 
-/** The caller's live reservation for a code, when one exists. */
+/** The caller's live unattached ('reserved') reservation for a code, when one exists. */
+export async function findLiveUnattachedReservation(
+  tx: any,
+  code: string,
+  userId: string,
+  tenantId: string,
+): Promise<DiscountReservationRow | null> {
+  const [row] = await tx
+    .select()
+    .from(billingDiscountReservations)
+    .where(
+      and(
+        eq(billingDiscountReservations.code, code),
+        eq(billingDiscountReservations.userId, userId),
+        eq(billingDiscountReservations.tenantId, tenantId),
+        eq(billingDiscountReservations.status, "reserved"),
+        gt(billingDiscountReservations.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+/** The caller's live reservation for a code, when one exists (reserved or checkout_created). */
 export async function findLiveReservation(
   tx: any,
   code: string,
@@ -112,6 +135,28 @@ export async function findLiveReservationForUserTenant(
         eq(billingDiscountReservations.userId, userId),
         eq(billingDiscountReservations.tenantId, tenantId),
         eq(billingDiscountReservations.status, "reserved"),
+        gt(billingDiscountReservations.expiresAt, new Date()),
+      ),
+    )
+    .orderBy(desc(billingDiscountReservations.createdAt))
+    .limit(1);
+  return row ?? null;
+}
+
+/** The caller's most recent live bound ('checkout_created') reservation for a tenant (S5). */
+export async function findLiveBoundReservationForUserTenant(
+  ex: any,
+  userId: string,
+  tenantId: string,
+): Promise<DiscountReservationRow | null> {
+  const [row] = await ex
+    .select()
+    .from(billingDiscountReservations)
+    .where(
+      and(
+        eq(billingDiscountReservations.userId, userId),
+        eq(billingDiscountReservations.tenantId, tenantId),
+        eq(billingDiscountReservations.status, "checkout_created"),
         gt(billingDiscountReservations.expiresAt, new Date()),
       ),
     )
@@ -163,7 +208,10 @@ export async function reserveDiscount(
   args: ReserveDiscountArgs,
 ): Promise<{ reservation: DiscountReservationRow; alreadyReserved: boolean }> {
   await releaseExpiredReservations(tx, args.code);
-  const existing = await findLiveReservation(tx, args.code, args.userId, args.tenantId);
+  // Only an unattached 'reserved' hold is reused idempotently (double-click safe).
+  // A 'checkout_created' reservation is already bound to a Stripe Checkout Session
+  // and must never be re-bound to a second checkout/subscription (S6 / D22 O6).
+  const existing = await findLiveUnattachedReservation(tx, args.code, args.userId, args.tenantId);
   if (existing) {
     // A held slot is not a licence to apply a code that has since been
     // switched off (a revoked price campaign) or whose window closed. The
@@ -177,15 +225,17 @@ export async function reserveDiscount(
   // A caller that does not pass the per-user cap (the household checkout,
   // which reserves from the signed snapshot) gets the coupon row's own cap,
   // so a campaign's per-customer limit holds on every checkout path.
+  // Per D22 O6 (S6): one redemption discounts one subscription; when the
+  // campaign does not explicitly allow >1 per user, default the cap to 1
+  // whenever the user already has a bound/consumed reservation on this code.
   const perUserCap =
     args.maxRedemptionsPerUser !== undefined
       ? args.maxRedemptionsPerUser
       : ((await lookupCoupon(tx, args.code))?.max_redemptions_per_user ?? null);
-  if (perUserCap != null) {
-    const used = await countUserRedemptions(tx, args.code, args.userId);
-    if (used >= perUserCap) {
-      throw new DiscountReservationError("per_user_limit_reached");
-    }
+  const effectivePerUserCap = perUserCap ?? 1;
+  const used = await countUserRedemptions(tx, args.code, args.userId);
+  if (used >= effectivePerUserCap) {
+    throw new DiscountReservationError("per_user_limit_reached");
   }
   if (!(await claimRedemptionSlot(tx, args.code))) {
     // Name the real reason (a revoked campaign is `inactive`, a closed
@@ -228,7 +278,12 @@ export async function attachReservationToCheckout(
       stripeCouponId: args.stripeCouponId,
       expiresAt: new Date(Date.now() + CHECKOUT_HOLD_HOURS * 3600_000),
     })
-    .where(eq(billingDiscountReservations.id, reservationId));
+    .where(
+      and(
+        eq(billingDiscountReservations.id, reservationId),
+        eq(billingDiscountReservations.status, "reserved"),
+      ),
+    );
 }
 
 /**
