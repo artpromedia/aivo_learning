@@ -363,7 +363,7 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 
 ### S9 (B6.1) — Migration `0513_support_tickets_case_number_and_sla.sql` privacy-fence guard
 
-- **Commit:** `276410135` (`fix(db): guard 0513 support_tickets backfill against privacy erasure fences (S9, B6.1)`)
+- **Commit:** `0f5bff737` (`fix(db): guard 0513 support_tickets backfill against privacy erasure fences (S9, B6.1)`)
 - **What changed:**
   - Edited `packages/db/drizzle/0513_support_tickets_case_number_and_sla.sql` in place per owner B6.1 approval and lead conditions (`lead-status.md:2524-2529`): inner select of `numbered` aliased `t`, `to_regclass('public.privacy_erasure_fences')` check, skipping rows where `f.subject_id = t.user_id` and `(t.tenant_id IS NULL OR f.tenant_id = t.tenant_id)`, plus header comment explaining the post-staging edit and staging's informational hash-differs note. No changes to down file or `_journal.json`.
   - Added real-Postgres 6-case migration test `packages/db/src/__tests__/support-tickets-case-number-migration.db.test.ts` (fenced user same tenant, fenced user NULL tenant, same user other tenant, NULL user, two other users, post-migration `SUP-000005` insert, and idempotent re-run).
