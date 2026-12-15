@@ -12,11 +12,36 @@
  *
  * Skips without DATABASE_URL.
  */
-import { test } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 
 const SKIP = !process.env.DATABASE_URL;
+
+let identityStub: http.Server | null = null;
+const prevIdentityUrl = process.env.IDENTITY_SVC_URL;
+before(async () => {
+  if (SKIP) return;
+  identityStub = http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      const body = JSON.parse(raw || "{}");
+      const valid = body.token === "valid-step-up" && body.scope === "config:update";
+      res.writeHead(valid ? 200 : 401, { "content-type": "application/json" });
+      res.end(JSON.stringify(valid ? { valid: true, jti: crypto.randomUUID(), scope: body.scope } : { valid: false, reason: "missing_or_invalid" }));
+    });
+  });
+  await new Promise<void>((resolve) => identityStub!.listen(0, "127.0.0.1", resolve));
+  process.env.IDENTITY_SVC_URL = `http://127.0.0.1:${(identityStub.address() as AddressInfo).port}`;
+});
+after(async () => {
+  if (identityStub) await new Promise<void>((resolve) => identityStub!.close(() => resolve()));
+  if (prevIdentityUrl === undefined) delete process.env.IDENTITY_SVC_URL;
+  else process.env.IDENTITY_SVC_URL = prevIdentityUrl;
+});
 
 test("billing-svc: a revoked, deactivated or re-roled finance operator's bearer is refused on the next mutation", { skip: SKIP }, async () => {
   const { buildApp } = await import("../src/index.js");
@@ -53,7 +78,12 @@ test("billing-svc: a revoked, deactivated or re-roled finance operator's bearer 
       app.inject({
         method: "POST",
         url: "/api/billing/admin/coupons",
-        headers: { authorization: auth, "content-type": "application/json" },
+        headers: {
+          authorization: auth,
+          "content-type": "application/json",
+          "idempotency-key": `r7-billing-${crypto.randomUUID()}`,
+          "x-step-up-token": "valid-step-up",
+        },
         payload: JSON.stringify({ code, couponType: "DISCOUNT", discountPct: 10 }),
       });
     const couponExists = async (code: string) => {
