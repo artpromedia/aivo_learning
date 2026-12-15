@@ -100,6 +100,15 @@ Choices 18 to 27 are answered "Keep as is" (DECISIONS D15, 14 Dec; the lead's re
 
 S3 to S6 (`84faa83b`) are received and not yet reviewed by the lead. One thing seen: `unappliedDiscount` is in the checkout response and nothing in `apps/` reads it yet, so the family is not told which code did not apply until Codex shows it.
 
+**Lead, 2026-12-15, about 23:45 UTC, on your four points about run 1302:**
+
+1. **The reason is `objective_teaching_quality`.** The lead cannot read staging's logs either; it is in the run's artifact (`staging-journey-report`, `journey-fixture-diagnostics.json`, `prepareTraces`): attempt 3, `fxc-prep-dcae030446bc`, `failedGates: ["redteam-review"]`, `verdictOutcome: "rejected"`, `verdictSource: "fresh_review"`, `reviewFailureReasons: ["objective_teaching_quality"]`, verdict `rtv_f15c89f9754c6bee13cdf1f6`, digest prefix `2f9f199a815a`. The artifact does not name the stage and holds no draft text. Attempts 1 and 2 ended `lesson_generation_unavailable`, reason `ai_unreachable`, after 48 and 41 seconds.
+2. **Your reading of the mismatch is confirmed by the lead** (objective text against the topic map entry). **Write the proposal now, as `switch-on/proposal-4-md-b-4-objective-coverage.md`; build nothing in it yet.** It needs: the smallest change to the 4.MD.B.4 entry that covers both actions (make the plot with halves, quarters and eighths; add and subtract from it); whether that can be done with the scored templates the K to 5 band already has, and if not, exactly which template changes and who renders it (web, mobile); the prompt pin to `lesson-shell/2.7.0`, moved once with it, and every file and scorecard bound to the pin; a failing test first; and what one staging run would have to show. Say which other objectives' entries have the same gap if you can see it cheaply; do not fix them here.
+3. **No staging run now.** One run is started when the fix is approved, on `main` and the owner says so.
+4. **Also look at `ai_unreachable`:** what in learning-svc returns it, and whether a rollout of ai-svc just before the converge explains two attempts in a row. Report only; no change.
+
+**Order, restated:** S9 first; then this proposal and the R2 defects; then the math-check forms; then the D14 builders.
+
 ## 6. Proposals that need the owner (write, do not build)
 
 - **DV2-7, for D7.** `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` stays off until the owner answers D7, which needs server changes first (DECISIONS D7). Make sure your DV2-7 proposal on the branch is complete and current, and tell the lead what is missing from it.
