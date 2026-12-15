@@ -239,7 +239,7 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 
 ### Lesson supply for `ccss-math.4.MD.B.4` (release blocker)
 
-- **Commit:** `71a7fa897` (`fix(ai-svc): unblock 4.MD.B.4 lesson supply (mixed-number math check, line-plot prompt, audit auth)`)
+- **Commit:** `c7b35ed0c` (`fix(ai-svc): unblock 4.MD.B.4 lesson supply (mixed-number math check, line-plot prompt, audit auth)`)
 - **Refused drafts and refusing stages:**
   1. **AI-stage deterministic math validator (`validation.py`, `arithmetic-statement-false`, reasons `claim-fraction-before-end` and `claim-fraction-before-word`):** staging runs 1300/1301 refused `4.MD.B.4` measurement drafts at `steps[3].choices[0].t` and `steps[6].items[3].t`. Root cause: `_ARITH_TERM` did not parse mixed numbers (e.g. `1 1/4`), so valid measurement equations like `1 1/4 - 3/4 = 2/4 inch` (`steps[2].prompt`), `1 1/4 - 1/2 = 3/4 inch` (`steps[3].choices[0].t`), and `1 1/4 - 1/4 = 1 inch` (`steps[6].items[3].t`) were sliced after `/` and mis-evaluated as false. Fixed by adding `_MIXED_NUMBER` exact `Fraction` parsing/normalization on both sides of equations while keeping false mixed-number claims refused; bumped `PIPELINE_VERSION` to `aivo-validation/1.4.0`.
   2. **Red-team review (`redteam-review-agent.ts`, codes `objective_teaching_quality`, `resource_content_accessibility`, `unkeyed_order_solution`):** `LESSON_SHELL` prompts did not require complete data sets (line plots, charts, tables, number lines, diagrams) to be written out in learner-facing text, nor did `put-in-order@1` require distinct items with one explicit ordering rule. Updated `services/ai-svc/src/ai_svc/services/lesson_shell_activities.py`, bumped `content_generation` to `content-generation/2026-12-15.1`, and updated `LESSON_SHELL_PINS` in `services/ai-svc/tests/test_lesson_studio_v1.py`.
@@ -272,7 +272,7 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 
 ### R2 — Confirmed supports for `none_on_file` in `teaching-contract.ts`
 
-- **Commit:** `4270a8e19` (`fix(tutor-svc): carry confirmed supports into contract.supports.required for none_on_file (R2)`)
+- **Commit:** `88d3d2af8` (`fix(tutor-svc): carry confirmed supports into contract.supports.required for none_on_file (R2)`)
 - **What changed:** passed `lookup.requiredAccommodationSources` through `buildFromAuthority` (`services/tutor-svc/src/lib/teaching-contract.ts`) and `buildSupports` (`packages/pedagogy/src/adaptive/teaching-contract.ts`) for `none_on_file`, and allowed confirmed `iep`/`parent` authorities on `none_on_file` contracts in both the TypeScript (`packages/aivo-intelligence-contracts/src/teaching-contract.ts`) and Python (`services/ai-svc/src/ai_svc/contracts/teaching_contract.py`) contract validators while still rejecting `unmappedRequired` or any non-confirmed authority (`baseline`, `system`, `teacher`, `therapist`) without an approved plan. Regenerated `teaching-contract.cases.json`.
 - **Failing-before / passing-after test commands:**
   ```bash
@@ -287,7 +287,7 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 
 ### R5 — Retry after unreadable math answer
 
-- **Commit:** `3f42fa7a2` (`fix(web): allow retry with new operationId after unreadable surface answer (R5)`)
+- **Commit:** `5b8e483ce` (`fix(web): allow retry with new operationId after unreadable surface answer (R5)`)
 - **What changed:** verified `services/tutor-svc/src/routes/surfaceSubmit.ts` already skips `tutor_scoring_receipts` when `result.correct === null` (recording no evidence, returning `receiptId: null, correct: null, verdict: "confirmed", outcome: "unreadable"`). Updated `apps/web/src/lib/tutor-stage/useSurfaceSubmission.ts` to clear `guard.operation` and remove the stored `aivo:surface-operation:<scopeKey>` marker when direct POST or GET recovery returns an acknowledged `outcome === "unreadable"` with `receiptId === null`, so the learner's next `submit()` uses a fresh `operationId`.
 - **Contract for Antigravity (mobile):** when `POST /api/tutor/surface-submit` or `GET /api/tutor/surface-submissions/:operationId` returns HTTP 200 with `outcome === "unreadable"` and `receiptId === null` (`correct === null`, `verdict === "confirmed"`), clear the in-memory and persisted operation marker for that surface scope so the learner can edit and re-submit with a new `operationId`. No server wire schema change is needed; the unreadable attempt records no scoring receipt or mastery evidence.
 - **Failing-before / passing-after test command:**
@@ -300,7 +300,7 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 
 ### S1 — Independent completion count beside IEP goal
 
-- **Commit:** `e8862d9ab` (`fix(learning-svc): count independent completions from stored mastered_independent outcome (S1)`)
+- **Commit:** `1fbddf408` (`fix(learning-svc): count independent completions from stored mastered_independent outcome (S1)`)
 - **What changed:** replaced the broken `ev.supportLevel === 0 && !NON_INDEPENDENT_OUTCOMES.has(...)` filter in `services/learning-svc/src/routes/lesson-context-internal.ts` with `ev.outcome === "mastered_independent"`, matching `persistMasteryEvidence` (which classifies independent mastery across both rung 0 and rung 1). Updated `services/learning-svc/tests/dv2-12-lesson-context-internal.integration.test.ts` to seed outcomes via `classifyMasteryOutcome()` covering rung 1 & rung 0 `mastered_independent`, `mastered_with_support`, `emerging`, `prerequisite_gap`, `access_barrier`, `not_assessed`, and >30d rows.
 - **Can `estimate` be non-null in production?** **No, while `AIVO_MASTERY_MODEL_ENABLED` remains unset in production.** `AIVO_MASTERY_MODEL_ENABLED: "true"` is set only in `infra/helm/aivo-service/values-staging.yaml` (line 92) and defaults to `false` when unset (`mastery-svc/config.py`, `learning-svc/mastery-signal-emitter.ts`, `mastery-model-client.ts`). Without it, `learner_skill_mastery` only receives domain-level baseline anchor rows (`skill_id = "baseline:<domain>"`), which never match a serving curriculum `skillId`. `estimate` becomes non-null only when `AIVO_MASTERY_MODEL_ENABLED=true` is enabled and `mastery-svc` writes a per-skill row with `n_obs > 0`.
 - **Failing-before / passing-after test command:**
