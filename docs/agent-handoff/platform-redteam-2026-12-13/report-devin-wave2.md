@@ -312,3 +312,34 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - Before: `returns exact p_mastery estimate, 30d independent completion count, and no-practice entry` failed (old code missed rung-1 `mastered_independent` and counted rung-0 `emerging`/`prerequisite_gap`/`not_assessed`).
   - After: **3/3 passed** on real Postgres 16.
 - **Not run:** full `learning-svc` DB certification suite.
+
+### D18 T14 — Coupon convenience wrappers (`platform-admin`)
+
+- **Commit:** `98848acee` (`fix(platform-admin): forward stepUpToken and idempotencyKey in coupon wrappers (D18 T14)`)
+- **What changed:** updated `createCoupon` and `bulkGenerateCoupons` in `apps/platform-admin/src/lib/platform-api/index.ts` to accept trailing `(stepUpToken?: string, idempotencyKey?: string)`, forward them through `bffMutate`, and type `auditDelivered` / `replayed`. Converted the two pinned `it.fails` cases in `apps/platform-admin/src/app/platform/coupons/__tests__/t14-coupon-console-contract.test.ts` to ordinary passing `it(...)` tests with all assertions intact.
+- **Failing-before / passing-after test command:**
+  ```bash
+  pnpm --filter @aivo/platform-admin exec vitest run \
+    src/app/platform/coupons/__tests__/t14-coupon-console-contract.test.ts \
+    src/app/platform/coupons/__tests__/CouponApproval.test.tsx
+  ```
+  - Before: both contract cases were `it.fails` because headers were dropped.
+  - After: **19/19 passed** (`t14-coupon-console-contract.test.ts` 2/2 + `CouponApproval.test.tsx` 17/17).
+- **Not run:** full `apps/platform-admin` suite.
+
+### D22 O1 & O2 — `content.read` boundaries on corrections and reviewer registry (`learning-svc`)
+
+- **Commit:** `cd6aaa2f4` (`fix(learning-svc): enforce D22 O1/O2 content.read boundaries on corrections and reviewer registry`)
+- **What changed:**
+  - **O1 (`services/learning-svc/src/routes/corrections.ts`):** restricted `GET /api/learning/corrections/incidents/:id/impact-records`, `GET /api/learning/corrections/incidents/:id/receipts`, and `GET /api/learning/corrections/jobs/:jobId` to `resolveCorrectionOperator` (`PLATFORM_ADMIN`, tenant's own `DISTRICT_ADMIN`/`SCHOOL_ADMIN`, or internal service); omitted `jobs` for `content_reader` on `GET /incidents/:id` while keeping incident summaries readable; updated the file header comment to match.
+  - **O2 (`services/learning-svc/src/routes/content-reviews.ts`):** refused `content.read` callers on `GET /api/learning/content-reviewers` (`operator(request, reply, false, false)`).
+  - **O3:** confirmed `services/admin-svc/src/lib/owner-route-policy.ts` keeps moderation routes on `content.manage` (matching Codex's `71dcb0fed`); no policy edit needed.
+- **Failing-before / passing-after test command:**
+  ```bash
+  DATABASE_URL="postgres://postgres@127.0.0.1:5432/aivo_d22_test" \
+    pnpm --filter @aivo/learning-svc exec tsx --test --test-force-exit \
+    tests/d18-choice5-content-read-rbac.integration.test.ts
+  ```
+  - Before: `MARKETING` received 200 on `/content-reviewers`, `/impact-records`, `/receipts`, and `/jobs/:jobId`.
+  - After: **2/2 passed** on real Postgres 16 (`MARKETING` default and narrowed `content:read` get 403 on all four routes and empty `jobs` on `GET /incidents/:id`; `PLATFORM_ADMIN` gets 200 on all).
+- **Not run:** full `learning-svc` DB certification suite.
