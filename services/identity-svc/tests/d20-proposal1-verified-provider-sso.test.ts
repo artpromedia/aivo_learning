@@ -316,6 +316,44 @@ test(
       });
       assert.equal(ninthDone.statusCode, 200, `ninthDone=${ninthDone.body}`);
 
+      // 2f. A start that cannot store its transaction leaves the browser's
+      // cookies as they were: it sets none and removes none, also for a
+      // browser at the limit. Otherwise a failed start would take away the
+      // cookies of sign-ins still in flight.
+      const failingDb = new Proxy(db as any, {
+        get(target, prop) {
+          if (prop === "insert") {
+            return (table: unknown) => {
+              if (table === ssoOauthTransactions) throw new Error("transaction store unavailable");
+              return target.insert(table);
+            };
+          }
+          const value = Reflect.get(target, prop);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      });
+      const failingApp = Fastify({ logger: false });
+      await failingApp.register(cookie, { secret: "d20-p1-cookie-secret" });
+      (failingApp as any).db = failingDb;
+      await registerVerifiedProviderSsoRoutes(failingApp, { fetchFn: fakeFetch, env: fakeEnv });
+      try {
+        for (const jar of [{}, pendingJar]) {
+          const failed = await failingApp.inject({
+            method: "GET",
+            url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
+            cookies: jar,
+          });
+          assert.equal(failed.statusCode, 500);
+          assert.deepEqual(
+            failed.cookies.filter((c: any) => BINDING_COOKIE.test(c.name)),
+            [],
+            "a failed start neither sets nor clears a binding cookie",
+          );
+        }
+      } finally {
+        await failingApp.close();
+      }
+
       // 3. Learner sign-in WITHOUT district student-data consent fails closed (403 consent_missing)
       const sStart1 = await app.inject({
         method: "GET",

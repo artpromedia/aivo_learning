@@ -116,23 +116,39 @@ function readBrowserBinding(req: any, state: string): string | null {
 }
 
 /**
- * Gives the transaction its cookie. A browser already holding the most
- * unfinished sign-ins allowed has those cookies removed first: the sign-in
- * being started is the one the person is waiting for, and refusing it would
- * keep them out until the old cookies expire. The older transactions can then
- * no longer be completed and must be started again.
+ * What a start route will do to the browser's cookies, decided before the
+ * transaction is stored and carried out only after it is. A start that fails
+ * to store its transaction must leave the browser as it found it; otherwise a
+ * failed start could take away the cookies of sign-ins still in flight.
  */
-function issueBrowserBinding(req: any, reply: any, state: string): string {
+interface BrowserBindingPlan {
+  binding: string;
+  evict: string[];
+}
+
+/**
+ * A browser already holding the most unfinished sign-ins allowed has those
+ * cookies removed: the sign-in being started is the one the person is waiting
+ * for, and refusing it would keep them out until the old cookies expire. The
+ * older transactions can then no longer be completed and must be started
+ * again. The limit is counted from the cookies this request carries, so starts
+ * that arrive before each other's cookies do can exceed it together.
+ */
+function planBrowserBinding(req: any): BrowserBindingPlan {
   const pending = pendingBrowserBindingNames(req);
-  if (pending.length >= BROWSER_BINDING_MAX_PENDING) {
-    for (const name of pending) reply.clearCookie(name, browserBindingCookieOptions());
-  }
-  const binding = crypto.randomBytes(32).toString("base64url");
-  reply.setCookie(browserBindingCookieName(state), binding, {
+  return {
+    binding: crypto.randomBytes(32).toString("base64url"),
+    evict: pending.length >= BROWSER_BINDING_MAX_PENDING ? pending : [],
+  };
+}
+
+/** Gives the stored transaction its cookie and removes the ones the plan names. */
+function applyBrowserBinding(reply: any, state: string, plan: BrowserBindingPlan): void {
+  for (const name of plan.evict) reply.clearCookie(name, browserBindingCookieOptions());
+  reply.setCookie(browserBindingCookieName(state), plan.binding, {
     ...browserBindingCookieOptions(),
     maxAge: BROWSER_BINDING_TTL_SECONDS,
   });
-  return binding;
 }
 
 function clearBrowserBinding(reply: any, state: string): void {
@@ -270,7 +286,8 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
-    const stateHash = boundStateHash(state, issueBrowserBinding(req, reply, state));
+    const browserBinding = planBrowserBinding(req);
+    const stateHash = boundStateHash(state, browserBinding.binding);
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.CLEVER_SSO_REDIRECT_URI?.trim() ||
@@ -284,6 +301,7 @@ export async function registerVerifiedProviderSsoRoutes(
       redirectUri,
       expiresAt: new Date(Date.now() + OAUTH_TX_TTL_MS),
     });
+    applyBrowserBinding(reply, state, browserBinding);
 
     const authorizeUrl = new URL("https://clever.com/oauth/authorize");
     authorizeUrl.searchParams.set("response_type", "code");
@@ -563,7 +581,8 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
-    const stateHash = boundStateHash(state, issueBrowserBinding(req, reply, state));
+    const browserBinding = planBrowserBinding(req);
+    const stateHash = boundStateHash(state, browserBinding.binding);
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.GOOGLE_STUDENT_SSO_REDIRECT_URI?.trim() ||
@@ -577,6 +596,7 @@ export async function registerVerifiedProviderSsoRoutes(
       redirectUri,
       expiresAt: new Date(Date.now() + OAUTH_TX_TTL_MS),
     });
+    applyBrowserBinding(reply, state, browserBinding);
 
     const authorizeUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authorizeUrl.searchParams.set("response_type", "code");
