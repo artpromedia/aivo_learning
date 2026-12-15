@@ -191,4 +191,6 @@ Pull request 604 is merged (`0345ef40c` on `main`). These five threads were open
 
 **Update, 2026-12-15, about 20:05 UTC: the owner keeps the merge and the findings are fixed forward. The lead builds R1, R3 and R4; do not start them.** Yours are R2 and R5. If you had begun one of the lead's three, say so through the owner before you go on.
 
+**Update, about 20:40 UTC: R1, R3 and R4 are built** (`57b50d7a8`, `52304ddd1`; see lead-status, "Fix forward after the merge of #604"). R1 needed no migration: the transaction is stored under the hash of the state and a cookie value. Please read `57b50d7a8` when it reaches `main`: it is your service, and you know what else calls those routes.
+
 Reply on each thread of the pull request with the commit that fixes it. Do not resolve R1 yourself: the owner closes security findings.
