@@ -1642,6 +1642,35 @@ The answer lifts the hold of 15 Dec for the N1 pull request only. The store-rele
 2. **The fallback of D21 stands:** if `b42e412a8` is not staging-certified by 12:00 UTC on 16 Dec, the owner is asked about Deploy — Production of `7eaba0228`, then N1 straight after.
 3. **A fix for the cause, for a later pull request into `main` (lead, workflows; not built):** each lane's release step stops any gate or controller process left over from a cancelled step before it releases, so nothing can take a lease after the release. It changes no journey, floor, wait or retry. It reaches `main` only through a pull request the owner asks for.
 
+### Run 1300, second attempt: failed again, on the lesson supply for `4.MD.B.4` (2026-12-15)
+
+The owner repeated the failed job at 12:04 UTC and asked the lead to watch it. `journey-evidence` ended as failed at 12:26 UTC; `certify` and both dispatch jobs were skipped. **`b42e412a8` is not staging-certified.**
+
+**What passed.** The lease cause of the first attempt is gone: `learner.alpha.progress` was taken ("stale-takeover"). The 16 core journeys, 15 fixture-manifest journeys, the five canonical-host journeys and the Clerk matrix passed. The deployed `/api/health` and learning-svc report `b42e412a8`.
+
+**What failed.** One fixture alias, `lesson.servable`: learner.alpha's next lesson (tutor nova, objective `ccss-math.4.MD.B.4`) could claim 0 reviewed lessons against a floor of 2, after one lesson start and the 360-second wait. Five Focus-lock journeys depend on it and did not run. The controller printed `lesson_generation_unavailable reason=ai_unreachable`.
+
+**The cause, read from the staging logs** (Diagnose — Identity Auth runs 27 to 30, dispatched read-only from the lead's session branch for learning-svc and ai-svc; the lesson trace prints allowlisted keys only):
+
+- The AI service was reachable and the hosted model answered every call. `ai_unreachable` is learning-svc's label for any failed generation call; the answer from ai-svc was a 503 `dependency-unavailable` whose route ended `test_bridge_validation_failed`, after the two self-hosted models were refused by the serving ceiling as designed.
+- Between 12:09 and 12:16 UTC the pipeline made at least seven drafts for the cell `gen-nova-ccss-math-4-md-b-4-g4-d4` and reviewed one stored script. **None was accepted:**
+  - three drafts failed ai-svc's `deterministic_math` stage with `arithmetic-statement-false` (reasons `claim-fraction-before-end` once and `claim-fraction-before-word` twice; paths `steps[6].items[3].t` and `steps[3].choices[0].t`);
+  - five candidates reached the red-team review and all five were rejected, with `objective_teaching_quality` and `resource_content_accessibility` each time a reason was printed, and `unkeyed_order_solution` once.
+- So the gates did what they are for: no lesson for this objective was good enough to serve, and the reserve stayed below its minimum (`reserve_depth_below_minimum`). The last certified run (1299, 14 Dec) filled the reserve for `4.NF.B.3c`; the fixture learner's plan has since moved to `4.MD.B.4`, which is line plots of measurements in fractions of a unit.
+
+**What it is not.** Not N1: the merge of #603 changed seven files, none on the generation path. Not an outage, a key or a quota. Not the nine migrations below: they alter `support_tickets`, `support_ticket_comments` and `roster_entity_links` and add tables, none read by lesson generation.
+
+**A repeat will not help.** Eight candidates in seven minutes, none accepted, is not chance. The fix is in the lesson pipeline for this objective (the fraction rules of the deterministic math check, or the drafts; and what the review asks of a lesson whose resource is a line plot). That is Devin's lane and it reaches staging only through `main`. The lead does not move the fixture learner to another objective to get the run through: that would hide a real gap in the lesson supply (rule 4).
+
+**Consequence for D21.** Path A's first branch (promote the N1 merge commit) is closed until the lesson supply for `4.MD.B.4` is fixed and staging certifies. The fallback in D21 is the open path: the owner approves Deploy — Production of `7eaba0228` (staging-certified, run 1299) before the cut-off, and N1 follows. The lead put this to the owner at once and did not wait for 12:00 UTC on 16 Dec, because the cause is known and is not transient.
+
+**Also found, and recorded as fact.**
+
+- **The staging database is nine migrations ahead of `main`.** Database Migrations staging run 488, dispatched from the integration branch at `cf498bf24` under the owner's account at 05:28 UTC on 15 Dec, applied `0512` to `0520` (preflight: recorded 511, pending 9). Run 489 at 11:53 UTC on `ed9e18b25` found nothing pending. The lead did not start either run. Staging therefore runs `main`'s code against the integration branch's schema; the migrations are additive, and no check has failed because of it.
+- After each generation that passed validation, ai-svc logged "audit emit non-2xx" (12:10:43, 12:12:33, 12:14:20 UTC). The audit record of those generations may be missing on staging. For Devin.
+- learning-svc reports a validation refusal by ai-svc as `ai_unreachable`. The name sent the first reading of this failure toward an outage. For Devin: a reason of its own for a draft the validator refused.
+- The journey report artifact of this attempt could not be downloaded from the lead's container (its storage host is not on the network allowlist); the job log and the diagnosis runs carry the evidence above.
+
 ### The four reviews of N1 (2026-12-15)
 
 Four reviews ran on the fix while the checks ran: other ways to a learner session, the changed staging spec, the stage from pull request to merge, and the stage from merge to production. A second reader then tried to refute each statement: of 108, it confirmed 83 as written, corrected 25 in part and refuted none. What follows uses the corrected form. The lead checked four statements itself and marks them.
@@ -2263,3 +2292,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **the sixth head of #604 (`7b7edfac3`) is read: both earlier fixes held, and two causes that also exist on `main` are fixed** (a focus race in a web test, `951fc140d`; the Mobile Build `validate` job's 20 minute limit, `c4d5b7f61`). **Codex's held support patch is reviewed and stays held:** the console part passes its checks, but the service has open findings on the routes it calls. The lead fixed one (hand-offs were not kept inside their case's tenant, `812be28de`); five are with Devin and ten console points with Codex. The staging lease that stopped run 1300 expired at 09:58 UTC; the run is not repeated without the owner's word.
 - 2026-12-15 (first lead session): **all ten required checks pass on #604 at `ed9e18b25`** (11:12 UTC; 129 of 158 jobs passed, 6 failed, each one of the six that wait on an owner). The pull request stays a draft. Staging run 1300 is still failed and not repeated; the owner has not answered.
 - 2026-12-15 (first lead session): #604 received an approving review on `ed9e18b25` at 11:49 UTC from the collaborator account that merged #603. Ruleset conditions are met on that head; the pull request stays a draft. The lead did not mark it ready or merge, added the D21 timing notice to the description, and pushes nothing to the integration branch until the owner decides.
+- 2026-12-15 (first lead session): the owner repeated the failed job of staging run 1300 at 12:04 UTC; it failed again at 12:26 UTC, on `lesson.servable` only. Read from the staging logs: every lesson candidate for `4.MD.B.4` was refused (three at the deterministic math check, five at the red-team review), so the reserve could not fill. Not N1, not an outage. `b42e412a8` stays uncertified; the lead asked the owner about the D21 fallback (`7eaba0228`) at once. Also found: the staging database carries `0512` to `0520` since 05:31 UTC (run 488, not started by the lead).

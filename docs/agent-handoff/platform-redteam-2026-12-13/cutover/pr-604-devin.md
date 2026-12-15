@@ -103,3 +103,21 @@ The lead applied Codex's held console patch (`staff-journeys/support-ui-proposal
 
 Also from the second reader, lower: the inbox returns the newest 100 hand-offs of any status, so old open items fall out of view; the lookup's search term travels in the query string of a `GET`, so please confirm it is not written to access logs.
 
+## Added 2026-12-15, after staging run 1300 failed twice (not a #604 item; it blocks certification of `main`)
+
+### No lesson for `4.MD.B.4` passes the gates on staging
+
+Staging run 1300 on `b42e412a8` could not be certified: the fixture learner's next lesson is `ccss-math.4.MD.B.4` (tutor nova, cell `gen-nova-ccss-math-4-md-b-4-g4-d4`), and between 12:09 and 12:16 UTC on 15 Dec every candidate was refused. The evidence is in `lead-status.md`, "Run 1300, second attempt", and in Diagnose — Identity Auth runs 27 to 30.
+
+| Stage | Result | Codes |
+| --- | --- | --- |
+| ai-svc `deterministic_math` | 3 of at least 7 drafts refused | `arithmetic-statement-false`; reasons `claim-fraction-before-end` (path `steps[6].items[3].t`) and `claim-fraction-before-word` (path `steps[3].choices[0].t`, twice) |
+| Red-team review | 5 of 5 candidates rejected | `objective_teaching_quality` and `resource_content_accessibility` each time; `unkeyed_order_solution` once |
+
+Please find out which it is for each stage: drafts that are wrong, or a check that misreads them. For the math check the question is whether a measurement in fractions of a unit, or a mixed number, is read as a false arithmetic claim (you fixed a case like this for `4.NF`). For the review, what does `resource_content_accessibility` ask of a lesson whose resource is a line plot, and can the draft meet it today? Do not loosen either gate to get the run through; a fix needs its own test with a `4.MD.B.4` case.
+
+Two smaller findings from the same logs:
+
+- learning-svc reports this refusal to its caller as `ai_unreachable` (`classifyAiSvcFailure` treats every 503 without a safety code that way). ai-svc had answered: `dependency-unavailable`, route outcome `test_bridge_validation_failed`. A reason of its own would have named the cause in the job log.
+- ai-svc logged "audit emit non-2xx" after each generation that passed validation (12:10:43, 12:12:33 and 12:14:20 UTC). Please check whether the audit record of those generations exists on staging.
+
