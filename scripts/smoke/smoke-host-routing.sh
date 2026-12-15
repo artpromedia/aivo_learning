@@ -123,6 +123,23 @@ access_curl_config() {
 }
 ACCESS_TOKEN_HINT="set the GitHub secrets PLATFORM_GATE_CF_ACCESS_CLIENT_ID and PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET (exported here as CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET) to a Cloudflare service token included in a Service Auth policy on the host's Access application (infra/cloudflare/README.md)"
 
+# Last value of one response header in a `curl -D` dump; empty when the header
+# is absent or the file is missing. It never fails. Under `set -euo pipefail` a
+# bare `grep` with no match inside $(...) ends the script on the spot, before
+# the FAIL line and the summary are printed: production run 126 (2026-12-15)
+# stopped that way, with no status code in the log, when the Access-gated host
+# answered a non-200 that carried no Location header.
+header_value() { # header-name dump-file
+  { grep -i "^$1:" "$2" 2>/dev/null || true; } | tail -n 1 | sed -E 's/^[^:]*:[[:space:]]*//' | tr -d '\r'
+}
+# The few response facts that tell the edge from the app, none of them secret.
+response_origin() { # dump-file
+  local server mitigated
+  server="$(header_value server "$1")"
+  mitigated="$(header_value cf-mitigated "$1")"
+  printf 'server=%s%s' "${server:-<none>}" "${mitigated:+, cf-mitigated=${mitigated}}"
+}
+
 FAILURES=()
 PASSED=()
 
@@ -159,12 +176,20 @@ for host in "${LIVE_HOSTS[@]}"; do
     -D "${hdr_file}" -o "${body_file}" -w '%{http_code}' "${url}" <<<"${access_cfg}" || echo 000)"
 
   if [ "${code}" != "200" ]; then
-    location="$(grep -i '^location:' "${hdr_file}" 2>/dev/null | tail -1 | sed 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r')"
+    location="$(header_value location "${hdr_file}")"
     if [ "${gated}" = "1" ] && [[ "${location}" =~ \.cloudflareaccess\.com|/cdn-cgi/access/ ]]; then
       FAILURES+=("${host} -> ${comp}: stopped at the Cloudflare Access login (${code}); the service token is wrong, expired, revoked, or not included in a Service Auth policy on the host's Access application (infra/cloudflare/README.md)")
       echo "FAIL ${host} (${comp}) [${code}] Cloudflare Access refused the service token" >&2
+    elif [ "${gated}" = "1" ] && { [ "${code}" = "401" ] || [ "${code}" = "403" ]; }; then
+      # Refused, with no redirect to the Access login. The app's health route
+      # is exempt from the app's own Access check (apps/platform-admin
+      # middleware), so with a token presented a 401/403 here was given in
+      # front of the app. Say so, with the status.
+      origin="$(response_origin "${hdr_file}")"
+      FAILURES+=("${host} -> ${comp}: ${url} returned ${code} with the service token presented and no redirect to the Access login (${origin}). The app's health route is not behind the app's own Access check, so this answer came from in front of the app. Check that the secrets hold the token's bare Client ID and Client Secret (not the whole header lines) and that the token is not expired or revoked; ${ACCESS_TOKEN_HINT}")
+      echo "FAIL ${host} (${comp}) [${code}] refused in front of the app with the service token presented (${origin})" >&2
     else
-      FAILURES+=("${host} -> ${comp}: ${url} returned ${code} (want 200; possible default-backend/404)")
+      FAILURES+=("${host} -> ${comp}: ${url} returned ${code} (want 200; possible default-backend/404; $(response_origin "${hdr_file}"))")
       echo "FAIL ${host} (${comp}) [${code}]" >&2
     fi
     rm -f "${body_file}" "${hdr_file}"; continue
@@ -224,7 +249,7 @@ if jq -e '.hostRedirects' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
       hdr_file="$(mktemp)"
       code="$(curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" \
         -D "${hdr_file}" -o /dev/null -w '%{http_code}' "https://${host}${probe}" || echo 000)"
-      location="$(grep -i '^location:' "${hdr_file}" | tail -1 | sed 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r')"
+      location="$(header_value location "${hdr_file}")"
       rm -f "${hdr_file}"
       case "${code}" in
         301|308)
@@ -266,7 +291,7 @@ if jq -e '.hostPathRedirects' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
       hdr_file="$(mktemp)"
       code="$(curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" \
         -D "${hdr_file}" -o /dev/null -w '%{http_code}' "https://${host}${probe_path}" || echo 000)"
-      location="$(grep -i '^location:' "${hdr_file}" | tail -1 | sed 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r')"
+      location="$(header_value location "${hdr_file}")"
       rm -f "${hdr_file}"
       if [ "${code}" != "${want_status}" ]; then
         FAILURES+=("path redirect ${host}${probe_path}: expected ${want_status} to ${target}${probe_path}, got ${code}")
@@ -285,7 +310,7 @@ if jq -e '.hostPathRedirects' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
       hdr_file="$(mktemp)"
       code="$(curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" \
         -D "${hdr_file}" -o /dev/null -w '%{http_code}' "https://${host}/signin?plan=pro&email=x@y.z" || echo 000)"
-      location="$(grep -i '^location:' "${hdr_file}" | tail -1 | sed 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r')"
+      location="$(header_value location "${hdr_file}")"
       rm -f "${hdr_file}"
       if [ "${code}" != "${want_status}" ]; then
         FAILURES+=("query allowlist ${host}/signin: expected ${want_status}, got ${code}")
@@ -431,7 +456,7 @@ al_fetch() { # <path> <label> <body-out>
       rm -f "${hdr_file}"; return 1 ;;
   esac
   # Exact MIME contract: content-type must be application/json (parameters ok).
-  ctype="$(tr -d '\r' < "${hdr_file}" | grep -iE '^content-type:' | tail -n 1 | sed -E 's/^[Cc]ontent-[Tt]ype:[[:space:]]*//')"
+  ctype="$(header_value content-type "${hdr_file}")"
   rm -f "${hdr_file}"
   case "${ctype}" in
     application/json|application/json\;*|application/json\ *) : ;;

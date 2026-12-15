@@ -12,6 +12,11 @@
  *     PLATFORM_GATE_CF_ACCESS_CLIENT_ID / _SECRET (never a silent pass);
  *   - a gated host whose token Access refuses (302 to the Access login) FAILS
  *     with "stopped at the Cloudflare Access login";
+ *   - a gated host refused with a 403 and no redirect FAILS with its status
+ *     and the secrets named, and every other check still runs;
+ *   - any answer without a Location header where one is read (live host,
+ *     canonical redirect, path redirect) is reported with its status, and the
+ *     summary is printed: the script never ends without a message;
  *   - with an accepted token the host must still answer 200 with HSTS;
  *   - the token reaches curl only through the stdin config, never argv;
  *   - ungated hosts are probed without the token.
@@ -84,7 +89,7 @@ else if (!out) process.stdout.write(body);
 if (fmt) process.stdout.write(fmt.replace("%{http_code}", String(r.status)));
 `;
 
-async function prepare(routes) {
+async function prepare(routes, extraComponents = {}) {
   mkdirSync(binDir, { recursive: true });
   writeFileSync(path.join(binDir, "curl"), fakeCurl);
   chmodSync(path.join(binDir, "curl"), 0o755);
@@ -95,6 +100,7 @@ async function prepare(routes) {
       hostRouting: { [OPEN]: "web-learner", [GATED]: "web-platform-admin" },
       hostRoutingAccessGated: { _comment: "test", [GATED]: "Cloudflare Access" },
       components: [],
+      ...extraComponents,
     }),
   );
   const json = { "content-type": "application/json" };
@@ -202,6 +208,73 @@ test("accepted token but no HSTS on the gated host still fails", async () => {
   const r = await run({ CF_ACCESS_CLIENT_ID: TOKEN_ID, CF_ACCESS_CLIENT_SECRET: TOKEN_SECRET });
   assert.notEqual(r.code, 0, r.out);
   assert.match(r.out, /admin\.example\.test -> web-platform-admin: missing Strict-Transport-Security/);
+});
+
+// Production run 126 (2026-12-15): the gated host answered a non-200 with no
+// Location header and the script ended right after its banner, exit 1, with no
+// FAIL line, no status and no summary. A header lookup with no match ended the
+// script under `set -euo pipefail`. Each test below fails that way on the old
+// script.
+const SUMMARY = /host-routing summary \(production\)[\s\S]*FAILURES:/;
+
+test("token refused with a 403 and no redirect: fails with the status, names the secrets, other hosts still checked", async () => {
+  await prepare({
+    ...openRoute,
+    [`https://${GATED}/api/health`]: { status: 403, headers: { server: "cloudflare", "content-type": "text/html" }, body: "Forbidden" },
+  });
+  const r = await run({ CF_ACCESS_CLIENT_ID: TOKEN_ID, CF_ACCESS_CLIENT_SECRET: TOKEN_SECRET });
+  assert.notEqual(r.code, 0, r.out);
+  assert.match(r.out, /FAIL admin\.example\.test \(web-platform-admin\) \[403\] refused in front of the app with the service token presented \(server=cloudflare\)/);
+  assert.match(r.out, /returned 403 with the service token presented and no redirect to the Access login/);
+  assert.match(r.out, /PLATFORM_GATE_CF_ACCESS_CLIENT_ID/);
+  assert.match(r.out, /PASS app\.example\.test/);
+  assert.match(r.out, SUMMARY);
+  assert.ok(!r.out.includes(TOKEN_SECRET), "secret value never printed");
+});
+
+test("gated host answering 503 with no Location is reported as a plain status, not as a token fault", async () => {
+  await prepare({ ...openRoute, [`https://${GATED}/api/health`]: { status: 503, headers: {}, body: "" } });
+  const r = await run({ CF_ACCESS_CLIENT_ID: TOKEN_ID, CF_ACCESS_CLIENT_SECRET: TOKEN_SECRET });
+  assert.notEqual(r.code, 0, r.out);
+  assert.match(r.out, /FAIL admin\.example\.test \(web-platform-admin\) \[503\]\n/);
+  assert.match(r.out, /returned 503 \(want 200; possible default-backend\/404; server=<none>\)/);
+  assert.ok(!/refused in front of the app/.test(r.out), r.out);
+  assert.match(r.out, SUMMARY);
+});
+
+test("ungated host answering 503 with no Location is reported and the gated host is still checked", async () => {
+  await prepare({ ...gatedRoute, [`https://${OPEN}/api/health`]: { status: 503, headers: {}, body: "" } });
+  const r = await run({ CF_ACCESS_CLIENT_ID: TOKEN_ID, CF_ACCESS_CLIENT_SECRET: TOKEN_SECRET });
+  assert.notEqual(r.code, 0, r.out);
+  assert.match(r.out, /FAIL app\.example\.test \(web-learner\) \[503\]/);
+  assert.match(r.out, /PASS admin\.example\.test -> web-platform-admin \[200\]/);
+  assert.match(r.out, SUMMARY);
+});
+
+test("redirect and path-redirect hosts that answer without a Location header are reported, each with its status", async () => {
+  const WWW = "www.example.test";
+  const APEX = "apex.example.test";
+  await prepare(
+    {
+      ...openRoute,
+      ...gatedRoute,
+      [`https://${WWW}/`]: { status: 200, headers: hsts, body: "ok" },
+      // every other probe of WWW and APEX falls to the stand-in's 404, which has no Location either
+    },
+    {
+      hostRedirects: { [WWW]: `https://${OPEN}` },
+      hostPathRedirects: { [APEX]: { target: `https://${OPEN}`, status: 308, paths: ["/signin", "/welcome"] } },
+    },
+  );
+  const r = await run({ CF_ACCESS_CLIENT_ID: TOKEN_ID, CF_ACCESS_CLIENT_SECRET: TOKEN_SECRET });
+  assert.notEqual(r.code, 0, r.out);
+  assert.match(r.out, /FAIL redirect www\.example\.test\/ \[200\]/);
+  assert.match(r.out, /FAIL redirect www\.example\.test\/pricing\?x=1 \[404\]/);
+  assert.match(r.out, /FAIL path-redirect apex\.example\.test\/signin \[404\]/);
+  assert.match(r.out, /FAIL path-redirect apex\.example\.test\/welcome \[404\]/);
+  assert.match(r.out, /FAIL query-allowlist apex\.example\.test\/signin \[404\]/);
+  assert.match(r.out, /PASS app\.example\.test/);
+  assert.match(r.out, SUMMARY);
 });
 
 test("ci/components.json lists admin.aivolearning.com as Access-gated and it is a hostRouting host", () => {
