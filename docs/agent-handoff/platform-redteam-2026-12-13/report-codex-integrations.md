@@ -2,11 +2,15 @@
 
 ## Revision and scope
 
-I started from `b89bfa7c3b2d3ffff71a096579304c79bdde6499` on `integration/platform-redteam-2026-12-13`. I read the lead’s instructions at `b24d1aa1150a16bc4239f3492e0cfa31f3c7cebd` through `git show FETCH_HEAD`, without merging that branch. The [interactive samples](../../../design/samples/2026-12-integrations/index.html) are at `cf0841682a02f153370fd0a31ad67c1cca2e7a0f`. This report follows them. The owner chose Canvas LMS and excluded Canva. Sample approval is pending.
+The owner approved the [D20 design samples](../../../design/samples/2026-12-integrations/index.html) at `cf0841682a02f153370fd0a31ad67c1cca2e7a0f` on December 14, 2026. The owner chose Canvas LMS and excluded Canva for this phase.
+
+Phase B remains gated on approval of the applicable proposals and answers to the remaining [D20 choices](integrations/BRIEF.md#8-open-choices-for-the-owner). Product work follows the routes and interaction behavior for each screen. The 30 days shown in the disconnect preview are an example. The deletion schedule still needs counsel’s decision.
+
+I started from `b89bfa7c3b2d3ffff71a096579304c79bdde6499` on `integration/platform-redteam-2026-12-13`. I read the lead’s instructions at `b24d1aa1150a16bc4239f3492e0cfa31f3c7cebd` through `git show FETCH_HEAD`, without merging that branch.
 
 ## Deliverables
 
-All paths below are relative to [the review folder](../../../design/samples/2026-12-integrations/). The design work is ready for review. Product implementation remains gated.
+All paths below are relative to [the review folder](../../../design/samples/2026-12-integrations/).
 
 | File | What to check |
 | --- | --- |
@@ -49,12 +53,13 @@ The failed checks in the sample run were `prod:gaps`, `prod:surface-contract`, `
 
 ## Requests for the lead
 
-- Collect the owner’s D20 design decision before product work. Confirm the proposed authorization choices, grade return policy and deletion schedule with the relevant owners. The sample’s 30-day interval is illustrative. Missing dates block confirmation.
+- Record the sample approval and Canvas LMS choice in D20. Confirm the remaining decisions, including district authorization and grade return, before opening Phase B.
+- Reconcile the approved disconnect layout with the [interaction spec](integrations/interaction-spec.md) and [proposal 6](integrations/proposal-6-disconnect.md). The implementation needs the district and provider names, typed confirmation, a statement that mastery history is preserved, and the actual deletion date. Block confirmation if the date is unavailable. Show any provider action or failed revocation separately from deletion. A scheduled job is distinct from a completed deletion receipt.
 - Confirm the public callback and provider registrations against `infra/helm/aivo-service/values-production.yaml` lines 224–226. The sample copies `https://api.aivolearning.com/api/integrations/oauth/callback` exactly.
 - Recheck the release count in the complete checkout. The local command exited 1 on both store snapshots. The matching public claims and store identity gates now pass.
 
 ## Expected results and remaining gaps
 
-The next full run should find no new public-claims violations in the two corrected files. Recurrence at the old lines would mean the checked revision or rendered inputs differ. The sample adds no runtime route, credentials, dependency or flag. No change to staging or native journeys is expected. Any provider request during offline review, district action on the school page, or confirmation of an unmatched objective would be a defect.
+The [lead’s check](lead-status.md) confirmed zero public-claims findings and all three restored section marks in the store correction. The sample adds no runtime route, credentials, dependency or flag. No change to staging or native journeys is expected. Any provider request during offline review, district action on the school page, or confirmation of an unmatched objective would be a defect.
 
 The preview assumes one district Google account, teacher confirmation, assignment titles and descriptions only, and grades sent back only for Aivo-created work. The grade examples assume the district has enabled that feature. The [Canvas guide](../../integrations/classroom-sync-canvas-setup.md) separates grade return through LTI from the read-only import. The [Google guide](../../integrations/classroom-sync-google-setup.md) describes read-only access by default. In Phase B the card must describe the active capabilities for that district. Routing, scope, matching, revocation, deletion and pilot decisions remain with their owners. Phase B has not started.
