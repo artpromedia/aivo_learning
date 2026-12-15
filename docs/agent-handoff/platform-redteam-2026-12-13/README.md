@@ -437,3 +437,33 @@ On 2026-12-15 the owner asked for a review that shows D0 to D20 are implemented,
 - **Step 7:** deletion of the old frontend after the soak.
 
 Choices 2 to 7 are open in DECISIONS D21.
+
+## 21. Turning the new design on (D23)
+
+On 2026-12-15 the owner asked how to fix what blocks turning the new design on, and for the prompt that opens the owner gates.
+
+**Today** (`evidence/switch-blockers.md`, read on `main` at `0345ef40c`):
+
+- **Not built or not wired.** The five D15 switches and `AIVO_PLATFORM_HOME_V3` choose screens that do not exist, so turning them on changes nothing. The admin frame reads its switch; the homes do not yet.
+- **Held or never checked while on.** The learner switches, the admin frame, the control plane and the parent card are wired. The control plane is held by D14 choice 4, the learner experience by D7, and the learner stage by the default Mobile E2E flows, which assume the old frame. No check has run with any of them on.
+- **Owner gates open:** the D15 gate (choices 18 to 27 are already answered "Keep as is"), four D14 questions, D7, the D17 gate, a D20 answer, and items for the clinical lead and counsel.
+- **Release path:** staging cannot certify `main` until a lesson for `ccss-math.4.MD.B.4` passes review; S9 must be fixed before production applies migration `0513`; production run 126 left four owner-side gaps.
+
+**The prompts.** Hand each over whole. The lead's comes first: its Part 1 is the message that opens the gates.
+
+| Agent | Prompt |
+| --- | --- |
+| Claude Code (integration lead) | `switch-on/prompt-claude-code.md` |
+| Devin | `switch-on/prompt-devin.md` |
+| Codex | `switch-on/prompt-codex.md` |
+| Antigravity | `switch-on/prompt-antigravity.md` |
+
+**The order.**
+
+1. The lead puts the gates to the owner in one message and records each answer.
+2. In parallel, the release path: Devin's lesson-supply fix, #607, the lead's lease fix, one staging run on `main`, and S9 before any production deploy.
+3. Each area opens when its answers are recorded: Devin's data, then Codex's screens, then Antigravity's behaviour and tests.
+4. A switch gets a staging line only when its screens are built, its tests pass with it on and off, and its surface's defects are fixed. Production follows D21, line by line.
+5. The old design is removed after the soak (D21).
+
+Six choices are open in DECISIONS D23.

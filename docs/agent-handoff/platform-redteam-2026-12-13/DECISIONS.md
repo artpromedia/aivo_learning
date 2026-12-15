@@ -27,6 +27,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D20 | District integrations: Clever, Google Classroom and Canvas (and Canva if confirmed) connected by districts, with teachers' work there steering lessons through the D16 pipeline, and the unchecked learner sign-in closed first | **Owner direction 2026-12-14** (see D20); 12 choices open, choice 12 for counsel | The lead, Devin, Antigravity and Codex, per `integrations/BRIEF.md`; Phase 0 items N1 to N9, N1 first |
 | D21 | Completion review of D0 to D20, then the integration branch through its pull request, `main` and staging into production, with every existing frontend retired for the new design | **Owner direction 2026-12-15** (see D21); choice 1 answered 2026-12-15 (Path A: the N1 fix, then `main` if the fix is not certified in time); choices 2 to 7 open | The lead, per `cutover/prompt-claude-code.md`; agents as the lead assigns |
 | D22 | Eight access, checkout and support rules that the review of 23 commits raised | **Decided 2026-12-15** (see D22): the owner adopted the lead's recommendation on all eight; the eighth goes to the clinical lead | Devin (seven fixes), Codex (the console for the third), the clinical lead (the eighth), and the merge of the integration pull request for the first and fourth |
+| D23 | Turn the new design on: open the owner gates that keep its screens from being built, fix the defects on switched surfaces, and prove each switch while it is on | **Lead proposal 2026-12-15** (see D23); six choices open, and the gates it lists stay under D7, D14, D15, D17, D20 and D21 | The lead (`switch-on/prompt-claude-code.md`), Devin, Codex and Antigravity (`switch-on/prompt-*.md`) |
 
 ## D0 · Release before 2026-12-16
 
@@ -629,3 +630,27 @@ The lead checked the 23 commits that the commit-message gate refuses on the inte
 - Any widening of a role's access. Every answer above narrows access or keeps it.
 - A change to the tutor teaching contract before the clinical lead answers the eighth.
 - The merge of the integration pull request, a production run, or the acceptance of the 23 commit subjects, which is a separate question to the owner.
+
+## D23 · Turning the new design on (lead proposal, 2026-12-15)
+
+The owner wants every new-design switch on and the old design removed (D21). Read on `main` at `0345ef40c`, six of the twelve switches choose screens that are not built or not wired. Of the wired ones, the control plane is held by D14 choice 4, the learner experience by D7, and the learner stage by the default Mobile E2E flows, and none has been checked while on (`evidence/switch-blockers.md`; the lead's own table in `lead-status.md`). The screens and switches wait for owner gates that are still open:
+
+- the D15 gate (choices 1 to 13, the portraits in 17, and 28 to 30; 18 to 27 are answered "Keep as is");
+- four D14 questions;
+- D7, for the learner experience;
+- the D17 gate;
+- a D20 answer;
+- items for the clinical lead and counsel (D3, D4, D17 choice 10, D22 item 8).
+
+D23 asks the lead to put those gates to the owner in one message, and gives each agent its part once an area opens.
+
+**What D23 does not change.** Each gate's answer is recorded under its own decision (D7, D14, D15, D17, D20, D21). D23 approves no migration, route, contract, role or admission change, and no flag line in staging or production. Those follow rule 11 and D21.
+
+**Choices for the owner.** The recommendation comes first in each.
+
+1. **What "every switch on" covers.** The learner lesson and Studio, the district, school and sponsor consoles, the platform home, the D15 areas and the parent home card are this cutover (recommended). Classroom sync (D16), the staff console (D18), the store release (D19) and integrations (D20) keep their own gates and do not hold it back.
+2. **The sponsor console's switch.** It shares `AIVO_FEATURE_ADMIN_DASHBOARDS_V3` with the district and school consoles, and D14 keeps it off in production until the admission question is answered. Either answer admission now (D14), or approve a separate sponsor switch so that district and school can go first. No recommendation on file; the lead gives one with the D14 answer.
+3. **The platform console.** Keep D14 choice 4: the rebuilt home is built and switched on in today's shell, and `AIVO_PLATFORM_CONTROL_PLANE_V2` stays off until its service work (B1 to B10) is reviewed and the D18 gate is answered (recommended). The alternative reverses choice 4.
+4. **A switch-on check.** The lead adds a CI job that runs the suites and UI specs with every new-design switch on, beside today's jobs. It becomes required on the integration branch when green; the owner decides whether it is required on `main` (recommended: yes, until the old design is removed).
+5. **Required reviewers on the `production` environment,** so that a production run waits for an approval (recommended). Run 125 did not pause.
+6. **Fixture leases:** may a staging run take over a lease whose holding run has ended? No recommendation on file; the lead gives one with the lease fix.
