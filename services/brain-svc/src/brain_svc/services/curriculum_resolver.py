@@ -58,6 +58,8 @@ from brain_svc.services.calendar_resolution import (
 )
 from brain_svc.services.next_grade import (
     ZIP_STATUS_RESOLVED,
+    ZIP_STATUS_UNAVAILABLE,
+    _empty_jurisdiction,
     catalogue_district_id,
     catalogue_subject,
     ccss_short_code,
@@ -2025,19 +2027,19 @@ async def resolve_curriculum_context(
             return await callback(*args, **kwargs)
         remaining = catalogue_deadline - time.monotonic()
         if remaining <= 0:
-            raise asyncio.TimeoutError
+            raise TimeoutError
         return await asyncio.wait_for(callback(*args, **kwargs), timeout=remaining)
 
     async def budgeted_fetch_units(*args, **kwargs):
         try:
             return await run_catalogue_call(original_fetch_units, *args, **kwargs)
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             raise ResolverStoreError("catalogue_budget_exceeded", exc) from exc
 
     async def budgeted_fetch_jurisdiction(*args, **kwargs):
         try:
             return await run_catalogue_call(original_fetch_jurisdiction, *args, **kwargs)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return _empty_jurisdiction(ZIP_STATUS_UNAVAILABLE)
 
     async def budgeted_validate_codes(*args, **kwargs):

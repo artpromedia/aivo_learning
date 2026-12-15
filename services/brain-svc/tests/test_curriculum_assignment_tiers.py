@@ -303,6 +303,49 @@ def test_slow_catalogue_units_make_homeschool_lesson_unavailable_not_grade_fallb
     assert elapsed < LESSON_CATALOGUE_BUDGET_SECONDS + 0.5, f"elapsed={elapsed:.2f}s"
 
 
+def test_slow_zip_jurisdiction_lookup_is_answered_as_unavailable_within_budget():
+    # A ZIP jurisdiction lookup that outlasts the lesson budget used to raise
+    # NameError out of the resolver: the timeout handler named a helper and a
+    # status that this module never imported. The lookup must be answered as
+    # unavailable, and the lesson context as the honest unavailable shape.
+    db = FakeDB(
+        learner=_learner(schooling_mode="homeschool", school_id=None,
+                         district_id=None, district_name=None),
+    )
+    jurisdiction_calls = []
+    unit_calls = []
+
+    async def slow_jurisdiction(*_args, **kwargs):
+        jurisdiction_calls.append(kwargs)
+        await asyncio.sleep(6)
+        return {"status": "resolved"}
+
+    async def quick_units(subject, band, **_):
+        unit_calls.append((subject, band))
+        return [{"title": "Fractions", "grade_band": "4", "topics": ["halves"]}]
+
+    started = time.monotonic()
+    context = _run(resolve_curriculum_context(
+        db,
+        "L1",
+        "math",
+        on_date="2025-10-01",
+        requested_activity="lesson",
+        fetch_units=quick_units,
+        validate_codes=_accept_all,
+        fetch_jurisdiction=slow_jurisdiction,
+    ))
+    elapsed = time.monotonic() - started
+
+    assert len(jurisdiction_calls) == 1
+    # The budget is one total: the lookup spent it, so no catalogue call follows.
+    assert unit_calls == []
+    assert context["resolutionState"] == RES_UNAVAILABLE
+    assert context["failedOperation"] == "catalogue_budget_exceeded"
+    assert context["retryable"] is True
+    assert elapsed < LESSON_CATALOGUE_BUDGET_SECONDS + 0.5, f"elapsed={elapsed:.2f}s"
+
+
 # Pure selection core — subject/date/status filtering must be provable
 # offline (this is the function the orchestration delegates to).
 # =====================================================================
