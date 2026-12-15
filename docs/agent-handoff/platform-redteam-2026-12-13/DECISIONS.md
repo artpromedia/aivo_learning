@@ -23,6 +23,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D16 | Classroom sync: the class syllabus or weekly plan steers what Aivo teaches each week, with every teacher, parent, caregiver, therapist, case manager, counselor and paraprofessional step built to the current design | **Owner direction 2026-12-14** (see D16); 20 choices open, choice 1 reverses the accepted default O16 | Codex, Devin, Antigravity and the lead, per `classroom-sync/BRIEF.md`; Phase 0 items C1 to C9 |
 | D17 | Aivo Focus fixed in design, function and end to end on web, iOS and Android, with Focus evidence that stops blocking releases for the wrong reason | **Owner direction 2026-12-14** (see D17); 15 choices open, choice 10 needs a clinical or safety lead | Codex, Devin, Antigravity and the lead, per `aivo-focus/BRIEF.md`; Phase 0 items F1 to F15 |
 | D18 | Every staff team (sales, marketing, finance, support, care, DevOps, security, engineering and the super admin) can do its whole job in one console in the current design, with every write saved and audited in one activity log | **Owner direction 2026-12-14** (see D18); 14 choices open, choice 12 for the owner or counsel | Codex, Devin, Antigravity and the lead, per `staff-journeys/BRIEF.md`; Phase 0 items T1 to T15 |
+| D19 | Mobile E2E green on both platforms, a store release from that SHA, and new store images in the one-product design | **Owner direction 2026-12-14** (see D19); 8 choices open | The lead, Antigravity, Devin and Codex, per `store-release/BRIEF.md`; items M1 to M8, R1 to R6 and I1 to I6 |
 
 ## D0 · Release before 2026-12-16
 
@@ -440,3 +441,35 @@ Choice 12, how long unconverted leads are kept, is for the owner or counsel.
   - **Help center:** no new database or secret is needed. The shared secret `aivo-common-env` and the config map `aivo-svc-urls`, which web-learner already requires in staging and production, carry every value. The lead wired them in `infra/k8s/web/base/web-help-center.yaml` (`082da4ea`). The lead's earlier statement that DevOps had to create a database and a secret was wrong.
   - **Sibling coupons on staging:** the four settings are written for staging with the same IDs (`fe191118`). The coupons must also exist in Stripe's test account.
 
+## D19 · Store release and store images (owner direction, 2026-12-14)
+
+The owner sent the shard 5 job of the Mobile E2E exact-release run after staging (run 49390751469, commit `7eaba0228`). The owner asked how to fix Android shards 1 and 5, for prompts that get the run green and the app released to the stores, and for prompts that produce new store images in the one-product design.
+
+**What the review found.** `evidence/mobile-e2e-49390751469.md`:
+
+- **Shard 1:** `teacher-curriculum-web-handoff` fails because one Back press does not close Chrome's Custom Tab after its first-run screen. A test fix.
+- **Shard 5, failure:** `language-family-parent` failed twice at the same point and was labelled infrastructure. The log has no reason, because the failure digest reads only the newest Maestro folder. The cause is in the run's artifacts, which the lead must read.
+- **Shard 5, budget:** three first-attempt failures cost about 580 s of retries, so three flows did not run.
+- **Certification:** 64 of 69 Android flows; a store release for that SHA is refused. iOS shards 1, 3, 4 and 5 passed; shard 2 was still running.
+- **Store images:** pre-D1 palette and type, drawn mockups rather than the app, and a "14 AI tutors" caption that D15 answer 14 asks to reword.
+
+**Where it is written.** `store-release/BRIEF.md` and the prompts `store-release/prompt-claude-code.md`, `prompt-antigravity.md`, `prompt-devin.md` and `prompt-codex.md`.
+
+**How it runs.**
+
+- **Now:** the lead reads the artifacts; Antigravity fixes the web handoff flow and the slow text helper; the lead makes every failure readable and rebalances the shards from measured times.
+- **First pull request,** merged by the owner, then one exact-release run.
+- **Gate S1:** the owner approves Codex's store samples and answers the choices.
+- **Captures:** a manual store-capture run on the certified SHA, with Devin's fixture data, framed by Codex's export.
+- **Gate S2:** the owner approves the images, captions and listing text, and confirms the store checklist.
+- **Release:** internal tracks, then production after the owner approves `mobile-production`. The owner uploads the images.
+
+**Open choices.** The 8 choices are in `store-release/BRIEF.md` section 9, with a recommendation for each: captures or mockups, locales, screen order and claims, children's photos, generated imagery, when the images ship, a sixth Android shard, and the internal track first.
+
+**What D19 does not approve.**
+
+- Raising a per-flow cap, a budget or a retry count, or skipping a flow, to get green.
+- A store submission, a console change or a `mobile-production` approval by an agent.
+- A claims record marked verified without product approval.
+- Generated imagery, or a child's photo, in a screenshot.
+- Focus in this release's listing or images.

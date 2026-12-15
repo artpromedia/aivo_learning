@@ -158,7 +158,7 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D18 |
+| `DECISIONS.md` | Owner decisions D0 to D19 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
 | `reference/admin-dashboards/` | The owner's admin dashboard references (D14), and what they mean for Aivo |
 | `admin-dashboards/` | The admin dashboards rebuild (D14): the shared brief and one prompt for each agent |
@@ -166,8 +166,9 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `aivo-focus/` | Aivo Focus (D17): the lesson lock fixed in design, function and end to end on web, iOS and Android; the shared brief and one prompt for each agent |
 | `staging-1298/` | The fix for Deploy — Staging run 1298: a short brief and one prompt for each agent |
 | `staff-journeys/` | Staff journeys (D18): every staff team's whole job in one console, in the current design, with one activity log; the shared brief and one prompt for each agent |
+| `store-release/` | Store release (D19): Mobile E2E green on both platforms, the store release from that SHA, and new store images in the one-product design; the shared brief and one prompt for each agent |
 | `classroom-sync/` | Classroom sync (D16): the class syllabus steering what Aivo teaches each week, across the teacher, parent, caregiver and support-role journeys; the shared brief and one prompt for each agent |
-| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16), the Aivo Focus review (D17) and the staff journeys review (D18) |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16), the Aivo Focus review (D17), the staff journeys review (D18) and Mobile E2E run 49390751469 (D19) |
 
 ## 10. Product direction decided on 2026-12-13 (D12)
 
@@ -353,3 +354,29 @@ The evidence is in `evidence/staff-journeys.md`, with five detailed reviews in `
 | Claude Code (integration lead) | `staff-journeys/prompt-claude-code.md` |
 
 Phase 0 (fifteen items) follows the release blockers. Its four money and family-data items come first: discount codes reach checkout, marketing loses family email, pilot codes need a tenant admin, and coupon writes need step-up. Production settings, such as the help center's database and the Okta org, change only with the owner's approval of each line. The 14 choices are in BRIEF section 8.
+
+## 18. Store release and store images (D19)
+
+On 2026-12-14 the owner asked how to fix Android shards 1 and 5 in the Mobile E2E exact-release run after staging (run 49390751469), for prompts that get the run green and the app released to the stores, and for new store images in the one-product design.
+
+**Today.**
+
+- **Shard 1:** `teacher-curriculum-web-handoff` presses Back once to leave Chrome's Custom Tab. After Chrome's first-run screen that leaves the tab open, and the flow fails waiting for the app. The fix is to tap the tab's "Close tab" control.
+- **Shard 5:** `language-family-parent` failed twice with no reason in the log, because the failure digest reads only the shard's last flow. Its cause is in the run's artifacts. Retries of three flows then used up the shard's budget, so three flows did not run.
+- **Certification:** 64 of 69 Android flows, so no store release can be made from that SHA. iOS shards 1, 3, 4 and 5 passed.
+- **Store images:** they predate D1 (forest and cream, Manrope), are drawn mockups rather than the app, and lead with "14 AI tutors".
+
+The evidence is in `evidence/mobile-e2e-49390751469.md`.
+
+**The target.** One exact-release run with both certification manifests complete. Then a Mobile Release run from that SHA, internal first, then production. The new store images are real captures of that build in D1 frames, with every caption backed by a current claims record. The plan is in `store-release/BRIEF.md`.
+
+**Prompts.** Hand each file over whole:
+
+| Agent | Prompt |
+| --- | --- |
+| Claude Code (integration lead) | `store-release/prompt-claude-code.md` |
+| Antigravity | `store-release/prompt-antigravity.md` |
+| Devin | `store-release/prompt-devin.md` |
+| Codex | `store-release/prompt-codex.md` |
+
+No cap, budget or retry is raised to get green. The owner merges, approves `mobile-production` and uploads to the stores. The 8 choices are in BRIEF section 9.
