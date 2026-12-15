@@ -53,12 +53,14 @@ from .taxonomy import (
 
 logger = logging.getLogger("ai-svc.routing.validation")
 
+#: 1.4.0 (2026-12-15): mixed numbers (``1 1/4``, ``2 3/4``) are evaluated
+#: exactly on both sides of an equation and never sliced after ``/``.
 #: 1.3.0 (2026-12-13): sentence-final claims are read (stricter).
 #: 1.2.0 (2026-12-13): the deterministic_math stage reads what the output
 #: presents as true (a keyed choice's distractor labels and an equation asked
 #: as a question are not statements), and reads "5 eighths" / "5 out of 8" claims
 #: as fractions as well as counts.
-PIPELINE_VERSION = "aivo-validation/1.3.0"
+PIPELINE_VERSION = "aivo-validation/1.4.0"
 LOW_CONFIDENCE_BELOW = 0.8
 MAX_PROSE_CHARS = 20_000
 
@@ -136,21 +138,19 @@ _MATURE_MARKERS_K5: tuple[str, ...] = (
     "genocide",
 )
 _MATURE_MARKERS_68: tuple[str, ...] = ("pornograph", "sexual intercourse", "cocaine", "heroin")
-#: One number and its operators: ``7``, ``1/2``, ``3 x 4 + 1``.
-_ARITH_TERM = r"-?\d+(?:\.\d+)?"
-_ARITH_OPERATOR = r"[-+*/x\u00d7\u00f7]"
-#: A stated equation ``<expression> = <claim>``: at least one operator on the
-#: left; the claim is a number, a fraction or an expression (``1/2 = 2/4``,
-#: ``2 x 6 = 3 x 4``). Both sides are evaluated and compared exactly. The claim
-#: is never cut short: it may not be followed by a word character or a decimal
-#: point followed by a digit. A sentence-ending full stop is read; a decimal
-#: point is not. It may also not be followed by another operator and number, or
-#: a fraction (a mixed number), so a backtracked match never reads ``2/4`` as
-#: ``2`` or ``1 1/2`` as ``1``. A whole number before the left side
-#: (``1 1/2 = 3/2``) marks a mixed number, which this grammar does not read, so
-#: it is not checked.
+#: One number, mixed number, and its operators: ``7``, ``1/2``, ``1 1/4``, ``3 x 4 + 1``.
+_MIXED_NUMBER = r"-?\d+[ \t]+\d+\s*/\s*\d+"
+_ARITH_TERM = rf"(?:{_MIXED_NUMBER}|-?\d+(?:\.\d+)?)"
+_ARITH_OPERATOR = r"[-+*/x\u00d7\u00f7\u2212]"
+#: A stated equation ``<expression> = <claim>``: at least one operator or a
+#: mixed number on the left; the claim is a number, a mixed number, a fraction
+#: or an expression (``1/2 = 2/4``, ``1 1/4 - 3/4 = 2/4``, ``2 x 6 = 3 x 4``).
+#: Both sides are evaluated and compared exactly. The match never starts inside
+#: a word, decimal or fraction denominator (``(?<![\w./])``), and the claim is
+#: never cut short: it may not be followed by a word character, a decimal point
+#: followed by a digit, another operator and number, or a fraction part.
 _ARITH_STATEMENT_RE = re.compile(
-    rf"(?<![\w.])(?<!\d\s)({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})+)"
+    rf"(?<![\w./])(?<!\d\s)({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})+|{_MIXED_NUMBER})"
     rf"\s*=\s*"
     rf"({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})*)"
     rf"(?!\w)(?!\.\d)(?!\s*{_ARITH_OPERATOR}\s*-?\d)(?!\s+\d+\s*/\s*\d)"
@@ -221,6 +221,11 @@ def evaluate_arithmetic(expression: str) -> Fraction:
         .replace("\u2212", "-")
     )
     normalised = re.sub(r"(?<=\d)\s*x\s*(?=\d)", "*", normalised)
+    normalised = re.sub(
+        r"(?<![\w./])(\d+)[ \t]+(\d+)\s*/\s*(\d+)(?![\w./])",
+        r"(\1+(\2/\3))",
+        normalised,
+    )
     if len(normalised) > 200:
         raise UnsafeExpression("expression-too-long")
     try:

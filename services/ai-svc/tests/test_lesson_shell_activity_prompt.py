@@ -842,3 +842,17 @@ def test_route_without_a_plan_uses_the_band_default(monkeypatch):
     assert lsa.extract_lesson_example(captured["user"]) == lsa.lesson_example(
         lsa.default_activity_plan("7", "7")
     )
+
+
+def test_lesson_shell_contract_requires_self_contained_data_displays_and_unambiguous_order():
+    """D23 (4.MD.B.4): every band plan requires line plots / charts / tables to
+    state their full data set in words, and put-in-order@1 requires an explicit
+    unambiguous ordering rule even without accessibleActions."""
+    for grade in ("4", "7", "11"):
+        plan = lsa.default_activity_plan(grade, grade)
+        contract = lsa.build_lesson_shell_contract(plan)
+        assert "line plot" in contract
+        assert "complete data set in words" in contract
+    order_rules = " ".join(lsa.TEMPLATES["put-in-order@1"]["rules"])
+    assert "unambiguous" in order_rules
+    assert "zero-based" in order_rules

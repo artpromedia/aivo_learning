@@ -93,8 +93,10 @@ TEMPLATES: dict[str, dict[str, Any]] = {
         "scored": True,
         "summary": "the learner puts items in the right order",
         "rules": [
-            '"items": 3 to {max_order_items} items listed OUT of order; "answer": the right order as '
-            'indexes into "items" (never 0, 1, 2, ... in a row).',
+            '"items": 3 to {max_order_items} distinct items listed OUT of order with ONE unambiguous '
+            "correct order (state the ordering rule in the prompt, e.g. least to greatest or first to "
+            'last); never number the displayed labels or use order words as clues; "answer": the '
+            'zero-based indexes into "items" in that exact order (never 0, 1, 2, ... in a row).',
         ],
     },
     "draw-to-show@1": {
@@ -905,6 +907,12 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
         "- a hint never gives the answer; hints ≤ 3.",
         "- a worked example in the teach step is carried through to its finished answer; never stop "
         'at "what should we do next?".',
+        "- every step that refers to a line plot, chart, graph, table, number line, diagram or other "
+        "data display MUST state the complete data set in words inside that step's prompt or chunks "
+        "(every plotted value and its count/frequency, e.g. 'Line plot of ribbon lengths (inches): "
+        "1/4 (1 X), 1/2 (2 Xs), 3/4 (3 Xs), 1 1/4 (1 X)') so a learner or screen reader has every "
+        "number needed without an undrawn image; never say 'look at the line plot below' without "
+        "writing out all plotted values.",
         f"- the fresh independent check ({plan['checkSlotId']}) asks something NEW: not the prompt, the "
         'items or the passage of any earlier step. Only that step has "isCheck": true.',
         '- exactly one practice step is tagged "difficultyTier": "challenge" (the one the plan marks).',

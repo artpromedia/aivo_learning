@@ -36,7 +36,10 @@ PROMPT_VERSIONS: dict[str, str] = {
     # teaching text.)
     # (".4" is taken: release PR #601 carried that rule to main under it,
     # for a prompt without DV1-3. The next change here takes ".5".)
-    "content_generation": "content-generation/2026-12-13.3",
+    # (2026-12-15: D23 4.MD.B.4 — require self-contained text data sets for
+    # line plots/charts/tables/diagrams and unambiguous zero-based ordering in
+    # put-in-order@1.)
+    "content_generation": "content-generation/2026-12-15.1",
     # services/lesson_studio.py — the aivo.lesson.v1 studio format
     # (content type LESSON_STUDIO_V1). The prompt is NOT written here: it is
     # the authoring kit's system prompt, verbatim, with the kit schema

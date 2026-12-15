@@ -357,15 +357,15 @@ def test_the_canonical_messages_pass_the_gateway_s_pre_egress_identifier_screen(
 LESSON_SHELL_PINS = {
     "builder_default_plan": (
         "69c303be8fd7e54171abb63cbf89ed8bfed040ba6c889bb9aed2955770a37698",
-        "c9ec128e835c038c2f315ee92f04698a19b7e61100f0e3460ed3637f71f78d85",
+        "d43c379a6f3cbb264f688a0eb3a155b8bdac7e94366844b3a9658c6fd1032b61",
     ),
     "route_default_plan": (
         "147619bb80f501cf990e19bff488c9b53415d88bc4c18c169226208c431d62ef",
-        "3e766f882d0ba716e46f5a6c7b43c06608dd238b6f04c96b848ebc9ddcfca8f7",
+        "d30d9143e08ae10465b3bfd0eb065ad03aece4874bb7bcef966c79cc59ab46dd",
     ),
     "route_fixture_plan": (
         "34c276be7e6102cc77907e78b73b5de8f63101dcfc0cb66fa639103fca63e56f",
-        "bb993d3258e4580270eb605905ec184d6f0dffd284e5d3a6af52ba15cae7a151",
+        "ac3d0fa436933a972d126264e11a3914ec47bc5f8763f8244fa0b367c1fd6fbf",
     ),
 }
 
