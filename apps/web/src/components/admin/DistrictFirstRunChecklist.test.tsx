@@ -61,7 +61,8 @@ describe("DistrictFirstRunChecklist (J2.5)", () => {
 
     expect(await screen.findByTestId("district-first-run-checklist")).toBeTruthy();
     expect(screen.getByText(/Oakridge Unified/)).toBeTruthy();
-    expect(screen.getByText(/Single Sign-On/)).toBeTruthy();
+    expect(screen.getByText("Single Sign-On (SAML / OIDC)")).toBeTruthy();
+    expect(screen.queryByText(/Clever|ClassLink/i)).toBeNull();
     expect(screen.getByText(/Class & SIS Rostering/)).toBeTruthy();
     expect(screen.getByText(/Data Privacy Agreement/)).toBeTruthy();
     expect(screen.getByText(/Learner Sign-In/)).toBeTruthy();

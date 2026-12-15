@@ -18709,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "Clever-Roster-Synchronisierung für 3 Schulen abgeschlossen",
-          "time": "Heute, 9:12 Uhr"
-        },
-        {
           "emoji": "➕",
           "text": "Neue:r Schuladmin eingeladen – Maplewood",
           "time": "Heute, 8:40 Uhr"
@@ -19574,6 +19569,29 @@
           "add": "Hinzufügen",
           "addDeployment": "Bereitstellung hinzufügen",
           "remove": "Entfernen"
+        },
+        "clever": {
+          "statusNotConfigured": "Nicht konfiguriert",
+          "statusNotConnected": "Nicht verbunden",
+          "statusConnecting": "Verbindung wird hergestellt…",
+          "statusConnected": "Verbunden",
+          "statusAuthorized": "Autorisiert — bereit zur Synchronisierung",
+          "statusSyncRunning": "Synchronisierung läuft",
+          "statusSyncFailed": "Synchronisierung fehlgeschlagen",
+          "statusNeedsReauth": "Erneute Autorisierung erforderlich",
+          "notConfiguredReason": "Clever-Zugangsdaten sind für diese Umgebung nicht konfiguriert. Wenden Sie sich an den Aivo-Support, um Clever zu aktivieren.",
+          "connectingStatus": "Verbindung zu Clever wird hergestellt…",
+          "syncRunningStatus": "Die Clever-Roster-Synchronisierung läuft…",
+          "syncFailedFallback": "Die letzte Clever-Roster-Synchronisierung ist fehlgeschlagen.",
+          "needsReauthFallback": "Die Clever-Autorisierung ist abgelaufen oder wurde widerrufen. Verbinden Sie Clever erneut, um die Synchronisierung fortzusetzen.",
+          "connect": "Verbinden",
+          "connecting": "Verbindet…",
+          "reconnect": "Erneut verbinden",
+          "sync": "Synchronisieren",
+          "syncing": "Synchronisiert…",
+          "syncStarted": "Clever-Roster-Synchronisierung gestartet",
+          "recordsCount": "{count} Einträge",
+          "lastSyncAt": "Letzte Synchronisierung {when}"
         }
       }
     },
@@ -19685,7 +19703,6 @@
       "managingToast": "{name} wird verwaltet…",
       "onboardConfirm": "Bezirk onboarden",
       "onboardedToast": "Onboarding von {name} gestartet",
-      "onboardNote": "Wir stellen nach der Erstellung die Clever/SSO-Roster-Synchronisierung und eine COPPA/FERPA-DPA zur Unterschrift in die Warteschlange.",
       "onboardSub": "Erstelle einen Mandanten, lade dessen Admin ein und stelle die SIS/SSO-Einrichtung in die Warteschlange.",
       "onboardTitle": "Enterprise-Bezirk onboarden",
       "plan": "Tarif",

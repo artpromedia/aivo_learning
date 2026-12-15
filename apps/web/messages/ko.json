@@ -18709,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "3개 학교의 Clever 로스터 동기화가 완료되었습니다",
-          "time": "오늘 오전 9:12"
-        },
-        {
           "emoji": "➕",
           "text": "새 학교 관리자 초대됨 — Maplewood",
           "time": "오늘 오전 8:40"
@@ -19574,6 +19569,29 @@
           "add": "추가",
           "addDeployment": "배포 추가",
           "remove": "제거"
+        },
+        "clever": {
+          "statusNotConfigured": "구성되지 않음",
+          "statusNotConnected": "연결되지 않음",
+          "statusConnecting": "연결 중…",
+          "statusConnected": "연결됨",
+          "statusAuthorized": "승인됨 — 동기화 준비 완료",
+          "statusSyncRunning": "동기화 실행 중",
+          "statusSyncFailed": "동기화 실패",
+          "statusNeedsReauth": "재승인 필요",
+          "notConfiguredReason": "이 환경에 Clever 자격 증명이 구성되지 않았습니다. Clever를 활성화하려면 Aivo 지원팀에 문의하세요.",
+          "connectingStatus": "Clever에 연결 중…",
+          "syncRunningStatus": "Clever 로스터 동기화가 실행 중입니다…",
+          "syncFailedFallback": "마지막 Clever 로스터 동기화에 실패했습니다.",
+          "needsReauthFallback": "Clever 승인이 만료되었거나 취소되었습니다. 동기화를 재개하려면 Clever를 다시 연결하세요.",
+          "connect": "연결",
+          "connecting": "연결 중…",
+          "reconnect": "다시 연결",
+          "sync": "동기화",
+          "syncing": "동기화 중…",
+          "syncStarted": "Clever 로스터 동기화가 시작되었습니다",
+          "recordsCount": "{count}개 레코드",
+          "lastSyncAt": "마지막 동기화 {when}"
         }
       }
     },
@@ -19685,7 +19703,6 @@
       "managingToast": "{name} 관리 중…",
       "onboardConfirm": "교육구 온보딩",
       "onboardedToast": "{name} 온보딩이 시작되었습니다",
-      "onboardNote": "생성 후 Clever/SSO 로스터 동기화와 서명용 COPPA/FERPA DPA를 대기열에 추가합니다.",
       "onboardSub": "테넌트를 생성하고, 관리자를 초대하며, SIS/SSO 설정을 대기열에 추가합니다.",
       "onboardTitle": "엔터프라이즈 교육구 온보딩",
       "plan": "요금제",

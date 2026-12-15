@@ -18709,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "Sincronização de turmas do Clever concluída para 3 escolas",
-          "time": "Hoje, 9h12"
-        },
-        {
           "emoji": "➕",
           "text": "Novo administrador de escola convidado — Maplewood",
           "time": "Hoje, 8h40"
@@ -19574,6 +19569,29 @@
           "add": "Adicionar",
           "addDeployment": "Adicionar implantação",
           "remove": "Remover"
+        },
+        "clever": {
+          "statusNotConfigured": "Não configurado",
+          "statusNotConnected": "Não conectado",
+          "statusConnecting": "Conectando…",
+          "statusConnected": "Conectado",
+          "statusAuthorized": "Autorizado — pronto para sincronizar",
+          "statusSyncRunning": "Sincronização em andamento",
+          "statusSyncFailed": "Falha na sincronização",
+          "statusNeedsReauth": "Reautorização necessária",
+          "notConfiguredReason": "As credenciais do Clever não estão configuradas para este ambiente. Contate o suporte do Aivo para ativar o Clever.",
+          "connectingStatus": "Conectando ao Clever…",
+          "syncRunningStatus": "A sincronização de turmas do Clever está em andamento…",
+          "syncFailedFallback": "A última sincronização de turmas do Clever falhou.",
+          "needsReauthFallback": "A autorização do Clever expirou ou foi revogada. Reconecte o Clever para retomar a sincronização.",
+          "connect": "Conectar",
+          "connecting": "Conectando…",
+          "reconnect": "Reconectar",
+          "sync": "Sincronizar",
+          "syncing": "Sincronizando…",
+          "syncStarted": "Sincronização de turmas do Clever iniciada",
+          "recordsCount": "{count} registros",
+          "lastSyncAt": "Última sincronização {when}"
         }
       }
     },
@@ -19685,7 +19703,6 @@
       "managingToast": "Gerenciando {name}…",
       "onboardConfirm": "Integrar distrito",
       "onboardedToast": "Integração de {name} iniciada",
-      "onboardNote": "Vamos enfileirar a sincronização de turmas do Clever/SSO e um DPA COPPA/FERPA para assinatura após a criação.",
       "onboardSub": "Crie um locatário, convide seu administrador e enfileire a configuração de SIS/SSO.",
       "onboardTitle": "Integrar distrito empresarial",
       "plan": "Plano",

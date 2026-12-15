@@ -18763,11 +18763,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "Sincronización de listas de Clever completada para 3 escuelas",
-          "time": "Hoy, 9:12 a. m."
-        },
-        {
           "emoji": "➕",
           "text": "Nuevo administrador escolar invitado — Maplewood",
           "time": "Hoy, 8:40 a. m."
@@ -19628,6 +19623,29 @@
           "add": "Agregar",
           "addDeployment": "Agregar implementación",
           "remove": "Eliminar"
+        },
+        "clever": {
+          "statusNotConfigured": "No configurado",
+          "statusNotConnected": "No conectado",
+          "statusConnecting": "Conectando…",
+          "statusConnected": "Conectado",
+          "statusAuthorized": "Autorizado — listo para sincronizar",
+          "statusSyncRunning": "Sincronización en curso",
+          "statusSyncFailed": "Error de sincronización",
+          "statusNeedsReauth": "Requiere nueva autorización",
+          "notConfiguredReason": "Las credenciales de Clever no están configuradas para este entorno. Contacta al soporte de Aivo para activar Clever.",
+          "connectingStatus": "Conectando con Clever…",
+          "syncRunningStatus": "La sincronización de listas de Clever está en curso…",
+          "syncFailedFallback": "Falló la última sincronización de listas de Clever.",
+          "needsReauthFallback": "La autorización de Clever venció o fue revocada. Vuelve a conectar Clever para reanudar la sincronización.",
+          "connect": "Conectar",
+          "connecting": "Conectando…",
+          "reconnect": "Reconectar",
+          "sync": "Sincronizar",
+          "syncing": "Sincronizando…",
+          "syncStarted": "Sincronización de listas de Clever iniciada",
+          "recordsCount": "{count} registros",
+          "lastSyncAt": "Última sincronización {when}"
         }
       }
     },
@@ -19739,7 +19757,6 @@
       "managingToast": "Gestionando {name}…",
       "onboardConfirm": "Incorporar distrito",
       "onboardedToast": "Incorporación de {name} iniciada",
-      "onboardNote": "Pondremos en cola la sincronización de listas de Clever/SSO y un acuerdo de tratamiento de datos COPPA/FERPA para firma tras la creación.",
       "onboardSub": "Crea un inquilino, invita a su administrador y pon en cola la configuración de SIS/SSO.",
       "onboardTitle": "Incorporar distrito empresarial",
       "plan": "Plan",
