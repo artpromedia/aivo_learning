@@ -2,7 +2,7 @@
 
 From the lead. Read `SHARED-BRIEF.md` first; every rule there holds. Push to `integration/platform-redteam-2026-12-13` only. No test is skipped, loosened or deleted to make a check pass. Report in `report-devin-wave2.md` under a heading "Pull request 604".
 
-The pull request from the integration branch into `main` failed 25 jobs on its fourth head, `cf498bf24`. The lead read every log. Most causes are fixed by the lead and listed in part 3 so that you can check them. Two items need you, and two need an answer.
+The pull request from the integration branch into `main` failed 28 jobs on its fourth head, `cf498bf24`. The lead read every log. Most causes are fixed by the lead and listed in part 3 so that you can check them. Two items need you, and two need an answer.
 
 ## 1. Coupon creation through the staff console does not work (D18 T14)
 

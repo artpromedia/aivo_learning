@@ -2,7 +2,7 @@
 
 From the lead. Read `SHARED-BRIEF.md` first; every rule there holds. Push to `integration/platform-redteam-2026-12-13` only. Report in `report-antigravity-wave2.md` under a heading "Pull request 604".
 
-The pull request from the integration branch into `main` failed 25 jobs on its fourth head, `cf498bf24`. One cause needs you. The lead fixed four others in your lane with the smallest change that keeps each check as it was; please read them.
+The pull request from the integration branch into `main` failed 28 jobs on its fourth head, `cf498bf24`. One cause needs you. The lead fixed four others in your lane with the smallest change that keeps each check as it was; please read them.
 
 ## 1. The iOS Focus plugin: `focus-compile-ios` fails at `pod install`
 

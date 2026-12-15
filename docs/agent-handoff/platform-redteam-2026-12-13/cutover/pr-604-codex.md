@@ -2,7 +2,7 @@
 
 From the lead. Read `SHARED-BRIEF.md` first; every rule there holds. Push to `integration/platform-redteam-2026-12-13` only. Report in `report-codex-wave2.md` under a heading "Pull request 604".
 
-The pull request from the integration branch into `main` failed 25 jobs on its fourth head, `cf498bf24`. Four causes were in your lane. The lead fixed each with the smallest change that keeps the check as it was. One needs your design decision, one needs work with Devin, and the rest need your read.
+The pull request from the integration branch into `main` failed 28 jobs on its fourth head, `cf498bf24`. Four causes were in your lane. The lead fixed each with the smallest change that keeps the check as it was. One needs your design decision, one needs work with Devin, and the rest need your read.
 
 ## 1. The admin top bar at 320 px: decide the design
 
