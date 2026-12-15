@@ -1898,6 +1898,24 @@ Pushed at 09:19 UTC with the translation fix; every job had reported by 10:12 UT
 
 This was the "Mobile Build `validate` timeout" the lead had listed as a risk and then left out of the table below.
 
+### The seventh head of #604, `ed9e18b25`: all ten required checks pass (2026-12-15)
+
+Pushed at 10:14 UTC; every job had reported when the lead read them at 11:12 UTC: 158 check runs, 129 passed, 23 skipped, 6 failed, none cancelled.
+
+**All ten required checks pass on this head, for the first time on this pull request:** `verify`, `release-gate`, `cross-platform-status`, `admin-svc-district-certification`, `migration-cycle / migration-cycle`, both `validate` jobs, `api-e2e`, `security-gate`, `gitleaks` and `scan`. The two fixes of the push held: `verify-web-test (4)` passes (`951fc140d`) and the Mobile Build `validate` job finished inside its new limit (`c4d5b7f61`). `db-certification-assessment` passed again (one failure and two passes on the same code).
+
+**The six failures are the six that wait on an owner**, each read in its log on this head and each for its known cause:
+
+| Job | Cause | Waits on |
+|---|---|---|
+| `database` | No erasure fence on `integration_family_notices`, `roster_guardian_contacts`, `user_external_identities` | The owner's approval of migration `0521` (written and tested, not pushed) |
+| `lint-commits` | The same 23 older commit subjects; none of the commits added since | The owner's decision to accept them as they are; history is not rewritten |
+| `authority-stacks` | The Finance seat's coupon create gets 428 through the proxy (8 passed, 1 failed, 10 did not run) | Devin and Codex |
+| `focus-compile-ios` | "no parent for object `AivoFocusAppGroup.swift`" | Antigravity |
+| `seed-preflight`, `mobile-e2e-verdict` | The `pr` fixture family's parent cannot be registered on staging (410) | The lead (L1-2), held on purpose: once set-up passes, every push here runs the mobile flows on staging, and staging certification of `b42e412a8` is unresolved |
+
+**What the green required checks do not mean.** The pull request stays a draft. It still needs one approving review, the owner's answers above, and the items under "What a green #604 does not show". The lead does not push to this branch for the record alone, so that this head keeps its passed checks; this entry travels on the lead's session branch until the next change.
+
 ### What a green #604 does not show: seven deploy risks (2026-12-15)
 
 Each of these passes every check on the pull request and can still stop or change a deploy. They were found while the lead wrote the pull request's description, where they first appeared; this is their durable record. "Routed" says where the item now sits.
@@ -2230,3 +2248,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **`verify-test` failed on `336bca953` for 11 translations that drop the term "IEP"; fixed and pushed (`c62310afd`).** The i18n step had failed the same way on `cf498bf24`, behind the failed shards, and the lead missed it then. The strings came from two codex-lane commits; the note for Codex has the rule and the command. The push at 09:19 UTC replaces head `1a3064c89`, whose jobs had run for six minutes and would have failed `verify-test` the same way.
 - 2026-12-15 (first lead session): **seven deploy risks that a green #604 does not show are recorded and routed** (the section "What a green #604 does not show"). Three are with Devin, three need the owner (the provider-token key in Vault, one read-only count per environment and the hour of the migration run, and a relay to the lesson-journey session), and one is the lead's with a date (the known-failures ledger, 2026-12-20).
 - 2026-12-15 (first lead session): **the sixth head of #604 (`7b7edfac3`) is read: both earlier fixes held, and two causes that also exist on `main` are fixed** (a focus race in a web test, `951fc140d`; the Mobile Build `validate` job's 20 minute limit, `c4d5b7f61`). **Codex's held support patch is reviewed and stays held:** the console part passes its checks, but the service has open findings on the routes it calls. The lead fixed one (hand-offs were not kept inside their case's tenant, `812be28de`); five are with Devin and ten console points with Codex. The staging lease that stopped run 1300 expired at 09:58 UTC; the run is not repeated without the owner's word.
+- 2026-12-15 (first lead session): **all ten required checks pass on #604 at `ed9e18b25`** (11:12 UTC; 129 of 158 jobs passed, 6 failed, each one of the six that wait on an owner). The pull request stays a draft. Staging run 1300 is still failed and not repeated; the owner has not answered.
