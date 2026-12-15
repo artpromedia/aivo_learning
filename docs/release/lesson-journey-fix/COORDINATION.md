@@ -1193,3 +1193,16 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   I expect this deploy to fail on `lesson.servable` like the last two unless a reviewed `4.MD.B.4` lesson has reached the reserve.
 - **#607** (open, from the integration branch) changes identity-svc and the web sign-in routes; no lead path.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
+
+### Claude Code, 2026-12-15 22:30 UTC, main 0345ef40: staging deploy 49645505211 failed on `lesson.servable` only, as on 322fa5d5
+
+- **Run.** CI 49633845291 on `0345ef40` passed at 21:04. Deploy — Staging 49645505211 failed at 22:21. Every job before `journey-evidence` passed. `certify`, `dispatch-mobile-e2e` and `dispatch-model-qualification` were skipped, so the walk fixes from #604 have still not run in a Mobile E2E on main.
+- **Lanes.** These match the 17:40 entry:
+  - Core: 16 of 16.
+  - Fixture converge: 10 of 11 aliases. The fixture journeys were 15 passed and 5 not run (`focus-browser-strict-lock.spec.ts`).
+  - Canonical host: 5 of 5.
+  - Clerk exchange: 3 ran and 18 are deferred by the spec.
+  - Clerk adult: 21 of 21.
+- **`lesson.servable`.** For learner.alpha with tutor Nova (`ccss-math.4.MD.B.4`), the converge found 0 claimable reviewed lessons against a floor of 2. It started one lesson and waited 360 s. The last refusal was `lesson_gate_failed redteam-review` (requestId `fxc-prep-dcae030446bc`). The reserve held 0 ready lessons this time; at 17:27 it held 2, all for other cells.
+- **Who fixes it.** It is the same supply problem, still assigned to the other lead's Devin. It has no commit on main or in an open PR. The two Mobile E2E PR-lane runs for #607 (22:13, 22:15) were cancelled; they are the other lead's.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
