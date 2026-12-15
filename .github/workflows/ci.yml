@@ -828,6 +828,7 @@ jobs:
             scripts/__tests__/check-source-hygiene.test.mjs \
             scripts/__tests__/check-subject-screen-coverage.test.mjs \
             scripts/__tests__/check-tutor-agent-gates.test.mjs \
+            scripts/__tests__/d19-m2-shared-canonical-and-restore.test.mjs \
             scripts/__tests__/e2e-closure.test.mjs \
             scripts/__tests__/e2e-helper-tests-ci.test.mjs \
             scripts/__tests__/evidence-launch.test.mjs \
@@ -870,6 +871,7 @@ jobs:
             scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs \
             scripts/ci/__tests__/staging-journeys-expected.test.mjs \
             scripts/ci/__tests__/verify-agent-scorecard.test.mjs \
+            scripts/ci/__tests__/verify-store-claims.test.mjs \
             scripts/ci/__tests__/workflow-list-membership-pipe.test.mjs \
             scripts/ci/__tests__/write-kubeconfig.test.mjs \
             scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
@@ -2938,6 +2940,14 @@ jobs:
           # database, so this is the job that executes it.
           ( cd services/brain-svc && python -m pytest -q tests/test_ws2_calendar_holiday_fixes.py )
           ( cd services/recommendation-svc && npx vitest run src/__tests__/apply-persistence.test.ts src/__tests__/brain-command-delivery.test.ts )
+
+      # D19 I3: the store-capture fixture seed (scripts/ops/seed-store-capture-fixtures.mts).
+      # Its third case seeds the migrated schema twice and compares every row,
+      # so it needs this job's database; it does not skip without one, it
+      # fails. Last in the job, so the fixture tenant it writes cannot reach
+      # the suites above.
+      - name: Store-capture fixture seed against the migrated schema (D19 I3)
+        run: node --test scripts/__tests__/d19-i3-store-capture-fixtures.test.mjs
 
   # CC-09/CC-10 (infra): every deploy path must render an ACTIVE NetworkPolicy
   # whose selectors match the real pods (model plane pods, gateway pods AND
