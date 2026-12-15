@@ -32,12 +32,13 @@ import { emitIepAudit } from "../lib/audit.js";
 import { requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
 import { isCompatibleMasteryMeasurement } from "../lib/evidence-ingestion.js";
 import { resolveServingSkillRefs, type SkillRefInput } from "../lib/serving-skills.js";
+import { inlineOperation } from "./schemas.js";
 
 const LEARNING_SVC_TIMEOUT_MS = 2000;
 
 const getGoalLessonContextSchema = {
   tags: ["Goals"],
-  operationId: "getIepGoalLessonContext",
+  operationId: inlineOperation("getIepGoalLessonContext"),
   summary: "Read-only lesson practice context (estimate) beside an IEP goal measured in another unit",
   security: [{ bearerAuth: [] }],
   params: {

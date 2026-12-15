@@ -2576,6 +2576,7 @@ export const INLINE_ROUTE_OPERATION_IDS = [
   "updateIepProviderContribution",
   "submitIepProviderContribution",
   "decideIepProviderContribution",
+  "getIepGoalLessonContext",
 ] as const;
 export type InlineRouteOperationId = (typeof INLINE_ROUTE_OPERATION_IDS)[number];
 
