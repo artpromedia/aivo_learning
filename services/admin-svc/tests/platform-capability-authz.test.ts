@@ -51,8 +51,10 @@ async function buildApp() {
 test("platform capability authorization over real routes", { skip: SKIP }, async (t) => {
   const app = await buildApp();
   try {
-    await t.test("Marketing manages content (create + delete a pronunciation override)", async () => {
-      const auth = await tokenFor("MARKETING");
+    // D18 choice 5: the content seat manages learner content, and super holds
+    // it until someone is named. Marketing reads.
+    await t.test("the content seat, held by super, manages content (create + delete a pronunciation override)", async () => {
+      const auth = await tokenFor("PLATFORM_ADMIN");
       const created = await app.inject({
         method: "POST",
         url: "/api/admin-svc/audio/pronunciation",
@@ -67,6 +69,22 @@ test("platform capability authorization over real routes", { skip: SKIP }, async
         headers: { authorization: auth },
       });
       assert.equal(removed.statusCode, 200);
+    });
+
+    await t.test("Marketing cannot change content", async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/admin-svc/audio/pronunciation",
+        headers: { authorization: await tokenFor("MARKETING") },
+        payload: { token: "x", replacement: "y", scope: "platform" },
+      });
+      assert.equal(res.statusCode, 403);
+      assert.deepEqual(res.json(), {
+        error: "forbidden",
+        code: "capability_required",
+        required_capability: "content.manage",
+        reason: "missing_permission",
+      });
     });
 
     await t.test("Finance passes the billing.read gate on collaboration limits", async () => {
