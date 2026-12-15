@@ -1809,9 +1809,32 @@ The owner asked the lead to check the 23 commits before their subjects are accep
 
 **The owner answered them on 2026-12-15: "Adopt all eight".** They are D22 in `DECISIONS.md`: no learner-level correction records and no reviewer registry for a holder of `content.read`; no safety incidents for Marketing; no learners for a case with no requester account; lookup unmasks only within the tenant of the open case named and records the query; a reserved code that does not fit does not stop a checkout that sent no code; one redemption discounts one subscription; and the tutor contract stays as built while the question goes to the clinical lead. The answers are written into Devin's and Codex's hand-off files. They say what each rule is; a capability, migration or contract change still comes to the owner as its own Gate B line.
 
-**The subjects.** The lead's recommendation is to accept the 23 subjects. The gate checks the form of a commit message; the commits are in the branch whatever it says, the branch is never force-pushed, and each defect above is fixed by a new commit. Accepting the subjects accepts none of the code. The owner has not decided yet; the change to `commitlint.yml` is prepared and not committed.
+**The subjects.** The lead's recommendation is to accept the 23 subjects. The gate checks the form of a commit message; the commits are in the branch whatever it says, the branch is never force-pushed, and each defect above is fixed by a new commit. Accepting the subjects accepts none of the code. **The owner accepted them on 2026-12-15 ("Accept and push", about 15:35 UTC), after reading the review and answering the eight questions.** The change to the gate's list is commit `9c4779bab` and goes to the integration branch in the push recorded under "The ninth head of #604".
 
 **What this means for the merge of #604.** The lead recommends that the pull request is not merged until S1, S3, S4, S7 and S10 are fixed and O1 and O4 are answered, because those reach parents, learners' records and IEP teams as soon as the branch deploys. That is the owner's decision.
+
+### The ninth head of #604: migration `0521` and the 23 subjects, pushed on the owner's word (2026-12-15)
+
+**The owner said "Accept and push" (about 15:35 UTC).** It answers the question the lead had put: accept the 23 commit subjects and push them with migration `0521` to the integration branch. The lead pushed once, as a fast-forward of the eighth head, `a0dea98d5`. Nobody else had pushed to the branch in between.
+
+**What the push carries** (six commits, the last of them this record):
+
+| Commit | What it is |
+| --- | --- |
+| `343ea998c` | Migration `0521`: the erasure fence on the three D20 tables, approved by the owner the same day |
+| `426ca34ac` | The record of that approval |
+| `eea34385c` | The review of the 23 commits: the evidence file and the parts added for Devin and Antigravity |
+| `57d86b9f0` | D22: the owner's eight answers, with the parts added for Devin and Codex |
+| `9c4779bab` | The 23 subjects added to the commit-message gate's list of accepted older subjects, with the reason and the date in the file |
+| this commit | This record |
+
+Product code changes in one place only: the migration, its down file and the journal entry. The gate change touches `commitlint.yml`. Everything else is under `docs/agent-handoff/`.
+
+**Checked before the push.** The gate's own step, run locally over every commit the pull request holds, passes with the change and names no subject. `actionlint` passes on the workflow file. The migration's checks are under "The eighth head of #604", above.
+
+**What the lead expects on this head.** `lint-commits` and `database` pass for the first time on this pull request. Four checks stay red, each for its recorded cause and none a required check: `authority-stacks` (Devin and Codex), `focus-compile-ios` (Antigravity), and `seed-preflight` with `mobile-e2e-verdict` (the lead's held item, the `pr` fixture family on staging). On the eighth head the six known failures were the only ones when this push was made, with about 35 checks still running; the push cancels those runs and starts every check again. The push dismisses no approval, because none stood on the eighth head. The pull request stays a draft.
+
+**What the push does not do.** It fixes none of the defects the review found; they are with Devin and Antigravity. The lead's recommendation that the pull request is not merged until S1, S3, S4, S7 and S10 are fixed stands, and the merge is the owner's.
 
 ### The four reviews of N1 (2026-12-15)
 
@@ -2443,3 +2466,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **the owner approved migration `0521`** (the erasure fence on the three D20 tables; "Approve migration 0521", about 15:10 UTC). The lead re-tested it at `a0dea98d5` (the failing test 8 of 8, the migration cycle with a window of nine, the D20 suites 21 of 21) and committed it as `343ea998c` off the integration branch; it goes in with the next push, together with whatever the owner decides on the 23 older commit subjects. Six checks on the eighth head have failed so far, each for its recorded cause.
 - 2026-12-15 (first lead session): **the 23 commits the commit-message gate refuses were checked for defects at the owner's request** (`evidence/review-23-commits-2026-12-15.md`). Eight have no defect, six minor findings only, one adds a feature nothing switches on, and eight are wrong for a user or an operator or need the owner's decision. Reproduced by the lead: a single-use discount code is refused at checkout after the parent reserved it; the fraction key puts a numerator's second digit in the denominator; a consent request stops the deletion of its subject's account. The findings are routed to Devin and Antigravity by number, eight questions are with the owner, and the lead recommends accepting the subjects and not merging #604 until the defects that reach users are fixed.
 - 2026-12-15 (first lead session): **the owner answered the eight questions from the review of the 23 commits ("Adopt all eight"); recorded as D22.** All eight narrow access or keep it. Seven go to Devin, the console part of the third to Codex, and the eighth to the clinical lead through the owner. The acceptance of the 23 commit subjects is still open, and nothing is pushed to the integration branch.
+- 2026-12-15 (first lead session): **the owner accepted the 23 commit subjects and said to push ("Accept and push", about 15:35 UTC).** The ninth head of #604 went to the integration branch in one fast-forward push: migration `0521`, the gate's list with the 23 subjects, the review of the 23 commits, D22 and the records. `lint-commits` and `database` are expected to pass; four checks stay red with their owners. The pull request stays a draft, and the lead recommends no merge until the defects that reach users are fixed.
