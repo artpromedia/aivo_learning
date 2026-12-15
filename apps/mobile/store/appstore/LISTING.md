@@ -4,7 +4,7 @@ Companion to `../playstore/LISTING.md` (same voice, Apple field limits and
 Apple-specific compliance). Facts derived from the repo: 14 tutors
 (`services/tutor-svc/src/content-packs/`), prices + optional non-renewing
 30-day family trial (`packages/billing-entitlements/src/plans.ts` / `offers.ts` / `addons.ts`),
-URLs (`docs/release/store-submission-checklist.md` §4 — bare-domain marketing
+URLs (`docs/release/store-submission-checklist.md` `4 — bare-domain marketing
 origin must serve the same documents as `app.aivolearning.com`).
 
 Compliance guardrails baked into this copy (do not "improve" them away):
@@ -21,11 +21,11 @@ Compliance guardrails baked into this copy (do not "improve" them away):
   has no App Store Connect record, so naming it breaks guideline 2.3 (accurate
   metadata) and would advertise a purchase the binary cannot complete. When
   Focus does ship, the copy rule is: distraction-free learning for AIVO
-  sessions — NEVER "parental control app", never "locks any device" (§5a).
+  sessions — NEVER "parental control app", never "locks any device" (`5a).
 - No medical/diagnostic claims: the app supports IEP goals and therapy
   coordination; it never diagnoses (mirrors the privacy stance).
 - Family-managed framing, not "for kids" marketing — the app is
-  mixed-audience and deliberately NOT in the Kids Category (§3.1).
+  mixed-audience and deliberately NOT in the Kids Category (`3.1).
 - Every feature named ships in the current build (accurate metadata, 2.3).
 
 ## App Information
@@ -138,7 +138,4 @@ for it.
 
 ## Screenshots
 
-See `APPSTORE-SPEC.md` (8 iPhone 6.7" + 6 iPad 12.9" panels; captions baked
-in). Screenshot claims must keep matching the shipped build — the panels
-lead with the adaptive tutor, progress, Virtual Brain, accessibility,
-motivation, calm, care-team, IEP.
+See [the App Store specification](APPSTORE-SPEC.md) for seven phone stories at two sizes and six iPad stories. Use the current certified capture set after the final artwork review.

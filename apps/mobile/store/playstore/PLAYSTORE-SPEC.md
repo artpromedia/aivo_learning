@@ -1,24 +1,17 @@
-# AIVO — Google Play Store assets
+# Google Play artwork
 
-## Files
-- `PlayStore-Phone.html` — app icon variants + phone screenshots + the 1024×500 feature graphic
-- `PlayStore-Tablet.html` — 6 landscape tablet screenshots (7" & 10")
-- `assets/`, `_ds/` — images + design-system bundle so the HTML opens standalone
+Checked December 14, 2026 (US Central) against [Google Play Console Help](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en). See the [capture and export instructions](../README.md).
 
-## Required dimensions
-**App (launcher) icon:** 512 × 512, 32-bit PNG with alpha.
+| Output in the US English set | Pixels | Count |
+| --- | --- | --- |
+| `play-phone-01.png` through `-07.png` | 1080 × 1920 | 7 |
+| `play-tablet-7-01.png` through `-06.png` | 1920 × 1080 | 6 |
+| `play-tablet-10-01.png` through `-06.png` | 2560 × 1440 | 6 |
+| `play-feature.png` | 1024 × 500 | 1 |
+| `play-app-icon-512.png` | 512 × 512 | 1 |
 
-**Feature graphic (required):** 1024 × 500 PNG/JPEG (no alpha). Provided in `PlayStore-Phone.html`.
+Provide at least two screenshots overall. Phone sets take 2–8 images, up to 8 MB each. Standard sides are 320–3840 px with a maximum long-to-short ratio of 2.3. Use 9:16 portrait or 16:9 landscape. For recommendation placements, use at least four app screenshots with a short side of 1080 px or more. Keep tagline area within 20%.
 
-**Phone screenshots (required, 2–8):** 16:9 or 9:16, each side 320–3840 px
-(e.g. 1080 × 1920 portrait).
+For each tablet size, use 4–8 images at 16:9 landscape or 9:16 portrait. The large-screen guidance specifies 1080–7680 px. Both chosen sizes also fit the general screenshot limits. Play asks for no added text on large screens. The tablet template therefore keeps the approved screen sequence and fills each frame with its own native capture.
 
-**7" tablet screenshots (recommended):** e.g. 1200 × 1920.
-**10" tablet screenshots (recommended):** e.g. 1600 × 2560 — or landscape 2560 × 1600
-(`PlayStore-Tablet.html`).
-
-## Content notes
-- Feature graphic = brand + Cloud Coach + one-line value prop; no critical text near edges (Play
-  overlays a play button when a video is attached).
-- Data safety form: declare child-directed status, data types, encryption-in-transit, no sale of data.
-- Designed for Families / Teacher Approved: ensure all screenshots show age-appropriate, ad-free UI.
+Screenshots and the required feature graphic take JPEG or opaque 24-bit PNG. The exporter uses RGB PNG. The icon instead needs 32-bit PNG with alpha, up to 1024 KB. Check the graphic’s focal point and potential edge cropping in the final review.

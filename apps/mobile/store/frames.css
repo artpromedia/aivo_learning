@@ -1,0 +1,80 @@
+/* Gate S1 artwork. All positions scale with the width of the exported frame. */
+@font-face {
+  font-family: Inter;
+  font-weight: 400;
+  src: url(../../../design/samples/2026-12-clean/assets/inter.woff2);
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 700;
+  src: url(../../../design/samples/2026-12-clean/assets/inter-bold.woff2);
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-weight: 400;
+  src: url(../../../design/samples/2026-12-clean/assets/arabic.woff2);
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-weight: 700;
+  src: url(../../../design/samples/2026-12-clean/assets/arabic-bold.woff2);
+}
+body {
+  margin: 0;
+  font-family: Inter, sans-serif;
+  color: #28233f;
+}
+.panel, .tpanel, .proof, #aivo-feature {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  background: #f9f8fe;
+}
+.brand, .coach, .copy, .capture { position: absolute; }
+.brand { inset-inline-start: 8cqw; top: 8cqw; width: 32cqw; }
+.coach { inset-inline-end: 5cqw; top: 3cqw; width: 31cqw; }
+.copy { inset-inline: 8cqw; top: 34cqw; }
+.copy > :first-child {
+  font-weight: 700;
+  font-size: 10.4cqw;
+  line-height: 1.04;
+  letter-spacing: -.055em;
+}
+.copy span { display: block; color: #6331c8; }
+.capsub, .tcapsub, .arcapsub {
+  font-size: 5.25cqw;
+  line-height: 1.32;
+  letter-spacing: -.018em;
+  margin-top: 4cqw;
+  text-wrap: pretty;
+}
+.capture {
+  object-fit: contain;
+  background: #fff;
+  inset: 82cqw 0 auto;
+  height: calc(100% - 88cqw);
+  width: auto;
+  margin: auto;
+}
+.proof { font-family: "Noto Sans Arabic", sans-serif; text-align: start; }
+.proof .copy .arcap { font-size: 9.5cqw; line-height: 1.48; letter-spacing: normal; }
+.arcapsub { line-height: 1.75; letter-spacing: normal; }
+.proof .capture { top: 85cqw; height: calc(100% - 91cqw); }
+.tpanel .brand { inset-inline-start: 4cqw; top: 4cqw; width: 17cqw; }
+.tpanel .coach { inset: auto auto 2cqw 4cqw; width: 20cqw; }
+.tpanel .copy { inset-inline: 4cqw 62cqw; top: 17cqw; }
+.tpanel .copy .tcap { font-size: 4.5cqw; }
+.tcapsub { font-size: 2.6cqw; margin-top: 2cqw; }
+.tpanel .capture { inset: 0 4cqw 0 40cqw; width: 56cqw; height: auto; }
+
+/* Keep the Play phone tagline within 20% of the image. On large screens,
+   show the unmodified app without any overlays or marketing copy. */
+.play .panel .copy .cap { font-size: 9.9cqw; }
+.play .capsub { font-size: 4.9cqw; }
+.play .tpanel > :not(.capture) { display: none; }
+.play .tpanel .capture { inset: 0; width: 100%; height: 100%; }
+#aivo-feature { aspect-ratio: 1024 / 500; }
+#aivo-feature .brand { width: 21cqw; }
+#aivo-feature .coach { inset: 4.9cqw 3cqw auto auto; width: 39cqw; }
+#aivo-feature .copy { top: 23cqw; inset-inline: 8cqw 43cqw; }
+#aivo-feature .copy > :first-child { font-size: 7.5cqw; }
