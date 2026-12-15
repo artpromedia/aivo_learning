@@ -350,3 +350,362 @@ if (districtState && schoolState) {
     });
   });
 }
+
+// ── D20 N7: Clever controls in the district console (7 states, faked provider) ─
+test.describe("D20 N7: Clever controls in the district console", () => {
+  test.beforeAll(async ({ request }) => {
+    test.setTimeout(300_000);
+    const res = await request.get("/admin/district/integrations", {
+      headers: { cookie: mintCookie("district_admin") },
+      timeout: 180_000,
+    });
+    expect(res.status(), "compile warm-up /admin/district/integrations").toBeLessThan(500);
+  });
+
+  type CleverFixture = {
+    configured?: boolean;
+    connected?: boolean;
+    phase?: "connected" | "authorized" | "disconnected";
+    remoteStatus?: string;
+    lastSyncError?: string | null;
+    needsReauth?: boolean;
+    records?: string;
+    lastSync?: string;
+    remoteConnectionId?: string | null;
+  };
+
+  async function openIntegrationsWithClever(
+    context: BrowserContext,
+    baseURL: string,
+    clever: CleverFixture,
+    handlers: {
+      onConnect?: (route: import("@playwright/test").Route) => Promise<void> | void;
+      onSync?: (route: import("@playwright/test").Route) => Promise<void> | void;
+    } = {},
+  ): Promise<Page> {
+    await signInAs(context, baseURL, "district_admin");
+    const page = await context.newPage();
+
+    await page.route("**/api/bff/identity/api/users/me/flags", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ flags: {} }) }),
+    );
+    await page.route("**/api/bff/integrations/api/classroom-sync/providers", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ providers: [] }),
+      }),
+    );
+    await page.route("**/api/bff/integrations/api/lti/platforms", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ platforms: [] }) }),
+    );
+    await page.route("**/api/bff/integrations/api/lti/tool-configuration", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          loginUrl: "https://aivo.test/lti/login",
+          launchUrl: "https://aivo.test/lti/launch",
+          jwksUrl: "https://aivo.test/lti/jwks",
+          deepLinkUrl: "https://aivo.test/lti/deep-link",
+          supportsDeepLinking: true,
+          supportsNrps: true,
+          supportsAgs: true,
+        }),
+      }),
+    );
+    await page.route("**/api/bff/integrations/api/lti/posture", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          platforms: { total: 0 },
+          deployments: { registered: 0, autoRecorded: 0 },
+          launches: { contexts: 0, lastLaunchAt: null },
+          gradePassback: { posted: 0, failed: 0, dead: 0 },
+        }),
+      }),
+    );
+    await page.route("**/api/integrations", (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: "success",
+          data: {
+            district: "Riverbend Unified",
+            rostering: [
+              {
+                id: "clever",
+                provider: "clever",
+                name: "Clever",
+                mark: "C",
+                brand: "#2563EB",
+                detail: "Clever Secure Sync rostering",
+                connected: clever.connected ?? false,
+                phase: clever.phase ?? (clever.connected ? "connected" : "disconnected"),
+                configured: clever.configured,
+                remoteStatus: clever.remoteStatus,
+                lastSyncError: clever.lastSyncError ?? null,
+                needsReauth: clever.needsReauth ?? false,
+                records: clever.records,
+                lastSync: clever.lastSync,
+                remoteConnectionId: clever.remoteConnectionId ?? (clever.connected ? "conn-clever-1" : null),
+              },
+            ],
+            writeback: [],
+            specs: [],
+            analytics: { kpis: [], subgroups: [], exports: [] },
+          },
+        }),
+      });
+    });
+
+    if (handlers.onConnect) {
+      await page.route("**/api/integrations/clever/connect", handlers.onConnect);
+    }
+    if (handlers.onSync) {
+      await page.route("**/api/integrations/clever/sync", handlers.onSync);
+    }
+
+    await page.goto("/admin/district/integrations");
+    await expect(page.getByTestId("clever-roster-row")).toBeVisible();
+    return page;
+  }
+
+  test("1. not configured: shows missing-credentials notice and disables Connect", async ({ browser, baseURL }) => {
+    const context = await browser.newContext();
+    try {
+      const page = await openIntegrationsWithClever(context, baseURL!, {
+        configured: false,
+        connected: false,
+        remoteStatus: "not_configured",
+      });
+      const row = page.getByTestId("clever-roster-row");
+      await expect(row).toHaveAttribute("data-clever-state", "not_configured");
+      await expect(page.getByTestId("clever-status-badge")).toHaveText("Not configured");
+      await expect(page.getByTestId("clever-state-reason")).toContainText(/credentials are not configured/i);
+      await expect(page.getByTestId("clever-connect-button")).toBeDisabled();
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("2. not connected: shows Connect control and initiates OAuth handover to faked provider", async ({ browser, baseURL }) => {
+    const context = await browser.newContext();
+    try {
+      let connectCalled = false;
+      const page = await openIntegrationsWithClever(
+        context,
+        baseURL!,
+        { configured: true, connected: false, phase: "disconnected" },
+        {
+          onConnect: async (route) => {
+            connectCalled = true;
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({
+                status: "success",
+                data: {
+                  connected: false,
+                  status: "authorization_required",
+                  authorizationUrl: "https://clever.fake.test/oauth/authorize?state=d20-n7",
+                },
+              }),
+            });
+          },
+        },
+      );
+      await page.route("https://clever.fake.test/**", (route) =>
+        route.fulfill({ status: 200, contentType: "text/html", body: "<h1>Faked Clever OAuth</h1>" }),
+      );
+      const row = page.getByTestId("clever-roster-row");
+      await expect(row).toHaveAttribute("data-clever-state", "not_connected");
+      await expect(page.getByTestId("clever-status-badge")).toHaveText("Not connected");
+      const connectBtn = page.getByTestId("clever-connect-button");
+      await expect(connectBtn).toBeEnabled();
+      await connectBtn.click();
+      await expect(page).toHaveURL(/clever\.fake\.test\/oauth\/authorize\?state=d20-n7/);
+      expect(connectCalled).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("3. connecting: shows live connecting status and disables button while OAuth start is in flight", async ({ browser, baseURL }) => {
+    const context = await browser.newContext();
+    try {
+      let releaseConnect!: () => void;
+      const connectGate = new Promise<void>((resolve) => {
+        releaseConnect = resolve;
+      });
+      const page = await openIntegrationsWithClever(
+        context,
+        baseURL!,
+        { configured: true, connected: false, phase: "disconnected" },
+        {
+          onConnect: async (route) => {
+            await connectGate;
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({ status: "success", data: { connected: true, status: "active" } }),
+            });
+          },
+        },
+      );
+      await page.getByTestId("clever-connect-button").click();
+      const row = page.getByTestId("clever-roster-row");
+      await expect(row).toHaveAttribute("data-clever-state", "connecting");
+      await expect(page.getByTestId("clever-status-badge")).toHaveText("Connecting…");
+      await expect(page.getByTestId("clever-live-status")).toContainText("Connecting to Clever");
+      await expect(page.getByTestId("clever-connect-button")).toBeDisabled();
+      releaseConnect();
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("4. connected: shows Connected status with distinct Sync and Reconnect controls", async ({ browser, baseURL }) => {
+    const context = await browser.newContext();
+    try {
+      const page = await openIntegrationsWithClever(context, baseURL!, {
+        configured: true,
+        connected: true,
+        phase: "connected",
+        remoteStatus: "active",
+        records: "1,240",
+        lastSync: "12 min ago",
+      });
+      const row = page.getByTestId("clever-roster-row");
+      await expect(row).toHaveAttribute("data-clever-state", "connected");
+      await expect(page.getByTestId("clever-status-badge")).toHaveText("Connected");
+      await expect(row).toContainText("1,240 records");
+      await expect(row).toContainText("Last sync 12 min ago");
+      await expect(page.getByTestId("clever-sync-button")).toBeEnabled();
+      await expect(page.getByTestId("clever-reconnect-button")).toBeEnabled();
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("5. sync running: triggers POST /api/integrations/clever/sync and displays live syncing state", async ({ browser, baseURL }) => {
+    const context = await browser.newContext();
+    try {
+      let syncCalls = 0;
+      const page = await openIntegrationsWithClever(
+        context,
+        baseURL!,
+        { configured: true, connected: true, phase: "connected", remoteStatus: "active" },
+        {
+          onSync: async (route) => {
+            syncCalls += 1;
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({
+                status: "success",
+                data: { accepted: true, mode: "provider_sync", syncId: "sync-clever-99" },
+              }),
+            });
+          },
+        },
+      );
+      await page.getByTestId("clever-sync-button").click();
+      const row = page.getByTestId("clever-roster-row");
+      await expect(row).toHaveAttribute("data-clever-state", "sync_running");
+      await expect(page.getByTestId("clever-status-badge")).toHaveText("Sync running");
+      await expect(page.getByTestId("clever-live-status")).toContainText("Clever roster sync is running");
+      await expect(page.getByTestId("clever-sync-button")).toBeDisabled();
+      expect(syncCalls).toBe(1);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("6. sync failed with its reason: surfaces failure reason and allows retry Sync or Reconnect", async ({ browser, baseURL }) => {
+    const context = await browser.newContext();
+    try {
+      const page = await openIntegrationsWithClever(
+        context,
+        baseURL!,
+        { configured: true, connected: true, phase: "connected", remoteStatus: "active" },
+        {
+          onSync: async (route) => {
+            await route.fulfill({
+              status: 502,
+              contentType: "application/json",
+              body: JSON.stringify({
+                status: "error",
+                error: {
+                  code: "UPSTREAM_ERROR",
+                  message: "Clever API returned HTTP 429 rate limit exceeded",
+                },
+              }),
+            });
+          },
+        },
+      );
+      await page.getByTestId("clever-sync-button").click();
+      const row = page.getByTestId("clever-roster-row");
+      await expect(row).toHaveAttribute("data-clever-state", "sync_failed");
+      await expect(page.getByTestId("clever-status-badge")).toHaveText("Sync failed");
+      await expect(page.getByTestId("clever-state-reason")).toContainText("HTTP 429 rate limit exceeded");
+      await expect(page.getByTestId("clever-sync-button")).toBeEnabled();
+      await expect(page.getByTestId("clever-reconnect-button")).toBeEnabled();
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("7. needs re-authorization: prompts Reconnect and withholds Sync", async ({ browser, baseURL }) => {
+    const context = await browser.newContext();
+    try {
+      let reconnectCalled = false;
+      const page = await openIntegrationsWithClever(
+        context,
+        baseURL!,
+        {
+          configured: true,
+          connected: true,
+          phase: "connected",
+          needsReauth: true,
+          remoteStatus: "needs_reauth",
+          lastSyncError: "Clever district grant was revoked",
+        },
+        {
+          onConnect: async (route) => {
+            reconnectCalled = true;
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({
+                status: "success",
+                data: {
+                  connected: false,
+                  status: "authorization_required",
+                  authorizationUrl: "https://clever.fake.test/oauth/authorize?reauth=1",
+                },
+              }),
+            });
+          },
+        },
+      );
+      await page.route("https://clever.fake.test/**", (route) =>
+        route.fulfill({ status: 200, contentType: "text/html", body: "<h1>Re-authorize Clever</h1>" }),
+      );
+      const row = page.getByTestId("clever-roster-row");
+      await expect(row).toHaveAttribute("data-clever-state", "needs_reauth");
+      await expect(page.getByTestId("clever-status-badge")).toHaveText("Needs re-authorization");
+      await expect(page.getByTestId("clever-state-reason")).toContainText("Clever district grant was revoked");
+      await expect(page.getByTestId("clever-sync-button")).toHaveCount(0);
+      await page.getByTestId("clever-reconnect-button").click();
+      await expect(page).toHaveURL(/clever\.fake\.test\/oauth\/authorize\?reauth=1/);
+      expect(reconnectCalled).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+});

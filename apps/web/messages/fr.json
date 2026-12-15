@@ -19574,6 +19574,29 @@
           "add": "Ajouter",
           "addDeployment": "Ajouter un déploiement",
           "remove": "Supprimer"
+        },
+        "clever": {
+          "statusNotConfigured": "Non configuré",
+          "statusNotConnected": "Non connecté",
+          "statusConnecting": "Connexion…",
+          "statusConnected": "Connecté",
+          "statusAuthorized": "Autorisé — prêt à synchroniser",
+          "statusSyncRunning": "Synchronisation en cours",
+          "statusSyncFailed": "Échec de la synchronisation",
+          "statusNeedsReauth": "Nouvelle autorisation requise",
+          "notConfiguredReason": "Les identifiants Clever ne sont pas configurés pour cet environnement. Contactez le support Aivo pour activer Clever.",
+          "connectingStatus": "Connexion à Clever…",
+          "syncRunningStatus": "La synchronisation des listes Clever est en cours…",
+          "syncFailedFallback": "La dernière synchronisation des listes Clever a échoué.",
+          "needsReauthFallback": "L’autorisation Clever a expiré ou été révoquée. Reconnectez Clever pour reprendre la synchronisation.",
+          "connect": "Connecter",
+          "connecting": "Connexion…",
+          "reconnect": "Reconnecter",
+          "sync": "Synchroniser",
+          "syncing": "Synchronisation…",
+          "syncStarted": "Synchronisation des listes Clever démarrée",
+          "recordsCount": "{count} enregistrements",
+          "lastSyncAt": "Dernière synchronisation {when}"
         }
       }
     },

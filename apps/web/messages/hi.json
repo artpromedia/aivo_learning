@@ -19574,6 +19574,29 @@
           "add": "जोड़ें",
           "addDeployment": "डिप्लॉयमेंट जोड़ें",
           "remove": "हटाएं"
+        },
+        "clever": {
+          "statusNotConfigured": "कॉन्फ़िगर नहीं है",
+          "statusNotConnected": "कनेक्ट नहीं है",
+          "statusConnecting": "कनेक्ट हो रहा है…",
+          "statusConnected": "कनेक्टेड",
+          "statusAuthorized": "अधिकृत — सिंक के लिए तैयार",
+          "statusSyncRunning": "सिंक चल रहा है",
+          "statusSyncFailed": "सिंक विफल रहा",
+          "statusNeedsReauth": "पुनः प्राधिकरण आवश्यक है",
+          "notConfiguredReason": "इस परिवेश के लिए Clever क्रेडेंशियल कॉन्फ़िगर नहीं हैं। Clever सक्षम करने के लिए Aivo सहायता से संपर्क करें।",
+          "connectingStatus": "Clever से कनेक्ट हो रहा है…",
+          "syncRunningStatus": "Clever रोस्टर सिंक चल रहा है…",
+          "syncFailedFallback": "पिछला Clever रोस्टर सिंक विफल रहा।",
+          "needsReauthFallback": "Clever प्राधिकरण समाप्त हो गया है या रद्द कर दिया गया है। रोस्टर सिंक फिर से शुरू करने के लिए Clever को पुनः कनेक्ट करें।",
+          "connect": "कनेक्ट करें",
+          "connecting": "कनेक्ट हो रहा है…",
+          "reconnect": "पुनः कनेक्ट करें",
+          "sync": "सिंक करें",
+          "syncing": "सिंक हो रहा है…",
+          "syncStarted": "Clever रोस्टर सिंक शुरू हुआ",
+          "recordsCount": "{count} रिकॉर्ड",
+          "lastSyncAt": "अंतिम सिंक {when}"
         }
       }
     },

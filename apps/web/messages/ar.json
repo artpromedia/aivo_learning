@@ -19574,6 +19574,29 @@
           "add": "إضافة",
           "addDeployment": "إضافة نشر",
           "remove": "إزالة"
+        },
+        "clever": {
+          "statusNotConfigured": "غير مُعدّ",
+          "statusNotConnected": "غير متصل",
+          "statusConnecting": "جارٍ الاتصال…",
+          "statusConnected": "متصل",
+          "statusAuthorized": "مُصرَّح به — جاهز للمزامنة",
+          "statusSyncRunning": "المزامنة قيد التشغيل",
+          "statusSyncFailed": "فشلت المزامنة",
+          "statusNeedsReauth": "يتطلب إعادة التفويض",
+          "notConfiguredReason": "بيانات اعتماد Clever غير مُعدّة لهذه البيئة. تواصل مع دعم Aivo لتفعيل Clever.",
+          "connectingStatus": "جارٍ الاتصال بـ Clever…",
+          "syncRunningStatus": "مزامنة قوائم Clever قيد التشغيل…",
+          "syncFailedFallback": "فشلت آخر مزامنة لقوائم Clever.",
+          "needsReauthFallback": "انتهت صلاحية تفويض Clever أو تم إلغاؤه. أعد ربط Clever لاستئناف المزامنة.",
+          "connect": "ربط",
+          "connecting": "جارٍ الربط…",
+          "reconnect": "إعادة الربط",
+          "sync": "مزامنة",
+          "syncing": "جارٍ المزامنة…",
+          "syncStarted": "بدأت مزامنة قوائم Clever",
+          "recordsCount": "{count} سجل",
+          "lastSyncAt": "آخر مزامنة {when}"
         }
       }
     },

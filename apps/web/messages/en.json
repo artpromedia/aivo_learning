@@ -13749,6 +13749,29 @@
           "add": "Add",
           "addDeployment": "Add deployment",
           "remove": "Remove"
+        },
+        "clever": {
+          "statusNotConfigured": "Not configured",
+          "statusNotConnected": "Not connected",
+          "statusConnecting": "Connecting…",
+          "statusConnected": "Connected",
+          "statusAuthorized": "Authorized — ready to sync",
+          "statusSyncRunning": "Sync running",
+          "statusSyncFailed": "Sync failed",
+          "statusNeedsReauth": "Needs re-authorization",
+          "notConfiguredReason": "Clever credentials are not configured for this environment. Contact Aivo support to enable Clever.",
+          "connectingStatus": "Connecting to Clever…",
+          "syncRunningStatus": "Clever roster sync is running…",
+          "syncFailedFallback": "The last Clever roster sync failed.",
+          "needsReauthFallback": "Clever authorization has expired or been revoked. Reconnect Clever to resume roster sync.",
+          "connect": "Connect",
+          "connecting": "Connecting…",
+          "reconnect": "Reconnect",
+          "sync": "Sync",
+          "syncing": "Syncing…",
+          "syncStarted": "Clever roster sync started",
+          "recordsCount": "{count} records",
+          "lastSyncAt": "Last sync {when}"
         }
       }
     },

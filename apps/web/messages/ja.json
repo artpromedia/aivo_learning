@@ -19574,6 +19574,29 @@
           "add": "追加",
           "addDeployment": "デプロイを追加",
           "remove": "削除"
+        },
+        "clever": {
+          "statusNotConfigured": "未設定",
+          "statusNotConnected": "未接続",
+          "statusConnecting": "接続中…",
+          "statusConnected": "接続済み",
+          "statusAuthorized": "認可済み — 同期可能",
+          "statusSyncRunning": "同期中",
+          "statusSyncFailed": "同期失敗",
+          "statusNeedsReauth": "再認可が必要",
+          "notConfiguredReason": "この環境では Clever の認証情報が設定されていません。Clever を有効にするには Aivo サポートにお問い合わせください。",
+          "connectingStatus": "Clever に接続しています…",
+          "syncRunningStatus": "Clever 名簿の同期を実行中です…",
+          "syncFailedFallback": "前回の Clever 名簿同期に失敗しました。",
+          "needsReauthFallback": "Clever の認可が期限切れまたは取り消されました。同期を再開するには Clever を再接続してください。",
+          "connect": "接続",
+          "connecting": "接続中…",
+          "reconnect": "再接続",
+          "sync": "同期",
+          "syncing": "同期中…",
+          "syncStarted": "Clever 名簿同期を開始しました",
+          "recordsCount": "{count} 件",
+          "lastSyncAt": "最終同期 {when}"
         }
       }
     },

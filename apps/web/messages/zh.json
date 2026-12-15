@@ -19574,6 +19574,29 @@
           "add": "添加",
           "addDeployment": "添加部署",
           "remove": "移除"
+        },
+        "clever": {
+          "statusNotConfigured": "未配置",
+          "statusNotConnected": "未连接",
+          "statusConnecting": "正在连接…",
+          "statusConnected": "已连接",
+          "statusAuthorized": "已授权 — 可开始同步",
+          "statusSyncRunning": "正在同步",
+          "statusSyncFailed": "同步失败",
+          "statusNeedsReauth": "需要重新授权",
+          "notConfiguredReason": "当前环境尚未配置 Clever 凭据。请联系 Aivo 支持团队以启用 Clever。",
+          "connectingStatus": "正在连接 Clever…",
+          "syncRunningStatus": "正在运行 Clever 名册同步…",
+          "syncFailedFallback": "上次 Clever 名册同步失败。",
+          "needsReauthFallback": "Clever 授权已过期或被撤销。请重新连接 Clever 以恢复名册同步。",
+          "connect": "连接",
+          "connecting": "正在连接…",
+          "reconnect": "重新连接",
+          "sync": "同步",
+          "syncing": "正在同步…",
+          "syncStarted": "已开始 Clever 名册同步",
+          "recordsCount": "{count} 条记录",
+          "lastSyncAt": "上次同步 {when}"
         }
       }
     },
