@@ -56,6 +56,8 @@ appId: com.aivo.mobile
 - evalScript: '${output.lwChoice = 0}'
 - evalScript: '${output.lwPick = 0}'
 - evalScript: '${output.lwDocked = "unknown"}'
+- evalScript: '${output.lwStudio = false}'
+- evalScript: '${output.lwTryStudio = false}'
 - repeat:
     times: 80
     while:
@@ -87,6 +89,43 @@ appId: com.aivo.mobile
             true: '${output.lwDocked == "yes"}'
           file: settle-docked-lesson-control.yaml
 
+      # ── 0. consecutive generated Studio stages (D19 Lever 3) ─────────────
+      # Once a lesson has mounted generated-studio-workspace-native and Step 1
+      # just advanced to the next step, probe generated-studio-workspace-native
+      # before Step 1's shell-control union so subsequent Studio stages do not
+      # pay a 7 s Step-1 missed lookup on entry. Non-Studio lessons keep
+      # lwStudio == false and never run this branch.
+      - runFlow:
+          when:
+            true: '${output.lwTryStudio == true}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "generated-studio-workspace-native"
+                  notVisible:
+                    id: "lesson-next"
+                commands:
+                  - runFlow:
+                      file: drive-generated-studio.yaml
+                  - runFlow:
+                      when:
+                        platform: Android
+                      commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "(lesson-next|feedback-retry)"
+                            direction: DOWN
+                            timeout: 10000
+                            optional: true
+                  - evalScript: '${output.lwActed = true}'
+            - evalScript: '${output.lwTryStudio = false}'
+            - runFlow:
+                when:
+                  true: '${output.lwActed != true}'
+                commands:
+                  - evalScript: '${output.lwStudio = false}'
+
       # ── 1. what is on screen and can simply be tapped ─────────────────────
       # ONE lookup, so that whatever the step shows is found at once:
       #   shell   Next, the Teach card's advance, the speak/scene
@@ -109,7 +148,7 @@ appId: com.aivo.mobile
       # which centre a choice before tapping it.
       - runFlow:
           when:
-            true: '${output.lwDocked == "yes"}'
+            true: '${output.lwActed != true && output.lwDocked == "yes"}'
           commands:
             - runFlow:
                 when:
@@ -124,9 +163,10 @@ appId: com.aivo.mobile
                   - evalScript: '${output.lwActed = true}'
                   - evalScript: '${output.lwStall = -1}'
                   - evalScript: '${output.lwChoice = 0}'
+                  - evalScript: '${output.lwTryStudio = output.lwStudio}'
       - runFlow:
           when:
-            true: '${output.lwDocked != "yes" && output.lwPick == 0}'
+            true: '${output.lwActed != true && output.lwDocked != "yes" && output.lwPick == 0}'
           commands:
             - runFlow:
                 when:
@@ -140,9 +180,10 @@ appId: com.aivo.mobile
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
                   - evalScript: '${output.lwStall = -1}'
+                  - evalScript: '${output.lwTryStudio = output.lwStudio}'
       - runFlow:
           when:
-            true: '${output.lwDocked != "yes" && output.lwPick == 1}'
+            true: '${output.lwActed != true && output.lwDocked != "yes" && output.lwPick == 1}'
           commands:
             - runFlow:
                 when:
@@ -156,9 +197,10 @@ appId: com.aivo.mobile
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
                   - evalScript: '${output.lwStall = -1}'
+                  - evalScript: '${output.lwTryStudio = output.lwStudio}'
       - runFlow:
           when:
-            true: '${output.lwDocked != "yes" && output.lwPick == 2}'
+            true: '${output.lwActed != true && output.lwDocked != "yes" && output.lwPick == 2}'
           commands:
             - runFlow:
                 when:
@@ -172,9 +214,10 @@ appId: com.aivo.mobile
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
                   - evalScript: '${output.lwStall = -1}'
+                  - evalScript: '${output.lwTryStudio = output.lwStudio}'
       - runFlow:
           when:
-            true: '${output.lwDocked != "yes" && output.lwPick == 3}'
+            true: '${output.lwActed != true && output.lwDocked != "yes" && output.lwPick == 3}'
           commands:
             - runFlow:
                 when:
@@ -188,6 +231,7 @@ appId: com.aivo.mobile
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
                   - evalScript: '${output.lwStall = -1}'
+                  - evalScript: '${output.lwTryStudio = output.lwStudio}'
 
       # ── 2. states that need more than a tap ───────────────────────────────
       # A teaching studio waiting on the learner (a task or a claim): one
@@ -225,6 +269,17 @@ appId: com.aivo.mobile
                 commands:
                   - runFlow:
                       file: drive-generated-studio.yaml
+                  - runFlow:
+                      when:
+                        platform: Android
+                      commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "(lesson-next|feedback-retry)"
+                            direction: DOWN
+                            timeout: 10000
+                            optional: true
+                  - evalScript: '${output.lwStudio = true}'
                   - evalScript: '${output.lwActed = true}'
 
       # A verdict whose Next sits below the fold (Android drops off-screen

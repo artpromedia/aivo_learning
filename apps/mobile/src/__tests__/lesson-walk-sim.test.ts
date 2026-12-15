@@ -601,6 +601,49 @@ test("D19 Lever 2: learner-lesson-complete-recovery walks via walk-lesson-fast a
   }
 });
 
+/**
+ * D19 Lever 3 (report 39e1cb4c): while a generated Studio workspace owns the
+ * step, walk-lesson-fast must not pay a 7 s Step-1 shell-control missed lookup
+ * on every Studio pass (previously 17 misses = ~114 s on Android challengeLesson,
+ * leaving total=602 s / missed=361 s on Android and 1,104 s / 435 s on iOS).
+ */
+test("D19 Lever 3: walk-lesson-fast avoids per-pass Step-1 missed lookups during generated Studio steps", () => {
+  const challengeLesson: Step[] = [
+    { kind: "generated", options: 3, correct: 2, ladder: true },
+    STUDIO_FRACTION,
+    { kind: "generated", options: 3, correct: 1, ladder: true },
+    { kind: "generatedSketch", hasDescription: true, ladder: true },
+    { kind: "generated", options: 3, correct: 2, ladder: true },
+    { kind: "generated", options: 3, correct: 0, ladder: true },
+  ];
+  const android = walk({ steps: challengeLesson, belowFold: true }, "Android", "fast+loop");
+  assert.equal(android.failure, null, "Android challengeLesson walk failed");
+  assert.equal(android.screen.completed, true, "Android challengeLesson completed");
+  assert.equal(android.loopPasses, 0, "Android challengeLesson stays on fast path");
+  assert.ok(
+    android.seconds <= 400,
+    `Android challengeLesson (${android.seconds}s) must stay <= 400s after Lever 3 (was 602s)`,
+  );
+  assert.ok(
+    android.sim.missedWaitMs <= 200_000,
+    `Android challengeLesson missed-wait (${android.sim.missedWaitMs}ms) must stay <= 200000ms after Lever 3 (was 361000ms)`,
+  );
+
+  const ios = walk({ steps: challengeLesson, docked: true }, "iOS", "fast+loop");
+  assert.equal(ios.failure, null, "iOS challengeLesson walk failed");
+  assert.equal(ios.screen.completed, true, "iOS challengeLesson completed");
+  assert.equal(ios.loopPasses, 0, "iOS challengeLesson stays on fast path");
+  assert.ok(
+    ios.seconds <= 1098,
+    `iOS challengeLesson (${ios.seconds}s) must stay <= 1098s after Lever 3 (was 1104s)`,
+  );
+  assert.ok(
+    ios.sim.missedWaitMs <= 430_000,
+    `iOS challengeLesson missed-wait (${ios.sim.missedWaitMs}ms) must stay <= 430000ms after Lever 3 (was 435000ms)`,
+  );
+});
+
+
 
 
 
