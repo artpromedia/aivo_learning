@@ -33,6 +33,8 @@ Migration `0513` backfills every support ticket. One ticket whose user is under 
 3. A header comment in `0513`: edited after staging applied it, why, and that staging's migration gate prints a "hash differs" note for it from then on.
 4. No change to the down file or to the journal entry.
 
+**Lead, 2026-12-15, later: the owner approved line B6.1 ("all approved"). Commit the edit and its test now, to the four conditions above.** Push to the integration branch. No checks run on a push: #607 is closed until the owner says all fixes are in, so put your failing-before and passing-after commands in the report.
+
 ## 3. Defects on the learner and IEP surfaces
 
 These come before the learner switches are turned on. Each is described in `cutover/pr-604-devin.md`:
@@ -70,6 +72,15 @@ The lead opens each area once the owner's answers for it are recorded in `DECISI
 - fixtures for the adult browser lanes.
 
 Choices 18 to 27 are answered "Keep as is" (DECISIONS D15, 14 Dec; the lead's reading is in `lead-status.md`, "Legal and clinical questions"). The IEP area keeps today's behaviour on all ten and builds nothing that each question held back.
+
+**Lead, 2026-12-15: opened by the owner's answers.** The owner answered the gates on 15 Dec: "all approved" and "follow all your recommendations" (`DECISIONS.md`, D14, D15, D20, D21, D22, D23; every id in `switch-on/owner-gates.md`, "Answered by the owner, 2026-12-15").
+
+- **Section 4, D14:** sponsor roles and admission are approved as you proposed, with three conditions: sessions already issued keep working and a test shows it; the web guard and the service check change in one release; the district role is removed only after the owner has approved and seen a read-only query showing that no district tenant holds sponsor vouchers. Do not remove the district role before the lead says that query has run. Reading twice: your first option. The names leave a home when its organisation is switched, as built.
+- **Section 5, D15 Phase B: areas 1, 3, 4 and 5 are open.** Areas 2 (access), 6 (public site) and 7 (documents) wait for choice 13, the name. The two data changes are approved as written in `proposal-d15-iep-section-version.md` and `proposal-d15-learner-picture.md`; anything beyond those files is a new Gate B line. Choices 7 and 7b change who can open a page: build them only with a test that sessions issued today still work, and stop and tell the lead if one cannot.
+- **D20:** omit guardian phone values and test that they stay absent.
+- **R2 (B6.4) is approved.** ai-svc deploys before or with tutor-svc; say so in the report's deploy notes.
+- **Staging run 1302 (on `main`, without your fix) failed on `lesson.servable` for `ccss-math.4.MD.B.4` again, and its last refusal was the red-team review, not the math check:** "can claim 0 reviewed lesson(s), below the floor of 2 ... last refusal: lesson_gate_failed redteam-review [requestId=fxc-prep-dcae030446bc]". Your fix covers the math check and the prompt. Find what the red-team review refuses in a 4.MD.B.4 draft and whether your prompt rules remove the cause; do not loosen that review. If you need the staging log for that request id, ask the lead.
+- **Section 6 is unchanged:** B6.2 (the badge revocation store) and DV2-7 are still yours to write. The fixture route proposal (B6.5) is the lead's.
 
 ## 6. Proposals that need the owner (write, do not build)
 

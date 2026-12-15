@@ -73,6 +73,16 @@ Read it in the area's layout where one layout serves the whole area, otherwise i
 - The public site waits for the owner's approval of the new marketing sample set (choice 6).
 - Choices 18 to 27 are answered "Keep as is": the IEP and family screens draw today's behaviour there (consent text, turning an accommodation off, the family's copy, notices, caregivers, the support-level words) and add nothing those questions held back.
 
+## Opened on 2026-12-15
+
+**Lead, 2026-12-15: opened by the owner's answers.** The owner answered the gates on 15 Dec: "all approved" and "follow all your recommendations" (`DECISIONS.md`, D14, D15, D20, D21, D22, D23; every id in `switch-on/owner-gates.md`, "Answered by the owner, 2026-12-15").
+
+- **Section 4, D15 Phase B: areas 1 (shared patterns), 3 (family), 4 (educator and the learner record) and 5 (IEP and assessments) are open,** each behind its own switch, in that order, on Devin's data for each. Areas 2 (access), 6 (public site) and 7 (documents) wait for choice 13, the name: build nothing in them, and write no name into shared text that the answer would change. The choices are as the gate page lists first; `DECISIONS.md` D15 has them in one paragraph.
+- **Section 2, D14:** the sponsor home and its frame are open, on Devin's builders. Learner names leave a home when its organisation is switched. Choices 2, 3, 5 and 6 stand.
+- **Section 3, the platform home:** D14 choice 4 is kept. Your `b66157d2` is consistent with it: the home switch chooses the page content only and neither switch turns the other on. Both switches on is a state nobody plans and no check covers; do not build for it.
+- **No checks run on a push:** #607 is closed until the owner says all fixes are in. Your own test commands and captures are the evidence; the lead has not yet reviewed your nine commits of 15 Dec.
+- **No switch line** in any values file. Each is the owner's, line by line.
+
 ## Report
 
 For each item, give:

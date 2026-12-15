@@ -10,6 +10,44 @@ From the lead, for the owner. Written at about 22:00 UTC on 15 Dec from the reco
 
 ---
 
+## Answered by the owner, 2026-12-15
+
+After the lead's review of the release path, the owner wrote **"all approved"**, and in the next message **"follow all your recommendations"**. Read together as "as recommended" for every question below that had a recommendation on file. The groups below are kept as they were asked.
+
+| Id | Outcome |
+| --- | --- |
+| A1 | As recommended: surfaces 1 to 5 are the cutover; 6 and 7 keep their own gates |
+| B1.1 to B1.12, B1.14, B1.17, B1.28, B1.29, B1.30 | As recommended, each the option listed |
+| B1.6a | Taken as confirmed: "approved as built" |
+| B1.B1, B1.B2 | Approved as recommended, and as the Gate B line for each change |
+| **B1.13** | **Open.** No recommendation was on file. Areas 2, 6 and 7 of D15 wait on it |
+| B2.1 | As recommended, with the three conditions. The query on sponsor vouchers (D4.3) comes with its exact text before it runs |
+| B2.2, B2.3, B2.5 | Confirmed; the first of Devin's options; the four choices stand |
+| **B2.4** | **Open.** No recommendation; nothing is built for it |
+| B2.6 | Falls away: B2.1 is answered as recommended, so no separate sponsor switch |
+| B3.1 | Option 1: D14 choice 4 is kept; the control plane stays unset |
+| B4 | Nothing to answer until Devin's DV2-7 proposal exists |
+| **B5.1** | **Not given.** It is your own answer read back, not a recommendation; the record stands as it was |
+| B5.2 | As recommended: guardian phone values are omitted |
+| B5.3 | The rule is recorded as restated. **Not given:** that nobody has been asked to seed the Clever values in production |
+| B6.1, B6.4 | **Approved** ("all approved", to the lead's question naming both lines) |
+| B6.2 | Nothing yet; it comes with Devin's proposal |
+| B6.5 | The written proposal is wanted, and is now `switch-on/proposal-fixture-register-route.md` (recommendation: approve). The route is not approved until you answer that proposal |
+| **C2** | **Open:** the crisis resources list, for the clinical lead's review |
+| **D1.1, D1.2, D1.3** | **Open.** Each is your own act or had no recommendation: the Cloudflare Access check, `media-worker`, run 472 |
+| D2 | As recommended: required reviewers on the `production` environment. Yours to set |
+| **D3.1** | **Open.** No recommendation was on file |
+| D3.2 | The lease fix goes in its own narrow pull request from `main`, when you say the fixes are in |
+| D4.1 | Approved. Not run: no path from this session without a workflow run, and with B6.1 the count no longer decides anything |
+| **D4.2, D4.3** | **Not run.** Each comes to you with its exact query before it runs |
+| D5.2 to D5.6 | As recommended |
+| **D5.7** | **Not settled:** a second maintainer's review, or your bypass once the required checks pass. The lead never bypasses |
+| D6.1 | Yes, required on `main` as well. The ruleset change comes as its own line once the job is green |
+
+What these answers open is in `lead-status.md`, "Groups A, B and D answered". They approve no production run, switch line, setting, secret, migration run or removal of an old screen.
+
+---
+
 ## Group A: what "every switch on" covers
 
 **A1. Which surfaces are in this cutover?**

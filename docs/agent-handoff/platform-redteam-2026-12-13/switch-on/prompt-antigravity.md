@@ -54,6 +54,15 @@ Put each new spec in "Requests for the lead" so that it is added to `e2e.yml` an
 
 D14 asks the owner for a device lane: iOS Safari with VoiceOver, Android Chrome with TalkBack, and a tablet with a hardware keyboard. Until there is one, each report says exactly what was not checked on a device. Never write a simulator result as a device result.
 
+## Opened on 2026-12-15
+
+**Lead, 2026-12-15: opened by the owner's answers.** The owner answered the gates on 15 Dec: "all approved" and "follow all your recommendations" (`DECISIONS.md`, D14, D15, D20, D21, D22, D23; every id in `switch-on/owner-gates.md`, "Answered by the owner, 2026-12-15").
+
+- **D15 Phase B, areas 1, 3, 4 and 5 are open** for your tests and phone work as Codex and Devin deliver each. Areas 2, 6 and 7 wait for choice 13, the name.
+- **R5 on the phone:** Devin's contract is in `report-devin-wave2.md`, "R5": when a surface submit or its recovery answers 200 with `outcome === "unreadable"` and `receiptId === null`, drop the stored operation so the next answer goes out under a new id.
+- **The cutover (D21):** a minimum-version gate for the phones is to be built, and turned on only once the D19 store release is live, on the owner's line. Write its proposal first if it needs a route or a contract change.
+- **No checks run on a push:** #607 is closed until the owner says all fixes are in. Your own test commands are the evidence; the lead has not yet reviewed your four commits of 15 Dec.
+
 ## Report
 
 For each item, give:
