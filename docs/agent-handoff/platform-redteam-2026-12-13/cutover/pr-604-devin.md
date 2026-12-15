@@ -22,7 +22,7 @@ What is needed:
 3. The journey completes step-up, sends an idempotency key, and still creates and disables a coupon through the live proxy. A journey that accepts 428 as success is a weakened test.
 4. With Codex: the console asks for step-up before a coupon write and sends both headers. The two `it.fails` cases then become `it`.
 
-**Update, 2026-12-15, 16:25 UTC: the lead did items 1 to 3. Do not redo them.** The commits are `34a134ba3` (the proxy and its test) and `2df5fecb4` (the launcher, the runtime helper and the journey), on the lead's side branch `lead/604-round9`. They reach this branch when the owner says so; pull before you touch these files. Item 4 is still yours, with Codex. What you need to know:
+**Update, 2026-12-15, 16:25 UTC: the lead did items 1 to 3. Do not redo them.** The commits are `34a134ba3` (the proxy and its test) and `2df5fecb4` (the launcher, the runtime helper and the journey), and they are on this branch since its tenth head, pushed on the owner's word on 15 Dec. Pull before you touch these files. Item 4 is still yours, with Codex. What you need to know:
 
 - The proxy forwards `Idempotency-Key` and `x-step-up-token` on coupon create and bulk create only, as the caller sent them. Reads and disable carry neither. If you put step-up on another coupon route, forward the headers there too and extend `services/admin-svc/tests/billing-coupons-forwarding.test.ts`.
 - The certification launcher started billing-svc without `IDENTITY_SVC_URL`, so the step-up check answered `verifier_unreachable`. The launcher now sets it. Deployed pods take it from the `aivo-svc-urls` ConfigMap.

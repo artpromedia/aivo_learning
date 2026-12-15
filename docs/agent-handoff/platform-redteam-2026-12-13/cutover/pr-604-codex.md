@@ -16,7 +16,7 @@ Please decide what a 320 px admin should see: the cut label, no chip below a bre
 
 Coupon create and bulk create now need an `Idempotency-Key` and a step-up proof for `config:update` (D18 T14). The console client (`apps/platform-admin/src/lib/platform-api/index.ts:187-198`, `CouponsClient.tsx`) sends neither, so creating a coupon from the console fails. Devin owns the proxy and the client contract (`cutover/pr-604-devin.md`, part 1). The dialog and its copy are yours: use pattern 5, the approval step, of `staff-journeys/interaction-spec.md`, with a receipt that states whether the audit record was written.
 
-**Update, 2026-12-15, 16:25 UTC.** The proxy part is done by the lead (`34a134ba3` on `lead/604-round9`, which reaches this branch when the owner says so): admin-svc carries `Idempotency-Key` and `x-step-up-token` to billing-svc on create and bulk create. The console client still sends neither, so the dialog and the client change remain. billing-svc answers a replay of the same key with the stored body and `replayed: true`; the receipt can say so.
+**Update, 2026-12-15, 16:25 UTC.** The proxy part is done by the lead (`34a134ba3`, on this branch since its tenth head): admin-svc carries `Idempotency-Key` and `x-step-up-token` to billing-svc on create and bulk create. The console client still sends neither, so the dialog and the client change remain. billing-svc answers a replay of the same key with the stored body and `replayed: true`; the receipt can say so.
 
 ## 3. What the lead changed in your lane: please read each
 

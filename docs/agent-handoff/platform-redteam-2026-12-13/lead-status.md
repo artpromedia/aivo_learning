@@ -1867,6 +1867,27 @@ Product code changes in one place only: the migration, its down file and the jou
 
 **What stays with Devin and Codex.** Item 4 of the same part: the console client sends neither header and the dialog does not ask for step-up, so creating a coupon from the console still fails. The two `it.fails` cases in `t14-coupon-console-contract.test.ts` stay as they are until then.
 
+### The tenth head of #604: the coupon path fix, pushed on the owner's word (2026-12-15)
+
+**The owner said "Push coupon fix" (about 16:24 UTC).** It answers the question the lead had put: push the coupon fix to the integration branch now, knowing that the push dismisses the review of 16:05 UTC and starts every check again. The lead pushed once, as a fast-forward of the ninth head, `63e01fe8c`. Nobody else had pushed to the branch in between.
+
+**What the push carries** (four commits, the last of them this record):
+
+| Commit | What it is |
+| --- | --- |
+| `34a134ba3` | The admin proxy carries the coupon idempotency key and step-up proof to billing-svc, with its test |
+| `2df5fecb4` | The certification journey sends both, and the launcher issues the proof and gives billing-svc the identity address |
+| `00ef4704d` | The record of the ninth head's checks and of the fix, with the updates for Devin and Codex |
+| this commit | This record |
+
+How each was checked is in the section above. Product code changes in one file, `services/admin-svc/src/routes/billing-coupons.ts`. The rest is a test, the certification harness and files under `docs/agent-handoff/`.
+
+**The ninth head when the push was made.** At 16:32 UTC every check on `63e01fe8c` had reported: 158 checks, 131 passed, 23 skipped, 4 failed, none running. The ten required checks all passed; the two that report last, `verify` and `cross-platform-status`, at 16:31. The four failures are the four named in the section above. The push therefore cancels no job, and no summary job fails by cancellation this time.
+
+**What the lead expects on this head.** `authority-stacks` passes for the first time on this pull request. Its ten later journeys and the two steps after the lane run on a GitHub runner for the first time; the lead has seen them pass locally only. Three checks stay red, each for its recorded cause and none a required check: `focus-compile-ios` (Antigravity), and `seed-preflight` with `mobile-e2e-verdict` (the lead's held item, the `pr` fixture family on staging). The push dismisses the review of 16:05 UTC; a new approving review is needed on this head. The pull request stays a draft.
+
+**What the push does not do.** Staff still cannot create a coupon from the console screen: the console client and its dialog are with Devin and Codex. The certification stack still runs with step-up enforcement off. None of the defects the review of the 23 commits found is fixed. The lead's recommendation that the pull request is not merged until S1, S3, S4, S7 and S10 are fixed stands, and the merge is the owner's.
+
 ### The four reviews of N1 (2026-12-15)
 
 Four reviews ran on the fix while the checks ran: other ways to a learner session, the changed staging spec, the stage from pull request to merge, and the stage from merge to production. A second reader then tried to refute each statement: of 108, it confirmed 83 as written, corrected 25 in part and refuted none. What follows uses the corrected form. The lead checked four statements itself and marks them.
@@ -2499,3 +2520,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **the owner answered the eight questions from the review of the 23 commits ("Adopt all eight"); recorded as D22.** All eight narrow access or keep it. Seven go to Devin, the console part of the third to Codex, and the eighth to the clinical lead through the owner. The acceptance of the 23 commit subjects is still open, and nothing is pushed to the integration branch.
 - 2026-12-15 (first lead session): **the owner accepted the 23 commit subjects and said to push ("Accept and push", about 15:35 UTC).** The ninth head of #604 went to the integration branch in one fast-forward push: migration `0521`, the gate's list with the 23 subjects, the review of the 23 commits, D22 and the records. `lint-commits` and `database` are expected to pass; four checks stay red with their owners. The pull request stays a draft, and the lead recommends no merge until the defects that reach users are fixed.
 - 2026-12-15 (first lead session): **the ninth head's checks read; an approving review from `aivo-ai` stands on it since 16:05 UTC; the coupon path behind `authority-stacks` is fixed off the branch.** `lint-commits` and `database` passed for the first time. The four failures are the four expected. After the owner sent the failed `authority-stacks` job page, the lead fixed the admin proxy (`34a134ba3`) and the certification journey with its launcher (`2df5fecb4`) on `lead/604-round9`: the lane passes locally (19 ran, 0 skipped, 0 failed), as do the two steps of the job that follow it. Not pushed to the integration branch; a push dismisses the review and waits for the owner's word. Gap recorded: the certification stack runs with step-up enforcement off. Section "After the ninth head".
+- 2026-12-15 (first lead session): **the owner said "Push coupon fix" (about 16:24 UTC); the tenth head of #604 went to the integration branch in one fast-forward push.** It carries the proxy fix (`34a134ba3`), the journey and launcher fix (`2df5fecb4`) and two record commits. The push dismisses the review of 16:05 UTC. Expected: `authority-stacks` green for the first time; `focus-compile-ios`, `seed-preflight` and `mobile-e2e-verdict` red with their owners. Section "The tenth head of #604".
