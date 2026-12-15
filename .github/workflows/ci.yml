@@ -801,7 +801,9 @@ jobs:
       #
       # Node builtins, python3 with PyYAML for the suites that read workflow
       # files, unzip, openssl and strings (binutils) for fetch-release-apk
-      # (all four ship on ubuntu-latest), and the packages built by the
+      # (all four ship on ubuntu-latest), bash and ps for
+      # stop-lease-processes (it cancels a real flow step and reads the
+      # process table), and the packages built by the
       # install above. No database, no credentials, and no network beyond
       # servers the tests start on 127.0.0.1. One invocation, so the files
       # run in parallel.
@@ -870,6 +872,7 @@ jobs:
             scripts/ci/__tests__/reused-db-twice.test.mjs \
             scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs \
             scripts/ci/__tests__/staging-journeys-expected.test.mjs \
+            scripts/ci/__tests__/stop-lease-processes.test.mjs \
             scripts/ci/__tests__/verify-agent-scorecard.test.mjs \
             scripts/ci/__tests__/verify-store-claims.test.mjs \
             scripts/ci/__tests__/workflow-list-membership-pipe.test.mjs \

@@ -43,6 +43,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, cre
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { registerLeaseProcess } from "../../../scripts/ci/lease-process-registry.mjs";
 
 export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
 export const DEFAULT_MAESTRO_DEBUG_ROOT = join(homedir(), ".maestro", "tests");
@@ -950,6 +951,11 @@ export async function runFlows(opts) {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
+  // A cancelled step does not stop this process (GitHub signals the step's
+  // shell only), and it would go on to its gate and take a lease after the
+  // job's release step. The release step finds it here and stops it first
+  // (scripts/ci/stop-lease-processes.mjs).
+  registerLeaseProcess("flow-runner");
   const arg = (name, dflt) => {
     const i = process.argv.indexOf(`--${name}`);
     return i >= 0 ? process.argv[i + 1] : dflt;

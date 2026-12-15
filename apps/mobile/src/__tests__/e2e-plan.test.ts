@@ -1429,7 +1429,12 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   // script, and publishes each family's manifest under its own name.
   const seed = jobs.get("seed-preflight")!.text;
   assert.match(seed, /if: >-\s*\n\s*needs\.plan\.outputs\.separate_families == 'true' &&[\s\S]*?run: node scripts\/ci\/seed-fixture-families\.mjs converge/);
-  assert.match(seed, /if: \(cancelled\(\) \|\| failure\(\)\) && needs\.plan\.outputs\.separate_families == 'true'[\s\S]*?run: node scripts\/ci\/seed-fixture-families\.mjs cleanup/);
+  // The cleanup first stops what a cancelled converge left running: a
+  // controller still waiting for a lease would take it after this step.
+  assert.match(
+    seed,
+    /if: \(cancelled\(\) \|\| failure\(\)\) && needs\.plan\.outputs\.separate_families == 'true'[\s\S]*?run: \|\n(?: +#[^\n]*\n)* +if \[ -f scripts\/ci\/stop-lease-processes\.mjs \]; then\n +node scripts\/ci\/stop-lease-processes\.mjs \|\| true\n +fi\n +node scripts\/ci\/seed-fixture-families\.mjs cleanup\n/,
+  );
   for (const [family, output] of [["ios", "ios_family"], ["android-dev", "android_device_family"], ["ios-dev", "ios_device_family"]]) {
     assert.ok(seed.includes(`needs.plan.outputs.${output} == '${family}'`), `the ${family} manifest is uploaded when the plan names the family`);
     assert.ok(seed.includes(`name: journey-fixture-manifest-${family}-\${{ github.run_id }}-\${{ github.run_attempt }}`));

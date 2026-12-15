@@ -50,6 +50,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 import { FAMILIES, controllerEnv, resolveFamily } from "./fixture-family.mjs";
+import { registerLeaseProcess } from "./lease-process-registry.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -268,6 +269,10 @@ function runNode(label, args, { env, cwd, inherit = false }) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // Left running by a cancelled step, this would start the next family's
+  // controller after the job's release step: that step stops it first
+  // (stop-lease-processes.mjs).
+  registerLeaseProcess("fixture-family-seed");
   const verb = process.argv[2] ?? "converge";
   const env = process.env;
   const log = (line) => console.log(line);
