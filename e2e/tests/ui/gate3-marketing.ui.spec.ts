@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 // Run from e2e with the local ui-chromium project. Public pages require no
@@ -29,6 +31,18 @@ test.beforeEach(async ({ page, baseURL }) => {
   const essential = page.locator("[data-consent-choice]").first();
   await page.addLocatorHandler(essential, async () => essential.click());
 });
+
+// The approved wording for which model serves learners is the claims registry's
+// model-disclosure record. This journey used to require the sentence "Aivo
+// EduCore Model", from copy that said Aivo runs its own models in production.
+// The record rules that out, the trust pages moved to the record on
+// 2026-12-13, and the baseline is re-recorded here to the record itself: the
+// pages must print it in full and must not name EduCore.
+const modelDisclosure = (
+  JSON.parse(
+    readFileSync(resolve(__dirname, "../../../packages/public-claims-registry/src/records.json"), "utf8"),
+  ) as { records: { claimId: string; publicText: string }[] }
+).records.find((record) => record.claimId === "model-disclosure")?.publicText;
 
 const averages = ["45.3", "63.1", "−2.05", "−0.78", "50.6%", "88.9%", "−1.72", "−0.58"];
 
@@ -111,7 +125,7 @@ test("the family link opens the cohort, six modeled reports and their chart valu
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("Trust presents the same measured figures and identifies the learner model and email service", async ({
+test("Trust presents the same measured figures, the approved model disclosure and the email service", async ({
   page,
 }) => {
   await page.goto("/");
@@ -133,7 +147,9 @@ test("Trust presents the same measured figures and identifies the learner model 
     await expect(link).toHaveAttribute("href", path);
     await link.click();
     await expect(page).toHaveURL((url) => url.pathname.replace(/\/$/, "") === path);
-    await expect(main).toContainText("Aivo EduCore Model");
+    expect(modelDisclosure, "the claims registry holds the model-disclosure record").toBeTruthy();
+    await expect(main).toContainText(modelDisclosure as string);
+    await expect(main).not.toContainText(/EduCore/i);
   }
   const providers = main.locator("#subprocessors details");
   await expect(providers).toHaveCount(5);
