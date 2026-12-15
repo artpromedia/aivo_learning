@@ -34,11 +34,12 @@ If the `integrations` folder is missing on the integration branch, the lead has 
 ## Phase 0 (no gate). N1 first, today.
 
 - **N1: refusal tests (IN-1).**
-  - **Route tests.** With the real app, `POST /api/sso/instant/clever/login` is refused for:
-    - a body with only a tenant ID and a learner's email;
-    - a body with only an external ID;
-    - a request through the BFF with no session.
-  - **BFF test.** A test of the web BFF allowlist fails if the route is allowlisted again.
+  - **Already written: commit `40b6dbaa3` on `claude/laughing-ritchie-8qm4se`.** It covers:
+    - every provider and body shape (email, external ID, both, empty), refused with no token, no cookie and no database access;
+    - a real rostered learner on Postgres, with no session row and no `lastLoginAt`;
+    - the BFF path with and without a session, for every method and encoded variants;
+    - the existing "no entry is shadowed by a hard denial" test, which fails if the route is allowlisted again.
+  - **Your part.** Review these tests; do not write them again. Report any gap to the lead.
   - **The e2e spec.** `district-learner-adoption.spec.ts` signs in this way today. Mark the affected test as expected to fail, with the reason and a pointer to D20 proposal 1. Do not delete or skip it. It returns to green when Clever sign-in lands.
   - **Hand-off.** Push, and tell the lead at once.
 - **N7: Clever controls in the district console (IN-2).** Connect, Reconnect and Sync for the Clever row, using the existing console parts and the routes Devin confirms.

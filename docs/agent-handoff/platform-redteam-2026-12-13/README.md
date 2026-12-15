@@ -407,4 +407,4 @@ The evidence is in `evidence/integrations.md` (IN-1 to IN-20).
 | Antigravity | `integrations/prompt-antigravity.md` |
 | Codex | `integrations/prompt-codex.md` |
 
-N1 ships before release work, with the owner's approval of the production deploy. The 12 choices are in BRIEF section 8.
+N1 ships before release work, with the owner's approval of the production deploy. The fix is written: commit `40b6dbaa3` on `claude/laughing-ritchie-8qm4se` (15 Dec), which applies cleanly to `main`. The 12 choices are in BRIEF section 8.

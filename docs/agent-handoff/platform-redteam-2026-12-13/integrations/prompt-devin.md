@@ -35,9 +35,8 @@ If the `integrations` folder is missing on the integration branch, the lead has 
 ## Phase 0 (no gate). N1 first, today.
 
 - **N1: close the instant login (IN-1).**
-  - **The change.** Make `POST /api/sso/instant/:provider/login` refuse every request with a coded 403 (`provider_assertion_required`) until a verified provider sign-in exists (proposal 1). Keep the badge and QR login and the other learner routes unchanged.
-  - **The test.** A route test, with the real app on Postgres, proves a body with a tenant ID and a learner's email is refused and mints no session.
-  - **Hand-off.** Push and tell the lead at once. The lead removes the BFF entry and ships it.
+  - **Already written: commit `40b6dbaa3` on `claude/laughing-ritchie-8qm4se`.** The route refuses every request with a coded 403 (`provider_assertion_required`) before it reads the body or the database, and the BFF entry is gone. A Postgres test proves a real rostered learner gets no session.
+  - **Your part.** Review the commit; do not write it again. Report any gap to the lead. If you already started your own version, stop and compare.
 - **N2: tenant isolation and role checks.**
   - **Matching (IN-17).** `instructional/matching.ts` reads classrooms and enrollments with no tenant filter (`:143-147`). Filter by the connection's tenant. A test with two tenants proves no other tenant's class is scored or named.
   - **Import route (IN-9).** `POST /api/sis/import-export` requires a district or platform admin.

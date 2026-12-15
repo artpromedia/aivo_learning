@@ -20,15 +20,17 @@ You are the lead integration agent on `artpromedia/aivo_learning`. You are the o
 4. `DECISIONS.md` D15, D16 and D20; `classroom-sync/BRIEF.md`
 5. `services/identity-svc/src/routes/learner-sso.ts`, `apps/web/src/lib/services/bff-allowlist.ts`, `services/integration-svc/src/index.ts`, `infra/helm/aivo-service/values-*-integration-svc.yaml`, `infra/vault/README.md`, `scripts/ops/vault-seed-paths.sh`, `docs/integrations/`
 
-If the `integrations` folder is missing on your branch, merge `claude/laughing-ritchie-8qm4se` into the integration branch first, or ask the owner.
+Merge `claude/laughing-ritchie-8qm4se` into the integration branch first: it carries this folder and the written N1 fix (`40b6dbaa3`). If the merge conflicts, ask the owner.
 
 ## Step 1: close the unchecked learner sign-in (N1, before anything else)
 
 1. **The problem (IN-1).** `POST /api/sso/instant/:provider/login` mints a learner session from a tenant ID and an email or external ID, with no provider check. The web BFF forwards it without a session. Production has run this code since the 2026-12-12 rollout (Deploy — Production run 125). Commit ef4731fa, awaiting the owner's production approval, has it too.
-2. **The fix.**
-   - Remove the allowlist entry at `bff-allowlist.ts:698`.
-   - Take Devin's change that makes the route refuse every request, and Antigravity's refusal tests.
-   - Check that no other caller depends on the route: web, mobile or e2e.
+2. **The fix is written: commit `40b6dbaa3` on `claude/laughing-ritchie-8qm4se` (15 Dec).** It applies cleanly to `main` (checked against `7eaba0228`) and to the integration branch.
+   - **Route:** answers 403 `provider_assertion_required`, with `cache-control: no-store`, before it reads the body or the database. Badge, OIDC and SAML sign-ins are unchanged.
+   - **BFF:** the allowlist entry is removed, and `/api/sso/instant/*` is a hard denial for identity, so the proxy never forwards it.
+   - **Tests:** `services/identity-svc/tests/learner-instant-sso-closed.test.ts` (one test with no database, one on Postgres with a real rostered learner) and a new case in `apps/web/src/server/__tests__/bff-allowlist.test.ts`. `district-learner-adoption.spec.ts` expects the refusal; its Clever step is marked as an expected failure, with the reason.
+   - **Callers:** no web or mobile code calls the route. The generated client in `packages/api-client` lists the path; the method and path are unchanged, so it needs no regeneration.
+   - **Your part:** cherry-pick `40b6dbaa3` onto a new branch from `main` and let CI run. Devin and Antigravity review it; they do not write it again.
 3. **Ship it.**
    - Open one narrow pull request into `main` with only these changes, and tell the owner why it is urgent.
    - After the owner merges, ask the owner to approve a production deploy that carries it. If the owner is about to approve ef4731fa, tell them it still contains the route.

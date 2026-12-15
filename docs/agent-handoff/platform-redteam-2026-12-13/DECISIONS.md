@@ -455,7 +455,7 @@ The owner asked whether districts can connect Aivo to Clever, Canva and Google C
 
 **How it runs.**
 
-- **N1 first, ahead of release work:** the instant login refuses every request, the BFF entry is removed, refusal tests are added, and the owner approves the production deploy.
+- **N1 first, ahead of release work:** the instant login refuses every request, the BFF entry is removed, refusal tests are added, and the owner approves the production deploy. Written 15 Dec in commit `40b6dbaa3`; it awaits the pull request, the merge and the deploy.
 - **Phase 0 (N2 to N9):**
   - tenant filter and role checks;
   - full records in the import job;
