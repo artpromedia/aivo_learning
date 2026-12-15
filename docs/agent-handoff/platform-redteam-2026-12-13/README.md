@@ -158,7 +158,7 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D19 |
+| `DECISIONS.md` | Owner decisions D0 to D20 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
 | `reference/admin-dashboards/` | The owner's admin dashboard references (D14), and what they mean for Aivo |
 | `admin-dashboards/` | The admin dashboards rebuild (D14): the shared brief and one prompt for each agent |
@@ -167,8 +167,9 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `staging-1298/` | The fix for Deploy — Staging run 1298: a short brief and one prompt for each agent |
 | `staff-journeys/` | Staff journeys (D18): every staff team's whole job in one console, in the current design, with one activity log; the shared brief and one prompt for each agent |
 | `store-release/` | Store release (D19): Mobile E2E green on both platforms, the store release from that SHA, and new store images in the one-product design; the shared brief and one prompt for each agent |
+| `integrations/` | District integrations (D20): Clever, Google Classroom and Canvas connected by districts, teachers' work steering lessons, and the unchecked learner sign-in closed first; the shared brief and one prompt for each agent |
 | `classroom-sync/` | Classroom sync (D16): the class syllabus steering what Aivo teaches each week, across the teacher, parent, caregiver and support-role journeys; the shared brief and one prompt for each agent |
-| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16), the Aivo Focus review (D17), the staff journeys review (D18) and Mobile E2E run 49390751469 (D19) |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16), the Aivo Focus review (D17), the staff journeys review (D18), Mobile E2E run 49390751469 (D19) and the district integrations review (D20) |
 
 ## 10. Product direction decided on 2026-12-13 (D12)
 
@@ -380,3 +381,30 @@ The evidence is in `evidence/mobile-e2e-49390751469.md`.
 | Codex | `store-release/prompt-codex.md` |
 
 No cap, budget or retry is raised to get green. The owner merges, approves `mobile-production` and uploads to the stores. The 8 choices are in BRIEF section 9.
+
+## 19. District integrations (D20)
+
+On 2026-12-14 the owner asked whether districts can connect Aivo to Clever, Canva and Google Classroom, so that work teachers push there steers what Aivo teaches enrolled students, and whether engineering can put the providers' credentials in the backend so districts can connect.
+
+**Today.**
+
+- **First, a security hole.** The learner "instant login" route opens a learner session from a tenant ID and an email or external ID without checking Clever. The web proxy exposes it without a session, and production has run this code since 12 December. Closing it is item N1, ahead of everything else.
+- **Clever.** Districts cannot connect it, because the console has no button and production's Clever secrets are empty. A roster import creates nobody, because the import job sends only IDs. There is no Clever sign-in.
+- **Google Classroom and Canvas.** A district admin can connect them, and the pulls are real. But no sync worker is deployed, students are not matched automatically, imported work never becomes curriculum, and the steering flag is off everywhere. The learner sees the work only as an extra item in their Work list.
+- **Canva:** no code at all. Choice 1 asks whether Canva or Canvas was meant.
+- **Credentials:** Google's go in Vault today; Clever's are empty in production; Canvas uses each district's own key; there is no screen to paste credentials.
+
+The evidence is in `evidence/integrations.md` (IN-1 to IN-20).
+
+**The target.** Engineering registers Aivo once with each provider and stores the credentials in Vault. A district admin connects from one page. The roster stays current every night, and students and teachers sign in with Clever through a verified token. A teacher's new assignment appears in the teacher's Aivo review, marked by source, and once confirmed it steers the learner's next lessons through the D16 pipeline. Families are told which system feeds Aivo. The plan is in `integrations/BRIEF.md`.
+
+**Prompts.** Hand each file over whole:
+
+| Agent | Prompt |
+| --- | --- |
+| Claude Code (integration lead) | `integrations/prompt-claude-code.md` |
+| Devin | `integrations/prompt-devin.md` |
+| Antigravity | `integrations/prompt-antigravity.md` |
+| Codex | `integrations/prompt-codex.md` |
+
+N1 ships before release work, with the owner's approval of the production deploy. The fix is written: commit `40b6dbaa3` on `claude/laughing-ritchie-8qm4se` (15 Dec), which applies cleanly to `main`. The 12 choices are in BRIEF section 8.
