@@ -1,0 +1,66 @@
+# Pull request 604: items for Devin (2026-12-15)
+
+From the lead. Read `SHARED-BRIEF.md` first; every rule there holds. Push to `integration/platform-redteam-2026-12-13` only. No test is skipped, loosened or deleted to make a check pass. Report in `report-devin-wave2.md` under a heading "Pull request 604".
+
+The pull request from the integration branch into `main` failed 25 jobs on its fourth head, `cf498bf24`. The lead read every log. Most causes are fixed by the lead and listed in part 3 so that you can check them. Two items need you, and two need an answer.
+
+## 1. Coupon creation through the staff console does not work (D18 T14)
+
+Since `ad7bc6097`, `POST /api/billing/admin/coupons` and `/bulk` refuse a request with no `Idempotency-Key` (428) and no step-up proof for `config:update` (401). The route is right. Three things in front of it were not brought along, so on this branch no staff member can create a coupon by any path.
+
+| Where | What is wrong |
+| --- | --- |
+| `services/admin-svc/src/routes/billing-coupons.ts:40-62`, `proxyToBilling` | Forwards `authorization` and `content-type` only. `Idempotency-Key` and `x-step-up-token` are dropped, so every create through the proxy gets 428 |
+| `e2e/tests/fullstack/enterprise-positive.fullstack.spec.ts:121-143` | The FINANCE journey creates and disables a coupon through the live proxy and gets 428. The `authority-stacks` job fails on it, and the 10 journeys after it did not run |
+| `e2e/fullstack/launcher.ts:465-499` | Issues a step-up proof for `user:impersonate` only. The finance principal has none for `config:update` |
+| `apps/platform-admin/src/lib/platform-api/index.ts:187-198` and `CouponsClient.tsx` | The console client sends neither header. Two `it.fails` cases in `apps/platform-admin/src/app/platform/coupons/__tests__/t14-coupon-console-contract.test.ts` pin this "until Devin updates" |
+
+What is needed:
+
+1. The proxy forwards those two headers on coupon writes, and no other new header. Add a test at the proxy that shows both arrive at billing-svc and that a request without them still gets billing-svc's own 428 and 401.
+2. The launcher gives the finance principal a real step-up proof for `config:update`, issued by identity-svc's own issuer as the impersonation proof is.
+3. The journey completes step-up, sends an idempotency key, and still creates and disables a coupon through the live proxy. A journey that accepts 428 as success is a weakened test.
+4. With Codex: the console asks for step-up before a coupon write and sends both headers. The two `it.fails` cases then become `it`.
+
+## 2. A discount code with no price campaign is now refused: say what happens to the codes that exist
+
+`priceCampaignGate` (`services/billing-svc/src/lib/price-campaigns.ts:528-549`) now returns `inactive` when a DISCOUNT code has no `billing_price_campaigns` row. The household quote (`household-billing.ts:1079`) and web checkout (`routes/plans.ts:618`) both call it. This is the fix MK-4 asked for. It has two consequences nobody has recorded:
+
+- The coupon console still creates DISCOUNT codes with no campaign row. Such a code can be created and can never be applied.
+- Any DISCOUNT code that exists in production today without a published campaign stops applying when this branch deploys.
+
+Please write, in your report:
+
+1. A read-only query that counts active DISCOUNT codes with no published campaign, for the owner to run or approve against production. Do not run it against production yourself.
+2. The smallest option for each consequence (for example: the console creates the campaign row in the same request; existing codes get a campaign through a reviewed backfill, or are left to lapse), and what the parent sees at checkout in each case.
+
+The lead puts this in the pull request's list of production changes and asks the owner.
+
+## 3. What the lead changed in your lane: please read each
+
+All are on the integration branch once the lead's batch lands (commits with `Lane: lead`). Say in your report if any is wrong.
+
+| Area | Change | Why |
+| --- | --- | --- |
+| `services/billing-svc/tests/coupon-rbac.test.ts`, `access-token-authority.test.ts` | Both start the identity stub your T14 tests use and send the idempotency key and step-up proof. Assertions unchanged | Four cases failed with 428 in `migration-cycle` (required) and two other jobs |
+| `services/billing-svc/tests/household-campaign.test.ts` | The fixture also inserts a published campaign for the code | Two cases got `inactive` (part 2 above) |
+| `services/integration-svc/__tests__/feature-gates.test.ts` | The case now asserts both the 403 for a caller with no role and the 400 for a district admin with no vendor | D20 N2 put the role check before validation; you updated `enterprise-flag-gating.test.ts` and missed this file |
+| `services/learning-svc/src/routes/__tests__/lesson-shell.complete-atomicity.test.ts` | The expected effect keys include `mastery-updated:<session>:<skill>` | `b47c5f089` added the IEP mastery event to the completion transaction |
+| `services/admin-svc/src/lib/owner-route-policy.ts:95`, `routes/content-sufficiency.ts:345` | The read list is `curriculum.read`, `content.read`, `content.manage`, in that order | `b09f9a0c5` put `content.read` first, and a refusal names the first entry, so the F3 refusal test failed. Who may read is unchanged |
+| `services/admin-svc/tests/platform-capability-authz.test.ts` | The create and delete case runs as the platform admin; a new case refuses Marketing with `content.manage` | `d816bb0cf` made Marketing read-only (D18 choice 5) and left the old case |
+| `services/iep-svc/src/routes/schemas.ts`, `lesson-context.ts` | `getIepGoalLessonContext` is on `INLINE_ROUTE_OPERATION_IDS`, and the route takes it through `inlineOperation` | The api-client drift test reported the id as stale |
+| `services/family-svc/src/routes/schemas.ts`, `support-consent.ts`, `test/d18-proposal12-support-consent.test.ts` | The consent decision route has a response schema; its test moved from `tests/` to `test/`, uses `dbSuiteSkip()`, and is in the certification manifest | The OpenAPI coverage ratchet failed, and the test sat outside the service's test glob, so no job ran it |
+| `apps/web/src/components/parent/CouponRedemptionCard.tsx:125` | Passes the typed code to `onDiscountReserved` | `bfc92ef43` read `res.data.code`, which billing-svc does not send and the type does not have; the web typecheck failed |
+| `apps/web/src/lib/api/checkout-tutor-fallback.test.ts:117` | The captured body keeps its declared type | The compiler narrowed it to `null` |
+| `ml/evals/registry/suites/edu-eval-2.1.4.json`, `ml/tests/test_curriculum_grounding_suite.py` | Suite 2.1.4 registered, superseding 2.1.3 | `cdbde8560` changed `prompt_builder.py`, a pinned evaluator file |
+| `.github/workflows/ci.yml` | Three script tests of yours now run in CI | `check-script-tests-run` found them in no workflow |
+
+## 4. Two questions
+
+1. `GET /api/admin-svc/audio/pronunciation` still needs `content.manage` (`owner-route-policy.ts:273`). Marketing reads content under D18 choice 5 and is refused this list. Intended, or a sixth read to reconcile?
+2. `services/assessment-svc/tests/prelearner-external-delivery.test.ts` is outside that service's `test/` glob on `main` too, so no job runs it. Move it, or say why it stays.
+
+## 5. Still open from earlier rounds
+
+- The erasure fence for `integration_family_notices`, `roster_guardian_contacts` and `user_external_identities` is written as migration `0521` and held by the lead until the owner approves it. Do not add a second one.
+- The rows marked Devin in the table "Open after the approval" in `lead-status.md` (D20) stand, guardian phone numbers from Clever among them.
