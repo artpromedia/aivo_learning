@@ -3592,6 +3592,13 @@
       "when": 1795564800400,
       "tag": "0513_support_tickets_case_number_and_sla",
       "breakpoints": true
+    },
+    {
+      "idx": 513,
+      "version": "7",
+      "when": 1795564800500,
+      "tag": "0514_support_replies_and_handoffs",
+      "breakpoints": true
     }
   ]
 }

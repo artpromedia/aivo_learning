@@ -59,7 +59,39 @@ export const supportTicketComments = pgTable(
     authorRole: varchar("author_role", { length: 48 }).notNull().default(""),
     body: text("body").notNull(),
     kind: varchar("kind", { length: 24 }).notNull().default("comment"),
+    /** 'internal' | 'customer' (D18 Proposal 2). */
+    visibility: text("visibility").notNull().default("internal"),
+    /** Outbound email delivery status for customer replies ('queued' | 'sent' | 'failed'). */
+    deliveryStatus: text("delivery_status"),
+    commsOutboxId: uuid("comms_outbox_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [index("idx_support_ticket_comments_ticket").on(table.ticketId, table.createdAt)],
+);
+
+/**
+ * Structured cross-team hand-offs linked to a support case (D18 Proposal 2).
+ * targetTeam ∈ finance | security | devops | content | engineering
+ * status     ∈ open | acknowledged | resolved | declined
+ */
+export const supportCaseHandoffs = pgTable(
+  "support_case_handoffs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ticketId: uuid("ticket_id").notNull(),
+    targetTeam: text("target_team").notNull(),
+    reason: text("reason").notNull(),
+    linkedRecordType: text("linked_record_type"),
+    linkedRecordId: text("linked_record_id"),
+    status: text("status").notNull().default("open"),
+    resolutionNote: text("resolution_note"),
+    createdBy: uuid("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    resolvedBy: uuid("resolved_by"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("idx_support_case_handoffs_ticket").on(table.ticketId, table.createdAt),
+    index("idx_support_case_handoffs_team_status").on(table.targetTeam, table.status, table.createdAt),
+  ],
 );

@@ -32,12 +32,19 @@ import { and, asc, count, desc, eq, getTableColumns, ilike, sql } from "drizzle-
 import {
   supportTickets,
   supportTicketComments,
+  supportCaseHandoffs,
   adminAuditLog,
   appendAudit,
   users,
 } from "@aivo/db";
-import { hasPlatformCapability, matchesInternalServiceToken } from "@aivo/security";
-import { requireCapability } from "../lib/auth.js";
+import {
+  hasPlatformCapability,
+  isPlatformRole,
+  matchesInternalServiceToken,
+  type PlatformCapability,
+} from "@aivo/security";
+import { requireAnyCapability, requireCapability } from "../lib/auth.js";
+import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { encodeCursor, decodeCursor } from "./audit.js";
 import {
   SupportResolutionError,
@@ -63,6 +70,82 @@ const SYSTEM_SERVICE_ACTOR_ID = "00000000-0000-0000-0000-000000000000";
 const PRIORITIES = new Set(["low", "normal", "high", "urgent"]);
 const INTAKE_CHANNELS = new Set(["help_center", "in_product", "console"]);
 const ALLOWED_INTAKE_SERVICES = new Set(["help-center", "web", "family-svc"]);
+const HANDOFF_TEAMS = new Set(["finance", "security", "devops", "content", "engineering"]);
+const HANDOFF_STATUSES = new Set(["open", "acknowledged", "resolved", "declined"]);
+
+const HANDOFF_TEAM_READ_CAPS: Record<string, readonly PlatformCapability[]> = {
+  finance: ["billing.read", "billing.manage"],
+  security: ["security.read"],
+  devops: ["platform.read"],
+  content: ["content.read", "content.manage"],
+  engineering: ["platform.read"],
+};
+
+const HANDOFF_TEAM_RESOLVE_CAPS: Record<string, readonly PlatformCapability[]> = {
+  finance: ["billing.manage", "billing.read"],
+  security: ["security.read"],
+  devops: ["platform.read"],
+  content: ["content.manage"],
+  engineering: ["platform.read"],
+};
+
+function actorCanReadHandoffTeam(actor: any, team: string): boolean {
+  if (actor.role === "PLATFORM_ADMIN") return true;
+  if (hasPlatformCapability(actor, "support.read")) return true;
+  const caps = HANDOFF_TEAM_READ_CAPS[team] ?? [];
+  return caps.some((c) => hasPlatformCapability(actor, c));
+}
+
+function actorCanResolveHandoffTeam(actor: any, team: string): boolean {
+  if (actor.role === "PLATFORM_ADMIN") return true;
+  const caps = HANDOFF_TEAM_RESOLVE_CAPS[team] ?? [];
+  return caps.some((c) => hasPlatformCapability(actor, c));
+}
+
+function mapHandoff(row: any) {
+  return {
+    id: row.id,
+    ticketId: row.ticketId,
+    targetTeam: row.targetTeam,
+    reason: row.reason,
+    linkedRecordType: row.linkedRecordType ?? null,
+    linkedRecordId: row.linkedRecordId ?? null,
+    status: row.status,
+    resolutionNote: row.resolutionNote ?? null,
+    createdBy: row.createdBy,
+    createdAt: row.createdAt?.toISOString?.() ?? null,
+    resolvedBy: row.resolvedBy ?? null,
+    resolvedAt: row.resolvedAt?.toISOString?.() ?? null,
+  };
+}
+
+async function sendCommsInternal(
+  path: string,
+  payload: Record<string, unknown>,
+): Promise<{ status: "queued" | "failed"; outboxId: string | null }> {
+  const baseUrl = process.env.COMMS_SVC_URL?.trim();
+  if (!baseUrl) return { status: "failed", outboxId: null };
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/$/, "")}${path}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(process.env.INTERNAL_SERVICE_TOKEN
+          ? { "x-internal-key": process.env.INTERNAL_SERVICE_TOKEN }
+          : {}),
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return { status: "failed", outboxId: null };
+    const json = (await res.json().catch(() => ({}))) as { outboxId?: string; messageId?: string };
+    const candidate = json.outboxId ?? json.messageId ?? null;
+    const outboxId = candidate && UUID_RE.test(candidate) ? candidate : null;
+    return { status: "queued", outboxId };
+  } catch {
+    return { status: "failed", outboxId: null };
+  }
+}
 
 /**
  * Tenant visibility: PLATFORM_ADMIN is cross-tenant; a SUPPORT agent that is
@@ -227,6 +310,9 @@ function mapComment(row: any) {
     authorRole: row.authorRole ?? "",
     body: row.body,
     kind: row.kind ?? "comment",
+    visibility: row.visibility ?? "internal",
+    deliveryStatus: row.deliveryStatus ?? null,
+    commsOutboxId: row.commsOutboxId ?? null,
     createdAt: row.createdAt?.toISOString?.() ?? null,
   };
 }
@@ -988,6 +1074,535 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         .where(eq(supportTickets.id, id));
       await audit(db, "support_ticket_commented", actor, ticket, { commentId: created.id });
       return reply.code(201).send({ comment: mapComment(created) });
+    },
+  );
+
+  // ── Customer-visible Reply (D18 Proposal 2 / Choice 10) ──────────────────
+  app.post<{ Params: { id: string }; Body: { body?: string } }>(
+    "/api/admin-svc/support/tickets/:id/replies",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
+      const { id } = req.params;
+      const text = String(req.body?.body ?? "").trim();
+      if (!text) return reply.code(400).send({ error: "reply body is required", code: "invalid_input" });
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+
+      const [ticket] = await db
+        .select(TICKET_COLUMNS)
+        .from(supportTickets)
+        .where(eq(supportTickets.id, id))
+        .limit(1);
+      if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
+        return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+      }
+
+      let recipientEmail = ticket.requesterEmail?.trim() || null;
+      if (!recipientEmail && ticket.userId) {
+        const [u] = await db
+          .select({ email: users.email })
+          .from(users)
+          .where(eq(users.id, ticket.userId))
+          .limit(1);
+        recipientEmail = u?.email?.trim() || null;
+      }
+      if (!recipientEmail) {
+        return reply.code(422).send({
+          error: "case has no requester_email for outbound reply",
+          code: "requester_email_missing",
+        });
+      }
+
+      const delivery = await sendCommsInternal("/api/comms/internal/support-case-reply", {
+        to: recipientEmail,
+        ticketId: ticket.id,
+        caseNumber: ticket.caseNumber ?? ticket.id,
+        subject: ticket.subject,
+        body: text,
+        actorEmail: actor.email ?? "",
+      });
+
+      const created = await db.transaction(async (tx: any) => {
+        const [row] = await tx
+          .insert(supportTicketComments)
+          .values({
+            ticketId: id,
+            authorId: actor.impersonatedBy || actor.sub || null,
+            authorEmail: actor.email || "",
+            authorRole: actor.role || "",
+            body: text,
+            kind: "reply",
+            visibility: "customer",
+            deliveryStatus: delivery.status,
+            commsOutboxId: delivery.outboxId,
+          })
+          .returning();
+
+        await tx
+          .update(supportTickets)
+          .set({
+            updatedAt: sql`greatest(${new Date().toISOString()}::timestamp, ${supportTickets.updatedAt} + interval '1 millisecond')`,
+            firstResponseAt: sql`COALESCE(${supportTickets.firstResponseAt}, NOW())`,
+          })
+          .where(eq(supportTickets.id, id));
+
+        await audit(tx, "support_ticket_replied", actor, ticket, {
+          commentId: row.id,
+          deliveryStatus: delivery.status,
+          commsOutboxId: delivery.outboxId,
+          outcome: delivery.status === "queued" ? "ok" : "delivery_failed",
+        });
+        return row;
+      });
+
+      return reply.code(201).send({
+        comment: mapComment(created),
+        deliveryStatus: delivery.status,
+      });
+    },
+  );
+
+  // ── Helper: load ticket + target user for API036/API037 support actions ───
+  async function resolveCaseActionTarget(
+    ticket: any,
+    requestedUserId?: string | null,
+    requestedEmail?: string | null,
+  ): Promise<{ user: any | null; email: string | null } | { refused: number; code: string; error: string }> {
+    const targetUserId = requestedUserId ? String(requestedUserId).trim() : ticket.userId ?? null;
+    if (targetUserId && !UUID_RE.test(targetUserId)) {
+      return { refused: 400, code: "invalid_user_id", error: "userId must be a UUID" };
+    }
+    let user: any = null;
+    if (targetUserId) {
+      const [u] = await db.select().from(users).where(eq(users.id, targetUserId)).limit(1);
+      user = u ?? null;
+    } else {
+      const lookupEmail = (requestedEmail ?? ticket.requesterEmail ?? "").trim().toLowerCase();
+      if (lookupEmail) {
+        const [u] = await db.select().from(users).where(ilike(users.email, lookupEmail)).limit(1);
+        user = u ?? null;
+      }
+    }
+    if (user && ticket.tenantId && user.tenantId && user.tenantId !== ticket.tenantId) {
+      return {
+        refused: 403,
+        code: "cross_tenant_target",
+        error: "target user belongs to a different tenant than the case",
+      };
+    }
+    const email = (requestedEmail ?? user?.email ?? ticket.requesterEmail ?? "").trim() || null;
+    return { user, email };
+  }
+
+  // ── API036: Resend invitation on a support case ──────────────────────────
+  app.post<{ Params: { id: string }; Body: { userId?: string; email?: string; reason?: string } }>(
+    "/api/admin-svc/support/tickets/:id/actions/resend-invite",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
+      const { id } = req.params;
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+
+      const [ticket] = await db.select(TICKET_COLUMNS).from(supportTickets).where(eq(supportTickets.id, id)).limit(1);
+      if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
+        return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+      }
+
+      const resolved = await resolveCaseActionTarget(ticket, req.body?.userId, req.body?.email);
+      if ("refused" in resolved) {
+        return reply.code(resolved.refused).send({ error: resolved.error, code: resolved.code });
+      }
+      if (!resolved.email) {
+        return reply.code(422).send({ error: "no target email for invitation resend", code: "target_email_missing" });
+      }
+
+      const delivery = await sendCommsInternal("/api/comms/internal/team-invite", {
+        to: resolved.email,
+        ticketId: ticket.id,
+        caseNumber: ticket.caseNumber ?? ticket.id,
+        tenantId: ticket.tenantId,
+      });
+
+      const reason = String(req.body?.reason ?? "Support resent invitation").trim();
+      await db.transaction(async (tx: any) => {
+        await timelineEvent(
+          tx,
+          ticket.id,
+          actor,
+          `Resent invitation to ${resolved.email} (delivery: ${delivery.status}).`,
+        );
+        await audit(tx, "support_action_resend_invite", actor, ticket, {
+          targetUserId: resolved.user?.id ?? null,
+          reason,
+          deliveryStatus: delivery.status,
+          outcome: delivery.status === "queued" ? "ok" : "delivery_failed",
+        });
+      });
+
+      return reply.code(200).send({
+        ok: true,
+        action: "resend_invite",
+        deliveryStatus: delivery.status,
+      });
+    },
+  );
+
+  // ── API037a: Sign-in recovery on a support case ──────────────────────────
+  app.post<{ Params: { id: string }; Body: { userId?: string; email?: string; reason?: string } }>(
+    "/api/admin-svc/support/tickets/:id/actions/recover-signin",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
+      const { id } = req.params;
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+
+      const [ticket] = await db.select(TICKET_COLUMNS).from(supportTickets).where(eq(supportTickets.id, id)).limit(1);
+      if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
+        return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+      }
+
+      const resolved = await resolveCaseActionTarget(ticket, req.body?.userId, req.body?.email);
+      if ("refused" in resolved) {
+        return reply.code(resolved.refused).send({ error: resolved.error, code: resolved.code });
+      }
+      if (!resolved.user) {
+        return reply.code(404).send({ error: "target user not found", code: "target_user_not_found" });
+      }
+      if (isPlatformRole(resolved.user.role)) {
+        return reply.code(403).send({
+          error: "support recovery actions cannot target platform staff accounts",
+          code: "cannot_target_platform_staff",
+        });
+      }
+
+      const delivery = await sendCommsInternal("/api/comms/internal/password-reset", {
+        to: resolved.user.email,
+        userId: resolved.user.id,
+        ticketId: ticket.id,
+        caseNumber: ticket.caseNumber ?? ticket.id,
+      });
+
+      const reason = String(req.body?.reason ?? "Support initiated sign-in recovery").trim();
+      await db.transaction(async (tx: any) => {
+        await timelineEvent(
+          tx,
+          ticket.id,
+          actor,
+          `Triggered sign-in recovery for account ${resolved.user.id} (delivery: ${delivery.status}).`,
+        );
+        await audit(tx, "support_action_recover_signin", actor, ticket, {
+          targetUserId: resolved.user.id,
+          reason,
+          deliveryStatus: delivery.status,
+          outcome: delivery.status === "queued" ? "ok" : "delivery_failed",
+        });
+      });
+
+      return reply.code(200).send({
+        ok: true,
+        action: "recover_signin",
+        targetUserId: resolved.user.id,
+        deliveryStatus: delivery.status,
+      });
+    },
+  );
+
+  // ── API037b: MFA reset on a support case (step-up required; never staff) ─
+  app.post<{ Params: { id: string }; Body: { userId?: string; email?: string; reason?: string } }>(
+    "/api/admin-svc/support/tickets/:id/actions/reset-mfa",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
+      const stepUpToken = req.headers["x-step-up-token"];
+      if (!stepUpToken || !(await verifyStepUpViaIdentity(req, "mfa:reset"))) {
+        return reply.code(401).send({
+          error: "step_up_required",
+          code: "step_up_required",
+          scope: "mfa:reset",
+        });
+      }
+
+      const { id } = req.params;
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+
+      const [ticket] = await db.select(TICKET_COLUMNS).from(supportTickets).where(eq(supportTickets.id, id)).limit(1);
+      if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
+        return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+      }
+
+      const resolved = await resolveCaseActionTarget(ticket, req.body?.userId, req.body?.email);
+      if ("refused" in resolved) {
+        return reply.code(resolved.refused).send({ error: resolved.error, code: resolved.code });
+      }
+      if (!resolved.user) {
+        return reply.code(404).send({ error: "target user not found", code: "target_user_not_found" });
+      }
+      if (isPlatformRole(resolved.user.role)) {
+        return reply.code(403).send({
+          error: "support MFA reset cannot target platform staff accounts",
+          code: "cannot_target_platform_staff",
+        });
+      }
+
+      const reason = String(req.body?.reason ?? "Support reset customer MFA").trim();
+      await db.transaction(async (tx: any) => {
+        await tx
+          .update(users)
+          .set({ mfaEnabled: false, totpSecretEncrypted: null })
+          .where(eq(users.id, resolved.user.id));
+
+        await timelineEvent(
+          tx,
+          ticket.id,
+          actor,
+          `Reset MFA for customer account ${resolved.user.id} (reason: ${reason}).`,
+        );
+        await audit(tx, "support_action_reset_mfa", actor, ticket, {
+          targetUserId: resolved.user.id,
+          reason,
+          outcome: "ok",
+        });
+      });
+
+      return reply.code(200).send({
+        ok: true,
+        action: "reset_mfa",
+        targetUserId: resolved.user.id,
+      });
+    },
+  );
+
+  // ── Create a cross-team hand-off linked to a support case ────────────────
+  app.post<{
+    Params: { id: string };
+    Body: {
+      targetTeam?: string;
+      reason?: string;
+      linkedRecordType?: string | null;
+      linkedRecordId?: string | null;
+    };
+  }>(
+    "/api/admin-svc/support/tickets/:id/handoffs",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
+      const { id } = req.params;
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+
+      const targetTeam = String(req.body?.targetTeam ?? "").trim().toLowerCase();
+      if (!HANDOFF_TEAMS.has(targetTeam)) {
+        return reply.code(400).send({
+          error: "targetTeam must be finance|security|devops|content|engineering",
+          code: "invalid_target_team",
+        });
+      }
+      const reason = String(req.body?.reason ?? "").trim();
+      if (!reason) {
+        return reply.code(400).send({ error: "reason is required", code: "invalid_input" });
+      }
+
+      const [ticket] = await db.select(TICKET_COLUMNS).from(supportTickets).where(eq(supportTickets.id, id)).limit(1);
+      if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
+        return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
+      }
+
+      const linkedRecordType = req.body?.linkedRecordType ? String(req.body.linkedRecordType).trim() : null;
+      const linkedRecordId = req.body?.linkedRecordId ? String(req.body.linkedRecordId).trim() : null;
+
+      const created = await db.transaction(async (tx: any) => {
+        const [row] = await tx
+          .insert(supportCaseHandoffs)
+          .values({
+            ticketId: ticket.id,
+            targetTeam,
+            reason,
+            linkedRecordType,
+            linkedRecordId,
+            status: "open",
+            createdBy: actor.impersonatedBy || actor.sub,
+          })
+          .returning();
+
+        await timelineEvent(
+          tx,
+          ticket.id,
+          actor,
+          `Handed off to ${targetTeam}: ${reason}.`,
+        );
+        await audit(tx, "support_handoff_created", actor, ticket, {
+          handoffId: row.id,
+          targetTeam,
+          linkedRecordType,
+          linkedRecordId,
+          reason,
+          outcome: "ok",
+        });
+        return row;
+      });
+
+      return reply.code(201).send({ handoff: mapHandoff(created) });
+    },
+  );
+
+  // ── List hand-offs (support or owning team) ──────────────────────────────
+  app.get<{ Querystring: { team?: string; status?: string; ticketId?: string } }>(
+    "/api/admin-svc/support/handoffs",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
+    async (req, reply) => {
+      const actor = await requireAnyCapability(req, reply, [
+        "support.read",
+        "billing.read",
+        "security.read",
+        "platform.read",
+        "content.read",
+        "content.manage",
+      ]);
+      if (!actor) return;
+
+      const team = req.query.team ? String(req.query.team).trim().toLowerCase() : null;
+      if (team && !HANDOFF_TEAMS.has(team)) {
+        return reply.code(400).send({ error: "invalid team filter", code: "invalid_target_team" });
+      }
+      if (team && !actorCanReadHandoffTeam(actor, team)) {
+        return reply.code(403).send({ error: "handoff_team_forbidden", code: "handoff_team_forbidden" });
+      }
+      if (!team && !hasPlatformCapability(actor, "support.read") && actor.role !== "PLATFORM_ADMIN") {
+        return reply.code(403).send({
+          error: "specify your team filter to read inbound hand-offs",
+          code: "handoff_team_forbidden",
+        });
+      }
+
+      const conditions: any[] = [];
+      if (team) conditions.push(eq(supportCaseHandoffs.targetTeam, team));
+      if (req.query.status && HANDOFF_STATUSES.has(req.query.status)) {
+        conditions.push(eq(supportCaseHandoffs.status, req.query.status));
+      }
+      if (req.query.ticketId && UUID_RE.test(req.query.ticketId)) {
+        conditions.push(eq(supportCaseHandoffs.ticketId, req.query.ticketId));
+      }
+
+      const rows = await db
+        .select()
+        .from(supportCaseHandoffs)
+        .where(conditions.length ? and(...conditions) : undefined)
+        .orderBy(desc(supportCaseHandoffs.createdAt))
+        .limit(100);
+
+      return { handoffs: rows.map(mapHandoff) };
+    },
+  );
+
+  // ── Resolve / update a hand-off (owning target team or PLATFORM_ADMIN) ───
+  app.patch<{
+    Params: { handoffId: string };
+    Body: { status?: string; resolutionNote?: string; linkedRecordType?: string; linkedRecordId?: string };
+  }>(
+    "/api/admin-svc/support/handoffs/:handoffId",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
+    async (req, reply) => {
+      const actor = await requireAnyCapability(req, reply, [
+        "billing.manage",
+        "billing.read",
+        "security.read",
+        "platform.read",
+        "content.manage",
+      ]);
+      if (!actor) return;
+
+      const { handoffId } = req.params;
+      if (!UUID_RE.test(handoffId)) {
+        return reply.code(404).send({ error: "handoff_not_found", code: "handoff_not_found" });
+      }
+      const nextStatus = String(req.body?.status ?? "").trim().toLowerCase();
+      if (!HANDOFF_STATUSES.has(nextStatus)) {
+        return reply.code(400).send({ error: "invalid handoff status", code: "invalid_input" });
+      }
+
+      const [existing] = await db
+        .select()
+        .from(supportCaseHandoffs)
+        .where(eq(supportCaseHandoffs.id, handoffId))
+        .limit(1);
+      if (!existing) {
+        return reply.code(404).send({ error: "handoff_not_found", code: "handoff_not_found" });
+      }
+      if (!actorCanResolveHandoffTeam(actor, existing.targetTeam)) {
+        return reply.code(403).send({
+          error: "only the owning target team may resolve this hand-off",
+          code: "handoff_team_forbidden",
+        });
+      }
+
+      const [ticket] = await db
+        .select(TICKET_COLUMNS)
+        .from(supportTickets)
+        .where(eq(supportTickets.id, existing.ticketId))
+        .limit(1);
+
+      const isTerminal = nextStatus === "resolved" || nextStatus === "declined";
+      const resolutionNote =
+        req.body?.resolutionNote !== undefined ? String(req.body.resolutionNote).trim() : existing.resolutionNote;
+
+      const updated = await db.transaction(async (tx: any) => {
+        const [row] = await tx
+          .update(supportCaseHandoffs)
+          .set({
+            status: nextStatus,
+            resolutionNote,
+            linkedRecordType: req.body?.linkedRecordType ?? existing.linkedRecordType,
+            linkedRecordId: req.body?.linkedRecordId ?? existing.linkedRecordId,
+            resolvedBy: isTerminal ? (actor.impersonatedBy || actor.sub) : existing.resolvedBy,
+            resolvedAt: isTerminal ? new Date() : existing.resolvedAt,
+          })
+          .where(eq(supportCaseHandoffs.id, handoffId))
+          .returning();
+
+        if (ticket) {
+          await timelineEvent(
+            tx,
+            ticket.id,
+            actor,
+            `Hand-off to ${existing.targetTeam} marked ${nextStatus}${resolutionNote ? `: ${resolutionNote}` : ""}.`,
+          );
+          await audit(tx, "support_handoff_updated", actor, ticket, {
+            handoffId: row.id,
+            targetTeam: existing.targetTeam,
+            status: nextStatus,
+            resolutionNote,
+            outcome: "ok",
+          });
+        }
+        return row;
+      });
+
+      return reply.code(200).send({ handoff: mapHandoff(updated) });
     },
   );
 }
