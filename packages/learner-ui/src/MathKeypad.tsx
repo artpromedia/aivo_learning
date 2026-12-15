@@ -13,6 +13,7 @@ import {
   type MathKeypadLabels,
   type MathKeypadRegister,
 } from "./mathKeypadModel.js";
+import { BORDER, FG1, SURFACE, SURFACE_QUIET } from "./internal/styles.js";
 import { useScanTarget, type RegisterScanTarget } from "./scanTarget.js";
 
 export interface MathKeypadProps {
@@ -146,11 +147,11 @@ function MathKeypadButton({
         gap: spec.kind === "template" ? 3 : 6,
         padding: spec.kind === "template" ? "4px 4px" : "4px 6px",
         borderRadius: "var(--radius-md, 12px)",
-        border: "1.5px solid var(--border-subtle, #CBD5E1)",
+        border: `1.5px solid ${BORDER}`,
         background: isOp
-          ? "var(--surface-soft, #F1F5F9)"
-          : "var(--surface-card, #FFFFFF)",
-        color: "var(--ink-primary, #0F172A)",
+          ? SURFACE_QUIET
+          : SURFACE,
+        color: FG1,
         fontFamily: "var(--font-heading, inherit)",
         fontSize: spec.kind === "template" ? 13 : spec.kind === "action" ? 18 : 22,
         fontWeight: 700,
@@ -158,7 +159,7 @@ function MathKeypadButton({
         fontVariantNumeric: "tabular-nums",
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.5 : 1,
-        boxShadow: "0 2px 0 var(--surface-soft, #E2E8F0)",
+        boxShadow: `0 2px 0 ${BORDER}`,
         boxSizing: "border-box",
       }}
     >

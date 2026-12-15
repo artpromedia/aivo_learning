@@ -10,6 +10,7 @@ import {
   type RegulationSupportSource,
   type VisualTimerMode,
 } from "./regulationSupportsModel.js";
+import { ACCENT, BG_SOFT, BORDER, FG1, FG3, SURFACE } from "./internal/styles.js";
 
 export interface FirstThenStripProps {
   firstLabel: string;
@@ -51,9 +52,9 @@ export function FirstThenStrip({
         gap: 10,
         padding: "10px 14px",
         borderRadius: "var(--radius-md, 14px)",
-        border: "1.5px solid var(--border-subtle, #CBD5E1)",
-        background: "var(--surface-soft, #F8FAFC)",
-        color: "var(--ink-primary, #0F172A)",
+        border: `1.5px solid ${BORDER}`,
+        background: BG_SOFT,
+        color: FG1,
       }}
     >
       <div
@@ -64,8 +65,8 @@ export function FirstThenStrip({
           gap: 8,
           padding: "6px 12px",
           borderRadius: "var(--radius-sm, 10px)",
-          background: "var(--surface-card, #FFFFFF)",
-          border: "1.5px solid var(--brand-600, #6331C8)",
+          background: SURFACE,
+          border: `1.5px solid ${ACCENT}`,
         }}
       >
         <span
@@ -74,14 +75,14 @@ export function FirstThenStrip({
             fontWeight: 800,
             textTransform: "uppercase",
             letterSpacing: "0.04em",
-            color: "var(--brand-600, #6331C8)",
+            color: ACCENT,
           }}
         >
           {labels.first}
         </span>
         <span style={{ fontSize: 15, fontWeight: 700 }}>{copy.first}</span>
       </div>
-      <span aria-hidden="true" style={{ fontSize: 18, fontWeight: 700, color: "var(--ink-muted, #475569)" }}>
+      <span aria-hidden="true" style={{ fontSize: 18, fontWeight: 700, color: FG3 }}>
         →
       </span>
       <div
@@ -92,8 +93,8 @@ export function FirstThenStrip({
           gap: 8,
           padding: "6px 12px",
           borderRadius: "var(--radius-sm, 10px)",
-          background: "var(--surface-card, #FFFFFF)",
-          border: "1px solid var(--border-subtle, #CBD5E1)",
+          background: SURFACE,
+          border: `1px solid ${BORDER}`,
         }}
       >
         <span
@@ -102,7 +103,7 @@ export function FirstThenStrip({
             fontWeight: 800,
             textTransform: "uppercase",
             letterSpacing: "0.04em",
-            color: "var(--ink-muted, #475569)",
+            color: FG3,
           }}
         >
           {labels.then}
@@ -197,14 +198,14 @@ export function VisualTimer({
         gap: 8,
         padding: "10px 14px",
         borderRadius: "var(--radius-md, 14px)",
-        border: "1.5px solid var(--border-subtle, #CBD5E1)",
-        background: "var(--surface-soft, #F8FAFC)",
-        color: "var(--ink-primary, #0F172A)",
+        border: `1.5px solid ${BORDER}`,
+        background: BG_SOFT,
+        color: FG1,
       }}
     >
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <div style={{ display: "inline-flex", alignItems: "baseline", gap: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ink-muted, #475569)" }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: FG3 }}>
             {heading}
           </span>
           <span
@@ -214,7 +215,7 @@ export function VisualTimer({
               fontSize: 18,
               fontWeight: 800,
               fontVariantNumeric: "tabular-nums",
-              color: "var(--ink-primary, #0F172A)",
+              color: FG1,
             }}
           >
             {state.clockText}
@@ -230,9 +231,9 @@ export function VisualTimer({
               minWidth: 44,
               padding: "6px 12px",
               borderRadius: "var(--radius-sm, 10px)",
-              border: "1.5px solid var(--border-subtle, #CBD5E1)",
-              background: "var(--surface-card, #FFFFFF)",
-              color: "var(--ink-primary, #0F172A)",
+              border: `1.5px solid ${BORDER}`,
+              background: SURFACE,
+              color: FG1,
               fontSize: 13,
               fontWeight: 700,
               cursor: "pointer",
@@ -249,7 +250,7 @@ export function VisualTimer({
             height: 8,
             width: "100%",
             borderRadius: 999,
-            background: "var(--border-subtle, #E2E8F0)",
+            background: BORDER,
             overflow: "hidden",
           }}
         >
@@ -259,7 +260,7 @@ export function VisualTimer({
               height: "100%",
               width: `${Math.round(state.progressRatio * 100)}%`,
               borderRadius: 999,
-              background: "var(--brand-600, #6331C8)",
+              background: ACCENT,
               transition: reducedMotion ? "none" : "width 0.4s ease",
             }}
           />
@@ -268,7 +269,7 @@ export function VisualTimer({
       {state.overPlanned && (
         <p
           data-testid={`${testId}-no-rush`}
-          style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ink-muted, #475569)" }}
+          style={{ margin: 0, fontSize: 13, fontWeight: 600, color: FG3 }}
         >
           {labels.noRushNote}
         </p>
