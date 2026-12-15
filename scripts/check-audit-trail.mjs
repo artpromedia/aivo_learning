@@ -168,6 +168,9 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/comms/public/",        // newsletter / contact / demo-request receivers
   "/api/admin-svc/leads",      // sales lead form receiver (audited by the marketing inbox)
   "/api/admin-svc/newsletter", // newsletter signup (audited via comms-svc)
+  // D20 N1: the closed learner instant login is exempt by exact path, in
+  // ALLOW_ROUTE_EXACT below. No entry here: a substring would also exempt any
+  // other route whose path contains it.
   "/api/auth/refresh",         // refresh-token exchange; audited by identity-svc internally
   "/api/auth/logout",          // logout invalidates session; no audit needed at this layer
   "/api/auth/forgot-password", // pre-auth flow
@@ -317,6 +320,16 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // POST solely to carry the contentVersions[] payload.
   "/api/learning/content/revalidate",
 ];
+
+// Exact route paths to skip, for a route whose path other routes may share
+// or extend. A substring entry would exempt those too.
+const ALLOW_ROUTE_EXACT = new Set([
+  // D20 N1: closed route. It refuses every request with 403 before reading
+  // the body or the database and signs nobody in, so there is no event to
+  // record (pinned by services/identity-svc/tests/learner-instant-sso-closed.test.ts).
+  // Remove this entry when the route reopens as a provider-verified sign-in.
+  "/api/sso/instant/:provider/login",
+]);
 
 // ---------------------------------------------------------------------------
 // Sensitive route classifier — these MUST emit audit (compliance-required).
@@ -1101,6 +1114,7 @@ const OTHER_APP_UNAUDITED_ROUTES = {
 
 function isPublicRoute(routePath, app = "web") {
   if (app !== "web") return Object.prototype.hasOwnProperty.call(OTHER_APP_UNAUDITED_ROUTES[app] ?? {}, routePath);
+  if (ALLOW_ROUTE_EXACT.has(routePath)) return true;
   for (const p of ALLOW_ROUTE_SUBSTRINGS) {
     if (routePath.includes(p)) return true;
   }

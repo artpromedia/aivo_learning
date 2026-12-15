@@ -3,7 +3,9 @@
  * QR/Badge Login Routes.
  *
  * - POST /api/sso/instant/:provider/login (provider = clever | classlink | google)
- *     Matches rostered district learners ONLY (never JIT-creates a learner).
+ *     CLOSED: refuses every request with 403 provider_assertion_required, before
+ *     the body is parsed, until a provider sign-in that verifies the provider's
+ *     token exists (D20 N1, IN-1).
  * - POST /api/auth/learner-badge/issue
  *     Teacher / school-admin / district-admin issues a signed revocable QR badge.
  * - POST /api/auth/learner-badge/revoke
@@ -21,12 +23,9 @@ import { signAccessToken } from "../lib/jwt.js";
 import { refreshTtlMs } from "../services/admin-session.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
 import {
-  INSTANT_LEARNER_SSO_PROVIDERS,
   issueLearnerBadgeToken,
-  resolveRosteredLearnerForSso,
   revokeLearnerBadge,
   verifyLearnerBadgeToken,
-  type LearnerSsoProvider,
 } from "../services/learner-sso.js";
 
 const BADGE_ISSUER_ROLES = new Set([
@@ -136,74 +135,35 @@ export async function registerLearnerSsoRoutes(app: FastifyInstance) {
 
   /**
    * District learner instant login (Clever, ClassLink, Google Workspace for Education).
-   * Matches an existing rostered learner in the specified district tenant only;
-   * NEVER JIT-creates a learner from an external IdP assertion.
+   *
+   * CLOSED (D20 N1, finding IN-1). This route used to mint a learner session
+   * from a tenantId plus an email or externalId taken from the request body,
+   * without verifying any assertion from the identity provider, and the web
+   * BFF forwarded it without a session. Anyone who knew a district tenant id
+   * and a rostered learner's email or external id could sign in as that
+   * child. It now refuses every request and reads neither the body nor the
+   * database. The refusal is sent from an onRequest hook, which Fastify runs
+   * before it parses the body, so a malformed, oversized or unsupported body
+   * gets the same 403 as any other request and not a parser error. The
+   * handler repeats the refusal so the route stays closed if the hook is ever
+   * removed. It reopens only as a provider sign-in that verifies the
+   * provider's token server-side (D20 proposal 1); a body field is never
+   * proof of who someone is. Learners keep the teacher-issued badge login
+   * below, and the OIDC and SAML sign-ins, which verify their assertions.
    */
-  app.post("/api/sso/instant/:provider/login", async (req: any, reply) => {
-    const provider = String(req.params?.provider || "").trim().toLowerCase() as LearnerSsoProvider;
-    if (!INSTANT_LEARNER_SSO_PROVIDERS.has(provider)) {
-      return reply.status(400).send({
-        error: "unsupported_provider",
-        message: "Supported district learner instant-login providers are clever, classlink, and google.",
+  const refuseInstantLogin = (reply: any) =>
+    reply
+      .header("cache-control", "no-store")
+      .status(403)
+      .send({
+        error: "provider_assertion_required",
+        message:
+          "This school sign-in is not available. Sign in with your school's sign-in button, or ask your teacher for your sign-in badge.",
       });
-    }
 
-    const body = (req.body || {}) as {
-      tenantId?: string;
-      email?: string;
-      externalId?: string;
-    };
-    const tenantId = String(body.tenantId ?? "").trim();
-    if (!tenantId) {
-      return reply.status(400).send({
-        error: "tenant_required",
-        message: "Select your school or district before signing in.",
-      });
-    }
-
-    const resolution = await resolveRosteredLearnerForSso(db, {
-      tenantId,
-      email: body.email ?? null,
-      externalId: body.externalId ?? null,
-      provider,
-    });
-
-    if (!resolution.matched) {
-      return reply.status(403).send({
-        error: resolution.code,
-        message: resolution.message,
-      });
-    }
-
-    const { user, learner } = resolution;
-    await db
-      .update(users)
-      .set({
-        lastLoginAt: new Date(),
-        lastLoginIp: clientIp(req),
-        provisionedBy: user.provisionedBy || provider,
-        externalId: user.externalId || body.externalId || null,
-      } as any)
-      .where(eq(users.id, user.id));
-
-    await appendAudit(db, "audit_events", auditEvents, {
-      tenantId: user.tenantId,
-      userId: user.id,
-      eventType: "LEARNER_INSTANT_SSO_LOGIN",
-      resourceType: "learner",
-      resourceId: learner.id,
-      details: { provider, learnerId: learner.id },
-      ipAddress: clientIp(req),
-      userAgent: (req.headers["user-agent"] as string) || null,
-    });
-
-    const minted = await mintLearnerSession(db, req, reply, user, learner, provider, [provider]);
-    return reply.status(200).send({
-      ok: true,
-      provider,
-      ...minted,
-    });
-  });
+  app.post("/api/sso/instant/:provider/login", {
+    onRequest: async (_req: any, reply: any) => refuseInstantLogin(reply),
+  }, async (_req: any, reply: any) => refuseInstantLogin(reply));
 
   /**
    * Issue a revocable QR / badge login token for a rostered learner.

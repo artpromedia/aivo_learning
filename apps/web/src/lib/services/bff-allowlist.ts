@@ -695,7 +695,6 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/school/views" },
     { method: "POST", pattern: "/api/school/views" },
     { method: "DELETE", pattern: "/api/school/views/:param" },
-    { method: "POST", pattern: "/api/sso/instant/:param/login" },
     { method: "POST", pattern: "/api/users/learners" },
     { method: "PUT", pattern: "/api/users/learners/:param" },
     { method: "GET", pattern: "/api/users/learners/:param/affiliation" },
@@ -1409,6 +1408,15 @@ const GOVERNANCE_DENIED_POSTS = new Set(["/consent", "/consent/revoke"]);
 /** status-page-svc subscriber management (lists e-mail addresses). */
 const STATUS_DENIED_PREFIX = "/api/statuspage/subscribers";
 
+/**
+ * identity-svc district learner "instant login" (D20 N1, finding IN-1). It
+ * minted a learner session from a tenant id plus an email or external id in
+ * the body, with no provider assertion, and this proxy forwarded it without a
+ * session. identity-svc now refuses it; the proxy never forwards it either. A
+ * provider sign-in that verifies the provider's token gets its own route.
+ */
+const IDENTITY_DENIED_PREFIX = "/api/sso/instant";
+
 export type BffDenialReason = "excluded_service" | "unsafe_segment" | "hard_denied" | "not_allowlisted";
 
 export type BffRouteDecision = { allowed: true } | { allowed: false; reason: BffDenialReason };
@@ -1428,6 +1436,7 @@ function hardDenied(svc: string, method: string, segments: string[]): boolean {
   if (svc === "comms" && (lowered.includes("admin") || COMMS_DENIED_PATHS.has(path))) return true;
   if (svc === "governance" && method === "POST" && GOVERNANCE_DENIED_POSTS.has(path)) return true;
   if (svc === "status" && (path === STATUS_DENIED_PREFIX || path.startsWith(`${STATUS_DENIED_PREFIX}/`))) return true;
+  if (svc === "identity" && (path === IDENTITY_DENIED_PREFIX || path.startsWith(`${IDENTITY_DENIED_PREFIX}/`))) return true;
   return false;
 }
 

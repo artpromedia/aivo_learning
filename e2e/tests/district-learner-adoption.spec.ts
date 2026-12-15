@@ -2,8 +2,12 @@
  * PR2 Staging E2E: District Adoption Basics
  *
  * Verifies the end-to-end district classroom flow against staging:
- *   1. Rostered student signs in on a Chromebook via Clever instant login.
- *   2. Un-rostered IdP identity is refused with 403 (`learner_not_rostered`).
+ *   1. A body-only "instant login" (tenant id plus email or external id, no
+ *      provider assertion) is refused with 403 (`provider_assertion_required`).
+ *      D20 N1 closed that route (finding IN-1): it used to mint a learner
+ *      session without any check from Clever.
+ *   2. Rostered student signs in with Clever: an EXPECTED FAILURE until the
+ *      verified Clever sign-in (D20 proposal 1) replaces the closed route.
  *   3. Teacher issues a QR/badge; student signs in by badge; revoking the
  *      badge refuses subsequent logins (`401 badge_revoked`).
  *   4. Teacher picks a curriculum skill and creates an adaptive assignment
@@ -37,22 +41,31 @@ test.describe.serial("PR2 District Adoption Basics (Staging E2E)", () => {
   let createdAssignmentId = "";
   let learnerToken = "";
 
-  test("Step 1: Un-rostered IdP identity is refused with a clear message (never JIT-created)", async ({ request }) => {
+  test("Step 1: A body-only instant login is refused, for an un-rostered and a rostered identity alike", async ({ request }) => {
     await assertStagingReachable(request);
-    const res = await request.post(`${IDENTITY_URL}/api/sso/instant/clever/login`, {
-      data: {
+    for (const data of [
+      {
         tenantId: DISTRICT_TENANT_ID,
         email: `unrostered-${Date.now()}@unknown.school.edu`,
         externalId: `clever-unrostered-${Date.now()}`,
       },
-    });
-    expect(res.status()).toBe(403);
-    const body = await res.json();
-    expect(body.error).toBe("learner_not_rostered");
-    expect(String(body.message || "")).toMatch(/rostered/i);
+      { tenantId: DISTRICT_TENANT_ID, email: ROSTERED_LEARNER_EMAIL },
+    ]) {
+      const res = await request.post(`${IDENTITY_URL}/api/sso/instant/clever/login`, { data });
+      // Through the web BFF the route is hard-denied (404); direct to identity-svc it is 403.
+      expect([403, 404]).toContain(res.status());
+      const body = await res.json();
+      expect(body.accessToken).toBeUndefined();
+      if (res.status() === 403) expect(body.error).toBe("provider_assertion_required");
+    }
   });
 
   test("Step 2: Rostered student signs in via Clever instant login with LEARNER role", async ({ request }) => {
+    // D20 N1 closed the body-only instant login (finding IN-1). This step stays
+    // as an expected failure until the verified Clever sign-in (D20 proposal 1)
+    // lands and the step is rewritten to use it. If it passes before then, the
+    // unverified route has been reopened: that is a failure.
+    test.fail(true, "D20 N1: the unverified instant login is closed; awaiting verified Clever sign-in (D20 proposal 1)");
     const res = await request.post(`${IDENTITY_URL}/api/sso/instant/clever/login`, {
       data: {
         tenantId: DISTRICT_TENANT_ID,
@@ -83,6 +96,9 @@ test.describe.serial("PR2 District Adoption Basics (Staging E2E)", () => {
     expect(loginRes.ok(), `Badge login failed: ${loginRes.status()}`).toBe(true);
     const loginBody = await loginRes.json();
     expect(loginBody.learner?.role).toBe("LEARNER");
+    // The learner session for Step 4 comes from this verified badge sign-in;
+    // Step 2's instant login is closed (D20 N1).
+    learnerToken = loginBody.accessToken ?? learnerToken;
 
     const revokeRes = await request.post(`${IDENTITY_URL}/api/auth/learner-badge/revoke`, {
       headers: TEACHER_TOKEN ? { authorization: `Bearer ${TEACHER_TOKEN}` } : {},
