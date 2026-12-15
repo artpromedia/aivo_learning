@@ -141,6 +141,27 @@ describe("BFF proxy — hard denials 404 without an upstream request", () => {
     await expectDenied(await call("GET", "iepCanonical", ["api", "iep", "plans"]));
   });
 
+  it("POST identity /api/sso/instant/:provider/login, with or without a session (D20 N1)", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const body = JSON.stringify({ tenantId: TENANT, email: "student@district.example" });
+    for (const provider of ["clever", "classlink", "google", "Clever", "%63lever"]) {
+      await expectDenied(await call("POST", "identity", ["api", "sso", "instant", provider, "login"], body));
+    }
+    const signedIn = currentCookie;
+    currentCookie = undefined;
+    try {
+      await expectDenied(await call("POST", "identity", ["api", "sso", "instant", "clever", "login"], body));
+    } finally {
+      currentCookie = signedIn;
+    }
+    for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE"] as const) {
+      expect(allowlist.bffRouteDecision("identity", method, ["api", "sso", "instant", "clever", "login"])).toEqual({
+        allowed: false,
+        reason: "hard_denied",
+      });
+    }
+  });
+
   it("GET and POST status /api/statuspage/subscribers", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     await expectDenied(await call("GET", "status", ["api", "statuspage", "subscribers"]));
