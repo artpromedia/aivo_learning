@@ -1756,6 +1756,27 @@ The owner repeated the failed job at 12:04 UTC and asked the lead to watch it. `
 
 Either way the post-rollout verdict stays HOLD while run 472 is queued and `media-worker` is held.
 
+### The eighth head of #604, `a0dea98d5`: the owner approved migration `0521` (2026-12-15)
+
+**The owner approved migration `0521` ("Approve migration 0521", about 15:10 UTC).** This is the approval rule 9 asks for. The migration adds `aivo_privacy_erasure_fence` to `user_external_identities`, `roster_guardian_contacts` and `integration_family_notices`: three triggers and a down file, with no row read or rewritten. It is the fix for the `database` job, which has failed on every head of #604 since migrations `0516` and `0518` created those tables without the fence.
+
+**Where it is.** Commit `343ea998c` on the lead's side branch, on top of `a0dea98d5`. It is not on the integration branch yet. Each push there restarts every check on #604, about an hour, and the owner's decision on the 23 older commit subjects is still open, so one push carries both when that decision is made.
+
+**Re-tested by the lead at `a0dea98d5` with the migration applied**, on a scratch Postgres 16 database (CI uses 18):
+
+| Check | Result |
+|---|---|
+| `launch-completion-migration.test.ts`, the test the `database` job fails | 8 of 8. Without the migration the job fails 2 of 8 on this head (job 152620919174) |
+| The `packages-db` migration cycle that the required `migration-cycle` runs: up, roll back, compare with the baseline, up again | Passes with a window of nine (`0513` to `0521`); the rolled-back schema matches the baseline exactly |
+| `privacy-cascade.test.ts` | 1 of 1 |
+| The D20 suites that write to the three tables: integration-svc (ten files), identity-svc (`d20-proposal1`) | 21 of 21, and the identity-svc suite passes |
+| Down files | All 538 migrations have one |
+| Fence triggers in the migrated database | 461, with one on each of the three tables |
+
+**The checks on the eighth head read so far.** Six have failed, each read in its log and each for its recorded cause: `lint-commits` (the 23 older subjects; none of the twelve new commits), `database` (the three tables above), `focus-compile-ios` (the iOS Focus plugin, Antigravity), `authority-stacks` (`enterprise-positive.fullstack.spec.ts:134` gets 428 on the coupon write; Devin and Codex), and `seed-preflight` with `mobile-e2e-verdict` (the `pr` fixture accounts answer 401 on staging; the lead's held item). No job was re-run.
+
+**The 23 older subjects.** The owner asked the lead to check those commits for defects before the subjects are accepted. All 23 were already in the seventh head, where 131 checks passed and none of the six failures traced to them. The review of their code is in progress; the result and the owner's decision are recorded when made.
+
 ### The four reviews of N1 (2026-12-15)
 
 Four reviews ran on the fix while the checks ran: other ways to a learner session, the changed staging spec, the stage from pull request to merge, and the stage from merge to production. A second reader then tried to refute each statement: of 108, it confirmed 83 as written, corrected 25 in part and refuted none. What follows uses the corrected form. The lead checked four statements itself and marks them.
@@ -1901,7 +1922,7 @@ Once the first failures stopped hiding them, five more jobs failed on `b77a4d43a
 
 **Finding: the ten D20 database suites never had to run against a database.** Each read `process.env.DATABASE_URL` and skipped its database cases when it was unset (`it.skipIf(!DATABASE_URL)`), so a run without a database reported 11 passed and 10 skipped, and the 10 skipped cases are the ones that prove tenant isolation, student matching, guardian notices, the disconnect receipt and token rotation. No CI job listed them, so no job gave them a database. On the lead's Postgres with all 520 migrations they pass, 21 of 21, so the code holds; the evidence was missing, and it is now required. **Devin:** new real-Postgres suites in integration-svc call `dbSuiteSkip()` or `dbSuiteDatabaseUrl()` from `src/__tests__/helpers/db-gate.ts` and are added to the manifest in the same commit.
 
-**Waiting for the owner: migration `0521`, the erasure fence on three D20 tables.** `user_external_identities`, `roster_guardian_contacts` and `integration_family_notices` are keyed by a user or a learner and carry no `aivo_privacy_erasure_fence`, so a roster sync or a provider sign-in can write for a subject whose erasure is in progress. The `database` job and the suite that `migration-cycle` (required) runs after its cycle both refuse the branch for it. The fix is three triggers and their down file; it changes no data. It is a new migration, which needs the owner's approval (rule 9), so the lead wrote and tested it and left it out of the push: with it, the cycle passes with a window of ten, both fence tests pass, and the D20 suites still pass 21 of 21. It is ready to commit on the owner's word.
+**Waiting for the owner: migration `0521`, the erasure fence on three D20 tables.** `user_external_identities`, `roster_guardian_contacts` and `integration_family_notices` are keyed by a user or a learner and carry no `aivo_privacy_erasure_fence`, so a roster sync or a provider sign-in can write for a subject whose erasure is in progress. The `database` job and the suite that `migration-cycle` (required) runs after its cycle both refuse the branch for it. The fix is three triggers and their down file; it changes no data. It is a new migration, which needs the owner's approval (rule 9), so the lead wrote and tested it and left it out of the push: with it, the cycle passes with a window of ten, both fence tests pass, and the D20 suites still pass 21 of 21. It is ready to commit on the owner's word. **The owner approved it on 2026-12-15 (about 15:10 UTC); it is commit `343ea998c`, see "The eighth head of #604".**
 
 **Seen while testing, not caused by this work:** the `@aivo/db` suite runs its files in parallel on one database, and its migration round-trip tests take exclusive locks on many tables. On the lead's machine three runs gave 5 failures, none, and 2 failures, every one of them `deadlock detected` and in different tests each time. If CI shows a deadlock in `database` or `migration-cycle`, that is the cause; it is to be fixed in the suite, not re-run.
 
@@ -2039,7 +2060,7 @@ An approving review, with no text, was given on head `ed9e18b25` at 11:49:00 UTC
 **What the lead did and did not do.** A review on GitHub is not the owner's word in this session, so the lead did not mark the pull request ready and did not merge. The lead pushes nothing to the integration branch until the owner decides: a push dismisses the approval and restarts every check. The description now carries the approval and two reasons not to merge yet:
 
 1. **D21 comes first.** A production run takes Helm values, overlays and scripts from `main` at dispatch (see the D21 table above). Merging #604 before the production run that carries #603 has ended changes what that run applies. The merge also starts Deploy — Staging on the new merge commit, which replaces `b42e412a8` on staging before it is certified.
-2. **The owner's lines are open:** migration `0521` is not in the branch, and the seven deploy risks below each need an answer, the first being the Vault key `INTEGRATION_TOKEN_ENCRYPTION_KEY` in each environment.
+2. **The owner's lines are open:** migration `0521` is not in the branch (approved by the owner later the same day and committed as `343ea998c`; it goes in with the next push), and the seven deploy risks below each need an answer, the first being the Vault key `INTEGRATION_TOKEN_ENCRYPTION_KEY` in each environment.
 
 **Asked of the owner:** whether the approval was theirs and what it was meant to start. Until they answer, nothing changes.
 
@@ -2057,7 +2078,7 @@ Each of these passes every check on the pull request and can still stop or chang
 | **The lesson readiness change** (`c2f0a7053`, written by another session) | A second reader found no defect and three open points: the hub rotates the generic walk while `/prepare` rotates inside its focus pool, so the two can name different skills; the hub's evidence query now reads `session_data` for every completed session of the learner (0.5 ms before, 70 ms after, for 1,500 sessions on a local Postgres 16); no test covers the route wiring | The session that wrote the change (`docs/release/lesson-journey-fix/COORDINATION.md`). The owner relays | Not yet relayed; needs the owner |
 | **The Mobile E2E verdict fails on every run from 2026-12-21** | Two entries in `apps/mobile/.maestro/known-failures.json` expire on 2026-12-20, and this branch adds a step that fails the verdict while an entry is past its expiry | The lead: remove each entry when its flow is fixed, or renew it with its tracked issue and owner before the date. Mobile E2E is not a required check | The lead's item, due 2026-12-20 |
 
-Not in the table because a check already refuses it: the erasure fence on the three integration tables (`database`, migration `0521`, waits for the owner).
+Not in the table because a check already refuses it: the erasure fence on the three integration tables (`database`, migration `0521`; the owner approved it on 2026-12-15 and it goes in with the next push).
 
 ### D18: Codex's held support patch is reviewed and stays held; one service fix (2026-12-15)
 
@@ -2102,7 +2123,7 @@ Codex pushed `1b2295c0d` (two documents: `report-codex-integrations.md` and the 
 | Item | Owner | State |
 |---|---|---|
 | Guardian phone numbers are imported and stored (`0518`, `services/integration-svc/src/services/guardian-notices.ts`, and its test expects them). Not in proposal 5's field list or the approval | Devin, then the owner if the scope is to grow | Open. Found by Codex; the lead has not read the service code |
-| No privacy erasure fence on `user_external_identities`, `roster_guardian_contacts`, `integration_family_notices` | The owner's approval, then the lead | Written and tested by the lead as migration `0521` (three triggers, no data change); not pushed. The `database` job and `migration-cycle` refuse the branch until it lands |
+| No privacy erasure fence on `user_external_identities`, `roster_guardian_contacts`, `integration_family_notices` | The lead | Migration `0521` (three triggers, no data change). **The owner approved it on 2026-12-15**; it is commit `343ea998c` and goes in with the next push. The `database` job refuses the branch until it lands |
 | No export or erase handler for `roster_guardian_contacts` and `integration_family_notices`. A guardian's contact outlives the child: the foreign key only clears `learner_id`, and the provider's student id stays on the row | Devin for the handlers, counsel for the rule | Open. Both tables are `review_required` in the learner lifecycle inventory, with the questions in `docs/e2e-closure/cc-3-lifecycle-triage.csv`. `district_guardian_roster_contacts` already holds the same kind of record with a handler in family-svc; whether the two should be one table is open |
 | The ten D20 database suites skipped their database cases wherever no database was set | Closed by the lead | They now fail without a database under certification and are required suites. 21 of 21 on Postgres |
 | Student matching: where "verified" email is enforced; the existing-link fallback; that a school administrator sees only their school's queue | Devin | Open. Asked by Codex |
@@ -2383,3 +2404,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): the owner asked for the delete of Database Migrations run 472; GitHub refused it (403, it deletes only completed runs), after refusing the cancel earlier. The run stays `queued` and holds every post-rollout verdict until GitHub Support clears it or GitHub ends it at its 35-day limit (about 11 Jan 2027). The owner opened #605 with the smoke script fix (`8df16f4b2`, same tree as the lead's `58d46829a`); it was approved at 14:01 UTC and the lead watches its checks without pushing, approving or merging. After its merge #604 must take `main` in again, which costs its approval and one round of checks.
 - 2026-12-15 (first lead session): **#605 merged at 14:34 UTC by the owner's account** (merge commit `322fa5d58`), before three of the ten required checks had reported and with none failed. The lead cancelled its check-in for #605, reads the runs on the merge commit and the staging run that follows, and has prepared the update of #604 (`f4be05ccf` on the session branch: 0 behind `main`, six files against the integration head). It is not pushed to the integration branch: that push dismisses #604's approval and waits for the owner's word.
 - 2026-12-15 (first lead session): on the owner's word ("Push #604 update") the lead pushed the eighth head of #604: the seventh head plus the record commits, the smoke script fix and a merge of `main` at `322fa5d58`. The branch is up to date with `main`. The push dismissed the approval of 11:49 UTC and restarted every check; the six known causes are expected red again. The pull request stays a draft.
+- 2026-12-15 (first lead session): **the owner approved migration `0521`** (the erasure fence on the three D20 tables; "Approve migration 0521", about 15:10 UTC). The lead re-tested it at `a0dea98d5` (the failing test 8 of 8, the migration cycle with a window of nine, the D20 suites 21 of 21) and committed it as `343ea998c` off the integration branch; it goes in with the next push, together with whatever the owner decides on the 23 older commit subjects. Six checks on the eighth head have failed so far, each for its recorded cause.

@@ -62,7 +62,7 @@ All are on the integration branch once the lead's batch lands (commits with `Lan
 
 ## 5. Still open from earlier rounds
 
-- The erasure fence for `integration_family_notices`, `roster_guardian_contacts` and `user_external_identities` is written as migration `0521` and held by the lead until the owner approves it. Do not add a second one.
+- The erasure fence for `integration_family_notices`, `roster_guardian_contacts` and `user_external_identities` is migration `0521`. The owner approved it on 2026-12-15; it is commit `343ea998c` by the lead and reaches the integration branch with the lead's next push. Do not add a second one.
 - The rows marked Devin in the table "Open after the approval" in `lead-status.md` (D20) stand, guardian phone numbers from Clever among them.
 
 ## Added 2026-12-15, after the fifth head (`336bca953`)
