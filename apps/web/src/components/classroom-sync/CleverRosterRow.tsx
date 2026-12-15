@@ -399,24 +399,14 @@ export function CleverRosterRow({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        {state === "not_configured" ? (
+        {state === "not_configured" || state === "not_connected" || state === "connecting" ? (
           <button
             type="button"
-            disabled
-            aria-describedby={reasonId}
-            data-testid="clever-connect-button"
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm bg-action px-3.5 py-1.5 text-xs font-extrabold text-action-fg opacity-50"
-          >
-            <Link2 className="size-3.5" aria-hidden="true" />
-            {t("connect")}
-          </button>
-        ) : state === "not_connected" || state === "connecting" ? (
-          <button
-            type="button"
-            disabled={state === "connecting"}
+            disabled={state === "not_configured" || state === "connecting"}
+            aria-describedby={state === "not_configured" ? reasonId : undefined}
             onClick={() => void handleConnect()}
             data-testid="clever-connect-button"
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm bg-action px-3.5 py-1.5 text-xs font-extrabold text-action-fg hover:bg-action-hover disabled:opacity-60"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm bg-action px-3.5 py-1.5 text-xs font-extrabold text-action-fg hover:bg-action-hover disabled:opacity-50"
           >
             <Link2 className="size-3.5" aria-hidden="true" />
             {state === "connecting" ? t("connecting") : t("connect")}
