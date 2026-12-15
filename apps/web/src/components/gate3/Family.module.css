@@ -19,6 +19,12 @@
 .root :where(h3) {font-size:1.18rem;letter-spacing:-.02em}
 .root :where(p,small) {color:var(--muted)}
 .root :where(a,button,summary) {font:inherit;color:inherit;cursor:pointer}
+/* The reset above weighs the same as a one-class colour utility, so the order
+   the stylesheets load in decided which won, and a filled dark button could
+   inherit the page ink as its label (the Pro plan's trial button measured
+   1.27 to 1 in the pull request lane and 1 to 1 on staging). A dark filled
+   control keeps the inverse label whatever the order. */
+.root :where(a,button):global(.bg-ink) {color:rgb(var(--fg-inverse-rgb))}
 .root :where(button) {border:0;background:none}
 .root :where(a) {text-decoration:none}
 .root :focus-visible {outline:3px solid #1649ad;outline-offset:3px;box-shadow:0 0 0 3px white}
