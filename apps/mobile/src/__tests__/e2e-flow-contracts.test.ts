@@ -823,4 +823,43 @@ test("D19 M1: teacher-curriculum-web-handoff leaves the Chrome Custom Tab via Cl
   );
 });
 
+test("D19 M7: replace-multiline-text clears Android fields via Select all + end-of-field fallback within a bounded backspace budget", () => {
+  const helper = readFileSync(join(HELPERS, "replace-multiline-text.yaml"), "utf8");
+  // Preserve comment history explaining why one centre-tap erase was not enough (run 45266597854) and cite 49390751469.
+  assert.match(helper, /45266597854/, "must keep run 45266597854 comment history");
+  assert.match(helper, /49390751469/, "must cite run 49390751469 timing finding");
 
+  const inputIdx = helper.indexOf("- inputText: ${TEXT}");
+  assert.ok(inputIdx > 0, "helper must type ${TEXT}");
+  const initialClear = helper.slice(0, inputIdx);
+  const retypeSection = helper.slice(inputIdx);
+
+  // iOS keeps its single fast tap + eraseText: 128 path.
+  assert.match(initialClear, /platform:\s*iOS[\s\S]*?- tapOn:\s*\n\s+id:\s*\$\{MULTILINE_FIELD_ID\}[\s\S]*?- eraseText:\s*128/);
+
+  // Android tries Select all + eraseText: 1 first, then falls back to end-of-field tap (point: "95%,90%") + bounded erase.
+  const androidInitialIdx = initialClear.indexOf("platform: Android");
+  assert.ok(androidInitialIdx >= 0, "Android must have its own fast clear block before inputText");
+  const androidInitial = initialClear.slice(androidInitialIdx);
+  assert.match(androidInitial, /- longPressOn:\s*\n\s+id:\s*\$\{MULTILINE_FIELD_ID\}/);
+  assert.match(androidInitial, /visible:\s*"Select all"[\s\S]*?- tapOn:\s*"Select all"[\s\S]*?- eraseText:\s*1\b/);
+  assert.match(androidInitial, /point:\s*"95%,90%"/);
+
+  const sumErases = (segment: string) =>
+    [...segment.matchAll(/^\s*- eraseText:\s*(\d+)/gm)].reduce((acc, m) => acc + Number(m[1]), 0);
+  const initialAndroidErases = sumErases(androidInitial);
+  assert.ok(
+    initialAndroidErases <= 80,
+    `Android initial clear budget must be <= 80 backspaces (was 384 across 3x128 in run 49390751469), got ${initialAndroidErases}`,
+  );
+
+  // Typed-value check, retype, and final assertVisible remain intact with a bounded Android retype budget.
+  assert.match(retypeSection, /notVisible:\s*\n\s+id:\s*\$\{MULTILINE_FIELD_ID\}\s*\n\s+text:\s*\$\{TEXT\}/);
+  assert.match(retypeSection, /# typing-guard-exempt:/);
+  assert.match(retypeSection, /- assertVisible:\s*\n\s+id:\s*\$\{MULTILINE_FIELD_ID\}\s*\n\s+text:\s*\$\{TEXT\}/);
+  const retypeAndroidErases = sumErases(retypeSection);
+  assert.ok(
+    retypeAndroidErases <= 125,
+    `Android retype clear budget must be <= 125 backspaces (was 384 in run 49390751469), got ${retypeAndroidErases}`,
+  );
+});

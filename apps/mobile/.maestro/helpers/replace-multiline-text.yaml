@@ -5,27 +5,55 @@
 # therefore keep the tail of the old value: exact-release 45266597854
 # android-shard1 left "Compare fractions using fractions strips.mber line."
 # in objective-text-1-1, while the same steps passed in the sibling flow.
-# Each tap + erase round deletes everything before the tap point, and what
-# remains shrinks to the left of the field's centre, so three rounds empty a
-# two-line field. Android then checks the typed value and retypes once.
+# Repeating three rounds of eraseText: 128 cleared the field, but in run
+# 49390751469 (android-shard5, API 36 emulator) each eraseText: 128 took
+# 34-38 s (384 backspaces = ~108 s before typing, plus another ~108 s on
+# retype), pushing teacher-curriculum-dirty-publish-blocked past its 600 s
+# flow cap.
+#
+# On Android we now focus the field, long-press to open the selection bar,
+# and tap "Select all" followed by eraseText: 1 (clearing the entire field
+# in a single backspace). When "Select all" is absent (empty field or a
+# single selected word), we fall back to tapping the bottom-right corner
+# (point: "95%,90%") so the cursor lands at the end of the wrapped text and
+# erasing with a bounded backspace budget instead of 3x128. Android still
+# verifies the typed value and retypes once on a mismatch.
 # iOS keeps the single tap + erase: its tap puts the cursor at the end.
 # Unlike type-verified, this targets controlled fields, so it takes its own
 # MULTILINE_FIELD_ID rather than type-verified's FIELD_ID contract.
 appId: com.aivo.mobile
 ---
-- tapOn:
-    id: ${MULTILINE_FIELD_ID}
-- eraseText: 128
 - runFlow:
     when:
-      platform: Android
+      platform: iOS
     commands:
       - tapOn:
           id: ${MULTILINE_FIELD_ID}
       - eraseText: 128
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - evalScript: '${output.multilineCleared = false}'
       - tapOn:
           id: ${MULTILINE_FIELD_ID}
-      - eraseText: 128
+      - longPressOn:
+          id: ${MULTILINE_FIELD_ID}
+      - runFlow:
+          when:
+            visible: "Select all"
+          commands:
+            - tapOn: "Select all"
+            - eraseText: 1
+            - evalScript: '${output.multilineCleared = true}'
+      - runFlow:
+          when:
+            true: '${output.multilineCleared != true}'
+          commands:
+            - tapOn:
+                id: ${MULTILINE_FIELD_ID}
+                point: "95%,90%"
+            - eraseText: 75
 # typing-guard-exempt: the field was emptied above; Android verifies and retypes below.
 - inputText: ${TEXT}
 - runFlow:
@@ -35,15 +63,30 @@ appId: com.aivo.mobile
         id: ${MULTILINE_FIELD_ID}
         text: ${TEXT}
     commands:
+      - evalScript: '${output.multilineCleared = false}'
       - tapOn:
           id: ${MULTILINE_FIELD_ID}
-      - eraseText: 128
-      - tapOn:
+      - longPressOn:
           id: ${MULTILINE_FIELD_ID}
-      - eraseText: 128
-      - tapOn:
-          id: ${MULTILINE_FIELD_ID}
-      - eraseText: 128
+      - runFlow:
+          when:
+            visible: "Select all"
+          commands:
+            - tapOn: "Select all"
+            - eraseText: 1
+            - evalScript: '${output.multilineCleared = true}'
+      - runFlow:
+          when:
+            true: '${output.multilineCleared != true}'
+          commands:
+            - tapOn:
+                id: ${MULTILINE_FIELD_ID}
+                point: "95%,90%"
+            - eraseText: 80
+            - tapOn:
+                id: ${MULTILINE_FIELD_ID}
+                point: "95%,90%"
+            - eraseText: 40
       # typing-guard-exempt: retype after a mismatch; asserted just below.
       - inputText: ${TEXT}
       - assertVisible:
