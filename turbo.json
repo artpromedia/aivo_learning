@@ -106,6 +106,16 @@
         "OPS_ALERT_WEBHOOK_URL"
       ]
     },
+    "@aivo/integration-svc#test": {
+      "dependsOn": [
+        "^build",
+        "@aivo/billing-entitlements#build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "OPS_ALERT_WEBHOOK_URL"
+      ]
+    },
     "@aivo/reports-svc#test": {
       "dependsOn": [
         "^build",
