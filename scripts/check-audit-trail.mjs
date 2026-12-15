@@ -172,7 +172,9 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // the body or the database and signs nobody in, so there is no event to
   // record (pinned by services/identity-svc/tests/learner-instant-sso-closed.test.ts).
   // Remove this entry when the route reopens as a provider-verified sign-in.
-  "/api/sso/instant/",
+  // The entry is the whole route path, not the /api/sso/instant/ prefix, so a
+  // new route under that prefix is still checked.
+  "/api/sso/instant/:provider/login",
   "/api/auth/refresh",         // refresh-token exchange; audited by identity-svc internally
   "/api/auth/logout",          // logout invalidates session; no audit needed at this layer
   "/api/auth/forgot-password", // pre-auth flow
