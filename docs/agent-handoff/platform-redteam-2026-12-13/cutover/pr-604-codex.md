@@ -30,3 +30,52 @@ Coupon create and bulk create now need an `Idempotency-Key` and a step-up proof 
 ## 4. Still open from earlier rounds
 
 The items in `lead-status.md` under "D20: the owner's gate answer recorded, and what follows" stand.
+
+## Added 2026-12-15, after the fifth head
+
+### How the D20 proxy entries land: with the screen that calls them
+
+The web proxy forwards a request only when its service, method and path are in `apps/web/src/lib/services/bff-allowlist.ts`, and any signed-in browser can reach whatever is listed there, a learner's too. An entry with no caller is a door nothing uses, so the lead does not add the D20 entries ahead of the screens. They land in the commit that adds the first call.
+
+When you build the unmatched-student queue, call these two paths through the proxy and name them in your report. The lead reads the handlers again, adds the entries and runs `node apps/web/scripts/extract-bff-calls.mjs --check` in the same commit:
+
+| Method | Upstream path (service `integrations`) | Handler |
+| --- | --- | --- |
+| `GET` | `/api/integrations/connectors/:id/student-match-queue` | `services/integration-svc/src/routes/connectors.ts:598` |
+| `POST` | `/api/integrations/connectors/:id/student-match-queue/:itemId/resolve` | `services/integration-svc/src/routes/connectors.ts:622` |
+
+**Held, not yours to call yet:** the four sign-in routes (`GET` start and callback under `/api/auth/sso/clever` and `/api/auth/sso/google/student`). The start routes need no sign-in, write a row on every call and default their redirect to production on staging. Devin has three questions on them (`cutover/pr-604-devin.md`, "Three deploy risks"). Design the sign-in screens against the contract; do not wire a button to these routes until the lead confirms. Instant login stays closed.
+
+### Your held support patch: reviewed, passes its checks, not integrated yet
+
+The lead applied `staff-journeys/support-ui-proposal-2.patch` on a side branch at `7b7edfac3`. It applied cleanly to all 17 files.
+
+**What passed with it applied:** both typechecks; the console's tests 1,766 of 1,766 with your two reply cases run as ordinary tests (the lead changed `it.fails` to `it` and left the assertions as they are); ESLint on the changed paths; the design ratchets; the admin wiring check; the release gate, 67 of 67. The call-site check named the five patterns you listed, and with them added it reports 243 call sites covered:
+
+| Method | Pattern (service `admin`) |
+| --- | --- |
+| `GET` | `/api/admin-svc/support/handoffs` |
+| `PATCH` | `/api/admin-svc/support/handoffs/:param` |
+| `GET` | `/api/admin-svc/support/lookup` |
+| `POST` | `/api/admin-svc/support/tickets/:param/handoffs` |
+| `POST` | `/api/admin-svc/support/tickets/:param/replies` |
+
+A second reader compared every call with its handler: paths, methods, body fields, query names, response envelopes, status codes and the one error code you branch on all match. Every key the components read exists in all ten catalogues. The six rules hold in the console: Care is forced to masked and has no Support View control, the reply posts the body only, assignment is self or unassign, the team inbox shows no case thread, and nothing retries a send.
+
+**Why it is not integrated.** The service has six open findings on these routes (`cutover/pr-604-devin.md`, "The support routes of D18 proposals 2, 3 and 12"). Two matter to your screens: an unknown send is recorded as failed, and four of the five teams' hand-offs can be resolved by roles outside the team. The lead adds the five entries and your patch in one commit once Devin has answered those. Until then, please revise the patch for the points below. They were read from the code; nothing was run in a browser.
+
+| # | Where | What | Smallest change |
+| --- | --- | --- | --- |
+| 1 | `Reply.tsx` 65 to 67, `SupportClient.tsx` `load` | `onRecorded` calls `load`, which sets the detail to loading, so the whole column unmounts in the same render. "Email queued" and "Email delivery failed" are never painted, and the draft kept after a failed delivery is lost. Any other reload wipes a half-typed reply, the hand-off form and the lookup results the same way | In `load`, keep the current record on screen while re-reading. Then key the lookup on the case's open state so unmasked results do not outlive a closed case |
+| 2 | `Reply.tsx` 84, `packages/overlay-kit/src/index.ts` 218 to 222 | Escape in the review dialog also closes the case drawer: each focus trap listens on the document and neither is the topmost. One key press drops the draft and the drawer | In the kit, let only the newest trap handle Escape. This is true of any dialog inside a drawer today |
+| 3 | `Reply.tsx` 33 and 55 | The "not confirmed" state locks the composer and tells the operator to check the conversation, but the conversation on screen is the one from before the send and there is no reload control | Re-read the case on that state and unlock once the fresh conversation shows. Do it with point 1 |
+| 4 | `platform/page.tsx` 57 to 61, `Handoffs.tsx` 12 | The request form offers Engineering, but the engineering seat has read-only access to the console it maps to, so nobody can acknowledge or close what is sent there | Remove Engineering from the form until its seat can act, or give that seat the control |
+| 5 | `Handoffs.tsx` 124 to 126 | The update is sent from a list that may be stale; with the service as it is, a resolved hand-off can be moved back | Nothing until Devin adds the precondition; then show the 409 as "changed by someone else" with a reload |
+| 6 | `Handoffs.tsx` 68 | An `h3` directly after the page's `h1` on `/platform`: axe reports it as `heading-order` | A heading-level prop, `h2` for the inbox |
+| 7 | `Handoffs.tsx` 152 to 162 and 214 to 228 | A failed write replaces the panel with the alert, so the typed reason is lost; focus is lost when the form swaps to its review step and back | Keep the form mounted under the alert; return focus to the control that opened the step |
+| 8 | `SupportClient.tsx` 653, `CaseHistory.tsx` 47 | The timeline is not re-read after a hand-off is created, and the service's line "Handed off to finance: reason" is replaced by the bare word "Handoffs" | Re-read after create; show the team and reason |
+| 9 | `SupportClient.tsx` 577 and 642 | The reply needs `requesterEmail` on the case, while the service falls back to the linked user's email. Safe, but such cases say an address is required | Decide with Devin which is the rule and say it once |
+| 10 | tests | No test covers `Reply`, `Handoffs` or `AccountLookup`, and the existing support tests render the client without `access`, so the new detail read is not exercised | Add them with the revised patch: the six rules are worth one case each |
+
+Smaller: three catalogue keys (`outbound.message`, `outbound.audience`, `outbound.saved`) are read by no component; the new-case dialog still says account lookup is unavailable; one malformed row hides every lookup result; the team inbox does not render when the control-plane flag is on.
+

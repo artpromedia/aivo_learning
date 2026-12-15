@@ -1881,6 +1881,23 @@ Three causes were not fixed before this head. Two are new; the third was on `cf4
 
 **A correction to the third round.** The same step failed on `cf498bf24` with the same 11 issues (job 152310006566, step 9). The lead counted that `verify-test` failure as the failed shards alone and did not read step 9, so the cause went unfixed for one head. With it, `336bca953` has 11 failed jobs, not 10: `verify-test` reported after the 09:12 count. The step runs whenever the job is not cancelled, so it would have reported on every head since `107f0c281`.
 
+### The sixth head of #604, `7b7edfac3` (2026-12-15)
+
+Pushed at 09:19 UTC with the translation fix; every job had reported by 10:12 UTC: 158 check runs, 124 passed, 24 skipped, 9 failed, 1 cancelled.
+
+**Held:** the i18n step of `verify-test` passes (`c62310afd`); `verify-build-target (packages)` and `verify-build` pass (`16bb1abfb`); `db-certification-assessment` and `db-certification` pass, so the assessment test race did not recur (one failure and one pass on the same code; it stays with Devin). Of the ten required checks, `release-gate`, `security-gate`, `gitleaks`, `scan`, `api-e2e`, `migration-cycle`, `admin-svc-district-certification` and one of the two `validate` jobs passed.
+
+**The six failures that wait on an owner reported again**, each for its known cause: `seed-preflight`, `mobile-e2e-verdict`, `lint-commits`, `focus-compile-ios`, `authority-stacks`, `database`.
+
+**Two causes were new, and both exist on `main`:**
+
+| Job | Cause | State |
+|---|---|---|
+| `verify-web-test (4)`, and with it `verify-test` and the required `verify` | One case of 3,693: `PrivilegedVerification.test.tsx`, "shows code-not-accepted copy when verifyTOTP returns unverified during enrollment", read `document.activeElement` on the line after finding the alert. The banner takes focus in an effect that runs after the alert is in the document. `4cc5b30ac` fixed the same race in one sibling case on 10 Dec; six other cases had the same line. The file is the same on `main` | Fixed by the lead (`951fc140d`): the six cases wait for the effect, as the seventh does; what each asserts is unchanged. Six runs of the file pass 20 of 20 |
+| `validate` of Mobile Build (a required check name), cancelled | The job hit its own 20 minute limit 10 minutes into the Metro export. Its work takes 15 to 20 minutes: five earlier runs took 15:09, 16:22, 18:34, 18:55 and, on `main` at `547ff0b7c`, exactly 20:00. The workflow is the same as on `main` | Fixed by the lead (`c4d5b7f61`): the limit is 30 minutes with the reason on the line. No step, assertion or retry changes. Not re-run; the next push runs it |
+
+This was the "Mobile Build `validate` timeout" the lead had listed as a risk and then left out of the table below.
+
 ### What a green #604 does not show: seven deploy risks (2026-12-15)
 
 Each of these passes every check on the pull request and can still stop or change a deploy. They were found while the lead wrote the pull request's description, where they first appeared; this is their durable record. "Routed" says where the item now sits.
@@ -1896,6 +1913,31 @@ Each of these passes every check on the pull request and can still stop or chang
 | **The Mobile E2E verdict fails on every run from 2026-12-21** | Two entries in `apps/mobile/.maestro/known-failures.json` expire on 2026-12-20, and this branch adds a step that fails the verdict while an entry is past its expiry | The lead: remove each entry when its flow is fixed, or renew it with its tracked issue and owner before the date. Mobile E2E is not a required check | The lead's item, due 2026-12-20 |
 
 Not in the table because a check already refuses it: the erasure fence on the three integration tables (`database`, migration `0521`, waits for the owner).
+
+### D18: Codex's held support patch is reviewed and stays held; one service fix (2026-12-15)
+
+The lead's next D18 item was the console proxy entries for Codex's patch (`staff-journeys/support-ui-proposal-2.patch`: customer replies, team hand-offs, account lookup). The console's proxy allowlist is built from real call sites, so the entries can only land with the patch that calls them. The lead therefore reviewed both together on a side branch at `7b7edfac3`.
+
+**The console part passes.** The patch applied cleanly to all 17 files. With the five entries it needs and Codex's two expected-failure reply cases run as ordinary tests (assertions unchanged): both typechecks clean; the console's tests 1,766 of 1,766; ESLint clean on the changed paths; the design ratchets pass; the admin wiring check passes; the release gate 67 of 67; the call-site check reports 243 call sites covered. A second reader compared each of the six calls with its handler and found every path, method, field, status code and error code to match, every translation key present in all ten catalogues, and the owner's six rules holding in the console code. Nothing was run in a browser.
+
+**It is not integrated, because of the service.** The console proxy is the door to these routes for staff. Reading the handlers, the lead and the second reader found:
+
+| Finding | Evidence | Who | State |
+|---|---|---|---|
+| The hand-off list and update skipped the tenant rule of the case routes: an operator bound to one tenant could list and resolve another tenant's hand-offs | Reproduced by a new test case on Postgres ("another tenant's hand-off must not be listed") | Lead | **Fixed (`812be28de`)**; the ten support test files pass 56 of 56 |
+| "A non-owning team cannot resolve a hand-off" (proposal 3's acceptance line) does not hold for four of five teams | Run against the built capability policy: every staff role holds `platform.read`, which is the whole rule for `devops` and `engineering`; Sales holds `billing.read` (finance); DevOps and Engineering hold `security.read` (security) | Devin, then the owner: the fix changes the capability policy, a Gate B line | Open |
+| A send whose outcome is unknown is recorded as failed, and the email leaves before the record is written | `sendCommsInternal` returns `failed` on a 5 second timeout; the route calls comms before its transaction. An operator who sees "delivery failed" sends again, and the customer gets two emails | Devin | Open |
+| Account lookup by tenant gives Customer Care the tenant's name unmasked, flagged `masked: true` | `support.ts` 1721 to 1725. A family tenant is named after the parent. Proposal 12 lists the tenant name in the card, so the right fix is a design answer | Devin; **the owner is told, as a privacy point** | Open |
+| A hand-off update has no state precondition; a resolved hand-off can be moved back | `support.ts` 1556 and 1590 to 1602 | Devin | Open |
+| `canAccessTicket(actor, ticket)` passes the row where a tenant id is expected, in three places | Fails closed: an operator bound to a tenant is never unmasked. Fixing it widens access to what was intended, so it is Devin's to change and test | Devin | Open |
+
+Ten points on the console code go back to Codex (the result of a recorded reply is never painted because the column reloads; Escape closes the dialog and the drawer together; the "not confirmed" state has no way forward; Engineering hand-offs can be sent but not closed by anyone; no tests for the three new components; and five smaller ones). Both notes carry the detail: `cutover/pr-604-devin.md` and `cutover/pr-604-codex.md`.
+
+**A correction to the lead's review of `b391d57de`.** That entry says "the owner's gate conditions hold in code and in tests that pass". Two of the lines above qualify it: Customer Care's lookup is masked for accounts and learners but not for tenants, and the hand-off team rule is weaker than its acceptance line. The lead read the account branch and the finance case then, and not the tenant branch or the other four teams.
+
+**What unblocks the patch:** Devin's answers on the team rule and the unknown send, and Codex's revision. The five entries and the test change are recorded in Codex's note; the lead adds them in the commit that adds the patch.
+
+**D20 web proxy entries: the same rule.** They land with the screen that calls them. Codex has the two match-queue paths; the four sign-in routes are held until Devin answers on the public start routes ("What a green #604 does not show").
 
 ### The report on D18, D19 and D20 (another session, relayed by the owner, 2026-12-15)
 
@@ -1919,7 +1961,7 @@ Codex pushed `1b2295c0d` (two documents: `report-codex-integrations.md` and the 
 | No export or erase handler for `roster_guardian_contacts` and `integration_family_notices`. A guardian's contact outlives the child: the foreign key only clears `learner_id`, and the provider's student id stays on the row | Devin for the handlers, counsel for the rule | Open. Both tables are `review_required` in the learner lifecycle inventory, with the questions in `docs/e2e-closure/cc-3-lifecycle-triage.csv`. `district_guardian_roster_contacts` already holds the same kind of record with a handler in family-svc; whether the two should be one table is open |
 | The ten D20 database suites skipped their database cases wherever no database was set | Closed by the lead | They now fail without a database under certification and are required suites. 21 of 21 on Postgres |
 | Student matching: where "verified" email is enforced; the existing-link fallback; that a school administrator sees only their school's queue | Devin | Open. Asked by Codex |
-| Web forwarding entries: `GET` start and callback under `/api/auth/sso/clever` and `/api/auth/sso/google/student`, `GET /api/integrations/connectors/:id/student-match-queue` and `POST .../student-match-queue/:itemId/resolve`. The public callback registrations are confirmed separately. Instant login stays closed | Lead | Not started |
+| Web forwarding entries: `GET` start and callback under `/api/auth/sso/clever` and `/api/auth/sso/google/student`, `GET /api/integrations/connectors/:id/student-match-queue` and `POST .../student-match-queue/:itemId/resolve`. The public callback registrations are confirmed separately. Instant login stays closed | Lead | **Held, by rule (2026-12-15):** an entry lands in the commit that adds its first caller. The two match-queue paths are with Codex for the queue screen; the four sign-in routes wait for Devin's answers on the public start routes |
 | Disconnect: `DELETE /api/integrations/disconnect/:connectionId` returns a status and an id and does not call the receipt service. The supported route and the date source are confirmed with Devin before the button is wired | Devin, then the lead | Open |
 | The pilot plan: first district and provider (choice 11) | Lead | Not started. Nothing is authorized to start |
 | The deletion schedule and the subprocessor wording (choice 12) | Counsel | Open. `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset |
@@ -2187,3 +2229,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **the fifth head of #604 (`336bca953`): the six known failures again, and two new ones.** The stale API client for four services is fixed (`16bb1abfb`); the job had never reached that step. One assessment-svc certification case failed on a race between four test files that sweep one database in parallel; it exists on `main` and is with Devin, not re-run.
 - 2026-12-15 (first lead session): **`verify-test` failed on `336bca953` for 11 translations that drop the term "IEP"; fixed and pushed (`c62310afd`).** The i18n step had failed the same way on `cf498bf24`, behind the failed shards, and the lead missed it then. The strings came from two codex-lane commits; the note for Codex has the rule and the command. The push at 09:19 UTC replaces head `1a3064c89`, whose jobs had run for six minutes and would have failed `verify-test` the same way.
 - 2026-12-15 (first lead session): **seven deploy risks that a green #604 does not show are recorded and routed** (the section "What a green #604 does not show"). Three are with Devin, three need the owner (the provider-token key in Vault, one read-only count per environment and the hour of the migration run, and a relay to the lesson-journey session), and one is the lead's with a date (the known-failures ledger, 2026-12-20).
+- 2026-12-15 (first lead session): **the sixth head of #604 (`7b7edfac3`) is read: both earlier fixes held, and two causes that also exist on `main` are fixed** (a focus race in a web test, `951fc140d`; the Mobile Build `validate` job's 20 minute limit, `c4d5b7f61`). **Codex's held support patch is reviewed and stays held:** the console part passes its checks, but the service has open findings on the routes it calls. The lead fixed one (hand-offs were not kept inside their case's tenant, `812be28de`); five are with Devin and ten console points with Codex. The staging lease that stopped run 1300 expired at 09:58 UTC; the run is not repeated without the owner's word.
