@@ -701,7 +701,11 @@ export function teachingContractIssues(value: unknown): TeachingContractIssue[] 
   if (approved !== (c.plan.revisionId !== null) || approved !== (c.plan.profileVersion !== null)) {
     add("plan_pin_mismatch", "plan", "an approved plan pins a revision id and version; none on file pins neither");
   }
-  if (!approved && (c.supports.required.length > 0 || c.supports.unmappedRequired.length > 0)) {
+  const confirmedWithoutPlanAuthorities = new Set<TeachingSupportAuthority>(["iep", "parent"]);
+  const hasUnapprovedRequiredAuthority =
+    c.supports.unmappedRequired.length > 0 ||
+    c.supports.required.some((s) => s.authorities.some((a) => !confirmedWithoutPlanAuthorities.has(a)));
+  if (!approved && (c.plan.status !== "none_on_file" || hasUnapprovedRequiredAuthority)) {
     add("required_support_without_approved_plan", "supports.required", "a required support needs an approved plan revision as its authority");
   }
 

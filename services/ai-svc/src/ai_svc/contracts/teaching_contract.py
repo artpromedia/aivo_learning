@@ -506,7 +506,13 @@ def teaching_contract_issues(value: Any) -> list[dict[str, str]]:
         add("plan_pin_mismatch", "plan",
             "an approved plan pins a revision id and version; none on file pins neither")
     supports = c["supports"]
-    if not approved and (supports["required"] or supports["unmappedRequired"]):
+    confirmed_without_plan_authorities = {"iep", "parent"}
+    has_unapproved_required_authority = bool(supports["unmappedRequired"]) or any(
+        a not in confirmed_without_plan_authorities
+        for s in supports["required"]
+        for a in s["authorities"]
+    )
+    if not approved and (plan["status"] != "none_on_file" or has_unapproved_required_authority):
         add("required_support_without_approved_plan", "supports.required",
             "a required support needs an approved plan revision as its authority")
 

@@ -365,9 +365,9 @@ const REJECT_CASES: Array<{ id: string; description: string; rule: string; contr
   },
   {
     id: "required-support-with-no-plan",
-    description: "A required support on a contract with no approved plan to require it.",
+    description: "An unconfirmed (non-IEP/non-parent) required support on a contract with no approved plan to require it.",
     rule: "required_support_without_approved_plan",
-    contract: mutate(byId("unknown-age-no-plan"), (d) => void d.supports.required.push({ key: "read_aloud", authorities: ["iep"], enforcement: "client_acknowledged" })),
+    contract: mutate(byId("unknown-age-no-plan"), (d) => void d.supports.required.push({ key: "read_aloud", authorities: ["baseline"], enforcement: "client_acknowledged" })),
   },
   {
     id: "required-aac-with-typing-only",

@@ -180,7 +180,7 @@ function buildSupports(
 ): Omit<TeachingSupports, "fingerprint"> {
   const byKey = new Map<string, Set<TeachingSupportAuthority>>();
   const unmapped = new Set<string>();
-  if (input.plan.status === "approved") {
+  if (input.plan.status === "approved" || input.plan.status === "none_on_file") {
     for (const source of input.plan.required ?? []) {
       const authority = (AUTHORITIES.has(source.authority) ? source.authority : "system") as TeachingSupportAuthority;
       const key = supportKeyForToken(source.token);

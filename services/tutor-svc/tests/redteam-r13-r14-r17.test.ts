@@ -282,3 +282,66 @@ test("R17: approved IEP goal binds kind=approved_individualized fail-closed and 
   assert.ok(badOut.reasons.some((r) => r.startsWith("objective_mismatch:")));
   assert.ok(badOut.reasons.some((r) => r.startsWith("unsupported_response_mode:")));
 });
+
+test("R2: none_on_file carries confirmed supports into contract.supports.required and refuses undeliverable switch_access", async () => {
+  const noneOnFileLookup = {
+    status: "none_on_file" as const,
+    requiredAccommodations: ["switch_access", "read_aloud"],
+    requiredAccommodationSources: [
+      { accommodation: "switch_access", authority: "iep" as const },
+      { accommodation: "read_aloud", authority: "parent" as const },
+    ],
+    confirmedSupports: ["switch_access", "read_aloud"],
+  };
+
+  // Surface does NOT offer switch -> must refuse fail-closed with required_support_unavailable
+  const refused = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-none-1",
+    tutorKey: "sage",
+    subjectRequested: "reading",
+    lookup: noneOnFileLookup,
+    offeredResponseModes: ["touch", "typing"],
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    now: VERIFY_NOW,
+  });
+  assert.equal(refused.status, "refused");
+  assert.equal(refused.code, "required_support_unavailable");
+  assert.deepEqual(refused.undeliverable, ["switch_access"]);
+
+  // Confirmed non-input supports on none_on_file resolve cleanly into contract.supports.required
+  const deliverableNoneOnFileLookup = {
+    status: "none_on_file" as const,
+    requiredAccommodations: ["read_aloud", "visual_supports"],
+    requiredAccommodationSources: [
+      { accommodation: "read_aloud", authority: "parent" as const },
+      { accommodation: "visual_supports", authority: "iep" as const },
+    ],
+    confirmedSupports: ["read_aloud", "visual_supports"],
+  };
+  const ok = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-none-2",
+    tutorKey: "sage",
+    subjectRequested: "reading",
+    lookup: deliverableNoneOnFileLookup,
+    offeredResponseModes: ["touch", "typing"],
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    now: VERIFY_NOW,
+  });
+  assert.equal(ok.status, "resolved");
+  const teaching = (ok as { status: "resolved"; teaching: SessionTeaching }).teaching;
+  assert.deepEqual(teachingContractIssues(teaching.contract), []);
+  assert.equal(teaching.contract.plan.status, "none_on_file");
+  assert.equal(teaching.contract.plan.revisionId, null);
+  assert.equal(teaching.contract.plan.profileVersion, null);
+  assert.deepEqual(
+    teaching.contract.supports.required.map((s) => ({ key: s.key, authorities: s.authorities })),
+    [
+      { key: "read_aloud", authorities: ["parent"] },
+      { key: "visual_supports", authorities: ["iep"] },
+    ],
+  );
+});

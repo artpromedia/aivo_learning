@@ -2045,7 +2045,7 @@
     },
     {
       "id": "required-support-with-no-plan",
-      "description": "A required support on a contract with no approved plan to require it.",
+      "description": "An unconfirmed (non-IEP/non-parent) required support on a contract with no approved plan to require it.",
       "rule": "required_support_without_approved_plan",
       "contract": {
         "contractVersion": "teaching-contract/1",
@@ -2113,7 +2113,7 @@
             {
               "key": "read_aloud",
               "authorities": [
-                "iep"
+                "baseline"
               ],
               "enforcement": "client_acknowledged"
             }
@@ -2125,13 +2125,13 @@
             "examplesRequired": null,
             "scaffold": null
           },
-          "fingerprint": "sha256:e077c9da6c5dbbe5979bb9ee23a24c6186c5772fcfeb1e48af5cbf9c86a03896"
+          "fingerprint": "sha256:228b32d70f5d326fa35ac5efe4e6f456a8c0d90e64542103e98145d6b80613c5"
         },
         "scoring": {
           "mode": "unavailable",
           "reason": "enrolled_grade_unresolved"
         },
-        "digest": "sha256:118f062d3a21c6f90f17d933de5adfeafbfd92d2cf8ff0cf00b463a623be4c4e"
+        "digest": "sha256:d7e1671b67b6210b9ebb5e694d6d8915c7396bf1789104ec53889ca30a552a0e"
       }
     },
     {

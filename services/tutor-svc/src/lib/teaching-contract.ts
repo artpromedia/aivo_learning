@@ -567,7 +567,13 @@ async function buildFromAuthority(
             profileVersion: Number(lookup.revision.profileVersion),
             required: lookup.requiredAccommodationSources.map((s) => ({ token: String(s.accommodation), authority: String(s.authority) })),
           }
-        : { status: "none_on_file" },
+        : {
+            status: "none_on_file",
+            required: (lookup.requiredAccommodationSources ?? []).map((s) => ({
+              token: String(s.accommodation),
+              authority: String(s.authority),
+            })),
+          },
     objective,
     offeredResponseModes,
     language: args.responseLanguage ? { requestedResponse: args.responseLanguage, actualResponse: args.responseLanguage } : null,
