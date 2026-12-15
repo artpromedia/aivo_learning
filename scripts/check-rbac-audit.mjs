@@ -215,6 +215,12 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/auth/discover",                   // pre-auth SSO discovery
   "/api/devices/enroll",                  // factory-device enrollment: the one-time, high-entropy, short-TTL, single-use code IS the credential (hash-compared, 10/min/IP rate-limited, generic 403) — same class as accept-invite; the response mints the device's enrollment token exactly once
   "/api/integrations/lti/session",        // LTI launch handoff: the signed aivo_lti_session token IS the credential (verified HS256, fail-closed in prod)
+  // D20 N1: the learner instant login is closed. The handler refuses every
+  // request with 403 before reading the body or the database, so there is no
+  // actor to check. services/identity-svc/tests/learner-instant-sso-closed.test.ts
+  // pins the refusal; remove this entry when the route reopens as a
+  // provider-verified sign-in.
+  "/api/sso/instant/",
   "/api/sso/saml/",                       // SAML IdP-initiated POSTs verify signatures
   "/scim/v2/",                            // SCIM uses bearer token (set in app-level hook)
   "/api/billing/webhook",                 // Stripe webhook receiver verifies signature
