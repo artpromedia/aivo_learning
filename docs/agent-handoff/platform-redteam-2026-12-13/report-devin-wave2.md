@@ -375,3 +375,22 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - Before: failed with `PostgresError: subject_erasure_fenced` (SQLSTATE 23514).
   - After: **1/1 passed** on Postgres 16; `pnpm --filter @aivo/db run db:check:down` OK (538/538).
 - **Not run:** full `@aivo/db` suite; production read-only count (D4.1).
+
+### R2 review fixes (#607 findings 1–3) — `none_on_file` surface modes, unmapped confirmed supports, golden cases
+
+- **Commit:** `b81c2e68e` (`fix(r2): accept compatible surface modes and unmapped confirmed supports on none_on_file`)
+- **What changed:**
+  - **Over-refusal (`packages/pedagogy/src/adaptive/teaching-contract.ts`):** When `plan.status === "none_on_file"` and `ctx.access.responseModes` is empty (no approved `accessProfile` revision exists yet), adult-confirmed (`iep`/`parent`) input supports (`aac`, `switch_access`) authorize their compatible response modes narrowed strictly to `offeredResponseModes`, so compatible surfaces are accepted while incompatible or undeclared surfaces still fail closed with `required_mode_unsupported`.
+  - **Lost contract on unmapped confirmed supports (`packages/pedagogy/src/adaptive/teaching-contract.ts`, `packages/aivo-intelligence-contracts/src/teaching-contract.ts`, `services/ai-svc/src/ai_svc/contracts/teaching_contract.py`):** `buildSupports` carries `iep`/`parent`-confirmed unmapped tokens (`visual_timer`, `first_then`, etc.) into `supports.unmappedRequired` on `none_on_file`, and both TS and Python `validateTeachingContract` accept `supports.unmappedRequired` on `none_on_file` without any wire-shape change.
+  - **Golden cases (`packages/pedagogy/src/__tests__/teaching-contract.test.ts`, `packages/aivo-intelligence-contracts/schemas/golden/teaching-contract.cases.json`):** Added `none-on-file-confirmed-iep-switch`, `none-on-file-confirmed-parent-aac`, and `none-on-file-mixed-mapped-and-unmapped`.
+- **Deploy note:** `ai-svc` must deploy before or with `tutor-svc` so the Python validator accepts `none_on_file` contracts carrying `iep`/`parent` supports and `unmappedRequired`.
+- **Failing-before / passing-after test commands:**
+  ```bash
+  pnpm --filter @aivo/tutor-svc exec tsx --test tests/redteam-r13-r14-r17.test.ts
+  pnpm --filter @aivo/pedagogy exec vitest run src/__tests__/teaching-contract.test.ts
+  pnpm --filter @aivo/aivo-intelligence-contracts test
+  /home/ubuntu/.venvs/ai-svc/bin/pytest services/ai-svc/tests/test_teaching_contract_parity.py -q
+  ```
+  - Before: `redteam-r13-r14-r17.test.ts` failed on `acceptedSwitch` (`'refused'` vs `'resolved'`), and unmapped `visual_timer`/`first_then` failed `required_support_without_approved_plan`.
+  - After: **5/5** tutor-svc, **28/28** pedagogy, **1255/1255** contracts, **85/85** Python parity, **67/67** release audits, and DB certification manifest PASS.
+- **Not run:** full `tutor-svc` DB certification suite.
