@@ -45,19 +45,21 @@ Across EVERY Focus state (`engaged`, `break`, `degraded`, `recovery_required`, `
    - **Honest delivery:** Shows `"Sent"` ONLY on a real server `notificationId`. When offline or unreachable, queues durably and shows `"This has not sent yet. Nobody has seen it."` with `"Try again"` active. When no guardian is on file, tells the learner plainly to show the screen to an adult nearby.
    - **Not mislabeled as leaving:** Opening Calm Corner from a protected lesson MUST mark the session state as `break` / `help_in_progress` (never triggering `focus_learner_left` "Lesson tab closed or left", closing FF-02's mislabeling defect).
 
-### 2.2 Emergency Release (Pending Owner Choice 10)
+### 2.2 Emergency Release (D17 Choice 10 — Clinical Sign-Off Recorded 2026-12-15)
 
-`FocusSessionMachine.emergencyRelease()` (`focusSessionMachine.ts:1673-1677`) is currently dead in-session because its only caller is the relaunch cover (`App.tsx:1056-1064`), which a locked/pinned task cannot reach (FF-05). Once the owner answers **Choice 10** (clinical/safety review of the learner-side emergency release path), Phase B wires it under these invariants:
+`FocusSessionMachine.emergencyRelease()` (`focusSessionMachine.ts:1673-1677`) is currently dead in-session because its only caller is the relaunch cover (`App.tsx:1056-1064`), which a locked/pinned task cannot reach (FF-05).
 
-1. **Reachable inside a locked session:** Accessible from the in-session Focus details sheet and `FocusBlockedCard` (never hidden behind an unreachable relaunch cover, and operable via touch, keyboard, switch scan, and gaze dwell).
-2. **Option A (Recommended pending Choice 10 — Calm first, explicit emergency release inside help):**
-   - Tapping `"Get help now"` opens Calm Corner immediately (1 tap, does not drop the lock by itself so accidental taps do not defeat Focus).
-   - Inside the Focus Help / Emergency sheet, an explicit `"I need to leave right now (Emergency)"` action (64 px target, zero reason prompt, optional 1-step hold or confirm if Choice 10 specifies clinical hold-to-confirm) invokes `FocusSessionMachine.emergencyRelease()`:
-     - Calls native release (`stopLockTask()` + `restorePolicyIfOurs()` on Android; `stopShieldedInterval()` / `endSupervisedSingleAppMode()` on iOS).
-     - Verifies native read-back (`LOCK_TASK_MODE_NONE` / `!shieldsCurrentlyActive()` / `!isGuidedAccessEnabled`).
-     - If verified: settles the session with `outcome: "released"`, `releaseReason: "emergency_assist"`, records durable audit event, notifies the adult in-app (and push once enabled under Choice 11) that emergency exit was used and when, and states honestly that Focus will apply again on the next protected lesson.
-     - If native release fails read-back: transitions to `recovery_required` (NEVER claims released), displays the exact OS escape instructions (power menu / keyguard / unpin gesture) and offline adult recovery controls, and keeps `"Try release again"` (`retryRelease()`) enabled.
-3. **Zero punishment:** No cooldown penalty, no shaming text, no loss of saved lesson progress.
+**Clinical Lead decision (Ebere Ofem, 2026-12-15, `switch-on/answer-clinical-lead-2026-12-15.md`):** Approved with mandatory conditions (Focus Phase B remains **closed** pending the remaining owner choices, samples, and a physical device verification lane):
+
+1. **Unilateral & completely offline:** A learner must ALWAYS be able to exit a native lesson lock unilaterally, **completely offline** (zero server dependency), and without adult approval, even during a server outage or up-to-120-minute session.
+2. **Active access method supported (including switch access):** Reachable inside the locked session from the Focus details sheet and `FocusBlockedCard` (never hidden behind an unreachable relaunch cover) and fully operable via the learner's **active access method** (touch, keyboard, **switch scanning**, gaze dwell, screen reader).
+3. **No cognitive gate — clear accidental-tap protection only:** Must NEVER require a math puzzle, reading test, or adult PIN. Prevent accidental single-tap exits ONLY via a clear **press-and-hold** (with accessible switch/keyboard equivalent) OR a **two-step confirmation** (e.g., `"Get help now"` opens Calm Corner in 1 tap without dropping the lock; inside the Help / Emergency sheet, `"I need to leave right now (Emergency)"`, >= 64 px target, invokes `FocusSessionMachine.emergencyRelease()`).
+4. **Immediate or deferred adult notification & no mid-lesson re-lock:**
+   - Calls native release (`stopLockTask()` + `restorePolicyIfOurs()` on Android; `stopShieldedInterval()` / `endSupervisedSingleAppMode()` on iOS) and verifies native read-back (`LOCK_TASK_MODE_NONE` / `!shieldsCurrentlyActive()` / `!isGuidedAccessEnabled`).
+   - If verified: settles the session with `outcome: "released"`, `releaseReason: "emergency_assist"`, notifies the parent/adult **immediately** when online or **on reconnect** via durable outbox when offline, and guarantees the lock **does not re-engage until the next protected lesson**.
+   - If native release fails read-back: transitions to `recovery_required` (NEVER claims released), displays exact OS escape instructions (power menu / keyguard / unpin gesture) and offline adult recovery controls, and keeps `"Try release again"` (`retryRelease()`) enabled.
+5. **Zero punishment:** No cooldown penalty, no shaming text, no loss of saved lesson progress.
+6. **Physical device proof before any public claim:** No product or public-site claim about the emergency exit may be published until verified on physical iOS and Android devices.
 
 ---
 
