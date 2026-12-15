@@ -12,6 +12,10 @@
 //                               failure, driver death — the journal records
 //                               classification "infrastructure", or the
 //                               runner never executed at all.
+//   repeated_failure            both attempts of a flow were infrastructure-
+//                               class and stopped at the same step with the
+//                               same message ("repeated-failure"): one
+//                               repeatable fault, not two device accidents.
 //   product_test_failure        the app launched, Maestro executed, an
 //                               assertion said no ("product-failure"). Never
 //                               retried, never downgraded.
@@ -74,6 +78,9 @@ export function buildLaneResult({ journalEntries, plannedFlows, lane, platform, 
   const failureClasses = [];
   if (flows.some((f) => f.status === "failed" && f.classification === "infrastructure")) {
     failureClasses.push("infra_failure");
+  }
+  if (flows.some((f) => f.status === "failed" && f.classification === "repeated-failure")) {
+    failureClasses.push("repeated_failure");
   }
   if (flows.some((f) => f.status === "failed" && f.classification === "product-failure")) {
     failureClasses.push("product_test_failure");

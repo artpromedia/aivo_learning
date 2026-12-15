@@ -19,6 +19,12 @@ import { join } from "node:path";
 import {
   runFlows,
   classifyAttempt,
+  explainAttempt,
+  firstFailureLine,
+  describeCommand,
+  readFailingStep,
+  failureFingerprint,
+  isRepeatedFailure,
   renderMergedJunit,
   parseFlowTimeoutOverrides,
   validateExclusiveFlows,
@@ -87,6 +93,27 @@ if (stem === "launch-flaky") {
   writeFileSync(out, launchRed); process.exit(1);
 }
 if (stem === "infra-flaky") { if (calls >= 2) { writeFileSync(out, green); process.exit(0); } console.error("MaestroDriverStartupException: device offline"); process.exit(1); }
+if (stem === "driver-dead" || stem === "driver-varies" || stem === "driver-flaky") {
+  // Run 49390751469, android shard 5: the driver's gRPC call died in the
+  // first inputText. Maestro writes that into a JUnit <failure>, with a port
+  // and durations that differ on every attempt.
+  if (stem === "driver-flaky" && calls >= 2) { writeFileSync(out, green); process.exit(0); }
+  const root = process.env.MAESTRO_TEST_DEBUG_ROOT;
+  const step = stem === "driver-varies" && calls >= 2 ? "tapOnElement" : "inputTextCommand";
+  if (root) {
+    const dir = join(root, "2026-12-14_22074" + calls + "-" + stem, stem);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "..", "maestro.log"), "Running flow " + stem + "\\nonCommandStart: Tap on id: auth-email-input RUNNING\\nInputting text: parent@example.test\\nonCommandStart: Input text RUNNING");
+    writeFileSync(join(dir, "commands.json"), JSON.stringify([
+      { command: { tapOnElement: { selector: { idRegex: "auth-email-input" } } }, metadata: { status: "COMPLETED", sequenceNumber: 36, duration: 12000 + calls } },
+      { command: { [step]: step === "tapOnElement" ? { selector: { idRegex: "auth-password-input" } } : { text: "parent@example.test" } }, metadata: { status: "RUNNING", sequenceNumber: 37 } },
+    ]));
+  }
+  const during = step === "tapOnElement" ? "tap" : "inputText";
+  const text = "maestro.android.DeviceServerDiedException: Device server died during '" + during + "' on emulator-5554 (12003" + calls + "ms since last byte, connection age 18772" + calls + "ms): StatusRuntimeException: DEADLINE_EXCEEDED: deadline exceeded after 119.99723654" + calls + "s. [closed=[], open=[[remote_addr=/127.0.0.1:3877" + calls + "]]]\\n\\tat maestro.android.AndroidDeviceConnection.onGrpcDeath(AndroidDeviceConnection.kt:309)";
+  writeFileSync(out, '<?xml version="1.0"?><testsuite tests="1" failures="1"><testcase name="' + stem + '"><failure>' + text + '</failure></testcase></testsuite>');
+  process.exit(1);
+}
 if (stem === "infra-dead") { console.error("adb: no devices"); process.exit(1); }
 if (stem === "no-verdict-fail") {
   writeDebugLog("Running flow no-verdict-fail attempt " + calls + "\\nInputting text 1234\\nERROR: driver exited without writing junit on attempt " + calls);
@@ -113,7 +140,7 @@ function setup() {
   const dir = mkdtempSync(join(tmpdir(), "runner-"));
   const flowsDir = join(dir, "flows");
   mkdirSync(flowsDir);
-  for (const f of ["pass", "product-fail", "launch-flaky", "infra-flaky", "infra-dead", "no-verdict-fail", "stuck-walk", "hang", "pass2", "writer1", "writer2", "envprobe"]) {
+  for (const f of ["pass", "product-fail", "launch-flaky", "infra-flaky", "infra-dead", "no-verdict-fail", "stuck-walk", "hang", "pass2", "driver-dead", "driver-varies", "driver-flaky", "writer1", "writer2", "envprobe"]) {
     writeFileSync(join(flowsDir, `${f}.yaml`), "appId: com.aivo.mobile\n---\n- launchApp\n");
   }
   return {
@@ -705,3 +732,158 @@ test("AG1-3 failing attempt journal records THAT attempt's own maestro.log tail 
   assert.equal(final.adbCrashLog, "crash-snapshot-2");
 });
 
+
+// ── M4 (D19, run 49390751469): the class's reason, and repeated failures ──
+
+const driverDeathJunit = (during: string, n: number) =>
+  `<testsuite tests="1" failures="1"><testcase name="t"><failure>maestro.android.DeviceServerDiedException: Device server died during '${during}' on emulator-5554 (12003${n}ms since last byte): StatusRuntimeException: DEADLINE_EXCEEDED: deadline exceeded after 119.99${n}s. [open=[[remote_addr=/127.0.0.1:3877${n}]]]\n\tat maestro.android.AndroidDeviceConnection.onGrpcDeath(AndroidDeviceConnection.kt:309)</failure></testcase></testsuite>`;
+
+test("explainAttempt names the rule behind an infrastructure verdict", () => {
+  const noJunit = explainAttempt({ exitCode: 1, timedOut: false, junitText: null, logText: "" });
+  assert.equal(noJunit.classification, "infrastructure");
+  assert.match(noJunit.reason, /no JUnit file was written/);
+
+  const emptyJunit = explainAttempt({ exitCode: 1, timedOut: true, junitText: "<testsuite/>", logText: "" });
+  assert.equal(emptyJunit.classification, "infrastructure");
+  assert.match(emptyJunit.reason, /the JUnit file has no test case/);
+  assert.match(emptyJunit.reason, /timed out/);
+
+  const junitSignature = explainAttempt({ exitCode: 1, timedOut: false, junitText: driverDeathJunit("inputText", 7), logText: "" });
+  assert.equal(junitSignature.classification, "infrastructure");
+  assert.match(junitSignature.reason, /JUnit failure matched the infrastructure signature \/DeviceServerDiedException\/i/);
+
+  const logSignature = explainAttempt({ exitCode: 1, timedOut: false, junitText: null, logText: "adb: no devices" });
+  assert.equal(logSignature.classification, "infrastructure");
+  assert.match(logSignature.reason, /no JUnit file was written and the attempt log matched the infrastructure signature \/adb: no devices\/i/);
+
+  const greenButDead = explainAttempt({ exitCode: 143, timedOut: true, junitText: '<testsuite><testcase name="t"/></testsuite>', logText: "" });
+  assert.equal(greenButDead.classification, "infrastructure");
+  assert.match(greenButDead.reason, /no failure but Maestro exited 143/);
+
+  const product = explainAttempt({ exitCode: 1, timedOut: false, junitText: '<testsuite><testcase name="t"><failure message="Assertion is false"/></testcase></testsuite>', logText: "" });
+  assert.equal(product.classification, "product-failure");
+  assert.match(product.reason, /no infrastructure signature matched/);
+});
+
+test("explainAttempt and classifyAttempt always agree", () => {
+  const cases = [
+    { exitCode: 0, timedOut: false, junitText: '<testsuite><testcase name="t"/></testsuite>', logText: "" },
+    { exitCode: 1, timedOut: false, junitText: null, logText: "" },
+    { exitCode: 1, timedOut: false, junitText: driverDeathJunit("inputText", 1), logText: "" },
+    { exitCode: null, timedOut: true, junitText: null, logText: "", hasStepHierarchy: true },
+  ];
+  for (const c of cases) assert.equal(explainAttempt(c).classification, classifyAttempt(c));
+});
+
+test("firstFailureLine is the failure's first line, without the stack", () => {
+  assert.match(firstFailureLine(driverDeathJunit("inputText", 7)) ?? "", /^maestro\.android\.DeviceServerDiedException: Device server died during 'inputText'/);
+  assert.doesNotMatch(firstFailureLine(driverDeathJunit("inputText", 7)) ?? "", /onGrpcDeath/);
+  assert.equal(firstFailureLine('<testsuite><testcase name="t"><failure message="&quot;Calm Space&quot; is visible"/></testcase></testsuite>'), '"Calm Space" is visible');
+  assert.equal(firstFailureLine(null), null);
+  assert.equal(firstFailureLine('<testsuite><testcase name="t"/></testsuite>'), null);
+});
+
+test("describeCommand names the command and its selector, never typed text", () => {
+  assert.equal(describeCommand({ tapOnElement: { selector: { idRegex: "auth-email-input" } } }), "tapOnElement id=auth-email-input");
+  assert.equal(describeCommand({ inputTextCommand: { text: "parent@example.test" } }), "inputText");
+  assert.equal(describeCommand({ assertConditionCommand: { condition: { visible: { textRegex: "Sign in" } } } }), "assertCondition text=Sign in");
+  assert.equal(describeCommand(null), "unknown command");
+});
+
+test("readFailingStep finds the command an attempt stopped at", () => {
+  const dir = mkdtempSync(join(tmpdir(), "step-"));
+  mkdirSync(join(dir, "flow"));
+  writeFileSync(
+    join(dir, "flow", "commands.json"),
+    JSON.stringify([
+      { command: { tapOnElement: { selector: { idRegex: "auth-email-input" } } }, metadata: { status: "COMPLETED", sequenceNumber: 36 } },
+      { command: { inputTextCommand: { text: "parent@example.test" } }, metadata: { status: "RUNNING", sequenceNumber: 37 } },
+    ]),
+  );
+  const step = readFailingStep(dir);
+  assert.equal(step, "inputText (command 37), running");
+  assert.doesNotMatch(step ?? "", /example\.test/);
+  assert.equal(readFailingStep(join(dir, "missing")), null);
+  assert.equal(readFailingStep(null), null);
+});
+
+test("a FAILED command wins over a later RUNNING one; an unreadable file is skipped", () => {
+  const dir = mkdtempSync(join(tmpdir(), "step-"));
+  writeFileSync(
+    join(dir, "commands-a.json"),
+    JSON.stringify([
+      { command: { assertConditionCommand: { condition: { visible: { idRegex: "source-view" } } } }, metadata: { status: "FAILED", sequenceNumber: 9 } },
+      { command: { runFlowCommand: {} }, metadata: { status: "RUNNING", sequenceNumber: 3 } },
+    ]),
+  );
+  assert.equal(readFailingStep(dir), "assertCondition id=source-view (command 9), failed");
+  const broken = mkdtempSync(join(tmpdir(), "step-"));
+  writeFileSync(join(broken, "commands.json"), "{ truncated");
+  assert.equal(readFailingStep(broken), null);
+});
+
+test("the same failure with different numbers has one fingerprint; a different step or text does not", () => {
+  const first = { failureText: firstFailureLine(driverDeathJunit("inputText", 1)), failingStep: "inputText (command 37), running" };
+  const second = { failureText: firstFailureLine(driverDeathJunit("inputText", 2)), failingStep: "inputText (command 37), running" };
+  assert.notEqual(first.failureText, second.failureText); // port and durations differ
+  assert.equal(failureFingerprint(first), failureFingerprint(second));
+  assert.equal(isRepeatedFailure(first, second), true);
+  assert.equal(isRepeatedFailure(first, { ...second, failingStep: "tapOnElement id=auth-password-input (command 37), running" }), false);
+  assert.equal(isRepeatedFailure(first, { ...second, failureText: firstFailureLine(driverDeathJunit("tap", 2)) }), false);
+  // No failure text on either side: not known to be the same failure.
+  assert.equal(isRepeatedFailure({ failureText: null, failingStep: null }, { failureText: null, failingStep: null }), false);
+  assert.equal(isRepeatedFailure(first, { failureText: null, failingStep: first.failingStep }), false);
+});
+
+test("two attempts that stop at the same step with the same message are a repeated failure, not infrastructure", async () => {
+  const s = setup();
+  const lines: string[] = [];
+  const r = await runFlows(
+    withFake(s, { flows: ["driver-dead.yaml", "pass.yaml"], env: { ...process.env, MAESTRO_TEST_DEBUG_ROOT: s.debugRoot }, maestroDebugRoot: s.debugRoot, log: (l: string) => lines.push(l) }),
+  );
+  assert.equal(r.ok, false);
+  assert.equal(readFileSync(join(s.dir, "calls-driver-dead.count"), "utf8"), "2"); // still exactly one retry
+  const journal = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const attempts = journal.filter((e) => e.kind === "attempt" && e.flow === "driver-dead.yaml");
+  assert.equal(attempts.length, 2);
+  for (const a of attempts) {
+    assert.equal(a.classification, "infrastructure"); // an attempt's own class does not change
+    assert.match(a.classificationReason, /JUnit failure matched the infrastructure signature/);
+    assert.match(a.failureText, /Device server died during 'inputText'/);
+    assert.equal(a.failingStep, "inputText (command 37), running");
+    assert.ok(a.debugDir);
+  }
+  assert.notEqual(attempts[0].debugDir, attempts[1].debugDir); // each attempt keeps its own folder
+  const final = journal.find((e) => e.kind === "flow-final" && e.flow === "driver-dead.yaml");
+  assert.equal(final.status, "failed");
+  assert.equal(final.classification, "repeated-failure");
+  assert.match(final.failureMessage, /^repeated failure: both attempts failed at inputText \(command 37\), running: maestro\.android\.DeviceServerDiedException/);
+  assert.ok(lines.some((l) => /::warning title=Infrastructure-class failure on driver-dead\.yaml::the JUnit failure matched the infrastructure signature .*failed at inputText .*ONE diagnostic retry/.test(l)));
+  assert.ok(lines.some((l) => /::error title=Repeated failure on driver-dead\.yaml::repeated failure: both attempts failed at inputText/.test(l)));
+  assert.ok(!lines.some((l) => /example\.test/.test(l))); // typed text never reaches the log
+  const junit = readFileSync(s.mergedJunitPath, "utf8");
+  assert.match(junit, /repeated failure: both attempts failed/);
+  // The flow after it still ran and passed.
+  assert.equal(journal.find((e) => e.kind === "flow-final" && e.flow === "pass.yaml").status, "passed");
+});
+
+test("two infrastructure failures at different steps stay infrastructure, with the last failure's text", async () => {
+  const s = setup();
+  const r = await runFlows(withFake(s, { flows: ["driver-varies.yaml"], env: { ...process.env, MAESTRO_TEST_DEBUG_ROOT: s.debugRoot }, maestroDebugRoot: s.debugRoot }));
+  assert.equal(r.ok, false);
+  const journal = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const final = journal.find((e) => e.kind === "flow-final");
+  assert.equal(final.classification, "infrastructure");
+  assert.match(final.failureMessage, /^infrastructure failure persisted across 2 attempts \(exit 1\); attempt 2 failed at tapOnElement id=auth-password-input/);
+});
+
+test("an infrastructure failure that passes on its retry is still a pass, and its first attempt is journaled with its reason", async () => {
+  const s = setup();
+  const r = await runFlows(withFake(s, { flows: ["driver-flaky.yaml"], env: { ...process.env, MAESTRO_TEST_DEBUG_ROOT: s.debugRoot }, maestroDebugRoot: s.debugRoot }));
+  assert.equal(r.ok, true);
+  const journal = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const first = journal.find((e) => e.kind === "attempt" && e.attempt === 1);
+  assert.equal(first.classification, "infrastructure");
+  assert.match(first.failureText, /Device server died/);
+  assert.equal(journal.find((e) => e.kind === "flow-final").status, "passed");
+});

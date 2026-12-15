@@ -128,43 +128,168 @@ export const CONTAMINATION_SIGNATURES = [/normalize-auth-state/i];
  *  - "state-contamination" the failure fired inside the normalize-auth-state
  *    contract — residue from an earlier flow, not this flow's product verdict.
  *    FINAL like a product failure (never auto-retried: the leak must be fixed).
+ *  - "repeated-failure"    FINAL class only (never an attempt's): both attempts
+ *    were infrastructure-class and stopped at the same step with the same
+ *    message. Red like every other failure; see isRepeatedFailure.
  *  - "infrastructure"      no verdict was produced and the flow did not get
  *    stuck inside the app (missing/empty JUnit with no step hierarchies,
  *    timeout kill before reaching the app, or an infra signature in the log).
  */
-export function classifyAttempt({ exitCode, timedOut = false, junitText, logText, debugLogText, hasStepHierarchy = false }) {
+export function classifyAttempt(args) {
+  return explainAttempt(args).classification;
+}
+
+const matchedSignature = (signatures, text) => signatures.find((re) => re.test(text)) ?? null;
+
+/**
+ * classifyAttempt's verdict WITH its reason. Run 49390751469 (android shard
+ * 5): three flows were classed "infrastructure" and the log said only "no
+ * test verdict was produced", which was false: each had a JUnit failure
+ * naming the step, and the class came from a signature match. The reason
+ * names the rule that fired: no JUnit, or which signature matched and where.
+ */
+export function explainAttempt({ exitCode, timedOut = false, junitText, logText, debugLogText, hasStepHierarchy = false }) {
   const hasVerdict = typeof junitText === "string" && /<testcase[\s>]/.test(junitText);
   const hasFailure = hasVerdict && /<(failure|error)[\s>/]/.test(junitText);
+  const verdict = (classification, reason) => ({ classification, reason });
   if (hasFailure) {
     // A <failure> node is a PRODUCT verdict only when the app actually said
     // no. Maestro also funnels driver deaths into the same node — judge the
     // failure text (and the attempt log) against the infra signatures first.
-    const evidence = `${junitText}\n${typeof logText === "string" ? logText : ""}`;
-    if (INFRA_SIGNATURES.some((re) => re.test(evidence))) return "infrastructure";
-    const launchEvidence = `${evidence}\n${typeof debugLogText === "string" ? debugLogText : ""}`;
-    if (LAUNCH_INFRA_SIGNATURES.some((re) => re.test(launchEvidence))) return "infrastructure";
-    if (CONTAMINATION_SIGNATURES.some((re) => re.test(junitText))) return "state-contamination";
-    return "product-failure";
+    const inJunit = matchedSignature(INFRA_SIGNATURES, junitText);
+    if (inJunit) return verdict("infrastructure", `the JUnit failure matched the infrastructure signature ${inJunit}`);
+    const inLog = typeof logText === "string" ? matchedSignature(INFRA_SIGNATURES, logText) : null;
+    if (inLog) return verdict("infrastructure", `the JUnit has a failure and the attempt log matched the infrastructure signature ${inLog}`);
+    const launchEvidence = `${junitText}\n${typeof logText === "string" ? logText : ""}\n${typeof debugLogText === "string" ? debugLogText : ""}`;
+    const launch = matchedSignature(LAUNCH_INFRA_SIGNATURES, launchEvidence);
+    if (launch) return verdict("infrastructure", `the JUnit has a failure and the launch evidence matched the signature ${launch}`);
+    const contamination = matchedSignature(CONTAMINATION_SIGNATURES, junitText);
+    if (contamination) return verdict("state-contamination", `the JUnit failure matched the state-contamination signature ${contamination}`);
+    return verdict("product-failure", "the JUnit has a failure and no infrastructure signature matched");
   }
-  if (exitCode === 0 && hasVerdict) return "passed";
+  if (exitCode === 0 && hasVerdict) return verdict("passed", "the JUnit has a verdict with no failure and Maestro exited 0");
   if (hasVerdict && exitCode !== 0) {
     // Verdict says all green but the process failed → the harness, not the
     // product (e.g. driver died after the last assertion).
-    return "infrastructure";
+    return verdict("infrastructure", `the JUnit has no failure but Maestro exited ${exitCode}${timedOut ? " (timed out)" : ""}`);
   }
-  if (typeof logText === "string" && INFRA_SIGNATURES.some((re) => re.test(logText))) {
-    return "infrastructure";
-  }
-  if (typeof debugLogText === "string" && LAUNCH_INFRA_SIGNATURES.some((re) => re.test(debugLogText))) {
-    return "infrastructure";
-  }
+  const noJunit = typeof junitText === "string" ? "the JUnit file has no test case" : "no JUnit file was written";
+  const inLog = typeof logText === "string" ? matchedSignature(INFRA_SIGNATURES, logText) : null;
+  if (inLog) return verdict("infrastructure", `${noJunit} and the attempt log matched the infrastructure signature ${inLog}`);
+  const launch = typeof debugLogText === "string" ? matchedSignature(LAUNCH_INFRA_SIGNATURES, debugLogText) : null;
+  if (launch) return verdict("infrastructure", `${noJunit} and the Maestro debug log matched the launch signature ${launch}`);
   if (timedOut && hasStepHierarchy) {
     // Timed out after reaching the app and emitting step hierarchies: the walk
     // got stuck in the product (not a dead driver/emulator), so record it final
     // and never burn another full timeout retrying it.
-    return "product-failure";
+    return verdict("product-failure", `${noJunit}; the flow timed out after reaching the app (a screen hierarchy exists)`);
   }
-  return "infrastructure"; // no verdict and no in-app hierarchy → infrastructure
+  // no verdict and no in-app hierarchy → infrastructure
+  return verdict("infrastructure", `${noJunit} and no screen hierarchy exists${timedOut ? " (timed out)" : ""}`);
+}
+
+const XML_ENTITIES = { "&lt;": "<", "&gt;": ">", "&amp;": "&", "&quot;": '"', "&apos;": "'" };
+
+/** The first line of a JUnit's failure text, entities decoded, at most 300 characters. */
+export function firstFailureLine(junitText) {
+  const message = extractFailureMessage(junitText);
+  if (!message) return null;
+  const line = message
+    .replace(/&(?:lt|gt|amp|quot|apos);/g, (entity) => XML_ENTITIES[entity])
+    .split(/\r?\n/)
+    .map((part) => part.trim())
+    .find((part) => part.length > 0);
+  return line ? line.slice(0, 300) : null;
+}
+
+function findCommandFiles(dir) {
+  const found = [];
+  const walk = (current) => {
+    let entries;
+    try {
+      entries = readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const full = join(current, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile() && /^commands.*\.json$/i.test(entry.name)) {
+        try {
+          found.push({ path: full, mtimeMs: statSync(full).mtimeMs });
+        } catch {
+          // ignore races
+        }
+      }
+    }
+  };
+  walk(dir);
+  found.sort((a, b) => b.mtimeMs - a.mtimeMs || b.path.localeCompare(a.path));
+  return found;
+}
+
+/**
+ * One line for a Maestro command record: its kind and its selector. Typed
+ * text is never included: an inputText command is described by its kind only.
+ */
+export function describeCommand(command) {
+  if (!command || typeof command !== "object") return "unknown command";
+  const kind = Object.keys(command)[0];
+  if (!kind) return "unknown command";
+  const body = command[kind];
+  const selector = body && typeof body === "object" ? body.selector ?? body.condition?.visible ?? body.condition?.notVisible ?? null : null;
+  const target =
+    selector && typeof selector === "object"
+      ? selector.idRegex
+        ? ` id=${selector.idRegex}`
+        : selector.textRegex
+          ? ` text=${String(selector.textRegex).slice(0, 80)}`
+          : ""
+      : "";
+  return `${kind.replace(/Command$/, "")}${target}`;
+}
+
+/**
+ * The step an attempt stopped at, from the commands file Maestro writes in the
+ * attempt's debug directory: the last command recorded as FAILED, or else the
+ * last one still RUNNING when the attempt ended. Null when there is none.
+ */
+export function readFailingStep(debugDir) {
+  if (typeof debugDir !== "string" || !debugDir) return null;
+  for (const file of findCommandFiles(debugDir)) {
+    let records;
+    try {
+      records = JSON.parse(readFileSync(file.path, "utf8"));
+    } catch {
+      continue; // truncated by a kill: try an older file
+    }
+    if (!Array.isArray(records)) continue;
+    const stopped = (status) => records.filter((r) => r?.metadata?.status === status).pop() ?? null;
+    const record = stopped("FAILED") ?? stopped("RUNNING");
+    if (!record) continue;
+    const sequence = Number.isInteger(record.metadata.sequenceNumber) ? ` (command ${record.metadata.sequenceNumber})` : "";
+    return `${describeCommand(record.command)}${sequence}, ${String(record.metadata.status).toLowerCase()}`;
+  }
+  return null;
+}
+
+/**
+ * What two failures are compared by: the failing step and the failure's first
+ * line with every number replaced, so that a port, a duration or a timestamp
+ * does not make the same failure look different. Null without a failure text:
+ * two attempts with no verdict at all are not known to be the same failure.
+ */
+export function failureFingerprint({ failureText, failingStep }) {
+  if (typeof failureText !== "string" || failureText.trim() === "") return null;
+  const normalize = (text) => String(text).replace(/\d+(?:\.\d+)?/g, "#").replace(/\s+/g, " ").trim();
+  return `${failingStep ? normalize(failingStep) : "(step unknown)"} :: ${normalize(failureText)}`;
+}
+
+/** True when both attempts stopped at the same step with the same failure text. */
+export function isRepeatedFailure(first, second) {
+  const a = failureFingerprint(first ?? {});
+  const b = failureFingerprint(second ?? {});
+  return a !== null && a === b;
 }
 
 const PIN_OR_SECRET_LINE = /(MAESTRO_LEARNER_PIN(?:_D[1-4])?\s*[:=]\s*|PASSWORD\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)/gi;
@@ -668,6 +793,7 @@ export async function runFlows(opts) {
     const flowPath = !existsSync(standardPath) && existsSync(acceptancePath) ? acceptancePath : standardPath;
     const stem = basename(flow, ".yaml");
     let final = null;
+    let firstInfraEvidence = null;
     for (let attempt = 1; attempt <= 2; attempt++) {
       const junitPath = join(reportDir, `${stem}.attempt${attempt}.xml`);
       const logPath = join(reportDir, `${stem}.attempt${attempt}.log`);
@@ -687,7 +813,7 @@ export async function runFlows(opts) {
         excludeDirs: claimedDebugDirs,
       });
       if (artifacts.debugDir) claimedDebugDirs.add(artifacts.debugDir);
-      const classification = classifyAttempt({
+      const { classification, reason: classificationReason } = explainAttempt({
         ...res,
         junitText,
         logText,
@@ -698,6 +824,9 @@ export async function runFlows(opts) {
         classification === "passed"
           ? {}
           : {
+              classificationReason,
+              failureText: firstFailureLine(junitText),
+              failingStep: readFailingStep(artifacts.debugDir),
               debugDir: artifacts.debugDir,
               lastRoot: artifacts.lastRoot,
               hierarchyDigest: artifacts.hierarchyDigest,
@@ -748,18 +877,34 @@ export async function runFlows(opts) {
         break;
       }
       // infrastructure-class: one diagnostic retry, then final.
+      const stoppedAt = `${failureEvidence.failingStep ? ` at ${failureEvidence.failingStep}` : ""}${failureEvidence.failureText ? `: ${failureEvidence.failureText}` : ""}`;
+      const exitNote = `exit ${res.exitCode}${res.timedOut ? ", timed out" : ""}`;
       if (attempt === 2) {
+        // Two attempts that stop at the same step with the same message are
+        // one repeatable failure, not two device accidents (run 49390751469:
+        // language-family-parent died twice in the first inputText). The flow
+        // is red either way; the class tells the reader not to blame the device.
+        const repeated = isRepeatedFailure(firstInfraEvidence, failureEvidence);
+        const failureMessage = repeated
+          ? `repeated failure: both attempts failed${stoppedAt} (${exitNote})`
+          : `infrastructure failure persisted across ${attempt} attempts (${exitNote})${stoppedAt ? `; attempt ${attempt} failed${stoppedAt}` : ""}`;
+        log(
+          `::error title=${repeated ? "Repeated failure" : "Infrastructure failure"} on ${flow}::${failureMessage} [${classificationReason}]${artifacts.debugDir ? ` (debugDir=${artifacts.debugDir})` : ""}`,
+        );
         final = {
           flow,
           status: "failed",
-          classification,
+          classification: repeated ? "repeated-failure" : classification,
           attempts: attempt,
-          failureMessage: `infrastructure failure persisted across ${attempt} attempts (exit ${res.exitCode}${res.timedOut ? ", timed out" : ""})`,
+          failureMessage,
           ...failureEvidence,
           ...res,
         };
       } else {
-        log(`::warning title=Infrastructure-class failure on ${flow}::no test verdict was produced (exit ${res.exitCode}${res.timedOut ? ", timed out" : ""}) — ONE diagnostic retry.`);
+        firstInfraEvidence = failureEvidence;
+        log(
+          `::warning title=Infrastructure-class failure on ${flow}::${classificationReason}${stoppedAt ? `; failed${stoppedAt}` : ""} (${exitNote}) — ONE diagnostic retry.`,
+        );
         if (recoverCmd) {
           // Device recovery between attempts (e.g. simulator reboot for the
           // run-#93 XCUITest-driver death class), including re-warming the
