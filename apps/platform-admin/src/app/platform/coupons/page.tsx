@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { BILLING_SOURCE_IDS, SOURCE_IDS } from "@/lib/platform-api/source-ids";
-import { requireConsole, mayManage } from "@/lib/auth/console";
+import { requireConsole, mayManage, operatorOf, isConsoleAllowed } from "@/lib/auth/console";
 import { ButtonLink, PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readCouponsSource, readCouponAnalyticsSource } from "@/lib/platform-api/server";
@@ -74,7 +74,10 @@ export default async function CouponsPage() {
       />
       </div>
       </div>
-      <CouponsClient canManage={canManage} />
+      <CouponsClient
+        canManage={canManage}
+        operator={{ ...operatorOf(session), role: session.role, canReadAudit: isConsoleAllowed(session, "audit") }}
+      />
     </>
   );
 }
