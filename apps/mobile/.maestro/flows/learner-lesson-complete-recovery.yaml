@@ -392,7 +392,7 @@ onFlowComplete:
 # No tap: the outbox replay (screen tick / app interval) and the machine's
 # own reconnect resend deliver the claim by themselves. The celebration is
 # the server's summary, rendered only after it answered — MasteryCeremony
-# under Learner Stage V1 or CompleteCard ("You did it!") on the legacy frame.
+# under Learner Stage V1 or CompleteCard on the legacy frame.
 - setAirplaneMode: disabled
 - extendedWaitUntil:
     visible:
