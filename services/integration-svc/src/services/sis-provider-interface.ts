@@ -11,10 +11,19 @@ export interface SisTeacher {
   schoolExternalIds: string[];
 }
 
+export interface SisTerm {
+  externalId: string;
+  title: string;
+  type?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
 export interface SisStudent {
   externalId: string;
   givenName: string;
   familyName: string;
+  email?: string;
   schoolExternalId: string;
   grade?: string;
 }
@@ -24,6 +33,9 @@ export interface SisClass {
   name: string;
   schoolExternalId: string;
   teacherExternalIds: string[];
+  grades?: string[];
+  subjects?: string[];
+  termExternalIds?: string[];
 }
 
 export interface SisEnrollment {
@@ -46,6 +58,7 @@ export interface NormalizedRosterExport {
   students: SisStudent[];
   classes: SisClass[];
   enrollments: SisEnrollment[];
+  terms?: SisTerm[];
 }
 
 export class NormalizedExportSisProvider implements SisProvider {
