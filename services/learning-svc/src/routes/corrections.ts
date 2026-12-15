@@ -18,13 +18,16 @@
  *   POST /api/learning/corrections/jobs/:jobId/run                run one pass now (operator / test)
  *   POST /api/learning/content/revalidate                         resumed / offline client revalidation
  *
- * Incident operations require a PLATFORM_ADMIN token (platform-authored
- * content is recalled across every tenant it reached), a
- * district/school administrator for an incident in its own tenant, or an
- * authenticated, named automatic service job. An impersonated session is never
- * an operator. A
- * learner, parent, teacher or any other role is refused with 403 and the
- * refusal is audited. The explanation route is the only adult-facing read
+ * Incident mutations, impact records, per-record receipts, and job reads
+ * require a PLATFORM_ADMIN token (platform-authored content is recalled across
+ * every tenant it reached), a district/school administrator for an incident in
+ * its own tenant, or an authenticated, named automatic service job. Platform
+ * readers holding `content.read` or `content.manage` (D18 Choice 5 / D22 O1)
+ * may read incident summaries only (`GET /incidents`, `GET /incidents/:id`
+ * without job details) and are refused with 403 on impact records, receipts,
+ * jobs, and all mutations. An impersonated session is never an operator or
+ * reader. A learner, parent, teacher or any other role is refused with 403 and
+ * the refusal is audited. The explanation route is the only adult-facing read
  * and goes through requireLearnerAccess + the canonical relationship
  * resolver; it never names another learner.
  */
@@ -262,7 +265,10 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
     const scoped = await loadScoped(request, reply, request.params.id, true);
     if (!scoped) return;
     const report = await latestImpactReport(db, scoped.incident.id);
-    const jobs = await db.select().from(learningCorrectionJobs).where(eq(learningCorrectionJobs.incidentId, scoped.incident.id)).orderBy(desc(learningCorrectionJobs.createdAt));
+    const jobs =
+      scoped.operator.authority === "content_reader"
+        ? []
+        : await db.select().from(learningCorrectionJobs).where(eq(learningCorrectionJobs.incidentId, scoped.incident.id)).orderBy(desc(learningCorrectionJobs.createdAt));
     const [adj] = await db
       .select({ total: sql<number>`count(*)::int`, delivered: sql<number>`count(${evidenceAdjudications.deliveredAt})::int` })
       .from(evidenceAdjudications)
@@ -299,7 +305,7 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
   app.get<{ Params: { id: string }; Querystring: { classification?: string; limit?: string; offset?: string } }>(
     "/api/learning/corrections/incidents/:id/impact-records",
     async (request, reply) => {
-      const scoped = await loadScoped(request, reply, request.params.id, true);
+      const scoped = await loadScoped(request, reply, request.params.id);
       if (!scoped) return;
       const report = await latestImpactReport(db, scoped.incident.id);
       if (!report) return { records: [], total: 0, coverage: null };
@@ -470,7 +476,7 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
   app.get<{ Params: { id: string }; Querystring: { outcome?: string; limit?: string; offset?: string } }>(
     "/api/learning/corrections/incidents/:id/receipts",
     async (request, reply) => {
-      const scoped = await loadScoped(request, reply, request.params.id, true);
+      const scoped = await loadScoped(request, reply, request.params.id);
       if (!scoped) return;
       const limit = Math.min(500, Math.max(1, Number(request.query.limit ?? 100)));
       const offset = Math.max(0, Number(request.query.offset ?? 0));
@@ -531,7 +537,7 @@ export function registerCorrectionRoutes(app: FastifyInstance, db: any, deps: Co
   );
 
   app.get<{ Params: { jobId: string } }>("/api/learning/corrections/jobs/:jobId", async (request, reply) => {
-    const operator = resolveCorrectionReader(request);
+    const operator = resolveCorrectionOperator(request);
     if (!operator) return refuse(reply, 403, "forbidden", "correction jobs require content authority");
     if (!UUID_RE.test(request.params.jobId)) return refuse(reply, 404, "job_not_found", "job not found");
     const job = await getJob(db, request.params.jobId);
