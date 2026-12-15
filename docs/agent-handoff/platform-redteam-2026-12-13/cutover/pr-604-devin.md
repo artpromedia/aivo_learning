@@ -64,3 +64,17 @@ All are on the integration branch once the lead's batch lands (commits with `Lan
 
 - The erasure fence for `integration_family_notices`, `roster_guardian_contacts` and `user_external_identities` is written as migration `0521` and held by the lead until the owner approves it. Do not add a second one.
 - The rows marked Devin in the table "Open after the approval" in `lead-status.md` (D20) stand, guardian phone numbers from Clever among them.
+
+## Added 2026-12-15, after the fifth head (`336bca953`)
+
+### A race between four assessment-svc test files (exists on `main`; needs you)
+
+`db-certification-assessment` failed one case of 494 on `336bca953`. It passed on the head before, and nothing in assessment-svc changed between the two.
+
+- **The case:** `services/assessment-svc/test/baseline-finalize-e2e.test.ts:351`, "§I: reconciliation worker finalizes a completed-but-unfinalized session exactly once". It asserts `stats.finalized >= 1` and got `{"scanned":3,"finalized":0,"alreadyFinalized":2,"blocked":1}`.
+- **The cause:** `reconcileUnfinalizedBaselinesOnce` sweeps every eligible session in the database (`src/jobs/baseline-finalize-reconciliation.ts:97-112`), and four test files call it: `baseline-finalize-e2e`, `p07-four-area-certification` (line 1074), `baseline-finalization-state` (lines 451 and 502, in loops of up to 20 sweeps) and `baseline-run-authority` (line 428). The suite runs its files in parallel against one database (`tsx --test test/*.test.ts`). When another file's sweep runs between this test's back-dating of its session and its own sweep, that sweep finalizes the session first, and this test's sweep then counts it as already finalized. `already_finalized` is only returned when a row the sweep selected as unfinalized was committed by another finalizer before the row lock (`src/services/baseline-finalizer.ts:546` and `:1539`).
+- **Not confirmed by a second observation.** The log shows the stats above and no other finalizer for that session; the other files sweep with a silent logger.
+- **The four files and the worker are the same on `main`,** so the merge commit of any pull request can fail the same way.
+- **Proposed fix (not built):** every test that calls the sweep holds one Postgres advisory lock, on its own connection, from before it back-dates its session until after its assertions. Sweeps then never overlap, and no assertion changes. `p07-four-area-certification` asserts the same count at line 1075 and is exposed in the same way.
+- **Do not** change `stats.finalized >= 1` to accept an already finalized session: the test would then pass when the worker did nothing.
+
