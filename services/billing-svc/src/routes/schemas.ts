@@ -1191,6 +1191,18 @@ export const createCheckoutSessionSchema = {
             status: { type: "string" },
           },
         },
+        // S4 / D22 O5 & S5: when checkout omitted couponCode and a live
+        // reservation could not be applied (plan mismatch, inactive, or
+        // already bound to an open checkout), checkout proceeds at full price
+        // and reports which code did not apply and why.
+        unappliedDiscount: {
+          type: ["object", "null"],
+          additionalProperties: true,
+          properties: {
+            code: { type: "string" },
+            reason: { type: "string" },
+          },
+        },
       },
     },
     400: errorResponse,
