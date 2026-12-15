@@ -471,7 +471,9 @@ jobs:
           esac
           if [ "$EVENT" = "pull_request" ]; then
             echo "Pull request: every lane group of this run is on the pr fixture family and the lanes take turns; the configured $mode mode does not apply."
-            mode=pr
+            # Quoted here and below: `pr` is also a program, so shellcheck
+            # reads a bare mode=pr as a missing $(...) (SC2209).
+            mode="pr"
           fi
           android=shared
           ios=shared
@@ -489,10 +491,10 @@ jobs:
           if [ "$mode" = "pr" ]; then
             # One family for the whole run: the groups take turns on it as
             # they do on `shared`, so nothing here is a separate family.
-            android=pr
-            ios=pr
-            if [ "$android_dev" = "shared" ]; then android_dev=pr; fi
-            if [ "$ios_dev" = "shared" ]; then ios_dev=pr; fi
+            android="pr"
+            ios="pr"
+            if [ "$android_dev" = "shared" ]; then android_dev="pr"; fi
+            if [ "$ios_dev" = "shared" ]; then ios_dev="pr"; fi
           fi
           separate=false
           if [ "$ios" = "ios" ] || [ "$android_dev" = "android-dev" ] || [ "$ios_dev" = "ios-dev" ]; then separate=true; fi
