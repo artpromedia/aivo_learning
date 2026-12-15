@@ -80,6 +80,15 @@ Choices 18 to 27 are answered "Keep as is" (DECISIONS D15, 14 Dec; the lead's re
 - **D20:** omit guardian phone values and test that they stay absent.
 - **R2 (B6.4) is approved.** ai-svc deploys before or with tutor-svc; say so in the report's deploy notes.
 - **Staging run 1302 (on `main`, without your fix) failed on `lesson.servable` for `ccss-math.4.MD.B.4` again, and its last refusal was the red-team review, not the math check:** "can claim 0 reviewed lesson(s), below the floor of 2 ... last refusal: lesson_gate_failed redteam-review [requestId=fxc-prep-dcae030446bc]". Your fix covers the math check and the prompt. Find what the red-team review refuses in a 4.MD.B.4 draft and whether your prompt rules remove the cause; do not loosen that review. If you need the staging log for that request id, ask the lead.
+- **Review of #607, 15 Dec 22:21 UTC: eight findings on your commits, checked by the lead. Fix each with a failing test first. They come before new Phase B work.**
+  1. **R2, over-refusal.** With no approved plan `ctx.access.responseModes` is empty (`instructional-context.ts:341`), so a confirmed AAC or switch support is always `required_mode_unsupported`, even when the surface offers a compatible mode. Take the learner's modes from an authoritative source on this path, and add an accepting case for a compatible surface.
+  2. **R2, lost contract.** A confirmed `visual_timer` or `first_then` has no catalogue entry, becomes `unmappedRequired`, fails both validators, and the turn runs without a contract. Either map them or carry a confirmed unmapped support without discarding the contract. If that needs another contract rule, stop and bring the lead the line: it is a new Gate B item.
+  3. **R2, golden cases.** Add accepting cases for `iep` and for `parent` on `none_on_file`, and a mixed mapped and unmapped list.
+  4. **Math check, new with your fix:** `1 1/2÷3 = 9` (no spaces round the operator) passes unchecked; `−1 1/2 = -3/2` (Unicode minus first) is refused although true.
+  5. **Math check, there before:** `2 x -1 1/2 = -4`, `2 x -3 = -4`, `−1 1/2 = 3/2` and `3÷1 1/2 = 9` pass unchecked. Same rule as the two follow-ups in section 1: never by loosening.
+  6. **The prompt pin.** The lesson-shell prompt text changed and `lesson-script-versions.ts:65` still says `lesson-shell/2.6.0`, the value scorecards are sealed against. Say with evidence whether the pin must move and what certification evidence moves with it.
+  7. **S1.** Studio rung-1 evidence can be stored as `mastered_independent` after a hinted step (hints counted only inside `countsTowardMastery`). Check it; if true, fix the writer and say what existing rows need.
+  8. Reply to nothing on GitHub; the lead answers the threads when your fixes are on the branch.
 - **Section 6 is unchanged:** B6.2 (the badge revocation store) and DV2-7 are still yours to write. The fixture route proposal (B6.5) is the lead's.
 
 ## 6. Proposals that need the owner (write, do not build)

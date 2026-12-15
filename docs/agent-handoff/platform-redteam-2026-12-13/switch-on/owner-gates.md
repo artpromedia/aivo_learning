@@ -30,7 +30,7 @@ After the lead's review of the release path, the owner wrote **"all approved"**,
 | **B5.1** | **Not given.** It is your own answer read back, not a recommendation; the record stands as it was |
 | B5.2 | As recommended: guardian phone values are omitted |
 | B5.3 | The rule is recorded as restated. **Not given:** that nobody has been asked to seed the Clever values in production |
-| B6.1, B6.4 | **Approved** ("all approved", to the lead's question naming both lines) |
+| B6.1, B6.4 | **Approved** ("all approved", to the lead's question naming both lines). **Note on B6.4, later the same evening:** the rule stands, but the commit that carries it has two defects the lead's reading missed (`lead-status.md`, "Corrected after a review of #607"); it goes back to Devin before it can merge |
 | B6.2 | Nothing yet; it comes with Devin's proposal |
 | B6.5 | The written proposal is wanted, and is now `switch-on/proposal-fixture-register-route.md` (recommendation: approve). The route is not approved until you answer that proposal |
 | **C2** | **Open:** the crisis resources list, for the clinical lead's review |

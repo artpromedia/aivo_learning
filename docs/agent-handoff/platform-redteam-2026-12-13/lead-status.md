@@ -2485,7 +2485,7 @@ The owner, 2026-12-15: "please stop running PRs untill all fixes are in so that 
 
 ### Lesson supply: the lead's review of `c7b35ed0` (2026-12-15)
 
-**It holds.** The fix corrects a real misread in the math check, does not loosen the check, and touches neither the floor (`e2e/fixtures/required-state.yaml` is unchanged) nor the review code.
+**It holds, with the correction recorded below ("Corrected after a review of #607"): two forms the lead's comparison did not cover.** The fix corrects a real misread in the math check, does not loosen the check in the forms compared, and touches neither the floor (`e2e/fixtures/required-state.yaml` is unchanged) nor the review code.
 
 - **The defect.** The statement pattern in `services/ai-svc/src/ai_svc/routing/validation.py` had no mixed numbers. `1 1/4 - 3/4 = 2/4` was read from the denominator on, as `4 - 3/4 = 2/4`, and refused as false. A grade 4 line plot lesson (4.MD.B.4) is made of such statements, so its drafts were refused.
 - **The change.** A mixed number is a term (`a b/c`, read as `a + b/c`); the Unicode minus sign is an operator; the prompt asks for a complete data set and put-in-order steps; the audit call sends `Authorization: Bearer`, which is what audit-svc verifies.
@@ -2536,7 +2536,7 @@ Read as diffs. **The lead did not run their suites** (no workspace install here)
 
 | Commit | What it does | The lead's reading |
 | --- | --- | --- |
-| R2, `88d3d2af` | A learner with no approved profile now carries the supports an adult confirmed into `contract.supports.required`, so a mode the learner cannot use is refused (`required_mode_unsupported`) | Does what the clinical lead's answer requires. The supports come from `sped_accommodation_confirmations` and carry only the authorities `iep` and `parent`. **It changes a rule of the shared teaching contract:** both validators (TypeScript and Python) used to refuse any required support without an approved plan, and now accept one confirmed by `iep` or `parent`. No field, value or version changed (`teaching-contract/1`). The lead puts it to the owner as line B6.4. **Deploy order:** ai-svc validates each contract it receives, so ai-svc must deploy before or with tutor-svc; the other way round, a learner with confirmed supports and no profile is refused until ai-svc follows |
+| R2, `88d3d2af` | A learner with no approved profile now carries the supports an adult confirmed into `contract.supports.required`, so a mode the learner cannot use is refused (`required_mode_unsupported`) | **Corrected below: two defects, not fit to merge as built.** As first read: does what the clinical lead's answer requires. The supports come from `sped_accommodation_confirmations` and carry only the authorities `iep` and `parent`. **It changes a rule of the shared teaching contract:** both validators (TypeScript and Python) used to refuse any required support without an approved plan, and now accept one confirmed by `iep` or `parent`. No field, value or version changed (`teaching-contract/1`). The lead puts it to the owner as line B6.4. **Deploy order:** ai-svc validates each contract it receives, so ai-svc must deploy before or with tutor-svc; the other way round, a learner with confirmed supports and no profile is refused until ai-svc follows |
 | R5, `5b8e483c` | After an unreadable math answer the web client drops its stored operation, so the next answer goes out under a new id | Client only; no server or wire change. Mobile needs the same (Antigravity) |
 | S1, `1fbddf40` | The count of independent completions beside an IEP goal reads the stored outcome `mastered_independent` | Matches the stored outcome values and how the other routes count |
 
@@ -2591,6 +2591,36 @@ Deploy — Staging run 1302 on `0345ef40c` (`main`, without the lesson fix) ende
 - **What follows.** The staging run after the fix may still fail on this alias. Devin is asked to find what the red-team review refuses, without loosening it. The lead has not read the staging log for that request id; no draft text is in the run's log.
 - **One flaky journey in the same job:** `store-listings.spec.ts:99` failed once on `page.goto: net::ERR_ABORTED` at `/verify-email` and passed on its retry. Not the cause of the failure.
 - **No new staging run is started:** the fix is not on `main`, and the Actions instruction holds runs.
+
+### Corrected after a review of #607 at 22:21 and 22:35 UTC: the lesson fix and R2 (2026-12-15)
+
+Copilot left 13 review comments on #607 after it was closed. The lead checked the eight on Devin's commits against the code. **Two of the lead's statements above are corrected by them.**
+
+**1. Lesson supply, `c7b35ed0`: "it holds" was too strong.** The lead's comparison of old and new used spaced operators and no signed numbers, so it did not cover the forms below. Run by the lead on both versions of `validation.py`:
+
+| Statement | True? | Old check | New check |
+| --- | --- | --- | --- |
+| `1 1/2÷3 = 9` (no spaces round `÷`) | false | refused, by the old misread | **passes, unchecked** |
+| `−1 1/2 = -3/2` (Unicode minus first) | true | passed | **refused** |
+| `−1 1/2 = 3/2` | false | passed | passes |
+| `2 x -1 1/2 = -4`, `2 x -3 = -4` | false | passed | passes |
+| `3÷1 1/2 = 9` | false | passed | passes |
+
+So the fix still corrects the misread that refused 4.MD.B.4 drafts, and the first two rows are new with it: one false statement it no longer refuses, one true statement it now refuses. The other rows were unchecked before and still are. All go to Devin with the two follow-ups above, each with a failing test first.
+
+**Also on the lesson fix:** the prompt text of the lesson shell changed, and `services/learning-svc/src/services/lesson-script-versions.ts:65` still pins `lesson-shell/2.6.0`. That file says a scorecard is sealed against that value. Devin decides, with evidence, whether the pin must move and what certification evidence moves with it. Not checked by the lead beyond reading the pin.
+
+**2. R2, `88d3d2af`: not fit to merge as built.** The lead read it as doing what the clinical lead's answer requires. Two defects, both confirmed by the lead in the code:
+
+- **A learner with no profile and a confirmed AAC or switch support is refused every session, even on a surface that offers that mode.** The builder takes the learner's response modes from the approved plan (`packages/pedagogy/src/adaptive/instructional-context.ts:341`, set only at 375). With no plan the list is empty, so every required input support counts as undeliverable (`teaching-contract.ts:271-279`). The clinical lead's rule refuses the session when the support cannot be given, not always.
+- **A learner with no profile and a confirmed `visual_timer` or `first_then` loses the teaching contract.** Those tokens have no entry in the support catalogue, so they become `unmappedRequired`, both validators refuse the contract, and tutor-svc runs the turn on its legacy fields (`status: "unavailable"`). Before R2 such a learner had a contract.
+- **And no accepting case** for a confirmed `iep` or `parent` support is in the shared golden cases, so the two validators can drift apart unseen.
+
+**What this means for line B6.4, which the owner approved on the lead's recommendation.** The rule approved (a contract with no approved plan may carry a support confirmed by `iep` or `parent`) is still what the clinical answer needs. The commit that carries it is not ready: Devin fixes the two defects first, with tests. If the fix needs another rule of the contract (how a confirmed support with no catalogue entry is carried), that is a new Gate B line. The lead's recommendation was given on a reading of the diff alone, and said so; the reading missed both.
+
+**S1, `1fbddf40`:** the review says Studio's rung-1 evidence can be stored as `mastered_independent` after a hinted step, because Studio counts hints only inside `countsTowardMastery`. Not checked by the lead; with Devin.
+
+**The other five comments** are on Antigravity's and Codex's commits and are in their prompts: regulation widgets that stay hidden in served sessions; fraction keys offered where the grader refuses fractions; a coupon bulk retry that can create a second batch. One asks that the record show R2's approvals, which it now does (D22, B6.4). All 13 threads are open on #607 and are answered when the fixes land.
 
 ### Received from Antigravity and Codex, not yet reviewed by the lead (2026-12-15)
 
@@ -2891,3 +2921,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (fifth lead session, D23): **Group C is answered and recorded.** The owner relayed two signed files: counsel on D3 (Mulberry Symbols approved, ARASAAC refused) and on D20 (district-directed systems; a 30-day purge with immediate revocation), and the clinical lead on D17 choice 10 (signed off with conditions), D22 item 8 (required, so R2 is a defect to fix) and D4 (sign-off only after the list is reviewed; review date 2027-06-15). Recorded in their words under each decision; the files are in `switch-on/`. What each opens is in "D23", "Group C answered". No switch, setting or flag is touched; the purge switch stays unset. Groups A, B and D are not answered.
 - 2026-12-15 (fifth lead session, D23): **#607 is closed at the owner's instruction, to save Actions minutes, and the release path is reviewed.** Lesson supply `c7b35ed0`: reviewed with three checks, it holds; two follow-ups for Devin. S9: the lead ran today's `0513` and Devin's guarded `0513` through the real migrator on a database with a fenced user's tickets; today's fails and rolls back nine migrations, the guarded one passes; the lead agrees with the edit in place, and the commit waits for the owner's line B6.1. R2, R5 and S1 read; R2's validator rule goes to the owner as B6.4. The fixture lease fix, part A, is on `claude/zealous-newton-g1q392` (`89461cec`), no pull request; part B is not built and needs a route (B6.5). Antigravity's and Codex's pushes are received and not reviewed.
 - 2026-12-15 (fifth lead session, D23): **the owner answered Groups A, B and D: "all approved", then "follow all your recommendations".** Recorded under D14, D15, D20, D21, D22 and D23 and, id by id, in `switch-on/owner-gates.md`. Opened: S9's commit, D15 Phase B areas 1, 3, 4 and 5, the sponsor home and admission, the switch-on job, the fixture route proposal. Open still: the name (B1.13, which holds D15 areas 2, 6 and 7), B2.4, C2, D1.1 to D1.3, D3.1, D21 choice 7. No switch line, run, setting or secret is approved by it. **Staging run 1302 failed** on `lesson.servable` for 4.MD.B.4, last refusal at the red-team review; Devin is asked to find that cause.
+- 2026-12-15 (fifth lead session, D23): **two of the lead's review statements corrected after Copilot's review of #607.** The lesson fix lets one false statement through that the old misread caught (`1 1/2÷3 = 9`) and refuses one true one (`−1 1/2 = -3/2`); the lead's comparison had not covered compact operators or signs. R2 as built refuses every session of a no-profile learner with a confirmed AAC or switch support, and drops the teaching contract of one with a confirmed `visual_timer` or `first_then`; both confirmed in the code. Line B6.4's rule stands; its commit goes back to Devin. All 13 threads are in the lanes' prompts.

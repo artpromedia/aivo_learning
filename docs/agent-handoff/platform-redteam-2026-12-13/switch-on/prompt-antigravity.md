@@ -61,6 +61,9 @@ D14 asks the owner for a device lane: iOS Safari with VoiceOver, Android Chrome 
 - **D15 Phase B, areas 1, 3, 4 and 5 are open** for your tests and phone work as Codex and Devin deliver each. Areas 2, 6 and 7 wait for choice 13, the name.
 - **R5 on the phone:** Devin's contract is in `report-devin-wave2.md`, "R5": when a surface submit or its recovery answers 200 with `outcome === "unreadable"` and `receiptId === null`, drop the stored operation so the next answer goes out under a new id.
 - **The cutover (D21):** a minimum-version gate for the phones is to be built, and turned on only once the D19 store release is live, on the owner's line. Write its proposal first if it needs a route or a contract change.
+- **Review of #607, 15 Dec 22:35 UTC: two findings on your commits `7b24f6c8` and `e72e80e4`. Check each against the code and fix with a failing test first.**
+  1. `LessonShellClient.tsx:1571` and `TutorStage.tsx:1314` receive the ordinary render profile, whose producers send neither regulation flags nor the `first_then` and `visual_timer` tokens, so both widgets stay hidden in a served session. Cover the path from session to renderer. If it needs a field in a contract another service writes, that is Devin's and a Gate B line: stop and tell the lead.
+  2. `StageScene.tsx:327` and `StageSceneNative.tsx:730`: the client projection omits `numericGrammar`, so a range scene offers fraction keys while the grader refuses fractions unless enabled. A correct fraction can be marked wrong.
 - **No checks run on a push:** #607 is closed until the owner says all fixes are in. Your own test commands are the evidence; the lead has not yet reviewed your four commits of 15 Dec.
 
 ## Report
