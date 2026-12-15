@@ -1500,6 +1500,15 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       }
 
       const conditions: any[] = [];
+      // A hand-off carries the case's reason and resolution note, so it is
+      // read under the same tenant rule as the case (canAccessTicket): an
+      // operator bound to one tenant lists only that tenant's hand-offs.
+      const scope = tenantScope(actor);
+      if (scope !== null) {
+        conditions.push(
+          sql`exists (select 1 from ${supportTickets} where ${supportTickets.id} = ${supportCaseHandoffs.ticketId} and ${supportTickets.tenantId} = ${scope})`,
+        );
+      }
       if (team) conditions.push(eq(supportCaseHandoffs.targetTeam, team));
       if (req.query.status && HANDOFF_STATUSES.has(req.query.status)) {
         conditions.push(eq(supportCaseHandoffs.status, req.query.status));
@@ -1556,18 +1565,23 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       if (!existing) {
         return reply.code(404).send({ error: "handoff_not_found", code: "handoff_not_found" });
       }
-      if (!actorCanResolveHandoffTeam(actor, existing.targetTeam)) {
-        return reply.code(403).send({
-          error: "only the owning target team may resolve this hand-off",
-          code: "handoff_team_forbidden",
-        });
-      }
 
       const [ticket] = await db
         .select(TICKET_COLUMNS)
         .from(supportTickets)
         .where(eq(supportTickets.id, existing.ticketId))
         .limit(1);
+      // Same tenant rule as the case, and the same answer as a missing
+      // hand-off, so another tenant's hand-off is not confirmed to exist.
+      if (!canAccessTicket(actor, ticket?.tenantId ?? null)) {
+        return reply.code(404).send({ error: "handoff_not_found", code: "handoff_not_found" });
+      }
+      if (!actorCanResolveHandoffTeam(actor, existing.targetTeam)) {
+        return reply.code(403).send({
+          error: "only the owning target team may resolve this hand-off",
+          code: "handoff_team_forbidden",
+        });
+      }
 
       const isTerminal = nextStatus === "resolved" || nextStatus === "declined";
       const resolutionNote =

@@ -371,4 +371,78 @@ describe("D18 Proposal 2 (admin-svc): replies, API036/API037 actions, and hand-o
       .where(sql`${adminAuditLog.resourceId} = ${ticket.id} AND ${adminAuditLog.action} = 'support_handoff_updated'`);
     assert.equal(auditRows.length, 1);
   });
+
+  it("keeps a hand-off inside its case's tenant: a tenant-bound operator cannot list or resolve another tenant's", async () => {
+    const [ticket] = await db.insert(supportTickets).values({
+      subject: `Tenant scope hand-off ${RUN}`,
+      body: "Parent reported a duplicate charge",
+      tenantId: TENANT_A,
+    }).returning();
+    createdTicketIds.push(ticket.id);
+
+    const createRes = await app.inject({
+      method: "POST",
+      url: `/api/admin-svc/support/tickets/${ticket.id}/handoffs`,
+      headers: { authorization: `Bearer ${supportJwt}` },
+      payload: { targetTeam: "finance", reason: "Duplicate charge on the tenant A account" },
+    });
+    assert.equal(createRes.statusCode, 201);
+    const handoffId = createRes.json().handoff.id;
+
+    // Operators bound to tenant B. The ticket routes already refuse them the
+    // tenant A case (canAccessTicket); the hand-off routes must do the same.
+    const boundSupportJwt = await signJWT({
+      sub: "d1800002-0001-4000-8000-000000000105", role: "SUPPORT", email: "sup-b-p2@aivo.test", tenantId: TENANT_B,
+    });
+    const boundFinanceJwt = await signJWT({
+      sub: "d1800002-0001-4000-8000-000000000106", role: "FINANCE", email: "fin-b-p2@aivo.test", tenantId: TENANT_B,
+    });
+
+    const ticketGet = await app.inject({
+      method: "GET",
+      url: `/api/admin-svc/support/tickets/${ticket.id}`,
+      headers: { authorization: `Bearer ${boundSupportJwt}` },
+    });
+    assert.equal(ticketGet.statusCode, 404, "the case itself is already out of reach");
+
+    for (const [who, jwt, url] of [
+      ["bound support, no filter", boundSupportJwt, "/api/admin-svc/support/handoffs"],
+      ["bound support, by case", boundSupportJwt, `/api/admin-svc/support/handoffs?ticketId=${ticket.id}`],
+      ["bound finance, by team", boundFinanceJwt, "/api/admin-svc/support/handoffs?team=finance"],
+    ] as const) {
+      const res = await app.inject({ method: "GET", url, headers: { authorization: `Bearer ${jwt}` } });
+      assert.equal(res.statusCode, 200, who);
+      assert.ok(
+        !res.json().handoffs.some((h: any) => h.id === handoffId || h.ticketId === ticket.id),
+        `${who}: another tenant's hand-off must not be listed`,
+      );
+    }
+
+    const resolveBound = await app.inject({
+      method: "PATCH",
+      url: `/api/admin-svc/support/handoffs/${handoffId}`,
+      headers: { authorization: `Bearer ${boundFinanceJwt}` },
+      payload: { status: "resolved", resolutionNote: "Resolved from the wrong tenant" },
+    });
+    assert.equal(resolveBound.statusCode, 404);
+    assert.equal(resolveBound.json().code, "handoff_not_found");
+    const [row] = await db.select().from(supportCaseHandoffs).where(eq(supportCaseHandoffs.id, handoffId));
+    assert.equal(row.status, "open", "the refused update changes nothing");
+    assert.equal(row.resolutionNote, null);
+
+    // The unbound finance team still reads and resolves it.
+    const listFin = await app.inject({
+      method: "GET",
+      url: "/api/admin-svc/support/handoffs?team=finance",
+      headers: { authorization: `Bearer ${financeJwt}` },
+    });
+    assert.ok(listFin.json().handoffs.some((h: any) => h.id === handoffId));
+    const resolveFin = await app.inject({
+      method: "PATCH",
+      url: `/api/admin-svc/support/handoffs/${handoffId}`,
+      headers: { authorization: `Bearer ${financeJwt}` },
+      payload: { status: "resolved", resolutionNote: "Refund issued" },
+    });
+    assert.equal(resolveFin.statusCode, 200);
+  });
 });
