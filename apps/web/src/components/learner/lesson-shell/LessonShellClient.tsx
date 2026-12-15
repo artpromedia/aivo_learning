@@ -34,7 +34,9 @@ import {
   AacQuickBar,
   AnnounceOnce,
   DEFAULT_REGULATION_SUPPORT_LABELS,
+  findNextDistinctStage,
   LessonRegulationSupports,
+  normalizeLessonStage,
   StateBanner,
   type RegulationSupportLabels,
   type RegulationSupportSource,
@@ -1557,23 +1559,24 @@ export function LessonShellClient({
       <RepresentationControls state={view.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void view.requestRepresentation(kind)} onRetry={() => void view.retryRepresentation()} tutor={tutor} revealClues={revealClues} largeText={largeText} onSpeak={(text) => view.readAloud(text)} dyslexiaDefault={!!a11yProfile?.dyslexiaFriendlyFont} />
 
       <div id="practice-response" className="mt-5">
-        <LessonRegulationSupports
-          source={rp as RegulationSupportSource | null}
-          firstLabel={t(`stages.${step.stage}`)}
-          thenLabel={
-            lesson.steps[view.stepIndex + 1]
-              ? t(`stages.${lesson.steps[view.stepIndex + 1]!.stage}`)
-              : null
-          }
-          stepKey={`${view.sessionId ?? "local"}:${step.id}`}
-          plannedSeconds={
-            rp?.extraWaitTime
-              ? null
-              : ((step as { estimatedSeconds?: number }).estimatedSeconds ?? null)
-          }
-          paused={view.onBreak}
-          reducedMotion={reducedMotion}
-          labels={(() => {
+        {(() => {
+          const currentStage = normalizeLessonStage(step.stage);
+          const nextDistinctStage = findNextDistinctStage(
+            lesson.steps,
+            view.stepIndex,
+            currentStage,
+          );
+          return (
+            <LessonRegulationSupports
+              source={rp as RegulationSupportSource | null}
+              firstLabel={currentStage ? t(`stages.${currentStage}`) : ""}
+              thenLabel={nextDistinctStage ? t(`stages.${nextDistinctStage}`) : null}
+              stepKey={`${view.sessionId ?? "local"}:${step.id}`}
+              plannedSeconds={null}
+              paused={view.onBreak}
+              dir={locale.toLowerCase().startsWith("ar") ? "rtl" : "ltr"}
+              reducedMotion={reducedMotion}
+              labels={(() => {
             const read = (key: keyof RegulationSupportLabels): string => {
               const fullKey = `regulation.${key}`;
               const hasFn = (t as unknown as { has?: (k: string) => boolean }).has;
@@ -1602,7 +1605,9 @@ export function LessonShellClient({
               switchToElapsed: read("switchToElapsed"),
             };
           })()}
-        />
+            />
+          );
+        })()}
         <RequiredSupportsStrip
           supports={view.supports}
           stepId={step.id}

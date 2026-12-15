@@ -149,6 +149,50 @@ describe("LessonRegulationSupports web components (AG2-3)", () => {
     expect(container.querySelector('[data-testid="lesson-first-then-strip-then"]')?.textContent).toContain(
       "Finish and celebrate",
     );
+    // Verify the clock actually reset for the new step (remaining returns to 0:10, no-rush clears, elapsed is 0:00)
+    expect(clock()).toBe("0:10");
+    expect(container.querySelector('[data-testid="lesson-visual-timer-no-rush"]')).toBeNull();
+    act(() => {
+      container.querySelector<HTMLButtonElement>('[data-testid="lesson-visual-timer-mode-toggle"]')?.click();
+    });
+    expect(clock()).toBe("0:00");
+  });
+
+  it("never shows the same word for First and Then, and mirrors the arrow in RTL locales (F6)", () => {
+    act(() => {
+      root.render(
+        <FirstThenStrip
+          firstLabel="Practice"
+          thenLabel="Practice"
+          dir="rtl"
+        />,
+      );
+    });
+    expect(container.querySelector('[data-testid="lesson-first-then-strip-first"]')?.textContent).toContain("Practice");
+    expect(container.querySelector('[data-testid="lesson-first-then-strip-then"]')?.textContent).toContain(
+      "Finish and celebrate",
+    );
+    const arrow = container.querySelector<HTMLElement>('[data-testid="lesson-first-then-strip-arrow"]');
+    expect(arrow).toBeTruthy();
+    expect(arrow?.style.transform).toContain("scaleX(-1)");
+    expect(arrow?.getAttribute("data-rtl-mirror")).toBe("true");
+  });
+
+  it("guards missing/unknown step stages and skips consecutive identical stages (F6 + cached-lesson guard)", async () => {
+    const { findNextDistinctStage, normalizeLessonStage } = await import("./regulationSupportsModel.js");
+    expect(normalizeLessonStage("practice")).toBe("practice");
+    expect(normalizeLessonStage(undefined)).toBeNull();
+    expect(normalizeLessonStage("unknown-legacy-stage")).toBeNull();
+    expect(
+      findNextDistinctStage(
+        [{ stage: "practice" }, { stage: "practice" }, { stage: undefined }, { stage: "show" }],
+        0,
+        "practice",
+      ),
+    ).toBe("show");
+    expect(
+      findNextDistinctStage([{ stage: "reflect" }, { stage: "reflect" }], 0, "reflect"),
+    ).toBeNull();
   });
 
   it("renders standalone FirstThenStrip and VisualTimer cleanly when paused", () => {

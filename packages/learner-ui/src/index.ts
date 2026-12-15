@@ -191,7 +191,10 @@ export {
   computeVisualTimerState,
   DEFAULT_REGULATION_SUPPORT_LABELS,
   deriveFirstThenCopy,
+  findNextDistinctStage,
   formatClockSeconds,
+  KNOWN_LESSON_STAGES,
+  normalizeLessonStage,
   resolveRegulationSupports,
 } from "./regulationSupportsModel.js";
 export type {
