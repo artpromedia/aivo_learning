@@ -168,6 +168,11 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/comms/public/",        // newsletter / contact / demo-request receivers
   "/api/admin-svc/leads",      // sales lead form receiver (audited by the marketing inbox)
   "/api/admin-svc/newsletter", // newsletter signup (audited via comms-svc)
+  // D20 N1: closed route. It refuses every request with 403 before reading
+  // the body or the database and signs nobody in, so there is no event to
+  // record (pinned by services/identity-svc/tests/learner-instant-sso-closed.test.ts).
+  // Remove this entry when the route reopens as a provider-verified sign-in.
+  "/api/sso/instant/",
   "/api/auth/refresh",         // refresh-token exchange; audited by identity-svc internally
   "/api/auth/logout",          // logout invalidates session; no audit needed at this layer
   "/api/auth/forgot-password", // pre-auth flow
