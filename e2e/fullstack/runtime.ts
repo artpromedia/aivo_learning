@@ -96,6 +96,25 @@ export const viewSessionStartHeaders = (login: WorkforceLogin, operation: string
   "idempotency-key": `cert-view-${operation}-${Date.now()}`,
 });
 
+/**
+ * A fresh single-use step-up proof for a platform principal and scope: the
+ * launcher's stand-in for the passkey challenge (see launcher.ts). Only the
+ * principal and scope pairs the launcher lists are issued; anything else
+ * throws.
+ */
+export async function stepUpProof(principal: string, scope: string): Promise<string> {
+  const rt = certRuntime();
+  const res = await fetch(`${rt.baseUrls.sidecar}/step-up-proof`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ principal, scope }),
+  });
+  if (res.status !== 200) {
+    throw new Error(`step-up proof for ${principal} (${scope}) failed: ${res.status} ${await res.text()}`);
+  }
+  return ((await res.json()) as { stepUp: string }).stepUp;
+}
+
 /** Append a machine-readable evidence record for the release report. */
 export function recordEvidence(kind: string, data: Record<string, unknown>): void {
   const rt = certRuntime();

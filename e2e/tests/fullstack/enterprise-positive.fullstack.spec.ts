@@ -4,6 +4,7 @@ import {
   bearerHeaders,
   certRuntime,
   recordEvidence,
+  stepUpProof,
   viewSessionStartHeaders,
   workforceSignIn,
   type CertPrincipal,
@@ -127,17 +128,58 @@ test("billing administration: FINANCE lists, creates and disables a coupon throu
   expect(list.status(), await list.text()).toBe(200);
 
   const code = `CERTE2E${Date.now()}`;
-  const created = await ctx.post(`${rt.baseUrls.admin}/api/admin-svc/billing/coupons`, {
+  const coupon = { code, couponType: "DISCOUNT", discountPct: 20 };
+  const couponsUrl = `${rt.baseUrls.admin}/api/admin-svc/billing/coupons`;
+
+  // A coupon write needs an Idempotency-Key and a step-up proof (D18 T14).
+  // billing-svc refuses a create that names no key, and the proxy passes
+  // that refusal through unchanged.
+  const unkeyed = await ctx.post(couponsUrl, {
     headers: bearerHeaders(rt.users.finance),
-    data: { code, couponType: "DISCOUNT", discountPct: 20 },
+    data: coupon,
   });
-  expect([200, 201]).toContain(created.status());
+  expect(unkeyed.status(), await unkeyed.text()).toBe(428);
+  expect(((await unkeyed.json()) as { code: string }).code).toBe("idempotency_key_required");
+
+  const idempotencyKey = `cert-coupon-${Date.now()}`;
+  const created = await ctx.post(couponsUrl, {
+    headers: {
+      ...bearerHeaders(rt.users.finance),
+      "idempotency-key": idempotencyKey,
+      "x-step-up-token": await stepUpProof("finance", "config:update"),
+    },
+    data: coupon,
+  });
+  expect([200, 201], await created.text()).toContain(created.status());
+  const createdBody = (await created.json()) as { ok: boolean; code: string; auditDelivered: boolean };
+  expect(createdBody.ok).toBe(true);
+  expect(createdBody.code).toBe(code);
+
+  // The same key and request again is a replay of the stored answer, not a
+  // second coupon: the key reached billing-svc as the caller sent it.
+  const replayed = await ctx.post(couponsUrl, {
+    headers: {
+      ...bearerHeaders(rt.users.finance),
+      "idempotency-key": idempotencyKey,
+      "x-step-up-token": await stepUpProof("finance", "config:update"),
+    },
+    data: coupon,
+  });
+  expect(replayed.status(), await replayed.text()).toBe(created.status());
+  expect(await replayed.json()).toEqual({ ...createdBody, replayed: true });
 
   const disabled = await ctx.delete(`${rt.baseUrls.admin}/api/admin-svc/billing/coupons/${code}`, {
     headers: { authorization: `Bearer ${rt.users.finance.bearer}` },
   });
   expect(disabled.status(), await disabled.text()).toBeLessThan(300);
-  recordEvidence("billing-administration", { couponCode: code, created: true, disabled: true });
+  recordEvidence("billing-administration", {
+    couponCode: code,
+    created: true,
+    disabled: true,
+    refusedWithoutIdempotencyKey: true,
+    replayedWithSameKey: true,
+    auditDelivered: createdBody.auditDelivered,
+  });
   await ctx.dispose();
 });
 
