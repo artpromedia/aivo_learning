@@ -323,7 +323,7 @@ export function StageScene({
 
   const mathKeypadCapabilities = React.useMemo<MathKeypadCapabilities>(() => {
     const isRange = scene.answer.kind === "range";
-    const allowFraction = isRange && Boolean(scene.answer.numericGrammar?.fraction);
+    const allowFraction = scene.answer.kind === "range" && Boolean(scene.answer.numericGrammar?.fraction);
     return {
       fractions: allowFraction,
       decimals: isRange,

@@ -727,7 +727,7 @@ export function StageSceneNative({ step, revision, scene, learnerAgeBand, tutor,
       {/* answer dock */}
       {showPad ? (() => {
         const isRange = scene.answer.kind === "range";
-        const allowFraction = isRange && Boolean(scene.answer.numericGrammar?.fraction);
+        const allowFraction = scene.answer.kind === "range" && Boolean(scene.answer.numericGrammar?.fraction);
         const mathCapabilities: MathKeypadCapabilities = {
           fractions: allowFraction,
           decimals: isRange,
