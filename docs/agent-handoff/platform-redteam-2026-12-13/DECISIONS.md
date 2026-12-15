@@ -24,6 +24,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D17 | Aivo Focus fixed in design, function and end to end on web, iOS and Android, with Focus evidence that stops blocking releases for the wrong reason | **Owner direction 2026-12-14** (see D17); 15 choices open, choice 10 needs a clinical or safety lead | Codex, Devin, Antigravity and the lead, per `aivo-focus/BRIEF.md`; Phase 0 items F1 to F15 |
 | D18 | Every staff team (sales, marketing, finance, support, care, DevOps, security, engineering and the super admin) can do its whole job in one console in the current design, with every write saved and audited in one activity log | **Owner direction 2026-12-14** (see D18); 14 choices open, choice 12 for the owner or counsel | Codex, Devin, Antigravity and the lead, per `staff-journeys/BRIEF.md`; Phase 0 items T1 to T15 |
 | D19 | Mobile E2E green on both platforms, a store release from that SHA, and new store images in the one-product design | **Owner direction 2026-12-14** (see D19); 8 choices open | The lead, Antigravity, Devin and Codex, per `store-release/BRIEF.md`; items M1 to M8, R1 to R6 and I1 to I6 |
+| D20 | District integrations: Clever, Google Classroom and Canvas (and Canva if confirmed) connected by districts, with teachers' work there steering lessons through the D16 pipeline, and the unchecked learner sign-in closed first | **Owner direction 2026-12-14** (see D20); 12 choices open, choice 12 for counsel | The lead, Devin, Antigravity and Codex, per `integrations/BRIEF.md`; Phase 0 items N1 to N9, N1 first |
 
 ## D0 · Release before 2026-12-16
 
@@ -437,3 +438,44 @@ The owner sent the shard 5 job of the Mobile E2E exact-release run after staging
 - A claims record marked verified without product approval.
 - Generated imagery, or a child's photo, in a screenshot.
 - Focus in this release's listing or images.
+
+## D20 · District integrations (owner direction, 2026-12-14)
+
+The owner asked whether districts can connect Aivo to Clever, Canva and Google Classroom, so that work a teacher pushes there to enrolled students appears in Aivo and guides what Aivo teaches, like uploaded coursework. The owner also asked whether engineering can put the providers' credentials in the backend so districts can connect, and for prompts to finish what is not done.
+
+**What the review found.** `evidence/integrations.md`, findings IN-1 to IN-20. Not end to end, in any environment:
+
+- **A security hole.** The learner "instant login" route mints a learner session from a tenant ID and an email or external ID, with no Clever check, and the web BFF exposes it without a session. It has been in production code since the 2026-12-12 rollout (IN-1).
+- **Credentials.** Google's can go in Vault today. Clever's are empty in production and not seeded in staging. Canvas uses each district's own key. There is no Canva code.
+- **Connecting and roster.** Districts cannot connect Clever (no button). The import job sends only IDs, so a roster creates nobody. There is no Clever sign-in. No sync worker is deployed (inferred).
+- **Teaching.** Imported Google Classroom and Canvas work shows as an extra item in the learner's Work list, but never becomes curriculum or steers a lesson. Students are not matched automatically, and the steering flag is off everywhere.
+- **Safety and privacy.** Course matching reads every tenant's classrooms. Families are not told. The privacy policy and public claims say more than production does.
+
+**Where it is written.** `integrations/BRIEF.md` and the prompts `integrations/prompt-claude-code.md`, `prompt-devin.md`, `prompt-antigravity.md` and `prompt-codex.md`.
+
+**How it runs.**
+
+- **N1 first, ahead of release work:** the instant login refuses every request, the BFF entry is removed, refusal tests are added, and the owner approves the production deploy.
+- **Phase 0 (N2 to N9):**
+  - tenant filter and role checks;
+  - full records in the import job;
+  - the sync worker deployed;
+  - public routes confirmed;
+  - the credential list for engineering;
+  - Clever controls in the console;
+  - smaller fixes;
+  - every false statement corrected.
+- **Phase A:** Codex samples; Devin's nine Gate B proposals, Clever sign-in first; Antigravity's interaction spec and journey test plan; the lead's sandbox and pilot plans. No product code.
+- **The gate:** the owner approves the samples and proposals and answers the choices.
+- **Phase B:** Clever roster and sign-in, then Google Classroom, then Canvas, then disconnect and family notice, then attachments and Canva if chosen.
+- **Phase C:** live sandbox tests on staging, then one pilot district in production by tenant override.
+
+**Open choices.** The 12 choices are in `integrations/BRIEF.md` section 8, with a recommendation for each. Choice 1 asks whether the owner meant Canva (the design tool) or Canvas (the Instructure LMS). Choice 12, the sub-processor listing, is for counsel.
+
+**What D20 does not approve.**
+
+- A production deploy, setting, secret or flag change without the owner's approval of that line. N1's deploy included.
+- A new Google Drive, Canva or other provider scope, or a new learner or guardian field, before the gate.
+- Any sign-in path that does not check a provider token server-side.
+- Imported work steering lessons without a named adult's confirmation, unless the owner decides otherwise.
+- Removing, skipping or loosening a test, the instant login end-to-end test included.
