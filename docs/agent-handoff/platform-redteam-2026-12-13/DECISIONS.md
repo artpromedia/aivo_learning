@@ -7,8 +7,8 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D0 | Production release before the hosted-vendor window closes | Decided 2026-12-13 (see D0) | Wave 0 |
 | D1 | Visual system | Decided 2026-12-13 at Gate A (see D1) | Codex Wave 2 onward |
 | D2 | Serving model and data agreement for 2027 | Open | Devin DV2-6, production AI |
-| D3 | AAC symbol licence | Open, needs legal review | Pre-symbolic and AAC work |
-| D4 | Crisis resources by locale and clinical sign-off | Open | Devin DV2-5 |
+| D3 | AAC symbol licence | **Answered by counsel 2026-12-15** (see D3): Mulberry Symbols approved, unmodified and attributed; ARASAAC refused; a commercial set only under a signed licence. No symbol ships yet | Pre-symbolic and AAC work |
+| D4 | Crisis resources by locale and clinical sign-off | Open for the owner's list. **The clinical lead answered 2026-12-15** (see D4): sign-off only after reviewing the list and the safety copy; review date 2027-06-15; no number where none is verified | Devin DV2-5 |
 | D5 | Mobile E2E fixture isolation for PR runs | Decided 2026-12-13: split | Lead Wave 1 |
 | D6 | Phone lesson layout deviates from V2 | Decided 2026-12-13 at Gate A (see D6) | Codex CX1-2, Antigravity AG3-2 |
 | D7 | V2 backend extensions (Gate B) | Open, after Devin's DV2-7 proposal | Devin Wave 3, V2 rollout |
@@ -21,12 +21,12 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D14 | The platform admin, district and school admin, and partner (sponsor) admin dashboards are rebuilt | Owner direction 2026-12-13 (see D14); choices 1 and 4, the data option (Gate B) and learner names on home queues decided 2026-12-13; choices 2, 3, 5 and 6 taken as recommended | Codex CX2-5, Devin DV2-10, Antigravity AG2-9, lead L2-7 |
 | D15 | One product: sign-in, the parent, caregiver, teacher and therapist workspaces, assessments, the IEP and the public site match the current visual system | **Owner direction 2026-12-14** (see D15); claims choices 14 to 16 and the photos in 17 answered 2026-12-14; the ten legal and clinical choices 18 to 27 answered 2026-12-14 ("Keep as is"); open at the gate: choices 1 to 13, the portraits in 17, and 28 to 30 | Codex, Devin, Antigravity and the lead, per `one-product/BRIEF.md`; Phase 0 items S1 to S9 |
 | D16 | Classroom sync: the class syllabus or weekly plan steers what Aivo teaches each week, with every teacher, parent, caregiver, therapist, case manager, counselor and paraprofessional step built to the current design | **Owner direction 2026-12-14** (see D16); 20 choices open, choice 1 reverses the accepted default O16 | Codex, Devin, Antigravity and the lead, per `classroom-sync/BRIEF.md`; Phase 0 items C1 to C9 |
-| D17 | Aivo Focus fixed in design, function and end to end on web, iOS and Android, with Focus evidence that stops blocking releases for the wrong reason | **Owner direction 2026-12-14** (see D17); 15 choices open, choice 10 needs a clinical or safety lead | Codex, Devin, Antigravity and the lead, per `aivo-focus/BRIEF.md`; Phase 0 items F1 to F15 |
+| D17 | Aivo Focus fixed in design, function and end to end on web, iOS and Android, with Focus evidence that stops blocking releases for the wrong reason | **Owner direction 2026-12-14** (see D17); 15 choices open; choice 10 has the clinical lead's sign-off with conditions (2026-12-15) | Codex, Devin, Antigravity and the lead, per `aivo-focus/BRIEF.md`; Phase 0 items F1 to F15 |
 | D18 | Every staff team (sales, marketing, finance, support, care, DevOps, security, engineering and the super admin) can do its whole job in one console in the current design, with every write saved and audited in one activity log | **Owner direction 2026-12-14** (see D18); 14 choices open, choice 12 for the owner or counsel | Codex, Devin, Antigravity and the lead, per `staff-journeys/BRIEF.md`; Phase 0 items T1 to T15 |
 | D19 | Mobile E2E green on both platforms, a store release from that SHA, and new store images in the one-product design | **Owner direction 2026-12-14** (see D19); 8 choices open | The lead, Antigravity, Devin and Codex, per `store-release/BRIEF.md`; items M1 to M8, R1 to R6 and I1 to I6 |
-| D20 | District integrations: Clever, Google Classroom and Canvas (and Canva if confirmed) connected by districts, with teachers' work there steering lessons through the D16 pipeline, and the unchecked learner sign-in closed first | **Owner direction 2026-12-14** (see D20); 12 choices open, choice 12 for counsel | The lead, Devin, Antigravity and Codex, per `integrations/BRIEF.md`; Phase 0 items N1 to N9, N1 first |
+| D20 | District integrations: Clever, Google Classroom and Canvas (and Canva if confirmed) connected by districts, with teachers' work there steering lessons through the D16 pipeline, and the unchecked learner sign-in closed first | **Owner direction 2026-12-14** (see D20); the gate answered 2026-12-14 (recorded 2026-12-15); choice 12 and the deletion schedule answered by counsel 2026-12-15 | The lead, Devin, Antigravity and Codex, per `integrations/BRIEF.md`; Phase 0 items N1 to N9, N1 first |
 | D21 | Completion review of D0 to D20, then the integration branch through its pull request, `main` and staging into production, with every existing frontend retired for the new design | **Owner direction 2026-12-15** (see D21); choice 1 answered 2026-12-15 (Path A: the N1 fix, then `main` if the fix is not certified in time); choices 2 to 7 open | The lead, per `cutover/prompt-claude-code.md`; agents as the lead assigns |
-| D22 | Eight access, checkout and support rules that the review of 23 commits raised | **Decided 2026-12-15** (see D22): the owner adopted the lead's recommendation on all eight; the eighth goes to the clinical lead | Devin (seven fixes), Codex (the console for the third), the clinical lead (the eighth), and the merge of the integration pull request for the first and fourth |
+| D22 | Eight access, checkout and support rules that the review of 23 commits raised | **Decided 2026-12-15** (see D22): the owner adopted the lead's recommendation on all eight; the eighth was answered by the clinical lead on 2026-12-15: required | Devin (seven fixes), Codex (the console for the third), Devin (the eighth, R2), and the merge of the integration pull request for the first and fourth |
 | D23 | Turn the new design on: open the owner gates that keep its screens from being built, fix the defects on switched surfaces, and prove each switch while it is on | **Lead proposal 2026-12-15** (see D23); the gates were put to the owner on 2026-12-15 (`switch-on/owner-gates.md`); six choices open, no answer yet, and the gates it lists stay under D7, D14, D15, D17, D20 and D21 | The lead (`switch-on/prompt-claude-code.md`), Devin, Codex and Antigravity (`switch-on/prompt-*.md`) |
 
 ## D0 · Release before 2026-12-16
@@ -66,9 +66,25 @@ Production lesson generation runs on a hosted test bridge with a dated window, n
 
 Learners who communicate with symbols get no symbols today (SE-07). Candidate sets: Mulberry Symbols (published under CC BY-SA, which allows commercial use with attribution and share-alike), ARASAAC (CC BY-NC-SA, non-commercial, so legal review is needed before use in a paid product), or a commercial licence such as SymbolStix or PCS. Licence terms must be confirmed by counsel before any symbol ships.
 
+**Counsel's answer, 2026-12-15.** Relayed by the owner as a signed file, kept whole as `switch-on/answer-counsel-2026-12-15.md`. The entry in counsel's words:
+
+> **Approve Mulberry Symbols (CC BY-SA) for launch; reject ARASAAC (CC BY-NC-SA):** Ship unmodified Mulberry Symbols with required CC BY-SA attribution and license notice (displaying unmodified symbols in Aivo does not trigger ShareAlike on Aivo's code or UI, provided Aivo does not modify the symbol artwork); ARASAAC is prohibited in any paid or commercial product; commercial sets (SymbolStix/PCS) require an executed distribution licence before use. — *Patrick Ukata, Legal Lead, 2026-12-15*
+
+Counsel's conditions, from the same file: the symbols are not altered, redrawn or turned into derivative SVGs unless Aivo means to release the changed symbols under CC BY-SA; the app's legal or credits screen carries clear attribution and a link to the CC BY-SA licence; ARASAAC is not installed or shipped in any environment that serves a paid or commercial tier.
+
+**What this does not approve** (lead, 2026-12-15). No symbol is installed by this answer. Still needed: the owner's approval of the setting that points an environment at a symbol set (`AAC_SYMBOL_BASE_URL`, a setting line under D21); the sign-off of the set by a speech and language professional, which the review asked for (`evidence/special-ed.md`, SE-07) and nobody has given; and the credits screen with its copy in ten locales. D11-R10 is no longer held by the licence.
+
 ## D4 · Crisis resources
 
 `CRISIS_RESOURCES` is an empty list (SE-15), so a learner who discloses distress gets no locale-appropriate help line. The owner provides an approved list per supported locale (ten in the web catalogue), names the clinician who signs it off, and sets a review date. Devin wires it in DV2-5; no agent invents numbers.
+
+**The clinical lead's answer, 2026-12-15.** Relayed by the owner as a signed file, kept whole as `switch-on/answer-clinical-lead-2026-12-15.md`. The entry in the clinical lead's words:
+
+> **Conditional sign-off (pending list review):** Sign-off applies only after I review the exact numbers and safety copy for launch locales (starting with US/988), with a **6-month review date (2027-06-15)**; for any locale without a verified, youth-appropriate resource, show no helpline number and display a fallback directing the learner to a trusted adult or local emergency services. — *Ebere Ofem, Clinical Lead, 2026-12-15*
+
+The clinical lead's conditions, from the same file: the review confirms that each number is active, suits young people and offers a way without voice (text, chat or TTY) where one exists; each locale is gated behind the clinical lead's explicit sign-off; the fallback is in plain language, and the example given is "Tell a trusted adult—like a parent, teacher, or counselor—right away, or contact local emergency services".
+
+**Still open** (lead, 2026-12-15). The owner's list of resources for the launch locales, starting with the United States (988), which the clinical lead then reviews. The fallback sentence is an example, not approved copy: the final wording, in ten locales, goes to the clinical lead with the list. Devin may build the per-locale gate and the fallback path (DV2-5) with no number in it; nothing with a number ships before the clinical lead's sign-off of that locale.
 
 ## D5 · Mobile E2E fixture isolation
 
@@ -342,6 +358,14 @@ The owner said that Aivo Focus, the lesson lock, has been one of the key failure
 
 **Open choices, asked at the gate.** The 15 choices are in `aivo-focus/BRIEF.md` section 8, with a recommendation for each: release evidence (1 to 3), who can do what (4 to 9), safety and alerts (10 to 12), shipping (13 and 14) and placement (15). Choice 10, the native emergency exit, needs a clinical or safety lead's sign-off before any claim is made.
 
+**Choice 10: the clinical lead's sign-off, 2026-12-15.** Relayed by the owner as a signed file (`switch-on/answer-clinical-lead-2026-12-15.md`). The entry in the clinical lead's words:
+
+> **Approved with conditions:** A learner must always be able to exit a native lock unilaterally, offline, and without adult approval using their active access method; the parent is notified immediately (or on reconnect), the lock does not re-engage until the next lesson, and no public claim is made until verified on physical iOS and Android devices. — *Ebere Ofem, Clinical Lead, 2026-12-15*
+
+The clinical lead's conditions for Focus Phase B, from the same file: the exit works completely offline, with no dependence on the server; the learner reaches it with their active assistive technology, switch access included; it has no cognitive barrier such as a math puzzle or an adult PIN, and it cannot be triggered by one accidental tap (a clear press-and-hold or a two-step confirmation); and no claim about an emergency exit is published in the product or on the public site until it is verified on physical iOS and Android devices.
+
+This settles choice 10 and adds to the brief's recommendation: offline, by the learner's own access method, and a notice to the parent on reconnect when it cannot be sent at once. It opens nothing by itself. Focus Phase B stays closed until the owner has approved the samples and answered the other choices, and verification on devices needs the device lane that does not exist yet.
+
 **What D17 does not approve.** It does not approve:
 
 - bringing Focus back into scope, or any Focus flag or build switch in production (the 2026-12-11 scope decision stands);
@@ -530,9 +554,21 @@ The owner asked whether districts can connect Aivo to Clever, Canva and Google C
   2. **Choice 1, answered earlier:** Canvas LMS, alongside Clever and Google Classroom. Canva and proposal 9 are excluded for now.
   3. **Choices 2 to 10: the recommendations in `integrations/BRIEF.md` section 8 are adopted.** District administrators connect providers, school administrators see status, teachers see whether their class is connected and whom to ask (2). Imported work guides a lesson only after the teacher confirms the objective in D16 (3). Students are matched within the district by SIS ID, then verified email, and unresolved or ambiguous records go to a school administrator (4). Assignment titles and descriptions only; attachment contents and proposal 8 wait for a separate Google Drive scope review (5). Clever sign-in is verified on the server; instant login stays closed; no new badge or QR sign-in (6). The district's authorization basis is recorded before connecting, families get a notice naming the source and how to contact the school, and existing consent requirements stay in force (7). Grade return stays off for teacher-authored work and is disclosed for Aivo-created assignments wherever enabled (8). One administrator's Google grant for the pilot, with the courses it covers documented; domain-wide access is deferred (9). Public claims are limited to what works in production until Phase C passes (10).
   4. **Choice 11: deferred to the lead's pilot plan.** No district or provider is selected and no pilot is authorized to start.
-  5. **Choice 12 stays with counsel:** how the providers are described in the subprocessor disclosures.
+  5. **Choice 12 stays with counsel:** how the providers are described in the subprocessor disclosures. **Answered 2026-12-15, below.**
   6. **The design samples** (`design/samples/2026-12-integrations/`, at `cf0841682a02`) were approved earlier, recorded in `d48d4191`.
 - **Not approved by this, in the owner's terms as Codex records them:** any production deployment, migration run, credential, secret, flag or tenant override, each of which the owner approves separately; and the deletion schedule, which counsel sets. The 30 days in the sample are an illustration. `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset.
+- **Counsel's answers, 2026-12-15.** Relayed by the owner as a signed file, kept whole as `switch-on/answer-counsel-2026-12-15.md`. The two entries in counsel's words:
+  - **Choice 12, how the providers are described:**
+
+    > **District-directed systems (not sub-processors):** Describe Clever, Google Classroom, Instructure (Canvas), PowerSchool, and ClassLink as third-party systems directed and contracted by the district—not as Aivo sub-processors—in the privacy policy, sub-processor list, and family notices. — *Patrick Ukata, Legal Lead, 2026-12-15*
+
+    Counsel's wording direction: the privacy policy and the family notices state that Aivo receives roster and classroom data from these platforms solely at the school district's direction and under the district's own agreements with those providers.
+  - **The deletion schedule after a disconnect:**
+
+    > **Immediate token revocation; 30-day purge; no orphaned guardian/student IDs:** Upon disconnect, revoke OAuth/API credentials and stop syncs immediately, then hard-delete roster data, `roster_guardian_contacts`, and PII in `integration_family_notices` within **30 days** (or immediately upon district request); upon learner erasure, immediately delete the provider's student ID and erase the guardian contact row unless that guardian is actively linked to another non-erased learner, and wire both tables into export/erase handlers before enabling production purge. — *Patrick Ukata, Legal Lead, 2026-12-15*
+
+    From counsel's conditions: at disconnect, tokens are revoked, webhooks and sync jobs are disabled and outbound family notices stop at once; at day 30, or at once if the district asks, roster data, `roster_guardian_contacts` and all PII in `integration_family_notices` are purged, and where proof that a notice was delivered is needed, only its time and type are kept, with no PII and no external id; a provider's student id never stays on a row after its learner is erased.
+  - **What these do not approve** (lead, 2026-12-15). `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset: counsel's own condition is that both tables are wired into the export and erase handlers first, and the flag line is the owner's to approve. A schema change the handlers or the de-identified notice record need comes to the owner as a Gate B line. Counsel's list of PII to purge names phone numbers; that is not an approval to collect them, which is still the open point below. The rationale scopes the kept guardian row to "another active learner in the same district" and the entry to "another non-erased learner"; the lead reads the entry as the rule and the tables as scoped to one district already, and Devin says in the handler's proposal if the two differ in the code.
 - **Outside the approval, found after it (2026-12-15):**
   - **Guardian phone numbers.** Migration `0518` has a nullable phone column, the import service reads and writes phone numbers, and its test expects them. Proposal 5's field list and the approval question name guardian names, emails and learner links, not phones. Collecting them is a new guardian field, which D20 does not approve without the owner's word. With Devin: omit phone values and test that they stay absent, unless the owner extends the scope. Found by Codex.
   - **Three of this work's tables have no privacy erasure fence:** `user_external_identities` (0516), `roster_guardian_contacts` and `integration_family_notices` (0518). The `database` job of pull request 604 refuses them. With Devin. Found by the lead.
@@ -620,15 +656,21 @@ The lead checked the 23 commits that the commit-message gate refuses on the inte
 | 5 (O8) | What does account lookup unmask? | **Unmasked results are limited to the tenant of the open case the operator names, and the audit row records the query** | Devin |
 | 6 (O5) | May a reserved code that does not fit the chosen plan stop a checkout that sent no code? | **No.** The checkout goes ahead at full price and says which code did not apply | Devin |
 | 7 (O6) | May one code discount more than one learner in a household? | **Once per code, in line with the code's per-user limit, unless a campaign says otherwise** | Devin |
-| 8 (O7) | Must a confirmed support be required in a tutor session when the learner has no approved profile? | **The code stays as it is, and the question goes to the clinical lead** | The clinical lead, through the owner |
+| 8 (O7) | Must a confirmed support be required in a tutor session when the learner has no approved profile? | The code stayed as it was while the question went to the clinical lead. **Answered 2026-12-15: required** (below) | Devin (R2) |
 
 **A note on the third.** The lead's recommendation said to remove the AI governance screen from Marketing's console table. The lead then read the screen: it holds two grids, tenant AI costs and safety incidents, and Marketing may read the first (`ai:read`, kept for that purpose in `packages/security/src/permissions.ts`). The decision is that Marketing does not read safety incidents and is not shown a broken page. The smallest change that does both hides the incident grid from a role that cannot read it and keeps the costs grid. The owner is told and can ask for the whole screen to go.
+
+**The eighth, answered by the clinical lead, 2026-12-15.** Relayed by the owner as a signed file (`switch-on/answer-clinical-lead-2026-12-15.md`). The entry in the clinical lead's words:
+
+> **Required (fix R2 before launch):** Any support confirmed by an adult must be enforced as required in the tutor teaching contract—even when no formal profile is approved—and the session must be refused if that support cannot be provided. — *Ebere Ofem, Clinical Lead, 2026-12-15*
+
+From the clinical lead's rationale: R2 is a genuine safety and accessibility defect, not intended behaviour, and refusing the session with a clear explanation to the adult is the safer default. So R2 is a defect to fix, with Devin, before the learner switches reach production. The hold on the tutor teaching contract below ends for this fix. How it is built is still not approved by this: if the fix changes the shape of a contract that another service or client reads, that change comes to the owner as a Gate B line.
 
 **What D22 does not approve.**
 
 - A change to the capability policy, a migration, a new route or a contract change. Each comes to the owner as its own Gate B line with the proposal (rule 11). The answers say what the rule is; they do not approve how it is built.
 - Any widening of a role's access. Every answer above narrows access or keeps it.
-- A change to the tutor teaching contract before the clinical lead answers the eighth.
+- A change to the tutor teaching contract before the clinical lead answers the eighth. (Answered on 2026-12-15; see above.)
 - The merge of the integration pull request, a production run, or the acceptance of the 23 commit subjects, which is a separate question to the owner.
 
 ## D23 · Turning the new design on (lead proposal, 2026-12-15)
@@ -654,6 +696,10 @@ D23 asks the lead to put those gates to the owner in one message, and gives each
 4. **A switch-on check.** The lead adds a CI job that runs the suites and UI specs with every new-design switch on, beside today's jobs. It becomes required on the integration branch when green; the owner decides whether it is required on `main` (recommended: yes, until the old design is removed).
 5. **Required reviewers on the `production` environment,** so that a production run waits for an approval (recommended). Run 125 did not pause.
 6. **Fixture leases:** may a staging run take over a lease whose holding run has ended? No recommendation on file; the lead gives one with the lease fix.
+
+**Group C answered, 2026-12-15.** The owner relayed two signed files the same day: counsel (Patrick Ukata, Legal Lead) on D3 and the two D20 items, and the clinical lead (Ebere Ofem) on D17 choice 10, D22 item 8 and D4. Each entry is recorded in their words under its own decision, and the files are kept whole in `switch-on/`. The files also answer C1, who answers. C2, the owner's list of crisis resources, is open. Groups A, B and D have no answer yet.
+
+**Owner instruction, 2026-12-15, on Actions spend:** "please stop running PRs untill all fixes are in so that you dont use up the actions budget". The lead closed #607 at `cfc9f633` and cancelled its 15 active runs. No pull request is opened and no run is started until the owner says the fixes are in or asks for one; #607 is then reopened once. The record is in `lead-status.md`, "#607 is closed until all fixes are in".
 
 **Put to the owner, 2026-12-15.** The lead wrote `switch-on/owner-gates.md` and sent its questions to the owner in one message the same day, with the packets `switch-on/packet-clinical-lead.md` and `switch-on/packet-counsel.md` for the owner to send on. No answer is recorded yet. Three things the lead found while writing it, each in that file:
 

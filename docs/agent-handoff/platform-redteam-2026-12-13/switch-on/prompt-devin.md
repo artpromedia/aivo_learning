@@ -15,15 +15,29 @@ This item is in `cutover/pr-604-devin.md`, "No lesson for `4.MD.B.4` passes the 
 - Do not lower the floor, skip or loosen the math check or the red-team review, or approve a lesson by hand.
 - Add a test that fails on today's code with a real refused draft, and passes after the fix.
 
+**Lead, 2026-12-15, on `c7b35ed0`: reviewed, it holds** (`lead-status.md`, "Lesson supply: the lead's review"). Two follow-ups, each with a failing test first, neither by loosening the check:
+
+1. A fraction divided by a fraction is read left to right: `1 1/2 ÷ 1/2 = 3/4` passes and the true `= 3` is refused. This was so before your change, for every fraction.
+2. A statement that follows a bare number and a space is not read from its start: `Step 2 1 1/4 - 2 = 0.5` is not checked as written.
+
+Also for the record: your test draft is a reconstruction, not a refused draft from staging. Say so in the report. The proof that the reserve reaches the floor is a staging run, which the lead starts only when the owner says so (#607 is closed and no run starts until all fixes are in).
+
 ## 2. S9 before the next production deploy
 
 Migration `0513` backfills every support ticket. One ticket whose user is under an erasure fence makes the fence trigger refuse the write, and every pending migration rolls back. The production commit carries migrations up to `0511`, so the next production deploy of `main` applies `0513`. Fix the backfill so a fenced row is skipped or handled as the fence intends. Add a migration test with such a ticket that fails on today's file. Changing a migration that staging has already applied needs the lead's agreement first: say which approach you take (edit `0513`, or a new migration) and why.
+
+**Lead, 2026-12-15, on your proposal: agreed, edit `0513` in place. Do not commit yet: a migration change is the owner's Gate B line (B6.1), and the lead has put it to the owner with a recommendation to approve.** The lead ran today's file and your guard through the real migrator on a database with a fenced user's tickets (`lead-status.md`, "S9: the lead's review"). When the owner approves, commit with these four things:
+
+1. The guard as you wrote it, with the inner select of `numbered` aliased `t` and the `to_regclass` check.
+2. A real-Postgres migration test that fails on today's file, with these tickets: a fenced user's ticket in the fence's tenant; the same user's ticket with no tenant; the same user id in a tenant with no fence (numbered); a ticket with no user (numbered); another user's ticket (numbered); and a ticket inserted after the migration (takes the default).
+3. A header comment in `0513`: edited after staging applied it, why, and that staging's migration gate prints a "hash differs" note for it from then on.
+4. No change to the down file or to the journal entry.
 
 ## 3. Defects on the learner and IEP surfaces
 
 These come before the learner switches are turned on. Each is described in `cutover/pr-604-devin.md`:
 
-1. **R2:** confirmed supports for a learner with no plan on file (`services/tutor-svc/src/lib/teaching-contract.ts`, near line 458).
+1. **R2:** confirmed supports for a learner with no plan on file (`services/tutor-svc/src/lib/teaching-contract.ts`, near line 458). **Lead, 2026-12-15:** the clinical lead answered D22 item 8: a support an adult has confirmed is required with no approved profile, and the session is refused, with a clear explanation for the adult, if it cannot be given. So this is a defect and the hold on the teaching contract ends for this fix. If the fix changes the shape of a contract another service or a client reads, write that as a Gate B line first.
 2. **R5:** the retry after an unreadable maths answer (`services/tutor-svc/src/routes/surfaceSubmit.ts`, near line 377).
 3. **S1:** the count of independent completions beside an IEP goal (`services/learning-svc/src/routes/lesson-context-internal.ts`).
 
@@ -61,6 +75,8 @@ Choices 18 to 27 are answered "Keep as is" (DECISIONS D15, 14 Dec; the lead's re
 
 - **DV2-7, for D7.** `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` stays off until the owner answers D7, which needs server changes first (DECISIONS D7). Make sure your DV2-7 proposal on the branch is complete and current, and tell the lead what is missing from it.
 - **The badge revocation store** (Note 1 on #603). It needs a migration, so write it as a Gate B proposal with its cost and what happens without it.
+- **Lead, 2026-12-15, after counsel's answer on D20** (`DECISIONS.md` D20): the export and erase handlers for `roster_guardian_contacts` and `integration_family_notices`, and the purge's rule (revoke and stop at once; purge within 30 days; no provider student id left after a learner is erased). Write the proposal first where a schema change is needed. `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset.
+- **Lead, 2026-12-15, after the clinical lead's answer on D4:** DV2-5's per-locale gate and fallback path may be built with no number in it. No number and no fallback wording reaches a learner before the clinical lead has reviewed it.
 - **How the phone app learns a server switch**, with Antigravity. The access screens on mobile read a build-time setting (`apps/mobile/src/accountEntry.ts:3`). The learner stage already comes from identity-svc at run time (`/api/users/me/flags`, `services/identity-svc/src/routes/feature-flags.ts`). If Antigravity proposes that the access switch come the same way, say whether it needs a change to that route's answer; a change is written as a Gate B proposal.
 
 ## Report

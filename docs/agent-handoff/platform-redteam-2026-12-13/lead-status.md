@@ -376,7 +376,7 @@ Each failed or missing verification is an item. None of them weakens a gate.
 | D11-R7 | D11 separates seven kinds of learner activity. `packages/lesson-shell/src/teaching/evidence.ts` has five evidence kinds (`instructional_exposure`, `participation`, `guided_practice`, `supported`, `independent`); exploration and confirmed responses are not named. | Devin | A written mapping of the seven D11 kinds onto the existing kinds and ledgers, with tests showing that exploration (reversible drafts, taps, previews) never reaches the outcome ledger or a mastery update. If the contract needs a new kind, a proposal under D7 |
 | D11-R8 | The sample's path says Start, Watch, Together, My turn, Extra, Show (V2's six beats). The product's stages are `ready`, `learn`, `guided`, `practice`, `show`, `reflect` (`LESSON_STAGES`), shown as Get Ready, Learn, Try Together, Practice, Show What You Know, Reflect, and every lesson must have a reflect step. The sample has no Reflect and an "Extra" beat. | Codex with Devin (DV2-7) | Until Gate B, product surfaces show the product's stages and labels. DV2-7 already asks how V2's beats map onto the six stages; it now answers for D11 too |
 | D11-R9 | The adaptive sample is English only, has no right-to-left check, no math keypad and no end-to-end voice, AAC, switch or partner path. | Codex (RTL and copy), Antigravity (keypad, switch, device input) | Covered in CX3-1 and AG3 acceptance; device runs by the lead before any learner rollout |
-| D11-R10 | No AAC symbols; text only. | Owner (D3) | D3 decided. No symbol set is added before then |
+| D11-R10 | No AAC symbols; text only. | Owner (D3) | D3 decided. No symbol set is added before then. **Counsel answered D3 on 2026-12-15 (Mulberry Symbols, unmodified and attributed).** Still needed before a set is added: the owner's approval of the setting, and a speech and language professional's sign-off of the set |
 | D11-R11 | `d11-coverage.md` gaps G1 to G8. G1 comes first: on mobile, generated `find-the-evidence` and `read-the-results` steps may show no passage or chart, because native `StudioWorkSurface` never renders the task's `stimulus` (found statically, not yet on a device). | As listed in `d11-coverage.md` | G1: Antigravity confirms on a device or simulator and fixes it with a native test that fails today; the others as each row says |
 | D11-R12 | `design/samples/2026-12-clean/adaptive-explore/Aivo-Adaptive-Design.pdf` is 6,140,027 bytes. The no-large-weights gate fails tracked files over 5,242,880 bytes, so verify-static fails on a pull request from this branch. | Codex | `review.py` produces the same 24 pages and 84 captures under the limit; `node scripts/ci/check-no-large-weights.mjs` passes; no allowlist entry |
 
@@ -2379,13 +2379,13 @@ Codex pushed `1b2295c0d` (two documents: `report-codex-integrations.md` and the 
 |---|---|---|
 | Guardian phone numbers are imported and stored (`0518`, `services/integration-svc/src/services/guardian-notices.ts`, and its test expects them). Not in proposal 5's field list or the approval | Devin, then the owner if the scope is to grow | Open. Found by Codex; the lead has not read the service code |
 | No privacy erasure fence on `user_external_identities`, `roster_guardian_contacts`, `integration_family_notices` | The lead | Migration `0521` (three triggers, no data change). **The owner approved it on 2026-12-15**; it is commit `343ea998c` and goes in with the next push. The `database` job refuses the branch until it lands |
-| No export or erase handler for `roster_guardian_contacts` and `integration_family_notices`. A guardian's contact outlives the child: the foreign key only clears `learner_id`, and the provider's student id stays on the row | Devin for the handlers, counsel for the rule | Open. Both tables are `review_required` in the learner lifecycle inventory, with the questions in `docs/e2e-closure/cc-3-lifecycle-triage.csv`. `district_guardian_roster_contacts` already holds the same kind of record with a handler in family-svc; whether the two should be one table is open |
+| **Rule set by counsel on 2026-12-15 (see "D23", "Group C answered"); the handlers are Devin's to build.** No export or erase handler for `roster_guardian_contacts` and `integration_family_notices`. A guardian's contact outlives the child: the foreign key only clears `learner_id`, and the provider's student id stays on the row | Devin for the handlers, counsel for the rule | Open. Both tables are `review_required` in the learner lifecycle inventory, with the questions in `docs/e2e-closure/cc-3-lifecycle-triage.csv`. `district_guardian_roster_contacts` already holds the same kind of record with a handler in family-svc; whether the two should be one table is open |
 | The ten D20 database suites skipped their database cases wherever no database was set | Closed by the lead | They now fail without a database under certification and are required suites. 21 of 21 on Postgres |
 | Student matching: where "verified" email is enforced; the existing-link fallback; that a school administrator sees only their school's queue | Devin | Open. Asked by Codex |
 | Web forwarding entries: `GET` start and callback under `/api/auth/sso/clever` and `/api/auth/sso/google/student`, `GET /api/integrations/connectors/:id/student-match-queue` and `POST .../student-match-queue/:itemId/resolve`. The public callback registrations are confirmed separately. Instant login stays closed | Lead | **Held, by rule (2026-12-15):** an entry lands in the commit that adds its first caller. The two match-queue paths are with Codex for the queue screen; the four sign-in routes wait for Devin's answers on the public start routes |
 | Disconnect: `DELETE /api/integrations/disconnect/:connectionId` returns a status and an id and does not call the receipt service. The supported route and the date source are confirmed with Devin before the button is wired | Devin, then the lead | Open |
 | The pilot plan: first district and provider (choice 11) | Lead | Not started. Nothing is authorized to start |
-| The deletion schedule and the subprocessor wording (choice 12) | Counsel | Open. `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset |
+| The deletion schedule and the subprocessor wording (choice 12) | Counsel | **Answered 2026-12-15** (`DECISIONS.md` D20): 30 days, and district-directed systems. `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset until the handlers are in and the owner approves the line |
 
 ### What is not on this branch (branch audit, 2026-12-15)
 
@@ -2433,9 +2433,24 @@ Lead proposal of 2026-12-15, in `DECISIONS.md` D23; the prompt is `switch-on/pro
 - **C:** the packets for the clinical or safety lead (`switch-on/packet-clinical-lead.md`) and for counsel (`switch-on/packet-counsel.md`), which the owner sends on.
 - **D:** run 126's three gaps; approval on the `production` environment; fixture leases; three read-only production queries; D21 choices 2 to 7; whether the switch-on check is required on `main`.
 
-**Answers recorded: none yet.** Each is recorded in the owner's words under its decision in `DECISIONS.md` and in "Owner decisions" below when it comes.
+**Answers recorded: Group C, on 2026-12-15.** The owner relayed two signed files at about 22:00 UTC: `switch-on/answer-counsel-2026-12-15.md` (Patrick Ukata, Legal Lead) and `switch-on/answer-clinical-lead-2026-12-15.md` (Ebere Ofem, Clinical Lead). The lead copied both into this folder unchanged and recorded each entry in the writer's words under D3, D4, D17, D20 and D22 in `DECISIONS.md` and in "Owner decisions" below. The owner added no words of their own, so the lead reads the files as the answers to C1 and to the six packet questions, and as nothing more. **Groups A, B and D: no answer yet.**
 
-**Areas opened: none.** No start line has been posted to any agent. An area opens when the answers it needs are recorded; the table of which choices each D15 area needs is in the gates file, B1.
+**Areas opened: none of the D15, D14 or platform areas.** Those open when the answers they need are recorded; the table of which choices each D15 area needs is in the gates file, B1. What Group C opens is below.
+
+### Group C answered: what each answer opens, and what it does not (2026-12-15)
+
+The order of every agent's work is unchanged: a release blocker first (for Devin, the lesson supply for `4.MD.B.4`, then S9).
+
+| Answer | Opens, for whom | Still held |
+| --- | --- | --- |
+| **D22 item 8: required.** A support an adult has confirmed is required in the tutor teaching contract with no approved profile, and the session is refused if it cannot be given | **Devin: R2 is a defect to fix,** item 1 of section 3 of `switch-on/prompt-devin.md`. Check it against the code first, as that prompt says. The refusal carries a clear explanation for the adult. A test fails on today's code for a learner with no profile and a confirmed support | If the fix changes the shape of a contract another service or a client reads, that change is a Gate B line for the owner. Codex and Antigravity get the adult's explanation screen only when Devin says which refusal reaches the client |
+| **D20, the deletion schedule:** revoke and stop at once; purge within 30 days or at once on the district's request; on a learner's erasure, the provider's student id goes at once and the guardian row goes unless that guardian is linked to another learner who is not erased | **Devin: the export and erase handlers** for `roster_guardian_contacts` and `integration_family_notices`, and the purge's rule, as a proposal first where a schema change is needed | `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset until the handlers are in and the owner approves that line. A migration is a Gate B line. Guardian phone numbers stay an open point (gates file, B5.2) |
+| **D20 choice 12:** the providers are systems the district directs, not Aivo's sub-processors | **Codex: draft** the privacy policy passage, the sub-processor list and the family notice's source line to counsel's wording direction, English first. The lead brings the claims registry into line | The lead's suggestion, not counsel's condition: counsel sees the drafted text before it is published. The other nine locales follow the approved English |
+| **D4:** conditional sign-off; no number in an unverified locale; review date 2027-06-15 | **Devin: DV2-5's per-locale gate and the fallback path,** with no number in it | The owner's list (gates file, C2). No number, and no fallback wording, is shown to a learner before the clinical lead has reviewed it. The fallback sentence in the file is an example |
+| **D17 choice 10:** signed off with conditions | **Antigravity: the conditions go into the native safety specification** (offline; the learner's active access method, switch included; no puzzle or PIN; press-and-hold or two steps). A document change only | Focus Phase B is closed: the other choices and the samples are with the owner, Focus is out of scope for the release, and verification on physical devices needs a device lane |
+| **D3:** Mulberry Symbols approved, unmodified and attributed | Nothing is built yet. D11-R10 is no longer held by the licence | The owner's approval of the setting line; a speech and language professional's sign-off of the set (SE-07), which the lead asks the owner about; the credits screen. ARASAAC is not installed anywhere |
+
+**For the learner switches.** R2 was held by this answer and is now an ordinary defect with Devin. S10, F6, R2 and R5 still come before a learner switch reaches production.
 
 **What the lead found while writing it.**
 
@@ -2447,25 +2462,115 @@ Lead proposal of 2026-12-15, in `DECISIONS.md` D23; the prompt is `switch-on/pro
 - **S9 is a Gate B line** (B6.1). Staging applied `0513` on 15 Dec (Database Migrations run 488), so "edit `0513`" and "a new migration" are different choices now.
 - **Reconciled, as noted on 15 Dec:** the D15 row of the index in `DECISIONS.md`, the D15 row of "Owner decisions" below, and the two places in `cutover/prompt-claude-code.md` that still counted choices 18 to 27 as open. "Owner decisions" also had no row for D22; it has one now, and one for D23.
 
-### Part 2: the release path (state at 21:45 UTC on 2026-12-15)
+### Part 2: the release path (state at 22:20 UTC on 2026-12-15)
 
 | Step | State |
 | --- | --- |
-| 1. Lesson supply for `ccss-math.4.MD.B.4` (Devin) | **No fix on this branch or on `main`.** Nothing to review. Deploy — Staging run 1302 on `0345ef40c` was in progress; it is expected to fail on the same alias as runs 1300 and 1301 |
-| 2. #607 (R1, R3, R4) | Open, not a draft, head `f51ff16e7`, 0 behind `main`. At 21:45 UTC: 120 checks, 53 passed, 8 skipped, 59 running or queued, none failed. No approving review. Seven threads resolved. **An eighth thread opened at 21:37 UTC** on the rollback order in this file; the lead checked it against the values files and corrected the record (above). The push that carries this section restarts every check on #607. The lead merges only when GitHub reports the pull request as "clean" |
-| 3. The fixture lease work (lead) | **Being built on a branch from `main`, not pushed:** the release step stops a gate left over from a cancelled step before it releases, with tests; then the `pr` fixture family on staging. It reaches `main` only through a pull request, which the owner is asked about (D3.2). The takeover of a lease whose run has ended waits for D3.1 |
+| 1. Lesson supply for `ccss-math.4.MD.B.4` (Devin) | **Fix on this branch, `c7b35ed0`; reviewed by the lead, and it holds** ("Lesson supply: the lead's review", below). Not on `main`. Whether the reserve reaches the floor is shown only by a staging run through the real generate and review path, and none has run with the fix. Deploy — Staging run 1302 on `0345ef40c` (without the fix) had passed `deploy-backend` and `smoke-backend` and was in `journey-evidence` at 22:17 UTC; the lead reads its result before any new run |
+| 2. #607 (R1, R3, R4, and now everything else on this branch) | **Closed at 22:16 UTC at the owner's instruction, to stop spending Actions minutes** ("#607 is closed until all fixes are in", below). Head when closed: `cfc9f633`. Fifteen runs still active for it were cancelled; that is no verdict on the code. The lead reopens it when all fixes are on the branch, with a title and description for what it then carries |
+| 3. The fixture lease work (lead) | **Part A is built, reviewed by the lead and pushed to `claude/zealous-newton-g1q392`, commit `89461cec`, one commit on `main` `0345ef40c`** ("The fixture lease fix", below). No pull request; the owner is asked (D3.2). **Part B, the `pr` fixture family, is not built:** the path recorded for it is not safe as written. The takeover of a lease whose run has ended waits for D3.1 |
 | 4. One staging run on `main` with the three fixes | Not possible yet: it needs steps 1 to 3 on `main` |
-| 5. S9 before any production deploy of `main` | **No fix on this branch.** Production runs `7eaba0228` with migrations up to `0511`; `0512` to `0521` are new on `main`. No production deploy of `main` is proposed until Devin's fix is reviewed on a database that holds a fenced user's ticket |
-| 6. Production items in Group D; D21 Path A | With the owner. Database Migrations run 472 was still `queued` at 21:40 UTC |
+| 5. S9 before any production deploy of `main` | **The lead tested Devin's proposed fix on a database with a fenced user's tickets: it holds, and the lead agrees with editing `0513` in place** ("S9: the lead's review", below). **Not committed:** it changes a migration, so it is the owner's Gate B line B6.1. No production deploy of `main` before it is approved, committed with its test and on `main` |
+| 6. Production items in Group D; D21 Path A | With the owner. Database Migrations run 472 was still `queued` at 22:15 UTC |
+
+### #607 is closed until all fixes are in (2026-12-15, 22:16 UTC)
+
+The owner, 2026-12-15: "please stop running PRs untill all fixes are in so that you dont use up the actions budget".
+
+- **Why closing was the way to do it.** The head of #607 is this branch. Every push by any lane restarted about 120 checks. Between 21:55 and 22:16 UTC three lanes pushed (Devin to `c43387b1`, Antigravity to `e72e80e4`, Codex to `cfc9f633`), and three sets of checks started. No workflow here skips a draft pull request, so a draft would not have stopped them.
+- **What was done.** A comment on #607 says why (issue comment 7751645552). The pull request was closed at head `cfc9f633`. The 15 `pull_request` runs still running or queued for this branch were cancelled. Both Mobile E2E runs were cancelled before any lane job reached a lease step.
+- **What still runs.** Deploy — Staging run 1302 on `main` (dispatched before the instruction; it is in its journeys, and cancelling a run there is how run 1300 left a lease standing). Database Migrations run 472, queued. A push to this branch now starts no workflow: none of them triggers on a push here.
+- **The rule until it is reopened.** A lane's own failing-before and passing-after test commands are the only evidence for its commits. No lane's work has passed CI since `f57d95d5`. The lead opens no pull request and starts no run until the owner says the fixes are in, or asks for one. Then: #607 is reopened once, on the head that holds everything, and the checks run once.
+- **Not a verdict.** The cancelled checks say nothing about the code. The two failures on the earlier head (`seed-preflight`, `mobile-e2e-verdict`) were the known `pr` fixture family cause.
+
+### Lesson supply: the lead's review of `c7b35ed0` (2026-12-15)
+
+**It holds.** The fix corrects a real misread in the math check, does not loosen the check, and touches neither the floor (`e2e/fixtures/required-state.yaml` is unchanged) nor the review code.
+
+- **The defect.** The statement pattern in `services/ai-svc/src/ai_svc/routing/validation.py` had no mixed numbers. `1 1/4 - 3/4 = 2/4` was read from the denominator on, as `4 - 3/4 = 2/4`, and refused as false. A grade 4 line plot lesson (4.MD.B.4) is made of such statements, so its drafts were refused.
+- **The change.** A mixed number is a term (`a b/c`, read as `a + b/c`); the Unicode minus sign is an operator; the prompt asks for a complete data set and put-in-order steps; the audit call sends `Authorization: Bearer`, which is what audit-svc verifies.
+- **Checks the lead ran, in a clean Python environment:**
+  1. The four changed test files: 375 passed.
+  2. The new test against the previous `validation.py`: it fails with `arithmetic-statement-false` at `steps[2].prompt`. So the test does fail on the old code.
+  3. Old against new on 120,000 generated statements with a known truth value. False statements refused: 55,162 new, 24,914 old. True statements passed: 14,182 new, 12,503 old.
+- **False statements the old check refused and the new one passes: two kinds, both there before in kind.**
+  1. A statement that follows a bare number and a space (`Step 2 1 1/4 - 2 = 0.5`). The old check caught some of these by accident, through the same misread. Neither version reads such a statement from its start.
+  2. A fraction divided by a fraction. `1 1/2 ÷ 1/2 = 3/4` passes and the true `= 3` is refused: `÷ 1/2` is read left to right as `÷ 1` then `/ 2`. This was so for every fraction before the change.
+- **Follow-ups for Devin, not blocking this fix:** both kinds above, each with a failing test first. Neither may be fixed by loosening the check.
+- **Not shown.** The test draft is a reconstruction: staging's logs hold no draft text. That the reserve reaches the floor is not shown until a staging run generates and reviews real drafts.
+
+### S9: the lead's review, and the answer to Devin (2026-12-15)
+
+Devin proposed editing `0513_support_tickets_case_number_and_sla.sql` in place: the backfill skips a ticket whose `user_id` is under an erasure fence (same tenant, or a ticket with no tenant). Devin held the edit uncommitted and asked the lead.
+
+**The lead agrees with the approach. The commit waits for the owner's approval of line B6.1.**
+
+Tested by the lead on Postgres 16.15 with the repo's Drizzle version (0.45.2) and the real migration files, run through the Drizzle migrator:
+
+| Case | Result |
+| --- | --- |
+| Database at `0512`, six tickets, one erasure fence. Today's `0513` to `0521` | **Fails:** `subject_erasure_fenced` (23514). Applied migrations stay at 512: all nine pending migrations roll back |
+| Same database, `0513` with the guard | **Passes:** 521 applied. The fenced user's ticket in the fence's tenant and the same user's ticket with no tenant keep `case_number` NULL. The same user id in another tenant, a ticket with no user and two other users' tickets are numbered `SUP-000001` to `SUP-000004`. A ticket created afterwards gets `SUP-000005` |
+| Staging's case: today's `0513` already applied, then the edited file arrives | The migrator does nothing. `backfill-drizzle-journal.mjs --expect-clean` still reports clean, with one new note line on every run from then on: "unmatched rows: 1 ... (hash differs from 0513_support_tickets_case_number_and_sla)" |
+
+Read in the code:
+
+- **The guard matches the trigger for this table.** `aivo_check_privacy_fence()` checks `learner_id`, `user_id`, `child_id`, `subject_id` and `learner_ids`. `support_tickets` has only `user_id` of those, and the tenant rule in the guard is the trigger's.
+- **Why not a new migration.** Production is at `0511`. `0513` runs before any later migration, in one transaction with it, so a later migration cannot repair it.
+- **`0513` is the only one.** `0512` and `0514` to `0521` update, insert or delete no existing row.
+- **A ticket left without a number is handled.** admin-svc and comms-svc fall back to the ticket id (`ticket.caseNumber ?? ticket.id`).
+- **Why such a ticket can exist.** The erasure job sets the fence, then works through each table by its policy. A ticket is still fenced and still holds its `user_id` while the job is part-way, and for as long as the policy retains the row.
+
+Conditions on Devin's commit, once the owner approves:
+
+1. The guard as tested: the inner select of `numbered` aliased `t`, with the `to_regclass` check.
+2. A migration test on real Postgres with the six cases above, which fails on today's file.
+3. A header comment in `0513`: edited after staging applied it, why, and that staging's gate prints the hash note.
+4. No change to the down file or to the journal entry.
+
+Still open: the read-only count of fenced users' tickets in staging and production (D4.1) needs the owner's word. Above zero in production, today's `0513` fails there.
+
+### R2, R5 and S1 as the lead read them (2026-12-15)
+
+Read as diffs. **The lead did not run their suites** (no workspace install here), and CI has not run on them (#607 is closed). The counts are Devin's.
+
+| Commit | What it does | The lead's reading |
+| --- | --- | --- |
+| R2, `88d3d2af` | A learner with no approved profile now carries the supports an adult confirmed into `contract.supports.required`, so a mode the learner cannot use is refused (`required_mode_unsupported`) | Does what the clinical lead's answer requires. The supports come from `sped_accommodation_confirmations` and carry only the authorities `iep` and `parent`. **It changes a rule of the shared teaching contract:** both validators (TypeScript and Python) used to refuse any required support without an approved plan, and now accept one confirmed by `iep` or `parent`. No field, value or version changed (`teaching-contract/1`). The lead puts it to the owner as line B6.4. **Deploy order:** ai-svc validates each contract it receives, so ai-svc must deploy before or with tutor-svc; the other way round, a learner with confirmed supports and no profile is refused until ai-svc follows |
+| R5, `5b8e483c` | After an unreadable math answer the web client drops its stored operation, so the next answer goes out under a new id | Client only; no server or wire change. Mobile needs the same (Antigravity) |
+| S1, `1fbddf40` | The count of independent completions beside an IEP goal reads the stored outcome `mastered_independent` | Matches the stored outcome values and how the other routes count |
+
+### The fixture lease fix (2026-12-15)
+
+**Part A: built, reviewed, pushed to `claude/zealous-newton-g1q392` as `89461cec`. No pull request.**
+
+- **Cause, refined.** GitHub signals only the entry process of a cancelled step: SIGINT, then SIGTERM 7.5 seconds later. The step's shell dies and nothing below it is signalled. The flow runner, its gate and the gate's controller wait on and take the lease when another lane releases, after this lane's release step has run. The controller already refuses to acquire once signalled; the signal never reaches it. So signal forwarding in the flow runner would not have fired.
+- **The fix.** The flow runner, the exclusive gate, the fixture controller and `seed-fixture-families.mjs` write `<pid>.json` into the job's temp folder at start and remove it at exit. `scripts/ci/stop-lease-processes.mjs` runs at the head of the seven release steps of `mobile-e2e.yml`: it stops the registered processes that are still alive and still run the registered script, and what they started, then the step releases as before. It touches no other process. No journey, floor, wait, timeout or retry changed.
+- **Checks the lead ran:** the new test, 25 of 25. With `main`'s workflow file put back, 8 fail, 7 of them with "a process the cancelled step left running took the lease after the release step". None of the four scripts is started in the background anywhere in the workflows, so a registered process alive at a release step is a leftover.
+- **One existing assertion changed:** `e2e-plan.test.ts` pinned the one-line family cleanup step; it now pins the new block (stop, then cleanup).
+- **Not shown:** nothing ran on macOS, where the iOS lanes run (`ps` columns, bash 3.2), and no real GitHub cancel has exercised it. A job GitHub ends before its release step runs is still uncovered. The change costs one mobile binary rebuild (the workflow file is in the cache key).
+
+**Part B, the `pr` fixture family: not built.** The recorded path (parent through `clerk-cohort` kind `pre_clerk_parent`, teacher through `seed-account`) is not safe as written, from `services/identity-svc/src/routes/test-helpers.ts`:
+
+1. `pre_clerk_parent` also creates a learner named "E2ELearner", outside the controller's namespace, and on an existing parent renames every learner of that parent to it. The controller reaches its register step on any sign-in failure, so a straight swap could rename a healthy family's learners.
+2. `seed-account` puts the teacher in the shared fixture district tenant; register gives a teacher its own school tenant. The effect on the teacher flows is not shown from code.
+3. Four register sites call the closed register, not two.
+4. A clean fix needs a bare-parent fixture route in identity-svc: product code and a new test route, so a Gate B line (B6.5). Until then `seed-preflight` and `mobile-e2e-verdict` fail on every pull request; neither is a required check.
+
+### Received from Antigravity and Codex, not yet reviewed by the lead (2026-12-15)
+
+- **Antigravity, `7b24f6c8` and `e72e80e4`:** learner-ui math keypad (caret and unfinished fractions), cached step stages, regulation supports; web and mobile.
+- **Codex, nine commits to `cfc9f633`:** the admin top bar at 320 px, coupon verification and audit receipt, D22 moderation access, the rebuilt platform home behind `AIVO_PLATFORM_HOME_V3` (`b66157d2`), and held proposals for support and student matching. No values file, workflow or migration changed in any of them.
+- **Codex asked the lead to confirm:** with both platform switches on, the rebuilt home shows inside the control plane's shell. **Confirmed as consistent with D14 choice 4:** the home switch chooses the page content only, neither switch turns the other on, and with the control plane off the home runs in today's shell. Both switches on is a state nothing on the record plans (B3.1 keeps the control plane off) and no switch-on check will cover it until the control plane's own gate.
 
 ### The switch table (2026-12-15, 22:00 UTC)
 
-No row of `evidence/switch-blockers.md`, section 1, has changed since it was written: no gate is answered, no screen was built and no switch was touched. In short:
+One row of `evidence/switch-blockers.md`, section 1, has changed since it was written (the platform home, below). No switch was touched. In short:
 
 | Switch | Wired | Held by |
 | --- | --- | --- |
 | The five `AIVO_FEATURE_ONE_PRODUCT_*` | No caller | The D15 gate (B1) |
-| `AIVO_PLATFORM_HOME_V3` | No caller | The home is not built; B3 |
+| `AIVO_PLATFORM_HOME_V3` | **Has a caller on this branch since `b66157d2` (Codex, 15 Dec);** none on `main`. Off everywhere | The home is built on this branch, not reviewed by the lead and not through any switch-on check; B3 |
 | `AIVO_FEATURE_ADMIN_DASHBOARDS_V3` | Frame only | D14 steps 6 to 8; for the sponsor console, B2.1 or B2.6 |
 | `AIVO_PLATFORM_CONTROL_PLANE_V2` | Yes, 26 files | The owner's D14 choice 4; B3 |
 | `AIVO_FEATURE_ADULT_EXPERIENCE_V2` | One card | Nothing recorded |
@@ -2494,8 +2599,8 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 | D0 Release before 2026-12-16 | Decided 2026-12-13: merge #598 after run 1633 via admin bypass, then staging certification, then Deploy — Production. #598 merged 2026-12-13 05:35 UTC (`547ff0b7`) |
 | D1 Visual system | Decided 2026-12-13 at Gate A, confirmed by the owner to the lead: cool white page, white cards, violet-tinted ink; Inter by default with the rounded option kept; ink adult actions; no template licence. Details in `DECISIONS.md` |
 | D2 Serving model for 2027 | Open |
-| D3 AAC symbol licence | Open |
-| D4 Crisis resources | Open |
+| D3 AAC symbol licence | **Answered by counsel 2026-12-15** (Patrick Ukata, Legal Lead; relayed by the owner): Mulberry Symbols (CC BY-SA) approved for launch, unmodified and attributed; ARASAAC refused for any paid or commercial product; SymbolStix or PCS only under a signed distribution licence. No symbol ships yet: the setting line, a speech and language professional's sign-off of the set and the credits screen are open. Details in `DECISIONS.md` D3 |
+| D4 Crisis resources | **Open for the owner's list.** The clinical lead (Ebere Ofem) answered on 2026-12-15, relayed by the owner: sign-off only after reviewing the exact numbers and the safety copy for the launch locales, starting with the United States (988); review date 2027-06-15; a locale with no verified, youth-appropriate resource shows no number and a fallback to a trusted adult or local emergency services. Details in `DECISIONS.md` D4 |
 | D5 Mobile E2E fixture isolation | Decided 2026-12-13: split PR lanes; one group for exact-release and scheduled |
 | D6 Phone lesson layout | Decided 2026-12-13 at Gate A: phones show the current step with the path collapsed; all six steps stay available |
 | D7 V2 backend extensions (Gate B) | Open, after DV2-7 |
@@ -2514,8 +2619,11 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 | The IEP skill picker: DV2-11 (Devin) and CX2-6 (Codex) | Decided 2026-12-14, told by the owner to the lead (second session): "yes, add the skill-picker item after finding 12 and DV2-2". Staff choose a real lesson skill for a goal or an objective in place of two typed boxes, from a list iep-svc serves, and iep-svc refuses a new reference the list does not hold. Without it no goal can match a lesson result, so DV2-1 changes nothing a teacher or a parent sees. Devin's part comes straight after DV2-2; Codex's starts when Devin's list is on the branch. It approves the item as the two handoff files write it. It approves no migration, no rewrite of a stored reference, and no change to how a lesson result is measured against a goal: that last question is a proposal for the owner (DV2-11) |
 | Lesson practice beside a goal measured in another unit: DV2-12 (Devin), CX2-7 (Codex), AG2-10 (Antigravity) | Decided 2026-12-14, told by the owner to the lead (second session): "yes, approve option A and add it to their orders". Option A of Devin's `proposal-lesson-evidence-on-goals.md`. For a goal whose skill reference names a lesson skill and whose measurement plan is in a unit other than the lesson estimate, the goal's screen shows a separate card under the measured chart, never inside it: the skill's title, the latest lesson estimate marked as a model's estimate, the number of independent lesson completions in the last 30 days and the last practice date, under the line that it is an estimate from lessons and is not counted toward the goal's progress or a progress report. Staff and the parent see the same card. iep-svc reads the figures from learning-svc when the screen asks, and nothing is stored. It approves no migration, no table, no event type, no flag, and no change to what counts as measured progress: the figures never enter an observation, a progress status or a progress report. Option B, a table of lesson context, is not approved. The owner's words name Devin's and Codex's orders; the phone's card (AG2-10) follows from the approved page, which names the phone app, and the lead told the owner it was added |
 | D21 Completion review and the cutover to the new design | Owner direction 2026-12-15. **Choice 1 answered 2026-12-15: Path A** (the N1 fix through a narrow pull request, then production; `7eaba0228` if the fix is not staging-certified by 12:00 UTC on 2026-12-16). It lifts the hold for the N1 pull request only; the store-release pull request stays held. Choices 2 to 7 open. Details in `DECISIONS.md` and the "D21" section above |
-| D22 Rules the review of the 23 commits raised | Decided 2026-12-15: "Adopt all eight". Seven narrow or keep access and are with Devin and Codex; the eighth (a confirmed support in a tutor session with no approved profile) stays as built and goes to the clinical lead. Details in `DECISIONS.md` |
-| D23 Turning the new design on | Lead proposal 2026-12-15. **The gates were put to the owner on 2026-12-15** in one message (`switch-on/owner-gates.md`, groups A to D). **No answer is recorded yet,** so no area is open. Details in `DECISIONS.md` and the "D23" section above |
+| D22 Rules the review of the 23 commits raised | Decided 2026-12-15: "Adopt all eight". Seven narrow or keep access and are with Devin and Codex; the eighth (a confirmed support in a tutor session with no approved profile) went to the clinical lead, who answered on 2026-12-15: **required**, and R2 is to be fixed before launch. Details in `DECISIONS.md` |
+| D23 Turning the new design on | Lead proposal 2026-12-15. **The gates were put to the owner on 2026-12-15** in one message (`switch-on/owner-gates.md`, groups A to D). **Group C was answered on 2026-12-15** by counsel and the clinical lead, through the owner, and is recorded under D3, D4, D17, D20 and D22. Groups A, B and D have no answer yet, so no D15, D14 or platform area is open. Details in `DECISIONS.md` and the "D23" section above |
+| Actions budget (2026-12-15) | **Instruction 2026-12-15:** "please stop running PRs untill all fixes are in so that you dont use up the actions budget". #607 was closed at `cfc9f633` and its 15 active runs cancelled. The lead opens no pull request and starts no run until the owner says the fixes are in or asks for one; then #607 is reopened once ("#607 is closed until all fixes are in", in the D23 section) |
+| D17 Aivo Focus, choice 10 | **Signed off with conditions by the clinical lead, 2026-12-15:** a learner can always leave a native lock alone, offline and with their active access method; the parent is told at once or on reconnect; the lock does not return until the next lesson; no claim until verified on physical iOS and Android devices. The other 14 choices and 14a are open, and Focus Phase B stays closed. Details in `DECISIONS.md` D17 |
+| D20 District integrations | The gate was answered on 2026-12-14 and recorded on 2026-12-15 (proposals 1 to 7, choices 2 to 10; the pilot deferred). **Counsel answered on 2026-12-15:** the providers are described as systems the district directs, not as Aivo's sub-processors (choice 12); after a disconnect, credentials are revoked and syncs stop at once and the data is purged within 30 days, with no provider student id left on a row after a learner is erased. The purge switch stays unset until both tables have export and erase handlers and the owner approves the line. Open: guardian phone numbers, and the owner's first-hand confirmation of the gate answer. Details in `DECISIONS.md` D20 |
 
 ## Lead log
 
@@ -2745,3 +2853,5 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **the owner told the lead to turn the new-design switches on and remove the old design. Nothing was switched: most of the new design is not built.** Five of the switches and the platform home switch are read by no page; the admin switch shows a new frame around today's pages; the learner switch changes task wording and is D7. Section "The owner asked for the new design to be turned on" has the table. The rebuilt screens wait on the owner's gate answers.
 - 2026-12-15 (first lead session): **#607, third review: a failed sign-in start no longer changes the browser's cookies, and the rollback condition now waits for the secret refresh.** Both recorded in the fix-forward section.
 - 2026-12-15 (fifth lead session, D23): **the owner gates are put to the owner in one message.** `claude/laughing-ritchie-8qm4se` (the D23 pack, documents only) is merged here. `switch-on/owner-gates.md` holds every question in groups A to D with the recommendation on file, and two packets go to the clinical lead and counsel through the owner. No answer yet, so no area is open and no switch is touched. Found on the way: DV2-7 is not written, so D7 cannot be asked; D20 was already answered; the R1 rule and its rollback order needed correcting (the Google student sign-in reads the adults' keys); D22 item 8 and R2 are one question. Release path: no lesson-supply fix and no S9 fix from Devin yet; #607 has one new thread, answered in the record; the lease fix is being built from `main`. See "D23".
+- 2026-12-15 (fifth lead session, D23): **Group C is answered and recorded.** The owner relayed two signed files: counsel on D3 (Mulberry Symbols approved, ARASAAC refused) and on D20 (district-directed systems; a 30-day purge with immediate revocation), and the clinical lead on D17 choice 10 (signed off with conditions), D22 item 8 (required, so R2 is a defect to fix) and D4 (sign-off only after the list is reviewed; review date 2027-06-15). Recorded in their words under each decision; the files are in `switch-on/`. What each opens is in "D23", "Group C answered". No switch, setting or flag is touched; the purge switch stays unset. Groups A, B and D are not answered.
+- 2026-12-15 (fifth lead session, D23): **#607 is closed at the owner's instruction, to save Actions minutes, and the release path is reviewed.** Lesson supply `c7b35ed0`: reviewed with three checks, it holds; two follow-ups for Devin. S9: the lead ran today's `0513` and Devin's guarded `0513` through the real migrator on a database with a fenced user's tickets; today's fails and rolls back nine migrations, the guarded one passes; the lead agrees with the edit in place, and the commit waits for the owner's line B6.1. R2, R5 and S1 read; R2's validator rule goes to the owner as B6.4. The fixture lease fix, part A, is on `claude/zealous-newton-g1q392` (`89461cec`), no pull request; part B is not built and needs a route (B6.5). Antigravity's and Codex's pushes are received and not reviewed.

@@ -2,6 +2,8 @@
 
 From the lead, through the owner, 2026-12-15. The owner names who answers and sends this page. The lead does not answer these questions, and nothing is built that assumes an answer.
 
+**Answered, 2026-12-15,** by the clinical lead, Ebere Ofem, through the owner. The answers are kept whole in `switch-on/answer-clinical-lead-2026-12-15.md` and recorded in `DECISIONS.md`. The questions stay below as the record of what was asked.
+
 **How to answer.** One line per question is enough: the answer, who gave it and the date. The lead records it in `DECISIONS.md` under the decision named in each heading. What each question holds back is in its last line.
 
 Line references are to the integration branch at `f51ff16e7`.

@@ -2,6 +2,8 @@
 
 From the lead, through the owner, 2026-12-15. The owner names who answers and sends this page. The lead does not answer these questions, and nothing is built that assumes an answer.
 
+**Answered, 2026-12-15,** by counsel, Patrick Ukata, Legal Lead, through the owner. The answers are kept whole in `switch-on/answer-counsel-2026-12-15.md` and recorded in `DECISIONS.md`. The questions stay below as the record of what was asked.
+
 **How to answer.** One line per question is enough: the answer, who gave it and the date. The lead records it in `DECISIONS.md` under the decision named in each heading. What each question holds back is in its last line.
 
 Not in this packet: choices 18 to 27 of D15 (`one-product/questions-for-counsel.md`). The owner answered all ten "Keep as is" on 2026-12-14, and none goes to counsel from this work.
