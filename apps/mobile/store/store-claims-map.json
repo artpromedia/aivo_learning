@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "description": "D19 R4 canonical map of App Store and Google Play listing claim lines and screenshot captions to packages/public-claims-registry/src/records.json.",
+  "entries": [
+    {
+      "id": "appstore-listing-tutors",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/LISTING.md",
+      "claimId": "tutor-count",
+      "text": "Learn with 14 subject tutors covering math, reading, writing, science, coding, life skills, and more.",
+      "note": "Pending D15 answer 14 rewording approval (subject help behind the Aivo Cloud Coach)."
+    },
+    {
+      "id": "appstore-listing-privacy-no-emotion",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/LISTING.md",
+      "claimId": "no-emotion-inference",
+      "text": "AIVO adapts lessons using observable learning signals: practice results, chosen breaks, and supports your family approves. It never infers emotions or diagnoses."
+    },
+    {
+      "id": "appstore-listing-privacy-no-training",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/LISTING.md",
+      "claimId": "no-third-party-model-training",
+      "text": "AIVO does not sell learner data or use personally identifiable learner data to train third-party foundation models."
+    },
+    {
+      "id": "appstore-listing-coppa-family-controls",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/LISTING.md",
+      "claimId": "coppa-practices",
+      "text": "Parents manage consent, review and correct what AIVO knows, export learner records, and request account deletion anytime in Settings."
+    },
+    {
+      "id": "appstore-listing-pricing-trial",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/LISTING.md",
+      "claimId": "pricing-trial",
+      "text": "Optional per-learner plans: AIVO Pro (USD $119.00/learner/month) and AIVO Premium (USD $149.99/learner/month). Eligible households may also start one optional non-renewing 30-day family trial for one learner with no payment method required."
+    },
+    {
+      "id": "appstore-listing-accessibility",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/LISTING.md",
+      "claimId": "wcag-target",
+      "text": "Reduced-motion, audio-first, read-aloud, and adjustable support settings help create a calmer experience."
+    },
+    {
+      "id": "appstore-listing-care-team",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/LISTING.md",
+      "claimId": "rbac",
+      "text": "Teachers, caregivers, and therapists can coordinate around authorized learners."
+    },
+    {
+      "id": "playstore-listing-tutors",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/LISTING.md",
+      "claimId": "tutor-count",
+      "text": "Learn with 14 subject tutors covering math, reading, writing, science, coding, life skills, and more.",
+      "note": "Pending D15 answer 14 rewording approval (subject help behind the Aivo Cloud Coach)."
+    },
+    {
+      "id": "playstore-listing-privacy-no-emotion",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/LISTING.md",
+      "claimId": "no-emotion-inference",
+      "text": "AIVO adapts lessons using observable learning signals: practice results, chosen breaks, and supports your family approves. It never infers emotions or diagnoses."
+    },
+    {
+      "id": "playstore-listing-privacy-no-training",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/LISTING.md",
+      "claimId": "no-third-party-model-training",
+      "text": "AIVO does not sell learner data or use personally identifiable learner data to train third-party foundation models."
+    },
+    {
+      "id": "playstore-listing-coppa-family-controls",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/LISTING.md",
+      "claimId": "coppa-practices",
+      "text": "Parents manage consent, review and correct what AIVO knows, export learner records, and request account deletion anytime in Settings."
+    },
+    {
+      "id": "caption-01-hero-tutors",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/AppStore-Phone.html",
+      "claimId": "tutor-count",
+      "text": "A tutor that learns how your child learns — 14 AI tutors · adapts to every ability",
+      "note": "Must be reworded per D15 answer 14 once product approves updated tutor-count text."
+    },
+    {
+      "id": "caption-03-virtual-brain",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/AppStore-Phone.html",
+      "claimId": "virtual-brain-governance",
+      "text": "A Virtual Brain of how your child learns best — A governed learner profile your family reviews and controls",
+      "note": "BLOCKED: virtual-brain-governance nextReviewAt=2026-11-15 is past review; drop caption unless record is reviewed first."
+    },
+    {
+      "id": "caption-04-accessibility",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/AppStore-Phone.html",
+      "claimId": "wcag-target",
+      "text": "Built for every way of learning — Read aloud · reduced motion · adjustable support"
+    },
+    {
+      "id": "caption-07-care-team",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/AppStore-Phone.html",
+      "claimId": "rbac",
+      "text": "Your whole care team, in sync — Teachers, therapists & family"
+    }
+  ]
+}
