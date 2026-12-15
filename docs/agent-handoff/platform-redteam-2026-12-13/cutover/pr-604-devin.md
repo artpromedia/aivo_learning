@@ -22,6 +22,13 @@ What is needed:
 3. The journey completes step-up, sends an idempotency key, and still creates and disables a coupon through the live proxy. A journey that accepts 428 as success is a weakened test.
 4. With Codex: the console asks for step-up before a coupon write and sends both headers. The two `it.fails` cases then become `it`.
 
+**Update, 2026-12-15, 16:25 UTC: the lead did items 1 to 3. Do not redo them.** The commits are `34a134ba3` (the proxy and its test) and `2df5fecb4` (the launcher, the runtime helper and the journey), on the lead's side branch `lead/604-round9`. They reach this branch when the owner says so; pull before you touch these files. Item 4 is still yours, with Codex. What you need to know:
+
+- The proxy forwards `Idempotency-Key` and `x-step-up-token` on coupon create and bulk create only, as the caller sent them. Reads and disable carry neither. If you put step-up on another coupon route, forward the headers there too and extend `services/admin-svc/tests/billing-coupons-forwarding.test.ts`.
+- The certification launcher started billing-svc without `IDENTITY_SVC_URL`, so the step-up check answered `verifier_unreachable`. The launcher now sets it. Deployed pods take it from the `aivo-svc-urls` ConfigMap.
+- A replay with the same key returns the stored body with `replayed: true` added. The journey pins that, so tell the lead before you change the replay answer.
+- The certification stack runs with step-up enforcement off (`ADMIN_ENTERPRISE_STEP_UP_AUTH` is on by default only in production mode), so the lane records the create as `stepUp: skipped`. With the flag on, the coupon journey passes and records `verified`, and the lane then stops at the tenant rename, which answers 401 for scope `tenant:suspend`. Turning the flag on in the lane is the lead's follow-up. Tell the lead if a journey of yours writes through a step-up route.
+
 ## 2. A discount code with no price campaign is now refused: say what happens to the codes that exist
 
 `priceCampaignGate` (`services/billing-svc/src/lib/price-campaigns.ts:528-549`) now returns `inactive` when a DISCOUNT code has no `billing_price_campaigns` row. The household quote (`household-billing.ts:1079`) and web checkout (`routes/plans.ts:618`) both call it. This is the fix MK-4 asked for. It has two consequences nobody has recorded:
