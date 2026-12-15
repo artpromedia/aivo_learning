@@ -3585,6 +3585,13 @@
       "when": 1795564800300,
       "tag": "0512_support_tickets_intake_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 512,
+      "version": "7",
+      "when": 1795564800400,
+      "tag": "0513_support_tickets_case_number_and_sla",
+      "breakpoints": true
     }
   ]
 }

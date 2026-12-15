@@ -31,6 +31,9 @@ export const supportTickets = pgTable(
     sourceChannel: text("source_channel").notNull().default("console"),
     sourceRequestId: text("source_request_id"),
     topic: text("topic"),
+    /** Human-readable sequential case number (SUP-000001) + SLA first response (D18 Proposal 3). */
+    caseNumber: text("case_number"),
+    firstResponseAt: timestamp("first_response_at", { withTimezone: true }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },

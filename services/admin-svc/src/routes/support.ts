@@ -210,6 +210,8 @@ function mapTicket(row: any) {
     sourceChannel: row.sourceChannel ?? "console",
     sourceRequestId: row.sourceRequestId ?? null,
     topic: row.topic ?? null,
+    caseNumber: row.caseNumber ?? null,
+    firstResponseAt: row.firstResponseAt?.toISOString?.() ?? null,
     createdAt: row.createdAt?.toISOString?.() ?? null,
     updatedAt: row.updatedAt?.toISOString?.() ?? null,
     version: typeof row.rowVersion === "string" ? row.rowVersion : null,
@@ -622,6 +624,104 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     },
   );
 
+  // ── Whole-queue Summary (D18 Proposal 3 / CS-11, CS-13) ───────────────────
+  // Returns true whole-queue counts by status and priority, oldestOpenAt, and
+  // medianFirstResponseSec (zero PII). Fails closed with 503 on DB error —
+  // never zero-fills counts.
+  app.get(
+    "/api/admin-svc/support/tickets/summary",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      onSend: typedDenials("support.forbidden"),
+      preHandler: requirePlatformCapabilityPolicy,
+    },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.read");
+      if (!actor) return;
+      const scope = tenantScope(actor);
+      const whereClause = scope ? eq(supportTickets.tenantId, scope) : undefined;
+
+      try {
+        const [statusRows, priorityRows, slaRows] = await Promise.all([
+          db
+            .select({
+              status: supportTickets.status,
+              n: count(),
+            })
+            .from(supportTickets)
+            .where(whereClause)
+            .groupBy(supportTickets.status),
+          db
+            .select({
+              priority: supportTickets.priority,
+              n: count(),
+            })
+            .from(supportTickets)
+            .where(whereClause)
+            .groupBy(supportTickets.priority),
+          db
+            .select({
+              oldestOpenAt: sql<Date | string | null>`MIN(CASE WHEN ${supportTickets.status} IN ('open', 'in_progress', 'escalated') THEN ${supportTickets.createdAt} END)`,
+              medianFirstResponseSec: sql<number | null>`PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (${supportTickets.firstResponseAt} - ${supportTickets.createdAt}))) FILTER (WHERE ${supportTickets.firstResponseAt} IS NOT NULL)`,
+            })
+            .from(supportTickets)
+            .where(whereClause),
+        ]);
+
+        const byStatus: Record<string, number> = {
+          open: 0,
+          in_progress: 0,
+          escalated: 0,
+          resolved: 0,
+          closed: 0,
+        };
+        let total = 0;
+        for (const r of statusRows) {
+          const n = Number(r.n ?? 0);
+          total += n;
+          if (r.status in byStatus) byStatus[r.status] = n;
+        }
+
+        const byPriority: Record<string, number> = {
+          low: 0,
+          normal: 0,
+          high: 0,
+          urgent: 0,
+        };
+        for (const r of priorityRows) {
+          const n = Number(r.n ?? 0);
+          if (r.priority in byPriority) byPriority[r.priority] = n;
+        }
+
+        const sla = slaRows[0];
+        const oldestRaw = sla?.oldestOpenAt;
+        const oldestOpenAt =
+          oldestRaw instanceof Date
+            ? oldestRaw.toISOString()
+            : typeof oldestRaw === "string"
+              ? new Date(oldestRaw).toISOString()
+              : null;
+        const medianRaw = sla?.medianFirstResponseSec;
+        const medianFirstResponseSec =
+          medianRaw !== null && medianRaw !== undefined && Number.isFinite(Number(medianRaw))
+            ? Math.round(Number(medianRaw))
+            : null;
+
+        return {
+          total,
+          byStatus,
+          byPriority,
+          oldestOpenAt,
+          medianFirstResponseSec,
+          asOf: new Date().toISOString(),
+        };
+      } catch (err) {
+        adminRouteLog.logger.error({ event: "support_summary_unavailable", err }, "support summary failed");
+        return reply.code(503).send(UNAVAILABLE);
+      }
+    },
+  );
+
   // ── Detail + timeline ───────────────────────────────────────────────────────
   // C6 (WS3): the authorized case-detail read behind the console's
   // `?record=<caseId>` deep link. Typed outcomes, all additive:
@@ -883,6 +983,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         .update(supportTickets)
         .set({
           updatedAt: sql`greatest(${new Date().toISOString()}::timestamp, ${supportTickets.updatedAt} + interval '1 millisecond')`,
+          firstResponseAt: sql`COALESCE(${supportTickets.firstResponseAt}, NOW())`,
         })
         .where(eq(supportTickets.id, id));
       await audit(db, "support_ticket_commented", actor, ticket, { commentId: created.id });

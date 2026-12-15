@@ -434,6 +434,7 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "POST /api/admin-svc/lessons/:lessonId/steps": cap("platform.lesson-steps", "write", "content.manage"),
   "GET /api/admin-svc/services": cap("platform.services", "read", "platform.read"),
   "GET /api/admin-svc/support/tickets": cap("platform.support", "read", "support.read"),
+  "GET /api/admin-svc/support/tickets/summary": cap("platform.support", "read", "support.read"),
   "POST /api/admin-svc/support/tickets": cap("platform.support", "write", "support.manage"),
   "GET /api/admin-svc/support/tickets/:id": cap("platform.support", "read", "support.read"),
   "PATCH /api/admin-svc/support/tickets/:id": cap("platform.support", "write", "support.manage"),
