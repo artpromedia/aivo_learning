@@ -13935,7 +13935,6 @@
       "districtName": "District name",
       "adminEmail": "District admin email",
       "adminEmailPh": "admin@district.k12",
-      "onboardNote": "We’ll queue Clever/SSO roster sync and a COPPA/FERPA DPA for signature after creation.",
       "onboardConfirm": "Onboard district",
       "onboardedToast": "{name} onboarding started",
       "cancel": "Cancel",
@@ -14476,11 +14475,6 @@
       "iepCardLink": "Open IEP console",
       "activityTitle": "Recent activity",
       "activity": [
-        {
-          "emoji": "✨",
-          "text": "Clever roster sync completed for 3 schools",
-          "time": "Today, 9:12 AM"
-        },
         {
           "emoji": "➕",
           "text": "New school admin invited — Maplewood",

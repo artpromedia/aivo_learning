@@ -18709,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "已为 3 所学校完成 Clever 花名册同步",
-          "time": "今天 上午 9:12"
-        },
-        {
           "emoji": "➕",
           "text": "已邀请新的学校管理员——Maplewood",
           "time": "今天 上午 8:40"
@@ -19708,7 +19703,6 @@
       "managingToast": "正在管理 {name}…",
       "onboardConfirm": "入驻学区",
       "onboardedToast": "{name} 的入驻已开始",
-      "onboardNote": "创建后，我们将排队执行 Clever/SSO 花名册同步，并准备一份 COPPA/FERPA DPA 供签署。",
       "onboardSub": "创建租户、邀请其管理员，并排队进行 SIS/SSO 设置。",
       "onboardTitle": "入驻企业学区",
       "plan": "套餐",

@@ -18709,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "3 校で Clever の名簿同期が完了しました",
-          "time": "本日 9:12"
-        },
-        {
           "emoji": "➕",
           "text": "新しい学校管理者を招待しました — Maplewood",
           "time": "本日 8:40"
@@ -19708,7 +19703,6 @@
       "managingToast": "{name} を管理中…",
       "onboardConfirm": "学区をオンボード",
       "onboardedToast": "{name} のオンボーディングを開始しました",
-      "onboardNote": "作成後、Clever/SSO の名簿同期と、署名用の COPPA/FERPA データ処理契約（DPA）をキューに登録します。",
       "onboardSub": "テナントを作成し、その管理者を招待し、SIS/SSO のセットアップをキューに登録します。",
       "onboardTitle": "エンタープライズ学区をオンボード",
       "plan": "プラン",

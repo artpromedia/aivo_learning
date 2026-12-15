@@ -18709,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "Synchronisation des listes Clever terminée pour 3 écoles",
-          "time": "Aujourd’hui, 9 h 12"
-        },
-        {
           "emoji": "➕",
           "text": "Nouvel administrateur d’école invité — Maplewood",
           "time": "Aujourd’hui, 8 h 40"
@@ -19708,7 +19703,6 @@
       "managingToast": "Gestion de {name}…",
       "onboardConfirm": "Intégrer le district",
       "onboardedToast": "Intégration de {name} démarrée",
-      "onboardNote": "Nous mettrons en file la synchronisation des listes Clever/SSO et un accord de traitement des données (COPPA/FERPA) à signer après la création.",
       "onboardSub": "Créez un locataire, invitez son administrateur et mettez en file la configuration SIS/SSO.",
       "onboardTitle": "Intégrer un district d’entreprise",
       "plan": "Forfait",

@@ -18763,11 +18763,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "Sincronización de listas de Clever completada para 3 escuelas",
-          "time": "Hoy, 9:12 a. m."
-        },
-        {
           "emoji": "➕",
           "text": "Nuevo administrador escolar invitado — Maplewood",
           "time": "Hoy, 8:40 a. m."
@@ -19762,7 +19757,6 @@
       "managingToast": "Gestionando {name}…",
       "onboardConfirm": "Incorporar distrito",
       "onboardedToast": "Incorporación de {name} iniciada",
-      "onboardNote": "Pondremos en cola la sincronización de listas de Clever/SSO y un acuerdo de tratamiento de datos COPPA/FERPA para firma tras la creación.",
       "onboardSub": "Crea un inquilino, invita a su administrador y pon en cola la configuración de SIS/SSO.",
       "onboardTitle": "Incorporar distrito empresarial",
       "plan": "Plan",

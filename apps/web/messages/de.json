@@ -18709,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "Clever-Roster-Synchronisierung für 3 Schulen abgeschlossen",
-          "time": "Heute, 9:12 Uhr"
-        },
-        {
           "emoji": "➕",
           "text": "Neue:r Schuladmin eingeladen – Maplewood",
           "time": "Heute, 8:40 Uhr"
@@ -19708,7 +19703,6 @@
       "managingToast": "{name} wird verwaltet…",
       "onboardConfirm": "Bezirk onboarden",
       "onboardedToast": "Onboarding von {name} gestartet",
-      "onboardNote": "Wir stellen nach der Erstellung die Clever/SSO-Roster-Synchronisierung und eine COPPA/FERPA-DPA zur Unterschrift in die Warteschlange.",
       "onboardSub": "Erstelle einen Mandanten, lade dessen Admin ein und stelle die SIS/SSO-Einrichtung in die Warteschlange.",
       "onboardTitle": "Enterprise-Bezirk onboarden",
       "plan": "Tarif",

@@ -18709,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "Sincronização de turmas do Clever concluída para 3 escolas",
-          "time": "Hoje, 9h12"
-        },
-        {
           "emoji": "➕",
           "text": "Novo administrador de escola convidado — Maplewood",
           "time": "Hoje, 8h40"
@@ -19708,7 +19703,6 @@
       "managingToast": "Gerenciando {name}…",
       "onboardConfirm": "Integrar distrito",
       "onboardedToast": "Integração de {name} iniciada",
-      "onboardNote": "Vamos enfileirar a sincronização de turmas do Clever/SSO e um DPA COPPA/FERPA para assinatura após a criação.",
       "onboardSub": "Crie um locatário, convide seu administrador e enfileire a configuração de SIS/SSO.",
       "onboardTitle": "Integrar distrito empresarial",
       "plan": "Plano",
