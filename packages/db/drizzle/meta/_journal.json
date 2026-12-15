@@ -3613,6 +3613,13 @@
       "when": 1795564800700,
       "tag": "0516_user_external_identities",
       "breakpoints": true
+    },
+    {
+      "idx": 516,
+      "version": "7",
+      "when": 1795564800800,
+      "tag": "0517_roster_sync_upkeep",
+      "breakpoints": true
     }
   ]
 }

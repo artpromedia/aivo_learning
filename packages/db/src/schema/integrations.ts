@@ -5,6 +5,7 @@ import {
   timestamp,
   jsonb,
   integer,
+  boolean,
   text,
   pgEnum,
   uniqueIndex,
@@ -249,4 +250,34 @@ export const familySettings = pgTable(
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [index("idx_family_settings_user").on(table.userId)],
+);
+
+/**
+ * D20 Phase B Proposal 4: nightly roster upkeep schedules per integration connection.
+ */
+export const rosterSyncSchedules = pgTable(
+  "roster_sync_schedules",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    connectionId: uuid("connection_id")
+      .notNull()
+      .unique()
+      .references(() => integrationConnections.id, { onDelete: "cascade" }),
+    enabled: boolean("enabled").notNull().default(true),
+    cadenceHours: integer("cadence_hours").notNull().default(24),
+    nextRunAt: timestamp("next_run_at", { withTimezone: true }).defaultNow().notNull(),
+    lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+    lastRunStatus: text("last_run_status"),
+    lastSummary: jsonb("last_summary").$type<Record<string, unknown>>().notNull().default({}),
+    consecutiveFailures: integer("consecutive_failures").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_roster_sync_schedules_due").on(table.enabled, table.nextRunAt),
+    index("idx_roster_sync_schedules_tenant").on(table.tenantId),
+  ],
 );

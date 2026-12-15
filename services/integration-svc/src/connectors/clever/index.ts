@@ -24,6 +24,12 @@ export interface CleverConfig {
   /** District access token (Bearer). */
   token: string;
   pageSize?: number;
+  /** Per-request timeout in ms (default 15_000). */
+  timeoutMs?: number;
+  /** Max retries on 429 / 5xx (default 3). */
+  maxRetries?: number;
+  /** Override sleep for deterministic unit tests. */
+  sleepFn?: (ms: number) => Promise<void>;
 }
 
 type FetchFn = typeof fetch;
@@ -37,7 +43,24 @@ const CLEVER_ROLE: Record<string, RoleType> = {
   contact: "guardian",
 };
 
-/** Page through a Clever collection (cursor via `?starting_after=`). */
+function parseRetryAfterMs(headerVal: string | null, attempt: number): number {
+  if (headerVal) {
+    const secs = Number(headerVal.trim());
+    if (Number.isFinite(secs) && secs >= 0) {
+      return Math.min(secs * 1000, 30_000);
+    }
+    const dateMs = Date.parse(headerVal);
+    if (Number.isFinite(dateMs)) {
+      return Math.max(0, Math.min(dateMs - Date.now(), 30_000));
+    }
+  }
+  return Math.min(250 * 2 ** attempt, 5_000);
+}
+
+/**
+ * Page through a Clever v3.0 collection with per-request timeout, 429/5xx retry
+ * honoring Retry-After, and cursor/links pagination.
+ */
 export async function fetchAllClever(
   cfg: CleverConfig,
   path: string,
@@ -45,22 +68,59 @@ export async function fetchAllClever(
 ): Promise<Array<Record<string, any>>> {
   const base = (cfg.baseUrl ?? "https://api.clever.com").replace(/\/$/, "");
   const limit = cfg.pageSize ?? 1000;
+  const timeoutMs = cfg.timeoutMs ?? 15_000;
+  const maxRetries = cfg.maxRetries ?? 3;
+  const sleepFn = cfg.sleepFn ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+
   const out: Array<Record<string, any>> = [];
-  let startingAfter: string | undefined;
-  for (;;) {
-    const url = new URL(`${base}${path}`);
-    url.searchParams.set("limit", String(limit));
-    if (startingAfter) url.searchParams.set("starting_after", startingAfter);
-    const res = await fetchImpl(url.toString(), {
-      headers: { authorization: `Bearer ${cfg.token}`, accept: "application/json" },
-    });
-    if (!res.ok) throw new Error(`Clever GET ${path} failed: ${res.status}`);
-    const json = (await res.json()) as { data?: Array<{ data: any }> };
+  let nextUrl: string | null = (() => {
+    const u = new URL(`${base}${path}`);
+    u.searchParams.set("limit", String(limit));
+    return u.toString();
+  })();
+
+  while (nextUrl) {
+    let res: Response | null = null;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      res = await fetchImpl(nextUrl, {
+        headers: { authorization: `Bearer ${cfg.token}`, accept: "application/json" },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if ((res.status === 429 || (res.status >= 500 && res.status < 600)) && attempt < maxRetries) {
+        const waitMs = parseRetryAfterMs(res.headers?.get?.("retry-after") ?? null, attempt);
+        await sleepFn(waitMs);
+        continue;
+      }
+      break;
+    }
+    if (!res || !res.ok) {
+      throw new Error(`Clever GET ${path} failed: ${res ? res.status : "no_response"}`);
+    }
+    const json = (await res.json()) as {
+      data?: Array<{ data: any }>;
+      links?: Array<{ rel?: string; uri?: string }>;
+    };
     const batch = json.data ?? [];
     for (const item of batch) out.push(item.data);
-    if (batch.length < limit || batch.length === 0) break;
-    startingAfter = batch[batch.length - 1]?.data?.id;
-    if (!startingAfter) break;
+
+    // Prefer Clever's explicit `links[rel=next].uri`; fall back to `starting_after` when page is full.
+    const nextLink = Array.isArray(json.links)
+      ? json.links.find((l) => l && l.rel === "next" && typeof l.uri === "string" && l.uri.length > 0)
+      : undefined;
+    if (nextLink?.uri) {
+      nextUrl = nextLink.uri.startsWith("http")
+        ? nextLink.uri
+        : `${base}${nextLink.uri.startsWith("/") ? "" : "/"}${nextLink.uri}`;
+    } else if (batch.length >= limit && batch.length > 0) {
+      const lastId = batch[batch.length - 1]?.data?.id;
+      if (!lastId) break;
+      const u = new URL(`${base}${path}`);
+      u.searchParams.set("limit", String(limit));
+      u.searchParams.set("starting_after", String(lastId));
+      nextUrl = u.toString();
+    } else {
+      nextUrl = null;
+    }
   }
   return out;
 }
@@ -78,7 +138,8 @@ export function mapCleverSchool(r: Record<string, any>): Org {
 }
 
 export function mapCleverUser(r: Record<string, any>): User {
-  const roleKeys = r.roles && typeof r.roles === "object" ? Object.keys(r.roles) : [];
+  const rolesObj = r.roles && typeof r.roles === "object" ? (r.roles as Record<string, any>) : {};
+  const roleKeys = Object.keys(rolesObj).filter((k) => rolesObj[k] != null);
   const roles: RoleType[] = roleKeys.map((k) => CLEVER_ROLE[k] ?? "student");
   const fallback: RoleType = r.type ? (CLEVER_ROLE[r.type] ?? "student") : "student";
   const allRoles = roles.length ? Array.from(new Set(roles)) : [fallback];
@@ -92,10 +153,49 @@ export function mapCleverUser(r: Record<string, any>): User {
   ];
   const primaryRole = precedence.find((p) => allRoles.includes(p)) ?? allRoles[0];
   const name = r.name ?? {};
-  // School association: a teacher/student has `school`; staff may have `schools`.
+
+  // Clever v3.0 places school/schools, grade, sis_id, and credentials inside `r.roles.<role>`.
+  // Support v3.0 role-nested fields first, with fallback to top-level fields for legacy exports.
   const orgs: string[] = [];
-  if (r.school) orgs.push(r.school);
-  if (Array.isArray(r.schools)) orgs.push(...r.schools);
+  const pushOrg = (v: unknown) => {
+    if (typeof v === "string" && v.trim()) orgs.push(v.trim());
+  };
+  const rolePayloads = roleKeys.map((k) => rolesObj[k]).filter((v) => v && typeof v === "object");
+  for (const rp of rolePayloads) {
+    pushOrg(rp.school);
+    if (Array.isArray(rp.schools)) {
+      for (const s of rp.schools) pushOrg(s);
+    }
+  }
+  pushOrg(r.school);
+  if (Array.isArray(r.schools)) {
+    for (const s of r.schools) pushOrg(s);
+  }
+
+  const grade =
+    rolesObj.student?.grade ??
+    r.grade ??
+    undefined;
+
+  const sisId =
+    rolesObj.student?.sis_id ??
+    rolesObj.teacher?.sis_id ??
+    rolesObj.staff?.sis_id ??
+    rolesObj.school_admin?.sis_id ??
+    rolesObj.district_admin?.sis_id ??
+    rolesObj.contact?.sis_id ??
+    r.sis_id ??
+    undefined;
+
+  const districtUsername =
+    rolesObj.student?.credentials?.district_username ??
+    rolesObj.teacher?.credentials?.district_username ??
+    rolesObj.staff?.credentials?.district_username ??
+    rolesObj.school_admin?.credentials?.district_username ??
+    rolesObj.district_admin?.credentials?.district_username ??
+    r.credentials?.district_username ??
+    undefined;
+
   return {
     provider: "clever",
     sourcedId: r.id,
@@ -105,12 +205,12 @@ export function mapCleverUser(r: Record<string, any>): User {
     familyName: name.last ?? r.last_name ?? "",
     middleName: name.middle || undefined,
     email: r.email || undefined,
-    username: r.credentials?.district_username || undefined,
+    username: districtUsername || undefined,
     roles: allRoles,
     primaryRole,
-    grades: r.grade ? [r.grade] : [],
+    grades: grade ? [String(grade)] : [],
     orgSourcedIds: Array.from(new Set(orgs)),
-    identifiers: r.sis_id ? { sis: r.sis_id } : undefined,
+    identifiers: sisId ? { sis: String(sisId) } : undefined,
   };
 }
 
