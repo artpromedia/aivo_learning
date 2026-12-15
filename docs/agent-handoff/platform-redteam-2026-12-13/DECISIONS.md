@@ -572,13 +572,13 @@ The owner's words: "now write a prompt for the lead to conduct a review to ensur
 
 This answer lifts the 15 Dec hold for the N1 pull request only. The store-release pull request stays on hold. Each production run still needs the owner's approval in the `production` environment.
 
-**Owner's addition to the N1 pull request (2026-12-15): "Add hardening commit".** The automated review of #603 noted that a malformed or unsupported body was answered by the body parser (400, 413 or 415) and not by the refusal. Nobody could be signed in that way. The owner chose to fix it in #603. The pull request now has four commits: the two above, `0c82893b1` (the refusal is sent before the body is parsed) and `562e6d672` (the two audit exemptions name the exact route, not the prefix).
+**Owner's addition to the N1 pull request (2026-12-15): "Add hardening commit".** The automated review of #603 noted that a malformed or unsupported body was answered by the body parser (400, 413 or 415) and not by the refusal. Nobody could be signed in that way. The owner chose to fix it in #603. The pull request now has five commits: the two above, `0c82893b1` (the refusal is sent before the body is parsed), `562e6d672` (the two audit exemptions name the exact route, not the prefix) and `bc232c21d` (both audits match that route exactly, not as a substring, after a second review).
 
 **Owner's direction (2026-12-15): one branch and one pull request, now.** The owner's words: "pull these branches into one branch, resolve conflicts and open a PR", naming `claude/laughing-ritchie-8qm4se`, `ccr-586d77dd-r9ib4p` and the integration branch, and then: "remember integration branch takes precedence in conflict".
 
 - **What it changes.** The integration pull request is opened now, ahead of the conditions in Step 4 of the lead's prompt. `ccr-586d77dd-r9ib4p`, which contains `main`, is merged into the integration branch; every conflict takes the integration branch's side.
 - **What it does not change.** #603 stays a separate pull request (the owner's "Keep N1 separate" of the same day). The merge of the integration pull request is the owner's, after the 10 required checks pass on its latest head and Step 4's conditions hold. Nothing here approves a production run, a switch line or the retirement of any frontend.
-- **The lead's choice, for the owner to overrule:** the pull request is opened as a draft, because Step 1 (the completion matrix) is not started. A draft runs every check and cannot be merged by accident.
+- **The lead's choice, for the owner to overrule:** the pull request, #604, is opened as a draft, because Step 1 (the completion matrix) is not started. A draft runs every check and cannot be merged by accident.
 
 The detail is in `lead-status.md`, "D21", "One branch and one pull request".
 
