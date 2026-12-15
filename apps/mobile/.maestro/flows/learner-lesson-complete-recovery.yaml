@@ -61,13 +61,26 @@ onFlowComplete:
     direction: DOWN
     timeout: 20000
     centerElement: true
+# Skip the 7 s tutors-show-all lookup when the catalog is already expanded
+# and the manifest tutor card is visible (D19 Lever 5).
 - runFlow:
     when:
       visible:
-        id: "tutors-show-all"
+        id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
     commands:
-      - tapOn:
-          id: "tutors-show-all"
+      - evalScript: '${output.tutorsCardVisible = true}'
+- runFlow:
+    when:
+      true: '${output.tutorsCardVisible != true}'
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "tutors-show-all"
+          commands:
+            - tapOn:
+                id: "tutors-show-all"
+- evalScript: '${output.tutorsCardVisible = false}'
 - scrollUntilVisible:
     element:
       id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"

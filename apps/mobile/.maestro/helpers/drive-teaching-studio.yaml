@@ -38,205 +38,232 @@ appId: com.aivo.mobile
       visible:
         id: "teaching-studio-.*"
     commands:
+      # D19 Lever 5: preserve the natural single-pass forward pipeline
+      # (model -> guided -> misconception; reteach -> fresh -> done) while
+      # gating model/reteach on its stage root and skipping mutually exclusive
+      # terminal checks (misconception never transitions to done; fresh never
+      # transitions to misconception).
       # ── model / reteach beats ────────────────────────────────────────────
-      - scrollUntilVisible:
-          element:
-            id: "(teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done)"
-          direction: DOWN
-          timeout: 10000
-          optional: true
-      - repeat:
-          while:
-            visible:
-              id: "teaching-next"
-          times: 12
-          commands:
-            - runFlow:
-                file: settle-docked-lesson-control.yaml
-            - tapOn:
-                id: "teaching-next"
-                retryTapIfNoChange: false
       - runFlow:
           when:
             visible:
-              id: "teaching-your-turn"
+              id: "teaching-studio-(model|reteach)-.*"
           commands:
+            - scrollUntilVisible:
+                element:
+                  id: "(teaching-next|teaching-your-turn)"
+                direction: DOWN
+                timeout: 10000
+                optional: true
+            - repeat:
+                while:
+                  visible:
+                    id: "teaching-next"
+                times: 12
+                commands:
+                  - runFlow:
+                      file: settle-docked-lesson-control.yaml
+                  - tapOn:
+                      id: "teaching-next"
+                      retryTapIfNoChange: false
             - runFlow:
-                file: settle-docked-lesson-control.yaml
-            - tapOn:
-                id: "teaching-your-turn"
-                retryTapIfNoChange: false
+                when:
+                  visible:
+                    id: "teaching-your-turn"
+                commands:
+                  - runFlow:
+                      file: settle-docked-lesson-control.yaml
+                  - tapOn:
+                      id: "teaching-your-turn"
+                      retryTapIfNoChange: false
+      # ── guided / fresh task (fraction and scene models) ──────────────────
       # The task's own controls end the column too: bring them into the tree
       # before telling the fraction task (teaching-check) from a scene task.
       - runFlow:
           when:
             visible:
               id: "teaching-studio-(guided|fresh)-.*"
-            notVisible:
-              id: "teaching-guided-right"
-          commands:
-            - scrollUntilVisible:
-                element:
-                  id: "(teaching-check|teaching-guided-next)"
-                direction: DOWN
-                timeout: 10000
-                optional: true
-            - runFlow:
-                file: settle-docked-lesson-control.yaml
-      # ── guided / fresh task, fraction model ──────────────────────────────
-      - runFlow:
-          when:
-            visible:
-              id: "teaching-check"
-          commands:
-            - tapOn:
-                id: "teaching-part-0"
-                retryTapIfNoChange: false
-            - tapOn:
-                id: "teaching-check"
-                enabled: true
-                retryTapIfNoChange: false
-      # ── guided / fresh task, scene models ────────────────────────────────
-      # The scene task renders teaching-guided-next from the start (disabled
-      # until the right choice), so these blocks key on the stage root and
-      # the absence of the fraction task's Check. The column sits at its end
-      # after the reveal above: the first choice is above it, the rest follow
-      # downwards. Choices are never the column's last row, so they can be
-      # centred clear of the docked Support bar.
-      - runFlow:
-          when:
-            visible:
-              id: "teaching-studio-(guided|fresh)-.*"
-            notVisible:
-              id: "(teaching-check|teaching-guided-right)"
-          commands:
-            - scrollUntilVisible:
-                element:
-                  id: "teaching-choice-0"
-                direction: UP
-                timeout: 6000
-                centerElement: true
-                optional: true
-            - tapOn:
-                id: "teaching-choice-0"
-                optional: true
-                retryTapIfNoChange: false
-      - runFlow:
-          when:
-            visible:
-              id: "teaching-studio-(guided|fresh)-.*"
-            notVisible:
-              id: "(teaching-check|teaching-guided-right)"
-          commands:
-            - scrollUntilVisible:
-                element:
-                  id: "teaching-choice-1"
-                direction: DOWN
-                timeout: 6000
-                centerElement: true
-                optional: true
-            - tapOn:
-                id: "teaching-choice-1"
-                optional: true
-                retryTapIfNoChange: false
-      - runFlow:
-          when:
-            visible:
-              id: "teaching-studio-(guided|fresh)-.*"
-            notVisible:
-              id: "(teaching-check|teaching-guided-right)"
-          commands:
-            - scrollUntilVisible:
-                element:
-                  id: "teaching-choice-2"
-                direction: DOWN
-                timeout: 6000
-                centerElement: true
-                optional: true
-            - tapOn:
-                id: "teaching-choice-2"
-                optional: true
-                retryTapIfNoChange: false
-      - runFlow:
-          when:
-            visible:
-              id: "teaching-studio-(guided|fresh)-.*"
-            notVisible:
-              id: "(teaching-check|teaching-guided-right)"
-          commands:
-            - scrollUntilVisible:
-                element:
-                  id: "teaching-choice-3"
-                direction: DOWN
-                timeout: 6000
-                centerElement: true
-                optional: true
-            - tapOn:
-                id: "teaching-choice-3"
-                optional: true
-                retryTapIfNoChange: false
-      # ── the task is right: on to the misconception check or the end ──────
-      - runFlow:
-          when:
-            visible:
-              id: "teaching-guided-right"
-          commands:
-            - scrollUntilVisible:
-                element:
-                  id: "teaching-guided-next"
-                direction: DOWN
-                timeout: 10000
-            - runFlow:
-                file: settle-docked-lesson-control.yaml
-            - tapOn:
-                id: "teaching-guided-next"
-                enabled: true
-                retryTapIfNoChange: false
-      # ── misconception check ──────────────────────────────────────────────
-      - runFlow:
-          when:
-            visible:
-              id: "teaching-studio-misconception"
           commands:
             - runFlow:
                 when:
                   notVisible:
-                    id: "teaching-reteach"
+                    id: "teaching-guided-right"
                 commands:
                   - scrollUntilVisible:
                       element:
-                        id: "teaching-claim-yes"
+                        id: "(teaching-check|teaching-guided-next)"
+                      direction: DOWN
+                      timeout: 10000
+                      optional: true
+                  - runFlow:
+                      file: settle-docked-lesson-control.yaml
+            # ── guided / fresh task, fraction model ────────────────────────
+            - runFlow:
+                when:
+                  visible:
+                    id: "teaching-check"
+                commands:
+                  - tapOn:
+                      id: "teaching-part-0"
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "teaching-check"
+                      enabled: true
+                      retryTapIfNoChange: false
+            # ── guided / fresh task, scene models ──────────────────────────
+            # The scene task renders teaching-guided-next from the start
+            # (disabled until the right choice), so these blocks key on the
+            # stage root and the absence of the fraction task's Check. The
+            # column sits at its end after the reveal above: the first choice
+            # is above it, the rest follow downwards. Choices are never the
+            # column's last row, so they can be centred clear of the docked
+            # Support bar.
+            - runFlow:
+                when:
+                  visible:
+                    id: "teaching-studio-(guided|fresh)-.*"
+                  notVisible:
+                    id: "(teaching-check|teaching-guided-right)"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "teaching-choice-0"
+                      direction: UP
+                      timeout: 6000
+                      centerElement: true
+                      optional: true
+                  - tapOn:
+                      id: "teaching-choice-0"
+                      optional: true
+                      retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "teaching-studio-(guided|fresh)-.*"
+                  notVisible:
+                    id: "(teaching-check|teaching-guided-right)"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "teaching-choice-1"
+                      direction: DOWN
+                      timeout: 6000
+                      centerElement: true
+                      optional: true
+                  - tapOn:
+                      id: "teaching-choice-1"
+                      optional: true
+                      retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "teaching-studio-(guided|fresh)-.*"
+                  notVisible:
+                    id: "(teaching-check|teaching-guided-right)"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "teaching-choice-2"
+                      direction: DOWN
+                      timeout: 6000
+                      centerElement: true
+                      optional: true
+                  - tapOn:
+                      id: "teaching-choice-2"
+                      optional: true
+                      retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "teaching-studio-(guided|fresh)-.*"
+                  notVisible:
+                    id: "(teaching-check|teaching-guided-right)"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "teaching-choice-3"
+                      direction: DOWN
+                      timeout: 6000
+                      centerElement: true
+                      optional: true
+                  - tapOn:
+                      id: "teaching-choice-3"
+                      optional: true
+                      retryTapIfNoChange: false
+            # ── the task is right: on to the misconception check or the end ─
+            - runFlow:
+                when:
+                  visible:
+                    id: "teaching-guided-right"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "teaching-guided-next"
                       direction: DOWN
                       timeout: 10000
                   - runFlow:
                       file: settle-docked-lesson-control.yaml
                   - tapOn:
-                      id: "teaching-claim-yes"
+                      id: "teaching-guided-next"
+                      enabled: true
                       retryTapIfNoChange: false
-            - scrollUntilVisible:
-                element:
-                  id: "teaching-reteach"
-                direction: DOWN
-                timeout: 10000
+      # ── misconception check ──────────────────────────────────────────────
+      - runFlow:
+          when:
+            true: '${output.tsSawMisconception != true}'
+          commands:
             - runFlow:
-                file: settle-docked-lesson-control.yaml
-            - tapOn:
-                id: "teaching-reteach"
-                retryTapIfNoChange: false
+                when:
+                  visible:
+                    id: "teaching-studio-misconception"
+                commands:
+                  - runFlow:
+                      when:
+                        notVisible:
+                          id: "teaching-reteach"
+                      commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "teaching-claim-yes"
+                            direction: DOWN
+                            timeout: 10000
+                        - runFlow:
+                            file: settle-docked-lesson-control.yaml
+                        - tapOn:
+                            id: "teaching-claim-yes"
+                            retryTapIfNoChange: false
+                  - scrollUntilVisible:
+                      element:
+                        id: "teaching-reteach"
+                      direction: DOWN
+                      timeout: 10000
+                  - runFlow:
+                      file: settle-docked-lesson-control.yaml
+                  - tapOn:
+                      id: "teaching-reteach"
+                      retryTapIfNoChange: false
+                  - evalScript: '${output.tsActed = true}'
+                  - evalScript: '${output.tsSawMisconception = true}'
       # ── done: hand the step back to the shell ────────────────────────────
       - runFlow:
           when:
-            visible:
-              id: "teaching-studio-done"
+            true: '${output.tsActed != true}'
           commands:
-            - scrollUntilVisible:
-                element:
-                  id: "teaching-done"
-                direction: DOWN
-                timeout: 10000
             - runFlow:
-                file: settle-docked-lesson-control.yaml
-            - tapOn:
-                id: "teaching-done"
-                enabled: true
-                retryTapIfNoChange: false
+                when:
+                  visible:
+                    id: "teaching-studio-done"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "teaching-done"
+                      direction: DOWN
+                      timeout: 10000
+                  - runFlow:
+                      file: settle-docked-lesson-control.yaml
+                  - tapOn:
+                      id: "teaching-done"
+                      enabled: true
+                      retryTapIfNoChange: false
+                  - evalScript: '${output.tsSawMisconception = false}'
+      - evalScript: '${output.tsActed = false}'

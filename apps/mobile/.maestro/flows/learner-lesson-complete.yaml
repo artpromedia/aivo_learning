@@ -79,14 +79,26 @@ tags:
 # timeout instead of a named entitlement verdict.
 #
 # Presentation-independent: a collapsed catalog exposes only tutors-show-all —
-# open it before scrolling the grid.
+# open it before scrolling the grid. Skip the 7 s tutors-show-all lookup when
+# the catalog is already expanded and the manifest tutor card is visible (D19 Lever 5).
 - runFlow:
     when:
       visible:
-        id: "tutors-show-all"
+        id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
     commands:
-      - tapOn:
-          id: "tutors-show-all"
+      - evalScript: '${output.tutorsCardVisible = true}'
+- runFlow:
+    when:
+      true: '${output.tutorsCardVisible != true}'
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "tutors-show-all"
+          commands:
+            - tapOn:
+                id: "tutors-show-all"
+- evalScript: '${output.tutorsCardVisible = false}'
 # SCROLL first: discovery stacks Continue-with, Recently-visited and the
 # want-to-do chips above the grid, so every card can sit below the fold —
 # absent from the a11y tree (run 33386506732; the run-185 offscreen class).

@@ -702,6 +702,132 @@ test("D19 Lever 4: drive-generated-studio avoids descending mark misses, clock r
   );
 });
 
+/**
+ * D19 Lever 5 (report 39e1cb4c): trim secondary missed lookups in
+ * drive-teaching-studio.yaml (stage-specific short-circuiting so guided and
+ * misconception passes do not pay 22-29 s of missed teaching-next / done /
+ * misconception waits) and pre-lesson navigation (reveal-lesson-start.yaml and
+ * tutors-show-all skip 7 s optional misses when lesson-start or the tutor card
+ * is already visible, while still handling resume offers and collapsed catalogs).
+ */
+test("D19 Lever 5: drive-teaching-studio and pre-lesson navigation avoid secondary 7 s missed lookups", () => {
+  const challengeLesson: Step[] = [
+    { kind: "generated", options: 3, correct: 2, ladder: true },
+    STUDIO_FRACTION,
+    { kind: "generated", options: 3, correct: 1, ladder: true },
+    { kind: "generatedSketch", hasDescription: true, ladder: true },
+    { kind: "generated", options: 3, correct: 2, ladder: true },
+    { kind: "generated", options: 3, correct: 0, ladder: true },
+  ];
+  const android = walk({ steps: challengeLesson, belowFold: true }, "Android", "fast+loop");
+  assert.equal(android.failure, null, "Android challengeLesson walk failed");
+  assert.equal(android.screen.completed, true, "Android challengeLesson completed");
+  assert.equal(android.loopPasses, 0, "Android challengeLesson stays on fast path");
+  assert.ok(
+    android.seconds <= 258,
+    `Android challengeLesson (${android.seconds}s) must stay <= 258s after Lever 5 (was 268s)`,
+  );
+  assert.ok(
+    android.sim.missedWaitMs <= 104_000,
+    `Android challengeLesson missed-wait (${android.sim.missedWaitMs}ms) must stay <= 104000ms after Lever 5 (was 116000ms)`,
+  );
+
+  const ios = walk({ steps: challengeLesson, docked: true }, "iOS", "fast+loop");
+  assert.equal(ios.failure, null, "iOS challengeLesson walk failed");
+  assert.equal(ios.screen.completed, true, "iOS challengeLesson completed");
+  assert.equal(ios.loopPasses, 0, "iOS challengeLesson stays on fast path");
+  assert.ok(
+    ios.seconds <= 1005,
+    `iOS challengeLesson (${ios.seconds}s) must stay <= 1005s after Lever 5 (was 1029s)`,
+  );
+  assert.ok(
+    ios.sim.missedWaitMs <= 350_000,
+    `iOS challengeLesson missed-wait (${ios.sim.missedWaitMs}ms) must stay <= 350000ms after Lever 5 (was 375000ms)`,
+  );
+
+  // reveal-lesson-start.yaml on a fresh welcome (lesson-start already visible):
+  // must NOT pay a 7 s missed wait looking for lesson-resume-offer.
+  const freshWelcomeScreen = {
+    elements: () => [{ id: "lesson-root-welcome", y: 0 }, { id: "lesson-start", y: 400 }],
+    tap: () => {},
+    scroll: () => {},
+    swipe: () => {},
+  };
+  const freshSim = new MaestroSim({ platform: "Android", screen: freshWelcomeScreen, files: parsed });
+  freshSim.runFile("reveal-lesson-start.yaml");
+  assert.equal(
+    freshSim.missedWaitMs,
+    0,
+    `reveal-lesson-start on fresh welcome paid ${freshSim.missedWaitMs}ms missed wait (must be 0ms)`,
+  );
+
+  // reveal-lesson-start.yaml on a resume offer: still taps Start fresh and reaches lesson-start.
+  let resumedDeclined = false;
+  const resumeOfferScreen = {
+    elements: () =>
+      resumedDeclined
+        ? [{ id: "lesson-root-welcome", y: 0 }, { id: "lesson-start", y: 400 }]
+        : [{ id: "lesson-root-welcome", y: 0 }, { id: "lesson-resume-offer", y: 120 }, { id: "lesson-resume-start-fresh", y: 360 }],
+    tap: (el: { id?: string }) => {
+      if (el.id === "lesson-resume-start-fresh") resumedDeclined = true;
+    },
+    scroll: () => {},
+    swipe: () => {},
+  };
+  const resumeSim = new MaestroSim({ platform: "Android", screen: resumeOfferScreen, files: parsed });
+  resumeSim.runFile("reveal-lesson-start.yaml");
+  assert.equal(resumedDeclined, true, "reveal-lesson-start must still decline lesson-resume-offer");
+  assert.ok(resumeSim.taps.includes("lesson-resume-start-fresh"), "must tap lesson-resume-start-fresh");
+
+  // Pre-lesson tutors-show-all guard in both lesson flows: 0 ms missed wait on
+  // an already-expanded catalog, and still taps tutors-show-all when collapsed.
+  for (const flowFile of ["learner-lesson-complete.yaml", "learner-lesson-complete-recovery.yaml"] as const) {
+    const cmds = parsed[flowFile]!.at(-1) as Array<Record<string, unknown>>;
+    const allTutorsIdx = cmds.findIndex((c) => JSON.stringify(c).includes('"All tutors"'));
+    const cardScrollIdx = cmds.findIndex((c) => JSON.stringify(c).includes("tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}") && "scrollUntilVisible" in c);
+    assert.ok(allTutorsIdx >= 0 && cardScrollIdx > allTutorsIdx, `${flowFile}: found tutors catalog block`);
+    const slice = cmds.slice(allTutorsIdx + 1, cardScrollIdx);
+
+    const expandedScreen = {
+      elements: () => [{ id: "tutors-card-nova", y: 300 }],
+      tap: () => {},
+      scroll: () => {},
+      swipe: () => {},
+    };
+    const expandedSim = new MaestroSim({
+      platform: "Android",
+      screen: expandedScreen,
+      files: parsed,
+      env: { MAESTRO_LESSON_TUTOR_SLUG: "nova" },
+    });
+    expandedSim.runCommands(slice);
+    assert.equal(
+      expandedSim.missedWaitMs,
+      0,
+      `${flowFile}: already-expanded tutors catalog paid ${expandedSim.missedWaitMs}ms missed wait on tutors-show-all (must be 0ms)`,
+    );
+
+    let expanded = false;
+    const collapsedScreen = {
+      elements: () => (expanded ? [{ id: "tutors-card-nova", y: 300 }] : [{ id: "tutors-show-all", y: 240 }]),
+      tap: (el: { id?: string }) => {
+        if (el.id === "tutors-show-all") expanded = true;
+      },
+      scroll: () => {},
+      swipe: () => {},
+    };
+    const collapsedSim = new MaestroSim({
+      platform: "Android",
+      screen: collapsedScreen,
+      files: parsed,
+      env: { MAESTRO_LESSON_TUTOR_SLUG: "nova" },
+    });
+    collapsedSim.runCommands(slice);
+    assert.equal(expanded, true, `${flowFile}: collapsed catalog must still tap tutors-show-all`);
+  }
+});
+
+
 
 
 
