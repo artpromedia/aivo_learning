@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { LESSON_STAGES, type ClientStep } from "@aivo/lesson-shell/client";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import { CloudCoachStrip } from "@/components/primitives/CloudCoachStrip";
-import { OrderPractice } from "@/components/primitives/OrderPractice";
-import styles from "@/components/primitives/OrderPractice.module.css";
+import { OrderPractice } from "@/components/learner/stage/kit/OrderPractice";
+import styles from "@/components/learner/stage/kit/OrderPractice.module.css";
 
 /** Local gallery fixture. No lesson session, answer key, scoring or persistence. */
 export default function OrderPracticeGallery({ initialState }: { initialState: Record<string, string> }) {

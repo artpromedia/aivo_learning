@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import type { ClientStep } from "@aivo/lesson-shell/client";
-import { Sequencer } from "@/components/learner/stage/kit/Sequencer";
+import { Sequencer } from "./Sequencer";
 import styles from "./OrderPractice.module.css";
 
 interface OrderPracticeProps {

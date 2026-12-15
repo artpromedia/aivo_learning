@@ -7,7 +7,7 @@ import type { ClientStep } from "@aivo/lesson-shell/client";
 import en from "../../../../messages/en.json";
 import ar from "../../../../messages/ar.json";
 import LearningPatternsPage from "./page";
-import { OrderPractice } from "@/components/primitives/OrderPractice";
+import { OrderPractice } from "@/components/learner/stage/kit/OrderPractice";
 
 vi.mock("./LearningPatternsGallery", () => ({ default: () => <div>patterns</div> }));
 vi.mock("./NovaGallery", () => ({ default: () => <div>nova</div> }));
