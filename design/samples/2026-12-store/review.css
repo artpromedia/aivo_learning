@@ -1,0 +1,110 @@
+@font-face{font-family:Inter;font-weight:400;src:url(../2026-12-clean/assets/inter.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(../2026-12-clean/assets/inter-bold.woff2)}
+@font-face{font-family:Arabic;font-weight:400;src:url(../2026-12-clean/assets/arabic.woff2)}
+@font-face{font-family:Arabic;font-weight:700;src:url(../2026-12-clean/assets/arabic-bold.woff2)}
+:root { --paper:#f9f8fe; --white:#fff; --ink:#28233f; --violet:#6331c8; --line:rgb(40 35 63 / 16%); }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 Inter, sans-serif; }
+h1,h2,h3,p,figure { margin:0 }
+button { color:inherit; font:inherit; cursor:pointer; background:var(--white); min-height:44px; min-width:44px; padding:8px 16px; border:1px solid var(--line); border-radius:12px }
+button:enabled:hover { border-color:var(--ink) }
+button:focus-visible { outline:3px solid #1649ad; outline-offset:3px }
+button:disabled { opacity:.45; cursor:default }
+.mast { background:var(--white); display:flex; align-items:center; gap:24px; padding:14px max(4vw, (100vw - 1380px) / 2); border-bottom:1px solid var(--line) }
+.mast img { width:112px }
+h1 { font-size:18px; padding-inline-start:24px; border-inline-start:1px solid var(--line); letter-spacing:-.02em }
+#choices { margin-inline-start:auto; background:var(--ink); color:var(--white); font-weight:700 }
+main { margin:auto; width:min(92%,1380px); padding:20px 0 36px }
+#formats { display:flex; flex-wrap:wrap; gap:8px }
+#formats [lang=ar] { font-family:Arabic,sans-serif }
+#formats [aria-pressed=true] { background:var(--ink); color:var(--white); font-weight:700 }
+.workspace { display:grid; grid-template-columns:248px minmax(0,1fr); gap:32px; margin-top:20px }
+aside { padding-block:12px; align-self:start }
+.eyebrow { font-weight:700; text-transform:uppercase; font-size:12px; letter-spacing:.12em; padding:0 12px 16px }
+#topics { display:grid; gap:4px }
+#topics button { text-align:start; border-radius:12px; background:transparent; border:1px solid transparent; display:flex; gap:16px; align-items:center; padding:12px }
+#topics span { font-size:14px; font-variant-numeric:tabular-nums }
+#topics [aria-pressed=true] { background:var(--white); color:var(--violet); font-weight:700; border-color:var(--line) }
+#topics button:hover { border-color:var(--ink) }
+#note,.caption { font-size:14px; text-wrap:pretty; opacity:.84 }
+#note { border-top:1px solid var(--line); margin-top:24px; padding:16px 12px }
+.review { min-width:0; border:1px solid var(--line); border-radius:24px; padding:20px 28px; background:var(--white) }
+.toolbar { display:flex; align-items:center; gap:8px }
+h2 { font-size:clamp(20px,2vw,28px); line-height:1.2; letter-spacing:-.035em; margin-inline-end:auto; white-space:pre-wrap }
+#prev,#next { font-size:22px; line-height:1; padding:8px }
+#mode { font-size:14px; min-width:108px }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; justify-items:center; gap:28px; padding-block:16px }
+figure { width:min(100%, calc(max(510px, 100svh - 362px) * var(--scale))) }
+.wide figure { width:100% }
+figcaption { font-size:16px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; font-weight:700; gap:4px; margin-block-end:10px }
+figcaption span { font-weight:400; font-size:14px }
+#archive,#canvas { width:100%; display:block; outline:1px solid var(--line); aspect-ratio:var(--ratio) }
+#archive { object-fit:contain; border-radius:5% / 3% }
+#canvas { container-type:inline-size }
+.caption { text-align:center; margin:auto; max-width:74ch }
+.solo .pair { grid-template-columns:minmax(0,1fr) }
+.solo .old { display:none }
+.solo figure { width:min(100%,440px) }
+.wide.solo figure { width:min(100%,1024px) }
+dialog { color:inherit; width:min(92%,620px); padding:28px; border-radius:24px; border:1px solid var(--line) }
+dialog::backdrop { background:rgb(40 35 63 / 48%) }
+dialog form { float:right }
+dialog h2 { margin:8px 0 24px }
+dialog li { margin-block:10px; padding-inline-start:4px }
+dialog ol { padding-inline-start:20px }
+@media(max-width:1100px){
+  .workspace { grid-template-columns:1fr; gap:16px; margin-top:12px }
+  aside { display:contents }
+  #topics { display:flex; flex-wrap:wrap; gap:4px }
+  #topics button { padding:8px; gap:6px; font-size:14px }
+  .eyebrow { display:none }
+  #note { order:2; margin:0; padding:12px }
+}
+@media(max-width:760px){
+  .mast { gap:12px; padding:12px 4% }
+  .mast img { width:86px }
+  h1 { display:none }
+  main { padding-top:12px }
+  #formats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+  #formats button, #choices { padding:6px; font-size:14px; line-height:1.25 }
+  #topics { display:none }
+  .workspace { display:flex; flex-direction:column }
+  .review { padding:14px; border-radius:16px }
+  .toolbar { flex-wrap:wrap }
+  h2 { width:100% }
+  #mode { margin-inline-start:auto }
+  .pair { grid-template-columns:minmax(0,1fr); gap:20px }
+  .new { grid-row:1 }
+  figure { width:min(100%,360px) }
+  .wide figure { width:100% }
+}
+
+/* Sample artboards. One cqw is one percent of the frame width. */
+.frame { width:100%; height:100%; background:var(--paper); position:relative; color:var(--ink); font-family:Inter,sans-serif; isolation:isolate }
+.frame > * { position:absolute }
+.brand { inset-inline-start:8cqw; top:8cqw; width:32cqw }
+.coach { inset-inline-end:5cqw; top:3cqw; width:31cqw }
+.copy { inset-inline:8cqw; top:34cqw }
+.copy h3 { font-size:10.4cqw; font-weight:700; line-height:1.04; letter-spacing:-.055em }
+.copy h3 span { display:block; color:var(--violet) }
+.copy p { font-size:5.25cqw; line-height:1.32; letter-spacing:-.018em; margin-top:4cqw; text-wrap:pretty }
+.well { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2cqw; inset-inline:0; margin-inline:auto; height:calc(100% - 88cqw); top:82cqw; aspect-ratio:var(--scale); background:var(--white); border-radius:6cqw; outline:.35cqw dashed rgb(40 35 63 / 42%); outline-offset:-.35cqw; font-size:4.6cqw; line-height:1.4 }
+.well strong { font-size:5cqw }
+.hold .copy { font-size:7cqw; font-weight:700 }
+.frame[dir=rtl] .well { top:85cqw; height:calc(100% - 91cqw) }
+.frame[dir=rtl] { font-family:Arabic,sans-serif }
+.frame[dir=rtl] .copy h3 { font-size:9.5cqw; line-height:1.48; letter-spacing:0 }
+.frame[dir=rtl] .copy p { line-height:1.75; letter-spacing:0 }
+.wide .brand { inset-inline-start:4cqw; top:4cqw; width:17cqw }
+.wide .coach { inset-inline-end:auto; inset-inline-start:4cqw; bottom:2cqw; top:auto; width:20cqw }
+.wide .copy { inset-inline:4cqw 62cqw; top:17cqw }
+.wide .copy h3 { font-size:4.5cqw }
+.wide .copy p { font-size:2.6cqw; margin-top:2cqw }
+.wide .well { inset-inline:40cqw 4cqw; inset-block:0; height:auto; margin:auto; border-radius:3cqw; font-size:2.2cqw; gap:1cqw; outline-width:.2cqw; outline-offset:-.2cqw }
+.wide .well strong { font-size:2.5cqw }
+[data-format=tablet] .coach { width:16cqw; bottom:1cqw }
+[data-format=tablet] .copy { top:14cqw }
+[data-format=feature] .brand { top:8cqw; inset-inline-start:8cqw; width:21cqw }
+[data-format=feature] .copy { top:23cqw; inset-inline:8cqw 43cqw }
+.wide[data-format=feature] .copy h3 { font-size:7.5cqw }
+[data-format=feature] .coach { width:39cqw; inset-inline:auto 3cqw; top:4.9cqw }
