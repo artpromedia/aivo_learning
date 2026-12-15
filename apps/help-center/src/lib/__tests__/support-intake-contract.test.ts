@@ -1,21 +1,12 @@
 /**
  * D18 CS-2 contract test: help-center → admin-svc support intake bridge.
  *
- * Pinned as expected-to-fail (`it.fails`, NEVER skipped) until Devin's
- * internal support-intake route (Gate B proposal 1 / CS-2) lands and
- * `apps/help-center/src/lib/support.ts:createTicket` is wired to it.
- *
- * Three contract mismatches verified on the current bridge:
- *   1. Credential: `support.ts:219` sends `Authorization: Bearer ${INTERNAL_SERVICE_TOKEN}`
- *      (a shared secret) to `/api/admin-svc/support/tickets`, which expects a signed
- *      operator JWT with `support.manage` (`admin-svc/src/lib/auth.ts:44-60`). Internal
- *      service intake must authenticate with `x-internal-key` (matching `sendConfirmationEmail`
- *      at `support.ts:256`) against an internal intake route, not forge a Bearer JWT.
- *   2. Structured body: `support.ts:221-224` sends only `{ subject, body }` and drops
- *      structured requester fields (`requesterEmail`, `requestId`, `topic`, `role`).
- *   3. Response parsing: `admin-svc/src/routes/support.ts:433` returns HTTP 201 with
- *      `{ ticket: { id, ... } }`, whereas `support.ts:231-232` reads top-level `json.id`,
- *      so `ticketId` is always `undefined` and `status` stays `"received"`.
+ * Live contract suite paired with Devin's Proposal 1 intake bridge (`839910b5`):
+ *   1. Internal service auth (`x-internal-key` / `x-service-token`, never Bearer JWT),
+ *      structured requester metadata (`requesterEmail`, `source_request_id`, `topic`, `role`),
+ *      and `{ ticket: { id } }` parsing stored as `ticket_created`.
+ *   2. Duplicate `source_request_id` returns the same `ticket.id` idempotently
+ *      without creating a second ticket.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -140,7 +131,7 @@ describe("D18 CS-2 — help-center to admin-svc support intake contract", () => 
     },
   );
 
-  it.fails(
+  it(
     "duplicate source_request_id returns the same ticket idempotently without creating a second ticket",
     async () => {
       const ticketsBySourceRequestId = new Map<string, { id: string; caseNumber: string }>();
