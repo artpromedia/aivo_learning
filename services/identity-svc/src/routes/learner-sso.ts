@@ -3,8 +3,9 @@
  * QR/Badge Login Routes.
  *
  * - POST /api/sso/instant/:provider/login (provider = clever | classlink | google)
- *     CLOSED: refuses every request with 403 provider_assertion_required until a
- *     provider sign-in that verifies the provider's token exists (D20 N1, IN-1).
+ *     CLOSED: refuses every request with 403 provider_assertion_required, before
+ *     the body is parsed, until a provider sign-in that verifies the provider's
+ *     token exists (D20 N1, IN-1).
  * - POST /api/auth/learner-badge/issue
  *     Teacher / school-admin / district-admin issues a signed revocable QR badge.
  * - POST /api/auth/learner-badge/revoke
@@ -140,14 +141,18 @@ export async function registerLearnerSsoRoutes(app: FastifyInstance) {
    * without verifying any assertion from the identity provider, and the web
    * BFF forwarded it without a session. Anyone who knew a district tenant id
    * and a rostered learner's email or external id could sign in as that
-   * child. It now refuses every request before reading the database or the
-   * body. It reopens only as a provider sign-in that verifies the provider's
-   * token server-side (D20 proposal 1); a body field is never proof of who
-   * someone is. Learners keep the teacher-issued badge login below, and the
-   * OIDC and SAML sign-ins, which verify their assertions.
+   * child. It now refuses every request and reads neither the body nor the
+   * database. The refusal is sent from an onRequest hook, which Fastify runs
+   * before it parses the body, so a malformed, oversized or unsupported body
+   * gets the same 403 as any other request and not a parser error. The
+   * handler repeats the refusal so the route stays closed if the hook is ever
+   * removed. It reopens only as a provider sign-in that verifies the
+   * provider's token server-side (D20 proposal 1); a body field is never
+   * proof of who someone is. Learners keep the teacher-issued badge login
+   * below, and the OIDC and SAML sign-ins, which verify their assertions.
    */
-  app.post("/api/sso/instant/:provider/login", async (_req: any, reply) => {
-    return reply
+  const refuseInstantLogin = (reply: any) =>
+    reply
       .header("cache-control", "no-store")
       .status(403)
       .send({
@@ -155,7 +160,10 @@ export async function registerLearnerSsoRoutes(app: FastifyInstance) {
         message:
           "This school sign-in is not available. Sign in with your school's sign-in button, or ask your teacher for your sign-in badge.",
       });
-  });
+
+  app.post("/api/sso/instant/:provider/login", {
+    onRequest: async (_req: any, reply: any) => refuseInstantLogin(reply),
+  }, async (_req: any, reply: any) => refuseInstantLogin(reply));
 
   /**
    * Issue a revocable QR / badge login token for a rostered learner.

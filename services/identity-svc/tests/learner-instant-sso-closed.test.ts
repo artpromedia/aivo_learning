@@ -10,7 +10,10 @@
  *   1. every request is refused with 403 provider_assertion_required, whatever
  *      the provider or the body, and the route never reads the database
  *      (runs without DATABASE_URL);
- *   2. against Postgres, a correct tenant id and the email or external id of a
+ *   2. the refusal comes before Fastify parses the body, so malformed JSON, an
+ *      empty JSON body, an unsupported content type and an oversized body get
+ *      the same 403 and never a parser error (400, 413 or 415);
+ *   3. against Postgres, a correct tenant id and the email or external id of a
  *      real rostered learner still mint no session, set no cookie and do not
  *      touch the learner's account.
  */
@@ -62,6 +65,59 @@ test("instant login refuses every request and never reads the database", async (
     for (const provider of ["clever", "classlink", "google", "unknown"]) {
       for (const payload of bodies) {
         assertRefused(await app.inject({ method: "POST", url: ROUTE(provider), payload }));
+      }
+    }
+    assert.deepEqual(touched, []);
+  } finally {
+    await app.close();
+  }
+});
+
+test("instant login refuses before the body is parsed, whatever the body or content type", async () => {
+  const Fastify = (await import("fastify")).default;
+  const cookie = (await import("@fastify/cookie")).default;
+  const { registerLearnerSsoRoutes } = await import("../src/routes/learner-sso");
+  const touched: string[] = [];
+  const poisonDb = new Proxy(
+    {},
+    {
+      get(_target, prop) {
+        touched.push(String(prop));
+        throw new Error(`instant login must not touch the database (db.${String(prop)})`);
+      },
+    },
+  );
+  const app = Fastify();
+  await app.register(cookie);
+  (app as any).db = poisonDb;
+  await registerLearnerSsoRoutes(app);
+  await app.ready();
+  try {
+    const tenantId = crypto.randomUUID();
+    const json = JSON.stringify({ tenantId, email: "student@district.example" });
+    // Without the onRequest refusal Fastify's body parser answers these first:
+    // 400 for malformed or empty JSON, 415 for a content type it has no parser
+    // for, 413 for a body over the limit (1 MiB by default).
+    const cases: Array<{ name: string; headers?: Record<string, string>; payload?: string }> = [
+      { name: "malformed JSON", headers: { "content-type": "application/json" }, payload: "{" },
+      { name: "empty JSON body", headers: { "content-type": "application/json" }, payload: "" },
+      { name: "JSON that is not an object", headers: { "content-type": "application/json" }, payload: "null" },
+      { name: "XML", headers: { "content-type": "application/xml" }, payload: "<login/>" },
+      { name: "form encoded", headers: { "content-type": "application/x-www-form-urlencoded" }, payload: `tenantId=${tenantId}&email=student%40district.example` },
+      { name: "multipart", headers: { "content-type": "multipart/form-data; boundary=x" }, payload: "--x--\r\n" },
+      { name: "plain text", headers: { "content-type": "text/plain" }, payload: json },
+      { name: "unknown content type", headers: { "content-type": "application/x-unknown" }, payload: json },
+      { name: "oversized JSON", headers: { "content-type": "application/json" }, payload: JSON.stringify({ tenantId, email: "a".repeat(2 * 1024 * 1024) }) },
+      { name: "no body and no content type" },
+    ];
+    for (const provider of ["clever", "classlink", "google", "unknown"]) {
+      for (const c of cases) {
+        const res = await app.inject({ method: "POST", url: ROUTE(provider), headers: c.headers, payload: c.payload });
+        try {
+          assertRefused(res);
+        } catch (err) {
+          throw new Error(`${provider}, ${c.name}: ${(err as Error).message}`);
+        }
       }
     }
     assert.deepEqual(touched, []);
