@@ -1705,10 +1705,26 @@ The pull request's first two heads (`45165a82f`, `b77a4d43a`) failed ten jobs fo
 
 The owner relayed a report from another session. **The lead has not verified it screen by screen;** it is recorded as input to Step 1 (the completion matrix), and it agrees with why #604 is a draft.
 
-- **D20, district integrations.** Built: the Clever console states on the roster row (Antigravity, N7) and Devin's seven backend proposals. Not built: screens for verified Clever and Google sign-in, the unmatched-student queue, disconnect and receipt, and the family notice. The web app cannot reach the new backend routes until the lead adds forwarding entries. **Blocked on** the owner's recorded approval of Devin's proposals. The `database` failure above is in three of this work's tables.
+- **D20, district integrations.** Built: the Clever console states on the roster row (Antigravity, N7) and Devin's seven backend proposals. Not built: screens for verified Clever and Google sign-in, the unmatched-student queue, disconnect and receipt, and the family notice. The web app cannot reach the new backend routes until the lead adds forwarding entries. The owner's approval of proposals 1 to 7 is now recorded (below), so the screens wait on the lead's forwarding entries and on Devin's answers. The `database` failure above is in three of this work's tables.
 - **D19, store release.** Built: the four store templates and the capture exporter. Not built: certified captures (no green mobile run yet), panel eight, cleared captions (the claims check still reports blockers), the final export. **Blocked on** the store-release pull request (on hold by the owner) and a green mobile run.
 - **D18, staff journeys.** Built: Phase 0 items, the parent consent samples, the support queue. Waiting: replies, hand-offs and account lookup sit in Codex's review patch; the assignee directory is unavailable; the provisioning retry message and the access-denied page have copy but not behaviour or tests. **The service side is now registered** (`b391d57de`); the console forwarding entries for the patch are the lead's next item and need nothing from the owner.
 - **Open with the owner, from that session:** its two pull-request questions and the confirmation of Devin's Phase B approval.
+
+### D20: the owner's gate answer recorded, and what follows (2026-12-15)
+
+Codex pushed `1b2295c0d` (two documents: `report-codex-integrations.md` and the sample README), quoting the owner's answers of 2026-12-14. The owner relayed Codex's message to the lead. The lead merged it under the five fix commits and wrote the formal entry in `DECISIONS.md`, D20, "Answers (owner)": proposals 1 to 7 with migrations `0516` to `0520`, choices 2 to 10 as recommended, choice 1 as Canvas LMS, the pilot deferred to the lead's plan, choice 12 and the deletion schedule with counsel, and no production change approved.
+
+**Open after the approval.**
+
+| Item | Owner | State |
+|---|---|---|
+| Guardian phone numbers are imported and stored (`0518`, `services/integration-svc/src/services/guardian-notices.ts`, and its test expects them). Not in proposal 5's field list or the approval | Devin, then the owner if the scope is to grow | Open. Found by Codex; the lead has not read the service code |
+| No privacy erasure fence on `user_external_identities`, `roster_guardian_contacts`, `integration_family_notices` | Devin | Open. The `database` job refuses the branch until fixed |
+| Student matching: where "verified" email is enforced; the existing-link fallback; that a school administrator sees only their school's queue | Devin | Open. Asked by Codex |
+| Web forwarding entries: `GET` start and callback under `/api/auth/sso/clever` and `/api/auth/sso/google/student`, `GET /api/integrations/connectors/:id/student-match-queue` and `POST .../student-match-queue/:itemId/resolve`. The public callback registrations are confirmed separately. Instant login stays closed | Lead | Not started |
+| Disconnect: `DELETE /api/integrations/disconnect/:connectionId` returns a status and an id and does not call the receipt service. The supported route and the date source are confirmed with Devin before the button is wired | Devin, then the lead | Open |
+| The pilot plan: first district and provider (choice 11) | Lead | Not started. Nothing is authorized to start |
+| The deletion schedule and the subprocessor wording (choice 12) | Counsel | Open. `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset |
 
 ### What is not on this branch (branch audit, 2026-12-15)
 
