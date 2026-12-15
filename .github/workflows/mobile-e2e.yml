@@ -2723,23 +2723,19 @@ jobs:
         run: |
           # Each failing attempt's own evidence, recorded by the runner while
           # the device was up (journal fields debugDir, lastRoot,
-          # hierarchyDigest, maestroLogTail, adbCrashLog). It comes first and
-          # needs no debug directory: the trail below is only the LAST debug
-          # directory's, which a later flow overwrites.
-          echo "::group::failing attempts: screen, maestro log tail and crash buffer (journal)"
-          node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+          # hierarchyDigest, maestroLogTail, adbCrashLog, and the class's
+          # reason, failing step and JUnit failure text). --trail adds each
+          # failing attempt's command trail from the maestro.log in ITS debug
+          # directory. The trail used to come from the newest directory only,
+          # which is the shard's last flow: in run 49390751469 that flow
+          # passed, so the log said nothing about the three that failed.
+          echo "::group::failing attempts: step, failure text, screen, log tail, crash buffer and command trail (journal)"
+          node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" --trail || true
           echo "::endgroup::"
-          ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
-          if [ -z "$ROOT" ]; then echo "no maestro debug output"; exit 0; fi
-          LOG=$(find "$ROOT" -maxdepth 1 -name 'maestro.log' -type f | head -1)
-          if [ -n "$LOG" ]; then
-            echo "::group::maestro.log command trail of the last debug directory (inputs excluded)"
-            grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
-            echo "::endgroup::"
-          fi
           echo "::group::per-flow journal (the shard's own verdict record)"
           cat "$RUNNER_TEMP/maestro-report/journal.jsonl" 2>/dev/null || echo "no journal written"
           echo "::endgroup::"
+          if [ ! -d "$HOME/.maestro/tests" ]; then echo "no maestro debug output"; exit 0; fi
           echo "::group::screen hierarchies at failure (text digest)"
           find "$HOME/.maestro/tests" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
           import json, sys
@@ -4702,23 +4698,19 @@ jobs:
         run: |
           # Each failing attempt's own evidence, recorded by the runner while
           # the device was up (journal fields debugDir, lastRoot,
-          # hierarchyDigest, maestroLogTail, adbCrashLog). It comes first and
-          # needs no debug directory: the trail below is only the LAST debug
-          # directory's, which a later flow overwrites.
-          echo "::group::failing attempts: screen, maestro log tail and crash buffer (journal)"
-          node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" || true
+          # hierarchyDigest, maestroLogTail, adbCrashLog, and the class's
+          # reason, failing step and JUnit failure text). --trail adds each
+          # failing attempt's command trail from the maestro.log in ITS debug
+          # directory. The trail used to come from the newest directory only,
+          # which is the shard's last flow: in run 49390751469 that flow
+          # passed, so the log said nothing about the three that failed.
+          echo "::group::failing attempts: step, failure text, screen, log tail, crash buffer and command trail (journal)"
+          node scripts/ci/print-failed-attempts.mjs "$RUNNER_TEMP/maestro-report/journal.jsonl" --trail || true
           echo "::endgroup::"
-          ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
-          if [ -z "$ROOT" ]; then echo "no maestro debug output"; exit 0; fi
-          LOG=$(find "$ROOT" -maxdepth 1 -name 'maestro.log' -type f | head -1)
-          if [ -n "$LOG" ]; then
-            echo "::group::maestro.log command trail of the last debug directory (inputs excluded)"
-            grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
-            echo "::endgroup::"
-          fi
           echo "::group::per-flow journal (the shard's own verdict record)"
           cat "$RUNNER_TEMP/maestro-report/journal.jsonl" 2>/dev/null || echo "no journal written"
           echo "::endgroup::"
+          if [ ! -d "$HOME/.maestro/tests" ]; then echo "no maestro debug output"; exit 0; fi
           echo "::group::screen hierarchies at failure (text digest)"
           find "$HOME/.maestro/tests" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
           import json, sys

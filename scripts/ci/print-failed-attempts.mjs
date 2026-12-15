@@ -17,12 +17,14 @@
  * again, from every multi-line field, so a journal written by an older runner
  * cannot print typed input. It prints nothing the raw journal does not.
  *
- * Usage: node scripts/ci/print-failed-attempts.mjs <journal.jsonl>
+ * Usage: node scripts/ci/print-failed-attempts.mjs <journal.jsonl> [--trail]
+ *   --trail  also print each failing attempt's command trail, read from the
+ *            maestro.log in that attempt's own debug directory.
  * Always exits 0: it is evidence for a failure that is already reported.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 export const MAX_ATTEMPTS = 20;
 const TYPED_INPUT = /Inputting text/i;
@@ -56,6 +58,33 @@ export function failedAttempts(text) {
   return { attempts, unreadable };
 }
 
+const TRAIL_LINE = /Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app/;
+export const MAX_TRAIL_LINES = 150;
+
+/**
+ * The command trail of ONE attempt, from the maestro.log in its own debug
+ * directory (the journal's debugDir). The workflow used to print the trail of
+ * the newest directory only, which belongs to the shard's last flow: in run
+ * 49390751469 that flow passed, so the trail said nothing about the three
+ * flows that failed before it.
+ */
+export function commandTrail(debugDir, maxLines = MAX_TRAIL_LINES) {
+  if (typeof debugDir !== "string" || !debugDir) return "";
+  const path = join(debugDir, "maestro.log");
+  if (!existsSync(path)) return "";
+  let text;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    return "";
+  }
+  return text
+    .split(/\r?\n/)
+    .filter((line) => TRAIL_LINE.test(line) && !TYPED_INPUT.test(line))
+    .slice(-maxLines)
+    .join("\n");
+}
+
 function section(out, title, value, absent) {
   out.push(`--- ${title} ---`);
   const lines = safeLines(value);
@@ -64,7 +93,7 @@ function section(out, title, value, absent) {
 }
 
 /** The plain-text report for a journal's text. */
-export function renderFailedAttempts(text, maxAttempts = MAX_ATTEMPTS) {
+export function renderFailedAttempts(text, maxAttempts = MAX_ATTEMPTS, { readTrail = null } = {}) {
   const { attempts, unreadable } = failedAttempts(text);
   const out = [];
   if (attempts.length === 0) {
@@ -75,12 +104,18 @@ export function renderFailedAttempts(text, maxAttempts = MAX_ATTEMPTS) {
     const attempt = Number.isInteger(record.attempt) ? record.attempt : "?";
     const classification = typeof record.classification === "string" ? record.classification : "(unclassified)";
     out.push(`=== ${flow}, attempt ${attempt}: ${classification}`);
+    if (typeof record.classificationReason === "string" && record.classificationReason) out.push(`why this class: ${record.classificationReason}`);
+    if (typeof record.failingStep === "string" && record.failingStep) out.push(`failing step: ${record.failingStep}`);
+    for (const line of safeLines(record.failureText).slice(0, 1)) out.push(`failure text: ${line}`);
     if (typeof record.lastRoot === "string" && record.lastRoot) out.push(`screen root at failure: ${record.lastRoot}`);
     if (typeof record.debugDir === "string" && record.debugDir) out.push(`debug directory: ${record.debugDir}`);
     section(out, "screen at failure (text digest)", record.hierarchyDigest, "(no screen hierarchy recorded)");
     section(out, "maestro log tail (typed input excluded)", record.maestroLogTail, "(no maestro log recorded)");
     if ("adbCrashLog" in record) {
       section(out, "adb logcat -b crash", record.adbCrashLog, "(crash buffer empty, or no device attached)");
+    }
+    if (readTrail) {
+      section(out, "command trail of this attempt (typed input excluded)", readTrail(record.debugDir), "(no maestro.log in this attempt's debug directory)");
     }
   }
   if (attempts.length > maxAttempts) {
@@ -96,7 +131,8 @@ function main(argv) {
     console.log("no journal written");
     return;
   }
-  console.log(renderFailedAttempts(readFileSync(path, "utf8")));
+  const readTrail = argv.includes("--trail") ? commandTrail : null;
+  console.log(renderFailedAttempts(readFileSync(path, "utf8"), MAX_ATTEMPTS, { readTrail }));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
