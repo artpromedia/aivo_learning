@@ -195,13 +195,28 @@ function addExtensionTarget(proj, target, appBundleId, marketingVersion) {
   // Idempotency guard: never create the same target twice.
   if (hasNativeTarget(proj, target.name)) return;
 
+  // Every path carries the target's folder (relative to ios/). The xcode lib
+  // looks up an existing file reference, and an existing build file, by path
+  // alone. With bare names, the second target that listed
+  // AivoFocusAppGroup.swift reused the first target's reference and build
+  // file: one build file in two Sources phases and one reference in two
+  // groups, which CocoaPods refuses to save ("no parent for object") and
+  // which would compile one target's copy into both. A path with the folder
+  // in it is unique per target, so each target gets its own reference, in its
+  // own group, and its own build file for its own copy.
+  const inTargetFolder = (file) => `${target.name}/${file}`;
+  const sources = target.sources.map(inTargetFolder);
+  const resources = target.resources.map(inTargetFolder);
   const groupFiles = [
-    ...target.sources,
-    ...target.resources,
-    `${target.name}-Info.plist`,
-    `${target.name}.entitlements`,
+    ...sources,
+    ...resources,
+    inTargetFolder(`${target.name}-Info.plist`),
+    inTargetFolder(`${target.name}.entitlements`),
   ];
-  const group = proj.addPbxGroup(groupFiles, target.name, target.name);
+  const group = proj.addPbxGroup(groupFiles, target.name);
+  // The group is a name only: its children already carry the folder, and a
+  // group path on top would resolve them to <target>/<target>/<file>.
+  delete group.pbxGroup.path;
   const mainGroupId = proj.getFirstProject().firstProject.mainGroup;
   proj.addToPbxGroup(group.uuid, mainGroupId);
 
@@ -211,8 +226,8 @@ function addExtensionTarget(proj, target, appBundleId, marketingVersion) {
     target.name,
     `${appBundleId}.${target.bundleSuffix}`,
   );
-  proj.addBuildPhase(target.sources, "PBXSourcesBuildPhase", "Sources", nativeTarget.uuid);
-  proj.addBuildPhase(target.resources, "PBXResourcesBuildPhase", "Resources", nativeTarget.uuid);
+  proj.addBuildPhase(sources, "PBXSourcesBuildPhase", "Sources", nativeTarget.uuid);
+  proj.addBuildPhase(resources, "PBXResourcesBuildPhase", "Resources", nativeTarget.uuid);
   proj.addBuildPhase([], "PBXFrameworksBuildPhase", "Frameworks", nativeTarget.uuid);
 
   // addTarget seeds Debug/Release configurations keyed by PRODUCT_NAME;
@@ -233,6 +248,22 @@ function addExtensionTarget(proj, target, appBundleId, marketingVersion) {
     settings.MARKETING_VERSION = `"${marketingVersion}"`;
     settings.CURRENT_PROJECT_VERSION = "1";
   }
+}
+
+/**
+ * The whole Xcode project step: the three extension targets, with the fixed id
+ * sequence. The mod in the plugin body calls this and changes nothing else in
+ * the project, so the contract test runs the same step on a small project
+ * without the Expo CLI.
+ */
+function addExtensionTargets(proj, appBundleId, marketingVersion) {
+  withDeterministicUuids(proj, () => {
+    ensureDependencySections(proj);
+    for (const target of EXTENSION_TARGETS) {
+      addExtensionTarget(proj, target, appBundleId, marketingVersion);
+    }
+    removeEmptyCopyFilesPhases(proj);
+  });
 }
 
 /** Module-config filenames: the committed future name, and the name Expo
@@ -409,13 +440,7 @@ module.exports = function withAivoFocus(config) {
       }
     }
 
-    withDeterministicUuids(proj, () => {
-      ensureDependencySections(proj);
-      for (const target of EXTENSION_TARGETS) {
-        addExtensionTarget(proj, target, appBundleId, marketingVersion);
-      }
-      removeEmptyCopyFilesPhases(proj);
-    });
+    addExtensionTargets(proj, appBundleId, marketingVersion);
 
     return cfg;
   });
@@ -427,3 +452,4 @@ module.exports = function withAivoFocus(config) {
 module.exports.APP_GROUP = APP_GROUP;
 module.exports.EXTENSION_TARGETS = EXTENSION_TARGETS;
 module.exports.FAMILY_CONTROLS_ENTITLEMENT = FAMILY_CONTROLS_ENTITLEMENT;
+module.exports.addExtensionTargets = addExtensionTargets;
