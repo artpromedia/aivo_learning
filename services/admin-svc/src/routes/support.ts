@@ -28,14 +28,17 @@
  *   priority ∈ low | normal | high | urgent
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, asc, count, desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, getTableColumns, ilike, or, sql } from "drizzle-orm";
 import {
   supportTickets,
   supportTicketComments,
   supportCaseHandoffs,
+  supportConsentRequests,
   adminAuditLog,
   appendAudit,
   users,
+  tenants,
+  learners,
 } from "@aivo/db";
 import {
   hasPlatformCapability,
@@ -1603,6 +1606,375 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       });
 
       return reply.code(200).send({ handoff: mapHandoff(updated) });
+    },
+  );
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // D18 Gate B Proposal 12 — Account Lookup, Case-Bound Learner Context,
+  // and Support View Consent Requests (CS-5, CS-7, CS-8, CS-9).
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  function maskEmail(email: string | null | undefined): string | null {
+    if (!email) return null;
+    const [local, domain] = email.split("@");
+    if (!local || !domain) return "***";
+    const visible = local.length <= 2 ? local[0] ?? "*" : local.slice(0, 2);
+    return `${visible}***@${domain}`;
+  }
+
+  function maskName(name: string | null | undefined): string | null {
+    if (!name) return null;
+    const parts = name.trim().split(/\s+/);
+    return parts.map((p) => (p.length <= 1 ? "*" : `${p[0]}***`)).join(" ");
+  }
+
+  // ── GET /api/admin-svc/support/lookup?q=&type=account|tenant|learner&caseId= ──
+  app.get(
+    "/api/admin-svc/support/lookup",
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      const actor = await requireCapability(req, reply, "support.read");
+      if (!actor) return;
+
+      const qs = req.query as { q?: string; type?: string; caseId?: string };
+      const q = (qs.q ?? "").trim();
+      const type = (qs.type ?? "account").trim().toLowerCase();
+      if (!q || q.length < 2) {
+        return reply.code(400).send({ error: "query_too_short" });
+      }
+      if (!["account", "tenant", "learner"].includes(type)) {
+        return reply.code(400).send({ error: "invalid_lookup_type" });
+      }
+
+      // Gate condition: CUSTOMER_CARE always receives masked results.
+      // SUPPORT / PLATFORM_ADMIN only receive unmasked email when bound to an open caseId.
+      const isCare = actor.role === "CUSTOMER_CARE";
+      let openCaseBound = false;
+      const caseIdParam = typeof qs.caseId === "string" && UUID_RE.test(qs.caseId) ? qs.caseId : null;
+      if (!isCare && caseIdParam) {
+        const [ticket] = await db
+          .select()
+          .from(supportTickets)
+          .where(eq(supportTickets.id, caseIdParam))
+          .limit(1);
+        if (ticket && canAccessTicket(actor, ticket) && !isTerminalSupportStatus(ticket.status)) {
+          openCaseBound = true;
+        }
+      }
+      const unmasked = !isCare && openCaseBound;
+      const pattern = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
+      const scopeTenant = tenantScope(actor);
+
+      let results: unknown[] = [];
+      if (type === "account") {
+        const conds = [or(ilike(users.email, pattern), ilike(users.name, pattern))];
+        if (scopeTenant) conds.push(eq(users.tenantId, scopeTenant));
+        const rows = await db
+          .select({
+            id: users.id,
+            email: users.email,
+            name: users.name,
+            role: users.role,
+            tenantId: users.tenantId,
+            mfaEnabled: users.mfaEnabled,
+          })
+          .from(users)
+          .where(and(...conds))
+          .limit(25);
+        results = rows.map((r: any) => ({
+          id: r.id,
+          role: r.role,
+          tenantId: r.tenantId ?? null,
+          email: unmasked ? r.email : maskEmail(r.email),
+          name: unmasked ? r.name : maskName(r.name),
+          masked: !unmasked,
+          mfaEnabled: Boolean(r.mfaEnabled),
+        }));
+      } else if (type === "tenant") {
+        const conds = [ilike(tenants.name, pattern)];
+        if (scopeTenant) conds.push(eq(tenants.id, scopeTenant));
+        const rows = await db
+          .select({
+            id: tenants.id,
+            name: tenants.name,
+          })
+          .from(tenants)
+          .where(and(...conds))
+          .limit(25);
+        results = rows.map((r: any) => ({
+          id: r.id,
+          name: r.name,
+          masked: isCare,
+        }));
+      } else {
+        const conds = [ilike(learners.name, pattern)];
+        if (scopeTenant) conds.push(eq(learners.tenantId, scopeTenant));
+        const rows = await db
+          .select({
+            id: learners.id,
+            tenantId: learners.tenantId,
+            parentId: learners.parentId,
+            name: learners.name,
+            gradeLevel: learners.gradeLevel,
+          })
+          .from(learners)
+          .where(and(...conds))
+          .limit(25);
+        results = rows.map((r: any) => ({
+          id: r.id,
+          tenantId: r.tenantId,
+          parentId: r.parentId,
+          name: unmasked ? r.name : maskName(r.name),
+          gradeLevel: r.gradeLevel ?? null,
+          masked: !unmasked,
+        }));
+      }
+
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        action: "support_lookup_read",
+        actorId: actor.impersonatedBy || actor.sub,
+        actorEmail: actor.email || "",
+        actorRole: actor.role,
+        onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+        resourceType: "support_lookup",
+        resourceId: caseIdParam ?? type,
+        details: {
+          type,
+          caseId: caseIdParam,
+          resultCount: results.length,
+          masked: !unmasked,
+          outcome: "ok",
+        },
+        ipAddress: null,
+        userAgent: null,
+        tenantId: scopeTenant ?? null,
+      });
+
+      reply.header("cache-control", "no-store, private");
+      return reply.send({ type, masked: !unmasked, results });
+    },
+  );
+
+  // ── GET /api/admin-svc/support/cases/:caseId/learner-context ─────────────
+  app.get(
+    "/api/admin-svc/support/cases/:caseId/learner-context",
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      const actor = await requireCapability(req, reply, "support.read");
+      if (!actor) return;
+
+      const { caseId } = req.params as { caseId: string };
+      if (!UUID_RE.test(caseId)) {
+        return reply.code(400).send({ error: "invalid_case_id" });
+      }
+
+      const rawReason = req.headers["x-support-reason"];
+      const reason = typeof rawReason === "string" ? rawReason.trim() : "";
+      if (!reason || reason.length < 3) {
+        return reply.code(400).send({
+          error: "support_reason_required",
+          code: "support_reason_required",
+        });
+      }
+
+      const [ticket] = await db
+        .select()
+        .from(supportTickets)
+        .where(eq(supportTickets.id, caseId))
+        .limit(1);
+      if (!ticket || !canAccessTicket(actor, ticket)) {
+        return reply.code(404).send({ error: "ticket_not_found" });
+      }
+      if (isTerminalSupportStatus(ticket.status)) {
+        return reply.code(409).send({
+          error: "case_not_open",
+          code: "case_not_open",
+        });
+      }
+
+      const isCare = actor.role === "CUSTOMER_CARE";
+      const learnerConds = [];
+      if (ticket.userId) learnerConds.push(eq(learners.parentId, ticket.userId));
+      else if (ticket.tenantId) learnerConds.push(eq(learners.tenantId, ticket.tenantId));
+
+      const learnerRows = learnerConds.length
+        ? await db
+            .select({
+              id: learners.id,
+              tenantId: learners.tenantId,
+              name: learners.name,
+              gradeLevel: learners.gradeLevel,
+            })
+            .from(learners)
+            .where(and(...learnerConds))
+            .limit(20)
+        : [];
+
+      await audit(db, "support_case_learner_context_read", actor, ticket, {
+        caseId: ticket.id,
+        reason,
+        learnerCount: learnerRows.length,
+        masked: isCare,
+        outcome: "ok",
+      });
+
+      reply.header("cache-control", "no-store, private");
+      return reply.send({
+        caseId: ticket.id,
+        caseNumber: ticket.caseNumber ?? null,
+        masked: isCare,
+        learners: learnerRows.map((l: any) => ({
+          id: l.id,
+          tenantId: l.tenantId,
+          name: isCare ? maskName(l.name) : l.name,
+          gradeLevel: l.gradeLevel ?? null,
+        })),
+      });
+    },
+  );
+
+  // ── POST /api/admin-svc/support/cases/:caseId/support-view/request ───────
+  app.post(
+    "/api/admin-svc/support/cases/:caseId/support-view/request",
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      const actor = await requireCapability(req, reply, "impersonation.start");
+      if (!actor) return;
+
+      // Belt-and-suspenders Choice 7 enforcement: CUSTOMER_CARE never starts Support View.
+      if (actor.role === "CUSTOMER_CARE") {
+        return reply.code(403).send({
+          error: "support_view_forbidden",
+          code: "support_view_forbidden",
+        });
+      }
+
+      const stepUpToken = req.headers["x-step-up-token"];
+      if (!stepUpToken || !(await verifyStepUpViaIdentity(req, "impersonation:start"))) {
+        return reply.code(401).send({
+          error: "step_up_required",
+          code: "step_up_required",
+          scope: "impersonation:start",
+        });
+      }
+
+      const { caseId } = req.params as { caseId: string };
+      if (!UUID_RE.test(caseId)) {
+        return reply.code(400).send({ error: "invalid_case_id" });
+      }
+
+      const body = (req.body as {
+        subjectUserId?: string;
+        reason?: string;
+        scopeSummary?: string;
+        durationMinutes?: number;
+      } | undefined) ?? {};
+
+      const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+      if (!reason || reason.length < 3) {
+        return reply.code(400).send({ error: "reason_required" });
+      }
+
+      const [ticket] = await db
+        .select()
+        .from(supportTickets)
+        .where(eq(supportTickets.id, caseId))
+        .limit(1);
+      if (!ticket || !canAccessTicket(actor, ticket)) {
+        return reply.code(404).send({ error: "ticket_not_found" });
+      }
+      if (isTerminalSupportStatus(ticket.status)) {
+        return reply.code(409).send({
+          error: "case_closed",
+          code: "case_closed",
+        });
+      }
+
+      const subjectUserId =
+        typeof body.subjectUserId === "string" && UUID_RE.test(body.subjectUserId)
+          ? body.subjectUserId
+          : ticket.userId;
+      if (!subjectUserId) {
+        return reply.code(422).send({ error: "subject_user_required" });
+      }
+
+      const [subjectUser] = await db
+        .select({ id: users.id, role: users.role, tenantId: users.tenantId })
+        .from(users)
+        .where(eq(users.id, subjectUserId))
+        .limit(1);
+      if (!subjectUser) {
+        return reply.code(404).send({ error: "subject_user_not_found" });
+      }
+      if (isPlatformRole(subjectUser.role)) {
+        return reply.code(403).send({
+          error: "cannot_target_platform_staff",
+          code: "cannot_target_platform_staff",
+        });
+      }
+      if (ticket.tenantId && subjectUser.tenantId && ticket.tenantId !== subjectUser.tenantId) {
+        return reply.code(403).send({
+          error: "cross_tenant_target",
+          code: "cross_tenant_target",
+        });
+      }
+
+      const requestedMins =
+        typeof body.durationMinutes === "number" && Number.isFinite(body.durationMinutes)
+          ? body.durationMinutes
+          : 30;
+      const boundedMins = Math.min(Math.max(Math.round(requestedMins), 5), 30);
+      const expiresAt = new Date(Date.now() + boundedMins * 60_000);
+      const scopeSummary =
+        typeof body.scopeSummary === "string" && body.scopeSummary.trim()
+          ? body.scopeSummary.trim().slice(0, 240)
+          : "read_only_support_view";
+
+      const created = await db.transaction(async (tx: any) => {
+        const [row] = await tx
+          .insert(supportConsentRequests)
+          .values({
+            caseId: ticket.id,
+            tenantId: ticket.tenantId ?? subjectUser.tenantId ?? null,
+            subjectUserId: subjectUser.id,
+            requestedBy: actor.sub,
+            requestedByRole: actor.role,
+            reason,
+            scopeSummary,
+            status: "pending",
+            expiresAt,
+          })
+          .returning();
+
+        await timelineEvent(
+          tx,
+          ticket.id,
+          actor,
+          `Requested read-only Support View consent (expires ${expiresAt.toISOString()}): ${reason}`,
+        );
+        await audit(tx, "support_view_requested", actor, ticket, {
+          consentRequestId: row.id,
+          caseId: ticket.id,
+          subjectUserId: subjectUser.id,
+          reason,
+          durationMinutes: boundedMins,
+          expiresAt: expiresAt.toISOString(),
+          outcome: "ok",
+        });
+        return row;
+      });
+
+      reply.header("cache-control", "no-store, private");
+      return reply.code(201).send({
+        consentRequest: {
+          id: created.id,
+          caseId: created.caseId,
+          tenantId: created.tenantId ?? null,
+          subjectUserId: created.subjectUserId,
+          status: created.status,
+          reason: created.reason,
+          scopeSummary: created.scopeSummary,
+          expiresAt: created.expiresAt?.toISOString?.() ?? created.expiresAt,
+          createdAt: created.createdAt?.toISOString?.() ?? created.createdAt,
+        },
+      });
     },
   );
 }

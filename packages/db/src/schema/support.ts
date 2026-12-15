@@ -95,3 +95,35 @@ export const supportCaseHandoffs = pgTable(
     index("idx_support_case_handoffs_team_status").on(table.targetTeam, table.status, table.createdAt),
   ],
 );
+
+/**
+ * D18 Gate B Proposal 12 — Case-bound Support View consent requests (CS-7, CS-8, CS-9).
+ * Explicit time-boxed (<= 30 min) customer consent required before Support View starts.
+ */
+export const supportConsentRequests = pgTable(
+  "support_consent_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    caseId: uuid("case_id").notNull(),
+    tenantId: uuid("tenant_id"),
+    subjectUserId: uuid("subject_user_id").notNull(),
+    requestedBy: uuid("requested_by").notNull(),
+    requestedByRole: text("requested_by_role").notNull(),
+    reason: text("reason").notNull(),
+    scopeSummary: text("scope_summary").notNull().default("read_only_support_view"),
+    status: text("status").notNull().default("pending"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decidedBy: uuid("decided_by"),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_support_consent_requests_case").on(table.caseId, table.createdAt),
+    index("idx_support_consent_requests_subject").on(
+      table.subjectUserId,
+      table.status,
+      table.expiresAt,
+    ),
+  ],
+);

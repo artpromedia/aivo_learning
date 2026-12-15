@@ -3599,6 +3599,13 @@
       "when": 1795564800500,
       "tag": "0514_support_replies_and_handoffs",
       "breakpoints": true
+    },
+    {
+      "idx": 514,
+      "version": "7",
+      "when": 1795564800600,
+      "tag": "0515_support_consent_requests",
+      "breakpoints": true
     }
   ]
 }
