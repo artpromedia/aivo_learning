@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-12-03.1
+revision: r2026-12-03.2
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -545,6 +545,31 @@ aliases:
         objective never count); otherwise the alias fails with claimable,
         readyTotal and the last refusal code of the lesson start it made
       - publishes resolvedIds.tutorSlug for the journeys that open a lesson
+
+  lesson.pinned_alpha:
+    kind: content
+    subject: learner.alpha
+    writes: [learner.alpha.progress]
+    dependsOn: [learner.alpha, brain.approved, lesson.servable]
+    converge:
+      - a mutating verb holding learner.alpha.progress posts the reviewed generated
+        lesson fixture route with the mobile stage's client capabilities and
+        expectObjectivePrefix ccss-math.4.NF.; only that route may pin a copy
+      - the route derives the planned objective from real prepare; objective
+        drift refuses before re-arm or reserve writes
+      - the route abandons only this learner and tutor's in-flight lesson-shell
+        sessions through the product abandon route, then tops up the exact
+        current reserve match to two copies after reviewing each copy
+      - repeated convergence reuses the oldest reviewed generated lesson and
+        preserves its content hash and generation id
+      - no lesson-session rows are raw-deleted, and no mastery or brain-state
+        rows are modified
+    verify:
+      - at least 2 reviewed lesson-shell rows are claimable for the current
+        objective and the stored objective begins with ccss-math.4.NF.
+      - the manifest reports the content-hash prefix and objective
+      - read-only verbs and mutating verbs without learner.alpha.progress never
+        call the write route
 
   focus.entitlement:
     kind: entitlement

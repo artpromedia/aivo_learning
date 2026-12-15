@@ -21,6 +21,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { Result, SafetyDelivery, SafetyReview, TrustSafetyData } from "@/lib/contracts/types";
 import enMessages from "../../../messages/en.json";
+import { expectButtonTarget } from "@/components/primitives/primitiveStyles.test-utils";
 
 /** Long-translation pseudo-locale (D01): every string is stretched ~3× (German/Finnish-length labels). */
 const LONG = { on: false };
@@ -137,6 +138,18 @@ function chip(scope: Element, label: string): HTMLElement | undefined {
     (el) => (el.getAttribute("style") ?? "").includes("color") && el.textContent?.includes(label),
   );
 }
+// Read the two rendered colours so the comparison covers both the backlog
+// strip and the independently rendered delivery row pills.
+function luminance(rgb: string) {
+  const channels = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(rgb);
+  if (!channels) throw new Error(`Expected an opaque state colour, got ${rgb}`);
+  const [r, g, b] = channels.slice(1).map((value) => {
+    const c = Number(value) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 function expectStateChip(scope: Element, label: string, glyph: string) {
   const el = chip(scope, label);
   expect(el, `chip for ${label}`).toBeTruthy();
@@ -147,6 +160,10 @@ function expectStateChip(scope: Element, label: string, glyph: string) {
   expect(el!.querySelector(`svg[data-icon="${icons[glyph]}"]`)).toBeTruthy();
   expect(el!.textContent).toContain(label);
   expect(el!.getAttribute("style")).toMatch(/color:/);
+  const { color, backgroundColor } = getComputedStyle(el!);
+  const fg = luminance(color);
+  const bg = luminance(backgroundColor);
+  expect((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05), label).toBeGreaterThanOrEqual(4.5);
 }
 const deliveries = (id: string) => container!.querySelector(`[data-testid="safety-deliveries-${id}"]`)!;
 /** The escalate button on the queue row (the confirm dialog is portalled out of `container`). */
@@ -1187,7 +1204,7 @@ describe("SafetyReviewQueue — D01 §4 a queued row bounced for a non-authority
  */
 describe("SafetyReviewQueue — Escalate, Clear and the confirmation controls are ≥44px hit targets", () => {
   const isTarget = (b: HTMLButtonElement) => {
-    expect(b.className).toContain("min-h-[44px]");
+    expectButtonTarget(b, "adult");
     expect(b.className).not.toMatch(/\bh-10\b/);
   };
 
@@ -1212,7 +1229,11 @@ describe("SafetyReviewQueue — Escalate, Clear and the confirmation controls ar
     const controlsCol = Array.from(headerRow.children).find((c) => c.querySelector("button"))! as HTMLElement;
     const buttons = Array.from(controlsCol.querySelectorAll("button"));
     expect(buttons).toHaveLength(2);
-    expect(buttons.every((b) => b.className.includes("whitespace-nowrap") && b.className.includes("min-h-[44px]"))).toBe(true);
+    expect(buttons[0].parentElement!.classList.contains("flex-wrap")).toBe(true);
+    for (const button of buttons) {
+      isTarget(button);
+      expect(getComputedStyle(button).whiteSpace).toBe("nowrap");
+    }
     const learnerHasBasis = /\bbasis-(?!0\b)|\bw-full\b|\bsm:basis-|\bmin-w-\[/.test(learnerCol.className);
     const controlsWrap = /\bw-full\b|\bbasis-full\b/.test(controlsCol.className);
     expect({ learnerCol: learnerCol.className, controlsCol: controlsCol.className, ok: learnerHasBasis || controlsWrap }).toMatchObject({ ok: true });
@@ -1223,7 +1244,7 @@ describe("SafetyReviewQueue — Escalate, Clear and the confirmation controls ar
     expect(controlsCol.className).toMatch(/\bms-auto\b/);
   });
 
-  it("renders both row controls at the 44px size, not the 40px 'sm' size", async () => {
+  it("renders both row controls at the medium size with at least 44px per axis", async () => {
     getTrustSafety.mockResolvedValue({ status: "success", data: wire([review({ deliveries: [delivery({ status: "failed", attempts: 3 })] })]) });
     await render();
     const buttons = Array.from(container!.querySelectorAll("button")).filter((b) => b.textContent === "Escalate" || b.textContent === "Clear");
@@ -1231,7 +1252,7 @@ describe("SafetyReviewQueue — Escalate, Clear and the confirmation controls ar
     for (const b of buttons) isTarget(b);
   });
 
-  it("renders the escalate confirmation's commit and Cancel controls at the 44px size too", async () => {
+  it("renders the escalate confirmation's commit and Cancel controls at 44px or larger too", async () => {
     getTrustSafety.mockResolvedValue({ status: "success", data: wire([review({ deliveries: [delivery({ status: "failed", attempts: 3 })] })]) });
     await render();
     await act(async () => {

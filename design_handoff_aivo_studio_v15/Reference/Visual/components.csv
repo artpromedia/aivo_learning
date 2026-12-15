@@ -1,0 +1,61 @@
+﻿Group,Component,Props (? = optional),States,Rule
+Base,Action,label:text icon:asset? intent:enum disabled:boolean pressed:boolean? busy:boolean?,rest hover focus active selected disabled busy,Use a verb and a visible label. Icon-only controls require accessible names. Reserve one main action per task.
+Base,IconAction,name:text icon:asset pressed:boolean?,rest hover focus active on off disabled,Keep the hit area circular and 64 px wide. Expose the state and the action.
+Base,Panel,title:text? illustration:asset? body:content primary:action? secondary:action[],rest selected empty loading offline failed complete,Grow with the content. Make the heading and action distinct.
+Base,PictureTile,picture:asset name:text description:text? state:enum onOpen:action,available selected current done later focused,Use a name and state in addition to the image. Do not show locked choices.
+Base,TextField,label:text value:string hint:text? maxCharacters:integer dir:enum,empty editing filled error read-only,Allow device dictation and normal text entry. Keep the label visible and isolate bidirectional text.
+Base,StatusCard,heading:text tutorLine:text next:action detail:text? image:asset?,empty loading preparing offline failed unavailable available complete,Say what is known. Give one clear next action. Use the nearby adult route on errors.
+Base,Modal,title:text returnFocus:control contents:content close:action,closed open scrolling dismissed,Keep focus within the dialog. Escape closes it. Restore the trigger. Allow help within the dialog.
+Base,SelectedMark,state:enum label:text,empty selected placed checked tried,Combine shape or text with an accessible name or selected state. Selection remains distinct from focus.
+Shared,IdentityHeader,logo:asset tutor:tutor? subject:text? promise:text? mode:enum sound:boolean,arrival app studio compact,Place the Aivo logo first. Use the lesson identity and promise during learning.
+Shared,HelpStrip,calm:boolean boardLanguage:locale adultState:enum,default calm wrapped dialog,"Calm, Get my adult and Talk board remain within one action. Keep Break and Stuck directly available."
+Shared,Footer,break:action stuck:action primary:action? inset:dimension,support-only active confirm complete wrapped,Place the task action last. Allow the row to grow around large text.
+Shared,TutorFigure,tutor:tutor pose:enum register:enum calm:boolean,idle thinking pointing pleased encouraging,Pose adds context. Convey the same information in text. Omit decorative figures for teens.
+Shared,CaptionBubble,speaker:text text:text locale:locale rate:number boundary:integer?,reading paused replay silent unavailable,Keep the caption visible. Highlight a word only if the voice supplies its position. Replay on request.
+Shared,SpeakControl,name:text utterance:text locale:locale on:boolean,ready playing muted unavailable,Speak on entry by default. A board message uses the learner’s communication language.
+Shared,TalkBoard,language:locale core:message[] selected:id? output:boolean symbols:boolean,open chosen speaking display-only adult-request,Keep all twelve messages available. A message never submits lesson evidence.
+Shared,SymbolFrame,label:text messageId:id language:locale,reference licensed,Use the specified Mulberry placeholder until licensed art is available. Do not infer skill level.
+Shared,GetMyAdult,message:text? delivery:enum acknowledged:boolean fallback:text,sending sent queued nobody-available disconnected,Only acknowledgment permits a sent claim. In this review show the message to a nearby person.
+Shared,Break,snapshot:state resume:action exit:action,paused returning save-pending saved unavailable,Keep unfinished work intact. Never count a pause as completion.
+Shared,SupportLadder,attempt:id rung:enum cue:text partial:text full:text,wait cue partial full replay,Wait for a request. Keep the attempt and record the highest support. Model a parallel problem on the check and Homework.
+Shared,SettingsDialog,profile:profile sound:boolean calm:boolean preview:content,closed preview applied dismissed,Use separate choices for every support. Adult profile changes require verified authority outside this prototype.
+Shared,ConfirmAction,description:text submit:action revise:action,off reviewing editing submitted,Describe what the learner did. Allow a return to the unchanged scene.
+Shared,SwitchFocus,method:enum eligible:control[] key:enum holdMs:number focus:id?,idle next active editing dialog,Advance on a short press. A longer press activates. Also accept device scanning and standard activation.
+Shared,ResponsePager,available:object[] visibleCount:integer offset:integer selected:id?,first more wrapped all,Limit active items per view only. Keep the full set available. Preserve the task when paging.
+Shared,SceneTarget,id:id label:text piece:id? location:id? accepts:type,empty picked available placed moved undone,"Provide equivalent pick and place operations to touch, drag, keyboard, switch and device click users."
+App,AppNavigation,current:id destinations:link[],inline second-row stacked-icons hidden-in-studio,"Use Home, Plan, Tutors and My work. Mark the current destination in words or shape."
+App,SignInCard,profileName:text picture:asset continue:action,first returning unavailable,Use a recognisable picture and one entry action. Real authentication belongs to the identity service.
+App,PinPad,slots:integer digits:button[] erase:action help:action,empty partial complete retry,Conceal entered digits. Offer correction and adult support. Use only the review PIN here.
+App,SetupStep,purpose:enum choices:tile[] selected:id[] next:action,interests tutors preferences complete,Show the effect of the choice. Preserve grade and access settings independently.
+App,Greeting,firstName:text nextTutor:tutor line:text world:id,first normal paused done calm,Speak the name and next action. At the end of the plan make rest available.
+App,WorldPicker,packs:world[] current:id register:enum,closed open selected,Use only catalogue bindings. Keep instructional geometry intact after selection.
+App,NextUp,preview:asset tutor:tutor activity:id minutes:integer continue:action,new current paused all-done,Show the object or activity and one main action. Duration is an estimate.
+App,PlanPath,items:activity[] stateById:map active:id?,done now later all-done,Allow a different available task. Indicate state with text and shape.
+App,ResumeCard,work:id snapshot:state title:text continue:action,paused continuing expired unavailable,Show saved progress. Distinguish a resumable attempt from a finished artifact.
+App,TutorGallery,available:tutor[] selected:id? register:enum,list compact selected empty,Show only available identities and open the relevant path.
+App,TutorPath,tutor:tutor lessons:activity[] completed:id[] current:id?,done now later review,Reuse PlanPath with a single tutor. Permit revisiting available work.
+App,WorkShelf,items:artifact[] limit:integer? open:action,empty recent all selected,Show recent work as pictures. Preserve the learner’s own title and steps.
+App,ArtifactDetail,artifact:artifact revision:id? download:action?,opening ready download failed,Show the saved response and reflection. Export learner-safe content only.
+App,Collection,made:artifact[] effort:record[],empty started collected,"Recognise participation, effort and making. No streak, rank or loss from absence."
+App,CalmCorner,tool:enum? quieter:boolean returnTo:id,quiet tool-open return,Allow learner-paced quiet activities. Never run a countdown.
+App,CheckIn,resume:action break:action nearby:action,open returning pausing asking,Offer a choice without automatic submission or a time limit.
+App,SupportPreview,support:id value:primitive example:content,preview revert temporary,Preview one setting in child-friendly language. Keep unrelated settings stable.
+App,HandBack,saveState:enum handBack:action,leaving saved failed hand-back,Distinguish local changes from confirmed storage. Do not expose a prior learner’s work on the next sign-in.
+Studio,StudioShell,plan:plan slot:id tutor:tutor profile:profile world:id mode:enum,lesson discovery entry review teacher project homework practice,"The shell owns the navigation change, tutor, stage and footer. Data determines the scene."
+Studio,BeatPath,labels:text[] current:index completed:index[] scoring:enum,upcoming current done tried wrap,Map eight server slots to six learner beats. Never use assessment item counts.
+Studio,Stage,kind:id version:integer safeContent:object attempt:state supports:profile,ready acting waiting submitted revising reflected,Mount one activity template. Reject unknown content. Never derive an answer key in the browser.
+Studio,Welcome,scene:asset objects:asset[] caption:text,ready exploring begin,Introduce the objects without collecting an answer.
+Studio,Model,zones:asset[] steps:step[] index:integer,watching previous next replay complete,Demonstrate the method at the learner’s pace and allow repetition.
+Studio,ActionRecord,slot:id actions:event[] support:enum outcome:serverResult?,independent prompted modelled passed unscored,Keep support separate from performance. Adult-only details stay outside learner screens.
+Studio,Adaptation,prior:state action:enum returnTo:id,re-teach shorten read-aloud restore,Preserve the objective and current work. Validate the remaining plan after adaptation.
+Studio,SceneCheck,purpose:enum template:id safeContent:object returnTo:id,discovery entry review teacher,Use the action as the response. Omit quiz chrome and test counters.
+Studio,TeacherSource,origin:text title:text task:id,classwork quiz assignment,Identify teacher-provided work. Keep the same scene controls.
+Studio,ProjectWorkspace,draft:artifact tools:control[] saveState:enum,empty making resumed saved reflected,Keep an editable draft and an open-ended making task.
+Studio,VoicePractice,model:text language:locale alternatives:action[],listen speak point arrange type pass,Provide a complete non-speaking route. Keep speech unscored.
+Studio,HomeworkIntake,source:enum sample:id? file:file? draft:text,photo upload type dictate unreadable unrelated,Offer a recovery action. An image alone does not imply successful text recognition.
+Studio,Transcript,problem:text source:enum subject:id?,editing confirmed uncertain routed,Let the learner correct the text before the matching tutor joins.
+Studio,HomeworkGuide,subject:tutor example:object work:state hint:enum,modelling doing reviewing answer-request,Demonstrate a different example. Guide the learner’s next action without giving their answer.
+Studio,ScratchPad,ink:stroke[] notes:text cells:index[],draw type grid undo resume,Preserve notes and drawing. Offer a grid for keyboard and switch input.
+Studio,AssignmentPath,problems:activity[] done:id[] current:id,done now later complete,Show one problem at a time and retain earlier steps.
+Studio,Reflection,work:artifact note:text? support:record?,mark arrange speak type pass,Accept the learner’s expression. Record work done independently and with help separately.
+Studio,Completion,artifact:artifact home:action shelf:action saveState:enum,stored pending failed preview,Show the learner’s own work. Return to Home or the shelf. Keep all support routes available.

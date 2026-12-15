@@ -131,9 +131,17 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/admin-svc/quotes/:param/issue" },
     { method: "GET", pattern: "/api/admin-svc/sales/price-options" },
     { method: "GET", pattern: "/api/admin-svc/seats" },
+    // D18 T6 (OPS-9): the security registers, reads only. admin-svc decides
+    // who reads them (`security.read`, owner-route-policy.ts:403-417). The
+    // write routes stay off this list until their screens and tests exist.
+    { method: "GET", pattern: "/api/admin-svc/security/controls" },
+    { method: "GET", pattern: "/api/admin-svc/security/controls/:param" },
     { method: "GET", pattern: "/api/admin-svc/security/incidents" },
     { method: "POST", pattern: "/api/admin-svc/security/incidents" },
     { method: "PATCH", pattern: "/api/admin-svc/security/incidents/:param" },
+    { method: "GET", pattern: "/api/admin-svc/security/risks" },
+    { method: "GET", pattern: "/api/admin-svc/security/vendors" },
+    { method: "GET", pattern: "/api/admin-svc/security/vulnerabilities" },
     { method: "GET", pattern: "/api/admin-svc/settings/emails" },
     { method: "POST", pattern: "/api/admin-svc/settings/emails/:param/retry" },
     { method: "POST", pattern: "/api/admin-svc/settings/webhooks" },

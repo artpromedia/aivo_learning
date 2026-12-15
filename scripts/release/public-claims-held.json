@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "note": "Findings of scripts/check-public-claims.mjs that are held, not passed. See the gate's header. An entry is allowed only under the folders the gate names in HELD_SCOPES, covers an exact count, and fails again on its expiry. Lower the count or remove the entry in the commit that fixes a finding. Only the lead edits this file.",
+  "entries": [
+    {
+      "file": "apps/web/src/app/case-study/CaseStudyDashboardClient.tsx",
+      "message": "claim audience-neurodivergent is withdrawn in docs/release/launch-coverage-matrix.json but its phrase \"Neurodiverse\" is still in public copy \u2014 narrow the copy, or advertise (register) the claim again",
+      "count": 1,
+      "owner": "codex",
+      "finding": "MT-8",
+      "reason": "The page cannot render: /case-study redirects permanently to /family-experiences (apps/web/next.config.mjs). It is deleted with the other dead marketing pages; the lead approved the deletion on 2026-12-14, and the redirect stays.",
+      "recorded": "2026-12-14",
+      "expires": "2027-01-13"
+    },
+    {
+      "file": "apps/web/src/app/case-study/CaseStudyDashboardClient.tsx",
+      "message": "coverage claim \"Grades 3-5\" (grade range) is not registered in docs/release/launch-coverage-matrix.json advertisedClaims for the gradeBand dimension on the web surface \u2014 advertised coverage must match the matrix",
+      "count": 1,
+      "owner": "codex",
+      "finding": "MT-8",
+      "reason": "The page cannot render: /case-study redirects permanently to /family-experiences (apps/web/next.config.mjs). It is deleted with the other dead marketing pages; the lead approved the deletion on 2026-12-14, and the redirect stays.",
+      "recorded": "2026-12-14",
+      "expires": "2027-01-13"
+    },
+    {
+      "file": "apps/web/src/app/case-study/CaseStudyDashboardClient.tsx",
+      "message": "coverage claim \"Grades 3-8\" (grade range) is not registered in docs/release/launch-coverage-matrix.json advertisedClaims for the gradeBand dimension on the web surface \u2014 advertised coverage must match the matrix",
+      "count": 1,
+      "owner": "codex",
+      "finding": "MT-8",
+      "reason": "The page cannot render: /case-study redirects permanently to /family-experiences (apps/web/next.config.mjs). It is deleted with the other dead marketing pages; the lead approved the deletion on 2026-12-14, and the redirect stays.",
+      "recorded": "2026-12-14",
+      "expires": "2027-01-13"
+    },
+    {
+      "file": "apps/web/src/app/case-study/CaseStudyDashboardClient.tsx",
+      "message": "coverage claim \"Grades 6-8\" (grade range) is not registered in docs/release/launch-coverage-matrix.json advertisedClaims for the gradeBand dimension on the web surface \u2014 advertised coverage must match the matrix",
+      "count": 1,
+      "owner": "codex",
+      "finding": "MT-8",
+      "reason": "The page cannot render: /case-study redirects permanently to /family-experiences (apps/web/next.config.mjs). It is deleted with the other dead marketing pages; the lead approved the deletion on 2026-12-14, and the redirect stays.",
+      "recorded": "2026-12-14",
+      "expires": "2027-01-13"
+    },
+    {
+      "file": "apps/web/src/app/case-study/CaseStudyDashboardClient.tsx",
+      "message": "coverage claim \"Neurodiverse\" (neurodivergent learner coverage) is not registered in docs/release/launch-coverage-matrix.json advertisedClaims for the learningProfile dimension on the web surface \u2014 advertised coverage must match the matrix",
+      "count": 1,
+      "owner": "codex",
+      "finding": "MT-8",
+      "reason": "The page cannot render: /case-study redirects permanently to /family-experiences (apps/web/next.config.mjs). It is deleted with the other dead marketing pages; the lead approved the deletion on 2026-12-14, and the redirect stays.",
+      "recorded": "2026-12-14",
+      "expires": "2027-01-13"
+    },
+    {
+      "file": "apps/web/src/app/case-study/CaseStudyDashboardClient.tsx",
+      "message": "flag-backed claim \"speech-practice-fluency\" matched \"Speech Fluency\" while production flags are off: AIVO_FEATURE_LEARNER_VOICE=false (needs true), AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE=false (needs true)",
+      "count": 1,
+      "owner": "codex",
+      "finding": "MT-8",
+      "reason": "The page cannot render: /case-study redirects permanently to /family-experiences (apps/web/next.config.mjs). It is deleted with the other dead marketing pages; the lead approved the deletion on 2026-12-14, and the redirect stays.",
+      "recorded": "2026-12-14",
+      "expires": "2027-01-13"
+    },
+    {
+      "file": "apps/web/src/app/case-study/CaseStudyDashboardClient.tsx",
+      "message": "prohibited wording for claim virtual-brain-governance: \"digital twin\"",
+      "count": 2,
+      "owner": "codex",
+      "finding": "MT-8",
+      "reason": "The page cannot render: /case-study redirects permanently to /family-experiences (apps/web/next.config.mjs). It is deleted with the other dead marketing pages; the lead approved the deletion on 2026-12-14, and the redirect stays.",
+      "recorded": "2026-12-14",
+      "expires": "2027-01-13"
+    }
+  ]
+}

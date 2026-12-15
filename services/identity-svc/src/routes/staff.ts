@@ -451,17 +451,25 @@ export async function registerStaffRoutes(app: FastifyInstance) {
         return reply.status(409).send({ error: "You cannot deactivate your own account" });
       }
 
+      let sessionsRevoked = 0;
       await db.transaction(async (tx: any) => {
         await tx
           .update(users)
           .set({ deactivatedAt: new Date(), updatedAt: new Date() })
           .where(eq(users.id, id));
+        // D18 T10 (OPS-5): legacy deactivate revokes all live sessions just like staff-v1 suspend.
+        const revoked = await tx
+          .delete(sessions)
+          .where(eq(sessions.userId, id))
+          .returning({ id: sessions.id });
+        sessionsRevoked = revoked.length;
         await appendPlatformStaffAudit(tx, req, "platform_staff.deactivated", id, {
           email: target.email,
           role: target.role,
+          sessionsRevoked,
         });
       });
-      return { success: true };
+      return { success: true, sessionsRevoked };
     },
   );
 

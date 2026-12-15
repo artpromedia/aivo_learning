@@ -1,5 +1,5 @@
 /**
- * AIVO mobile design tokens.
+ * Aivo mobile design tokens.
  *
  * There are no colour literals in this file any more: every value comes from
  * @aivo/design-tokens (packages/design-tokens/tokens.json), the same source
@@ -21,7 +21,7 @@ export { isTabletSize };
 
 const T = NATIVE_TOKENS;
 
-/** Palette — learner (playful) surfaces first, then the adult slate set. */
+/** Keep stored workspace names stable across theme and app updates. */
 let activeTheme: "warm" | "classic" = "warm";
 try {
   activeTheme = parseWorkspaceTheme(SecureStore.getItem("aivo.workspaceTheme"));
@@ -79,27 +79,34 @@ export const JOURNEY_WASH = T.gradient.journey;
 export const JOURNEY = T.journey;
 
 /**
- * Fredoka display + Quicksand learner body, per the type decision record.
- * `adult*` is the Nunito set adult roles (parent/teacher/therapist/caregiver)
- * use for interface copy, tables and forms — the learner keeps Quicksand.
+ * Inter is the default for both saved themes. These names are Expo aliases.
+ * Reading support takes precedence over the optional rounded learner faces.
+ * Native font registration belongs to the app bootstrap.
  */
 export const FONT = ACTIVE_WORKSPACE_THEME === "warm" ? T.fontWarm : T.font;
+export const ROUNDED_FONT = T.fontRounded;
+export const DYSLEXIA_FONT = T.fontReading;
+export const ACCESS = T.access;
+export const REGISTER = T.register;
 
-/** Dyslexia-friendly face vendored in assets/fonts (Atkinson Hyperlegible, SIL OFL 1.1). */
-export const DYSLEXIA_FONT = {
-  regular: "AtkinsonHyperlegible_400Regular",
-  bold: "AtkinsonHyperlegible_700Bold",
-} as const;
+/** Age determines the register. Access settings can only enlarge a target. */
+export function learnerTarget(register: keyof typeof REGISTER, minTargetPx = 0) {
+  return Math.max(
+    ACCESS.learnerTarget,
+    T.register[register].target,
+    Number.isFinite(minTargetPx) ? minTargetPx : 0,
+  );
+}
 
 /** Body/nav type minimums — nav labels are never rendered below 11sp. */
 export const TYPE_MIN = T.type;
 
-/** Minimum touch targets (48dp native; learner tabs get 56dp). */
+/** Minimum touch targets. Learner controls also apply learnerTarget(). */
 export const TARGET = T.target;
 
 export const RADIUS = ACTIVE_WORKSPACE_THEME === "warm" ? T.radiusWarm : T.radius;
 export const radiusAction = RADIUS.action;
-export const radiusCard = ACTIVE_WORKSPACE_THEME === "warm" ? RADIUS.card : RADIUS.xl;
+export const radiusCard = RADIUS.card;
 export const SPACE = T.space;
 
 export const shadow = (elev = 6) => ({

@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Source guide | Aivo Learning</title><link rel="stylesheet" href="../Guide.css"></head>
+<body id="top"><header class="mast"><div class="wrap"><a class="brand" href="../START-HERE.html"><img src="../Prototype/aivo.png" alt="Aivo Learning">Studio handoff</a><nav aria-label="Handoff"><a href="../START-HERE.html#review">Design</a><a href="../Integration/Implementation.html">Build plan</a><a href="../Integration/Evidence.html">Platform evidence</a><a href="../Integration/Acceptance.csv">QA matrix</a></nav></div></header>
+<main class="wrap"><article class="sheet"><div class="eyebrow">Studio v15 • Source guide</div><h1 id="sources-and-precedence">Sources and precedence</h1>
+<p>The <a href="https://aivo-studio-design-review.iamofem1.chatgpt.site/">published Studio</a> was captured from version 15, revision <code>14957665d541e25b8c341c872bed9d390ac7127e</code>. The full published tree of 316 files is under <code>../Prototype/</code>. HTML, styles, scripts, JSON, artwork, fonts and nested downloads remain byte-identical to the source. The official 1200 × 750 preview is included separately as Studio-home.jpg. Platform-specific hosting metadata is excluded.</p>
+<p>Use the Studio home as the visual reference. For learner behavior follow the <a href="../Prototype/gate3b/Aivo-Learner-Master-Brief.txt">master brief</a>. Use the Gate 3 responsive frames for geometry and the Gate 3B examples for proposed subject, age and access variations. Treat historical approval questions as open until the product owner confirms their disposition. In a conflict with a live service, keep its access, content, assessment and safety rules and log a decision. Reviewers, example selectors and simulated role switches stay outside learner and adult builds.</p>
+<h2 id="embedded-originals">Embedded originals</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr class="header">
+<th>Original</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="../Prototype/gate1/Aivo-Gate-1.zip">Gate 1</a></td>
+<td>Proposed schemas, response formats, support settings, asset briefs and decisions</td>
+</tr>
+<tr class="even">
+<td><a href="../Prototype/gate2/Aivo-Gate-2.zip">Gate 2</a></td>
+<td>Lesson, help, homework, text and slot examples</td>
+</tr>
+<tr class="odd">
+<td><a href="../Prototype/gate3/Aivo-Gate-3.zip">Gate 3</a></td>
+<td>Design tokens, components, world comparisons, responsive dimensions and contracts</td>
+</tr>
+<tr class="even">
+<td><a href="../Prototype/gate3b/Aivo-K12-review.zip">Gate 3B</a></td>
+<td>Illustrative K–12 activities, register variants, placement notes and simulations</td>
+</tr>
+<tr class="odd">
+<td><a href="../Prototype/access/Aivo-account-access.zip">Account access</a></td>
+<td>Account, recovery, learner PIN, school and invitation flows</td>
+</tr>
+<tr class="even">
+<td><a href="../Prototype/adult/Aivo-Adult-Gate-A.zip">Adult Gate A</a></td>
+<td>Proposed permissions, role principles and visual components</td>
+</tr>
+<tr class="odd">
+<td><a href="../Prototype/family/Gate-B-review.zip">Family Gate B</a></td>
+<td>Parent journeys, Discovery and service dependencies</td>
+</tr>
+<tr class="even">
+<td><a href="../Prototype/circle/Aivo-adult-design.zip">Full adult design</a></td>
+<td>Four roles, eight cross-role journeys, responsive rules and service notes</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="extracts-for-implementation">Extracts for implementation</h2>
+<ul>
+<li>Visual contains Gate 3 Design files. The clickable diagrams are in <a href="../Prototype/gate3/redlines.html">redlines.html</a>. Paths inside original notes refer to their original archive layout.</li>
+<li>Activities contains the Gate 3B Design files, register rules and the earlier Gate 3 band proposals. Proposed-schemas contains each template's embedded JSON schema extracted from the Gate 3B registry and named by ID and version. These are proposed model-input schemas. They may describe private targets. Never expose the raw records to learners.</li>
+<li>Adults and Access contain selected unmodified documents and tables from the corresponding archives. They refer to earlier repository snapshots. Reconcile each against the current branch before committing.</li>
+<li>The maps and build instructions under Integration were created for this handoff. They do not confer approval to extend the backend, publish a new release or activate flags.</li>
+<li>Check the rights and required attribution for fonts, art, speech and licensed symbols before shipping. An asset brief describes an illustration request. It does not supply the finished illustration.</li>
+</ul>
+<p><a href="README.md">Markdown source</a></p></article></main><footer><div class="wrap foot"><span>Aivo Learning &nbsp; / &nbsp; Design v15 &nbsp; / &nbsp; December 12, 2026 &nbsp; / &nbsp; Main 8771b9f1</span><a href="#top">Back to top ↑</a></div></footer></body></html>

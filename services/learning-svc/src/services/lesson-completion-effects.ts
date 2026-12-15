@@ -27,6 +27,7 @@ import { getTutorShell, sessionSummarySchema } from "@aivo/lesson-shell";
 import { deriveCompletionId } from "@aivo/tutor-surface-protocol";
 import { alignmentWithGovernedPlacements } from "./adaptive-lesson-planner.js";
 import { foldSubjectMastery, proposeSessionMasteryToBrainState } from "./completion-rollup.js";
+import { graphSkillRefsFor } from "./serving-subject-graphs.js";
 import { lookupGoverningProfile } from "./governing-profile-lookup.js";
 import {
   buildRampCurrentProfile,
@@ -96,11 +97,16 @@ export async function emitCompletionMasterySignals(
   const confidence = await recommendationEvidenceConfidence(input.db, {
     tenantId: input.tenantId, learnerId: input.learnerId, subjectKey: input.movements[0]?.subjectKey,
   }, [input.sessionId]);
+  const recommendationMovements = input.movements.map((movement) => ({
+    ...movement, confidence: confidence.get(evidenceKey(input.sessionId, movement.skillId)),
+  }));
   await emitMasterySignals({
     ...input,
-    movements: input.movements.map((movement) => ({
-      ...movement, confidence: confidence.get(evidenceKey(input.sessionId, movement.skillId)),
+    movements: recommendationMovements.map((movement) => ({
+      ...movement,
+      ...(movement.skillRefs?.length ? {} : { skillRefs: graphSkillRefsFor(movement.subjectId, movement.skillId) }),
     })),
+    recommendationMovements,
   });
 }
 

@@ -4,7 +4,7 @@ import { readDob, type DobFields, type DobProblem } from "@/lib/onboarding/dob";
 import { dobProblemOf } from "@/lib/onboarding/dob-errors";
 import { LEARNER_NAME_MAX_LENGTH } from "@/lib/onboarding/learner-name";
 import { DobGradeNative, EMPTY_DOB, type SuggestionPlace } from "@mobile/components/onboarding/DobGradeNative";
-import { View, Pressable, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Pressable, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LinearGradient } from "expo-linear-gradient";
@@ -56,8 +56,7 @@ import { learnerPinErrorCopy } from "@mobile/lib/learnerPinErrorCopy";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
 import { useArrow } from "@mobile/components/DirArrow";
-
-const CLOUD = require("@assets/cloud-coach.png");
+import { CloudCoachArt } from "@mobile/components/CloudCoachArt";
 /** FX05 parity: the exact enrolled grade, never a band rounded to its middle grade. */
 const IEPS: { key: string; label: string }[] = [
   { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
@@ -583,7 +582,9 @@ function ReviewStep({ learnerId, stationStages, who, onBack, onApproved }: { lea
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <StationBar phase="review" stages={stationStages} />
       <View style={s.card}>
-        <Image source={CLOUD} style={s.brain} />
+        <View style={s.brain}>
+          <CloudCoachArt pose="presenting" size={110} />
+        </View>
         <Text style={[s.title, { textAlign: "center" }]}>{t("meetBrain", { who })}</Text>
         <Text style={[s.sub, { textAlign: "center" }]}>{t("brainSub")}</Text>
 
@@ -697,7 +698,9 @@ function PinStep({ learnerId, stationStages, who, onSaved, onDone, onBack }: { l
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <StationBar phase="pin" stages={stationStages} />
       <View style={s.card}>
-        <Image source={CLOUD} style={[s.brain, { width: 86, height: 86 }]} />
+        <View style={s.brain}>
+          <CloudCoachArt pose="adult" size={86} />
+        </View>
         <Text style={[s.title, { textAlign: "center" }]}>{t("createPin", { who })}</Text>
         <Text style={[s.sub, { textAlign: "center", marginBottom: 18 }]} testID={first === null ? "onboarding-pin-first" : "onboarding-pin-confirm"}>{first === null ? t("pinSub", { who }) : t("pinConfirm", { who })}</Text>
         <PinPad onComplete={savePin} />
@@ -824,7 +827,7 @@ const s = StyleSheet.create({
   ctaText: { color: C.white, fontFamily: FONT.headingMd, fontSize: 16 },
   backWrap: { alignItems: "center", padding: 14 },
   backText: { fontWeight: "800", fontSize: 14, color: C.muted },
-  brain: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 6 },
+  brain: { alignSelf: "center", marginBottom: 6 },
   brainGrid: { flexDirection: "row", gap: 12, marginTop: 14 },
   brainCol: { flex: 1, borderWidth: 1, borderRadius: RADIUS.md, padding: 13 },
   brainHead: { fontWeight: "800", fontSize: 13, marginBottom: 7 },

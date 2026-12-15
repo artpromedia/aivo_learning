@@ -1,0 +1,128 @@
+{
+  "id": "s5",
+  "kind": "order",
+  "stage": "practice",
+  "prompt": "Arrange the events to tell the story of a letter.",
+  "simplePrompt": "Put the story in order.",
+  "items": [
+    {
+      "t": "A letter arrives."
+    },
+    {
+      "t": "A writer seals a letter."
+    },
+    {
+      "t": "A ship carries it."
+    }
+  ],
+  "activity": {
+    "contractVersion": "generated-activity/v1",
+    "template": {
+      "id": "put-in-order",
+      "version": 1
+    },
+    "role": "practice",
+    "evidenceType": "sequence",
+    "demand": "manipulation",
+    "responseForm": "manipulation",
+    "alternateOf": null,
+    "task": {
+      "goal": "Arrange the events to tell the story of a letter.",
+      "maxParts": 3,
+      "maxResponseChars": 0
+    },
+    "starter": {
+      "contractVersion": "learner-work/v1",
+      "parts": [
+        {
+          "kind": "placement",
+          "id": "order",
+          "surfaceId": "s5:order",
+          "operations": [
+            {
+              "kind": "order",
+              "objectIds": [
+                "item:0",
+                "item:1",
+                "item:2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "accessibleEquivalent": {
+      "form": "choose_per_item",
+      "modes": [
+        "tap",
+        "aac",
+        "switch",
+        "partner",
+        "look"
+      ],
+      "preferredMode": null,
+      "prompt": null
+    },
+    "responseBinding": {
+      "surfaceId": "s5:order",
+      "carrier": "order",
+      "partKinds": [
+        "placement"
+      ],
+      "modes": [
+        "tap"
+      ],
+      "preferredMode": null,
+      "keyboardOperable": true,
+      "scoring": "keyed",
+      "skip": false
+    },
+    "supportLadder": [
+      {
+        "rung": "simplify",
+        "count": 1
+      },
+      {
+        "rung": "hint",
+        "count": 1
+      }
+    ],
+    "independentCheck": {
+      "stepId": "s7",
+      "fresh": true
+    }
+  },
+  "studioTask": {
+    "contract": "aivo.studio-task.v2",
+    "taskId": "put-in-order.s5.88a710ca",
+    "version": 1,
+    "subject": "Reading",
+    "title": "A letter by sea",
+    "goal": "Sequence events in a story about a letter.",
+    "stimulus": [],
+    "action": "order",
+    "prompt": "Arrange the events to tell the story of a letter.",
+    "options": [
+      {
+        "id": "item:0",
+        "label": "A letter arrives."
+      },
+      {
+        "id": "item:1",
+        "label": "A writer seals a letter."
+      },
+      {
+        "id": "item:2",
+        "label": "A ship carries it."
+      }
+    ],
+    "feedbackCue": "Put the story in order.",
+    "transfer": {
+      "taskId": "put-in-order.s7.e71b6adc",
+      "prompt": "Put the stages of a visit in order."
+    },
+    "evidence": "review"
+  },
+  "hintCount": 1,
+  "hasAnotherWay": false
+}

@@ -109,3 +109,80 @@ describe("platform BFF proxy", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
+
+describe("D18 T6: the security registers are readable through the BFF, and only readable", () => {
+  const registers = ["controls", "risks", "vendors", "vulnerabilities"];
+
+  it("allows the list read of each register and the control detail read", () => {
+    for (const name of registers) {
+      expect(isAllowed("admin", "GET", ["api", "admin-svc", "security", name]), name).toBe(true);
+    }
+    expect(isAllowed("admin", "GET", ["api", "admin-svc", "security", "controls", "ctl_1"])).toBe(true);
+  });
+
+  it("keeps every register write off the list until its screen and tests exist", () => {
+    for (const name of registers) {
+      expect(isAllowed("admin", "POST", ["api", "admin-svc", "security", name]), `POST ${name}`).toBe(false);
+      expect(isAllowed("admin", "PATCH", ["api", "admin-svc", "security", name, "x_1"]), `PATCH ${name}`).toBe(false);
+    }
+  });
+
+  it("forwards a register read and answers 404 for a register write without calling admin-svc", async () => {
+    const read = await GET(...request("GET", "admin", ["api", "admin-svc", "security", "risks"]));
+    expect(read.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    fetchSpy.mockClear();
+    const write = await POST(...request("POST", "admin", ["api", "admin-svc", "security", "risks"], { title: "x" }));
+    expect(write.status).toBe(404);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("forwards all five register reads for both SECURITY and PLATFORM_ADMIN sessions and preserves upstream 403 refusals", async () => {
+    const paths = [
+      ["api", "admin-svc", "security", "controls"],
+      ["api", "admin-svc", "security", "controls", "ctl_1"],
+      ["api", "admin-svc", "security", "risks"],
+      ["api", "admin-svc", "security", "vendors"],
+      ["api", "admin-svc", "security", "vulnerabilities"],
+    ];
+
+    for (const role of ["SECURITY", "PLATFORM_ADMIN"] as const) {
+      vi.mocked(readPlatformSession).mockResolvedValue({
+        ...SESSION_FIXTURE,
+        userId: `op_${role.toLowerCase()}`,
+        role,
+        email: `${role.toLowerCase()}@aivolearning.com`,
+      } as never);
+      for (const path of paths) {
+        fetchSpy.mockClear();
+        const res = await GET(...request("GET", "admin", path));
+        expect(res.status, `${role} GET /${path.join("/")}`).toBe(200);
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+        expect(url).toBe(`http://admin-svc.test:3000/${path.join("/")}`);
+        expect((init.headers as Headers).get("x-aivo-user")).toBe(`op_${role.toLowerCase()}`);
+      }
+    }
+
+    // When admin-svc refuses an unauthorized role (e.g. SALES) with 403, the BFF
+    // propagates the 403 cleanly instead of turning it into 200 or empty data.
+    vi.mocked(readPlatformSession).mockResolvedValue({
+      ...SESSION_FIXTURE,
+      userId: "op_sales",
+      role: "SALES",
+      email: "sales@aivolearning.com",
+    } as never);
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ code: "capability_required", required_capability: "security.read" }), {
+        status: 403,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const refused = await GET(...request("GET", "admin", ["api", "admin-svc", "security", "controls"]));
+    expect(refused.status).toBe(403);
+    await expect(refused.json()).resolves.toMatchObject({
+      code: "capability_required",
+      required_capability: "security.read",
+    });
+  });
+});

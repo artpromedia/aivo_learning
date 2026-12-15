@@ -1,0 +1,120 @@
+.adu-attention,
+.adu-message,
+.adu-notice {
+  flex-flow: row wrap;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.adu-attention {
+  padding-block: 0.875rem;
+}
+.adu-attention > div:first-child {
+  flex: 1 1 13rem;
+}
+.adu-attention > ul {
+  display: grid;
+  flex: 3 1 30rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.adu-attention li > :is(a, div) {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 44px;
+  border-radius: 0.75rem;
+}
+.adu-attention a {
+  text-decoration: none;
+}
+.adu-attention a:hover {
+  text-decoration: underline;
+}
+.adu-count {
+  display: grid;
+  gap: 0.125rem;
+  max-inline-size: 65%;
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--adu-ink);
+  background: var(--adu-soft);
+  border-radius: 0.75rem;
+}
+.adu-count > span {
+  font-size: max(14px, 0.875rem);
+}
+.adu-attention [data-severity="warning"] .adu-count {
+  color: var(--adu-warn);
+  background: var(--status-warn-bg);
+}
+.adu-attention [data-severity="critical"] .adu-count {
+  color: var(--adu-bad);
+  background: var(--status-watch-bg);
+}
+.adu-next {
+  margin-inline-start: auto;
+}
+.adu-next:dir(rtl) {
+  transform: scaleX(-1);
+}
+.adu-message {
+  flex: 2 1 14rem;
+}
+.adu-state {
+  display: grid;
+  gap: 1rem;
+}
+.adu-notice {
+  justify-content: space-between;
+}
+.adu-notice p {
+  font-weight: 700;
+}
+.adu-state:is([data-state="partial"], [data-state="stale"]) .adu-notice {
+  border-inline-start: 4px solid var(--adu-warn);
+}
+.adu-state[data-state="unavailable"] .adu-notice {
+  border-inline-start: 4px solid var(--adu-bad);
+}
+.adu-notice :is(button, a),
+.adu-message :is(button, a),
+.adu-attention li > button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--adu-edge);
+  border-radius: 0.75rem;
+  color: var(--adu-ink);
+  background: var(--adu-surface);
+  font-weight: 700;
+}
+.adu-skeleton {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.adu-skeleton span {
+  min-block-size: 8rem;
+  border-radius: var(--access-card-radius);
+  background: var(--adu-soft);
+}
+.adu-skeleton span:nth-last-child(-n + 2) {
+  grid-column: span 2;
+  min-block-size: 14rem;
+}
+@media (max-width: 52rem) {
+  .adu-skeleton {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (forced-colors: active) {
+  .adu-count,
+  .adu-skeleton span {
+    border: 1px solid CanvasText;
+  }
+}

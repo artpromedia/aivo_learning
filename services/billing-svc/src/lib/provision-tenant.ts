@@ -12,6 +12,39 @@
  * together) and any idempotency / audit / metrics concerns around it.
  */
 import { sql } from "drizzle-orm";
+import { isStoredPlanId } from "@aivo/billing-entitlements";
+
+/**
+ * Canonical licensing tiers permitted on `tenants.licensing_tier` via
+ * PROVISIONING coupons or internal pilot provisioning (D18 T8 / MK-7).
+ */
+export const VALID_PROVISIONING_TIERS = new Set<string>([
+  "B2B_SEAT_LICENSED",
+  "B2C_PARENT_PAY",
+  "ENTERPRISE",
+  "enterprise",
+  "SPONSOR",
+  "PILOT",
+  "pilot",
+]);
+
+export function isValidProvisioningTier(tier: string | null | undefined): boolean {
+  return typeof tier === "string" && VALID_PROVISIONING_TIERS.has(tier.trim());
+}
+
+export function isValidProvisioningPlan(plan: string | null | undefined): boolean {
+  return typeof plan === "string" && isStoredPlanId(plan.trim());
+}
+
+export class InvalidProvisioningGrantError extends Error {
+  constructor(
+    public readonly field: "tier" | "plan",
+    public readonly value: string,
+  ) {
+    super(`invalid_provisioning_${field}: ${value}`);
+    this.name = "InvalidProvisioningGrantError";
+  }
+}
 
 export interface ProvisionTenantInput {
   tenantId: string;
@@ -50,6 +83,13 @@ export async function provisionTenantEntitlement(
   tx: { execute: (q: ReturnType<typeof sql>) => Promise<unknown> },
   input: ProvisionTenantInput,
 ): Promise<ProvisionTenantResult> {
+  if (!isValidProvisioningTier(input.tier)) {
+    throw new InvalidProvisioningGrantError("tier", String(input.tier ?? ""));
+  }
+  if (!isValidProvisioningPlan(input.plan)) {
+    throw new InvalidProvisioningGrantError("plan", String(input.plan ?? ""));
+  }
+
   await tx.execute(sql`
     UPDATE tenants
     SET licensing_tier = ${input.tier}, seat_limit = ${input.seatLimit}, updated_at = NOW()

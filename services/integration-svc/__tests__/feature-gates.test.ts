@@ -4,8 +4,8 @@
  * The flags previously had zero code consumers; these tests pin BOTH states:
  *   OFF → gated routes answer 409 {error:"feature_disabled", feature} before
  *         any side effect (no auth attempted, nothing enqueued/persisted);
- *   ON  → the routes behave exactly as before (400/401/... from their own
- *         validation/auth, never the 409 envelope).
+ *   ON  → the routes answer from their own validation/auth (400/401/403),
+ *         never the 409 envelope.
  *
  * The suite-wide vitest env turns both flags ON (vitest.config.ts); each test
  * here flips the specific flag and restores it, and the gate resolves flags
@@ -171,10 +171,30 @@ describe("AIVO_FEATURE_SIS_SYNC", () => {
 
   it("ON: the same routes answer with their own validation/auth instead of 409", async () => {
     process.env.AIVO_FEATURE_SIS_SYNC = "true";
-    // Reaches the handler's own validation (no auth hook on this bare app).
-    const sis = await app.inject({ method: "POST", url: "/api/sis/import-export", payload: {} });
-    expect(sis.statusCode).toBe(400);
-    expect(sis.json()).toMatchObject({ error: "vendor and export are required" });
+    // Past the gate the SIS import checks the caller's role first (D20 N2):
+    // this bare app carries no role, so the answer is the route's own 403.
+    const noRole = await app.inject({ method: "POST", url: "/api/sis/import-export", payload: {} });
+    expect(noRole.statusCode).toBe(403);
+    expect(noRole.json()).toMatchObject({ error: "forbidden" });
+    expect(noRole.json()).not.toMatchObject({ error: "feature_disabled" });
+
+    // A district admin reaches the handler's own validation.
+    const asAdmin = Fastify({ logger: false });
+    asAdmin.addHook("preHandler", async (req) => {
+      (req as unknown as { enterpriseContext: unknown }).enterpriseContext = {
+        tenant: { tenantId: "t-1", role: "DISTRICT_ADMIN" },
+        actorId: "actor-1",
+      };
+    });
+    registerSisRoutes(asAdmin, { db: null });
+    await asAdmin.ready();
+    try {
+      const sis = await asAdmin.inject({ method: "POST", url: "/api/sis/import-export", payload: {} });
+      expect(sis.statusCode).toBe(400);
+      expect(sis.json()).toMatchObject({ error: "vendor and export are required" });
+    } finally {
+      await asAdmin.close();
+    }
 
     // Reaches requireAdmin (401 without a bearer), not the gate.
     for (const url of [

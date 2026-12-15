@@ -11,6 +11,8 @@ import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/lear
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { AccessibilityInfo, findNodeHandle, AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { Text } from "../components/ApprovedType";
+import { AivoWordmark } from "@mobile/components/AivoWordmark";
+import { mobileLessonClientCapabilities } from "@mobile/lib/learnerPresentationAdapter";
 import { C, FONT, RADIUS, TARGET, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
@@ -56,6 +58,8 @@ import { lessonShellPresentation, type LearnerPresentationMode } from "@/compone
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
+import { LessonRegulationSupportsNative } from "@mobile/components/RegulationSupportsNative";
+import type { RegulationSupportSource } from "@aivo/learner-ui/regulation-supports";
 import {
   currentDurableAccount,
   flushOutbox,
@@ -307,10 +311,17 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const handleIdleTrigger = React.useCallback(() => {
     setIdleCheckInOpen(true);
   }, []);
+  // AG2-8: native mobile ordering, grouped placement, and symbol equivalents are
+  // switch-scan and dwell reachable, so declare `generated_actions: true` on prepare.
+  const lessonClientCapabilities = React.useMemo(
+    () => ({ ...mobileLessonClientCapabilities(), generated_actions: true as const }),
+    [],
+  );
   const session = useLessonSession({
     presentationEnabled: stageEnabled,
     protectedJournalStorage: stageJournalStorage,
     commandId: StageCrypto.randomUUID,
+    clientCapabilities: lessonClientCapabilities,
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
     mode: sessionMode,
@@ -413,7 +424,6 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   // synced device preference or this flag alone suffices, as on web. A
   // learner who CHOSE switch access as their way to answer (D1) is a third,
   // always the learner's call, the profile untouched. Clears on unmount.
-  useUntimedLesson(Boolean(session.renderProfile?.extraWaitTime));
   useRenderProfileSwitchScan(
     Boolean(session.renderProfile?.switchScan) || session.responseMethod === "switch",
   );
@@ -517,6 +527,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     quietCelebration,
     confirmBeforeSubmit: profileConfirmBeforeSubmit,
     checkWhenUnresponsive: profileCheckWhenUnresponsive,
+    shorterSteps: profileShorterSteps,
+    breakReminders: profileBreakReminders,
+    keyboardOptimized: profileKeyboardOptimized,
     a11y: profileA11y,
   } = useLearnerProfile();
   const rpExtras = session.renderProfile as {
@@ -541,6 +554,56 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const effectiveHaptics =
     (profileHaptics || Boolean(rpExtras?.hapticsEnabled)) && !effectivePhotosensitive;
   const effectiveExtraHints = profileExtraHints || Boolean(rpExtras?.extraHints);
+  const effectiveShorterSteps = Boolean(session.renderProfile?.chunking) || profileShorterSteps;
+  const effectiveBreakReminders =
+    Boolean(session.renderProfile?.breakReminders) || profileBreakReminders;
+
+  // AG2-4 / SE-18: mirror web pacing parity (learnerDeliveryPrefs.ts + lesson-shell store.ts):
+  // - shorterSteps relaxes pacing (untimed)
+  // - keyboardOptimized defaults the response method to "type" when no assistive
+  //   switch/AAC method takes priority (once per session; learner can still switch)
+  // - breakReminders triggers a calm break nudge every 4 steps even on cached/offline payloads
+  useUntimedLesson(Boolean(session.renderProfile?.extraWaitTime) || effectiveShorterSteps);
+
+  const setSessionResponseMethod = session.setResponseMethod;
+  const appliedKeyboardDefaultRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const key = session.sessionId ?? "local";
+    if (!profileKeyboardOptimized || appliedKeyboardDefaultRef.current === key) return;
+    if (adultConfiguredScanning || session.renderProfile?.switchScan) return;
+    if (session.responseMethod === "tap") {
+      appliedKeyboardDefaultRef.current = key;
+      void setSessionResponseMethod("type");
+    }
+  }, [
+    adultConfiguredScanning,
+    profileKeyboardOptimized,
+    session.renderProfile?.switchScan,
+    session.responseMethod,
+    session.sessionId,
+    setSessionResponseMethod,
+  ]);
+
+  const [profileBreakNudge, setProfileBreakNudge] = React.useState(false);
+  const lastStepIndexRef = React.useRef<number>(session.stepIndex);
+  const stepsSinceBreakRef = React.useRef<number>(0);
+  React.useEffect(() => {
+    if (session.onBreak) {
+      stepsSinceBreakRef.current = 0;
+      setProfileBreakNudge(false);
+      return;
+    }
+    if (session.stepIndex > lastStepIndexRef.current) {
+      stepsSinceBreakRef.current += 1;
+      if (effectiveBreakReminders && stepsSinceBreakRef.current > 0 && stepsSinceBreakRef.current % 4 === 0) {
+        setProfileBreakNudge(true);
+      }
+    } else if (session.stepIndex < lastStepIndexRef.current) {
+      stepsSinceBreakRef.current = 0;
+      setProfileBreakNudge(false);
+    }
+    lastStepIndexRef.current = session.stepIndex;
+  }, [effectiveBreakReminders, session.onBreak, session.stepIndex]);
 
   const prevHapticPhaseRef = React.useRef(session.phase);
   React.useEffect(() => {
@@ -1228,9 +1291,22 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         />
       ) : null;
     const explainerSlot = quickExplainerSlot || expandedSlot ? <>{quickExplainerSlot}{expandedSlot}</> : null;
+    const nextLessonStep = session.lesson.steps[session.stepIndex + 1];
     // Required supports stay visible on every step; an access-barrier answer is never a miss.
     const supportsStrip = (
       <>
+        <LessonRegulationSupportsNative
+          source={session.renderProfile as RegulationSupportSource | null}
+          firstLabel={t(`stages.${step.stage}`)}
+          thenLabel={nextLessonStep ? t(`stages.${nextLessonStep.stage}`) : null}
+          stepKey={`${session.sessionId ?? "local"}:${step.id}`}
+          plannedSeconds={
+            session.renderProfile?.extraWaitTime
+              ? null
+              : ((step as { estimatedSeconds?: number }).estimatedSeconds ?? null)
+          }
+          paused={session.onBreak}
+        />
         <RequiredSupportsStripNative
           supports={session.supports}
           stepId={step.id}
@@ -1641,21 +1717,25 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     body = null;
   }
 
-  const breakNudge = session.breakNudge && !session.onBreak ? (
+  const dismissAllBreakNudges = () => {
+    setProfileBreakNudge(false);
+    session.dismissBreakNudge();
+  };
+  const breakNudge = (session.breakNudge || profileBreakNudge) && !session.onBreak ? (
     <View style={s.nudgeBar} accessibilityLiveRegion="polite">
       <Text style={s.nudgeText}>{t("breakNudge")}</Text>
-      <ScanTarget onActivate={() => void session.startBreak()} label={t("takeBreak")} radius={999}>
+      <ScanTarget onActivate={() => { setProfileBreakNudge(false); void session.startBreak(); }} label={t("takeBreak")} radius={999}>
         <Pressable
-          onPress={() => void session.startBreak()}
+          onPress={() => { setProfileBreakNudge(false); void session.startBreak(); }}
           accessibilityRole="button"
           style={s.nudgeTakeBtn}
         >
           <Text style={s.nudgeTakeText}>{t("takeBreak")}</Text>
         </Pressable>
       </ScanTarget>
-      <ScanTarget onActivate={session.dismissBreakNudge} label={t("breakNudgeDismiss")} radius={999}>
+      <ScanTarget onActivate={dismissAllBreakNudges} label={t("breakNudgeDismiss")} radius={999}>
         <Pressable
-          onPress={session.dismissBreakNudge}
+          onPress={dismissAllBreakNudges}
           accessibilityRole="button"
           accessibilityLabel={t("breakNudgeDismiss")}
           style={s.nudgeDismissBtn}
@@ -1745,6 +1825,11 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         assignmentId={session.sessionId}
         contextText={session.step?.prompt ?? null}
         acceptsStrokes={session.step?.kind === "ink"}
+        submitsAnswer={
+          session.step?.kind === "ink" ||
+          session.step?.kind === "speak" ||
+          session.step?.kind === "intake"
+        }
         onTurnIn={(payload) => {
           setScratchOpen(false);
           if (session.step?.kind === "ink") {
@@ -1891,10 +1976,13 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   );
   const screen = stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
     breadcrumb: (
-      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: STAGE.themes[stagePreferences.theme].muted }}>
-        {activeTutor?.subject ?? tutorName}
-        {session.lesson?.title ? `  /  ${session.lesson.title}` : ""}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <AivoWordmark testID="lesson-stage-chrome-logo" style={{ width: 72, height: 22 }} />
+        <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: STAGE.themes[stagePreferences.theme].muted, flexShrink: 1 }} numberOfLines={1}>
+          {activeTutor?.subject ?? tutorName}
+          {session.lesson?.title ? `  /  ${session.lesson.title}` : ""}
+        </Text>
+      </View>
     ),
     phaseTrack: <StagePhaseTrackNative stageIndex={session.stageIndex} theme={stagePreferences.theme} />,
     prompt: <Text accessibilityRole="header" style={{ fontFamily: "Manrope_700Bold", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,

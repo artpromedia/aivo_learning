@@ -1,0 +1,406 @@
+name: Mobile native Focus compile
+
+# Compiles the native Aivo Focus modules of apps/mobile. No other workflow
+# does: every other lane prebuilds without the build switches, so the Kotlin
+# in modules/lesson-lock and the Swift in modules/aivo-focus (with its three
+# app extensions) were never compiled by CI (D17 item F11, findings FC-6 and
+# FF-06).
+#
+# What a green run proves, with both build switches on:
+#   Android  expo prebuild links modules/lesson-lock; the module's Kotlin
+#            compiles; the app's own Kotlin and Java compile with the module on
+#            the classpath; the module's manifest merges into the app manifest.
+#   iOS      expo prebuild adds the three extension targets and links the
+#            AivoFocus pod; the pod, the three extensions and the app compile
+#            and link for the iOS Simulator with code signing off.
+#
+# What it does not prove: that a lock engages, that a learner can get out, or
+# anything else at run time. That is the device certification lane. It also
+# says nothing about the Family Controls distribution entitlement, which Apple
+# has not granted and which this job must not need.
+#
+# It ships nothing:
+#   - no `eas build`, no store lane, no EAS or store credential, no repository
+#     secret, and a read-only token;
+#   - no artifact is uploaded. The only thing kept between runs is the
+#     dependency cache (npm, Gradle), as in the other mobile jobs;
+#   - nothing is signed. The Android job stops at compiled classes and a merged
+#     manifest, so no APK exists. The iOS job builds an unsigned simulator app
+#     that stays on the runner and is deleted with it.
+#
+# It changes no flag: the three variables under `env` exist only inside this
+# workflow's jobs. No build profile, app config or default is touched, so
+# Focus stays out of the store builds and off in production.
+#
+# NOT a required check, and no job in any workflow `needs` it. It becomes
+# required only after 10 passing runs (the lead's decision).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/modules/**"
+      - "apps/mobile/plugins/**"
+      - "packages/focus-contract/**"
+      - ".github/workflows/mobile-native-focus-compile.yml"
+  pull_request:
+    paths:
+      - "apps/mobile/modules/**"
+      - "apps/mobile/plugins/**"
+      - "packages/focus-contract/**"
+      - ".github/workflows/mobile-native-focus-compile.yml"
+  # Daily, so a toolchain or dependency change that breaks the native modules
+  # is seen on a day when nobody touched them. Before the 03:37 Mobile E2E
+  # nightly, which uses the macOS runners for hours.
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-native-focus-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+env:
+  # The two native build switches (plugins/withLessonLock.js and
+  # plugins/withAivoFocus.js skip unless the value is exactly "1").
+  AIVO_LESSON_LOCK_ANDROID: "1"
+  AIVO_FOCUS_IOS: "1"
+  # Both plugins refuse a native switch without this (a native module for a
+  # feature no screen can reach). No JavaScript bundle is built here, so it
+  # only satisfies that check.
+  EXPO_PUBLIC_FOCUS_ENABLED: "true"
+
+jobs:
+  focus-compile-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      # Same two installs as every other mobile job (mobile.yml validate,
+      # mobile-e2e.yml android-build): the app is outside the pnpm workspace
+      # and reads the root workspace through the `@/*` alias.
+      - name: Install web workspace (shared data layer)
+        working-directory: ${{ github.workspace }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      # The plugin must have linked the module, not skipped it. The log line is
+      # checked both ways, and so is what the plugin wrote: the module config
+      # that autolinking discovers, and lockTaskMode on MainActivity.
+      - name: Generate the native Android project with Lesson Lock on (expo prebuild)
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/prebuild-android.log"
+          npx expo prebuild --platform android --no-install 2>&1 | tee "$log"
+          if grep -q "withLessonLock: skipped" "$log"; then
+            echo "::error title=Lesson Lock was skipped::withLessonLock logged 'skipped' although AIVO_LESSON_LOCK_ANDROID=1. This job would compile an app without the module."
+            exit 1
+          fi
+          if ! grep -q "withLessonLock: linked modules/lesson-lock" "$log"; then
+            echo "::error title=Lesson Lock was not linked::withLessonLock did not log that it linked modules/lesson-lock."
+            exit 1
+          fi
+          if [ ! -f modules/lesson-lock/expo-module.config.json ]; then
+            echo "::error title=Lesson Lock module config missing::prebuild did not write modules/lesson-lock/expo-module.config.json, so autolinking cannot find the module."
+            exit 1
+          fi
+          if ! grep -q 'android:lockTaskMode="if_whitelisted"' android/app/src/main/AndroidManifest.xml; then
+            echo "::error title=lockTaskMode missing::the generated MainActivity has no android:lockTaskMode=\"if_whitelisted\"."
+            exit 1
+          fi
+          echo "Lesson Lock is linked into the generated Android project."
+
+      - name: Set up Gradle (with caching)
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+
+      # The narrowest tasks that answer the question, in one Gradle run:
+      #   :lesson-lock:compileDebugKotlin   the module's Kotlin. The task
+      #       exists only if autolinking added the project, so a module that
+      #       was not linked fails here by name.
+      #   :app:compileDebugKotlin, :app:compileDebugJavaWithJavac   the app,
+      #       with every linked module (and the generated Expo package list
+      #       that names LessonLockModule) on the classpath.
+      #   :app:processDebugMainManifest   the module's manifest merged into
+      #       the app's.
+      # No assemble, bundle or package task runs: no native C++ build, no
+      # Metro bundle and no APK, so there is nothing to sign or ship.
+      #
+      # One Gradle run and no retry: a job that retries can turn green on a
+      # second try, and nothing in this programme adds one (D17 rule 3). Maven
+      # Central answers these runners with 429 or 403 now and then, so the run
+      # resolves through Google's mirror of Maven Central first, with the init
+      # script the release APK build in mobile-e2e.yml uses. The mirror answers
+      # 404 for what it does not host, so the build's own repositories still
+      # serve the rest. A registry failure fails the job, and the last step
+      # says that it was the registry and not the compiler.
+      - name: Compile the Lesson Lock module and the app with it linked
+        working-directory: apps/mobile/android
+        run: |
+          set -euo pipefail
+          ./gradlew --init-script "$GITHUB_WORKSPACE/apps/mobile/scripts/gradle-maven-central-mirror.init.gradle" --no-daemon \
+            :lesson-lock:compileDebugKotlin \
+            :app:compileDebugKotlin :app:compileDebugJavaWithJavac \
+            :app:processDebugMainManifest \
+            2>&1 | tee "$RUNNER_TEMP/gradle-focus-compile.log"
+
+      # What the build left behind must be the module itself: its compiled
+      # class, its name in the Expo package list the app was compiled against,
+      # and its components in the merged manifest. The manifest markers are
+      # the ones scripts/ci/check-play-manifest.mjs uses to prove the Play
+      # build has NO Lesson Lock (decision D8); here every one of them must be
+      # present, which also shows that check can see them in a real manifest.
+      # Last, the claim in this file's header is checked: no APK or bundle.
+      - name: Assert the compiled module, the package list and the merged manifest
+        run: |
+          set -euo pipefail
+          classes=$(find modules/lesson-lock/android/build -name 'LessonLockModule.class' -print -quit 2>/dev/null || true)
+          if [ -z "$classes" ]; then
+            echo "::error title=Lesson Lock class missing::no LessonLockModule.class under modules/lesson-lock/android/build. The module's Kotlin was not compiled."
+            exit 1
+          fi
+          echo "Compiled: $classes"
+          package_list=$(grep -rl --include='ExpoModulesPackageList.*' "com.aivo.lessonlock.LessonLockModule" node_modules/expo/android/build | head -1 || true)
+          if [ -z "$package_list" ]; then
+            echo "::error title=Lesson Lock not in the package list::no generated ExpoModulesPackageList under node_modules/expo/android/build names com.aivo.lessonlock.LessonLockModule, so the app was compiled without it."
+            exit 1
+          fi
+          echo "Registered: $package_list"
+          manifest=$(find android/app/build/intermediates/merged_manifest/debug -name AndroidManifest.xml -print -quit 2>/dev/null || true)
+          if [ -z "$manifest" ]; then
+            echo "::error title=Merged manifest missing::no merged debug AndroidManifest.xml under android/app/build/intermediates/merged_manifest/debug."
+            exit 1
+          fi
+          node --input-type=module - "$manifest" <<'NODE'
+          import fs from "node:fs";
+          import { LESSON_LOCK_MARKERS } from "../../scripts/ci/check-play-manifest.mjs";
+          const file = process.argv[2];
+          const text = fs.readFileSync(file, "utf8");
+          const missing = LESSON_LOCK_MARKERS.filter(({ marker }) => !text.includes(marker));
+          for (const { marker, what } of missing) {
+            console.error(`::error title=Lesson Lock missing from the merged manifest::${file} lacks ${what} ("${marker}").`);
+          }
+          if (missing.length > 0) process.exit(1);
+          console.log(`Merged manifest ${file} carries all ${LESSON_LOCK_MARKERS.length} Lesson Lock markers.`);
+          NODE
+          packaged=$(find android modules/lesson-lock/android \( -name '*.apk' -o -name '*.aab' \) -print)
+          if [ -n "$packaged" ]; then
+            echo "::error title=This job must not package an app::found $packaged. Keep this job to compile tasks: it ships nothing."
+            exit 1
+          fi
+          echo "Android: modules/lesson-lock compiles and the debug app compiles with it linked. Nothing was packaged, signed or uploaded." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Name the compiler errors
+        if: failure()
+        run: |
+          set -uo pipefail
+          build_log="$RUNNER_TEMP/gradle-focus-compile.log"
+          [ -f "$build_log" ] || exit 0
+          if grep -qE "Too Many Requests|status code 4(29|03) from server|Could not (GET|download|resolve all artifacts)|Connection reset|Read timed out|Premature end of Content-Length" "$build_log"; then
+            echo "::error title=Dependency download failed::Gradle could not download a dependency. This is a registry failure, not a compile failure; the job is not retried."
+          fi
+          grep -E "^e: |^.*\.java:[0-9]+: error:|What went wrong|^Execution failed for task" "$build_log" | sort -u | head -60 || true
+
+  focus-compile-ios:
+    # Same pinned image and Xcode selection as the simulator build in
+    # mobile-e2e.yml (ios-build): React Native 0.81 needs Xcode 16.x, and a
+    # floating image once swapped the compiler under it.
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - name: Select Xcode 16.x (RN 0.81 toolchain — newer clang breaks Pods/fmt)
+        working-directory: ${{ github.workspace }}
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_16.*.app' 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then
+            echo "::error title=No Xcode 16.x on runner::This image ships no Xcode 16.x. RN 0.81's Pods (fmt) do not compile under newer clang's consteval rules — update the pin here deliberately alongside a React Native upgrade, not by letting the image float."
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install web workspace (shared data layer)
+        working-directory: ${{ github.workspace }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      # --no-install: the project is checked before CocoaPods spends minutes
+      # on it. The target check reads the generated project file with the
+      # same `xcode` library the plugin wrote it with, and takes the three
+      # names from the plugin's own EXTENSION_TARGETS. Each extension must be
+      # an app-extension target that the app target depends on and embeds;
+      # that is why building the one app scheme below builds all four.
+      - name: Generate the native iOS project with Focus on (expo prebuild)
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/prebuild-ios.log"
+          npx expo prebuild --platform ios --no-install 2>&1 | tee "$log"
+          if grep -q "withAivoFocus: skipped" "$log"; then
+            echo "::error title=Aivo Focus was skipped::withAivoFocus logged 'skipped' although AIVO_FOCUS_IOS=1. This job would compile an app without the module or its extensions."
+            exit 1
+          fi
+          if ! grep -q "withAivoFocus: materialized modules/aivo-focus/expo-module.config.json" "$log"; then
+            echo "::error title=Aivo Focus was not linked::withAivoFocus did not log that it wrote the module config."
+            exit 1
+          fi
+          if [ ! -f modules/aivo-focus/expo-module.config.json ]; then
+            echo "::error title=Aivo Focus module config missing::prebuild did not write modules/aivo-focus/expo-module.config.json, so autolinking cannot find the pod."
+            exit 1
+          fi
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const xcode = require("xcode");
+          const { EXTENSION_TARGETS } = require("./plugins/withAivoFocus.js");
+
+          const projects = fs.readdirSync("ios").filter((name) => name.endsWith(".xcodeproj"));
+          if (projects.length !== 1) throw new Error(`expected one .xcodeproj under ios/, found ${projects.length}`);
+          const project = xcode.project(path.join("ios", projects[0], "project.pbxproj")).parseSync();
+          const objects = project.hash.project.objects;
+          const bare = (value) => String(value ?? "").replace(/^"|"$/g, "");
+          const targets = Object.entries(project.pbxNativeTargetSection())
+            .filter(([key]) => !key.endsWith("_comment"))
+            .map(([uuid, target]) => ({ uuid, name: bare(target.name), type: bare(target.productType), target }));
+          const app = targets.find((t) => t.type === "com.apple.product-type.application");
+          if (!app) throw new Error("the generated project has no application target");
+          const dependsOn = new Set((app.target.dependencies ?? []).map((d) => objects.PBXTargetDependency?.[d.value]?.target));
+          const embedded = (app.target.buildPhases ?? [])
+            .map((phase) => objects.PBXCopyFilesBuildPhase?.[phase.value])
+            .filter((phase) => phase && Number(phase.dstSubfolderSpec) === 13)
+            .flatMap((phase) => phase.files.map((file) => file.comment));
+          const problems = [];
+          for (const { name } of EXTENSION_TARGETS) {
+            const target = targets.find((t) => t.name === name);
+            if (!target) problems.push(`${name}: no such target`);
+            else if (target.type !== "com.apple.product-type.app-extension") problems.push(`${name}: product type is ${target.type}`);
+            else if (!dependsOn.has(target.uuid)) problems.push(`${name}: the app target ${app.name} does not depend on it`);
+            else if (!embedded.some((comment) => comment.startsWith(`${name}.appex `))) problems.push(`${name}: not embedded in the app's PlugIns`);
+          }
+          if (EXTENSION_TARGETS.length !== 3) problems.push(`the plugin declares ${EXTENSION_TARGETS.length} extension targets, expected 3`);
+          for (const problem of problems) console.error(`::error title=Focus extension target missing::${problem}`);
+          if (problems.length > 0) process.exit(1);
+          console.log(`${projects[0]}: app target ${app.name} builds and embeds ${EXTENSION_TARGETS.map((t) => t.name).join(", ")}.`);
+          NODE
+
+      # CocoaPods ships on the macOS runner image. After it, the AivoFocus pod
+      # must be in the lockfile and in the modules provider that the app
+      # target compiles: that file imports AivoFocus and names
+      # AivoFocusModule, so the app cannot build unless the pod did.
+      - name: Install pods and assert the AivoFocus pod is linked
+        working-directory: apps/mobile/ios
+        run: |
+          set -euo pipefail
+          pod install
+          if ! grep -q "AivoFocus (" Podfile.lock; then
+            echo "::error title=AivoFocus pod missing::Podfile.lock has no AivoFocus pod. Autolinking did not pick up modules/aivo-focus."
+            exit 1
+          fi
+          provider=$(grep -rl --include=ExpoModulesProvider.swift "AivoFocusModule.self" Pods | head -1 || true)
+          if [ -z "$provider" ]; then
+            echo "::error title=AivoFocusModule not registered::no ExpoModulesProvider.swift under ios/Pods names AivoFocusModule, so the app would build without it."
+            exit 1
+          fi
+          echo "AivoFocus pod linked; registered in $provider."
+
+      # Unsigned by construction: signing is off, there is no identity, team
+      # or provisioning profile, and the entitlements files are not read. The
+      # app and the three extensions declare com.apple.developer.family-controls,
+      # which only a provisioning profile can authorise and Apple has not
+      # granted for distribution; a compile check must not wait for that, and
+      # the module is not edited to get there. Debug, because the app target's
+      # bundle phase skips Metro for Debug: this job compiles native code only.
+      # The scheme is the app's own (it carries the workspace's name), and the
+      # app target depends on the three extensions, so one build covers them.
+      - name: Build the app, the AivoFocus pod and the three extensions (unsigned, iOS Simulator)
+        run: |
+          set -euo pipefail
+          WORKSPACE=$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)
+          if [ -z "$WORKSPACE" ]; then
+            echo "::error::pod install produced no .xcworkspace under ios/"
+            exit 1
+          fi
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
+            -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
+            build 2>&1 | tee "$RUNNER_TEMP/xcodebuild-focus.log"
+
+      # A build that succeeded without the extensions would be a false green.
+      # Each one must be in the built app as a bundle with its own executable.
+      - name: Assert the built app carries the three extensions
+        run: |
+          set -euo pipefail
+          APP=$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' -print -quit 2>/dev/null || true)
+          if [ -z "$APP" ]; then
+            echo "::error::xcodebuild produced no .app under build/Build/Products/Debug-iphonesimulator"
+            exit 1
+          fi
+          names=$(node -p "require('./plugins/withAivoFocus.js').EXTENSION_TARGETS.map((t) => t.name).join(' ')")
+          if [ -z "$names" ]; then
+            echo "::error::plugins/withAivoFocus.js lists no extension targets"
+            exit 1
+          fi
+          missing=0
+          for name in $names; do
+            if [ ! -f "$APP/PlugIns/$name.appex/$name" ]; then
+              echo "::error title=Focus extension not built::$APP/PlugIns/$name.appex has no executable."
+              missing=1
+            else
+              echo "Built: $APP/PlugIns/$name.appex"
+            fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+          echo "iOS: the AivoFocus pod and the three extensions compile and link into an unsigned simulator build. Nothing was signed or uploaded." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Name the compiler errors
+        if: failure()
+        run: |
+          set -uo pipefail
+          build_log="$RUNNER_TEMP/xcodebuild-focus.log"
+          [ -f "$build_log" ] || exit 0
+          grep -E "(error|fatal error): |^The following build commands failed|^\*\* BUILD FAILED" "$build_log" | sort -u | head -80 || true

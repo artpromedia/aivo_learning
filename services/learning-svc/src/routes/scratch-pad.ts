@@ -60,6 +60,7 @@ import {
   type ScratchPadScoringConstruct,
   type ScratchPadTemplate,
 } from "@aivo/scratch-pad";
+import { compareTypedMath } from "@aivo/scoring";
 import { emitLessonAudit, type LessonRunAuditEventType } from "../lib/audit.js";
 import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import {
@@ -160,8 +161,14 @@ function normalizeAnswerToken(v: string): string {
 function evaluateAgainstExpected(
   value: string | null,
   expectedList: string[],
+  recognitionType?: ScratchPadRecognitionType,
 ): boolean | null {
   if (!value || expectedList.length === 0) return null;
+  if (recognitionType === "math_expression") {
+    const verdict = compareTypedMath(value, expectedList);
+    if (verdict.status === "unreadable") return null;
+    return verdict.status === "equivalent";
+  }
   const target = normalizeAnswerToken(value);
   return expectedList.some((e) => normalizeAnswerToken(e) === target);
 }
@@ -1060,8 +1067,16 @@ export function registerScratchPadRoutes(
       };
     }
 
+    const mathBound =
+      policyInfo.boundToLessonStep &&
+      targetRec.recognitionType === "math_expression" &&
+      policyInfo.scoringConstruct === "academic_equivalent";
     const evaluatedMatch = policyInfo.boundToLessonStep
-      ? evaluateAgainstExpected(resolvedAnswer, policyInfo.serverExpectedAnswers)
+      ? evaluateAgainstExpected(
+          resolvedAnswer,
+          policyInfo.serverExpectedAnswers,
+          mathBound ? "math_expression" : undefined,
+        )
       : correctnessFrom(priorResultJson);
 
     const nonEquivalentFallback =
@@ -1085,7 +1100,7 @@ export function registerScratchPadRoutes(
     const nextResultJson: Record<string, unknown> = {
       ...priorResultJson,
       ...(resolvedAnswer !== null ? { resolvedAnswer, correctedValue: resolvedAnswer } : {}),
-      ...(evaluatedMatch !== null ? { match: evaluatedMatch } : {}),
+      ...(evaluatedMatch !== null || mathBound ? { match: evaluatedMatch } : {}),
       participationOnly: nonEquivalentFallback,
       correctionProvenance: {
         resolutionMode: requestedMode,

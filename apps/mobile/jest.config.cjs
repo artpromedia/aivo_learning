@@ -61,6 +61,8 @@ module.exports = {
     "^@aivo/adult-journeys$": "<rootDir>/../../packages/adult-journeys/src/index.ts",
     "^@aivo/brand/tier-themes$": "<rootDir>/../../packages/brand/src/generated/tier-themes.ts",
     "^@aivo/learner-ui/presentation$": "<rootDir>/../../packages/learner-ui/src/presentation/safeUnknown.ts",
+    "^@aivo/learner-ui/math-keypad$": "<rootDir>/../../packages/learner-ui/src/mathKeypadModel.ts",
+    "^@aivo/learner-ui/regulation-supports$": "<rootDir>/../../packages/learner-ui/src/regulationSupportsModel.ts",
     // Workspace packages use ESM-style `./x.js` relative imports in TS
     // sources; strip the extension so jest resolves the .ts files (Metro
     // does the same via its resolver).

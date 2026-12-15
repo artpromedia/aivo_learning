@@ -11,11 +11,9 @@
    hex literal to this file — scripts/ci/check-design-system.mjs fails the
    build if you do. Add it to tokens.json and rebuild the package.
 
-   Fonts are loaded by next/font in layout.tsx and exposed as --font-fredoka /
-   --font-nunito / --font-quicksand / --font-jetbrains / --font-manrope /
-   --font-dm-sans; the tokens map them to
-   --font-display (Fredoka), --font-body-adult (Nunito) and --font-body-learner
-   (Quicksand), with per-script fallbacks for zh/ja/ko/ar/hi.
+   Inter and Noto Sans Arabic are served locally by approved-frontend.css.
+   The generated sheet pairs each script with its own fallback stack.
+   The optional rounded and reading faces use the local next/font variables.
    ========================================================================= */
 
 /* =========================================================================
@@ -47,14 +45,47 @@
   }
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, h2, h3, h4, h5) {
-  font-weight: 750;
-  letter-spacing: -0.04em;
+/* Keep natural spacing for non-Latin scripts and reading accommodations. */
+:root:where(:lang(en), :lang(es), :lang(pt), :lang(fr), :lang(de)) :where(h1, h2, h3, h4, h5, .font-display) {
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, .font-display) {
-  font-weight: 750;
-  letter-spacing: -0.055em;
+/* Existing stage and gallery styles reference the old loader variables.
+   Resolve them again where the learner changes the body and heading faces. */
+:root,
+[data-learner-type="rounded"],
+[data-learner-reading-surface="dyslexia"] {
+  --font-manrope: var(--font-heading);
+  --font-dm-sans: var(--font-body);
+}
+
+/* Old shells include font-rounded on every learner. The reading preference,
+   not the shell class or motion setting, now opts into rounded type. */
+[data-learner-shell],
+[data-learner-lesson-shell] {
+  font-family: var(--font-body-learner);
+  font-size: var(--register-g35-type-body);
+}
+[data-learner-type="rounded"] {
+  --font-heading: var(--font-rounded-heading);
+  --font-display: var(--font-rounded-heading);
+  --font-body: var(--font-rounded);
+  --font-body-learner: var(--font-rounded);
+  font-family: var(--font-body);
+}
+[data-learner-reading-surface="dyslexia"] {
+  --font-heading: var(--font-reading);
+  --font-display: var(--font-reading);
+  --font-body: var(--font-reading);
+  --font-body-learner: var(--font-reading);
+}
+
+@media (forced-colors: active) {
+  :root :focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: var(--focus-ring-offset);
+  }
 }
 
 :root[data-workspace-theme="warm"] .action-primary {
@@ -76,7 +107,7 @@
 
 [data-learner-reading-surface="dyslexia"],
 [data-learner-reading-surface="dyslexia"] :is(h1, h2, h3, h4, h5, p, li, label, button, input, textarea, .font-heading, .font-body, .font-display) {
-  font-family: var(--learner-font-family, var(--font-atkinson-hyperlegible), "Atkinson Hyperlegible", system-ui, sans-serif);
+  font-family: var(--learner-font-family, var(--font-reading));
   letter-spacing: var(--learner-letter-spacing, 0.03em);
   line-height: var(--learner-line-height, 1.7);
 }
@@ -86,10 +117,21 @@
   box-shadow: none;
 }
 
-:root[data-workspace-theme="warm"] .theme-cool {
-  --action-bg: var(--aivo-primary);
+/* The saved warm preference also wraps learners. Keep their primary action
+   violet, including Today cards inside a nested workspace. Status colours
+   and the stage's own contrast palette remain independent. */
+:root[data-workspace-theme="warm"] .theme-cool,
+:root[data-workspace-theme] :is([data-learner-shell], [data-learner-lesson-shell], [data-learner-studio-surface]),
+:root[data-workspace-theme] [data-learner-shell] .action-primary[data-primary-action] {
+  --action-bg: var(--access-accent);
+  --action-bg-rgb: var(--access-accent-rgb);
+  --action-bg-alpha: var(--access-accent-alpha);
   --action-hover: var(--aivo-primary-dark);
+  --action-hover-rgb: var(--aivo-primary-dark-rgb);
+  --action-hover-alpha: var(--aivo-primary-dark-alpha);
   --action-fg: var(--fg-inverse);
+  --action-fg-rgb: var(--fg-inverse-rgb);
+  --action-fg-alpha: var(--fg-inverse-alpha);
 }
 
 :root[data-workspace-theme="warm"] :is(.shadow-xl, .shadow-2xl, .shadow-purple, .shadow-purple-lg, .shadow-purple-xl) {
@@ -279,4 +321,35 @@ section[data-testid^="literacy-"] button[aria-pressed="true"]::before {
 [dir="rtl"] [data-content-band] svg {
   direction: ltr;
   unicode-bidi: isolate;
+}
+
+/* Cloud Coach. Keep the reserved image box stable as preferences change. */
+img:is([src^="/assets/cloud-coach/"], [src="/assets/cloud-coach.png"]) {
+  animation: none !important;
+}
+img:is([src^="/assets/cloud-coach/"], [src="/assets/cloud-coach.png"]):dir(rtl) {
+  scale: -1 1;
+}
+.aivo-access-learner[data-calm="true"] img[src^="/assets/cloud-coach/"] {
+  display: none;
+}
+img:is([src="/assets/cloud-coach/quiet.svg"], [src="/assets/cloud-coach/teen.svg"]) {
+  transform: scale(.8);
+}
+:is([data-low-stimulation="true"], [data-lowstim="on"], [data-photosensitive="true"], [data-learner-stage][data-quiet="true"])
+  img:is([src^="/assets/cloud-coach/"], [src="/assets/cloud-coach.png"]):not([src$="/icon.svg"]) {
+  content: url("/assets/cloud-coach/quiet.svg");
+  transform: scale(.8);
+}
+
+/* The existing stage owns its input and still requests the PNG fallback. */
+[data-stage-phase] img[src="/assets/cloud-coach.png"] {
+  content: url("/assets/cloud-coach/presenting.svg");
+}
+[data-stage-phase][data-register="g912"] img[src="/assets/cloud-coach.png"] {
+  content: url("/assets/cloud-coach/teen.svg");
+  transform: scale(.8);
+}
+[data-stage-phase] :has(> img[src="/assets/cloud-coach.png"]) {
+  animation: none !important;
 }

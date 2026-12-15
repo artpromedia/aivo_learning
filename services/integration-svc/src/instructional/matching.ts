@@ -9,7 +9,7 @@
  * AUTO_MATCHED becomes instructional authority only when district policy
  * says so — otherwise confirmation is required (ingest.ts).
  */
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import {
   classroomEnrollments,
   classrooms,
@@ -137,15 +137,33 @@ export async function suggestCourseMappings(
   const courses = await db
     .select()
     .from(externalCourses)
-    .where(and(eq(externalCourses.connectionId, connection.id), isNull(externalCourses.deletedAt)));
+    .where(
+      and(
+        eq(externalCourses.connectionId, connection.id),
+        eq(externalCourses.tenantId, connection.tenantId),
+        isNull(externalCourses.deletedAt),
+      ),
+    );
   if (courses.length === 0) return result;
 
-  // Tenant classrooms + enrollment.
-  const classroomRows = await db.select().from(classrooms);
-  const enrollmentRows = await db
-    .select({ classroomId: classroomEnrollments.classroomId, learnerId: classroomEnrollments.learnerId })
-    .from(classroomEnrollments)
-    .where(isNull(classroomEnrollments.removedAt));
+  // Tenant classrooms + enrollment (D20 N2, IN-17: strictly scoped to connection.tenantId).
+  const classroomRows = await db
+    .select()
+    .from(classrooms)
+    .where(eq(classrooms.tenantId, connection.tenantId));
+  const tenantClassroomIds = classroomRows.map((c: any) => c.id);
+  const enrollmentRows =
+    tenantClassroomIds.length > 0
+      ? await db
+          .select({ classroomId: classroomEnrollments.classroomId, learnerId: classroomEnrollments.learnerId })
+          .from(classroomEnrollments)
+          .where(
+            and(
+              inArray(classroomEnrollments.classroomId, tenantClassroomIds),
+              isNull(classroomEnrollments.removedAt),
+            ),
+          )
+      : [];
   const enrolledByClassroom = new Map<string, Set<string>>();
   for (const row of enrollmentRows) {
     const set = enrolledByClassroom.get(String(row.classroomId)) ?? new Set<string>();

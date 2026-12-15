@@ -251,6 +251,35 @@ jobs:
             "feat(security,db): INTERVENER and SCHOOL_NURSE user roles, least privilege (0497)"
             "feat(iep,family): daily home-school sheets, school and home sides (dv11 part, db-13)"
             "i18n: backfill machine translations"
+            # Platform red-team integration branch (#604): 21 subjects with
+            # comma-joined scopes and two of Git's default revert titles, pushed
+            # by the agent lanes on 14 and 15 Dec before this gate ran on the
+            # branch. The branch is shared and is never force-pushed, so the
+            # subjects cannot be reworded; the owner chose on 2026-12-15 to
+            # grandfather them. New commits use one scope, or "/".
+            "Revert \"fix(mobile-e2e): close the teacher web handoff Custom Tab past Chrome's help bubble\""
+            "feat(admin-svc,family-svc,db): D18 Proposal 12 account lookup, case-bound learner context, and Support View consent (migration 0515)"
+            "feat(admin-svc,comms-svc,db): D18 Proposal 2 support replies, API036/037 fixes, and hand-offs (migration 0514)"
+            "feat(admin-svc,db): D18 Proposal 3 case numbers, first_response_at, whole-queue summary (migration 0513)"
+            "feat(admin-svc,help-center,db): D18 Proposal 1 support intake bridge and additive migration 0512"
+            "fix(admin-svc,learning-svc): D18 Choice 5 reconcile content:read vs content:manage across all five content consoles"
+            "test(web,billing-svc): verify t1 card-to-stripe body and plan-mismatch refusal"
+            "fix(security,admin-svc): D18 Choice 5 split content:read from content:manage for MARKETING"
+            "test(billing-svc,platform-admin): add hermetic d18 t8/t14 tests and t14 console contract"
+            "fix(platform-admin,billing-svc): D18 T4 (SJ-5) adapt pilots list envelope and filter Active/Expired tabs"
+            "fix(billing,web): carry reserved discount code into checkout and consume reservation"
+            "test(platform-admin,admin-svc): pin security register role access through bff"
+            "feat(learner-ui,lesson-shell,mobile): add first-then strip and non-pressuring visual timer (ag2-3)"
+            "feat(learner-ui,stage,mobile): add shared math keypad and widen scene answers (ag2-2)"
+            "Revert \"fix(ci): stop a cancelled Mobile E2E run from starting its iOS and device jobs\""
+            "feat(learning,iep): DV2-2 Option C confirmed accommodations in lessons"
+            "feat(iep,learning): add DV2-12 read-only lesson practice context beside IEP goals"
+            "fix(iep-svc,web): accept goal-stored legacy skillRefs on new objectives and measurement plans (Finding 53)"
+            "fix(iep-svc,web): close Finding 51 release gates/manifest and Finding 52 i18n key"
+            "revert(iep-svc,assessment-svc): revert DV2-2 commit 941ca3ec pending owner design decision"
+            "feat(iep-svc,web): add IEP serving lesson skill picker list and resolver (DV2-11 part 1)"
+            "feat(iep-svc,assessment-svc): emit and consume iep.plan.accommodations_changed into governed profile (DV2-2)"
+            "fix(learning-svc,iep-svc): carry lesson skill-graph refs to IEP goals and objectives"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0

@@ -32,17 +32,31 @@
 # correct screen where it is not.
 appId: com.aivo.mobile
 ---
+# D19 Lever 5: on a fresh welcome where lesson-start is already visible, skip
+# the 7 s optional lookup for lesson-resume-offer. A resume offer never renders
+# lesson-start, so it still declines lesson-resume-offer and waits for welcome.
 - runFlow:
     when:
       visible:
-        id: "lesson-resume-offer"
+        id: "lesson-start"
     commands:
-      - tapOn:
-          id: "lesson-resume-start-fresh"
-      - extendedWaitUntil:
-          notVisible:
-            id: "lesson-resume-offer"
-          timeout: 60000
+      - evalScript: '${output.rlsStartVisible = true}'
+- runFlow:
+    when:
+      true: '${output.rlsStartVisible != true}'
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "lesson-resume-offer"
+          commands:
+            - tapOn:
+                id: "lesson-resume-start-fresh"
+            - extendedWaitUntil:
+                notVisible:
+                  id: "lesson-resume-offer"
+                timeout: 60000
+- evalScript: '${output.rlsStartVisible = false}'
 - extendedWaitUntil:
     visible:
       id: "lesson-root-welcome"

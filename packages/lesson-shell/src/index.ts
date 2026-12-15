@@ -65,6 +65,7 @@ export * from "./studio-practice-turn.js";
 // generated-activity/v1: the templates a generated lesson is built from, the
 // plan, the realizer and the check both the generator and the cache read run.
 export * from "./generated-activity.js";
+export * from "./renderer-coverage.js";
 // aivo.studio-response.v1: the studio response value and its mapping onto learner-work/v1.
 export * from "./studio-response.js";
 // constructed-response/v1: the evidence form a client mounts and its response (client-safe half).

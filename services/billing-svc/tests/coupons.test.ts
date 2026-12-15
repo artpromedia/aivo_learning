@@ -1,10 +1,48 @@
 /**
  * Sprint 7 — admin coupon endpoints e2e auth tests. (Task #70)
  */
-import { test } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert";
+import http from "node:http";
+import { randomUUID } from "node:crypto";
+import type { AddressInfo } from "node:net";
 
 const SKIP = !process.env.DATABASE_URL;
+
+let identityStub: http.Server | null = null;
+const prevIdentityUrl = process.env.IDENTITY_SVC_URL;
+
+before(async () => {
+  if (SKIP) return;
+  identityStub = http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      const body = JSON.parse(raw || "{}");
+      const valid = body.token === "valid-step-up" && body.scope === "config:update";
+      res.writeHead(valid ? 200 : 401, { "content-type": "application/json" });
+      res.end(JSON.stringify(valid ? { valid: true, jti: randomUUID(), scope: body.scope } : { valid: false, reason: "missing_or_invalid" }));
+    });
+  });
+  await new Promise<void>((resolve) => identityStub!.listen(0, "127.0.0.1", resolve));
+  const addr = identityStub.address() as AddressInfo;
+  process.env.IDENTITY_SVC_URL = `http://127.0.0.1:${addr.port}`;
+});
+
+after(async () => {
+  if (identityStub) await new Promise<void>((resolve) => identityStub!.close(() => resolve()));
+  if (prevIdentityUrl === undefined) delete process.env.IDENTITY_SVC_URL;
+  else process.env.IDENTITY_SVC_URL = prevIdentityUrl;
+});
+
+function writeHeaders(auth: string) {
+  return {
+    authorization: auth,
+    "content-type": "application/json",
+    "idempotency-key": `coupons-test-${randomUUID()}`,
+    "x-step-up-token": "valid-step-up",
+  };
+}
 
 async function bootstrap() {
   const Fastify = (await import("fastify")).default;
@@ -72,7 +110,7 @@ test("admin can create + list + soft-delete", { skip: SKIP }, async () => {
   const create = await app.inject({
     method: "POST",
     url: "/api/billing/admin/coupons",
-    headers: { authorization: auth, "content-type": "application/json" },
+    headers: writeHeaders(auth),
     payload: JSON.stringify({ code, discountPct: 15 }),
   });
   assert.equal(create.statusCode, 201);
@@ -100,7 +138,7 @@ test("rejects invalid discount", { skip: SKIP }, async () => {
   const res = await app.inject({
     method: "POST",
     url: "/api/billing/admin/coupons",
-    headers: { authorization: auth, "content-type": "application/json" },
+    headers: writeHeaders(auth),
     payload: JSON.stringify({ code: "BAD", discountPct: 999 }),
   });
   assert.equal(res.statusCode, 400);
@@ -114,7 +152,7 @@ test("admin can create a SUBSCRIPTION coupon and read its detail", { skip: SKIP 
   const create = await app.inject({
     method: "POST",
     url: "/api/billing/admin/coupons",
-    headers: { authorization: auth, "content-type": "application/json" },
+    headers: writeHeaders(auth),
     payload: JSON.stringify({ code, couponType: "SUBSCRIPTION", grantsDurationDays: 90 }),
   });
   assert.equal(create.statusCode, 201);
@@ -137,7 +175,7 @@ test("SUBSCRIPTION coupon requires a duration", { skip: SKIP }, async () => {
   const res = await app.inject({
     method: "POST",
     url: "/api/billing/admin/coupons",
-    headers: { authorization: auth, "content-type": "application/json" },
+    headers: writeHeaders(auth),
     payload: JSON.stringify({ code: `SUBBAD_${Date.now()}`, couponType: "SUBSCRIPTION" }),
   });
   assert.equal(res.statusCode, 400);
@@ -151,7 +189,7 @@ test("admin can create a PROVISIONING (pilot) coupon", { skip: SKIP }, async () 
   const create = await app.inject({
     method: "POST",
     url: "/api/billing/admin/coupons",
-    headers: { authorization: auth, "content-type": "application/json" },
+    headers: writeHeaders(auth),
     payload: JSON.stringify({
       code,
       couponType: "PROVISIONING",
@@ -181,7 +219,7 @@ test("PROVISIONING coupon requires tier + plan + duration", { skip: SKIP }, asyn
   const res = await app.inject({
     method: "POST",
     url: "/api/billing/admin/coupons",
-    headers: { authorization: auth, "content-type": "application/json" },
+    headers: writeHeaders(auth),
     payload: JSON.stringify({ code: `PILOTBAD_${Date.now()}`, couponType: "PROVISIONING" }),
   });
   assert.equal(res.statusCode, 400);

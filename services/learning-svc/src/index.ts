@@ -57,6 +57,7 @@ import { registerLessonShellExplanationRoutes } from "./routes/lesson-shell-expl
 import { registerAdultOversightRoutes } from "./routes/adult-oversight.js";
 import { registerTeacherTargetPreviewRoutes } from "./routes/teacher-target-preview.js";
 import { registerInstructionalTargetInternalRoutes } from "./routes/instructional-target-internal.js";
+import { registerLessonContextInternalRoutes } from "./routes/lesson-context-internal.js";
 import { registerCurriculumEventInternalRoutes } from "./routes/curriculum-event-internal.js";
 import { registerTeacherObjectiveCoverageRoutes } from "./routes/teacher-objective-coverage.js";
 import { registerHolidayItemRoutes } from "./routes/holiday-items.js";
@@ -155,6 +156,8 @@ export async function buildApp() {
   registerTeacherTargetPreviewRoutes(app, db);
   // CC5 (S1): the planner's target for one learner and subject, for the web Today composer.
   registerInstructionalTargetInternalRoutes(app, db);
+  // DV2-12 (SE-03): read-only lesson practice context for IEP goals measured in another unit.
+  registerLessonContextInternalRoutes(app, db);
   // CC9 (S4): curriculum events withdraw reserve lessons the class has left.
   registerCurriculumEventInternalRoutes(app, db);
   // IX03 (B.12): taught vs labelled — this week's class objective per class / student.

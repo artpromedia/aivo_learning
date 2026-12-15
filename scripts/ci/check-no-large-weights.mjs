@@ -99,21 +99,6 @@ export const ALLOWLIST = Object.freeze([
     sha256: "72a0b7a0c06c17c60fb1ba206109039d7fc21e1a6ece564999b899c31791caa0",
     reason: "non-weight demo media (10.7 MB) already in history; pinned so a swap for a weight blob is detected",
   },
-  {
-    path: "apps/mobile/modules/lesson-lock/android/.gradle/9.2.0/fileHashes/fileHashes.bin",
-    sha256: "452c734d4ca79fe27f137310f0b8bebf4d4e2c0b87eb3483460a8b6481f84775",
-    reason: "gradle build-cache bookkeeping (18 KB), not a weight; should be untracked in a follow-up",
-  },
-  {
-    path: "apps/mobile/modules/lesson-lock/android/.gradle/8.9/fileChanges/last-build.bin",
-    sha256: "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
-    reason: "gradle build-cache marker (1 byte), not a weight; should be untracked in a follow-up",
-  },
-  {
-    path: "apps/mobile/modules/lesson-lock/android/.gradle/9.2.0/fileChanges/last-build.bin",
-    sha256: "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
-    reason: "gradle build-cache marker (1 byte), not a weight; should be untracked in a follow-up",
-  },
 ]);
 
 const LFS_POINTER_PREFIX = "version https://git-lfs.github.com/spec/v1";

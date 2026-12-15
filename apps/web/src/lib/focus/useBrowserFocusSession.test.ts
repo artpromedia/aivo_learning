@@ -450,4 +450,49 @@ describe("useBrowserFocusSession lifecycle", () => {
     expect(mockedApi.reconcileBrowserFocusSession).not.toHaveBeenCalled();
     unmount();
   });
+
+  it("returns releaseRequestedAt from the server session on requestRelease (Finding 38)", async () => {
+    const startMs = Date.now();
+    const activeRow = wire({
+      id: "bfs-f38",
+      sessionRef: "lesson-f38",
+      lockMode: "strict",
+      startedAt: new Date(startMs).toISOString(),
+      localDeadline: new Date(startMs + 30 * 60_000).toISOString(),
+    });
+    const requestedAt = new Date(startMs + 5_000).toISOString();
+    mockedApi.startBrowserFocusSession.mockResolvedValue({
+      status: "success",
+      data: { session: activeRow, replayed: false },
+    });
+    mockedApi.requestBrowserFocusRelease.mockResolvedValue({
+      status: "success",
+      data: {
+        session: { ...activeRow, releaseRequestedAt: requestedAt },
+        notified: false,
+        throttled: false,
+      },
+    });
+
+    const { result, unmount } = renderHook(() =>
+      useBrowserFocusSession({
+        learnerId: "liam",
+        sessionType: "tutor_lesson",
+        sessionRef: "lesson-f38",
+        active: true,
+      }),
+    );
+    await flushMicrotasks();
+
+    let answer: Awaited<ReturnType<typeof result.current.requestRelease>> = null;
+    await act(async () => {
+      answer = await result.current.requestRelease();
+    });
+    expect(answer).toEqual({
+      notified: false,
+      throttled: false,
+      releaseRequestedAt: requestedAt,
+    });
+    unmount();
+  });
 });

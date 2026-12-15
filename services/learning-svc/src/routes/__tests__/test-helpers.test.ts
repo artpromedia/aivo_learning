@@ -404,6 +404,47 @@ test("baseline-profile: creates the canonical learner_profiles row, converges on
   }
 });
 
+test("lesson-pinned-alpha: fixture auth and the stored-name guard refuse without writes", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  const { learners, lessonReserveItems, lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  try {
+    const { learnerId } = await seedLearner(db);
+    await (db as any).update(learners).set({ name: "Ordinary Learner" }).where(eq(learners.id, learnerId));
+    const beforeReserve = await (db as any).select({ id: lessonReserveItems.id }).from(lessonReserveItems).where(eq(lessonReserveItems.learnerId, learnerId));
+    const beforeSessions = await (db as any).select({ id: lessonSessions.id }).from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId));
+
+    for (const headers of [undefined, { "x-fixture-auth": "nope" }]) {
+      const unauthenticated = await app.inject({
+        method: "POST",
+        url: "/api/__test__/lesson-pinned-alpha",
+        headers,
+        payload: { learnerId, tutorSlug: "nova" },
+      });
+      assert.equal(unauthenticated.statusCode, 404);
+      assert.deepEqual(unauthenticated.json(), { error: "Not found" });
+    }
+    const refused = await app.inject({
+      method: "POST",
+      url: "/api/__test__/lesson-pinned-alpha",
+      headers: AUTH,
+      payload: { learnerId, tutorSlug: "nova" },
+    });
+    assert.equal(refused.statusCode, 409);
+    assert.deepEqual(refused.json(), { error: "not_e2e_fixture" });
+    assert.equal(
+      (await (db as any).select({ id: lessonReserveItems.id }).from(lessonReserveItems).where(eq(lessonReserveItems.learnerId, learnerId))).length,
+      beforeReserve.length,
+    );
+    assert.equal(
+      (await (db as any).select({ id: lessonSessions.id }).from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId))).length,
+      beforeSessions.length,
+    );
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
 /** Two lesson-shell cells of one learner: the one the next lesson start plans, and the next objective. */
 async function reserveCells(tenantId: string, learnerId: string) {
   const { getTemplatesForTutor } = await import("@aivo/lesson-shell");
@@ -476,7 +517,7 @@ test("lesson-reserve-depth: claimable counts only rows the current cell's claim 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const insert = (rows: unknown[]) => withTenantContext(db as any, tenantId, (tx: any) => tx.insert(lessonReserveItems).values(rows));
 
-    assert.deepEqual(await depth(), { claimable: 0, readyTotal: 0, readyLessons: 0, objectiveId: current.cell.skillCode, probe: "reserve_depth" });
+    assert.deepEqual(await depth(), { claimable: 0, readyTotal: 0, readyLessons: 0, objectiveId: current.cell.skillCode, mismatch: {}, probe: "reserve_depth" });
     const probe = probes.at(-1)!;
     assert.equal(probe.headers["x-internal-service"], "learning-svc:lesson-reserve-filler");
     assert.equal(probe.headers["x-tenant-id"], tenantId);

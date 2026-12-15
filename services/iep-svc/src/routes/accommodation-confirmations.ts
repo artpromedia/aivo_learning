@@ -6,6 +6,7 @@ import {
 } from "@aivo/db";
 import { SUPPORT_TOKENS } from "@aivo/aivo-intelligence-contracts";
 import { authenticate } from "../lib/auth.js";
+import { notifyParentAccommodationAppliedOnConfirmation } from "../lib/accommodation-notifications.js";
 
 type Item = {
   source: "iep" | "section_504" | "parent";
@@ -95,6 +96,19 @@ export function registerAccommodationConfirmationRoutes(app: FastifyInstance, db
           supportToken, params: rule?.params ?? {}, decision, decidedBy: sub,
           decidedRole: parentItem ? "parent" : "case_manager", decidedAt,
         }).returning();
+        if (decision === "confirmed") {
+          await notifyParentAccommodationAppliedOnConfirmation(tx, {
+            tenantId,
+            learnerId,
+            parentId: learner.parentId ?? null,
+            planId,
+            source,
+            accommodationText: text,
+            supportToken,
+            wasAlreadyConfirmed: current?.decision === "confirmed",
+            now: decidedAt,
+          });
+        }
       }
       return { status: 200, body: {
         confirmationStatus: live?.decision ?? "pending",

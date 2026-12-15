@@ -58,6 +58,7 @@ export const FIXTURE_ALIASES = [
   "notification.destination_rows", // namespace-scoped session destination and legacy notification rows
   "session.completed_alpha", // completed lesson-shell session for learner.alpha (writes learner.alpha.progress)
   "lesson.servable", // learner.alpha's next lesson start can claim reviewed reserve lessons for the lesson tutor, so a journey that opens a lesson does not wait on a live generation
+  "lesson.pinned_alpha", // reviewed generated lesson content pinned for learner.alpha's mobile lesson start
   "focus.entitlement", // active contract Focus entitlement for learner.alpha
   "learner.alpha.entry_check", // NO music entry-check session at lane start (the cadence offer stays reachable)
   // ── other required state ──────────────────────────────────────────────────
@@ -156,6 +157,7 @@ export const ALIAS_ENV_BRIDGE: Record<FixtureAlias, AliasEnvBridge[]> = {
   "session.completed_alpha": [{ env: "MAESTRO_SESSION_ID", secret: false }],
   // Read from the manifest by the web Focus journeys (resolvedIds.tutorSlug); no Maestro flow reads it.
   "lesson.servable": [],
+  "lesson.pinned_alpha": [],
   "focus.entitlement": [{ env: "MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID", secret: false }],
   "resource.article": [{ env: "MAESTRO_RESOURCE_SLUG", secret: false }],
   "caregiver.restricted": [

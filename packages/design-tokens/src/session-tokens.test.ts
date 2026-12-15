@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { WEB_VARS } from "./generated/tokens";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,12 +10,8 @@ import { fileURLToPath } from "node:url";
  *
  * - Every session-state chip/banner pair (fg on bg) must meet WCAG AA for
  *   normal text (>= 4.5:1) — chips render at 12-13px.
- * - Warm learner inks: ink and ink-soft must meet >= 4.5:1 on both the warm
- *   page canvas and white cards (they carry body copy). ink-faint is
- *   restricted to large/decorative use and must hold the 3:1 large-text
- *   floor — the handoff literal #989084 failed even that (2.96:1) and was
- *   deliberately ratified to the existing .theme-warm fg-3 instead
- *   (recorded in docs/design-implementation/aivo-redesign-implementation-report.md).
+ * - Resolved learner ink tokens, including ink-faint, meet the normal-text
+ *   floor on both the page and white cards.
  */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -57,7 +54,9 @@ describe("session-state tokens", () => {
 });
 
 describe("learner-warm tokens", () => {
-  const warm = tokens.root["learner-warm"];
+  const warm = Object.fromEntries(
+    Object.keys(tokens.root["learner-warm"]).map((key) => [key, WEB_VARS[`--learner-warm-${key}`]]),
+  );
   const card = "#FFFFFF";
 
   it("readable inks meet AA on the warm page and on cards", () => {
@@ -68,9 +67,9 @@ describe("learner-warm tokens", () => {
     expect(contrast(warm["calm-fg"], warm["calm-bg"]), "calm").toBeGreaterThanOrEqual(4.5);
   });
 
-  it("ink-faint holds the 3:1 large-text floor (decorative/large use only)", () => {
-    expect(contrast(warm["ink-faint"], warm.page)).toBeGreaterThanOrEqual(3);
-    expect(contrast(warm["ink-faint"], card)).toBeGreaterThanOrEqual(3);
+  it("ink-faint holds the 4.5:1 normal-text floor", () => {
+    expect(contrast(warm["ink-faint"], warm.page)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(warm["ink-faint"], card)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("toast text (white) on the navy toast surface meets AA", () => {

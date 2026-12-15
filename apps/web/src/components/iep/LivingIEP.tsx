@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
-  ChevronLeft, Download, PenLine, Brain, Check, TrendingUp, Plus, Search, X,
+  ChevronLeft, Download, PenLine, Check, TrendingUp, Plus, Search, X,
   BookOpen, Calculator, MessageCircle, Heart, AlertTriangle, ShieldCheck, Lock, ClipboardCheck,
 } from "lucide-react";
 import * as api from "@/lib/api";
@@ -20,6 +20,7 @@ import type {
 } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
+import { Button } from "@/components/primitives/Button";
 import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -176,7 +177,7 @@ export function LivingIEP({
         <StaffSection>
         {tab === "plaafp" && <PlaafpTab iep={iep} versionId={versionId} />}
         {tab === "goals" && <GoalsTab iep={iep} versionId={versionId} />}
-        {tab === "accom" && <AccomTab iep={iep} versionId={versionId} />}
+        {tab === "accom" && <AccomTab key={currentUserId} iep={iep} versionId={versionId} />}
         {tab === "services" && <ServicesTab iep={iep} versionId={versionId} />}
         {tab === "meetings" && <MeetingsTab iep={iep} gateChecks={gateReport?.checks} />}
         {tab === "team" && (
@@ -226,28 +227,13 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
 
   return (
     <div className="mb-5 rounded-lg border border-default bg-card px-4 py-5 min-[834px]:px-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <span className="relative grid size-11 shrink-0 place-items-center rounded-md bg-action/10">
-            <Brain className="size-[22px] text-ink-2" aria-hidden />
-            <span className="absolute -right-1 -top-1 size-[13px]  border-2 border-white bg-emerald-500" />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="font-heading  font-bold text-[var(--learner-warm-ink)]">{t("banner.title")}</div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-2.5 py-[3px]  font-bold text-emerald-800">
-                <span className="size-[7px]  bg-emerald-500" /> {t("banner.live")}
-              </span>
-            </div>
-            <p className="mt-1 max-w-[560px]  leading-relaxed text-[#6B6256]">{t("banner.body", { name: iep.learnerName.split(" ")[0] })}</p>
-          </div>
-        </div>
-        <div className="shrink-0 text-right">
-          <div className="text-xs font-bold uppercase tracking-wide text-slate-700">{t("banner.lastUpdate")}</div>
-          <div className="text-sm font-bold text-slate-900">{iep.lastAutoUpdate.at}</div>
-          <div className="text-xs text-slate-700">{t("banner.from", { source: iep.lastAutoUpdate.source })}</div>
-        </div>
-      </div>
+      <dl className="flex flex-wrap items-baseline justify-between gap-2">
+        <dt className="font-bold text-ink">{t("banner.lastUpdate")}</dt>
+        <dd className="text-sm text-ink-2">
+          <span className="font-bold">{iep.lastAutoUpdate.at}</span>{" "}
+          {iep.lastAutoUpdate.source && t("banner.from", { source: iep.lastAutoUpdate.source })}
+        </dd>
+      </dl>
 
       {proposal && !done && (
         <div className="mt-4 flex flex-wrap items-center gap-3.5 rounded-md border border-default bg-card px-4 py-4">
@@ -661,13 +647,17 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardTitle>{t("accom.title")}</CardTitle>
         <p className="-mt-2 mb-3.5 text-xs text-slate-700">{t("accom.subtitle", { name: iep.learnerName.split(" ")[0] })}</p>
-        <div>{iep.accommodations.map((a) => <AccomRow key={a.id} a={a} learnerId={iep.learnerId} />)}</div>
+        <div>
+          {iep.accommodations.map((a) => (
+            <AccomRow key={a.id} a={a} learnerId={iep.learnerId} learnerName={iep.learnerName} versionId={versionId} />
+          ))}
+        </div>
         {!readOnly && (
-          <div className="mt-3.5 flex gap-2">
+          <div className="mt-3.5 flex flex-wrap gap-2">
             <input
               type="text"
               value={name}
@@ -675,9 +665,9 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
               onKeyDown={(e) => { if (e.key === "Enter") void add(); }}
               placeholder={t("accom.placeholder")}
               aria-label={t("accom.add")}
-              className="h-[42px] flex-1 rounded-md border-[1.5px] border-slate-200 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+              className="h-[42px] min-w-0 flex-auto rounded-md border-[1.5px] border-slate-200 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             />
-            <button type="button" onClick={() => void add()} disabled={!name.trim() || busy} className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-action px-4 py-2.5 text-sm font-bold text-white  disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
+            <button type="button" onClick={() => void add()} disabled={!name.trim() || busy} className="inline-flex min-w-0 max-w-full items-center gap-1.5 [overflow-wrap:anywhere] rounded-md bg-action px-4 py-2.5 text-sm font-bold text-white  disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
               <Plus className="size-[15px]" aria-hidden /> {t("accom.add")}
             </button>
           </div>
@@ -708,40 +698,141 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
     </div>
   );
 }
-function AccomRow({ a, learnerId }: { a: IEPAccommodation; learnerId: string }) {
+function AccomRow({ a, learnerId, learnerName, versionId }: {
+  a: IEPAccommodation;
+  learnerId: string;
+  learnerName: string;
+  versionId: string | null;
+}) {
   const t = useTranslations("iep");
+  const tc = useTranslations("common");
+  const errorText = useErrorText();
   const { toast } = useToast();
   const readOnly = useReadOnly();
   const reload = useReload();
   const [on, setOn] = React.useState(a.enabled);
   const [busy, setBusy] = React.useState(false);
-  React.useEffect(() => { setOn(a.enabled); }, [a.enabled]);
+  // A null reason means the confirmation is closed. Opening always starts blank.
+  const [reason, setReason] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const reasonField = React.useRef<HTMLTextAreaElement>(null);
+  const request = React.useRef<symbol | null>(null);
 
-  const toggle = async () => {
-    const next = !on;
-    setOn(next); // optimistic
-    setBusy(true);
-    const res = await api.toggleIepAccommodation(learnerId, a.id, next);
+  // A refresh can return a new object for an unchanged row. Reconcile the
+  // switch, but keep the draft and any pending save for that same change.
+  React.useEffect(() => { setOn(a.enabled); }, [a]);
+
+  // Invalidate only when the change being confirmed or its scope changes.
+  React.useEffect(() => {
+    setReason(null);
+    setError(null);
     setBusy(false);
-    if (res.status === "success") { toast(t("toast.accomToggled"), { tone: "success" }); reload(); }
-    else { setOn(!next); toast(t("toast.saveError"), { tone: "error" }); }
+    return () => { request.current = null; };
+  }, [a.id, a.name, a.detail, a.enabled, learnerId, learnerName, versionId, readOnly]);
+
+  const cancel = () => {
+    if (request.current) return;
+    setReason(null);
+    setError(null);
+  };
+
+  const save = async (next: boolean) => {
+    const trimmed = reason?.trim();
+    if (readOnly || request.current || next === on || (!next && !trimmed)) return;
+    const token = Symbol();
+    request.current = token;
+    setBusy(true);
+    setError(null);
+    const failed = (message: string) => {
+      if (next) toast(message, { tone: "error" });
+      else setError(message);
+    };
+    try {
+      const result = next
+        ? await api.toggleIepAccommodation(learnerId, a.id, true)
+        : await api.toggleIepAccommodation(learnerId, a.id, false, trimmed);
+      if (request.current !== token) return;
+      const saved = result.data?.accommodation;
+      if (result.status !== "success" || saved?.id !== a.id || saved.enabled !== next) {
+        failed(errorText(result.error, t("toast.saveError")));
+        return;
+      }
+      setOn(saved.enabled);
+      setReason(null);
+      toast(t("toast.accomToggled"), { tone: "success" });
+      reload();
+    } catch {
+      if (request.current === token) failed(t("toast.saveError"));
+    } finally {
+      if (request.current === token) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
   };
 
   return (
     <div className="flex items-center gap-3 border-b border-[#F4F5F8] py-2.5 last:border-0">
       <span className="grid size-[34px] shrink-0 place-items-center rounded-md bg-action/10 text-ink-2"><Check className="size-4" strokeWidth={2.4} aria-hidden /></span>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1 break-words">
         <div className="text-sm font-bold text-slate-800">{a.name}</div>
         <div className="text-xs text-slate-700">{a.detail}</div>
       </div>
       {readOnly ? (
         <span className={cn("rounded-chip px-2.5 py-0.5 text-xs font-bold", on ? "bg-[#ECFDF5] text-emerald-700" : "bg-slate-100 text-slate-700")}>{on ? t("on") : t("off")}</span>
       ) : (
-        <button type="button" role="switch" aria-checked={on} aria-label={a.name} disabled={busy} onClick={() => void toggle()}
-          className={cn("relative h-6 w-[42px] shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-60", on ? "bg-action" : "bg-slate-300")}>
-          <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "right-0.5" : "left-0.5")} />
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label={a.name}
+          aria-busy={busy}
+          disabled={busy}
+          onClick={(event) => {
+            if (!on) return void save(true);
+            event.currentTarget.focus();
+            setReason("");
+          }}
+          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-60"
+        >
+          <span aria-hidden className={cn("relative h-6 w-[42px] rounded-full transition-colors", on ? "bg-action" : "bg-slate-300")}>
+            <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "end-0.5" : "start-0.5")} />
+          </span>
         </button>
       )}
+      <Modal
+        open={!readOnly && on && reason !== null}
+        onClose={cancel}
+        closeLabel={tc("actions.close")}
+        hideClose={busy}
+        initialFocus={reasonField}
+        title={t("accom.offTitle", { accommodation: a.name, learner: learnerName })}
+        description={t("accom.offEffect")}
+        footer={
+          <>
+            <Button type="button" variant="secondary" disabled={busy} onClick={cancel}>
+              {tc("actions.cancel")}
+            </Button>
+            <Button type="button" variant="dark" loading={busy} disabled={!reason?.trim()} onClick={() => void save(false)}>
+              {busy ? t("accom.saving") : t("accom.offConfirm")}
+            </Button>
+          </>
+        }
+      >
+        <label className="block font-bold text-ink">
+          {t("accom.offReason")}
+          <textarea
+            ref={reasonField}
+            required
+            readOnly={busy}
+            rows={3}
+            value={reason ?? ""}
+            onChange={(event) => setReason(event.target.value)}
+            className="mt-2 w-full resize-y rounded-md border border-default bg-card px-3 py-2 text-base font-normal text-ink focus-visible:ring-2 focus-visible:ring-focus"
+          />
+        </label>
+        {error && <p role="alert" className="mt-2 text-ink">{error}</p>}
+      </Modal>
     </div>
   );
 }

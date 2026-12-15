@@ -61,6 +61,8 @@ actually read, flow-YAML-derived) → leased manifest → fail-closed adoption i
 the android shards → semantic health against the controller-resolved state
 only. A same-repo PR without `FIXTURE_AUTH_TOKEN` fails with the
 provisioning gap named — never a silent repo-var fallback.
+Every step of that chain acts as the `pr` fixture family (§5.1), so a PR run
+never leases or signs in as what an exact-release or scheduled run uses.
 
 Fork PRs (and any event without protected credentials) receive no secrets,
 run no device jobs, and emit an explicit machine-readable
@@ -312,18 +314,45 @@ converges under it (learners, caregiver, teacher, therapist, invitations), in
 its own tenant. Lanes on one family must take turns; lanes on different
 families share no mutable state and overlap.
 
-| lane group | `shared` mode (default) | `split` mode |
-|---|---|---|
-| Android shards | the family a deployment already has | the same |
-| iOS shards | the same family; start after every Android shard | family `ios`; start when their build is ready |
-| Android device lanes | the same family; start after every shard | family `android-dev`; start when their build is ready |
-| iOS device lanes | the same family; start after every shard | family `ios-dev`; start when their build is ready |
+| lane group | `shared` mode (default) | `split` mode | pull request (either mode) |
+|---|---|---|---|
+| seed-preflight's own converge | the family a deployment already has | the same | family `pr` |
+| Android shards | the family a deployment already has | the same | family `pr` |
+| iOS shards | the same family; start after every Android shard | family `ios`; start when their build is ready | family `pr`; start after every Android shard |
+| Android device lanes | the same family; start after every shard | family `android-dev`; start when their build is ready | family `pr`; start after every shard |
+| iOS device lanes | the same family; start after every shard | family `ios-dev`; start when their build is ready | family `pr`; start after every shard |
 
 The mode is the `fixture_families` dispatch input, or the repository variable
 `MOBILE_E2E_FIXTURE_FAMILIES` when the input is `default`. The secretless
-plan job turns it into one family per lane group (`ios_family`,
-`android_device_family`, `ios_device_family`). The iOS shards get their own
-family only when Android runs too; alone they have nothing to overlap with.
+plan job turns it into one family per lane group (`android_family`,
+`ios_family`, `android_device_family`, `ios_device_family`). The iOS shards
+get their own family only when Android runs too; alone they have nothing to
+overlap with.
+
+**The pull-request rule (owner decision D5, 2026-12-13).** A pull-request
+run never contends with release fixtures. On a `pull_request` event the plan
+puts every lane group of the run on the `pr` family in place of the
+configured `shared` or `split` mode, and logs one line saying so (an unknown
+mode is still an error, as on every event); `pr` is not a value the variable
+or the input can select, so no other event reaches it. Inside the run the
+lanes take turns on `pr` exactly as on the shared family in the `shared` mode:
+PR lanes are smoke plus impacted flows, so one family per PR run is cheap
+enough. Before this rule two PR lanes (per-ref concurrency groups
+`mobile-e2e-<ref>`) and a scheduled run (group `staging-fixtures-mutation`)
+overlapped and leased the same fixture family. Now:
+
+- every non-PR event (schedule, exact-release and other dispatches) stays in
+  the one `staging-fixtures-mutation` concurrency group, which
+  `provision-staging-e2e-fixtures.yml` joins, on the families the mode gives
+  it, exactly as before;
+- a PR run keeps its per-ref group, which only supersedes the PR's own older
+  run. Its isolation from release runs comes from the `pr` family, not from
+  the group: its accounts are the `pr` family's and its leases sit under
+  `pr::`;
+- two PR runs share `pr` with each other and arbitrate through its leases with
+  the usual bounded waits, as every run did before;
+- a fork PR has no secrets and keeps its old behaviour: no device lane runs
+  and the run is classified `no-protected-device-evidence`.
 
 How it holds together:
 
@@ -332,17 +361,26 @@ How it holds together:
   (`local+e2e-<family>@domain`, password plus a suffix); the caregiver,
   teacher and therapist are derived from the family's parent with the
   controller's own tags and suffixes. For the `ios` family a complete
-  `MAESTRO_IOS_<ROLE>_EMAIL` / `_PASSWORD` pair overrides the derivation.
+  `MAESTRO_IOS_<ROLE>_EMAIL` / `_PASSWORD` pair overrides the derivation; the
+  other families (`android-dev`, `ios-dev`, `pr`) take no secrets of their
+  own. A family without secrets of its own also gets no configured
+  collaboration pair: its recipient is derived from its parent.
   Nothing is created by hand: `converge` registers the parent and the
   teacher, seeds the caregiver and the therapist and creates the learners. A
   family that shares an address with the shared family or with another family
   is refused. Derived values are masked before they are used.
-- **Converge.** `seed-preflight` converges the shared family as before, then
+- **Converge.** `seed-preflight` converges the Android shards' family
+  (`android_family`) with its inline steps, then
   `scripts/ci/seed-fixture-families.mjs` converges and health-checks each
-  separate family with the same controller verb, and each family's manifest
-  is published as `journey-fixture-manifest-<family>-<run>-<attempt>`. A lane
-  job adopts the artifact of its own family. The Android shard jobs never
-  reference a separate family (tested).
+  separate family with the same controller verb, and each named family's
+  manifest is published as `journey-fixture-manifest-<family>-<run>-<attempt>`.
+  On a pull request the inline steps first export the `pr` family
+  (`fixture-family.mjs --mode export`), so their converge, health check and
+  lease release act as `pr`, and their manifest is
+  `journey-fixture-manifest-pr-<run>-<attempt>`; no separate family exists in
+  such a run. A lane job adopts the artifact of its own family. The Android
+  shard jobs reference no family but `android_family`, which is `shared` on
+  every event but a pull request (tested).
 - **Leases.** The lease store is keyed by resource name alone and refuses a
   record minted under another tenant even after it expires, so a second
   family on the same names would be refused forever. With `FIXTURE_FAMILY`
@@ -357,14 +395,16 @@ How it holds together:
   gate polls the run attempt's jobs until the phases before it are over
   (every planned shard completed, or its build ended without success, or the
   platform is not in the run). When every lane group behind it has a family
-  of its own it returns at once. A gate waits on a Linux runner and fails
+  of its own it returns at once. `pr` is a whole-run family (`wholeRun` in
+  `FAMILIES`): lanes on it wait exactly as on the shared family, because every
+  lane group of the run is on it. A gate waits on a Linux runner and fails
   closed: if the turn cannot be established the lanes behind it are skipped,
   which the verdict counts as not green.
 
 What the split mode does not change: the two device lanes of one platform
 still share a family and take turns at the lesson walk through the exclusive
 gate, the plan's lease waits and the run-lease chain still assume the serial
-order (a safe over-estimate), and runs still share the
+order (a safe over-estimate), and non-PR runs still share the
 `staging-fixtures-mutation` concurrency group. The billing and learner-work
 journeys still share one shard on each platform; moving billing to a family
 of its own is the same mechanism and is not done. Per-run families (steps 1

@@ -142,13 +142,23 @@ export function WelcomeScreen({
         >
           {t.rich("terms", {
             termsLink: (chunks) => (
-              <Link href="/legal/terms" className="font-extrabold text-primary underline" target="_blank">
-                {chunks}
+              <Link
+                href="/legal/terms"
+                className="font-extrabold text-primary underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {chunks} <span className="font-normal">({t("newTab")})</span>
               </Link>
             ),
             privacyLink: (chunks) => (
-              <Link href="/legal/privacy" className="font-extrabold text-primary underline" target="_blank">
-                {chunks}
+              <Link
+                href="/legal/privacy"
+                className="font-extrabold text-primary underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {chunks} <span className="font-normal">({t("newTab")})</span>
               </Link>
             ),
           })}

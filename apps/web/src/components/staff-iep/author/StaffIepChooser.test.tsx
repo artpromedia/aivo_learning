@@ -44,7 +44,7 @@ beforeEach(() => {
   root = createRoot(container);
   listAuthorableLearners.mockResolvedValue({
     status: "success",
-    data: [{ id: "l1", name: "Jordan Mills", grade: "Grade 4", avatarColor: "#7C3AED", initials: "JM", hasIep: false, hasActive: false, hasDraft: false }],
+    data: [{ id: "l1", name: "Jordan Mills", grade: "Grade 4", avatarColor: "var(--role-learner-avatar-bg)", initials: "JM", hasIep: false, hasActive: false, hasDraft: false }],
   });
 });
 
@@ -88,7 +88,7 @@ describe("StaffIepChooser", () => {
   it("renders exactly the narrowed canonical caseload the roster route returns", async () => {
     listAuthorableLearners.mockResolvedValue({
       status: "success",
-      data: [{ id: "l2", name: "Casey Ortiz", grade: "Grade 5", avatarColor: "#0EA5E9", initials: "CO", hasIep: true, hasActive: false, hasDraft: true }],
+      data: [{ id: "l2", name: "Casey Ortiz", grade: "Grade 5", avatarColor: "var(--role-learner-avatar-bg)", initials: "CO", hasIep: true, hasActive: false, hasDraft: true }],
     });
     await renderChooser();
     await act(async () => {

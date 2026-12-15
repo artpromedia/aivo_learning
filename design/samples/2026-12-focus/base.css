@@ -1,0 +1,20 @@
+@font-face{font-family:Inter;src:url("assets/inter.woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url("assets/inter-bold.woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:Arabic;src:url("assets/arabic.woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Arabic;src:url("assets/arabic-bold.woff2");font-weight:600 900;font-display:swap}
+:root{--ink:#28233f;--muted:#5d5671;--canvas:#f9f8fe;--paper:#fff;--soft:#f1f0f6;--line:#e4e0ec;--edge:#817d94;--accent:#6331c8;--focus:#1649ad;--shadow:0 9px 26px #28233f07,0 2px 5px #28233f03;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box;min-inline-size:0}
+body{margin:0;color:var(--ink);background:var(--canvas);font:16px/1.5 Inter,Arial,sans-serif;overflow-wrap:anywhere;text-rendering:optimizeLegibility}
+:lang(ar) body{font-family:Arabic,Inter,sans-serif;line-height:1.7}
+h1,h2,h3,h4,p,figure,ul,ol,dl,dd,fieldset{margin:0}
+h1,h2,h3,h4{line-height:1.22;letter-spacing:-.035em;text-wrap:balance}
+:lang(ar):is(h1,h2,h3,h4){line-height:1.55;letter-spacing:normal}
+svg{vertical-align:middle;flex:none}img{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}button:disabled{cursor:default}
+a{color:inherit;text-underline-offset:3px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus)!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){*,::before,::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(forced-colors:active){button,select,input{border:1px solid ButtonText!important}*:focus-visible{outline-color:Highlight!important}}
+#mark{padding:24px}#mark img{width:110px}

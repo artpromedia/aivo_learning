@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { ReadOnlyPill } from "@/components/ui/StatStrip";
 import { useSectionSource } from "@/components/ui/SectionState";
 import { CONTENT_SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { PageHeader, Card, Badge } from "@/components/primitives";
@@ -30,12 +31,14 @@ import { ContentActionInputs } from "./ContentActionInputs";
 export function ContentWorkflowClient({
   packId,
   operatorId,
+  readOnly = false,
   tenantId,
   initialPack,
   initialWorkflow,
 }: {
   packId: string;
   operatorId: string;
+  readOnly?: boolean;
   tenantId: string;
   initialPack: D05Read<ContentDetail>;
   initialWorkflow: D05Read<ContentWorkflow>;
@@ -57,11 +60,12 @@ export function ContentWorkflowClient({
   const epoch = useRef(0);
   const locked = useRef(false);
   const actions = useMemo(() =>
+    !readOnly &&
     pack.state === "ok" &&
     workflow.state === "ok" &&
     workflow.data.caller.id === operatorId
       ? allowedContentActions(pack.data, workflow.data)
-      : [], [pack, workflow, operatorId]);
+      : [], [pack, workflow, operatorId, readOnly]);
 
   useEffect(() => {
     if (!actions.includes(action) && actions[0]) setAction(actions[0]);
@@ -94,6 +98,7 @@ export function ContentWorkflowClient({
     [packId],
   );
   useEffect(() => {
+    if (readOnly) return;
     const writes = controller.current;
     const generation = epoch;
     writes.restore({
@@ -112,9 +117,10 @@ export function ContentWorkflowClient({
       generation.current++;
       writes.invalidate();
     };
-  }, [operatorId, tenantId, packId, t, refresh]);
+  }, [operatorId, tenantId, packId, t, refresh, readOnly]);
   async function send(retry = false) {
     if (
+      readOnly ||
       !hydrated ||
       locked.current ||
       (!retry && uncertain) ||
@@ -211,7 +217,11 @@ export function ContentWorkflowClient({
   }
   return (
     <div className="space-y-4 text-sm">
-      <PageHeader title={pack.state === "ok" ? pack.data.title : t("contentDetail")} subtitle={copy("workflowEvidenceIsTiedToTheExact")} />
+      <PageHeader
+        title={pack.state === "ok" ? pack.data.title : t("contentDetail")}
+        subtitle={copy("workflowEvidenceIsTiedToTheExact")}
+        actions={readOnly ? <ReadOnlyPill /> : undefined}
+      />
       <div className="grid items-start gap-4 lg:grid-cols-2">
       <Card>
         {pack.state === "ok" ? (
@@ -347,7 +357,7 @@ export function ContentWorkflowClient({
                   {t("submit")}
                 </button>
               </form>
-            ) : (
+            ) : readOnly ? null : (
               <p>{t("noActions")}</p>
             )}
           </>
@@ -361,7 +371,7 @@ export function ContentWorkflowClient({
           </p>
         )}
         {notice ? <p role="status">{notice}</p> : null}
-        {uncertain ? (
+        {!readOnly && uncertain ? (
           <>
             <p role="status">{t("unresolvedWrite")}</p>
             {controller.current.retentionIssue() ? (
@@ -423,7 +433,7 @@ export function ContentWorkflowClient({
       </Card>
       </div>
       <Card><h2 className="text-base font-bold">{copy("servingObservation")}</h2><Badge tone="neutral">{t("consentStates.unavailable")}</Badge><p className="mt-2 text-sm text-muted">{copy("theWorkflowExposesResolverEligibilityNotA")}</p></Card>
-      <div className="break-words [&_div]:min-w-0"><ConfirmDialog config={confirm} onClose={() => setConfirm(null)} /></div>
+      <div className="break-words [&_div]:min-w-0"><ConfirmDialog config={readOnly ? null : confirm} onClose={() => setConfirm(null)} /></div>
       <Link href="/platform/corrections" className="inline-block underline">
         {t("corrections")}
       </Link>

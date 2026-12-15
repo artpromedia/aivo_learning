@@ -450,17 +450,28 @@ jobs:
             specs: >-
               tests/ui/teacher-parity.ui.spec.ts
               tests/ui/locale-actor-isolation.ui.spec.ts
-          # Pre-merge evidence for the browser Focus lock: seven journeys on the
-          # authored lesson with no model call, so a lock regression is caught
-          # before staging and a refused generated lesson cannot hide it. Alone
-          # on its dev server because it is the only lane with the Focus flag on.
           # Public marketing journeys: the guided lesson, the family experiences
           # reports and the Trust evidence pages. Read-only, no account.
           - id: marketing-gate3
             specs: tests/ui/gate3-marketing.ui.spec.ts
+          # Pre-merge evidence for the browser Focus lock: nine journeys on the
+          # authored lesson with no model call, so a lock regression is caught
+          # before staging and a refused generated lesson cannot hide it. Alone
+          # on its dev server because it is the only lane with the Focus flag on.
           - id: focus-strict-lock
             specs: tests/ui/focus-strict-lock.ui.spec.ts
             focus: "1"
+          # Render matrix for owner direction D13 (lead item L2-6): every
+          # generated activity template drawn by both web renderers, for each
+          # grade register and each key learner presentation, at 390 px and
+          # 1280 px, on the dev-only harness page. Each cell is checked for a
+          # reachable control, target size, sideways scrolling and axe. The
+          # lane fails on a failure that scripts/ci/render-matrix/open-cells.json
+          # does not list, on a cell that was not measured, and on a listed
+          # entry past its expiry. Alone on its dev server: one route, one
+          # long walk.
+          - id: render-matrix
+            specs: tests/ui/render-matrix.ui.spec.ts
     env:
       # Store LISTING URLs for the web app under test. Playwright's webServer
       # inherits this env, so every ui-chromium shard exercises the "both

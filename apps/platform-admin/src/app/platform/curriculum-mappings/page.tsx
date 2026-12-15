@@ -31,7 +31,7 @@ export default async function CurriculumMappingsPage() {
     <>
       <PageHeader
         title={copy("curriculumMappings")}
-        subtitle={copy("locationStandardsFrameworkMapCountriesRegionsAnd")}
+        subtitle={canManage ? copy("locationStandardsFrameworkMapCountriesRegionsAnd") : undefined}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip

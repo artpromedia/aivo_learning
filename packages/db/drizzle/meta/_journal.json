@@ -3578,6 +3578,76 @@
       "when": 1795564800200,
       "tag": "0511_safety_moderator_grant_enforced",
       "breakpoints": true
+    },
+    {
+      "idx": 511,
+      "version": "7",
+      "when": 1795564800300,
+      "tag": "0512_support_tickets_intake_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 512,
+      "version": "7",
+      "when": 1795564800400,
+      "tag": "0513_support_tickets_case_number_and_sla",
+      "breakpoints": true
+    },
+    {
+      "idx": 513,
+      "version": "7",
+      "when": 1795564800500,
+      "tag": "0514_support_replies_and_handoffs",
+      "breakpoints": true
+    },
+    {
+      "idx": 514,
+      "version": "7",
+      "when": 1795564800600,
+      "tag": "0515_support_consent_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 515,
+      "version": "7",
+      "when": 1795564800700,
+      "tag": "0516_user_external_identities",
+      "breakpoints": true
+    },
+    {
+      "idx": 516,
+      "version": "7",
+      "when": 1795564800800,
+      "tag": "0517_roster_sync_upkeep",
+      "breakpoints": true
+    },
+    {
+      "idx": 517,
+      "version": "7",
+      "when": 1795564800900,
+      "tag": "0518_roster_guardian_contacts_and_family_notices",
+      "breakpoints": true
+    },
+    {
+      "idx": 518,
+      "version": "7",
+      "when": 1795564801000,
+      "tag": "0519_student_match_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 519,
+      "version": "7",
+      "when": 1795564801100,
+      "tag": "0520_integration_disconnect_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 520,
+      "version": "7",
+      "when": 1795564801200,
+      "tag": "0521_integration_tables_erasure_fence",
+      "breakpoints": true
     }
   ]
 }

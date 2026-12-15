@@ -11,6 +11,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -306,4 +307,101 @@ test("supervised Single App Mode is OS-verified, never inferred from env vars", 
 test("plugin loads as a function and its Family Controls entitlement key is canonical", () => {
   assert.equal(typeof plugin, "function");
   assert.equal(plugin.FAMILY_CONTROLS_ENTITLEMENT, "com.apple.developer.family-controls");
+});
+
+/* -------------------- Plugin output: the Xcode project -------------------- */
+
+const FIXTURE_PROJECT = path.join(HERE, "fixtures", "single-app-target.pbxproj");
+const bare = (value: unknown) => String(value ?? "").replace(/^"|"$/g, "");
+
+/**
+ * The plugin's whole Xcode step, run on a project with one app target and read
+ * back with the library the plugin writes with. No Expo CLI and no macOS: the
+ * defect this guards was only ever seen in `pod install` on a macOS runner.
+ */
+function withExtensionTargets(projectFile: string) {
+  const project = nodeRequire("xcode").project(projectFile).parseSync();
+  plugin.addExtensionTargets(project, "com.example.fixture", "1.0.0");
+  const objects = project.hash.project.objects;
+  const entries = (section: string) =>
+    Object.entries(objects[section] ?? {}).filter(([key]) => !key.endsWith("_comment"));
+  return { project, objects, entries };
+}
+
+test("no build file is shared between build phases and no file reference between groups", () => {
+  const { objects, entries } = withExtensionTargets(FIXTURE_PROJECT);
+
+  // CocoaPods saves this project in its post-install hook and refuses a build
+  // file that two build phases list ("no parent for object"). Two extension
+  // targets compile AivoFocusAppGroup.swift, which is the case that broke.
+  const phasesOf = new Map<string, string[]>();
+  for (const section of Object.keys(objects).filter((name) => name.endsWith("BuildPhase"))) {
+    for (const [uuid, phase] of entries(section)) {
+      for (const file of phase.files ?? []) {
+        phasesOf.set(file.value, [...(phasesOf.get(file.value) ?? []), uuid]);
+      }
+    }
+  }
+  for (const [uuid, buildFile] of entries("PBXBuildFile")) {
+    const phases = phasesOf.get(uuid) ?? [];
+    assert.ok(
+      phases.length <= 1,
+      `build file ${uuid} (${buildFile.fileRef_comment}) is listed by ${phases.length} build phases`,
+    );
+  }
+
+  // A reference under two groups has no single folder, so the second target
+  // would compile the first target's copy. Xcodeproj refuses that as well
+  // ("unexpected multiple parents").
+  const groupsOf = new Map<string, string[]>();
+  for (const [uuid, group] of entries("PBXGroup")) {
+    for (const child of group.children ?? []) {
+      groupsOf.set(child.value, [...(groupsOf.get(child.value) ?? []), uuid]);
+    }
+  }
+  for (const [uuid, reference] of entries("PBXFileReference")) {
+    assert.equal(
+      (groupsOf.get(uuid) ?? []).length,
+      1,
+      `file reference ${uuid} (${bare(reference.path)}) must sit in exactly one group`,
+    );
+  }
+});
+
+test("each extension target builds the files in its own folder", () => {
+  const { objects, entries } = withExtensionTargets(FIXTURE_PROJECT);
+  const targets = entries("PBXNativeTarget");
+  const pathsIn = (target: { buildPhases: { value: string }[] }, section: string) => {
+    const phase = target.buildPhases.map((entry) => objects[section]?.[entry.value]).find(Boolean);
+    assert.ok(phase, `no ${section}`);
+    return phase.files.map((file: { value: string }) =>
+      bare(objects.PBXFileReference[objects.PBXBuildFile[file.value].fileRef].path),
+    );
+  };
+  for (const target of plugin.EXTENSION_TARGETS) {
+    const found = targets.find(([, entry]) => bare(entry.name) === target.name);
+    assert.ok(found, `${target.name}: no such target`);
+    // The plugin copies each target's files to ios/<target>/, the shared App
+    // Group file included, so that is where each path must point.
+    assert.deepEqual(
+      pathsIn(found[1], "PBXSourcesBuildPhase"),
+      target.sources.map((source: string) => `${target.name}/${source}`),
+    );
+    assert.deepEqual(
+      pathsIn(found[1], "PBXResourcesBuildPhase"),
+      target.resources.map((resource: string) => `${target.name}/${resource}`),
+    );
+  }
+});
+
+test("the Xcode step gives the same project every time and changes nothing on a second pass", (t) => {
+  const written = withExtensionTargets(FIXTURE_PROJECT).project.writeSync();
+  assert.equal(withExtensionTargets(FIXTURE_PROJECT).project.writeSync(), written);
+
+  // A prebuild over an existing ios/ directory parses what the first one wrote.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aivo-focus-pbxproj-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const rewritten = path.join(dir, "project.pbxproj");
+  fs.writeFileSync(rewritten, written);
+  assert.equal(withExtensionTargets(rewritten).project.writeSync(), written);
 });

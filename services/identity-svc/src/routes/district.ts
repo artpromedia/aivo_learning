@@ -1,4 +1,5 @@
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
+import { DISTRICT_PROVISIONABLE_ROLES } from "../lib/provisionable-roles.js";
 import { FastifyInstance } from "fastify";
 import {
   users,
@@ -1302,18 +1303,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       // District admins provision school staff: teachers/therapists/caregivers,
       // school-leadership roles (school admin, SPED lead), and support roles
       // (counselor, paraprofessional, case manager). §24 + J2.2.
-      const allowedRoles = [
-        "TEACHER",
-        "THERAPIST",
-        "CAREGIVER",
-        "SCHOOL_ADMIN",
-        "SPED_LEAD",
-        "COUNSELOR",
-        "PARAPROFESSIONAL",
-        "CASE_MANAGER",
-        "INTERVENER",
-        "SCHOOL_NURSE",
-      ];
+      const allowedRoles: readonly string[] = DISTRICT_PROVISIONABLE_ROLES;
       if (!allowedRoles.includes(role))
         return reply
           .status(400)

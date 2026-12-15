@@ -1,0 +1,864 @@
+{
+  "room": "Homework desk",
+  "color": "#0D9488",
+  "scoring": "graded",
+  "mode": "homework",
+  "phases": [
+    "Start",
+    "Watch",
+    "Together",
+    "My turn",
+    "Extra",
+    "Show"
+  ],
+  "sample": "garden",
+  "assignment": [
+    "garden",
+    "strip",
+    "room"
+  ],
+  "registers": [
+    "early",
+    "middle",
+    "teen"
+  ],
+  "routes": {
+    "nova": {
+      "subject": "Math",
+      "help": "I can help you mark what you know. I will leave the answer for you.",
+      "guide": "Show the quantities. Show what changes.",
+      "hints": [
+        "Look at each number.",
+        "Point to the amount you know.",
+        "I can draw two dots for two seeds.",
+        "For three seeds, I draw three dots. Each dot stands for one seed."
+      ],
+      "example": {
+        "topic": "Counting objects",
+        "parts": [
+          "I have two jars.",
+          "I draw a circle for each jar."
+        ],
+        "dots": 2
+      }
+    },
+    "sage": {
+      "subject": "Reading and Writing",
+      "help": "I can help you find a clue. You decide what the text means.",
+      "guide": "Mark a word or detail. Show how it connects to the task.",
+      "hints": [
+        "Read the first line again.",
+        "Find a word that comes up again.",
+        "In a weather report, I can mark the word rain.",
+        "In a report about rain, I can link a wet street to a full rain gauge."
+      ],
+      "example": {
+        "topic": "Finding a detail",
+        "parts": [
+          "A lamp lit the path.",
+          "I mark the words about light."
+        ],
+        "highlight": "lit the path"
+      }
+    },
+    "harmony": {
+      "subject": "Feelings and SEL",
+      "help": "I can show one way to pause. You can choose what fits.",
+      "guide": "Show a feeling or a step that could help.",
+      "hints": [
+        "You can pause here.",
+        "Notice a sound or a place.",
+        "I can point to a quiet area.",
+        "If I want less noise, I can ask an adult to move with me to a quieter place."
+      ],
+      "example": {
+        "topic": "Making a request",
+        "parts": [
+          "A person needs more space.",
+          "They can hold up a hand and ask for room."
+        ],
+        "icon": "hand"
+      }
+    },
+    "spark": {
+      "subject": "Science",
+      "terms": [
+        "science",
+        "sink",
+        "float",
+        "experiment",
+        "observe",
+        "hypothesis",
+        "evaporation",
+        "magnets",
+        "magnetism",
+        "gravity",
+        "biology",
+        "physics",
+        "chemistry",
+        "temperature",
+        "investigation"
+      ],
+      "example": {
+        "topic": "Comparing observations",
+        "parts": [
+          "I check a shadow twice. I use the same wall.",
+          "I write the time beside each length. Now I can compare them."
+        ],
+        "frames": [
+          [
+            "Morning",
+            "Afternoon"
+          ],
+          [
+            "Morning · 8 cm",
+            "Afternoon · 4 cm"
+          ]
+        ]
+      },
+      "guide": "Draw what you noticed. Mark one thing that changed.",
+      "help": "I can help you record a change. Your observations are yours.",
+      "check": "Look at your observations. Did you label what you measured?",
+      "hints": [
+        "Look at the objects.",
+        "Point to what you can observe.",
+        "On a different day, I note the height of a plant.",
+        "I write a date and a height together. I can compare them with my next record."
+      ]
+    },
+    "chrono": {
+      "subject": "Social Studies",
+      "terms": [
+        "timeline",
+        "social studies",
+        "history",
+        "historical",
+        "century",
+        "decade",
+        "civilization",
+        "ancient",
+        "government",
+        "civics",
+        "election",
+        "democracy",
+        "past events"
+      ],
+      "example": {
+        "topic": "Putting dates in order",
+        "parts": [
+          "A town opened a pool in 2012. It opened a park in 2009.",
+          "I mark the earlier date first. Then I add the later event."
+        ],
+        "frames": [
+          [
+            "Pool · 2012",
+            "Park · 2009"
+          ],
+          [
+            "2009 · Park",
+            "2012 · Pool"
+          ]
+        ]
+      },
+      "guide": "Choose an event. Write a date or clue next to it.",
+      "help": "I can help you find a time clue. You decide what it tells you.",
+      "check": "Check the dates. Do your notes show what happened and when?",
+      "hints": [
+        "Look for a date.",
+        "Mark one event beside its date.",
+        "In a different story, I put a fair next to May.",
+        "I place a May fair before a June concert. May comes before June."
+      ]
+    },
+    "pixel": {
+      "subject": "Coding",
+      "terms": [
+        "coding",
+        "programming",
+        "algorithm",
+        "program",
+        "loop",
+        "debug",
+        "robot",
+        "bug",
+        "code",
+        "sequence of commands",
+        "python",
+        "variable",
+        "function"
+      ],
+      "example": {
+        "topic": "Tracing a short program",
+        "parts": [
+          "My robot starts on square 1. It moves right once.",
+          "I move my marker one square. I record where it stops."
+        ],
+        "frames": [
+          [
+            "1 · Robot",
+            "2",
+            "3"
+          ],
+          [
+            "1",
+            "2 · Robot",
+            "3"
+          ]
+        ]
+      },
+      "guide": "Mark a start. Try one command on the grid.",
+      "help": "I can help you trace a command. You choose the next change.",
+      "check": "Compare the start and end of your step. What did the command change?",
+      "hints": [
+        "Find the start.",
+        "Pick just the first command.",
+        "In another program, I mark the start of a turn.",
+        "I draw the direction before a turn. Then I draw the new direction. I compare them."
+      ]
+    },
+    "echo": {
+      "subject": "Speech",
+      "terms": [
+        "speech",
+        "pronounce",
+        "pronunciation",
+        "articulation",
+        "syllables",
+        "syllable",
+        "speech sounds",
+        "initial sound",
+        "final sound",
+        "rhyme",
+        "rhyming",
+        "phoneme"
+      ],
+      "example": {
+        "topic": "Marking parts of a word",
+        "parts": [
+          "I use the word sunset. I can say it or point.",
+          "I draw one mark for each part. I can show both without speaking."
+        ],
+        "frames": [
+          [
+            "sunset"
+          ],
+          [
+            "sun",
+            "set"
+          ]
+        ]
+      },
+      "guide": "Show one sound or word part. Point, draw or type. You do not need to speak.",
+      "help": "I can model a different word. You can use marks instead of speaking.",
+      "check": "Look at your marks. You can keep them without recording your voice.",
+      "hints": [
+        "Look at the word.",
+        "Point to one part.",
+        "For a different word, I point to the first part of rainbow.",
+        "I mark rain and bow in two spaces. I can point to each part."
+      ]
+    },
+    "atlas": {
+      "subject": "Geography",
+      "terms": [
+        "geography",
+        "map",
+        "maps",
+        "latitude",
+        "longitude",
+        "compass rose",
+        "continent",
+        "continents",
+        "border",
+        "landmark",
+        "north",
+        "south",
+        "cardinal directions"
+      ],
+      "example": {
+        "topic": "Tracing a route",
+        "parts": [
+          "The gate is beside a bench. A path leads to a pond.",
+          "I mark the gate first. Then I trace the path past the bench."
+        ],
+        "frames": [
+          [
+            "Gate",
+            "Bench",
+            "Pond"
+          ],
+          [
+            "Start · Gate",
+            "Pass · Bench",
+            "Stop · Pond"
+          ]
+        ]
+      },
+      "guide": "Mark your starting point. Add one landmark.",
+      "help": "I can help you read a map. You decide where to put your mark.",
+      "check": "Look at your starting point and landmark. Does your drawing show their positions?",
+      "hints": [
+        "Find a symbol on the map.",
+        "Look for that symbol in the map key.",
+        "On a different map, I find a small tree in the key.",
+        "The key says the tree means a park. I find that tree on the map."
+      ]
+    },
+    "cadence": {
+      "subject": "Music",
+      "terms": [
+        "music",
+        "rhythm",
+        "tempo",
+        "beats",
+        "melody",
+        "chorus",
+        "compose",
+        "measure of music",
+        "musical",
+        "percussion"
+      ],
+      "example": {
+        "topic": "Reading a rhythm",
+        "parts": [
+          "I see four spaces. One space is quiet.",
+          "I mark every beat. I leave a rest where there is no sound."
+        ],
+        "frames": [
+          [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          [
+            "Tap",
+            "Tap",
+            "Rest",
+            "Tap"
+          ]
+        ]
+      },
+      "guide": "Make one mark per beat. A quiet beat can have its own mark.",
+      "help": "I can show you how to mark time. You choose the sounds.",
+      "check": "Check each space in your pattern. Did you include any rests?",
+      "hints": [
+        "Look for a beat.",
+        "Point to a space with a sound.",
+        "In a different pattern, I give each clap a mark.",
+        "I draw two marks for two claps. I draw an open circle for the rest."
+      ]
+    },
+    "vigor": {
+      "subject": "Physical Education",
+      "terms": [
+        "physical education",
+        "pe class",
+        "stretch",
+        "movement routine",
+        "warm up",
+        "warm-up",
+        "exercise",
+        "fitness",
+        "balance pose",
+        "coordination"
+      ],
+      "example": {
+        "topic": "Showing a movement plan",
+        "parts": [
+          "I can show a movement with a drawing. I can stay seated.",
+          "I draw a hand at rest. Then I draw the hand open."
+        ],
+        "frames": [
+          [
+            "Resting hand"
+          ],
+          [
+            "Resting hand",
+            "Open hand"
+          ]
+        ]
+      },
+      "guide": "Show one step. You can draw it or stay seated and watch.",
+      "help": "I can show a different movement. You can describe your own without moving.",
+      "check": "Check the order you showed. You can change it without performing it.",
+      "hints": [
+        "You can choose to watch.",
+        "Look at the starting position.",
+        "For another routine, I mark where the movement starts.",
+        "I draw the start and the end on two cards. I put the start card first."
+      ]
+    },
+    "lingua": {
+      "subject": "World Languages",
+      "terms": [
+        "language class",
+        "translation",
+        "translate",
+        "spanish",
+        "french",
+        "german",
+        "italian",
+        "mandarin",
+        "japanese",
+        "korean",
+        "arabic",
+        "hindi",
+        "portuguese",
+        "greeting",
+        "vocabulary in"
+      ],
+      "example": {
+        "topic": "Learning a new word",
+        "parts": [
+          "I see a drawing of a book. The French label is livre.",
+          "I put the picture and the word together. I can point to the pair."
+        ],
+        "frames": [
+          [
+            "Book picture"
+          ],
+          [
+            "Book picture",
+            "livre"
+          ]
+        ]
+      },
+      "guide": "Show a word you recognise. Draw or type what goes with it.",
+      "help": "I can show how to connect a picture and a word. You make your own pair.",
+      "check": "Check the word and its context. Does your note show what the word refers to?",
+      "hints": [
+        "Find a word you know.",
+        "Look for a picture or familiar part.",
+        "In a different example, I see the word menu beside a list of food.",
+        "I use the list to work out what menu means here. I check it against the picture."
+      ]
+    },
+    "forge": {
+      "subject": "Engineering",
+      "terms": [
+        "engineering",
+        "structure",
+        "bridge",
+        "prototype",
+        "design challenge",
+        "load test",
+        "support beam",
+        "truss",
+        "circuit",
+        "ramp",
+        "construction"
+      ],
+      "example": {
+        "topic": "Comparing two designs",
+        "parts": [
+          "A paper tower tips over. I try a wider base.",
+          "I keep the height the same. I change only the width of the base."
+        ],
+        "frames": [
+          [
+            "Tower · narrow base"
+          ],
+          [
+            "Same height",
+            "Wider base"
+          ]
+        ]
+      },
+      "guide": "Sketch a part. Mark one change you could test.",
+      "help": "I can help you plan one test. You decide how to change the design.",
+      "check": "Look at your sketch. Can you tell which part changed and which stayed the same?",
+      "hints": [
+        "Look for a part that moves.",
+        "Mark one part you could change.",
+        "In another model, I change the width of a paper foot.",
+        "I compare a wide foot and a narrow foot. I use the same paper for both."
+      ]
+    },
+    "compass": {
+      "subject": "Executive Function, Life Skills",
+      "terms": [
+        "organize",
+        "organise",
+        "checklist",
+        "daily routine",
+        "life skills",
+        "schedule",
+        "prioritize",
+        "prioritise",
+        "executive function",
+        "task plan",
+        "plan my",
+        "time management"
+      ],
+      "example": {
+        "topic": "Planning a small task",
+        "parts": [
+          "I need to post a letter. I have a card and an envelope.",
+          "I put the card inside first. Then I can close the envelope."
+        ],
+        "frames": [
+          [
+            "Card",
+            "Envelope"
+          ],
+          [
+            "Put card inside",
+            "Close envelope"
+          ]
+        ]
+      },
+      "guide": "Name one thing you need. Show the first step.",
+      "help": "I can help you divide the task. You choose a step to start with.",
+      "check": "Look at your first step. Do you have what you need for it?",
+      "hints": [
+        "Name the task.",
+        "Look for something you need before you start.",
+        "For another task, I put a cup beside the sink.",
+        "I find a cup before I fill it. Finding the cup is my first step."
+      ]
+    },
+    "muse": {
+      "subject": "Art",
+      "terms": [
+        "art",
+        "drawing",
+        "paint",
+        "painting",
+        "palette",
+        "colour",
+        "color",
+        "sketch",
+        "warm colours",
+        "cool colors",
+        "sculpture",
+        "portrait",
+        "collage",
+        "shading"
+      ],
+      "example": {
+        "topic": "Trying a pattern",
+        "parts": [
+          "I try two shapes on a strip of paper.",
+          "I repeat the two shapes. I can change the pattern whenever I want."
+        ],
+        "frames": [
+          [
+            "Circle",
+            "Square"
+          ],
+          [
+            "Circle",
+            "Square",
+            "Circle",
+            "Square"
+          ]
+        ]
+      },
+      "guide": "Try a line or shape. Draw it or describe it in words.",
+      "help": "I can show a different technique. You choose what to make.",
+      "check": "Look at your work. Which detail do you want to keep or change?",
+      "hints": [
+        "Take time to look.",
+        "Choose one detail to try.",
+        "In another drawing, I make a short line and a long line.",
+        "I put a short line beside a long line. I compare them and choose one to repeat."
+      ]
+    }
+  },
+  "problems": {
+    "garden": {
+      "title": "The school garden",
+      "subject": "sage",
+      "prompt": "Mark two details that support the main idea.",
+      "text": "A class worked together in the garden. Nia cleared the weeds. Leo planted seeds. A robin sat on the fence.",
+      "example": {
+        "topic": "A different passage",
+        "parts": [
+          "The team packed for a trip. Ava filled the bottles. Jo folded the map.",
+          "I marked two actions. Both helped the team prepare."
+        ],
+        "highlight": "Ava filled the bottles. Jo folded the map."
+      },
+      "guide": "Mark the start and end of a clue. You can add another mark.",
+      "hints": [
+        "Read the passage at your pace.",
+        "Look for actions in the passage.",
+        "In another story I mark a person packing.",
+        "I mark packing a map and filling a bottle. Both help people get ready for a trip."
+      ],
+      "step": {
+        "id": "s5",
+        "template": "highlight-in-passage",
+        "scene": {
+          "claim": "Mark two details that support the main idea.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "A class worked together",
+            "in the garden.",
+            "Nia cleared",
+            "the weeds.",
+            "Leo planted",
+            "seeds.",
+            "A robin sat",
+            "on the fence."
+          ]
+        }
+      }
+    },
+    "strip": {
+      "title": "Equal parts",
+      "subject": "nova",
+      "prompt": "Divide a strip into three equal parts.",
+      "text": "The whole strip is one unit long.",
+      "example": {
+        "topic": "A different strip",
+        "parts": [
+          "I need two equal parts.",
+          "I cut in the middle. Both pieces have the same length."
+        ],
+        "pieces": 2
+      },
+      "guide": "Mark a cut on the strip. Compare the lengths.",
+      "hints": [
+        "Look at both ends of the strip.",
+        "Count the spaces between the marks.",
+        "For halves, I find the middle of a different strip.",
+        "I cut a different strip in half. Each piece covers the same number of spaces."
+      ],
+      "step": {
+        "id": "s5",
+        "template": "split-into-parts",
+        "scene": {
+          "whole": "kit.fractions.bar",
+          "parts": 3,
+          "intervals": 6
+        }
+      }
+    },
+    "room": {
+      "title": "A busy room",
+      "subject": "harmony",
+      "prompt": "Show a way to feel comfortable in a noisy room.",
+      "text": "A person walks into a room with loud music.",
+      "guide": "Move an action to a place. You can choose a different action.",
+      "example": {
+        "topic": "A different space",
+        "parts": [
+          "A class is working outside in the sun.",
+          "A student asks to move to the shade."
+        ],
+        "icon": "leaf"
+      },
+      "hints": [
+        "Take your time.",
+        "Look at the places in the scene.",
+        "Outside, I notice the shade.",
+        "If I want less light, I can ask to sit in the shade."
+      ],
+      "step": {
+        "id": "s5",
+        "template": "act-in-scene",
+        "scene": {
+          "setting": "world.backdrop",
+          "actor": "world.character1",
+          "places": [
+            {
+              "id": "a",
+              "assetId": "world.zone",
+              "label": "Quiet corner"
+            },
+            {
+              "id": "b",
+              "assetId": "world.character2",
+              "label": "Near an adult"
+            }
+          ],
+          "actions": [
+            {
+              "id": "a",
+              "assetId": "kit.feelings.calm",
+              "label": "Take a break"
+            },
+            {
+              "id": "b",
+              "assetId": "kit.feelings.marker",
+              "label": "Ask for help"
+            }
+          ],
+          "turns": 1
+        }
+      }
+    }
+  },
+  "scratch": {
+    "id": "s6",
+    "template": "draw-to-show",
+    "scene": {
+      "canvas": "kit.art.canvas",
+      "tools": [
+        "kit.art.brush",
+        "kit.art.shape"
+      ],
+      "rows": 3,
+      "cols": 3,
+      "describeInstead": "Draw or type a step. You can also make marks on the grid."
+    }
+  },
+  "copy": {
+    "intake": [
+      [
+        "Bring your work.",
+        "Choose how to start."
+      ],
+      [
+        "Bring your homework.",
+        "Add your problem or try a sample photo."
+      ],
+      [
+        "Add an assignment.",
+        "Use a photo, file, text or dictation. You can also try a sample."
+      ]
+    ],
+    "confirm": [
+      [
+        "Check the words.",
+        "Change any words you need."
+      ],
+      [
+        "Check your problem.",
+        "Read the words. Change anything that is missing."
+      ],
+      [
+        "Review the problem.",
+        "Edit the text before choosing a subject."
+      ]
+    ],
+    "route": [
+      [
+        "Meet your tutor.",
+        "You can change the subject."
+      ],
+      [
+        "Check the subject.",
+        "Your tutor will show a different example first."
+      ],
+      [
+        "Confirm the subject.",
+        "Switch subjects if another tutor would help."
+      ]
+    ],
+    "model": [
+      [
+        "Watch this one.",
+        "This is a different task."
+      ],
+      [
+        "Look at another example.",
+        "Watch the steps. Your own problem stays separate."
+      ],
+      [
+        "Review a similar example.",
+        "Use the method on your own work."
+      ]
+    ],
+    "work": [
+      [
+        "Try your step.",
+        "Use the tools below."
+      ],
+      [
+        "Work on your problem.",
+        "Show the next step."
+      ],
+      [
+        "Build your own response.",
+        "You can revise any step."
+      ]
+    ],
+    "inspect": [
+      [
+        "Look at your step.",
+        "You can change it."
+      ],
+      [
+        "Review your step.",
+        "Look at what you did. Make changes if you want."
+      ],
+      [
+        "Review your process.",
+        "Check your work before you keep it."
+      ]
+    ],
+    "finish": [
+      [
+        "My work",
+        "See what you did."
+      ],
+      [
+        "What I did",
+        "Check your work and the help you used."
+      ],
+      [
+        "Review your work",
+        "Keep your steps and the support you used."
+      ]
+    ],
+    "assignment": [
+      [
+        "From my teacher",
+        "Choose a task."
+      ],
+      [
+        "From my teacher",
+        "Choose a problem. You can come back to the others."
+      ],
+      [
+        "Teacher assignment",
+        "Choose where to begin."
+      ]
+    ],
+    "unreadable": [
+      [
+        "Try another photo.",
+        "I cannot read this one."
+      ],
+      [
+        "I cannot read this photo.",
+        "Try another photo or type the problem."
+      ],
+      [
+        "The image is unclear.",
+        "Retake the photo or enter the text."
+      ]
+    ],
+    "unrelated": [
+      [
+        "Find your work.",
+        "Show the part to work on."
+      ],
+      [
+        "I cannot find a school task.",
+        "Add the part you want to work on."
+      ],
+      [
+        "No assignment found.",
+        "Edit the text or choose a different file."
+      ]
+    ],
+    "scratch": [
+      [
+        "My notes",
+        "Draw or type."
+      ],
+      [
+        "Scratch pad",
+        "You can draw, type or use the grid."
+      ],
+      [
+        "Scratch pad",
+        "Type your notes or sketch the next step."
+      ]
+    ]
+  }
+}

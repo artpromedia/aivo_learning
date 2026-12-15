@@ -98,7 +98,7 @@ export default async function TutorsPage() {
 
             {/* Hero visual: the tutor team */}
             <div className="relative">
-              <img src="/assets/cloud-coach.png" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] sm:-right-6 rtl:scale-x-[-1]" />
+              <img src="/assets/cloud-coach/wave.svg" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] sm:-right-6" />
               <div className="rounded-panel border border-default bg-card p-5 sm:p-6">
                 <p className="mb-4 text-xs font-semibold tracking-wide text-muted-strong">{tc("tutorTeamPanel")}</p>
                 <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7">

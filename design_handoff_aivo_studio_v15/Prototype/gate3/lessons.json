@@ -1,0 +1,6894 @@
+{
+  "nova": {
+    "tutor": "nova",
+    "identity": {
+      "name": "Nova",
+      "subject": "Math",
+      "room": "Math workspace",
+      "color": "#7C3AED",
+      "scoring": "graded"
+    },
+    "title": "Equal parts of a whole",
+    "goal": "Make equal parts and locate a unit fraction on a number line.",
+    "skill": "3.NF.A.2",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 7,
+    "product": "My fraction line",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore one whole.",
+        "tutorLines": [
+          "We can split a whole into equal parts. We can show one part on a line."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "world.whole",
+            "kit.fractions.piece",
+            "kit.number-line.line"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at one whole.",
+            "tutorLines": [
+              "We can make equal parts."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the whole and the scale.",
+            "tutorLines": [
+              "You will divide a whole and show a unit fraction on a number line."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "split-into-parts",
+        "prompt": "Cut the whole into two equal parts.",
+        "tutorLines": [
+          "Make one cut. Compare the lengths on both sides."
+        ],
+        "scene": {
+          "whole": "world.whole",
+          "parts": 2,
+          "intervals": 4
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make two equal parts.",
+            "tutorLines": [
+              "Make one cut. Look at both sides."
+            ]
+          },
+          "teen": {
+            "prompt": "Divide the whole into halves.",
+            "tutorLines": [
+              "Place one cut so the two lengths match."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch one half move to a line.",
+        "tutorLines": [
+          "The end of one part tells me where to mark the line."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "This bar is one whole. It reaches from 0 to 1.",
+              "assetId": "kit.fractions.bar",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I split the bar into two equal parts. I take one half.",
+              "assetId": "kit.fractions.piece",
+              "action": "move",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I start at 0. I trace the length of one half. The end is halfway to 1.",
+              "assetId": "kit.number-line.line",
+              "action": "trace",
+              "fromZone": 1,
+              "toZone": 3
+            }
+          ],
+          "zones": [
+            "kit.fractions.bar",
+            "kit.fractions.piece",
+            "kit.fractions.piece",
+            "kit.number-line.line"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch one half.",
+            "tutorLines": [
+              "I start at zero."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow the distance from zero.",
+            "tutorLines": [
+              "A unit fraction measures the length of one equal part."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "split-into-parts",
+        "prompt": "Cut the bar into three equal parts.",
+        "tutorLines": [
+          "The bar has six small spaces. Count how many fit in each part."
+        ],
+        "scene": {
+          "whole": "kit.fractions.bar",
+          "parts": 3,
+          "intervals": 6
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make three equal parts.",
+            "tutorLines": [
+              "Count the spaces in each part."
+            ]
+          },
+          "teen": {
+            "prompt": "Divide the six-space strip into thirds.",
+            "tutorLines": [
+              "Use two cuts. Compare the lengths of the three sections."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "split-into-parts",
+        "prompt": "Cut the whole into four equal parts.",
+        "tutorLines": [
+          "Each equal part will be one fourth of this whole."
+        ],
+        "scene": {
+          "whole": "world.whole",
+          "parts": 4,
+          "intervals": 8
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make four equal parts.",
+            "tutorLines": [
+              "Each part is one fourth."
+            ]
+          },
+          "teen": {
+            "prompt": "Partition the whole into fourths.",
+            "tutorLines": [
+              "Place the cuts so each section covers the same distance."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "share-out",
+        "prompt": "Share all four pieces equally.",
+        "tutorLines": [
+          "These pieces came from one whole. Give each person the same amount."
+        ],
+        "scene": {
+          "piece": "kit.fractions.piece",
+          "count": 4,
+          "source": "one-whole",
+          "destinations": [
+            {
+              "id": "a",
+              "label": "Kai",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Jo",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "c",
+              "label": "Lin",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "d",
+              "label": "Ari",
+              "assetId": "world.zone"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Share all four pieces.",
+            "tutorLines": [
+              "Give each person the same amount."
+            ]
+          },
+          "teen": {
+            "prompt": "Distribute the four pieces equally.",
+            "tutorLines": [
+              "Each piece is one fourth of the original whole. Use every piece."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "place-on-a-line",
+        "prompt": "Place ⅓ on the number line.",
+        "tutorLines": [
+          "Move the marker to one third. Start at zero."
+        ],
+        "scene": {
+          "axis": "kit.number-line.line",
+          "left": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "right": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "intervals": 3,
+          "unit": "whole",
+          "markers": [
+            {
+              "id": "a",
+              "label": "⅓",
+              "assetId": "kit.number-line.marker"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Place ⅓ on the line.",
+            "tutorLines": [
+              "Find one third. Start at zero."
+            ]
+          },
+          "teen": {
+            "prompt": "Plot ⅓ on the number line.",
+            "tutorLines": [
+              "Use the interval from zero to one as the whole."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a place you want to show.",
+        "tutorLines": [
+          "Look at your number line. Choose a part you want to remember."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.number-line.marker",
+          "frames": [
+            "I placed my marker"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark your work.",
+            "tutorLines": [
+              "Show a place on your line."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark part of your number line.",
+            "tutorLines": [
+              "Choose a placement you would like to explain or revisit."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "sage": {
+    "tutor": "sage",
+    "identity": {
+      "name": "Sage",
+      "subject": "Reading and Writing",
+      "room": "Reading room",
+      "color": "#10B981",
+      "scoring": "graded"
+    },
+    "title": "Find the main idea",
+    "goal": "Identify a main idea and show how details support it.",
+    "skill": "RI.3.2",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 6,
+    "product": "My marked passage",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the reading tools.",
+        "tutorLines": [
+          "We will mark the main idea. Then we will find details that support it."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.passage.panel",
+            "kit.passage.highlight",
+            "kit.passage.sentence"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at the text.",
+            "tutorLines": [
+              "We can mark the main idea."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the passage tools.",
+            "tutorLines": [
+              "Use evidence in a short passage to identify its main idea."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "highlight-in-passage",
+        "prompt": "Mark the sentence that gives the main idea.",
+        "tutorLines": [
+          "Read all three sentences. Mark both parts of the sentence that covers the whole passage."
+        ],
+        "scene": {
+          "claim": "Find the sentence about the whole garden project.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "Our class",
+            "cares for a garden.",
+            "Mina waters",
+            "the beans.",
+            "Jules pulls weeds",
+            "near the carrots."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the main idea.",
+            "tutorLines": [
+              "Mark both parts of one sentence."
+            ]
+          },
+          "teen": {
+            "prompt": "Highlight the main idea.",
+            "tutorLines": [
+              "Mark both phrases of the sentence that accounts for the details."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch me connect details to an idea.",
+        "tutorLines": [
+          "I look for a sentence that explains both details."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I read this passage. “Birds use many materials for nests. Some bring grass. Others collect twigs.”",
+              "assetId": "kit.passage.panel",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "“Some bring grass” tells me about one material. “Others collect twigs” gives another detail.",
+              "assetId": "kit.passage.sentence",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I mark “Birds use many materials for nests.” That sentence covers both grass and twigs.",
+              "assetId": "kit.passage.highlight",
+              "action": "group",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.passage.panel",
+            "kit.passage.sentence",
+            "kit.passage.highlight"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch me mark the idea.",
+            "tutorLines": [
+              "I look for two details."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow the evidence.",
+            "tutorLines": [
+              "I check that the main idea accounts for each detail."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "highlight-in-passage",
+        "prompt": "Mark the detail that explains how the plants cool the room.",
+        "tutorLines": [
+          "Read the main idea first. Then mark both parts of the detail that explains it."
+        ],
+        "scene": {
+          "claim": "Find what the leaves do to keep the room cool.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "The plants on our roof",
+            "help keep the room cool.",
+            "Their leaves block sunlight",
+            "before it reaches the roof.",
+            "The garden has",
+            "six kinds of plants."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark how plants help.",
+            "tutorLines": [
+              "Find what the leaves do. Mark the whole sentence."
+            ]
+          },
+          "teen": {
+            "prompt": "Highlight the evidence that explains the cooling effect.",
+            "tutorLines": [
+              "Mark both phrases of the sentence that connects the plants to a cooler room."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "sort-into-groups",
+        "prompt": "Sort the sentences into main ideas and details.",
+        "tutorLines": [
+          "A main idea covers the topic. A detail gives one example."
+        ],
+        "scene": {
+          "groups": [
+            {
+              "id": "a",
+              "label": "Main ideas",
+              "assetId": "kit.passage.panel"
+            },
+            {
+              "id": "b",
+              "label": "Details",
+              "assetId": "kit.passage.panel"
+            }
+          ],
+          "items": [
+            {
+              "label": "Mina waters the beans.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "label": "Students care for the garden.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "label": "Birds use many nest materials.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "label": "One bird brings grass.",
+              "assetId": "kit.passage.sentence"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Sort the sentences.",
+            "tutorLines": [
+              "Move each sentence to Main ideas or Details."
+            ]
+          },
+          "teen": {
+            "prompt": "Separate the main ideas from supporting details.",
+            "tutorLines": [
+              "Check whether each sentence covers a topic or gives a specific example."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "teach-it-back",
+        "prompt": "Arrange the sentences to show Jo the main idea.",
+        "tutorLines": [
+          "Put the main idea in one space. Use the other space for details. You can show your idea without speaking."
+        ],
+        "scene": {
+          "listener": "world.character2",
+          "situation": "Jo knows one detail. Show how two details support the main idea.",
+          "pieces": [
+            {
+              "id": "a",
+              "label": "The team fills water bowls.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "id": "b",
+              "label": "The team cares for the dogs.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "id": "c",
+              "label": "The team walks the dogs.",
+              "assetId": "kit.passage.sentence"
+            }
+          ],
+          "places": [
+            {
+              "id": "a",
+              "label": "Main idea",
+              "assetId": "kit.passage.panel"
+            },
+            {
+              "id": "b",
+              "label": "Details",
+              "assetId": "kit.passage.panel"
+            }
+          ],
+          "frames": [
+            "The details show"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show Jo the idea.",
+            "tutorLines": [
+              "Move the main idea and the details."
+            ]
+          },
+          "teen": {
+            "prompt": "Build an explanation for Jo.",
+            "tutorLines": [
+              "Organize the main idea and its evidence. Use the pieces alone or add your own words."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "highlight-in-passage",
+        "prompt": "Mark the main idea in this new passage.",
+        "tutorLines": [
+          "Mark both parts of the sentence that explains why the students made these changes."
+        ],
+        "scene": {
+          "claim": "Find the main idea about the school windows.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "Students painted dots",
+            "on the windows.",
+            "They hung cords",
+            "in front of the glass.",
+            "Our school helps birds",
+            "see windows and avoid them."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the main idea.",
+            "tutorLines": [
+              "Find why the students made changes. Mark the whole sentence."
+            ]
+          },
+          "teen": {
+            "prompt": "Highlight the main idea of this passage.",
+            "tutorLines": [
+              "Mark both phrases of the sentence that explains the purpose of the changes."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a part of your work to keep.",
+        "tutorLines": [
+          "Look at the passage you marked. Show one part you want to remember."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.passage.highlight",
+          "frames": [
+            "The words I marked show"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark a part to keep.",
+            "tutorLines": [
+              "Show a part of your work."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a passage detail to revisit.",
+            "tutorLines": [
+              "Choose an example from your work that you want to discuss later."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "harmony": {
+    "tutor": "harmony",
+    "identity": {
+      "name": "Harmony",
+      "subject": "Feelings and SEL",
+      "room": "Calm corner",
+      "color": "#8B5CF6",
+      "scoring": "gentle"
+    },
+    "title": "Notice a feeling and make a plan",
+    "goal": "Notice a possible feeling, choose a support and arrange its steps.",
+    "skill": "SEL.self-management",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 5,
+    "product": "My support plan",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore Sam’s scene.",
+        "tutorLines": [
+          "We can notice how Sam might feel. Then we can try ways to help."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "world.character1",
+            "kit.feelings.body",
+            "kit.feelings.calm"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Meet Sam.",
+            "tutorLines": [
+              "We can help Sam."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore Sam’s situation.",
+            "tutorLines": [
+              "Notice a possible feeling and choose a strategy that might help."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "act-in-scene",
+        "prompt": "Put a possible feeling on Sam’s body map.",
+        "tutorLines": [
+          "A bell rings. Sam’s heart beats fast. Show where Sam might notice a feeling. You can also pass."
+        ],
+        "scene": {
+          "setting": "kit.feelings.body",
+          "actor": "world.character1",
+          "places": [
+            {
+              "id": "a",
+              "label": "Chest",
+              "assetId": "kit.feelings.marker"
+            },
+            {
+              "id": "b",
+              "label": "Hands",
+              "assetId": "kit.feelings.marker"
+            }
+          ],
+          "actions": [
+            {
+              "id": "a",
+              "label": "Worried",
+              "assetId": "kit.feelings.tense"
+            },
+            {
+              "id": "b",
+              "label": "Excited",
+              "assetId": "kit.feelings.smile"
+            }
+          ],
+          "turns": 1
+        },
+        "registers": {
+          "early": {
+            "prompt": "Put a feeling on the map.",
+            "tutorLines": [
+              "Sam hears a bell. Sam’s heart beats fast. You can pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Map one possible feeling for Sam.",
+            "tutorLines": [
+              "A bell rings and Sam’s heart beats faster. Place a feeling where Sam might notice it. You can pass."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch me try one way to rest.",
+        "tutorLines": [
+          "I can notice a feeling and choose what to do."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I hear a loud sound. I notice my hands are tight.",
+              "assetId": "kit.feelings.body",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I may feel worried. I can check what my hands feel like.",
+              "assetId": "kit.feelings.tense",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I open my hands and rest them on my lap. I notice how that feels.",
+              "assetId": "kit.feelings.calm",
+              "action": "move",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.feelings.body",
+            "kit.feelings.tense",
+            "kit.feelings.calm"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch my hands.",
+            "tutorLines": [
+              "I can let my hands rest."
+            ]
+          },
+          "teen": {
+            "prompt": "Observe one way to respond.",
+            "tutorLines": [
+              "I notice tension and decide what to try."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "act-in-scene",
+        "prompt": "Move a support to a place for Sam.",
+        "tutorLines": [
+          "Sam notices tight hands. Choose something Sam could try. You can pass."
+        ],
+        "scene": {
+          "setting": "world.backdrop",
+          "actor": "world.character1",
+          "places": [
+            {
+              "id": "a",
+              "label": "By a seat",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Near a friend",
+              "assetId": "world.zone"
+            }
+          ],
+          "actions": [
+            {
+              "id": "a",
+              "label": "Rest hands",
+              "assetId": "kit.feelings.calm"
+            },
+            {
+              "id": "b",
+              "label": "Ask for a pause",
+              "assetId": "kit.steps.card"
+            }
+          ],
+          "turns": 1
+        },
+        "registers": {
+          "early": {
+            "prompt": "Help Sam rest.",
+            "tutorLines": [
+              "Sam’s hands feel tight. Put a support in a place. You can pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Choose a support and where to use it.",
+            "tutorLines": [
+              "Sam notices tension in both hands. Try a strategy in the scene, or pass."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "act-in-scene",
+        "prompt": "Show what Sam could try when it gets noisy.",
+        "tutorLines": [
+          "People are talking at once. Sam feels worried. Move one strategy to a place. You can also pass."
+        ],
+        "scene": {
+          "setting": "world.backdrop",
+          "actor": "world.character1",
+          "places": [
+            {
+              "id": "a",
+              "label": "At the table",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Beside an adult",
+              "assetId": "world.zone"
+            }
+          ],
+          "actions": [
+            {
+              "id": "a",
+              "label": "Use headphones",
+              "assetId": "kit.feelings.calm"
+            },
+            {
+              "id": "b",
+              "label": "Ask for a break",
+              "assetId": "kit.steps.card"
+            }
+          ],
+          "turns": 1
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make a plan for Sam.",
+            "tutorLines": [
+              "It is noisy. Move a support to a place. You can pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Place a strategy in the scene.",
+            "tutorLines": [
+              "Several people are speaking at once. Sam feels worried. Show where Sam could use a support, or pass."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "put-in-order",
+        "prompt": "Arrange the steps for using a break card.",
+        "tutorLines": [
+          "Sam’s card is in a pocket. Show how Sam uses the card and puts it away."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Show the card to an adult",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Put the card back in the pocket",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Take the card out of the pocket",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Put the steps in order.",
+            "tutorLines": [
+              "Sam’s card is in a pocket. Show how to use it."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the break card routine.",
+            "tutorLines": [
+              "Sam keeps the card in a pocket. Arrange the actions from getting the card to putting it away."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "put-in-order",
+        "prompt": "Arrange the steps for using headphones.",
+        "tutorLines": [
+          "Sam wants less noise. The headphones are in a closed case. Show how Sam puts them on."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Put on the headphones",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Open the case",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Take the headphones out",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Put the steps in order.",
+            "tutorLines": [
+              "The headphones are in a closed case. Help Sam put them on."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the actions for using headphones.",
+            "tutorLines": [
+              "Sam wants to reduce the noise. Arrange the steps from a closed case to wearing the headphones."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark one step in your plan.",
+        "tutorLines": [
+          "You can point to a step you want to remember. You can also pass."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.feelings.marker",
+          "frames": [
+            "One action I could try is"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark a step.",
+            "tutorLines": [
+              "Show one step or pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a step worth keeping.",
+            "tutorLines": [
+              "Choose an action you may want to use later. You can pass."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "spark": {
+    "tutor": "spark",
+    "identity": {
+      "name": "Spark",
+      "subject": "Science",
+      "room": "Discovery lab",
+      "color": "#F59E0B",
+      "scoring": "graded"
+    },
+    "title": "Sink or float",
+    "goal": "Use observations to tell what floated and compare the results of repeated tests.",
+    "skill": "science.float-evidence",
+    "grade": 5,
+    "world": "trains",
+    "minutes": 7,
+    "product": "My floating test",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the water test.",
+        "tutorLines": [
+          "We will make a prediction. Then we will use the test results."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.investigation.sample",
+            "kit.investigation.table",
+            "kit.investigation.chart"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at the test.",
+            "tutorLines": [
+              "We will see what floats."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the investigation tools.",
+            "tutorLines": [
+              "Predict an outcome. Use recorded tests to compare how often objects floated."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "predict-first",
+        "prompt": "Place the cork where you think it will stop.",
+        "tutorLines": [
+          "Imagine putting a dry cork in water. Show your prediction."
+        ],
+        "scene": {
+          "object": "kit.investigation.sample",
+          "apparatus": "kit.investigation.control",
+          "zones": [
+            {
+              "id": "a",
+              "label": "Surface",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Bottom",
+              "assetId": "world.zone"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Move the cork.",
+            "tutorLines": [
+              "Will it stay up or sink? Show me."
+            ]
+          },
+          "teen": {
+            "prompt": "Predict where the cork will settle.",
+            "tutorLines": [
+              "Position a dry cork in the water before you review the observation."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch two water tests.",
+        "tutorLines": [
+          "Look at where each object stops."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "We put the cork in water. It stayed at the surface. It floated.",
+              "assetId": "kit.investigation.sample",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "We put in a glass marble. It went to the bottom. It sank.",
+              "assetId": "kit.investigation.control",
+              "action": "move",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I record where each object stopped. I can change my prediction after a test.",
+              "assetId": "kit.investigation.table",
+              "action": "group",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.investigation.sample",
+            "kit.investigation.control",
+            "kit.investigation.table"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch the cork.",
+            "tutorLines": [
+              "See where it stops."
+            ]
+          },
+          "teen": {
+            "prompt": "Compare the two observations.",
+            "tutorLines": [
+              "The final position tells us how to record each result."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "sort-into-groups",
+        "prompt": "Move each test record to its group.",
+        "tutorLines": [
+          "Use where each object stopped in the water."
+        ],
+        "scene": {
+          "groups": [
+            {
+              "id": "a",
+              "label": "Floated",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Sank",
+              "assetId": "world.zone"
+            }
+          ],
+          "items": [
+            {
+              "label": "Leaf stayed on top",
+              "assetId": "kit.investigation.sample"
+            },
+            {
+              "label": "Stone went to the bottom",
+              "assetId": "kit.investigation.sample"
+            },
+            {
+              "label": "Twig stayed on top",
+              "assetId": "kit.investigation.sample"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Sort the test cards.",
+            "tutorLines": [
+              "Look for the top or bottom."
+            ]
+          },
+          "teen": {
+            "prompt": "Classify the observed outcomes.",
+            "tutorLines": [
+              "Use the recorded position of each object in the water."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "sort-into-groups",
+        "prompt": "Sort the records from four tests each.",
+        "tutorLines": [
+          "Group the objects by how often they floated. Use half of four as the dividing point."
+        ],
+        "scene": {
+          "groups": [
+            {
+              "id": "a",
+              "label": "More than half",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Half or fewer",
+              "assetId": "world.zone"
+            }
+          ],
+          "items": [
+            {
+              "label": "Bark · 4 floats",
+              "assetId": "kit.investigation.sample"
+            },
+            {
+              "label": "Stone · 0 floats",
+              "assetId": "kit.investigation.sample"
+            },
+            {
+              "label": "Twig · 3 floats",
+              "assetId": "kit.investigation.sample"
+            },
+            {
+              "label": "Clay ball · 1 float",
+              "assetId": "kit.investigation.sample"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Sort four test records.",
+            "tutorLines": [
+              "Each had four tests. Half of four is two. Compare each count."
+            ]
+          },
+          "teen": {
+            "prompt": "Classify the float frequencies.",
+            "tutorLines": [
+              "Each item was tested four times. Separate counts above half from counts at or below half."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "put-in-order",
+        "prompt": "Arrange the steps for another test.",
+        "tutorLines": [
+          "Show how to get a result that you can record."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Record where it stops",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Place the object in water",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Wait until the object settles",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Order the test steps.",
+            "tutorLines": [
+              "Show how to check one object."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence a repeatable test.",
+            "tutorLines": [
+              "Arrange the actions so the observation describes the final position."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "read-the-results",
+        "prompt": "Mark the object that floated least often.",
+        "tutorLines": [
+          "Each object went into the water four times. Use the float counts."
+        ],
+        "scene": {
+          "chart": "kit.investigation.chart",
+          "unit": "floats",
+          "readings": [
+            {
+              "id": "a",
+              "label": "Foil cup",
+              "value": 4
+            },
+            {
+              "id": "b",
+              "label": "Clay ball",
+              "value": 0
+            },
+            {
+              "id": "c",
+              "label": "Sponge",
+              "value": 2
+            }
+          ],
+          "relation": "lowest"
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the fewest floats.",
+            "tutorLines": [
+              "Each had four tests. Look for the smallest count."
+            ]
+          },
+          "teen": {
+            "prompt": "Identify the lowest float count.",
+            "tutorLines": [
+              "Use the results of four trials per object. A zero is a recorded result."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark part of your chart.",
+        "tutorLines": [
+          "Choose the observation you want to show someone."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.investigation.chart",
+          "frames": [
+            "My chart shows"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show one part.",
+            "tutorLines": [
+              "Look at your chart. Pick a place."
+            ]
+          },
+          "teen": {
+            "prompt": "Select a detail from your chart.",
+            "tutorLines": [
+              "Mark a part to revisit. You can also leave a note."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "pixel": {
+    "tutor": "pixel",
+    "identity": {
+      "name": "Pixel",
+      "subject": "Coding",
+      "room": "Code studio",
+      "color": "#06B6D4",
+      "scoring": "graded"
+    },
+    "title": "Find and fix a wrong move",
+    "goal": "Arrange commands to reach a destination and replace a move that blocks the route.",
+    "skill": "coding.sequence-debug",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 8,
+    "product": "My repaired program",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the coding grid.",
+        "tutorLines": [
+          "A command moves a cursor by one square."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.code.grid",
+            "kit.code.cursor",
+            "kit.code.block"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Find the cursor.",
+            "tutorLines": [
+              "Each move goes one square."
+            ]
+          },
+          "teen": {
+            "prompt": "Inspect the program tools.",
+            "tutorLines": [
+              "Build a route one command at a time. Then debug a different route."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "run-the-steps",
+        "prompt": "Make a path with both commands.",
+        "tutorLines": [
+          "Use the open squares to get to the goal."
+        ],
+        "scene": {
+          "rows": 3,
+          "cols": 3,
+          "grid": "kit.code.grid",
+          "start": 6,
+          "finish": 4,
+          "blocked": [
+            7
+          ],
+          "commands": [
+            "right",
+            "up"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Use both moves.",
+            "tutorLines": [
+              "Move around the block."
+            ]
+          },
+          "teen": {
+            "prompt": "Arrange both commands.",
+            "tutorLines": [
+              "Move from start to finish without crossing a blocked cell."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch how I change a route.",
+        "tutorLines": [
+          "I check the next square before I move."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "My start is below the goal. A block is between us.",
+              "assetId": "kit.code.cursor",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "Up would hit the block. I try right instead.",
+              "assetId": "kit.code.block",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I go right, up, up and left. This path goes around the block.",
+              "assetId": "kit.code.trace",
+              "action": "trace",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.code.cursor",
+            "kit.code.block",
+            "kit.code.trace"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch the moves.",
+            "tutorLines": [
+              "I check each square."
+            ]
+          },
+          "teen": {
+            "prompt": "Trace a detour.",
+            "tutorLines": [
+              "I follow each command from the last position I reached."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "run-the-steps",
+        "prompt": "Arrange three moves to the goal.",
+        "tutorLines": [
+          "Trace a route. Stay out of blocked squares."
+        ],
+        "scene": {
+          "rows": 3,
+          "cols": 3,
+          "grid": "kit.code.grid",
+          "start": 0,
+          "finish": 5,
+          "blocked": [
+            3,
+            4
+          ],
+          "commands": [
+            "down",
+            "right",
+            "right"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Place three moves.",
+            "tutorLines": [
+              "Look for open squares."
+            ]
+          },
+          "teen": {
+            "prompt": "Build a three-command program.",
+            "tutorLines": [
+              "Trace each move from the cursor’s new position."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "run-the-steps",
+        "prompt": "Build a route from corner to corner.",
+        "tutorLines": [
+          "Use all four commands. Check where each move ends."
+        ],
+        "scene": {
+          "rows": 3,
+          "cols": 3,
+          "grid": "kit.code.grid",
+          "start": 8,
+          "finish": 0,
+          "blocked": [
+            7,
+            4
+          ],
+          "commands": [
+            "left",
+            "up",
+            "left",
+            "up"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Connect the corners.",
+            "tutorLines": [
+              "Use all four moves."
+            ]
+          },
+          "teen": {
+            "prompt": "Plan the four-command route.",
+            "tutorLines": [
+              "Use each command once. Check the path against the blocked cells."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "fix-the-bug",
+        "prompt": "Replace one move to reach the goal.",
+        "tutorLines": [
+          "Trace the program. Look for the move that sends you back."
+        ],
+        "scene": {
+          "rows": 3,
+          "cols": 3,
+          "grid": "kit.code.grid",
+          "start": 6,
+          "finish": 2,
+          "blocked": [
+            3,
+            4
+          ],
+          "commands": [
+            "right",
+            "right",
+            "left",
+            "up"
+          ],
+          "replacements": [
+            "up",
+            "right",
+            "down",
+            "left"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Fix one move.",
+            "tutorLines": [
+              "Find where the path goes back."
+            ]
+          },
+          "teen": {
+            "prompt": "Repair one command in the route.",
+            "tutorLines": [
+              "Trace the cursor. Replace the instruction that takes it away from the goal."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "fix-the-bug",
+        "prompt": "Repair this new program.",
+        "tutorLines": [
+          "Swap one move. Keep the cursor on open squares."
+        ],
+        "scene": {
+          "rows": 3,
+          "cols": 3,
+          "grid": "kit.code.grid",
+          "start": 2,
+          "finish": 6,
+          "blocked": [
+            1,
+            4
+          ],
+          "commands": [
+            "down",
+            "right",
+            "left",
+            "left"
+          ],
+          "replacements": [
+            "up",
+            "right",
+            "down",
+            "left"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Change one step.",
+            "tutorLines": [
+              "Reach the goal. Stay on the grid."
+            ]
+          },
+          "teen": {
+            "prompt": "Debug the new program.",
+            "tutorLines": [
+              "Replace one instruction so the route reaches the destination without leaving the grid."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark part of your program.",
+        "tutorLines": [
+          "Mark the command you want to explain."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.code.cursor",
+          "frames": [
+            "I changed"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show one part.",
+            "tutorLines": [
+              "Look at your program. Pick a place."
+            ]
+          },
+          "teen": {
+            "prompt": "Select a detail from your program.",
+            "tutorLines": [
+              "Mark a part to revisit. You can also leave a note."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "atlas": {
+    "tutor": "atlas",
+    "identity": {
+      "name": "Atlas",
+      "subject": "Geography",
+      "room": "Explorer deck",
+      "color": "#14B8A6",
+      "scoring": "graded"
+    },
+    "title": "Map a route",
+    "goal": "Use directions to mark positions and plan a route around blocked places.",
+    "skill": "geography.routes",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 7,
+    "product": "My route map",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the map tools.",
+        "tutorLines": [
+          "A pin marks a place. A route connects places."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.map.tile",
+            "kit.map.pin",
+            "kit.map.compass"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at the map.",
+            "tutorLines": [
+              "A pin marks a place."
+            ]
+          },
+          "teen": {
+            "prompt": "Inspect the map and compass.",
+            "tutorLines": [
+              "Locate places using directions. Then draw a route between them."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "find-on-map",
+        "prompt": "Mark one square north of the gate.",
+        "tutorLines": [
+          "North is up on this map. Start at the gate."
+        ],
+        "scene": {
+          "map": "kit.map.tile",
+          "rows": 3,
+          "cols": 3,
+          "landmarks": [
+            {
+              "id": "a",
+              "label": "Gate",
+              "assetId": "kit.map.tile",
+              "cell": 7
+            },
+            {
+              "id": "b",
+              "label": "Pond",
+              "assetId": "kit.map.tile",
+              "cell": 2
+            }
+          ],
+          "pins": [
+            {
+              "id": "a",
+              "anchor": "a",
+              "east": 0,
+              "north": 1
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Go north one square.",
+            "tutorLines": [
+              "Start at the gate. North is up."
+            ]
+          },
+          "teen": {
+            "prompt": "Locate the point north of the gate.",
+            "tutorLines": [
+              "Use the compass. Place a pin one cell north of the gate."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch me use a landmark.",
+        "tutorLines": [
+          "I count the squares I move. I do not count the starting square."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "North is at the top. East is to the right.",
+              "assetId": "kit.map.compass",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "My gate is one square east of a park. I start at the park.",
+              "assetId": "kit.map.pin",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I move one square right. I mark the gate there.",
+              "assetId": "kit.map.route",
+              "action": "trace",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.map.compass",
+            "kit.map.pin",
+            "kit.map.route"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch my pin.",
+            "tutorLines": [
+              "I start at a park."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow a relative direction.",
+            "tutorLines": [
+              "I count only the cells I enter after leaving my starting point."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "find-on-map",
+        "prompt": "Mark a place northeast of the park.",
+        "tutorLines": [
+          "Start at the park. Move one square east and one north."
+        ],
+        "scene": {
+          "map": "kit.map.tile",
+          "rows": 3,
+          "cols": 3,
+          "landmarks": [
+            {
+              "id": "a",
+              "label": "Park",
+              "assetId": "kit.map.tile",
+              "cell": 6
+            },
+            {
+              "id": "b",
+              "label": "Pool",
+              "assetId": "kit.map.tile",
+              "cell": 5
+            }
+          ],
+          "pins": [
+            {
+              "id": "a",
+              "anchor": "a",
+              "east": 1,
+              "north": 1
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Place a pin.",
+            "tutorLines": [
+              "Start at the park. Go one right. Go one up."
+            ]
+          },
+          "teen": {
+            "prompt": "Locate a point northeast of the park.",
+            "tutorLines": [
+              "Plot the point one cell east and one cell north of the park."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "plan-a-route",
+        "prompt": "Draw a route around the closed places.",
+        "tutorLines": [
+          "Go from start to finish in four moves. Use squares that share an edge."
+        ],
+        "scene": {
+          "map": "kit.map.tile",
+          "rows": 3,
+          "cols": 3,
+          "start": 6,
+          "finish": 2,
+          "blocked": [
+            4,
+            7
+          ],
+          "via": [],
+          "maxMoves": 4
+        },
+        "registers": {
+          "early": {
+            "prompt": "Draw a path.",
+            "tutorLines": [
+              "Use four moves. Go around closed places."
+            ]
+          },
+          "teen": {
+            "prompt": "Trace a four-move route.",
+            "tutorLines": [
+              "Join adjacent cells from start to finish. Avoid closed cells."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "plan-a-route",
+        "prompt": "Visit the stop on your way to the finish.",
+        "tutorLines": [
+          "Find the stop first. Draw one route in four moves."
+        ],
+        "scene": {
+          "map": "kit.map.tile",
+          "rows": 3,
+          "cols": 3,
+          "start": 0,
+          "finish": 8,
+          "blocked": [
+            4
+          ],
+          "via": [
+            2
+          ],
+          "maxMoves": 4
+        },
+        "registers": {
+          "early": {
+            "prompt": "Visit the stop.",
+            "tutorLines": [
+              "Reach the stop. Then reach the finish. Use four moves."
+            ]
+          },
+          "teen": {
+            "prompt": "Include the required stop.",
+            "tutorLines": [
+              "Plan a four-move route through the marked stop. Avoid the blocked cell."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "plan-a-route",
+        "prompt": "Connect the start, stop and finish.",
+        "tutorLines": [
+          "Draw a new route in four moves. Stay on open squares."
+        ],
+        "scene": {
+          "map": "kit.map.tile",
+          "rows": 3,
+          "cols": 3,
+          "start": 8,
+          "finish": 0,
+          "blocked": [
+            4,
+            5
+          ],
+          "via": [
+            3
+          ],
+          "maxMoves": 4
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make a new path.",
+            "tutorLines": [
+              "Go to the stop. Then finish. Use four moves."
+            ]
+          },
+          "teen": {
+            "prompt": "Plan a route for the new map.",
+            "tutorLines": [
+              "Pass through the marked stop. Reach the finish in four moves without crossing a closed cell."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark part of your route.",
+        "tutorLines": [
+          "Mark a place where you chose a direction."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.map.pin",
+          "frames": [
+            "My route passes"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show one part.",
+            "tutorLines": [
+              "Look at your route. Pick a place."
+            ]
+          },
+          "teen": {
+            "prompt": "Select a detail from your route.",
+            "tutorLines": [
+              "Mark a part to revisit. You can also leave a note."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "forge": {
+    "tutor": "forge",
+    "identity": {
+      "name": "Forge",
+      "subject": "Engineering",
+      "room": "Maker bench",
+      "color": "#EF4444",
+      "scoring": "gentle"
+    },
+    "title": "Improve a model bridge",
+    "goal": "Use a load test to choose supports and revise a simple model bridge.",
+    "skill": "engineering.iterate",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 8,
+    "product": "My bridge model",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the model bridge.",
+        "tutorLines": [
+          "Each support can carry a load. We will test different pairs."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.structures.beam",
+            "kit.structures.support",
+            "kit.structures.load"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Find the supports.",
+            "tutorLines": [
+              "We can change the model."
+            ]
+          },
+          "teen": {
+            "prompt": "Inspect the bridge model.",
+            "tutorLines": [
+              "Try different supports and compare their combined capacity."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "put-in-order",
+        "prompt": "Arrange a bridge test.",
+        "tutorLines": [
+          "Start with the loose parts. Finish with a record of the test."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Test the bridge",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Put supports under the beam",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Record the result",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Order the steps.",
+            "tutorLines": [
+              "Build a model. Then test it."
+            ]
+          },
+          "teen": {
+            "prompt": "Plan a bridge test.",
+            "tutorLines": [
+              "Arrange the steps from setup to recording the result."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch me test a pair.",
+        "tutorLines": [
+          "These numbers describe our model. A real bridge needs other tests."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "In this model I add the support values. Each support holds two units.",
+              "assetId": "kit.structures.support",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "Two plus two is four. My goal is five units.",
+              "assetId": "kit.structures.beam",
+              "action": "move",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I trade one support for a three-unit support. Two plus three is five. This model meets my goal.",
+              "assetId": "kit.structures.load",
+              "action": "group",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.structures.support",
+            "kit.structures.beam",
+            "kit.structures.load"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch the test.",
+            "tutorLines": [
+              "I add both numbers."
+            ]
+          },
+          "teen": {
+            "prompt": "Compare two support combinations.",
+            "tutorLines": [
+              "This simplified model adds two ratings. Real bridges require other tests."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "test-and-improve",
+        "prompt": "Add a support to carry four units.",
+        "tutorLines": [
+          "One support is in place. Add another and test the pair."
+        ],
+        "scene": {
+          "bench": "kit.structures.beam",
+          "slots": [
+            {
+              "id": "a",
+              "label": "Left side",
+              "assetId": "kit.structures.joint"
+            },
+            {
+              "id": "b",
+              "label": "Right side",
+              "assetId": "kit.structures.joint"
+            }
+          ],
+          "parts": [
+            {
+              "id": "a",
+              "label": "Short block",
+              "assetId": "kit.structures.support",
+              "units": 1
+            },
+            {
+              "id": "b",
+              "label": "Wide block",
+              "assetId": "kit.structures.support",
+              "units": 3
+            },
+            {
+              "id": "c",
+              "label": "Tall block",
+              "assetId": "kit.structures.support",
+              "units": 2
+            }
+          ],
+          "starting": [
+            {
+              "piece": "a",
+              "slot": "a"
+            }
+          ],
+          "goal": 4
+        },
+        "registers": {
+          "early": {
+            "prompt": "Add a support.",
+            "tutorLines": [
+              "Try to hold four units."
+            ]
+          },
+          "teen": {
+            "prompt": "Complete the model for a four-unit load.",
+            "tutorLines": [
+              "Add a second support. Compare the total with four."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "test-and-improve",
+        "prompt": "Change the bridge to hold seven units.",
+        "tutorLines": [
+          "Replace a support. Use the numbers to test your change."
+        ],
+        "scene": {
+          "bench": "kit.structures.beam",
+          "slots": [
+            {
+              "id": "a",
+              "label": "Left side",
+              "assetId": "kit.structures.joint"
+            },
+            {
+              "id": "b",
+              "label": "Right side",
+              "assetId": "kit.structures.joint"
+            }
+          ],
+          "parts": [
+            {
+              "id": "a",
+              "label": "Short block",
+              "assetId": "kit.structures.support",
+              "units": 2
+            },
+            {
+              "id": "b",
+              "label": "Wide block",
+              "assetId": "kit.structures.support",
+              "units": 4
+            },
+            {
+              "id": "c",
+              "label": "Tall block",
+              "assetId": "kit.structures.support",
+              "units": 3
+            }
+          ],
+          "starting": [
+            {
+              "piece": "a",
+              "slot": "a"
+            },
+            {
+              "piece": "c",
+              "slot": "b"
+            }
+          ],
+          "goal": 7
+        },
+        "registers": {
+          "early": {
+            "prompt": "Change one support.",
+            "tutorLines": [
+              "Try to hold seven units."
+            ]
+          },
+          "teen": {
+            "prompt": "Revise the bridge for a seven-unit load.",
+            "tutorLines": [
+              "Replace one support and test the new total."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "test-and-improve",
+        "prompt": "Make a bridge for nine units.",
+        "tutorLines": [
+          "Compare the supports. Change the pair and test again."
+        ],
+        "scene": {
+          "bench": "kit.structures.beam",
+          "slots": [
+            {
+              "id": "a",
+              "label": "Left side",
+              "assetId": "kit.structures.joint"
+            },
+            {
+              "id": "b",
+              "label": "Right side",
+              "assetId": "kit.structures.joint"
+            }
+          ],
+          "parts": [
+            {
+              "id": "a",
+              "label": "Short block",
+              "assetId": "kit.structures.support",
+              "units": 5
+            },
+            {
+              "id": "b",
+              "label": "Wide block",
+              "assetId": "kit.structures.support",
+              "units": 2
+            },
+            {
+              "id": "c",
+              "label": "Tall block",
+              "assetId": "kit.structures.support",
+              "units": 4
+            }
+          ],
+          "starting": [
+            {
+              "piece": "b",
+              "slot": "a"
+            },
+            {
+              "piece": "c",
+              "slot": "b"
+            }
+          ],
+          "goal": 9
+        },
+        "registers": {
+          "early": {
+            "prompt": "Try nine units.",
+            "tutorLines": [
+              "Change a support. Test the pair."
+            ]
+          },
+          "teen": {
+            "prompt": "Test a nine-unit load.",
+            "tutorLines": [
+              "Choose a pair of supports that can carry at least nine units."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "test-and-improve",
+        "prompt": "Test a new bridge with eleven units.",
+        "tutorLines": [
+          "Use two supports. You can change your model."
+        ],
+        "scene": {
+          "bench": "kit.structures.beam",
+          "slots": [
+            {
+              "id": "a",
+              "label": "Left side",
+              "assetId": "kit.structures.joint"
+            },
+            {
+              "id": "b",
+              "label": "Right side",
+              "assetId": "kit.structures.joint"
+            }
+          ],
+          "parts": [
+            {
+              "id": "a",
+              "label": "Short block",
+              "assetId": "kit.structures.support",
+              "units": 3
+            },
+            {
+              "id": "b",
+              "label": "Wide block",
+              "assetId": "kit.structures.support",
+              "units": 6
+            },
+            {
+              "id": "c",
+              "label": "Tall block",
+              "assetId": "kit.structures.support",
+              "units": 5
+            }
+          ],
+          "starting": [
+            {
+              "piece": "a",
+              "slot": "a"
+            },
+            {
+              "piece": "b",
+              "slot": "b"
+            }
+          ],
+          "goal": 11
+        },
+        "registers": {
+          "early": {
+            "prompt": "Try eleven units.",
+            "tutorLines": [
+              "Use two supports. Try a new pair."
+            ]
+          },
+          "teen": {
+            "prompt": "Prepare a bridge for eleven units.",
+            "tutorLines": [
+              "Adjust this new model to carry a load of at least eleven units."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark part of your bridge.",
+        "tutorLines": [
+          "Show a support you tried during the test."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.structures.joint",
+          "frames": [
+            "I changed"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show one part.",
+            "tutorLines": [
+              "Look at your bridge. Pick a place."
+            ]
+          },
+          "teen": {
+            "prompt": "Select a detail from your bridge.",
+            "tutorLines": [
+              "Mark a part to revisit. You can also leave a note."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "cadence": {
+    "tutor": "cadence",
+    "identity": {
+      "name": "Cadence",
+      "subject": "Music",
+      "room": "Music studio",
+      "color": "#D946EF",
+      "scoring": "graded"
+    },
+    "title": "Build a four-beat rhythm",
+    "goal": "Copy a pattern of sounds and rests, then arrange an original four-beat rhythm.",
+    "skill": "music.four-beats",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 6,
+    "product": "My four beats",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the rhythm tools.",
+        "tutorLines": [
+          "A beat can have a sound or a rest."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.rhythm.pad",
+            "kit.rhythm.rest",
+            "kit.rhythm.strip"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Find the pads.",
+            "tutorLines": [
+              "A rest is a quiet beat."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the beat strip.",
+            "tutorLines": [
+              "Each position holds a sound or a rest. You can work without audio."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "echo-the-rhythm",
+        "prompt": "Copy the four beats.",
+        "tutorLines": [
+          "Match each place on the strip. Use the pictures or sounds."
+        ],
+        "scene": {
+          "strip": "kit.rhythm.strip",
+          "pads": [
+            {
+              "id": "a",
+              "label": "Tap",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "b",
+              "label": "Clap",
+              "assetId": "kit.rhythm.pad"
+            }
+          ],
+          "beats": [
+            "a",
+            "b",
+            "a",
+            "b"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Copy the beat strip.",
+            "tutorLines": [
+              "Match each place."
+            ]
+          },
+          "teen": {
+            "prompt": "Recreate the four-beat pattern.",
+            "tutorLines": [
+              "Follow the visible pattern or listen to the sounds."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch where the rest goes.",
+        "tutorLines": [
+          "A rest uses one whole beat."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "My pattern is clap, tap, rest, clap.",
+              "assetId": "kit.rhythm.strip",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "The third beat is silent. It still has a place.",
+              "assetId": "kit.rhythm.rest",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I place a rest in that space. The final clap stays on beat four.",
+              "assetId": "kit.rhythm.pad",
+              "action": "move",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.rhythm.strip",
+            "kit.rhythm.rest",
+            "kit.rhythm.pad"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Find the rest.",
+            "tutorLines": [
+              "It has a place."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow the silent beat.",
+            "tutorLines": [
+              "A rest preserves the position of the next sound."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "echo-the-rhythm",
+        "prompt": "Match the sounds and the rest.",
+        "tutorLines": [
+          "Use a space for every beat. A rest has its own space."
+        ],
+        "scene": {
+          "strip": "kit.rhythm.strip",
+          "pads": [
+            {
+              "id": "a",
+              "label": "Tap",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "b",
+              "label": "Clap",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "c",
+              "label": "Rest",
+              "assetId": "kit.rhythm.rest"
+            }
+          ],
+          "beats": [
+            "a",
+            "c",
+            "b",
+            "a"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Copy each beat.",
+            "tutorLines": [
+              "Place the rest too."
+            ]
+          },
+          "teen": {
+            "prompt": "Match the pattern including silence.",
+            "tutorLines": [
+              "Keep the rest in its original beat position."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "echo-the-rhythm",
+        "prompt": "Build this new rhythm.",
+        "tutorLines": [
+          "Follow the pattern from left to right. Place four beats."
+        ],
+        "scene": {
+          "strip": "kit.rhythm.strip",
+          "pads": [
+            {
+              "id": "a",
+              "label": "Tap",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "b",
+              "label": "Clap",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "c",
+              "label": "Rest",
+              "assetId": "kit.rhythm.rest"
+            }
+          ],
+          "beats": [
+            "b",
+            "a",
+            "c",
+            "b"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make this rhythm.",
+            "tutorLines": [
+              "Start on the left. Use four beats."
+            ]
+          },
+          "teen": {
+            "prompt": "Reconstruct the rhythm.",
+            "tutorLines": [
+              "Read the pattern in order. Preserve each sound and silence."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "teach-it-back",
+        "prompt": "Make your own four beats.",
+        "tutorLines": [
+          "Put one tile on each beat. You choose the order."
+        ],
+        "scene": {
+          "listener": "world.character2",
+          "situation": "Make a rhythm for Jo to copy. Choose the order of your sounds and rest.",
+          "pieces": [
+            {
+              "id": "a",
+              "label": "Tap",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "b",
+              "label": "Clap",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "c",
+              "label": "Knock",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "d",
+              "label": "Rest",
+              "assetId": "kit.rhythm.rest"
+            }
+          ],
+          "places": [
+            {
+              "id": "a",
+              "label": "Beat 1",
+              "assetId": "kit.rhythm.beat"
+            },
+            {
+              "id": "b",
+              "label": "Beat 2",
+              "assetId": "kit.rhythm.beat"
+            },
+            {
+              "id": "c",
+              "label": "Beat 3",
+              "assetId": "kit.rhythm.beat"
+            },
+            {
+              "id": "d",
+              "label": "Beat 4",
+              "assetId": "kit.rhythm.beat"
+            }
+          ],
+          "frames": [
+            "I put the rest"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make your rhythm.",
+            "tutorLines": [
+              "Use one tile per beat."
+            ]
+          },
+          "teen": {
+            "prompt": "Compose an original four-beat pattern.",
+            "tutorLines": [
+              "Arrange the sound tiles and the rest. Put one tile on each beat."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "echo-the-rhythm",
+        "prompt": "Copy a new four-beat pattern.",
+        "tutorLines": [
+          "Use the pads and the rest tile. Keep each beat in its place."
+        ],
+        "scene": {
+          "strip": "kit.rhythm.strip",
+          "pads": [
+            {
+              "id": "a",
+              "label": "Tap",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "b",
+              "label": "Clap",
+              "assetId": "kit.rhythm.pad"
+            },
+            {
+              "id": "c",
+              "label": "Rest",
+              "assetId": "kit.rhythm.rest"
+            }
+          ],
+          "beats": [
+            "c",
+            "b",
+            "a",
+            "c"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Copy this rhythm.",
+            "tutorLines": [
+              "Use four places. Look for rests."
+            ]
+          },
+          "teen": {
+            "prompt": "Reproduce this final pattern.",
+            "tutorLines": [
+              "Use the visible strip or listen. Preserve both sounds and rests."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark part of your rhythm.",
+        "tutorLines": [
+          "Mark a beat you want to show another person."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.rhythm.beat",
+          "frames": [
+            "One sound I placed was"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show one part.",
+            "tutorLines": [
+              "Look at your rhythm. Pick a place."
+            ]
+          },
+          "teen": {
+            "prompt": "Select a detail from your rhythm.",
+            "tutorLines": [
+              "Mark a part to revisit. You can also leave a note."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "chrono": {
+    "tutor": "chrono",
+    "identity": {
+      "name": "Chrono",
+      "subject": "Social Studies",
+      "room": "Time machine",
+      "color": "#6366F1",
+      "scoring": "graded"
+    },
+    "title": "Why the library moved",
+    "goal": "Sequence events in a town history and find evidence for a change.",
+    "skill": "social.timeline-cause",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 7,
+    "product": "My town history",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore a town timeline.",
+        "tutorLines": [
+          "We will put events in order. Then we will find why a change happened."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.timeline.axis",
+            "kit.timeline.event",
+            "kit.passage.panel"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at the timeline.",
+            "tutorLines": [
+              "Find what happened first."
+            ]
+          },
+          "teen": {
+            "prompt": "Examine a local history timeline.",
+            "tutorLines": [
+              "Sequence events and find evidence that explains a community decision."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "put-in-order",
+        "prompt": "Order the events from earliest to latest.",
+        "tutorLines": [
+          "Find the year on each event. Start with the earliest year."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "2007 · The library opened",
+              "assetId": "kit.timeline.event"
+            },
+            {
+              "id": "b",
+              "label": "2001 · The town bought land",
+              "assetId": "kit.timeline.event"
+            },
+            {
+              "id": "c",
+              "label": "2004 · Workers built the library",
+              "assetId": "kit.timeline.event"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Order the years.",
+            "tutorLines": [
+              "Put the first year first."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the library events.",
+            "tutorLines": [
+              "Read each date. Arrange the events from earliest to latest."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch me find a reason.",
+        "tutorLines": [
+          "A date tells when. A reason tells why."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "In 2008, more families moved to town.",
+              "assetId": "kit.timeline.axis",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "In 2009, the library added seats because more people needed places to read.",
+              "assetId": "kit.timeline.event",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "The years tell me what came first. The words about needing places to read tell me why the library added seats.",
+              "assetId": "kit.passage.highlight",
+              "action": "group",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.timeline.axis",
+            "kit.timeline.event",
+            "kit.passage.highlight"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Find when and why.",
+            "tutorLines": [
+              "Listen for a reason."
+            ]
+          },
+          "teen": {
+            "prompt": "Separate timing from cause.",
+            "tutorLines": [
+              "Dates establish order. Look for details that explain the change."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "place-on-a-line",
+        "prompt": "Place the new shelves in 2012.",
+        "tutorLines": [
+          "The timeline starts at 2010. Each space is one year."
+        ],
+        "scene": {
+          "axis": "kit.timeline.axis",
+          "left": {
+            "numerator": 2010,
+            "denominator": 1
+          },
+          "right": {
+            "numerator": 2014,
+            "denominator": 1
+          },
+          "intervals": 4,
+          "unit": "year",
+          "markers": [
+            {
+              "id": "a",
+              "label": "New shelves",
+              "assetId": "kit.timeline.event"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the year 2012.",
+            "tutorLines": [
+              "Place the shelves. Each space is one year."
+            ]
+          },
+          "teen": {
+            "prompt": "Plot the shelving project in 2012.",
+            "tutorLines": [
+              "Use the one-year intervals on this timeline."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "put-in-order",
+        "prompt": "Order the events in the library move.",
+        "tutorLines": [
+          "Read the years. Arrange the events from first to last."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "2018 · Staff moved the books",
+              "assetId": "kit.timeline.event"
+            },
+            {
+              "id": "b",
+              "label": "2015 · The rooms became crowded",
+              "assetId": "kit.timeline.event"
+            },
+            {
+              "id": "c",
+              "label": "2019 · The new library opened",
+              "assetId": "kit.timeline.event"
+            },
+            {
+              "id": "d",
+              "label": "2017 · The town rented a larger hall",
+              "assetId": "kit.timeline.event"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show what came first.",
+            "tutorLines": [
+              "Put all four dates in order."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the relocation timeline.",
+            "tutorLines": [
+              "Place all four events in chronological order."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "highlight-in-passage",
+        "prompt": "Mark the reason for the move.",
+        "tutorLines": [
+          "Find why the library needed more space. Mark both parts."
+        ],
+        "scene": {
+          "claim": "Show why the library moved.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "The old rooms",
+            "were too small for all the readers.",
+            "The town rented",
+            "a larger hall.",
+            "In 2018,",
+            "staff moved the books."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark why they moved.",
+            "tutorLines": [
+              "Find the problem. Mark both parts."
+            ]
+          },
+          "teen": {
+            "prompt": "Highlight evidence for the move.",
+            "tutorLines": [
+              "Select both parts of the sentence that explains why the library needed a new building."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "highlight-in-passage",
+        "prompt": "Mark why the town added a bus stop.",
+        "tutorLines": [
+          "Read this new record. Mark both parts of the sentence that explains the change."
+        ],
+        "scene": {
+          "claim": "Show why the town added a new bus stop.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "The library opened",
+            "in its new hall.",
+            "The closest bus stop",
+            "was too far for many readers to walk.",
+            "The town added a stop",
+            "beside the library."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark why they added a stop.",
+            "tutorLines": [
+              "Find the reason. Mark both parts."
+            ]
+          },
+          "teen": {
+            "prompt": "Identify the cause of a new change.",
+            "tutorLines": [
+              "Mark both phrases that explain the town’s decision to add a stop beside the library."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark part of your town record.",
+        "tutorLines": [
+          "Choose the words that helped you find a reason."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.passage.highlight",
+          "frames": [
+            "The town changed"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show one part.",
+            "tutorLines": [
+              "Look at your town record. Pick a place."
+            ]
+          },
+          "teen": {
+            "prompt": "Select a detail from your town record.",
+            "tutorLines": [
+              "Mark a part to revisit. You can also leave a note."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "echo": {
+    "tutor": "echo",
+    "identity": {
+      "name": "Echo",
+      "subject": "Speech",
+      "room": "Voice room",
+      "color": "#EC4899",
+      "scoring": "gentle"
+    },
+    "title": "The m sound in words",
+    "goal": "Recognize the sound at the start or end of a word.",
+    "skill": "Speech.initial-final-m",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 6,
+    "product": "My sound groups",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the sound tiles.",
+        "tutorLines": [
+          "Listen for the m in moon. You can use tiles without speaking."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.language.sound",
+            "kit.language.word",
+            "kit.language.syllable"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Try the tiles.",
+            "tutorLines": [
+              "Moon starts with m."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the sound and word tools.",
+            "tutorLines": [
+              "Compare the initial and final sounds in words. You can use tiles throughout."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "listen-and-say",
+        "prompt": "Build the word map.",
+        "tutorLines": [
+          "Listen or read. You can move tiles, type or speak."
+        ],
+        "scene": {
+          "sound": "m",
+          "models": [
+            {
+              "text": "map",
+              "picture": "kit.language.word",
+              "units": [
+                "m",
+                "a",
+                "p"
+              ]
+            }
+          ],
+          "tiles": [
+            {
+              "id": "a",
+              "label": "a",
+              "assetId": "kit.language.sound"
+            },
+            {
+              "id": "b",
+              "label": "p",
+              "assetId": "kit.language.sound"
+            },
+            {
+              "id": "c",
+              "label": "m",
+              "assetId": "kit.language.sound"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make map.",
+            "tutorLines": [
+              "You can use the tiles."
+            ]
+          },
+          "teen": {
+            "prompt": "Rebuild the sound sequence in map.",
+            "tutorLines": [
+              "Use sound tiles, type the word or practise aloud."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Notice where the m sound is.",
+        "tutorLines": [
+          "Listen for the same sound in two different positions."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I listen to the word moon.",
+              "assetId": "kit.language.sound",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "The m sound comes first in moon.",
+              "assetId": "kit.language.word",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I listen to the word team. Its m sound comes last.",
+              "assetId": "kit.steps.pair",
+              "action": "group",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.language.sound",
+            "kit.language.word",
+            "kit.steps.pair"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Find the m sound.",
+            "tutorLines": [
+              "It can come first or last."
+            ]
+          },
+          "teen": {
+            "prompt": "Compare moon and team.",
+            "tutorLines": [
+              "Listen for the position of the same sound in both words."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "listen-and-say",
+        "prompt": "Make mud with the tiles or your words.",
+        "tutorLines": [
+          "The first sound is the same as in moon."
+        ],
+        "scene": {
+          "sound": "m",
+          "models": [
+            {
+              "text": "mud",
+              "picture": "kit.language.word",
+              "units": [
+                "m",
+                "u",
+                "d"
+              ]
+            }
+          ],
+          "tiles": [
+            {
+              "id": "a",
+              "label": "u",
+              "assetId": "kit.language.sound"
+            },
+            {
+              "id": "b",
+              "label": "d",
+              "assetId": "kit.language.sound"
+            },
+            {
+              "id": "c",
+              "label": "m",
+              "assetId": "kit.language.sound"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make mud.",
+            "tutorLines": [
+              "Start like moon."
+            ]
+          },
+          "teen": {
+            "prompt": "Produce the sound sequence in mud.",
+            "tutorLines": [
+              "Compare the first sound with the beginning of moon."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "listen-and-say",
+        "prompt": "Build jam and notice the last sound.",
+        "tutorLines": [
+          "Listen to the whole word or read the tiles."
+        ],
+        "scene": {
+          "sound": "m",
+          "models": [
+            {
+              "text": "jam",
+              "picture": "kit.language.word",
+              "units": [
+                "j",
+                "a",
+                "m"
+              ]
+            }
+          ],
+          "tiles": [
+            {
+              "id": "a",
+              "label": "a",
+              "assetId": "kit.language.sound"
+            },
+            {
+              "id": "b",
+              "label": "m",
+              "assetId": "kit.language.sound"
+            },
+            {
+              "id": "c",
+              "label": "j",
+              "assetId": "kit.language.sound"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make jam.",
+            "tutorLines": [
+              "Look at the end."
+            ]
+          },
+          "teen": {
+            "prompt": "Represent jam and locate the final sound.",
+            "tutorLines": [
+              "Play the model or read its segments. Compare them to your sequence."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "sort-into-groups",
+        "prompt": "Group words by where you hear m.",
+        "tutorLines": [
+          "Put words that start with m together. Group the words that end with m."
+        ],
+        "scene": {
+          "groups": [
+            {
+              "id": "a",
+              "label": "m first",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "m last",
+              "assetId": "world.zone"
+            }
+          ],
+          "items": [
+            {
+              "label": "ham",
+              "assetId": "kit.language.word"
+            },
+            {
+              "label": "mix",
+              "assetId": "kit.language.word"
+            },
+            {
+              "label": "mop",
+              "assetId": "kit.language.word"
+            },
+            {
+              "label": "sum",
+              "assetId": "kit.language.word"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Group the words.",
+            "tutorLines": [
+              "Is m first or last?"
+            ]
+          },
+          "teen": {
+            "prompt": "Sort by the position of the m sound.",
+            "tutorLines": [
+              "Use the first and last sounds to decide where each word belongs."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "sort-into-groups",
+        "prompt": "Sort the new words by the m sound.",
+        "tutorLines": [
+          "Move each word to show where m is."
+        ],
+        "scene": {
+          "groups": [
+            {
+              "id": "a",
+              "label": "m first",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "m last",
+              "assetId": "world.zone"
+            }
+          ],
+          "items": [
+            {
+              "label": "mill",
+              "assetId": "kit.language.word"
+            },
+            {
+              "label": "room",
+              "assetId": "kit.language.word"
+            },
+            {
+              "label": "beam",
+              "assetId": "kit.language.word"
+            },
+            {
+              "label": "mouse",
+              "assetId": "kit.language.word"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Place each word.",
+            "tutorLines": [
+              "Find m first or last."
+            ]
+          },
+          "teen": {
+            "prompt": "Group these new words by sound position.",
+            "tutorLines": [
+              "Locate the m sound in each word and move it to a group."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a word in your groups.",
+        "tutorLines": [
+          "Choose a word you want to hear again."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.language.sound",
+          "frames": [
+            "I hear the m sound in"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark a word.",
+            "tutorLines": [
+              "Choose one to keep."
+            ]
+          },
+          "teen": {
+            "prompt": "Select a word from your groups.",
+            "tutorLines": [
+              "Mark a word you want to revisit, or add a note."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "vigor": {
+    "tutor": "vigor",
+    "identity": {
+      "name": "Vigor",
+      "subject": "Physical Education",
+      "room": "Movement mat",
+      "color": "#22C55E",
+      "scoring": "gentle"
+    },
+    "title": "Make a movement routine",
+    "goal": "Arrange a short sequence with a starting position, movement and rest.",
+    "skill": "PE.movement-sequence",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 5,
+    "product": "My movement routine",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the ways to follow a routine.",
+        "tutorLines": [
+          "You can watch, sit or stand. Stop whenever you want."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.movement.standing",
+            "kit.movement.seated",
+            "kit.movement.observe"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Choose how to join.",
+            "tutorLines": [
+              "Watch, sit or stand."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the movement options.",
+            "tutorLines": [
+              "You can follow the same sequence standing, seated or by observing."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "move-along",
+        "prompt": "Follow a start and a change.",
+        "tutorLines": [
+          "Move at your own pace or watch the hands."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "name": "Rest",
+              "standing": "Let your hands rest at your sides.",
+              "seated": "Rest your hands in your lap.",
+              "observe": "Both hands rest low."
+            },
+            {
+              "name": "Open hands",
+              "standing": "Open your hands where they feel comfortable.",
+              "seated": "Open your hands above your lap.",
+              "observe": "The fingers spread apart."
+            }
+          ],
+          "routes": [
+            "kit.movement.standing",
+            "kit.movement.seated",
+            "kit.movement.observe"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Try two hand shapes.",
+            "tutorLines": [
+              "You can watch only."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow two positions in sequence.",
+            "tutorLines": [
+              "Choose a route. View each position at your own pace."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch the start, action and rest.",
+        "tutorLines": [
+          "Notice where the hand begins and ends."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I start with my hands resting on my lap.",
+              "assetId": "kit.movement.observe",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I lift one hand to wave.",
+              "assetId": "kit.movement.seated",
+              "action": "move",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I bring my hand back down. It rests on my lap again.",
+              "assetId": "kit.steps.pair",
+              "action": "point",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.movement.observe",
+            "kit.movement.seated",
+            "kit.steps.pair"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch the wave.",
+            "tutorLines": [
+              "The hand comes back down."
+            ]
+          },
+          "teen": {
+            "prompt": "Identify the parts of a routine.",
+            "tutorLines": [
+              "Notice the starting position, the action and the return to rest."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "move-along",
+        "prompt": "Follow the lift and return.",
+        "tutorLines": [
+          "The hands come back to where they started."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "name": "Rest",
+              "standing": "Let your hands rest at your sides.",
+              "seated": "Rest your hands in your lap.",
+              "observe": "Both hands rest low."
+            },
+            {
+              "name": "Lift hands",
+              "standing": "Lift your hands a little in front of you.",
+              "seated": "Lift your hands a little above your lap.",
+              "observe": "The hands move up together."
+            },
+            {
+              "name": "Rest",
+              "standing": "Let your hands rest at your sides.",
+              "seated": "Rest your hands in your lap.",
+              "observe": "Both hands rest low."
+            }
+          ],
+          "routes": [
+            "kit.movement.standing",
+            "kit.movement.seated",
+            "kit.movement.observe"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Follow the hands.",
+            "tutorLines": [
+              "They go up and back."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow a lift and return to rest.",
+            "tutorLines": [
+              "Observe the sequence or move in a comfortable range."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "put-in-order",
+        "prompt": "Order the lift routine.",
+        "tutorLines": [
+          "Put the start, the lift and the return in place."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Lower hands to rest",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Start with hands resting",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Lift both hands",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Arrange the lift.",
+            "tutorLines": [
+              "Start with hands at rest."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the lift routine.",
+            "tutorLines": [
+              "Use the starting position and return to rest to organize the cards."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "move-along",
+        "prompt": "Follow a longer hand routine.",
+        "tutorLines": [
+          "Notice the turn before the fingers open. You can watch."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "name": "Rest",
+              "standing": "Let your hands rest at your sides.",
+              "seated": "Rest your hands in your lap.",
+              "observe": "Both hands rest low."
+            },
+            {
+              "name": "Turn palms up",
+              "standing": "Turn your palms to face up if comfortable.",
+              "seated": "Turn your palms up over your lap.",
+              "observe": "Both palms turn upward."
+            },
+            {
+              "name": "Open hands",
+              "standing": "Open your hands where they feel comfortable.",
+              "seated": "Open your hands above your lap.",
+              "observe": "The fingers spread apart."
+            },
+            {
+              "name": "Rest",
+              "standing": "Let your hands rest at your sides.",
+              "seated": "Rest your hands in your lap.",
+              "observe": "Both hands rest low."
+            }
+          ],
+          "routes": [
+            "kit.movement.standing",
+            "kit.movement.seated",
+            "kit.movement.observe"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch the new routine.",
+            "tutorLines": [
+              "Look for the turn."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow a routine with two actions.",
+            "tutorLines": [
+              "Notice the hand position before and after the fingers open."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "put-in-order",
+        "prompt": "Arrange the turn and open routine.",
+        "tutorLines": [
+          "The palms turn before the fingers open. Show the start and rest too."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Open fingers",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Return to rest",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Start with resting hands",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "d",
+              "label": "Turn palms up",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Order the hand cards.",
+            "tutorLines": [
+              "Turn first. Then open."
+            ]
+          },
+          "teen": {
+            "prompt": "Rebuild the hand routine.",
+            "tutorLines": [
+              "Arrange the start, the palm turn, the opening movement and the return."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a movement to remember.",
+        "tutorLines": [
+          "Choose one part of your routine."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.steps.card",
+          "frames": [
+            "I noticed"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark one move.",
+            "tutorLines": [
+              "You can point to a card."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a stage of your routine.",
+            "tutorLines": [
+              "Choose a position or movement you want to revisit."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "lingua": {
+    "tutor": "lingua",
+    "identity": {
+      "name": "Lingua",
+      "subject": "World Languages",
+      "room": "Language café",
+      "color": "#0EA5E9",
+      "scoring": "graded"
+    },
+    "title": "Order at a café in Spanish",
+    "goal": "Greet someone and order a drink politely in Spanish.",
+    "skill": "WorldLanguages.cafe-request-es",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 6,
+    "product": "My café conversation",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the café conversation.",
+        "tutorLines": [
+          "We will greet someone and ask for a drink in Spanish."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.language.word",
+            "kit.language.syllable",
+            "world.character2"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Visit the café.",
+            "tutorLines": [
+              "We can greet someone in Spanish."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the Spanish café exchange.",
+            "tutorLines": [
+              "Build a greeting, a request and a polite closing."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "listen-and-say",
+        "prompt": "Build a morning greeting.",
+        "tutorLines": [
+          "Buenos días means good morning. Use tiles or your own words."
+        ],
+        "scene": {
+          "sound": "Buenos días",
+          "models": [
+            {
+              "text": "Buenos días",
+              "picture": "kit.language.word",
+              "units": [
+                "Buenos",
+                "días"
+              ]
+            }
+          ],
+          "tiles": [
+            {
+              "id": "a",
+              "label": "días",
+              "assetId": "kit.language.word"
+            },
+            {
+              "id": "b",
+              "label": "Buenos",
+              "assetId": "kit.language.word"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make Buenos días.",
+            "tutorLines": [
+              "It means good morning."
+            ]
+          },
+          "teen": {
+            "prompt": "Build a morning greeting in Spanish.",
+            "tutorLines": [
+              "Listen to Buenos días, meaning good morning, or use the printed words."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Follow a café conversation.",
+        "tutorLines": [
+          "Listen for the greeting, the order and the thanks."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I greet the person at the counter. Hola means hello.",
+              "assetId": "world.character2",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I ask for juice. Un jugo, por favor means a juice, please.",
+              "assetId": "kit.language.word",
+              "action": "move",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "When I get my drink, I say gracias. It means thank you.",
+              "assetId": "kit.steps.card",
+              "action": "point",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "world.character2",
+            "kit.language.word",
+            "kit.steps.card"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch an order.",
+            "tutorLines": [
+              "First I say hello."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow a café exchange in Spanish.",
+            "tutorLines": [
+              "Notice when the customer greets, orders and thanks the server."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "listen-and-say",
+        "prompt": "Build a request for water.",
+        "tutorLines": [
+          "Agua means water. Por favor means please."
+        ],
+        "scene": {
+          "sound": "Agua, por favor",
+          "models": [
+            {
+              "text": "Agua, por favor",
+              "picture": "kit.language.word",
+              "units": [
+                "Agua",
+                "por",
+                "favor"
+              ]
+            }
+          ],
+          "tiles": [
+            {
+              "id": "a",
+              "label": "por",
+              "assetId": "kit.language.word"
+            },
+            {
+              "id": "b",
+              "label": "favor",
+              "assetId": "kit.language.word"
+            },
+            {
+              "id": "c",
+              "label": "Agua",
+              "assetId": "kit.language.word"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Ask for water.",
+            "tutorLines": [
+              "Agua, por favor means water, please."
+            ]
+          },
+          "teen": {
+            "prompt": "Make a polite request for water.",
+            "tutorLines": [
+              "Combine agua with the words for please."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "act-in-scene",
+        "prompt": "Place your order in the café.",
+        "tutorLines": [
+          "Move your request to the table or counter. Té means tea."
+        ],
+        "scene": {
+          "setting": "world.backdrop",
+          "actor": "world.character2",
+          "places": [
+            {
+              "id": "a",
+              "label": "At the counter",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "At the table",
+              "assetId": "world.zone"
+            }
+          ],
+          "actions": [
+            {
+              "id": "a",
+              "label": "Té, por favor",
+              "assetId": "kit.language.word"
+            },
+            {
+              "id": "b",
+              "label": "Agua, por favor",
+              "assetId": "kit.language.word"
+            }
+          ],
+          "turns": 1
+        },
+        "registers": {
+          "early": {
+            "prompt": "Order a drink.",
+            "tutorLines": [
+              "Move your words to a place."
+            ]
+          },
+          "teen": {
+            "prompt": "Make a request in the café.",
+            "tutorLines": [
+              "Place a Spanish order for tea or water where you want to ask."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "put-in-order",
+        "prompt": "Arrange an order for juice.",
+        "tutorLines": [
+          "Start with the drink. Finish with the words for please."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "por",
+              "assetId": "kit.language.word"
+            },
+            {
+              "id": "b",
+              "label": "favor",
+              "assetId": "kit.language.word"
+            },
+            {
+              "id": "c",
+              "label": "Un jugo",
+              "assetId": "kit.language.word"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Order juice.",
+            "tutorLines": [
+              "Un jugo means a juice."
+            ]
+          },
+          "teen": {
+            "prompt": "Construct a polite request for juice.",
+            "tutorLines": [
+              "Place the drink before the two words that mean please."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "put-in-order",
+        "prompt": "Build the whole café conversation.",
+        "tutorLines": [
+          "Greet the server, order water and thank them."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Gracias",
+              "assetId": "kit.language.word"
+            },
+            {
+              "id": "b",
+              "label": "Agua, por favor",
+              "assetId": "kit.language.word"
+            },
+            {
+              "id": "c",
+              "label": "Hola",
+              "assetId": "kit.language.word"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make the café talk.",
+            "tutorLines": [
+              "Say hello. Order water. Give thanks."
+            ]
+          },
+          "teen": {
+            "prompt": "Arrange a complete customer exchange.",
+            "tutorLines": [
+              "Start with a greeting. Order water and thank the server after the drink arrives."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a phrase you want to use.",
+        "tutorLines": [
+          "You can point to one part of your conversation."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.language.word",
+          "frames": [
+            "At the café I can say"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Keep a phrase.",
+            "tutorLines": [
+              "Point to the words."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a phrase from the exchange.",
+            "tutorLines": [
+              "Choose a phrase you would like to use again."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "compass": {
+    "tutor": "compass",
+    "identity": {
+      "name": "Compass",
+      "subject": "Executive Function, Life Skills",
+      "room": "Planning desk",
+      "color": "#F97316",
+      "scoring": "graded"
+    },
+    "title": "Plan a library return",
+    "goal": "Break a real task into steps, gather materials and put the steps in order.",
+    "skill": "LifeSkills.task-planning",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 5,
+    "product": "My library return plan",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the planning cards.",
+        "tutorLines": [
+          "We will plan how to return a library book."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.steps.pair",
+            "kit.steps.card",
+            "kit.steps.slot"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Plan a book return.",
+            "tutorLines": [
+              "We can use step cards."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the planning tools.",
+            "tutorLines": [
+              "Break a library return into steps that you can follow."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "put-in-order",
+        "prompt": "Get the bag ready.",
+        "tutorLines": [
+          "The bag starts closed. Put these two actions in order."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Put the book in the bag",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Open the empty bag",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Pack the book.",
+            "tutorLines": [
+              "The bag is closed."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the packing steps.",
+            "tutorLines": [
+              "Start with the empty bag closed. Show how the book gets inside."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch me plan another task.",
+        "tutorLines": [
+          "I find what I need. Then I put the actions in order."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "My goal is to mail a letter. I look at the supplies I need.",
+              "assetId": "kit.steps.card",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I need an envelope and a stamp. I put my letter inside and seal it.",
+              "assetId": "kit.steps.pair",
+              "action": "group",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I add the stamp. Then I take my addressed envelope to the mailbox.",
+              "assetId": "kit.steps.slot",
+              "action": "move",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.steps.card",
+            "kit.steps.pair",
+            "kit.steps.slot"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch my plan.",
+            "tutorLines": [
+              "I want to mail a letter."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow a planning example.",
+            "tutorLines": [
+              "I identify a goal, gather materials and sequence the actions."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "sort-into-groups",
+        "prompt": "Separate supplies from actions.",
+        "tutorLines": [
+          "Move each card to show what to bring or what to do."
+        ],
+        "scene": {
+          "groups": [
+            {
+              "id": "a",
+              "label": "Things to bring",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Actions to take",
+              "assetId": "world.zone"
+            }
+          ],
+          "items": [
+            {
+              "label": "Book",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "label": "Walk to the library",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "label": "Carry bag",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "label": "Return the book",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Sort the plan cards.",
+            "tutorLines": [
+              "Find things and actions."
+            ]
+          },
+          "teen": {
+            "prompt": "Separate materials from actions.",
+            "tutorLines": [
+              "Sort the cards into supplies and the tasks that use them."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "put-in-order",
+        "prompt": "Pack the library bag.",
+        "tutorLines": [
+          "The bag is open. Start by finding the missing book."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Close the bag",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Find the library book",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Put the book in the open bag",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Get ready to go.",
+            "tutorLines": [
+              "Find the book. Then pack it."
+            ]
+          },
+          "teen": {
+            "prompt": "Build the preparation sequence.",
+            "tutorLines": [
+              "The bag is open. The book still needs to be located and packed."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "teach-it-back",
+        "prompt": "Show Kai where to do each task.",
+        "tutorLines": [
+          "Move the steps to home or the library. You can add a note."
+        ],
+        "scene": {
+          "listener": "world.character2",
+          "situation": "Kai needs a plan for a library visit.",
+          "pieces": [
+            {
+              "id": "a",
+              "label": "Find the book",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Hand in the book",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Pack the book",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "d",
+              "label": "Go to the return desk",
+              "assetId": "kit.steps.card"
+            }
+          ],
+          "places": [
+            {
+              "id": "a",
+              "label": "At home",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "At the library",
+              "assetId": "world.zone"
+            }
+          ],
+          "frames": [
+            "At home, I will"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Help Kai plan.",
+            "tutorLines": [
+              "Show where things happen."
+            ]
+          },
+          "teen": {
+            "prompt": "Organize the actions by location.",
+            "tutorLines": [
+              "Show Kai which actions happen at home and which happen at the library."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "put-in-order",
+        "prompt": "Build a return plan from home to the desk.",
+        "tutorLines": [
+          "Start at home. Keep the book in your bag until you reach the desk."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Take the book out at the desk",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Walk to the return desk",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Hand the book to the librarian",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "d",
+              "label": "Pack the book at home",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make the full plan.",
+            "tutorLines": [
+              "Pack at home. Unpack at the desk."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the whole library return.",
+            "tutorLines": [
+              "Start at home. The book stays packed until you reach the return desk."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a step you want to remember.",
+        "tutorLines": [
+          "Choose a part of your library plan."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.steps.card",
+          "frames": [
+            "My next step is"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark one step.",
+            "tutorLines": [
+              "Pick a step to keep."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a step in the plan.",
+            "tutorLines": [
+              "Identify one action you want to remember on your next trip."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "muse": {
+    "tutor": "muse",
+    "identity": {
+      "name": "Muse",
+      "subject": "Art",
+      "room": "Art studio",
+      "color": "#A855F7",
+      "scoring": "unscored"
+    },
+    "title": "Warm and cool colours",
+    "goal": "Use warm and cool colours to make a composition. Choose a detail to show.",
+    "skill": "Art.colour-contrast",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 7,
+    "product": "My colour study",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the art tools.",
+        "tutorLines": [
+          "You can make a picture with warm and cool colours."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.art.palette",
+            "kit.art.canvas",
+            "kit.art.brush"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Try the art tools.",
+            "tutorLines": [
+              "You can make a picture."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the palette and canvas.",
+            "tutorLines": [
+              "Create a composition using contrast between warm and cool colours."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "make-and-describe",
+        "prompt": "Place a warm shape on the canvas.",
+        "tutorLines": [
+          "Orange, yellow and coral are warm colours. You can add more shapes."
+        ],
+        "scene": {
+          "canvas": "kit.art.canvas",
+          "rows": 2,
+          "cols": 2,
+          "tools": [
+            "kit.art.brush",
+            "kit.art.palette"
+          ],
+          "materials": [
+            {
+              "id": "a",
+              "label": "Orange circle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "b",
+              "label": "Yellow triangle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "c",
+              "label": "Coral square",
+              "assetId": "kit.art.shape"
+            }
+          ],
+          "frames": [
+            "My warm colour is"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Add a warm shape.",
+            "tutorLines": [
+              "Pick a shape. Choose a space."
+            ]
+          },
+          "teen": {
+            "prompt": "Start a warm colour study.",
+            "tutorLines": [
+              "Arrange warm shapes on the canvas, leaving any spaces you want open."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch how I make a contrast.",
+        "tutorLines": [
+          "Notice what changes when a warm colour is next to a cool one."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I choose orange for a warm circle.",
+              "assetId": "kit.art.palette",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I put a cool blue shape beside it.",
+              "assetId": "kit.art.shape",
+              "action": "move",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "The orange circle stands out against the blue. I mark that part to show it.",
+              "assetId": "kit.art.canvas",
+              "action": "point",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.art.palette",
+            "kit.art.shape",
+            "kit.art.canvas"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch the two colours.",
+            "tutorLines": [
+              "Orange is warm. Blue is cool."
+            ]
+          },
+          "teen": {
+            "prompt": "Notice how contrast changes the picture.",
+            "tutorLines": [
+              "I place warm and cool shapes next to each other."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "make-and-describe",
+        "prompt": "Make a cool colour pattern.",
+        "tutorLines": [
+          "Try a blue wave, teal diamond or violet arch. Repeat a shape if you like."
+        ],
+        "scene": {
+          "canvas": "kit.art.canvas",
+          "rows": 2,
+          "cols": 3,
+          "tools": [
+            "kit.art.brush",
+            "kit.art.palette"
+          ],
+          "materials": [
+            {
+              "id": "a",
+              "label": "Blue wave",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "b",
+              "label": "Teal diamond",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "c",
+              "label": "Violet arch",
+              "assetId": "kit.art.shape"
+            }
+          ],
+          "frames": [
+            "A cool shape I used is"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Use cool shapes.",
+            "tutorLines": [
+              "You can repeat a shape."
+            ]
+          },
+          "teen": {
+            "prompt": "Build a pattern with cool colours.",
+            "tutorLines": [
+              "Use the shape names and colours to plan the repetition."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "make-and-describe",
+        "prompt": "Put a warm shape beside a cool one.",
+        "tutorLines": [
+          "Try different places. You can change a shape after you place it."
+        ],
+        "scene": {
+          "canvas": "kit.art.canvas",
+          "rows": 3,
+          "cols": 3,
+          "tools": [
+            "kit.art.brush",
+            "kit.art.palette"
+          ],
+          "materials": [
+            {
+              "id": "a",
+              "label": "Orange circle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "b",
+              "label": "Blue wave",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "c",
+              "label": "Yellow triangle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "d",
+              "label": "Teal diamond",
+              "assetId": "kit.art.shape"
+            }
+          ],
+          "frames": [
+            "I put two shapes together because"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mix warm and cool.",
+            "tutorLines": [
+              "Put two shapes side by side."
+            ]
+          },
+          "teen": {
+            "prompt": "Create contrast with adjacent shapes.",
+            "tutorLines": [
+              "Use the palette to place a warm shape next to a cool one."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "make-and-describe",
+        "prompt": "Make a picture to keep.",
+        "tutorLines": [
+          "Use warm and cool shapes. You can mark a detail or add words."
+        ],
+        "scene": {
+          "canvas": "kit.art.canvas",
+          "rows": 3,
+          "cols": 3,
+          "tools": [
+            "kit.art.brush",
+            "kit.art.palette"
+          ],
+          "materials": [
+            {
+              "id": "a",
+              "label": "Yellow triangle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "b",
+              "label": "Violet arch",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "c",
+              "label": "Blue wave",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "d",
+              "label": "Orange circle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "e",
+              "label": "Coral square",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "f",
+              "label": "Teal diamond",
+              "assetId": "kit.art.shape"
+            }
+          ],
+          "frames": [
+            "One part I want to show is"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make your own picture.",
+            "tutorLines": [
+              "Mix warm and cool shapes."
+            ]
+          },
+          "teen": {
+            "prompt": "Compose a warm and cool colour study.",
+            "tutorLines": [
+              "Arrange the shapes freely. Mark a detail or add a short description if you want."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "put-in-order",
+        "prompt": "Arrange the steps for making a colour pair.",
+        "tutorLines": [
+          "Start with the warm shape. Add the cool shape beside it. Then mark the pair."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Add a cool blue wave beside it",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "b",
+              "label": "Mark the pair of shapes",
+              "assetId": "kit.art.brush"
+            },
+            {
+              "id": "c",
+              "label": "Place a warm orange circle",
+              "assetId": "kit.art.shape"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Plan a colour pair.",
+            "tutorLines": [
+              "Warm first. Cool next. Mark both."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence a technique for showing contrast.",
+            "tutorLines": [
+              "Begin with a warm shape, add the adjacent cool shape and mark the finished pair."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a detail in your picture.",
+        "tutorLines": [
+          "Choose a detail to show. You can add words or pass."
+        ],
+        "scene": {
+          "source": "s6",
+          "marker": "kit.art.brush",
+          "frames": [
+            "I chose this part because"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show your picture.",
+            "tutorLines": [
+              "Point to one part or pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Reflect on your composition.",
+            "tutorLines": [
+              "Mark a detail to keep or explain what you noticed about the colours."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "arraymath": {
+    "tutor": "nova",
+    "identity": {
+      "name": "Nova",
+      "subject": "Math",
+      "room": "Math workspace",
+      "color": "#7C3AED",
+      "scoring": "graded"
+    },
+    "title": "Build equal rows",
+    "goal": "Build equal groups and use the row size to find a running total.",
+    "skill": "3.OA.A.1",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 6,
+    "product": "My row totals",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore the objects and rows.",
+        "tutorLines": [
+          "You will make rows with equal numbers of objects."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "world.countable",
+            "world.zone",
+            "kit.ten-frame.frame"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at the objects.",
+            "tutorLines": [
+              "We can put them in rows."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the grouping tools.",
+            "tutorLines": [
+              "Use equal rows to model multiplication."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "share-out",
+        "prompt": "Put four objects into two equal rows.",
+        "tutorLines": [
+          "Fill both rows. Count the objects in each row."
+        ],
+        "scene": {
+          "piece": "world.countable",
+          "count": 4,
+          "source": "collection",
+          "destinations": [
+            {
+              "id": "a",
+              "label": "Row 1",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Row 2",
+              "assetId": "world.zone"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make two equal rows.",
+            "tutorLines": [
+              "Use all four objects."
+            ]
+          },
+          "teen": {
+            "prompt": "Divide four objects between two rows.",
+            "tutorLines": [
+              "Give each row the same number of objects."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch how I count by rows.",
+        "tutorLines": [
+          "One more row adds the same number each time."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I start with six objects.",
+              "assetId": "world.countable",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I make two rows. Each row has three objects.",
+              "assetId": "world.zone",
+              "action": "group",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I count three, then six. Two rows of three make six.",
+              "assetId": "kit.ten-frame.frame",
+              "action": "point",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "world.countable",
+            "world.zone",
+            "kit.ten-frame.frame"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch me make rows.",
+            "tutorLines": [
+              "Each row adds the same amount."
+            ]
+          },
+          "teen": {
+            "prompt": "Follow the running total.",
+            "tutorLines": [
+              "I add one complete row at a time."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "share-out",
+        "prompt": "Use six objects to fill three equal rows.",
+        "tutorLines": [
+          "Put one object in each row. Repeat until all six are in rows."
+        ],
+        "scene": {
+          "piece": "world.countable",
+          "count": 6,
+          "source": "collection",
+          "destinations": [
+            {
+              "id": "a",
+              "label": "Row 1",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Row 2",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "c",
+              "label": "Row 3",
+              "assetId": "world.zone"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make three equal rows.",
+            "tutorLines": [
+              "Use all six objects."
+            ]
+          },
+          "teen": {
+            "prompt": "Distribute six objects equally across three rows.",
+            "tutorLines": [
+              "Place one in each row before starting another round."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "place-on-a-line",
+        "prompt": "Mark the total for three rows.",
+        "tutorLines": [
+          "Each row has three objects. Each space on the line is one row."
+        ],
+        "scene": {
+          "axis": "kit.number-line.line",
+          "left": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "right": {
+            "numerator": 12,
+            "denominator": 1
+          },
+          "intervals": 4,
+          "unit": "objects",
+          "markers": [
+            {
+              "id": "a",
+              "label": "3 rows",
+              "assetId": "kit.number-line.marker"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark three rows.",
+            "tutorLines": [
+              "Each row has three objects. Each space shows one row."
+            ]
+          },
+          "teen": {
+            "prompt": "Plot the total for three rows.",
+            "tutorLines": [
+              "Each row contains three objects. Each interval represents one row."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "teach-it-back",
+        "prompt": "Show Kim how to count two rows of four.",
+        "tutorLines": [
+          "Arrange the cards or explain in your own words. You can pass."
+        ],
+        "scene": {
+          "listener": "world.character2",
+          "situation": "Kim thinks two rows of four make six. Show how to count both rows.",
+          "pieces": [
+            {
+              "id": "a",
+              "label": "4 more",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "4 objects",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "8 in all",
+              "assetId": "kit.steps.card"
+            }
+          ],
+          "places": [
+            {
+              "id": "a",
+              "label": "First row",
+              "assetId": "kit.steps.slot"
+            },
+            {
+              "id": "b",
+              "label": "Next row",
+              "assetId": "kit.steps.slot"
+            },
+            {
+              "id": "c",
+              "label": "Total",
+              "assetId": "kit.steps.slot"
+            }
+          ],
+          "frames": [
+            "I start with"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Show Kim two rows of four.",
+            "tutorLines": [
+              "Move cards or add words. You can pass."
+            ]
+          },
+          "teen": {
+            "prompt": "Explain how to total two rows of four.",
+            "tutorLines": [
+              "Use the cards, add a note or pass."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "put-in-order",
+        "prompt": "Put the row totals in order.",
+        "tutorLines": [
+          "Each row has four objects. Start with one row. End with four rows."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "12",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "4",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "16",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "d",
+              "label": "8",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Order the totals.",
+            "tutorLines": [
+              "Each row has four objects. Start with one row. Add one row each time."
+            ]
+          },
+          "teen": {
+            "prompt": "Sequence the totals for one to four rows.",
+            "tutorLines": [
+              "Use a fixed row size of four. Add one complete row at a time."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark one total to show.",
+        "tutorLines": [
+          "Look at your sequence. Mark the total you want to keep."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.number-line.marker",
+          "frames": [
+            "Each row adds"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark one total.",
+            "tutorLines": [
+              "Pick a number to show."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a total in your sequence.",
+            "tutorLines": [
+              "Choose one step you would like to explain."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "mapsmath": {
+    "tutor": "nova",
+    "identity": {
+      "name": "Nova",
+      "subject": "Math",
+      "room": "Math workspace",
+      "color": "#7C3AED",
+      "scoring": "graded"
+    },
+    "title": "Measure a path on a grid",
+    "goal": "Count equal grid moves and use direction and distance to plan a path.",
+    "skill": "M3.SPATIAL.GRID",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 7,
+    "product": "My grid route",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore a grid and a route.",
+        "tutorLines": [
+          "One move takes you to a square that shares a side."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.coordinates.grid",
+            "kit.map.pin",
+            "kit.map.route"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at the grid.",
+            "tutorLines": [
+              "Move one square at a time."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the grid tools.",
+            "tutorLines": [
+              "Measure distance in single moves between adjoining squares."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "find-on-map",
+        "prompt": "Place the pin one square east of the gate.",
+        "tutorLines": [
+          "East is right on this map. Start at the gate."
+        ],
+        "scene": {
+          "map": "kit.map.tile",
+          "rows": 3,
+          "cols": 3,
+          "landmarks": [
+            {
+              "id": "a",
+              "label": "Gate",
+              "cell": 3,
+              "assetId": "kit.map.pin"
+            },
+            {
+              "id": "b",
+              "label": "Bench",
+              "cell": 8,
+              "assetId": "world.zone"
+            }
+          ],
+          "pins": [
+            {
+              "id": "a",
+              "anchor": "a",
+              "east": 1,
+              "north": 0
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Move right from the gate.",
+            "tutorLines": [
+              "Go one square. Put the pin there."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark the cell one unit east of the gate.",
+            "tutorLines": [
+              "Use the gate as your starting point. East is right."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch how I measure a path.",
+        "tutorLines": [
+          "I count each move, even when I turn."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "I start at a corner. I count moves, so I start at zero.",
+              "assetId": "kit.coordinates.grid",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "I move one square to the right. Then I move right once more.",
+              "assetId": "kit.coordinates.segment",
+              "action": "trace",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I move up one square. Two moves right and one up make three moves.",
+              "assetId": "kit.map.route",
+              "action": "move",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.coordinates.grid",
+            "kit.coordinates.segment",
+            "kit.map.route"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch me count moves.",
+            "tutorLines": [
+              "I start at zero."
+            ]
+          },
+          "teen": {
+            "prompt": "Track the distance as I turn.",
+            "tutorLines": [
+              "Each horizontal or vertical step counts as one unit."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "find-on-map",
+        "prompt": "Place a pin to the right and above the desk.",
+        "tutorLines": [
+          "Go one square east. Then move one square north."
+        ],
+        "scene": {
+          "map": "kit.map.tile",
+          "rows": 3,
+          "cols": 3,
+          "landmarks": [
+            {
+              "id": "a",
+              "label": "Desk",
+              "cell": 6,
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Exit",
+              "cell": 2,
+              "assetId": "kit.map.pin"
+            }
+          ],
+          "pins": [
+            {
+              "id": "a",
+              "anchor": "a",
+              "east": 1,
+              "north": 1
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Start at the desk.",
+            "tutorLines": [
+              "Go right one square. Go up one square. Place the pin."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a two-step displacement from the desk.",
+            "tutorLines": [
+              "Move one unit east and one unit north."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "plan-a-route",
+        "prompt": "Reach the finish in four moves.",
+        "tutorLines": [
+          "Stay out of the blocked square. Move across or up and down."
+        ],
+        "scene": {
+          "map": "kit.coordinates.grid",
+          "rows": 3,
+          "cols": 3,
+          "start": 6,
+          "finish": 2,
+          "blocked": [
+            4
+          ],
+          "via": [],
+          "maxMoves": 4
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make a path.",
+            "tutorLines": [
+              "Use four moves. Go around the blocked square."
+            ]
+          },
+          "teen": {
+            "prompt": "Plan a four-unit path.",
+            "tutorLines": [
+              "Move horizontally or vertically. Avoid the blocked square."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "find-on-map",
+        "prompt": "Place a pin from each landmark.",
+        "tutorLines": [
+          "Each pin has its own starting point. Follow both distances for that pin."
+        ],
+        "scene": {
+          "map": "kit.map.tile",
+          "rows": 3,
+          "cols": 3,
+          "landmarks": [
+            {
+              "id": "a",
+              "label": "Gate",
+              "cell": 6,
+              "assetId": "kit.map.pin"
+            },
+            {
+              "id": "b",
+              "label": "Desk",
+              "cell": 2,
+              "assetId": "world.zone"
+            }
+          ],
+          "pins": [
+            {
+              "id": "a",
+              "anchor": "a",
+              "east": 2,
+              "north": 1
+            },
+            {
+              "id": "b",
+              "anchor": "b",
+              "east": -2,
+              "north": -1
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Place both pins.",
+            "tutorLines": [
+              "Start each pin at its landmark. Count each move."
+            ]
+          },
+          "teen": {
+            "prompt": "Plot two positions from separate landmarks.",
+            "tutorLines": [
+              "Use the horizontal and vertical offsets shown for each pin."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "plan-a-route",
+        "prompt": "Connect both stops and reach the finish.",
+        "tutorLines": [
+          "Visit the stops in order. Use up to five moves."
+        ],
+        "scene": {
+          "map": "kit.coordinates.grid",
+          "rows": 3,
+          "cols": 4,
+          "start": 8,
+          "finish": 3,
+          "blocked": [
+            0,
+            10
+          ],
+          "via": [
+            4,
+            6
+          ],
+          "maxMoves": 5
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make a path with two stops.",
+            "tutorLines": [
+              "Go to each stop in order. Use five moves or fewer."
+            ]
+          },
+          "teen": {
+            "prompt": "Plan a route through the two stops.",
+            "tutorLines": [
+              "Reach the finish within five moves. Visit both stops in sequence."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark part of your route.",
+        "tutorLines": [
+          "Pick a place where you decided which way to move."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.map.pin",
+          "frames": [
+            "I chose this turn because"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark a place on your path.",
+            "tutorLines": [
+              "Show one move you made."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark a decision on your route.",
+            "tutorLines": [
+              "Identify a point where the route changed direction."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "datamath": {
+    "tutor": "nova",
+    "identity": {
+      "name": "Nova",
+      "subject": "Math",
+      "room": "Math workspace",
+      "color": "#7C3AED",
+      "scoring": "graded"
+    },
+    "title": "Compare the survey results",
+    "goal": "Read a scale, compare group totals and show the difference between two counts.",
+    "skill": "3.MD.B.3",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 6,
+    "product": "My survey chart",
+    "steps": [
+      {
+        "id": "s1",
+        "template": "welcome",
+        "prompt": "Explore how to show votes.",
+        "tutorLines": [
+          "A bar can show how many people voted for an activity."
+        ],
+        "scene": {
+          "scene": "world.backdrop",
+          "objects": [
+            "kit.investigation.chart",
+            "kit.number-line.line",
+            "kit.number-line.marker"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Look at the chart.",
+            "tutorLines": [
+              "Each bar shows votes."
+            ]
+          },
+          "teen": {
+            "prompt": "Explore the survey tools.",
+            "tutorLines": [
+              "Use a common scale to compare votes for different activities."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s2",
+        "template": "place-on-a-line",
+        "prompt": "Place six votes on the scale.",
+        "tutorLines": [
+          "Start at zero. Each space adds two votes."
+        ],
+        "scene": {
+          "axis": "kit.number-line.line",
+          "left": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "right": {
+            "numerator": 10,
+            "denominator": 1
+          },
+          "intervals": 5,
+          "unit": "votes",
+          "markers": [
+            {
+              "id": "a",
+              "label": "6 votes",
+              "assetId": "kit.number-line.marker"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark six votes.",
+            "tutorLines": [
+              "Start at zero. Count by twos."
+            ]
+          },
+          "teen": {
+            "prompt": "Plot six votes on the scale.",
+            "tutorLines": [
+              "Each interval represents two votes."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s3",
+        "template": "teach",
+        "prompt": "Watch how I compare two totals.",
+        "tutorLines": [
+          "I find where each bar ends. Then I measure the gap."
+        ],
+        "scene": {
+          "steps": [
+            {
+              "line": "Eight students chose reading. Four chose music.",
+              "assetId": "kit.investigation.table",
+              "action": "show",
+              "fromZone": 0,
+              "toZone": 0
+            },
+            {
+              "line": "Both bars start at zero. The reading bar reaches eight. The music bar reaches four.",
+              "assetId": "kit.investigation.chart",
+              "action": "point",
+              "fromZone": 0,
+              "toZone": 1
+            },
+            {
+              "line": "I count from four to eight. There are four more votes for reading.",
+              "assetId": "kit.number-line.line",
+              "action": "trace",
+              "fromZone": 1,
+              "toZone": 2
+            }
+          ],
+          "zones": [
+            "kit.investigation.table",
+            "kit.investigation.chart",
+            "kit.number-line.line"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Watch me compare votes.",
+            "tutorLines": [
+              "I count from the smaller number."
+            ]
+          },
+          "teen": {
+            "prompt": "Compare two survey totals.",
+            "tutorLines": [
+              "Find both endpoints on the same scale. Measure the difference."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "put-in-order",
+        "prompt": "Order the activities from fewest votes to most.",
+        "tutorLines": [
+          "Use the total on each card. Put the smallest total first."
+        ],
+        "scene": {
+          "items": [
+            {
+              "id": "a",
+              "label": "Art · 8 votes",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "b",
+              "label": "Dance · 12 votes",
+              "assetId": "kit.steps.card"
+            },
+            {
+              "id": "c",
+              "label": "Drama · 6 votes",
+              "assetId": "kit.steps.card"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Order the votes.",
+            "tutorLines": [
+              "Start with the fewest votes. End with the most."
+            ]
+          },
+          "teen": {
+            "prompt": "Rank the three survey totals.",
+            "tutorLines": [
+              "Arrange the cards in increasing order of votes."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "read-the-results",
+        "prompt": "Mark the activity with the most votes.",
+        "tutorLines": [
+          "Compare the bars. They all start at zero."
+        ],
+        "scene": {
+          "chart": "kit.investigation.chart",
+          "unit": "votes",
+          "readings": [
+            {
+              "id": "a",
+              "label": "Chess",
+              "value": 4
+            },
+            {
+              "id": "b",
+              "label": "Drawing",
+              "value": 10
+            },
+            {
+              "id": "c",
+              "label": "Football",
+              "value": 6
+            }
+          ],
+          "relation": "highest"
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the most votes.",
+            "tutorLines": [
+              "Compare all three bars."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark the highest survey total.",
+            "tutorLines": [
+              "Compare the endpoints of the three bars."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s6",
+        "template": "place-on-a-line",
+        "prompt": "Mark how many more votes art received.",
+        "tutorLines": [
+          "Art had ten votes. Music had four. Each space shows two votes."
+        ],
+        "scene": {
+          "axis": "kit.number-line.line",
+          "left": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "right": {
+            "numerator": 12,
+            "denominator": 1
+          },
+          "intervals": 6,
+          "unit": "votes",
+          "markers": [
+            {
+              "id": "a",
+              "label": "Gap",
+              "assetId": "kit.number-line.marker"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the gap in votes.",
+            "tutorLines": [
+              "Art got ten. Music got four. Each space shows two votes."
+            ]
+          },
+          "teen": {
+            "prompt": "Plot the difference between the totals.",
+            "tutorLines": [
+              "Art received ten votes and music received four. Each interval is two votes."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s7",
+        "template": "read-the-results",
+        "prompt": "Mark the club with the fewest votes.",
+        "tutorLines": [
+          "Compare all four club totals on this chart."
+        ],
+        "scene": {
+          "chart": "kit.investigation.chart",
+          "unit": "votes",
+          "readings": [
+            {
+              "id": "a",
+              "label": "Garden",
+              "value": 8
+            },
+            {
+              "id": "b",
+              "label": "Robotics",
+              "value": 14
+            },
+            {
+              "id": "c",
+              "label": "Film",
+              "value": 4
+            },
+            {
+              "id": "d",
+              "label": "Sports",
+              "value": 12
+            }
+          ],
+          "relation": "lowest"
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the fewest votes.",
+            "tutorLines": [
+              "Look at all four bars."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark the lowest club total.",
+            "tutorLines": [
+              "Use all four bars to identify the minimum."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s8",
+        "template": "look-back",
+        "prompt": "Mark a part of your chart to keep.",
+        "tutorLines": [
+          "Choose a bar you would like to show someone."
+        ],
+        "scene": {
+          "source": "s7",
+          "marker": "kit.number-line.marker",
+          "frames": [
+            "The chart shows"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark one bar.",
+            "tutorLines": [
+              "Pick a bar to show."
+            ]
+          },
+          "teen": {
+            "prompt": "Mark one observation on your chart.",
+            "tutorLines": [
+              "Select a result worth explaining to someone else."
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "discovery": {
+    "tutor": "nova",
+    "identity": {
+      "name": "Nova",
+      "subject": "Math",
+      "room": "Math workspace",
+      "color": "#7C3AED",
+      "scoring": "graded"
+    },
+    "title": "Discovery Adventure",
+    "goal": "Make equal parts and locate a unit fraction on a number line.",
+    "skill": "3.NF.A.2",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 3,
+    "product": "Discovery Adventure",
+    "steps": [
+      {
+        "id": "s2",
+        "template": "share-out",
+        "prompt": "Put four objects into two equal rows.",
+        "tutorLines": [
+          "Fill both rows. Count the objects in each row."
+        ],
+        "scene": {
+          "piece": "world.countable",
+          "count": 4,
+          "source": "collection",
+          "destinations": [
+            {
+              "id": "a",
+              "label": "Row 1",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Row 2",
+              "assetId": "world.zone"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make two equal rows.",
+            "tutorLines": [
+              "Use all four objects."
+            ]
+          },
+          "teen": {
+            "prompt": "Divide four objects between two rows.",
+            "tutorLines": [
+              "Give each row the same number of objects."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s4",
+        "template": "split-into-parts",
+        "prompt": "Cut the bar into three equal parts.",
+        "tutorLines": [
+          "The bar has six small spaces. Count how many fit in each part."
+        ],
+        "scene": {
+          "whole": "kit.fractions.bar",
+          "parts": 3,
+          "intervals": 6
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make three equal parts.",
+            "tutorLines": [
+              "Count the spaces in each part."
+            ]
+          },
+          "teen": {
+            "prompt": "Divide the six-space strip into thirds.",
+            "tutorLines": [
+              "Use two cuts. Compare the lengths of the three sections."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "plan-a-route",
+        "prompt": "Reach the finish in four moves.",
+        "tutorLines": [
+          "Stay out of the blocked square. Move across or up and down."
+        ],
+        "scene": {
+          "map": "kit.coordinates.grid",
+          "rows": 3,
+          "cols": 3,
+          "start": 6,
+          "finish": 2,
+          "blocked": [
+            4
+          ],
+          "via": [],
+          "maxMoves": 4
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make a path.",
+            "tutorLines": [
+              "Use four moves. Go around the blocked square."
+            ]
+          },
+          "teen": {
+            "prompt": "Plan a four-unit path.",
+            "tutorLines": [
+              "Move horizontally or vertically. Avoid the blocked square."
+            ]
+          }
+        }
+      }
+    ],
+    "intro": "Try moving objects, making a cut and drawing a path.",
+    "teacher": false,
+    "hints": {
+      "s2": [
+        "Look at the two rows.",
+        "Check which row has fewer objects.",
+        "I place one object in each of three rows.",
+        "I deal six objects across three rows. I go across twice. Each row has two objects."
+      ],
+      "s4": [
+        "Look at the six spaces.",
+        "Count spaces between cuts, including both ends of the strip.",
+        "On a different bar, I count from the left edge to my first cut.",
+        "I use a bar with eight spaces. One cut after four spaces gives me two equal lengths."
+      ],
+      "s5": [
+        "Find the start and finish.",
+        "Look for open squares that share a side.",
+        "On my grid, I move up one square to avoid a block.",
+        "My finish is two squares to the left. The middle square is blocked. I go up, left twice and down. That takes four moves."
+      ]
+    },
+    "brief": true
+  },
+  "entry": {
+    "tutor": "nova",
+    "identity": {
+      "name": "Nova",
+      "subject": "Math",
+      "room": "Math workspace",
+      "color": "#7C3AED",
+      "scoring": "graded"
+    },
+    "title": "Before we start",
+    "goal": "Make equal parts and locate a unit fraction on a number line.",
+    "skill": "3.NF.A.2",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 3,
+    "product": "Before we start",
+    "steps": [
+      {
+        "id": "s2",
+        "template": "split-into-parts",
+        "prompt": "Cut the whole into two equal parts.",
+        "tutorLines": [
+          "Make one cut. Compare the lengths on both sides."
+        ],
+        "scene": {
+          "whole": "world.whole",
+          "parts": 2,
+          "intervals": 4
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make two equal parts.",
+            "tutorLines": [
+              "Make one cut. Look at both sides."
+            ]
+          },
+          "teen": {
+            "prompt": "Divide the whole into halves.",
+            "tutorLines": [
+              "Place one cut so the two lengths match."
+            ]
+          }
+        }
+      }
+    ],
+    "intro": "Try making two equal parts.",
+    "teacher": false,
+    "hints": {
+      "s2": [
+        "Look at the whole before you cut.",
+        "Compare the spaces on each side of your cut.",
+        "On another strip, I count the spaces from each end.",
+        "On a strip with six spaces, I fold the ends together. Three spaces on each side make two equal parts."
+      ]
+    },
+    "brief": true
+  },
+  "review": {
+    "tutor": "nova",
+    "identity": {
+      "name": "Nova",
+      "subject": "Math",
+      "room": "Math workspace",
+      "color": "#7C3AED",
+      "scoring": "graded"
+    },
+    "title": "Equal rows",
+    "goal": "Make equal parts and locate a unit fraction on a number line.",
+    "skill": "3.NF.A.2",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 3,
+    "product": "Equal rows",
+    "steps": [
+      {
+        "id": "s4",
+        "template": "share-out",
+        "prompt": "Use six objects to fill three equal rows.",
+        "tutorLines": [
+          "Put one object in each row. Repeat until all six are in rows."
+        ],
+        "scene": {
+          "piece": "world.countable",
+          "count": 6,
+          "source": "collection",
+          "destinations": [
+            {
+              "id": "a",
+              "label": "Row 1",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "b",
+              "label": "Row 2",
+              "assetId": "world.zone"
+            },
+            {
+              "id": "c",
+              "label": "Row 3",
+              "assetId": "world.zone"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make three equal rows.",
+            "tutorLines": [
+              "Use all six objects."
+            ]
+          },
+          "teen": {
+            "prompt": "Distribute six objects equally across three rows.",
+            "tutorLines": [
+              "Place one in each row before starting another round."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "place-on-a-line",
+        "prompt": "Mark the total for three rows.",
+        "tutorLines": [
+          "Each row has three objects. Each space on the line is one row."
+        ],
+        "scene": {
+          "axis": "kit.number-line.line",
+          "left": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "right": {
+            "numerator": 12,
+            "denominator": 1
+          },
+          "intervals": 4,
+          "unit": "objects",
+          "markers": [
+            {
+              "id": "a",
+              "label": "3 rows",
+              "assetId": "kit.number-line.marker"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark three rows.",
+            "tutorLines": [
+              "Each row has three objects. Each space shows one row."
+            ]
+          },
+          "teen": {
+            "prompt": "Plot the total for three rows.",
+            "tutorLines": [
+              "Each row contains three objects. Each interval represents one row."
+            ]
+          }
+        }
+      }
+    ],
+    "intro": "Do you still remember how to make equal rows?",
+    "teacher": false,
+    "hints": {
+      "s4": [
+        "Look at the rows.",
+        "Compare the number of objects in each row.",
+        "I share eight counters between two rows. I put one in each row.",
+        "I add one counter to each of two rows four times. Both rows have four. All eight counters are in rows."
+      ],
+      "s5": [
+        "Find zero on the line.",
+        "Count spaces from zero. The first space is one row.",
+        "On a different line, two objects fill each row. One row takes me to two.",
+        "With two objects per row, I start at zero. I move to two, then four. Two full rows have four objects."
+      ]
+    },
+    "brief": true
+  },
+  "classwork": {
+    "tutor": "sage",
+    "identity": {
+      "name": "Sage",
+      "subject": "Reading and Writing",
+      "room": "Reading room",
+      "color": "#10B981",
+      "scoring": "graded"
+    },
+    "title": "The main idea",
+    "goal": "Identify a main idea and show how details support it.",
+    "skill": "RI.3.2",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 3,
+    "product": "The main idea",
+    "steps": [
+      {
+        "id": "s2",
+        "template": "highlight-in-passage",
+        "prompt": "Mark the sentence that gives the main idea.",
+        "tutorLines": [
+          "Read all three sentences. Mark both parts of the sentence that covers the whole passage."
+        ],
+        "scene": {
+          "claim": "Find the sentence about the whole garden project.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "Our class",
+            "cares for a garden.",
+            "Mina waters",
+            "the beans.",
+            "Jules pulls weeds",
+            "near the carrots."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the main idea.",
+            "tutorLines": [
+              "Mark both parts of one sentence."
+            ]
+          },
+          "teen": {
+            "prompt": "Highlight the main idea.",
+            "tutorLines": [
+              "Mark both phrases of the sentence that accounts for the details."
+            ]
+          }
+        }
+      },
+      {
+        "id": "s5",
+        "template": "sort-into-groups",
+        "prompt": "Sort the sentences into main ideas and details.",
+        "tutorLines": [
+          "A main idea covers the topic. A detail gives one example."
+        ],
+        "scene": {
+          "groups": [
+            {
+              "id": "a",
+              "label": "Main ideas",
+              "assetId": "kit.passage.panel"
+            },
+            {
+              "id": "b",
+              "label": "Details",
+              "assetId": "kit.passage.panel"
+            }
+          ],
+          "items": [
+            {
+              "label": "Mina waters the beans.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "label": "Students care for the garden.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "label": "Birds use many nest materials.",
+              "assetId": "kit.passage.sentence"
+            },
+            {
+              "label": "One bird brings grass.",
+              "assetId": "kit.passage.sentence"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Sort the sentences.",
+            "tutorLines": [
+              "Move each sentence to Main ideas or Details."
+            ]
+          },
+          "teen": {
+            "prompt": "Separate the main ideas from supporting details.",
+            "tutorLines": [
+              "Check whether each sentence covers a topic or gives a specific example."
+            ]
+          }
+        }
+      }
+    ],
+    "intro": "Your teacher sent a passage. Mark the main idea and sort the details.",
+    "teacher": true,
+    "hints": {
+      "s2": [
+        "Read or listen to the whole passage.",
+        "Notice what both people are doing.",
+        "In another passage, I read about a new ramp and a wider door.",
+        "I mark “The library made the entrance easier to use.” A new ramp and a wider door both support that idea."
+      ],
+      "s5": [
+        "Read each sentence at your own pace.",
+        "Look for the sentences that give one example.",
+        "In another text, “Boats carry people” is a broad idea.",
+        "I put “Boats carry people” with main ideas. I put “A ferry takes Pat to work” with details."
+      ]
+    },
+    "brief": true
+  },
+  "quiz": {
+    "tutor": "sage",
+    "identity": {
+      "name": "Sage",
+      "subject": "Reading and Writing",
+      "room": "Reading room",
+      "color": "#10B981",
+      "scoring": "graded"
+    },
+    "title": "Reading a new passage",
+    "goal": "Identify a main idea and show how details support it.",
+    "skill": "RI.3.2",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 3,
+    "product": "Reading a new passage",
+    "steps": [
+      {
+        "id": "s7",
+        "template": "highlight-in-passage",
+        "prompt": "Mark the main idea in this new passage.",
+        "tutorLines": [
+          "Mark both parts of the sentence that explains why the students made these changes."
+        ],
+        "scene": {
+          "claim": "Find the main idea about the school windows.",
+          "panel": "kit.passage.panel",
+          "segments": [
+            "Students painted dots",
+            "on the windows.",
+            "They hung cords",
+            "in front of the glass.",
+            "Our school helps birds",
+            "see windows and avoid them."
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Mark the main idea.",
+            "tutorLines": [
+              "Find why the students made changes. Mark the whole sentence."
+            ]
+          },
+          "teen": {
+            "prompt": "Highlight the main idea of this passage.",
+            "tutorLines": [
+              "Mark both phrases of the sentence that explains the purpose of the changes."
+            ]
+          }
+        }
+      }
+    ],
+    "intro": "Your teacher sent a new passage. Mark the idea that connects the details.",
+    "teacher": true,
+    "hints": {
+      "s7": [
+        "Read or listen to the entire passage.",
+        "Look for a sentence that connects both changes.",
+        "I read about benches and drinking fountains in another park.",
+        "I mark “The park added places for visitors to rest.” Both the benches and drinking fountains support that idea."
+      ]
+    },
+    "brief": true
+  },
+  "project": {
+    "tutor": "muse",
+    "identity": {
+      "name": "Muse",
+      "subject": "Art",
+      "room": "Art studio",
+      "color": "#A855F7",
+      "scoring": "unscored"
+    },
+    "title": "My art project",
+    "goal": "Use warm and cool colours to make a composition. Choose a detail to show.",
+    "skill": "Art.colour-contrast",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 4,
+    "product": "My art project",
+    "steps": [
+      {
+        "id": "s6",
+        "template": "make-and-describe",
+        "prompt": "Make a picture to keep.",
+        "tutorLines": [
+          "Use warm and cool shapes. You can mark a detail or add words."
+        ],
+        "scene": {
+          "canvas": "kit.art.canvas",
+          "rows": 3,
+          "cols": 3,
+          "tools": [
+            "kit.art.brush",
+            "kit.art.palette"
+          ],
+          "materials": [
+            {
+              "id": "a",
+              "label": "Yellow triangle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "b",
+              "label": "Violet arch",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "c",
+              "label": "Blue wave",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "d",
+              "label": "Orange circle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "e",
+              "label": "Coral square",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "f",
+              "label": "Teal diamond",
+              "assetId": "kit.art.shape"
+            }
+          ],
+          "frames": [
+            "One part I want to show is"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make your own picture.",
+            "tutorLines": [
+              "Mix warm and cool shapes."
+            ]
+          },
+          "teen": {
+            "prompt": "Compose a warm and cool colour study.",
+            "tutorLines": [
+              "Arrange the shapes freely. Mark a detail or add a short description if you want."
+            ]
+          }
+        }
+      }
+    ],
+    "brief": true,
+    "intro": "Save your work whenever you are ready."
+  },
+  "voice": {
+    "tutor": "echo",
+    "identity": {
+      "name": "Echo",
+      "subject": "Speech",
+      "room": "Voice room",
+      "color": "#EC4899",
+      "scoring": "gentle"
+    },
+    "title": "Sound practice",
+    "goal": "Recognize the sound at the start or end of a word.",
+    "skill": "Speech.initial-final-m",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 4,
+    "product": "Sound practice",
+    "steps": [
+      {
+        "id": "s2",
+        "template": "listen-and-say",
+        "prompt": "Build the word map.",
+        "tutorLines": [
+          "Listen or read. You can move tiles, type or speak."
+        ],
+        "scene": {
+          "sound": "m",
+          "models": [
+            {
+              "text": "map",
+              "picture": "kit.language.word",
+              "units": [
+                "m",
+                "a",
+                "p"
+              ]
+            }
+          ],
+          "tiles": [
+            {
+              "id": "a",
+              "label": "a",
+              "assetId": "kit.language.sound"
+            },
+            {
+              "id": "b",
+              "label": "p",
+              "assetId": "kit.language.sound"
+            },
+            {
+              "id": "c",
+              "label": "m",
+              "assetId": "kit.language.sound"
+            }
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Make map.",
+            "tutorLines": [
+              "You can use the tiles."
+            ]
+          },
+          "teen": {
+            "prompt": "Rebuild the sound sequence in map.",
+            "tutorLines": [
+              "Use sound tiles, type the word or practise aloud."
+            ]
+          }
+        }
+      }
+    ],
+    "brief": true,
+    "intro": "Save your work whenever you are ready."
+  },
+  "enrich": {
+    "tutor": "muse",
+    "identity": {
+      "name": "Muse",
+      "subject": "Art",
+      "room": "Art studio",
+      "color": "#A855F7",
+      "scoring": "unscored"
+    },
+    "title": "My color study",
+    "goal": "Use warm and cool colours to make a composition. Choose a detail to show.",
+    "skill": "Art.colour-contrast",
+    "grade": 3,
+    "world": "trains",
+    "minutes": 4,
+    "product": "My color study",
+    "steps": [
+      {
+        "id": "s2",
+        "template": "make-and-describe",
+        "prompt": "Place a warm shape on the canvas.",
+        "tutorLines": [
+          "Orange, yellow and coral are warm colours. You can add more shapes."
+        ],
+        "scene": {
+          "canvas": "kit.art.canvas",
+          "rows": 2,
+          "cols": 2,
+          "tools": [
+            "kit.art.brush",
+            "kit.art.palette"
+          ],
+          "materials": [
+            {
+              "id": "a",
+              "label": "Orange circle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "b",
+              "label": "Yellow triangle",
+              "assetId": "kit.art.shape"
+            },
+            {
+              "id": "c",
+              "label": "Coral square",
+              "assetId": "kit.art.shape"
+            }
+          ],
+          "frames": [
+            "My warm colour is"
+          ]
+        },
+        "registers": {
+          "early": {
+            "prompt": "Add a warm shape.",
+            "tutorLines": [
+              "Pick a shape. Choose a space."
+            ]
+          },
+          "teen": {
+            "prompt": "Start a warm colour study.",
+            "tutorLines": [
+              "Arrange warm shapes on the canvas, leaving any spaces you want open."
+            ]
+          }
+        }
+      }
+    ],
+    "brief": true,
+    "intro": "Save your work whenever you are ready."
+  }
+}

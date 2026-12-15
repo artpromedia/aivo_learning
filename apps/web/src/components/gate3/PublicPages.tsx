@@ -44,7 +44,7 @@ const providers = [
 ] as const;
 
 const model =
-  "The Aivo EduCore Model is the only AI model that interacts directly with learners. Aivo runs its own models in production. Aivo never uses personally identifiable learner data to train third-party foundation models.";
+  "The Aivo Adaptive Learning Engine decides what to teach, how to adapt it, and which approved supports to use. Tutor dialogue and lesson text are generated through contracted model providers. Aivo does not operate a proprietary foundation model in production.";
 
 function Heading({
   label,
@@ -189,7 +189,7 @@ export function Trust({ page = "home" }: { page?: "home" | "providers" | "ai" | 
               ["Accessibility", "Review access options and known limitations.", "/trust/accessibility"],
               [
                 "AI governance",
-                "Understand what Aivo EduCore does in a lesson.",
+                "Understand what the Aivo Adaptive Learning Engine does in a lesson.",
                 "/trust/ai-governance",
               ],
               [

@@ -2,36 +2,36 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 406,
+    "routes": 408,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
       "district_admin": 43,
-      "internal": 5,
+      "internal": 6,
       "learner": 33,
       "org_admin": 13,
       "parent": 84,
-      "public": 100,
+      "public": 101,
       "school_admin": 19,
       "staff": 37,
       "teacher": 33,
       "therapist": 13
     },
-    "controls": 794,
+    "controls": 795,
     "serviceWired": 563,
-    "nextLocal": 231,
+    "nextLocal": 232,
     "unwired": 0,
     "auditedNextLocalHandlers": 33,
     "perApp": {
       "web": {
-        "routes": 406,
+        "routes": 408,
         "apis": 309,
-        "controls": 794
+        "controls": 795
       },
       "platform-admin": {
         "routes": 84,
         "apis": 19,
-        "controls": 708
+        "controls": 758
       },
       "help-center": {
         "routes": 17,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 507,
+      "routes": 509,
       "apis": 339,
       "screens": 119,
-      "controls": 1874
+      "controls": 1925
     }
   },
   "routes": [
@@ -641,6 +641,13 @@
           "store": "services/identity-svc",
           "path": "/api/district/classrooms${districtQs({",
           "auditWired": null
+        },
+        {
+          "name": "runRosterSync",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/integrations/${encodeURIComponent(id)}/sync",
+          "auditWired": false
         }
       ]
     },
@@ -2561,6 +2568,12 @@
       "controls": []
     },
     {
+      "route": "/design-system/admin-dashboards",
+      "file": "apps/web/src/app/design-system/admin-dashboards/page.tsx",
+      "persona": "internal",
+      "controls": []
+    },
+    {
       "route": "/design-system/approved-family/[page]",
       "file": "apps/web/src/app/design-system/approved-family/[page]/page.tsx",
       "persona": "internal",
@@ -2569,6 +2582,12 @@
     {
       "route": "/design-system/learning-patterns",
       "file": "apps/web/src/app/design-system/learning-patterns/page.tsx",
+      "persona": "internal",
+      "controls": []
+    },
+    {
+      "route": "/design-system/render-matrix",
+      "file": "apps/web/src/app/design-system/render-matrix/page.tsx",
       "persona": "internal",
       "controls": []
     },
@@ -3114,12 +3133,6 @@
       "route": "/institutions/special-education",
       "file": "apps/web/src/app/(marketing)/institutions/special-education/page.tsx",
       "persona": "public",
-      "controls": []
-    },
-    {
-      "route": "/investor-teaser",
-      "file": "apps/web/src/app/investor-teaser/page.tsx",
-      "persona": "internal",
       "controls": []
     },
     {
@@ -6879,6 +6892,12 @@
       "controls": []
     },
     {
+      "route": "/signin/workspace-not-set-up",
+      "file": "apps/web/src/app/(auth)/signin/workspace-not-set-up/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
       "route": "/signout",
       "file": "apps/web/src/app/(auth)/signout/page.tsx",
       "persona": "public",
@@ -8304,6 +8323,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -8567,6 +8594,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -8702,6 +8737,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -8821,6 +8864,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -8929,6 +8980,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -9084,6 +9143,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -9209,6 +9276,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -9325,6 +9400,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -9508,6 +9591,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -9646,6 +9737,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -9794,6 +9893,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -9916,6 +10023,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -10046,6 +10161,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -10162,6 +10285,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -10284,6 +10415,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -10395,6 +10534,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -10495,6 +10642,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -10613,6 +10768,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -10713,6 +10876,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -10827,6 +10998,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -10938,6 +11117,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -11038,6 +11225,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -11144,6 +11339,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -11244,6 +11447,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -11350,6 +11561,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -11450,6 +11669,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -11556,6 +11783,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -11656,6 +11891,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -11762,6 +12005,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -11865,6 +12116,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -11965,6 +12224,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -12074,6 +12341,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -12193,6 +12468,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -12320,6 +12603,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -12472,6 +12763,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -12597,6 +12896,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -12716,6 +13023,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -12816,6 +13131,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -12951,6 +13274,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -13098,6 +13429,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -13222,6 +13561,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -13357,6 +13704,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -13508,6 +13863,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -13678,6 +14041,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getTenants",
             "kind": "read",
             "wire": "server-read",
@@ -13813,6 +14184,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -13940,6 +14319,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -14040,6 +14427,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {
@@ -14198,6 +14593,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -14301,6 +14704,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "getUsageTrends",
             "kind": "read",
             "wire": "server-read",
@@ -14401,6 +14812,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCases",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets",
             "store": "services/admin-svc"
           },
           {

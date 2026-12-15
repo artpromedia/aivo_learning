@@ -26,7 +26,7 @@
 // renders one example per planned template). Scripts written under 1.1.0 key
 // differently; they stay stored and are no longer selected.
 // CR-E bumped 2.0.0 → 2.1.0: the learner profile block may now carry an IEP
-// goal summary (generation-learner-context/2, iep-goal-summary/1: at most
+// goal summary (generation-learner-context/3, iep-goal-summary/1: at most
 // three de-identified goal statements as quoted data, with the rules that
 // they change supports and scenarios only and are never quoted or revealed).
 // The prompt a learner with relevant goals gets is a different prompt, so
@@ -58,7 +58,11 @@
 // every draft for ccss-math.4.NF.B.3d that ai-svc passed because each sort
 // item was a whole word problem (schema_invalid, items.N.label). Same
 // certification note: any scorecard must be sealed against THIS value.
-export const LESSON_PROMPT_VERSION = "lesson-shell/2.5.0";
+// DV1-3 bumped 2.5.0 → 2.6.0: prompts no longer receive the legacy
+// functioning-level label; support context carries the access facts.
+// (Written as 2.5.0 on the integration branch; renumbered when main's
+// label-cap 2.5.0 was merged in.)
+export const LESSON_PROMPT_VERSION = "lesson-shell/2.6.0";
 
 /**
  * Version of the model policy (which model class/settings may write lesson

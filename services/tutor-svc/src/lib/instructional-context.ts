@@ -133,7 +133,7 @@ export async function resolveGovernedInstructionalContext(
   const brainAccommodations = Array.isArray(context.active_accommodations)
     ? (context.active_accommodations as unknown[]).filter((a): a is string => typeof a === "string")
     : [];
-  const required = lookup.status === "approved" ? lookup.requiredAccommodations : [];
+  const required = [...(lookup.requiredAccommodations ?? [])];
   const instructional = resolveSubjectInstructionalContext({
     requestedSubject: args.subject,
     learnerGradeLevel: learnerRows?.[0]?.gradeLevel ?? null,

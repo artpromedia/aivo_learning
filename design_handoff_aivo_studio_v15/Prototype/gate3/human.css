@@ -1,0 +1,19 @@
+.hu-model,.hu-board{max-width:100%;background:var(--tint);border-radius:18px;padding:12px;color:var(--ink)}
+.hu-model{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
+.hu-model>span{font-size:1.65rem;font-weight:800;line-height:1.2;letter-spacing:.04em}
+.hu-board{overflow-x:auto;flex:none;min-width:0;overscroll-behavior-inline:contain;padding:10px}
+.hu-strip,.hu-grid{display:grid;grid-template-columns:repeat(var(--hu-cols),minmax(64px,1fr));gap:8px;margin:auto;max-width:calc(var(--hu-cols) * 105px);min-width:calc(var(--hu-cols) * 72px - 8px);direction:ltr}
+.hu-strip{grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));min-width:0;max-width:min(100%,calc(var(--hu-cols) * 125px))}
+.hu-cell,.pr .pr-btn.hu-cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:64px;min-height:64px;max-width:100%;max-height:unset;font-size:1.21rem;background:white;border:2px dashed #81768f;border-radius:13px;padding:3px;overflow-wrap:anywhere;line-height:1.35}
+.hu-strip .hu-cell,.hu-strip .pr-btn.hu-cell{padding:5px}
+.hu-grid .hu-cell{aspect-ratio:1}
+.hu-cell svg{max-width:100%;height:auto}
+.hu-cell.hu-filled,.pr .pr-btn.hu-cell.hu-filled{border-style:solid;border-color:var(--accent)}
+.hu .hu-item,.hu .hu-route{flex-direction:column;min-width:74px;max-width:min(160px,100%);padding:7px 13px;gap:3px;line-height:1.25;background:white;color:var(--ink)}
+.hu .hu-item{min-height:72px;font-size:1.15rem}
+.hu .hu-move{display:flex;flex-wrap:wrap;flex-grow:1;justify-content:center;max-width:410px;gap:10px;background:var(--tint);color:var(--ink);border-style:dashed}
+.hu .hu-move>span{display:grid;text-align:start;gap:6px;flex:1 1 120px;max-width:230px}
+.hu .hu-move>span>strong{font-size:1.18rem}
+.hu .hu-move>svg{width:clamp(88px,23cqi,118px);height:auto}
+@container primitive (max-width:360px){.hu .pr-row{gap:8px}.hu .hu-route,.hu .hu-item{font-size:1rem;padding:7px 9px}.hu-board{padding:7px}.hu .hu-move>span{text-align:center}}
+.hu-move.hu-static{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:2px dashed #81768f;line-height:1.35}

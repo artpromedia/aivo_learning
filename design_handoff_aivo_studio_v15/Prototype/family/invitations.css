@@ -1,0 +1,37 @@
+.ivLab .ivColumns{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.ivLab :is(.ivRows,.ivGuest,.ivChoices,.ivHistory ol){display:grid;gap:10px;min-width:0}
+.ivLab .ivRow,.ivLab .ivMember,.ivLab .ivPreview,.ivLab .ivStatus,.ivLab .ivLine,.ivLab .ivWho{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.ivLab .ivRow,.ivLab .ivMember{justify-content:space-between;background:var(--soft);padding:14px;border:1px solid var(--line);border-radius:16px;min-width:0}
+.ivLab .ivRow button{background:white}
+.ivLab .ivRow .ivWho{flex-wrap:nowrap}
+.ivLab .ivWho>svg,.ivLab .ivMember>svg{color:var(--accent)}
+.ivLab .ivWho h3{font-size:1.01rem}
+.ivLab .ivWho p,.ivLab .ivMember small{font-size:.9rem;color:var(--muted);display:block;margin-top:3px;font-weight:650}
+.ivLab .ivMember{width:100%;background:white;text-align:start;line-height:1.35}
+.ivLab .ivMember>span:first-child{flex:1 1 130px}
+.ivLab .ivMember .pale{font-size:.88rem}
+.ivLab .ivPreview{justify-content:space-between;padding:8px 12px;background:white;border:1px solid var(--line);border-radius:16px}
+.ivLab .ivStatus,.ivLab .ivActive{color:var(--green);background:#ecfdf5}
+.ivLab .ivStatus{font-weight:760;border:1px solid #b8e6d7;border-radius:14px;padding:15px;flex-wrap:nowrap}
+.ivLab .ivHistory li{padding-inline-start:4px;color:var(--muted);font-size:.95rem}
+.ivLab .ivHistory ol{padding-inline-start:24px;gap:8px}
+.ivLab .ivHistory li bdi{font-weight:830;color:var(--ink)}
+.ivLab .ivChoices{padding:0;border:0;margin:0}
+.ivLab .ivChoices legend{padding:0 0 10px;font-weight:830}
+.ivLab .ivChoices .onCheck{align-items:center}
+.ivLab .ivFoot{font-size:.88rem;text-align:center}
+.ivLab [data-iverr]{background:var(--tint);border-inline-start:4px solid var(--accent);padding:12px;font-weight:800}
+.ivLab .onField input{min-height:48px}
+.ivLab .onStage>.pale{justify-self:start}
+.ivLab .ivLine>p{flex:1 1 240px}
+.ivLab .ivLine:empty{display:none}
+.ivLab .ivGuest{max-width:780px}
+@container(max-width:860px){
+  .ivLab .ivColumns{grid-template-columns:minmax(0,1fr);gap:16px}
+}
+@container(max-width:590px){
+  .ivLab .ivRow button,.ivLab .ivLine button,.ivLab .ivPreview button{width:100%}
+  .ivLab .ivMember>span:first-child{flex-basis:100%}
+  .ivLab .ivRow,.ivLab .ivMember{gap:10px;padding:12px}
+  .ivLab .onStage{padding:16px}
+}

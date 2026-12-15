@@ -1,9 +1,9 @@
 {
-  "signIn": "登录 AIVO",
+  "signIn": "登录 Aivo",
   "family": "创建家庭账号",
   "familyHint": "供家长或监护人使用。如果你收到了邀请，请打开邀请开始使用。",
   "learner": "学生登录",
-  "privacy": "了解 AIVO 如何使用你的信息。",
+  "privacy": "了解 Aivo 如何使用你的信息。",
   "password": "请输入密码",
   "changeEmail": "更改电子邮箱",
   "noMatch": "邮箱和密码不匹配。",

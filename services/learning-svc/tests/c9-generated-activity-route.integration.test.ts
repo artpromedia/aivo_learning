@@ -218,7 +218,7 @@ test("profile and IEP reach generation through the governed reads only; no goal 
   assert.equal(aiRequests.length, 2);
   const requestB = aiRequests[1];
   assert.equal(requestB.learner_context.profileStatus, "approved");
-  assert.equal(requestB.learner_context.version, "generation-learner-context/2");
+  assert.equal(requestB.learner_context.version, "generation-learner-context/3");
   // The goal reaches generation as a link (a plan is in force, its domain, that it is about this subject) and as the
   // de-identified statement of the ONE goal that may be read: the active goal of the finalised plan. The draft plan's
   // goal and the goal linked to no plan are active, so they count as links; their text is not read.

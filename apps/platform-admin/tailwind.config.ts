@@ -44,6 +44,9 @@ const config: Config = {
     // Shared language picker ships TS source (transpilePackages) — its classes
     // must be part of this app's content scan or they purge away.
     "../../packages/language-picker/src/**/*.{ts,tsx}",
+    // The shared dashboard parts (D14) style themselves with CSS files, but
+    // scan them too so a utility class used there is never purged.
+    "../../packages/admin-ui/src/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {
@@ -75,6 +78,8 @@ const config: Config = {
           hover: "var(--action-hover)",
           fg: "var(--action-fg)",
         },
+        // The approved focus colour (D1); see apps/web/tailwind.config.ts.
+        focus: "var(--focus-ring-color)",
 
         // Runtime workspace neutrals and primary ramp.
         plane: {

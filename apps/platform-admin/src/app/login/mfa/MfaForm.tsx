@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { Lock, KeyRound, Fingerprint, AlertCircle, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/primitives";
 import { OtpInput } from "@/components/auth/OtpInput";
-import styles from "../ControlLogin.module.css";
 
 export type MfaMethod = "email" | "totp" | "webauthn";
 
@@ -26,12 +25,10 @@ export type MfaMethod = "email" | "totp" | "webauthn";
 export function MfaForm({
   email,
   method = "email",
-  controlPlane = false,
   initialRecovery = false,
 }: {
   email?: string;
   method?: MfaMethod;
-  controlPlane?: boolean;
   /** Open directly in recovery-code mode (also exercised by render tests). */
   initialRecovery?: boolean;
 }) {
@@ -49,8 +46,8 @@ export function MfaForm({
   const [resending, setResending] = useState(false);
 
   useEffect(() => {
-    if (controlPlane && useRecovery) recoveryInput.current?.focus();
-  }, [controlPlane, useRecovery]);
+    if (useRecovery) recoveryInput.current?.focus();
+  }, [useRecovery]);
 
   useEffect(() => {
     if (resend <= 0) return;
@@ -182,7 +179,6 @@ export function MfaForm({
     return `${u.slice(0, 2)}${"•".repeat(Math.max(1, u.length - 3))}${u.slice(-1)}@${d}`;
   }
 
-  const Title = controlPlane ? "h1" : "h2";
   const heading = method === "webauthn" ? t("headingPasskey") : t("headingCode");
   const strongEmail = {
     email: email ? masked(email) : "",
@@ -206,7 +202,7 @@ export function MfaForm({
 
   return (
     <div>
-      <div className={controlPlane ? styles.mfaTop : "contents"}>
+      <div className="contents">
         <button
           onClick={() => router.push("/login")}
           className="mb-3 inline-flex min-h-12 items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-700"
@@ -214,14 +210,14 @@ export function MfaForm({
           <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
         </button>
         <span aria-hidden="true" className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-aivo-primary/20 bg-aivo-primary/5 text-aivo-primary">
-          {controlPlane && useRecovery ? <KeyRound size={24} /> : method === "webauthn" ? <Fingerprint className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
+          {useRecovery ? <KeyRound size={24} /> : method === "webauthn" ? <Fingerprint className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
         </span>
       </div>
-      <Title className="font-heading text-xl font-semibold text-ink">
-        {controlPlane && useRecovery ? t("useRecovery") : heading}
-      </Title>
+      <h1 className="font-heading text-xl font-semibold text-ink">
+        {useRecovery ? t("useRecovery") : heading}
+      </h1>
       <p className="mt-1.5 text-sm leading-snug text-slate-500">
-        {controlPlane && useRecovery ? t("recoveryNote") : intro}
+        {useRecovery ? t("recoveryNote") : intro}
       </p>
 
       {useRecovery ? (
@@ -231,7 +227,7 @@ export function MfaForm({
               ref={recoveryInput}
               data-testid="mfa-recovery-input"
               onKeyDown={(e) => {
-                if (controlPlane && e.key === "Enter" && !e.nativeEvent.isComposing) void verifyRecovery();
+                if (e.key === "Enter" && !e.nativeEvent.isComposing && !busy && !blocked) void verifyRecovery();
               }}
               aria-label={t("useRecoveryButton")}
               type="text"
@@ -244,15 +240,14 @@ export function MfaForm({
               dir="ltr"
               className="h-12 w-full rounded-xl border border-slate-200 px-4 font-mono text-base tracking-wider text-ink outline-none focus:border-aivo-primary"
             />
-            {!controlPlane && <p className="mt-2 text-xs text-slate-500">{t("recoveryNote")}</p>}
           </div>
-          <Button onClick={verifyRecovery} disabled={busy || blocked} className={controlPlane ? styles.primary : "mt-5 h-12 w-full"}>
+          <Button onClick={verifyRecovery} disabled={busy || blocked} className="mt-5 h-12 w-full">
             {busy ? t("verifying") : t("useRecoveryButton")}
           </Button>
         </>
       ) : method === "webauthn" ? (
         <div data-testid="mfa-passkey-button">
-          <Button onClick={verifyPasskey} disabled={busy || blocked} className={controlPlane ? styles.primary : "mt-6 h-12 w-full"}>
+          <Button onClick={verifyPasskey} disabled={busy || blocked} className="mt-6 h-12 w-full">
             <Fingerprint className="me-2 h-5 w-5" />
             {busy ? t("passkeyWaiting") : t("passkeyContinue")}
           </Button>
@@ -260,9 +255,9 @@ export function MfaForm({
       ) : (
         <>
           <div
-            className={controlPlane ? styles.otp : "mt-6"}
-            onInputCapture={controlPlane ? () => setCode("") : undefined}
-            onPasteCapture={controlPlane ? () => setCode("") : undefined}
+            className="mt-6"
+            onInputCapture={() => setCode("")}
+            onPasteCapture={() => setCode("")}
           >
             <OtpInput
               disabled={busy || blocked}
@@ -272,7 +267,7 @@ export function MfaForm({
               }}
             />
           </div>
-          <Button onClick={() => verifyOtp()} disabled={busy || blocked} className={controlPlane ? styles.primary : "mt-5 h-12 w-full"}>
+          <Button onClick={() => verifyOtp()} disabled={busy || blocked} className="mt-5 h-12 w-full">
             {busy ? t("verifying") : t("verify")}
           </Button>
         </>
@@ -300,10 +295,8 @@ export function MfaForm({
           data-testid="mfa-recovery-toggle"
           disabled={busy || blocked}
           onClick={() => {
-            if (controlPlane) {
-              setCode("");
-              setRecoveryCode("");
-            }
+            setCode("");
+            setRecoveryCode("");
             setUseRecovery((v) => !v);
             setError(null);
           }}

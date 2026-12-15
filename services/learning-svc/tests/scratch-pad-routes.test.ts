@@ -53,7 +53,7 @@ function collectStringParams(node: unknown, seen = new Set<object>(), out = new 
  * resolves against a fixed learner table by extracting the bound params from
  * the where clause.
  */
-function dbWithLearners() {
+function dbWithLearners(lessonSession?: Record<string, unknown>) {
   const rows = [LEARNER, OTHER_LEARNER];
   return {
     select: () => ({
@@ -61,6 +61,7 @@ function dbWithLearners() {
         where: (clause: any) => ({
           limit: async () => {
             const params = collectStringParams(clause);
+            if (lessonSession && params.has(String(lessonSession.id))) return [lessonSession];
             const match = rows.find((r) => params.has(r.id) || params.has(r.userId));
             return match
               ? [
@@ -93,9 +94,9 @@ function authAs(sub: string, role: string, tenantId: string) {
   return { sub, role, tenantId };
 }
 
-async function buildApp(store: InMemoryScratchPadStore) {
+async function buildApp(store: InMemoryScratchPadStore, lessonSession?: Record<string, unknown>) {
   const app = Fastify({ logger: false });
-  const db = dbWithLearners();
+  const db = dbWithLearners(lessonSession);
   // Simulated auth hook: tests set x-test-sub / x-test-role / x-test-tenant.
   app.addHook("onRequest", async (req) => {
     const sub = req.headers["x-test-sub"];
@@ -414,6 +415,69 @@ test("typed (keyboard alternative) input recognizes deterministically", async ()
     payload: { recognitionId: body.recognitionId },
   });
   assert.equal(JSON.parse(confirm.body).learnerConfirmed, true);
+  await app.close();
+});
+
+test("bound math scratch-pad confirmation accepts an equivalent typed answer", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store, {
+    id: "lesson-1",
+    learnerId: "learner-1",
+    sessionData: {
+      lessonShell: {
+        lesson: { steps: [{ id: "step-1", answer: "1/2" }] },
+        state: { stepIndex: 0 },
+      },
+    },
+  });
+  const created = await createSession(app, {
+    mode: "math_grid",
+    template: "math_grid",
+    prompt: "Enter one half.",
+  });
+  const { session, pageId } = JSON.parse(created.body);
+  await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 1,
+      strokes: [],
+      objects: [
+        {
+          id: "math-answer",
+          kind: "typed_text_block",
+          x: 10,
+          y: 10,
+          value: "0.5",
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:01.000Z",
+      schemaVersion: 1,
+    },
+  });
+  const recognize = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/recognize`,
+    headers: learnerHeaders,
+    payload: { recognitionType: "math_expression" },
+  });
+  assert.equal(recognize.statusCode, 200, recognize.body);
+  const recognition = JSON.parse(recognize.body);
+  const confirmed = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/confirm`,
+    headers: learnerHeaders,
+    payload: { recognitionId: recognition.recognitionId },
+  });
+  assert.equal(confirmed.statusCode, 200, confirmed.body);
+  const stored = await store.getRecognition(recognition.recognitionId);
+  assert.equal((stored?.resultJson as Record<string, unknown>).match, true);
   await app.close();
 });
 
@@ -801,4 +865,3 @@ test("G7: tuple strokes, spatial erase->rewrite, re-open revision bump, seq conf
   delete process.env.AIVO_ALLOW_TEST_FAULT_INJECTION;
   await app.close();
 });
-

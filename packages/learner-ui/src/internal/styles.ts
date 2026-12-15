@@ -16,6 +16,11 @@ export const HIT_TARGET = "var(--learner-hit-target, 48px)";
 export const ACCENT = "var(--brand-600)";
 export const BG = "var(--aivo-bg, #FFFFFF)";
 export const BG_SOFT = "var(--aivo-bg-soft, #F8FAFC)";
+// A raised surface (a card, a key) and its quieter variant. Both tokens are
+// defined by @aivo/design-tokens for every theme, so, like ACCENT, they carry
+// no literal fallback: a literal here is a colour the themes cannot change.
+export const SURFACE = "var(--aivo-surface)";
+export const SURFACE_QUIET = "var(--aivo-surface-hover)";
 export const BORDER = "var(--border-default, #E2E8F0)";
 export const FG1 = "var(--fg-1, #0F172A)";
 export const FG2 = "var(--fg-2, #1E293B)";

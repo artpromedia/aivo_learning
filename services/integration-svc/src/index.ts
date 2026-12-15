@@ -25,6 +25,10 @@ async function start() {
   const { runConnectorSyncWatchdogOnce } = await import("./lib/connector-sync-watchdog.js");
   const { createBullMqQueueFromEnv, createSyncWorker } = await import("./queue/bullmq-adapter.js");
   const { InMemorySyncQueue } = await import("./queue/retry.js");
+  const { assertProviderTokenEncryptionReady } = await import("./lib/credentials.js");
+
+  // D20 Phase B Proposal 7: fail-closed production boot guard for dedicated provider-token key.
+  assertProviderTokenEncryptionReady();
 
   const logger = createLogger("integration-svc");
   const db = createDb(process.env.DATABASE_URL ?? "");

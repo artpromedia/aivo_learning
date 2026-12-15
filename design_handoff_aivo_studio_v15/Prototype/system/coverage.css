@@ -1,0 +1,34 @@
+#coverageTable :is(summary,select,button,a){min-height:64px;min-width:64px}
+#coverageTable :is(summary,select,button,a):focus-visible{outline:4px solid #1649ad;outline-offset:3px;box-shadow:0 0 0 3px white}
+#coverageTable summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:850;line-height:1.35}
+#coverageTable .cv-list{margin:0;padding:0 5px 10px;line-height:1.5}
+#coverageTable .cv-list>div{display:grid;grid-template-columns:minmax(125px,26%) 1fr;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+#coverageTable .cv-list dt{font-weight:850}
+#coverageTable .cv-list dd{margin:0;color:#504866;font-weight:650}
+#coverageTable .cv-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:14px}
+#coverageTable .cv-controls label{min-width:0;display:grid;gap:6px;font-weight:850}
+#coverageTable select{width:100%;font:inherit;font-size:1rem;font-weight:750;color:var(--ink);background:white;border:1.5px solid #79718e;border-radius:18px;padding:8px;cursor:pointer;text-overflow:ellipsis}
+#coverageTable .cv-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#coverageTable .cv-tools p{flex:1 1 250px;font-size:1rem;color:#503486;font-weight:800}
+#coverageTable .cv-tools button{font-size:1rem;padding:10px 16px;line-height:1.3;white-space:normal}
+#coverageTable .cv-table{table-layout:fixed}
+#coverageTable .cv-table thead th:nth-child(1){width:26%}
+#coverageTable .cv-table thead th:nth-child(2){width:12%}
+#coverageTable .cv-table thead th:nth-child(3){width:35%}
+#coverageTable .cv-table tbody a{padding:7px 9px;align-items:flex-start;flex-direction:column;text-align:left;line-height:1.36;gap:3px}
+#coverageTable .cv-table tbody a span{color:#625974;font-size:.89rem;font-weight:700}
+#coverageTable .cv-table tbody a strong{text-decoration:underline;text-underline-offset:3px;font-weight:850}
+#coverageTable .cv-table tbody a i{display:inline-block;font-style:normal}
+@media(min-width:721px){
+  #coverageTable .cv-table tbody th{padding:7px 4px;vertical-align:middle}
+  #coverageTable .cv-table td{padding:10px 12px;vertical-align:middle}
+}
+@media(max-width:720px){
+  #coverageTable .cv-list>div{grid-template-columns:1fr;gap:4px}
+  #coverageTable .cv-table tbody a{padding-inline:0}
+  #coverageTable .cv-tools button{flex:1 0 120px}
+  #coverageTable .cv-table tbody tr:last-child{border-bottom:none}
+}
+@media print{
+  #coverageTable .cv-controls,#coverageTable .cv-tools button{display:none}
+}

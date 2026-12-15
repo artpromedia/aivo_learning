@@ -14,7 +14,11 @@
 //   • ICU placeholder mismatch             (target's {vars}/plurals differ from the source)
 //   • English-seeded server maps           (services/i18n-svc/src/translations/<loc>.ts = {...en})
 //
-// Surfaces covered: apps/web/messages, apps/help-center/messages, services/i18n-svc maps.
+// Surfaces covered: apps/web/messages, apps/help-center/messages, services/i18n-svc maps, and
+// the catalogues embedded beside components (scripts/i18n/embedded-catalogs.mjs: the public
+// site's gate3 message files, D15 finding MT-7). An embedded catalogue is whole today, so a
+// missing locale, a missing or extra key, an empty value or a changed placeholder is P1 at
+// once, and its English-identical count must equal the baseline in both directions.
 //
 // Gate philosophy (the brief's sanctioned ratchet): the ABSOLUTE backlog is reported as P2 so
 // this can be wired into the release gate without turning CI red on day one, while three things
@@ -33,6 +37,14 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  EMBEDDED_CATALOGS,
+  analyzeEmbeddedCatalog,
+  flatten,
+  icuVars,
+  judgeEmbeddedBaseline,
+  setsEqual,
+} from "./i18n/embedded-catalogs.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = dirname(dirname(__filename));
@@ -79,89 +91,8 @@ function record(severity, file, line, message, evidence) {
 }
 
 /* -------------------------------- helpers ------------------------------------ */
-/** Flatten an object/array into a Map of dotted/indexed key → string leaf value. */
-function flatten(node, prefix, out) {
-  if (typeof node === "string") {
-    out.set(prefix, node);
-  } else if (Array.isArray(node)) {
-    node.forEach((v, i) => flatten(v, `${prefix}[${i}]`, out));
-  } else if (node && typeof node === "object") {
-    for (const [k, v] of Object.entries(node)) {
-      if (prefix === "" && k === "_meta") continue; // internal note, not user copy
-      flatten(v, prefix ? `${prefix}.${k}` : k, out);
-    }
-  }
-  return out;
-}
-
-/** Index of the `}` that closes the `{` at `open` (brace-depth aware). */
-function matchBrace(str, open) {
-  let depth = 0;
-  for (let k = open; k < str.length; k++) {
-    if (str[k] === "{") depth++;
-    else if (str[k] === "}") {
-      depth--;
-      if (depth === 0) return k;
-    }
-  }
-  return -1;
-}
-
-/**
- * Collect ICU/interpolation argument names from a message string.
- *
- * ICU-aware: a plural/select/selectordinal branch body (e.g. `one {Parent}`)
- * is locale-specific LITERAL text, not a placeholder — only the argument
- * (`count`) and any args NESTED inside a branch (e.g. `{name}` in
- * `other {# from {name}}`) count. A naive `/\{(\w+)[,}]/` regex wrongly treats
- * `{Parent}`/`{Parents}` as variables, which then "mismatch" once a locale
- * translates the branch word (Padre/Padres) — a false placeholder defect.
- */
-function icuVars(s) {
-  const vars = new Set();
-  collectIcuVars(String(s ?? ""), vars);
-  return vars;
-}
-
-function collectIcuVars(str, vars) {
-  let i = 0;
-  while (i < str.length) {
-    if (str[i] !== "{") {
-      i++;
-      continue;
-    }
-    const close = matchBrace(str, i);
-    if (close === -1) break;
-    const inner = str.slice(i + 1, close);
-    const mm = /^\s*([a-zA-Z0-9_]+)\s*(,?)([\s\S]*)$/.exec(inner);
-    if (mm) {
-      const name = mm[1];
-      const hasType = mm[2] === ",";
-      if (hasType) {
-        vars.add(name); // {name, plural|select|number|date|...}
-        const tm = /^\s*([a-zA-Z]+)\s*,?([\s\S]*)$/.exec(mm[3]);
-        const type = tm ? tm[1] : "";
-        if (type === "plural" || type === "select" || type === "selectordinal") {
-          // Recurse into branch bodies for NESTED args only; never treat the
-          // branch {submessage} literal as a placeholder.
-          const body = tm[2];
-          let j = 0;
-          while (j < body.length) {
-            if (body[j] === "{") {
-              const c2 = matchBrace(body, j);
-              if (c2 === -1) break;
-              collectIcuVars(body.slice(j + 1, c2), vars);
-              j = c2 + 1;
-            } else j++;
-          }
-        }
-      } else {
-        vars.add(name); // simple placeholder {name}
-      }
-    }
-    i = close + 1;
-  }
-}
+// flatten, icuVars and setsEqual live in scripts/i18n/embedded-catalogs.mjs, shared with the
+// embedded-catalogue analysis and unit-tested there.
 
 /** Is a value-equal-to-English acceptable (not a real "untranslated")? */
 function allowedIdentical(value) {
@@ -182,8 +113,6 @@ function allowedIdentical(value) {
   if (tokens.length > 0 && tokens.every((t) => DNT.has(t) || !/\p{L}/u.test(t))) return true;
   return false;
 }
-
-const setsEqual = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
 
 /* ------------------------- catalog analysis (JSON apps) ---------------------- */
 function analyzeJsonCatalog(appKey, catalogDir) {
@@ -265,6 +194,29 @@ function analyzeJsonCatalog(appKey, catalogDir) {
   return { app: appKey, catalog: catalogDir, sourceLocale: SOURCE, totalKeys, locales: localeStats };
 }
 
+/* ------------------- embedded catalogues (one file, ten locales) ------------- */
+function analyzeEmbedded(file) {
+  const path = join(ROOT, file);
+  if (!existsSync(path)) {
+    record("P1", path, 0, `${file}: listed in EMBEDDED_CATALOGS and missing — remove the entry when the strings move to messages`);
+    return null;
+  }
+  let catalog;
+  try {
+    catalog = JSON.parse(readFileSync(path, "utf8"));
+  } catch (e) {
+    record("P0", path, 0, `${file}: invalid JSON`, String(e.message));
+    return null;
+  }
+  const { totalKeys, locales, problems } = analyzeEmbeddedCatalog(catalog, {
+    source: SOURCE,
+    supported: SUPPORTED,
+    allowedIdentical,
+  });
+  for (const problem of problems) record("P1", path, 0, `${file}: ${problem}`);
+  return { app: file, catalog: file, sourceLocale: SOURCE, totalKeys, locales, embedded: true };
+}
+
 /* ----------------------- server TS map analysis (i18n-svc) ------------------- */
 function analyzeServerMaps(dir) {
   const abs = join(ROOT, dir);
@@ -303,7 +255,9 @@ const apps = [
   // JSON catalog layout, scanned with the same gates.
   analyzeJsonCatalog("apps/platform-admin", "apps/platform-admin/messages"),
   analyzeServerMaps("services/i18n-svc/src/translations"),
+  ...EMBEDDED_CATALOGS.map(analyzeEmbedded),
 ].filter(Boolean);
+const EMBEDDED_APPS = new Set(apps.filter((a) => a.embedded).map((a) => a.app));
 
 // Flatten current backlog counts into a comparable shape for the ratchet.
 function currentCounts() {
@@ -378,6 +332,11 @@ if (UPDATE_BASELINE) {
 if (baseline && !UPDATE_BASELINE) {
   for (const [key, cur] of Object.entries(counts)) {
     const base = baseline[key];
+    if (EMBEDDED_APPS.has(key.slice(0, key.lastIndexOf(":")))) {
+      // Embedded catalogues: the record equals the count, in both directions.
+      for (const failure of judgeEmbeddedBaseline(key, cur, base)) record("P1", null, 0, failure);
+      continue;
+    }
     if (!base) continue; // new surface; not a regression
     if (base.present && !cur.present) {
       record("P1", null, 0, `REGRESSION ${key}: locale catalog disappeared`);

@@ -9,10 +9,13 @@ import { openHcToken } from "@/lib/cookie-crypto";
 import { getRequestForConfirmation } from "@/lib/support";
 import { resolveRequestConfirmation } from "@/lib/request-confirmation";
 
-export const metadata: Metadata = {
-  title: "Request received",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("help.requestStatus");
+  return {
+    title: t("title"),
+    robots: { index: false, follow: false },
+  };
+}
 
 const OWNER_COOKIE = "aivo_hc_request_owner";
 

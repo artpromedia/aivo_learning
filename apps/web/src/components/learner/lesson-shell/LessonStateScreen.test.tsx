@@ -18,6 +18,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { WEB_VARS } from "@aivo/design-tokens";
 import { LessonStateScreen, STATE_ICONS, type LessonStateScreenState } from "./LessonStateScreen";
 
 vi.mock("next/link", () => ({
@@ -131,9 +132,11 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
       // Never an assertive alert for a calm not-ready state.
       expect(document.querySelector('[role="alert"]'), state).toBeNull();
       // Exactly ONE primary way forward; anything further is a quiet ghost.
-      // (Primary Buttons carry the gradient primary class; ghosts do not.)
-      const primaries = ctas().filter((el) => el.className.includes("bg-gradient-primary"));
+      const actions = ctas();
+      const primaries = actions.filter((el) => el.dataset.variant === "primary");
       expect(primaries.length, state).toBe(1);
+      expect(actions[0], state).toBe(primaries[0]);
+      for (const action of actions.slice(1)) expect(action.dataset.variant, state).toBe("ghost");
       act(() => root!.unmount());
       host?.remove();
       root = null;
@@ -151,9 +154,9 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
           name: "Nova",
           emoji: "🔢",
           subject: "Math",
-          color: "#7C3AED",
-          tint: "#F5F3FF",
-          border: "#DDD6FE",
+          color: WEB_VARS["--brand-600"],
+          tint: WEB_VARS["--brand-50"],
+          border: WEB_VARS["--brand-200"],
           promise: "",
           shell: "Math workspace",
         }}

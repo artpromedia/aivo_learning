@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Place on a line • model fields • place-on-a-line@1",
+  "type": "object",
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S",
+      "description": "One visible action, also read aloud"
+    },
+    "tutorLines": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "\\S",
+        "description": "One captioned tutor line"
+      },
+      "description": "Introduction and modelling lines"
+    },
+    "feedback": {
+      "type": "object",
+      "properties": {
+        "did": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S",
+          "description": "Describe the observed action only"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S",
+          "description": "Name why the verified action works or what an open response records"
+        },
+        "wait": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S",
+          "description": "Offer time without a timer"
+        },
+        "cue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S",
+          "description": "Name an available visual or tactile landmark"
+        },
+        "partial": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S",
+          "description": "Model one part on a parallel example"
+        },
+        "full": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S",
+          "description": "Show the whole method on a parallel example"
+        }
+      },
+      "required": [
+        "did",
+        "why",
+        "wait",
+        "cue",
+        "partial",
+        "full"
+      ],
+      "additionalProperties": false,
+      "x-server-only": true
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "axis": {
+          "type": "string",
+          "enum": [
+            "kit.number-line.line",
+            "kit.timeline.axis"
+          ],
+          "minLength": 17,
+          "maxLength": 20,
+          "description": "Axis"
+        },
+        "left": {
+          "type": "object",
+          "properties": {
+            "numerator": {
+              "type": "integer",
+              "minimum": -100000,
+              "maximum": 100000,
+              "description": "Start numerator"
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "description": "Start positive denominator"
+            }
+          },
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "additionalProperties": false
+        },
+        "right": {
+          "type": "object",
+          "properties": {
+            "numerator": {
+              "type": "integer",
+              "minimum": -100000,
+              "maximum": 100000,
+              "description": "End numerator"
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "description": "End positive denominator"
+            }
+          },
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "additionalProperties": false
+        },
+        "intervals": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12,
+          "description": "Number of equal intervals"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "\\S",
+          "description": "Unit or scale name"
+        },
+        "markers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e",
+                  "f"
+                ],
+                "minLength": 1,
+                "maxLength": 1,
+                "description": "Local ID"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "\\S",
+                "description": "Value or event to place"
+              },
+              "assetId": {
+                "type": "string",
+                "enum": [
+                  "kit.number-line.marker",
+                  "kit.timeline.event"
+                ],
+                "minLength": 18,
+                "maxLength": 22,
+                "description": "Marker"
+              },
+              "value": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "integer",
+                    "minimum": -100000,
+                    "maximum": 100000,
+                    "description": "Exact position numerator"
+                  },
+                  "denominator": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "description": "Exact position positive denominator"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "additionalProperties": false,
+                "x-server-only": true
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "assetId",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Markers"
+        }
+      },
+      "required": [
+        "axis",
+        "left",
+        "right",
+        "intervals",
+        "unit",
+        "markers"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "prompt",
+    "tutorLines",
+    "feedback",
+    "content"
+  ],
+  "additionalProperties": false
+}

@@ -8,6 +8,7 @@ import { Plus, ChevronRight, ListChecks, MoreHorizontal, CheckCircle2 } from "lu
 import type { TeacherQuiz } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useTranslations } from "next-intl";
+import { useTeacherCount } from "@/components/teacher/useTeacherCount";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
@@ -29,6 +30,7 @@ const STATUS_TONE: Record<string, string> = {
 export default function TeacherQuizzesPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const count = useTeacherCount();
   const t = useTranslations("teacher.quizzes");
   const tc = useTranslations("common");
   const quizzes = useResult(() => api.listQuizzes(), []);
@@ -105,7 +107,12 @@ export default function TeacherQuizzesPage() {
   };
 
   const setStatus = async (q: TeacherQuiz, status: "published" | "draft" | "archived") => {
-    if (status === "published" && (q.questionCount ?? 0) === 0) {
+    if (status === "published" && q.questionCount == null) {
+      toast(count("questions"), { tone: "error" });
+      quizzes.reload();
+      return;
+    }
+    if (status === "published" && q.questionCount === 0) {
       toast(t("publishNeedsQuestion"), { tone: "error" });
       return;
     }
@@ -157,7 +164,9 @@ export default function TeacherQuizzesPage() {
                     <div className="truncate text-sm font-bold text-ink">{q.title}</div>
                     <div className="text-xs text-ink-2">
                       {q.subject ? `${q.subject} · ` : ""}
-                      {t("questionsSubmissions", { questions: q.questionCount ?? 0, submissions: q.submissionCount ?? 0 })}
+                      {q.questionCount == null || q.submissionCount == null
+                        ? `${count("questions", q.questionCount)} · ${count("submissions", q.submissionCount)}`
+                        : t("questionsSubmissions", { questions: q.questionCount, submissions: q.submissionCount })}
                     </div>
                   </div>
                   <span className={cn("shrink-0 rounded-sm px-2.5 py-1 text-xs font-bold", STATUS_TONE[q.status])}>

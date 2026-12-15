@@ -166,51 +166,11 @@ test.describe("Aivo Multi-Surface Case Study, Testimonials, Spotlight Modal & Pr
     expect(runtimeErrors).toEqual([]);
   });
 
-  test("Platform Admin /admin/investor-teaser fits 1 US Letter PDF page with Parent Quotes and strips admin toolbar in print mode", async ({
-    page,
-  }) => {
-    const runtimeErrors = attachRuntimeErrorCollector(page);
-    await page.setViewportSize({ width: 1280, height: 1100 });
-    await page.goto("/admin/investor-teaser");
-
-    // Verify 2-card compact Parent Testimonials strip is enabled by default & toggles cleanly
-    const compactQuotes = page.getByTestId("parent-testimonials-compact");
-    await expect(compactQuotes).toBeVisible();
-    const quoteToggle = page.getByTestId("toggle-teaser-quotes-btn");
-    await quoteToggle.click();
-    await expect(compactQuotes).toBeHidden();
-    await quoteToggle.click();
-    await expect(compactQuotes).toBeVisible();
-
-    // Verify Copy Deal-Room Summary confirmation feedback
-    await page.getByTestId("copy-deal-room-summary-btn").click();
-    await expect(page.getByTestId("copy-deal-room-summary-btn")).toContainText("Copied Brief ✓");
-
-    // Verify NDA MOU partner-naming toggle works before printing
-    const modeBtn = page.getByRole("button", { name: /Mode:/i });
-    await modeBtn.click();
-    await expect(page.getByTestId("teaser-channel-title-2")).toContainText(/Rewired for Autism Cohort Pilot/i);
-
-    // Switch browser into @media print emulation with NDA + 2 Parent Quotes active
-    await page.emulateMedia({ media: "print" });
-
-    // Admin bar must be completely hidden in PDF print output
-    await expect(page.getByRole("button", { name: /Export 1-Page PDF/i })).toBeHidden();
-    await expect(compactQuotes).toBeVisible();
-
-    // Verify single-page US Letter height budget (11in @ 96dpi = 1056px minus margins -> <= 1010px)
-    const articleBox = await page.locator("article").boundingBox();
-    expect(articleBox).not.toBeNull();
-    expect(articleBox!.height).toBeLessThanOrEqual(1010);
-
-    expect(runtimeErrors).toEqual([]);
-  });
-
   // The parent testimonials change put small coloured figures on tinted
   // grounds (4.2:1 and less at 12 px) and marked the crossover chart up as an
   // image while it holds focusable week markers. Both were found by a one-off
   // scan after the suite had passed, so the scan is part of the suite now.
-  test("the three screens and the spotlight modal have no serious or critical accessibility violation", async ({
+  test("the two screens and the spotlight modal have no serious or critical accessibility violation", async ({
     page,
   }) => {
     const scan = async (surface: string) => {
@@ -224,7 +184,6 @@ test.describe("Aivo Multi-Surface Case Study, Testimonials, Spotlight Modal & Pr
     for (const [surface, url] of [
       ["public case study", "/case-study"],
       ["pilot monitor console", "/console/pilot-monitor"],
-      ["investor teaser", "/admin/investor-teaser"],
     ] as const) {
       await page.goto(url, { waitUntil: "networkidle" });
       await scan(surface);

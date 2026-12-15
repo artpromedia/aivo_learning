@@ -1,0 +1,33 @@
+/* Shared Studio controls are also used outside generated lessons. Keep sizing
+   local to these two workspaces, including their save and recovery actions. */
+[data-generated-workspace] {
+  --generated-control-size: max(var(--generated-target), var(--learner-min-target, 0px));
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The entire Studio label is clickable. Keep its checkbox at icon size. */
+[data-generated-workspace] :is(button, label.aivo-choice, textarea, select, summary) {
+  min-inline-size: var(--generated-control-size);
+  min-block-size: var(--generated-control-size);
+  max-inline-size: 100%;
+}
+
+[data-generated-workspace] textarea {
+  display: block;
+  inline-size: 100%;
+}
+
+[data-generated-workspace] fieldset {
+  min-inline-size: 0;
+}
+
+[data-generated-workspace] pre {
+  white-space: pre-wrap;
+}
+
+/* A larger personal minimum must reduce the column count before tiles overlap. */
+[data-generated-workspace] .aivo-communication-tiles,
+[data-generated-workspace] .aivo-aac-composition-group {
+  grid-template-columns: repeat(auto-fit, minmax(max(5rem, var(--generated-control-size)), 1fr));
+}

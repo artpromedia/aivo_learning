@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { ParentProgressPanel } from "@/components/parent/views/ProgressView";
 import { useParentLearners } from "@/components/parent/ParentLearnerContext";
 import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 
 /**
@@ -19,12 +20,16 @@ import { EmptyState } from "@/components/states/EmptyState";
  */
 export default function ParentProgressPage() {
   const t = useTranslations("parent.progress");
+  const roster = useTranslations("parent.learners");
   const tc = useTranslations("common");
-  const { status, learners, activeLearner } = useParentLearners();
+  const { status, errorCode, learners, activeLearner, reload } = useParentLearners();
 
   if (status === "loading") return <ParentPageSurface><Loading label={tc("states.loading")} card /></ParentPageSurface>;
 
-  if (learners.length === 0 || !activeLearner) {
+  if (status === "error" || (learners.length > 0 && !activeLearner)) {
+    return <ParentPageSurface><ErrorState code={errorCode} title={roster("errorTitle")} onRetry={reload} /></ParentPageSurface>;
+  }
+  if (!activeLearner) {
     return (
       <ParentPageSurface><EmptyState
         title={t("emptyTitle")}

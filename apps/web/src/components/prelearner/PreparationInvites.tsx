@@ -3,21 +3,32 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { preparationInboxTarget } from "@aivo/prelearner";
+import { ErrorState, isConnectionError } from "@/components/states/ErrorState";
 import { useResult } from "@/lib/api/useResult";
 import { listNotifications } from "@/lib/api";
+import { errorMessageKey } from "@/lib/errors/presentation";
 
 /** Existing recipient inbox; the private request itself resolves subject, role and current access. */
 export function PreparationInvites({ learnerId }: { learnerId?: string } = {}) {
   const tEco = useTranslations("assessmentEcosystem");
+  const tErrors = useTranslations("errors");
   const inbox = useResult(listNotifications, []);
-  if (learnerId && inbox.status === "error") return null;
+  const title = tEco(learnerId ? "preparation.screens.LW2" : "preparation.screens.CO3");
   if (inbox.status === "error") {
+    const code = inbox.error?.code;
+    const reason = errorMessageKey(inbox.error);
+    const body = isConnectionError(code)
+      ? undefined
+      : tErrors(reason === "signedOut" || reason === "denied" ? reason : "unavailable");
     return (
-      <section aria-label="Assessment requests">
-        <p>Assessment requests could not be loaded.</p>
-        <button type="button" onClick={inbox.reload}>
-          Try again
-        </button>
+      <section aria-label={title}>
+        <h2 className="text-lg font-bold text-ink">{title}</h2>
+        <ErrorState
+          variant={learnerId ? "learner" : "adult"}
+          code={code}
+          body={body}
+          onRetry={inbox.reload}
+        />
       </section>
     );
   }
@@ -28,10 +39,8 @@ export function PreparationInvites({ learnerId }: { learnerId?: string } = {}) {
   });
   if (!requests.length) return null;
   return (
-    <section aria-label={learnerId ? "My discovery" : "Assessment updates"}>
-      <h2 className="text-lg font-bold text-ink">
-        {learnerId ? "My discovery" : "Assessment updates"}
-      </h2>
+    <section aria-label={title}>
+      <h2 className="text-lg font-bold text-ink">{title}</h2>
       <ul className="space-y-2">
         {requests.map((row) => (
           <li key={row.id}>

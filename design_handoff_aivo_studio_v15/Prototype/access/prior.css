@@ -1,0 +1,34 @@
+/* Source diagrams are compact, noninteractive, and scoped to the comparison column. */
+.pr-ref{display:block;min-width:0;text-align:left;color:#143f35;font:500 14px/1.45 "DM Sans",system-ui,sans-serif;overflow-wrap:anywhere;background:#fff;border:1px solid #d9ded8;border-radius:16px;overflow:hidden;container-type:inline-size}
+.pr-ref *{box-sizing:border-box}
+.pr-ref .pr-tag,.pr-ref .pr-foot{padding:12px 16px;background:#f4f6f3;font-size:13px;line-height:1.48;color:#3d554c}
+.pr-ref .pr-tag{border-bottom:1px solid #d9ded8;font-weight:700;text-align:center}
+.pr-ref .pr-foot{border-top:1px solid #d9ded8}
+.pr-ref .pr-canvas{padding:24px 14px 32px;background:radial-gradient(ellipse at 3% 0,#f0ebfa,transparent 42%),#fffaf1;display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);gap:18px}
+.pr-ref .pr-brand,.pr-ref .pr-emblem{display:block;width:120px;max-width:80%;height:auto;object-fit:contain;margin:auto}
+.pr-ref .pr-emblem{width:84px}
+.pr-ref .pr-sheet{display:grid;gap:13px;grid-template-columns:minmax(0,1fr);width:min(100%,440px);padding:clamp(14px,6cqw,32px);border-radius:16px;background:white;box-shadow:0 14px 34px -16px #6836aa38}
+.pr-ref .pr-head{font:700 clamp(20px,6.6cqw,28px)/1.22 Manrope,system-ui,sans-serif;letter-spacing:-.04em;margin-bottom:4px}
+.pr-ref .pr-text{color:#435d53}
+.pr-ref .pr-field,.pr-ref .pr-label{font-weight:700;color:#3d554c}
+.pr-ref .pr-field span{display:block;margin-top:6px;height:41px;border:1.5px solid #7a8a82;border-radius:7px}
+.pr-ref .pr-action,.pr-ref .pr-secondary,.pr-ref .pr-link,.pr-ref .pr-row,.pr-ref .pr-quiet{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;min-height:40px;padding:8px 12px}
+.pr-ref .pr-action{background:#6836aa;color:white;border-radius:999px}
+.pr-ref .pr-secondary,.pr-ref .pr-row,.pr-ref .pr-choices span,.pr-ref .pr-slots span,.pr-ref .pr-pad span{border:1px solid #c5cdc0;border-radius:10px;background:white}
+.pr-ref .pr-link{color:#6431a0;min-height:26px;padding:4px 0}
+.pr-ref .pr-quiet{color:#56645c;font-weight:500;padding:0;min-height:20px}
+.pr-ref .pr-alert{border:1px solid #fecaca;border-radius:10px;color:#991b1b;background:#fef2f2;padding:10px 14px;font-weight:600}
+.pr-ref .pr-row{text-align:left;justify-content:flex-start;gap:12px;min-height:54px}
+.pr-ref .pr-row:before,.pr-ref .pr-check:before{content:"";display:inline-block;flex:none;width:26px;height:26px;border-radius:7px;background:#eee6fa;border:1px solid #d2c0f5}
+.pr-ref .pr-check{display:flex;gap:9px}
+.pr-ref .pr-check:before{background:#fff;border-color:#728178;width:18px;height:18px;border-radius:4px}
+.pr-ref .pr-slots,.pr-ref .pr-choices,.pr-ref .pr-pad{display:grid;gap:7px;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.pr-ref .pr-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pr-ref .pr-pad{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,245px);margin:auto;font-size:18px}
+.pr-ref .pr-slots span,.pr-ref .pr-choices span,.pr-ref .pr-pad span{display:grid;text-align:center;align-items:center;padding:7px 3px;min-height:44px;font-weight:700}
+.pr-ref .pr-pad span:nth-child(10){visibility:hidden}
+.pr-ref .pr-slots .pr-sr{position:absolute;clip-path:inset(50%);width:1px;min-height:1px;height:1px;overflow:hidden;padding:0}
+.pr-ref.pr-launch .pr-canvas{background:#fbfafe;align-content:center;min-height:390px}
+.pr-ref.pr-launch .pr-sheet{background:none;box-shadow:none;justify-items:center;text-align:center}
+.pr-ref.pr-kid .pr-head{text-align:center}
+@container (max-width:275px){.pr-ref .pr-canvas{padding:12px 7px}.pr-ref .pr-sheet{padding:12px;gap:10px}.pr-ref .pr-choices{grid-template-columns:minmax(0,1fr)}.pr-ref .pr-slots{gap:3px}}

@@ -165,6 +165,18 @@ describe("FocusPausedView (Focus off for the tenant)", () => {
     await act(async () => {
       releaseButton!.click();
     });
+    expect(apiMock.requestFocusRelease).not.toHaveBeenCalled();
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog?.textContent).toContain("Liam");
+    expect(dialog?.textContent).toContain(enMessages.parent.focus.session.unknownDevice);
+    const confirm = Array.from(dialog!.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === msgs.parent.focus.release.requestCta,
+    );
+    expect(confirm).toBeDefined();
+    await act(async () => {
+      confirm!.click();
+    });
+    expect(apiMock.requestFocusRelease).toHaveBeenCalledTimes(1);
     expect(apiMock.requestFocusRelease).toHaveBeenCalledWith("liam", "dev-1");
     expect(el.textContent).toContain(msgs.parent.focus.history.title);
   });

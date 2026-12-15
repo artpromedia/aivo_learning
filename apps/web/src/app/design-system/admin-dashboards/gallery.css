@@ -1,0 +1,106 @@
+.adu-gallery {
+  font-family: var(--font-body);
+  color: var(--access-ink);
+  background-color: var(--access-page);
+  padding: 0.875rem clamp(0.75rem, 2vw, 2rem);
+  min-block-size: 100vh;
+  overflow-wrap: anywhere;
+  font-size: max(1rem, 16px);
+}
+.adu-gallery :where(h1, h2, p) {
+  margin: 0;
+}
+.adu-gallery > header,
+.adu-exhibit {
+  max-inline-size: 78rem;
+  margin-inline: auto;
+}
+.adu-gallery > header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 0.75rem;
+}
+.adu-gallery > header > div > strong {
+  font-size: 0.875rem;
+  color: var(--access-accent);
+}
+.adu-gallery > header > label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adu-gallery h1 {
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
+  line-height: 1.25;
+}
+.adu-gallery select,
+.adu-reset {
+  background: var(--access-surface);
+  color: var(--access-ink);
+  font: inherit;
+  border-radius: 0.75rem;
+  border: 1px solid var(--access-control);
+  padding: 0.625rem 1rem;
+  min-height: 44px;
+  justify-self: start;
+}
+.adu-gallery :is(select, .adu-reset):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.adu-exhibit {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  container: examples / inline-size;
+}
+.adu-exhibit + .adu-exhibit {
+  border-block-start: 1px solid var(--access-line);
+  padding-block: 2rem;
+  margin-block-start: 2rem;
+}
+.adu-exhibit > * {
+  min-inline-size: 0;
+}
+.adu-exhibit > section > .adu-reset {
+  margin-block-start: 1rem;
+}
+.adu-exhibit :is(h2, h3):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.adu-main-pair,
+.adu-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.adu-gallery-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.adu-gallery .adu-tabs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 44px;
+}
+.adu-gallery .adu-tabs input[type="checkbox"] {
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  accent-color: var(--access-accent);
+}
+@container examples (min-width: 48rem) {
+  .adu-main-pair {
+    grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+  }
+  .adu-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

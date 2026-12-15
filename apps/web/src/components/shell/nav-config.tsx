@@ -156,7 +156,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     // The tenant-scoped Learner Evidence dashboard stays here until B1's
     // platform-scoped read ships; then it moves to platform-admin and this
     // entry is removed. Operation receipts have no list endpoint yet (B2), so
-    // there is no /admin/receipts index entry — single receipts open from the
+    // there is no /admin/receipts index entry. Single receipts open from the
     // action that produced them.
     { key: "admin.nav.evidence", href: "/admin/evidence", icon: FileBarChart, roles: ["district_admin"] },
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
@@ -168,7 +168,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     // compliance; the hub page links to both consoles.
     { key: "admin.nav.complianceHub", href: "/admin/compliance", icon: Globe2, roles: ["district_admin"] },
     { key: "admin.nav.trust", href: "/admin/safety", icon: ShieldCheck, roles: ["district_admin"] },
-    // TENANT-scoped device fleet console (AIVO Pad policy, Lesson Lock,
+    // TENANT-scoped device fleet console (Aivo Pad policy, Lesson Lock,
     // enrollment) for the roles holding device:manage. Lives under
     // /admin/district/* like the other district consoles — a flat
     // /admin/devices route is a banned PLATFORM path (admin-separation),

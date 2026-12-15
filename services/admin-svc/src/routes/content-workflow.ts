@@ -56,7 +56,7 @@ import {
   learningCorrectionIncidents,
 } from "@aivo/db";
 import { decidePlatformCapability, type PlatformCapability } from "@aivo/security";
-import { requireCapability } from "../lib/auth.js";
+import { requireAnyCapability, requireCapability } from "../lib/auth.js";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { createPackStore, computeContentDigest, type PackStore } from "../lib/pack-store.js";
 import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
@@ -318,7 +318,7 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] }, preHandler: requirePlatformCapabilityPolicy },
     async (req, reply) => {
       if (!db) return reply.code(503).send({ error: "content workflow store unavailable", retryable: true });
-      const actor = await requireCapability(req, reply, "content.manage");
+      const actor = await requireAnyCapability(req, reply, ["content.read", "content.manage"]);
       if (!actor) return;
       const { id } = req.params;
       const record = await store.get(id);

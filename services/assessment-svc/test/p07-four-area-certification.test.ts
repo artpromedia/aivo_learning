@@ -40,6 +40,7 @@ import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { findAcademicKeyPaths } from "@aivo/aivo-intelligence-contracts";
 import { dbSuiteDatabaseUrl } from "./helpers/db-gate.js";
+import { withReconciliationSweepLock } from "./helpers/reconciliation-sweep-lock.js";
 import { digestOf, hashId, p07EvidenceViolations, recordP07Case, snapshotHashesOf } from "./helpers/p07-evidence.js";
 
 const URL = dbSuiteDatabaseUrl() ?? "";
@@ -1069,14 +1070,18 @@ test("P07-C8: finalize retry is idempotent (one revision, one outbox row), concu
   const three = await seedLearner("7");
   const r3 = await driveBundle(three.learnerId, (_it) => true);
   c.ok(r3.done, "third bundle completed but is left unfinalized");
-  await db.execute(sql`UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '30 minutes' WHERE id = ${r3.sessionId}`);
-  const [rev3Before] = await rows(sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${three.learnerId}`);
-  const stats = await reconcileUnfinalizedBaselinesOnce(db, console, { estimator: configuredServingEstimator() });
-  c.ok(stats.finalized >= 1, `the worker recovered the parked session (${JSON.stringify(stats)})`);
-  const [rev3After] = await rows(sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${three.learnerId}`);
-  c.eq(rev3After.c, rev3Before.c + 1, "exactly one revision from recovery");
-  const again = await reconcileUnfinalizedBaselinesOnce(db, console, { estimator: configuredServingEstimator() });
-  c.eq(again.finalized, 0, "a second sweep is idempotent");
+  // The sweep is global and other files of the suite sweep the same database,
+  // so the back-dating, both sweeps and their assertions take one turn.
+  await withReconciliationSweepLock(db, async () => {
+    await db.execute(sql`UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '30 minutes' WHERE id = ${r3.sessionId}`);
+    const [rev3Before] = await rows(sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${three.learnerId}`);
+    const stats = await reconcileUnfinalizedBaselinesOnce(db, console, { estimator: configuredServingEstimator() });
+    c.ok(stats.finalized >= 1, `the worker recovered the parked session (${JSON.stringify(stats)})`);
+    const [rev3After] = await rows(sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${three.learnerId}`);
+    c.eq(rev3After.c, rev3Before.c + 1, "exactly one revision from recovery");
+    const again = await reconcileUnfinalizedBaselinesOnce(db, console, { estimator: configuredServingEstimator() });
+    c.eq(again.finalized, 0, "a second sweep is idempotent");
+  });
 
   // Outbox retry: a failing-then-succeeding transport delivers exactly once.
   let attempts = 0;

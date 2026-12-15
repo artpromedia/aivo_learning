@@ -19,6 +19,7 @@ import {
   isNonEnglishNumeralContext,
   localeNumeralsEqual,
 } from "@aivo/i18n-contract/numerals";
+import { compareTypedMath } from "@aivo/scoring";
 
 export interface LocalRecognitionInput {
   recognitionType: ScratchPadRecognitionType;
@@ -81,15 +82,47 @@ export function recognizeSnapshotLocal(input: LocalRecognitionInput): LocalRecog
     case "sentence_ocr":
     case "math_expression": {
       if (text) {
-        let match = expectedList.length === 0 ? null : expectedList.includes(norm(text));
+        const raw = Array.isArray(input.expected)
+          ? input.expected
+          : input.expected
+            ? [input.expected]
+            : [];
+        let match: boolean | null =
+          expectedList.length === 0 ? null : expectedList.includes(norm(text));
+        if (input.recognitionType === "math_expression" && raw.length > 0) {
+          const verdict = compareTypedMath(text, raw);
+          if (verdict.status === "equivalent") {
+            match = true;
+          } else if (verdict.status === "not_equivalent" || verdict.status === "not_simplified") {
+            match = false;
+          } else {
+            // Unreadable by numeric/fraction parser (e.g. equations with `=` or
+            // malformed input like `1//2`): keep exact match for equations, else null.
+            match = expectedList.includes(norm(text)) ? true : null;
+          }
+        }
         const locale = { answerLocale: input.answerLocale, inputLocale: input.inputLocale };
-        if (match === false && isNonEnglishNumeralContext(locale)) {
-          const raw = Array.isArray(input.expected) ? input.expected : [input.expected ?? ""];
+        if (
+          (match === false || match === null) &&
+          raw.length > 0 &&
+          isNonEnglishNumeralContext(locale)
+        ) {
           if (input.recognitionType === "number") {
             match = raw.some((e) => localeNumeralsEqual(text, e, locale) === true);
           } else if (input.recognitionType === "math_expression") {
-            const folded = norm(foldNumeralInput(text));
-            match = raw.some((e) => norm(foldNumeralInput(e)) === folded);
+            const foldedText = foldNumeralInput(text);
+            const foldedExpected = raw.map((e) => foldNumeralInput(e));
+            const foldedVerdict = compareTypedMath(foldedText, foldedExpected);
+            if (foldedVerdict.status === "equivalent") {
+              match = true;
+            } else if (foldedExpected.some((e) => norm(e) === norm(foldedText))) {
+              match = true;
+            } else if (
+              foldedVerdict.status === "not_equivalent" ||
+              foldedVerdict.status === "not_simplified"
+            ) {
+              match = false;
+            }
           }
         }
         return {

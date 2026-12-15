@@ -133,7 +133,7 @@ export function PinGate({ accessV2 }: { accessV2: boolean }) {
             if (!needsPicker && /^\d+$/.test(digits)) press(digits);
           }}
         >
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto motion-reduce:animate-none" aria-hidden />
+          <img src="/assets/cloud-coach/adult.svg" alt="" className="mx-auto h-[130px] w-auto motion-reduce:animate-none" aria-hidden />
           {needsPicker ? (
             <>
               {/* Legacy link without ?learnerId + several kids on the roster:

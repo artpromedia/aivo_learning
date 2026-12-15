@@ -437,10 +437,12 @@ function supportsSection(f: SubjectOversightFacts): OversightSection<OversightSu
 
 /** The governing revision's required supports, when no session/plan recorded them. */
 function requiredFromProfile(profile: GoverningProfileLookup | null): ContractSupports | null {
-  if (!profile || profile.status !== "approved" || profile.requiredAccommodationSources.length === 0) return null;
+  if (!profile || (profile.status !== "approved" && profile.status !== "none_on_file")) return null;
+  const sources = profile.requiredAccommodationSources ?? [];
+  if (sources.length === 0) return null;
   return resolveSupportRequirements({
-    governingProfileStatus: "approved",
-    required: profile.requiredAccommodationSources.map((a) => ({ token: a.accommodation, authority: a.authority })),
+    governingProfileStatus: profile.status,
+    required: sources.map((a) => ({ token: a.accommodation, authority: a.authority })),
     measuredConstructs: [],
     offeredResponseMethods: [],
   });

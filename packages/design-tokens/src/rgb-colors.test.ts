@@ -69,17 +69,36 @@ describe("RGB custom properties", () => {
     }
   });
 
-  it("uses distinct classic and warm brand steps and ties warm ink to fg-1", () => {
+  it("resolves the full palette in each nested shell and keeps adult actions distinct", () => {
+    const root = declarations(":root");
+    const saved = ':root[data-workspace-theme="warm"]';
+    for (const theme of ["", saved]) {
+      for (const shell of [".theme-cool", ".theme-warm", ".theme-workspace"]) {
+        const vars = new Map([
+          ...root,
+          ...(theme ? declarations(theme) : []),
+          ...declarations(shell),
+          ...(theme ? declarations(`${theme} ${shell}`) : []),
+        ]);
+        for (const name of vars.keys()) resolveVariable(vars, name);
+        expect(resolveVariable(vars, "--access-surface")).toBe("#FFFFFF");
+        expect(resolveVariable(vars, "--action-bg")).toBe(shell === ".theme-cool" ? "#6331C8" : "#28233F");
+        expect(resolveVariable(vars, "--focus-ring-color")).toBe("#1649AD");
+      }
+    }
+  });
+
+  it("keeps the same brand ramp for both saved themes and ties warm ink to fg-1", () => {
     expect(WEB_VARS["--brand-50"]).toBe("#F5F3FF");
     expect(WEB_VARS["--brand-100"]).toBe("#EDE9FE");
     expect(WEB_VARS["--brand-200"]).toBe("#DDD6FE");
     expect(WEB_VARS["--brand-300"]).toBe("#C4B5FD");
 
     const warm = new Map([...declarations(":root"), ...declarations(':root[data-workspace-theme="warm"]')]);
-    expect(resolveVariable(warm, "--brand-50")).toBe("#F7F3FC");
-    expect(resolveVariable(warm, "--brand-100")).toBe("#E9DCFA");
-    expect(resolveVariable(warm, "--brand-200")).toBe("#DED1F1");
-    expect(resolveVariable(warm, "--brand-300")).toBe("#BFA8E6");
+    expect(resolveVariable(warm, "--brand-50")).toBe("#F5F3FF");
+    expect(resolveVariable(warm, "--brand-100")).toBe("#EDE9FE");
+    expect(resolveVariable(warm, "--brand-200")).toBe("#DDD6FE");
+    expect(resolveVariable(warm, "--brand-300")).toBe("#C4B5FD");
     expect(resolveVariable(warm, "--ink")).toBe(resolveVariable(warm, "--fg-1"));
   });
 });

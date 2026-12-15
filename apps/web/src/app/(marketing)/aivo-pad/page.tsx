@@ -397,7 +397,7 @@ export default async function AivoPadPage() {
             <h2 id="pad-final" className="mb-3.5 font-heading text-4xl font-bold text-ink">{t("finalCta.title")}</h2>
             <p className="mx-auto mb-[30px] max-w-[520px] text-lg leading-relaxed text-muted-strong">{t("finalCta.sub")}</p>
             <PadFinalCtaButtons />
-            <img src="/assets/cloud-coach.png" alt="" aria-hidden loading="lazy" className="pointer-events-none absolute -bottom-2.5 right-6 hidden w-[120px] xl:block" />
+            <img src="/assets/cloud-coach/pointing.svg" alt="" aria-hidden loading="lazy" className="pointer-events-none absolute -bottom-2.5 right-6 hidden w-[120px] xl:block" />
           </div>
         </div>
       </section>

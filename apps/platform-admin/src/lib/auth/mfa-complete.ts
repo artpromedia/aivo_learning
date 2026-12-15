@@ -12,6 +12,7 @@ import type { MfaVerifyResult } from "./identity";
  */
 export function buildVerifiedPlatformSession(
   result: Extract<MfaVerifyResult, { ok: true }>,
+  cfAccessEmail?: string | null,
 ): PlatformSession {
   return {
     userId: result.userId,
@@ -20,6 +21,7 @@ export function buildVerifiedPlatformSession(
     accessToken: result.accessToken,
     permissions: result.permissions,
     name: result.name,
+    ...(cfAccessEmail ? { cfAccessEmail } : {}),
     audience: SESSION.audience,
     issuer: SESSION.issuer,
     mfa: true,

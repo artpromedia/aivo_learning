@@ -9,13 +9,14 @@
  * directly — the ONE protected-session adapter
  * (@mobile/focus/useProtectedSession) delegates into this provider for the
  * tutor-stage session types, so the Pad's v1 behavior (engage-first,
- * offline pair-cancel, unlockOn semantics, teacher override, this pill's
- * Maestro-asserted copy) is preserved byte-for-byte while the v2 Focus
- * session machine runs alongside. The root FocusDeviceAgentProvider syncs
- * BOTH protocols: v1 /api/devices/sync here (Pad policy + lock-session
- * echo) and v2 /api/devices/focus/sync in the agent. A server-verified
- * teacher override here also notifies the focus engine so the v2 session
- * settles as an adult release instead of believing protection still holds.
+ * offline pair-cancel, unlockOn semantics, teacher override, and honest
+ * mode-specific pill copy for lock_task, screen_pinning, and unavailable) is
+ * preserved while the v2 Focus session machine runs alongside. The root
+ * FocusDeviceAgentProvider syncs BOTH protocols: v1 /api/devices/sync here
+ * (Pad policy + lock-session echo) and v2 /api/devices/focus/sync in the
+ * agent. A server-verified teacher override here also notifies the focus engine
+ * so the v2 session settles as an adult release instead of believing protection
+ * still holds.
  *
  *  - Policy sync: on mount and every foreground, POST /api/devices/sync with
  *    the stored per-scope policy versions; the diff is applied to SecureStore
@@ -28,9 +29,11 @@
  *    (the lock still fails SAFE — it engages from the cached policy).
  *  - Watchdog: any AppState transition to 'active' while a session is locked
  *    re-engages the native lock.
- *  - Override UI: while locked, a discreet pill renders (global to the
- *    learner app); tapping it opens the teacher-passcode prompt →
- *    POST /api/devices/lock-sessions/:id/override. Server-verified only.
+ *  - Status & override UI: while locked or pinned, a discreet pill renders
+ *    with mode-specific copy and opens the teacher-passcode prompt →
+ *    POST /api/devices/lock-sessions/:id/override (server-verified only);
+ *    while unavailable, a non-interactive status badge renders with no
+ *    override prompt.
  *
  * On unenrolled devices (no aivo.device.* credentials) everything here is a
  * no-op and no UI renders — Lesson Lock is an AIVO Pad / managed-device
@@ -297,21 +300,35 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
     [lock, creds, policy, controller, requestOverride],
   );
 
+  const presentation = lessonLockPresentation(lock.phase, lock.mode);
+
   return (
     <LessonLockContext.Provider value={value}>
       {children}
-      {lock.phase === "locked" ? (
-        <Pressable
-          onPress={() => setPromptVisible(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t("pillA11y")}
-          style={s.pill}
-        >
-          <Text style={s.pillText}>🔒 {t("pill")}</Text>
-        </Pressable>
+      {presentation ? (
+        presentation.allowOverride ? (
+          <Pressable
+            testID="lesson-lock-pill"
+            onPress={() => setPromptVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t(presentation.pillA11yKey as never)}
+            style={s.pill}
+          >
+            <Text style={s.pillText}>{presentation.icon ? `${presentation.icon} ` : ""}{t(presentation.pillKey as never)}</Text>
+          </Pressable>
+        ) : (
+          <View
+            testID="lesson-lock-unavailable"
+            accessibilityRole="text"
+            style={[s.pill, s.unavailablePill]}
+          >
+            <Text style={s.pillText}>{t(presentation.pillKey as never)}</Text>
+          </View>
+        )
       ) : null}
       <OverridePrompt
-        visible={promptVisible}
+        visible={promptVisible && Boolean(presentation?.allowOverride)}
+        bodyKey={presentation?.modalBodyKey ?? "modalBody"}
         onClose={() => setPromptVisible(false)}
         onSubmit={requestOverride}
       />
@@ -319,13 +336,62 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
   );
 }
 
+export interface LessonLockPresentation {
+  pillKey: "pill" | "pinnedPill" | "unavailablePill";
+  pillA11yKey: "pillA11y" | "pinnedPillA11y" | "unavailablePill";
+  modalBodyKey: "modalBody" | "pinnedModalBody" | null;
+  icon: string | null;
+  allowOverride: boolean;
+}
+
+/**
+ * Pure presentation mapping (F14 / FD-04):
+ *  - `locked` + `lock_task` → "Lesson Lock on" (device locked to Aivo)
+ *  - `pinned` + `screen_pinning` → "Screen pinned" (never claims device lock)
+ *  - `unavailable` → "Device lock unavailable" (non-interactive, never claims lock)
+ *  - `idle` → nothing rendered
+ */
+export function lessonLockPresentation(
+  phase: LockStateSnapshot["phase"],
+  mode: LockStateSnapshot["mode"],
+): LessonLockPresentation | null {
+  if (phase === "idle") return null;
+  if (phase === "locked" && mode === "lock_task") {
+    return {
+      pillKey: "pill",
+      pillA11yKey: "pillA11y",
+      modalBodyKey: "modalBody",
+      icon: "🔒",
+      allowOverride: true,
+    };
+  }
+  if (phase === "pinned" && mode === "screen_pinning") {
+    return {
+      pillKey: "pinnedPill",
+      pillA11yKey: "pinnedPillA11y",
+      modalBodyKey: "pinnedModalBody",
+      icon: null,
+      allowOverride: true,
+    };
+  }
+  return {
+    pillKey: "unavailablePill",
+    pillA11yKey: "unavailablePill",
+    modalBodyKey: null,
+    icon: null,
+    allowOverride: false,
+  };
+}
+
 /** Teacher-passcode prompt. Verification is server-side; offline is refused honestly. */
 function OverridePrompt({
   visible,
+  bodyKey,
   onClose,
   onSubmit,
 }: {
   visible: boolean;
+  bodyKey: "modalBody" | "pinnedModalBody";
   onClose: () => void;
   onSubmit: (passcode: string) => Promise<OverrideResult>;
 }) {
@@ -361,7 +427,7 @@ function OverridePrompt({
       <View style={s.backdrop}>
         <View style={s.card}>
           <Text style={s.title}>{t("modalTitle")}</Text>
-          <Text style={s.body}>{t("modalBody")}</Text>
+          <Text style={s.body}>{t(bodyKey as never)}</Text>
           <TextInput
             value={passcode}
             onChangeText={(v) => {
@@ -404,6 +470,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     ...shadow(4),
+  },
+  unavailablePill: {
+    backgroundColor: C.slateInkMid,
   },
   pillText: { color: C.white, fontWeight: "800", fontSize: 12.5 },
   backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.55)", alignItems: "center", justifyContent: "center", padding: 24 },

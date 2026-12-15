@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "@/components/primitives";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   createStatusIncident,
   postStatusIncidentUpdate,
@@ -49,18 +49,21 @@ const fmt = (iso: string | null) => (iso ? iso.replace("T", " ").slice(0, 16) + 
 
 /**
  * Interactive island for /platform/status. Every mutation goes browser → BFF →
- * status-page-svc (which re-authorizes PLATFORM_ADMIN and audits); on success
+ * status-page-svc (which authorizes each operation and audits it); on success
  * the router refreshes so the server-read sources re-render the REAL store —
  * nothing is optimistically invented client-side. `null` rows mean the feed
  * was unavailable; that is stated, never rendered as an empty healthy list.
  */
 export function StatusPageClient({
   canManage,
+  canManageIncidents = canManage,
   components,
   incidents,
   maintenances,
 }: {
   canManage: boolean;
+  /** Declaring incidents, changing their lifecycle and posting public updates. */
+  canManageIncidents?: boolean;
   components: StatusComponentRow[] | null;
   incidents: StatusIncidentRow[] | null;
   maintenances: StatusMaintenanceRow[] | null;
@@ -107,7 +110,7 @@ export function StatusPageClient({
         resolved={resolved}
         unavailable={incidents === null}
         components={components ?? []}
-        canManage={canManage}
+        canManage={canManageIncidents}
         busy={busy}
         onCreate={(input) => run(() => createStatusIncident(input))}
         onTransition={(id, lifecycle, message) => run(() => setStatusIncidentLifecycle(id, lifecycle, message))}
@@ -259,6 +262,8 @@ function IncidentsSection({
   onPostUpdate: (id: string, body: string) => Promise<boolean>;
 }) {
   const t = useTranslations("platformB.status");
+  const format = useFormatter();
+  const componentNames = new Map(components.map((c) => [c.id, c.name?.trim()]));
   const [title, setTitle] = useState("");
   const [impact, setImpact] = useState("minor");
   const [componentIds, setComponentIds] = useState<string[]>([]);
@@ -287,14 +292,16 @@ function IncidentsSection({
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge tone={LIFECYCLE_TONE[i.lifecycle] ?? "neutral"}>{t(`labels.${i.lifecycle}`)}</Badge>
-                  <Badge tone="neutral">{t("incidents.impact", { impact: t(`impacts.${i.impact}`) })}</Badge>
+                  <Badge tone="neutral">
+                    {t("incidents.impact")} · {t(i.impact === "none" ? "none" : `impacts.${i.impact}`)}
+                  </Badge>
                 </div>
               </div>
               <p className="mt-1 text-xs text-slate-500">
-                {t("incidents.components", {
-                  components: i.affectedComponentIds.length > 0 ? i.affectedComponentIds.join(", ") : t("none"),
-                  opened: fmt(i.createdAt),
-                })}
+                {t("incidents.components")} · {i.affectedComponentIds.length
+                  ? format.list(i.affectedComponentIds.map((id) => componentNames.get(id) || t("stats.unavailable")))
+                  : t("none")}
+                {" · "}<time dateTime={i.createdAt}>{fmt(i.createdAt)}</time>
               </p>
               {canManage ? (
                 <div className="mt-3 space-y-2.5">
@@ -352,7 +359,7 @@ function IncidentsSection({
               <select value={impact} onChange={(e) => setImpact(e.target.value)} className={FIELD}>
                 {INCIDENT_IMPACTS.map((v) => (
                   <option key={v} value={v}>
-                    {t(`impacts.${v}`)}
+                    {t(v === "none" ? "none" : `impacts.${v}`)}
                   </option>
                 ))}
               </select>

@@ -143,7 +143,7 @@ export default function LegacyBaselineClient() {
     return (
       <div data-workspace-theme="warm" className={`${styles.surface} font-sans grid min-h-screen place-items-center bg-canvas px-6 text-ink`}>
         <div className="max-w-[520px] animate-pop-in rounded-lg bg-white px-9 py-11 text-center ">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty" aria-hidden />
+          <img src="/assets/cloud-coach/quiet.svg" alt="" className="mx-auto h-[130px] w-auto" aria-hidden />
           <p className="mt-4 text-base font-semibold text-muted">{t("saving")}</p>
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function LegacyBaselineClient() {
     return (
       <div data-workspace-theme="warm" className={`${styles.surface} font-sans grid min-h-screen place-items-center bg-canvas px-6 text-ink`}>
         <div className="max-w-[520px] animate-pop-in rounded-lg bg-white px-9 py-11 text-center " role="alert">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto" aria-hidden />
+          <img src="/assets/cloud-coach/quiet.svg" alt="" className="mx-auto h-[130px] w-auto" aria-hidden />
           <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{t("saveErrorTitle")}</h1>
           <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-muted">{t("saveErrorBody")}</p>
           <button
@@ -174,7 +174,7 @@ export default function LegacyBaselineClient() {
     return (
       <div data-workspace-theme="warm" className={`${styles.surface} font-sans grid min-h-screen place-items-center bg-canvas px-6 text-ink`}>
         <div className="max-w-[520px] animate-pop-in rounded-lg bg-white px-9 py-11 text-center ">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[170px] w-auto animate-floaty" aria-hidden />
+          <img src="/assets/cloud-coach/well-done.svg" alt="" className="mx-auto h-[170px] w-auto" aria-hidden />
           <h1 className="mt-2 font-heading text-3xl font-bold text-ink">{t("doneTitle")}</h1>
           <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-muted">
             {t("doneBody", { count: stars })}
@@ -223,7 +223,7 @@ export default function LegacyBaselineClient() {
       <main className="flex flex-1 items-center justify-center px-6 pb-16 sm:px-10">
         <div className="grid w-full max-w-[1200px] items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="flex flex-col items-center">
-            <img src="/assets/cloud-coach.png" alt="" className="h-auto w-[230px] animate-floaty" aria-hidden />
+            <img src="/assets/cloud-coach/presenting.svg" alt="" className="h-auto w-[230px]" aria-hidden />
             <div className="-mt-2.5 max-w-[420px] animate-pop-in rounded-lg bg-white px-[26px] py-6 ">
               <div className="font-heading text-xl font-semibold leading-snug text-ink">
                 {t(`questions.${q.keyKey}.pre`)}

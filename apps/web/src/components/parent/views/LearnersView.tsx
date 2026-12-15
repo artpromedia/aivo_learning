@@ -12,6 +12,8 @@ import { learnerGradeText, unknownPlacementText } from "@/lib/family/learner-pla
 import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { firstReadError } from "@/components/states/ReadAccess";
+import { PartialDataState } from "@/components/home/HomeBits";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
 
@@ -19,12 +21,12 @@ const AVATAR: Record<string, string> = {
   liam: "/assets/avatar-noah.png",
   maya: "/assets/avatar-maya.png",
 };
-const avatarFor = (l: Learner) => l.avatarUrl ?? AVATAR[l.id] ?? "/assets/cloud-coach.png";
+const avatarFor = (l: Learner) => l.avatarUrl ?? AVATAR[l.id] ?? "/assets/cloud-coach/icon.svg";
 
 export function LearnersView() {
   const t = useTranslations("parent.learners");
   const tc = useTranslations("common");
-  const { status, learners, reload } = useParentLearners();
+  const { status, errorCode, learners, reload } = useParentLearners();
 
   return (
     <div>
@@ -33,9 +35,11 @@ export function LearnersView() {
           <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
           <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
         </div>
-        <Button href="/onboarding/learner/new" shape="rounded" leftIcon={<UserPlus className="size-4" aria-hidden />}>
-          {t("addLearner")}
-        </Button>
+        {status === "success" && learners.length > 0 && (
+          <Button href="/onboarding/learner/new" shape="rounded" leftIcon={<UserPlus className="size-4" aria-hidden />}>
+            {t("addLearner")}
+          </Button>
+        )}
       </header>
 
       <div className="mt-5">
@@ -43,6 +47,7 @@ export function LearnersView() {
         {status === "error" && (
           <ErrorState
             title={t("errorTitle")}
+            code={errorCode}
             onRetry={reload}
             retryLabel={tc("actions.tryAgain")}
             helpLabel={tc("actions.getHelp")}
@@ -155,15 +160,21 @@ function LearnerCard({ learner }: { learner: Learner }) {
 
 function LearnerStats({ learner }: { learner: Learner }) {
   const t = useTranslations("parent.learners");
+  const tc = useTranslations("common");
+  const tData = useTranslations("states.data");
   const mastery = useResult(() => api.getMasteryMap(learner.id), [learner.id]);
   const iep = useResult(() => api.getIEPForLearner(learner.id), [learner.id]);
   const team = useResult(() => api.listTeamMembers(learner.id), [learner.id]);
 
+  const failed = [mastery, iep, team].filter((read) =>
+    read.status === "error" || (read.status === "success" && (!read.data || (read === iep && iep.data?.degraded))),
+  );
+  const plan = iep.data?.degraded ? undefined : iep.data;
   const cards = [
-    { label: t("stats.mastery"), value: mastery.data ? `${mastery.data.overallPct}%` : "—", c: "text-teal-700" },
-    { label: t("stats.goals"), value: iep.data ? String(iep.data.goals.length) : "—", c: "text-action" },
-    { label: t("stats.supports"), value: iep.data ? String(iep.data.acceptedAccommodations.length) : "—", c: "text-teal-700" },
-    { label: t("stats.team"), value: team.data ? String(team.data.length) : "—", c: "text-sky-700" },
+    { label: t("stats.mastery"), read: mastery, value: mastery.data && `${mastery.data.overallPct}%`, c: "text-teal-700" },
+    { label: t("stats.goals"), read: iep, value: plan?.goals.length, c: "text-action" },
+    { label: t("stats.supports"), read: iep, value: plan?.acceptedAccommodations.length, c: "text-teal-700" },
+    { label: t("stats.team"), read: team, value: team.data?.length, c: "text-sky-700" },
   ];
 
   return (
@@ -171,9 +182,16 @@ function LearnerStats({ learner }: { learner: Learner }) {
       {cards.map((s) => (
         <div key={s.label} className="rounded-md border border-subtle bg-surface px-3 py-2.5">
           <div className="text-xs font-bold text-muted">{s.label}</div>
-          <div className={cn("font-heading text-lg font-bold", s.c)}>{s.value}</div>
+          {failed.includes(s.read) ? (
+            <div className="break-words text-sm font-bold text-muted">{tData("unavailable")}</div>
+          ) : (
+            <div className={cn("font-heading text-lg font-bold", s.c)}>{s.value ?? "—"}</div>
+          )}
         </div>
       ))}
+      {failed.length > 0 && (
+        <PartialDataState className="col-span-full" message={tc("states.errorBody")} code={firstReadError(...failed.map((read) => read.error?.code))} onRetry={() => failed.forEach((read) => read.reload())} />
+      )}
     </div>
   );
 }

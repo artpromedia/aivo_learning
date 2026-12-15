@@ -1271,36 +1271,50 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   // A family is named only by the plan, only in the split mode, and only for
   // a lane group that has something to overlap with.
   const plan = jobs.get("plan")!;
-  for (const output of ["ios_family", "android_device_family", "ios_device_family", "separate_families"]) {
+  for (const output of ["android_family", "ios_family", "android_device_family", "ios_device_family", "separate_families"]) {
     assert.ok(plan.text.includes(`${output}: \${{ steps.families.outputs.${output} }}`), `the plan publishes ${output}`);
   }
   assert.ok(plan.text.includes("FIXTURE_FAMILY_MODE: ${{ inputs.fixture_families != '' && inputs.fixture_families != 'default' && inputs.fixture_families || vars.MOBILE_E2E_FIXTURE_FAMILIES || 'shared' }}"));
   assert.match(plan.text, /shared\|split\) ;;\s*\n\s*\*\) echo "::error title=Unknown fixture family mode::[^\n]*exit 1 ;;/, "an unknown mode is an error, never a silent overlap");
+  assert.match(plan.text, /- name: Decide the fixture families for this run[\s\S]*?\n\s+EVENT: \$\{\{ github\.event_name \}\}\n/, "the decision reads the event");
   const decide = /- name: Decide the fixture families for this run[\s\S]*?run: \|\n([\s\S]*?)\n\n/.exec(plan.text)![1];
-  const decideFamilies = (env: Record<string, string>) => {
+  const runDecide = (env: Record<string, string>) => {
     const out = join(mkdtempSync(join(tmpdir(), "families-")), "github-output");
     writeFileSync(out, "");
     const r = spawnSync("bash", ["-c", decide], { encoding: "utf8", env: { PATH: process.env.PATH ?? "", GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: "/dev/null", ...env } });
-    if (r.status !== 0) return { error: r.stdout };
-    return Object.fromEntries(readFileSync(out, "utf8").trim().split("\n").map((line) => line.split("=")));
+    return { r, outputs: readFileSync(out, "utf8") };
   };
-  const families = (mode: string, android: string, ios: string, devices: string) =>
-    decideFamilies({ FIXTURE_FAMILY_MODE: mode, RUN_ANDROID: android, RUN_IOS: ios, DEVICE_MATRIX: devices });
-  const SHARED_ALL = { ios_family: "shared", android_device_family: "shared", ios_device_family: "shared", separate_families: "false" };
-  assert.deepEqual(families("shared", "true", "true", "true"), SHARED_ALL);
-  assert.deepEqual(families("split", "true", "true", "true"), { ios_family: "ios", android_device_family: "android-dev", ios_device_family: "ios-dev", separate_families: "true" });
-  assert.deepEqual(families("split", "true", "true", "false"), { ios_family: "ios", android_device_family: "none", ios_device_family: "none", separate_families: "true" });
-  // One platform alone: its shards keep the family they always used; its device lanes still get their own.
-  assert.deepEqual(families("split", "false", "true", "true"), { ios_family: "shared", android_device_family: "none", ios_device_family: "ios-dev", separate_families: "true" });
-  assert.deepEqual(families("split", "true", "false", "true"), { ios_family: "shared", android_device_family: "android-dev", ios_device_family: "none", separate_families: "true" });
-  assert.deepEqual(families("split", "true", "false", "false"), { ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
-  assert.deepEqual(families("shared", "true", "true", "false"), { ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
-  assert.match(families("parallel", "true", "true", "true").error, /Unknown fixture family mode/);
-
+  const decideFamilies = (env: Record<string, string>) => {
+    const { r, outputs } = runDecide(env);
+    if (r.status !== 0) return { error: r.stdout };
+    return Object.fromEntries(outputs.trim().split("\n").map((line) => line.split("=")));
+  };
+  // Every event but a pull request decides exactly as before this rule: the
+  // Android shards stay on the family a deployment already has.
+  const NON_PR_EVENTS = ["schedule", "workflow_dispatch", "workflow_run"];
+  for (const event of NON_PR_EVENTS) {
+    const families = (mode: string, android: string, ios: string, devices: string) =>
+      decideFamilies({ EVENT: event, FIXTURE_FAMILY_MODE: mode, RUN_ANDROID: android, RUN_IOS: ios, DEVICE_MATRIX: devices });
+    const SHARED_ALL = { android_family: "shared", ios_family: "shared", android_device_family: "shared", ios_device_family: "shared", separate_families: "false" };
+    assert.deepEqual(families("shared", "true", "true", "true"), SHARED_ALL);
+    assert.deepEqual(families("split", "true", "true", "true"), { android_family: "shared", ios_family: "ios", android_device_family: "android-dev", ios_device_family: "ios-dev", separate_families: "true" });
+    assert.deepEqual(families("split", "true", "true", "false"), { android_family: "shared", ios_family: "ios", android_device_family: "none", ios_device_family: "none", separate_families: "true" });
+    // One platform alone: its shards keep the family they always used; its device lanes still get their own.
+    assert.deepEqual(families("split", "false", "true", "true"), { android_family: "shared", ios_family: "shared", android_device_family: "none", ios_device_family: "ios-dev", separate_families: "true" });
+    assert.deepEqual(families("split", "true", "false", "true"), { android_family: "shared", ios_family: "shared", android_device_family: "android-dev", ios_device_family: "none", separate_families: "true" });
+    assert.deepEqual(families("split", "true", "false", "false"), { android_family: "shared", ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
+    assert.deepEqual(families("shared", "true", "true", "false"), { android_family: "shared", ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
+    assert.match(families("parallel", "true", "true", "true").error, /Unknown fixture family mode/);
+    // `pr` is the event's to choose, never the variable's or the input's.
+    assert.match(families("pr", "true", "true", "true").error, /Unknown fixture family mode/, `${event}: pr cannot be configured`);
+    assert.doesNotMatch(runDecide({ EVENT: event, FIXTURE_FAMILY_MODE: "shared", RUN_ANDROID: "true", RUN_IOS: "true", DEVICE_MATRIX: "true" }).r.stdout, /pr fixture family/);
+  }
   // A lane of a separate family is that family everywhere: its accounts, its
   // lease key space and its manifest. Every lane job that can be on one
   // resolves it before any controller call, and no account chain skips it.
+  // The Android shards are on one only on a pull request (`pr`).
   const FAMILY_LANES: Record<string, { output: string; platform: string }> = {
+    "android-e2e": { output: "android_family", platform: "ANDROID" },
     "ios-e2e": { output: "ios_family", platform: "IOS" },
     "ios-device-e2e": { output: "ios_device_family", platform: "IOS" },
     "android-device-e2e": { output: "android_device_family", platform: "ANDROID" },
@@ -1332,10 +1346,85 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
     jobs.get("ios-e2e-cert")!.text.includes("name: journey-fixture-manifest-${{ needs.plan.outputs.ios_family != 'shared' && format('{0}-', needs.plan.outputs.ios_family) || '' }}${{ github.run_id }}"),
     "the iOS certificate embeds the manifest its shards ran against",
   );
-  // The Android shards are always on the family a deployment already has.
-  for (const name of ["android-build", "android-e2e", "android-e2e-cert"]) {
+  // The build and the Android certificate never touch a family. The Android
+  // shards are on the family a deployment already has on every event but a
+  // pull request, and on `pr` there; they read no other lane group's family.
+  for (const name of ["android-build", "android-e2e-cert"]) {
     assert.doesNotMatch(jobs.get(name)!.text, /FAMILY_|FIXTURE_FAMILY|fixture-family\.mjs|_family\b/, `${name} must not touch a separate family`);
   }
+  assert.doesNotMatch(jobs.get("android-e2e")!.text, /\b(?:ios_family|android_device_family|ios_device_family|separate_families)\b/, "the Android shards read only their own family");
+  // The certificate takes the unnamed family's manifest, so it must never read
+  // one on a pull request, where the shards ran against the pr family's.
+  assert.match(
+    jobs.get("android-e2e-cert")!.text,
+    /- name: Download the journey-fixture manifest \(fixture version evidence\)\n\s+if: github\.event_name != 'pull_request'\n/,
+    "the Android certificate never embeds the unnamed family's manifest on a pull request",
+  );
+  // The Android shards' recipient on `pr` is derived from the pr parent: no
+  // configured collaboration pair applies to a family of its own.
+  const androidShard = jobs.get("android-e2e")!.text;
+  const iosShard = jobs.get("ios-e2e")!.text;
+  for (const key of ["MAESTRO_ANDROID_COLLAB", "MAESTRO_COLLAB", "E2E_STAGING_COLLAB"]) {
+    for (const f of ["EMAIL", "PASSWORD"]) {
+      assert.ok(androidShard.includes(`${key}_${f}: \${{ needs.plan.outputs.android_family == 'shared' && secrets.${key}_${f} || '' }}\n`), `android-e2e: ${key}_${f} applies only to the unnamed family`);
+    }
+  }
+  for (const f of ["EMAIL", "PASSWORD"]) {
+    assert.ok(
+      iosShard.includes(`MAESTRO_IOS_COLLAB_${f}: \${{ (needs.plan.outputs.ios_family == 'shared' || needs.plan.outputs.ios_family == 'ios') && secrets.MAESTRO_IOS_COLLAB_${f} || '' }}\n`),
+      `ios-e2e: MAESTRO_IOS_COLLAB_${f} applies only to the families that take secrets`,
+    );
+  }
+  // On a pull request the seed job converges the pr family as its own: it
+  // resolves the family before the recipient, the converge and every account
+  // chain, and publishes the manifest under the family's name.
+  const seedJob = jobs.get("seed-preflight")!.text;
+  const seedResolve = seedJob.indexOf('run: node scripts/ci/fixture-family.mjs --family "$FAMILY" --mode export');
+  assert.ok(seedResolve > 0, "seed-preflight resolves the run's family");
+  const seedResolveStep = seedJob.slice(seedJob.lastIndexOf("      - name:", seedResolve), seedResolve);
+  assert.match(
+    seedResolveStep,
+    /\n\s+if: >-\n\s+needs\.plan\.outputs\.android_family != 'shared' &&\n\s+\(github\.event_name != 'pull_request' \|\|\n\s+github\.event\.pull_request\.head\.repo\.full_name == github\.repository\)\n/,
+    "seed-preflight resolves a family exactly when the plan names one, and never on a fork pull request",
+  );
+  assert.ok(seedResolveStep.includes("FAMILY: ${{ needs.plan.outputs.android_family }}"), "seed-preflight resolves the family the plan named for the run");
+  assert.ok(seedResolve < seedJob.indexOf("staging-fixture-controller.mts"), "seed-preflight resolves the family before its first controller call");
+  assert.ok(seedResolve < seedJob.indexOf("- name: Resolve the collaboration recipient (masked)"), "seed-preflight resolves the family before the recipient");
+  // Every account chain from the family step to the separate-families section
+  // (the recipient, the converge, the lease release, the health check) leads
+  // with the family. Before the step only presence is detected; the separate
+  // families are resolved by seed-fixture-families.mjs itself.
+  const separateAt = seedJob.indexOf("Separate fixture families");
+  assert.ok(separateAt > seedResolve, "the run's family is resolved before the separate-families section");
+  const seedScope = seedJob.slice(seedResolve, separateAt);
+  const recipientStart = seedScope.indexOf("- name: Resolve the collaboration recipient (masked)");
+  const recipientEnd = seedScope.indexOf("      - name:", recipientStart + 1);
+  assert.ok(recipientStart > 0 && recipientEnd > recipientStart, "the recipient step is inside the family's scope");
+  let seedChains = 0;
+  for (const m of seedScope.matchAll(/secrets\.(?:MAESTRO|E2E_STAGING)_(?:ANDROID_|IOS_)?(PARENT|CAREGIVER|TEACHER|THERAPIST)_(EMAIL|PASSWORD)\b/g)) {
+    const line = seedScope.slice(seedScope.lastIndexOf("\n", m.index!) + 1, seedScope.indexOf("\n", m.index!));
+    // The recipient step keeps the shared parent sources as lower-priority
+    // derivation sources, behind the family's MAESTRO_ANDROID_PARENT_*.
+    const inRecipient = m.index! > recipientStart && m.index! < recipientEnd;
+    if (inRecipient && /^\s+(?:MAESTRO_PARENT|E2E_STAGING_PARENT)_(?:EMAIL|PASSWORD): \$\{\{ secrets\.\w+ \}\}$/.test(line)) continue;
+    assert.match(line, new RegExp(`\\$\\{\\{ env\\.FAMILY_${m[1]}_${m[2]} \\|\\| `), `seed-preflight: an account chain does not lead with the family's ${m[1]}_${m[2]}: ${line.trim()}`);
+    seedChains += 1;
+  }
+  assert.ok(seedChains >= 20, `seed-preflight: ${seedChains} account chains checked`);
+  for (const key of ["MAESTRO_ANDROID_COLLAB", "MAESTRO_IOS_COLLAB", "MAESTRO_COLLAB", "E2E_STAGING_COLLAB"]) {
+    for (const f of ["EMAIL", "PASSWORD"]) {
+      assert.ok(seedJob.includes(`${key}_${f}: \${{ needs.plan.outputs.android_family == 'shared' && secrets.${key}_${f} || '' }}\n`), `seed-preflight: ${key}_${f} applies only to the unnamed family`);
+    }
+  }
+  const seedRelease = seedJob.slice(seedJob.indexOf("- name: Release preflight leases (cancelled/failed converge)"));
+  assert.ok(seedRelease.includes("RUN_FAMILY: ${{ needs.plan.outputs.android_family }}"), "the preflight lease release knows the run's family");
+  const notResolved = seedRelease.indexOf('if [ "$RUN_FAMILY" != "shared" ] && [ "${FIXTURE_FAMILY:-}" != "$RUN_FAMILY" ]; then');
+  assert.ok(notResolved > 0 && notResolved < seedRelease.indexOf("staging-fixture-controller.mts"), "the release never acts on the unnamed key space for a family it did not resolve");
+  assert.ok(
+    seedJob.includes("name: journey-fixture-manifest-${{ needs.plan.outputs.android_family != 'shared' && format('{0}-', needs.plan.outputs.android_family) || '' }}${{ github.run_id }}-${{ github.run_attempt }}"),
+    "seed-preflight publishes its converge's manifest under the run's family",
+  );
+  assert.doesNotMatch(seedJob, /name: journey-fixture-manifest-\$\{\{ github\.run_id \}\}/, "seed-preflight never publishes the pr family's manifest under the unnamed family's name");
   // The seed job converges every family the plan named, through the tested
   // script, and publishes each family's manifest under its own name.
   const seed = jobs.get("seed-preflight")!.text;
@@ -1370,6 +1459,44 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
     }
     assert.doesNotMatch(t, /--budget-seconds (2100|2400)\b/, `${d}: a fixed budget would ignore the plan`);
   }
+});
+
+
+test("a pull request puts every lane group on the pr fixture family in either mode, and says so once", () => {
+  const plan = workflowJobs().get("plan")!;
+  const decide = /- name: Decide the fixture families for this run[\s\S]*?run: \|\n([\s\S]*?)\n\n/.exec(plan.text)![1];
+  const runDecide = (env: Record<string, string>) => {
+    const out = join(mkdtempSync(join(tmpdir(), "families-")), "github-output");
+    writeFileSync(out, "");
+    const r = spawnSync("bash", ["-c", decide], { encoding: "utf8", env: { PATH: process.env.PATH ?? "", GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: "/dev/null", ...env } });
+    return { r, outputs: readFileSync(out, "utf8") };
+  };
+  const decideFamilies = (env: Record<string, string>) => {
+    const { r, outputs } = runDecide(env);
+    if (r.status !== 0) return { error: r.stdout };
+    return Object.fromEntries(outputs.trim().split("\n").map((line) => line.split("=")));
+  };
+  // A pull request puts every lane group on `pr`, in either mode and for any
+  // set of lane groups, and says so in one plain log line.
+  for (const mode of ["shared", "split"]) {
+    for (const [android, ios, devices] of [["true", "true", "true"], ["true", "true", "false"], ["true", "false", "false"], ["false", "true", "true"], ["true", "false", "true"]]) {
+      const { r, outputs } = runDecide({ EVENT: "pull_request", FIXTURE_FAMILY_MODE: mode, RUN_ANDROID: android, RUN_IOS: ios, DEVICE_MATRIX: devices });
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      const got = Object.fromEntries(outputs.trim().split("\n").map((line) => line.split("=")));
+      assert.deepEqual(got, {
+        android_family: "pr",
+        ios_family: "pr",
+        android_device_family: devices === "true" && android === "true" ? "pr" : "none",
+        ios_device_family: devices === "true" && ios === "true" ? "pr" : "none",
+        separate_families: "false",
+      }, `pull_request, ${mode} mode, android=${android} ios=${ios} devices=${devices}`);
+      const said = r.stdout.split("\n").filter((line) => line.includes("pr fixture family"));
+      assert.equal(said.length, 1, "one line says the run is on the pr family");
+      assert.ok(!said[0]!.startsWith("::"), "a plain log line, not an annotation");
+    }
+  }
+  // An unknown mode is an error on a pull request too (the planner refuses it first).
+  assert.match(decideFamilies({ EVENT: "pull_request", FIXTURE_FAMILY_MODE: "parallel", RUN_ANDROID: "true", RUN_IOS: "true", DEVICE_MATRIX: "false" }).error, /Unknown fixture family mode/);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

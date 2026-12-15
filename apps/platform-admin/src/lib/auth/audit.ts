@@ -110,10 +110,17 @@ export async function emitPlatformAuditAcked(event: HighRiskAuditEvent): Promise
 
   const url = process.env.AUDIT_SVC_URL;
   if (!url) return { status: "delayed", ref: null };
+  const serviceToken =
+    process.env.INTERNAL_SERVICE_TOKEN?.trim() ||
+    process.env.INTERNAL_SERVICE_KEY?.trim() ||
+    "";
   try {
     const res = await fetch(`${url.replace(/\/$/, "")}/events`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(serviceToken ? { authorization: `Bearer ${serviceToken}` } : {}),
+      },
       body: JSON.stringify({
         occurred_at: event.timestamp,
         tenant_id: event.targetTenant,
@@ -151,11 +158,9 @@ export async function emitPlatformAuditAcked(event: HighRiskAuditEvent): Promise
 }
 
 /**
- * @deprecated Use `emitPlatformAuditAcked` and put the returned status on the
- * operation's receipt. This wrapper keeps existing call sites compiling while
- * they migrate; it discards the delivery status, which is exactly the
- * fire-and-forget behaviour packet A5 retires.
+ * @deprecated Prefer `emitPlatformAuditAcked` directly. Returns the delivery
+ * status (D18 T9 / OPS-3) instead of discarding it.
  */
-export async function emitPlatformAudit(event: HighRiskAuditEvent): Promise<void> {
-  await emitPlatformAuditAcked(event);
+export async function emitPlatformAudit(event: HighRiskAuditEvent): Promise<AuditDelivery> {
+  return emitPlatformAuditAcked(event);
 }

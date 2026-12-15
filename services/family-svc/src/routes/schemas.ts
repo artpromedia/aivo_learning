@@ -2693,6 +2693,53 @@ export const respondAccommodationChangeRequestByIdSchema = {
   },
 } as const;
 
+/**
+ * D18 Proposal 12: the customer's decision on a case-bound Support View
+ * request. The path parameter carries no format on purpose: the handler
+ * answers a malformed id with its own `invalid_request_id`, and it validates
+ * `decision` itself so that the refusal can list the allowed values.
+ */
+export const supportConsentDecisionSchema = {
+  tags: ["Family"],
+  operationId: "decideSupportConsentRequest",
+  summary: "POST /api/family/support-consent/:requestId/decision",
+  params: {
+    type: "object",
+    required: ["requestId"],
+    properties: { requestId: { type: "string" } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["consentRequest"],
+      additionalProperties: true,
+      properties: {
+        consentRequest: {
+          type: "object",
+          required: ["id", "caseId", "subjectUserId", "status"],
+          additionalProperties: true,
+          properties: {
+            id: { type: "string" },
+            caseId: { type: "string" },
+            tenantId: { type: ["string", "null"] },
+            subjectUserId: { type: "string" },
+            status: { type: "string" },
+            scopeSummary: { type: ["string", "null"] },
+            expiresAt: { type: "string" },
+            decidedAt: { type: ["string", "null"] },
+            revokedAt: { type: ["string", "null"] },
+          },
+        },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    410: errorResponse,
+  },
+} as const;
+
 export const learnerNotifySchema = {
   tags: ["Family"],
   operationId: "learnerNotify",

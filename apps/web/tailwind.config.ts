@@ -37,6 +37,9 @@ const config: Config = {
   content: [
     "./src/**/*.{ts,tsx,mdx}",
     "../../packages/case-study-kit/src/**/*.{ts,tsx}",
+    // The shared dashboard parts (D14) style themselves with CSS files, but
+    // scan them too so a utility class used there is never purged.
+    "../../packages/admin-ui/src/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {
@@ -120,6 +123,10 @@ const config: Config = {
           hover: "var(--action-hover)",
           fg: "var(--action-fg)",
         },
+        // The approved focus colour (D1). `ring-focus` and `outline-focus` are the
+        // only focus utilities that name a colour; a brand colour on a focus
+        // ring is refused by scripts/ci/check-design-ratchets.mjs.
+        focus: "var(--focus-ring-color)",
         secondary: "var(--aivo-secondary)",
         accent: "var(--aivo-accent)",
         success: "var(--aivo-success)",

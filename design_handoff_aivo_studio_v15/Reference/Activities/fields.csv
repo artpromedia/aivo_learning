@@ -1,0 +1,273 @@
+﻿id,path,type,min,max,unit,description,serverOnly,required
+shared,prompt,string,1,200,characters,"One visible action, also read aloud",False,True
+shared,tutorLines,array,1,3,items,Introduction and modelling lines,False,True
+shared,tutorLines[],string,1,160,characters,One captioned tutor line,False,True
+shared,feedback.did,string,1,160,characters,Describe the observed action only,True,True
+shared,feedback.why,string,1,160,characters,Name why the verified action works or what an open response records,True,True
+shared,feedback.wait,string,1,100,characters,Offer time without a timer,True,True
+shared,feedback.cue,string,1,120,characters,Name an available visual or tactile landmark,True,True
+shared,feedback.partial,string,1,160,characters,Model one part on a parallel example,True,True
+shared,feedback.full,string,1,200,characters,Show the whole method on a parallel example,True,True
+choose-answer,scene,asset ID,10,25,characters,"Whole, diagram or shared scene · catalogue only",False,True
+choose-answer,marks,array,2,4,items,Active scene landmarks,False,True
+choose-answer,marks[].id,enum,1,1,characters,"Local ID · a, b, c, d",False,True
+choose-answer,marks[].label,string,1,40,characters,Observable feature or location,False,True
+choose-answer,marks[].x,integer,0,100,value,Horizontal percent,False,True
+choose-answer,marks[].y,integer,0,100,value,Vertical percent,False,True
+choose-answer,target,enum,1,1,characters,"One matching landmark · a, b, c, d",True,True
+work-it-together,scene,asset ID,10,25,characters,"Whole, diagram or shared scene · catalogue only",False,True
+work-it-together,marks,array,2,4,items,Active scene landmarks,False,True
+work-it-together,marks[].id,enum,1,1,characters,"Local ID · a, b, c, d",False,True
+work-it-together,marks[].label,string,1,40,characters,Observable feature or location,False,True
+work-it-together,marks[].x,integer,0,100,value,Horizontal percent,False,True
+work-it-together,marks[].y,integer,0,100,value,Vertical percent,False,True
+work-it-together,target,enum,1,1,characters,"One matching landmark · a, b, c, d",True,True
+work-it-together,example,asset ID,10,25,characters,Separate worked example · catalogue only,False,True
+work-it-together,exampleLine,string,1,120,characters,Describe the demonstrated step,False,True
+work-it-together,exampleX,integer,0,100,value,Worked mark x percent,False,True
+work-it-together,exampleY,integer,0,100,value,Worked mark y percent,False,True
+sort-into-groups,groups,array,2,3,items,Drop zones,False,True
+sort-into-groups,groups[].id,enum,1,1,characters,"Unique group ID · a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w",False,True
+sort-into-groups,groups[].label,string,1,40,characters,Visible group name,False,True
+sort-into-groups,groups[].assetId,asset ID,10,25,characters,Container or zone · catalogue only,False,True
+sort-into-groups,items,array,2,6,items,Items to place,False,True
+sort-into-groups,items[].label,string,1,40,characters,Unique item name,False,True
+sort-into-groups,items[].assetId,asset ID,10,25,characters,Movable object · catalogue only,False,True
+sort-into-groups,items[].group,enum,1,1,characters,"Owning group ID · a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w",True,True
+put-in-order,items,array,2,5,items,Events or steps,False,True
+put-in-order,items[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e",False,True
+put-in-order,items[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+put-in-order,items[].label,string,1,40,characters,Short accessible name,False,True
+put-in-order,order,array,2,5,items,Private order · unique,True,True
+put-in-order,order[],enum,1,1,characters,"Reference to one piece · a, b, c, d, e",True,True
+build-the-model,diagram,asset ID,10,25,characters,Subject diagram · catalogue only,False,True
+build-the-model,parts,array,2,5,items,Model parts,False,True
+build-the-model,parts[].label,string,1,40,characters,Unique part name,False,True
+build-the-model,parts[].assetId,asset ID,10,25,characters,Piece image · catalogue only,False,True
+build-the-model,parts[].role,string,1,80,characters,Function paired with this part,True,True
+find-the-evidence,claim,string,1,200,characters,Claim to support,False,True
+find-the-evidence,sentences,array,2,4,items,One continuous passage,False,True
+find-the-evidence,sentences[].id,enum,1,1,characters,"Local ID · a, b, c, d",False,True
+find-the-evidence,sentences[].text,string,1,140,characters,Source sentence in reading order,False,True
+find-the-evidence,target,enum,1,1,characters,"Supporting sentence · a, b, c, d",True,True
+predict-first,object,asset ID,10,25,characters,Test object · catalogue only,False,True
+predict-first,apparatus,asset ID,10,25,characters,Test environment · catalogue only,False,True
+predict-first,zones,array,2,4,items,Visible physical outcomes in this scene,False,True
+predict-first,zones[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d",False,True
+predict-first,zones[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+predict-first,zones[].label,string,1,40,characters,Short accessible name,False,True
+read-the-results,chart,asset ID,10,25,characters,Data display · catalogue only,False,True
+read-the-results,unit,string,1,20,characters,Measurement unit,False,True
+read-the-results,readings,array,2,4,items,Data marks,False,True
+read-the-results,readings[].id,enum,1,1,characters,"Local ID · a, b, c, d",False,True
+read-the-results,readings[].label,string,1,40,characters,Observation,False,True
+read-the-results,readings[].value,integer,-100000,100000,value,Integer units,False,True
+read-the-results,relation,enum,6,7,characters,"Comparison requested · highest, lowest",False,True
+read-the-results,target,enum,1,1,characters,"Unique extremum ID · a, b, c, d",True,True
+explain-your-thinking,frames,array,1,3,items,Optional starters offered in the workspace,False,True
+explain-your-thinking,frames[],string,1,140,characters,Editable sentence starter,False,True
+explain-your-thinking,symbols,array,2,12,items,Symbols for composing a response,False,True
+explain-your-thinking,symbols[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f, g, h, i, j, k, l",False,True
+explain-your-thinking,symbols[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+explain-your-thinking,symbols[].label,string,1,40,characters,Short accessible name,False,True
+explain-your-thinking,lookFor,array,1,3,items,Observation notes only,True,True
+explain-your-thinking,lookFor[],string,1,140,characters,A feature an adult may notice,True,True
+draw-to-show,canvas,asset ID,10,25,characters,Drawing surface · catalogue only,False,True
+draw-to-show,tools,array,2,6,items,Available marks · unique,False,True
+draw-to-show,tools[],asset ID,10,25,characters,Stamp or stroke tool · catalogue only,False,True
+draw-to-show,rows,integer,2,12,value,Rows,False,True
+draw-to-show,cols,integer,2,12,value,Columns,False,True
+draw-to-show,lookFor,array,1,3,items,Observation notes only,True,True
+draw-to-show,lookFor[],string,1,140,characters,A feature an adult may notice,True,True
+draw-to-show,describeInstead,string,1,200,characters,Spoken description of the same drawing task,False,True
+look-back,source,enum,2,2,characters,"Earlier activity in this lesson · s2, s4, s5, s6, s7",False,True
+look-back,marker,asset ID,10,25,characters,Reflection mark · catalogue only,False,True
+look-back,frames,array,1,3,items,Optional starters offered in the workspace,False,True
+look-back,frames[],string,1,140,characters,Editable sentence starter,False,True
+split-into-parts,whole,enum,11,20,characters,"Divisible whole · world.whole, kit.fractions.bar, kit.fractions.circle",False,True
+split-into-parts,parts,integer,2,12,value,Requested equal parts,False,True
+split-into-parts,intervals,integer,2,12,value,Equal intervals in the cutting guide,False,True
+split-into-parts,cuts,array,1,11,items,Cut positions measured from a fixed origin · unique,True,True
+split-into-parts,cuts[],integer,1,11,value,Interior boundary index,True,True
+share-out,piece,enum,15,19,characters,"Movable unit · kit.fractions.piece, world.countable",False,True
+share-out,count,integer,2,12,value,Number of equal units,False,True
+share-out,source,enum,9,10,characters,"What the pieces represent · one-whole, collection",False,True
+share-out,destinations,array,2,6,items,Recipients or repeated instances of a container,False,True
+share-out,destinations[].id,enum,1,1,characters,"Local ID · a, b, c, d, e, f",False,True
+share-out,destinations[].assetId,enum,10,16,characters,"Zone or recipient · world.zone, world.character1, world.character2, world.character3",False,True
+share-out,destinations[].label,string,1,40,characters,Recipient or container name,False,True
+share-out,each,integer,1,6,value,Units per recipient,True,True
+place-on-a-line,axis,enum,17,20,characters,"Axis · kit.number-line.line, kit.timeline.axis",False,True
+place-on-a-line,left.numerator,integer,-100000,100000,value,Start numerator,False,True
+place-on-a-line,left.denominator,integer,1,1000,value,Start positive denominator,False,True
+place-on-a-line,right.numerator,integer,-100000,100000,value,End numerator,False,True
+place-on-a-line,right.denominator,integer,1,1000,value,End positive denominator,False,True
+place-on-a-line,intervals,integer,2,12,value,Number of equal intervals,False,True
+place-on-a-line,unit,string,1,20,characters,Unit or scale name,False,True
+place-on-a-line,markers,array,1,6,items,Markers,False,True
+place-on-a-line,markers[].id,enum,1,1,characters,"Local ID · a, b, c, d, e, f",False,True
+place-on-a-line,markers[].label,string,1,40,characters,Value or event to place,False,True
+place-on-a-line,markers[].assetId,enum,18,22,characters,"Marker · kit.number-line.marker, kit.timeline.event",False,True
+place-on-a-line,markers[].value.numerator,integer,-100000,100000,value,Exact position numerator,True,True
+place-on-a-line,markers[].value.denominator,integer,1,1000,value,Exact position positive denominator,True,True
+build-from-pieces,base,asset ID,10,25,characters,"Word strip, circuit or construction base · catalogue only",False,True
+build-from-pieces,pieces,array,2,10,items,Movable objects,False,True
+build-from-pieces,pieces[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f, g, h, i, j",False,True
+build-from-pieces,pieces[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+build-from-pieces,pieces[].label,string,1,40,characters,Short accessible name,False,True
+build-from-pieces,sockets,array,2,10,items,Visible connection points,False,True
+build-from-pieces,sockets[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f, g, h, i, j",False,True
+build-from-pieces,sockets[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+build-from-pieces,sockets[].label,string,1,40,characters,Short accessible name,False,True
+build-from-pieces,fits,array,2,10,items,Unique valid assembly,True,True
+build-from-pieces,fits[].pieceId,enum,1,1,characters,"Local ID · a, b, c, d, e, f, g, h, i, j",True,True
+build-from-pieces,fits[].socketId,enum,1,1,characters,"Local ID · a, b, c, d, e, f, g, h, i, j",True,True
+highlight-in-passage,claim,string,1,200,characters,Evidence goal,False,True
+highlight-in-passage,panel,enum,17,17,characters,Continuous text surface · kit.passage.panel,False,True
+highlight-in-passage,segments,array,3,12,items,Phrase boundaries,False,True
+highlight-in-passage,segments[],string,1,140,characters,Selectable source phrase in reading order,False,True
+highlight-in-passage,ranges,array,1,4,items,Exact supporting spans,True,True
+highlight-in-passage,ranges[].first,integer,0,11,value,First included segment,True,True
+highlight-in-passage,ranges[].last,integer,0,11,value,Last included segment,True,True
+act-in-scene,setting,asset ID,10,25,characters,Backdrop or body map · catalogue only,False,True
+act-in-scene,actor,enum,16,16,characters,"Available character in this world · world.character1, world.character2, world.character3",False,True
+act-in-scene,places,array,2,6,items,Scene locations or body regions,False,True
+act-in-scene,places[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f",False,True
+act-in-scene,places[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+act-in-scene,places[].label,string,1,40,characters,Short accessible name,False,True
+act-in-scene,actions,array,2,6,items,Objects or actions available in the scene,False,True
+act-in-scene,actions[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f",False,True
+act-in-scene,actions[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+act-in-scene,actions[].label,string,1,40,characters,Short accessible name,False,True
+act-in-scene,turns,integer,1,4,value,"Turns to offer, with pass available",False,True
+run-the-steps,rows,integer,2,12,value,Rows,False,True
+run-the-steps,cols,integer,2,12,value,Columns,False,True
+run-the-steps,start,integer,0,143,value,Starting cell,False,True
+run-the-steps,finish,integer,0,143,value,Destination cell,False,True
+run-the-steps,blocked,array,0,12,items,Impassable cells · unique,False,True
+run-the-steps,blocked[],integer,0,143,value,Zero-based row-major index,False,True
+run-the-steps,grid,enum,13,13,characters,Code grid · kit.code.grid,False,True
+run-the-steps,commands,array,2,10,items,Shuffled command tiles,False,True
+run-the-steps,commands[],enum,2,5,characters,"One absolute grid move · up, right, down, left",False,True
+run-the-steps,witness,array,2,10,items,One verified execution using all commands · unique,True,True
+run-the-steps,witness[],integer,0,9,value,Command index,True,True
+fix-the-bug,rows,integer,2,12,value,Rows,False,True
+fix-the-bug,cols,integer,2,12,value,Columns,False,True
+fix-the-bug,start,integer,0,143,value,Starting cell,False,True
+fix-the-bug,finish,integer,0,143,value,Destination cell,False,True
+fix-the-bug,blocked,array,0,12,items,Impassable cells · unique,False,True
+fix-the-bug,blocked[],integer,0,143,value,Zero-based row-major index,False,True
+fix-the-bug,grid,enum,13,13,characters,Code grid · kit.code.grid,False,True
+fix-the-bug,commands,array,2,10,items,Starter program in run order,False,True
+fix-the-bug,commands[],enum,2,5,characters,"One absolute grid move · up, right, down, left",False,True
+fix-the-bug,replacements,array,2,4,items,Replacement commands · unique,False,True
+fix-the-bug,replacements[],enum,2,5,characters,"Available move · up, right, down, left",False,True
+fix-the-bug,repairIndex,integer,0,9,value,Only broken instruction index,True,True
+fix-the-bug,repair,enum,2,5,characters,"Validated replacement · up, right, down, left",True,True
+echo-the-rhythm,strip,enum,16,16,characters,Beat strip · kit.rhythm.strip,False,True
+echo-the-rhythm,pads,array,2,4,items,Distinct sound sources,False,True
+echo-the-rhythm,pads[].id,enum,1,1,characters,"Local ID · a, b, c, d",False,True
+echo-the-rhythm,pads[].assetId,enum,14,15,characters,"Pad or rest · kit.rhythm.pad, kit.rhythm.rest",False,True
+echo-the-rhythm,pads[].label,string,1,32,characters,Sound or rest name,False,True
+echo-the-rhythm,beats,array,2,8,items,Audible and visible stimulus,False,True
+echo-the-rhythm,beats[],enum,1,1,characters,"Source pad ID in presentation order · a, b, c, d",False,True
+find-on-map,map,enum,12,12,characters,Map tile · kit.map.tile,False,True
+find-on-map,rows,integer,2,12,value,Rows,False,True
+find-on-map,cols,integer,2,12,value,Columns,False,True
+find-on-map,landmarks,array,2,8,items,Known landmarks,False,True
+find-on-map,landmarks[].id,enum,1,1,characters,"Local ID · a, b, c, d, e, f, g, h",False,True
+find-on-map,landmarks[].assetId,asset ID,10,25,characters,Reference feature · catalogue only,False,True
+find-on-map,landmarks[].label,string,1,40,characters,Landmark name,False,True
+find-on-map,landmarks[].cell,integer,0,143,value,Reference cell,False,True
+find-on-map,pins,array,1,4,items,Relative locations to construct,False,True
+find-on-map,pins[].id,enum,1,1,characters,"Local ID · a, b, c, d",False,True
+find-on-map,pins[].anchor,enum,1,1,characters,"Reference landmark ID · a, b, c, d, e, f, g, h",False,True
+find-on-map,pins[].east,integer,-11,11,value,Horizontal displacement in cells,False,True
+find-on-map,pins[].north,integer,-11,11,value,Vertical displacement in cells,False,True
+find-on-map,pins[].target,integer,0,143,value,Destination cell,True,True
+plan-a-route,map,enum,12,20,characters,"Map or grid · kit.map.tile, kit.code.grid, kit.coordinates.grid",False,True
+plan-a-route,rows,integer,2,12,value,Rows,False,True
+plan-a-route,cols,integer,2,12,value,Columns,False,True
+plan-a-route,start,integer,0,143,value,Starting cell,False,True
+plan-a-route,finish,integer,0,143,value,Destination cell,False,True
+plan-a-route,blocked,array,0,12,items,Impassable cells · unique,False,True
+plan-a-route,blocked[],integer,0,143,value,Zero-based row-major index,False,True
+plan-a-route,via,array,0,4,items,Required stops in visiting order · unique,False,True
+plan-a-route,via[],integer,0,143,value,Zero-based row-major index,False,True
+plan-a-route,maxMoves,integer,2,12,value,Path length budget in moves,False,True
+plan-a-route,witness,array,2,12,items,One validated example path,True,True
+plan-a-route,witness[],integer,0,143,value,Next cell,True,True
+test-and-improve,bench,enum,17,19,characters,"Structure or circuit · kit.structures.beam, kit.circuits.cell",False,True
+test-and-improve,slots,array,2,6,items,Mounting points,False,True
+test-and-improve,slots[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f",False,True
+test-and-improve,slots[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+test-and-improve,slots[].label,string,1,40,characters,Short accessible name,False,True
+test-and-improve,parts,array,2,8,items,Components,False,True
+test-and-improve,parts[].id,enum,1,1,characters,"Local ID · a, b, c, d, e, f, g, h",False,True
+test-and-improve,parts[].assetId,asset ID,10,25,characters,Component · catalogue only,False,True
+test-and-improve,parts[].label,string,1,40,characters,Component label,False,True
+test-and-improve,parts[].units,integer,1,20,value,Test units contributed,False,True
+test-and-improve,starting,array,1,6,items,Initial connections,False,True
+test-and-improve,starting[].piece,enum,1,1,characters,"Local ID · a, b, c, d, e, f, g, h",False,True
+test-and-improve,starting[].slot,enum,1,1,characters,"Local ID · a, b, c, d, e, f",False,True
+test-and-improve,goal,integer,2,120,value,Requested minimum total in a simplified additive model,False,True
+test-and-improve,witness,array,1,6,items,One feasible improvement,True,True
+test-and-improve,witness[].piece,enum,1,1,characters,"Local ID · a, b, c, d, e, f, g, h",True,True
+test-and-improve,witness[].slot,enum,1,1,characters,"Local ID · a, b, c, d, e, f",True,True
+plan-the-steps,goal,string,1,120,characters,Task to plan,False,True
+plan-the-steps,steps,array,3,8,items,Task cards,False,True
+plan-the-steps,steps[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f, g, h",False,True
+plan-the-steps,steps[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+plan-the-steps,steps[].label,string,1,40,characters,Short accessible name,False,True
+plan-the-steps,dependencies,array,1,12,items,Required precedence relationships · unique,True,True
+plan-the-steps,dependencies[].before,enum,1,1,characters,"Local ID · a, b, c, d, e, f, g, h",True,True
+plan-the-steps,dependencies[].after,enum,1,1,characters,"Local ID · a, b, c, d, e, f, g, h",True,True
+first-then,strip,enum,14,14,characters,Paired spaces · kit.steps.pair,False,True
+first-then,cards,array,2,2,items,Two linked actions,False,True
+first-then,cards[].id,enum,1,1,characters,"Unique local piece ID · a, b",False,True
+first-then,cards[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+first-then,cards[].label,string,1,40,characters,Short accessible name,False,True
+first-then,order,array,2,2,items,Required dependency order · unique,True,True
+first-then,order[],enum,1,1,characters,"Reference to one piece · a, b",True,True
+listen-and-say,sound,string,1,24,characters,Target sound or spoken unit,False,True
+listen-and-say,models,array,1,6,items,Examples to replay,False,True
+listen-and-say,models[].text,string,1,80,characters,Text for synthesis and caption,False,True
+listen-and-say,models[].picture,asset ID,10,25,characters,Word image or sound tile · catalogue only,False,True
+listen-and-say,models[].units,array,1,8,items,Segmented model,False,True
+listen-and-say,models[].units[],string,1,24,characters,Sound or syllable,False,True
+listen-and-say,tiles,array,2,12,items,Sound tiles for non-speaking composition,False,True
+listen-and-say,tiles[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f, g, h, i, j, k, l",False,True
+listen-and-say,tiles[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+listen-and-say,tiles[].label,string,1,40,characters,Short accessible name,False,True
+move-along,steps,array,1,6,items,Self-paced movement cards,False,True
+move-along,steps[].name,string,1,40,characters,Movement name,False,True
+move-along,steps[].standing,string,1,100,characters,Standing version,False,True
+move-along,steps[].seated,string,1,100,characters,Seated version,False,True
+move-along,steps[].observe,string,1,100,characters,Watch-only description,False,True
+move-along,routes,array,3,3,items,All three modes · unique,False,True
+move-along,routes[],enum,19,21,characters,"Movement mode · kit.movement.standing, kit.movement.seated, kit.movement.observe",False,True
+make-and-describe,canvas,enum,14,14,characters,Art surface · kit.art.canvas,False,True
+make-and-describe,rows,integer,2,12,value,Rows,False,True
+make-and-describe,cols,integer,2,12,value,Columns,False,True
+make-and-describe,tools,array,2,8,items,Available tools · unique,False,True
+make-and-describe,tools[],asset ID,10,25,characters,Palette or mark tool · catalogue only,False,True
+make-and-describe,materials,array,2,10,items,Shape or material set,False,True
+make-and-describe,materials[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f, g, h, i, j",False,True
+make-and-describe,materials[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+make-and-describe,materials[].label,string,1,40,characters,Short accessible name,False,True
+make-and-describe,frames,array,1,3,items,Optional starters offered in the workspace,False,True
+make-and-describe,frames[],string,1,140,characters,Editable sentence starter,False,True
+teach-it-back,listener,enum,16,16,characters,"Available character in this world · world.character1, world.character2, world.character3",False,True
+teach-it-back,situation,string,1,160,characters,What the listener needs help with,False,True
+teach-it-back,pieces,array,2,10,items,Demonstration pieces,False,True
+teach-it-back,pieces[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f, g, h, i, j",False,True
+teach-it-back,pieces[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+teach-it-back,pieces[].label,string,1,40,characters,Short accessible name,False,True
+teach-it-back,places,array,2,6,items,Teaching spaces,False,True
+teach-it-back,places[].id,enum,1,1,characters,"Unique local piece ID · a, b, c, d, e, f",False,True
+teach-it-back,places[].assetId,asset ID,10,25,characters,Picture or subject tool · catalogue only,False,True
+teach-it-back,places[].label,string,1,40,characters,Short accessible name,False,True
+teach-it-back,frames,array,1,3,items,Optional starters offered in the workspace,False,True
+teach-it-back,frames[],string,1,140,characters,Editable sentence starter,False,True
+teach-it-back,lookFor,array,1,3,items,Observation notes only,True,True
+teach-it-back,lookFor[],string,1,140,characters,A feature an adult may notice,True,True

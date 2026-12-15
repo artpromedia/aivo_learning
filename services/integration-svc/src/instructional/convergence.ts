@@ -744,3 +744,110 @@ export async function convergeCourseCurriculum(db: any, input: ConvergeInput): P
 
   return { draftVersionId, sourceId, diff, counts, noop: false };
 }
+
+export interface PostSyncConvergenceSummary {
+  converged: number;
+  unchanged: number;
+  failed: number;
+  draftVersionIds: string[];
+  errors: Array<{ externalCourseId: string; message: string }>;
+}
+
+/**
+ * D20 Phase B Proposal 2: after a classroom sync completes, automatically converge
+ * every CONFIRMED-mapped external course on this connection into a NEEDS_REVIEW
+ * `curriculum_versions` draft in the D16 syllabus review pipeline.
+ *
+ * Truth guarantees:
+ * - Only CONFIRMED mappings are converged (SUGGESTED / UNMAPPED / REJECTED are skipped).
+ * - Strictly tenant-scoped to `(tenantId, connectionId)`.
+ * - Never auto-publishes or creates `curriculum_assignments`; the teacher must confirm
+ *   the draft before imported work steers lessons (owner choice #3).
+ */
+export async function convergeConfirmedCoursesAfterSync(
+  db: any,
+  input: {
+    tenantId: string;
+    connectionId: string;
+    syncRunId?: string | null;
+    actorUserId?: string | null;
+  },
+): Promise<PostSyncConvergenceSummary> {
+  const confirmedRows = await db
+    .select({
+      externalCourseId: externalCourses.id,
+      mappedBy: externalCourseMappings.mappedBy,
+      teacherId: classrooms.teacherId,
+    })
+    .from(externalCourseMappings)
+    .innerJoin(
+      externalCourses,
+      and(
+        eq(externalCourses.id, externalCourseMappings.externalCourseId),
+        eq(externalCourses.tenantId, input.tenantId),
+        eq(externalCourses.connectionId, input.connectionId),
+      ),
+    )
+    .leftJoin(
+      classrooms,
+      and(
+        eq(classrooms.id, externalCourseMappings.aivoClassId),
+        eq(classrooms.tenantId, input.tenantId),
+      ),
+    )
+    .where(
+      and(
+        eq(externalCourseMappings.tenantId, input.tenantId),
+        eq(externalCourseMappings.mappingStatus, "CONFIRMED"),
+      ),
+    );
+
+  const actorByCourse = new Map<string, string | null>();
+  for (const r of confirmedRows as Array<any>) {
+    const cid = String(r.externalCourseId);
+    if (!actorByCourse.has(cid)) {
+      actorByCourse.set(cid, input.actorUserId ?? r.mappedBy ?? r.teacherId ?? null);
+    }
+  }
+  const summary: PostSyncConvergenceSummary = {
+    converged: 0,
+    unchanged: 0,
+    failed: 0,
+    draftVersionIds: [],
+    errors: [],
+  };
+
+  for (const [externalCourseId, resolvedActorId] of actorByCourse.entries()) {
+    if (!resolvedActorId) {
+      summary.failed++;
+      summary.errors.push({ externalCourseId, message: "missing_actor_id" });
+      continue;
+    }
+    try {
+      const res = await convergeCourseCurriculum(db, {
+        tenantId: input.tenantId,
+        connectionId: input.connectionId,
+        externalCourseId,
+        syncRunId: input.syncRunId ?? undefined,
+        actorId: resolvedActorId,
+      });
+      if (res.noop) {
+        summary.unchanged++;
+      } else {
+        summary.converged++;
+      }
+      if (res.draftVersionId) {
+        summary.draftVersionIds.push(res.draftVersionId);
+      }
+    } catch (err: any) {
+      summary.failed++;
+      const causeMsg = err?.cause?.message ? ` (${err.cause.message})` : "";
+      summary.errors.push({
+        externalCourseId,
+        message: `${String(err?.message ?? err).slice(0, 200)}${causeMsg}`.slice(0, 300),
+      });
+    }
+  }
+
+  return summary;
+}

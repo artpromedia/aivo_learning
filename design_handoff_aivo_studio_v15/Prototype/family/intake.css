@@ -1,0 +1,27 @@
+.paIntro,.paOpts,.paOther{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.paIntro>div,.paProgress,.paOpts label,.paOther label{display:flex;align-items:center;gap:10px;font-weight:700}
+.paIntro>div{padding:8px 0}
+.paIntro span{background:var(--tint);color:var(--accent);border-radius:50%;min-width:32px;height:32px;display:grid;place-items:center}
+.paProgress{justify-content:space-between;flex-wrap:wrap;color:var(--accent);font-size:.94rem}
+.paProgress span,.paReview small,.paQuestion small{color:var(--muted);font-size:.88rem;font-weight:600}
+.paQuestion{min-width:0;border:0;padding:0;margin:0;display:grid;gap:10px}
+.paQuestion legend{font-size:1.05rem;line-height:1.45;font-weight:800;margin-bottom:10px;padding:0}
+.paQuestion+.paQuestion,.paReview+.paReview{border-block-start:1px solid var(--line);padding-block-start:12px}
+.paOpts label,.paOther label{border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;min-height:50px;line-height:1.4}
+.paOther{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
+.paOther label{font-size:.9rem;font-weight:650;color:var(--muted);background:var(--soft)}
+.paQuestion label:has(input:checked){box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent);background:var(--tint);color:var(--ink)}
+.paQuestion input{flex:none;accent-color:var(--accent)}
+.paQuestion summary{font-size:.9rem}
+.paError{background:var(--tint);border-inline-start:4px solid var(--accent);padding:12px;font-weight:800}
+.paReview small{display:block}.paReview .row{flex-wrap:wrap;gap:8px}
+.paReview button{font-size:.9rem;color:var(--accent);text-align:start}
+.onLab .onChild form{width:min(100%,480px);text-align:start}
+.onLab .onChild select{min-height:64px}
+.onLab .onStage .planRows>div{grid-template-columns:1fr}
+.onLab .planRows label{align-items:center;gap:16px;padding:16px}
+.onLab .planRows span{flex:1}
+.onLab .planRows strong{display:block}
+.onLab .planRows b{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.onLab .planRows em{font-style:normal;font-weight:800;color:var(--accent)}
+@container(max-width:590px){.paIntro,.paOpts,.paOther{grid-template-columns:1fr}.paIntro>div{padding:2px 0}.paOpts label,.paOther label{padding:10px 12px}.paQuestion{gap:8px}.onLab .onChild{padding:18px}}

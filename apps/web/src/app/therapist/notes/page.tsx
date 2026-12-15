@@ -29,7 +29,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Lock } from "lucide-react";
-import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
+import { TherapistContextSwitcher, TherapistNameError } from "@/components/therapist/TherapistContextSwitcher";
 import {
   useRequestedTherapistLearner,
   useTherapistExactRouteOverride,
@@ -151,6 +151,7 @@ export default function TherapistNotesPage() {
         <CarePageHeader title={pageTitle} description={pageDescription} />
         <ErrorState
           title={t("sessionsError")}
+          code={scope.errorCode}
           onRetry={scope.reload}
           retryLabel={tc("actions.tryAgain")}
           helpLabel={tc("actions.getHelp")}
@@ -246,6 +247,7 @@ export default function TherapistNotesPage() {
         description={pageDescription}
       />
 
+      {activeLearner && <TherapistNameError />}
       {!allowed ? (
         <div className="mt-5 rounded-lg border border-default bg-card p-5">
           <div className="mb-2 flex items-center gap-2 text-sm font-extrabold text-muted">
@@ -261,6 +263,7 @@ export default function TherapistNotesPage() {
           {sessions.status === "error" && (
             <ErrorState
               title={t("sessionsError")}
+              code={sessions.error?.code}
               onRetry={sessions.reload}
               retryLabel={tc("actions.tryAgain")}
               helpLabel={tc("actions.getHelp")}

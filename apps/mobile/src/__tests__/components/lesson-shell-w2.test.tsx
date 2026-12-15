@@ -201,7 +201,14 @@ const STEP = {
 
 const LESSON = {
   title: "Comparing fractions",
-  steps: [{ id: "st-1" }, { id: "st-2" }, STEP, { id: "st-4" }],
+  // Every step carries its stage, as the lesson contract requires: the
+  // first-then strip names the current stage and the next one.
+  steps: [
+    { id: "st-1", stage: "ready" },
+    { id: "st-2", stage: "learn" },
+    STEP,
+    { id: "st-4", stage: "show" },
+  ],
   already: ["Halves"], byEnd: "Compare fractions", why: "Fair shares",
 };
 

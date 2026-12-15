@@ -1,0 +1,123 @@
+{
+  "spark": {
+    "name": "Spark",
+    "color": "#F59E0B",
+    "tint": "#FFFAEB",
+    "ink": "#835010",
+    "promise": "You can watch what changes.",
+    "art": 0,
+    "hue": 139,
+    "subject": "Science",
+    "room": "Discovery lab"
+  },
+  "chrono": {
+    "name": "Chrono",
+    "color": "#6366F1",
+    "tint": "#EEF2FF",
+    "ink": "#4338CA",
+    "promise": "We can put events in order.",
+    "art": 1,
+    "hue": 96,
+    "subject": "Social Studies",
+    "room": "Time machine"
+  },
+  "pixel": {
+    "name": "Pixel",
+    "color": "#06B6D4",
+    "tint": "#ECFEFF",
+    "ink": "#0E6478",
+    "promise": "You can run a step and change it.",
+    "art": 0,
+    "hue": -79,
+    "subject": "Coding",
+    "room": "Code studio"
+  },
+  "echo": {
+    "name": "Echo",
+    "color": "#EC4899",
+    "tint": "#FDF2F8",
+    "ink": "#A41B61",
+    "promise": "You can speak, point or use words.",
+    "art": 2,
+    "hue": 65,
+    "subject": "Speech",
+    "room": "Voice room"
+  },
+  "atlas": {
+    "name": "Atlas",
+    "color": "#14B8A6",
+    "tint": "#F0FDFA",
+    "ink": "#0F716B",
+    "promise": "You can find your own route.",
+    "art": 1,
+    "hue": 21,
+    "subject": "Geography",
+    "room": "Explorer deck"
+  },
+  "cadence": {
+    "name": "Cadence",
+    "color": "#D946EF",
+    "tint": "#FDF4FF",
+    "ink": "#93219D",
+    "promise": "You can see or hear each beat.",
+    "art": 0,
+    "hue": 42,
+    "subject": "Music",
+    "room": "Music studio"
+  },
+  "vigor": {
+    "name": "Vigor",
+    "color": "#22C55E",
+    "tint": "#F0FDF4",
+    "ink": "#166534",
+    "promise": "You choose how to move.",
+    "art": 1,
+    "hue": -17,
+    "subject": "Physical Education",
+    "room": "Movement mat"
+  },
+  "lingua": {
+    "name": "Lingua",
+    "color": "#0EA5E9",
+    "tint": "#F0F9FF",
+    "ink": "#075985",
+    "promise": "We can use one new word at a time.",
+    "art": 2,
+    "hue": -50,
+    "subject": "World Languages",
+    "room": "Language café"
+  },
+  "forge": {
+    "name": "Forge",
+    "color": "#EF4444",
+    "tint": "#FFF1F1",
+    "ink": "#9F2929",
+    "promise": "You can test your idea and change it.",
+    "art": 0,
+    "hue": 103,
+    "subject": "Engineering",
+    "room": "Maker bench"
+  },
+  "compass": {
+    "name": "Compass",
+    "color": "#F97316",
+    "tint": "#FFF7ED",
+    "ink": "#9A4010",
+    "promise": "You can choose the first step.",
+    "art": 1,
+    "hue": -135,
+    "subject": "Executive Function, Life Skills",
+    "room": "Planning desk"
+  },
+  "muse": {
+    "name": "Muse",
+    "color": "#A855F7",
+    "tint": "#FAF5FF",
+    "ink": "#7734AD",
+    "promise": "You decide what to make.",
+    "art": 2,
+    "hue": 19,
+    "subject": "Art",
+    "room": "Art studio"
+  }
+}

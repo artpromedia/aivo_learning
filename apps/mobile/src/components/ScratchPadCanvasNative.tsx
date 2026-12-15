@@ -26,6 +26,32 @@ const CANVAS_W = 800;
 const CANVAS_H = 500;
 
 /**
+ * Map touch coordinates inside a native canvas container into SVG viewBox
+ * coordinates, respecting `preserveAspectRatio="xMidYMid meet"` when the
+ * container and viewBox aspect ratios differ.
+ */
+export function mapNativePointToViewBox(
+  locationX: number,
+  locationY: number,
+  containerWidth: number,
+  containerHeight: number,
+  viewBoxWidth: number,
+  viewBoxHeight: number,
+): { x: number; y: number } {
+  const cw = Math.max(1, containerWidth);
+  const ch = Math.max(1, containerHeight);
+  const scale = Math.min(cw / viewBoxWidth, ch / viewBoxHeight);
+  const offsetX = (cw - viewBoxWidth * scale) / 2;
+  const offsetY = (ch - viewBoxHeight * scale) / 2;
+  const rawX = (locationX - offsetX) / scale;
+  const rawY = (locationY - offsetY) / scale;
+  return {
+    x: Math.round(Math.max(0, Math.min(viewBoxWidth, rawX)) * 100) / 100,
+    y: Math.round(Math.max(0, Math.min(viewBoxHeight, rawY)) * 100) / 100,
+  };
+}
+
+/**
  * Native scratch pad canvas — touch + stylus (Apple Pencil / S Pen report as
  * touches with force where available) drawing over react-native-svg, sharing
  * the exact reducer/autosave/idempotency semantics with the web canvas via
@@ -58,6 +84,9 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
   const [typedText, setTypedText] = React.useState("");
   const [typeOpen, setTypeOpen] = React.useState(false);
 
+  const viewBoxW = layout.width > 1 ? Math.round(layout.width) : CANVAS_W;
+  const viewBoxH = layout.height > 1 ? Math.round(layout.height) : CANVAS_H;
+
   const stateRef = React.useRef(state);
   stateRef.current = state;
   const strokeStart = React.useRef(0);
@@ -68,9 +97,17 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
   const toCanvas = (event: GestureResponderEvent): ScratchPadPoint => {
     const { locationX, locationY } = event.nativeEvent;
     const force = (event.nativeEvent as { force?: number }).force;
+    const mapped = mapNativePointToViewBox(
+      locationX,
+      locationY,
+      Math.max(1, layout.width),
+      Math.max(1, layout.height),
+      viewBoxW,
+      viewBoxH,
+    );
     return {
-      x: Math.round(((locationX / Math.max(1, layout.width)) * CANVAS_W) * 100) / 100,
-      y: Math.round(((locationY / Math.max(1, layout.height)) * CANVAS_H) * 100) / 100,
+      x: mapped.x,
+      y: mapped.y,
       t: Math.round(Date.now() - strokeStart.current),
       pressure: typeof force === "number" && force > 0 ? Math.min(1, force) : undefined,
       pointerType: "touch",
@@ -196,21 +233,21 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
 
   const guides: React.ReactNode[] = [];
   if (props.template === "math_grid" || props.template === "geometry_grid") {
-    for (let y = 32; y < CANVAS_H; y += 32) {
-      guides.push(<Line key={`h${y}`} x1={0} y1={y} x2={CANVAS_W} y2={y} stroke={C.strokeSoft} strokeWidth={1} />);
+    for (let y = 32; y < viewBoxH; y += 32) {
+      guides.push(<Line key={`h${y}`} x1={0} y1={y} x2={viewBoxW} y2={y} stroke={C.strokeSoft} strokeWidth={1} />);
     }
-    for (let x = 32; x < CANVAS_W; x += 32) {
-      guides.push(<Line key={`v${x}`} x1={x} y1={0} x2={x} y2={CANVAS_H} stroke={C.strokeSoft} strokeWidth={1} />);
+    for (let x = 32; x < viewBoxW; x += 32) {
+      guides.push(<Line key={`v${x}`} x1={x} y1={0} x2={x} y2={viewBoxH} stroke={C.strokeSoft} strokeWidth={1} />);
     }
   } else if (
     props.template === "primary_lines" ||
     props.template === "wide_lines" ||
     props.template === "handwriting_lines"
   ) {
-    for (let y = 72; y < CANVAS_H; y += 72) {
-      guides.push(<Line key={`b${y}`} x1={0} y1={y} x2={CANVAS_W} y2={y} stroke={C.strokeMuted} strokeWidth={2} />);
+    for (let y = 72; y < viewBoxH; y += 72) {
+      guides.push(<Line key={`b${y}`} x1={0} y1={y} x2={viewBoxW} y2={y} stroke={C.strokeMuted} strokeWidth={2} />);
       guides.push(
-        <Line key={`m${y}`} x1={0} y1={y - 36} x2={CANVAS_W} y2={y - 36} stroke={C.strokeSoft} strokeWidth={1} strokeDasharray="6 6" />,
+        <Line key={`m${y}`} x1={0} y1={y - 36} x2={viewBoxW} y2={y - 36} stroke={C.strokeSoft} strokeWidth={1} strokeDasharray="6 6" />,
       );
     }
   }
@@ -328,7 +365,7 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
         accessibilityLabel={describeSnapshot({ strokes: state.strokes, objects: state.objects })}
         style={s.canvasWrap}
       >
-        <Svg width="100%" height={280} viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}>
+        <Svg width="100%" height={280} viewBox={`0 0 ${viewBoxW} ${viewBoxH}`}>
           {guides}
           {state.strokes.map((stroke) => (
             <Path

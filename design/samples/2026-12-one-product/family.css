@@ -1,0 +1,19 @@
+
+.fam-section {scroll-margin-block-start:8rem}
+.fam-week {display:grid;gap:10px}
+.fam-identity {display:flex;align-items:center;gap:12px;min-inline-size:0}
+.fam-identity .avatar {flex:none}
+.fam-labels {display:flex;flex-wrap:wrap;gap:8px 20px}
+.fam-choice[aria-pressed="true"] {color:var(--paper);background:var(--ink)}
+.fam-list {padding-inline-start:1.25rem;margin:0}
+.fam-list li+li {margin-block-start:10px}
+.fam-page [hidden] {display:none!important}
+.fam-page input[type="checkbox"] {inline-size:22px;block-size:22px;min-block-size:22px;flex:none}
+.fam-page label.fam-check {display:flex;align-items:center;gap:12px;min-block-size:48px}
+.fam-page .fam-copy {font-size:1rem;line-height:1.6}
+.fam-page .fam-copy[data-size="large"] {font-size:1.25rem}
+.fam-page .fam-copy[data-size="xl"] {font-size:1.5rem}
+.fam-page .fam-copy[data-spacing="wide"] {line-height:2.1}
+.fam-page .fam-copy[data-spacing="wider"] {line-height:2.6}
+.fam-page .buttons > * {flex:1 1 8rem}
+@media(forced-colors:active){.fam-choice[aria-pressed="true"]{border:3px solid ButtonText;text-decoration:underline}}

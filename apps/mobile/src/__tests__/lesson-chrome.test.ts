@@ -341,7 +341,12 @@ test("Maestro lesson walks answer a generated Studio task by positional contract
   const helper = read("apps/mobile/.maestro/helpers/drive-generated-studio.yaml");
   assert.match(helper, /when:\s*\n\s*visible:\s*\n\s*id: "generated-studio-workspace-native"/, "the helper is a no-op unless a generated Studio task is mounted");
   for (const id of ["studio-option-0", "studio-tile-.*", "studio-revise", "studio-send"]) assert.ok(helper.includes(`id: "${id}"`), `the helper must use ${id}`);
-  assert.doesNotMatch(helper, /\btext:|inputText|correct/, "the walk picks by position; it never reads an option or names a right answer");
+  assert.doesNotMatch(helper, /\btext:|correct/, "the walk picks by position; it never reads an option or names a right answer");
+  // AG1-1: sketch/compose/observe tasks accept fixed learner-written text only — never dynamic env/answer keys.
+  for (const m of helper.matchAll(/^\s*-\s*inputText:\s*(.+)$/gm)) {
+    const val = m[1].trim();
+    assert.match(val, /^"[^$]+"$/, `typed studio response must be a fixed learner string, got ${val}`);
+  }
   // Send is only ever tapped armed, and a pick moves only after the server's "not yet".
   assert.match(helper, /- tapOn:\s*\n\s*id: "studio-send"\s*\n\s*enabled: true/);
   assert.match(helper, /visible:\s*\n\s*id: "studio-revise"/);
@@ -413,6 +418,33 @@ test("the band helper arms every band whose Check starts disabled, and reveals C
   }
 });
 
+/**
+ * Mobile E2E #1635 (49207841560):
+ * - ios-shard2 attempt 2 completed the lesson and reached #learner-session-complete
+ *   (step-1052), then tapped complete-back-to-today without scrolling it clear of
+ *   the absolute-positioned #learner-tabbar, leaving #learner-session-complete on
+ *   screen.
+ * - ios-small-iphone failed on a tall generated Studio retry step because
+ *   generated-studio-workspace-native scrolled above the viewport while
+ *   studio-revise / studio-send remained visible, causing the shell-choice retry
+ *   scroll to look for lesson-choice-1.
+ */
+test("Mobile E2E #1635: learner-lesson-complete scrolls complete-back-to-today clear of learner-tabbar and walk-lesson-fast drives generated Studio", () => {
+  const flow = read("apps/mobile/.maestro/flows/learner-lesson-complete.yaml");
+  assert.match(
+    flow,
+    /- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "complete-back-to-today"\s*\n\s*direction: DOWN[\s\S]*?- scroll\s*\n(?:#[^\n]*\n)*- assertVisible:\s*\n\s*id: "complete-back-to-today"\s*\n- tapOn:\s*\n\s*id: "complete-back-to-today"/,
+    "complete-back-to-today must be scrolled clear of the absolute-positioned learner-tabbar before tapping",
+  );
+  const fast = read("apps/mobile/.maestro/helpers/walk-lesson-fast.yaml");
+  assert.match(
+    fast,
+    /visible:\s*\n\s*id: "generated-studio-workspace-native"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"\s*\n\s*commands:\s*\n\s*- runFlow:\s*\n\s*file: drive-generated-studio\.yaml/,
+    "walk-lesson-fast must drive generated-studio-workspace-native directly instead of bailing to the slow loop",
+  );
+});
+
+
 test("lesson walks reveal Start through the shared helper, without a centring scroll that can fail a correct screen", () => {
   const helper = read("apps/mobile/.maestro/helpers/reveal-lesson-start.yaml");
   assert.match(helper, /tapOn:\s*\n\s*id: "lesson-resume-start-fresh"\s*\n\s*- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-resume-offer"\s*\n\s*timeout: 60000/);
@@ -441,7 +473,7 @@ test("lesson walks reveal Start through the shared helper, without a centring sc
  */
 test("iOS phone lesson walks settle column-ending controls clear of the docked Support bar before tapping", () => {
   const helper = read("apps/mobile/.maestro/helpers/settle-docked-lesson-control.yaml");
-  const controls = String.raw`"\(lesson-next\|lesson-advance\|band-check\|teaching-next\|teaching-your-turn\|teaching-check\|teaching-guided-next\|teaching-claim-yes\|teaching-reteach\|teaching-done\|studio-send\)"`;
+  const controls = String.raw`"\(lesson-next\|lesson-advance\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\|teaching-next\|teaching-your-turn\|teaching-check\|teaching-guided-next\|teaching-claim-yes\|teaching-reteach\|teaching-done\|studio-send\)"`;
   assert.match(helper, /when:\s*\n\s*platform: iOS\s*\n\s*visible:\s*\n\s*id: "lesson-support-fab-slot"/);
   assert.match(
     helper,
@@ -524,7 +556,10 @@ test("the recovery walk stops BEFORE the claim, then drives loss → retry → r
   // The walk loops only while the SERVER has not armed the finishing Next,
   // and every tap is guarded by the same condition — it never sends the claim.
   assert.match(body, /- repeat:\s*\n\s*while:\s*\n\s*notVisible:\s*\n\s*id: "lesson-finish-armed"/);
-  assert.match(body, /when:\s*\n\s*notVisible:\s*\n\s*id: "lesson-finish-armed"\s*\n\s*commands:\s*\n\s*- tapOn:\s*\n\s*id: "lesson-next"/);
+  assert.match(
+    body,
+    /when:\s*\n\s*notVisible:\s*\n\s*id: "lesson-finish-armed"\s*\n\s*commands:\s*\n(?:\s*#[^\n]*\n)*\s*(?:- runFlow:\s*\n\s*when:\s*\n\s*visible:\s*\n\s*id: "lesson-next"\s*\n\s*file: \.\.\/helpers\/settle-docked-lesson-control\.yaml\s*\n\s*)?- tapOn:\s*\n\s*id: "lesson-next"/,
+  );
   const at = (needle: string) => {
     const i = body.indexOf(needle);
     assert.ok(i >= 0, `missing step: ${needle}`);

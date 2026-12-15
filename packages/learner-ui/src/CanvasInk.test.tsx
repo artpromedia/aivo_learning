@@ -268,3 +268,68 @@ describe("CanvasInk — unavailable + reduced motion + no color-only", () => {
     }
   });
 });
+
+describe("AG1-5 CanvasInk pointer-to-viewBox mapping (MI-02)", () => {
+  it("maps centre and all four edges to the exact matching viewBox points across three container widths via getScreenCTM().inverse()", () => {
+    const widths = [320, 690, 960];
+    const hPx = 220;
+    const vbW = 320;
+    const vbH = 220;
+
+    for (const containerW of widths) {
+      let latest: CanvasInkValue = EMPTY;
+      h.render(<Controlled width={vbW} height={vbH} spy={(v) => { latest = v; }} />);
+      const el = svg();
+      const left = 24;
+      const top = 40;
+      const scale = Math.min(containerW / vbW, hPx / vbH);
+      const offsetX = left + (containerW - vbW * scale) / 2;
+      const offsetY = top + (hPx - vbH * scale) / 2;
+
+      el.getBoundingClientRect = () => ({
+        left,
+        top,
+        width: containerW,
+        height: hPx,
+        right: left + containerW,
+        bottom: top + hPx,
+        x: left,
+        y: top,
+        toJSON: () => ({}),
+      });
+      (el as unknown as { getScreenCTM: () => unknown }).getScreenCTM = () => ({
+        a: scale,
+        b: 0,
+        c: 0,
+        d: scale,
+        e: offsetX,
+        f: offsetY,
+        inverse() {
+          return {
+            a: 1 / scale,
+            b: 0,
+            c: 0,
+            d: 1 / scale,
+            e: -offsetX / scale,
+            f: -offsetY / scale,
+          };
+        },
+      });
+
+      const probes: Array<{ clientX: number; clientY: number; expected: { x: number; y: number } }> = [
+        { clientX: offsetX + (vbW * scale) / 2, clientY: offsetY + (vbH * scale) / 2, expected: { x: 160, y: 110 } },
+        { clientX: offsetX, clientY: offsetY + (vbH * scale) / 2, expected: { x: 0, y: 110 } },
+        { clientX: offsetX + vbW * scale, clientY: offsetY + (vbH * scale) / 2, expected: { x: 320, y: 110 } },
+        { clientX: offsetX + (vbW * scale) / 2, clientY: offsetY, expected: { x: 160, y: 0 } },
+        { clientX: offsetX + (vbW * scale) / 2, clientY: offsetY + vbH * scale, expected: { x: 160, y: 220 } },
+      ];
+
+      for (const probe of probes) {
+        tapCanvas(probe.clientX, probe.clientY);
+        const point = latest.strokes[latest.strokes.length - 1]?.points[0];
+        expect(point, `width=${containerW} client=(${probe.clientX},${probe.clientY})`).toEqual(probe.expected);
+      }
+    }
+  });
+});
+

@@ -12,6 +12,8 @@ import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
 import { scoringTarget, stageResponseArtifact, type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
 import { SurfaceReceiptReview } from "./SurfaceReceiptReview";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { applyMathKeypadKey } from "@aivo/learner-ui/math-keypad";
+import { MathKeypadNative } from "./MathKeypadNative";
 
 export function TutorSurfaceRenderer(props: {
   beat: RenderableStageBeat;
@@ -40,7 +42,7 @@ function TutorSurfaceInputs({
     case "choice_grid":
       return <ChoiceGrid beat={beat} disabled={disabled} onCapture={onCapture} />;
     case "math_expression":
-      return <TextAnswer beat={beat} disabled={disabled} onCapture={(value) => onCapture({ kind: "math", value })} icon="hash" placeholder="2/4" />;
+      return <MathExpressionNative beat={beat} disabled={disabled} onCapture={(value) => onCapture({ kind: "math", value })} />;
     case "voice_response":
       return <TextAnswer beat={beat} disabled={disabled} onCapture={(value) => onCapture({ kind: "voice", transcript: value })} icon="mic" placeholder={t("sayOrType")} />;
     case "number_line":
@@ -153,8 +155,67 @@ function TextAnswer({
           onPress={submit}
           style={[s.circleBtn, (disabled || (!value.trim() && icon !== "mic")) && s.disabled]}
         >
-          <Icon name="send" size={17} color="#fff" />
+          <Icon name="send" size={17} color={C.white} />
         </Pressable>
+      </View>
+    </SurfaceFrame>
+  );
+}
+
+function MathExpressionNative({
+  beat,
+  disabled,
+  onCapture,
+}: {
+  beat: RenderableStageBeat;
+  disabled?: boolean;
+  onCapture: (value: string) => void;
+}) {
+  const t = useTranslations("mobile.components.tutorSurface");
+  const tStage = useTranslations("learner.lesson.stage");
+  const [value, setValue] = React.useState("");
+  const submit = () => {
+    const trimmed = value.trim();
+    if (trimmed) onCapture(trimmed);
+  };
+  return (
+    <SurfaceFrame beat={beat}>
+      <View style={s.mathWrap}>
+        <View style={s.inputRow}>
+          <View style={s.circleBtn}>
+            <Icon name="hash" size={17} color={C.white} />
+          </View>
+          <TextInput
+            testID="tutor-math-input"
+            value={value}
+            onChangeText={setValue}
+            editable={!disabled}
+            accessibilityLabel={tStage("mathExpressionLabel")}
+            placeholder="2/4"
+            placeholderTextColor={C.muted}
+            style={s.input}
+            onSubmitEditing={submit}
+            returnKeyType="send"
+          />
+          <Pressable
+            testID="tutor-math-submit"
+            disabled={disabled || !value.trim()}
+            accessibilityRole="button"
+            accessibilityLabel={t("submit")}
+            onPress={submit}
+            style={[s.circleBtn, (disabled || !value.trim()) && s.disabled]}
+          >
+            <Icon name="send" size={17} color={C.white} />
+          </Pressable>
+        </View>
+        <Text style={s.mathHint}>{tStage("mathExpressionHint")}</Text>
+        <MathKeypadNative
+          audience="learner"
+          disabled={disabled}
+          testIdPrefix="tutor-math-key"
+          testID="tutor-math-keypad-native"
+          onKey={(key) => setValue((prev) => applyMathKeypadKey(prev, key))}
+        />
       </View>
     </SurfaceFrame>
   );
@@ -309,5 +370,7 @@ const s = StyleSheet.create({
   tickDotActive: { width: 23, height: 23, borderRadius: 12, borderColor: C.green, backgroundColor: C.green },
   tickLabel: { fontFamily: FONT.headingMd, fontSize: 12, color: C.muted, fontWeight: "700" },
   tickLabelActive: { color: C.green },
+  mathWrap: { gap: 10 },
+  mathHint: { fontFamily: FONT.body, fontSize: 12, color: C.muted },
   disabled: { opacity: 0.55 },
 });

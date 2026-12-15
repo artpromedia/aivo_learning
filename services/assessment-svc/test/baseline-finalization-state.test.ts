@@ -42,6 +42,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { dbSuiteDatabaseUrl } from "./helpers/db-gate.js";
+import { withReconciliationSweepLock } from "./helpers/reconciliation-sweep-lock.js";
 import {
   createBaselineRunFixture,
   holdUncommitted,
@@ -440,30 +441,34 @@ test("the reconciliation worker finalizes a run awaiting finalization and never 
     VALUES (${legacyId}, ${fx.tenantId}, ${legacy.learnerId}, 'completed',
             '{"theta":0,"infoSum":0,"administered":[]}'::jsonb, now() - interval '1 day', now() - interval '1 day')`);
 
-  const log = { info() {}, warn() {}, error() {} };
-  // The sweep is global, so it runs with the worker's default grace window:
-  // only a run a suite deliberately backdated is past it, and a concurrent
-  // suite's live run is never finalized from here. The assertions are on this
-  // suite's own sessions.
-  await fx.db.execute(sql`UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '1 hour' WHERE id = ${sessionId}`);
-  let finalized = false;
-  for (let i = 0; i < 20 && !finalized; i += 1) {
-    await reconcileUnfinalizedBaselinesOnce(fx.db, log, { estimator: "sgd", limit: 50 });
-    finalized = (await fx.session(sessionId)).finalized_at != null;
-  }
-  assert.ok(finalized, "the worker finalized the awaiting run");
-  const row = await fx.session(sessionId);
-  assert.equal(row.status, "completed");
-  assert.equal(row.last_finalize_outcome, "finalized");
-  const revisions = await revisionsOf(learnerId);
-  assert.equal(revisions.length, 1);
-  assert.equal(revisions[0].source_baseline_session_id, sessionId);
+  // Other files of the suite sweep the same database, so from the back-dating
+  // to the last assertion this test takes one turn at the sweep.
+  await withReconciliationSweepLock(fx.db, async () => {
+    const log = { info() {}, warn() {}, error() {} };
+    // The sweep is global, so it runs with the worker's default grace window:
+    // only a run a suite deliberately backdated is past it, and a concurrent
+    // suite's live run is never finalized from here. The assertions are on this
+    // suite's own sessions.
+    await fx.db.execute(sql`UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '1 hour' WHERE id = ${sessionId}`);
+    let finalized = false;
+    for (let i = 0; i < 20 && !finalized; i += 1) {
+      await reconcileUnfinalizedBaselinesOnce(fx.db, log, { estimator: "sgd", limit: 50 });
+      finalized = (await fx.session(sessionId)).finalized_at != null;
+    }
+    assert.ok(finalized, "the worker finalized the awaiting run");
+    const row = await fx.session(sessionId);
+    assert.equal(row.status, "completed");
+    assert.equal(row.last_finalize_outcome, "finalized");
+    const revisions = await revisionsOf(learnerId);
+    assert.equal(revisions.length, 1);
+    assert.equal(revisions[0].source_baseline_session_id, sessionId);
 
-  const legacyRow = await fx.session(legacyId);
-  assert.equal(legacyRow.status, "completed", "the client-authoritative completion is untouched");
-  assert.equal(legacyRow.finalize_attempts, 0, "and was never attempted");
-  assert.equal(legacyRow.last_finalize_outcome, null);
-  assert.deepEqual(await revisionsOf(legacy.learnerId), []);
+    const legacyRow = await fx.session(legacyId);
+    assert.equal(legacyRow.status, "completed", "the client-authoritative completion is untouched");
+    assert.equal(legacyRow.finalize_attempts, 0, "and was never attempted");
+    assert.equal(legacyRow.last_finalize_outcome, null);
+    assert.deepEqual(await revisionsOf(legacy.learnerId), []);
+  });
 });
 
 test("the reconciliation sweep is fair: a run that cannot finalize yet does not starve the ones behind it", { skip: SKIP }, async () => {
@@ -477,34 +482,38 @@ test("the reconciliation sweep is fair: a run that cannot finalize yet does not 
   await fx.db.execute(sql`UPDATE parent_assessments SET completed_at = NULL WHERE learner_id = ${blockedLearner.learnerId}`);
   const readyLearner = await fx.seedLearner();
   const readyRun = await fx.runToLastAnswer(readyLearner.learnerId, fx.parentToken);
-  await fx.db.execute(sql`
-    UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '3 hours' WHERE id = ${blockedRun.sessionId}`);
-  await fx.db.execute(sql`
-    UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '2 hours' WHERE id = ${readyRun.sessionId}`);
+  // Other files of the suite sweep the same database, so from the back-dating
+  // to the last assertion this test takes one turn at the sweep.
+  await withReconciliationSweepLock(fx.db, async () => {
+    await fx.db.execute(sql`
+      UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '3 hours' WHERE id = ${blockedRun.sessionId}`);
+    await fx.db.execute(sql`
+      UPDATE adaptive_baseline_sessions SET updated_at = now() - interval '2 hours' WHERE id = ${readyRun.sessionId}`);
 
-  // The sweep order the worker uses, restricted to these two runs: never
-  // attempted first, then least recently attempted; ties by updated_at.
-  const order = () =>
-    fx.rows<{ id: string }>(sql`
-      SELECT id FROM adaptive_baseline_sessions
-       WHERE id IN (${blockedRun.sessionId}, ${readyRun.sessionId}) AND status = 'awaiting_finalization'
-       ORDER BY last_finalize_at ASC NULLS FIRST, updated_at ASC`);
-  assert.deepEqual((await order()).map((r) => r.id), [blockedRun.sessionId, readyRun.sessionId]);
+    // The sweep order the worker uses, restricted to these two runs: never
+    // attempted first, then least recently attempted; ties by updated_at.
+    const order = () =>
+      fx.rows<{ id: string }>(sql`
+        SELECT id FROM adaptive_baseline_sessions
+         WHERE id IN (${blockedRun.sessionId}, ${readyRun.sessionId}) AND status = 'awaiting_finalization'
+         ORDER BY last_finalize_at ASC NULLS FIRST, updated_at ASC`);
+    assert.deepEqual((await order()).map((r) => r.id), [blockedRun.sessionId, readyRun.sessionId]);
 
-  // One attempt on the blocked run stamps last_finalize_at: it now sorts
-  // AFTER the run that has never been attempted.
-  const blocked = await fx.finalize(blockedLearner.learnerId, fx.parentToken, blockedRun.sessionId);
-  assert.equal(blocked.statusCode, 409, blocked.body);
-  assert.deepEqual((await order()).map((r) => r.id), [readyRun.sessionId, blockedRun.sessionId]);
+    // One attempt on the blocked run stamps last_finalize_at: it now sorts
+    // AFTER the run that has never been attempted.
+    const blocked = await fx.finalize(blockedLearner.learnerId, fx.parentToken, blockedRun.sessionId);
+    assert.equal(blocked.statusCode, 409, blocked.body);
+    assert.deepEqual((await order()).map((r) => r.id), [readyRun.sessionId, blockedRun.sessionId]);
 
-  let finalized = false;
-  for (let i = 0; i < 20 && !finalized; i += 1) {
-    await reconcileUnfinalizedBaselinesOnce(fx.db, log, { estimator: "sgd", limit: 50 });
-    finalized = (await fx.session(readyRun.sessionId)).finalized_at != null;
-  }
-  assert.ok(finalized, "the run behind the blocked one was finalized");
-  const still = await fx.session(blockedRun.sessionId);
-  assert.equal(still.status, "awaiting_finalization", "the blocked run stays the learner's unfinished run");
-  assert.equal(still.last_finalize_outcome, "blocked");
-  assert.deepEqual(await revisionsOf(blockedLearner.learnerId), []);
+    let finalized = false;
+    for (let i = 0; i < 20 && !finalized; i += 1) {
+      await reconcileUnfinalizedBaselinesOnce(fx.db, log, { estimator: "sgd", limit: 50 });
+      finalized = (await fx.session(readyRun.sessionId)).finalized_at != null;
+    }
+    assert.ok(finalized, "the run behind the blocked one was finalized");
+    const still = await fx.session(blockedRun.sessionId);
+    assert.equal(still.status, "awaiting_finalization", "the blocked run stays the learner's unfinished run");
+    assert.equal(still.last_finalize_outcome, "blocked");
+    assert.deepEqual(await revisionsOf(blockedLearner.learnerId), []);
+  });
 });

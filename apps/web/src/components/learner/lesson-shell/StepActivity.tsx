@@ -38,6 +38,8 @@ export interface StepActivityProps {
   /** The WIRE step (`projectLessonForClient`): no key, no scene scoring rule. */
   step: ClientStep;
   learnerAgeBand?: AgeBand | null;
+  /** Per-learner access minimum for generated activities, when available. */
+  minTargetPx?: number | null;
   lesson: ClientLesson;
   renderProfile: RenderProfile | null;
   tutor: TutorShellIdentity;
@@ -168,6 +170,7 @@ export interface StepActivityProps {
 export function StepActivity({
   step,
   learnerAgeBand,
+  minTargetPx,
   lesson,
   renderProfile,
   tutor,
@@ -253,6 +256,8 @@ export function StepActivity({
         step={step}
         task={step.studioTask}
         {...generatedTask}
+        learnerAgeBand={learnerAgeBand}
+        minTargetPx={minTargetPx}
         saved={generatedTask.savedStudio}
         onAnswer={onAnswer}
         onStuck={onStuck}
@@ -270,6 +275,8 @@ export function StepActivity({
         responseMethod={responseMethod}
         step={step}
         {...generatedTask}
+        learnerAgeBand={learnerAgeBand}
+        minTargetPx={minTargetPx}
         onAnswer={onAnswer}
         awaitingNext={awaitingNext}
         onExit={onExit}

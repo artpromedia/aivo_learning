@@ -79,14 +79,26 @@ tags:
 # timeout instead of a named entitlement verdict.
 #
 # Presentation-independent: a collapsed catalog exposes only tutors-show-all —
-# open it before scrolling the grid.
+# open it before scrolling the grid. Skip the 7 s tutors-show-all lookup when
+# the catalog is already expanded and the manifest tutor card is visible (D19 Lever 5).
 - runFlow:
     when:
       visible:
-        id: "tutors-show-all"
+        id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
     commands:
-      - tapOn:
-          id: "tutors-show-all"
+      - evalScript: '${output.tutorsCardVisible = true}'
+- runFlow:
+    when:
+      true: '${output.tutorsCardVisible != true}'
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "tutors-show-all"
+          commands:
+            - tapOn:
+                id: "tutors-show-all"
+- evalScript: '${output.tutorsCardVisible = false}'
 # SCROLL first: discovery stacks Continue-with, Recently-visited and the
 # want-to-do chips above the grid, so every card can sit below the fold —
 # absent from the a11y tree (run 33386506732; the run-185 offscreen class).
@@ -153,10 +165,8 @@ tags:
 # POST 202 after 25.3 s, ready 200 at 30.2 s, assertion failed at 32 s
 # (Android shard 1 showed the same preparing card at 34 s). Past 120 s the
 # app itself gives up, so a longer wait proves nothing more.
-- extendedWaitUntil:
-    visible:
-      id: "lesson-root-welcome"
-    timeout: 120000
+- runFlow:
+    file: ../helpers/wait-for-lesson-welcome.yaml
 # A resume offer (the durable in-progress session an earlier attempt or run
 # abandoned) is declined by its contract id, and Start is revealed on every
 # form factor and font scale: helpers/reveal-lesson-start.yaml (budgets and
@@ -345,12 +355,19 @@ tags:
                         id: "lesson-next"
                       direction: DOWN
                       timeout: 10000
+            # iOS phones report column-ending controls clipped behind the docked
+            # Support bar as visible; settle lesson-next before tapping it, and
+            # settle again after it so the next step's advance/attest control is
+            # also clear of the bar before it is tapped in the same pass.
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-next"
+                file: ../helpers/settle-docked-lesson-control.yaml
             - tapOn:
                 id: "lesson-next"
                 optional: true
                 retryTapIfNoChange: false
-            # iOS phones report a Teach advance clipped behind the docked
-            # Support bar as visible; settle it above the bar before tapping.
             - runFlow:
                 file: ../helpers/settle-docked-lesson-control.yaml
             - tapOn:
@@ -425,10 +442,24 @@ tags:
                               id: "(lesson-choice-1|lesson-scene-attest|band-check)"
                             direction: UP
                             timeout: 10000
+                        - runFlow:
+                            when:
+                              visible:
+                                id: "lesson-choice-1"
+                            commands:
+                              - scrollUntilVisible:
+                                  element:
+                                    id: "lesson-choice-1"
+                                  direction: UP
+                                  timeout: 5000
+                                  centerElement: true
+                                  optional: true
                         - tapOn:
                             id: "lesson-choice-1"
                             optional: true
                             retryTapIfNoChange: false
+                        - runFlow:
+                            file: ../helpers/settle-docked-lesson-control.yaml
                         - tapOn:
                             id: "lesson-scene-attest"
                             optional: true
@@ -501,6 +532,19 @@ tags:
 # placeholder child; RT-11: the primary exit is "Back to Today".
 - assertVisible: ".*${MAESTRO_LEARNER_NAME}.*"
 - assertNotVisible: ".*Jordan.*"
+# LearnerTabBar is position: absolute over the bottom of shell-body-learner
+# (~96 pt on iPhone 16 Pro Max). Mobile E2E #1635 (ios-shard2, attempt 2,
+# step-1052): Complete's two recap cards pushed complete-back-to-today behind
+# the tab bar; iOS XCTest still reported it visible, so tapOn landed on the
+# tab bar and learner-session-complete stayed on screen. Reveal it and scroll
+# once more so See my rewards, Take a calm break, and bottom padding lift
+# complete-back-to-today clear of the tab bar (no-op on tablet).
+- scrollUntilVisible:
+    element:
+      id: "complete-back-to-today"
+    direction: DOWN
+    timeout: 10000
+- scroll
 - assertVisible:
     id: "complete-back-to-today"
 - tapOn:

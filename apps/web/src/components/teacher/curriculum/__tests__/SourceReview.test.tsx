@@ -39,14 +39,8 @@ const mount = async (node: React.ReactElement) => {
   await flush();
 };
 const root = () => view!.container;
-const badgeTone = (el: Element | null) => {
-  const cls = el?.querySelector("span.rounded-pill")?.className ?? "";
-  if (cls.includes("emerald")) return "success";
-  if (cls.includes("amber")) return "warning";
-  if (cls.includes("red")) return "error";
-  if (cls.includes("slate")) return "neutral";
-  return cls;
-};
+const badgeTone = (el: Element | null) =>
+  el?.querySelector('span[data-primitive="Badge"]')?.getAttribute("data-tone");
 
 beforeEach(() => {
   getSource.mockReset();

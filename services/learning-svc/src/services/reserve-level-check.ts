@@ -81,7 +81,11 @@ async function matchingShellBands(db: any, scope: LearnerScope, rows: ReserveRow
     approved?.id !== release.active_revision_id
   )) return matches;
 
-  const liveRevision = reserveProfileRevision({ approvedRevisionId: approved?.id, brain });
+  const liveRevision = reserveProfileRevision({
+    approvedRevisionId: approved?.id,
+    brain,
+    confirmedSupports: lookup.confirmedSupports,
+  });
   const currentRows = rows.filter((row) => row.profileRevision === liveRevision);
   const stored = await storedShellBands(db, currentRows);
   const now = new Date();

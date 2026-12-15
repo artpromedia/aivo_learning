@@ -1113,7 +1113,12 @@
       "title": "このエリアへのアクセス権がありません",
       "body": "あなたは{role}としてサインインしています。このスペースは別の役割向けです — ご自身のダッシュボードに移動するか、適切なアカウントでサインインしてください。",
       "goToDashboard": "自分のダッシュボードへ",
-      "switchAccount": "別のアカウントでサインイン"
+      "switchAccount": "別のアカウントでサインイン",
+      "notSetUpTitle": "このワークスペースはあなたの役割に設定されていません",
+      "notSetUpBody": "{area}ワークスペースはまだあなたの役割に設定されていません。サインアウトするか、学校または教育委員会の管理者にお問い合わせください。",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "サポートに問い合わせる",
+      "backToSignIn": "サインインに戻る"
     },
     "shell": {
       "signedInAs": "{name}としてサインイン中",
@@ -1444,6 +1449,7 @@
       "signOut": "サインアウト"
     },
     "bootstrap": {
+      "newTab": "新しいタブで開きます",
       "title": "Aivo Learning へようこそ",
       "subtitle": "あと少しの入力で保護者アカウントが完成します。",
       "planPreserved": "{plan} プランを保存しました。お支払いは学習者の設定が終わってからです — いつでもキャンセルできます。",
@@ -3673,8 +3679,10 @@
         "a11yTenFrame": "10のわく:10個中{filled}個うまった",
         "a11yTheme": "{name}のせかい",
         "check": "答えをチェック",
-        "inkBox": "ここに答えを書いてね — {tutor}が読むよ",
-        "inkFallback": "字がうまく読めなかったよ — 数字パッドもタップしてね。",
+        "inkBox": "ここで計算してみよう。答えは数字パッドで入力してね。",
+        "inkFallback": "数字パッドを使って答えを入力してね。",
+        "mathExpressionLabel": "算数の答え",
+        "mathExpressionHint": "3/4のような分数も入力できます",
         "ladderNudge": "ちょっとしたコツ",
         "ladderShowMe": "見せて",
         "ladderStrategy": "作戦",
@@ -3913,6 +3921,17 @@
           "stepper": "値を調整",
           "table": "データ表",
           "chart": "データグラフ"
+        },
+        "mathKeypad": {
+          "keypadLabel": "さんすうキーパッド",
+          "divide": "スラッシュ",
+          "decimal": "小数点",
+          "minus": "マイナス",
+          "openParen": "始めかっこ",
+          "closeParen": "終わりかっこ",
+          "fraction": "分数",
+          "fractionLabel": "分数テンプレート",
+          "backspace": "けす"
         }
       },
       "sceneNeedsStage": "このアクティビティは大きなステージで遊ぶよ — この部分はパソコンや大きな画面で開いてね。",
@@ -5316,7 +5335,21 @@
         "keyboardPlaceholder": "提出する内容を入力してください...",
         "submit": "提出する",
         "turnedIn": "提出が送信されました。",
+        "sendToChat": "チャットに送る",
+        "sentToChat": "チャットに送りました。",
         "drawingFallback": "メモの図"
+      },
+      "regulation": {
+        "stripLabel": "最初に、それから",
+        "first": "最初に",
+        "then": "それから",
+        "thenFinish": "おわりとお祝い",
+        "timerLabel": "ビジュアルタイマー",
+        "elapsedLabel": "このステップの時間",
+        "remainingLabel": "のこり時間",
+        "noRushNote": "ゆっくりで大丈夫。このステップは開いたままです。",
+        "switchToRemaining": "のこり時間を表示",
+        "switchToElapsed": "かかった時間を表示"
       }
     },
     "scratchPad": {
@@ -5388,7 +5421,11 @@
       "cancel": "キャンセル",
       "unlock": "ロックを解除",
       "denied": "パスコードが正しくありません。もう一度お試しください。",
-      "offline": "ロックの解除にはインターネット接続が必要です——パスコードは学校のサーバーで確認されます。"
+      "offline": "ロックの解除にはインターネット接続が必要です——パスコードは学校のサーバーで確認されます。",
+      "pinnedPill": "画面を固定中",
+      "pinnedPillA11y": "画面の固定がオンです。タップして先生のロック解除を開きます。",
+      "pinnedModalBody": "レッスン中は画面が Aivo に固定されています。先生または保護者は固定を解除するか、解除パスコードを入力できます。",
+      "unavailablePill": "デバイスロックは利用できません"
     },
     "nav": {
       "home": "ホーム",
@@ -5486,17 +5523,17 @@
         "a11yStateTime": "フォーカス、{state}、残り {minutes} 分"
       },
       "guard": {
-        "title": "一つずつやろう 🎯",
+        "title": "一つずつやろう",
         "body": "このアクティビティを離れる前に、終わらせるか、大人に聞いてみよう。",
         "keepGoing": "つづける",
-        "askAdult": "大人に聞く",
-        "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の Aivo アプリからフォーカスを終了できたりします。",
+        "askAdult": "ちかくのおとなの人をさがす",
+        "askAdultHint": "ちかくのおとなの人に、そばにいてねとたのんでみよう。",
         "saveExit": "保存して終了",
         "strictTitle": "このアクティビティを終えましょう",
-        "strictBody": "このレッスン内から終了するには大人の解除が必要です。タブを閉じたりブラウザを離れたりすることは防げませんが、離れた場合は大人に通知されます。作業は進行中に保存されます。",
+        "strictBody": "レッスンをさいごまでやってもいいよ。とちゅうでやめたいときは、おとなの人にたのんでね。",
         "askUnlock": "大人に解除を頼む",
-        "unlockRequested": "大人にお知らせしました。待っている間も続けて取り組みましょう。",
-        "unlockFailed": "大人に連絡できませんでした。もう一度試すか、緊急ヘルプを使ってください。"
+        "unlockRequested": "おとなの人は Aivo できみのおねがいを見られるよ。まっているあいだもつづけていいよ。",
+        "unlockFailed": "おねがいをおくれなかったよ。もういちどためすか、「いますぐ助けをよぶ」をえらんでね。"
       },
       "degraded": "フォーカスはおやすみ中だよ。この端末が保護をオフにしたよ。きみの学習はぶじだよ。",
       "emergency": "いますぐ助けをよぶ",
@@ -9132,7 +9169,7 @@
         "noneActive": "{learner}の Focus セッションは現在実行されていません。",
         "claim": {
           "deviceLocked": "デバイスは Aivo にロック中",
-          "pinned": "Aivo に固定中——大人はこのデバイスのロック解除で終了できます",
+          "pinned": "現在 Aivo に固定中。Android で Aivo の固定を解除するには、まず端末の画面固定を解除するジェスチャーを使います。",
           "shields": "選択したアプリをシールド中",
           "guardOnly": "Focus は Aivo 自体を保護します——このデバイスの他のアプリは開いたままです",
           "scheduledEnd": "終了予定"
@@ -9176,10 +9213,10 @@
         "requestCta": "このセッションを解除",
         "requesting": "リクエスト中…",
         "requestFailed": "解除リクエストを送信できませんでした。もう一度お試しください。",
-        "recoveryCta": "オフライン用リカバリーコードを取得",
+        "recoveryCta": "リカバリーコードを取得",
         "recoveryMinting": "コードを作成中…",
-        "recoveryTitle": "オフライン用リカバリーコード",
-        "recoveryBody": "デバイスで入力またはスキャンすると、インターネットなしでセッションを解除できます。1 回のみ有効で、{minutes} 分後（{expires}）に失効します。",
+        "recoveryTitle": "リカバリーコード",
+        "recoveryBody": "学習者の端末でこのコードを使ってセッションのロックを解除します。コードの確認には端末のインターネット接続が必要です。コードは1回だけ使用でき、{minutes}分後（{expires}）に期限が切れます。",
         "recoveryOnce": "表示は 1 回だけです——コード自体を保存・記録することは決してありません。",
         "recoveryFailed": "リカバリーコードを作成できませんでした。もう一度お試しください。",
         "title": "{learner} のレッスンのロックを解除しますか？",
@@ -9188,7 +9225,8 @@
         "cancel": "Focus をオンのままにする",
         "done": "あなたが解除 · {time} · 記録済み",
         "roleNotAllowed": "このセッションを解除できる権限がありません",
-        "failed": "このレッスンを解除できませんでした。もう一度お試しください。"
+        "failed": "このレッスンを解除できませんでした。もう一度お試しください。",
+        "deviceBody": "{device} での {learner} さんのセッションに解除リクエストを送りますか？ 端末からの確認をお待ちください。"
       },
       "devices": {
         "title": "リンク済みデバイス",
@@ -9218,7 +9256,7 @@
         "android": {
           "locked": "Aivo にロック中（管理ロック検証済み）",
           "pinned": "現在 Aivo に固定中",
-          "pinnedHonest": "画面の固定は強力なサポートですが完全なロックではありません——デバイス自身のロック解除操作で終了できます。",
+          "pinnedHonest": "Android で Aivo の固定を解除するには、まず端末の画面固定を解除するジェスチャーを使います。",
           "pinningReady": "画面の固定は準備完了——セッションごとにデバイス上で確認されます",
           "managedOption": "管理対象デバイスのオプションについて",
           "factoryResetWarning": "タブレットを完全管理デバイスにするには初期化が必要です——タブレットが消去されるため、先にバックアップしてください。設定はデバイスの初回起動画面から行います。"
@@ -9314,11 +9352,11 @@
           "allowHint": "セッションは Focus Guard のみで実行でき、そのことを常に正直に表示します。"
         },
         "pinning": "Android の画面固定を許可",
-        "pinningHint": "固定は強力なサポートですが完全なロックではありません——大人はデバイス自身のロック解除で終了できます。",
+        "pinningHint": "Android で Aivo の固定を解除するには、まず端末の画面固定を解除するジェスチャーを使います。",
         "iosShields": "iPhone / iPad でアプリのシールドを必須にする",
         "iosShieldsHint": "選択したアプリがシールドされるまでセッションは準備完了になりません。アプリの選択はデバイス内に残ります。",
         "releaseRoles": "セッションを解除できる人",
-        "releaseRolesHint": "解除は常に大人本人のサインインを使います——共有のマスターパスコードは存在しません。",
+        "releaseRolesHint": "ここでセッションを解除できるのは、サインインした保護者だけです。",
         "role": {
           "parent": "保護者",
           "caregiver": "ケアギバー",
@@ -9347,7 +9385,7 @@
         "browserLock": {
           "label": "ブラウザ内のアプリレッスンロック",
           "saveExit": "通常: いつでも保存して終了",
-          "strict": "厳格 — レッスンからの終了には大人の解除が必要。タブを閉じることは防げず、離れた場合は通知されます"
+          "strict": "厳格モードでは、お子さまがレッスン画面から退出するには保護者の許可が必要です。タブを閉じることはできます。レッスンで最後に操作があった時刻はフォーカスセンターで確認できます。"
         }
       },
       "history": {
@@ -9366,8 +9404,8 @@
       "privacy": {
         "title": "セキュリティとプライバシー",
         "iosCounts": "iPhone と iPad では、シールドするアプリの選択はデバイス内に残ります——Aivo に見えるのは「6 個のアプリ、2 個のカテゴリをシールド中」のような数だけで、名前は決して見えません。",
-        "neverBlocked": "緊急ヘルプ、休憩、読み上げ、AAC、スイッチスキャンが Focus にブロックされることは決してありません——オンにするのに大人も必要ありません。",
-        "identityRelease": "セッションの解除は大人本人のサインインか 1 回限りのリカバリーコードで行います——共有のマスターパスコードは存在しません。",
+        "neverBlocked": "ブラウザのレッスンでは、「いますぐ助けをよぶ」で「おちつきコーナー」を開き、「おとなの人をよぶ」で大人に助けを求められます。",
+        "identityRelease": "サインインした保護者はフォーカスセンターから解除をリクエストできます。Aivo Pad では端末の共有パスコードを使う場合もあります。",
         "honestTiers": "すべての保護ラベルは、実際にテストされたデバイスの能力を反映しています。「デバイスロック中」はデバイス自身がロックを検証したときにのみ表示されます。",
         "noContentChange": "Focus がチューター、教科、学習時間など学習プランの内容を変えることは決してありません。"
       },
@@ -9448,10 +9486,10 @@
       },
       "browser": {
         "unavailableTitle": "このレッスンでは Focus が開始されませんでした",
-        "row": "{learner} · ブラウザ · このタブのみ · {mode} · 残り {minutes} 分 · {ago} 前に解除をリクエスト",
+        "row": "{learner} · ブラウザ · このタブのみ · {mode} · 残り {minutes} 分",
         "mode": {
-          "save_and_exit": "ordinary",
-          "strict": "strict"
+          "save_and_exit": "通常",
+          "strict": "厳格"
         },
         "unlock": "今すぐ解除",
         "loading": "ブラウザの Focus セッションを読み込んでいます…",
@@ -9464,7 +9502,9 @@
         "historyTitle": "最近のブラウザセッション",
         "historyOutcome": {
           "exited": "終了"
-        }
+        },
+        "title": "ブラウザでのレッスン",
+        "requested": "{minutes, plural, =0 {たった今、解除をリクエストしました} one {# 分前に解除をリクエストしました} other {# 分前に解除をリクエストしました}}"
       },
       "reason": {
         "rollout": "Focus はまだあなたの学校では利用できません。",
@@ -10265,6 +10305,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "問題数",
+      "submissions": "提出数",
+      "graded": "採点済み",
+      "observations": "観察記録",
+      "reportSummary": "レポートの概要"
+    },
     "states": {
       "deniedTitle": "このエリアは別のロール用です",
       "deniedBody": "お使いのアカウントにはこのエリアへのアクセス権がありません。誤りと思われる場合は、学校のAivo管理者にお問い合わせください。",
@@ -11725,6 +11772,7 @@
       }
     },
     "watchDemo": {
+      "preview": "プレビュー",
       "title": "Aivoの実際の動きを見る",
       "close": "デモを閉じる",
       "openNewTab": "新しいタブで開く"
@@ -13364,7 +13412,7 @@
           },
           {
             "title": "支えることを前提とした設計",
-            "body": "休憩・読み上げ・アクセシビリティツールはどのセッションでも使え、緊急時の退出は決してブロックされません。"
+            "body": "ブラウザでのレッスン中も、休憩したり、読み上げやアクセシビリティ機能を使ったり、「おちつきコーナー」を開いたり、大人に助けを求めたりできます。"
           },
           {
             "title": "主導権は保護者に",
@@ -13384,11 +13432,11 @@
           },
           {
             "title": "正直な保護レベル",
-            "body": "デバイスが検証可能にロックされているときだけ「ロック中」と表示します。各レベルは保護者にもお子さまにも明確にラベル付けされます。"
+            "body": "ブラウザでは、フォーカスが機能するのは Aivo のレッスンを開いているタブだけです。お子さまはそのタブを閉じることができます。"
           },
           {
-            "title": "アクセシビリティは常に利用可能",
-            "body": "緊急ヘルプ、休憩、読み上げ、お子さまが頼りにするアクセシビリティツールは常に使えます。"
+            "title": "レッスン中のサポート",
+            "body": "ブラウザのレッスンでは、「いますぐ助けをよぶ」で「おちつきコーナー」を開き、「おとなの人をよぶ」で大人に助けを求められます。"
           },
           {
             "title": "プライバシーが標準",
@@ -13416,7 +13464,7 @@
         "items": [
           {
             "q": "Aivo Focus は子どものデバイスをロックしますか？",
-            "a": "本当に可能な場合に限り、そして常に正直にお伝えします。Aivo Pad や学校が管理する Android デバイスは Aivo に完全ロックできます。標準の Android は Aivo アプリを画面固定します——強力なサポートですが、端末自体のロック解除で退出できます。iPhone・iPad は Apple のスクリーンタイム機能で選んだアプリをシールドします。それ以外の構成では、Focus Guard が Aivo アプリ自体を守り、他のアプリは開いたままです。"
+            "a": "ブラウザでのレッスン中にフォーカスが端末をロックすることはありません。現在のスマートフォン版とタブレット版のアプリにはフォーカスは搭載されていません。Android で Aivo の固定を解除するには、まず端末の画面固定を解除するジェスチャーを使います。"
           },
           {
             "q": "Aivo Focus の料金は？",
@@ -13436,7 +13484,7 @@
           },
           {
             "q": "緊急時に子どもは退出できますか？",
-            "a": "いつでもできます。緊急退出に大人の承認は不要で、休憩・読み上げ・アクセシビリティ支援が妨げられることはありません。"
+            "a": "助けを求めても端末のロックは解除されません。ブラウザのレッスン中に「おとなの人をよぶ」を一度タップすると、お子さまは信頼できる大人に助けを求められます。送信できたかどうかは Aivo に表示されます。"
           }
         ]
       },
@@ -18661,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "3 校で Clever の名簿同期が完了しました",
-          "time": "本日 9:12"
-        },
-        {
           "emoji": "➕",
           "text": "新しい学校管理者を招待しました — Maplewood",
           "time": "本日 8:40"
@@ -19526,6 +19569,29 @@
           "add": "追加",
           "addDeployment": "デプロイを追加",
           "remove": "削除"
+        },
+        "clever": {
+          "statusNotConfigured": "未設定",
+          "statusNotConnected": "未接続",
+          "statusConnecting": "接続中…",
+          "statusConnected": "接続済み",
+          "statusAuthorized": "認可済み — 同期可能",
+          "statusSyncRunning": "同期中",
+          "statusSyncFailed": "同期失敗",
+          "statusNeedsReauth": "再認可が必要",
+          "notConfiguredReason": "この環境では Clever の認証情報が設定されていません。Clever を有効にするには Aivo サポートにお問い合わせください。",
+          "connectingStatus": "Clever に接続しています…",
+          "syncRunningStatus": "Clever 名簿の同期を実行中です…",
+          "syncFailedFallback": "前回の Clever 名簿同期に失敗しました。",
+          "needsReauthFallback": "Clever の認可が期限切れまたは取り消されました。同期を再開するには Clever を再接続してください。",
+          "connect": "接続",
+          "connecting": "接続中…",
+          "reconnect": "再接続",
+          "sync": "同期",
+          "syncing": "同期中…",
+          "syncStarted": "Clever 名簿同期を開始しました",
+          "recordsCount": "{count} 件",
+          "lastSyncAt": "最終同期 {when}"
         }
       }
     },
@@ -19637,7 +19703,6 @@
       "managingToast": "{name} を管理中…",
       "onboardConfirm": "学区をオンボード",
       "onboardedToast": "{name} のオンボーディングを開始しました",
-      "onboardNote": "作成後、Clever/SSO の名簿同期と、署名用の COPPA/FERPA データ処理契約（DPA）をキューに登録します。",
       "onboardSub": "テナントを作成し、その管理者を招待し、SIS/SSO のセットアップをキューに登録します。",
       "onboardTitle": "エンタープライズ学区をオンボード",
       "plan": "プラン",
@@ -21576,6 +21641,11 @@
       "working": "処理中…"
     },
     "consoleShell": {
+      "search": "検索または移動…",
+      "sponsor": "スポンサー管理画面",
+      "pinned": "ピン留め済み",
+      "pin": "{page}をピン留め",
+      "unpin": "{page}のピン留めを解除",
       "closeMenu": "ナビゲーションを閉じる",
       "drawerTitle": "ナビゲーション",
       "homeLink": "Aivo 管理の概要",
@@ -26780,6 +26850,11 @@
   },
   "iep": {
     "accom": {
+      "offTitle": "{learner} の「{accommodation}」を無効にしますか？",
+      "offEffect": "現在のIEPで、この配慮が無効と表示されます。計画の履歴に変更者、変更日時、理由が記録されます。",
+      "offReason": "無効にする理由（必須）",
+      "offConfirm": "配慮を無効にする",
+      "saving": "保存中…",
       "modifications": "変更（モディフィケーション）",
       "modSubtitle": "教える内容や評価する内容を変更します。チームの承認が必要です。",
       "stateNote": "延長時間（1.5倍）、少人数グループでの実施、読み上げ機能が州の評価で承認されています。読解文の音読は州の方針により認められていません。",
@@ -26794,11 +26869,8 @@
     "amend": "IEPを修正",
     "back": "ケースロードに戻る",
     "banner": {
-      "body": "Aivoは{name}さんのエンゲージメントから、現在のレベルと目標の進捗をリアルタイムで更新します。チームがレビューして合意することで、年に一度の静的な文書が、今週の状況を反映するものへと変わります。",
       "from": "出典：{source}",
-      "lastUpdate": "最終自動更新",
-      "live": "ライブ",
-      "title": "生きたIEP"
+      "lastUpdate": "チームによる最終変更"
     },
     "caseload": {
       "empty": "ケースロードにまだ生徒がいません。",
@@ -26807,7 +26879,7 @@
       "noIep": "IEPの登録なし",
       "openIep": "IEPを開く",
       "reviewIn": "あと{n}日でレビュー",
-      "subtitle": "生徒の生きたIEP — Aivoが現在のレベルと目標を最新に保ちます。",
+      "subtitle": "生徒の生きたIEP。",
       "title": "IEPケースロード",
       "implementationCta": "実施インボックス"
     },
@@ -27620,6 +27692,18 @@
       "noticesLink": "親の権利を認めるか、事前に書面による通知をする"
     }
   },
+  "goalLessonPractice": {
+    "title": "レッスンでの練習状況（推定）",
+    "description": "自力で取り組んだ AIVO レッスンに基づく推定です。IEP の目標に対する進捗や進捗報告書には反映されません。",
+    "estimate": "モデルによる推定値",
+    "completions": "過去30日間に自力で完了したレッスン数",
+    "lastPractice": "最後に練習した日",
+    "noEstimate": "推定値はまだありません",
+    "noDate": "練習の記録はありません",
+    "empty": "このスキルをレッスンで自力で練習した記録はまだありません。",
+    "unavailable": "現在、レッスンの練習状況を表示できません。",
+    "retry": "再試行"
+  },
   "staffIep": {
     "author": {
       "denied": {
@@ -27740,6 +27824,63 @@
           "skillsLabel": "関連するスキル",
           "addSkill": "+ スキルを関連付ける",
           "noSkills": "まだスキルが関連付けられていません。",
+          "picker": {
+            "subject": "教科",
+            "subjects": {
+              "coding": "プログラミング",
+              "creative_arts": "創作芸術",
+              "ela": "英語・文学",
+              "executive_function": "実行機能",
+              "geography": "地理",
+              "life_skills": "生活スキル",
+              "math": "算数・数学",
+              "music": "音楽",
+              "pe_health": "保健体育",
+              "science": "理科",
+              "sel": "社会性と感情の学習",
+              "social_studies": "社会科",
+              "speech": "発話と言語",
+              "stem_engineering": "科学・技術・工学・数学",
+              "world_languages": "世界の言語",
+              "writing": "作文"
+            },
+            "gradeBands": {
+              "PRE_K": "幼稚園入園前",
+              "K": "幼稚園",
+              "ADULT": "成人"
+            },
+            "addTitle": "{title}を追加",
+            "selectedTitle": "{title}を選択済み",
+            "replaceTitle": "{title}を置き換える",
+            "removeTitle": "{title}を削除",
+            "allSubjects": "すべての教科",
+            "band": "学年の区分",
+            "allBands": "すべての学年",
+            "grade": "{band}年生",
+            "search": "スキル名または基準コード",
+            "results": "レッスンのスキル",
+            "count": "全{total}件中{first}～{last}件",
+            "loading": "スキルを検索しています…",
+            "none": "該当するスキルがありません。検索語や絞り込み条件を変更してください。",
+            "unavailable": "スキルを読み込めませんでした。スキルを追加せずに保存することもできます。",
+            "retry": "再試行",
+            "previous": "前のページ",
+            "next": "次のページ",
+            "add": "追加",
+            "selected": "選択済み",
+            "added": "「{title}」を追加しました。",
+            "checking": "保存済みのスキルを確認しています…",
+            "unverified": "保存済みのスキルを確認できませんでした。関連付けは保持されています。",
+            "legacy": "以前の関連付け",
+            "legacyHint": "この関連付けではレッスンの結果を記録できません。削除または置き換えるまで、このまま残ります。",
+            "replace": "置き換える",
+            "replacing": "「{title}」の代わりに使用するスキルを選択してください。",
+            "replaced": "「{title}」に置き換えました。",
+            "refused": "このスキルは受け付けられませんでした。別のスキルを選ぶか、このスキルを削除してから再度保存してください。",
+            "saveError": "受け付けられなかったスキルがあります。選択したスキルを確認してから再度保存してください。",
+            "noStandards": "基準コードの記載なし",
+            "close": "検索を閉じる"
+          },
           "skillGraphLabel": "スキルグラフ",
           "skillIdLabel": "スキルID",
           "removeLink": "削除",
@@ -27789,9 +27930,9 @@
           "create": "配慮を作成",
           "remove": "削除",
           "cancel": "キャンセル",
-          "appliedBadge": "レッスンに適用済み：{support}",
-          "suggestedBadge": "提案：適用するには確認してください — {support}",
-          "suggestedBannerBody": "提案された設定は、ケースマネージャーが確認するまで学習者のレッスンには適用されません。",
+          "confirmedBadge": "確認済みの対応付け：{support}",
+          "suggestedBadge": "対応付けの提案：{support}",
+          "suggestedBannerBody": "ケースマネージャーは提案された対応付けを一つずつ確認または却下できます。",
           "declinedBadge": "却下 — 教室での手動支援",
           "agentCheckedBadge": "エージェント確認済み",
           "confirmAction": "確定する",

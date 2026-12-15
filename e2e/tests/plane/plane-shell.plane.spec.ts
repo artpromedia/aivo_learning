@@ -1,4 +1,4 @@
-import { test, expect, type BrowserContext } from "@playwright/test";
+import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { mintPlaneSession, PLANE_SESSION_COOKIE, type PlaneRole } from "../../utils/plane-session";
 
 /**
@@ -51,20 +51,29 @@ const NAV_WIDTHS = [
   WIDTHS[2],
 ];
 
-/** Environment chip copy (fixtures harness → "Local fixtures"; degraded dev server → "Development"). */
-const ENV_CHIP = /Production|Staging|Sandbox|Local fixtures|Development/;
+/**
+ * The environment chip, selected by the attribute both shells put on it and
+ * checked against the environment ids, not against its translated copy (the
+ * fixtures harness renders "fixtures"; a degraded dev server "development").
+ */
+const ENV_IDS = /^(production|staging|sandbox|fixtures|development)$/;
+const envChip = (page: Page) => page.locator("[data-env]").first();
+async function expectEnvChipVisible(page: Page): Promise<void> {
+  await expect(envChip(page)).toBeVisible();
+  await expect(envChip(page)).toHaveAttribute("data-env", ENV_IDS);
+}
 
 test.describe("ANAV-plane — the control plane's navigation ladder", () => {
   for (const vp of NAV_WIDTHS) {
-    test(`operator @ ${vp.width}px gets ${vp.mode} navigation; banner + env chip never collapse`, async ({ browser, baseURL }) => {
+    test(`operator @ ${vp.width}px gets ${vp.mode} navigation; env chip never collapses and internal band is absent`, async ({ browser, baseURL }) => {
       const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
       await signInAs(context, baseURL!, "PLATFORM_ADMIN");
       const page = await context.newPage();
       await page.goto("/platform");
 
-      // The internal band and environment chip are pinned at every width.
-      await expect(page.getByText(BANNER)).toBeVisible();
-      await expect(page.getByText(ENV_CHIP).first()).toBeVisible();
+      // D18 choice 14: no red internal band; the environment chip stays visible at every width.
+      await expect(page.getByText(BANNER)).toHaveCount(0);
+      await expectEnvChipVisible(page);
 
       if (vp.mode !== "drawer") {
         // Grouped left rail: exactly one console is current — the overview —
@@ -117,8 +126,9 @@ test.describe("ANAV-plane — the control plane's navigation ladder", () => {
         await expect(drawer.getByRole("link", { name: "System health" })).toBeInViewport();
         await page.keyboard.press("Escape");
         await expect(drawer).not.toBeVisible();
-        // The band survives even with the drawer closed at phone-ish widths.
-        await expect(page.getByText(BANNER)).toBeVisible();
+        // The environment chip survives with the drawer closed; no red internal band.
+        await expect(page.getByText(BANNER)).toHaveCount(0);
+        await expectEnvChipVisible(page);
       }
 
       const overflow = await page.evaluate(
@@ -170,7 +180,7 @@ test.describe("role-filtered navigation (doc 03 matrix, server-side)", () => {
     const context = await browser.newContext({ viewport: { width: 800, height: 900 } });
     await signInAs(context, baseURL!, "SECURITY");
     const { page, drawer } = await openNavDrawer(context);
-    await expect(page.getByText(BANNER)).toBeVisible();
+    await expect(page.getByText(BANNER)).toHaveCount(0);
     await expect(drawer.getByRole("link", { name: "Security ops", exact: true })).toBeVisible();
     await expect(drawer.getByRole("link", { name: "Impersonation", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Global billing" })).toHaveCount(0);
@@ -190,7 +200,8 @@ test.describe("plane visual fixture matrix (doc 16)", () => {
       await signInAs(context, baseURL!, "PLATFORM_ADMIN");
       const page = await context.newPage();
       await page.goto("/platform");
-      await page.getByText(BANNER).waitFor();
+      await envChip(page).waitFor();
+      await expect(page.getByText(BANNER)).toHaveCount(0);
       if (vp.mode === "drawer") {
         // exact: the topbar operator menu also matches /Menu/ loosely.
         await page.getByRole("button", { name: "Menu", exact: true }).click();

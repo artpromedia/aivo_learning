@@ -29,7 +29,7 @@
  */
 import { internalServiceToken } from "@aivo/security/internal-service-token";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { requireCapability } from "../lib/auth.js";
+import { requireAnyCapability, requireCapability } from "../lib/auth.js";
 import { logAuditEvent } from "./audit.js";
 import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
@@ -105,9 +105,11 @@ function toDistrictIn(body: Record<string, unknown>, id?: string) {
 }
 
 export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): void {
+  const CONTENT_READ = ["content.read", "content.manage"] as const;
+
   // ── List ────────────────────────────────────────────────────────────────
   app.get("/api/admin-svc/curriculum/jurisdictions", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
-    if (!(await requireCapability(req, reply, "content.manage"))) return;
+    if (!(await requireAnyCapability(req, reply, CONTENT_READ))) return;
     const r = await callCurriculum("/api/curriculum/admin/districts", "GET");
     reply.status(r.status === 502 ? 502 : r.status);
     return reply.send(r.json ?? { error: "no_body" });
@@ -195,7 +197,7 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
   // ── Preview (resolve) ─────────────────────────────────────────────────────
   // Dry-run: what district + framework does a given location resolve to today?
   app.post("/api/admin-svc/curriculum/jurisdictions/preview", { preHandler: requirePlatformCapabilityPolicy }, async (req, reply) => {
-    if (!(await requireCapability(req, reply, "content.manage"))) return;
+    if (!(await requireAnyCapability(req, reply, CONTENT_READ))) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     const country = typeof body.country === "string" ? body.country.trim().toUpperCase() : "";
     if (!country) return reply.status(400).send({ error: "country_required" });

@@ -127,6 +127,8 @@ module.exports = function babelConfig(api) {
               "../../packages/learner-ui/src/presentation/safeUnknown",
             "@aivo/learner-ui/presentation": "../../packages/learner-ui/src/presentation/safeUnknown",
             "@aivo/learner-ui/level-vocabulary": "../../packages/learner-ui/src/levelVocabulary",
+            "@aivo/learner-ui/math-keypad": "../../packages/learner-ui/src/mathKeypadModel",
+            "@aivo/learner-ui/regulation-supports": "../../packages/learner-ui/src/regulationSupportsModel",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],
         },

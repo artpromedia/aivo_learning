@@ -11,7 +11,7 @@ import {
   useRequestedTherapistLearner,
   useTherapistExactRouteOverride,
 } from "@/components/therapist/TherapistScope";
-import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
+import { TherapistContextSwitcher, TherapistNameError } from "@/components/therapist/TherapistContextSwitcher";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { CarePage, CarePageHeader, CareSection } from "@/components/care-workspace/CarePage";
@@ -92,6 +92,7 @@ export default function TherapistAccessPage() {
         />
         <ErrorState
           title={tc("states.errorTitle")}
+          code={scope.errorCode}
           onRetry={reload}
           retryLabel={tc("actions.tryAgain")}
           helpLabel={tc("actions.getHelp")}
@@ -124,6 +125,7 @@ export default function TherapistAccessPage() {
         description="How you came to see each learner, and which permissions apply."
       />
 
+      <TherapistNameError />
       <CareSection title="Active relationships" icon={<ShieldCheck className="size-4" />}>
         {requestedGrantId ? (
           requestedRecord?.loading || !requestedRecord ? (

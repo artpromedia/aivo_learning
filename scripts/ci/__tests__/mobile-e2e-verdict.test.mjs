@@ -187,9 +187,16 @@ test("failed or cancelled seed converge best-effort releases the same shared lea
     "MAESTRO_PARENT_PASSWORD",
     "RELEASE_SHA",
     "RUN_ANDROID",
+    "RUN_FAMILY",
     "RUN_IOS",
     "SUITE",
   ].sort());
+  // The release acts as the family converge acted as: the same parent pair
+  // and, on a pull request, the pr family the plan named for the run.
+  for (const key of ["E2E_STAGING_PARENT_EMAIL", "E2E_STAGING_PARENT_PASSWORD", "MAESTRO_PARENT_EMAIL", "MAESTRO_PARENT_PASSWORD"]) {
+    assert.equal(cleanup.env[key], converge.env[key], `cleanup receives converge's ${key}`);
+  }
+  assert.equal(cleanup.env.RUN_FAMILY, "${{ needs.plan.outputs.android_family }}");
   assert.match(cleanup.run, /scripts\/ops\/staging-fixture-controller\.mts cleanup/);
   assert.match(cleanup.run, /--base "\$FIXTURE_BASE"/);
   assert.match(cleanup.run, /--namespace "mobile-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}"/);

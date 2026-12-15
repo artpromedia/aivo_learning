@@ -25,6 +25,8 @@ import type { AdultNotifyOutcome } from "@/lib/api/learner-notify";
 /** The D8 fragment (scratchpad/i18n-fragments/d8-focus.json) plus D1's one key. */
 const MESSAGES: Record<string, string> = {
   "learner.focus.emergency": "Get help now",
+  "learner.calm.tools.getMyAdult.label": "Get my adult",
+  "learner.home.calmCorner": "Calm corner",
   "learner.focus.scope.tab": "Focus on, this tab only",
   "learner.focus.scope.appPinned": "Focus on, this app is pinned",
   "learner.focus.scope.managedDevice": "Focus on, this device is set up for focus",
@@ -310,7 +312,11 @@ describe("EmergencyAssist: always there, never asks why", () => {
       const button = document.body.querySelector('[data-testid="emergency-assist-button"]');
       expect(button, state).toBeTruthy();
       expect(button!.hasAttribute("disabled"), state).toBe(false);
-      expect(button!.textContent).toContain("Get help now");
+      expect(button!.textContent).toContain("Get my adult");
+      expect(card()!.contains(button), state).toBe(true);
+      const calm = card()!.querySelector('[data-testid="focus-calm-corner"]');
+      expect(calm!.textContent).toContain("Get help now");
+      expect(calm!.getAttribute("href")).toBe("/learner/calm");
     }
 
     render(<FocusStatePanel learnerId="learner-1" focus={null} readFailed />);

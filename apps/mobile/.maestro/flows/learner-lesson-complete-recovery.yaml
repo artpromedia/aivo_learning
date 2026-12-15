@@ -61,13 +61,26 @@ onFlowComplete:
     direction: DOWN
     timeout: 20000
     centerElement: true
+# Skip the 7 s tutors-show-all lookup when the catalog is already expanded
+# and the manifest tutor card is visible (D19 Lever 5).
 - runFlow:
     when:
       visible:
-        id: "tutors-show-all"
+        id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
     commands:
-      - tapOn:
-          id: "tutors-show-all"
+      - evalScript: '${output.tutorsCardVisible = true}'
+- runFlow:
+    when:
+      true: '${output.tutorsCardVisible != true}'
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "tutors-show-all"
+          commands:
+            - tapOn:
+                id: "tutors-show-all"
+- evalScript: '${output.tutorsCardVisible = false}'
 - scrollUntilVisible:
     element:
       id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
@@ -92,10 +105,8 @@ onFlowComplete:
 # The app's own prepare budget (120 s: a 25 s server hold, then 2 s polls);
 # see learner-lesson-complete.yaml for the run that failed a served lesson
 # at 30 s.
-- extendedWaitUntil:
-    visible:
-      id: "lesson-root-welcome"
-    timeout: 120000
+- runFlow:
+    file: ../helpers/wait-for-lesson-welcome.yaml
 # A session an earlier run abandoned greets this one as a resume offer —
 # decline it by its contract id so THIS run finishes a fresh lesson, then
 # reveal Start (helpers/reveal-lesson-start.yaml: scheduled run 43552889692
@@ -118,6 +129,14 @@ onFlowComplete:
 # same reveal rules (no centerElement on the end-of-column Next) and the
 # same stop-at-the-first-error guard as learner-lesson-complete.yaml: an
 # error BEFORE the scenario is a failure, not part of it.
+# Fast path first (D19 Lever 2): walk-lesson-fast checks LESSON_STOP_ID before
+# every action, so it stops as soon as lesson-finish-armed appears without
+# tapping the finishing Next. The 40-iteration fallback loop stays behind it
+# unchanged and is skipped when lesson-finish-armed is already visible.
+- runFlow:
+    file: ../helpers/walk-lesson-fast.yaml
+    env:
+      LESSON_STOP_ID: "lesson-finish-armed"
 - repeat:
     while:
       notVisible:
@@ -212,18 +231,37 @@ onFlowComplete:
             notVisible:
               id: "lesson-finish-armed"
           commands:
+            # iOS phones report column-ending controls clipped behind the docked
+            # Support bar as visible; settle lesson-next before tapping it, and
+            # settle again after it so the next step's advance/attest control is
+            # also clear of the bar before it is tapped in the same pass.
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-next"
+                file: ../helpers/settle-docked-lesson-control.yaml
             - tapOn:
                 id: "lesson-next"
                 optional: true
                 retryTapIfNoChange: false
-            # iOS phones report a Teach advance clipped behind the docked
-            # Support bar as visible; settle it above the bar before tapping.
             - runFlow:
                 file: ../helpers/settle-docked-lesson-control.yaml
             - tapOn:
                 id: "lesson-advance"
                 optional: true
                 retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-choice-0"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-choice-0"
+                      direction: DOWN
+                      timeout: 5000
+                      centerElement: true
+                      optional: true
             - tapOn:
                 id: "lesson-choice-0"
                 optional: true
@@ -264,10 +302,24 @@ onFlowComplete:
                               id: "(lesson-choice-1|lesson-scene-attest|band-check)"
                             direction: UP
                             timeout: 10000
+                        - runFlow:
+                            when:
+                              visible:
+                                id: "lesson-choice-1"
+                            commands:
+                              - scrollUntilVisible:
+                                  element:
+                                    id: "lesson-choice-1"
+                                  direction: UP
+                                  timeout: 5000
+                                  centerElement: true
+                                  optional: true
                         - tapOn:
                             id: "lesson-choice-1"
                             optional: true
                             retryTapIfNoChange: false
+                        - runFlow:
+                            file: ../helpers/settle-docked-lesson-control.yaml
                         - tapOn:
                             id: "lesson-scene-attest"
                             optional: true

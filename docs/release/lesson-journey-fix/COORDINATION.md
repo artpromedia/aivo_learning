@@ -947,3 +947,204 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - learning-svc `tsc --noEmit` clean, after rebuilding lesson-shell. `check-persistence-stubs` 0 findings.
 - **Next.** The first deploy with this change names both families. If the lesson side is empty of the contract family because of wording (e.g. `whole_number_operations` from "whole number" in a fraction lesson), the fix is in the word lists (Codex's `objective-alignment-gate.ts`). If it names a different concept, the fix is in generation: hold an objective that is the skill title to the same pre-storage check.
 - **For their owners (not this board).** Collaboration invitations failed in both deploys: "clerk-sign-in-refused … HTTP 422 form_identifier_not_found" and "D1: signed out, the card shows the role, the inviter and the invited address, and no learner information". This is the account-entry v2 work (#569/#571 session).
+
+### Claude Code, 2026-12-10 13:29 UTC, deploy 48542185869: objective_drift is the word lists reading "hundredths" as decimals only
+
+- **Deploy.** Deploy — Staging 48542185869 on `05f14d46` (#568 merged) failed in journey-evidence.
+  - Lanes: core 15/15, fixture 13/20 (3 failed, 4 not run), contract 5/5, clerk-exchange 3 passed and 18 not run, Clerk 21/21.
+  - Mobile E2E dispatch was skipped because journey-evidence failed, so this run has no Studio evidence.
+- **Strict lock (learner.alpha + nova).** Refused twice: 503 `lesson_gate_failed`, `failedGates=objective_drift`, `verdict=passed(fresh_review)`, `driftFamilies=contract:decimals/lesson:fractions` (correlations `dcecebff020e258bbfcf108d762097e3`, `d68fc2afc39830e8c79910bc1745fd8e`).
+- **Reading.**
+  - Alpha has no class curriculum, so the contract objective is the walked skill's own title.
+  - In the k12w1 math graph, the grade 4 titles that read as decimals only are 4.NF.C.5 "Tenths meet hundredths" and 4.NF.C.7 "Compare decimals to hundredths". The topic map files 4.NF.C.5 as `fraction_ops` (3/10 and 4/100).
+  - The reviewer is told the lesson "must teach and check the targetObjective", was given that title, and passed the lesson. Only the word check on the lesson's one-line objective refused it.
+  - Local check: `objectiveDriftOf("I can add fractions with denominators 10 and 100", "Tenths meet hundredths")` is `true`. That objective is the CCSS wording of 4.NF.C.5.
+  - Cause: "hundredths" is a strong decimals marker only, and the fractions markers take "tenths" only after a number word ("three tenths"). Grade 4 tenths and hundredths are fraction units as well as decimal places (CCSS 4.NF.C, "decimal notation for fractions").
+- **For Codex (`objective-alignment-gate.ts`).**
+  - Count bare `tenths?` and `hundredths?` as fractions strong markers too, and keep `hundredths?` in decimals.
+  - Add tests: 4.NF.C.5's standard wording does not drift against "Tenths meet hundredths"; a whole-number objective still drifts against a fraction title; a fraction objective still drifts against a ratios title.
+  - After the change, the served check, the pre-storage check (#572) and the reserve review all read the new lists. The lead's files need no change.
+- **Lead finding.** Readiness names nova's next objective for alpha as `ccss-math.4.NF.B.3b` "Break a fraction into smaller sums", which reads as fractions. The contract prepare served reads as decimals. So the readiness projection and the prepare planner pick different skills for alpha: the learner is shown one lesson title and given another lesson. Traced and fixed in the entry below.
+- **For their owners (not this board).** Collaboration invitations failed again, unchanged: Clerk HTTP 422 `form_identifier_not_found`, and the D1 signed-out card (#569/#571 session).
+
+### Claude Code, 2026-12-10 15:14 UTC, readiness rotates away from recent skills as prepare does
+
+- **Cause.** Both walks call `decideNextSkill`. Prepare passes `recentSkillIds`, the skills of the tutor's last three completed sessions, and picks the first candidate not among them. The readiness projection (`decideLessonReadiness`, used by `/tutors` and `/prepare-request`) passed none. After a session on the first skill, the hub kept naming it while prepare taught the next one. For alpha that is 4.NF.B.3b on the hub and, from the drift families, a decimals-titled skill in the lesson.
+- **Change (branch `ccr-586d77dd-r9ib4p`).**
+  - `lesson-readiness.ts`: `recentSkillIdsOf` and `RECENT_ROTATION_SESSIONS = 3` are now the one rule. `loadEvidenceByTutorSku` reads each session's `lessonShell.lesson.skillCode` and `lessonShell.graphSkillIds` (two JSON fields, not the whole session) and returns `recentSkillIds` per tutor. `decideLessonReadiness` takes `recentSkillIds` and passes it to the walk.
+  - `lesson-shell.ts`: `/tutors`, `/prepare-request` and prepare's own cell decision pass it; prepare builds its set with the same helper.
+  - The etag already changes when a session completes (evidence fingerprint) and when the objective changes.
+- **Tests.** New `readiness-recent-rotation`: the helper reads the three newest sessions only; with the first skill recent, readiness names the planner's pick and the hub title follows; an all-recent window keeps a pick; the loader reads the right sessions from Postgres. With the pass-through removed, the parity test fails. Results (local Postgres 16): `readiness-recent-rotation` 4/4, `b01-lesson-readiness-decision` 9/9, `b01-lesson-readiness.integration` 9/9, `cre-generated-only-readiness` 7/7, `placement-deferral` 12/12, `cre-generated-only-starts.integration` 11/11, `b23-honest-grade-serving.integration` 6/6, `lesson-shell-prepare-recovery.integration` 11/11, `lesson-reserve.integration` 33/33, `lesson-preparation-objective` 7/7, `k12-7-readiness-prepare-parity.integration` 6/6, `b11-completion-exactly-once.integration` 10/10, `ix01` 3/3, `ix02` 2/2, `ix03` 8/8, `lesson-serving-mode` 12/12, `lesson-shell` 9/9, `placement-deferral-prepare` 5/5, `studio-practice-prepare.integration` 6/6. learning-svc `tsc --noEmit` clean; `check-persistence-stubs` 0 findings.
+- **Not changed.** This does not fix the strict-lock refusal; that is the word lists (entry above, for Codex).
+
+### Claude Code, 2026-12-11 05:45 UTC, deploy 48708540036: drift now refuses before review; one retryable schema_invalid
+
+- **Deploy.** Deploy — Staging 48708540036 on main `89efd6fb` (#575 merged) failed in journey-evidence.
+  - Lanes: core 16/16, fixture 13/20 (3 failed, 4 not run), contract 5/5, clerk-exchange 3 passed and 18 not run, Clerk 20/21.
+  - Mobile E2E was not dispatched, so this run has no Studio evidence.
+  - The readiness rotation fix (entry above) is on `ccr-586d77dd-r9ib4p`, not main, so staging still runs without it.
+- **Strict lock (learner.alpha + nova).**
+  - Attempt 1: 503 `lesson_generation_unavailable`, `reason=schema_invalid`, `retryable: true`, after 7 `preparing` answers (correlation `ac2ccaf589f7bc164384e24e86a132bb`). The model's lesson did not parse against the activity plan or `lessonSchema`. The failing stage and problems are logged only as `lesson_gen.schema_invalid` in learning-svc. This session has no staging log access, so I have not read them.
+  - Attempt 2: 503 `lesson_gate_failed`, `failedGates=objective_drift`, `verdict=none(not_invoked)`, `driftFamilies=contract:decimals/lesson:fractions`, `role=target` (correlation `492dc8caa927ad98102ae9f6a7a971be`). The drift check now refuses before the reviewer is paid, as `89efd6fb` intended. The cause is unchanged: the word lists read "hundredths" as decimals only (entry of 2026-12-10 13:29, for Codex). `objective-alignment-gate.ts` has not changed.
+- **For their owners (not this board).**
+  - Collaboration invitations failed with a new error: no terminal `POST /api/auth/clerk/session` within 200 s, on both attempts of both tests. Last run they failed on Clerk HTTP 422 `form_identifier_not_found`.
+  - Clerk lane J10 (district staff via controlled pre-link; SSO discovery door) timed out at 390 s on both attempts.
+
+### Claude Code, 2026-12-11 21:40 UTC, main 4693c107: the 4.NF.C.5 drift is fixed on main by the skill's own texts
+
+- **What landed.** Main `4693c107` (#592 and #594) includes `661f6d19`, "judge 4.NF.C.5 lessons by the skill's own texts; name schema_invalid stages", from another session.
+  - `objective-alignment-gate.ts` widens the contract's concept families with the families that at least two of the served skill's own texts name (title, description, evidence statements; `contractConceptFamilies`, `SKILL_FAMILY_MIN_STATEMENTS = 2`). A contract text the word lists cannot read still gets no drift check.
+  - The served gate (`served-lesson-gate.ts`) and the pre-storage check (`boundSkillId` in `lesson-script-generator.ts`) both read the widened families.
+  - `schema_invalid` refusals now name the failing stage (`l1-generation-failure-diagnostic`).
+- **This supersedes my word-list suggestion for Codex** (entry of 2026-12-10 13:29). The word lists are unchanged; the skill's own evidence statements carry "fractions" instead.
+- **Local check.** For the lesson objective "I can add fractions with denominators 10 and 100": 4.NF.C.5 ("Tenths meet hundredths") drifted before and does not now (families decimals, fractions). 4.NF.C.7 ("Compare decimals to hundredths") still drifts. 4.NF.B.3b does not drift. A whole-number objective still drifts against 4.NF.C.5.
+- **Lead branch.** Merged main into `ccr-586d77dd-r9ib4p` (`cd8bffcb`), clean. learning-svc `tsc --noEmit` clean after rebuilding its dependencies. Local Postgres 16: `readiness-recent-rotation` 4/4, `b01-lesson-readiness-decision` 9/9, `b01-lesson-readiness.integration` 9/9, `cre-generated-only-readiness` 7/7, `k12-7-readiness-prepare-parity.integration` 6/6, `l1-contract-concept-families` 9/9, `l1-generation-failure-diagnostic` 3/3, `served-lesson-gate` 18/18, `lesson-journey-gate` 15/15, `lesson-gate-refusal` 12/12, `lesson-preparation-objective` 7/7, `lesson-source-provenance` 21/21, `lesson-shell-prepare-recovery.integration` 12/12, `lesson-reserve.integration` 35/35, `cre-generated-only-starts.integration` 11/11, `placement-deferral` 12/12, `placement-deferral-prepare` 5/5, `lesson-shell` 9/9. `check-persistence-stubs` 0 findings.
+- **Still open.** The readiness rotation fix (entry of 2026-12-10 15:14) is on the lead branch only. Build & Publish 48865733072 on `4693c107` is pending. gitleaks failed on `4693c107` because Docker Hub's token endpoint answered 504 and 500 while pulling the gitleaks image, not on a finding.
+
+### Claude Code, 2026-12-11 23:55 UTC, deploy 48884033891: no failures; the Focus journeys wait on a lesson for 4.MD.A.1 whose refusal reason the fixture dropped
+
+- **Deploy.** Deploy — Staging 48884033891 on main `4693c107` failed in journey-evidence only because the fixture lane counts unproven journeys.
+  - Lanes: core 16/16, fixture 15/20 (0 failed, 5 not run), contract 5/5, clerk-exchange 3 passed and 18 not run, Clerk 21/21. Mobile E2E was not dispatched.
+  - The two collaboration-invitation journeys and Clerk J10 passed this time.
+- **Strict lock.** All five `focus-browser-strict-lock` journeys were skipped. The spec now runs only when fixture alias `lesson.servable` is verified (at least 2 reviewed lessons the next start can claim), and it was not.
+  - `lesson.servable` failed: learner.alpha's next nova objective is now `ccss-math.4.MD.A.1` ("Units within one system"). One lesson start (three prepare attempts, each 503 `lesson_generation_unavailable`, `retryable: true`), then a 360 s wait, left 0 claimable lessons.
+  - Not drift: none of 4.MD.A.1's own texts names a concept family, so the contract has no families and the drift check does not run for it.
+  - The cause is unknown. The prepare body carries `reason` and, since `661f6d19`, `generationFailure` (stage and path). The fixture controller parsed `reason` but printed only the code, and its diagnostics writer dropped `code`, `reason` and `state`.
+- **Change (lead branch, `scripts/ops/staging-fixture-controller*.mts`; diagnostics only, no behaviour change).**
+  - `parsePrepareRefusal` reads `generationFailure` as codes (`stage`, `path`, `gates`); `describePrepareRefusal` prints `stage: <stage>@<path>` and `generationGates: ...`.
+  - `lessonStartRefusal` adds the reason, state and stage: `last refusal: lesson_generation_unavailable (reason: schema_invalid (preparing); stage: activity@step:s2.activity.content) [requestId=...]`.
+  - `sanitizeRefusal` keeps `code`, `reason`, `state` and `generationFailure`. Leaving them out was also a type error against `PrepareRefusalDiagnosis`; scripts are not typechecked in CI.
+  - Tests: three new cases in `staging-fixture-controller.test.mjs`; each fails without the change. Suite 303/303; `http-retry-policy`, `fixture-lease`, `lesson-servability`, `assert-journeys-ran` 111/111. A by-hand `tsc` on the controller shows one error fewer and none new.
+  - This reaches staging only when the lead branch reaches main.
+
+### Claude Code, 2026-12-12 03:30 UTC, main 8771b9f1: the 4.MD.A.1 refusals were the responsible-AI check; my fixture change is superseded
+
+- **What landed.** Main `8771b9f1` (#595, another session) includes:
+  - `ffe20beb`: responsible-ai-svc no longer refuses measurement lessons as CRITICAL. `raw_markup_injection` read "cm < m ... km > m" as an HTML tag, and `hallucinated_profile_fact` read "We know 1 kg = 1,000 g" as a claim about the learner. That is why every 4.MD.A.1 draft came back `safety_denied` on deploys 48853854550 and 48884033891.
+  - `08857161`: learning-svc reports a safety denial as `safety_denied`, not `ai_unreachable`. `bf0575d7` and `30fc63dd` name the responsible-AI rule codes in ai-svc and in the fixture and journey output.
+  - `6eeff71e`: the fixture controller names the refusal reason and generation stage in `lesson.servable` and keeps `code`, `reason` and `state` in the diagnostics. This is the same fix as my `fee5ab00` (entry above), with a different field layout.
+- **Lead branch.** Merged main into `ccr-586d77dd-r9ib4p` (`b1e1ceea`) and took main's version of `staging-fixture-controller.mts`, `staging-fixture-controller-core.mts` and their test file, so there is one implementation. My `fee5ab00` no longer changes anything on the branch.
+  - learning-svc `tsc --noEmit` clean after rebuilding its dependencies.
+  - Local Postgres 16: `readiness-recent-rotation` 4/4, `b01-lesson-readiness-decision` 9/9, `k12-7-readiness-prepare-parity.integration` 6/6, `l1-generation-failure-diagnostic` 3/3, `l1-contract-concept-families` 9/9, `served-lesson-gate` 18/18, `lesson-journey-gate` 15/15, `lesson-source-provenance` 21/21, `lesson-shell-prepare-recovery.integration` 12/12, `lesson-reserve.integration` 35/35, `lesson-preparation-objective` 7/7, `lesson-metrics` 4/4, `lesson-reserve-generate` 3/3, `lesson-script-generator` 25/25.
+  - `staging-fixture-controller.test.mjs` 301/301; `check-persistence-stubs` 0 findings.
+- **Still open.** The readiness rotation fix (entry of 2026-12-10 15:14) is on the lead branch only. Deploy — Staging 48917717741 on `8771b9f1` is running; gitleaks passed on this SHA.
+
+### Claude Code, 2026-12-12 07:45 UTC, main 8771b9f1: staging deploy passed; mobile E2E fails on my Studio order walk and one iOS tap, both fixed on the lead branch
+
+- **Deploy.** Deploy — Staging 48917717741 on main `8771b9f1` passed. Lanes: core 16/16, fixture 20/20 (all five `focus-browser-strict-lock` journeys ran and passed), contract 5/5, Clerk 21/21. `lesson.servable` was verified with 3 reviewed lessons at `ccss-math.4.MD.A.1`, so the `ffe20beb` responsible-AI fix holds on staging.
+- **Mobile E2E.** Run 48925160766 on `8771b9f1`. The run failed overall; the iPad lane finished last.
+  - Android shards: 62 of 69 passed, 5 failed, 2 not run (`teacher-curriculum-web-handoff`, `baseline-handoff`). Failed: `learner-lesson-complete`, `learner-lesson-complete-recovery`, `iep-lifecycle`, `clerk-start-methods`, `parent-curriculum-sources-plans`.
+  - iOS shards: 35 of 38 passed. Failed: `learner-lesson-complete`, `language-settings-restart-later`, `iep-lifecycle`.
+  - Device lanes: the Android small phone, Android tablet and small iPhone each failed `learner-lesson-complete` (causes below). Three tablet flows (`login-learner`, `parent-learner-switch`, `android-back-navigation`) failed twice each because the emulator's device server died (`DeviceServerDiedException`), which is infrastructure.
+- **Cause 1, mine (`57ae33c2`): the lesson walk sent a Studio order exactly as served.** On the generated order step ("These steps break 1 3/5 into fifths") the helper added the tiles in served order and sent. The server holds that as `unchanged_starter` ("This is still the starting version..."). A hold shows `feedback-accepted` with no Next and the root stays `lesson-root-step`, but the walk treated `feedback-accepted` as a verdict and required Next.
+  - Seen on the Android phone (both lesson flows), the iOS phone (last screen: `feedback-accepted`, `attempt-sync-saved`, `studio-send`, `lesson-root-step`) and the Android tablet (same screen). The small phone's first attempt reached the same step before its emulator went offline.
+  - Fixed in `edede4c5`. The helper adds the second tile first, so the served order is never sent. The three lesson flows look for Next only when the root is `lesson-root-feedback`, so after a hold the walk sends again, and after two holds the server closes the step with Next. `lesson-walk-sim` has two new tests, and each fails when its half of the fix is reverted.
+- **Cause 2, iOS only: `language-settings-restart-later` tapped the IEP tab.** The iOS branch reveals the reminder without centring. The reveal did nothing because `restart-reoffer` was already on screen at y=849–893, but that is under the tab bar, which starts at y=867. The tap at (220,871) opened the IEP learner picker, the same failure the Android branch fixed by centring. iOS cannot centre here because the Security card below loads late (run 47167137880).
+  - Fixed in `6854a97b` (`apps/mobile`, as the owner asked). One slow drag in the shell's right gutter lifts the reminder a quarter screen, then an UP reveal undoes any overshoot. A new flow-contract test pins the lift before the tap and fails without it.
+  - The account was restored to English by the flow's cleanup, so later flows were not affected.
+- **Device lanes: three lesson starts not served.** After the small phone's first attempt died at 07:12 (`device offline`), its retry at 07:13 and the small iPhone at 07:18 both showed `lesson-prepare-refusal` ("We couldn't get this lesson ready") inside the app's 145 s prepare window. The Android tablet was served a lesson at 07:23.
+  - The iPad lane, which finished after this entry was first written, failed the same way. It started its lesson at 07:39, about 16 minutes after the tablet took one, and was still on `lesson-root-preparing` when the 120 s welcome wait ran out.
+  - This fits the reserve running dry: the 07:01 attempt took a stored lesson, and the refill landed about 20 minutes later. Neither phone log carries the refusal reason, and this session has no staging logs, so this is unconfirmed.
+  - No mobile lane stocks the reserve. `preflightAliasesForFlows` never asks for `lesson.servable`, and the device lanes' exclusive gate runs its preflight with `--only parent.primary`. A fix would stock `lesson.servable` in the gate once a lane holds `learner.alpha.progress`, failing by name without stopping the flows, as the staging deploy does.
+  - I have not made this change. The gate's re-entry rules and the soft-fail path can only be checked by a mobile E2E run, which needs the owner's go-ahead.
+- **Not mine, reported.**
+  - `iep-lifecycle`, both platforms: after the wizard's step 7 (Review dates), `iep-living-root is visible` is false.
+  - `clerk-start-methods`, Android only (passed on iOS): `auth-learner-mode` was not visible on the sign-in screen.
+  - `parent-curriculum-sources-plans`, Android: Math and Reading showed "Source not recognised" with the degraded banner. family-svc degrades when brain-svc `curriculum-context` does not answer within 4 s, so the product behaved as built. I cannot see why brain-svc was slow.
+- **Checks on the lead branch.** Mobile `npm test` 1597/1597; `lesson-walk-sim` 13/13; `e2e-flow-contracts` 24/24; `audit-maestro-flows` and `lint-maestro-tags` OK.
+- **Not on main.** `ccr-586d77dd-r9ib4p` is 11 commits ahead of main and 0 behind. These changes reach main only with a PR from the lead branch:
+  - `c2f0a705`: readiness rotates away from recently taught skills, as prepare does.
+  - `edede4c5`: the Studio order walk.
+  - `6854a97b`: the iOS restart reminder.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-13 06:20 UTC, main 547ff0b7: the mobile E2E fixes landed from another session; mine are superseded
+
+- **What landed.** Main `547ff0b7` (#598, another lead session) includes `dcebc06f`. It fixes the same two failures as my `edede4c5` and `6854a97b`, with a different implementation, and adds fixes for flows I only reported:
+  - Studio order: tiles go in reverse served order, so the starting order is never sent. The helper also drives generated grouped boards, and the three lesson walks reveal Next only in the feedback root.
+  - `language-settings-restart-later` (iOS): an optional, time-limited centring of `restart-reoffer`, then an UP reveal.
+  - `iep-lifecycle`: the flow asserts the new saved card and taps `iep-create-canonical-continue` before waiting for `iep-living-root`.
+  - `clerk-start-methods`: the flow scrolls to `auth-learner-mode` before asserting it.
+  - family-svc `e2e-learner-remove`: it deletes from a dependent table only when a row exists. Runtime roles have no DELETE on `learner_intervener_assignments`, so every transient learner removal failed with 42501.
+- **Lead branch.** Merged main into `ccr-586d77dd-r9ib4p` (`2e540fe7`). All seven conflicted mobile files take main's version, and my flow-contract test for the restart reminder is dropped with them, so there is one implementation.
+  - The branch now differs from main only by the readiness rotation fix (`lesson-readiness.ts`, `lesson-shell.ts`, `readiness-recent-rotation.test.ts`) and this board.
+  - Checks: mobile `npm test` 1598/1598, `lesson-walk-sim` 14/14, `audit-maestro-flows` and `lint-maestro-tags` OK. In learning-svc on local Postgres 16: `readiness-recent-rotation` 4/4, `b01-lesson-readiness-decision` 9/9, and main's changed `cc4-scorable-lesson-coverage` 6/6, `lesson-mode-rendered-helm` 9/9 and `lesson-promotion-rendered-helm` 8/8. Main changed no learning-svc source.
+- **Still open.**
+  - Device-lane lesson starts not served (entry of 2026-12-12 07:45): `dcebc06f` does not touch reserve stocking, so the proposal stands and still needs a mobile E2E run to verify.
+  - `parent-curriculum-sources-plans`: not addressed on main.
+- **Main's CI on `547ff0b7`.** Security & Supply-Chain failed in `actions-security` because GitHub returned 408 while zizmor listed `actions/setup-python` branches. That is transient, not a finding, and I have not re-run it.
+  - Build & Publish 49072344495 was queued at 06:15; I am watching it and the staging deploy after it.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-13 08:40 UTC, main 547ff0b7: staging deploy fails on `lesson.servable`; fresh lesson generation refuses with `ai_unreachable`
+
+- **Runs.** Build & Publish 49072344495 passed at 06:38. In Deploy — Staging 49077710190 the backend deploy, smoke, district fixture probe and platform login gate passed. `journey-evidence` failed on attempt 1 and again on attempt 2, after the owner re-ran the failed jobs at 08:02. Certify and the mobile E2E dispatch were skipped.
+  - Lanes, the same on both attempts: core 16/16, contract 5/5, Clerk 21/21, fixture 15/20. The five skipped fixture journeys are the strict browser Focus lock journeys, which need a lesson to open.
+- **Cause.** The fixture alias `lesson.servable` failed. Learner Alpha's next lesson start for tutor nova is now at `ccss-math.4.NF.B.3d`. At the 2026-12-12 deploy it was at `4.MD.A.1`, and the alias passed by reusing three stored lessons. The reserve now holds two ready lessons, both for other cells.
+  - Every prepare attempt refused with `lesson_generation_unavailable reason=ai_unreachable`, from 07:46 to 08:16. The last request id of attempt 1 is `fxc-prep-e9a39728d1f3`. Attempt 2's are `fxc-prep-5f39b098841d`, `fxc-prep-ac346a684cd2` and `fxc-prep-1603069dab4a`.
+- **What `ai_unreachable` covers.** learning-svc reports it for any ai-svc failure other than a 503 safety refusal: a non-2xx answer, a network error or a timeout. It also reports it for a store error during generation (`classifyAiSvcFailure` and its callers in `lesson-script-generator.ts`). On staging, self-hosted inference is off (`AIVO_SELF_HOSTED_FIRST: "off"`), so lesson text goes to the Anthropic test bridge.
+- **Not a code change.** Nothing in ai-svc, learning-svc source or their staging values changed between `8771b9f1` (deploy passed) and `547ff0b7`. The 2026-12-12 pass reused stored lessons, so it does not show that fresh generation worked then. The device-lane refusals of 2026-12-12 may share this cause; I cannot tell without logs.
+- **Needs staging log access, which this session does not have.** The learning-svc `lesson_gen.ai_unreachable` or `lesson_gen.failed` lines for cell `4.NF.B.3d`, and ai-svc's log for 07:46 to 08:16, carry the error text. I have not changed anything and have not re-run anything.
+
+### Claude Code, 2026-12-13 12:15 UTC, main 547ff0b7: correction to the 08:40 entry; the `4.NF.B.3d` refusals were content checks, not an unreachable ai-svc
+
+- **Cause, from another lead session's branch** (`claude/vigilant-babbage-b0yo6d`, three commits, not yet on main; it read the staging logs for Deploy — Staging #1296):
+  - ai-svc refused 6 of 7 drafts for `ccss-math.4.NF.B.3d` at `deterministic_math` (`arithmetic-statement-false`). The check read "5 eighths" as the bare number 5 and read distractor labels as claims (`bc78af82`).
+  - learning-svc refused 10 drafts as `schema_invalid` because the sort-item labels of a word-problem objective ran past the parser's 40-character cap, which the prompt never stated (`3923b3ed`).
+- **What my entry got wrong.** It said the error text needed staging logs and left open whether ai-svc was reachable. ai-svc was reachable; it answered with a content refusal. Learning-svc's refusal still reads `ai_unreachable` because `classifyAiSvcFailure` maps every ai-svc failure other than a 503 safety refusal to that reason. That label sent this diagnosis the wrong way.
+- **Not doing now.** A separate reason for "ai-svc answered and refused the draft" would touch the reserve's failure list, the metrics labels and the refusal contract, in files the other session is changing on that branch. I am leaving it as a follow-up for after that branch lands, so the two do not conflict.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-13 16:00 UTC, main b0172b18: deploy still fails on `lesson.servable`, now on reserve depth after a served start; a rejected draft ends a reserve fill
+
+- **Main moved** to `b0172b18` (#600, the other lead session's `bc78af82`, `3923b3ed`, `e6b12246`). Merged into the lead branch (`1e99c8bb`) with no conflicts. Checks: learning-svc `tsc` clean after rebuilding its dependency packages; `readiness-recent-rotation` 4/4, `b01-lesson-readiness-decision` 9/9, `c9-generated-activity` 16/16. Main's CI on `b0172b18` was all green, Security & Supply-Chain included.
+- **Deploy — Staging 49121565376** (attempt 1): backend deploy, smoke, district fixture probe and platform login gate passed. `journey-evidence` failed: core 16/16, contract 5/5, Clerk 21/21, fixture 15/20 (the five strict Focus lock journeys skipped again). Certify and the mobile E2E dispatch were skipped.
+- **What changed in `lesson.servable`.** The fixture's lesson start for `ccss-math.4.NF.B.3d` was served this time: generated content, HTTP 200, 63 s (`fxc-prep-61a1cfa68bfc`). Fresh generation works for this objective now. The alias still failed because 360 s later the reserve held 0 ready lessons, and 0 in total. The prompt version bump to `lesson-shell/2.5.0` re-keys every stored row, so the reserve had to be filled from nothing.
+- **A code finding that can explain the empty reserve (not confirmed without logs).**
+  - When ai-svc rejects a draft at validation, it raises `AnthropicOutputRejected`. On staging, the last `attempted` entry's outcome is `test_bridge_validation_failed`; on the hosted fallback it is `anthropic_validation_failed`. It then answers 503 with the same envelope code it uses for an unavailable vendor (`dependency-unavailable`).
+  - learning-svc's `classifyAiSvcFailure` maps that to `ai_unreachable`. `ai_unreachable` is in `TERMINAL_FILL_GENERATION_REASONS` (`lesson-reserve.ts`), so the fill loop breaks on the first rejected draft instead of trying another under `RESERVE_FILL_MAX_REFUSALS`.
+  - With a high rejection rate for word-problem objectives, a fill can end with nothing stored.
+- **Proposed fix, not applied.** In learning-svc, classify a 503 whose `details.attempted` ends in a `*_validation_failed` outcome as its own retryable reason, so the fill tries another draft and the refusal says the draft was rejected. It adds a value to the persisted `fallbackReason`, the metrics labels and the fixture controller's reason switch. It would only reach staging through a pull request, so I am waiting for the owner.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-14 07:20 UTC, main ef4731fa: `lesson.servable` passes; the deploy failed on a lease held by a cancelled Mobile E2E run, fixed on the lead branch
+
+- **Main moved** to `ef4731fa` (#601, the other lead session's ai-svc lesson-contract fix; ai-svc only). Merged into the lead branch (`ba4de3d1`) with no conflicts; no learning-svc file changed. Main's CI on `ef4731fa` was green: build, CI, E2E, Security & Supply-Chain and gitleaks.
+- **Deploy — Staging 49214606556** (attempt 1): deploy, smoke, platform login gate and district fixture probe passed. `journey-evidence` failed: core 16/16, contract 5/5, Clerk 21/21, fixture 1/20 (15 failed, 4 skipped). Certify and the mobile E2E dispatch were skipped.
+  - **`lesson.servable` passed:** 3 reviewed lessons for nova at `ccss-math.4.NF.C.5`, 6 ready in the reserve.
+  - **Cause of the failure:** the converge could not take the `learner.alpha.focus` lease. It was held by iOS shard 2 of scheduled Mobile E2E run 49207841560, on `b0172b18`. The converge waited 20 minutes (06:34 to 06:54), the holder renewed the lease until 08:10, and the converge failed `lease.exclusive`. That blocked `brain.approved`, both invitation aliases and `notification.destination_rows`.
+- **Why a cancelled run still held it.** The deploy's `supersede-mobile-e2e` cancelled 49207841560 at 05:43:47, and GitHub accepted the cancel. But `ios-turn`, `device-turn`, `ios-e2e`, `android-device-e2e` and `ios-device-e2e` gate on a job-level `always()`. GitHub keeps such a job running after cancellation, and still starts one whose needs finish later. `ios-turn` finished at 05:44:48 and the iOS shards started at 05:44:51. The deploy's 45-minute wait for the cancelled run ran out at 06:28 with the run still going.
+- **Fix (lead branch, `e82b88bc`).** Those five jobs gate on `!cancelled()`. It still lets iOS run and report when Android fails, and it is false once the run is cancelled. Lease-release steps keep their step-level `always()`, which runs on cancellation. The certification fan-ins and the verdict hold no lease and stay `always()`. A new test in `select-superseded-mobile-e2e-runs.test.mjs` pins this and fails on the previous workflow.
+  - Checks: that file 10/10, plus `mobile-e2e-verdict` 24/24, `fixture-family` 25/25, `e2e-certification` 35/35 and the other suites that read `mobile-e2e.yml`. actionlint and zizmor are not installed here.
+  - It takes effect only once it is on main, because the scheduled and dispatched runs use main's workflow.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-14 18:15 UTC, main ef4731fa: my cancelled-run fix duplicates open PR #602; reverted on the lead branch
+
+- PR #602 (another session, `claude/gifted-babbage-cdnidh`, open) makes the same `mobile-e2e.yml` change as my `e82b88bc`. The same five jobs gate on `!cancelled()`, and the cert jobs and the verdict stay `always()`. Its test is in `fixture-family.test.mjs`, and it also changes the journey assert and the device grouping.
+- To keep one implementation, I reverted `e82b88bc` on the lead branch. The branch again differs from main only by the readiness rotation fix and this board. The 07:20 entry's diagnosis stands; the fix to land is #602's.
+- The cancelled scheduled run 49207841560 finished as `cancelled` at 11:02, more than five hours after the deploy cancelled it.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-14 21:15 UTC, main 7eaba022: staging deploy passes every lane and certifies; `lesson.servable` passes
+
+- **Main moved** to `7eaba022` (#602, another session: cancelled Mobile E2E runs start no device work, and the journey summary names a refused fixture lease). Merged into the lead branch with no conflicts; my reverted duplicate nets to nothing. The branch again differs from main only by the readiness rotation fix and this board. Main's CI on `7eaba022` was all green.
+- **Deploy — Staging 49374586920** (attempt 1) passed every job, certify included: core 16/16, fixture 20/20, contract 5/5, Clerk 21/21 (clerk-exchange partial, as on every run). The fixture converge was READY, 11/11 aliases.
+  - `lesson.servable` passed after one lesson start: 2 reviewed lessons for nova at `ccss-math.4.NF.B.3c`, 4 ready in the reserve.
+- **Mobile E2E exact-release lane 49390751469** for `7eaba022` was dispatched by the deploy at 20:56 and is running; I am watching it.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-15 03:00 UTC, main 7eaba022: Mobile E2E 49390751469 fails on the lesson walk, sign-in typing and one Custom Tab; fixes for all three are on the integration branch, not main
+
+- **Run.** Exact-release lane for `7eaba022`, dispatched by deploy 49374586920. Android shards 2, 3 and 4 passed; iOS shards 1, 3, 4 and 5 passed. Android shards 1 and 5, iOS shard 2 and all four device lanes failed, so both cert jobs and the verdict failed (run finished 03:24). On every device lane `login-parent`, `login-learner` and `parent-learner-switch` passed (on the iPad, `parent-learner-switch` passed on retry), and `learner-lesson-complete` failed. The iPad timed out on both attempts. The small iPhone failed after 15 m 8 s on the same retry scroll as the small Android phone (below).
+  - **`learner-lesson-complete` passed on the Android emulator** (shard 2, 18 m 48 s, against a 1,200 s cap), and so did `learner-lesson-complete-recovery` (16 m 36 s).
+- **Android shard 1, `teacher-curriculum-web-handoff`.** A Chrome help bubble ("Minimize tab to return to it later") took the single Back, so the Custom Tab stayed open and `source-view` never returned. I fixed it in `2926b288`, then found Antigravity's fix for the same failure on `integration/platform-redteam-2026-12-13` (`0f6139dba`: tap "Close tab", then Back until `source-view` returns). Both replace the same line, so I reverted mine (`7e37c35d`).
+- **Android shard 5.** `language-family-parent` failed both attempts and three flows were not executed when the budget ran out. Every failed attempt hangs typing the email while logcat shows `Timed out waiting for animations ... animationType=starting_reveal`. The integration branch has the app fix (`72631cf2f`, clear the Android 12+ splash exit listener) and the evidence note (`7d995f950`).
+- **`learner-lesson-complete`, three lanes.**
+  - **iOS shard 2.** Attempt 1 reached Reflect (stage 6 of 6) and hit its 1,610 s cap. Attempt 2 chose "start fresh" and waited 60 s on "Nova is getting your lesson ready…".
+  - **Android tablet (API 36).** Both attempts hit the 1,350 s cap on a Practice drawing step (`ink-pad`). `drive-generated-studio` on main does not handle drawing steps.
+  - **Android small phone (API 30) and small iPhone.** Failed after 9 m 25 s and 15 m 8 s, scrolling up for shell choices on a generated Studio retry. The iPad timed out like the tablet.
+  - Antigravity's walk fixes on the integration branch cover all three: `00ad7d589` (every Studio task kind, drawing included), `73f1f5540` and `af5559bca` (generated Studio on the fast walk), `c66243540` and `2b64e1bfd` (fewer missed lookups). Their report `report-antigravity-ios-lesson-complete-1635.md` gives the same diagnosis from run #1635. The other lead session's note `evidence/mobile-e2e-49390751469.md` records this run.
+- **Note for Antigravity, small phone.** The fallback loop's retry branch scrolls for shell choices only when `generated-studio-workspace-native` is not visible. That guard reads the screen, not the step. On the small phone, after Send, the loop had scrolled to the bottom: the shell's `feedback-retry` card was on screen and the Studio workspace was above the fold (steps 467 to 480). So the guard passed, the scroll reached the top without a shell choice, and the flow failed. The integration branch keeps this block unchanged, and its fast walk now avoids it. If the fallback loop is reached again on a short screen, adding `studio-send` (the Studio's bottom-most control) to that scroll target would stop the scroll on the Studio. I tried this on the lead branch and did not commit it, so there stays one implementation.
+- **What lands the fixes.** All of the above is on `integration/platform-redteam-2026-12-13`, which is not on main. Run 49390751469 tested main without them. That is the owner's call.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.

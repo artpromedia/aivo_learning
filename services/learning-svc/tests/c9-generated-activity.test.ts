@@ -387,8 +387,9 @@ test("old content versions are kept: a script written under an earlier prompt co
   const c = cell();
   // CR-E: the IEP goal summary (2.1.0) and reviewed source material (2.2.0) joined the prompt, LS4 aligned
   // work-it-together@1 choice counts (2.3.0), objective-coverage/label rules joined (2.4.0), the
-  // label caps were stated (2.5.0), and the disclosure gate joined the set (/5).
-  assert.equal(LESSON_PROMPT_VERSION, "lesson-shell/2.5.0");
+  // label caps were stated (2.5.0), DV1-3 removed the legacy functioning-level label (2.6.0), and the
+  // disclosure gate joined the set (/5).
+  assert.equal(LESSON_PROMPT_VERSION, "lesson-shell/2.6.0");
   assert.equal(GROUNDING_GATES_VERSION, "grounding-gates/5");
   const { store, rows } = keyedStore();
   // A row as lesson-shell/1.1.0 wrote it: the fixed sequence, keyed under that version's grounding key.
@@ -417,7 +418,7 @@ test("old content versions are kept: a script written under an earlier prompt co
   assert.deepEqual([refused.outcome, (refused as { reason?: string }).reason], ["failed", "cached_invalid"]);
   // The new row records which templates, and which versions of them, it realizes.
   const stored = rows.get(scriptGroundingKey(c));
-  assert.equal(stored.generationInputs.promptVersion, "lesson-shell/2.5.0");
+  assert.equal(stored.generationInputs.promptVersion, "lesson-shell/2.6.0");
   assert.equal(stored.generationInputs.activityPlan.version, "generated-activity-plan/1");
   assert.ok(stored.generationInputs.activityPlan.templates.every((tag: string) => /^s\d:[a-z-]+@\d+/.test(tag)));
 });

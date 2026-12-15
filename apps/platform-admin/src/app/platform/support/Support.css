@@ -1,0 +1,197 @@
+.support-work {
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+}
+
+.support-work,
+.support-stack,
+.support-record,
+.support-panel,
+.support-facts,
+.support-requester {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-inline-size: 0;
+  color: var(--access-ink);
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.support-toolbar,
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.support-toolbar {
+  justify-content: flex-end;
+}
+.support-work :is(button, select, input:not([type="checkbox"])) {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  font-size: max(1rem, 16px);
+}
+.support-work table,
+.support-work td,
+.support-work li strong {
+  font-size: max(1rem, 16px);
+}
+/* Let the shared grid wrap at words and switch to whole badges on cards.
+   Long user-entered subjects still break inside the available column. */
+.support-work table,
+.support-work [role="tab"],
+.support-work .adu-status-pill,
+.support-work button {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.support-work td {
+  white-space: normal;
+}
+.support-work td strong,
+.support-work li button {
+  overflow-wrap: anywhere;
+  color: var(--access-ink);
+}
+.support-work :is(th, span.text-xs, div.text-xs) {
+  font-size: max(0.875rem, 14px);
+}
+.support-work [role="tablist"],
+.support-work ul > li > div:has(.adu-status-pill),
+.support-work ul > li > div > span:has(.adu-status-pill) {
+  flex-wrap: wrap;
+}
+.support-work ul > li > div > span:has(.adu-status-pill) {
+  margin-inline-start: 0;
+}
+.support-work [role="tab"][aria-selected="true"] {
+  border-color: var(--access-accent);
+  color: var(--access-accent);
+}
+.support-work :is(input, select, button.border) {
+  border-color: var(--access-control);
+}
+.support-work div:has(> input[id^="grid-search-"]) {
+  flex: 1 1 25rem;
+  flex-wrap: wrap;
+}
+.support-work input[id^="grid-search-"] {
+  flex: 1 1 15rem;
+}
+.support-work input[id^="grid-search-"] + button {
+  flex: 1 0 auto;
+  height: auto;
+  padding-block: 0.5rem;
+}
+.support-work :is(.support-toolbar, .support-panel, .support-record) button {
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--access-ink);
+  border-radius: 0.75rem;
+  white-space: normal;
+  background: var(--access-surface);
+  color: var(--access-ink);
+  font-weight: 700;
+  box-shadow: none;
+}
+.support-work :is(.support-toolbar, .support-panel, .support-record) button.bg-action {
+  background: var(--access-adult-action);
+  color: var(--access-surface);
+}
+.support-work :is(.support-toolbar, .support-panel, .support-record) button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.support-work :focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+
+.support-record {
+  min-block-size: 100%;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: var(--access-page);
+}
+.support-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 56rem) {
+  .support-columns {
+    grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr);
+  }
+}
+.support-panel {
+  padding: clamp(1rem, 2vw, 1.25rem);
+  border-radius: 1rem;
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+}
+.support-panel :is(h2, h3) {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.support-facts {
+  gap: 0.75rem;
+}
+.support-facts dt,
+.support-muted {
+  color: var(--access-muted);
+}
+.support-facts dt {
+  font-size: max(0.875rem, 14px);
+}
+.support-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.support-requester {
+  gap: 0.125rem;
+}
+.support-alert {
+  padding: 1rem;
+  font-size: max(1rem, 16px);
+  background: var(--access-surface);
+  border-inline-start: 4px solid var(--access-danger);
+  color: var(--access-ink);
+}
+.support-create {
+  position: relative;
+  inline-size: min(100%, 34rem);
+  max-block-size: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.support-work:dir(rtl) button > svg:is(.lucide-chevron-left, .lucide-chevron-right) {
+  transform: scaleX(-1);
+}
+
+/* A desktop viewport can leave little space beside the staff navigation.
+   Use the grid's existing card presentation at the available width. */
+.support-work > div:has(> [role="tablist"]) {
+  container-type: inline-size;
+}
+@container (max-width: 58rem) {
+  .support-work [role="region"]:has(> table) {
+    display: none;
+  }
+  .support-work [role="region"] + ul {
+    display: block;
+  }
+}
+
+.support-assignment legend {
+  font-weight: 700;
+}
+.support-assignment .support-actions {
+  margin-block: 0.5rem;
+}

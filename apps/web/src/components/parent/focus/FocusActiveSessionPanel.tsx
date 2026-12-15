@@ -72,6 +72,7 @@ export function FocusActiveSessionPanel({
           <ActiveSessionRow
             key={session.id}
             learnerId={learnerId}
+            learnerName={learnerName}
             session={session}
             device={devices.find((d) => d.id === session.deviceId) ?? null}
             onChanged={onChanged}
@@ -80,7 +81,7 @@ export function FocusActiveSessionPanel({
       </div>
       </Card>
       )}
-      <BrowserSessionsCard learnerId={learnerId} learnerName={learnerName} />
+      <BrowserSessionsCard key={learnerId} learnerId={learnerId} learnerName={learnerName} />
     </>
   );
 }
@@ -103,6 +104,7 @@ const BROWSER_HISTORY_TONE: Record<string, string> = {
 
 function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
   const t = useTranslations("parent.focus.browser");
+  const te = useTranslations("errors");
   const tr = useTranslations("parent.focus.release");
   const tHistory = useTranslations("parent.focus.history");
   const errorText = useErrorText();
@@ -117,8 +119,8 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
     if (res.status === "success" && res.data) {
       setData(res.data);
       setError(null);
-    } else setError(errorText(res.error, t("unavailableTitle")));
-  }, [learnerId, errorText, t]);
+    } else setError(errorText(res.error, te("unavailable")));
+  }, [learnerId, errorText, te]);
   React.useEffect(() => {
     void load();
     const tick = () => {
@@ -150,14 +152,15 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
   return (
     <>
       <Card padding="lg">
-        <h2 className="font-heading text-lg font-bold text-ink">Browser lessons</h2>
+        <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
         <p className="mt-1 text-sm text-muted">{learnerName}</p>
         {error ? <p role="alert" data-testid="focus-browser-unavailable" data-reason="read_failed" className="mt-3 text-sm font-semibold text-error">{error}</p> : null}
-        {rows.length === 0 && !error ? <p className="mt-3 text-sm text-muted">{t("none")}</p> : null}
+        {!error && !data && <p role="status" className="mt-3 text-sm text-muted">{t("loading")}</p>}
+        {!error && data && rows.length === 0 && <p className="mt-3 text-sm text-muted">{t("none")}</p>}
         <div className="mt-3 grid gap-3">
           {rows.map((row) => {
             const minutes = Math.max(0, Math.ceil((new Date(row.localDeadline).getTime() - Date.now()) / 60_000));
-            const asked = row.releaseRequestedAt ? Math.max(0, Math.floor((Date.now() - new Date(row.releaseRequestedAt).getTime()) / 60_000)) : 0;
+            const requestedAt = row.releaseRequestedAt ? Date.parse(row.releaseRequestedAt) : NaN;
             const presence = row.presence ?? null;
             const presenceMinutes = presence
               ? Math.max(1, Math.floor((Date.now() - new Date(presence.sinceAt).getTime()) / 60_000))
@@ -165,7 +168,12 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
             return (
               <div key={row.id} data-testid="focus-browser-session-row" data-session-id={row.id} data-mode={row.lockMode} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-default p-3">
                 <div className="min-w-0 flex flex-col gap-1">
-                  <span className="text-sm font-semibold text-ink">{t("row", { learner: learnerName, mode: t(`mode.${row.lockMode}`), minutes, ago: asked })}</span>
+                  <span className="text-sm font-semibold text-ink">{t("row", { learner: learnerName, mode: t(`mode.${row.lockMode}`), minutes })}</span>
+                  {Number.isFinite(requestedAt) && (
+                    <span className="text-sm font-semibold text-ink">
+                      {t("requested", { minutes: Math.max(0, Math.floor((Date.now() - requestedAt) / 60_000)) })}
+                    </span>
+                  )}
                   {presence ? (
                     <span
                       data-testid="focus-browser-session-presence"
@@ -242,11 +250,13 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
 
 function ActiveSessionRow({
   learnerId,
+  learnerName,
   session,
   device,
   onChanged,
 }: {
   learnerId: string;
+  learnerName: string;
   session: FocusSessionWire;
   device: FocusDeviceWire | null;
   onChanged: () => void;
@@ -264,6 +274,8 @@ function ActiveSessionRow({
   const [release, setRelease] = React.useState<FocusReleaseWire | null>(null);
   const [releaseError, setReleaseError] = React.useState<string | null>(null);
   const [releaseBusy, setReleaseBusy] = React.useState(false);
+  const [confirmRelease, setConfirmRelease] = React.useState(false);
+  const deviceName = device?.name.trim() || t("unknownDevice");
   const [recovery, setRecovery] = React.useState<FocusRecoveryWire | null>(null);
   const [recoveryBusy, setRecoveryBusy] = React.useState(false);
   const [recoveryError, setRecoveryError] = React.useState<string | null>(null);
@@ -287,12 +299,19 @@ function ActiveSessionRow({
   }, [release?.id, release?.state, learnerId, session.deviceId]);
 
   const requestRelease = async () => {
+    if (!confirmRelease || releaseBusy) return;
     setReleaseBusy(true);
     setReleaseError(null);
-    const res = await api.requestFocusRelease(learnerId, session.deviceId);
-    setReleaseBusy(false);
-    if (res.status === "success" && res.data) setRelease(res.data);
-    else setReleaseError(errorText(res.error, tr("requestFailed")));
+    try {
+      const res = await api.requestFocusRelease(learnerId, session.deviceId);
+      if (res.status === "success" && res.data) setRelease(res.data);
+      else setReleaseError(errorText(res.error, tr("requestFailed")));
+    } catch {
+      setReleaseError(tr("requestFailed"));
+    } finally {
+      setReleaseBusy(false);
+      setConfirmRelease(false);
+    }
   };
 
   const mintRecovery = async () => {
@@ -359,7 +378,7 @@ function ActiveSessionRow({
       </div>
       <p className="mt-1.5 text-xs text-muted">
         {t("meta", {
-          device: device?.name ?? t("unknownDevice"),
+          device: deviceName,
           type: t(`type.${session.sessionType}`),
           started: formatTime(session.startedAt),
         })}
@@ -374,7 +393,7 @@ function ActiveSessionRow({
       {/* Remote release — authenticated identity is the primary mechanism. */}
       {!release ? (
         <div className="mt-3 flex flex-wrap items-center gap-2.5">
-          <Button variant="secondary" size="sm" className="min-h-[44px]" onClick={() => void requestRelease()} disabled={releaseBusy}>
+          <Button variant="secondary" size="sm" className="min-h-[44px]" onClick={() => setConfirmRelease(true)} disabled={releaseBusy}>
             {releaseBusy ? tr("requesting") : tr("requestCta")}
           </Button>
           <button
@@ -388,9 +407,20 @@ function ActiveSessionRow({
         </div>
       ) : (
         <div className="mt-3">
-          <FocusReleaseRail state={release.state} onRetry={() => void requestRelease()} />
+          <FocusReleaseRail state={release.state} onRetry={() => setConfirmRelease(true)} />
         </div>
       )}
+      <ConfirmDialog
+        open={confirmRelease}
+        onClose={() => { if (!releaseBusy) setConfirmRelease(false); }}
+        onConfirm={() => void requestRelease()}
+        title={tr("title", { learner: learnerName })}
+        body={tr("deviceBody", { learner: learnerName, device: deviceName })}
+        confirmLabel={tr("requestCta")}
+        cancelLabel={tr("cancel")}
+        loading={releaseBusy}
+        tone="primary"
+      />
       {releaseError && (
         <p role="alert" className="mt-2 text-sm font-semibold text-error">
           {releaseError}

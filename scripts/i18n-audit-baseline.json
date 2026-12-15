@@ -288,6 +288,150 @@
       "identical": 0,
       "placeholder": 0,
       "seeded": 0
+    },
+    "apps/web/src/components/gate3/familyMessages.json:es": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/familyMessages.json:fr": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/familyMessages.json:de": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/familyMessages.json:pt": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/familyMessages.json:zh": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/familyMessages.json:ja": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/familyMessages.json:ko": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/familyMessages.json:ar": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/familyMessages.json:hi": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/pilotMessages.json:es": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/pilotMessages.json:fr": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/pilotMessages.json:de": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/pilotMessages.json:pt": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/pilotMessages.json:zh": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/pilotMessages.json:ja": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/pilotMessages.json:ko": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/pilotMessages.json:ar": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web/src/components/gate3/pilotMessages.json:hi": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
     }
   }
 }

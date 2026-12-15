@@ -10,9 +10,7 @@ import Image from "next/image";
  * Direction and motion rules:
  *  - every offset uses logical properties (start/end, ms/me) so the layer
  *    mirrors under RTL without a second stylesheet;
- *  - the only motion is Cloud Coach's gentle float, opt-in, wrapped in
- *    `motion-safe:` and additionally neutralised by the global
- *    prefers-reduced-motion rule in globals.css.
+ *  - the Cloud Coach stays still, including for callers that previously opted into motion.
  */
 
 /** Pill eyebrow: a dot + a short label, on a white chip with a lilac rim. */
@@ -68,23 +66,19 @@ const COACH_SIZES = {
 } as const;
 
 /**
- * The existing Cloud Coach illustration (/assets/cloud-coach.png, 673×689),
- * never redrawn or replaced. It is a companion that encourages and offers a
- * break — never a subject tutor and never a chat widget, so it has no input,
- * no send button and no fake conversation state.
- *
+ * The approved square SVG needs no image optimization.
  * `alt` is required: pass "" when the surrounding copy already says what the
  * companion is doing, or a localized description when it stands alone.
  */
 export function CloudCoach({
   alt,
   size = "inline",
-  float = false,
   priority = false,
   className = "",
 }: {
   alt: string;
   size?: keyof typeof COACH_SIZES;
+  /** @deprecated The approved artwork stays still. */
   float?: boolean;
   priority?: boolean;
   className?: string;
@@ -92,15 +86,13 @@ export function CloudCoach({
   const s = COACH_SIZES[size];
   return (
     <Image
-      src="/assets/cloud-coach.png"
+      src="/assets/cloud-coach/wave.svg" unoptimized
       alt={alt}
       width={s.px}
-      height={Math.round((s.px * 689) / 673)}
+      height={s.px}
       sizes={s.sizes}
       priority={priority}
-      className={`h-auto select-none drop-shadow-[0_18px_28px_rgba(91,33,182,0.18)] ${s.cls} ${
-        float ? "motion-safe:animate-floaty" : ""
-      } ${className}`}
+      className={`h-auto select-none ${s.cls} ${className}`}
     />
   );
 }

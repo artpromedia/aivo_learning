@@ -1,0 +1,92 @@
+name: Platform admin browser tests
+
+# D18 (AD-21): the staff console's Playwright suite, on every pull request that
+# touches the console, the services it reads or the shared admin parts.
+#
+# Hermetic. The suite starts two local copies of the console: one on fixture
+# data (the role homes render in full) and one with no backends at all (the
+# truthfulness suite: a failed read shows Unavailable, never a zero). It calls
+# no service, holds no secret and never reaches staging.
+#
+# Not required yet. It becomes a required check once it has passed ten runs in
+# a row; that change is a ruleset change and is the owner's to approve.
+
+on:
+  pull_request:
+    paths:
+      - "apps/platform-admin/**"
+      - "packages/admin-ui/**"
+      - "packages/admin-contracts/**"
+      - "packages/security/**"
+      - "packages/design-tokens/**"
+      - "services/admin-svc/**"
+      - "services/billing-svc/**"
+      - "services/identity-svc/**"
+      - "services/comms-svc/**"
+      - "services/status-page-svc/**"
+      - "services/audit-svc/**"
+      - "e2e/tests/plane/**"
+      - "e2e/utils/plane-session.ts"
+      - "e2e/playwright.plane.config.ts"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/platform-admin-browser.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: platform-admin-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: this workflow only reads the repository.
+permissions:
+  contents: read
+
+jobs:
+  plane:
+    name: platform-admin-browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install the console and the packages it builds on
+        run: pnpm install --frozen-lockfile --filter "@aivo/platform-admin..."
+      - name: Build the workspace packages the console imports
+        run: pnpm turbo build --filter="@aivo/platform-admin^..."
+
+      - name: Install the test runner
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      # A throwaway signing key for this run, shared by the two console copies
+      # and the test runner that mints the session cookies. Never a stored secret.
+      - name: Mint a per-run cookie secret
+        run: echo "COOKIE_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      # --retries=0: a test that passes only on a second try does not count
+      # towards the ten runs. The golden-image cases skip themselves unless
+      # E2E_VISUAL=1, because their images come from one renderer.
+      - name: Staff console browser suite (fixtures and no-backend)
+        working-directory: e2e
+        run: npx playwright test --config playwright.plane.config.ts --retries=0 --trace off
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: platform-admin-browser-report
+          path: e2e/playwright-report
+          retention-days: 7

@@ -4,10 +4,12 @@ import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Badge, Button } from "@/components/primitives";
+import { ComposeLog, Field, RecordHeader, StatusPill } from "@aivo/admin-ui";
+import { Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
-import { Drawer, DrawerHeader } from "@/components/ui/Drawer";
+import { ReadOnlyPill } from "@/components/ui/StatStrip";
+import { Drawer } from "@/components/ui/Drawer";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { addSupportComment, createSupportCase, fetchSupportCase, updateSupportCase } from "@/lib/platform-api";
 import { classifyMutation } from "@/lib/platform-api/operator-access";
@@ -20,9 +22,32 @@ import type {
 } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 import { RECORD_PARAM } from "@aivo/admin-contracts/record-links";
+import { CaseAge, CaseHistory, CaseTime } from "./CaseHistory";
+import "./Support.css";
 
-const FIELD =
-  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
+type Intake = { requesterName?: string | null; requesterEmail?: string | null; caseNumber?: string | null };
+
+function CaseNumber({ value }: { value?: string | null }) {
+  const labels = useTranslations("platformB.support.casework");
+  return value && /^SUP-\d+$/.test(value) ? <bdi dir="ltr">{value}</bdi> : <>{labels("unavailable")}</>;
+}
+
+// Intake prefixes the subject with the help topic's machine key.
+function caseSubject(subject: string, channel?: string) {
+  return channel === "help_center" ? subject.replace(/^\[[a-z0-9_-]+\] /i, "") : subject;
+}
+
+type QueueCase = SupportTicketRow & Intake & { createdAt: string };
+
+function Requester({ requesterName, requesterEmail }: Intake) {
+  const labels = useTranslations("platformB.support.casework");
+  return requesterName || requesterEmail ? (
+    <div className="support-requester">
+      {requesterName ? <bdi>{requesterName}</bdi> : null}
+      {requesterEmail ? <bdi dir="ltr">{requesterEmail}</bdi> : null}
+    </div>
+  ) : <>{labels("unavailable")}</>;
+}
 
 const STATUSES: SupportStatus[] = ["open", "in_progress", "escalated", "resolved", "closed"];
 const EDITABLE_STATUSES: SupportStatus[] = ["open", "in_progress", "escalated"];
@@ -34,21 +59,25 @@ const RESOLVED_STATES = new Set<SupportStatus>(["resolved", "closed"]);
 const WIRE_STATUSES = new Set<string>(STATUSES);
 const WIRE_PRIORITIES = new Set<string>(PRIORITIES);
 
-type Authority = "ok" | "denied" | "signed_out";
+type Authority = "ok" | "denied" | "case_denied" | "signed_out";
 type DetailFailure = "not_found" | "denied" | "signed_out" | "unavailable";
 
-const adaptCase = (wire: unknown): SupportTicketRow => {
+const adaptCase = (wire: unknown): QueueCase => {
   const r = wire as Record<string, unknown>;
   const status = String(r?.status ?? "").toLowerCase();
   const priority = String(r?.priority ?? "normal").toLowerCase();
   return {
     id: String(r?.id ?? ""),
-    subject: String(r?.subject ?? ""),
+    subject: caseSubject(String(r?.subject ?? ""), String(r?.sourceChannel ?? "")),
+    caseNumber: typeof r?.caseNumber === "string" ? r.caseNumber : null,
+    requesterName: typeof r?.requesterName === "string" ? r.requesterName.trim() : null,
+    requesterEmail: typeof r?.requesterEmail === "string" ? r.requesterEmail.trim() : null,
     tenant: r?.tenantId ? String(r.tenantId) : "—",
     tenantId: r?.tenantId ? String(r.tenantId) : null,
     priority: (WIRE_PRIORITIES.has(priority) ? priority : "normal") as SupportPriority,
     status: (WIRE_STATUSES.has(status) ? status : "open") as SupportStatus,
     assigneeId: r?.assigneeId ? String(r.assigneeId) : null,
+    createdAt: String(r?.createdAt ?? ""),
     updatedAt: String(r?.updatedAt ?? r?.createdAt ?? ""),
     version: typeof r?.version === "string" && r.version ? r.version : null,
   };
@@ -112,19 +141,22 @@ function resultError(
 
 export function SupportClient({
   canManage,
+  canRequestView = false,
   selfId,
   initialCaseId = null,
 }: {
   canManage: boolean;
+  canRequestView?: boolean;
   selfId: string;
   initialCaseId?: string | null;
 }) {
   const t = useTranslations("platformB.support");
-  const common = useTranslations("platformB.common");
+  const labels = useTranslations("platformB.support.casework");
   const router = useRouter();
   const [authority, setAuthority] = useState<Authority>("ok");
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(initialCaseId);
+  const [selection, setSelection] = useState<QueueCase | null>(null);
   const [reload, setReload] = useState(0);
   const effectiveManage = canManage && authority === "ok";
   const messages = {
@@ -149,11 +181,16 @@ export function SupportClient({
 
   const changeAuthority = useCallback((state: Authority) => {
     setAuthority(state);
-    if (state !== "ok") setCreating(false);
+    if (state !== "ok") {
+      setCreating(false);
+      setSelection(null);
+      setOpenId(null);
+    }
   }, []);
 
   const closeCase = useCallback(() => {
     setOpenId(null);
+    setSelection(null);
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (!params.has(RECORD_PARAM)) return;
@@ -166,7 +203,12 @@ export function SupportClient({
     const fetchPage = cursorFetcher("admin/api/admin-svc/support/tickets", adaptCase);
     return async (...args: Parameters<typeof fetchPage>) => {
       try {
-        return await fetchPage(...args);
+        const page = await fetchPage(...args);
+        setSelection((selected) => {
+          const target = selected?.id ?? initialCaseId;
+          return page.rows.find((row) => row.id === target) ?? selected;
+        });
+        return page;
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
         if (message === "HTTP_403") changeAuthority("denied");
@@ -174,48 +216,63 @@ export function SupportClient({
         throw error;
       }
     };
-  }, [changeAuthority]);
+  }, [changeAuthority, initialCaseId]);
 
-  const mutated = useCallback(() => {
+  const mutated = useCallback((record?: SupportTicketRow) => {
+    if (record) setSelection(adaptCase(record));
     setReload((n) => n + 1);
     router.refresh();
   }, [router]);
 
-  const columns: GridColumn<SupportTicketRow>[] = [
-    { key: "id", label: t("columns.ticket"), sortable: true, cell: (r) => <code className="text-xs text-slate-600">{r.id.slice(0, 8)}</code> },
-    { key: "subject", label: t("columns.subject"), sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.subject}</span> },
-    { key: "tenant", label: t("columns.tenant"), sortable: true, cell: (r) => <span className="text-slate-700">{r.tenant}</span> },
-    { key: "priority", label: t("columns.priority"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={priorityTone(r.priority)}>{priorityLabels[r.priority]}</Badge> },
-    { key: "status", label: t("columns.status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{statusLabels[r.status]}</Badge> },
-    { key: "updatedAt", label: t("columns.updated"), sortable: true, cell: (r) => <span className="text-slate-500">{r.updatedAt.slice(0, 10)}</span> },
+  if (authority === "denied" || authority === "case_denied") {
+    return (
+      <p role="alert" className="support-alert">
+        {authority === "case_denied" ? labels("denied") : t("errors.denied")}
+      </p>
+    );
+  }
+  if (authority === "signed_out") {
+    return (
+      <p role="alert" className="support-alert">
+        {t("errors.sessionEnded")} <Link href="/login" className="underline">{t("errors.signInAgain")}</Link>
+      </p>
+    );
+  }
+
+  // The list supports subject search and status tabs, ordered newest first.
+  // Use the service-issued case number. IDs are for navigation only.
+  const columns: GridColumn<QueueCase>[] = [
+    { key: "subject", label: t("columns.subject"), cardRole: "title", cell: (r) => <strong><bdi>{r.subject}</bdi></strong> },
+    { key: "caseNumber", label: labels("number"), cell: (r) => <CaseNumber value={r.caseNumber} /> },
+    { key: "status", label: t("columns.status"), cardRole: "badge", cell: (r) => (
+      <StatusPill tone={statusTone(r.status)} label={statusLabels[r.status]} />
+    ) },
+    { key: "priority", label: t("columns.priority"), cardRole: "badge", cell: (r) => (
+      <StatusPill tone={priorityTone(r.priority)} label={priorityLabels[r.priority]} />
+    ) },
+    { key: "createdAt", label: labels("age"), cell: (r) => <CaseAge opened={r.createdAt} /> },
+    { key: "assignee", label: t("drawer.assignee"), cell: (r) => (
+      !r.assigneeId ? labels("unassigned") : r.assigneeId === selfId ? labels("you") : labels("assigned")
+    ) },
+    { key: "updatedAt", label: t("columns.updated"), cell: (r) => <CaseTime value={r.updatedAt} /> },
   ];
 
   return (
-    <>
-      {authority === "denied" ? (
-        <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-          {t("errors.denied")}
-        </p>
-      ) : authority === "signed_out" ? (
-        <p role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-          {t("errors.sessionEnded")} <Link href="/login" className="underline">{t("errors.signInAgain")}</Link>
-        </p>
-      ) : null}
-
-      {effectiveManage ? (
-        <div className="mb-3 flex justify-end">
+    <div className="support-work">
+      {effectiveManage && (
+        <div className="support-toolbar">
           <Button onClick={() => setCreating(true)}>{t("actions.newCase")}</Button>
         </div>
-      ) : null}
+      )}
 
       <AdminDataGrid
         sourceId={SOURCE_IDS.supportTickets}
         heading={t("gridHeading")}
         columns={columns}
         fetcher={fetcher}
-        rowName={(r) => r.subject}
+        rowName={(r) => r.caseNumber && /^SUP-\d+$/.test(r.caseNumber) ? `${r.caseNumber} · ${r.subject}` : r.subject}
         canManage={effectiveManage}
-        onRowClick={(r) => setOpenId(r.id)}
+        onRowClick={(r) => { setSelection(r); setOpenId(r.id); }}
         tabs={[
           { key: "Open", label: t("tabs.open") },
           { key: "In progress", label: t("tabs.inProgress") },
@@ -227,22 +284,30 @@ export function SupportClient({
         reloadKey={reload}
       />
 
+      <section className="support-panel">
+        <h2>{labels("inbox")}</h2>
+        <p className="support-muted">{labels("handoffUnavailable")}</p>
+      </section>
+
       {creating && effectiveManage ? (
         <NewCaseDialog
           onClose={() => setCreating(false)}
           setAuthority={changeAuthority}
           messages={messages}
-          onCreated={(id) => {
+          onCreated={(record) => {
             setCreating(false);
-            mutated();
-            setOpenId(id);
+            mutated(record);
+            setOpenId(record.id);
           }}
         />
       ) : null}
 
       {openId ? (
         <CaseDrawer
+          key={openId}
           id={openId}
+          selection={selection}
+          canRequestView={effectiveManage && canRequestView}
           canManage={effectiveManage}
           selfId={selfId}
           setAuthority={changeAuthority}
@@ -251,7 +316,7 @@ export function SupportClient({
           onChanged={mutated}
         />
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -262,7 +327,7 @@ function NewCaseDialog({
   messages,
 }: {
   onClose: () => void;
-  onCreated: (id: string) => void;
+  onCreated: (record: SupportTicketRow) => void;
   setAuthority: (state: Authority) => void;
   messages: { denied: string; signedOut: string; failed: string; unknown: string };
 }) {
@@ -270,8 +335,6 @@ function NewCaseDialog({
   const common = useTranslations("platformB.common");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const [tenantId, setTenantId] = useState("");
-  const [userId, setUserId] = useState("");
   const [priority, setPriority] = useState<SupportPriority>("normal");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -292,11 +355,11 @@ function NewCaseDialog({
       const res = await createSupportCase({
         subject: subject.trim(),
         body: body.trim() || undefined,
-        tenantId: tenantId.trim() || null,
-        userId: userId.trim() || null,
+        tenantId: null,
+        userId: null,
         priority,
       });
-      if (res.status === "success") onCreated(res.data.ticket.id);
+      if (res.status === "success") onCreated(res.data.ticket);
       else setError(resultError(res, setAuthority, messages));
     });
   };
@@ -304,37 +367,27 @@ function NewCaseDialog({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={t("dialog.title")} className="relative z-[1] w-full max-w-[520px] rounded-xl bg-white p-6 shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-labelledby="support-create-title" className="support-panel support-create">
         <DialogTrap onClose={onClose} />
-        <h2 className="font-heading text-lg font-bold text-ink">{t("dialog.title")}</h2>
-        <p className="mt-0.5 text-sm text-slate-500">{t("dialog.description")}</p>
-
-        <label className="mt-4 block text-sm font-semibold text-slate-700">
-          {t("dialog.subject")}
-          <input className={FIELD} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t("dialog.subjectPlaceholder")} autoFocus />
-        </label>
-        <label className="mt-3 block text-sm font-semibold text-slate-700">
-          {t("dialog.descriptionLabel")}
-          <textarea className={FIELD} rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder={t("dialog.descriptionPlaceholder")} />
-        </label>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className="block text-sm font-semibold text-slate-700">
-            {t("columns.priority")}
-            <select className={FIELD} value={priority} onChange={(e) => setPriority(e.target.value as SupportPriority)}>
-              {PRIORITIES.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
-            </select>
-          </label>
-          <label className="block text-sm font-semibold text-slate-700">
-            {t("dialog.tenantId")} <span className="font-normal text-slate-500">{t("dialog.optional")}</span>
-            <input className={FIELD} value={tenantId} onChange={(e) => setTenantId(e.target.value)} placeholder={t("dialog.tenantPlaceholder")} />
-          </label>
-        </div>
-        <label className="mt-3 block text-sm font-semibold text-slate-700">
-          {t("dialog.userId")} <span className="font-normal text-slate-500">{t("dialog.optional")}</span>
-          <input className={FIELD} value={userId} onChange={(e) => setUserId(e.target.value)} placeholder={t("dialog.userPlaceholder")} />
-        </label>
-        {error ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
-        <div className="mt-5 flex justify-end gap-2">
+        <h2 id="support-create-title">{t("dialog.title")}</h2>
+        <p>{t("dialog.description")}</p>
+        <Field htmlFor="support-subject" label={t("dialog.subject")}>
+          <input id="support-subject" value={subject} disabled={pending} onChange={(e) => setSubject(e.target.value)}
+            placeholder={t("dialog.subjectPlaceholder")} autoFocus />
+        </Field>
+        <Field htmlFor="support-body" label={t("dialog.descriptionLabel")}>
+          <textarea id="support-body" rows={4} value={body} disabled={pending}
+            onChange={(e) => setBody(e.target.value)} placeholder={t("dialog.descriptionPlaceholder")} />
+        </Field>
+        <Field htmlFor="support-priority" label={t("columns.priority")}>
+          <select id="support-priority" value={priority} disabled={pending}
+            onChange={(e) => setPriority(e.target.value as SupportPriority)}>
+            {PRIORITIES.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
+          </select>
+        </Field>
+        <p className="support-muted">{t("casework.lookupUnavailable")} {t("casework.lookupHint")}</p>
+        {error ? <p role="alert" className="support-alert">{error}</p> : null}
+        <div className="support-actions">
           <Button variant="ghost" onClick={onClose} disabled={pending}>{common("cancel")}</Button>
           <Button onClick={submit} disabled={pending || !subject.trim()}>{pending ? t("dialog.creating") : t("dialog.create")}</Button>
         </div>
@@ -345,7 +398,9 @@ function NewCaseDialog({
 
 function CaseDrawer({
   id,
+  selection,
   canManage,
+  canRequestView = false,
   selfId,
   setAuthority,
   messages,
@@ -353,16 +408,19 @@ function CaseDrawer({
   onChanged,
 }: {
   id: string;
+  selection: QueueCase | null;
   canManage: boolean;
+  canRequestView?: boolean;
   selfId: string;
   setAuthority: (state: Authority) => void;
   messages: { denied: string; signedOut: string; failed: string; unknown: string };
   onClose: () => void;
-  onChanged: () => void;
+  onChanged: (record?: SupportTicketRow) => void;
 }) {
   const t = useTranslations("platformB.support");
   const common = useTranslations("platformB.common");
-  const [detail, setDetail] = useState<SupportTicketDetail | null | "loading" | "error">("loading");
+  const labels = useTranslations("platformB.support.casework");
+  const [detail, setDetail] = useState<(SupportTicketDetail & Intake) | null | "loading" | "error">("loading");
   const [detailFailure, setDetailFailure] = useState<DetailFailure | null>(null);
   const [comment, setComment] = useState("");
   const [commentUncertain, setCommentUncertain] = useState(false);
@@ -389,18 +447,21 @@ function CaseDrawer({
     setDetailFailure(null);
     startTransition(async () => {
       const res = await fetchSupportCase(id);
-      if (res.status === "success" && res.data) {
+      if (res.status === "success" && res.data && res.data.id === id) {
         const stored = res.data.resolution ?? "";
         setDetail(res.data);
         // After a refused write the operator's unsaved note is kept, so a
         // re-read never throws away what they typed.
         setResolution((draft) => (options.keepDraft && draft.trim() ? draft : stored));
-        if (options.clearUncertain) setCommentUncertain(false);
-      } else if (res.status === "empty") {
+        if (options.clearUncertain) {
+          setCommentUncertain(false);
+          setError(null);
+        }
+      } else if (res.status === "empty" || (res.status === "success" && !res.data)) {
         setDetail(null);
         setDetailFailure("not_found");
       } else {
-        const err = res.status === "error" ? res.error : "";
+        const err = res.status === "error" ? res.httpStatus ? `HTTP_${res.httpStatus}` : res.error : "";
         const failure: DetailFailure = err === "HTTP_404"
           ? "not_found"
           : err === "HTTP_403"
@@ -410,7 +471,7 @@ function CaseDrawer({
               : "unavailable";
         setDetail("error");
         setDetailFailure(failure);
-        if (failure === "denied") setAuthority("denied");
+        if (failure === "denied") setAuthority("case_denied");
         if (failure === "signed_out") setAuthority("signed_out");
       }
     });
@@ -447,7 +508,7 @@ function CaseDrawer({
       const res = await updateSupportCase(id, seen ? { ...input, expectedVersion: seen } : input);
       if (res.status === "success") {
         if (successMessage) setAnnouncement(successMessage);
-        onChanged();
+        onChanged(res.data?.ticket);
         load();
         return;
       }
@@ -457,7 +518,11 @@ function CaseDrawer({
         return;
       }
       setError(refusalMessage(refusal));
-      if (refusal === "changed") {
+      if (refusal === "not_found") {
+        setDetail(null);
+        setDetailFailure("not_found");
+        onChanged();
+      } else if (refusal === "changed") {
         // Show the case as it is now (the queue row too), keeping the draft.
         onChanged();
         load({ keepDraft: true });
@@ -485,136 +550,164 @@ function CaseDrawer({
   };
 
   const ticket = detail && typeof detail === "object" ? detail : null;
-  const resolutionHint = t("drawer.resolutionHint");
+  // The list includes intake details. Only use the selected row when the
+  // authorized detail confirms the exact same case and version. Never infer
+  // identity from a free-text message or use an account ID as a display name.
+  const matched = ticket?.version && selection?.id === ticket.id && selection.version === ticket.version
+    ? selection : null;
+  const requester = ticket?.requesterName || ticket?.requesterEmail ? ticket : matched;
+  const caseNumber = ticket?.caseNumber ?? matched?.caseNumber;
+  const fromHelpCenter = ticket?.comments.some((entry) =>
+    entry.kind === "event" && entry.body.startsWith("Case received via help_center"),
+  );
+  const title = ticket ? caseSubject(ticket.subject, fromHelpCenter ? "help_center" : undefined) : t("drawer.title");
+  const assignee = !ticket?.assigneeId ? "unassigned" : ticket.assigneeId === selfId ? "you" : "assigned";
+  const resolutionHint = resolution.trim() ? undefined : "support-resolution-hint";
 
   return (
-    <Drawer open onClose={onClose} width={620}>
-      <DrawerHeader onClose={onClose}>
-        <p className="text-xs font-semibold text-slate-500">{t("drawer.caseId", { id: id.slice(0, 8) })}</p>
-        <h2 className="mt-0.5 font-heading text-lg font-bold text-ink">{ticket ? ticket.subject : t("drawer.title")}</h2>
-      </DrawerHeader>
-
-      <div className="px-[22px] py-5">
-        {detail === "loading" ? <p className="text-sm text-slate-500">{common("loading")}</p> : null}
-        {detail === "error" && detailFailure === "not_found" ? <p role="alert" className="text-sm font-semibold text-red-700">{t("errors.notFound")}</p> : null}
-        {detail === "error" && detailFailure === "denied" ? <p role="alert" className="text-sm font-semibold text-red-700">{t("errors.denied")}</p> : null}
-        {detail === "error" && detailFailure === "signed_out" ? <p role="alert" className="text-sm font-semibold text-red-700">{t("errors.sessionEnded")} {t("errors.signInAgain")}</p> : null}
-        {detail === "error" && detailFailure === "unavailable" ? (
-          <div role="alert" className="text-sm font-semibold text-red-700">
+    <Drawer open onClose={onClose} width={1080} label={title}>
+      <div className="support-record">
+        <RecordHeader
+          title={title}
+          eyebrow={ticket ? <span><span>{labels("number")}</span> · <CaseNumber value={caseNumber} /></span> : null}
+          meta={ticket ? (
+            <>
+              <StatusPill tone={statusTone(ticket.status)} label={statusLabels[ticket.status]} />
+              <StatusPill tone={priorityTone(ticket.priority)} label={priorityLabels[ticket.priority]} />
+              {!canManage && <ReadOnlyPill />}
+            </>
+          ) : null}
+          actions={<Button variant="ghost" aria-label={common("drawer.close")} onClick={onClose}>{common("drawer.close")}</Button>}
+        />
+        {detail === "loading" && <p role="status">{common("loading")}</p>}
+        {detailFailure === "not_found" && <p role="alert" className="support-alert">{t("errors.notFound")}</p>}
+        {detailFailure === "unavailable" && (
+          <div role="alert" className="support-alert">
             <p>{t("errors.unavailable")}</p>
-            <Button className="mt-2" variant="ghost" onClick={() => load()}>{common("retry")}</Button>
+            <Button variant="ghost" onClick={() => load()}>{common("retry")}</Button>
           </div>
-        ) : null}
-        {detail === null ? <p role="alert" className="text-sm font-semibold text-red-700">{t("errors.notFound")}</p> : null}
-
-        {ticket ? (
-          <>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={statusTone(ticket.status)}>{statusLabels[ticket.status]}</Badge>
-              <Badge tone={priorityTone(ticket.priority)}>{priorityLabels[ticket.priority]}</Badge>
-              <span className="text-xs text-slate-500">{t("drawer.tenant", { tenant: ticket.tenant })}</span>
-            </div>
-            {ticket.body ? <p className="mt-3 whitespace-pre-wrap rounded-xl bg-plane-50 p-3 text-sm text-slate-700">{ticket.body}</p> : null}
-
-            {canManage ? (
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <label className="block text-sm font-semibold text-slate-700">
-                  {t("columns.status")}
-                  <select
-                    className={FIELD}
-                    value={ticket.status}
-                    disabled={pending}
-                    onChange={(event) => patch({ status: event.target.value as SupportStatus })}
+        )}
+        {ticket && error && (
+          <div className="support-alert">
+            <p role="alert">{error}</p>
+            {commentUncertain && (
+              <Button variant="ghost" disabled={pending} onClick={() => load({ clearUncertain: true })}>
+                {t("drawer.reloadActivity")}
+              </Button>
+            )}
+          </div>
+        )}
+        <p aria-live="polite" className="sr-only">{announcement}</p>
+        {ticket && (
+          <div className="support-columns">
+            <div className="support-stack">
+              <CaseHistory fromHelpCenter={fromHelpCenter} ticket={ticket} statusLabels={statusLabels} priorityLabels={priorityLabels} />
+              {canManage && (
+                <>
+                  <ComposeLog
+                    mode="note"
+                    title={labels("internal")}
+                    description={<p id="support-note-hint">{labels("privateHint")}</p>}
+                    actions={
+                      <Button onClick={postComment} disabled={pending || !comment.trim() || commentUncertain}>
+                        {t("drawer.postComment")}
+                      </Button>
+                    }
                   >
-                    {RESOLVED_STATES.has(ticket.status) ? <option value={ticket.status} disabled>{statusLabels[ticket.status]}</option> : null}
-                    {EDITABLE_STATUSES.map((status) => <option key={status} value={status}>{statusLabels[status]}</option>)}
-                  </select>
-                </label>
-                <label className="block text-sm font-semibold text-slate-700">
-                  {t("columns.priority")}
-                  <select className={FIELD} value={ticket.priority} disabled={pending} onChange={(event) => patch({ priority: event.target.value as SupportPriority })}>
-                    {PRIORITIES.map((priority) => <option key={priority} value={priority}>{priorityLabels[priority]}</option>)}
-                  </select>
-                </label>
-                <label className="col-span-2 block text-sm font-semibold text-slate-700">
-                  {t("drawer.assignee")}
-                  <input
-                    // Remounted when the case is re-read, so the field never
-                    // keeps showing an assignee the case no longer has.
-                    key={`${ticket.version ?? ticket.updatedAt}:${ticket.assigneeId ?? ""}`}
-                    className={FIELD}
-                    defaultValue={ticket.assigneeId ?? ""}
-                    disabled={pending}
-                    placeholder={t("drawer.assigneePlaceholder")}
-                    onBlur={(event) => {
-                      const value = event.target.value.trim();
-                      if (value !== (ticket.assigneeId ?? "")) patch({ assigneeId: value || null });
-                    }}
-                  />
-                </label>
-                <div className="col-span-2 flex gap-2">
-                  <Button variant="ghost" disabled={pending || ticket.assigneeId === selfId} onClick={() => patch({ assigneeId: selfId })}>{t("drawer.assignToMe")}</Button>
-                  <Button variant="ghost" disabled={pending || !ticket.assigneeId} onClick={() => patch({ assigneeId: null })}>{t("drawer.unassign")}</Button>
-                </div>
-                <label className="col-span-2 block text-sm font-semibold text-slate-700">
-                  {t("drawer.resolutionNote")}
-                  <textarea
-                    id="support-resolution"
-                    className={FIELD}
-                    rows={2}
-                    value={resolution}
-                    disabled={pending}
-                    onChange={(event) => setResolution(event.target.value)}
-                    placeholder={t("drawer.resolutionPlaceholder")}
-                    aria-describedby={!resolution.trim() ? "support-resolution-hint" : undefined}
-                  />
-                </label>
-                {!resolution.trim() ? <p id="support-resolution-hint" className="col-span-2 -mt-2 text-xs text-slate-500">{resolutionHint}</p> : null}
-                <div className="col-span-2 flex gap-2">
-                  <Button disabled={pending || !resolution.trim()} aria-describedby={!resolution.trim() ? "support-resolution-hint" : undefined} onClick={() => patch({ status: "resolved", resolution: resolution.trim() }, t("announcements.resolved"))}>{t("drawer.resolve")}</Button>
-                  <Button variant="ghost" disabled={pending || !resolution.trim()} aria-describedby={!resolution.trim() ? "support-resolution-hint" : undefined} onClick={() => patch({ status: "closed", resolution: resolution.trim() }, t("announcements.closed"))}>{t("drawer.close")}</Button>
-                </div>
-              </div>
-            ) : null}
-
-            {error ? (
-              <div className="mt-3">
-                <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>
-                {commentUncertain ? <Button className="mt-2" variant="ghost" onClick={() => load({ clearUncertain: true })}>{t("drawer.reloadActivity")}</Button> : null}
-              </div>
-            ) : null}
-            <p aria-live="polite" className="sr-only">{announcement}</p>
-
-            <h3 className="mt-6 text-sm font-bold text-slate-500">{t("drawer.activity")}</h3>
-            <ul className="mt-2 space-y-2">
-              {ticket.comments.length === 0 ? <li className="text-sm text-slate-500">{t("drawer.emptyActivity")}</li> : null}
-              {ticket.comments.map((item) => (
-                <li key={item.id} className={item.kind === "event" ? "text-xs text-slate-500" : "rounded-xl border border-plane-100 p-2.5"}>
-                  {item.kind === "event" ? (
-                    <span>{t("drawer.activityLine", { body: item.body, time: item.createdAt.slice(0, 16).replace("T", " ") })}</span>
-                  ) : (
-                    <>
-                      <p className="text-xs font-semibold text-slate-500">{t("drawer.commentBy", { author: item.authorEmail || item.authorRole || t("drawer.operator"), time: item.createdAt.slice(0, 16).replace("T", " ") })}</p>
-                      <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-700">{item.body}</p>
-                    </>
+                    <Field htmlFor="support-note" label={t("drawer.comment")}>
+                      <textarea id="support-note" rows={3} value={comment} disabled={pending}
+                        aria-describedby="support-note-hint" onChange={(event) => setComment(event.target.value)}
+                        placeholder={t("drawer.commentPlaceholder")} />
+                    </Field>
+                  </ComposeLog>
+                  <section className="support-panel">
+                    <h3>{labels("reply")}</h3>
+                    <p className="support-muted">{labels("replyUnavailable")}</p>
+                  </section>
+                </>
+              )}
+              <section className="support-panel">
+                <h3>{labels("handoffs")}</h3>
+                <p className="support-muted">{labels("handoffUnavailable")}</p>
+              </section>
+            </div>
+            <aside className="support-stack" aria-label={labels("caseInfo")}>
+              <section className="support-panel">
+                <h3>{labels("caseInfo")}</h3>
+                <dl className="support-facts">
+                  <div><dt>{labels("requester")}</dt><dd><Requester {...requester} /></dd></div>
+                  <div><dt>{t("columns.tenant")}</dt><dd>{ticket.tenantId ? labels("unavailable") : labels("notLinked")}</dd></div>
+                  <div><dt>{t("drawer.assignee")}</dt><dd>{labels(assignee)}</dd></div>
+                  <div><dt>{labels("opened")}</dt><dd><CaseTime value={ticket.createdAt} /></dd></div>
+                  <div><dt>{t("columns.updated")}</dt><dd><CaseTime value={ticket.updatedAt} /></dd></div>
+                  {ticket.resolution && (
+                    <div><dt>{labels("resolution")}</dt><dd><bdi>{ticket.resolution}</bdi></dd></div>
                   )}
-                </li>
-              ))}
-            </ul>
-
-            {canManage ? (
-              <div className="mt-4">
-                <label className="block text-sm font-semibold text-slate-700">
-                  {t("drawer.comment")}
-                  <textarea className={FIELD} rows={2} value={comment} disabled={pending} onChange={(event) => setComment(event.target.value)} placeholder={t("drawer.commentPlaceholder")} />
-                </label>
-                <div className="mt-2 flex justify-end">
-                  <Button onClick={postComment} disabled={pending || !comment.trim() || commentUncertain}>{t("drawer.postComment")}</Button>
-                </div>
-              </div>
-            ) : null}
-          </>
-        ) : null}
+                </dl>
+              </section>
+              {canManage && (
+                <section className="support-panel">
+                  <h3>{labels("caseActions")}</h3>
+                  <fieldset className="support-assignment" aria-describedby="support-assignee-hint">
+                    <legend>{t("drawer.assignee")}</legend>
+                    <div className="support-actions">
+                      <Button variant="ghost" disabled={pending || assignee === "you" || !selfId}
+                        onClick={() => patch({ assigneeId: selfId })}>
+                        {t("drawer.assignToMe")}
+                      </Button>
+                      <Button variant="ghost" disabled={pending || assignee === "unassigned"}
+                        onClick={() => patch({ assigneeId: null })}>
+                        {t("drawer.unassign")}
+                      </Button>
+                    </div>
+                    <p id="support-assignee-hint" className="support-muted">{labels("directory")}</p>
+                  </fieldset>
+                  <Field htmlFor="support-status" label={t("columns.status")}>
+                    <select id="support-status" value={ticket.status} disabled={pending}
+                      onChange={(event) => patch({ status: event.target.value as SupportStatus })}>
+                      {RESOLVED_STATES.has(ticket.status) && (
+                        <option value={ticket.status} disabled>{statusLabels[ticket.status]}</option>
+                      )}
+                      {EDITABLE_STATUSES.map((status) => <option key={status} value={status}>{statusLabels[status]}</option>)}
+                    </select>
+                  </Field>
+                  <Field htmlFor="support-case-priority" label={t("columns.priority")}>
+                    <select id="support-case-priority" value={ticket.priority} disabled={pending}
+                      onChange={(event) => patch({ priority: event.target.value as SupportPriority })}>
+                      {PRIORITIES.map((priority) => <option key={priority} value={priority}>{priorityLabels[priority]}</option>)}
+                    </select>
+                  </Field>
+                  <Field htmlFor="support-resolution" label={t("drawer.resolutionNote")}
+                    hint={resolutionHint ? t("drawer.resolutionHint") : undefined}>
+                    <textarea id="support-resolution" rows={3} value={resolution} disabled={pending}
+                      onChange={(event) => setResolution(event.target.value)}
+                      placeholder={t("drawer.resolutionPlaceholder")} aria-describedby={resolutionHint} />
+                  </Field>
+                  <div className="support-actions">
+                    <Button disabled={pending || !resolution.trim()} aria-describedby={resolutionHint}
+                      onClick={() => patch({ status: "resolved", resolution: resolution.trim() }, t("announcements.resolved"))}>
+                      {t("drawer.resolve")}
+                    </Button>
+                    <Button variant="ghost" disabled={pending || !resolution.trim()} aria-describedby={resolutionHint}
+                      onClick={() => patch({ status: "closed", resolution: resolution.trim() }, t("announcements.closed"))}>
+                      {t("drawer.close")}
+                    </Button>
+                  </div>
+                </section>
+              )}
+              <section className="support-panel">
+                <h3>{labels("lookup")}</h3>
+                <p className="support-muted">{labels("lookupUnavailable")}</p>
+              </section>
+              {canManage && canRequestView && (
+                <section className="support-panel">
+                  <h3>{labels("supportView")}</h3>
+                  <p className="support-muted">{labels("consentUnavailable")}</p>
+                </section>
+              )}
+            </aside>
+          </div>
+        )}
       </div>
     </Drawer>
   );

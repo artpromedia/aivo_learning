@@ -173,7 +173,11 @@ describe("role-to-widget visibility — RBAC always wins", () => {
     expect(sourcesForRole("devops")).not.toContain("emails");
     expect(sourcesForRole("marketing")).not.toContain("padWaitlist");
     expect(sourcesForRole("finance")).not.toContain("pilots");
-    expect(sourcesForRole("sales")).not.toContain("pilots");
+    // D18 T3 (SJ-4, SJ-8): Sales holds `pilots`, so its pilot figures render.
+    expect(sourcesForRole("sales")).toContain("pilots");
+    // D18 T2 (MK-2): Marketing holds no `emails`, so the outbox source is
+    // never requested for it.
+    expect(sourcesForRole("marketing")).not.toContain("emails");
     expect(sourcesForRole("care")).not.toContain("impersonations");
   });
 
@@ -364,7 +368,10 @@ describe("methodology inheritance on derived figures", () => {
       expect(superKpis.find((k) => k.id === id)?.methodology, id).toBeTruthy();
     }
     expect(build("finance").kpis.find((k) => k.id === "mrr")?.methodology).toBeTruthy();
-    expect(build("marketing").kpis.find((k) => k.id === "email-delivery-rate")?.methodology).toBeTruthy();
+    // D18 T2 (MK-2): the delivery-rate figure came from the outbox source,
+    // which Marketing no longer reads. It is absent, never a zero.
+    expect(build("marketing").kpis.find((k) => k.id === "email-delivery-rate")).toBeUndefined();
+    expect(build("sales").kpis.some((k) => k.id === "active-pilots")).toBe(true);
   });
 
   it("marks the AI cost estimate as estimated, not measured", () => {

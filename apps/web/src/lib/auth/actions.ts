@@ -158,7 +158,13 @@ export async function signInWithRole(
   // person on the Clerk start screen with the error silently discarded. The
   // field only picks the error-display page; nothing security-relevant reads
   // it.
-  const door = String(formData.get("door") ?? "") === "legacy" ? "/signin/legacy" : "/signin";
+  const rawDoor = String(formData.get("door") ?? "");
+  const door =
+    rawDoor === "legacy"
+      ? "/signin/legacy"
+      : rawDoor === "district"
+        ? "/signin/district"
+        : "/signin";
   const failTo = (error: string) => {
     const qs = new URLSearchParams({ error, role: fallbackRole });
     if (returnTo) qs.set("returnTo", returnTo);
@@ -229,6 +235,18 @@ export async function signInWithRole(
       }
       redirect("/platform-handoff");
     }
+    if (result.status === 403 && result.code === "role_not_enabled") {
+      // Credential verified, but the account's provisionable role is not yet
+      // set up in a web workspace (D15 S1 / ED-2). Write no customer session;
+      // seal a short-lived notice and render the translated not-set-up page.
+      try {
+        const { writeRoleNotSetUpNotice } = await import("./role-not-setup-notice");
+        await writeRoleNotSetUpNotice(result.rawRole ?? "UNKNOWN");
+      } catch {
+        /* falls back safely without creating a session */
+      }
+      redirect("/signin/workspace-not-set-up");
+    }
     redirect(failTo("login_failed"));
   }
   await redirectIfPlatformIdentity(result.rawRole);
@@ -285,6 +303,15 @@ export async function verifyMfaAction(
 
   const result = await verifyMfa(baseUrl, token, submitted);
   if (!result.ok) {
+    if (result.status === 403 && result.code === "role_not_enabled") {
+      try {
+        const { writeRoleNotSetUpNotice } = await import("./role-not-setup-notice");
+        await writeRoleNotSetUpNotice(result.rawRole ?? "UNKNOWN");
+      } catch {
+        /* falls back safely without creating a session */
+      }
+      redirect("/signin/workspace-not-set-up");
+    }
     if (result.status === 429) {
       return {
         ok: false,
@@ -437,6 +464,15 @@ export async function verifyWebauthnMfaAction(
 
   const result = await webauthnLoginVerify(baseUrl, token, assertion, await webauthnForwardHeaders());
   if (!result.ok) {
+    if (result.status === 403 && result.code === "role_not_enabled") {
+      try {
+        const { writeRoleNotSetUpNotice } = await import("./role-not-setup-notice");
+        await writeRoleNotSetUpNotice(result.rawRole ?? "UNKNOWN");
+      } catch {
+        /* falls back safely without creating a session */
+      }
+      redirect("/signin/workspace-not-set-up");
+    }
     if (result.status === 429) {
       return {
         ok: false,
@@ -566,6 +602,15 @@ export async function acceptInviteWithPassword(
   }
   const result = await acceptIdentityInvite(baseUrl, token, password, fetch, requestHeaders);
   if (!result.ok) {
+    if (result.status === 403 && result.code === "role_not_enabled") {
+      try {
+        const { writeRoleNotSetUpNotice } = await import("./role-not-setup-notice");
+        await writeRoleNotSetUpNotice(result.rawRole ?? "UNKNOWN");
+      } catch {
+        /* falls back safely without creating a session */
+      }
+      redirect("/signin/workspace-not-set-up");
+    }
     if (result.status === 409) {
       return { error: "An account already exists for this email. Please sign in instead." };
     }

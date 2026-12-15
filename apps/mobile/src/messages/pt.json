@@ -405,10 +405,16 @@
     "errorTitle": "Não foi possível carregar",
     "errorBody": "O pedido falhou. Tente novamente.",
     "selectLearner": "Escolher um aluno",
-    "canonicalNotEnabled": "Os registos IEP canónicos não estão ativados para esta organização.",
+    "canonicalNotEnabled": "Este plano de aprendizagem abre na web para a sua organização.",
     "noPlan": "Não há um plano IEP canónico disponível para este aluno.",
     "noLearner": "Escolha um aluno para ver o seu IEP.",
-    "cacheUnavailable": "Não há um IEP guardado neste dispositivo. Ligue-se e tente novamente."
+    "cacheUnavailable": "Não há um IEP guardado neste dispositivo. Ligue-se e tente novamente.",
+    "openPlanOnWeb": "Abrir plano na web",
+    "keptOnDeviceForWeb": "Mantidos neste dispositivo para você terminar de preenchê-los na web.",
+    "roleNotSetUpTitle": "Esta função ainda não está configurada no aplicativo",
+    "roleNotSetUpBody": "Sua conta ({role}) ainda não tem um espaço móvel. Troque para outra função, fale com a Ajuda ou saia.",
+    "contactHelp": "Falar com a ajuda",
+    "aiProposalLabel": "Proposta de IA"
   },
   "mobileLearnerAuthA": {
     "accessScope": {
@@ -3895,7 +3901,7 @@
       "resumeAt": "Retome na pergunta {number} de {total}.",
       "readDraft": "Leia seu rascunho salvo para voltar à pergunta exata.",
       "howUsedTitle": "Como suas observações serão usadas",
-      "consentBody": "Você está respondendo sobre {name} para esta rodada de descoberta {source, select, district {da escola} other {da família}}. Seu envio inclui seu nome, sua função e o horário do envio. O coordenador pode revisá-lo, e a AIVO pode usá-lo para planejar a descoberta. Os outros respondentes e o aluno não veem suas respostas individuais aqui.",
+      "consentBody": "Você está respondendo sobre {name} para esta rodada de descoberta {source, select, district {da escola} other {da família}}. Seu envio inclui seu nome, sua função e o horário do envio. O coordenador pode revisá-lo, e a Aivo pode usá-lo para planejar a descoberta. Os outros respondentes e o aluno não veem suas respostas individuais aqui.",
       "resumeAtThisQuestion": "Retomar nesta pergunta",
       "beginAssessment": "Começar avaliação",
       "declineNote": "Recusar deixa esta solicitação no painel do coordenador. Ele pode removê-la ou substituí-la.",

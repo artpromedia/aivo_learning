@@ -1,0 +1,25 @@
+/* Local copies from the approved design samples. Licences accompany both families. */
+@font-face {
+  font-family: Inter;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./inter.woff2") format("woff2");
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./inter-bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./arabic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./arabic-bold.woff2") format("woff2");
+}

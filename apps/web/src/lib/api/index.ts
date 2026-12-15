@@ -789,12 +789,14 @@ const emptyMastery = (id: ID): MasteryMap => ({ learnerId: id, overallPct: 0, de
 /**
  * Learner-scoped family-svc reads must never hard-fail a persona surface for
  * SETUP states: the learner may not exist in family-svc yet (web-BFF
- * provisioned), the guardian/teacher grant may not be synced (401/403/404),
- * or the service may be unconfigured/unreachable in this topology. Those
- * degrade to a truthful empty value — genuine failures (5xx) still surface.
+ * provisioned), the guardian/teacher grant may not be synced (403/404),
+ * or the service may be unconfigured in a self-contained PGlite topology.
+ * Genuine outages — including an expired session (SVC_401), a configured
+ * service being unreachable (SERVICE_UNREACHABLE), and 5xx — surface as errors
+ * so callers never render failed reads as empty or zero (D15 Phase 0 S3 / FA-5 / Finding 19).
  * Server-side access checks stay authoritative; this never reveals data.
  */
-const SETUP_DEGRADE_CODES = ["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_401", "SVC_403", "SVC_404"];
+const SETUP_DEGRADE_CODES = ["SERVICE_UNCONFIGURED", "SVC_403", "SVC_404"];
 async function degradeSetupToEmpty<T>(read: Promise<Result<T>>, empty: () => T): Promise<Result<T>> {
   const res = await read;
   if (res.status === "error" && res.error && SETUP_DEGRADE_CODES.includes(res.error.code)) {
@@ -824,9 +826,9 @@ export const getMasteryMap = (id: ID) =>
     (w) => w, () => resolve<MasteryMap>(emptyMastery(id), emptyMastery(id))), () => emptyMastery(id));
 // Flipped → family-svc: real IEP goals (progress endpoint) + accommodations (profile endpoint).
 /** Family-svc IEP read outcomes that mean "no IEP available yet", not a broken read. */
-const IEP_SETUP_CODES = ["SVC_401", "SVC_403", "SVC_404"];
-/** Family-svc IEP read outcomes that are a SERVICE problem: empty IEP, flagged `degraded`. */
-const IEP_SERVICE_PROBLEM_CODES = ["SVC_502", "SVC_503", "SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE"];
+const IEP_SETUP_CODES = ["SVC_403", "SVC_404"];
+/** Family-svc IEP read outcome when the service is unconfigured in PGlite topology: empty IEP, flagged `degraded`. */
+const IEP_UNCONFIGURED_CODES = ["SERVICE_UNCONFIGURED"];
 export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
   // Both reads go through the service transport so a family-svc policy denial
   // keeps its stable reason on `error.details.policy` (C01 fix round 1, F3).
@@ -848,22 +850,19 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
     // flattened into a clean "no goals yet" success.
     if (isAuthoritativePolicyDenial(pr)) return { status: "error", error: pr.error };
     const code = pr.error.code;
-    if (IEP_SETUP_CODES.includes(code) || IEP_SERVICE_PROBLEM_CODES.includes(code)) {
+    if (IEP_SETUP_CODES.includes(code) || IEP_UNCONFIGURED_CODES.includes(code)) {
       // A brand-new learner can exist in the web BFF/PGlite before family-svc has
       // created IEP/progress/grant rows (policy.denied_no_grant 403 / 404), the
-      // service can be unconfigured/unreachable (502/503), or the forwarded token
-      // may not be accepted yet (401). None of these mean the parent's data is
-      // broken — an IEP simply isn't available yet. Keep the parent dashboard
-      // usable with the same empty learner-specific shape instead of surfacing
-      // AIVO-5XX-home. Service-side problems additionally carry `degraded` so
-      // state-honest surfaces can say "unavailable" instead of presenting the
-      // empty IEP as a genuine no-goals-yet state (doc 13); setup states stay clean.
-      const serviceProblem = IEP_SERVICE_PROBLEM_CODES.includes(code);
+      // service can be unconfigured in PGlite topology, or the forwarded token
+      // may not be accepted yet (401). Configured-service outages (502/503 /
+      // SERVICE_UNREACHABLE) surface as errors so callers never render a failed
+      // read as "no IEP goals" (D15 Phase 0 S3 / FA-5).
+      const unconfigured = IEP_UNCONFIGURED_CODES.includes(code);
       return {
         status: "success",
         data: {
           learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [],
-          ...(serviceProblem ? { degraded: true as const } : {}),
+          ...(unconfigured ? { degraded: true as const } : {}),
         },
       };
     }
@@ -2276,8 +2275,9 @@ const sessionsPageQuery = (page?: SessionsPage): string => {
 };
 /**
  * A failed read is returned as the error it is, instead of degrading
- * setup-state codes (unreachable, 401/403/404) to an empty list, when the
+ * setup-state codes (403/404) to an empty list, when the
  * request carries a cursor (an OLDER page) or the caller passes `opts.strict`.
+ * Unreachable services and 401 expired sessions always surface as errors.
  * The caller reads an empty older page as "end of the list", so an unreachable
  * service or an expired session must surface as an error with a retry, never
  * as a false "no older sessions". The first page without `strict` keeps the
@@ -2715,14 +2715,18 @@ export const startLearnerCheckout = async (
      * checkbox and pass the parent's actual choice, never a hardcoded true.
      */
     termsAccepted: boolean;
+    /** Optional reserved discount/promo code carried into checkout (D18 T1 / MK-1). */
+    couponCode?: string | null;
   },
 ): Promise<Result<{ checkoutUrl?: string }>> => {
+  const couponCode = args.couponCode?.trim() || undefined;
   const body = {
     tenantId,
     planId: args.planId,
     learnerId: args.learnerId,
     selectedSubjects: args.selectedSubjects ?? [],
     termsAccepted: args.termsAccepted,
+    ...(couponCode ? { couponCode } : {}),
   };
   const viaBillingSvc = await viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
     "billing", `/api/billing/checkout/session`,
@@ -2749,6 +2753,7 @@ async function localBffCheckout(body: {
   learnerId: ID;
   selectedSubjects: string[];
   termsAccepted: boolean;
+  couponCode?: string;
 }): Promise<Result<{ checkoutUrl?: string }>> {
   let res: Response;
   try {
@@ -6364,9 +6369,12 @@ export const getIepGoalTimeline = (learnerId: ID, goalId: ID) =>
 /** Add a real accommodation (or modification) to the IEP. */
 export const addIepAccommodation = (learnerId: ID, input: { name: string; detail?: string; kind?: "accommodation" | "modification" }) =>
   call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(`/api/iep/${encodeURIComponent(learnerId)}/accommodation`, { method: "POST", body: JSON.stringify(input) });
-/** Toggle an accommodation on/off (persisted — survives reload). */
-export const toggleIepAccommodation = (learnerId: ID, accommodationId: ID, enabled: boolean) =>
-  call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(`/api/iep/${encodeURIComponent(learnerId)}/accommodation/${encodeURIComponent(accommodationId)}`, { method: "PATCH", body: JSON.stringify({ enabled }) });
+/** Toggle an accommodation on/off (persisted — survives reload). Switching off requires a reason (D15 S5). */
+export const toggleIepAccommodation = (learnerId: ID, accommodationId: ID, enabled: boolean, reason?: string) =>
+  call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(
+    `/api/iep/${encodeURIComponent(learnerId)}/accommodation/${encodeURIComponent(accommodationId)}`,
+    { method: "PATCH", body: JSON.stringify({ enabled, ...(reason !== undefined ? { reason } : {}) }) },
+  );
 /** Edit a present-levels (PLAAFP) narrative (persisted + revisioned). */
 export const editIepPlaafp = (learnerId: ID, plaafpId: ID, text: string) =>
   call<{ plaafp: { id: ID; area: string; text: string } }>(`/api/iep/${encodeURIComponent(learnerId)}/plaafp/${encodeURIComponent(plaafpId)}`, { method: "PATCH", body: JSON.stringify({ text }) });

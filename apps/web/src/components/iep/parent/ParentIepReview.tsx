@@ -5,9 +5,7 @@
  * surface (`/parent/learners/[learnerId]/iep`).
  *
  * Design & governance invariants:
- *  - White IEP canvas, white/neutral cards, thin borders, dark Aivo ink,
- *    Manrope headings + DM Sans body. Violet (`bg-action`) is reserved strictly
- *    for the primary next action, focus rings, and small accents.
+ *  - White cards with thin borders and equal decision controls.
  *  - One H1 ("{firstName}'s IEP"), one truthful lifecycle stage (preserving
  *    all 15 canonical states — never grouping `generation_failed` into "Aivo
  *    drafted" or `approved`/`superseded`/`archived` into "Signed & active"),
@@ -35,7 +33,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { createTranslator, useTranslations } from "next-intl";
+import parentReview from "../../../../messages/iep/parent-review/en.json";
 import {
   AlertTriangle,
   Bell,
@@ -84,6 +83,12 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { WritingAssistPanel } from "@/components/iep/WritingAssistPanel";
 
+// D15 choice 18: this source catalogue stays in English pending approved translations.
+// Keep the existing localized notice links and signature intent on their own catalogue.
+const copy = createTranslator({ locale: "en", messages: parentReview });
+const DECISION_BUTTON =
+  "inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-md border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2";
+
 /* ── truthful 15-state lifecycle metadata (never collapsed or misstated) ─── */
 
 export interface LifecycleStageInfo {
@@ -97,96 +102,96 @@ export interface LifecycleStageInfo {
 
 export const LIFECYCLE_STAGE: Record<string, LifecycleStageInfo> = {
   evidence_collecting: {
-    label: "Gathering evidence",
+    label: copy("lifecycle.evidence_collecting.label"),
     glyph: "◔",
     tone: "info",
-    note: "The team is gathering assessments, observations, and family input. Aivo drafts nothing until the evidence is complete.",
+    note: copy("lifecycle.evidence_collecting.note"),
   },
   ready_for_generation: {
-    label: "Ready to draft",
+    label: copy("lifecycle.ready_for_generation.label"),
     glyph: "◔",
     tone: "info",
-    note: "Evidence collection is complete. The team can prepare the initial draft next — nothing is final without you.",
+    note: copy("lifecycle.ready_for_generation.note"),
   },
   generating: {
-    label: "Draft in progress",
+    label: copy("lifecycle.generating.label"),
     glyph: "◔",
     tone: "info",
-    note: "A draft is being assembled from the collected evidence. The human IEP team reviews every word before anything is proposed.",
+    note: copy("lifecycle.generating.note"),
   },
   generation_failed: {
-    label: "Draft needs team attention",
+    label: copy("lifecycle.generation_failed.label"),
     glyph: "⚠",
     tone: "danger",
-    note: "Draft generation did not finish and the school team has been notified. No data was lost, nothing was decided, and you can still send family input.",
+    note: copy("lifecycle.generation_failed.note"),
   },
   draft: {
-    label: "Draft in preparation",
+    label: copy("lifecycle.draft.label"),
     glyph: "✎",
     tone: "info",
-    note: "A draft has been prepared for the team to review and edit. Nothing becomes final without team review and your decision.",
+    note: copy("lifecycle.draft.note"),
   },
   team_review: {
-    label: "Team review",
+    label: copy("lifecycle.team_review.label"),
     glyph: "◔",
     tone: "info",
-    note: "The IEP team is reading and discussing the draft. You can review each section, leave a section comment, or send a tracked request.",
+    note: copy("lifecycle.team_review.note"),
   },
   changes_requested: {
-    label: "Changes requested",
+    label: copy("lifecycle.changes_requested.label"),
     glyph: "✋",
     tone: "warn",
-    note: "A change was requested and the draft is being revised. The plan cannot be activated until open requests are resolved.",
+    note: copy("lifecycle.changes_requested.note"),
   },
   approval_pending: {
-    label: "Waiting on approvals & consent",
+    label: copy("lifecycle.approval_pending.label"),
     glyph: "✋",
     tone: "warn",
-    note: "The team finished reviewing this version. It is waiting on required approvals and your consent — only the decision holder can consent.",
+    note: copy("lifecycle.approval_pending.note"),
   },
   signature_pending: {
-    label: "Waiting on signatures",
+    label: copy("lifecycle.signature_pending.label"),
     glyph: "✎",
     tone: "warn",
-    note: "Read this exact version, then give or decline consent and sign your own line when ready. Signing is voluntary — you can request changes instead.",
+    note: copy("lifecycle.signature_pending.note"),
   },
   approved: {
-    label: "Approved — pending activation",
+    label: copy("lifecycle.approved.label"),
     glyph: "✓",
     tone: "info",
-    note: "Required approvals, consent, and signatures are recorded. The plan is awaiting formal activation and is not yet marked active.",
+    note: copy("lifecycle.approved.note"),
   },
   active: {
-    label: "Active plan",
+    label: copy("lifecycle.active.label"),
     glyph: "●",
     tone: "success",
-    note: "This IEP is currently active. Any proposed change comes back to the team and to you before anything changes.",
+    note: copy("lifecycle.active.note"),
   },
   amendment_proposed: {
-    label: "Active plan · Amendment proposed",
+    label: copy("lifecycle.amendment_proposed.label"),
     glyph: "◔",
     tone: "warn",
-    note: "An update to the active plan has been proposed. Your current active plan stays in effect while the proposed amendment is reviewed.",
+    note: copy("lifecycle.amendment_proposed.note"),
     keepsActivePlanVisible: true,
   },
   amendment_review: {
-    label: "Active plan · Amendment under review",
+    label: copy("lifecycle.amendment_review.label"),
     glyph: "◔",
     tone: "warn",
-    note: "The team is reviewing a proposed amendment. Your current active plan remains unchanged until review, consent, and signatures finish.",
+    note: copy("lifecycle.amendment_review.note"),
     keepsActivePlanVisible: true,
   },
   superseded: {
-    label: "Superseded (historical)",
+    label: copy("lifecycle.superseded.label"),
     glyph: "▣",
     tone: "neutral",
-    note: "A newer signed plan has replaced this version. This historical record is preserved below for reference.",
+    note: copy("lifecycle.superseded.note"),
   },
   archived: {
-    label: "Archived (historical)",
+    label: copy("lifecycle.archived.label"),
     glyph: "▣",
     tone: "neutral",
-    note: "This IEP record is archived and no longer active. Its full history is preserved below.",
+    note: copy("lifecycle.archived.note"),
   },
 };
 
@@ -201,64 +206,64 @@ const TONE_BADGE: Record<LifecycleStageInfo["tone"], string> = {
 const AWAITING_PARENT = new Set(["approval_pending", "signature_pending"]);
 
 const CHANGE_SECTIONS: Array<{ key: string; label: string }> = [
-  { key: "goals", label: "Goals and progress measurement" },
-  { key: "accommodations", label: "Supports and accommodations" },
-  { key: "services", label: "Services and schedule" },
-  { key: "plaafp", label: "Strengths, needs, and present performance" },
-  { key: "meetings", label: "Meetings and versions" },
-  { key: "overview", label: "Another part of the plan" },
+  { key: "goals", label: copy("section.goals") },
+  { key: "accommodations", label: copy("section.accommodations") },
+  { key: "services", label: copy("section.services") },
+  { key: "plaafp", label: copy("section.plaafp") },
+  { key: "meetings", label: copy("section.meetings") },
+  { key: "overview", label: copy("section.overview") },
 ];
 
 const REQUEST_TOPICS: Array<{ key: FamilyRequestTopic; label: string }> = [
-  { key: "child", label: "Strengths, concerns, or home observation" },
-  { key: "goal", label: "Goal or how progress is measured" },
-  { key: "support", label: "Supports or accommodations" },
-  { key: "service", label: "Services or schedule" },
-  { key: "meeting", label: "Meeting question or agenda" },
-  { key: "other", label: "General question for the IEP team" },
+  { key: "child", label: copy("topic.child") },
+  { key: "goal", label: copy("topic.goal") },
+  { key: "support", label: copy("topic.support") },
+  { key: "service", label: copy("topic.service") },
+  { key: "meeting", label: copy("topic.meeting") },
+  { key: "other", label: copy("topic.other") },
 ];
 
 const DRAFT_KINDS: Array<{ key: FamilyDraftKind; label: string }> = [
-  { key: "strength", label: "Strength or interest" },
-  { key: "concern", label: "Concern or barrier" },
-  { key: "question", label: "Question for the school team" },
-  { key: "meeting_note", label: "Meeting preparation note" },
+  { key: "strength", label: copy("kind.strength") },
+  { key: "concern", label: copy("kind.concern") },
+  { key: "question", label: copy("kind.question") },
+  { key: "meeting_note", label: copy("kind.meeting_note") },
 ];
 
 const REQUEST_STATE_META: Record<string, { glyph: string; label: string; cls: string }> = {
-  submitted: { glyph: "◔", label: "Received", cls: "border-sky-300 bg-sky-50 text-sky-900" },
-  acknowledged: { glyph: "◔", label: "Received by team", cls: "border-sky-300 bg-sky-50 text-sky-900" },
-  in_review: { glyph: "◔", label: "Under review", cls: "border-amber-300 bg-amber-50 text-amber-950" },
-  responded: { glyph: "✓", label: "Responded", cls: "border-emerald-300 bg-emerald-50 text-emerald-900" },
-  closed: { glyph: "▣", label: "Closed", cls: "border-default bg-surface text-ink-2" },
-  withdrawn: { glyph: "–", label: "Withdrawn", cls: "border-default bg-surface text-ink-2" },
+  submitted: { glyph: "◔", label: copy("requestState.submitted"), cls: "border-sky-300 bg-sky-50 text-sky-900" },
+  acknowledged: { glyph: "◔", label: copy("requestState.acknowledged"), cls: "border-sky-300 bg-sky-50 text-sky-900" },
+  in_review: { glyph: "◔", label: copy("requestState.in_review"), cls: "border-amber-300 bg-amber-50 text-amber-950" },
+  responded: { glyph: "✓", label: copy("requestState.responded"), cls: "border-emerald-300 bg-emerald-50 text-emerald-900" },
+  closed: { glyph: "▣", label: copy("requestState.closed"), cls: "border-default bg-surface text-ink-2" },
+  withdrawn: { glyph: "–", label: copy("requestState.withdrawn"), cls: "border-default bg-surface text-ink-2" },
 };
 
 const COMMENT_STATUS: Record<string, { glyph: string; label: string; cls: string }> = {
-  open: { glyph: "✋", label: "Open — blocks activation until resolved", cls: "border-amber-300 bg-amber-50 text-amber-950" },
-  resolved: { glyph: "✓", label: "Resolved", cls: "border-emerald-300 bg-emerald-50 text-emerald-900" },
-  accepted: { glyph: "✓", label: "Accepted", cls: "border-emerald-300 bg-emerald-50 text-emerald-900" },
-  rejected: { glyph: "✕", label: "Not adopted", cls: "border-rose-300 bg-rose-50 text-rose-900" },
-  withdrawn: { glyph: "–", label: "Withdrawn", cls: "border-default bg-surface text-ink-2" },
+  open: { glyph: "✋", label: copy("commentStatus.open"), cls: "border-amber-300 bg-amber-50 text-amber-950" },
+  resolved: { glyph: "✓", label: copy("commentStatus.resolved"), cls: "border-emerald-300 bg-emerald-50 text-emerald-900" },
+  accepted: { glyph: "✓", label: copy("commentStatus.accepted"), cls: "border-emerald-300 bg-emerald-50 text-emerald-900" },
+  rejected: { glyph: "✕", label: copy("commentStatus.rejected"), cls: "border-rose-300 bg-rose-50 text-rose-900" },
+  withdrawn: { glyph: "–", label: copy("commentStatus.withdrawn"), cls: "border-default bg-surface text-ink-2" },
 };
 
 function friendlyError(message: string | undefined): string {
   const code = (message ?? "").split(":")[0].trim();
   switch (code) {
     case "signature_must_be_own":
-      return "That signature line belongs to another team member — you can only sign your own line.";
+      return copy("errors.foreignSignature");
     case "no_version_to_sign":
-      return "There is no finished version to sign yet. You'll be notified when it's ready.";
+      return copy("errors.unsignedVersion");
     case "not_team_member":
-      return "You're not listed on this IEP team yet. Ask the case manager to verify the team roster.";
+      return copy("errors.membership");
     case "no_consent_authority":
-      return "Only the current parent or decision holder of record can give consent for this plan.";
+      return copy("errors.authority");
     case "version_not_found":
-      return "This plan changed since the page loaded. Reload and try again.";
+      return copy("errors.versionChanged");
     case "no_iep_plan":
-      return "No school IEP plan is on file yet. You can save a private family draft below until the school opens one.";
+      return copy("errors.missingPlan");
     default:
-      return message || "That didn't go through. Your draft was kept — try again.";
+      return copy("errors.requestFailed");
   }
 }
 
@@ -315,7 +320,7 @@ export function ParentIepReview({
   const [announce, setAnnounce] = React.useState("");
   const nextStepRef = React.useRef<HTMLElement | null>(null);
 
-  if (living.status === "loading") return <Loading label="Loading IEP workspace…" />;
+  if (living.status === "loading") return <Loading label={copy("header.loading")} />;
   if (living.status === "error") {
     return (
       <div className="rounded-lg border border-default bg-card p-6">
@@ -332,6 +337,7 @@ export function ParentIepReview({
           "space-y-5 bg-card text-ink",
           largeText && "iep-large-text text-[1.125rem] leading-relaxed [&_.text-sm]:text-[1.0625rem] [&_.text-xs]:text-[0.9375rem]",
         )}
+        lang="en"
         data-testid="parent-iep-workspace"
         data-text-scale={largeText ? "large" : "default"}
       >
@@ -341,12 +347,12 @@ export function ParentIepReview({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={cn("inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-bold", TONE_BADGE.neutral)}>
-                  <span aria-hidden>○</span> No school IEP on file yet
+                  <span aria-hidden>○</span> {copy("header.missingPlan")}
                 </span>
               </div>
-              <h1 className="mt-2 font-heading text-2xl font-bold text-ink">Your child&rsquo;s IEP</h1>
+              <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{copy("header.emptyTitle")}</h1>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-2">
-                There is no school-maintained IEP on file yet. You can capture strengths, concerns, or meeting questions privately below — school staff cannot read your private drafts unless you explicitly share them once a school plan exists.
+                {copy("header.privateIntro")}
               </p>
             </div>
             <button
@@ -356,7 +362,7 @@ export function ParentIepReview({
               data-testid="iep-larger-text-toggle"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-default bg-card px-3.5 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
-              <Type className="size-4" aria-hidden /> {largeText ? "Standard text" : "Larger text"}
+              <Type className="size-4" aria-hidden /> {largeText ? copy("header.standardText") : copy("header.largerText")}
             </button>
           </div>
         </header>
@@ -387,23 +393,23 @@ export function ParentIepReview({
   const lifecycleState = team.status === "success" ? (team.data?.lifecycleState ?? "") : "";
   const stageInfo: LifecycleStageInfo = teamUnavailable
     ? {
-        label: "Team status unavailable",
+        label: copy("header.teamUnavailable"),
         glyph: "⚠",
         tone: "warn",
-        note: "We could not load live team and approval status right now. You can still read the plan below and retry team status.",
+        note: copy("header.teamError"),
       }
     : teamLoading
       ? {
-          label: "Checking team status…",
+          label: copy("header.teamLoading"),
           glyph: "◔",
           tone: "neutral",
-          note: "Checking the current review stage and team approval status.",
+          note: copy("header.teamChecking"),
         }
       : LIFECYCLE_STAGE[lifecycleState] ?? {
-          label: lifecycleState ? lifecycleState.replace(/_/g, " ") : "Status unavailable",
+          label: lifecycleState ? lifecycleState.replace(/_/g, " ") : copy("header.statusUnavailable"),
           glyph: "○",
           tone: "neutral",
-          note: "The IEP team maintains this record. You can review the plan and send input below.",
+          note: copy("header.statusNote"),
         };
 
   const currentVersionId = team.status === "success" ? (team.data?.currentVersionId || "") : "";
@@ -427,8 +433,8 @@ export function ParentIepReview({
   };
 
   const primaryCtaLabel = awaitingDecision
-    ? "Review & record your decision"
-    : "Send input to the IEP team";
+    ? copy("header.reviewAction")
+    : copy("header.inputAction");
 
   const scrollToNextStep = () => {
     nextStepRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -444,6 +450,7 @@ export function ParentIepReview({
         "space-y-5 text-ink",
         largeText && "iep-large-text text-[1.125rem] leading-relaxed [&_.text-sm]:text-[1.0625rem] [&_.text-xs]:text-[0.9375rem]",
       )}
+      lang="en"
       data-testid="parent-iep-workspace"
       data-lifecycle-state={lifecycleState || (teamUnavailable ? "unavailable" : "loading")}
       data-text-scale={largeText ? "large" : "default"}
@@ -467,15 +474,15 @@ export function ParentIepReview({
               </span>
               {stageInfo.keepsActivePlanVisible && (
                 <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900">
-                  ● Current active plan remains in effect
+                  {copy("header.stillActive")}
                 </span>
               )}
               {iep.schoolYear && (
-                <span className="text-xs font-semibold text-muted-strong">School year {iep.schoolYear}</span>
+                <span className="text-xs font-semibold text-muted-strong">{copy("header.year", { year: iep.schoolYear })}</span>
               )}
             </div>
 
-            <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{firstName}&rsquo;s IEP</h1>
+            <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{copy("header.title", { firstName })}</h1>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-2">{stageInfo.note}</p>
           </div>
 
@@ -495,7 +502,7 @@ export function ParentIepReview({
               data-testid="iep-larger-text-toggle"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-default bg-card px-3.5 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
-              <Type className="size-4" aria-hidden /> {largeText ? "Standard text" : "Larger text"}
+              <Type className="size-4" aria-hidden /> {largeText ? copy("header.standardText") : copy("header.largerText")}
             </button>
           </div>
         </div>
@@ -511,9 +518,9 @@ export function ParentIepReview({
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
             <div>
-              <p className="font-bold">Team approval and lifecycle status could not be loaded.</p>
+              <p className="font-bold">{copy("header.statusError")}</p>
               <p className="mt-0.5 text-xs">
-                Consent and signature actions are paused until live status is confirmed. You can still read the plan below or retry.
+                {copy("header.paused")}
               </p>
             </div>
           </div>
@@ -523,7 +530,7 @@ export function ParentIepReview({
             data-testid="parent-iep-team-retry"
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-amber-400 bg-card px-3.5 text-xs font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
-            <RefreshCw className="size-3.5" aria-hidden /> Retry team status
+            <RefreshCw className="size-3.5" aria-hidden /> {copy("header.retryTeam")}
           </button>
         </div>
       )}
@@ -541,11 +548,12 @@ export function ParentIepReview({
             className="space-y-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             {consentRecs.length > 0 && (
-              <div aria-label="Suggestions that need your decision" className="space-y-3">
+              <div aria-label={copy("header.pendingProposals")} className="space-y-3">
                 {consentRecs.map((r) => (
                   <RecommendationConsentCard
                     key={r.id}
                     rec={r}
+                    decider={me?.canConsent ? me.name : undefined}
                     onDecided={(msg) => {
                       setAnnounce(msg);
                       recs.reload();
@@ -561,6 +569,7 @@ export function ParentIepReview({
                 learnerId={learnerId}
                 userId={userId}
                 versionId={currentVersionId}
+                version={versions.data?.find((v) => v.id === currentVersionId)}
                 me={me}
                 signers={iep.signers}
                 firstName={firstName}
@@ -591,14 +600,14 @@ export function ParentIepReview({
           {/* 2a. Strengths, needs & present academic/functional performance */}
           <Card className="rounded-lg border border-default bg-card" id="present-levels">
             <h2 className="font-heading text-xl font-bold text-ink">
-              Strengths, needs &amp; present performance
+              {copy("plan.presentLevels")}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              What current assessments and classroom observations show about {firstName}&rsquo;s academic and functional performance.
+              {copy("plan.presentIntro", { firstName })}
             </p>
             {iep.plaafp.length === 0 ? (
               <p className="mt-3 text-sm text-muted">
-                No present-performance narrative is recorded yet. You can share what you see at home in &ldquo;My next step&rdquo; above.
+                {copy("plan.noPresentLevels")}
               </p>
             ) : (
               <div className="mt-3.5 space-y-3">
@@ -608,7 +617,7 @@ export function ParentIepReview({
                     <p className="mt-1 text-sm leading-relaxed text-ink-2">{area.text}</p>
                     {area.evidence.length > 0 && (
                       <div className="mt-2 text-xs text-muted-strong">
-                        <span className="font-bold text-ink">Linked evidence: </span>
+                        <span className="font-bold text-ink">{copy("plan.evidence")} </span>
                         {area.evidence.join(" · ")}
                       </div>
                     )}
@@ -620,13 +629,13 @@ export function ParentIepReview({
 
           {/* 2b. Goals & how progress is measured */}
           <Card className="rounded-lg border border-default bg-card" id="goals">
-            <h2 className="font-heading text-xl font-bold text-ink">Goals &amp; how progress is measured</h2>
+            <h2 className="font-heading text-xl font-bold text-ink">{copy("plan.goalHeading")}</h2>
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              Each goal states where {firstName} starts, where the plan aims, how progress is checked, and how often updates are shared.
+              {copy("plan.goalIntro", { firstName })}
             </p>
             {iep.goals.length === 0 ? (
               <p className="mt-3 text-sm text-muted">
-                No goals are written yet. They will appear here once the team prepares a draft.
+                {copy("plan.noGoals")}
               </p>
             ) : (
               <div className="mt-3.5 flex flex-col gap-3">
@@ -647,12 +656,12 @@ export function ParentIepReview({
                     </div>
                     <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{g.text}</p>
                     <p className="mt-2 text-sm leading-relaxed text-muted-strong">
-                      Starting point: <strong className="text-ink">{g.baseline || "not recorded yet"}</strong> · Target:{" "}
-                      <strong className="text-ink">{g.target || "not recorded yet"}</strong>
+                      {copy("plan.baseline")} <strong className="text-ink">{g.baseline || copy("plan.missing")}</strong> {copy("plan.target")}{" "}
+                      <strong className="text-ink">{g.target || copy("plan.missing")}</strong>
                     </p>
                     <p className="mt-2 inline-block rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-900">
-                      Measured by {g.measure || "the team's progress checks"}
-                      {g.probes ? ` — checked ${g.probes.toLowerCase()}` : ""}
+                      {copy("plan.measured", { method: g.measure || copy("plan.defaultMeasurement") })}
+                      {g.probes ? copy("plan.checked", { frequency: g.probes.toLowerCase() }) : ""}
                     </p>
                   </div>
                 ))}
@@ -662,12 +671,12 @@ export function ParentIepReview({
 
           {/* 2c. Supports & accommodations */}
           <Card className="rounded-lg border border-default bg-card" id="supports">
-            <h2 className="font-heading text-xl font-bold text-ink">Supports &amp; accommodations</h2>
+            <h2 className="font-heading text-xl font-bold text-ink">{copy("plan.supportHeading")}</h2>
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              Supports change <em>how</em> {firstName} accesses learning — not what {firstName} is expected to learn.
+              {copy("plan.supportIntro", { firstName })}
             </p>
             {iep.accommodations.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">No supports or accommodations are listed yet.</p>
+              <p className="mt-3 text-sm text-muted">{copy("plan.noSupport")}</p>
             ) : (
               <ul className="mt-3 flex flex-col gap-2">
                 {iep.accommodations.map((a) => (
@@ -676,7 +685,7 @@ export function ParentIepReview({
                     <span className="text-sm leading-relaxed text-ink-2">
                       <strong className="text-ink">{a.name}</strong>
                       {a.detail ? ` — ${a.detail}` : ""}
-                      {!a.enabled && <span className="ml-1.5 text-xs font-bold text-muted-strong">(currently paused)</span>}
+                      {!a.enabled && <span className="ml-1.5 text-xs font-bold text-muted-strong">{copy("plan.paused")}</span>}
                     </span>
                   </li>
                 ))}
@@ -686,26 +695,26 @@ export function ParentIepReview({
 
           {/* 2d. Services & schedule */}
           <Card className="rounded-lg border border-default bg-card" id="services">
-            <h2 className="font-heading text-xl font-bold text-ink">Services &amp; schedule</h2>
+            <h2 className="font-heading text-xl font-bold text-ink">{copy("plan.servicesHeading")}</h2>
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              Dedicated services {firstName} receives, how often they happen, where they happen, and who provides them.
+              {copy("plan.serviceIntro", { firstName })}
             </p>
             {iep.services.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">No services are listed yet.</p>
+              <p className="mt-3 text-sm text-muted">{copy("plan.noService")}</p>
             ) : (
               <div
                 className="mt-3 overflow-x-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
                 tabIndex={0}
                 role="region"
-                aria-label="Services and schedule"
+                aria-label={copy("plan.servicesRegion")}
               >
                 <table className="w-full min-w-[480px] text-left">
                   <thead>
                     <tr className="border-b border-default text-xs font-bold uppercase tracking-wide text-muted-strong">
-                      <th scope="col" className="pb-2 pr-3">Service</th>
-                      <th scope="col" className="pb-2 pr-3">Frequency</th>
-                      <th scope="col" className="pb-2 pr-3">Setting</th>
-                      <th scope="col" className="pb-2">Provided by</th>
+                      <th scope="col" className="pb-2 pr-3">{copy("plan.service")}</th>
+                      <th scope="col" className="pb-2 pr-3">{copy("plan.frequency")}</th>
+                      <th scope="col" className="pb-2 pr-3">{copy("plan.setting")}</th>
+                      <th scope="col" className="pb-2">{copy("plan.provider")}</th>
                     </tr>
                   </thead>
                   <tbody className="text-sm text-ink-2">
@@ -725,9 +734,9 @@ export function ParentIepReview({
 
           {/* 2e. Meetings & version history */}
           <Card className="rounded-lg border border-default bg-card" id="meetings">
-            <h2 className="font-heading text-xl font-bold text-ink">Meetings</h2>
+            <h2 className="font-heading text-xl font-bold text-ink">{copy("plan.meetings")}</h2>
             {iep.meetings.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">No meetings are scheduled yet. You will be invited to every IEP meeting.</p>
+              <p className="mt-3 text-sm text-muted">{copy("plan.noMeetings")}</p>
             ) : (
               <ul className="mt-3 flex flex-col gap-2">
                 {iep.meetings.map((m) => (
@@ -786,25 +795,25 @@ export function ParentIepReview({
         </div>
 
         {/* SECONDARY CONTEXT COLUMN (evidence dates, team status, activity, full-document link) */}
-        <aside className="min-w-0 space-y-4" aria-label="Plan status, dates, and recent activity">
+        <aside className="min-w-0 space-y-4" aria-label={copy("plan.summary")}>
           <Card className="rounded-lg border border-default bg-card">
-            <h2 className="font-heading text-base font-bold text-ink">Plan details &amp; key dates</h2>
+            <h2 className="font-heading text-base font-bold text-ink">{copy("plan.dates")}</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-2 border-b border-subtle pb-2">
-                <dt className="text-muted-strong">Current stage</dt>
+                <dt className="text-muted-strong">{copy("plan.stage")}</dt>
                 <dd className="text-right font-bold text-ink">{stageInfo.label}</dd>
               </div>
               <div className="flex justify-between gap-2 border-b border-subtle pb-2">
-                <dt className="text-muted-strong">Case manager</dt>
-                <dd className="text-right font-semibold text-ink">{iep.caseManager || "Not assigned yet"}</dd>
+                <dt className="text-muted-strong">{copy("plan.caseManager")}</dt>
+                <dd className="text-right font-semibold text-ink">{iep.caseManager || copy("plan.noManager")}</dd>
               </div>
               <div className="flex justify-between gap-2 border-b border-subtle pb-2">
-                <dt className="text-muted-strong">Next annual review</dt>
-                <dd className="text-right font-semibold text-ink">{iep.nextReview || "Not scheduled"}</dd>
+                <dt className="text-muted-strong">{copy("plan.annualReview")}</dt>
+                <dd className="text-right font-semibold text-ink">{iep.nextReview || copy("plan.noReview")}</dd>
               </div>
               {iep.lastAutoUpdate?.at && (
                 <div className="flex justify-between gap-2">
-                  <dt className="text-muted-strong">Last record update</dt>
+                  <dt className="text-muted-strong">{copy("plan.lastUpdate")}</dt>
                   <dd className="text-right text-xs font-semibold text-ink-2">
                     {formatDate(iep.lastAutoUpdate.at)}
                     {iep.lastAutoUpdate.source ? ` (${iep.lastAutoUpdate.source})` : ""}
@@ -819,7 +828,7 @@ export function ParentIepReview({
                 data-testid="parent-iep-full-document-link"
                 className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-default bg-card px-3.5 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
-                <span>Open full IEP document for {firstName}</span>
+                <span>{copy("plan.openDocument", { firstName })}</span>
                 <ExternalLink className="size-4 shrink-0 text-action" aria-hidden />
               </Link>
               {canonicalEnabled && (
@@ -828,7 +837,7 @@ export function ParentIepReview({
                   data-testid="parent-iep-family-hub-link"
                   className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-default bg-card px-3.5 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
                 >
-                  <span>Open family consent &amp; request hub</span>
+                  <span>{copy("plan.familyHub")}</span>
                   <ExternalLink className="size-4 shrink-0 text-action" aria-hidden />
                 </Link>
               )}
@@ -901,8 +910,8 @@ function FamilyInputAndRequestCard({
   }, [learnerId]);
 
   const recipientLabel = caseManagerName
-    ? `IEP team (routed to case manager ${caseManagerName})`
-    : "School IEP team (unassigned until a case manager is named)";
+    ? copy("request.recipient", { caseManagerName })
+    : copy("request.unassigned");
 
   const submitTrackedRequest = async () => {
     const trimmed = concern.trim();
@@ -931,7 +940,7 @@ function FamilyInputAndRequestCard({
           routed: res.data.request.routed,
           createdAt: res.data.request.createdAt,
         });
-        const msg = `Sent to the IEP team (reference ${res.data.request.reference}).`;
+        const msg = copy("request.sent", { reference: res.data.request.reference });
         toast(msg, { tone: "success" });
         onAnnounce(msg);
         onRequestCreated();
@@ -946,7 +955,7 @@ function FamilyInputAndRequestCard({
     if (!currentVersionId) {
       setSendingRequest(false);
       setRequestError(
-        "Tracked pre-version requests require the canonical IEP workspace. Your text was kept — contact your case manager or wait until a draft version is opened.",
+        copy("request.beforeDraft"),
       );
       return;
     }
@@ -961,7 +970,7 @@ function FamilyInputAndRequestCard({
     setSendingRequest(false);
     if (res.status === "success") {
       setConcern("");
-      const msg = "Your request was logged on this version for the IEP team.";
+      const msg = copy("request.logged");
       toast(msg, { tone: "success" });
       onAnnounce(msg);
       onSectionCommentCreated();
@@ -984,7 +993,7 @@ function FamilyInputAndRequestCard({
     if (res.status === "success") {
       setCommentOpen(false);
       setCommentBody("");
-      const msg = "Your section comment was added to this version.";
+      const msg = copy("request.commentAdded");
       toast(msg, { tone: "success" });
       onAnnounce(msg);
       onSectionCommentCreated();
@@ -1000,10 +1009,10 @@ function FamilyInputAndRequestCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="my-next-step-heading" className="font-heading text-xl font-bold text-ink">
-            My next step — share input with the IEP team
+            {copy("request.title")}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-ink-2">
-            Add an observation from home, ask a question, or request a change for {firstName}. Sending a request does not change the plan on its own — it goes to the school team for a tracked response.
+            {copy("request.intro", { firstName })}
           </p>
         </div>
       </div>
@@ -1011,7 +1020,7 @@ function FamilyInputAndRequestCard({
       <div className="mt-4 space-y-3">
         <div>
           <label htmlFor={`family-request-topic-${learnerId}`} className="block text-xs font-bold text-ink-2">
-            What is this about?
+            {copy("request.topic")}
           </label>
           <select
             id={`family-request-topic-${learnerId}`}
@@ -1029,7 +1038,7 @@ function FamilyInputAndRequestCard({
 
         <div>
           <label htmlFor={`family-request-body-${learnerId}`} className="block text-xs font-bold text-ink-2">
-            Your observation, question, or requested change
+            {copy("request.question")}
           </label>
           <textarea
             ref={requestTextareaRef}
@@ -1037,7 +1046,7 @@ function FamilyInputAndRequestCard({
             rows={4}
             value={concern}
             onChange={(e) => setConcern(e.target.value)}
-            placeholder="Share what you see at home, ask how a support works, or explain what you'd like the team to review…"
+            placeholder={copy("request.placeholder")}
             className="mt-1 w-full resize-y rounded-md border border-default bg-card px-3.5 py-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
 
@@ -1064,12 +1073,12 @@ function FamilyInputAndRequestCard({
 
         {requestReceipt && (
           <div role="status" data-testid="parent-request-receipt" className="rounded-md border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-950">
-            <p className="font-bold">Sent to the IEP team · Reference {requestReceipt.reference}</p>
+            <p className="font-bold">{copy("request.receipt", { reference: requestReceipt.reference })}</p>
             <p className="mt-0.5 text-xs">
               {requestReceipt.routed
-                ? "Routed to the plan's case manager. You will see updates and replies in your tracked requests below."
-                : "Received and logged for the school team (no case manager assigned yet — school staff will route it)."}{" "}
-              Recorded {formatDate(requestReceipt.createdAt)}.
+                ? copy("request.routed")
+                : copy("request.awaitingRoute")}{" "}
+              {copy("request.recorded", { date: formatDate(requestReceipt.createdAt) })}
             </p>
           </div>
         )}
@@ -1083,7 +1092,7 @@ function FamilyInputAndRequestCard({
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-action px-5 text-sm font-bold text-white hover:bg-action-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             <Send className="size-4" aria-hidden />
-            {sendingRequest ? "Sending…" : "Send to the IEP team"}
+            {sendingRequest ? copy("request.sending") : copy("request.send")}
           </button>
 
           {currentVersionId && (
@@ -1097,7 +1106,7 @@ function FamilyInputAndRequestCard({
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               <MessageSquarePlus className="size-4 text-action" aria-hidden />
-              Add a section comment on this version
+              {copy("request.addComment")}
             </button>
           )}
         </div>
@@ -1107,28 +1116,28 @@ function FamilyInputAndRequestCard({
       {canonicalEnabled && (
         <div className="mt-5 border-t border-subtle pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-heading text-base font-bold text-ink">Tracked requests to the IEP team</h3>
-            <span className="text-xs font-semibold text-muted-strong">Needs a school team response</span>
+            <h3 className="font-heading text-base font-bold text-ink">{copy("request.history")}</h3>
+            <span className="text-xs font-semibold text-muted-strong">{copy("request.needsResponse")}</span>
           </div>
 
-          {requestsResult.status === "loading" && <p className="mt-2 text-xs text-muted">Loading tracked requests…</p>}
+          {requestsResult.status === "loading" && <p className="mt-2 text-xs text-muted">{copy("request.loading")}</p>}
           {requestsResult.status === "error" && !isCanonicalNotEnabled(requestsResult.error) && (
             <div role="alert" className="mt-2 flex items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-              <span>Could not load your tracked requests.</span>
+              <span>{copy("request.failed")}</span>
               <button
                 type="button"
                 onClick={requestsResult.reload}
                 className="min-h-[44px] rounded-md border border-amber-400 bg-card px-3 font-bold text-ink"
               >
-                Retry
+                {copy("actions.retry")}
               </button>
             </div>
           )}
           {requestsResult.status === "success" && requests.length === 0 && (
-            <p className="mt-2 text-sm text-muted">No tracked requests sent yet.</p>
+            <p className="mt-2 text-sm text-muted">{copy("request.empty")}</p>
           )}
           {requestsResult.status === "success" && requests.length > 0 && (
-            <ul className="mt-2.5 space-y-2" aria-label="Tracked requests to the IEP team">
+            <ul className="mt-2.5 space-y-2" aria-label={copy("request.history")}>
               {requests.map((req) => {
                 const meta = REQUEST_STATE_META[req.state] ?? REQUEST_STATE_META.submitted;
                 return (
@@ -1146,7 +1155,7 @@ function FamilyInputAndRequestCard({
                     </div>
                     <p className="mt-1 text-sm text-ink-2">{req.concern}</p>
                     <p className="mt-1 text-xs text-muted-strong">
-                      {req.routed ? "Routed to case manager" : "Unassigned — awaiting school routing"} · Sent {formatDate(req.createdAt)}
+                      {req.routed ? copy("request.sentToManager") : copy("request.waiting")} {copy("request.sentOn", { date: formatDate(req.createdAt) })}
                     </p>
                   </li>
                 );
@@ -1159,27 +1168,27 @@ function FamilyInputAndRequestCard({
       {/* Version-bound section comments (distinct label & outcome from tracked requests) */}
       <div className="mt-5 border-t border-subtle pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-heading text-base font-bold text-ink">Section comments on this version</h3>
-          <span className="text-xs font-semibold text-muted-strong">Bound to a specific plan section</span>
+          <h3 className="font-heading text-base font-bold text-ink">{copy("comment.title")}</h3>
+          <span className="text-xs font-semibold text-muted-strong">{copy("comment.scope")}</span>
         </div>
-        {commentsResult.status === "loading" && <p className="mt-2 text-xs text-muted">Loading section comments…</p>}
+        {commentsResult.status === "loading" && <p className="mt-2 text-xs text-muted">{copy("comment.loading")}</p>}
         {commentsResult.status === "error" && (
           <div role="alert" className="mt-2 flex items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-            <span>Could not load section comments.</span>
+            <span>{copy("comment.failed")}</span>
             <button
               type="button"
               onClick={commentsResult.reload}
               className="min-h-[44px] rounded-md border border-amber-400 bg-card px-3 font-bold text-ink"
             >
-              Retry
+              {copy("actions.retry")}
             </button>
           </div>
         )}
         {commentsResult.status === "success" && mySectionComments.length === 0 && (
-          <p className="mt-2 text-sm text-muted">No section comments recorded on this version yet.</p>
+          <p className="mt-2 text-sm text-muted">{copy("comment.empty")}</p>
         )}
         {commentsResult.status === "success" && mySectionComments.length > 0 && (
-          <ul className="mt-2.5 flex flex-col gap-2" aria-label="Your section comments">
+          <ul className="mt-2.5 flex flex-col gap-2" aria-label={copy("comment.list")}>
             {mySectionComments.map((c) => {
               const st = COMMENT_STATUS[c.status] ?? COMMENT_STATUS.open;
               return (
@@ -1187,10 +1196,10 @@ function FamilyInputAndRequestCard({
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm leading-relaxed text-ink-2">{c.body}</span>
                     <span className="mt-0.5 block text-xs text-muted-strong">
-                      Section: {CHANGE_SECTIONS.find((s) => s.key === c.sectionKey)?.label ?? c.sectionKey} · {formatDate(c.createdAt)}
+                      {copy("comment.section")} {CHANGE_SECTIONS.find((s) => s.key === c.sectionKey)?.label ?? c.sectionKey} · {formatDate(c.createdAt)}
                     </span>
                     {c.resolutionNote && (
-                      <span className="mt-1 block text-sm text-ink">Team response: {c.resolutionNote}</span>
+                      <span className="mt-1 block text-sm text-ink">{copy("comment.response")} {c.resolutionNote}</span>
                     )}
                   </span>
                   <span className={cn("inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-bold", st.cls)}>
@@ -1207,8 +1216,8 @@ function FamilyInputAndRequestCard({
       <Modal
         open={commentOpen}
         onClose={() => setCommentOpen(false)}
-        title="Add a section comment on this version"
-        description="This comment attaches to one section of the current draft version. Open comments hold activation until the team resolves them."
+        title={copy("request.addComment")}
+        description={copy("comment.description")}
         footer={
           <>
             <button
@@ -1216,7 +1225,7 @@ function FamilyInputAndRequestCard({
               onClick={() => setCommentOpen(false)}
               className="min-h-[44px] flex-1 rounded-md border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
-              Cancel
+              {copy("actions.cancel")}
             </button>
             <button
               type="button"
@@ -1224,13 +1233,13 @@ function FamilyInputAndRequestCard({
               onClick={() => void sendSectionComment()}
               className="min-h-[44px] flex-1 rounded-md bg-action px-4 text-sm font-bold text-white hover:bg-action-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
-              {commentBusy ? "Saving…" : "Save section comment"}
+              {commentBusy ? copy("comment.saving") : copy("comment.save")}
             </button>
           </>
         }
       >
         <label className="block text-xs font-bold text-ink-2" htmlFor="change-section">
-          Which section?
+          {copy("comment.whichSection")}
         </label>
         <select
           id="change-section"
@@ -1245,7 +1254,7 @@ function FamilyInputAndRequestCard({
           ))}
         </select>
         <label className="mt-3.5 block text-xs font-bold text-ink-2" htmlFor="change-body">
-          Your section comment
+          {copy("comment.label")}
         </label>
         <textarea
           ref={commentTextareaRef}
@@ -1253,14 +1262,14 @@ function FamilyInputAndRequestCard({
           rows={4}
           value={commentBody}
           onChange={(e) => setCommentBody(e.target.value)}
-          placeholder="Describe what you would like revised in this section…"
+          placeholder={copy("comment.placeholder")}
           className="mt-1.5 w-full resize-y rounded-md border border-default bg-card px-3.5 py-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         />
         {canonicalEnabled && (
           <WritingAssistPanel
             learnerId={learnerId}
             purpose="change_request"
-            recipientLabel="IEP team (section comment on this draft version)"
+            recipientLabel={copy("comment.recipient")}
             currentText={commentBody}
             onApplyText={setCommentBody}
             onFocusEditor={() => commentTextareaRef.current?.focus()}
@@ -1317,7 +1326,7 @@ export function PrivateFamilyDraftSection({
     const trimmed = body.trim();
     if (!trimmed || busy) return;
     if (!canonicalEnabled) {
-      setError("Server-saved private drafts require the canonical IEP workspace to be enabled for your account.");
+      setError(copy("draft.cannotSave"));
       return;
     }
     setBusy(true);
@@ -1333,7 +1342,7 @@ export function PrivateFamilyDraftSection({
     if (res.status === "success") {
       setTitle("");
       setBody("");
-      const msg = "Saved to your private family drafts. School staff cannot see it until you choose to share it.";
+      const msg = copy("draft.saved");
       toast(msg, { tone: "success" });
       onAnnounce(msg);
       draftsResult.reload();
@@ -1345,7 +1354,7 @@ export function PrivateFamilyDraftSection({
   const removeDraft = async (id: string) => {
     const res = await deleteFamilyDraft(id);
     if (res.status === "success") {
-      onAnnounce("Private family draft deleted.");
+      onAnnounce(copy("draft.deleted"));
       draftsResult.reload();
     } else {
       setError(friendlyError(res.error?.message));
@@ -1363,7 +1372,7 @@ export function PrivateFamilyDraftSection({
     });
     setSharingId(null);
     if (res.status === "success" && res.data) {
-      const msg = `Shared with the IEP team as tracked request ${res.data.reference}.`;
+      const msg = copy("draft.shared", { reference: res.data.reference });
       toast(msg, { tone: "success" });
       onAnnounce(msg);
       onShared();
@@ -1379,21 +1388,21 @@ export function PrivateFamilyDraftSection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Lock className="size-4 text-action" aria-hidden />
-          <h2 className="font-heading text-lg font-bold text-ink">Private family notes &amp; meeting prep</h2>
+          <h2 className="font-heading text-lg font-bold text-ink">{copy("draft.title")}</h2>
         </div>
         <span className="rounded-md border border-default bg-surface px-2.5 py-0.5 text-xs font-bold text-ink-2">
-          Private to you · Not visible to school staff
+          {copy("draft.privacy")}
         </span>
       </div>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
-        Capture strengths, concerns, or questions in your own words. Only your account can read or delete these notes; you can explicitly share a note once an eligible school IEP exists.
+        {copy("draft.description")}
       </p>
 
       <div className="mt-3.5 space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor={`draft-kind-${learnerId}`} className="block text-xs font-bold text-ink-2">
-              Note type
+              {copy("draft.noteType")}
             </label>
             <select
               id={`draft-kind-${learnerId}`}
@@ -1410,13 +1419,13 @@ export function PrivateFamilyDraftSection({
           </div>
           <div>
             <label htmlFor={`draft-title-${learnerId}`} className="block text-xs font-bold text-ink-2">
-              Short title (optional)
+              {copy("draft.noteTitle")}
             </label>
             <input
               id={`draft-title-${learnerId}`}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Math homework with visual strips"
+              placeholder={copy("draft.titlePlaceholder")}
               className="mt-1 min-h-[44px] w-full rounded-md border border-default bg-card px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             />
           </div>
@@ -1424,7 +1433,7 @@ export function PrivateFamilyDraftSection({
 
         <div>
           <label htmlFor={`draft-body-${learnerId}`} className="block text-xs font-bold text-ink-2">
-            Your private note
+            {copy("draft.note")}
           </label>
           <textarea
             ref={bodyRef}
@@ -1432,7 +1441,7 @@ export function PrivateFamilyDraftSection({
             rows={4}
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder="Write what you notice at home, what helps, or questions for your child's next meeting…"
+            placeholder={copy("draft.bodyPlaceholder")}
             className="mt-1 w-full resize-y rounded-md border border-default bg-card px-3.5 py-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
           {canonicalEnabled && (
@@ -1447,7 +1456,7 @@ export function PrivateFamilyDraftSection({
                       ? "family_question"
                       : "meeting_note"
               }
-              recipientLabel="Private to your family account (not shared with school staff)"
+              recipientLabel={copy("draft.recipient")}
               currentText={body}
               onApplyText={setBody}
               onFocusEditor={() => bodyRef.current?.focus()}
@@ -1470,21 +1479,21 @@ export function PrivateFamilyDraftSection({
           data-testid="save-private-family-draft"
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-action px-5 text-sm font-bold text-white hover:bg-action-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
         >
-          {busy ? "Saving…" : "Save private draft"}
+          {busy ? copy("draft.saving") : copy("draft.save")}
         </button>
       </div>
 
       {draftsResult.status === "error" && !isCanonicalNotEnabled(draftsResult.error) && (
         <div role="alert" className="mt-4 flex items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-          <span>Could not load your saved private drafts.</span>
+          <span>{copy("draft.error")}</span>
           <button type="button" onClick={draftsResult.reload} className="min-h-[44px] rounded-md border border-amber-400 bg-card px-3 font-bold text-ink">
-            Retry
+            {copy("actions.retry")}
           </button>
         </div>
       )}
 
       {draftsResult.status === "success" && drafts.length > 0 && (
-        <ul className="mt-4 space-y-2.5 border-t border-subtle pt-4" aria-label="Your saved private drafts">
+        <ul className="mt-4 space-y-2.5 border-t border-subtle pt-4" aria-label={copy("draft.list")}>
           {drafts.map((d) => (
             <li key={d.id} className="rounded-md border border-subtle bg-surface/40 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1492,12 +1501,12 @@ export function PrivateFamilyDraftSection({
                   {d.title || DRAFT_KINDS.find((k) => k.key === d.kind)?.label || d.kind}
                 </div>
                 <span className="rounded-md border border-default bg-card px-2 py-0.5 text-xs font-semibold text-muted-strong">
-                  {d.sharedAt ? `Shared ${formatDate(d.sharedAt)}` : "Private (unshared)"}
+                  {d.sharedAt ? copy("draft.sharedAt", { date: formatDate(d.sharedAt) }) : copy("draft.unshared")}
                 </span>
               </div>
               <p className="mt-1 whitespace-pre-wrap text-sm text-ink-2">{d.body}</p>
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-strong">
-                <span>Saved {formatDate(d.updatedAt)} · Kept until {formatDate(d.retentionUntil)}</span>
+                <span>{copy("draft.retention", { date: formatDate(d.updatedAt), until: formatDate(d.retentionUntil) })}</span>
                 <div className="flex flex-wrap items-center gap-2">
                   {hasSchoolPlan && !d.sharedRequestId && (
                     <button
@@ -1507,7 +1516,7 @@ export function PrivateFamilyDraftSection({
                       className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-default bg-card px-3 font-bold text-action hover:bg-surface"
                     >
                       <Send className="size-3.5" aria-hidden />
-                      {sharingId === d.id ? "Sharing…" : "Share with IEP team"}
+                      {sharingId === d.id ? copy("draft.sharing") : copy("draft.share")}
                     </button>
                   )}
                   <button
@@ -1515,7 +1524,7 @@ export function PrivateFamilyDraftSection({
                     onClick={() => void removeDraft(d.id)}
                     className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-default bg-card px-3 font-bold text-rose-700 hover:bg-rose-50"
                   >
-                    <Trash2 className="size-3.5" aria-hidden /> Delete
+                    <Trash2 className="size-3.5" aria-hidden /> {copy("draft.delete")}
                   </button>
                 </div>
               </div>
@@ -1535,17 +1544,17 @@ function FamilySubscriptionReportsNotice({ learnerId }: { learnerId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="text-xs font-bold uppercase tracking-wide text-muted-strong">
-            Family subscription reports (separate from school IEP)
+            {copy("report.title")}
           </div>
           <p className="mt-1 text-sm text-ink-2">
-            Family progress reports and recommendations depend on your family plan (Free, Pro monthly, or Premium weekly) and are separate from your school-maintained IEP record and your right to participate in a school IEP.
+            {copy("report.description")}
           </p>
         </div>
         <Link
           href={`/parent/learners/${encodeURIComponent(learnerId)}/progress`}
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
-          View family progress reports
+          {copy("report.link")}
         </Link>
       </div>
     </Card>
@@ -1558,6 +1567,7 @@ function DecisionSection({
   learnerId,
   userId,
   versionId,
+  version,
   me,
   signers,
   firstName,
@@ -1567,6 +1577,7 @@ function DecisionSection({
   learnerId: string;
   userId: string;
   versionId: string;
+  version?: api.IepVersionSummary;
   me: api.IepTeamMemberState;
   signers: IEPSigner[];
   firstName: string;
@@ -1574,6 +1585,12 @@ function DecisionSection({
   onChanged: (announcement: string) => void;
 }) {
   const tReceipt = useTranslations("iep.familyNoticeReceipt");
+  const versionDate = version ? formatDate(version.createdAt) : "";
+  const decisionTitle = !version
+    ? copy("consent.decision")
+    : versionDate
+      ? copy("consent.version", { number: version.versionNumber, date: versionDate })
+      : copy("consent.versionOnly", { number: version.versionNumber });
   const { toast } = useToast();
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -1596,8 +1613,8 @@ function DecisionSection({
       setDeclineReason("");
       const msg =
         decision === "consented"
-          ? "Your consent is recorded for this version."
-          : "Your decision not to consent is recorded with your reason.";
+          ? copy("consent.accepted")
+          : copy("consent.declined");
       toast(msg, { tone: "success" });
       onChanged(msg);
     } else {
@@ -1608,7 +1625,7 @@ function DecisionSection({
   return (
     <Card className="rounded-lg border border-default bg-card" data-testid="parent-iep-decision-section">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-xl font-bold text-ink">Your decision for version {versionId.slice(0, 8)}</h2>
+        <h2 className="font-heading text-xl font-bold text-ink">{decisionTitle}</h2>
         {canonicalEnabled && (
           <Link
             href={`/family/${encodeURIComponent(learnerId)}/consent`}
@@ -1619,7 +1636,7 @@ function DecisionSection({
         )}
       </div>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
-        Reviewing, consenting, and signing are separate decisions. You can take your time, and no one else can sign your line.
+        {copy("consent.separate")}
       </p>
 
       {canonicalEnabled && <div className="my-3 flex flex-wrap gap-4 text-sm">
@@ -1632,18 +1649,18 @@ function DecisionSection({
         <div className="mt-4 rounded-md border border-subtle bg-surface/50 p-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="size-[18px] text-action" aria-hidden />
-            <span className="font-bold text-ink">Consent</span>
+            <span className="font-bold text-ink">{copy("consent.title")}</span>
           </div>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-            Consent is your legal permission for the services in this version. Only the current decision holder can give it, and you can withdraw it in writing at any time. Declining keeps {firstName}&rsquo;s current services in place while the team follows up.
+            {copy("consent.statement", { firstName })}
           </p>
           {me.consent === "consented" ? (
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-sm font-bold text-emerald-900" role="status">
-              <CheckCircle2 className="size-4" aria-hidden /> You gave consent for this version.
+              <CheckCircle2 className="size-4" aria-hidden /> {copy("consent.consented")}
             </p>
           ) : me.consent === "declined" ? (
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-rose-300 bg-rose-50 px-3.5 py-2 text-sm font-bold text-rose-900" role="status">
-              <XCircle className="size-4" aria-hidden /> You declined consent for this version. The team will follow up with you.
+              <XCircle className="size-4" aria-hidden /> {copy("consent.rejected")}
             </p>
           ) : (
             <div className="mt-3 flex flex-wrap gap-2.5">
@@ -1651,17 +1668,17 @@ function DecisionSection({
                 type="button"
                 disabled={busy}
                 onClick={() => void decideConsent("consented")}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-action px-5 text-sm font-bold text-white hover:bg-action-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                className={DECISION_BUTTON}
               >
-                <Check className="size-4" aria-hidden /> I consent
+                <Check className="size-4" aria-hidden /> {copy("consent.accept")}
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setDeclineOpen(true)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-rose-300 bg-card px-5 text-sm font-bold text-rose-800 hover:bg-rose-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+                className={DECISION_BUTTON}
               >
-                <XCircle className="size-4" aria-hidden /> I do not consent
+                <XCircle className="size-4" aria-hidden /> {copy("consent.decline")}
               </button>
             </div>
           )}
@@ -1672,10 +1689,10 @@ function DecisionSection({
       <div className="mt-4 rounded-md border border-subtle bg-surface/50 p-4">
         <div className="flex items-center gap-2">
           <PenLine className="size-[18px] text-action" aria-hidden />
-          <span className="font-bold text-ink">Signatures</span>
+          <span className="font-bold text-ink">{copy("sign.title")}</span>
         </div>
         <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-          Your signature is bound to this exact version. If the plan changes, open signatures are voided and everyone signs the new version.
+          {copy("sign.version")}
         </p>
 
         {unresolvedOwnSignature && (
@@ -1684,12 +1701,12 @@ function DecisionSection({
             data-testid="parent-iep-signer-unmatched"
             className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-950"
           >
-            Your signature line could not be uniquely matched to your verified account on this roster. To prevent signing another member&rsquo;s line, signing is withheld here — ask the case manager to verify your roster entry
+            {copy("sign.unableToMatch")}
             {canonicalEnabled ? (
               <>
-                {" "}or open the{" "}
+                {" "}{copy("sign.openLink")}{" "}
                 <Link href={`/family/${encodeURIComponent(learnerId)}/signature`} className="underline">
-                  canonical signature page
+                  {copy("sign.page")}
                 </Link>
                 .
               </>
@@ -1718,13 +1735,13 @@ function DecisionSection({
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold text-ink">
                     {sg.name}
-                    {isOwnRow ? " (you)" : ""}
+                    {isOwnRow ? copy("sign.you") : ""}
                   </span>
                   <span className="block text-xs text-muted-strong">{sg.role}</span>
                 </span>
                 {sg.signed ? (
                   <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900">
-                    ✓ Signed{sg.date ? ` ${sg.date}` : ""}
+                    {copy("sign.signed")}{sg.date ? ` ${sg.date}` : ""}
                   </span>
                 ) : isOwnRow ? (
                   <button
@@ -1736,11 +1753,11 @@ function DecisionSection({
                     }}
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-action px-4 text-sm font-bold text-white hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
                   >
-                    <PenLine className="size-4" aria-hidden /> Sign my line
+                    <PenLine className="size-4" aria-hidden /> {copy("sign.sign")}
                   </button>
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-md border border-subtle bg-surface px-2.5 py-1 text-xs font-bold text-muted-strong">
-                    <Circle className="size-3" aria-hidden /> Awaiting their signature
+                    <Circle className="size-3" aria-hidden /> {copy("sign.awaiting")}
                   </span>
                 )}
               </li>
@@ -1758,8 +1775,8 @@ function DecisionSection({
       <Modal
         open={declineOpen}
         onClose={() => setDeclineOpen(false)}
-        title="Tell the team why you do not consent"
-        description="Your reason goes to the team with your decision. Declining does not stop current services — it opens the conversation."
+        title={copy("consent.reasonTitle")}
+        description={copy("consent.reasonDescription")}
         footer={
           <>
             <button
@@ -1767,15 +1784,15 @@ function DecisionSection({
               onClick={() => setDeclineOpen(false)}
               className="min-h-[44px] flex-1 rounded-md border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
-              Cancel
+              {copy("actions.cancel")}
             </button>
             <button
               type="button"
               disabled={busy || !declineReason.trim()}
               onClick={() => void decideConsent("consent_declined", declineReason.trim())}
-              className="min-h-[44px] flex-1 rounded-md bg-rose-700 px-4 text-sm font-bold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+              className={DECISION_BUTTON}
             >
-              Record my decision
+              {copy("consent.record")}
             </button>
           </>
         }
@@ -1784,8 +1801,8 @@ function DecisionSection({
           rows={4}
           value={declineReason}
           onChange={(e) => setDeclineReason(e.target.value)}
-          placeholder="What in the plan doesn't work for your child?"
-          aria-label="Reason you do not consent"
+          placeholder={copy("consent.reasonPlaceholder")}
+          aria-label={copy("consent.reasonLabel")}
           className="w-full resize-y rounded-md border border-default bg-card px-3.5 py-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         />
         {error && <p role="alert" className="mt-2 text-sm font-bold text-rose-700">{error}</p>}
@@ -1797,7 +1814,7 @@ function DecisionSection({
         onClose={() => setSignFor(null)}
         onSigned={() => {
           setSignFor(null);
-          onChanged("Your signature is recorded.");
+          onChanged(copy("sign.recorded"));
         }}
       />
     </Card>
@@ -1835,7 +1852,7 @@ function SignDialog({
     const res = await api.captureIepSignature(learnerId, signer.id, typedName.trim(), t("signatureIntent"));
     setBusy(false);
     if (res.status === "success") {
-      toast("Your signature is recorded.", { tone: "success" });
+      toast(copy("sign.recorded"), { tone: "success" });
       onSigned();
     } else {
       setError(friendlyError(res.error?.message));
@@ -1846,8 +1863,8 @@ function SignDialog({
     <Modal
       open={!!signer}
       onClose={onClose}
-      title="Confirm & sign your line"
-      description="Read what signing means. Take your time — you can close this and decide later."
+      title={copy("sign.confirm")}
+      description={copy("sign.description")}
       footer={
         <>
           <button
@@ -1855,7 +1872,7 @@ function SignDialog({
             onClick={onClose}
             className="min-h-[44px] flex-1 rounded-md border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
-            Cancel
+            {copy("actions.cancel")}
           </button>
           <button
             type="button"
@@ -1863,20 +1880,20 @@ function SignDialog({
             onClick={() => void submit()}
             className="min-h-[44px] flex-1 rounded-md bg-action px-4 text-sm font-bold text-white hover:bg-action-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
-            Sign my line
+            {copy("sign.sign")}
           </button>
         </>
       }
     >
       <p className="text-sm text-ink-2">{t("signatureIntent")}</p>
       <label className="mt-4 block text-xs font-bold text-ink-2" htmlFor="parent-sign-name">
-        Type your full name as your signature
+        {copy("sign.name")}
       </label>
       <input
         id="parent-sign-name"
         value={typedName}
         onChange={(e) => setTypedName(e.target.value)}
-        placeholder="Your full legal name"
+        placeholder={copy("sign.placeholder")}
         className="mt-1.5 min-h-[44px] w-full rounded-md border border-default bg-card px-3.5 py-2 font-heading text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
       />
       {error && (
@@ -1888,13 +1905,15 @@ function SignDialog({
   );
 }
 
-/* ── AIVO suggestion awaiting consent ────────────────────────────────────── */
+/* ── AI suggestion awaiting consent ────────────────────────────────────── */
 
 function RecommendationConsentCard({
   rec,
+  decider,
   onDecided,
 }: {
   rec: api.IepRecommendationRecord;
+  decider?: string;
   onDecided: (announcement: string) => void;
 }) {
   const { toast } = useToast();
@@ -1904,13 +1923,27 @@ function RecommendationConsentCard({
   const [declining, setDeclining] = React.useState(false);
   const [note, setNote] = React.useState("");
 
+  const [expanded, setExpanded] = React.useState(false);
+  const listId = React.useId();
   const changes = React.useMemo(() => {
     const impact = detail.data?.impact;
     if (!impact?.current || !impact?.proposed) return [];
-    return diffInWords(impact.current, impact.proposed);
-  }, [detail.data]);
+    return diffInWords(impact.current, impact.proposed, detail.data?.recommendation?.patch ?? rec.patch);
+  }, [detail.data, rec.patch]);
+
+  const previewLength = 6;
+  const hasMore = changes.length > previewLength;
+  const loading = detail.status === "loading" || detail.isFetching;
+  const stale = detail.data?.impact?.stale;
+  const unavailable = detail.status === "error" || changes.length === 0;
+  const previewAvailable = !loading && !unavailable && !stale;
+  // A parent can refuse even if the changes cannot be shown.
+  const mustExpand = previewAvailable && hasMore && !expanded;
+  const ready = previewAvailable && !mustExpand;
 
   const decide = async (decision: "approve" | "defer" | "reject", declineNote?: string) => {
+    if (busy || (decision === "approve" && !ready)) return;
+    if (decision === "reject" && (mustExpand || !declineNote?.trim())) return;
     setBusy(decision);
     setError("");
     const res = await api.decideIepRecommendation(rec.id, decision, declineNote);
@@ -1919,11 +1952,13 @@ function RecommendationConsentCard({
       const msg =
         decision === "approve"
           ? res.data?.applied
-            ? "You approved this suggestion and it was applied as a new version."
-            : `You approved this suggestion.${res.data?.awaiting?.length ? ` Still waiting on: ${res.data.awaiting.join(", ")}.` : ""}`
+            ? copy("proposal.applied")
+            : res.data?.awaiting?.length
+              ? copy("proposal.waiting", { people: res.data.awaiting.join(", ") })
+              : copy("proposal.approved")
           : decision === "defer"
-            ? "This suggestion was sent to the team to discuss first."
-            : "You declined this suggestion. Your note went to the team.";
+            ? copy("proposal.deferred")
+            : copy("proposal.rejected");
       toast(msg, { tone: "success" });
       onDecided(msg);
     } else {
@@ -1939,25 +1974,51 @@ function RecommendationConsentCard({
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-xs font-bold uppercase tracking-wide text-ink">
-            ✦ Proposed update — your consent decides
+            {copy("proposal.title")}
           </div>
           <h3 className="mt-0.5 font-heading text-lg font-bold text-ink">{rec.title}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">Reason: {rec.rationale}</p>
+          {decider && <p className="text-sm text-ink-2">{copy("proposal.decider", { name: decider })}</p>}
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{copy("proposal.reason")} {rec.rationale}</p>
           {rec.sufficiencyText && (
             <p className="mt-2 rounded-md border border-subtle bg-surface px-3.5 py-2 text-sm text-ink-2">
-              Evidence strength: {rec.sufficiencyText}
+              {copy("proposal.evidence")} {rec.sufficiencyText}
             </p>
           )}
-          {changes.length > 0 && (
+          {loading ? (
+            <p role="status" className="mt-3 text-sm">{copy("proposal.loading")}</p>
+          ) : stale || unavailable ? (
+            <div className="mt-3 text-sm">
+              <p role="alert">{copy(stale ? "proposal.stale" : "proposal.unavailable")}</p>
+              <button type="button" onClick={detail.reload} className={DECISION_BUTTON}>
+                {copy("actions.retry")}
+              </button>
+            </div>
+          ) : (
             <div className="mt-2.5 rounded-md border border-subtle px-3.5 py-2.5">
-              <div className="text-xs font-bold uppercase tracking-wide text-muted-strong">What would change</div>
-              <ul className="mt-1.5 flex flex-col gap-1 text-sm text-ink-2">
-                {changes.slice(0, 6).map((c) => (
-                  <li key={c.label}>
-                    {c.label}: now <strong>{c.from}</strong> → proposed <strong>{c.to}</strong>
+              <h4 className="font-bold text-ink">{copy("proposal.changes", { count: changes.length })}</h4>
+              <ol id={listId} className="mt-1.5 flex flex-col gap-2 text-sm text-ink-2">
+                {changes.map((change, index) => (
+                  <li key={change.key} hidden={!expanded && index >= previewLength} className="break-words">
+                    <strong>{change.label}</strong>
+                    <div>{copy("proposal.now")}: {change.from}</div>
+                    <div>{copy("proposal.proposed")}: {change.to}</div>
                   </li>
                 ))}
-              </ul>
+              </ol>
+              {hasMore && (
+                <>
+                  {!expanded && <p className="mt-2 text-sm">{copy("proposal.expandHint")}</p>}
+                  <button
+                    type="button"
+                    className="mt-2 min-h-[44px] rounded-md px-3 font-bold underline focus-visible:ring-2 focus-visible:ring-focus"
+                    aria-controls={listId}
+                    aria-expanded={expanded}
+                    onClick={() => setExpanded((value) => !value)}
+                  >
+                    {expanded ? copy("proposal.showLess") : copy("proposal.showAll", { count: changes.length })}
+                  </button>
+                </>
+              )}
             </div>
           )}
 
@@ -1965,36 +2026,36 @@ function RecommendationConsentCard({
             <div className="mt-3 flex flex-wrap gap-2.5">
               <button
                 type="button"
-                disabled={busy !== null}
+                disabled={busy !== null || !ready}
                 onClick={() => void decide("approve")}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-action px-4 text-sm font-bold text-white hover:bg-action-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                className={DECISION_BUTTON}
               >
-                <Check className="size-4" aria-hidden /> Approve
+                <Check className="size-4" aria-hidden /> {copy("proposal.approve")}
               </button>
               <button
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void decide("defer")}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                className={DECISION_BUTTON}
               >
-                <MinusCircle className="size-4" aria-hidden /> Ask the team first
+                <MinusCircle className="size-4" aria-hidden /> {copy("proposal.defer")}
               </button>
               <button
                 type="button"
-                disabled={busy !== null}
+                disabled={busy !== null || mustExpand}
                 onClick={() => {
                   setError("");
                   setDeclining(true);
                 }}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-rose-300 bg-card px-4 text-sm font-bold text-rose-800 hover:bg-rose-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+                className={DECISION_BUTTON}
               >
-                <XCircle className="size-4" aria-hidden /> Decline
+                <XCircle className="size-4" aria-hidden /> {copy("proposal.decline")}
               </button>
             </div>
           ) : (
             <div className="mt-3">
               <label className="block text-xs font-bold text-ink-2" htmlFor={`decline-note-${rec.id}`}>
-                Tell the team why (goes with your decision)
+                {copy("proposal.note")}
               </label>
               <textarea
                 id={`decline-note-${rec.id}`}
@@ -2006,18 +2067,18 @@ function RecommendationConsentCard({
               <div className="mt-2 flex flex-wrap gap-2.5">
                 <button
                   type="button"
-                  disabled={busy !== null || !note.trim()}
+                  disabled={busy !== null || mustExpand || !note.trim()}
                   onClick={() => void decide("reject", note.trim())}
-                  className="min-h-[44px] rounded-md bg-rose-700 px-5 text-sm font-bold text-white disabled:opacity-60"
+                  className={DECISION_BUTTON}
                 >
-                  Send my decline
+                  {copy("proposal.sendDecline")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeclining(false)}
                   className="min-h-[44px] rounded-md border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface"
                 >
-                  Cancel
+                  {copy("actions.cancel")}
                 </button>
               </div>
             </div>
@@ -2033,26 +2094,101 @@ function RecommendationConsentCard({
   );
 }
 
+interface ParentChange {
+  key: string;
+  label: string;
+  from: string;
+  to: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function fieldLabel(key: string) {
+  return key.replace(/[_.]/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2");
+}
+
+// Compare actual version contents, including additions and removals. Array rows such
+// as goals need stable identity: removing row one must not relabel row two as edited.
+// A row's own ID only matches rows. Describe linked records without exposing IDs.
 function diffInWords(
   current: Record<string, unknown>,
   proposed: Record<string, unknown>,
-): Array<{ label: string; from: string; to: string }> {
-  const flat = (obj: Record<string, unknown>, prefix = "", out: Record<string, string> = {}) => {
-    for (const [k, v] of Object.entries(obj)) {
-      const label = prefix ? `${prefix} ${k}` : k;
-      if (v === null || v === undefined) continue;
-      if (typeof v === "object" && !Array.isArray(v)) flat(v as Record<string, unknown>, label, out);
-      else out[label] = Array.isArray(v) ? v.join(", ") : String(v);
-    }
-    return out;
+  patch: unknown[] = [],
+): ParentChange[] {
+  const changes: ParentChange[] = [];
+  const describe = (value: unknown) => {
+    if (value == null || value === "") return copy("proposal.notListed");
+    if (typeof value === "boolean") return copy(value ? "proposal.yes" : "proposal.no");
+    return String(value);
   };
-  const a = flat(current);
-  const b = flat(proposed);
-  const changes: Array<{ label: string; from: string; to: string }> = [];
-  for (const key of Object.keys(b)) {
-    if (a[key] !== undefined && a[key] !== b[key]) {
-      changes.push({ label: key.replace(/[_.]/g, " "), from: a[key], to: b[key] });
+  const linkedField = (field: string) =>
+    field === "id" || field === "evidenceRefs" || /(?:Id|_id)s?$/.test(field);
+  const references = (value: unknown) => {
+    if (value == null || value === "") return [];
+    return Array.isArray(value) ? value : [value];
+  };
+  const compare = (before: unknown, after: unknown, path: string, label: string, linked = false) => {
+    if (before === after) return;
+    if (linked) {
+      const existing = references(before);
+      const next = references(after);
+      if (JSON.stringify(existing) !== JSON.stringify(next)) {
+        changes.push({
+          key: path, label,
+          from: copy("proposal.references", { count: existing.length }),
+          to: existing.length === next.length
+            ? copy("proposal.referencesChanged")
+            : copy("proposal.references", { count: next.length }),
+        });
+      }
+      return;
     }
+    if (Array.isArray(before) || Array.isArray(after)) {
+      const rows = (value: unknown) => new Map(
+        (Array.isArray(value) ? value : []).map((row: unknown, index) => {
+          const id = isRecord(row) && typeof row.id === "string" ? row.id : index;
+          return [id, row] as const;
+        }),
+      );
+      const a = rows(before);
+      const b = rows(after);
+      let index = 0;
+      for (const id of new Set([...a.keys(), ...b.keys()])) {
+        index++;
+        const row = b.get(id) ?? a.get(id);
+        const name = isRecord(row) && (row.domain || row.name || row.area || row.goalDomain);
+        const heading = typeof name === "string" ? name : index;
+        compare(a.get(id), b.get(id), `${path}/${index}`, `${label} · ${heading}`);
+      }
+      return;
+    }
+    if (isRecord(before) || isRecord(after)) {
+      const a = isRecord(before) ? before : {};
+      const b = isRecord(after) ? after : {};
+      for (const field of new Set([...Object.keys(a), ...Object.keys(b)])) {
+        if (field === "id") continue;
+        const key = `${path}/${field}`;
+        const name = label ? `${label} · ${fieldLabel(field)}` : fieldLabel(field);
+        compare(a[field], b[field], key, name, linkedField(field));
+      }
+      return;
+    }
+    if (describe(before) !== describe(after)) {
+      changes.push({ key: path, label, from: describe(before), to: describe(after) });
+    }
+  };
+  compare(current, proposed, "", "");
+  // Profile-only operations are deliberately absent from the IEP document preview.
+  // The patch supplies the proposed value only, never the current profile setting.
+  for (const [index, op] of patch.entries()) {
+    if (!isRecord(op) || (op.op !== "profile_cell" && op.op !== "access_plan_directive")) continue;
+    const fields = [op.cell, op.key].filter((v): v is string => typeof v === "string" && v !== "");
+    const label = `${copy("proposal.profile")} · ${fieldLabel(fields.join(" · "))}`;
+    const first = changes.length;
+    compare(undefined, op.to, `profile/${index}`, label, fields.some(linkedField));
+    for (let i = first; i < changes.length; i++) changes[i].from = copy("proposal.unknown");
   }
   return changes;
 }
@@ -2084,9 +2220,9 @@ function VersionHistorySection({
       setReadyDownloadUrl(url);
       const win = window.open(url, "_blank", "noopener,noreferrer");
       if (!win) {
-        onAnnounce("Your download link is ready below (popup was blocked by your browser).");
+        onAnnounce(copy("versions.blocked"));
       } else {
-        onAnnounce("Your IEP export opened in a new tab.");
+        onAnnounce(copy("versions.opened"));
       }
     } else {
       toast(friendlyError(res.error?.message), { tone: "error" });
@@ -2098,7 +2234,7 @@ function VersionHistorySection({
   return (
     <Card className="rounded-lg border border-default bg-card" id="versions">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-heading text-xl font-bold text-ink">Versions &amp; downloads</h2>
+        <h2 className="font-heading text-xl font-bold text-ink">{copy("versions.title")}</h2>
         <button
           type="button"
           disabled={exporting}
@@ -2107,37 +2243,37 @@ function VersionHistorySection({
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
         >
           <Download className="size-4 text-action" aria-hidden />
-          {exporting ? "Preparing download…" : "Download this plan"}
+          {exporting ? copy("versions.preparing") : copy("versions.download")}
         </button>
       </div>
       <p className="mt-1 text-sm leading-relaxed text-muted">
-        Every version is preserved — proposed updates, active plans, and replaced or archived copies are labeled separately.
+        {copy("versions.description")}
       </p>
 
       {readyDownloadUrl && (
         <p role="status" className="mt-2.5 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-950">
-          Download ready:{" "}
+          {copy("versions.ready")}{" "}
           <a href={readyDownloadUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
-            Open exported IEP document
+            {copy("versions.exported")}
           </a>
         </p>
       )}
 
-      {versionsResult.status === "loading" && <p className="mt-3 text-sm text-muted">Loading version history…</p>}
+      {versionsResult.status === "loading" && <p className="mt-3 text-sm text-muted">{copy("versions.loading")}</p>}
       {versionsResult.status === "error" && (
         <div role="alert" className="mt-3 flex items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-          <span>Could not load version history right now.</span>
+          <span>{copy("versions.loadFailed")}</span>
           <button
             type="button"
             onClick={versionsResult.reload}
             className="min-h-[44px] rounded-md border border-amber-400 bg-card px-3 font-bold text-ink"
           >
-            Retry
+            {copy("actions.retry")}
           </button>
         </div>
       )}
       {versionsResult.status === "success" && versions.length === 0 && (
-        <p className="mt-3 text-sm text-muted">No saved versions yet.</p>
+        <p className="mt-3 text-sm text-muted">{copy("versions.empty")}</p>
       )}
       {versionsResult.status === "success" && versions.length > 0 && (
         <ul className="mt-3 flex flex-col gap-2">
@@ -2153,28 +2289,28 @@ function VersionHistorySection({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-ink">v{v.versionNumber}</span>
+                    <span className="font-bold text-ink">{copy("versions.number", { number: v.versionNumber })}</span>
                     <span className="text-xs font-semibold text-muted-strong">
-                      {v.createdByKind === "ai" ? "✦ Aivo draft" : "✎ Team edit"} · {formatDate(v.createdAt)}
+                      {v.createdByKind === "ai" ? copy("versions.ai") : copy("versions.human")} · {formatDate(v.createdAt)}
                     </span>
                     {isActive && (
                       <span className="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-900">
-                        ● Active
+                        {copy("versions.active")}
                       </span>
                     )}
                     {isProposed && (
                       <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-950">
-                        ◔ Proposed / Draft
+                        {copy("versions.proposed")}
                       </span>
                     )}
                     {isSuperseded && (
                       <span className="rounded-md border border-default bg-surface px-2 py-0.5 text-xs font-bold text-ink-2">
-                        ▣ Superseded
+                        {copy("versions.superseded")}
                       </span>
                     )}
                     {isArchived && (
                       <span className="rounded-md border border-default bg-surface px-2 py-0.5 text-xs font-bold text-ink-2">
-                        ▣ Archived
+                        {copy("versions.archived")}
                       </span>
                     )}
                   </span>
@@ -2187,7 +2323,7 @@ function VersionHistorySection({
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-default bg-card px-3.5 text-xs font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                   >
-                    <Download className="size-3.5" aria-hidden /> Download signed copy
+                    <Download className="size-3.5" aria-hidden /> {copy("versions.signed")}
                   </a>
                 )}
               </li>
@@ -2230,19 +2366,19 @@ function UpdatesFeed({
     <Card className="rounded-lg border border-default bg-card">
       <div className="flex items-center gap-2">
         <Bell className="size-4 text-action" aria-hidden />
-        <h2 className="font-heading text-base font-bold text-ink">Recent activity</h2>
+        <h2 className="font-heading text-base font-bold text-ink">{copy("updates.title")}</h2>
       </div>
-      {notifsResult.status === "loading" && <p className="mt-2 text-xs text-muted">Loading updates…</p>}
+      {notifsResult.status === "loading" && <p className="mt-2 text-xs text-muted">{copy("updates.loading")}</p>}
       {notifsResult.status === "error" && (
         <div role="alert" className="mt-2 flex items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-          <span>Could not load recent activity.</span>
+          <span>{copy("updates.failed")}</span>
           <button type="button" onClick={notifsResult.reload} className="min-h-[44px] rounded-md border border-amber-400 bg-card px-3 font-bold text-ink">
-            Retry
+            {copy("actions.retry")}
           </button>
         </div>
       )}
       {notifsResult.status === "success" && mine.length === 0 && (
-        <p className="mt-2 text-xs text-muted">No recent IEP notifications for this learner.</p>
+        <p className="mt-2 text-xs text-muted">{copy("updates.empty")}</p>
       )}
       {notifsResult.status === "success" && mine.length > 0 && (
         <ul className="mt-3 flex flex-col gap-2">
@@ -2260,7 +2396,7 @@ function UpdatesFeed({
                   <span className="text-sm font-bold text-ink">{n.subject}</span>
                   {unread && (
                     <span className="rounded-md border border-default bg-card px-1.5 py-0.5 text-xs font-bold text-ink">
-                      ● New
+                      {copy("updates.new")}
                     </span>
                   )}
                   <span className="ml-auto text-xs text-muted-strong">{formatDate(n.createdAt)}</span>

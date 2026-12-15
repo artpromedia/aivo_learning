@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AppState, View, Pressable, Image, ScrollView, StyleSheet } from "react-native";
+import { AppState, View, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { getTutorShell } from "@aivo/lesson-shell/client";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
@@ -28,8 +28,8 @@ import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative"
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { DirArrow } from "@mobile/components/DirArrow";
-
-const CLOUD = require("@assets/cloud-coach.png");
+import { CloudCoachArt } from "@mobile/components/CloudCoachArt";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 
 /** W1 §7.3.4 · intent chip → canonical tutor (same deterministic mapping as
  *  web StagesClient; colors/identity still resolve through the registry). */
@@ -129,6 +129,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   // D0: safe profile resolution · a failed or slow read degrades to the
   // cached envelope (cached_safe) and then to safe_unknown, never to the
   // retired `: 1` standard fallback.
+  const { lowStimulation } = useLearnerProfile();
   const resolution = useLearnerPresentationResolution(learnerId, learner);
   const mode = resolution.mode;
   const ageBand = resolution.ageBand ?? "g35";
@@ -279,7 +280,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
           + the REAL last-attempt time, never a fabricated catalog. */}
       {tutors.status === "error" ? (
         <View style={[s.card, s.downCard, { borderRadius: p.vars.radius }]} testID="tutors-registry-down">
-          <Image source={CLOUD} accessibilityElementsHidden style={{ height: 76, width: 96, resizeMode: "contain", opacity: 0.9 }} />
+          <CloudCoachArt pose="presenting" size={76} quiet={lowStimulation} teen={ageBand === "g912"} />
           <Text accessibilityRole="alert" style={s.downTitle}>{t("registryDownTitle")}</Text>
           <Text style={s.downBody}>{t("registryDownBody")}</Text>
           <ScanTarget onActivate={tutors.reload} label={t("lockedRetry")} radius={RADIUS.pill}>

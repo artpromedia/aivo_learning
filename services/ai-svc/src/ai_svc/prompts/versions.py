@@ -27,12 +27,16 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (2026-12-13: the sort-into-groups and build-the-model rules state
     # learning-svc's label caps: labels at most 40 characters, model roles at
     # most 80.)
-    # (2026-12-13, release fix carried from DV1-6b: one LESSON_SHELL hard
-    # rule: a false equation only as the label of a wrong choice in a keyed
-    # list, never in the correct choice, a prediction, a hint or teaching
-    # text. ".2" and ".3" are the integration branch's versions, which also
-    # carry DV1-3; this prompt does not, so it takes its own number.)
-    "content_generation": "content-generation/2026-12-13.4",
+    # (2026-12-13, second change that day: DV1-3 removed the legacy
+    # functioning-level line from the LESSON_SHELL learner profile block;
+    # the support context carries the access facts.)
+    # (2026-12-13, third change that day: DV1-6b added one LESSON_SHELL
+    # hard rule: a false equation only as the label of a wrong choice in a
+    # keyed list, never in the correct choice, a prediction, a hint or
+    # teaching text.)
+    # (".4" is taken: release PR #601 carried that rule to main under it,
+    # for a prompt without DV1-3. The next change here takes ".5".)
+    "content_generation": "content-generation/2026-12-13.3",
     # services/lesson_studio.py — the aivo.lesson.v1 studio format
     # (content type LESSON_STUDIO_V1). The prompt is NOT written here: it is
     # the authoring kit's system prompt, verbatim, with the kit schema

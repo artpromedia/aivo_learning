@@ -7,6 +7,7 @@ import { locales, type Locale } from "@/i18n/config";
 import { designSystemVisible } from "../visibility";
 import LearningPatternsGallery from "./LearningPatternsGallery";
 import NovaGallery from "./NovaGallery";
+import OrderPracticeGallery from "./OrderPracticeGallery";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -33,7 +34,13 @@ export default async function LearningPatternsPage({
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"}>
       <NextIntlClientProvider locale={locale} messages={messages}>
-        {query.nova ? <NovaGallery initialState={initialState} /> : <LearningPatternsGallery initialState={initialState} />}
+        {query.practice === "order" ? (
+          <OrderPracticeGallery initialState={initialState} />
+        ) : query.nova ? (
+          <NovaGallery initialState={initialState} />
+        ) : (
+          <LearningPatternsGallery initialState={initialState} />
+        )}
       </NextIntlClientProvider>
     </div>
   );

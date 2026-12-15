@@ -59,6 +59,18 @@
  * structural exclusions (tests, build output, this gate, the registry that
  * defines the vocabulary).
  *
+ * One narrow, dated exception (D15, 2026-12-14): scripts/release/
+ * public-claims-held.json. When the gate's scope grew to the folders the
+ * one-product review found outside it, one of them already held findings and
+ * is not reachable by the public: a page that is dead behind a permanent
+ * redirect and waits for deletion. (A second, the role-gated investor page,
+ * was held at first; the owner had it removed on 2026-12-14.) Its
+ * findings are HELD: listed in every run, owned, tied to a finding id, and
+ * failing again on the entry's expiry (at most 30 days from its record date).
+ * A held entry never covers a new finding (the count is exact), must be
+ * lowered or removed the moment a finding is fixed, and is refused outside
+ * HELD_SCOPES below, so it cannot be used for copy a visitor can read.
+ *
  * Output: .sweep/findings-check-public-claims.json (deterministic, ran_at
  * null) + human lines. Exit 1 on any P0/P1.
  */
@@ -104,6 +116,15 @@ const TARGET_GLOBS = [
   "apps/web/src/app/(marketing)",
   "apps/web/src/app/(approved-marketing)",
   "apps/web/src/components/marketing",
+  // D15 (one product, MT-7): the folders that render most English public
+  // pages, the campaign landing, the quiz and legal routes, and the case
+  // study page that shows pilot outcomes. Before 2026-12-14 none of them was
+  // scanned.
+  "apps/web/src/components/gate3",
+  "apps/web/src/app/(campaign)",
+  "apps/web/src/app/case-study",
+  "apps/web/src/app/quiz",
+  "apps/web/src/app/legal",
   "apps/web/src/app/onboarding",
   "apps/web/src/app/(auth)/signup",
   "apps/web/src/components/onboarding",
@@ -122,6 +143,14 @@ const TARGET_GLOBS = [
   "packages/mobile-store-contract/src",
   "services/comms-svc/src/lib/templates.ts",
   "services/comms-svc/src/routes",
+  // D15: the report documents families and staff download (the PDF layout and
+  // runners, the report catalogue, the role exports and their routes). The
+  // staff audit-evidence export under src/workforce holds no report copy.
+  "services/reports-svc/templates",
+  "services/reports-svc/src/runners",
+  "services/reports-svc/src/registry",
+  "services/reports-svc/src/role-exports",
+  "services/reports-svc/src/routes",
   "docs/enterprise/admin-guide.md",
   "docs/enterprise/README.md",
 ];
@@ -193,6 +222,99 @@ const add = (file, line, severity, message, evidence) =>
     if (r.status === "independently_verified") {
       if (!r.independentValidator) add(regRel, 1, "P0", `${r.claimId}: independently_verified without independentValidator`, "");
       if (r.evidenceType !== "external_report") add(regRel, 1, "P0", `${r.claimId}: independently_verified without external_report evidence`, "");
+    }
+  }
+}
+
+/* ------------------------ Pilot figures (D15, P0) ---------------------- */
+// The pilot page shows reported figures and their limits. They are the
+// pilot-summary record's: its figures.series, its approved English sentences and
+// its disclosure (owner, 2026-12-14, D15 choice 15: the averages of the outcomes
+// of the 47 pilot learners, shown with today's caveats). The page's data file and
+// its English catalogue must equal the record, so a number or a caveat cannot
+// change on the page alone. Change the record first, with the owner; then the page.
+const PILOT_PAGE_FILES = {
+  page: "apps/web/src/components/gate3/Pilot.tsx",
+  data: "apps/web/src/components/gate3/pilotData.ts",
+  messages: "apps/web/src/components/gate3/pilotMessages.json",
+};
+// The English sentences that say what the figures are, and the four limits.
+const PILOT_PINNED_KEYS = ["measured", "scope", "join", "measurement", "comparison", "english"];
+/** `export const <name> = [...] as const;` in a data file, as rows of numbers; null when absent or not numbers. */
+function readNumberRows(source, name) {
+  const m = new RegExp(`export const ${name}\\s*=\\s*(\\[[\\s\\S]*?\\])\\s*as const;`).exec(source);
+  if (!m) return null;
+  if (!/^[\d\s.,\-[\]]+$/.test(m[1])) return null;
+  try {
+    return JSON.parse(m[1].replace(/,(\s*\])/g, "$1"));
+  } catch {
+    return null;
+  }
+}
+{
+  const present = Object.values(PILOT_PAGE_FILES).filter((f) => fs.existsSync(path.join(ROOT, f)));
+  if (present.length > 0) {
+    const regRel = rel(REGISTRY_FILE);
+    const pilot = records.find((r) => r.claimId === "pilot-summary");
+    const renderable = pilot && (pilot.status === "verified" || pilot.status === "independently_verified");
+    if (!renderable) {
+      add(regRel, 1, "P0", "the pilot page exists and no renderable pilot-summary record does: the page may not show pilot figures", present.join(", "));
+    } else if (!pilot.figures?.series || !pilot.figures.source || !pilot.disclosure) {
+      add(regRel, 1, "P0", "pilot-summary must carry figures (a source and its series) and a disclosure", "");
+    } else {
+      const read = (f) => {
+        try {
+          return fs.readFileSync(path.join(ROOT, f), "utf8");
+        } catch {
+          return null;
+        }
+      };
+      const data = read(PILOT_PAGE_FILES.data);
+      if (data === null) {
+        add(PILOT_PAGE_FILES.data, 1, "P0", "the pilot page's data file is missing: its figures are pinned to the pilot-summary record", "");
+      } else {
+        for (const [name, rows] of Object.entries(pilot.figures.series)) {
+          const found = readNumberRows(data, name);
+          if (found === null) {
+            add(PILOT_PAGE_FILES.data, 1, "P0", `pilot figures: the series "${name}" of the pilot-summary record is not in the data file as rows of numbers`, "");
+          } else if (JSON.stringify(found) !== JSON.stringify(rows)) {
+            add(PILOT_PAGE_FILES.data, 1, "P0", `pilot figures: "${name}" differs from the pilot-summary record — change the record first, with the owner`, JSON.stringify(found));
+          }
+        }
+      }
+      const messages = read(PILOT_PAGE_FILES.messages);
+      let en = null;
+      try {
+        en = messages === null ? null : JSON.parse(messages).en ?? null;
+      } catch {
+        en = null;
+      }
+      if (en === null) {
+        add(PILOT_PAGE_FILES.messages, 1, "P0", "the pilot page's English catalogue is missing or unreadable: its caveats are pinned to the pilot-summary record", "");
+      } else {
+        const approved = new Set(pilot.localizedText?.en ?? []);
+        for (const key of PILOT_PINNED_KEYS) {
+          if (typeof en[key] !== "string" || !approved.has(en[key])) {
+            add(PILOT_PAGE_FILES.messages, 1, "P0", `pilot caveats: en.${key} is not an approved sentence of the pilot-summary record — change the record first, with the owner`, String(en[key] ?? ""));
+          }
+        }
+        // Every sentence of the record's disclosure is in the page's catalogue.
+        const pageText = PILOT_PINNED_KEYS.map((key) => en[key] ?? "").join(" ");
+        for (const sentence of pilot.disclosure.match(/[^.]+\./g) ?? []) {
+          if (!pageText.includes(sentence.trim())) {
+            add(PILOT_PAGE_FILES.messages, 1, "P0", "pilot caveats: a sentence of the pilot-summary disclosure is not on the page", sentence.trim());
+          }
+        }
+        // And the page draws them: the method section lists each of the four.
+        const pageSource = read(PILOT_PAGE_FILES.page);
+        if (pageSource !== null) {
+          for (const key of ["join", "measurement", "comparison", "english"]) {
+            if (!new RegExp(`\\bt\\.${key}\\b`).test(pageSource)) {
+              add(PILOT_PAGE_FILES.page, 1, "P0", `pilot caveats: the page no longer draws t.${key}, a limit the pilot-summary record requires beside the figures`, "");
+            }
+          }
+        }
+      }
     }
   }
 }
@@ -377,7 +499,7 @@ for (const r of records) {
     const re = acronym
       ? new RegExp(`\\b${escapeRe(alt)}\\b`)
       : new RegExp(escapeRe(normalize(alt)).replace(/\s+/g, "\\s+"), "i");
-    PROHIBITED.push({ claimId: r.claimId, text: alt, re });
+    PROHIBITED.push({ claimId: r.claimId, text: alt, re, reAll: new RegExp(re.source, `${re.flags}g`) });
   }
 }
 
@@ -479,10 +601,22 @@ for (const file of files) {
     // registry-approved rendering is exempt: approved renderings may
     // deliberately name a retired term (e.g. the rename notice explaining
     // that "Brain Clone" became "Virtual Brain").
-    if (!denial && !approvedSentence) {
-      for (const { claimId, text, re } of PROHIBITED) {
-        if (re.test(norm)) {
-          add(fileRel, lineNo, "P0", `prohibited wording for claim ${claimId}: "${text}"`, line.trim());
+    //
+    // A denial exempts the line only when its denial word is OUTSIDE the
+    // prohibited phrase: "we do not offer a digital twin" denies the phrase,
+    // but "the emergency exit is never blocked" IS the prohibited claim, and
+    // its own "never" must not excuse it (D17 item F13: a false claim worded
+    // as a negative passed this gate on any line).
+    // Every prohibited phrase is taken out before the line is asked for a
+    // denial, so two such claims on one line cannot excuse each other.
+    if (!approvedSentence) {
+      const hits = PROHIBITED.filter(({ re }) => re.test(norm));
+      if (hits.length > 0) {
+        const outside = hits.reduce((rest, { reAll }) => rest.replace(reAll, " "), norm);
+        if (!(denial && DENIAL_RE.test(outside))) {
+          for (const { claimId, text } of hits) {
+            add(fileRel, lineNo, "P0", `prohibited wording for claim ${claimId}: "${text}"`, line.trim());
+          }
         }
       }
     }
@@ -628,7 +762,85 @@ for (const f of findings) {
   deduped.push(f);
 }
 
-const summary = { total: deduped.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+/* --------------------------- Held findings ---------------------------- */
+// See the header. Only this folder may hold a finding: it cannot be read by
+// the public (a permanent redirect). Widening this list is a change to the
+// gate and is reviewed as one.
+const HELD_SCOPES = ["apps/web/src/app/case-study/"];
+const HELD_FILE = path.join(ROOT, "scripts/release/public-claims-held.json");
+const HELD_MAX_DAYS = 30;
+const held = [];
+{
+  const heldRel = rel(HELD_FILE);
+  const ledger = fs.existsSync(HELD_FILE) ? readJsonOrNull(HELD_FILE) : { entries: [] };
+  const problems = [];
+  const entries = Array.isArray(ledger?.entries) ? ledger.entries : null;
+  if (entries === null) problems.push("the held-findings ledger is unreadable or has no entries array");
+  const keyOf = (file, message) => `${file}\u0000${message}`;
+  const byKey = new Map();
+  for (const f of deduped) {
+    const k = keyOf(f.file, f.message);
+    if (!byKey.has(k)) byKey.set(k, []);
+    byKey.get(k).push(f);
+  }
+  const heldKeys = new Set();
+  const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v));
+  for (const [i, e] of (entries ?? []).entries()) {
+    const where = `entry ${i + 1}${e?.file ? ` (${e.file})` : ""}`;
+    const text = (v) => typeof v === "string" && v.trim() !== "";
+    if (!text(e?.file) || !text(e?.message) || !text(e?.owner) || !text(e?.finding) || !text(e?.reason)) {
+      problems.push(`${where}: file, message, owner, finding and reason are all required`);
+      continue;
+    }
+    if (!Number.isInteger(e.count) || e.count < 1) {
+      problems.push(`${where}: count must be a whole number of at least 1`);
+      continue;
+    }
+    if (!isDay(e.recorded) || !isDay(e.expires)) {
+      problems.push(`${where}: recorded and expires must be dates (YYYY-MM-DD)`);
+      continue;
+    }
+    if (!HELD_SCOPES.some((scope) => e.file.startsWith(scope))) {
+      problems.push(`${where}: a finding may be held only under ${HELD_SCOPES.join(" or ")}; copy a visitor can read is never held`);
+      continue;
+    }
+    const k = keyOf(e.file, e.message);
+    if (heldKeys.has(k)) {
+      problems.push(`${where}: a second entry for the same file and message`);
+      continue;
+    }
+    heldKeys.add(k);
+    const days = (Date.parse(e.expires) - Date.parse(e.recorded)) / 86_400_000;
+    if (days < 0 || days > HELD_MAX_DAYS) {
+      problems.push(`${where}: expires must be within ${HELD_MAX_DAYS} days of recorded (${e.recorded})`);
+      continue;
+    }
+    const actual = byKey.get(k) ?? [];
+    if (NOW >= Date.parse(e.expires)) {
+      problems.push(`${where}: held until ${e.expires} and that day has come; fix the finding (${e.finding}, ${e.owner})`);
+      continue;
+    }
+    if (actual.length < e.count) {
+      problems.push(`${where}: holds ${e.count} and the gate finds ${actual.length}; lower the count, or remove the entry when none is left`);
+      continue;
+    }
+    if (actual.length > e.count) {
+      problems.push(`${where}: holds ${e.count} and the gate finds ${actual.length}; a held entry never covers a new finding`);
+      continue;
+    }
+    for (const f of actual) held.push({ ...f, owner: e.owner, finding: e.finding, expires: e.expires });
+  }
+  for (const problem of problems) deduped.push({ file: heldRel, line: 1, severity: "P0", message: `held findings: ${problem}`, evidence: "" });
+  if (held.length > 0) {
+    const heldSet = new Set(held.map((f) => `${f.file}:${f.line}:${f.severity}:${f.message}`));
+    for (let i = deduped.length - 1; i >= 0; i--) {
+      const f = deduped[i];
+      if (heldSet.has(`${f.file}:${f.line}:${f.severity}:${f.message}`)) deduped.splice(i, 1);
+    }
+  }
+}
+
+const summary = { total: deduped.length, p0: 0, p1: 0, p2: 0, p3: 0, held: held.length };
 for (const f of deduped) summary[f.severity.toLowerCase()]++;
 
 const report = {
@@ -640,6 +852,7 @@ const report = {
     return a.line - b.line;
   }),
   summary,
+  held: held.sort((a, b) => (a.file !== b.file ? a.file.localeCompare(b.file) : a.line - b.line)),
   mode: RELEASE ? "release" : "change",
   launchScopeUnqualified: LAUNCH_SCOPE_UNQUALIFIED,
 };
@@ -660,8 +873,11 @@ if (JSON_OUT) {
     console.log(`[${f.severity}] ${f.file}:${f.line}  ${f.message}`);
     if (f.evidence) console.log(`    > ${f.evidence}`);
   }
+  for (const f of report.held) {
+    console.log(`[held until ${f.expires}, ${f.finding}, ${f.owner}] ${f.file}:${f.line}  ${f.message}`);
+  }
   const fail = summary.p0 + summary.p1 > 0;
-  console.log(`${fail ? "FAIL" : "PASS"} — ${summary.total} findings (P0:${summary.p0} P1:${summary.p1} P2:${summary.p2} P3:${summary.p3})`);
+  console.log(`${fail ? "FAIL" : "PASS"} — ${summary.total} findings (P0:${summary.p0} P1:${summary.p1} P2:${summary.p2} P3:${summary.p3})${summary.held ? `, ${summary.held} held` : ""}`);
 }
 
 process.exit(summary.p0 + summary.p1 > 0 ? 1 : 0);

@@ -1113,7 +1113,12 @@
       "title": "Sie haben keinen Zugriff auf diesen Bereich",
       "body": "Sie sind als {role} angemeldet. Dieser Bereich ist für eine andere Rolle vorgesehen – gehen Sie zu Ihrem eigenen Dashboard oder melden Sie sich mit dem passenden Konto an.",
       "goToDashboard": "Zu meinem Dashboard",
-      "switchAccount": "Mit einem anderen Konto anmelden"
+      "switchAccount": "Mit einem anderen Konto anmelden",
+      "notSetUpTitle": "Dieser Arbeitsbereich ist für Ihre Rolle nicht eingerichtet",
+      "notSetUpBody": "Der Arbeitsbereich {area} ist für Ihre Rolle noch nicht eingerichtet. Melden Sie sich ab oder wenden Sie sich für Hilfe an Ihre Schul- oder Bezirksverwaltung.",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "Support kontaktieren",
+      "backToSignIn": "Zurück zur Anmeldung"
     },
     "shell": {
       "signedInAs": "Angemeldet als {name}",
@@ -1444,6 +1449,7 @@
       "signOut": "Abmelden"
     },
     "bootstrap": {
+      "newTab": "öffnet in einem neuen Tab",
       "title": "Willkommen bei Aivo Learning",
       "subtitle": "Ein paar Angaben vervollständigen Ihr Konto als Elternteil oder Erziehungsberechtigte:r.",
       "planPreserved": "Tarif {plan} gespeichert. Zur Kasse geht es erst nach der Einrichtung Ihres Kindes — jederzeit kündbar.",
@@ -3673,8 +3679,10 @@
         "a11yTenFrame": "Zehnerfeld: {filled} von 10 gefüllt",
         "a11yTheme": "{name}-Welt",
         "check": "Meine Antwort prüfen",
-        "inkBox": "Schreib deine Antwort hier — {tutor} liest sie",
-        "inkFallback": "Ich konnte deine Schrift nicht ganz lesen — tippe zur Sicherheit auch auf das Zahlenfeld.",
+        "inkBox": "Rechne hier vor. Gib deine Antwort über das Zahlenfeld ein.",
+        "inkFallback": "Gib deine Antwort über das Zahlenfeld ein.",
+        "mathExpressionLabel": "Mathe-Antwort",
+        "mathExpressionHint": "Brüche wie 3/4 sind erlaubt",
         "ladderNudge": "Ein Anstoß",
         "ladderShowMe": "Zeig es mir",
         "ladderStrategy": "Eine Strategie",
@@ -3913,6 +3921,17 @@
           "stepper": "Wert anpassen",
           "table": "Datentabelle",
           "chart": "Datendiagramm"
+        },
+        "mathKeypad": {
+          "keypadLabel": "Mathe-Tastatur",
+          "divide": "Bruchstrich",
+          "decimal": "Dezimalkomma",
+          "minus": "Minuszeichen",
+          "openParen": "Klammer auf",
+          "closeParen": "Klammer zu",
+          "fraction": "Bruch",
+          "fractionLabel": "Bruchvorlage",
+          "backspace": "Löschen"
         }
       },
       "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen.",
@@ -5316,7 +5335,21 @@
         "keyboardPlaceholder": "Tippe deine Arbeit zum Abgeben...",
         "submit": "Arbeit abgeben",
         "turnedIn": "Deine Arbeit wurde gesendet.",
+        "sendToChat": "An den Chat senden",
+        "sentToChat": "An den Chat gesendet.",
         "drawingFallback": "Zeichnung aus dem Notizfeld"
+      },
+      "regulation": {
+        "stripLabel": "Zuerst, dann",
+        "first": "Zuerst",
+        "then": "Dann",
+        "thenFinish": "Fertig und feiern",
+        "timerLabel": "Visueller Timer",
+        "elapsedLabel": "Zeit für diesen Schritt",
+        "remainingLabel": "Verbleibende Zeit",
+        "noRushNote": "Lass dir Zeit. Dieser Schritt bleibt offen.",
+        "switchToRemaining": "Restzeit zeigen",
+        "switchToElapsed": "Verbrachte Zeit zeigen"
       }
     },
     "scratchPad": {
@@ -5388,7 +5421,11 @@
       "cancel": "Abbrechen",
       "unlock": "Entsperren",
       "denied": "Der Code hat nicht gestimmt. Bitte noch einmal versuchen.",
-      "offline": "Zum Entsperren wird eine Internetverbindung gebraucht — der Code wird vom Schulserver geprüft."
+      "offline": "Zum Entsperren wird eine Internetverbindung gebraucht — der Code wird vom Schulserver geprüft.",
+      "pinnedPill": "Bildschirm angeheftet",
+      "pinnedPillA11y": "Bildschirm-Anheften ist aktiv. Tippen für Lehrkraft-Entsperrung.",
+      "pinnedModalBody": "Dieser Bildschirm ist während der Lektion an Aivo angeheftet. Eine Lehrkraft oder ein Elternteil kann ihn lösen oder den Entsperrcode eingeben.",
+      "unavailablePill": "Gerätesperre nicht verfügbar"
     },
     "nav": {
       "home": "Startseite",
@@ -5486,17 +5523,17 @@
         "a11yStateTime": "Fokus, {state}, noch {minutes} Min."
       },
       "guard": {
-        "title": "Eins nach dem anderen 🎯",
+        "title": "Eins nach dem anderen",
         "body": "Lass uns erst fertig werden oder einen Erwachsenen fragen, bevor wir diese Aktivität verlassen.",
         "keepGoing": "Weitermachen",
-        "askAdult": "Erwachsenen fragen",
-        "askAdultHint": "Ein Erwachsener in der Nähe kann dir beim Fertigwerden helfen oder Focus in seiner eigenen Aivo-App beenden.",
+        "askAdult": "Einen Erwachsenen in der Nähe finden",
+        "askAdultHint": "Bitte einen Erwachsenen in deiner Nähe, bei dir zu bleiben.",
         "saveExit": "Speichern und verlassen",
         "strictTitle": "Schließen wir diese Aktivität ab",
-        "strictBody": "Zum Verlassen über diese Lektion muss ein Erwachsener sie entsperren. Es kann weder das Schließen des Tabs noch das Verlassen des Browsers verhindern, und dein Erwachsener wird benachrichtigt, wenn du gehst. Deine Arbeit wird unterwegs gespeichert.",
+        "strictBody": "Du kannst die Lektion abschließen oder einen Erwachsenen bitten, dir beim Beenden zu helfen.",
         "askUnlock": "Einen Erwachsenen um Entsperren bitten",
-        "unlockRequested": "Dein Erwachsener wurde informiert. Arbeite weiter, während du wartest.",
-        "unlockFailed": "Dein Erwachsener konnte nicht erreicht werden. Versuch es noch einmal oder nutze die Nothilfe."
+        "unlockRequested": "Ein Erwachsener aus deiner Familie kann deine Anfrage in Aivo sehen. Du kannst beim Warten weitermachen.",
+        "unlockFailed": "Deine Anfrage konnte nicht gesendet werden. Versuch es noch einmal oder wähle „Hol jetzt Hilfe“."
       },
       "degraded": "Der Fokus ist pausiert, dieses Gerät hat den Schutz ausgeschaltet. Deine Arbeit ist sicher.",
       "emergency": "Hol jetzt Hilfe",
@@ -9132,7 +9169,7 @@
         "noneActive": "Für {learner} läuft gerade keine Focus-Sitzung.",
         "claim": {
           "deviceLocked": "Gerät auf Aivo gesperrt",
-          "pinned": "Auf Aivo angeheftet — ein Erwachsener kann mit der Geräteentsperrung beenden",
+          "pinned": "Gerade auf Aivo angeheftet. Zum Aufheben der Bildschirmfixierung von Aivo unter Android dient die entsprechende Geste des Geräts.",
           "shields": "Schirmt die von Ihnen gewählten Apps ab",
           "guardOnly": "Focus schützt Aivo selbst — andere Apps auf dem Gerät bleiben offen",
           "scheduledEnd": "Geplantes Ende"
@@ -9176,10 +9213,10 @@
         "requestCta": "Diese Sitzung freigeben",
         "requesting": "Wird angefragt…",
         "requestFailed": "Die Freigabe-Anfrage konnte nicht gesendet werden. Bitte erneut versuchen.",
-        "recoveryCta": "Offline-Wiederherstellungscode holen",
+        "recoveryCta": "Wiederherstellungscode anfordern",
         "recoveryMinting": "Code wird erstellt…",
-        "recoveryTitle": "Offline-Wiederherstellungscode",
-        "recoveryBody": "Geben Sie ihn am Gerät ein oder scannen Sie ihn, um die Sitzung ohne Internet freizugeben. Er funktioniert einmal und läuft in {minutes} Minuten ab (um {expires}).",
+        "recoveryTitle": "Wiederherstellungscode",
+        "recoveryBody": "Verwenden Sie diesen Code auf dem Gerät Ihres Kindes, um die Sitzung zu entsperren. Das Gerät benötigt eine Internetverbindung, um den Code zu prüfen. Der Code gilt nur einmal und läuft in {minutes} Minuten ab (um {expires}).",
         "recoveryOnce": "Wird nur einmal angezeigt — den Code selbst speichern oder protokollieren wir nie.",
         "recoveryFailed": "Der Wiederherstellungscode konnte nicht erstellt werden. Bitte erneut versuchen.",
         "title": "Lektion von {learner} entsperren?",
@@ -9188,7 +9225,8 @@
         "cancel": "Focus eingeschaltet lassen",
         "done": "Von dir entsperrt · {time} · aufgezeichnet",
         "roleNotAllowed": "Deine Rolle darf diese Sitzung nicht entsperren",
-        "failed": "Diese Lektion konnte nicht entsperrt werden. Versuch es noch einmal."
+        "failed": "Diese Lektion konnte nicht entsperrt werden. Versuch es noch einmal.",
+        "deviceBody": "Freigabe für {learner} auf dem Gerät „{device}“ anfordern? Warten Sie auf die Bestätigung des Geräts."
       },
       "devices": {
         "title": "Verknüpfte Geräte",
@@ -9218,7 +9256,7 @@
         "android": {
           "locked": "Auf Aivo gesperrt (verwaltete Sperre verifiziert)",
           "pinned": "Gerade auf Aivo angeheftet",
-          "pinnedHonest": "Das Anheften des Bildschirms ist eine starke Hilfe, keine Vollsperre — es lässt sich mit der Entsperrgeste des Geräts beenden.",
+          "pinnedHonest": "Zum Aufheben der Bildschirmfixierung von Aivo unter Android dient die entsprechende Geste des Geräts.",
           "pinningReady": "Bildschirm-Anheften bereit — wird je Sitzung am Gerät bestätigt",
           "managedOption": "Zur Option „vollständig verwaltetes Gerät“",
           "factoryResetWarning": "Ein Tablet in ein vollständig verwaltetes Gerät zu verwandeln erfordert ein Zurücksetzen auf Werkseinstellungen — dabei wird das Tablet gelöscht, sichern Sie es also zuerst. Die Einrichtung erfolgt über den Ersteinrichtungs-Bildschirm des Geräts."
@@ -9314,11 +9352,11 @@
           "allowHint": "Sitzungen dürfen nur mit dem Focus Guard laufen und sagen das immer ehrlich."
         },
         "pinning": "Bildschirm-Anheften auf Android erlauben",
-        "pinningHint": "Anheften ist eine starke Hilfe, keine Vollsperre — ein Erwachsener kann mit der Geräteentsperrung beenden.",
+        "pinningHint": "Zum Aufheben der Bildschirmfixierung von Aivo unter Android dient die entsprechende Geste des Geräts.",
         "iosShields": "App-Abschirmung auf iPhone / iPad verlangen",
         "iosShieldsHint": "Die Sitzung ist erst bereit, wenn die gewählten Apps abgeschirmt sind. Die App-Auswahl bleibt auf dem Gerät.",
         "releaseRoles": "Wer eine Sitzung freigeben darf",
-        "releaseRolesHint": "Freigaben nutzen immer die eigene Anmeldung des Erwachsenen — es gibt keinen geteilten Master-Code.",
+        "releaseRolesHint": "Nur ein angemeldeter Elternteil kann hier eine Sitzung freigeben.",
         "role": {
           "parent": "Elternteil",
           "caregiver": "Betreuungsperson",
@@ -9347,7 +9385,7 @@
         "browserLock": {
           "label": "In-App-Lektionssperre im Browser",
           "saveExit": "Normal: jederzeit speichern und verlassen",
-          "strict": "Streng — Verlassen über die Lektion erfordert einen Erwachsenen; kann das Schließen des Tabs nicht verhindern und benachrichtigt Sie beim Verlassen"
+          "strict": "Im strengen Modus braucht Ihr Kind zum Verlassen der Lektion die Freigabe eines Elternteils. Der Tab lässt sich weiterhin schließen. In der Focus-Zentrale sehen Sie, wann die Lektion zuletzt aktiv war."
         }
       },
       "history": {
@@ -9366,8 +9404,8 @@
       "privacy": {
         "title": "Sicherheit & Datenschutz",
         "iosCounts": "Auf iPhone und iPad bleiben die von Ihnen abgeschirmten Apps privat auf dem Gerät — Aivo sieht nur Zahlen wie „6 Apps, 2 Kategorien abgeschirmt“, nie Namen.",
-        "neverBlocked": "Notfallhilfe, Pausen, Vorlesen, UK (AAC) und Schaltersteuerung werden von Focus nie blockiert — und ihre Nutzung braucht nie einen Erwachsenen.",
-        "identityRelease": "Sitzungen werden mit der eigenen Anmeldung eines Erwachsenen oder einem Einmal-Wiederherstellungscode freigegeben — es gibt keinen geteilten Master-Code.",
+        "neverBlocked": "Wählen Sie in einer Browserlektion „Hol jetzt Hilfe“, um die Ruhe-Ecke zu öffnen, oder „Meinen Erwachsenen holen“, um einen Erwachsenen um Hilfe zu bitten.",
+        "identityRelease": "Angemeldete Eltern können in der Focus-Zentrale die Freigabe anfordern. Ein Aivo Pad kann auch einen gemeinsamen Gerätecode verwenden.",
         "honestTiers": "Jedes Schutz-Label spiegelt eine echte, getestete Gerätefähigkeit wider. „Gerät gesperrt“ erscheint nur, wenn das Gerät selbst die Sperre verifiziert hat.",
         "noContentChange": "Focus ändert nie Tutoren, Fächer, Lernminuten oder irgendetwas anderes am Lernplan."
       },
@@ -9448,10 +9486,10 @@
       },
       "browser": {
         "unavailableTitle": "Focus wurde für diese Lektion nicht gestartet",
-        "row": "{learner} · Browser · nur dieser Tab · {mode} · noch {minutes} Min. · Entsperren vor {ago} angefordert",
+        "row": "{learner} · Browser · nur dieser Tab · {mode} · noch {minutes} Min.",
         "mode": {
-          "save_and_exit": "ordinary",
-          "strict": "strict"
+          "save_and_exit": "normal",
+          "strict": "streng"
         },
         "unlock": "Jetzt entsperren",
         "loading": "Browser-Focus-Sitzungen werden geladen …",
@@ -9464,7 +9502,9 @@
         "historyTitle": "Letzte Browser-Sitzungen",
         "historyOutcome": {
           "exited": "Beendet"
-        }
+        },
+        "title": "Lektionen im Browser",
+        "requested": "{minutes, plural, =0 {Soeben um Freigabe gebeten} one {Vor # Minute um Freigabe gebeten} other {Vor # Minuten um Freigabe gebeten}}"
       },
       "reason": {
         "rollout": "Focus ist für deine Schule noch nicht verfügbar.",
@@ -10265,6 +10305,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Fragen",
+      "submissions": "Abgaben",
+      "graded": "Bewertet",
+      "observations": "Beobachtungen",
+      "reportSummary": "Berichtsübersicht"
+    },
     "states": {
       "deniedTitle": "Dieser Bereich gehört zu einer anderen Rolle",
       "deniedBody": "Dein Konto hat keinen Zugriff auf diesen Bereich. Wenn das falsch erscheint, wende dich an die Aivo-Administration deiner Schule.",
@@ -11725,6 +11772,7 @@
       }
     },
     "watchDemo": {
+      "preview": "Vorschau",
       "title": "Aivo in Aktion erleben",
       "close": "Demo schließen",
       "openNewTab": "In neuem Tab öffnen"
@@ -13364,7 +13412,7 @@
           },
           {
             "title": "Unterstützend gestaltet",
-            "body": "Pausen, Vorlesen und Bedienungshilfen bleiben in jeder Sitzung verfügbar, und der Notausgang wird nie blockiert."
+            "body": "Bei einer Lektion im Browser kann Ihr Kind eine Pause machen, die Vorlesefunktion und Bedienungshilfen nutzen, die Ruhe-Ecke öffnen oder einen Erwachsenen um Hilfe bitten."
           },
           {
             "title": "Eltern behalten die Kontrolle",
@@ -13384,11 +13432,11 @@
           },
           {
             "title": "Ehrliche Schutzniveaus",
-            "body": "Wir sagen nur dann „gesperrt“, wenn ein Gerät nachweislich gesperrt ist. Jedes Niveau ist für Sie und Ihr Kind klar gekennzeichnet."
+            "body": "Im Browser gilt Focus nur für den Tab mit der Aivo-Lektion. Ihr Kind kann den Tab weiterhin schließen."
           },
           {
-            "title": "Bedienungshilfen nie blockiert",
-            "body": "Nothilfe, Pausen, Vorlesen und die Bedienungshilfen, auf die Ihr Kind angewiesen ist, bleiben immer verfügbar."
+            "title": "Hilfe während der Lektion",
+            "body": "Wählen Sie in einer Browserlektion „Hol jetzt Hilfe“, um die Ruhe-Ecke zu öffnen, oder „Meinen Erwachsenen holen“, um einen Erwachsenen um Hilfe zu bitten."
           },
           {
             "title": "Standardmäßig privat",
@@ -13416,7 +13464,7 @@
         "items": [
           {
             "q": "Sperrt Aivo Focus das Gerät meines Kindes?",
-            "a": "Nur dort, wo das wirklich möglich ist — und wir sagen es immer ehrlich. Ein Aivo Pad oder ein von der Schule verwaltetes Android-Gerät kann vollständig auf Aivo gesperrt werden. Ein Standard-Android heftet die Aivo-App an — eine starke Hilfe, die Ihr Kind mit der Entsperrung des Geräts verlassen kann. Ein iPhone oder iPad schirmt die von Ihnen gewählten Apps mit Apples Bildschirmzeit-Werkzeugen ab. In jeder anderen Konfiguration schützt Focus Guard die Aivo-App selbst, während andere Apps geöffnet bleiben."
+            "a": "Bei einer Lektion im Browser sperrt Focus das Gerät nicht. Die aktuellen Apps für Smartphones und Tablets enthalten Focus nicht. Zum Aufheben der Bildschirmfixierung von Aivo unter Android dient die entsprechende Geste des Geräts."
           },
           {
             "q": "Was kostet Aivo Focus?",
@@ -13436,7 +13484,7 @@
           },
           {
             "q": "Kann mein Kind im Notfall beenden?",
-            "a": "Immer. Der Notausgang braucht keine Freigabe durch Erwachsene, und Pausen, Vorlesen und Bedienungshilfen werden nie blockiert."
+            "a": "Eine Bitte um Hilfe entsperrt das Gerät nicht. Im Browser kann Ihr Kind in der Lektion einmal auf „Meinen Erwachsenen holen“ tippen, um einen vertrauten Erwachsenen um Hilfe zu bitten. Aivo zeigt an, ob die Anfrage gesendet wurde."
           }
         ]
       },
@@ -18661,11 +18709,6 @@
       },
       "activity": [
         {
-          "emoji": "✨",
-          "text": "Clever-Roster-Synchronisierung für 3 Schulen abgeschlossen",
-          "time": "Heute, 9:12 Uhr"
-        },
-        {
           "emoji": "➕",
           "text": "Neue:r Schuladmin eingeladen – Maplewood",
           "time": "Heute, 8:40 Uhr"
@@ -19526,6 +19569,29 @@
           "add": "Hinzufügen",
           "addDeployment": "Bereitstellung hinzufügen",
           "remove": "Entfernen"
+        },
+        "clever": {
+          "statusNotConfigured": "Nicht konfiguriert",
+          "statusNotConnected": "Nicht verbunden",
+          "statusConnecting": "Verbindung wird hergestellt…",
+          "statusConnected": "Verbunden",
+          "statusAuthorized": "Autorisiert — bereit zur Synchronisierung",
+          "statusSyncRunning": "Synchronisierung läuft",
+          "statusSyncFailed": "Synchronisierung fehlgeschlagen",
+          "statusNeedsReauth": "Erneute Autorisierung erforderlich",
+          "notConfiguredReason": "Clever-Zugangsdaten sind für diese Umgebung nicht konfiguriert. Wenden Sie sich an den Aivo-Support, um Clever zu aktivieren.",
+          "connectingStatus": "Verbindung zu Clever wird hergestellt…",
+          "syncRunningStatus": "Die Clever-Roster-Synchronisierung läuft…",
+          "syncFailedFallback": "Die letzte Clever-Roster-Synchronisierung ist fehlgeschlagen.",
+          "needsReauthFallback": "Die Clever-Autorisierung ist abgelaufen oder wurde widerrufen. Verbinden Sie Clever erneut, um die Synchronisierung fortzusetzen.",
+          "connect": "Verbinden",
+          "connecting": "Verbindet…",
+          "reconnect": "Erneut verbinden",
+          "sync": "Synchronisieren",
+          "syncing": "Synchronisiert…",
+          "syncStarted": "Clever-Roster-Synchronisierung gestartet",
+          "recordsCount": "{count} Einträge",
+          "lastSyncAt": "Letzte Synchronisierung {when}"
         }
       }
     },
@@ -19637,7 +19703,6 @@
       "managingToast": "{name} wird verwaltet…",
       "onboardConfirm": "Bezirk onboarden",
       "onboardedToast": "Onboarding von {name} gestartet",
-      "onboardNote": "Wir stellen nach der Erstellung die Clever/SSO-Roster-Synchronisierung und eine COPPA/FERPA-DPA zur Unterschrift in die Warteschlange.",
       "onboardSub": "Erstelle einen Mandanten, lade dessen Admin ein und stelle die SIS/SSO-Einrichtung in die Warteschlange.",
       "onboardTitle": "Enterprise-Bezirk onboarden",
       "plan": "Tarif",
@@ -21576,6 +21641,11 @@
       "working": "Wird ausgeführt…"
     },
     "consoleShell": {
+      "search": "Suchen oder wechseln zu…",
+      "sponsor": "Sponsorenbereich",
+      "pinned": "Angeheftet",
+      "pin": "{page} anheften",
+      "unpin": "{page} lösen",
       "closeMenu": "Navigation schließen",
       "drawerTitle": "Navigationsmenü",
       "homeLink": "Aivo-Verwaltungsübersicht",
@@ -26780,6 +26850,11 @@
   },
   "iep": {
     "accom": {
+      "offTitle": "„{accommodation}“ für {learner} deaktivieren?",
+      "offEffect": "Im aktuellen IEP wird diese Maßnahme als deaktiviert angezeigt. Der Verlauf hält fest, wer die Änderung wann und aus welchem Grund vorgenommen hat.",
+      "offReason": "Grund für die Deaktivierung (erforderlich)",
+      "offConfirm": "Maßnahme deaktivieren",
+      "saving": "Wird gespeichert…",
       "modifications": "Modifikationen",
       "modSubtitle": "Ändern, was gelehrt oder bewertet wird. Erfordert die Zustimmung des Teams.",
       "stateNote": "Verlängerte Zeit (1,5×), Kleingruppensetting und Text-to-Speech sind für die landesweite Prüfung genehmigt. Das Vorlesen von Lesetexten ist gemäß Landesrichtlinie nicht erlaubt.",
@@ -26794,11 +26869,8 @@
     "amend": "IEP ändern",
     "back": "Zurück zum Fallbestand",
     "banner": {
-      "body": "Aivo aktualisiert die aktuellen Leistungsstände und den Zielfortschritt in Echtzeit anhand der Mitarbeit von {name}. Das Team prüft und stimmt zu – so wird aus einem einmal jährlich statischen Dokument eines, das diese Woche widerspiegelt.",
       "from": "von {source}",
-      "lastUpdate": "Letzte automatische Aktualisierung",
-      "live": "Live",
-      "title": "Ein lebendiger IEP"
+      "lastUpdate": "Letzte Änderung durch das Team"
     },
     "caseload": {
       "empty": "Noch keine Schüler in Ihrem Fallbestand.",
@@ -26807,7 +26879,7 @@
       "noIep": "Kein IEP hinterlegt",
       "openIep": "IEP öffnen",
       "reviewIn": "Überprüfung in {n} T",
-      "subtitle": "Lebendige IEPs für Ihre Schüler – Aivo hält aktuelle Leistungsstände und Ziele auf dem neuesten Stand.",
+      "subtitle": "Lebendige IEPs für Ihre Schüler.",
       "title": "IEP-Fallbestand",
       "implementationCta": "Umsetzungs-Posteingang"
     },
@@ -27620,6 +27692,18 @@
       "noticesLink": "Beachten Sie die Rechte der Eltern oder eine vorherige schriftliche Mitteilung"
     }
   },
+  "goalLessonPractice": {
+    "title": "Übung in den Lektionen (Schätzung)",
+    "description": "Diese Schätzung beruht auf selbstständig bearbeiteten AIVO-Lektionen. Sie fließt weder in den Fortschritt beim IEP-Ziel noch in Fortschrittsberichte ein.",
+    "estimate": "Modellschätzung",
+    "completions": "Selbstständig abgeschlossene Lektionen in den letzten 30 Tagen",
+    "lastPractice": "Zuletzt geübt",
+    "noEstimate": "Noch keine Schätzung",
+    "noDate": "Keine Übung erfasst",
+    "empty": "Diese Fähigkeit wurde in den Lektionen noch nicht selbstständig geübt.",
+    "unavailable": "Die Übungsdaten sind derzeit nicht verfügbar.",
+    "retry": "Erneut versuchen"
+  },
   "staffIep": {
     "author": {
       "denied": {
@@ -27740,6 +27824,63 @@
           "skillsLabel": "Verknüpfte Kompetenzen",
           "addSkill": "+ Kompetenz verknüpfen",
           "noSkills": "Noch keine Kompetenzen verknüpft.",
+          "picker": {
+            "subject": "Fach",
+            "subjects": {
+              "coding": "Programmieren",
+              "creative_arts": "Kreative Künste",
+              "ela": "Englische Sprache und Literatur",
+              "executive_function": "Exekutive Funktionen",
+              "geography": "Geografie",
+              "life_skills": "Lebenskompetenzen",
+              "math": "Mathematik",
+              "music": "Musik",
+              "pe_health": "Sport und Gesundheit",
+              "science": "Naturwissenschaften",
+              "sel": "Sozial-emotionales Lernen",
+              "social_studies": "Gesellschaftskunde",
+              "speech": "Sprechen und Sprache",
+              "stem_engineering": "MINT und Ingenieurwesen",
+              "world_languages": "Fremdsprachen",
+              "writing": "Schreiben"
+            },
+            "gradeBands": {
+              "PRE_K": "Vorschule",
+              "K": "Kindergarten",
+              "ADULT": "Erwachsenenbildung"
+            },
+            "addTitle": "„{title}“ hinzufügen",
+            "selectedTitle": "„{title}“ ausgewählt",
+            "replaceTitle": "„{title}“ ersetzen",
+            "removeTitle": "„{title}“ entfernen",
+            "allSubjects": "Alle Fächer",
+            "band": "Klassenstufe",
+            "allBands": "Alle Klassenstufen",
+            "grade": "Klasse {band}",
+            "search": "Kompetenztitel oder Standardcode",
+            "results": "Kompetenzen aus Lektionen",
+            "count": "Ergebnisse {first}–{last} von {total}",
+            "loading": "Kompetenzen werden gesucht…",
+            "none": "Keine passenden Kompetenzen gefunden. Ändern Sie den Suchbegriff oder die Filter.",
+            "unavailable": "Die Kompetenzen konnten nicht geladen werden. Sie können auch ohne neue Kompetenz speichern.",
+            "retry": "Erneut versuchen",
+            "previous": "Vorherige Seite",
+            "next": "Nächste Seite",
+            "add": "Hinzufügen",
+            "selected": "Ausgewählt",
+            "added": "„{title}“ hinzugefügt.",
+            "checking": "Gespeicherte Kompetenzen werden geprüft…",
+            "unverified": "Die gespeicherten Kompetenzen konnten nicht geprüft werden. Ihre Verknüpfungen bleiben erhalten.",
+            "legacy": "Frühere Verknüpfung",
+            "legacyHint": "Über diese Verknüpfung lassen sich keine Ergebnisse aus Lektionen zuordnen. Sie bleibt erhalten, bis Sie sie entfernen oder ersetzen.",
+            "replace": "Ersetzen",
+            "replacing": "Wählen Sie eine Kompetenz aus, die „{title}“ ersetzen soll.",
+            "replaced": "Durch „{title}“ ersetzt.",
+            "refused": "Diese Kompetenz wurde nicht akzeptiert. Wählen Sie eine andere aus oder entfernen Sie diese. Speichern Sie dann erneut.",
+            "saveError": "Eine Kompetenz wurde nicht akzeptiert. Prüfen Sie die Auswahl und speichern Sie erneut.",
+            "noStandards": "Keine Standardcodes angegeben",
+            "close": "Suche schließen"
+          },
           "skillGraphLabel": "Kompetenzgraph",
           "skillIdLabel": "Kompetenz-ID",
           "removeLink": "Entfernen",
@@ -27789,9 +27930,9 @@
           "create": "Erstellen",
           "remove": "Entfernen",
           "cancel": "Abbrechen",
-          "appliedBadge": "Im Unterricht aktiv: {support}",
-          "suggestedBadge": "Vorschlag: zum Anwenden bestätigen — {support}",
-          "suggestedBannerBody": "Vorgeschlagene Einstellungen gelten erst für die Lektionen des Lernenden, wenn die Fallleitung sie bestätigt.",
+          "confirmedBadge": "Zuordnung bestätigt: {support}",
+          "suggestedBadge": "Vorgeschlagene Zuordnung: {support}",
+          "suggestedBannerBody": "Die Fallleitung kann jede vorgeschlagene Zuordnung bestätigen oder ablehnen.",
           "declinedBadge": "Abgelehnt — manuelle Unterstützung im Unterricht",
           "agentCheckedBadge": "Agenten-geprüft",
           "confirmAction": "Bestätigen",

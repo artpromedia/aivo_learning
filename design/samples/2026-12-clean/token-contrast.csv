@@ -1,0 +1,753 @@
+﻿Scope,Pair,Foreground,FG hex,Background,BG hex,Ratio,Minimum,Result
+Proposed,Light surfaces • ink / surface,ink,#28233F,surface,#FFFFFF,14.97,4.5,Pass
+Proposed,Light surfaces • muted / surface,muted,#5D5671,surface,#FFFFFF,6.92,4.5,Pass
+Proposed,Light surfaces • accent / surface,accent,#6331C8,surface,#FFFFFF,7.49,4.5,Pass
+Proposed,Light surfaces • mark / surface,mark,#7C3AED,surface,#FFFFFF,5.70,4.5,Pass
+Proposed,Light surfaces • focus / surface,focus,#1649AD,surface,#FFFFFF,8.11,4.5,Pass
+Proposed,Light surfaces • operator / surface,operator,#211E30,surface,#FFFFFF,16.24,4.5,Pass
+Proposed,Light surfaces • warmInk / surface,warmInk,#143F35,surface,#FFFFFF,11.72,4.5,Pass
+Proposed,Light surfaces • calmAction / surface,calmAction,#3E4E65,surface,#FFFFFF,8.46,4.5,Pass
+Proposed,Light surfaces • calmInk / surface,calmInk,#4C5C77,surface,#FFFFFF,6.76,4.5,Pass
+Proposed,Light surfaces • success / surface,success,#076748,surface,#FFFFFF,6.90,4.5,Pass
+Proposed,Light surfaces • warning / surface,warning,#92400E,surface,#FFFFFF,7.09,4.5,Pass
+Proposed,Light surfaces • danger / surface,danger,#991B1B,surface,#FFFFFF,8.31,4.5,Pass
+Proposed,Light surfaces • access.hover / surface,#51239F,#51239F,surface,#FFFFFF,10.04,4.5,Pass
+Proposed,Control boundary • surface,boundary,#817D94,surface,#FFFFFF,3.97,3,Pass
+Decoration,Quiet divider • surface,line,#E4E0EC,surface,#FFFFFF,1.30,3,Fail
+Proposed,Light surfaces • ink / page,ink,#28233F,page,#F9F8FE,14.18,4.5,Pass
+Proposed,Light surfaces • muted / page,muted,#5D5671,page,#F9F8FE,6.55,4.5,Pass
+Proposed,Light surfaces • accent / page,accent,#6331C8,page,#F9F8FE,7.09,4.5,Pass
+Proposed,Light surfaces • mark / page,mark,#7C3AED,page,#F9F8FE,5.40,4.5,Pass
+Proposed,Light surfaces • focus / page,focus,#1649AD,page,#F9F8FE,7.68,4.5,Pass
+Proposed,Light surfaces • operator / page,operator,#211E30,page,#F9F8FE,15.38,4.5,Pass
+Proposed,Light surfaces • warmInk / page,warmInk,#143F35,page,#F9F8FE,11.10,4.5,Pass
+Proposed,Light surfaces • calmAction / page,calmAction,#3E4E65,page,#F9F8FE,8.01,4.5,Pass
+Proposed,Light surfaces • calmInk / page,calmInk,#4C5C77,page,#F9F8FE,6.41,4.5,Pass
+Proposed,Light surfaces • success / page,success,#076748,page,#F9F8FE,6.54,4.5,Pass
+Proposed,Light surfaces • warning / page,warning,#92400E,page,#F9F8FE,6.71,4.5,Pass
+Proposed,Light surfaces • danger / page,danger,#991B1B,page,#F9F8FE,7.87,4.5,Pass
+Proposed,Light surfaces • access.hover / page,#51239F,#51239F,page,#F9F8FE,9.51,4.5,Pass
+Proposed,Control boundary • page,boundary,#817D94,page,#F9F8FE,3.76,3,Pass
+Decoration,Quiet divider • page,line,#E4E0EC,page,#F9F8FE,1.23,3,Fail
+Proposed,Light surfaces • ink / soft,ink,#28233F,soft,#F1F0F6,13.22,4.5,Pass
+Proposed,Light surfaces • muted / soft,muted,#5D5671,soft,#F1F0F6,6.11,4.5,Pass
+Proposed,Light surfaces • accent / soft,accent,#6331C8,soft,#F1F0F6,6.61,4.5,Pass
+Proposed,Light surfaces • mark / soft,mark,#7C3AED,soft,#F1F0F6,5.03,4.5,Pass
+Proposed,Light surfaces • focus / soft,focus,#1649AD,soft,#F1F0F6,7.15,4.5,Pass
+Proposed,Light surfaces • operator / soft,operator,#211E30,soft,#F1F0F6,14.33,4.5,Pass
+Proposed,Light surfaces • warmInk / soft,warmInk,#143F35,soft,#F1F0F6,10.34,4.5,Pass
+Proposed,Light surfaces • calmAction / soft,calmAction,#3E4E65,soft,#F1F0F6,7.47,4.5,Pass
+Proposed,Light surfaces • calmInk / soft,calmInk,#4C5C77,soft,#F1F0F6,5.97,4.5,Pass
+Proposed,Light surfaces • success / soft,success,#076748,soft,#F1F0F6,6.09,4.5,Pass
+Proposed,Light surfaces • warning / soft,warning,#92400E,soft,#F1F0F6,6.26,4.5,Pass
+Proposed,Light surfaces • danger / soft,danger,#991B1B,soft,#F1F0F6,7.33,4.5,Pass
+Proposed,Light surfaces • access.hover / soft,#51239F,#51239F,soft,#F1F0F6,8.86,4.5,Pass
+Proposed,Control boundary • soft,boundary,#817D94,soft,#F1F0F6,3.50,3,Pass
+Decoration,Quiet divider • soft,line,#E4E0EC,soft,#F1F0F6,1.15,3,Fail
+Proposed,Light surfaces • ink / tint,ink,#28233F,tint,#F5F3FF,13.65,4.5,Pass
+Proposed,Light surfaces • muted / tint,muted,#5D5671,tint,#F5F3FF,6.31,4.5,Pass
+Proposed,Light surfaces • accent / tint,accent,#6331C8,tint,#F5F3FF,6.83,4.5,Pass
+Proposed,Light surfaces • mark / tint,mark,#7C3AED,tint,#F5F3FF,5.20,4.5,Pass
+Proposed,Light surfaces • focus / tint,focus,#1649AD,tint,#F5F3FF,7.39,4.5,Pass
+Proposed,Light surfaces • operator / tint,operator,#211E30,tint,#F5F3FF,14.81,4.5,Pass
+Proposed,Light surfaces • warmInk / tint,warmInk,#143F35,tint,#F5F3FF,10.68,4.5,Pass
+Proposed,Light surfaces • calmAction / tint,calmAction,#3E4E65,tint,#F5F3FF,7.71,4.5,Pass
+Proposed,Light surfaces • calmInk / tint,calmInk,#4C5C77,tint,#F5F3FF,6.17,4.5,Pass
+Proposed,Light surfaces • success / tint,success,#076748,tint,#F5F3FF,6.29,4.5,Pass
+Proposed,Light surfaces • warning / tint,warning,#92400E,tint,#F5F3FF,6.46,4.5,Pass
+Proposed,Light surfaces • danger / tint,danger,#991B1B,tint,#F5F3FF,7.58,4.5,Pass
+Proposed,Light surfaces • access.hover / tint,#51239F,#51239F,tint,#F5F3FF,9.16,4.5,Pass
+Proposed,Control boundary • tint,boundary,#817D94,tint,#F5F3FF,3.62,3,Pass
+Decoration,Quiet divider • tint,line,#E4E0EC,tint,#F5F3FF,1.18,3,Fail
+Proposed,Light surfaces • ink / warmPage,ink,#28233F,warmPage,#FFFAF1,14.40,4.5,Pass
+Proposed,Light surfaces • muted / warmPage,muted,#5D5671,warmPage,#FFFAF1,6.65,4.5,Pass
+Proposed,Light surfaces • accent / warmPage,accent,#6331C8,warmPage,#FFFAF1,7.20,4.5,Pass
+Proposed,Light surfaces • mark / warmPage,mark,#7C3AED,warmPage,#FFFAF1,5.48,4.5,Pass
+Proposed,Light surfaces • focus / warmPage,focus,#1649AD,warmPage,#FFFAF1,7.80,4.5,Pass
+Proposed,Light surfaces • operator / warmPage,operator,#211E30,warmPage,#FFFAF1,15.62,4.5,Pass
+Proposed,Light surfaces • warmInk / warmPage,warmInk,#143F35,warmPage,#FFFAF1,11.27,4.5,Pass
+Proposed,Light surfaces • calmAction / warmPage,calmAction,#3E4E65,warmPage,#FFFAF1,8.14,4.5,Pass
+Proposed,Light surfaces • calmInk / warmPage,calmInk,#4C5C77,warmPage,#FFFAF1,6.51,4.5,Pass
+Proposed,Light surfaces • success / warmPage,success,#076748,warmPage,#FFFAF1,6.64,4.5,Pass
+Proposed,Light surfaces • warning / warmPage,warning,#92400E,warmPage,#FFFAF1,6.82,4.5,Pass
+Proposed,Light surfaces • danger / warmPage,danger,#991B1B,warmPage,#FFFAF1,7.99,4.5,Pass
+Proposed,Light surfaces • access.hover / warmPage,#51239F,#51239F,warmPage,#FFFAF1,9.66,4.5,Pass
+Proposed,Control boundary • warmPage,boundary,#817D94,warmPage,#FFFAF1,3.81,3,Pass
+Decoration,Quiet divider • warmPage,line,#E4E0EC,warmPage,#FFFAF1,1.25,3,Fail
+Proposed,Light surfaces • ink / calmPage,ink,#28233F,calmPage,#F5F6F6,13.83,4.5,Pass
+Proposed,Light surfaces • muted / calmPage,muted,#5D5671,calmPage,#F5F6F6,6.39,4.5,Pass
+Proposed,Light surfaces • accent / calmPage,accent,#6331C8,calmPage,#F5F6F6,6.92,4.5,Pass
+Proposed,Light surfaces • mark / calmPage,mark,#7C3AED,calmPage,#F5F6F6,5.26,4.5,Pass
+Proposed,Light surfaces • focus / calmPage,focus,#1649AD,calmPage,#F5F6F6,7.49,4.5,Pass
+Proposed,Light surfaces • operator / calmPage,operator,#211E30,calmPage,#F5F6F6,15.00,4.5,Pass
+Proposed,Light surfaces • warmInk / calmPage,warmInk,#143F35,calmPage,#F5F6F6,10.82,4.5,Pass
+Proposed,Light surfaces • calmAction / calmPage,calmAction,#3E4E65,calmPage,#F5F6F6,7.81,4.5,Pass
+Proposed,Light surfaces • calmInk / calmPage,calmInk,#4C5C77,calmPage,#F5F6F6,6.25,4.5,Pass
+Proposed,Light surfaces • success / calmPage,success,#076748,calmPage,#F5F6F6,6.37,4.5,Pass
+Proposed,Light surfaces • warning / calmPage,warning,#92400E,calmPage,#F5F6F6,6.55,4.5,Pass
+Proposed,Light surfaces • danger / calmPage,danger,#991B1B,calmPage,#F5F6F6,7.68,4.5,Pass
+Proposed,Light surfaces • access.hover / calmPage,#51239F,#51239F,calmPage,#F5F6F6,9.28,4.5,Pass
+Proposed,Control boundary • calmPage,boundary,#817D94,calmPage,#F5F6F6,3.66,3,Pass
+Decoration,Quiet divider • calmPage,line,#E4E0EC,calmPage,#F5F6F6,1.20,3,Fail
+Proposed,Light surfaces • ink / calmTint,ink,#28233F,calmTint,#EEF2F4,13.29,4.5,Pass
+Proposed,Light surfaces • muted / calmTint,muted,#5D5671,calmTint,#EEF2F4,6.14,4.5,Pass
+Proposed,Light surfaces • accent / calmTint,accent,#6331C8,calmTint,#EEF2F4,6.65,4.5,Pass
+Proposed,Light surfaces • mark / calmTint,mark,#7C3AED,calmTint,#EEF2F4,5.06,4.5,Pass
+Proposed,Light surfaces • focus / calmTint,focus,#1649AD,calmTint,#EEF2F4,7.20,4.5,Pass
+Proposed,Light surfaces • operator / calmTint,operator,#211E30,calmTint,#EEF2F4,14.42,4.5,Pass
+Proposed,Light surfaces • warmInk / calmTint,warmInk,#143F35,calmTint,#EEF2F4,10.40,4.5,Pass
+Proposed,Light surfaces • calmAction / calmTint,calmAction,#3E4E65,calmTint,#EEF2F4,7.51,4.5,Pass
+Proposed,Light surfaces • calmInk / calmTint,calmInk,#4C5C77,calmTint,#EEF2F4,6.00,4.5,Pass
+Proposed,Light surfaces • success / calmTint,success,#076748,calmTint,#EEF2F4,6.13,4.5,Pass
+Proposed,Light surfaces • warning / calmTint,warning,#92400E,calmTint,#EEF2F4,6.29,4.5,Pass
+Proposed,Light surfaces • danger / calmTint,danger,#991B1B,calmTint,#EEF2F4,7.38,4.5,Pass
+Proposed,Light surfaces • access.hover / calmTint,#51239F,#51239F,calmTint,#EEF2F4,8.92,4.5,Pass
+Proposed,Control boundary • calmTint,boundary,#817D94,calmTint,#EEF2F4,3.52,3,Pass
+Decoration,Quiet divider • calmTint,line,#E4E0EC,calmTint,#EEF2F4,1.15,3,Fail
+Proposed,Inverse foreground • ink,surface,#FFFFFF,ink,#28233F,14.97,4.5,Pass
+Proposed,Inverse foreground • operator,surface,#FFFFFF,operator,#211E30,16.24,4.5,Pass
+Proposed,Inverse foreground • accent,surface,#FFFFFF,accent,#6331C8,7.49,4.5,Pass
+Proposed,Inverse foreground • warmInk,surface,#FFFFFF,warmInk,#143F35,11.72,4.5,Pass
+Proposed,Inverse foreground • calmAction,surface,#FFFFFF,calmAction,#3E4E65,8.46,4.5,Pass
+Proposed,Inverse foreground • danger,surface,#FFFFFF,danger,#991B1B,8.31,4.5,Pass
+Proposed,Inverse foreground • darkest,surface,#FFFFFF,darkest,#000000,21.00,4.5,Pass
+Proposed,Inverse foreground • #51239F,surface,#FFFFFF,#51239F,#51239F,10.04,4.5,Pass
+Proposed,Semantic foreground • highlightInk / highlight,highlightInk,#211838,highlight,#FFE393,13.30,4.5,Pass
+Proposed,Semantic foreground • darkest / yellow,darkest,#000000,yellow,#FFDD55,15.73,4.5,Pass
+Proposed,Semantic foreground • darkest / surface,darkest,#000000,surface,#FFFFFF,21.00,4.5,Pass
+Proposed,Semantic foreground • success / positiveFill,success,#076748,positiveFill,#ECFDF5,6.55,4.5,Pass
+Proposed,Semantic foreground • warning / warningFill,warning,#92400E,warningFill,#FFFBEB,6.84,4.5,Pass
+Proposed,Semantic foreground • danger / dangerFill,danger,#991B1B,dangerFill,#FEF2F2,7.60,4.5,Pass
+Proposed,State and captions • ink / positiveFill,ink,#28233F,positiveFill,#ECFDF5,14.21,4.5,Pass
+Proposed,State and captions • muted / positiveFill,muted,#5D5671,positiveFill,#ECFDF5,6.57,4.5,Pass
+Proposed,State and captions • focus / positiveFill,focus,#1649AD,positiveFill,#ECFDF5,7.70,4.5,Pass
+Proposed,State boundary • positiveFill,boundary,#817D94,positiveFill,#ECFDF5,3.77,3,Pass
+Proposed,State and captions • ink / warningFill,ink,#28233F,warningFill,#FFFBEB,14.44,4.5,Pass
+Proposed,State and captions • muted / warningFill,muted,#5D5671,warningFill,#FFFBEB,6.67,4.5,Pass
+Proposed,State and captions • focus / warningFill,focus,#1649AD,warningFill,#FFFBEB,7.82,4.5,Pass
+Proposed,State boundary • warningFill,boundary,#817D94,warningFill,#FFFBEB,3.82,3,Pass
+Proposed,State and captions • ink / dangerFill,ink,#28233F,dangerFill,#FEF2F2,13.69,4.5,Pass
+Proposed,State and captions • muted / dangerFill,muted,#5D5671,dangerFill,#FEF2F2,6.33,4.5,Pass
+Proposed,State and captions • focus / dangerFill,focus,#1649AD,dangerFill,#FEF2F2,7.41,4.5,Pass
+Proposed,State boundary • dangerFill,boundary,#817D94,dangerFill,#FEF2F2,3.63,3,Pass
+Proposed,State and captions • ink / highlight,ink,#28233F,highlight,#FFE393,11.88,4.5,Pass
+Proposed,State and captions • muted / highlight,muted,#5D5671,highlight,#FFE393,5.49,4.5,Pass
+Proposed,State and captions • focus / highlight,focus,#1649AD,highlight,#FFE393,6.43,4.5,Pass
+Proposed,Dark surface • darkText / operator,darkText,#EDF8FA,operator,#211E30,15.01,4.5,Pass
+Proposed,Dark surface • darkMuted / operator,darkMuted,#B7D0D8,operator,#211E30,10.07,4.5,Pass
+Proposed,Dark surface • darkAction / operator,darkAction,#C4A5FF,operator,#211E30,7.87,4.5,Pass
+Proposed,Dark surface • surface / operator,surface,#FFFFFF,operator,#211E30,16.24,4.5,Pass
+Proposed,Dark boundary • operator,darkEdge,#B7D0D8,operator,#211E30,10.07,3,Pass
+Proposed,Dark surface • darkText / darkShade,darkText,#EDF8FA,darkShade,#141024,17.19,4.5,Pass
+Proposed,Dark surface • darkMuted / darkShade,darkMuted,#B7D0D8,darkShade,#141024,11.54,4.5,Pass
+Proposed,Dark surface • darkAction / darkShade,darkAction,#C4A5FF,darkShade,#141024,9.01,4.5,Pass
+Proposed,Dark surface • surface / darkShade,surface,#FFFFFF,darkShade,#141024,18.59,4.5,Pass
+Proposed,Dark boundary • darkShade,darkEdge,#B7D0D8,darkShade,#141024,11.54,3,Pass
+Proposed,Dark surface • darkText / darkPage,darkText,#EDF8FA,darkPage,#10191F,16.44,4.5,Pass
+Proposed,Dark surface • darkMuted / darkPage,darkMuted,#B7D0D8,darkPage,#10191F,11.03,4.5,Pass
+Proposed,Dark surface • darkAction / darkPage,darkAction,#C4A5FF,darkPage,#10191F,8.62,4.5,Pass
+Proposed,Dark surface • surface / darkPage,surface,#FFFFFF,darkPage,#10191F,17.78,4.5,Pass
+Proposed,Dark boundary • darkPage,darkEdge,#B7D0D8,darkPage,#10191F,11.03,3,Pass
+Proposed,Dark surface • darkText / darkCard,darkText,#EDF8FA,darkCard,#192A33,13.66,4.5,Pass
+Proposed,Dark surface • darkMuted / darkCard,darkMuted,#B7D0D8,darkCard,#192A33,9.17,4.5,Pass
+Proposed,Dark surface • darkAction / darkCard,darkAction,#C4A5FF,darkCard,#192A33,7.16,4.5,Pass
+Proposed,Dark surface • surface / darkCard,surface,#FFFFFF,darkCard,#192A33,14.79,4.5,Pass
+Proposed,Dark boundary • darkCard,darkEdge,#B7D0D8,darkCard,#192A33,9.17,3,Pass
+Proposed,On dark stage action,darkShade,#141024,darkAction,#C4A5FF,9.01,4.5,Pass
+Proposed,Rail divider,boundary,#817D94,operator,#211E30,4.09,3,Pass
+Proposed,Chart series 1 • surface,ink,#28233F,surface,#FFFFFF,14.97,3,Pass
+Proposed,Chart series 2 • surface,muted,#5D5671,surface,#FFFFFF,6.92,3,Pass
+Proposed,Chart series 3 • surface,boundary,#817D94,surface,#FFFFFF,3.97,3,Pass
+Proposed,Chart series 4 • surface,operator,#211E30,surface,#FFFFFF,16.24,3,Pass
+Proposed,Chart series 5 • surface,ink,#28233F,surface,#FFFFFF,14.97,3,Pass
+Proposed,Chart series 6 • surface,muted,#5D5671,surface,#FFFFFF,6.92,3,Pass
+Proposed,Chart series 1 • page,ink,#28233F,page,#F9F8FE,14.18,3,Pass
+Proposed,Chart series 2 • page,muted,#5D5671,page,#F9F8FE,6.55,3,Pass
+Proposed,Chart series 3 • page,boundary,#817D94,page,#F9F8FE,3.76,3,Pass
+Proposed,Chart series 4 • page,operator,#211E30,page,#F9F8FE,15.38,3,Pass
+Proposed,Chart series 5 • page,ink,#28233F,page,#F9F8FE,14.18,3,Pass
+Proposed,Chart series 6 • page,muted,#5D5671,page,#F9F8FE,6.55,3,Pass
+Proposed,Chart series 1 • soft,ink,#28233F,soft,#F1F0F6,13.22,3,Pass
+Proposed,Chart series 2 • soft,muted,#5D5671,soft,#F1F0F6,6.11,3,Pass
+Proposed,Chart series 3 • soft,boundary,#817D94,soft,#F1F0F6,3.50,3,Pass
+Proposed,Chart series 4 • soft,operator,#211E30,soft,#F1F0F6,14.33,3,Pass
+Proposed,Chart series 5 • soft,ink,#28233F,soft,#F1F0F6,13.22,3,Pass
+Proposed,Chart series 6 • soft,muted,#5D5671,soft,#F1F0F6,6.11,3,Pass
+Proposed,Focus within white separator,focus,#1649AD,surface,#FFFFFF,8.11,3,Pass
+Proposed,Focus separator around dark task,surface,#FFFFFF,operator,#211E30,16.24,3,Pass
+Avoid,Invalid direct pairing • focus / operator,focus,#1649AD,operator,#211E30,2.00,3,Fail
+Avoid,Invalid direct pairing • focus / accent,focus,#1649AD,accent,#6331C8,1.08,3,Fail
+Avoid,Invalid direct pairing • mark / operator,mark,#7C3AED,operator,#211E30,2.85,3,Fail
+Avoid,Invalid direct pairing • boundary / surface,boundary,#817D94,surface,#FFFFFF,3.97,4.5,Fail
+Avoid,Invalid direct pairing • boundary / page,boundary,#817D94,page,#F9F8FE,3.76,4.5,Fail
+Avoid,Invalid direct pairing • boundary / soft,boundary,#817D94,soft,#F1F0F6,3.50,4.5,Fail
+Avoid,Invalid direct pairing • ink / accent,ink,#28233F,accent,#6331C8,2.00,4.5,Fail
+Reference,V2 • line / surface,#E4E0EC,#E4E0EC,surface,#FFFFFF,1.30,3,Fail
+Reference,V2 • line / page,#E4E0EC,#E4E0EC,page,#F9F8FE,1.23,3,Fail
+Reference,V2 • buttonLine / surface,#DCD7E8,#DCD7E8,surface,#FFFFFF,1.41,3,Fail
+Reference,V2 • buttonLine / page,#DCD7E8,#DCD7E8,page,#F9F8FE,1.33,3,Fail
+Reference,V2 • identityDivider / surface,#DCD8E8,#DCD8E8,surface,#FFFFFF,1.40,3,Fail
+Reference,V2 • identityDivider / page,#DCD8E8,#DCD8E8,page,#F9F8FE,1.32,3,Fail
+Reference,V2 • calm hero divider,#D0D7DF,#D0D7DF,#ECF0F3,#ECF0F3,1.27,3,Fail
+Reference,V2 • done label,#0C684F,#0C684F,#DFF7EA,#DFF7EA,5.99,4.5,Pass
+Reference,V2 • done check,#087452,#087452,#DFF7EA,#DFF7EA,5.13,4.5,Pass
+Reference,V2 • later label,#58516B,#58516B,#F0EFF5,#F0EFF5,6.55,4.5,Pass
+Reference,V2 • reading highlight,#211838,#211838,#FFE393,#FFE393,13.30,4.5,Pass
+Reference,Nova • brand on surface,#7C3AED,#7C3AED,surface,#FFFFFF,5.70,3,Pass
+Proposed,Nova • action on surface,#6331C8,#6331C8,surface,#FFFFFF,7.49,4.5,Pass
+Reference,Nova • brand on page,#7C3AED,#7C3AED,page,#F9F8FE,5.40,3,Pass
+Proposed,Nova • action on page,#6331C8,#6331C8,page,#F9F8FE,7.09,4.5,Pass
+Reference,Nova • brand on #F5F3FF,#7C3AED,#7C3AED,#F5F3FF,#F5F3FF,5.20,3,Pass
+Proposed,Nova • action on #F5F3FF,#6331C8,#6331C8,#F5F3FF,#F5F3FF,6.83,4.5,Pass
+Proposed,Nova • white on action,surface,#FFFFFF,#6331C8,#6331C8,7.49,4.5,Pass
+Proposed,Nova • label on tint,ink,#28233F,#F5F3FF,#F5F3FF,13.65,4.5,Pass
+Proposed,Nova • secondary label on tint,muted,#5D5671,#F5F3FF,#F5F3FF,6.31,4.5,Pass
+Proposed,Nova • boundary on tint,boundary,#817D94,#F5F3FF,#F5F3FF,3.62,3,Pass
+Proposed,Nova • focus on tint,focus,#1649AD,#F5F3FF,#F5F3FF,7.39,3,Pass
+Reference,Nova • illustrative 25% brand mix on white,#DECEFB,#DECEFB,surface,#FFFFFF,1.47,3,Fail
+Reference,Sage • brand on surface,#10B981,#10B981,surface,#FFFFFF,2.54,3,Fail
+Proposed,Sage • action on surface,#076748,#076748,surface,#FFFFFF,6.90,4.5,Pass
+Reference,Sage • brand on page,#10B981,#10B981,page,#F9F8FE,2.40,3,Fail
+Proposed,Sage • action on page,#076748,#076748,page,#F9F8FE,6.54,4.5,Pass
+Reference,Sage • brand on #ECFDF5,#10B981,#10B981,#ECFDF5,#ECFDF5,2.41,3,Fail
+Proposed,Sage • action on #ECFDF5,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Proposed,Sage • white on action,surface,#FFFFFF,#076748,#076748,6.90,4.5,Pass
+Proposed,Sage • label on tint,ink,#28233F,#ECFDF5,#ECFDF5,14.21,4.5,Pass
+Proposed,Sage • secondary label on tint,muted,#5D5671,#ECFDF5,#ECFDF5,6.57,4.5,Pass
+Proposed,Sage • boundary on tint,boundary,#817D94,#ECFDF5,#ECFDF5,3.77,3,Pass
+Proposed,Sage • focus on tint,focus,#1649AD,#ECFDF5,#ECFDF5,7.70,3,Pass
+Reference,Sage • illustrative 25% brand mix on white,#C3EEE0,#C3EEE0,surface,#FFFFFF,1.26,3,Fail
+Reference,Spark • brand on surface,#F59E0B,#F59E0B,surface,#FFFFFF,2.15,3,Fail
+Proposed,Spark • action on surface,#835010,#835010,surface,#FFFFFF,6.73,4.5,Pass
+Reference,Spark • brand on page,#F59E0B,#F59E0B,page,#F9F8FE,2.03,3,Fail
+Proposed,Spark • action on page,#835010,#835010,page,#F9F8FE,6.37,4.5,Pass
+Reference,Spark • brand on #FFFAEB,#F59E0B,#F59E0B,#FFFAEB,#FFFAEB,2.06,3,Fail
+Proposed,Spark • action on #FFFAEB,#835010,#835010,#FFFAEB,#FFFAEB,6.45,4.5,Pass
+Proposed,Spark • white on action,surface,#FFFFFF,#835010,#835010,6.73,4.5,Pass
+Proposed,Spark • label on tint,ink,#28233F,#FFFAEB,#FFFAEB,14.35,4.5,Pass
+Proposed,Spark • secondary label on tint,muted,#5D5671,#FFFAEB,#FFFAEB,6.63,4.5,Pass
+Proposed,Spark • boundary on tint,boundary,#817D94,#FFFAEB,#FFFAEB,3.80,3,Pass
+Proposed,Spark • focus on tint,focus,#1649AD,#FFFAEB,#FFFAEB,7.77,3,Pass
+Reference,Spark • illustrative 25% brand mix on white,#FDE7C2,#FDE7C2,surface,#FFFFFF,1.21,3,Fail
+Reference,Chrono • brand on surface,#6366F1,#6366F1,surface,#FFFFFF,4.47,3,Pass
+Proposed,Chrono • action on surface,#4338CA,#4338CA,surface,#FFFFFF,7.90,4.5,Pass
+Reference,Chrono • brand on page,#6366F1,#6366F1,page,#F9F8FE,4.23,3,Pass
+Proposed,Chrono • action on page,#4338CA,#4338CA,page,#F9F8FE,7.48,4.5,Pass
+Reference,Chrono • brand on #EEF2FF,#6366F1,#6366F1,#EEF2FF,#EEF2FF,3.99,3,Pass
+Proposed,Chrono • action on #EEF2FF,#4338CA,#4338CA,#EEF2FF,#EEF2FF,7.07,4.5,Pass
+Proposed,Chrono • white on action,surface,#FFFFFF,#4338CA,#4338CA,7.90,4.5,Pass
+Proposed,Chrono • label on tint,ink,#28233F,#EEF2FF,#EEF2FF,13.39,4.5,Pass
+Proposed,Chrono • secondary label on tint,muted,#5D5671,#EEF2FF,#EEF2FF,6.19,4.5,Pass
+Proposed,Chrono • boundary on tint,boundary,#817D94,#EEF2FF,#EEF2FF,3.55,3,Pass
+Proposed,Chrono • focus on tint,focus,#1649AD,#EEF2FF,#EEF2FF,7.25,3,Pass
+Reference,Chrono • illustrative 25% brand mix on white,#D8D9FC,#D8D9FC,surface,#FFFFFF,1.38,3,Fail
+Reference,Pixel • brand on surface,#06B6D4,#06B6D4,surface,#FFFFFF,2.43,3,Fail
+Proposed,Pixel • action on surface,#0E6478,#0E6478,surface,#FFFFFF,6.75,4.5,Pass
+Reference,Pixel • brand on page,#06B6D4,#06B6D4,page,#F9F8FE,2.30,3,Fail
+Proposed,Pixel • action on page,#0E6478,#0E6478,page,#F9F8FE,6.39,4.5,Pass
+Reference,Pixel • brand on #ECFEFF,#06B6D4,#06B6D4,#ECFEFF,#ECFEFF,2.33,3,Fail
+Proposed,Pixel • action on #ECFEFF,#0E6478,#0E6478,#ECFEFF,#ECFEFF,6.49,4.5,Pass
+Proposed,Pixel • white on action,surface,#FFFFFF,#0E6478,#0E6478,6.75,4.5,Pass
+Proposed,Pixel • label on tint,ink,#28233F,#ECFEFF,#ECFEFF,14.39,4.5,Pass
+Proposed,Pixel • secondary label on tint,muted,#5D5671,#ECFEFF,#ECFEFF,6.65,4.5,Pass
+Proposed,Pixel • boundary on tint,boundary,#817D94,#ECFEFF,#ECFEFF,3.81,3,Pass
+Proposed,Pixel • focus on tint,focus,#1649AD,#ECFEFF,#ECFEFF,7.79,3,Pass
+Reference,Pixel • illustrative 25% brand mix on white,#C1EDF4,#C1EDF4,surface,#FFFFFF,1.26,3,Fail
+Reference,Echo • brand on surface,#EC4899,#EC4899,surface,#FFFFFF,3.53,3,Pass
+Proposed,Echo • action on surface,#A41B61,#A41B61,surface,#FFFFFF,7.22,4.5,Pass
+Reference,Echo • brand on page,#EC4899,#EC4899,page,#F9F8FE,3.34,3,Pass
+Proposed,Echo • action on page,#A41B61,#A41B61,page,#F9F8FE,6.84,4.5,Pass
+Reference,Echo • brand on #FDF2F8,#EC4899,#EC4899,#FDF2F8,#FDF2F8,3.23,3,Pass
+Proposed,Echo • action on #FDF2F8,#A41B61,#A41B61,#FDF2F8,#FDF2F8,6.61,4.5,Pass
+Proposed,Echo • white on action,surface,#FFFFFF,#A41B61,#A41B61,7.22,4.5,Pass
+Proposed,Echo • label on tint,ink,#28233F,#FDF2F8,#FDF2F8,13.71,4.5,Pass
+Proposed,Echo • secondary label on tint,muted,#5D5671,#FDF2F8,#FDF2F8,6.34,4.5,Pass
+Proposed,Echo • boundary on tint,boundary,#817D94,#FDF2F8,#FDF2F8,3.63,3,Pass
+Proposed,Echo • focus on tint,focus,#1649AD,#FDF2F8,#FDF2F8,7.42,3,Pass
+Reference,Echo • illustrative 25% brand mix on white,#FAD1E6,#FAD1E6,surface,#FFFFFF,1.37,3,Fail
+Reference,Harmony • brand on surface,#8B5CF6,#8B5CF6,surface,#FFFFFF,4.23,3,Pass
+Proposed,Harmony • action on surface,#6936BA,#6936BA,surface,#FFFFFF,7.40,4.5,Pass
+Reference,Harmony • brand on page,#8B5CF6,#8B5CF6,page,#F9F8FE,4.01,3,Pass
+Proposed,Harmony • action on page,#6936BA,#6936BA,page,#F9F8FE,7.01,4.5,Pass
+Reference,Harmony • brand on #F5F3FF,#8B5CF6,#8B5CF6,#F5F3FF,#F5F3FF,3.86,3,Pass
+Proposed,Harmony • action on #F5F3FF,#6936BA,#6936BA,#F5F3FF,#F5F3FF,6.75,4.5,Pass
+Proposed,Harmony • white on action,surface,#FFFFFF,#6936BA,#6936BA,7.40,4.5,Pass
+Proposed,Harmony • label on tint,ink,#28233F,#F5F3FF,#F5F3FF,13.65,4.5,Pass
+Proposed,Harmony • secondary label on tint,muted,#5D5671,#F5F3FF,#F5F3FF,6.31,4.5,Pass
+Proposed,Harmony • boundary on tint,boundary,#817D94,#F5F3FF,#F5F3FF,3.62,3,Pass
+Proposed,Harmony • focus on tint,focus,#1649AD,#F5F3FF,#F5F3FF,7.39,3,Pass
+Reference,Harmony • illustrative 25% brand mix on white,#E2D6FD,#E2D6FD,surface,#FFFFFF,1.38,3,Fail
+Reference,Atlas • brand on surface,#14B8A6,#14B8A6,surface,#FFFFFF,2.49,3,Fail
+Proposed,Atlas • action on surface,#0F716B,#0F716B,surface,#FFFFFF,5.84,4.5,Pass
+Reference,Atlas • brand on page,#14B8A6,#14B8A6,page,#F9F8FE,2.36,3,Fail
+Proposed,Atlas • action on page,#0F716B,#0F716B,page,#F9F8FE,5.53,4.5,Pass
+Reference,Atlas • brand on #F0FDFA,#14B8A6,#14B8A6,#F0FDFA,#F0FDFA,2.39,3,Fail
+Proposed,Atlas • action on #F0FDFA,#0F716B,#0F716B,#F0FDFA,#F0FDFA,5.60,4.5,Pass
+Proposed,Atlas • white on action,surface,#FFFFFF,#0F716B,#0F716B,5.84,4.5,Pass
+Proposed,Atlas • label on tint,ink,#28233F,#F0FDFA,#F0FDFA,14.36,4.5,Pass
+Proposed,Atlas • secondary label on tint,muted,#5D5671,#F0FDFA,#F0FDFA,6.63,4.5,Pass
+Proposed,Atlas • boundary on tint,boundary,#817D94,#F0FDFA,#F0FDFA,3.80,3,Pass
+Proposed,Atlas • focus on tint,focus,#1649AD,#F0FDFA,#F0FDFA,7.77,3,Pass
+Reference,Atlas • illustrative 25% brand mix on white,#C4EDE9,#C4EDE9,surface,#FFFFFF,1.26,3,Fail
+Reference,Cadence • brand on surface,#D946EF,#D946EF,surface,#FFFFFF,3.46,3,Pass
+Proposed,Cadence • action on surface,#93219D,#93219D,surface,#FFFFFF,7.13,4.5,Pass
+Reference,Cadence • brand on page,#D946EF,#D946EF,page,#F9F8FE,3.27,3,Pass
+Proposed,Cadence • action on page,#93219D,#93219D,page,#F9F8FE,6.75,4.5,Pass
+Reference,Cadence • brand on #FDF4FF,#D946EF,#D946EF,#FDF4FF,#FDF4FF,3.22,3,Pass
+Proposed,Cadence • action on #FDF4FF,#93219D,#93219D,#FDF4FF,#FDF4FF,6.64,4.5,Pass
+Proposed,Cadence • white on action,surface,#FFFFFF,#93219D,#93219D,7.13,4.5,Pass
+Proposed,Cadence • label on tint,ink,#28233F,#FDF4FF,#FDF4FF,13.95,4.5,Pass
+Proposed,Cadence • secondary label on tint,muted,#5D5671,#FDF4FF,#FDF4FF,6.45,4.5,Pass
+Proposed,Cadence • boundary on tint,boundary,#817D94,#FDF4FF,#FDF4FF,3.69,3,Pass
+Proposed,Cadence • focus on tint,focus,#1649AD,#FDF4FF,#FDF4FF,7.55,3,Pass
+Reference,Cadence • illustrative 25% brand mix on white,#F6D1FB,#F6D1FB,surface,#FFFFFF,1.36,3,Fail
+Reference,Vigor • brand on surface,#22C55E,#22C55E,surface,#FFFFFF,2.28,3,Fail
+Proposed,Vigor • action on surface,#166534,#166534,surface,#FFFFFF,7.13,4.5,Pass
+Reference,Vigor • brand on page,#22C55E,#22C55E,page,#F9F8FE,2.16,3,Fail
+Proposed,Vigor • action on page,#166534,#166534,page,#F9F8FE,6.75,4.5,Pass
+Reference,Vigor • brand on #F0FDF4,#22C55E,#22C55E,#F0FDF4,#F0FDF4,2.18,3,Fail
+Proposed,Vigor • action on #F0FDF4,#166534,#166534,#F0FDF4,#F0FDF4,6.81,4.5,Pass
+Proposed,Vigor • white on action,surface,#FFFFFF,#166534,#166534,7.13,4.5,Pass
+Proposed,Vigor • label on tint,ink,#28233F,#F0FDF4,#F0FDF4,14.30,4.5,Pass
+Proposed,Vigor • secondary label on tint,muted,#5D5671,#F0FDF4,#F0FDF4,6.61,4.5,Pass
+Proposed,Vigor • boundary on tint,boundary,#817D94,#F0FDF4,#F0FDF4,3.79,3,Pass
+Proposed,Vigor • focus on tint,focus,#1649AD,#F0FDF4,#F0FDF4,7.74,3,Pass
+Reference,Vigor • illustrative 25% brand mix on white,#C8F1D7,#C8F1D7,surface,#FFFFFF,1.23,3,Fail
+Reference,Lingua • brand on surface,#0EA5E9,#0EA5E9,surface,#FFFFFF,2.77,3,Fail
+Proposed,Lingua • action on surface,#075985,#075985,surface,#FFFFFF,7.56,4.5,Pass
+Reference,Lingua • brand on page,#0EA5E9,#0EA5E9,page,#F9F8FE,2.62,3,Fail
+Proposed,Lingua • action on page,#075985,#075985,page,#F9F8FE,7.16,4.5,Pass
+Reference,Lingua • brand on #F0F9FF,#0EA5E9,#0EA5E9,#F0F9FF,#F0F9FF,2.60,3,Fail
+Proposed,Lingua • action on #F0F9FF,#075985,#075985,#F0F9FF,#F0F9FF,7.09,4.5,Pass
+Proposed,Lingua • white on action,surface,#FFFFFF,#075985,#075985,7.56,4.5,Pass
+Proposed,Lingua • label on tint,ink,#28233F,#F0F9FF,#F0F9FF,14.05,4.5,Pass
+Proposed,Lingua • secondary label on tint,muted,#5D5671,#F0F9FF,#F0F9FF,6.49,4.5,Pass
+Proposed,Lingua • boundary on tint,boundary,#817D94,#F0F9FF,#F0F9FF,3.72,3,Pass
+Proposed,Lingua • focus on tint,focus,#1649AD,#F0F9FF,#F0F9FF,7.60,3,Pass
+Reference,Lingua • illustrative 25% brand mix on white,#C3E9FA,#C3E9FA,surface,#FFFFFF,1.28,3,Fail
+Reference,Forge • brand on surface,#EF4444,#EF4444,surface,#FFFFFF,3.76,3,Pass
+Proposed,Forge • action on surface,#9F2929,#9F2929,surface,#FFFFFF,7.44,4.5,Pass
+Reference,Forge • brand on page,#EF4444,#EF4444,page,#F9F8FE,3.56,3,Pass
+Proposed,Forge • action on page,#9F2929,#9F2929,page,#F9F8FE,7.04,4.5,Pass
+Reference,Forge • brand on #FFF1F1,#EF4444,#EF4444,#FFF1F1,#FFF1F1,3.42,3,Pass
+Proposed,Forge • action on #FFF1F1,#9F2929,#9F2929,#FFF1F1,#FFF1F1,6.77,4.5,Pass
+Proposed,Forge • white on action,surface,#FFFFFF,#9F2929,#9F2929,7.44,4.5,Pass
+Proposed,Forge • label on tint,ink,#28233F,#FFF1F1,#FFF1F1,13.62,4.5,Pass
+Proposed,Forge • secondary label on tint,muted,#5D5671,#FFF1F1,#FFF1F1,6.29,4.5,Pass
+Proposed,Forge • boundary on tint,boundary,#817D94,#FFF1F1,#FFF1F1,3.61,3,Pass
+Proposed,Forge • focus on tint,focus,#1649AD,#FFF1F1,#FFF1F1,7.37,3,Pass
+Reference,Forge • illustrative 25% brand mix on white,#FBD0D0,#FBD0D0,surface,#FFFFFF,1.40,3,Fail
+Reference,Compass • brand on surface,#F97316,#F97316,surface,#FFFFFF,2.80,3,Fail
+Proposed,Compass • action on surface,#9A4010,#9A4010,surface,#FFFFFF,6.74,4.5,Pass
+Reference,Compass • brand on page,#F97316,#F97316,page,#F9F8FE,2.65,3,Fail
+Proposed,Compass • action on page,#9A4010,#9A4010,page,#F9F8FE,6.38,4.5,Pass
+Reference,Compass • brand on #FFF7ED,#F97316,#F97316,#FFF7ED,#FFF7ED,2.64,3,Fail
+Proposed,Compass • action on #FFF7ED,#9A4010,#9A4010,#FFF7ED,#FFF7ED,6.35,4.5,Pass
+Proposed,Compass • white on action,surface,#FFFFFF,#9A4010,#9A4010,6.74,4.5,Pass
+Proposed,Compass • label on tint,ink,#28233F,#FFF7ED,#FFF7ED,14.10,4.5,Pass
+Proposed,Compass • secondary label on tint,muted,#5D5671,#FFF7ED,#FFF7ED,6.52,4.5,Pass
+Proposed,Compass • boundary on tint,boundary,#817D94,#FFF7ED,#FFF7ED,3.74,3,Pass
+Proposed,Compass • focus on tint,focus,#1649AD,#FFF7ED,#FFF7ED,7.64,3,Pass
+Reference,Compass • illustrative 25% brand mix on white,#FEDCC5,#FEDCC5,surface,#FFFFFF,1.29,3,Fail
+Reference,Muse • brand on surface,#A855F7,#A855F7,surface,#FFFFFF,3.96,3,Pass
+Proposed,Muse • action on surface,#7734AD,#7734AD,surface,#FFFFFF,7.29,4.5,Pass
+Reference,Muse • brand on page,#A855F7,#A855F7,page,#F9F8FE,3.75,3,Pass
+Proposed,Muse • action on page,#7734AD,#7734AD,page,#F9F8FE,6.91,4.5,Pass
+Reference,Muse • brand on #FAF5FF,#A855F7,#A855F7,#FAF5FF,#FAF5FF,3.69,3,Pass
+Proposed,Muse • action on #FAF5FF,#7734AD,#7734AD,#FAF5FF,#FAF5FF,6.80,4.5,Pass
+Proposed,Muse • white on action,surface,#FFFFFF,#7734AD,#7734AD,7.29,4.5,Pass
+Proposed,Muse • label on tint,ink,#28233F,#FAF5FF,#FAF5FF,13.95,4.5,Pass
+Proposed,Muse • secondary label on tint,muted,#5D5671,#FAF5FF,#FAF5FF,6.45,4.5,Pass
+Proposed,Muse • boundary on tint,boundary,#817D94,#FAF5FF,#FAF5FF,3.70,3,Pass
+Proposed,Muse • focus on tint,focus,#1649AD,#FAF5FF,#FAF5FF,7.55,3,Pass
+Reference,Muse • illustrative 25% brand mix on white,#E9D5FD,#E9D5FD,surface,#FFFFFF,1.36,3,Fail
+Reference,Homework • brand on surface,#0D9488,#0D9488,surface,#FFFFFF,3.74,3,Pass
+Proposed,Homework • action on surface,#08675F,#08675F,surface,#FFFFFF,6.74,4.5,Pass
+Reference,Homework • brand on page,#0D9488,#0D9488,page,#F9F8FE,3.55,3,Pass
+Proposed,Homework • action on page,#08675F,#08675F,page,#F9F8FE,6.38,4.5,Pass
+Reference,Homework • brand on #EFFAF8,#0D9488,#0D9488,#EFFAF8,#EFFAF8,3.51,3,Pass
+Proposed,Homework • action on #EFFAF8,#08675F,#08675F,#EFFAF8,#EFFAF8,6.32,4.5,Pass
+Proposed,Homework • white on action,surface,#FFFFFF,#08675F,#08675F,6.74,4.5,Pass
+Proposed,Homework • label on tint,ink,#28233F,#EFFAF8,#EFFAF8,14.05,4.5,Pass
+Proposed,Homework • secondary label on tint,muted,#5D5671,#EFFAF8,#EFFAF8,6.49,4.5,Pass
+Proposed,Homework • boundary on tint,boundary,#817D94,#EFFAF8,#EFFAF8,3.72,3,Pass
+Proposed,Homework • focus on tint,focus,#1649AD,#EFFAF8,#EFFAF8,7.60,3,Pass
+Reference,Homework • illustrative 25% brand mix on white,#C3E4E1,#C3E4E1,surface,#FFFFFF,1.35,3,Fail
+Reference,Gate 1 action,#FFFFFF,#FFFFFF,#203E36,#203E36,11.64,4.5,Pass
+Reference,Gate 1 canvas,#203E36,#203E36,#FFFEFA,#FFFEFA,11.54,4.5,Pass
+Reference,Legacy primary,#FFFFFF,#FFFFFF,#7C3AED,#7C3AED,5.70,4.5,Pass
+Reference,Legacy progress,#6D28D9,#6D28D9,#F5F3FF,#F5F3FF,6.48,4.5,Pass
+Reference,Live button,#FFFFFF,#FFFFFF,#6836AA,#6836AA,7.79,4.5,Pass
+Reference,Live warm secondary,#425C52,#425C52,#FFFAF1,#FFFAF1,7.00,4.5,Pass
+Reference,Live warm muted,#8F9C93,#8F9C93,#FFFAF1,#FFFAF1,2.75,4.5,Fail
+Reference,Live action as focus,#6836AA,#6836AA,#6836AA,#6836AA,1.00,3,Fail
+Reference,Legacy launch,#211A34,#211A34,#FBFAFE,#FBFAFE,16.01,4.5,Pass
+Reference,Legacy footer,#6B6383,#6B6383,#FBFAFE,#FBFAFE,5.41,4.5,Pass
+Reference,Legacy operator label,#767676,#767676,#FFFFFF,#FFFFFF,4.54,4.5,Pass
+Reference,Source • root.action.fg,#FFFFFF,#FFFFFF,#7C3AED,#7C3AED,5.70,4.5,Pass
+Proposed,Mapped • root.action.fg,#FFFFFF,#FFFFFF,#6331C8,#6331C8,7.49,4.5,Pass
+Reference,Source • root.status.ok-fg,#0B6B61,#0B6B61,#E4F6F0,#E4F6F0,5.70,4.5,Pass
+Proposed,Mapped • root.status.ok-fg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source • root.status.warn-fg,#B45309,#B45309,#FEF7E6,#FEF7E6,4.70,4.5,Pass
+Proposed,Mapped • root.status.warn-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • root.status.watch-fg,#DC2626,#DC2626,#FEECEB,#FEECEB,4.23,4.5,Fail
+Proposed,Mapped • root.status.watch-fg,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Reference,Source • root.status.info-fg,#6D28D9,#6D28D9,#F3EEFE,#F3EEFE,6.25,4.5,Pass
+Proposed,Mapped • root.status.info-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • root.status.therapy-fg,#BE185D,#BE185D,#FCE7F3,#FCE7F3,5.14,4.5,Pass
+Proposed,Mapped • root.status.therapy-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • root.status.locked-fg,#6F6759,#6F6759,#F1ECE2,#F1ECE2,4.74,4.5,Pass
+Proposed,Mapped • root.status.locked-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • root.session.saved-fg,#047857,#047857,#ECFDF5,#ECFDF5,5.21,4.5,Pass
+Proposed,Mapped • root.session.saved-fg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source edge • root.session.saved-fg,#A7F3D0,#A7F3D0,#ECFDF5,#ECFDF5,1.22,3,Fail
+Proposed,Mapped edge • root.session.saved-fg,#817D94,#817D94,#ECFDF5,#ECFDF5,3.77,3,Pass
+Reference,Source • root.session.saving-fg,#8A5A00,#8A5A00,#FFFBEB,#FFFBEB,5.72,4.5,Pass
+Proposed,Mapped • root.session.saving-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source edge • root.session.saving-fg,#FDE68A,#FDE68A,#FFFBEB,#FFFBEB,1.20,3,Fail
+Proposed,Mapped edge • root.session.saving-fg,#817D94,#817D94,#FFFBEB,#FFFBEB,3.82,3,Pass
+Reference,Source • root.session.offline-fg,#8A5A00,#8A5A00,#FFF7E6,#FFF7E6,5.56,4.5,Pass
+Proposed,Mapped • root.session.offline-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source edge • root.session.offline-fg,#F4D9A6,#F4D9A6,#FFF7E6,#FFF7E6,1.29,3,Fail
+Proposed,Mapped edge • root.session.offline-fg,#817D94,#817D94,#FFFBEB,#FFFBEB,3.82,3,Pass
+Reference,Source • root.session.reconnecting-fg,#0E7490,#0E7490,#ECFEFF,#ECFEFF,5.15,4.5,Pass
+Proposed,Mapped • root.session.reconnecting-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.session.reconnecting-fg,#A5F3FC,#A5F3FC,#ECFEFF,#ECFEFF,1.20,3,Fail
+Proposed,Mapped edge • root.session.reconnecting-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.session.resumed-fg,#5B21B6,#5B21B6,#F5F3FF,#F5F3FF,8.19,4.5,Pass
+Proposed,Mapped • root.session.resumed-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.session.resumed-fg,#DDD6FE,#DDD6FE,#F5F3FF,#F5F3FF,1.27,3,Fail
+Proposed,Mapped edge • root.session.resumed-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.session.complete-fg,#5B21B6,#5B21B6,#F5F3FF,#F5F3FF,8.19,4.5,Pass
+Proposed,Mapped • root.session.complete-fg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source edge • root.session.complete-fg,#DDD6FE,#DDD6FE,#F5F3FF,#F5F3FF,1.27,3,Fail
+Proposed,Mapped edge • root.session.complete-fg,#817D94,#817D94,#ECFDF5,#ECFDF5,3.77,3,Pass
+Reference,Source • root.journey.role-parent-fg,#5B21B6,#5B21B6,#F5F3FF,#F5F3FF,8.19,4.5,Pass
+Proposed,Mapped • root.journey.role-parent-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.role-parent-fg,#DDD6FE,#DDD6FE,#F5F3FF,#F5F3FF,1.27,3,Fail
+Proposed,Mapped edge • root.journey.role-parent-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.role-teacher-fg,#0F766E,#0F766E,#E4F6F0,#E4F6F0,4.88,4.5,Pass
+Proposed,Mapped • root.journey.role-teacher-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.role-teacher-fg,#A7E5D5,#A7E5D5,#E4F6F0,#E4F6F0,1.27,3,Fail
+Proposed,Mapped edge • root.journey.role-teacher-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.role-caregiver-fg,#92400E,#92400E,#FBEFD9,#FBEFD9,6.23,4.5,Pass
+Proposed,Mapped • root.journey.role-caregiver-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.role-caregiver-fg,#F3E3C2,#F3E3C2,#FBEFD9,#FBEFD9,1.11,3,Fail
+Proposed,Mapped edge • root.journey.role-caregiver-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.role-therapist-fg,#BE185D,#BE185D,#FDF2F8,#FDF2F8,5.53,4.5,Pass
+Proposed,Mapped • root.journey.role-therapist-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.role-therapist-fg,#FBCFE8,#FBCFE8,#FDF2F8,#FDF2F8,1.27,3,Fail
+Proposed,Mapped edge • root.journey.role-therapist-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.role-learner-fg,#0F766E,#0F766E,#E4F6F0,#E4F6F0,4.88,4.5,Pass
+Proposed,Mapped • root.journey.role-learner-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.role-learner-fg,#A7E5D5,#A7E5D5,#E4F6F0,#E4F6F0,1.27,3,Fail
+Proposed,Mapped edge • root.journey.role-learner-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.role-school-fg,#4338CA,#4338CA,#EEF2FF,#EEF2FF,7.07,4.5,Pass
+Proposed,Mapped • root.journey.role-school-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.role-school-fg,#C7D2FE,#C7D2FE,#EEF2FF,#EEF2FF,1.33,3,Fail
+Proposed,Mapped edge • root.journey.role-school-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.status-complete-fg,#047857,#047857,#ECFDF5,#ECFDF5,5.21,4.5,Pass
+Proposed,Mapped • root.journey.status-complete-fg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source edge • root.journey.status-complete-fg,#A7F3D0,#A7F3D0,#ECFDF5,#ECFDF5,1.22,3,Fail
+Proposed,Mapped edge • root.journey.status-complete-fg,#817D94,#817D94,#ECFDF5,#ECFDF5,3.77,3,Pass
+Reference,Source • root.journey.status-progress-fg,#6D28D9,#6D28D9,#F5F3FF,#F5F3FF,6.48,4.5,Pass
+Proposed,Mapped • root.journey.status-progress-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.status-progress-fg,#DDD6FE,#DDD6FE,#F5F3FF,#F5F3FF,1.27,3,Fail
+Proposed,Mapped edge • root.journey.status-progress-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.status-waiting-fg,#475569,#475569,#F8FAFC,#F8FAFC,7.24,4.5,Pass
+Proposed,Mapped • root.journey.status-waiting-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.status-waiting-fg,#E2E8F0,#E2E8F0,#F8FAFC,#F8FAFC,1.18,3,Fail
+Proposed,Mapped edge • root.journey.status-waiting-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.status-decision-fg,#B45309,#B45309,#FFFBEB,#FFFBEB,4.84,4.5,Pass
+Proposed,Mapped • root.journey.status-decision-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source edge • root.journey.status-decision-fg,#FDE68A,#FDE68A,#FFFBEB,#FFFBEB,1.20,3,Fail
+Proposed,Mapped edge • root.journey.status-decision-fg,#817D94,#817D94,#FFFBEB,#FFFBEB,3.82,3,Pass
+Reference,Source • root.journey.status-required-fg,#FFFFFF,#FFFFFF,#1A1A2E,#1A1A2E,17.06,4.5,Pass
+Proposed,Mapped • root.journey.status-required-fg,#FFFFFF,#FFFFFF,#211E30,#211E30,16.24,4.5,Pass
+Reference,Source edge • root.journey.status-required-fg,#1A1A2E,#1A1A2E,#1A1A2E,#1A1A2E,1.00,3,Fail
+Proposed,Mapped edge • root.journey.status-required-fg,#817D94,#817D94,#211E30,#211E30,4.09,3,Pass
+Reference,Source • root.journey.status-optional-fg,#475569,#475569,#FFFFFF,#FFFFFF,7.58,4.5,Pass
+Proposed,Mapped • root.journey.status-optional-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.status-optional-fg,#CBD5E1,#CBD5E1,#FFFFFF,#FFFFFF,1.48,3,Fail
+Proposed,Mapped edge • root.journey.status-optional-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.status-blocked-fg,#6F6759,#6F6759,#F1ECE2,#F1ECE2,4.74,4.5,Pass
+Proposed,Mapped • root.journey.status-blocked-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.status-blocked-fg,#E4D9C2,#E4D9C2,#F1ECE2,#F1ECE2,1.19,3,Fail
+Proposed,Mapped edge • root.journey.status-blocked-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.status-failure-fg,#B91C1C,#B91C1C,#FEF2F2,#FEF2F2,5.91,4.5,Pass
+Proposed,Mapped • root.journey.status-failure-fg,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Reference,Source edge • root.journey.status-failure-fg,#FECACA,#FECACA,#FEF2F2,#FEF2F2,1.32,3,Fail
+Proposed,Mapped edge • root.journey.status-failure-fg,#817D94,#817D94,#FEF2F2,#FEF2F2,3.63,3,Pass
+Reference,Source • root.journey.status-waived-fg,#64748B,#64748B,#FFFFFF,#FFFFFF,4.76,4.5,Pass
+Proposed,Mapped • root.journey.status-waived-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.journey.status-waived-fg,#CBD5E1,#CBD5E1,#FFFFFF,#FFFFFF,1.48,3,Fail
+Proposed,Mapped edge • root.journey.status-waived-fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.journey.status-expired-fg,#C2410C,#C2410C,#FFF7ED,#FFF7ED,4.88,4.5,Pass
+Proposed,Mapped • root.journey.status-expired-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source edge • root.journey.status-expired-fg,#FCD9A8,#FCD9A8,#FFF7ED,#FFF7ED,1.27,3,Fail
+Proposed,Mapped edge • root.journey.status-expired-fg,#817D94,#817D94,#FFFBEB,#FFFBEB,3.82,3,Pass
+Reference,Source • root.journey.effort-fg,#475569,#475569,#F1F5F9,#F1F5F9,6.92,4.5,Pass
+Proposed,Mapped • root.journey.effort-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • root.learner-warm.calm-fg,#0E7490,#0E7490,#EBF7F8,#EBF7F8,4.90,4.5,Pass
+Proposed,Mapped • root.learner-warm.calm-fg,#3E4E65,#3E4E65,#EEF2F4,#EEF2F4,7.51,4.5,Pass
+Reference,Source edge • root.learner-warm.calm-fg,#BFE3E8,#BFE3E8,#EBF7F8,#EBF7F8,1.25,3,Fail
+Proposed,Mapped edge • root.learner-warm.calm-fg,#817D94,#817D94,#EEF2F4,#EEF2F4,3.52,3,Pass
+Reference,Source • root.learner-floor.fg,#065F46,#065F46,#ECFDF5,#ECFDF5,7.29,4.5,Pass
+Proposed,Mapped • root.learner-floor.fg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source edge • root.learner-floor.fg,#A7F3D0,#A7F3D0,#ECFDF5,#ECFDF5,1.22,3,Fail
+Proposed,Mapped edge • root.learner-floor.fg,#817D94,#817D94,#ECFDF5,#ECFDF5,3.77,3,Pass
+Reference,Source • root.focus-scope.fg,#0F766E,#0F766E,#F0FDFA,#F0FDFA,5.25,4.5,Pass
+Proposed,Mapped • root.focus-scope.fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • root.focus-scope.fg,#99F6E4,#99F6E4,#F0FDFA,#F0FDFA,1.21,3,Fail
+Proposed,Mapped edge • root.focus-scope.fg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • root.state.degraded-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Proposed,Mapped • root.state.degraded-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • root.state.recovery-fg,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Proposed,Mapped • root.state.recovery-fg,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Reference,Source • root.admin.internal,#B91C1C,#B91C1C,#FEF2F2,#FEF2F2,5.91,4.5,Pass
+Proposed,Mapped • root.admin.internal,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Reference,Source • root.admin.perm.readonly-fg,#B45309,#B45309,#FEF7E6,#FEF7E6,4.70,4.5,Pass
+Proposed,Mapped • root.admin.perm.readonly-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • root.admin.perm.narrowed-fg,#6D28D9,#6D28D9,#F3EEFE,#F3EEFE,6.25,4.5,Pass
+Proposed,Mapped • root.admin.perm.narrowed-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • root.admin.perm.denied-fg,#6F6759,#6F6759,#F1ECE2,#F1ECE2,4.74,4.5,Pass
+Proposed,Mapped • root.admin.perm.denied-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • root.admin.perm.stepup-fg,#047857,#047857,#ECFDF5,#ECFDF5,5.21,4.5,Pass
+Proposed,Mapped • root.admin.perm.stepup-fg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source • root.admin.perm.impersonation-fg,#B91C1C,#B91C1C,#FEF2F2,#FEF2F2,5.91,4.5,Pass
+Proposed,Mapped • root.admin.perm.impersonation-fg,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Reference,Source • root.admin.perm.breakglass-fg,#B45309,#B45309,#FEF3C7,#FEF3C7,4.51,4.5,Pass
+Proposed,Mapped • root.admin.perm.breakglass-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • root.admin.status.success-fg,#047857,#047857,#ECFDF5,#ECFDF5,5.21,4.5,Pass
+Proposed,Mapped • root.admin.status.success-fg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source • root.admin.status.warning-fg,#B45309,#B45309,#FEF7E6,#FEF7E6,4.70,4.5,Pass
+Proposed,Mapped • root.admin.status.warning-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • root.admin.status.danger-fg,#B91C1C,#B91C1C,#FEF2F2,#FEF2F2,5.91,4.5,Pass
+Proposed,Mapped • root.admin.status.danger-fg,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Reference,Source • root.admin.status.info-fg,#1D4ED8,#1D4ED8,#EFF6FF,#EFF6FF,6.16,4.5,Pass
+Proposed,Mapped • root.admin.status.info-fg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • root.teaching-feedback.right-fg,#064E3B,#064E3B,#ECFDF5,#ECFDF5,9.23,4.5,Pass
+Proposed,Mapped • root.teaching-feedback.right-fg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source • root.teaching-feedback.hint-fg,#78350F,#78350F,#FFFBEB,#FFFBEB,8.75,4.5,Pass
+Proposed,Mapped • root.teaching-feedback.hint-fg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • native.workspace.actionFg,#FFFEFA,#FFFEFA,#203E36,#203E36,11.54,4.5,Pass
+Proposed,Mapped • native.workspace.actionFg,#FFFFFF,#FFFFFF,#28233F,#28233F,14.97,4.5,Pass
+Reference,Source • native.journey.roleParentFg,#5B21B6,#5B21B6,#F5F3FF,#F5F3FF,8.19,4.5,Pass
+Proposed,Mapped • native.journey.roleParentFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.roleParentFg,#DDD6FE,#DDD6FE,#F5F3FF,#F5F3FF,1.27,3,Fail
+Proposed,Mapped edge • native.journey.roleParentFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.roleTeacherFg,#0F766E,#0F766E,#E4F6F0,#E4F6F0,4.88,4.5,Pass
+Proposed,Mapped • native.journey.roleTeacherFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.roleTeacherFg,#A7E5D5,#A7E5D5,#E4F6F0,#E4F6F0,1.27,3,Fail
+Proposed,Mapped edge • native.journey.roleTeacherFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.roleCaregiverFg,#92400E,#92400E,#FBEFD9,#FBEFD9,6.23,4.5,Pass
+Proposed,Mapped • native.journey.roleCaregiverFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.roleCaregiverFg,#F3E3C2,#F3E3C2,#FBEFD9,#FBEFD9,1.11,3,Fail
+Proposed,Mapped edge • native.journey.roleCaregiverFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.roleTherapistFg,#BE185D,#BE185D,#FDF2F8,#FDF2F8,5.53,4.5,Pass
+Proposed,Mapped • native.journey.roleTherapistFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.roleTherapistFg,#FBCFE8,#FBCFE8,#FDF2F8,#FDF2F8,1.27,3,Fail
+Proposed,Mapped edge • native.journey.roleTherapistFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.roleLearnerFg,#0F766E,#0F766E,#E4F6F0,#E4F6F0,4.88,4.5,Pass
+Proposed,Mapped • native.journey.roleLearnerFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.roleLearnerFg,#A7E5D5,#A7E5D5,#E4F6F0,#E4F6F0,1.27,3,Fail
+Proposed,Mapped edge • native.journey.roleLearnerFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.roleSchoolFg,#4338CA,#4338CA,#EEF2FF,#EEF2FF,7.07,4.5,Pass
+Proposed,Mapped • native.journey.roleSchoolFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.roleSchoolFg,#C7D2FE,#C7D2FE,#EEF2FF,#EEF2FF,1.33,3,Fail
+Proposed,Mapped edge • native.journey.roleSchoolFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.statusCompleteFg,#047857,#047857,#ECFDF5,#ECFDF5,5.21,4.5,Pass
+Proposed,Mapped • native.journey.statusCompleteFg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source edge • native.journey.statusCompleteFg,#A7F3D0,#A7F3D0,#ECFDF5,#ECFDF5,1.22,3,Fail
+Proposed,Mapped edge • native.journey.statusCompleteFg,#817D94,#817D94,#ECFDF5,#ECFDF5,3.77,3,Pass
+Reference,Source • native.journey.statusProgressFg,#6D28D9,#6D28D9,#F5F3FF,#F5F3FF,6.48,4.5,Pass
+Proposed,Mapped • native.journey.statusProgressFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.statusProgressFg,#DDD6FE,#DDD6FE,#F5F3FF,#F5F3FF,1.27,3,Fail
+Proposed,Mapped edge • native.journey.statusProgressFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.statusWaitingFg,#475569,#475569,#F8FAFC,#F8FAFC,7.24,4.5,Pass
+Proposed,Mapped • native.journey.statusWaitingFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.statusWaitingFg,#E2E8F0,#E2E8F0,#F8FAFC,#F8FAFC,1.18,3,Fail
+Proposed,Mapped edge • native.journey.statusWaitingFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.statusDecisionFg,#B45309,#B45309,#FFFBEB,#FFFBEB,4.84,4.5,Pass
+Proposed,Mapped • native.journey.statusDecisionFg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source edge • native.journey.statusDecisionFg,#FDE68A,#FDE68A,#FFFBEB,#FFFBEB,1.20,3,Fail
+Proposed,Mapped edge • native.journey.statusDecisionFg,#817D94,#817D94,#FFFBEB,#FFFBEB,3.82,3,Pass
+Reference,Source • native.journey.statusRequiredFg,#FFFFFF,#FFFFFF,#1A1A2E,#1A1A2E,17.06,4.5,Pass
+Proposed,Mapped • native.journey.statusRequiredFg,#FFFFFF,#FFFFFF,#211E30,#211E30,16.24,4.5,Pass
+Reference,Source edge • native.journey.statusRequiredFg,#1A1A2E,#1A1A2E,#1A1A2E,#1A1A2E,1.00,3,Fail
+Proposed,Mapped edge • native.journey.statusRequiredFg,#817D94,#817D94,#211E30,#211E30,4.09,3,Pass
+Reference,Source • native.journey.statusOptionalFg,#475569,#475569,#FFFFFF,#FFFFFF,7.58,4.5,Pass
+Proposed,Mapped • native.journey.statusOptionalFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.statusOptionalFg,#CBD5E1,#CBD5E1,#FFFFFF,#FFFFFF,1.48,3,Fail
+Proposed,Mapped edge • native.journey.statusOptionalFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.statusBlockedFg,#6F6759,#6F6759,#F1ECE2,#F1ECE2,4.74,4.5,Pass
+Proposed,Mapped • native.journey.statusBlockedFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.statusBlockedFg,#E4D9C2,#E4D9C2,#F1ECE2,#F1ECE2,1.19,3,Fail
+Proposed,Mapped edge • native.journey.statusBlockedFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.statusFailureFg,#B91C1C,#B91C1C,#FEF2F2,#FEF2F2,5.91,4.5,Pass
+Proposed,Mapped • native.journey.statusFailureFg,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Reference,Source edge • native.journey.statusFailureFg,#FECACA,#FECACA,#FEF2F2,#FEF2F2,1.32,3,Fail
+Proposed,Mapped edge • native.journey.statusFailureFg,#817D94,#817D94,#FEF2F2,#FEF2F2,3.63,3,Pass
+Reference,Source • native.journey.statusWaivedFg,#64748B,#64748B,#FFFFFF,#FFFFFF,4.76,4.5,Pass
+Proposed,Mapped • native.journey.statusWaivedFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.journey.statusWaivedFg,#CBD5E1,#CBD5E1,#FFFFFF,#FFFFFF,1.48,3,Fail
+Proposed,Mapped edge • native.journey.statusWaivedFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.journey.statusExpiredFg,#C2410C,#C2410C,#FFF7ED,#FFF7ED,4.88,4.5,Pass
+Proposed,Mapped • native.journey.statusExpiredFg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source edge • native.journey.statusExpiredFg,#FCD9A8,#FCD9A8,#FFF7ED,#FFF7ED,1.27,3,Fail
+Proposed,Mapped edge • native.journey.statusExpiredFg,#817D94,#817D94,#FFFBEB,#FFFBEB,3.82,3,Pass
+Reference,Source • native.journey.effortFg,#475569,#475569,#F1F5F9,#F1F5F9,6.92,4.5,Pass
+Proposed,Mapped • native.journey.effortFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.color.actionFg,#FFFFFF,#FFFFFF,#7C3AED,#7C3AED,5.70,4.5,Pass
+Proposed,Mapped • native.color.actionFg,#FFFFFF,#FFFFFF,#6331C8,#6331C8,7.49,4.5,Pass
+Reference,Source • native.color.calmFg,#0E7490,#0E7490,#EBF7F8,#EBF7F8,4.90,4.5,Pass
+Proposed,Mapped • native.color.calmFg,#3E4E65,#3E4E65,#EEF2F4,#EEF2F4,7.51,4.5,Pass
+Reference,Source edge • native.color.calmFg,#BFE3E8,#BFE3E8,#EBF7F8,#EBF7F8,1.25,3,Fail
+Proposed,Mapped edge • native.color.calmFg,#817D94,#817D94,#EEF2F4,#EEF2F4,3.52,3,Pass
+Reference,Source • native.color.sessionSavedFg,#047857,#047857,#ECFDF5,#ECFDF5,5.21,4.5,Pass
+Proposed,Mapped • native.color.sessionSavedFg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source edge • native.color.sessionSavedFg,#A7F3D0,#A7F3D0,#ECFDF5,#ECFDF5,1.22,3,Fail
+Proposed,Mapped edge • native.color.sessionSavedFg,#817D94,#817D94,#ECFDF5,#ECFDF5,3.77,3,Pass
+Reference,Source • native.color.sessionSavingFg,#8A5A00,#8A5A00,#FFFBEB,#FFFBEB,5.72,4.5,Pass
+Proposed,Mapped • native.color.sessionSavingFg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source edge • native.color.sessionSavingFg,#FDE68A,#FDE68A,#FFFBEB,#FFFBEB,1.20,3,Fail
+Proposed,Mapped edge • native.color.sessionSavingFg,#817D94,#817D94,#FFFBEB,#FFFBEB,3.82,3,Pass
+Reference,Source • native.color.sessionOfflineFg,#8A5A00,#8A5A00,#FFF7E6,#FFF7E6,5.56,4.5,Pass
+Proposed,Mapped • native.color.sessionOfflineFg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source edge • native.color.sessionOfflineFg,#F4D9A6,#F4D9A6,#FFF7E6,#FFF7E6,1.29,3,Fail
+Proposed,Mapped edge • native.color.sessionOfflineFg,#817D94,#817D94,#FFFBEB,#FFFBEB,3.82,3,Pass
+Reference,Source • native.color.sessionReconnectingFg,#0E7490,#0E7490,#ECFEFF,#ECFEFF,5.15,4.5,Pass
+Proposed,Mapped • native.color.sessionReconnectingFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.color.sessionReconnectingFg,#A5F3FC,#A5F3FC,#ECFEFF,#ECFEFF,1.20,3,Fail
+Proposed,Mapped edge • native.color.sessionReconnectingFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.color.sessionResumedFg,#5B21B6,#5B21B6,#F5F3FF,#F5F3FF,8.19,4.5,Pass
+Proposed,Mapped • native.color.sessionResumedFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.color.sessionResumedFg,#DDD6FE,#DDD6FE,#F5F3FF,#F5F3FF,1.27,3,Fail
+Proposed,Mapped edge • native.color.sessionResumedFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.color.sessionCompleteFg,#5B21B6,#5B21B6,#F5F3FF,#F5F3FF,8.19,4.5,Pass
+Proposed,Mapped • native.color.sessionCompleteFg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source edge • native.color.sessionCompleteFg,#DDD6FE,#DDD6FE,#F5F3FF,#F5F3FF,1.27,3,Fail
+Proposed,Mapped edge • native.color.sessionCompleteFg,#817D94,#817D94,#ECFDF5,#ECFDF5,3.77,3,Pass
+Reference,Source • native.color.learnerFloorFg,#065F46,#065F46,#ECFDF5,#ECFDF5,7.29,4.5,Pass
+Proposed,Mapped • native.color.learnerFloorFg,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source edge • native.color.learnerFloorFg,#A7F3D0,#A7F3D0,#ECFDF5,#ECFDF5,1.22,3,Fail
+Proposed,Mapped edge • native.color.learnerFloorFg,#817D94,#817D94,#ECFDF5,#ECFDF5,3.77,3,Pass
+Reference,Source • native.color.focusScopeFg,#0F766E,#0F766E,#F0FDFA,#F0FDFA,5.25,4.5,Pass
+Proposed,Mapped • native.color.focusScopeFg,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source edge • native.color.focusScopeFg,#99F6E4,#99F6E4,#F0FDFA,#F0FDFA,1.21,3,Fail
+Proposed,Mapped edge • native.color.focusScopeFg,#817D94,#817D94,#F1F0F6,#F1F0F6,3.50,3,Pass
+Reference,Source • native.color.stateDegradedFg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Proposed,Mapped • native.color.stateDegradedFg,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • native.color.stateRecoveryFg,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Proposed,Mapped • native.color.stateRecoveryFg,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Reference,Source • native.colorWarm.actionFg,#FFFFFF,#FFFFFF,#6836AA,#6836AA,7.79,4.5,Pass
+Proposed,Mapped • native.colorWarm.actionFg,#FFFFFF,#FFFFFF,#6331C8,#6331C8,7.49,4.5,Pass
+Reference,Source • native.roleBadge.learner.color,#0D9488,#0D9488,#E4F6F0,#E4F6F0,3.34,4.5,Fail
+Proposed,Mapped • native.roleBadge.learner.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.roleBadge.parent.color,#7C3AED,#7C3AED,#EFEAFB,#EFEAFB,4.84,4.5,Pass
+Proposed,Mapped • native.roleBadge.parent.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.roleBadge.teacher.color,#0D9488,#0D9488,#E4F6F0,#E4F6F0,3.34,4.5,Fail
+Proposed,Mapped • native.roleBadge.teacher.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.roleBadge.caregiver.color,#B45309,#B45309,#FBEFD9,#FBEFD9,4.41,4.5,Fail
+Proposed,Mapped • native.roleBadge.caregiver.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.roleBadge.therapist.color,#BE185D,#BE185D,#FCE7F3,#FCE7F3,5.14,4.5,Pass
+Proposed,Mapped • native.roleBadge.therapist.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.roleBadge.platform_admin.color,#7C3AED,#7C3AED,#EFEAFB,#EFEAFB,4.84,4.5,Pass
+Proposed,Mapped • native.roleBadge.platform_admin.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.roleBadge.district_admin.color,#7C3AED,#7C3AED,#EFEAFB,#EFEAFB,4.84,4.5,Pass
+Proposed,Mapped • native.roleBadge.district_admin.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.roleBadge.school_admin.color,#7C3AED,#7C3AED,#EFEAFB,#EFEAFB,4.84,4.5,Pass
+Proposed,Mapped • native.roleBadge.school_admin.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.roleBadge.sped_lead.color,#7C3AED,#7C3AED,#EFEAFB,#EFEAFB,4.84,4.5,Pass
+Proposed,Mapped • native.roleBadge.sped_lead.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.tag.New.color,#0B6B61,#0B6B61,#E4F6F0,#E4F6F0,5.70,4.5,Pass
+Proposed,Mapped • native.tag.New.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.tag.Live.color,#0B6B61,#0B6B61,#E4F6F0,#E4F6F0,5.70,4.5,Pass
+Proposed,Mapped • native.tag.Live.color,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source • native.tag.On track.color,#0B6B61,#0B6B61,#E4F6F0,#E4F6F0,5.70,4.5,Pass
+Proposed,Mapped • native.tag.On track.color,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source • native.tag.Signed.color,#0B6B61,#0B6B61,#E4F6F0,#E4F6F0,5.70,4.5,Pass
+Proposed,Mapped • native.tag.Signed.color,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source • native.tag.Aligned.color,#0B6B61,#0B6B61,#E4F6F0,#E4F6F0,5.70,4.5,Pass
+Proposed,Mapped • native.tag.Aligned.color,#076748,#076748,#ECFDF5,#ECFDF5,6.55,4.5,Pass
+Reference,Source • native.tag.Review.color,#D97706,#D97706,#FEF7E6,#FEF7E6,2.98,4.5,Fail
+Proposed,Mapped • native.tag.Review.color,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • native.tag.Draft.color,#B45309,#B45309,#FEF7E6,#FEF7E6,4.70,4.5,Pass
+Proposed,Mapped • native.tag.Draft.color,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • native.tag.Pending.color,#B45309,#B45309,#FEF7E6,#FEF7E6,4.70,4.5,Pass
+Proposed,Mapped • native.tag.Pending.color,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • native.tag.To do.color,#B45309,#B45309,#FEF7E6,#FEF7E6,4.70,4.5,Pass
+Proposed,Mapped • native.tag.To do.color,#92400E,#92400E,#FFFBEB,#FFFBEB,6.84,4.5,Pass
+Reference,Source • native.tag.Watch.color,#DC2626,#DC2626,#FEECEB,#FEECEB,4.23,4.5,Fail
+Proposed,Mapped • native.tag.Watch.color,#991B1B,#991B1B,#FEF2F2,#FEF2F2,7.60,4.5,Pass
+Reference,Source • native.tag.IEP.color,#6D28D9,#6D28D9,#F3EEFE,#F3EEFE,6.25,4.5,Pass
+Proposed,Mapped • native.tag.IEP.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.tag.PDF.color,#6D28D9,#6D28D9,#F3EEFE,#F3EEFE,6.25,4.5,Pass
+Proposed,Mapped • native.tag.PDF.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.tag.Therapy.color,#BE185D,#BE185D,#FCE7F3,#FCE7F3,5.14,4.5,Pass
+Proposed,Mapped • native.tag.Therapy.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.tag.Locked.color,#6F6759,#6F6759,#F1ECE2,#F1ECE2,4.74,4.5,Pass
+Proposed,Mapped • native.tag.Locked.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Reference,Source • native.tagFallback.color,#7C3AED,#7C3AED,#F3EEFE,#F3EEFE,5.01,4.5,Pass
+Proposed,Mapped • native.tagFallback.color,#28233F,#28233F,#F1F0F6,#F1F0F6,13.22,4.5,Pass
+Proposed,plain • shape stroke,#334155,#334155,#F8FAFC,#F8FAFC,9.90,3,Pass
+Proposed,plain • label,#0F172A,#0F172A,#F8FAFC,#F8FAFC,17.06,4.5,Pass
+Proposed,plain • hatch on dark stroke,#FFFFFF,#FFFFFF,#334155,#334155,10.35,3,Pass
+Avoid,plain • white hatch directly on fill,#FFFFFF,#FFFFFF,#F8FAFC,#F8FAFC,1.05,3,Fail
+Proposed,cargo • shape stroke,#1E293B,#1E293B,#E2E8F0,#E2E8F0,11.87,3,Pass
+Proposed,cargo • label,#0F172A,#0F172A,#E2E8F0,#E2E8F0,14.48,4.5,Pass
+Proposed,cargo • hatch on dark stroke,#FFFFFF,#FFFFFF,#1E293B,#1E293B,14.63,3,Pass
+Avoid,cargo • white hatch directly on fill,#FFFFFF,#FFFFFF,#E2E8F0,#E2E8F0,1.23,3,Fail
+Proposed,orange • shape stroke,#9A3412,#9A3412,#FED7AA,#FED7AA,5.40,3,Pass
+Proposed,orange • label,#0F172A,#0F172A,#FED7AA,#FED7AA,13.19,4.5,Pass
+Proposed,orange • hatch on dark stroke,#FFFFFF,#FFFFFF,#9A3412,#9A3412,7.31,3,Pass
+Avoid,orange • white hatch directly on fill,#FFFFFF,#FFFFFF,#FED7AA,#FED7AA,1.35,3,Fail
+Proposed,apple • shape stroke,#92400E,#92400E,#FEF3C7,#FEF3C7,6.37,3,Pass
+Proposed,apple • label,#0F172A,#0F172A,#FEF3C7,#FEF3C7,16.03,4.5,Pass
+Proposed,apple • hatch on dark stroke,#FFFFFF,#FFFFFF,#92400E,#92400E,7.09,3,Pass
+Avoid,apple • white hatch directly on fill,#FFFFFF,#FFFFFF,#FEF3C7,#FEF3C7,1.11,3,Fail
+Proposed,Apple • rim,#B45309,#B45309,#FEF3C7,#FEF3C7,4.51,3,Pass
+Proposed,D1 warm • warmInk,warmInk,#143F35,warmPage,#FFFAF1,11.27,4.5,Pass
+Proposed,D1 warm • warmMuted,warmMuted,#425C52,warmPage,#FFFAF1,7.00,4.5,Pass
+Reference,Explainer • text-muted on field-from,#8B80AB,#8B80AB,#241F38,#241F38,4.35,4.5,Fail
+Reference,Explainer • accent-text on field-from,#C4B5FD,#C4B5FD,#241F38,#241F38,8.56,4.5,Pass
+Reference,Explainer • accent-secondary on field-from,#67E8F9,#67E8F9,#241F38,#241F38,10.91,4.5,Pass
+Reference,Explainer • control-outline on field-from,#4C4368,#4C4368,#241F38,#241F38,1.74,3,Fail
+Reference,Explainer • text-muted on field-to,#8B80AB,#8B80AB,#1E1B2E,#1E1B2E,4.61,4.5,Pass
+Reference,Explainer • accent-text on field-to,#C4B5FD,#C4B5FD,#1E1B2E,#1E1B2E,9.09,4.5,Pass
+Reference,Explainer • accent-secondary on field-to,#67E8F9,#67E8F9,#1E1B2E,#1E1B2E,11.58,4.5,Pass
+Reference,Explainer • control-outline on field-to,#4C4368,#4C4368,#1E1B2E,#1E1B2E,1.85,3,Fail
+Reference,Explainer • text-muted on control-bar,#8B80AB,#8B80AB,#14111F,#14111F,5.11,4.5,Pass
+Reference,Explainer • accent-text on control-bar,#C4B5FD,#C4B5FD,#14111F,#14111F,10.07,4.5,Pass
+Reference,Explainer • accent-secondary on control-bar,#67E8F9,#67E8F9,#14111F,#14111F,12.82,4.5,Pass
+Reference,Explainer • control-outline on control-bar,#4C4368,#4C4368,#14111F,#14111F,2.04,3,Fail
+Reference,Admin • series 1,#7C3AED,#7C3AED,surface,#FFFFFF,5.70,3,Pass
+Reference,Web • series 1,#0D9488,#0D9488,surface,#FFFFFF,3.74,3,Pass
+Reference,Admin • series 2,#0EA5E9,#0EA5E9,surface,#FFFFFF,2.77,3,Fail
+Reference,Web • series 2,#7C3AED,#7C3AED,surface,#FFFFFF,5.70,3,Pass
+Reference,Admin • series 3,#10B981,#10B981,surface,#FFFFFF,2.54,3,Fail
+Reference,Web • series 3,#0EA5E9,#0EA5E9,surface,#FFFFFF,2.77,3,Fail
+Reference,Admin • series 4,#F59E0B,#F59E0B,surface,#FFFFFF,2.15,3,Fail
+Reference,Web • series 4,#F59E0B,#F59E0B,surface,#FFFFFF,2.15,3,Fail
+Reference,Admin • series 5,#EC4899,#EC4899,surface,#FFFFFF,3.53,3,Pass
+Reference,Web • series 5,#BE185D,#BE185D,surface,#FFFFFF,6.04,3,Pass
+Reference,Admin • series 6,#64748B,#64748B,surface,#FFFFFF,4.76,3,Pass
+Reference,Web • series 6,#10B981,#10B981,surface,#FFFFFF,2.54,3,Fail
+Reference,Stage • light line,#CED6C9,#CED6C9,#FFFFFF,#FFFFFF,1.49,3,Fail
+Reference,Stage • dark line,#304652,#304652,#192A33,#192A33,1.50,3,Fail
+Reference,Stage • high-contrast line,#000000,#000000,#FFFFFF,#FFFFFF,21.00,3,Pass
+Reference,Stage • light border,#6836AA,#6836AA,#FFFFFF,#FFFFFF,7.79,3,Pass
+Reference,Stage • dark border,#C4A5FF,#C4A5FF,#192A33,#192A33,7.16,3,Pass
+Reference,Stage • high-contrast border,#000000,#000000,#FFFFFF,#FFFFFF,21.00,3,Pass
+Reference,Stage • light coachBorder,#CBB7E5,#CBB7E5,#FFFFFF,#FFFFFF,1.84,3,Fail
+Reference,Stage • dark coachBorder,#4B3A70,#4B3A70,#192A33,#192A33,1.51,3,Fail
+Reference,Stage • high-contrast coachBorder,#000000,#000000,#FFFFFF,#FFFFFF,21.00,3,Pass
+Reference,Stage • light ink,#143F35,#143F35,#FFFFFF,#FFFFFF,11.72,4.5,Pass
+Reference,Stage • dark ink,#EDF8FA,#EDF8FA,#192A33,#192A33,13.66,4.5,Pass
+Reference,Stage • high-contrast ink,#000000,#000000,#FFFFFF,#FFFFFF,21.00,4.5,Pass
+Reference,Stage • light muted,#425C52,#425C52,#FFFFFF,#FFFFFF,7.28,4.5,Pass
+Reference,Stage • dark muted,#B7D0D8,#B7D0D8,#192A33,#192A33,9.17,4.5,Pass
+Reference,Stage • high-contrast muted,#000000,#000000,#FFFFFF,#FFFFFF,21.00,4.5,Pass
+Reference,Stage • light accent,#6836AA,#6836AA,#FFFFFF,#FFFFFF,7.79,4.5,Pass
+Reference,Stage • dark accent,#C4A5FF,#C4A5FF,#192A33,#192A33,7.16,4.5,Pass
+Reference,Stage • high-contrast accent,#FFDD55,#FFDD55,#FFFFFF,#FFFFFF,1.34,4.5,Fail

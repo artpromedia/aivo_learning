@@ -256,7 +256,7 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
 
       {/* The way back. No countdown, no timer, never disabled, in every state. */}
       <footer className="mt-9 flex flex-col items-center gap-3 rounded-lg border border-subtle bg-white/70 px-5 py-6 text-center">
-        <img src="/assets/cloud-coach.png" alt="" aria-hidden className="h-11 w-auto" />
+        <img src="/assets/cloud-coach/icon.svg" alt="" aria-hidden className="h-11 w-auto" />
         <p className="text-base font-semibold text-muted">{t("return")}</p>
         <Link
           href={backHref ?? "/learner"}

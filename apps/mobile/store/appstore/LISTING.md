@@ -138,7 +138,4 @@ for it.
 
 ## Screenshots
 
-See `APPSTORE-SPEC.md` (8 iPhone 6.7" + 6 iPad 12.9" panels; captions baked
-in). Screenshot claims must keep matching the shipped build — the panels
-lead with the adaptive tutor, progress, Virtual Brain, accessibility,
-motivation, calm, care-team, IEP.
+See [the App Store specification](APPSTORE-SPEC.md) for seven phone stories at two sizes and six iPad stories. Use captures from the release build after the final artwork review.

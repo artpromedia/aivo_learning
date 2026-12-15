@@ -32,7 +32,7 @@ export function AuthAside({
   heading,
   body,
   trust,
-  mascot = "/assets/cloud-coach.png",
+  mascot = "/assets/cloud-coach/wave.svg",
 }: {
   heading: string;
   body: string;

@@ -1,14 +1,25 @@
 "use client";
 
 import * as React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useMessages, useTranslations } from "next-intl";
 import { functionFormula, geometryDimensions, initialMathWork, mathControls, mathRows, notationText, summarizeData, type MathWorkbench as MathConfig, type Notation, type SceneResponse } from "@aivo/content-pack/client";
 import { parseLocaleNumber } from "@aivo/lesson-shell/client";
+import { DEFAULT_MATH_KEYPAD_LABELS, MathKeypad, applyMathKeypadKey, type MathKeypadLabels } from "@aivo/learner-ui";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { WorkbenchFrame, Stepper, LocaleNumberInput } from "../kit";
 import { controlStyle, targetStyle } from "../kit/kitStyles";
 import { MathDiagram } from "./MathDiagram";
 import { P3Messages } from "./P3Messages";
+
+function readLocaleDecimalSeparator(locale: string): string {
+  const part = new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === "decimal")?.value;
+  return part && part.length === 1 ? part : ".";
+}
+
+function readOptionalKeypadLabels(messages: unknown): Partial<MathKeypadLabels> {
+  const m = messages as { learner?: { lesson?: { stage?: { mathKeypad?: Partial<MathKeypadLabels> } } } } | undefined;
+  return m?.learner?.lesson?.stage?.mathKeypad ?? DEFAULT_MATH_KEYPAD_LABELS;
+}
 
 export interface MathWorkbenchProps {
   activity: MathConfig;
@@ -29,7 +40,10 @@ export function MathWorkbench(props: MathWorkbenchProps) {
 
 function MathWorkbenchInner({ activity, register, prompt, locked = false, status, level = "STANDARD", onSubmit, onHint, previewPhases = false, isCheck = false }: MathWorkbenchProps) {
   const t = useTranslations("learningPatterns.p3");
+  const messages = useMessages();
   const locale = useLocale();
+  const decimalGlyph = React.useMemo(() => readLocaleDecimalSeparator(locale), [locale]);
+  const keypadLabels = React.useMemo(() => readOptionalKeypadLabels(messages), [messages]);
   const model = activity.model;
   const [work, setWork] = React.useState(() => initialMathWork(model));
   const [answer, setAnswer] = React.useState("");
@@ -93,7 +107,18 @@ function MathWorkbenchInner({ activity, register, prompt, locked = false, status
               {level === "NON_VERBAL" && <div><button type="button" style={buttonStyle} onClick={() => setScan((scan + 1) % proofCards.length)}>{t("nextChoice")}</button><button type="button" style={buttonStyle} disabled={steps.includes(proofCards[scan].id)} onClick={() => chooseCard(proofCards[scan].id)}>{t("selectChoice")}: {proofCards[scan].statement}</button></div>}
               <ol aria-label={t("proofOrder")}>{steps.map(id => <li key={id}>{proofCards.find(card => card.id === id)?.statement}</li>)}</ol>
               <button type="button" style={buttonStyle} disabled={!steps.length} onClick={() => setSteps(steps.slice(0,-1))}>{t("undo")}</button>
-            </> : model.mode !== "function" && model.mode !== "equation" && <LocaleNumberInput register={register} locale={locale} label={t("answer", { precision: activity.precision })} value={answer} onChange={setAnswer} />}
+            </> : model.mode !== "function" && model.mode !== "equation" && <>
+              <LocaleNumberInput register={register} locale={locale} label={t("answer", { precision: activity.precision })} value={answer} onChange={setAnswer} />
+              <MathKeypad
+                audience="learner"
+                register={register}
+                disabled={locked}
+                decimalGlyph={decimalGlyph}
+                labels={keypadLabels}
+                testId="math-workbench-keypad"
+                onKey={(key) => setAnswer((prev) => applyMathKeypadKey(prev, key, { decimalSeparator: decimalGlyph }))}
+              />
+            </>}
             <label>{t("workNote")}<textarea value={note} onChange={e=>setNote(e.target.value)} style={{ ...buttonStyle, width: "100%" }} /></label>
             {!isCheck && view !== "checkPhase" && onHint && <button type="button" style={buttonStyle} onClick={onHint}>{t("hint")}</button>}
             <button type="button" style={buttonStyle} disabled={!canSubmit} onClick={() => onSubmit(response())}>{t("submit")}</button>

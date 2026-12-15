@@ -20,9 +20,9 @@ function compositionChoices(symbol: NativeCommunicationSymbol): string[] {
 export const StudioPresentationObserver = React.createContext<React.ComponentType<React.PropsWithChildren<{ presentation?: LessonPresentation }>> | null>(null);
 export const StudioVocabularyContext = React.createContext<{ symbols: NativeCommunicationSymbol[]; locale: string }>({ symbols: [], locale: 'en' });
 
-export function StudioSymbolField({ label, value, selected = [], options, allowTyping, onChange, maxLength = 4000 }: {
+export function StudioSymbolField({ label, value, selected = [], options, allowTyping, onChange, maxLength = 4000, testID }: {
   label: string; value: string; selected?: Option[]; options: Option[]; allowTyping: boolean;
-  onChange(text: string, symbols: Option[]): void; maxLength?: number;
+  onChange(text: string, symbols: Option[]): void; maxLength?: number; testID?: string;
 }) {
   const vocabulary = React.useContext(StudioVocabularyContext);
   const scan = React.useContext(StudioActionScanContext);
@@ -39,8 +39,8 @@ export function StudioSymbolField({ label, value, selected = [], options, allowT
         const enabled = selected.length < 64 && next.length <= maxLength;
         const add = () => onChange(next, [...selected, { id: symbol.id, label: choice }]);
         const key = choices.length > 1 ? `${symbol.id}:${choice}` : symbol.id;
-        const testID = choices.length > 1 ? `studio-symbol-${symbol.id}-${idx}` : `studio-symbol-${symbol.id}`;
-        const tile = <Pressable testID={testID} accessibilityRole="button"
+        const symbolTestID = choices.length > 1 ? `studio-symbol-${symbol.id}-${idx}` : `studio-symbol-${symbol.id}`;
+        const tile = <Pressable testID={symbolTestID} accessibilityRole="button"
           accessibilityLabel={choice} disabled={!enabled} accessibilityState={{ disabled: !enabled }}
           onPress={add} style={[ui.action, !enabled && ui.disabled]}>
           {symbol.imageUrl ? <Image accessible={false} source={{ uri: symbol.imageUrl }} style={{ width: 44, height: 44 }} /> :
@@ -53,9 +53,9 @@ export function StudioSymbolField({ label, value, selected = [], options, allowT
         return <React.Fragment key={key}>{scan ? scan(tile, choice, enabled) : tile}</React.Fragment>;
       });
     })}</View>
-    <Action disabled={!previous} onPress={() => {
+    <Action testID="studio-aac-remove" disabled={!previous} onPress={() => {
       if (previous && value.endsWith(previous.label)) onChange(value.slice(0, -previous.label.length).trimEnd(), selected.slice(0, -1));
     }}>Remove last symbol</Action>
-    {allowTyping && <Field label={label} value={value} onChange={text => onChange(text, [])} />}
+    {allowTyping && <Field testID={testID} label={label} value={value} onChange={text => onChange(text, [])} />}
   </View>;
 }

@@ -1,0 +1,87 @@
+body.kidMode{display:block;background:#fffcf2}
+body.kidMode #top,body.kidMode #legal,#panel.kidPanel [hidden]{display:none}
+body.kidMode #stage{padding:0;min-height:100dvh;align-items:start}
+#panel.kidPanel{background:none;border:0;border-radius:0;box-shadow:none;padding:0;width:min(100%,850px)}
+#panel.kidPanel .kShell{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:clamp(12px,2.7vh,25px);padding:12px clamp(16px,4vw,44px) 24px}
+.kidPanel .kBrand,.kidPanel .kWelcome,.kidPanel .kActions,.kidPanel .kSecond,.kidPanel .kTools,.kidPanel .kAlert,.kidPanel .kCode{display:flex;align-items:center;gap:12px}
+.kidPanel .kBrand{justify-content:space-between}
+.kBrand img{width:116px}.kBrand select{width:auto;max-width:50%}
+#panel.kidPanel :is(button,input,select){min-width:64px;min-height:64px;font-weight:770;font-size:1.05rem;line-height:1.3}
+#panel.kidPanel :focus-visible:not(h1){outline:4px solid var(--focus);outline-offset:3px}
+.kidPanel .kMain{justify-self:center;display:grid;grid-template-columns:minmax(0,1fr);width:100%;padding:clamp(18px,3.2vw,34px);gap:14px;border-radius:27px;background:white;border:1px solid var(--line);box-shadow:0 4px 0 #32215409}
+.kidPanel .kWelcome{background:#f1ebff;border-radius:20px;padding:14px;gap:18px}
+.kWelcome h1{font:580 clamp(1.66rem,3.3vw,2.1rem)/1.13 Fredoka,Nunito,sans-serif;letter-spacing:-.02em}
+.kWelcome p{margin-top:6px;font-size:1.12rem;color:var(--ink)}
+.kCaption{flex:1;min-width:0}.kSpeaking{background:#ffed97;color:#262039;border-radius:3px}
+.kArt,.kIdentity{display:grid;justify-items:center;align-items:center;gap:2px;color:var(--accent);font-weight:850}
+.kArt>img{width:100px;height:106px}.kIdentity img{width:64px;height:56px}
+.kRead{border-radius:100%;padding:0;color:var(--accent)}
+.kProfiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#panel.kidPanel .kProfiles button{display:grid;grid-template-columns:1fr auto;gap:8px;position:relative;padding:18px 22px;font-size:1.48rem;background:#f8f6ff;border-color:#d4c5f5;border-width:2px;border-radius:20px}
+#panel.kidPanel .kProfiles button:last-child{background:#effbf7;border-color:#b9e6d9}
+.kProfiles :is(img,.kInitial){grid-column:1/-1;justify-self:center;width:100%;height:128px;max-width:188px;object-fit:contain}
+.kProfiles bdi{text-align:start}.kProfiles svg{color:var(--accent)}
+.kInitial{background:#e9ddff;color:#4b20a0;display:grid;place-items:center;font-size:1.55rem}
+.kidPanel .kInitial{width:72px;height:72px;border-radius:50%}
+.kidPanel .kSecond,.kidPanel .kActions{flex-wrap:wrap;justify-content:center;gap:8px}
+.kidPanel .kSecond button,.kidPanel .kActions button{flex:1 1 145px;padding-inline:8px}
+.kActions button,.kMain>.quiet{color:var(--accent)}.kActions button:last-child:nth-child(3){flex:0 1 auto}
+.kidPanel .kTools,.kidPanel .kBoard{align-self:start;justify-self:center;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kidPanel .kTools button{padding:8px;background:#fff;color:var(--accent)}
+.kidPanel .kTools [aria-pressed=true]{background:#ece4ff;border:2px solid var(--accent);box-shadow:inset 0 -4px var(--accent)}
+.kidPanel .kBoard{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kBoard button{flex-direction:column}.kBoard svg{color:var(--accent);width:32px;height:32px}
+.kBoard output{grid-column:1/-1;text-align:center;font-size:1.2rem;font-weight:800}
+.kScan{text-align:center;color:var(--muted)}
+.kidPanel .kCode,.kidPanel .kPad{justify-self:center;width:min(100%,406px)}
+.kidPanel .kCode{gap:8px}.kidPanel .kCode button{color:var(--accent);padding-inline:10px}
+#panel.kidPanel .kCode input{min-width:0;flex:1;text-align:center;letter-spacing:.22em;font-size:1.48rem;border-color:#9b8db8}
+.kPad{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel.kidPanel .kPad button{font-size:1.58rem;border-radius:16px;padding:8px;background:var(--tint);border:1.5px solid #ded7f0;font-variant-numeric:tabular-nums}
+#panel.kidPanel .kPad .kSmall{font-size:1.02rem}
+#panel.kidPanel .kPad .primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+#panel.kidPanel .kPad button:active,#panel.kidPanel .kProfiles button:active{background:#dbd0ff;color:var(--ink)}
+.kField{display:grid;gap:6px}.kField input{width:100%}
+.kAlert,.kFeedback:not(:empty){padding:14px;background:#fff7df;color:#624311;font-size:1.06rem;border-radius:15px}
+.kFeedback:empty{display:none}
+.kidPanel .kMain:has(.kPad){gap:10px;padding-block:16px}
+.kidPanel .kteen .kWelcome{background:var(--page)}
+.kidPanel .kteen h1{font:850 1.65rem/1.22 Nunito,system-ui}
+.kidPanel .kteen :is(.kMain,.kWelcome,button){border-radius:14px}
+#panel.kidPanel .kteen .kProfiles button{background:white;min-height:84px;border-radius:14px;border:1px solid #ccc6dc;grid-template-columns:auto 1fr auto;font-size:1.16rem;gap:12px}
+.kteen .kProfiles .kInitial{grid-column:1;width:48px;height:48px;font-size:1.2rem}
+body.kidMode:has(.kteen),body.kidMode:has(.kCalm){background:#f5f6f9}
+.kidPanel .kCalm .kWelcome,#panel.kidPanel .kCalm .kProfiles button{background:#f5f6f8;border-color:#d5d8de}
+.kidPanel .kCalm .kArt>img{display:none}.kidPanel .kCalm .kMain{box-shadow:none}.kCalm img:not(.kBrand img){filter:saturate(.38)}
+[dir=rtl] .kProfiles svg,[dir=rtl] .kMain button[data-k=picker] svg{transform:scaleX(-1)}
+@media(max-width:580px){
+ #panel.kidPanel .kShell{padding:8px 12px 16px;gap:12px}
+ .kidPanel .kMain{gap:12px;padding:14px;border-radius:20px}
+ .kidPanel .kWelcome{padding:11px;gap:8px;flex-wrap:wrap;border-radius:16px}
+ .kBrand img{width:100px}.kWelcome h1{font-size:1.44rem}.kWelcome p{font-size:1rem}
+ .kArt>img{width:62px;height:80px}.kIdentity img{width:44px;height:40px}.kIdentity{font-size:.93rem}
+ .kProfiles{gap:8px}.kProfiles img{height:90px}
+ #panel.kidPanel .kProfiles button{font-size:1.17rem;gap:5px;padding:12px}
+ #panel.kidPanel .kTools button,#panel.kidPanel .kBoard button{flex-direction:column;font-size:.96rem;gap:5px;padding:8px 3px}
+ .kidPanel .kBoard{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kidPanel .kActions,.kidPanel .kTools,.kidPanel .kBoard{gap:7px}
+ #panel.kidPanel .kActions button{font-size:.97rem;flex:1 1 34%;padding-inline:5px}
+ .kidPanel .kSecond button{flex-basis:100%}
+ .kPad{gap:7px}.kMain:has(.kPad) .kWelcome{padding-block:8px}
+ .kteen .kProfiles{grid-template-columns:1fr}
+ .kCaption{flex-basis:110px}.kIdentity .kInitial{height:46px;width:46px;font-size:1.2rem}
+}
+@media(max-width:360px){#panel.kidPanel .kShell{padding-inline:8px}.kidPanel .kMain{padding:10px}.kArt>img{width:44px;height:54px}.kidPanel .kWelcome{padding:8px;gap:6px}.kCaption{flex-basis:95px}.kProfiles svg{display:none}.kProfiles bdi{text-align:center;grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.kidPanel *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.kidPanel .kKeys,.kidPanel .kChars{display:grid;grid-template-columns:repeat(auto-fit,minmax(67px,1fr));gap:7px}
+.kidPanel .kChars{grid-column:1/-1}
+.kidPanel .kKeys button{padding-inline:4px;color:var(--accent)}
+.kidPanel .kChars button{background:var(--tint)}
+.kidPanel .kMain:has(#kVerify) h1,.kidPanel .kMain:has([data-k="verified"]) h1{font-family:Nunito,system-ui;font-weight:850}
+.kidPanel .kmiddle .kArt>img{width:78px;height:86px}
+.kidPanel .kmiddle h1{font-size:1.7rem;font-weight:560}
+.kidPanel .kmiddle .kProfiles img{height:100px}
+@media(min-width:640px){
+ #panel.kidPanel .kmiddle .kProfiles button{grid-template-columns:auto 1fr auto;font-size:1.3rem}
+ .kmiddle .kProfiles :is(img,.kInitial){grid-column:1;width:76px}
+}

@@ -19,14 +19,24 @@ import { DistrictSigninForm } from "@/components/auth/DistrictSigninForm";
  * credential check and the action lands them on /platform-handoff with no
  * customer session (red-team close-out).
  */
-export default async function DistrictSigninPage() {
+export default async function DistrictSigninPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ error?: string; returnTo?: string }>;
+}) {
   const user = await getCurrentUser();
   if (user) redirect(roleHome(user.role));
+
+  const params = searchParams ? await searchParams : {};
+  const safeReturnTo =
+    params.returnTo && params.returnTo.startsWith("/") && !params.returnTo.startsWith("//")
+      ? params.returnTo
+      : undefined;
 
   const t = await getTranslations("auth.district");
   return (
     <AuthShell aside={<AuthAside heading={t("panelHeading")} body={t("panelBody")} />}>
-      <DistrictSigninForm />
+      <DistrictSigninForm returnTo={safeReturnTo} errorCode={params.error} />
     </AuthShell>
   );
 }

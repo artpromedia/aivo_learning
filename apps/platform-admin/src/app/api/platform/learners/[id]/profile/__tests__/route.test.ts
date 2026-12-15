@@ -65,4 +65,21 @@ describe("localized audited learner profile route", () => {
     expect(network.status).toBe(502);
     expect(await network.json()).toEqual({ error: "SERVICE_UNREACHABLE" });
   });
+
+  it("D18 T9 (OPS-3): records the operator's actual x-support-reason instead of a fixed string", async () => {
+    vi.mocked(serviceBaseUrl).mockReturnValueOnce("http://admin");
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ name: "Real learner", grade: "4" })));
+    const reqWithReason = new NextRequest("http://localhost/api/platform/learners/learner-1/profile", {
+      headers: { "x-support-reason": encodeURIComponent("Ticket #4821 parent login check") },
+    });
+    const response = await GET(reqWithReason, params);
+    expect(response.status).toBe(200);
+    expect(emitPlatformAudit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "learner.profile.view",
+        reason: "Ticket #4821 parent login check",
+        result: "ok",
+      }),
+    );
+  });
 });

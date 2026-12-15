@@ -1,0 +1,214 @@
+.adu-base {
+  --adu-ink: var(--access-ink);
+  --adu-muted: var(--access-muted);
+  --adu-accent: var(--access-accent);
+  --adu-tint: var(--access-tint);
+  --adu-surface: var(--access-surface);
+  --adu-line: var(--access-line);
+  --adu-edge: var(--access-control);
+  --adu-focus: var(--access-focus);
+  --adu-soft: var(--access-soft);
+  --adu-good: var(--access-success);
+  --adu-warn: var(--access-warning);
+  --adu-bad: var(--access-danger);
+  min-inline-size: 0;
+  font-family: var(--font-body, inherit);
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  color: var(--adu-ink);
+  overflow-wrap: anywhere;
+}
+.adu-base,
+.adu-board-stages,
+.adu-stage,
+.adu-tabs > [role="tabpanel"],
+:is(.adu-controls, .adu-card, .adu-spark) :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+/* Host content in tabs, board cards and state bodies keeps its own
+ * controls and tables. Only the parts' own content opts into this reset. */
+.adu-tabs > [role="tabpanel"][hidden],
+:is(.adu-controls, .adu-card, .adu-spark) [hidden] {
+  display: none !important;
+}
+.adu-board > h2,
+.adu-board-card > h4,
+.adu-stage > details > :where(p, ul),
+.adu-stage > details > summary > h3,
+:is(.adu-controls, .adu-card, .adu-spark) :where(h2, h3, h4, p, dl, dd, ul, figure) {
+  margin: 0;
+}
+.adu-tabs > [role="tabpanel"],
+.adu-stage > details > summary,
+:is(.adu-controls, .adu-card, .adu-spark) :where(button, a, input, select, summary, [tabindex="0"]) {
+  scroll-margin-block: 6rem 1rem;
+}
+.adu-stage > details > summary,
+:is(.adu-controls, .adu-card, .adu-spark) :where(button, input, select, summary, a[href]) {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  font: inherit;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.adu-stage > details > summary,
+:is(.adu-controls, .adu-card, .adu-spark) :where(button, summary, select) {
+  cursor: pointer;
+}
+:is(.adu-controls, .adu-card, .adu-spark) :where(button:disabled) {
+  cursor: default;
+}
+.adu-tabs > [role="tabpanel"]:focus-visible,
+.adu-stage > details > summary:focus-visible,
+:is(.adu-controls, .adu-card, .adu-spark) :focus-visible {
+  outline: 3px solid var(--adu-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--adu-surface);
+}
+.adu-base .adu-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.adu-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: clamp(0.875rem, 1.25vw, 1.125rem);
+  background: var(--adu-surface);
+  border: 1px solid var(--adu-line);
+  border-radius: var(--access-card-radius);
+  box-shadow: var(--access-shadow);
+}
+.adu-card > * {
+  min-inline-size: 0;
+}
+.adu-card h3,
+.adu-attention h2 {
+  color: var(--adu-ink);
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.adu-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.35rem;
+  font-size: max(0.875rem, 14px);
+  line-height: 1.45;
+  color: var(--adu-muted);
+}
+.adu-source > span + span {
+  border-inline-start: 1px solid var(--adu-line);
+  padding-inline-start: 0.35rem;
+}
+.adu-source > time {
+  display: block;
+}
+.adu-chart > figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.adu-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 2px;
+  border-radius: 0.875rem;
+  background: var(--adu-soft);
+}
+.adu-switch button {
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  padding: 0.375rem 0.625rem;
+  background: transparent;
+  color: var(--adu-muted);
+  font-weight: 600;
+  font-size: 1rem;
+}
+.adu-switch button[aria-pressed="true"] {
+  border-color: var(--adu-accent);
+  color: var(--adu-accent);
+  background: var(--adu-surface);
+  font-weight: 700;
+}
+.adu-plot {
+  flex: 1;
+}
+.adu-chart-retry > button {
+  border-radius: 0.75rem;
+  border: 1px solid var(--adu-edge);
+  background: var(--adu-surface);
+  color: var(--adu-accent);
+  font-weight: 700;
+  padding-inline: 0.875rem;
+}
+.adu-table-scroll {
+  overflow: auto;
+  max-block-size: 24rem;
+}
+.adu-table-scroll th a[href] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+:is(.adu-table-scroll, .adu-spark) :where(table) {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  overflow-wrap: normal;
+}
+:is(.adu-table-scroll, .adu-spark) :where(th, td) {
+  padding: 0.625rem;
+  text-align: start;
+  border-block-end: 1px solid var(--adu-line);
+}
+:is(.adu-table-scroll, .adu-spark) :where(th) {
+  font-weight: 700;
+}
+:is(.adu-table-scroll, .adu-spark) :where(thead) {
+  background: var(--adu-tint);
+}
+@media (forced-colors: active) {
+  .adu-base {
+    --adu-ink: CanvasText;
+    --adu-muted: CanvasText;
+    --adu-edge: CanvasText;
+    --adu-line: CanvasText;
+    --adu-accent: Highlight;
+    --adu-focus: Highlight;
+    --adu-surface: Canvas;
+    --adu-soft: Canvas;
+    --adu-tint: Canvas;
+    --adu-good: CanvasText;
+    --adu-bad: CanvasText;
+    --adu-warn: CanvasText;
+  }
+  .adu-tabs > [role="tabpanel"]:focus-visible,
+  .adu-stage > details > summary:focus-visible,
+  :is(.adu-controls, .adu-card, .adu-spark) :focus-visible {
+    outline: 3px solid Highlight;
+  }
+  .adu-switch button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+    text-decoration: underline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adu-base,
+  :is(.adu-controls, .adu-card, .adu-spark) :where(*, *::before, *::after) {
+    transition: none !important;
+    animation: none !important;
+  }
+}

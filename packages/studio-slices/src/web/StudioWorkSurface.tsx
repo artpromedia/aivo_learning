@@ -1,7 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { CommunicationBoard, StudioCommunicationContext, symbolWork } from './CommunicationBoard';
+import {
+  CommunicationBoard,
+  StudioCommunicationContext,
+  symbolWork,
+  type StudioChoiceProps,
+} from './CommunicationBoard';
 import type { Point, SurfaceProps, Work } from '../core/types';
 import './Studio.css';
 import type { ResponseMode } from '../core/servedLesson';
@@ -17,25 +22,34 @@ const positions = Array.from(
 );
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
+function DefaultChoice({ children, ...props }: StudioChoiceProps) {
+  return (
+    <label className="aivo-choice">
+      <input {...props} />
+      {children}
+    </label>
+  );
+}
+
 function Mark({ studio, work, onChange }: SurfaceProps) {
-  const { Choice = 'input' } = React.useContext(StudioCommunicationContext);
+  const { Choice = DefaultChoice } = React.useContext(StudioCommunicationContext);
   return (
     <div className="aivo-options">
       {studio.options.map((option) => (
-        <label className="aivo-choice" key={option.id}>
-          <Choice
-            aria-label={option.label}
-            type="checkbox"
-            checked={work.selected.includes(option.id)}
-            onChange={(event) => {
-              const selected = event.currentTarget.checked
-                ? [...work.selected, option.id]
-                : work.selected.filter((id) => id !== option.id);
-              onChange({ ...work, selected });
-            }}
-          />
+        <Choice
+          key={option.id}
+          aria-label={option.label}
+          type="checkbox"
+          checked={work.selected.includes(option.id)}
+          onChange={(event) => {
+            const selected = event.currentTarget.checked
+              ? [...work.selected, option.id]
+              : work.selected.filter((id) => id !== option.id);
+            onChange({ ...work, selected });
+          }}
+        >
           {option.label}
-        </label>
+        </Choice>
       ))}
     </div>
   );

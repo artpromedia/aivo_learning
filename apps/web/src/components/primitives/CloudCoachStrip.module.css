@@ -1,0 +1,65 @@
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-block-start: 12px;
+  padding: 12px;
+  color: var(--access-ink);
+  background: var(--card);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  font-size: max(1.125rem, 18px);
+  line-height: var(--learner-line-height, 1.4);
+  overflow-wrap: anywhere;
+}
+
+.guide {
+  display: flex;
+  align-items: center;
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+  gap: 12px;
+}
+.guide img {
+  flex: none;
+  max-inline-size: 30%;
+  block-size: auto;
+}
+.copy { min-inline-size: 0; }
+.copy strong { font-weight: 750; }
+.actions {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.strip[data-stage-coach] .actions button {
+  flex: 1 1 5rem;
+  min-width: max(var(--access-learner-target, 64px), var(--stage-access-target, 0px), var(--stage-action-minimum, 0px));
+  min-height: max(var(--access-learner-target, 64px), var(--stage-access-target, 0px), var(--stage-action-minimum, 0px));
+  padding: 8px;
+  color: var(--access-accent);
+  background: var(--card);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-field-radius);
+  font-size: max(1.125rem, 18px);
+  font-weight: 700;
+  line-height: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.strip .actions button:disabled {
+  background: var(--access-tint);
+  color: var(--access-muted);
+  cursor: default;
+}
+.strip[data-stage-coach] .actions button:focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .strip, .strip[data-stage-coach] .actions button { border-color: CanvasText; }
+  .strip[data-stage-coach] .actions button:focus-visible { outline-color: Highlight; }
+}

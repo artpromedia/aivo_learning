@@ -271,6 +271,18 @@ describe("safe_unknown home (board 1c)", () => {
   });
 });
 
+describe("pre-symbolic home", () => {
+  it("keeps the large resume action solid violet and linked to the saved lesson", async () => {
+    getLearner.mockResolvedValue({ status: "success", data: learner(5) });
+    const el = await mount();
+    const cta = el.querySelector<HTMLAnchorElement>('a[href="/learner/stage/nova?resume=sess-abc"]');
+    expect(cta?.classList.contains("min-h-[180px]")).toBe(true);
+    expect(cta?.getAttribute("style")).not.toContain("gradient(");
+    expect(cta?.style.backgroundColor).toBe("var(--access-accent)");
+    expect(cta?.style.boxShadow).toBe("0 4px 10px rgb(var(--access-ink-rgb) / 0.11)");
+  });
+});
+
 describe("known home", () => {
   beforeEach(() => {
     getLearner.mockResolvedValue({ status: "success", data: learner(1) });

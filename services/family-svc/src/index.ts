@@ -61,6 +61,7 @@ import { registerRecognitionRoutes } from "./routes/recognition.js";
 import { registerRecognitionStampRoutes } from "./routes/recognition-stamps.js";
 import { registerFamilyGoalsRoutes } from "./routes/family-goals.js";
 import { registerConsentRoutes } from "./routes/consent.js";
+import { registerSupportConsentRoutes } from "./routes/support-consent.js";
 import { registerWholeLearnerConsentRoutes } from "./routes/whole-learner-consents.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
 import { registerFamilyCalendarTutorsRoutes } from "./routes/family-calendar-tutors.js";
@@ -180,6 +181,7 @@ export async function buildApp() {
   await registerRecognitionStampRoutes(app);
   await registerFamilyGoalsRoutes(app);
   await registerConsentRoutes(app);
+  await registerSupportConsentRoutes(app);
   // Whole-learner (health & SEL) district policy: the parent's per-topic
   // consent (written to the canonical `consents` ledger through
   // data-governance-svc) and the PPRA inspection of instruments/materials.

@@ -1,0 +1,388 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design handoff</title><link rel="stylesheet" href="../adult/base.css"><link rel="stylesheet" href="guide.css"></head><body><main><div class="eyebrow">Aivo · Account access · Gate 2</div><h1>Design handoff</h1><p class="lead">233 screens and states · 48 components · 495 translation keys in ten languages. The language files are design drafts awaiting human review.</p><div class="tabs"><a class="asbtn" href="Aivo-account-access.zip" download>Download full package</a><a class="asbtn" href="components.csv" download>Components</a><a class="asbtn" href="strings.csv" download>Translation table</a><a class="asbtn" href="strings.json" download>Translation JSON</a><a href="./#notes" target="_top">Source audit</a></div><article class="box pDoc"><h1 id="account-access-design-handoff">Account access design handoff</h1>
+<h2 id="what-to-review">What to review</h2>
+<p>Open the journey gallery. Use <strong>Use example details</strong> and select the action in the preview. Only sample information is stored in memory. No account, consent, school session, invitation, password or PIN is changed in a real service. The outer controls belong to the reviewer. The inner frame is the product.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Journey</th>
+<th>Steps and sample values</th>
+<th>Expected boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parent</td>
+<td>Create a family account. Fill the example email and code 246810. Review and select both confirmations.</td>
+<td>Family setup, with onboarding outside this review.</td>
+</tr>
+<tr class="even">
+<td>Teacher</td>
+<td>Use <a target="_blank" rel="noopener" href="mailto:alex@cedar.example">alex@cedar.example</a>. Continue and return from the fictional provider.</td>
+<td>Teacher workspace.</td>
+</tr>
+<tr class="odd">
+<td>Therapist</td>
+<td>Switch accounts. Continue with the invited email and code 246810. Accept.</td>
+<td>Invitation accepted.</td>
+</tr>
+<tr class="even">
+<td>Learner</td>
+<td>Choose Alex, enter 2468 and choose Done.</td>
+<td>My Studio.</td>
+</tr>
+<tr class="odd">
+<td>Parent recovery</td>
+<td>Request an email code. Use the example code and password. Save.</td>
+<td>Signed in with access to account security.</td>
+</tr>
+<tr class="even">
+<td>Caregiver</td>
+<td>Request a fresh code after expiry and verify 246810.</td>
+<td>The original invitation is accepted.</td>
+</tr>
+<tr class="odd">
+<td>Web PIN reset</td>
+<td>Choose Jordan. Choose <strong>I forgot my PIN</strong>. Hand over to the adult, verify the authorized sample account with 135790, then enter 8642 twice and return.</td>
+<td>Jordan can sign in with 8642. The previous PIN no longer works. Alex’s PIN remains 2468.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="approved-web-correction">Approved web correction</h2>
+<p>Retain the selected learner during adult verification and return to that learner’s PIN entry after reset. This is an approved change to the previous parent-home return. Refuse unauthorized, expired, replayed or mismatched intents. Cancel without changing the existing PIN. Never expose the adult workspace, a roster or a reset form before permission is confirmed. The prototype models the outcome locally. When implementing, use the existing server authority to recheck the current guardian relationship at both entry and save. Verify the current reset contract before adding any service work. Never put a PIN, learner name, code or proof token in a return URL or diagnostic log.</p>
+<h2 id="shared-design-values">Shared design values</h2>
+<p>The account shell inherits the approved adult and learner styles. No global tokens were added. The launch surface uses #FBFAFE. The adult page uses #F9F8FE, white cards, #28233F ink, #5D5671 supporting text, #6331C8 primary actions and a 4 px #1649AD focus ring. Nunito is the base family. Early learner headings use Fredoka. Use 44 px minimum adult targets and 64 px learner targets. The design review gallery is separate from product chrome. See the dimension sheet for measured rules and existing local overrides.</p>
+<h2 id="native-delivery">Native delivery</h2>
+<p>The native examples are phone-width browser designs. No binary was built. Check application links, provider returns, credential enrollment, biometrics, OS autofill, secure storage, focus under the software keyboard, text scaling, spoken prompts and hardware switches on signed iOS and Android devices. Any change to associated domains, intent filters, app schemes, provider SDKs, native permissions, entitlement files, credential bridges or binary assets needs a new native build. Preserve supported capabilities and existing system dialogs. Do not introduce a new verification URL handler or enable unavailable methods.</p>
+<h2 id="implementation-boundary">Implementation boundary</h2>
+<p>After Gate 2 approval, inspect the current repository and reconcile any changes since 968c65146efb. Start the account redesign on feat/account-access-redesign with a draft PR. Preserve auth behavior except the expressly approved web recovery correction. Keep identity, policy and provider changes out of presentation work. Report any required server or routing dependency before implementing it outside the approved scope. Work through the common shell, adult entry, recovery and security, invitations and codes, learner entry and mobile. Keep existing tests intact. Obtain approval before changing any test that asserts on wording or structure. Run unit, integration and end-to-end suites after each slice. Supply actual test output and comparable desktop, phone and RTL captures. Keep the internal platform sign-in isolated.</p>
+<h2 id="recorded-prototype-checks-on-december-9-2026">Recorded prototype checks on December 9, 2026</h2>
+<p>Chromium completed 3,893 frame renders with zero issues detected by the included check. The run covered 233 routes at 390, 820, 1024 and 1280 px in English and Arabic, eight more languages on the phone, and five extra settings for 33 learner states. The page checks for a heading or launch mark, language and text direction, unresolved placeholders and horizontal document overflow. It does not inspect every visual detail or test every interaction.</p>
+<p>All six example journeys reached their expected handoffs. In the web reset walkthrough, a verified account without permission was refused. Different PINs produced an error. Cancelling left the old PIN usable. After two matching entries, the old PIN failed and the new one opened My Studio. Jordan remained selected on return. In the native design example, one entry was sufficient after verification. Physical devices, assistive technologies, live credentials, service delivery and production redirects have not been verified.</p>
+</article><section class="box"><h2>Component inventory</h2><div class="scroll" role="region" tabindex="0" aria-label="Components"><table><tr><td>Brief</td><td>Component</td><td>Design basis</td><td>Props for design review</td><td>States and variants</td><td>Behavior to preserve or verify</td></tr><tr><td>2</td><td>Access shell</td><td>Shared adult frame</td><td>brand, title, help, locale, direction, legalLinks, onBack</td><td>Adult, compact, narrow, RTL, launch, learner isolation</td><td>Use a single task heading and one primary action. Omit adult content on learner screens.</td></tr><tr><td>2 / 6</td><td>Launch and restore</td><td>Access arrangement</td><td>emblem, destination, restoreStatus, slow, retry, adultFallback</td><td>Cold, warm, slow, failed, offline, retry, restored</td><td>Show status text when launch is still pending at 1.5 seconds. Keep existing readiness and retry logic.</td></tr><tr><td>2</td><td>Language switcher</td><td>Shared select</td><td>locale, availableLocales, direction, onChange</td><td>Ten languages, Arabic RTL, narrow, focused</td><td>Name the control. Mirror the UI and keep identifier order stable.</td></tr><tr><td>2</td><td>Help and legal links</td><td>Shared dialog and links</td><td>heading, helpCopy, trigger, close, legalDestinations</td><td>Closed, open, return focus, long copy</td><td>Keep the help trigger named on phones. Preserve separate terms, privacy and child privacy destinations.</td></tr><tr><td>2</td><td>Task heading and back action</td><td>Shared heading and icon</td><td>title, instruction, icon, backTarget, outcome</td><td>Normal, pending, success, wrapped, RTL</td><td>Focus the new heading or actionable error. Back uses the current flow context.</td></tr><tr><td>2</td><td>Field feedback</td><td>Shared notice</td><td>fieldId, messageKey, status, preserveValue, recoveryAction</td><td>Editing, invalid, alert, pending, confirmed</td><td>Associate the label and error with the actual input. Never put a password or one-time code in error text.</td></tr><tr><td>2 / 3a</td><td>Email identifier</td><td>Access field</td><td>email, intent, autocomplete, invitationBinding, onContinue</td><td>Blank, pasted, malformed, discovery, retry, changed</td><td>Keep name=username, autocomplete and existing field identifiers. Intent governs routing.</td></tr><tr><td>2 / 3b</td><td>Identifier summary</td><td>Access arrangement</td><td>typedEmail, maskedIdentifier, canEdit, onChange</td><td>Email visible, masked verified address, change allowed, invitation bound</td><td>Show only the appropriate identifier. Changing email clears the old secret and challenge as the existing route requires.</td></tr><tr><td>2 / 3b</td><td>Password field</td><td>Access field</td><td>password, autocomplete, visible, onReveal, submit, alternateCode, forgot</td><td>Hidden, shown, filled by manager, mismatch, checking</td><td>Use current-password. Preserve the username association. Keep one mismatch response for all unverified attempts.</td></tr><tr><td>2 / 3h / 3l</td><td>New password field</td><td>Access field</td><td>newPassword, rules, autocomplete, show, onSave</td><td>Editing, rejected, accepted, proof needed</td><td>Use new-password. Show provider rules and the existing session consequence before saving.</td></tr><tr><td>2 / 3b / 6</td><td>Code input</td><td>Access field</td><td>purpose, value, length, channel, autocomplete, onVerify</td><td>Blank, partial, pasted, autofilled, wrong, expired where confirmed, accepted</td><td>One input accepts six digits for numeric challenges. Preserve explicit submit or auto-submit by path. Backup codes use their own format.</td></tr><tr><td>2 / 3b</td><td>Code notice and resend</td><td>Access arrangement</td><td>purpose, typedIdentifier, canResend, nextAllowedAt, send, differentMethod</td><td>Request acknowledged, waiting, ready, resent, suppressed, outage</td><td>No promise of delivery. Announce availability and separate the existing resend delay from a server limit.</td></tr><tr><td>2 / 3b / 6</td><td>Method choices</td><td>Access arrangement</td><td>certifiedMethods, environment, deviceSupport, intent, onChoose</td><td>Email first, social eligible, legacy phone, supported native passkey, absent</td><td>Omit unavailable methods. Preserve policy ordering and the runtime decision.</td></tr><tr><td>3b / 6</td><td>Provider or device return</td><td>Access arrangement</td><td>providerName, pendingContext, onReturn, retry, alternative</td><td>External sheet, canceled, blocked, offline, rejected return, exchange pending, completed</td><td>Provider and operating system own proof. Continue only after the existing Aivo session exchange.</td></tr><tr><td>3b / 3k</td><td>Additional verification</td><td>Shared task card and code input</td><td>suppliedFactors, pendingChallenge, reason, retry, returnTarget</td><td>Authenticator, email, backup, device trust, unsupported, canceled</td><td>Only supplied factors can be selected. Preserve the current challenge and destination.</td></tr><tr><td>3c</td><td>Country and phone</td><td>Access field pair</td><td>country, callingCode, nationalNumber, phoneEnabled, onSend</td><td>Format error, verification, retry, delivery unavailable</td><td>Phone login belongs to enabled older entry only. A recovery contact is a separate task.</td></tr><tr><td>3d</td><td>Family creation</td><td>Access arrangement</td><td>familyIntent, carriedPlan, verifiedIdentifier, browserReturn</td><td>Email proof, eligible provider proof, hosted signup, canceled, verified</td><td>Keep native hosted signup and the existing family exchange. End this design at the authorized handoff.</td></tr><tr><td>3d</td><td>Guardian confirmations</td><td>Shared checkbox cards</td><td>locale, termsVersion, privacyVersion, adultAttestation, childNote, onSave</td><td>Both unchecked, one missing, both selected, save failed, recorded</td><td>Use existing legal wording and order. Both separately versioned records must succeed before leaving.</td></tr><tr><td>2 / 3g</td><td>Account and organization chooser</td><td>Shared choice list</td><td>verifiedContexts, roleLabel, organizationLabel, selectedContext, onConfirm</td><td>One context, multiple, ambiguous, pending, unavailable</td><td>Show authorized contexts only after proof. Never infer identity from an email or grant a new role.</td></tr><tr><td>3g</td><td>Identity review</td><td>Shared notice and actions</td><td>reviewAllowed, supportRoute, alternateMethods, reference</td><td>Initial review, existing identity, request, retry, submitted, reference, support</td><td>Avoid identifying the cause of an account collision. Never create a workspace from the review screen.</td></tr><tr><td>2 / 3m</td><td>Access outcome</td><td>Shared status panel</td><td>status, safeReason, retryAt, nextAction, destination</td><td>Loading, slow, offline, rate limited, method failed, access denied, paused, session ended, signed in elsewhere, success</td><td>Restrict account-specific notices to confirmed sessions. Only show a retry time supplied by the service.</td></tr><tr><td>3e / 3f</td><td>School or district handoff</td><td>School entry pattern</td><td>organization, verifiedDomainRoute, launchContext, returnTarget</td><td>Discovery, available, unconfigured, provider return, unavailable, retry</td><td>Preserve organization discovery and existing district entry. School routing never confirms personal membership.</td></tr><tr><td>3f / 6</td><td>Learning tool launch</td><td>Return pattern</td><td>toolContext, activity, launchStatus, retryDestination</td><td>Launch pending, authorized activity, session needed, expired or invalid launch</td><td>Retain the validated assignment destination. Show no assignment details before authorization.</td></tr><tr><td>3f</td><td>Course activity selection</td><td>Shared checkboxes and fields</td><td>courseBinding, activities, title, grading, maximumPoints, signedReturn</td><td>Select, configure, empty, unmapped, restricted, signed return, manual fallback</td><td>Only eligible instructors can add activities. Preserve the course binding. Return the signed selection to the course.</td></tr><tr><td>3f</td><td>Class activity launch</td><td>Shared task card</td><td>boundAssignment, role, courseSession, launchTarget</td><td>Learner launch, instructor preview, archived, mismatch, disabled, relaunch</td><td>Do not replace the bound assignment. Instructor preview cannot open a learner submission.</td></tr><tr><td>3h</td><td>Recovery choices</td><td>Access arrangement</td><td>availableMethods, recoveryContext, proof, helpPath</td><td>Email, backup challenge, trusted device, original method unavailable, support</td><td>Use the existing recovery options and prerequisites. A missing challenge cannot be manufactured in the UI.</td></tr><tr><td>3h / 3l</td><td>Recovery contact</td><td>Account security pattern</td><td>maskedContact, action, verified, pendingProof, onConfirm</td><td>None, add, verify, replace, remove, failed, verified</td><td>Only show contact details in an authorized context. Preserve the existing verification and removal boundaries.</td></tr><tr><td>3i</td><td>Legacy entry</td><td>Access arrangement</td><td>configuredExperience, districtContext, fields, recoveryPath</td><td>Password entry, district variant, unified provider, legacy errors</td><td>Retain the configured path and its current response handling. Do not add an entry-mode selector to the product.</td></tr><tr><td>3i</td><td>Legacy role selector</td><td>Shared choice cards</td><td>intent, permittedRoleLabels, selectedRole, onSelect</td><td>Sign-in, registration, focused, selected, submitted</td><td>Display only the role set for the current task. The verified response controls routing.</td></tr><tr><td>3j / 6</td><td>Email verification return</td><td>Return pattern</td><td>pendingVerification, linkStatus, currentDevice, resume</td><td>Same device, other device, retry, expired, confirmed</td><td>No automatic proof from opening a link. Keep the actual provider and session requirements.</td></tr><tr><td>3k / 6</td><td>Sensitive action check</td><td>Account security pattern</td><td>reason, offeredProof, authorizedReturn, cancel</td><td>Explanation, verifying, accepted, failed, canceled</td><td>Restore the exact pending action when permitted. Cancellation must leave the action unapplied.</td></tr><tr><td>3l / 6</td><td>Security settings</td><td>Shared grouped list</td><td>signInMethods, recoverySummary, devices, availableActions</td><td>Loading, current, no additional methods, unavailable, needs fresh proof</td><td>Render only supported actions. Keep credentials and complete recovery details out of lists.</td></tr><tr><td>3l / 6</td><td>Passkey management</td><td>Device pattern</td><td>supported, registeredKeys, displayName, devicePrompt, actions</td><td>Available, no key, enrollment, canceled, saved, remove where offered</td><td>Delegate proof and key storage to existing platform interfaces. Do not offer a separate biometric method.</td></tr><tr><td>3l / 3m</td><td>Session controls</td><td>Account security pattern</td><td>sessions, currentDevice, scope, confirmation, signOut</td><td>Current, other device, revoke where offered, sign out everywhere, failure, signed out</td><td>Label the affected scope explicitly. Never imply a remote session ended before confirmation.</td></tr><tr><td>3m</td><td>Sign-out return</td><td>Shared status panel</td><td>scope, signedOut, nextDestination</td><td>Review, canceled, signed out, retry, return to entry</td><td>Remove protected context according to the existing session handler.</td></tr><tr><td>4a–c / 6</td><td>Invitation summary</td><td>Invitation pattern</td><td>inviter, disclosedSubject, role, recipientState, onAccept, onDecline</td><td>Signed out, unverified, wrong account, email mismatch, ready, accepted, declined</td><td>Show only details the invitation permits. When both exist, give accept and decline equal prominence. Preserve acceptance-only routes. Resume the same invitation after proof.</td></tr><tr><td>4d</td><td>Closed invitation</td><td>Shared status panel</td><td>safeOutcome, nextAction, contactPath</td><td>Expired, used, withdrawn, invalid</td><td>Use the current response meaning. A closed invitation cannot reveal another learner or confer access.</td></tr><tr><td>4e</td><td>Pilot or coupon code</td><td>Redemption pattern</td><td>code, format, purpose, eligibility, redeem</td><td>Blank, valid, invalid, expired, already used, failed</td><td>Preserve code syntax. Do not apply numeric verification constraints to redemption codes.</td></tr><tr><td>4e</td><td>Sponsor eligibility and waitlist</td><td>Shared confirmation and outcome</td><td>statement, enteredCode, receipt, waitlistPosition, billingDestination</td><td>Attest, edit, accepted, waitlisted, unclassified failure</td><td>Clear prior attestation when editing the code. Waitlist status does not mean coverage. Use one error where the server gives one outcome.</td></tr><tr><td>5a / 6</td><td>Learner picker</td><td>Learner choice cards</td><td>pairedProfiles, preferredName, pictureOrInitials, age, select</td><td>Recognized device, no available profile, selected, change</td><td>Use only the authorized roster. Preserve native first-name and initial treatment where supplied.</td></tr><tr><td>5a–d / 6</td><td>Learner PIN pad</td><td>Learner entry pattern</td><td>lengthMode, numberCount, masked, erase, submit, onHelp</td><td>Empty, partial, fixed length, variable length, mismatch, wrong, paused, offline</td><td>Use 64 px learner targets. Preserve the fixed four-digit automatic route and variable four-to-six-digit Done route where applicable.</td></tr><tr><td>5b–d / 6</td><td>Guardian handoff and PIN setup</td><td>Learner and adult boundary</td><td>learner, adultProof, purpose, confirmation, returnTarget</td><td>Help, adult verification, new PIN, repeat, different entries, saved, resume</td><td>Approved design for web and existing native pattern. Keep reset intent after sign-in. Verify guardian authority for this learner. Handoff alone cannot authorize reset.</td></tr><tr><td>5c</td><td>Forgotten PIN return</td><td>Approved web design change</td><td>learnerReference, resetIntent, guardianProof, authorizedRoster, resumeTarget</td><td>Ask an adult, sign in, verify authority, deny, reset, confirm on web, mismatch, saved, resume, cancel</td><td>Return directly to reset after proof and a positive authorization check. End the reset context on cancel or completion. Production work awaits Gate 2 approval.</td></tr><tr><td>5e</td><td>School learner entry</td><td>Learner entry pattern</td><td>availableMethods, badgeCode, imageReaderAvailable, manualFallback</td><td>Manual badge, supported photo, unreadable, retry, help</td><td>Use supported web choices only. Never imply native photo reading or an unsupported class-code method.</td></tr><tr><td>5f–g</td><td>Learner exit and session return</td><td>Learner status panel</td><td>saveStatus, returnTarget, onResume, verifyAdult</td><td>Finish, keep learning, ended, saved, save unconfirmed, adult return</td><td>Say work is saved only with a confirmed save. Require adult proof before protected content appears.</td></tr><tr><td>5h–i</td><td>Learner presentation and supports</td><td>Learner controls</td><td>ageRegister, calm, talkBoard, speech, scanning, locale</td><td>Early, middle, teen, quiet, board open, scan focus, unavailable</td><td>Use safe device settings where permitted. Never expose protected profile preferences before a valid session.</td></tr><tr><td>6</td><td>Native incoming link</td><td>Native return pattern</td><td>validatedIntent, callbackContext, pendingInvite, recoveryTarget</td><td>Cold start, warm resume, provider callback, account return, expired, invalid</td><td>Use existing registered routes only. Preserve invitation and reset precedence before ordinary adult entry.</td></tr><tr><td>6</td><td>System prompts and autofill</td><td>Native device boundary</td><td>platform, capability, keyboardHints, onCancel, returnStatus</td><td>Manager, autofill, system passkey prompt, dismissed, unsupported</td><td>Show only capabilities in the installed build. Device UI is represented by a handoff in the review.</td></tr></table></div></section><article class="box pDoc"><h1 id="account-access-redlines">Account access redlines</h1>
+<p>These are design dimensions in CSS pixels for the unscaled content frame. They come from <code>access/access.css</code>, <code>adult/base.css</code> and the markup in <code>access/app.js</code>. Exclude the design review bar and its sample controls. Heights grow with the content, language and user font setting. A scrollbar can narrow the usable width. The calculations below assume a 16 px root font, no scrollbar and a viewport taller than 710 px.</p>
+<h2 id="adult-layout-by-viewport">Adult layout by viewport</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Detail</th>
+<th>Narrow phone 320</th>
+<th>Phone 390</th>
+<th>Tablet portrait 820</th>
+<th>Tablet landscape 1024</th>
+<th>Desktop 1280</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Header padding, block × inline</td>
+<td>10 × 8</td>
+<td>12 × 16</td>
+<td>15 × 45.1</td>
+<td>15 × 56.32</td>
+<td>15 × 70.4</td>
+</tr>
+<tr class="even">
+<td>Logo width</td>
+<td>82</td>
+<td>93</td>
+<td>116</td>
+<td>116</td>
+<td>116</td>
+</tr>
+<tr class="odd">
+<td>Language control</td>
+<td>111 max</td>
+<td>135 max</td>
+<td>Intrinsic</td>
+<td>Intrinsic</td>
+<td>Intrinsic</td>
+</tr>
+<tr class="even">
+<td>Help</td>
+<td>Named icon</td>
+<td>Named icon</td>
+<td>Icon and text</td>
+<td>Icon and text</td>
+<td>Icon and text</td>
+</tr>
+<tr class="odd">
+<td>Main padding, block × inline</td>
+<td>12 × 8</td>
+<td>22 × 14</td>
+<td>32 × 20</td>
+<td>32 × 20</td>
+<td>32 × 20</td>
+</tr>
+<tr class="even">
+<td>Regular card width</td>
+<td>304</td>
+<td>362</td>
+<td>482</td>
+<td>482</td>
+<td>482</td>
+</tr>
+<tr class="odd">
+<td>Consent card width</td>
+<td>304</td>
+<td>362</td>
+<td>540</td>
+<td>540</td>
+<td>540</td>
+</tr>
+<tr class="even">
+<td>Card padding, top / sides / bottom</td>
+<td>16 / 13 / 16</td>
+<td>20 / 18 / 20</td>
+<td>30 / 36 / 26</td>
+<td>30 / 36 / 26</td>
+<td>30 / 36 / 26</td>
+</tr>
+<tr class="odd">
+<td>Regular card inner width</td>
+<td>276</td>
+<td>324</td>
+<td>408</td>
+<td>408</td>
+<td>408</td>
+</tr>
+<tr class="even">
+<td>Card gap / form gap</td>
+<td>17 / 14</td>
+<td>17 / 14</td>
+<td>20 / 16</td>
+<td>20 / 16</td>
+<td>20 / 16</td>
+</tr>
+<tr class="odd">
+<td>Heading size</td>
+<td>26.88</td>
+<td>26.88</td>
+<td>30.4</td>
+<td>30.4</td>
+<td>30.4</td>
+</tr>
+<tr class="even">
+<td>Icon tile</td>
+<td>56 × 56</td>
+<td>56 × 56</td>
+<td>66 × 66</td>
+<td>66 × 66</td>
+<td>66 × 66</td>
+</tr>
+<tr class="odd">
+<td>Legal links, row / column gap</td>
+<td>4 / 16</td>
+<td>4 / 16</td>
+<td>8 / 28</td>
+<td>8 / 28</td>
+<td>8 / 28</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The page uses three rows. The main task centers in the available middle row. Keep natural vertical scrolling for longer text, additional keyboard space and zoom. Never crop the consent controls or footer.</li>
+<li>Up to 355 px, use the smallest header and code spacing. From 356 to 425 px, use a compact card with 18 px side padding. At 426 to 600 px, use 23 px on all four sides. The heading and field stack remain centered within the card.</li>
+<li>Above 600 px, header inline padding is 5.5% of the viewport, bounded by 20 and 90 px. The regular card caps at 482 px and the wide consent card at 540 px. Center both in the main region. No second column opens at desktop width.</li>
+<li>For heights of 710 px or less and widths above 600 px, header block padding drops to 10 px. Main padding becomes 18 px, card padding 22 × 30 px, card gap 14 px and footer block padding 4 px. The regular card has 420 px of usable width at its cap.</li>
+<li>Cold launch uses a single centered column on #FBFAFE with 24 px page padding, an 85 px emblem, a 22 px gap and 1.22 rem status text. Slow copy represents the 1.5 second launch state. Keep native readiness and recovery timing authoritative.</li>
+</ul>
+<h2 id="reused-values-and-access-only-treatments">Reused values and access-only treatments</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Type</td>
+<td>Nunito, 16 px, weight 600, line height 1.45. Headings use weight 850. Access title line height 1.16, tracking −0.035 em. Body copy in the card uses 1 rem and 1.47 line height.</td>
+</tr>
+<tr class="even">
+<td>Surfaces</td>
+<td>Adult page #F9F8FE, white panel, #E4E0EC divider, #28233F text, #5D5671 secondary text. Accent #6331C8, tint #F5F3FF, positive text #076748.</td>
+</tr>
+<tr class="odd">
+<td>Card</td>
+<td>1 px border and 20 px radius. Two shadow layers at 0 3px 0 #31215409 and 0 6px 16px #32215408. The access card reuses adult tokens. These local treatments do not change the learner system.</td>
+</tr>
+<tr class="even">
+<td>Field</td>
+<td>54 px minimum height, 14 px radius, 12 × 14 px padding, 1.04 rem text. Leave 7 px between label and control. A leading icon sits 15 px from the start, with 46 px input clearance. The password toggle sits 6 px from the end with 60 px clearance.</td>
+</tr>
+<tr class="odd">
+<td>Code</td>
+<td>One text input, numeric input mode, six digits and one-time-code autofill. Center tabular numerals at 1.5 rem, weight 770, tracking 0.42 em or 0.24 em at ≤355 px. Keep paste available. Backup and invitation codes use their own allowed formats.</td>
+</tr>
+<tr class="even">
+<td>Actions</td>
+<td>Adults have a 44 px minimum target. Primary and method buttons fill the card and have a 53 px minimum height. Account choices have a 68 px minimum. When both invitation actions exist, give them equal size, contrast and prominence.</td>
+</tr>
+<tr class="odd">
+<td>Notices</td>
+<td>14 px radius and padding, 10 px gap. Input error border 2 px #926317. Error text #624206 on #FFF9E9. Status text #12533E on #EFFAF5. Pair each color with text and an icon.</td>
+</tr>
+<tr class="even">
+<td>Focus and overlays</td>
+<td>4 px #1649AD outline with a 3 px offset and a white separation ring. Help dialog has 24 px padding and radius, a maximum width of 540 px or 95 vw and maximum height 92 dvh. Keep keyboard focus inside the open dialog and return it to the trigger on close.</td>
+</tr>
+<tr class="odd">
+<td>Confirmation</td>
+<td>Each consent label has 13 px padding, 12 px gap, 14 px radius and a 20 px checkbox. The full label is a target. Keep terms and privacy links individually operable.</td>
+</tr>
+<tr class="even">
+<td>Direction</td>
+<td>Arabic mirrors layout, direction arrows and field adornments. Its title uses 1.45 line height and normal tracking. Keep email, telephone and verification values in their natural left-to-right order with directional isolation. Allow mixed-script names and translated labels to wrap.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="additional-module-dimensions">Additional module dimensions</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Dimensions and behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>School sign-in</td>
+<td>In <code>school.css</code>, the role group uses a 145 px minimum column, shrinking to available width if narrower. Adjacent columns have an 8 px gap. Each label is at least 48 px high with 10 px padding and a 19 px radio control. A focused label has a 3 px outline and 2 px offset. The learner launch button is at least 64 px tall.</td>
+</tr>
+<tr class="even">
+<td>Invitation</td>
+<td>In <code>invite.css</code>, the 14 px summary radius encloses 3 × 16 px padding. Rows have 11 px vertical padding, wrap with 3 × 12 px gaps and separate with 1 px dividers. Paired actions use equal columns, a 12 px gap and 8 px inline padding. They stack at widths of 375 px or less.</td>
+</tr>
+<tr class="odd">
+<td>Recovery</td>
+<td>In <code>recover.css</code>, options use a 10 px gap. Each row is at least 60 px high with 13 × 15 px padding, a 14 px radius and 12 px between the 22 px icon, flexible text and 18 px arrow. Primary buttons have a 54 px minimum. The phone picker has a 108 px minimum country column and 12 px gap. It stacks at 410 px and below.</td>
+</tr>
+<tr class="even">
+<td>Learner shell</td>
+<td>In <code>kid.css</code>, the panel has an 850 px maximum width. Inline padding scales from 16 to 44 px at 4 vw. At 580 px or below, use 12 px. At 360 px or below, use 8 px. Main card padding scales from 18 to 34 px at 3.2 vw, then drops to 14 and 10 px at those phone breakpoints.</td>
+</tr>
+<tr class="odd">
+<td>Learner keypad</td>
+<td>The PIN field and three-column keypad share a 406 px maximum width. Key gaps are 9 px or 7 px at 580 px and below. Keys have 16 px corners, 8 px padding and 1.58 rem tabular digits. Keep buttons at least 64 × 64 px. The four-column communication board becomes two columns on phones.</td>
+</tr>
+<tr class="even">
+<td>Learner presentation</td>
+<td>Profile buttons use two columns with 16 px gaps or 8 px on phones. Teen profiles use initials and stack on phones. Teen headings use 1.65 rem Nunito. Calm mode removes the card shadow and tutor art. Reduced motion disables transitions, animation and smooth scrolling.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="approved-web-pin-recovery">Approved web PIN recovery</h2>
+<p>The learner selects “I forgot my PIN” and hands the device to a guardian. Keep the reset intent through adult sign-in. Verify permission for that learner before revealing the reset form. A verified guardian goes directly to PIN reset. Use an opaque, single-use return reference. On web, the adult enters four to six digits twice. A mismatch clears both entries and leaves the old PIN in place. Native reset uses one entry. An unrelated account sees no learner details. After saving, return to learner entry. Clear the temporary reset context after cancellation or completion. This change is approved for the design. Production implementation awaits Gate 2 sign-off.</p>
+<h2 id="learner-and-native-acceptance-checks">Learner and native acceptance checks</h2>
+<p>Treat the following as design requirements pending device verification. The adult panel measurements above apply only to adult tasks.</p>
+<ul>
+<li>Learner entry uses an isolated stage with a minimum 64 × 64 px interaction target on phone, tablet and desktop. Retain reachable back, adult help, correction and completion controls. One through nine, zero and correction controls must fit without horizontal scrolling at 320 px. Use the approved early, middle and teen presentation without displaying a content level.</li>
+<li>Verify the masked PIN, feedback, hidden and visible states where available, keyboard focus and the scan order with a physical switch. Keep the existing fixed or variable submission rule for the current client. A wrong attempt must leave the user able to try again or get adult help as permitted.</li>
+<li>In a native build, respect the actual top and bottom safe areas and software keyboard. Keep the focused field and next action reachable with large text, RTL, split-screen and landscape. Native input hints use iOS oneTimeCode and Android sms-otp where supported. Verify password manager, provider return, device passkey, deep-link resumption and guardian handoff on physical devices.</li>
+<li>Check each length and state independently at 200% zoom. Include narrow localized text, consent links, resend wording, role and organization names, invitation disclosure and session lists. The examples and dimensions above are not a screen-reader or native-device certification.</li>
+</ul>
+</article><article class="box pDoc"><h1 id="account-access-decisions-outside-the-visual-redesign">Account access decisions outside the visual redesign</h1>
+<p>This is a source review of <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/commit/968c65146efb15f83afe0ce67d05d1ebb1875392">Aivo Learning, revision 968c6514</a>, dated December 9, 2026. It identifies source behavior and questions for approval. Deployed environment choices, provider settings, network responses and signed device builds were outside this review. Sample success, refusal and return states in the design do not establish that a live service completed the action.</p>
+<h2 id="approved-design-change-for-web-pin-recovery">Approved design change for web PIN recovery</h2>
+<p>The reviewed <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/LearnerProfileForm.tsx">web picker</a> sends the adult through sign-in to parent home. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/GuardianPinReset.tsx">native guardian reset</a> provides the reference for a direct return.</p>
+<p>The approved web design keeps the forgotten-PIN intent through sign-in. It requires guardian proof and checks authorization for the selected learner before opening reset. Use an opaque, single-use return reference. On web, the adult enters four to six digits twice. A mismatch clears both entries and leaves the old PIN in place. Native reset uses one entry. An unrelated account cannot reset the PIN or view learner details. A successful reset returns to learner entry. Cancel and completion clear the pending reset. This approval covers the prototype. Production implementation waits for Gate 2 sign-off.</p>
+<h2 id="1-preserve-the-existing-paths">1. Preserve the existing paths</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Evidence from the reviewed sources</th>
+<th>Presentation boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Entry</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L184-L223">Email discovery</a> chooses school routing or the ordinary password, signup or recovery path by intent. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/auth/capabilities.ts#L203-L242">Method policy</a> gates optional providers.</td>
+<td>Keep the existing order and show only available methods. An older enabled phone path must stay separate from V2. A recovery phone does not establish a sign-in method.</td>
+</tr>
+<tr class="even">
+<td>Family signup</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/signup/page.tsx#L15-L31">Web signup</a> preserves context. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/%28auth%29/welcome/page.tsx#L24-L49">protected welcome step</a> follows proof. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L168-L172">Native signup</a> opens a hosted browser flow.</td>
+<td>Preserve both consent records, their wording and their order. Only successful proof and the existing exchange can authorize the handoff. Stop at the approved destination.</td>
+</tr>
+<tr class="odd">
+<td>Verification</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx">Web entry</a> distinguishes first-factor codes from <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/MfaScreen.tsx#L44-L74">additional factors</a>. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/CodeVerifyScreen.tsx#L34-L104">Older code entry</a> has other expiry and wait states.</td>
+<td>Preserve explicit submit, automatic verification, the resend interval and each path’s error meanings. Keep wrong and expired codes together where the current service combines them.</td>
+</tr>
+<tr class="even">
+<td>Invitations</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/invite/AcceptInviteClient.tsx">Verified team review</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessInvitation.tsx">bound account entry</a> expose different actions. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountInvitation.tsx">Native invitation</a> can continue with email proof.</td>
+<td>Give equal visual weight to accept and decline when both exist. A role switch, email verification and receipt of access are separate events. Preserve the existing automatic return on mobile.</td>
+</tr>
+<tr class="odd">
+<td>Security and exit</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessSecurity.tsx">Security controls</a>, <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/parent/views/SettingsView.tsx">parent settings</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/SignOutScreen.tsx">sign-out</a> distinguish device scope and local cleanup.</td>
+<td>Name the affected sessions, retain the previous contact while a replacement is pending and keep the existing proof requirement. Local cleanup can fail after account sign-out.</td>
+</tr>
+<tr class="even">
+<td>Learner entry</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/LearnerProfileForm.tsx#L310-L341">web picker</a> and <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/Login.tsx#L435-L459">native roster</a> expose different device options. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/components/PinPad.tsx#L24-L78">Native PIN entry</a> supports fixed and variable modes.</td>
+<td>Preserve the supplied roster, lockout behavior and submission mode. Apply the approved web recovery change above. Fixed four-digit automatic submission and the four-to-six-digit Done flow remain distinct.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-changes-that-require-a-separate-decision">2. Changes that require a separate decision</h2>
+<p>The following proposals are excluded from a presentation-only implementation. They need product and service-owner approval before any change to behavior.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Reference table"><table>
+<thead>
+<tr class="header">
+<th>Priority</th>
+<th>Gap or limitation</th>
+<th>Proposed change and acceptance evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/services/identity-svc/src/routes/auth.ts#L1018-L1030">Legacy registration</a> can return a duplicate-specific 409. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/app/api/auth/register/route.ts#L52-L67">web adapter</a> maps it to EMAIL_TAKEN and the <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/SignupForm.tsx#L75-L98">form</a> can expose the distinction.</td>
+<td>Design a neutral server and navigation contract for existing and new addresses. Compare status, response body, subsequent screen and timing for matched requests. Neutral copy alone cannot guarantee B4.</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L442-L477">identifier</a> can offer family creation before a service-side refusal. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/RecoveryScreen.tsx#L23-L51">Recovery</a> can list a backup route without a pending challenge.</td>
+<td>If the product requires stricter availability, provide a non-identifying capability decision. Verify registration-disabled and missing-challenge cases. Never expose account existence through method visibility.</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L119-L135">request handler</a> does not always provide a specific outage reason or retry instant. The <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/CallbackScreen.tsx#L118-L141">callback</a> can default a provider name when a popup is blocked.</td>
+<td>Consider a trusted channel label and safe retry timestamp. Until supplied, preserve generic errors and existing limits. Test offline, suppressed delivery, cancellation and HTTP 429 independently.</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>Some invitation routes lack a decline operation. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/lib/api/useSponsorVoucher.ts">Voucher handling</a> can give the same unclassified failure for invalid, expired and used codes.</td>
+<td>If desired, add a decline operation only after defining its server semantics. Provide distinct voucher reasons only where safe and supported. Check that a waitlist receipt never implies active coverage.</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>Parent settings and current-device sign-out are separate. A single all-device transaction was not established in the reviewed paths.</td>
+<td>If the product requires one action to close every session, specify provider, local and remote outcomes, including a partial failure. Verify that the current device signs out only when the intended scope includes it.</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>V2 does not offer a general email-link sign-in method, an explicit web passkey button or a separate biometric entry action. <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/web/src/components/auth/clerk/AccessEntry.tsx#L83-L112">Conditional web autofill</a> and the <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/nativePasskeys.ts#L3-L10">native passkey adapter</a> have specific prerequisites.</td>
+<td>Keep references to other methods out of the available menu. Treat new methods as independent product decisions. Device biometrics may be part of a system prompt.</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>The inspected native picker does not establish web badge parity. Pre-verification talk-board data, saved scan preferences, digit reveal and a universal Done rule need platform-specific confirmation.</td>
+<td>Review the minimum safe device-local preferences and supported input modes. Verify them without exposing protected learner data. Keep unsupported badge and class-code paths absent.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-verification-still-needed">3. Verification still needed</h2>
+<ul>
+<li>Test B4 on real configured routes with both known and unknown identifiers, including reset, family registration, wrong code and suppressed resend. Test the same supported method set across launch, callback, recovery and invitation return.</li>
+<li>Confirm the <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/src/screens/AccountEntry.tsx#L229-L235">native V2 passkey action</a> respects the effective availability decision in each shipped build. The direct adapter check alone does not establish certification parity.</li>
+<li>Test same-device and cross-device verification, held invitations, changed recipients, cancellation during step-up, invalid return targets and archived or mismatched course launches. Verify that the intended action and role remain bound to the authorized context.</li>
+<li>Verify the existing <a target="_blank" rel="noopener" href="https://github.com/artpromedia/aivo_learning/blob/968c65146efb15f83afe0ce67d05d1ebb1875392/apps/mobile/app.config.js#L14-L35">native build configuration</a> on iOS and Android. Changes to packaged splash assets, native modules, associated domains, entitlements or link registration require a suitable native build. A dedicated native email-token receiver was not established. Keep the verified browser destination until confirmed.</li>
+<li>Exercise keyboard and switch-only entry, screen readers, password managers, autofill, talk board, calm mode, right-to-left layouts and large text. Confirm a current save receipt before telling a learner that work is saved. A browser frame cannot establish native-device behavior.</li>
+</ul>
+</article><nav class="under"><a href="./#journeys" target="_top">All journeys</a><a href="./#compare" target="_top">Compare</a><a href="./#flow" target="_top">Flow map</a><a href="./#coverage" target="_top">Coverage</a><a href="./#wording" target="_top">Privacy wording</a><a href="./#handoff" target="_top">Handoff</a></nav></main></body></html>

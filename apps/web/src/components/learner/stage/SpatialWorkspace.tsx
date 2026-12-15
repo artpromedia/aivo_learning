@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useMessages, useTranslations } from "next-intl";
+import { DEFAULT_MATH_KEYPAD_LABELS, MathKeypad, applyMathKeypadKey, type MathKeypadLabels } from "@aivo/learner-ui";
 import { contentTransform, createGestureArbiter, dragActivated, normalizedPoint, releaseSpringRemainder, replaySpatial, snapTarget, SPATIAL_MOTION, type LearnerStageRenderContext, type SpatialScene } from "@aivo/stage-runtime/learner";
 import { useSpatialWorkspace } from "@/lib/lesson-shell/useSpatialWorkspace";
 import { StageInkLayer } from "./StageInkLayer";
@@ -10,6 +11,16 @@ import styles from "./SpatialWorkspace.module.css";
 
 export function SpatialWorkspace({ context, scene }: { context: LearnerStageRenderContext; scene: SpatialScene }) {
   const t = useTranslations("learnerStageCanvas");
+  const messages = useMessages() as { learner?: { lesson?: { stage?: { mathKeypad?: Partial<MathKeypadLabels> } } } } | undefined;
+  const keypadLabels = React.useMemo<Partial<MathKeypadLabels>>(
+    () => ({
+      ...DEFAULT_MATH_KEYPAD_LABELS,
+      ...(messages?.learner?.lesson?.stage?.mathKeypad ?? {}),
+      keypadLabel: t("numberPad"),
+      backspace: t("delete"),
+    }),
+    [messages, t],
+  );
   const work = useSpatialWorkspace(context, scene, () => crypto.randomUUID());
   const workRef = React.useRef<HTMLDivElement>(null);
   const targetRefs = React.useRef(new Map<string, HTMLButtonElement>());
@@ -256,7 +267,20 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
       <aside className={styles.answer} aria-label={t("answer")}>
         <h3>{t("answer")}</h3><p>{t("separate")}</p>
         {scene.answer && <><label htmlFor={`${scene.sceneId}-answer`}>{scene.answer.label}</label><input ref={responseRef} id={`${scene.sceneId}-answer`} inputMode={scene.answer.format === "number" ? "decimal" : "text"} maxLength={scene.answer.maxLength} value={work.entry} onChange={(event) => work.setEntry(event.target.value)} disabled={!work.enabled} />
-          {scene.answer.format === "number" && <div className={styles.keypad} role="group" aria-label={t("numberPad")}>{["1", "2", "3", "4", "5", "6", "7", "8", "9", "−", "0", "."].map((key) => <button key={key} type="button" data-action-id={`canvas-key-${key === "−" ? "minus" : key === "." ? "decimal" : key}`} disabled={!work.enabled} onClick={() => work.setEntry((v) => (v + (key === "−" ? "-" : key)).slice(0, scene.answer!.maxLength))}>{key}</button>)}<button type="button" data-action-id="canvas-key-delete" aria-label={t("delete")} onClick={() => work.setEntry((v) => v.slice(0, -1))}>⌫</button></div>}
+          {scene.answer.format === "number" && (
+            <MathKeypad
+              audience="learner"
+              disabled={!work.enabled}
+              actionIdPrefix="canvas-key"
+              labels={keypadLabels}
+              testId="spatial-math-keypad"
+              onKey={(key) =>
+                work.setEntry((v) =>
+                  applyMathKeypadKey(v, key, { maxLength: scene.answer!.maxLength }),
+                )
+              }
+            />
+          )}
           <p>{t("doneThenCheck")}</p></>}
         {isFractionBar && (
           <div data-testid="fraction-explain-section" className="mt-3 rounded-md border border-subtle bg-surface p-3">

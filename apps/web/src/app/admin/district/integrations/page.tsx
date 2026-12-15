@@ -40,6 +40,7 @@ import {
   CapabilityChip, ConfidenceBar, MappingStatusChip, ProviderChip, providerLabel,
 } from "@/components/classroom-sync/bits";
 import { CanvasConnectDialog } from "@/components/classroom-sync/CanvasConnectDialog";
+import { CleverRosterRow, type CleverActionOutcome } from "@/components/classroom-sync/CleverRosterRow";
 import { LtiSetupSection } from "./LtiSetupSection";
 import { AdminDataGrid } from "@/components/admin/ui/AdminDataGrid";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
@@ -202,6 +203,33 @@ export default function DistrictIntegrationsPage() {
     if (error) toast(error, { tone: "error" });
   };
 
+  const connectClever = async (row: RosterConnection): Promise<CleverActionOutcome> => {
+    const res = await api.connectIntegration(row.id);
+    if (res.status === "success" && res.data) {
+      if (res.data.authorizationUrl) {
+        return { ok: true, authorizationUrl: res.data.authorizationUrl };
+      }
+      if (res.data.connected) {
+        toast(t("oauthConnected"), { tone: "success" });
+        return { ok: true, connected: true };
+      }
+    }
+    const errorMessage = res.error?.message || t("connectFailed");
+    toast(errorMessage, { tone: "error" });
+    return { ok: false, errorCode: res.error?.code, errorMessage };
+  };
+
+  const syncClever = async (row: RosterConnection): Promise<CleverActionOutcome> => {
+    const res = await api.runRosterSync(row.id);
+    if (res.status === "success" && res.data?.accepted) {
+      toast(t("clever.syncStarted"), { tone: "success" });
+      return { ok: true, accepted: true };
+    }
+    const errorMessage = res.error?.message || t("syncFailed");
+    toast(errorMessage, { tone: "error" });
+    return { ok: false, errorCode: res.error?.code, errorMessage };
+  };
+
   return (
     <div>
       <AdminPageHeader
@@ -267,27 +295,37 @@ export default function DistrictIntegrationsPage() {
             {t.has("rosterSub") ? t("rosterSub") : "SIS rostering (OneRoster CSV / REST, Clever, ClassLink) and single sign-on directory connections."}
           </p>
           <div className="mt-2 grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
-            {rosterRows.map((row) => (
-              <div key={row.id} className="flex items-center gap-3 rounded-card border border-default bg-card px-4 py-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-sm font-extrabold text-muted-strong" aria-hidden>
-                  {row.mark || row.name.charAt(0)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-extrabold text-ink">{row.name}</div>
-                  <div className="truncate text-xs text-muted">{row.detail}</div>
+            {rosterRows.map((row) =>
+              row.provider === "clever" || row.id === "clever" ? (
+                <CleverRosterRow
+                  key={row.id}
+                  row={row}
+                  onConnect={connectClever}
+                  onSync={syncClever}
+                  onReload={integrations.reload}
+                />
+              ) : (
+                <div key={row.id} className="flex items-center gap-3 rounded-card border border-default bg-card px-4 py-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-sm font-extrabold text-muted-strong" aria-hidden>
+                    {row.mark || row.name.charAt(0)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-extrabold text-ink">{row.name}</div>
+                    <div className="truncate text-xs text-muted">{row.detail}</div>
+                  </div>
+                  <span className={cn(
+                    "rounded-chip px-2.5 py-1 text-xs font-extrabold",
+                    row.connected ? "bg-emerald-50 text-emerald-700"
+                      : row.phase === "authorized" ? "bg-amber-50 text-amber-700"
+                      : "bg-surface text-muted",
+                  )}>
+                    {row.connected ? <><BadgeCheck className="me-1 inline size-3.5" aria-hidden="true" />{t("statusConnected")}</>
+                      : row.phase === "authorized" ? <><CircleDot className="me-1 inline size-3.5" aria-hidden="true" />{t("statusAuthorized")}</>
+                      : <><Circle className="me-1 inline size-3.5" aria-hidden="true" />{t("statusNotConnected")}</>}
+                  </span>
                 </div>
-                <span className={cn(
-                  "rounded-chip px-2.5 py-1 text-xs font-extrabold",
-                  row.connected ? "bg-emerald-50 text-emerald-700"
-                    : row.phase === "authorized" ? "bg-amber-50 text-amber-700"
-                    : "bg-surface text-muted",
-                )}>
-                  {row.connected ? <><BadgeCheck className="me-1 inline size-3.5" aria-hidden="true" />{t("statusConnected")}</>
-                    : row.phase === "authorized" ? <><CircleDot className="me-1 inline size-3.5" aria-hidden="true" />{t("statusAuthorized")}</>
-                    : <><Circle className="me-1 inline size-3.5" aria-hidden="true" />{t("statusNotConnected")}</>}
-                </span>
-              </div>
-            ))}
+              ),
+            )}
           </div>
         </>
       ) : null}
@@ -484,14 +522,14 @@ function ConnectionPanel({
           </div>
         ) : tab === "overview" ? (
           <OverviewTab t={t} health={health} capabilities={capabilities}
-            onReconnect={onReconnect} onRetrySync={() => void runSync("instructional.delta")} />
+            onReconnect={onReconnect} onRetrySync={() => void runSync("instructional.full")} />
         ) : tab === "courses" ? (
           <CoursesTab t={t} tc={tc} connectionId={connectionId} onHealthChanged={health.reload} />
         ) : tab === "policy" ? (
           <PolicyTab t={t} connectionId={connectionId} />
         ) : tab === "history" ? (
           <HistoryTab t={t} health={health} onSyncNow={() => void runSync("instructional.full")}
-            onRetry={() => void runSync("instructional.delta")} />
+            onRetry={() => void runSync("instructional.full")} />
         ) : (
           <DataTab t={t} connectionId={connectionId} health={health.data ?? null}
             onDeleted={() => { toast(t("deleteStarted"), { tone: "success" }); health.reload(); }} />

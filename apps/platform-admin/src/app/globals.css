@@ -1,8 +1,5 @@
-/* The generated token sheet — the same file apps/web imports and apps/mobile
-   compiles its theme from (packages/design-tokens/tokens.json). The control
-   plane reads the `admin` namespace out of it; nothing here re-declares a
-   colour. `--font-fredoka` / `--font-nunito` are injected by next/font in
-   app/layout.tsx, self-hosted to satisfy the strict CSP in middleware. */
+/* Shared typography, palette and focus treatment. Fonts are served locally
+   by the same package via approved-frontend.css in layout.tsx. */
 @import "@aivo/design-tokens/tokens.css";
 
 @tailwind base;
@@ -11,8 +8,9 @@
 
 :root,
 :root[data-workspace-theme] {
-  --action-bg: var(--workspace-warm-fg-1);
-  --focus-ring-color: var(--action-bg);
+  --action-bg: var(--access-adult-action);
+  --action-bg-rgb: var(--access-adult-action-rgb);
+  --focus-ring-color: var(--access-focus);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --radius-md: 6px;
@@ -22,6 +20,7 @@
 html,
 body {
   color-scheme: light;
+  font-family: var(--font-body);
   background: var(--admin-workspace-canvas);
   color: var(--admin-ink);
 }
@@ -32,7 +31,7 @@ body {
   h3,
   h4 {
     font-family: var(--font-heading);
-    letter-spacing: -0.01em;
+    letter-spacing: normal;
   }
 
   /* Focus is never invisible in an app whose every action is consequential. */
@@ -44,15 +43,14 @@ body {
   }
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h1,
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h2,
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h3,
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h4 {
-  font-weight: 750;
-  letter-spacing: -0.04em;
+/* Preserve the natural spacing of joined scripts and ideographs. */
+:root:where(:lang(en), :lang(es), :lang(pt), :lang(fr), :lang(de)) :is(h1, h2, h3, h4) {
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h1 {
-  font-weight: 750;
-  letter-spacing: -0.055em;
+@media (forced-colors: active) {
+  :root :focus-visible {
+    outline: 3px solid Highlight !important;
+  }
 }

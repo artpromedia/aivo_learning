@@ -154,6 +154,11 @@ export const PLATFORM_CAPABILITIES = {
     kind: "manage",
     description: "Compliance controls and DSAR fulfilment (erasure is step-up-gated).",
   },
+  "content.read": {
+    permission: Permission.ContentRead,
+    kind: "read",
+    description: "Read learner content packs and content workflow status (read-only; no authoring or publish).",
+  },
   "content.manage": {
     permission: Permission.ContentManage,
     kind: "manage",

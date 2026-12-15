@@ -1,0 +1,64 @@
+.workLab{container-type:inline-size;color:var(--ink);font:650 1rem/1.46 Nunito,system-ui,sans-serif;overflow-wrap:anywhere;text-align:start}
+.workLab *{box-sizing:border-box}
+.workLab :is(h3,h4,p,ol,ul){margin:0}
+.workLab :is(button,select,summary){font:inherit;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;line-height:1.25;background-color:white;color:var(--ink);font-weight:800;cursor:pointer;text-align:start}
+.workLab button:hover,.workLab summary:hover{background:var(--tint);border-color:var(--accent)}
+.workLab :focus-visible{outline:4px solid var(--focus);outline-offset:3px;box-shadow:0 0 0 3px white}
+.workLab button[aria-disabled=true]{opacity:.55;cursor:default;background:white;border-color:var(--line)}
+.workLab .wkHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding:0;background:transparent;border:none;position:static}
+.workLab :is(h3,h4){font:850 1.3rem/1.25 Nunito,system-ui,sans-serif;color:var(--ink);letter-spacing:-.015em}
+.workLab .wkHeader h3{font-size:1.42rem}
+.workLab .wkFine,.workLab .wkLabel{color:var(--muted);font-size:.92rem}
+.workLab .wkLabel{color:#076748;font-weight:850;margin-block-end:4px}
+.workLab .wkHeader+.wkFine{margin-block:9px 18px}
+.workLab .wkCounts,.workLab .wkCounts span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.workLab .wkCounts{gap:5px 14px;font-size:.91rem;font-weight:700;color:var(--muted)}
+.workLab .wkCounts strong{color:var(--ink);font-weight:900;font-size:1.1rem}
+.workLab .wkCounts svg,.workLab .wkPaper svg{color:#076748}
+.workLab .wkLayout{display:grid;grid-template-columns:minmax(191px,28%) minmax(0,1fr);gap:14px;align-items:start}
+.workLab .wkRail{padding:0;display:grid;list-style:none;gap:2px}
+.workLab .wkRail li{padding:0;margin:0}
+.workLab .wkRail button{font-size:.94rem;font-weight:800;justify-content:flex-start;gap:10px;width:100%;padding:8px 10px;background:transparent;border-color:transparent}
+.workLab .wkRail button>span:first-child{min-width:29px;min-height:29px;display:grid;place-items:center;border-radius:50%;background:var(--page);border:1px solid var(--line)}
+.workLab .wkRail small{display:block;color:var(--muted);font-size:.85rem;font-weight:650;margin-top:2px}
+.workLab .wkRail button:hover{background:var(--page)}
+.workLab .wkRail button[aria-current]{background:var(--tint);border:1px solid var(--accent);color:var(--accent)}
+.workLab .wkRail button[aria-current]>span:first-child{background:var(--accent);color:white;border-color:var(--accent)}
+.workLab .wkSheet{border:1px solid var(--line);padding:18px 20px;display:grid;gap:14px;border-radius:20px;min-width:0;background:white}
+.workLab .wkPick{display:none}
+.workLab .wkTools,.workLab .wkTools>div,.workLab .wkModalMoves,.workLab .wkModalBar,.workLab .wkPaper>div:first-child{display:flex;align-items:center;gap:8px}
+.workLab .wkTools,.workLab .wkModalBar{justify-content:space-between}
+.workLab .wkTools>span{font-weight:850;color:var(--accent);font-size:.97rem}
+.workLab .wkTools>div button,.workLab .wkModalMoves button{padding:8px}
+.workLab .wkDetail{display:grid;gap:10px}
+.workLab .wkPaper{display:grid;gap:6px;border:1px solid #b7dece;border-radius:16px;background:#ecfdf5;padding:15px 18px;color:var(--ink);font-size:1.08rem;line-height:1.66}
+.workLab .wkPaper>div:first-child{color:#076748;font-size:.91rem;font-weight:850}
+.workLab .wkPaper mark{background:#ffe393;color:#211838;border-radius:4px;padding:1px 3px;border-bottom:2px solid currentColor;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.workLab .wkPaper :is(ol,ul){padding-inline-start:24px}
+.workLab summary{padding-inline:0;color:var(--accent);display:list-item;background:none;border:none;border-radius:8px;min-height:44px;align-content:center}
+.workLab .wkSupport ol{display:grid;gap:7px;padding-inline-start:20px;font-size:.95rem}
+.workLab .wkSupport li::marker{color:var(--muted)}
+.workLab .wkView{justify-self:start;color:var(--accent);border-color:var(--accent)}
+.workLab .wkModal{box-sizing:border-box;position:fixed;inset:0;padding:0;border:1px solid var(--line);width:min(1240px,96vw);height:min(1000px,94dvh);max-height:94dvh;max-width:96vw;margin:auto;border-radius:20px;background:white;color:var(--ink);overflow:hidden;box-shadow:0 24px 80px #1b113d40}
+.workLab .wkModal[open]{display:flex;flex-direction:column}
+.workLab .wkModal::backdrop{background:#21193a66}
+.workLab .wkModalBar{padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.workLab .wkModalBar>div:first-child{margin-inline-end:auto}
+.workLab .wkClip{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--page);position:relative}
+.workLab .wkClip:focus-visible{outline-offset:-5px}
+.workLab .wkClip iframe{display:block;border:0;min-width:320px;width:100%;height:550px;pointer-events:none;background:white}
+.workLab .wkAlt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.workLab:dir(rtl) :is([data-move] svg){transform:scaleX(-1)}
+@container (max-width:670px){
+ .workLab .wkLayout{grid-template-columns:minmax(0,1fr)}
+ .workLab .wkRail{display:none}
+ .workLab .wkPick{display:grid;gap:5px;font-size:.94rem;font-weight:800;min-width:0}
+ .workLab .wkPick select{display:block;width:100%;min-width:0;max-width:100%;font-size:1rem}
+ .workLab .wkSheet{padding:13px;gap:11px;border-radius:16px;grid-template-columns:minmax(0,1fr)}
+ .workLab .wkPaper{padding:12px 14px;font-size:1.03rem}
+ .workLab .wkTools{flex-wrap:wrap}
+ .workLab .wkTools>span{flex:1 1 120px}
+ .workLab .wkModalBar{padding:9px 12px;gap:5px}
+ .workLab .wkModalBar>div:first-child{flex-basis:100%}
+}
+@media (forced-colors:active){.workLab .wkRail button[aria-current]{outline:2px solid Highlight}.workLab .wkPaper mark{text-decoration:underline}}

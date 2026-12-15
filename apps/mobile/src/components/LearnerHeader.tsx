@@ -56,7 +56,14 @@ export function LearnerHeader({ name }: { name?: string; tablet?: boolean }) {
         <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} testID="learner-menu" style={[s.menuBtn, { minWidth: minTarget(a11y), minHeight: minTarget(a11y) }]}>
           <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
         </Pressable>
-        <Image source={LOGO} style={s.logo} />
+        <Image
+          source={LOGO}
+          resizeMode="contain"
+          accessibilityRole="image"
+          accessibilityLabel={tRoot("brand.logoAlt")}
+          testID="learner-header-logo"
+          style={s.logo}
+        />
       </View>
       <View style={s.right}>
         <View style={s.badge}>

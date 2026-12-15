@@ -123,7 +123,7 @@ export default function CreatePinPage() {
             }}
             onPaste={(event) => { enterDigits(event.clipboardData.getData("text").trim()); }}
           >
-            <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-1.5 h-[120px] w-auto motion-reduce:animate-none" aria-hidden />
+            <img src="/assets/cloud-coach/adult.svg" alt="" className="mx-auto mb-1.5 h-[120px] w-auto motion-reduce:animate-none" aria-hidden />
             <h1 className="font-heading text-2xl font-bold text-ink">
               {stage === "confirm" ? t("confirmTitle") : t("createTitle", { name })}
             </h1>

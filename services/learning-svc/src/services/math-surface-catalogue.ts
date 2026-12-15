@@ -199,7 +199,7 @@ export function presentationRegisterForGrade(grade: string | null | undefined): 
 
 /* -------------------------------- Scoring ------------------------------- */
 
-export type MathSurfaceVerdict = "correct" | "incorrect";
+export type MathSurfaceVerdict = "correct" | "incorrect" | "unreadable";
 export type MathSurfaceResponseForm = "tick" | "integer" | "decimal" | "fraction" | "mixed" | "unreadable";
 
 export interface MathSurfaceScore {
@@ -283,7 +283,7 @@ export function scoreMathSurfaceResponse(
   const form = responseForm(expr);
   const value = parseRationalAnswer(expr);
   if (value === null) {
-    return { verdict: "incorrect", evidence: { ...base, form: "unreadable", parsedValue: null } };
+    return { verdict: "unreadable", evidence: { ...base, form: "unreadable", parsedValue: null } };
   }
   const correct = ratioCellEquals(expr, key.value, key);
   return { verdict: correct ? "correct" : "incorrect", evidence: { ...base, form, parsedValue: value } };

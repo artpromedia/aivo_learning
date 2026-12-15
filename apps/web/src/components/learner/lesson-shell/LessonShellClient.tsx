@@ -30,7 +30,16 @@ import { readsAnotherLanguage, showsLiteracyLanguageInLesson } from "@/lib/liter
 import { X } from "lucide-react";
 import { StudioLearnerAccess } from "../studio/StudioLearnerAccess";
 import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
-import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
+import {
+  AacQuickBar,
+  AnnounceOnce,
+  DEFAULT_REGULATION_SUPPORT_LABELS,
+  LessonRegulationSupports,
+  StateBanner,
+  type RegulationSupportLabels,
+  type RegulationSupportSource,
+  type SessionChipState,
+} from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { cn } from "@/lib/cn";
 import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
@@ -797,7 +806,7 @@ export function LessonShellClient({
     return (
       <ShellStateRoot uiState={uiState} access={access}>
       <div role="status" className="mx-auto max-w-md px-6 py-16 text-center">
-        <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-20 w-auto motion-safe:animate-floaty" />
+        <img src={lowStimulation ? "/assets/cloud-coach/quiet.svg" : presentationHandle.ageBand === "g912" ? "/assets/cloud-coach/teen.svg" : "/assets/cloud-coach/presenting.svg"} alt="" aria-hidden className="mx-auto h-20 w-auto" />
         <h2 className="mt-4 font-heading  font-bold text-ink">{t("states.loadingTitle", { tutor: tutor.name })}</h2>
         <p className="mt-1  font-bold text-muted">{t("states.loadingSub")}</p>
         <div className="mt-7 space-y-3" aria-hidden>
@@ -1143,6 +1152,9 @@ export function LessonShellClient({
         <GuardInterceptCard
           open={guardOpen}
           mode={guardMode}
+          learnerId={learnerId}
+          sessionId={view.sessionId}
+          onEmergencyAssist={handleEmergencyAssist}
           onKeepGoing={() => setInterceptedActivity(null)}
           onSaveExit={performExit}
           onAskUnlock={browserFocus.requestRelease}
@@ -1545,6 +1557,52 @@ export function LessonShellClient({
       <RepresentationControls state={view.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void view.requestRepresentation(kind)} onRetry={() => void view.retryRepresentation()} tutor={tutor} revealClues={revealClues} largeText={largeText} onSpeak={(text) => view.readAloud(text)} dyslexiaDefault={!!a11yProfile?.dyslexiaFriendlyFont} />
 
       <div id="practice-response" className="mt-5">
+        <LessonRegulationSupports
+          source={rp as RegulationSupportSource | null}
+          firstLabel={t(`stages.${step.stage}`)}
+          thenLabel={
+            lesson.steps[view.stepIndex + 1]
+              ? t(`stages.${lesson.steps[view.stepIndex + 1]!.stage}`)
+              : null
+          }
+          stepKey={`${view.sessionId ?? "local"}:${step.id}`}
+          plannedSeconds={
+            rp?.extraWaitTime
+              ? null
+              : ((step as { estimatedSeconds?: number }).estimatedSeconds ?? null)
+          }
+          paused={view.onBreak}
+          reducedMotion={reducedMotion}
+          labels={(() => {
+            const read = (key: keyof RegulationSupportLabels): string => {
+              const fullKey = `regulation.${key}`;
+              const hasFn = (t as unknown as { has?: (k: string) => boolean }).has;
+              if (typeof hasFn === "function" && !hasFn(fullKey)) {
+                return DEFAULT_REGULATION_SUPPORT_LABELS[key];
+              }
+              try {
+                const resolved = t(fullKey);
+                return resolved && resolved !== fullKey && !resolved.startsWith("learner.lesson.")
+                  ? resolved
+                  : DEFAULT_REGULATION_SUPPORT_LABELS[key];
+              } catch {
+                return DEFAULT_REGULATION_SUPPORT_LABELS[key];
+              }
+            };
+            return {
+              stripLabel: read("stripLabel"),
+              first: read("first"),
+              then: read("then"),
+              thenFinish: read("thenFinish"),
+              timerLabel: read("timerLabel"),
+              elapsedLabel: read("elapsedLabel"),
+              remainingLabel: read("remainingLabel"),
+              noRushNote: read("noRushNote"),
+              switchToRemaining: read("switchToRemaining"),
+              switchToElapsed: read("switchToElapsed"),
+            };
+          })()}
+        />
         <RequiredSupportsStrip
           supports={view.supports}
           stepId={step.id}
@@ -1884,7 +1942,7 @@ export function LessonShellClient({
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
           workspace: <>{offlineBanner}{resumedBanner}{agentRefusalBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
           coach: agentSupport,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{literacyLanguageNote}{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} learnerId={learnerId} sessionId={view.sessionId} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{literacyLanguageNote}{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
@@ -1898,7 +1956,7 @@ export function LessonShellClient({
         exiting={exiting}
         soundMuted={sound.muted}
         onToggleSound={sound.toggle}
-        focusSession={focusSession} hideCountdown={!!rp?.extraWaitTime}
+        focusSession={focusSession} learnerId={learnerId} sessionId={view.sessionId} hideCountdown={!!rp?.extraWaitTime}
       />
       <AssignmentProgress progress={view.entryProgress} />
       {offlineBanner}
@@ -2079,6 +2137,7 @@ export function LessonShellClient({
           reducedMotion={reducedMotion}
           contextText={promptText || null}
           acceptsStrokes={step.kind === "ink"}
+          submitsAnswer={step.kind === "ink" || step.kind === "speak" || step.kind === "intake"}
           onTurnIn={(payload) => {
             setScratchOpen(false);
             if (step.kind === "ink") {
@@ -2192,6 +2251,9 @@ export function LessonShellClient({
       <GuardInterceptCard
         open={guardOpen}
         mode={guardMode}
+        learnerId={learnerId}
+        sessionId={view.sessionId}
+        onEmergencyAssist={handleEmergencyAssist}
         onKeepGoing={() => setInterceptedActivity(null)}
         onSaveExit={performExit}
         onAskUnlock={browserFocus.requestRelease}

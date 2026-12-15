@@ -1,0 +1,9 @@
+﻿id,name,beat,stage,role,example,action,contract
+s1,Welcome,Start,ready,,welcome,Explore one whole. Start when ready.,Structural · unscored
+s2,Warm-up,Start,ready,warmup,choose-answer,Touch the cut that makes two equal parts.,Selection 1 · keyed
+s3,Teach,Watch,learn,,teach,Step through Nova’s model of one half. Replay any step.,Structural · unscored
+s4,Guided practice,Together,guided,guided,work-it-together,Nova halves one side. Touch the matching cut on the other side.,Selection 2 · keyed
+s5,Core practice,My turn,practice,practice,split-into-parts,Place three cuts to make four equal parts.,Doing · keyed · core
+s6,Challenge practice,Extra,practice,practice,share-out,Give each of four containers one fourth of the whole.,Doing · keyed · challenge
+s7,Independent check,Show,show,independent_check,place-on-a-line,Place a marker at one third on a new line from 0 to 1.,Doing · keyed · fresh
+s8,Reflection,Show,reflect,reflection,look-back,Put a marker on the part of your work you want to show.,Doing · unscored

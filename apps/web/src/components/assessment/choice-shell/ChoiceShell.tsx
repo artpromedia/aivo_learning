@@ -546,7 +546,7 @@ export function ChoiceShellPrompt({
   id,
   children,
   showCompanion = false,
-  companionSrc = "/assets/cloud-coach.png",
+  companionSrc = "/assets/cloud-coach/icon.svg",
   className,
 }: ChoiceShellPromptProps): React.JSX.Element {
   return (

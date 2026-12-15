@@ -23,6 +23,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import crypto from "node:crypto";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { signJWT } from "@aivo/security";
 import {
   brainStates,
   createDb,
@@ -96,6 +97,7 @@ export interface ShellReserveDepthProbe {
   status: string;
   claimable: number;
   objectiveId: string | null;
+  mismatch?: Record<string, number>;
 }
 
 /**
@@ -108,7 +110,14 @@ export interface ShellReserveDepthProbe {
  */
 export async function probeShellReserveDepth(
   app: FastifyInstance,
-  input: { tenantId: string; learnerId: string; tutorSlug: string },
+  input: {
+    tenantId: string;
+    learnerId: string;
+    tutorSlug: string;
+    clientCapabilities?: Record<string, unknown>;
+    acceptsStatuses?: string[];
+    startFresh?: boolean;
+  },
 ): Promise<ShellReserveDepthProbe> {
   const token = expectedInternalServiceToken();
   const res = await app.inject({
@@ -120,7 +129,16 @@ export async function probeShellReserveDepth(
       "x-tenant-id": input.tenantId,
       "content-type": "application/json",
     },
-    payload: { learnerId: input.learnerId, tutorSlug: input.tutorSlug, mode: "lesson", reserveFill: true, reserveShare: "depth" },
+    payload: {
+      learnerId: input.learnerId,
+      tutorSlug: input.tutorSlug,
+      mode: "lesson",
+      reserveFill: true,
+      reserveShare: "depth",
+      ...(input.clientCapabilities ? { clientCapabilities: input.clientCapabilities } : {}),
+      ...(input.acceptsStatuses ? { acceptsStatuses: input.acceptsStatuses } : {}),
+      ...(input.startFresh !== undefined ? { startFresh: input.startFresh } : {}),
+    },
   });
   let body: Record<string, unknown> = {};
   try {
@@ -129,16 +147,82 @@ export async function probeShellReserveDepth(
     body = {};
   }
   const objectiveId = typeof body.objectiveId === "string" && body.objectiveId ? body.objectiveId : null;
+  const mismatch = body.mismatch && typeof body.mismatch === "object" && !Array.isArray(body.mismatch)
+    ? Object.fromEntries(Object.entries(body.mismatch).filter(([, count]) => typeof count === "number" && Number.isInteger(count)))
+    : {};
   if (res.statusCode === 200 && body.status === "reserve_depth" && typeof body.claimable === "number" && Number.isInteger(body.claimable) && body.claimable >= 0) {
-    return { status: "reserve_depth", claimable: body.claimable, objectiveId };
+    return { status: "reserve_depth", claimable: body.claimable, objectiveId, mismatch: mismatch as Record<string, number> };
   }
   const named = typeof body.code === "string" ? body.code : typeof body.status === "string" ? body.status : null;
-  return { status: named ?? `http_${res.statusCode}`, claimable: 0, objectiveId };
+  return { status: named ?? `http_${res.statusCode}`, claimable: 0, objectiveId, mismatch: mismatch as Record<string, number> };
+}
+
+export async function probeShellReservePin(
+  app: FastifyInstance,
+  input: {
+    tenantId: string;
+    learnerId: string;
+    tutorSlug: string;
+    clientCapabilities?: Record<string, unknown>;
+    acceptsStatuses?: string[];
+    copies: number;
+    expectObjectivePrefix?: string;
+  },
+): Promise<{ statusCode: number; body: Record<string, unknown> }> {
+  const token = expectedInternalServiceToken();
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/learning/lesson-shell/prepare",
+    headers: {
+      "x-internal-service": RESERVE_FILL_SERVICE_NAME,
+      ...(token ? { "x-service-token": token } : {}),
+      "x-tenant-id": input.tenantId,
+      "content-type": "application/json",
+    },
+    payload: {
+      learnerId: input.learnerId,
+      tutorSlug: input.tutorSlug,
+      mode: "lesson",
+      startFresh: true,
+      reserveFill: true,
+      reserveShare: "pin",
+      copies: input.copies,
+      ...(input.expectObjectivePrefix ? { expectObjectivePrefix: input.expectObjectivePrefix } : {}),
+      ...(input.clientCapabilities ? { clientCapabilities: input.clientCapabilities } : {}),
+      ...(input.acceptsStatuses ? { acceptsStatuses: input.acceptsStatuses } : {}),
+    },
+  });
+  try {
+    return { statusCode: res.statusCode, body: res.json() as Record<string, unknown> };
+  } catch {
+    return { statusCode: res.statusCode, body: {} };
+  }
+}
+
+// Mirror the stored-name guards in family-svc/src/routes/test-helpers.ts.
+function isE2EFixtureName(value: unknown): boolean {
+  const marker = (process.env.E2E_LEARNER_NAME_MARKER || "E2E").trim();
+  const storedName = String(value ?? "").trim();
+  const tokens = storedName.split(/\s+/).filter(Boolean);
+  const inNamespace = tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === marker.toLowerCase();
+  const legacyPerRun = /^(Ext|Ctl)[0-9]+[a-z][0-9]+$/.test(storedName);
+  const legacyMarkerFirstNames = ["E2E Alpha", "E2E Beta", "E2E Setup"].some((name) => {
+    const first = name.slice("E2E ".length);
+    return storedName.toLowerCase() === `${marker} ${first}`.toLowerCase();
+  });
+  return inNamespace || legacyPerRun || legacyMarkerFirstNames;
 }
 
 export interface TestHelperRouteOptions {
   /** Replaces the in-process prepare probe (tests). */
-  probeShellReserveDepth?: (input: { tenantId: string; learnerId: string; tutorSlug: string }) => Promise<ShellReserveDepthProbe>;
+  probeShellReserveDepth?: (input: {
+    tenantId: string;
+    learnerId: string;
+    tutorSlug: string;
+    clientCapabilities?: Record<string, unknown>;
+    acceptsStatuses?: string[];
+    startFresh?: boolean;
+  }) => Promise<ShellReserveDepthProbe>;
 }
 
 export function registerTestHelperRoutes(app: FastifyInstance, db: Db, opts: TestHelperRouteOptions = {}): void {
@@ -456,10 +540,127 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db, opts: Tes
         readyTotal: rows.length,
         readyLessons: probe.claimable,
         objectiveId: probe.objectiveId,
+        mismatch: probe.mismatch ?? {},
         probe: probe.status,
       });
     },
   );
+
+  app.post<{
+    Body: {
+      learnerId?: string;
+      tutorSlug?: string;
+      clientCapabilities?: Record<string, unknown>;
+      acceptsStatuses?: string[];
+      copies?: number;
+      expectObjectivePrefix?: string;
+    };
+  }>("/api/__test__/lesson-pinned-alpha", async (request, reply) => {
+    if (!fixtureGuard(request, reply)) return;
+    const body = request.body ?? {};
+    const learnerId = body.learnerId;
+    const tutorSlug = body.tutorSlug;
+    if (!learnerId || typeof learnerId !== "string") {
+      return reply.status(400).send({ error: "learnerId required" });
+    }
+    if (!tutorSlug || typeof tutorSlug !== "string" || !/^[a-z0-9-]{1,40}$/.test(tutorSlug)) {
+      return reply.status(400).send({ error: "tutorSlug required" });
+    }
+    if (body.clientCapabilities !== undefined && (!body.clientCapabilities || typeof body.clientCapabilities !== "object" || Array.isArray(body.clientCapabilities))) {
+      return reply.status(400).send({ error: "clientCapabilities must be an object" });
+    }
+    if (body.acceptsStatuses !== undefined && (!Array.isArray(body.acceptsStatuses) || body.acceptsStatuses.some((value) => typeof value !== "string"))) {
+      return reply.status(400).send({ error: "acceptsStatuses must be an array of strings" });
+    }
+    if (body.expectObjectivePrefix !== undefined && (typeof body.expectObjectivePrefix !== "string" || !body.expectObjectivePrefix)) {
+      return reply.status(400).send({ error: "expectObjectivePrefix must be a non-empty string" });
+    }
+    const copies = body.copies === undefined ? 2 : body.copies;
+    if (typeof copies !== "number" || !Number.isInteger(copies) || copies < 1) {
+      return reply.status(400).send({ error: "copies must be a positive integer" });
+    }
+    const targetCopies = Math.min(4, copies);
+    const [learnerRow] = await db
+      .select({ id: learners.id, tenantId: learners.tenantId, name: learners.name, userId: learners.userId })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    if (!learnerRow || !isE2EFixtureName(learnerRow.name)) {
+      return reply.status(409).send({ error: "not_e2e_fixture" });
+    }
+
+    const mobileProbeInput = {
+      tenantId: learnerRow.tenantId,
+      learnerId,
+      tutorSlug,
+      ...(body.clientCapabilities ? { clientCapabilities: body.clientCapabilities } : {}),
+      ...(body.acceptsStatuses ? { acceptsStatuses: body.acceptsStatuses } : {}),
+      startFresh: true,
+    };
+    const depth = await (opts.probeShellReserveDepth ?? ((input) => probeShellReserveDepth(app, input)))(mobileProbeInput);
+    if (!depth.objectiveId) {
+      return reply.status(409).send({ error: "objective_unavailable", probe: depth.status, mismatch: depth.mismatch ?? {} });
+    }
+    if (body.expectObjectivePrefix && !depth.objectiveId.startsWith(body.expectObjectivePrefix)) {
+      return reply.status(409).send({ error: "objective_drift", objectiveId: depth.objectiveId, mismatch: depth.mismatch ?? {} });
+    }
+    if (depth.status !== "reserve_depth") {
+      return reply.status(409).send({ error: "prepare_unavailable", probe: depth.status, objectiveId: depth.objectiveId, mismatch: depth.mismatch ?? {} });
+    }
+
+    const inFlight = await db
+      .select({ id: lessonSessions.id, sessionData: lessonSessions.sessionData })
+      .from(lessonSessions)
+      .where(and(
+        eq(lessonSessions.learnerId, learnerId),
+        inArray(lessonSessions.status, ["CONTENT_READY", "IN_PROGRESS"]),
+      ));
+    const sessionIds = inFlight.flatMap((row) => {
+      const sessionData = row.sessionData as Record<string, unknown> | null;
+      const shell = sessionData?.lessonShell;
+      return shell && typeof shell === "object" && !Array.isArray(shell) &&
+        (shell as Record<string, unknown>).tutorSlug === tutorSlug
+        ? [row.id]
+        : [];
+    });
+    if (sessionIds.length > 0) {
+      if (!learnerRow.userId) return reply.status(409).send({ error: "session_abandon_failed" });
+      const learnerToken = await signJWT({
+        sub: learnerRow.userId,
+        tenantId: learnerRow.tenantId,
+        learnerId,
+        role: "LEARNER",
+      });
+      for (const sessionId of sessionIds) {
+        const abandoned = await app.inject({
+          method: "POST",
+          url: `/api/learning/lesson-shell/${sessionId}/abandon`,
+          headers: { authorization: `Bearer ${learnerToken}` },
+        });
+        if (abandoned.statusCode !== 200) return reply.status(409).send({ error: "session_abandon_failed" });
+      }
+    }
+
+    const pinned = await probeShellReservePin(app, {
+      tenantId: learnerRow.tenantId,
+      learnerId,
+      tutorSlug,
+      copies: targetCopies,
+      ...(body.expectObjectivePrefix ? { expectObjectivePrefix: body.expectObjectivePrefix } : {}),
+      ...(body.clientCapabilities ? { clientCapabilities: body.clientCapabilities } : {}),
+      ...(body.acceptsStatuses ? { acceptsStatuses: body.acceptsStatuses } : {}),
+    });
+    if (pinned.statusCode !== 200 || pinned.body.status !== "reserve_pinned") {
+      return reply.status(409).send({
+        ...pinned.body,
+        error: typeof pinned.body.error === "string" ? pinned.body.error : "reserve_refused",
+        objectiveId: typeof pinned.body.objectiveId === "string" ? pinned.body.objectiveId : depth.objectiveId,
+        refusalCodes: Array.isArray(pinned.body.refusalCodes) ? pinned.body.refusalCodes : [],
+        mismatch: depth.mismatch ?? {},
+      });
+    }
+    return reply.status(200).send(pinned.body);
+  });
 
   // Converge to "this learner's lesson-shell baseline gate is open": the
   // shell's prepare route (lesson-shell.ts) answers baseline_required when

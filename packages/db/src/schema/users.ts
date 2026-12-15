@@ -256,3 +256,55 @@ export const consentRecords = pgTable("consent_records", {
   grantedAt: timestamp("granted_at").defaultNow().notNull(),
   revokedAt: timestamp("revoked_at"),
 });
+
+/**
+ * D20 Phase B Proposal 1: verified provider identity bindings (raw provider user IDs).
+ * Roster sync populates these rows; OAuth sign-in resolves ONLY existing bound accounts
+ * (never creates an account at sign-in).
+ */
+export const userExternalIdentities = pgTable(
+  "user_external_identities",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id, { onDelete: "cascade" })
+      .notNull(),
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    provider: text("provider").notNull(),
+    externalUserId: text("external_user_id").notNull(),
+    externalDistrictId: text("external_district_id"),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }).defaultNow().notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_user_external_identities_user").on(table.userId, table.provider),
+  ],
+);
+
+/**
+ * D20 Phase B Proposal 1: single-use PKCE + state OAuth transactions for verified
+ * Clever and optional Google student sign-in.
+ */
+export const ssoOauthTransactions = pgTable(
+  "sso_oauth_transactions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id, { onDelete: "cascade" })
+      .notNull(),
+    provider: text("provider").notNull(),
+    stateHash: varchar("state_hash", { length: 64 }).notNull().unique(),
+    codeVerifier: text("code_verifier").notNull(),
+    redirectUri: text("redirect_uri").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_sso_oauth_transactions_expires").on(table.expiresAt),
+  ],
+);

@@ -1,0 +1,79 @@
+{
+  "room":"Homework desk",
+  "color":"#0D9488",
+  "scoring":"graded",
+  "mode":"homework",
+  "phases":["Start","Watch","Together","My turn","Extra","Show"],
+  "sample":"garden",
+  "assignment":["garden","strip","room"],
+  "registers":["early","middle","teen"],
+  "routes":{
+    "nova":{
+      "subject":"Math",
+      "help":"I can help you mark what you know. I will leave the answer for you.",
+      "guide":"Show the quantities. Show what changes.",
+      "hints":["Look at each number.","Point to the amount you know.","I can draw two dots for two seeds.","For three seeds, I draw three dots. Each dot stands for one seed."],
+      "example":{"topic":"Counting objects","parts":["I have two jars.","I draw a circle for each jar."],"dots":2}
+    },
+    "sage":{
+      "subject":"Reading and Writing",
+      "help":"I can help you find a clue. You decide what the text means.",
+      "guide":"Mark a word or detail. Show how it connects to the task.",
+      "hints":["Read the first line again.","Find a word that comes up again.","In a weather report, I can mark the word rain.","In a report about rain, I can link a wet street to a full rain gauge."],
+      "example":{"topic":"Finding a detail","parts":["A lamp lit the path.","I mark the words about light."],"highlight":"lit the path"}
+    },
+    "harmony":{
+      "subject":"Feelings and SEL",
+      "help":"I can show one way to pause. You can choose what fits.",
+      "guide":"Show a feeling or a step that could help.",
+      "hints":["You can pause here.","Notice a sound or a place.","I can point to a quiet area.","If I want less noise, I can ask an adult to move with me to a quieter place."],
+      "example":{"topic":"Making a request","parts":["A person needs more space.","They can hold up a hand and ask for room."],"icon":"hand"}
+    }
+  },
+  "problems":{
+    "garden":{
+      "title":"The school garden",
+      "subject":"sage",
+      "prompt":"Mark two details that support the main idea.",
+      "text":"A class worked together in the garden. Nia cleared the weeds. Leo planted seeds. A robin sat on the fence.",
+      "example":{"topic":"A different passage","parts":["The team packed for a trip. Ava filled the bottles. Jo folded the map.","I marked two actions. Both helped the team prepare."],"highlight":"Ava filled the bottles. Jo folded the map."},
+      "guide":"Mark the start and end of a clue. You can add another mark.",
+      "hints":["Read the passage at your pace.","Look for actions in the passage.","In another story I mark a person packing.","I mark packing a map and filling a bottle. Both help people get ready for a trip."],
+      "step":{"id":"s5","template":"highlight-in-passage","scene":{"claim":"Mark two details that support the main idea.","panel":"kit.passage.panel","segments":["A class worked together","in the garden.","Nia cleared","the weeds.","Leo planted","seeds.","A robin sat","on the fence."]}}
+    },
+    "strip":{
+      "title":"Equal parts",
+      "subject":"nova",
+      "prompt":"Divide a strip into three equal parts.",
+      "text":"The whole strip is one unit long.",
+      "example":{"topic":"A different strip","parts":["I need two equal parts.","I cut in the middle. Both pieces have the same length."],"pieces":2},
+      "guide":"Mark a cut on the strip. Compare the lengths.",
+      "hints":["Look at both ends of the strip.","Count the spaces between the marks.","For halves, I find the middle of a different strip.","I cut a different strip in half. Each piece covers the same number of spaces."],
+      "step":{"id":"s5","template":"split-into-parts","scene":{"whole":"kit.fractions.bar","parts":3,"intervals":6}}
+    },
+    "room":{
+      "title":"A busy room",
+      "subject":"harmony",
+      "prompt":"Show a way to feel comfortable in a noisy room.",
+      "text":"A person walks into a room with loud music.",
+      "guide":"Move an action to a place. You can choose a different action.",
+      "example":{"topic":"A different space","parts":["A class is working outside in the sun.","A student asks to move to the shade."],"icon":"leaf"},
+      "hints":["Take your time.","Look at the places in the scene.","Outside, I notice the shade.","If I want less light, I can ask to sit in the shade."],
+      "step":{"id":"s5","template":"act-in-scene","scene":{"setting":"world.backdrop","actor":"world.character1","places":[{"id":"a","assetId":"world.zone","label":"Quiet corner"},{"id":"b","assetId":"world.character2","label":"Near an adult"}],"actions":[{"id":"a","assetId":"kit.feelings.calm","label":"Take a break"},{"id":"b","assetId":"kit.feelings.marker","label":"Ask for help"}],"turns":1}}
+    }
+  },
+  "scratch":{"id":"s6","template":"draw-to-show","scene":{"canvas":"kit.art.canvas","tools":["kit.art.brush","kit.art.shape"],"rows":3,"cols":3,"describeInstead":"Draw or type a step. You can also make marks on the grid."}},
+  "copy":{
+    "intake":[["Bring your work.","Choose how to start."],["Bring your homework.","Add your problem or try a sample photo."],["Add an assignment.","Use a photo, file, text or dictation. You can also try a sample."]],
+    "confirm":[["Check the words.","Change any words you need."],["Check your problem.","Read the words. Change anything that is missing."],["Review the problem.","Edit the text before choosing a subject."]],
+    "route":[["Meet your tutor.","You can change the subject."],["Check the subject.","Your tutor will show a different example first."],["Confirm the subject.","Switch subjects if another tutor would help."]],
+    "model":[["Watch this one.","This is a different task."],["Look at another example.","Watch the steps. Your own problem stays separate."],["Review a similar example.","Use the method on your own work."]],
+    "work":[["Try your step.","Use the tools below."],["Work on your problem.","Show the next step."],["Build your own response.","You can revise any step."]],
+    "inspect":[["Look at your step.","You can change it."],["Review your step.","Look at what you did. Make changes if you want."],["Review your process.","Check your work before you keep it."]],
+    "finish":[["My work","See what you did."],["What I did","Check your work and the help you used."],["Review your work","Keep your steps and the support you used."]],
+    "assignment":[["From my teacher","Choose a task."],["From my teacher","Choose a problem. You can come back to the others."],["Teacher assignment","Choose where to begin."]],
+    "unreadable":[["Try another photo.","I cannot read this one."],["I cannot read this photo.","Try another photo or type the problem."],["The image is unclear.","Retake the photo or enter the text."]],
+    "unrelated":[["Find your work.","Show the part to work on."],["I cannot find a school task.","Add the part you want to work on."],["No assignment found.","Edit the text or choose a different file."]],
+    "scratch":[["My notes","Draw or type."],["Scratch pad","You can draw, type or use the grid."],["Scratch pad","Type your notes or sketch the next step."]]
+  }
+}

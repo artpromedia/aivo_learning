@@ -275,6 +275,8 @@ export async function emitMasterySignals(input: {
   /** Session id anchoring the idempotency key (one batch per completion). */
   sessionId?: string;
   movements: MasteryMovement[];
+  /** Movements for recommendations before IEP-only refs are added. */
+  recommendationMovements?: MasteryMovement[];
   /** Known-strong peer skills in the same subject (see buildSnapshotSignals). */
   snapshots?: MasterySnapshot[];
   currentProfile?: {
@@ -303,7 +305,7 @@ export async function emitMasterySignals(input: {
       learnerId: input.learnerId,
       tenantId: input.tenantId,
       signals: [
-        ...buildMasterySignals(input.movements),
+        ...buildMasterySignals(input.recommendationMovements ?? input.movements),
         ...buildSnapshotSignals(input.snapshots ?? [], subjectRef),
       ],
       currentProfile: input.currentProfile ?? {},
@@ -315,10 +317,10 @@ export async function emitMasterySignals(input: {
     idempotencyKey: `mastery-signals:${idempotencyAnchor}`,
   });
 
-  // IEP-01 / IEP-10: When a movement carries explicit skill-graph linkage
-  // (`skillRefs`), also enqueue `brain.mastery.updated` for `iep-svc` with
-  // explicit probability scale/unit metadata so IEP consumers never mistake a
-  // 0..1 BKT probability for a native percent/frequency/duration measurement.
+  // IEP-01 / IEP-10: Completion paths provide refs from exact serving-graph
+  // membership. When present, enqueue `brain.mastery.updated` for `iep-svc`
+  // with probability metadata so consumers do not treat a 0..1 BKT estimate
+  // as a native percent/frequency/duration measurement.
   const occurredAt = new Date().toISOString();
   for (const m of input.movements) {
     if (!m.skillRefs?.length) continue;

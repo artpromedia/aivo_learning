@@ -85,16 +85,11 @@ export default function TeacherGradebookPage() {
                   </span>
                   {subjects.map((s) => <span key={s}><Cell pct={l.subjectAvgs[s]} /></span>)}
                   <MasteryChip
-                    mastery={
-                      l.masteryStatus
-                        ? {
-                            status: l.masteryStatus,
-                            value: l.avgMastery,
-                            observationCount: l.observationCount ?? 0,
-                          }
-                        : undefined
-                    }
-                    pct={l.avgMastery}
+                    mastery={{
+                      status: l.masteryStatus,
+                      value: l.avgMastery,
+                      observationCount: l.observationCount,
+                    }}
                   />
                 </button>
               ))}

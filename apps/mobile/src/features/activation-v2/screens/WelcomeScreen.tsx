@@ -12,6 +12,7 @@ import { useTranslations } from "@mobile/i18n";
 import { MIN_TARGET } from "../accessibility/a11y";
 import { emitActivationEvent } from "../analytics/events";
 import { ActivationScaffold } from "../components/ActivationScaffold";
+import { CloudCoachArt } from "@mobile/components/CloudCoachArt";
 
 export interface WelcomeScreenProps {
   onGetStarted: () => void;
@@ -93,7 +94,7 @@ export function LearnerEmptyScreen(p: { onAdultSetup: () => void }) {
   return (
     <ActivationScaffold testID="act-learner-empty-screen">
       <View style={{ alignItems: "center", marginTop: 40 }}>
-        <Image source={require("../../../../assets/cloud-coach.png")} accessible={false} style={{ height: 96, width: 120, resizeMode: "contain" }} />
+        <CloudCoachArt pose="adult" size={96} />
         <Text accessibilityRole="header" style={{ fontFamily: FONT.heading, fontWeight: "600", fontSize: 20, color: C.ink, marginTop: 14, textAlign: "center" }}>
           {t("learnerEmptyTitle")}
         </Text>

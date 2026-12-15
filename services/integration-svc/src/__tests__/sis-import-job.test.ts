@@ -133,10 +133,10 @@ describe("SIS import job", () => {
     const result = await runSisImportJob("job-1", SAMPLE, { db, writer, audit });
 
     expect(result.status).toBe("succeeded");
-    // 1 org + 0 terms + 0 courses + 1 class + 2 users + 1 enrollment = 5 upserts.
-    expect(writer.ops).toHaveLength(5);
+    // 1 org + 0 terms + 0 courses + 1 class + 2 users + 2 enrollments (1 teacher + 1 student) = 6 upserts.
+    expect(writer.ops).toHaveLength(6);
     expect(writer.ops.every((o) => o.op === "upsert")).toBe(true);
-    expect(audit.emit).toHaveBeenCalledTimes(5);
+    expect(audit.emit).toHaveBeenCalledTimes(6);
     expect(db.rows[0].status).toBe("succeeded");
     expect(db.rows[0].completedAt).toBeInstanceOf(Date);
   });

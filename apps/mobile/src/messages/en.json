@@ -486,10 +486,16 @@
     "errorTitle": "Could not load",
     "errorBody": "The request failed. Please retry.",
     "selectLearner": "Choose a learner",
-    "canonicalNotEnabled": "Canonical IEP records are not enabled for this organization.",
+    "canonicalNotEnabled": "This learning plan opens on the web for your organization.",
     "noPlan": "No canonical IEP plan is available for this learner.",
     "noLearner": "Choose a learner to view their IEP.",
-    "cacheUnavailable": "No saved IEP is available on this device. Reconnect and retry."
+    "cacheUnavailable": "No saved IEP is available on this device. Reconnect and retry.",
+    "openPlanOnWeb": "Open plan on the web",
+    "keptOnDeviceForWeb": "Kept on this device so you can finish entering them on the web.",
+    "roleNotSetUpTitle": "This role is not set up on mobile yet",
+    "roleNotSetUpBody": "Your account ({role}) does not have a mobile workspace yet. Switch to another role on your account, contact Help, or sign out.",
+    "contactHelp": "Contact help",
+    "aiProposalLabel": "AI proposal"
   },
   "mobileLearnerAuthA": {
     "accessScope": {
@@ -3895,7 +3901,7 @@
       "resumeAt": "Resume at question {number} of {total}.",
       "readDraft": "Read your saved draft to return to the exact question.",
       "howUsedTitle": "How your observations will be used",
-      "consentBody": "You are answering about {name} for this {source, select, district {school} other {family}} discovery round. Your submission includes your name, role and time of submission. The coordinator can review it and AIVO can use it to plan discovery. Other respondents and the learner do not see your individual responses here.",
+      "consentBody": "You are answering about {name} for this {source, select, district {school} other {family}} discovery round. Your submission includes your name, role and time of submission. The coordinator can review it and Aivo can use it to plan discovery. Other respondents and the learner do not see your individual responses here.",
       "resumeAtThisQuestion": "Resume at this question",
       "beginAssessment": "Begin assessment",
       "declineNote": "Declining leaves this request on the coordinator’s board. They can remove or replace it.",

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Shield, Volume2, VolumeX } from "lucide-react";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { SessionChip, TutorAvatar, type SessionChipState } from "@aivo/learner-ui";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 import { cn } from "@/lib/cn";
 import type { WebFocusSessionSnapshot } from "@/lib/focus/guard";
 import { FocusStatusChip } from "@/components/learner/focus/FocusStatusChip";
@@ -46,6 +47,9 @@ export interface LessonHeaderProps {
    * showing for a short while, so `null` here is not the same as absent.
    */
   focusSession?: WebFocusSessionSnapshot | null;
+  /** The current learner and lesson, even if the Focus lookup failed. */
+  learnerId?: string;
+  sessionId?: string | null;
 }
 
 /**
@@ -69,19 +73,23 @@ export function LessonHeader({
   soundMuted,
   onToggleSound,
   focusSession,
+  learnerId,
+  sessionId,
 }: LessonHeaderProps) {
   const t = useTranslations("learner.lesson");
   const avatarSrc = `/images/tutors/${tutor.slug}.png`;
   return (
     <header
       className={cn(
-        "sticky top-0 z-30",
+        "sticky top-0 z-30 [--header-target:max(var(--access-learner-target),var(--learner-min-target,0px))]",
+        "[[data-register=prek2]_&]:[--header-target:max(var(--register-prek2-target),var(--access-learner-target),var(--learner-min-target,0px))]",
         embedded ? "bg-transparent" : "bg-canvas",
       )}
       style={embedded ? undefined : { borderBottom: "1px solid var(--border-default)" }}
     >
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-6">
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 max-w-full items-center gap-2 sm:gap-3">
+          <AivoLogo className="h-auto w-20 shrink-0 sm:w-24" />
           <TutorAvatar name={tutor.name} src={avatarSrc} tintColor={tutor.tint} size={44} />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -110,8 +118,8 @@ export function LessonHeader({
             <StagePhaseTrack stageIndex={stageIndex} />
           </div>
         )}
-        <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
-          {focusSession !== undefined && <FocusStatusChip session={focusSession} hideCountdown={hideCountdown} />}
+        <div className="order-2 flex max-w-full flex-wrap items-center gap-2 md:order-3">
+          {focusSession !== undefined && <FocusStatusChip session={focusSession} learnerId={learnerId} sessionId={sessionId} hideCountdown={hideCountdown} />}
           {!hideCountdown && minutesLeft != null && (
             <span role="status" className="whitespace-nowrap rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">
               {t("minutesLeftWeek", { minutes: minutesLeft })}
@@ -130,7 +138,7 @@ export function LessonHeader({
               onClick={onToggleSound}
               aria-label={t("a11y.soundToggle")}
               aria-pressed={!soundMuted}
-              className={cn("grid size-11 place-items-center rounded-full text-muted hover:bg-primary/5", FOCUS_RING)}
+              className={cn("grid size-[var(--header-target)] place-items-center rounded-full text-muted hover:bg-primary/5 focus-visible:ring-[var(--access-focus)]", FOCUS_RING)}
             >
               {soundMuted ? <VolumeX className="size-5" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
             </button>
@@ -147,7 +155,7 @@ export function LessonHeader({
             onClick={onExit}
             disabled={exiting}
             className={cn(
-              "inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-default bg-card px-4 text-sm font-bold text-ink hover:border-action disabled:opacity-60",
+              "inline-flex min-h-[var(--header-target)] min-w-[var(--header-target)] items-center justify-center rounded-full border border-default bg-card px-4 text-lg focus-visible:ring-[var(--access-focus)] font-bold text-ink hover:border-action disabled:opacity-60",
               FOCUS_RING,
             )}
           >

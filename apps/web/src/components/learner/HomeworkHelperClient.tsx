@@ -173,7 +173,7 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
 
       <main className="mx-auto max-w-[680px] px-6 pb-16 pt-[18px] sm:px-8">
         <div className="text-center">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[150px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
+          <img src="/assets/cloud-coach/wave.svg" alt="" className="mx-auto h-[150px] w-auto motion-reduce:animate-none" aria-hidden />
           <h1 className="mt-1.5 font-heading text-3xl font-bold text-ink">{t("start.title")}</h1>
           <p className="mx-auto mb-6 mt-2 max-w-md text-base leading-relaxed text-muted">{t("start.body")}</p>
           {error && <p aria-live="polite" className="mb-3 text-sm font-bold text-error">{error}</p>}

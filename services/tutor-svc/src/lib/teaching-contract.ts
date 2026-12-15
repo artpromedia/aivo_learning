@@ -218,17 +218,20 @@ export function resolveSessionSubject(tutorKey: string, requested: unknown): { r
 
 /** Digest of the authority a contract is built under. No learner identity. */
 export function teachingAuthorityKey(lookup: Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>): string {
+  const required = [...(lookup.requiredAccommodationSources ?? [])]
+    .map((s) => ({ token: String(s.accommodation), authority: String(s.authority) }))
+    .sort((a, b) => (a.token + a.authority).localeCompare(b.token + b.authority));
   const body =
     lookup.status === "approved"
       ? {
           status: "approved",
           revisionId: String(lookup.revision.id),
           profileVersion: Number(lookup.revision.profileVersion),
-          required: [...lookup.requiredAccommodationSources]
-            .map((s) => ({ token: String(s.accommodation), authority: String(s.authority) }))
-            .sort((a, b) => (a.token + a.authority).localeCompare(b.token + b.authority)),
+          required,
         }
-      : { status: "none_on_file" };
+      : required.length > 0
+        ? { status: "none_on_file", required }
+        : { status: "none_on_file" };
   return `sha256:${sha256Hex(stableStringify(body))}`;
 }
 
@@ -452,7 +455,7 @@ export async function resolveSessionTeaching(db: any, args: ResolveSessionTeachi
   const lookup = args.lookup ?? (await lookupGoverningProfile(db, { tenantId: args.tenantId, learnerId: args.learnerId }));
   if (lookup.status === "authority_withdrawn" || lookup.status === "temporarily_unavailable") return refusalFor(lookup);
 
-  const required = lookup.status === "approved" ? [...lookup.requiredAccommodations] : [];
+  const required = [...(lookup.requiredAccommodations ?? [])];
   // From here the AUTHORITY is known: the profile outcome and its required
   // supports were read. A failure below (the brain, the learner row, the
   // builder) is not an unreadable authority and does not refuse the turn —

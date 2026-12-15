@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { platformWebauthnVerify } from "@/lib/auth/identity";
 import { buildVerifiedPlatformSession } from "@/lib/auth/mfa-complete";
 import { writePlatformSession } from "@/lib/auth/session";
+import { CF_ACCESS_EMAIL_HEADER } from "@/lib/security/request-gate";
 
 const MFA_CHALLENGE_COOKIE = "aivo_platform_mfa_challenge";
 const MFA_METHOD_COOKIE = "aivo_platform_mfa_method";
@@ -40,6 +41,7 @@ export async function POST(req: NextRequest) {
   store.delete(MFA_CHALLENGE_COOKIE);
   store.delete(MFA_METHOD_COOKIE);
 
-  await writePlatformSession(buildVerifiedPlatformSession(result));
+  const cfEmail = req.headers.get(CF_ACCESS_EMAIL_HEADER)?.trim().toLowerCase() || null;
+  await writePlatformSession(buildVerifiedPlatformSession(result, cfEmail));
   return NextResponse.json({ next: "/platform" });
 }

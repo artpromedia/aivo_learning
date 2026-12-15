@@ -415,6 +415,8 @@ export const rosterEntityLinks = pgTable(
     attributes: jsonb("attributes").$type<Record<string, unknown>>().notNull().default({}),
     status: text("status").$type<"active" | "inactive">().notNull().default("active"),
     deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
+    lastSeenRunId: uuid("last_seen_run_id"),
+    absentConsecutiveRuns: integer("absent_consecutive_runs").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

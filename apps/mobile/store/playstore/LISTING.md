@@ -56,12 +56,7 @@ Some features require an eligible subscription or organization-provided access. 
 
 ## Graphics
 
-Generate with `npm run export:store`, then upload from `store/out/`:
-
-- App icon: `play-app-icon-512.png`
-- Feature graphic: `play-feature.png`
-- Phone screenshots: `play-phone-01.png` through `play-phone-08.png`
-- 10-inch tablet screenshots: `play-tablet-10-01.png` through `play-tablet-10-06.png`
+See [the Play specification](PLAYSTORE-SPEC.md) for seven phone screenshots, six each for the 7-inch and 10-inch tablets, the icon and the feature graphic.
 
 ## Initial release notes (use only if this is the first Google Play release)
 

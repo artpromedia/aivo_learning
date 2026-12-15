@@ -5,7 +5,8 @@ import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
 import { requireFeature, isFeatureEnabled } from "../lib/feature-gate.js";
 import { eq, and, desc } from "drizzle-orm";
-import { integrationConnections, integrationSyncLogs, integrationRosterMappings, integrationWaitlistEntries } from "@aivo/db";
+import { integrationConnections, integrationSyncLogs, integrationRosterMappings, integrationWaitlistEntries, studentMatchQueue } from "@aivo/db";
+import { resolveStudentMatchQueueItem } from "../instructional/student-matching.js";
 import { extractGoogleClassroom } from "../connectors/google_classroom/index.js";
 import { extractClever } from "../connectors/clever/index.js";
 import { buildClassLinkExport } from "../connectors/classlink/my-roster.js";
@@ -156,8 +157,6 @@ export const CONNECTORS = [
  */
 const LMS_WRITE_CONNECTORS = new Set(["google_classroom", "canvas_lms", "schoology"]);
 const LMS_WRITE_FEATURES = ["assignment_create", "grade_passback"] as const;
-const GC_ANNOUNCEMENTS_READ_SCOPE =
-  "https://www.googleapis.com/auth/classroom.announcements.readonly";
 
 export function lmsWritesEnabled(
   flags?: Pick<TenantSyncFlags, "classroomSync" | "classroomSyncSubmissions">,
@@ -243,11 +242,10 @@ export function buildGoogleClassroomOAuthScopes(context?: OAuthConfigContext): s
     return [...scopes];
   }
 
-  // Read-only Classroom Sync pilot scopes.
+  // Read-only Classroom Sync pilot scopes (D20 N8: unused announcements.readonly removed).
   scopes.add(GC_SCOPES.courseworkStudentsRead);
   scopes.add(GC_SCOPES.courseworkMaterialsRead);
   scopes.add(GC_SCOPES.submissionsStudentsRead);
-  scopes.add(GC_ANNOUNCEMENTS_READ_SCOPE);
   scopes.add(GC_SCOPES.topicsRead);
 
   const effectiveSyncMode =
@@ -282,6 +280,35 @@ export function buildGoogleClassroomOAuthScopes(context?: OAuthConfigContext): s
  * decrypted credentials; Google Classroom scopes depend on the tenant's
  * effective Classroom Sync flags, syncMode, and published provider policy.
  */
+/**
+ * D20 N6: boolean-only credential configuration posture per provider.
+ * Checks only whether env values are non-empty; never returns secret values.
+ */
+export function getProviderCredentialPosture(env: NodeJS.ProcessEnv = process.env) {
+  return {
+    clever: {
+      configured: Boolean(env.CLEVER_CLIENT_ID?.trim() && env.CLEVER_CLIENT_SECRET?.trim()),
+      credentialModel: "platform_oauth" as const,
+    },
+    google_classroom: {
+      configured: Boolean(env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim()),
+      credentialModel: "platform_oauth" as const,
+    },
+    classlink: {
+      configured: Boolean(env.CLASSLINK_CLIENT_ID?.trim() && env.CLASSLINK_CLIENT_SECRET?.trim()),
+      credentialModel: "platform_oauth" as const,
+    },
+    canvas: {
+      configured: true,
+      credentialModel: "per_district" as const,
+    },
+    canva: {
+      configured: Boolean(env.CANVA_CLIENT_ID?.trim() && env.CANVA_CLIENT_SECRET?.trim()),
+      credentialModel: "platform_oauth" as const,
+    },
+  };
+}
+
 function getOAuthConfig(
   connectorId: string,
   connection?: OAuthConfigContext,
@@ -544,8 +571,77 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       includePaused: true,
       includeAllTenants: Boolean(isPlatformAdmin && !queryTenant),
     });
-    return { connectors };
+    const posture = getProviderCredentialPosture();
+    return {
+      connectors: connectors.map((c: any) => ({
+        ...c,
+        configured:
+          (posture as Record<string, { configured: boolean }>)[c.id === "canvas_lms" ? "canvas" : c.id]
+            ?.configured ?? false,
+      })),
+    };
   });
+
+  app.get(
+    "/api/integrations/providers/posture",
+    { preHandler: requireAdmin },
+    async () => ({
+      providers: getProviderCredentialPosture(),
+    }),
+  );
+
+  /**
+   * D20 Phase B Proposal 3: School-admin / District-admin unmatched & ambiguous student queue.
+   * Refuses TEACHER / PARENT / LEARNER with 403; strictly tenant-scoped.
+   */
+  app.get(
+    "/api/integrations/connectors/:id/student-match-queue",
+    { preHandler: requireAdmin },
+    async (req: any, reply: any) => {
+      const tenantId = req.auth?.tenantId;
+      const role = String(req.auth?.role ?? "").toUpperCase();
+      if (!["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      const statusFilter = String(req.query?.status ?? "pending").trim();
+      const items = await db
+        .select()
+        .from(studentMatchQueue)
+        .where(
+          and(
+            eq(studentMatchQueue.tenantId, tenantId),
+            eq(studentMatchQueue.connectionId, req.params.id),
+            eq(studentMatchQueue.status, statusFilter),
+          ),
+        );
+      return { items };
+    },
+  );
+
+  app.post(
+    "/api/integrations/connectors/:id/student-match-queue/:itemId/resolve",
+    { preHandler: requireAdmin },
+    async (req: any, reply: any) => {
+      const tenantId = req.auth?.tenantId;
+      const role = String(req.auth?.role ?? "").toUpperCase();
+      if (!["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      const body = (req.body ?? {}) as { action?: string; learnerId?: string };
+      const action = body.action === "dismiss" ? "dismiss" : "match";
+      const res = await resolveStudentMatchQueueItem(db, {
+        tenantId,
+        queueItemId: req.params.itemId,
+        actorUserId: req.auth.sub,
+        action,
+        learnerId: body.learnerId,
+      });
+      if (!res.ok) {
+        return reply.code(res.error === "queue_item_not_found" ? 404 : 400).send({ error: res.error });
+      }
+      return res;
+    },
+  );
 
   app.post(
     "/api/integrations/waitlist",
@@ -1198,7 +1294,11 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       const connection = await assertConnectionAccess(db, user, connectionId);
       if (!connection)
         return reply.code(404).send({ error: "Connection not found or access denied" });
-      if (connection.status !== "active" && connection.status !== "authorized") {
+      if (
+        connection.status !== "active" &&
+        connection.status !== "authorized" &&
+        connection.status !== "error"
+      ) {
         return reply
           .code(400)
           .send({ error: `Cannot sync connection with status: ${connection.status}` });

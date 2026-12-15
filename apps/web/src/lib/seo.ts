@@ -64,7 +64,7 @@ export function organizationSchema() {
     url: SITE_URL,
     logo: abs("/assets/aivo-logo-purple.png"),
     description:
-      "AIVO Learning is an adaptive learning platform for students: the Aivo Adaptive Learning Engine builds each learner profile from clearly sourced evidence, adapts lessons, and keeps families, teachers, and districts aligned on IEP-aligned progress.",
+      "Aivo Learning is an adaptive learning platform for students: the Aivo Adaptive Learning Engine builds each learner profile from clearly sourced evidence, adapts lessons, and keeps families, teachers, and districts aligned on IEP-aligned progress.",
   };
 }
 
@@ -271,7 +271,7 @@ export function familyPlanSoftwareOffers(vm: FamilyPricingViewModel, path: strin
       cents: vm.focus.amountCents,
       path: vm.focus.learnMoreHref,
       billingDuration: "P1M",
-      description: "Optional add-on to an AIVO Learning plan (Free, Pro, or Premium) for one learner — not a standalone plan.",
+      description: "Optional add-on to an Aivo Learning plan (Free, Pro, or Premium) for one learner — not a standalone plan.",
     });
     if (focus === null) return null;
     offers.push(focus);
@@ -286,7 +286,7 @@ const PAD_AVAILABILITY: Record<"preorder" | "order", string> = {
 };
 
 /**
- * Product node for the AIVO Pad — the one genuine merchant-shaped item.
+ * Product node for the Aivo Pad — the one genuine merchant-shaped item.
  *
  * Brand follows Google's merchant format (a Brand object, not an Organization
  * reference). A purchasable Offer is published ONLY when the config confirms

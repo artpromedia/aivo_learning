@@ -1371,7 +1371,12 @@
       "title": "You don’t have access to this area",
       "body": "You’re signed in as {role}. This space is for a different role — head to your own dashboard, or sign in with the right account.",
       "goToDashboard": "Go to my dashboard",
-      "switchAccount": "Sign in with a different account"
+      "switchAccount": "Sign in with a different account",
+      "notSetUpTitle": "This workspace is not set up for your role",
+      "notSetUpBody": "The {area} workspace is not set up for your role yet. Sign out or contact your school or district administrator for help.",
+      "workspaceArea": "Aivo Learning",
+      "helpContact": "Contact support",
+      "backToSignIn": "Back to sign in"
     },
     "shell": {
       "signedInAs": "Signed in as {name}",
@@ -1702,6 +1707,7 @@
       "signOut": "Sign out"
     },
     "bootstrap": {
+      "newTab": "opens in a new tab",
       "title": "Welcome to Aivo Learning",
       "subtitle": "A few details finish your parent or guardian account.",
       "planPreserved": "{plan} plan saved. Checkout comes after your learner's setup — cancel anytime.",
@@ -5334,7 +5340,7 @@
         "noneActive": "No Focus session is running for {learner} right now.",
         "claim": {
           "deviceLocked": "Device locked to Aivo",
-          "pinned": "Pinned to Aivo — an adult can exit with this device's unlock",
+          "pinned": "Pinned to Aivo right now. Unpinning Aivo on Android starts with the device’s unpin gesture.",
           "shields": "Shielding the apps you chose",
           "guardOnly": "Focus protects Aivo itself — other apps on this device stay open",
           "scheduledEnd": "Scheduled to end"
@@ -5378,10 +5384,10 @@
         "requestCta": "Release this session",
         "requesting": "Requesting…",
         "requestFailed": "The release request couldn't be sent. Please try again.",
-        "recoveryCta": "Get an offline recovery code",
+        "recoveryCta": "Get a recovery code",
         "recoveryMinting": "Creating code…",
-        "recoveryTitle": "Offline recovery code",
-        "recoveryBody": "Enter or scan this on the device to release the session without internet. It works once and expires in {minutes} minutes (at {expires}).",
+        "recoveryTitle": "Recovery code",
+        "recoveryBody": "Use this code on the learner’s device to unlock the session. The device needs an internet connection to verify the code. This one-time code expires in {minutes} minutes (at {expires}).",
         "recoveryOnce": "Shown once — we never store or log the code itself.",
         "recoveryFailed": "The recovery code couldn't be created. Please try again.",
         "title": "Unlock {learner}'s lesson?",
@@ -5390,7 +5396,8 @@
         "cancel": "Keep Focus on",
         "done": "Released by you · {time} · recorded",
         "roleNotAllowed": "Your role is not permitted to release this session",
-        "failed": "We couldn't unlock this lesson. Try again."
+        "failed": "We couldn't unlock this lesson. Try again.",
+        "deviceBody": "Send a release request for {learner} on {device}? Wait for the device to confirm."
       },
       "devices": {
         "title": "Linked devices",
@@ -5420,7 +5427,7 @@
         "android": {
           "locked": "Locked to Aivo (managed lock verified)",
           "pinned": "Pinned to Aivo right now",
-          "pinnedHonest": "Screen pinning is a strong helper, not a full lock — it can be exited with this device's own unlock gesture.",
+          "pinnedHonest": "Unpinning Aivo on Android starts with the device’s unpin gesture.",
           "pinningReady": "Screen pinning ready — confirmed each session on the device",
           "managedOption": "About the managed-device option",
           "factoryResetWarning": "Turning a tablet into a fully managed device requires a factory reset — this erases the tablet, so back it up first. Set-up happens from the device's first-start screen."
@@ -5516,11 +5523,11 @@
           "allowHint": "Sessions may run with the Focus Guard only, and they always say so honestly."
         },
         "pinning": "Allow screen pinning on Android",
-        "pinningHint": "Pinning is a strong helper, not a full lock — an adult can exit with the device's own unlock.",
+        "pinningHint": "Unpinning Aivo on Android starts with the device’s unpin gesture.",
         "iosShields": "Require app shields on iPhone / iPad",
         "iosShieldsHint": "The session isn't ready until the chosen apps are shielded. App choices stay on the device.",
         "releaseRoles": "Who can release a session",
-        "releaseRolesHint": "Releases always use the adult's own sign-in — there is no shared master passcode.",
+        "releaseRolesHint": "Only a signed-in parent can release a session here.",
         "role": {
           "parent": "Parent",
           "caregiver": "Caregiver",
@@ -5549,7 +5556,7 @@
         "browserLock": {
           "label": "In-app lesson lock in the browser",
           "saveExit": "Ordinary — save and exit any time",
-          "strict": "Strict — leaving through the lesson needs a grown-up; can't stop the tab from closing, and alerts you if they leave"
+          "strict": "Strict mode requires a parent to let your child leave through the lesson. The tab can still close. Check Focus Center to see when the lesson was last active."
         }
       },
       "history": {
@@ -5568,8 +5575,8 @@
       "privacy": {
         "title": "Security & privacy",
         "iosCounts": "On iPhone and iPad, the apps you choose to shield stay private on the device — Aivo only ever sees counts like \"6 apps, 2 categories shielded\", never names.",
-        "neverBlocked": "Emergency help, breaks, read-aloud, AAC, and switch scanning are never blocked by Focus — and turning them on never needs an adult.",
-        "identityRelease": "Sessions are released with an adult's own sign-in or a single-use recovery code — there is no shared master passcode.",
+        "neverBlocked": "In a browser lesson, choose Get help now to open the Calm corner or Get my adult to ask an adult for help.",
+        "identityRelease": "A signed-in parent can request a release in Focus Center. An Aivo Pad may also use a shared device passcode.",
         "honestTiers": "Every protection label reflects a real, tested device capability. \"Device locked\" only appears when the device itself verified the lock.",
         "noContentChange": "Focus never changes tutors, subjects, learning minutes, or anything else in the learning plan."
       },
@@ -5650,7 +5657,7 @@
       },
       "browser": {
         "unavailableTitle": "Focus didn't start for this lesson",
-        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left",
         "mode": {
           "save_and_exit": "ordinary",
           "strict": "strict"
@@ -5666,7 +5673,9 @@
         "historyTitle": "Recent browser sessions",
         "historyOutcome": {
           "exited": "Ended"
-        }
+        },
+        "title": "Browser lessons",
+        "requested": "Asked to unlock {minutes, plural, =0 {just now} one {# minute ago} other {# minutes ago}}"
       },
       "reason": {
         "rollout": "Focus isn't available for your school yet.",
@@ -7785,8 +7794,10 @@
         "a11yTenFrame": "Ten frame: {filled} of 10 filled",
         "a11yTheme": "{name} world",
         "check": "Check my answer",
-        "inkBox": "Write your answer here, {tutor} reads it",
-        "inkFallback": "I couldn't quite read your writing, tap the number pad too, so I'm sure.",
+        "inkBox": "Work it out here. Enter your answer on the pad.",
+        "inkFallback": "Use the number pad to enter your answer.",
+        "mathExpressionLabel": "Math answer",
+        "mathExpressionHint": "Fractions like 3/4 are OK",
         "ladderNudge": "A nudge",
         "ladderShowMe": "Show me",
         "ladderStrategy": "A strategy",
@@ -8025,6 +8036,17 @@
           "stepper": "Adjust value",
           "table": "Data table",
           "chart": "Data chart"
+        },
+        "mathKeypad": {
+          "keypadLabel": "Math keypad",
+          "divide": "Slash",
+          "decimal": "Decimal point",
+          "minus": "Minus",
+          "openParen": "Open parenthesis",
+          "closeParen": "Close parenthesis",
+          "fraction": "Fraction",
+          "fractionLabel": "Fraction template",
+          "backspace": "Backspace"
         }
       },
       "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",
@@ -9428,7 +9450,21 @@
         "keyboardPlaceholder": "Type your work to turn in...",
         "submit": "Turn in work",
         "turnedIn": "Your work was sent.",
+        "sendToChat": "Send to chat",
+        "sentToChat": "Sent to chat.",
         "drawingFallback": "Scratchpad drawing"
+      },
+      "regulation": {
+        "stripLabel": "First, then",
+        "first": "First",
+        "then": "Then",
+        "thenFinish": "Finish and celebrate",
+        "timerLabel": "Visual timer",
+        "elapsedLabel": "Time on this step",
+        "remainingLabel": "Time left",
+        "noRushNote": "Take your time. This step stays open.",
+        "switchToRemaining": "Show time left",
+        "switchToElapsed": "Show time spent"
       }
     },
     "scratchPad": {
@@ -9500,7 +9536,11 @@
       "cancel": "Cancel",
       "unlock": "Unlock",
       "denied": "That passcode didn't work. Try again.",
-      "offline": "Unlocking needs an internet connection, the passcode is checked by the school server."
+      "offline": "Unlocking needs an internet connection, the passcode is checked by the school server.",
+      "pinnedPill": "Screen pinned",
+      "pinnedPillA11y": "Screen pinning is on. Tap for teacher unlock.",
+      "pinnedModalBody": "This screen is pinned to Aivo while the lesson session is active. A teacher or parent can unpin it or enter the unlock passcode.",
+      "unavailablePill": "Device lock unavailable"
     },
     "nav": {
       "home": "Home",
@@ -9598,17 +9638,17 @@
         "a11yStateTime": "Focus, {state}, {minutes} min left"
       },
       "guard": {
-        "title": "One thing at a time 🎯",
+        "title": "One thing at a time",
         "body": "Let's finish or ask an adult before leaving this activity.",
         "keepGoing": "Keep going",
-        "askAdult": "Ask an adult",
-        "askAdultHint": "A grown-up nearby can help you finish, or end Focus from their own Aivo app.",
+        "askAdult": "Find a grown-up nearby",
+        "askAdultHint": "Ask a grown-up near you to stay with you.",
         "saveExit": "Save and exit",
         "strictTitle": "Let's finish this activity",
-        "strictBody": "Leaving through this lesson needs a grown-up to unlock it. It can't stop the tab from closing or the browser from being left, and your grown-up is told if you leave. Your work saves as you go.",
+        "strictBody": "You can finish the lesson or ask your grown-up to help you leave.",
         "askUnlock": "Ask a grown-up to unlock",
-        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
-        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
+        "unlockRequested": "Your grown-up can see your request in Aivo. You can keep going while you wait.",
+        "unlockFailed": "We couldn’t send your request. Try again or choose Get help now."
       },
       "degraded": "Focus is paused, this device turned protection off. Your work is safe.",
       "emergency": "Get help now",
@@ -10875,6 +10915,13 @@
     }
   },
   "teacher": {
+    "reads": {
+      "questions": "Questions",
+      "submissions": "Submissions",
+      "graded": "Graded",
+      "observations": "Observations",
+      "reportSummary": "Report summary"
+    },
     "states": {
       "deniedTitle": "This area belongs to another role",
       "deniedBody": "Your account doesn't have access to this area. If that seems wrong, ask your school's Aivo administrator.",
@@ -13702,6 +13749,29 @@
           "add": "Add",
           "addDeployment": "Add deployment",
           "remove": "Remove"
+        },
+        "clever": {
+          "statusNotConfigured": "Not configured",
+          "statusNotConnected": "Not connected",
+          "statusConnecting": "Connecting…",
+          "statusConnected": "Connected",
+          "statusAuthorized": "Authorized — ready to sync",
+          "statusSyncRunning": "Sync running",
+          "statusSyncFailed": "Sync failed",
+          "statusNeedsReauth": "Needs re-authorization",
+          "notConfiguredReason": "Clever credentials are not configured for this environment. Contact Aivo support to enable Clever.",
+          "connectingStatus": "Connecting to Clever…",
+          "syncRunningStatus": "Clever roster sync is running…",
+          "syncFailedFallback": "The last Clever roster sync failed.",
+          "needsReauthFallback": "Clever authorization has expired or been revoked. Reconnect Clever to resume roster sync.",
+          "connect": "Connect",
+          "connecting": "Connecting…",
+          "reconnect": "Reconnect",
+          "sync": "Sync",
+          "syncing": "Syncing…",
+          "syncStarted": "Clever roster sync started",
+          "recordsCount": "{count} records",
+          "lastSyncAt": "Last sync {when}"
         }
       }
     },
@@ -13865,7 +13935,6 @@
       "districtName": "District name",
       "adminEmail": "District admin email",
       "adminEmailPh": "admin@district.k12",
-      "onboardNote": "We’ll queue Clever/SSO roster sync and a COPPA/FERPA DPA for signature after creation.",
       "onboardConfirm": "Onboard district",
       "onboardedToast": "{name} onboarding started",
       "cancel": "Cancel",
@@ -14406,11 +14475,6 @@
       "iepCardLink": "Open IEP console",
       "activityTitle": "Recent activity",
       "activity": [
-        {
-          "emoji": "✨",
-          "text": "Clever roster sync completed for 3 schools",
-          "time": "Today, 9:12 AM"
-        },
         {
           "emoji": "➕",
           "text": "New school admin invited — Maplewood",
@@ -16389,6 +16453,11 @@
       "working": "Working…"
     },
     "consoleShell": {
+      "search": "Search or jump to…",
+      "sponsor": "Sponsor console",
+      "pinned": "Pinned",
+      "pin": "Pin {page}",
+      "unpin": "Unpin {page}",
       "closeMenu": "Close navigation",
       "drawerTitle": "Navigation",
       "homeLink": "Aivo admin overview",
@@ -16839,6 +16908,7 @@
       }
     },
     "watchDemo": {
+      "preview": "Preview",
       "title": "See Aivo in action",
       "close": "Close demo",
       "openNewTab": "Open in a new tab"
@@ -18436,7 +18506,7 @@
           },
           {
             "title": "Supportive by design",
-            "body": "Breaks, read-aloud, and accessibility tools stay available in every session, and the emergency exit is never blocked."
+            "body": "In a browser lesson, your child can take a break, use read-aloud and accessibility tools, open the Calm corner or ask an adult for help."
           },
           {
             "title": "Parents stay in charge",
@@ -18456,11 +18526,11 @@
           },
           {
             "title": "Honest protection levels",
-            "body": "We only say “locked” when a device is verifiably locked. Every level is labeled clearly for you and your child."
+            "body": "In a browser, Focus applies only to the Aivo lesson tab. It cannot stop a child from closing the tab."
           },
           {
-            "title": "Accessibility never blocked",
-            "body": "Emergency help, breaks, read-aloud, and the accessibility tools your child relies on always stay available."
+            "title": "Help during a lesson",
+            "body": "In a browser lesson, choose Get help now to open the Calm corner or Get my adult to ask an adult for help."
           },
           {
             "title": "Private by default",
@@ -18488,7 +18558,7 @@
         "items": [
           {
             "q": "Does Aivo Focus lock my child's device?",
-            "a": "Only where that is truly possible, and we always say so honestly. An Aivo Pad or a school-managed Android device can fully lock to Aivo. A standard Android device pins the Aivo app — a strong helper your child can exit with the device's own unlock. An iPhone or iPad shields the apps you choose using Apple's Screen Time tools. On any other setup, Focus Guard protects the Aivo app itself while other apps stay open."
+            "a": "Focus in a browser lesson does not lock the device. Current phone and tablet apps do not include Focus. Unpinning Aivo on Android starts with the device’s unpin gesture."
           },
           {
             "q": "How much does Aivo Focus cost?",
@@ -18508,7 +18578,7 @@
           },
           {
             "q": "Can my child exit in an emergency?",
-            "a": "Always. The emergency exit needs no adult approval, and breaks, read-aloud, and accessibility supports are never blocked."
+            "a": "Asking for help does not unlock the device. In a browser lesson, your child can tap Get my adult once to ask a trusted adult for help. Aivo shows whether the request was sent."
           }
         ]
       },
@@ -26791,10 +26861,7 @@
       "sign": "Signatures"
     },
     "banner": {
-      "title": "A living IEP",
-      "live": "Live",
-      "body": "Aivo updates present levels and goal progress in real time from {name}'s engagement. The team reviews and agrees — turning a once-a-year static document into one that reflects this week.",
-      "lastUpdate": "Last auto-update",
+      "lastUpdate": "Last change by the team",
       "from": "from {source}"
     },
     "proposal": {
@@ -26835,6 +26902,11 @@
       "close": "Close"
     },
     "accom": {
+      "offTitle": "Turn off {accommodation} for {learner}?",
+      "offEffect": "The current IEP will show this accommodation as off. The plan history will record who made the change, when and why.",
+      "offReason": "Reason for turning it off (required)",
+      "offConfirm": "Turn off accommodation",
+      "saving": "Saving…",
       "title": "Accommodations",
       "subtitle": "Change how {name} accesses content — not what they learn.",
       "add": "Add accommodation",
@@ -26885,7 +26957,7 @@
     },
     "caseload": {
       "title": "IEP caseload",
-      "subtitle": "Living IEPs for your students — Aivo keeps present levels and goals current.",
+      "subtitle": "Living IEPs for your students.",
       "openIep": "Open IEP",
       "noIep": "No IEP on file",
       "reviewIn": "Review in {n}d",
@@ -27587,6 +27659,18 @@
       "announceRestored": "Restored your earlier wording."
     }
   },
+  "goalLessonPractice": {
+    "title": "Lesson practice context (estimate)",
+    "description": "Estimate from independent AIVO lessons. It does not count toward IEP goal progress or progress reports.",
+    "estimate": "Model estimate",
+    "completions": "Independent lesson completions in the last 30 days",
+    "lastPractice": "Last practiced",
+    "noEstimate": "No estimate yet",
+    "noDate": "No practice recorded",
+    "empty": "No independent lesson practice on this skill yet.",
+    "unavailable": "Lesson practice is unavailable right now.",
+    "retry": "Try again"
+  },
   "staffIep": {
     "author": {
       "denied": {
@@ -27707,6 +27791,63 @@
           "skillsLabel": "Linked skills",
           "addSkill": "+ Link skill",
           "noSkills": "No skills linked yet.",
+          "picker": {
+            "subject": "Subject",
+            "subjects": {
+              "coding": "Coding",
+              "creative_arts": "Creative arts",
+              "ela": "English language arts",
+              "executive_function": "Executive function",
+              "geography": "Geography",
+              "life_skills": "Life skills",
+              "math": "Math",
+              "music": "Music",
+              "pe_health": "Physical education and health",
+              "science": "Science",
+              "sel": "Social and emotional learning",
+              "social_studies": "Social studies",
+              "speech": "Speech and language",
+              "stem_engineering": "STEM and engineering",
+              "world_languages": "World languages",
+              "writing": "Writing"
+            },
+            "gradeBands": {
+              "PRE_K": "Pre-K",
+              "K": "Kindergarten",
+              "ADULT": "Adult"
+            },
+            "addTitle": "Add {title}",
+            "selectedTitle": "Selected {title}",
+            "replaceTitle": "Replace {title}",
+            "removeTitle": "Remove {title}",
+            "allSubjects": "All subjects",
+            "band": "Grade band",
+            "allBands": "All grade bands",
+            "grade": "Grade {band}",
+            "search": "Skill title or standard code",
+            "results": "Lesson skills",
+            "count": "Results {first}–{last} of {total}",
+            "loading": "Looking for skills…",
+            "none": "No skills found. Try another search or change the filters.",
+            "unavailable": "Skills could not be loaded. You can still save without adding a skill.",
+            "retry": "Try again",
+            "previous": "Previous page",
+            "next": "Next page",
+            "add": "Add",
+            "selected": "Selected",
+            "added": "Added {title}.",
+            "checking": "Checking saved skills…",
+            "unverified": "Saved skills could not be checked. Your references are still here.",
+            "legacy": "Earlier reference",
+            "legacyHint": "Lessons cannot report against this reference. It stays here unless you remove or replace it.",
+            "replace": "Replace",
+            "replacing": "Choose a skill to replace {title}.",
+            "replaced": "Replaced with {title}.",
+            "refused": "This skill was not accepted. Choose another skill or remove it and save again.",
+            "saveError": "A skill was not accepted. Review the selected skills and save again.",
+            "noStandards": "No standard codes listed",
+            "close": "Close search"
+          },
           "skillGraphLabel": "Skill graph",
           "skillIdLabel": "Skill ID",
           "removeLink": "Remove",
@@ -27756,9 +27897,9 @@
           "create": "Create accommodation",
           "remove": "Remove",
           "cancel": "Cancel",
-          "appliedBadge": "Applied in lessons: {support}",
-          "suggestedBadge": "Suggested: confirm to apply — {support}",
-          "suggestedBannerBody": "Suggested lesson settings do not apply to the learner’s lessons until the case manager confirms them.",
+          "confirmedBadge": "Confirmed mapping: {support}",
+          "suggestedBadge": "Suggested mapping: {support}",
+          "suggestedBannerBody": "The case manager can confirm or decline each suggested mapping.",
           "declinedBadge": "Declined — manual classroom support",
           "agentCheckedBadge": "Agent-checked",
           "confirmAction": "Confirm",

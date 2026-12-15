@@ -26,6 +26,7 @@
  * plain-language summary — D06: "never raw editable JSON".
  */
 import * as React from "react";
+import { LessonPracticeCard } from "./LessonPracticeCard";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import type { IepPatch } from "@aivo/iep-contracts";
@@ -55,7 +56,13 @@ import { Pill } from "./Pill";
 import { VersionBanner } from "./VersionBanner";
 import { PatchFieldEditor } from "./PatchFieldEditor";
 import { editorSpecFor, humanizeKind, validateFields, type FieldProblem } from "./patch-editors";
-import { CHAIN_STEP_LABELS, GOAL_PROGRESS_META, PATCH_KIND_LABELS } from "./tokens";
+import {
+  AGENT_STATE_META,
+  CHAIN_STEP_LABELS,
+  CONFLICTING_META,
+  GOAL_PROGRESS_META,
+  PATCH_KIND_LABELS,
+} from "./tokens";
 
 /**
  * Human labels for the canonical EvidenceRef kinds, so a citation reads as a
@@ -240,22 +247,17 @@ function ChainStrip({ chain }: { chain: RequiredChainEntryWire[] }) {
         const state = step.satisfied ? "done" : i === firstPending ? "current" : "pending";
         const meta =
           state === "done"
-            ? { glyph: "✓", color: "#047857", bg: "#ECFDF5" }
+            ? { glyph: "✓", tone: "border-journey-status-complete-border bg-journey-status-complete-bg text-journey-status-complete-fg" }
             : state === "current"
-              ? { glyph: "◑", color: "#B45309", bg: "#FEF7E6" }
-              : { glyph: "◌", color: "#475569", bg: "#F1F5F9" };
+              ? { glyph: "◑", tone: "border-journey-status-decision-border bg-journey-status-decision-bg text-journey-status-decision-fg" }
+              : { glyph: "◌", tone: "border-journey-status-waiting-border bg-journey-status-waiting-bg text-journey-status-waiting-fg" };
         return (
           <li
             key={step.step}
-            className="flex items-center gap-2.5 rounded-input border px-3 py-2"
-            style={{ borderColor: `${meta.color}40`, backgroundColor: meta.bg }}
+            className={`flex items-center gap-2.5 rounded-input border px-3 py-2 ${meta.tone}`}
           >
-            <span aria-hidden style={{ color: meta.color }}>
-              {meta.glyph}
-            </span>
-            <span className="text-xs font-bold" style={{ color: meta.color }}>
-              {CHAIN_STEP_LABELS[step.step] ?? step.step}
-            </span>
+            <span aria-hidden>{meta.glyph}</span>
+            <span className="text-xs font-bold">{CHAIN_STEP_LABELS[step.step] ?? step.step}</span>
             <span className="ml-auto text-xs font-bold text-muted">
               {step.satisfied ? `satisfied${step.at ? ` — ${step.at.slice(0, 10)}` : ""}` : "outstanding"}
             </span>
@@ -292,7 +294,8 @@ export function splitObservationsForTrend(observations: ObservationWire[]): {
   };
 }
 
-const ASSISTED_STRIPE = "repeating-linear-gradient(45deg,#C4B5FD,#C4B5FD 5px,#DDD1F5 5px,#DDD1F5 10px)";
+const ASSISTED_STRIPE =
+  "repeating-linear-gradient(45deg, var(--workspace-series-primary) 0 5px, var(--brand-wash) 5px 10px)";
 
 /**
  * RT D2 screen 4 — the supporting trend behind "why now". Bars are the
@@ -359,7 +362,7 @@ function TrendSection({
                 <div key={o.id} className="flex flex-1 flex-col items-center gap-1" data-observation-channel={o.channel} data-observation-unknown={unknown ? "true" : "false"}>
                   {unknown ? (
                     <div
-                      className="flex w-full max-w-[52px] items-center justify-center rounded-t-md border border-dashed border-[#B45309] text-sm font-bold text-[#B45309]"
+                      className="flex w-full max-w-[52px] items-center justify-center rounded-t-md border border-dashed border-journey-status-decision-fg text-sm font-bold text-journey-status-decision-fg"
                       style={{ height: 28 }}
                       aria-hidden
                     >
@@ -367,8 +370,8 @@ function TrendSection({
                     </div>
                   ) : (
                     <div
-                      className="w-full max-w-[52px] rounded-t-md"
-                      style={{ height, background: assistedBar ? ASSISTED_STRIPE : "#7C3AED" }}
+                      className="w-full max-w-[52px] rounded-t-md bg-series-primary"
+                      style={{ height, backgroundImage: assistedBar ? ASSISTED_STRIPE : undefined }}
                       aria-hidden
                     />
                   )}
@@ -615,14 +618,13 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           <Pill
-            visual={{
-              glyph: rec.materiality === "material" ? "⚡" : "◑",
-              label: rec.materiality === "material" ? "Material" : "Minor",
-              text: rec.materiality === "material" ? "#B91C1C" : "#075985",
-              bg: rec.materiality === "material" ? "#FEECEB" : "#E0F2FE",
-            }}
+            visual={
+              rec.materiality === "material"
+                ? { ...CONFLICTING_META, label: "Material" }
+                : { ...AGENT_STATE_META.human_review_required, label: "Minor" }
+            }
           />
-          <Pill visual={{ glyph: "◑", label: "Human review required", text: "#075985", bg: "#E0F2FE" }} />
+          <Pill visual={AGENT_STATE_META.human_review_required} />
         </div>
       </div>
 
@@ -653,9 +655,12 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       </section>
 
       <TrendSection goal={goal} snapshot={progressSnapshot} observations={observations ?? []} />
+      {goal?.skillRefs?.length && observations?.some((observation) => !observation.excludedAt) ? (
+        <LessonPracticeCard key={goal.id} goalId={goal.id} />
+      ) : null}
 
       {staleBase && (
-        <div role="alert" className="rounded-input border border-[#B45309]/40 bg-[#FEF7E6] px-3.5 py-3 text-sm font-bold text-[#B45309]">
+        <div role="alert" className="rounded-input border border-journey-status-decision-border bg-journey-status-decision-bg px-3.5 py-3 text-sm font-bold text-journey-status-decision-fg">
           Stale base version — the active version changed since this recommendation was drafted. Rebase before
           deciding: reload the page to confirm whether the proposal still applies, and resubmit if it does.
         </div>
