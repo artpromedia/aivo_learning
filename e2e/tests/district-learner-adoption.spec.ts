@@ -57,6 +57,9 @@ test.describe.serial("PR2 District Adoption Basics (Staging E2E)", () => {
       const body = await res.json();
       expect(body.accessToken).toBeUndefined();
       if (res.status() === 403) expect(body.error).toBe("provider_assertion_required");
+      // A 404 must be the proxy's own refusal of a path that is not on its
+      // allowlist, not a "not found" passed back from a service.
+      if (res.status() === 404) expect(body.error?.ref).toBe("AIVO-BFF-404");
     }
   });
 
