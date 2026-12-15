@@ -74,6 +74,18 @@ async function mkDiscountCode(db: any, pct: number): Promise<string> {
     INSERT INTO billing_coupons (code, discount_pct, max_redemptions, coupon_type)
     VALUES (${code}, ${pct}, 10, 'DISCOUNT')
   `);
+  // D18 T14: a DISCOUNT code is only applied when it has a PUBLISHED price
+  // campaign whose plans and channels allow this checkout.
+  await db.execute(sql`
+    INSERT INTO billing_price_campaigns (
+      code, lifecycle, name, plan_ids, channels, window_timezone,
+      window_starts_local, window_ends_local, created_by
+    ) VALUES (
+      ${code}, 'published', 'RT-02 household campaign',
+      ARRAY['pro']::text[], ARRAY['household_checkout']::text[],
+      'UTC', '2026-01-01T00:00', '2099-12-31T23:59', 'household-campaign.test'
+    )
+  `);
   return code;
 }
 
