@@ -189,4 +189,6 @@ Pull request 604 is merged (`0345ef40c` on `main`). These five threads were open
 
 **R5, retry after an unreadable answer.** `services/tutor-svc/src/routes/surfaceSubmit.ts`, near line 377: an unreadable answer such as `1//2` returns no scoring receipt and asks for a retry, but `useSurfaceSubmission` keeps `guard.operation`, so the corrected answer is blocked on web and mobile. Wanted: on an acknowledged `unreadable` outcome, clear the stored operation marker and use a new operation id for the next attempt; the unreadable attempt still records no evidence. The mobile side is Antigravity's; agree the contract with them first.
 
+**Update, 2026-12-15, about 20:05 UTC: the owner keeps the merge and the findings are fixed forward. The lead builds R1, R3 and R4; do not start them.** Yours are R2 and R5. If you had begun one of the lead's three, say so through the owner before you go on.
+
 Reply on each thread of the pull request with the commit that fixes it. Do not resolve R1 yourself: the owner closes security findings.
