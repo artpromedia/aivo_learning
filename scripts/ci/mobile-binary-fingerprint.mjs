@@ -61,6 +61,10 @@ export const NON_INPUT_PREFIXES = [
   ["apps/mobile/scripts/maestro-fixture-manifest.mjs", "fixture manifest for flows"],
   ["apps/mobile/scripts/audit-", "source audits run by CI"],
   ["apps/mobile/scripts/lint-", "source lints run by CI"],
+  // Run with `npm run export:store`: it opens a browser on the store
+  // templates and calls the claims check in scripts/ci/. Nothing index.js
+  // reaches imports it.
+  ["apps/mobile/scripts/export-store-assets.mjs", "store artwork exporter, run by hand or by a release job"],
   ["apps/mobile/scripts/ios-driver-warmup.sh", "simulator driver warm-up used by the device jobs"],
   // Backend, infrastructure, documentation and tooling outside the app.
   ["services/", "backend services except the mobile-imported tutor service"],
