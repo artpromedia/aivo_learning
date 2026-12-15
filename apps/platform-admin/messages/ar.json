@@ -4405,7 +4405,7 @@
     },
     "support": {
       "title": "دعم المنصة",
-      "subtitle": "أدوات الدعم والتصعيد عبر المستأجرين.",
+      "subtitle": "راجع الطلبات وتابع تقدمها ودوّن ملاحظات لفريقك.",
       "back": "العودة إلى لوحة المعلومات",
       "open": "مفتوحة",
       "openFoot": "ضمن أحدث 50 حالة",
@@ -4413,60 +4413,60 @@
       "urgent": "عاجلة",
       "closed": "مغلقة",
       "actions": {
-        "newCase": "قضية الدعم"
+        "newCase": "حالة دعم جديدة"
       },
       "announcements": {
-        "closed": "أغلقت القضية",
-        "resolved": "حُـلت الـقضيـه"
+        "closed": "تم إغلاق الحالة.",
+        "resolved": "تم حل الحالة."
       },
       "columns": {
         "priority": "الأولوية",
-        "status": "مستوى الأداء",
+        "status": "الحالة",
         "subject": "الموضوع",
-        "tenant": "المستأجر",
-        "ticket": "القضية",
-        "updated": "محدث"
+        "tenant": "المؤسسة",
+        "ticket": "حالة الدعم",
+        "updated": "آخر تحديث"
       },
       "dialog": {
         "create": "إنشاء حالة",
-        "creating": "[ترجمة المصطلح: Creating]",
+        "creating": "جارٍ الإنشاء…",
         "description": "صف المشكلة واختر أولويتها.",
         "descriptionLabel": "الوصف",
         "descriptionPlaceholder": "ماذا حدث؟",
         "errors": {
-          "subjectRequired": "أدخل عنوان الموضوع"
+          "subjectRequired": "أدخل موضوعًا."
         },
         "optional": "اختياري",
         "subject": "الموضوع",
         "subjectPlaceholder": "صف المشكلة بإيجاز",
-        "tenantId": "رقم تعريف المستأجر",
-        "tenantPlaceholder": "معرف المستأجر",
-        "title": "قضية الدعم",
-        "userId": "رقم معرف المستخدم",
+        "tenantId": "معرّف المؤسسة",
+        "tenantPlaceholder": "معرّف المؤسسة",
+        "title": "حالة دعم جديدة",
+        "userId": "معرّف المستخدم",
         "userPlaceholder": "معرف المستخدم"
       },
       "drawer": {
         "activity": "نشاط",
         "activityLine": "النشاط: {body} — {time}",
-        "assignToMe": "تم تعيينه إلى",
-        "assignee": "الشركة المتنازل لها",
+        "assignToMe": "إسناد الحالة إليّ",
+        "assignee": "المسؤول عن الحالة",
         "assigneePlaceholder": "رقم تعريف المشغل",
-        "caseId": "القضية {id}",
-        "close": "خاتمة",
-        "comment": "التعليقات",
+        "caseId": "الحالة {id}",
+        "close": "إغلاق",
+        "comment": "ملاحظة داخلية",
         "commentBy": "تعليق من {author} — {time}",
-        "commentPlaceholder": "إضافة تعليق داخلي",
+        "commentPlaceholder": "اكتب ملاحظة للموظفين فقط",
         "emptyActivity": "لا يوجد نشاط حتى الآن.",
-        "operator": "الجهة المشغلة",
-        "postComment": "أضف تعليقاً",
+        "operator": "موظف الدعم",
+        "postComment": "حفظ الملاحظة الداخلية",
         "reloadActivity": "إعادة تحميل النشاط",
-        "resolutionHint": "أضف ملاحظة حل قبل إغلاق الحالة.",
-        "resolutionNote": "رسالة الحل: ",
-        "resolutionPlaceholder": "لخص القرار",
-        "resolve": "حل القضية",
-        "tenant": "المستأجر {tenant}",
-        "title": "تفاصيل القضية",
-        "unassign": "إلغاء التعيين"
+        "resolutionHint": "أضف ملاحظة عن الحل قبل إغلاق الحالة.",
+        "resolutionNote": "ملاحظة عن الحل",
+        "resolutionPlaceholder": "لخّص الحل",
+        "resolve": "حل الحالة",
+        "tenant": "المؤسسة {tenant}",
+        "title": "تفاصيل الحالة",
+        "unassign": "إلغاء الإسناد"
       },
       "empty": {
         "body": "جرب حالة أخرى أو مصطلح بحث آخر.",
@@ -4474,39 +4474,73 @@
       },
       "errors": {
         "assigneeNotEligible": "لا يمكن إسناد هذه الحالة إلى هذا الشخص. اختر موظف دعم نشطًا يمكنه فتحها.",
-        "commentUncertain": "ربما تم حفظ التعليق. أعد تحميل النشاط قبل المحاولة مرة أخرى.",
-        "denied": "ليس لديك إذن لتغيير هذا الطلب",
-        "invalidAssignee": "أدخل الشخص المسؤول بصيغة معرّف المشغّل.",
+        "commentUncertain": "ربما حُفظت الملاحظة. أعد تحميل النشاط قبل المحاولة مرة أخرى.",
+        "denied": "ليس لديك إذن لتعديل هذه الحالة.",
+        "invalidAssignee": "اختر أحد أعضاء الفريق المخوّلين.",
         "invalidResolution": "تعذرت قراءة ملاحظة الحل. أدخلها مرة أخرى كنص.",
-        "mutationFailed": "تعذر تحديث الارتباط.",
-        "notFound": "هذه الصفحة لم تعد متاحة",
-        "resolutionRequired": "أضف ملاحظة حل قبل حل هذه الحالة أو إغلاقها.",
+        "mutationFailed": "تعذّر تحديث الحالة.",
+        "notFound": "لم تعد هذه الحالة موجودة.",
+        "resolutionRequired": "أضف ملاحظة عن الحل قبل حل هذه الحالة أو إغلاقها.",
         "sessionEnded": "انتهت جلستك",
         "signInAgain": "سجِّل الدخول مرة أخرى للمتابعة.",
         "signedOut": "لقد سجّلت الخروج",
         "ticketChanged": "غيّر شخص آخر هذه الحالة. تمت إعادة تحميلها؛ راجعها وحاول مرة أخرى.",
         "unavailable": "بيانات الدعم غير متوفرة.",
-        "unknownOutcome": "والنتيجة غير معروفة. أعد تحميل العلبة قبل إعادة المحاولة."
+        "unknownOutcome": "النتيجة غير معروفة. أعد تحميل الحالة قبل المحاولة مرة أخرى."
       },
       "gridHeading": "حالات الدعم",
       "priorities": {
-        "high": "مرتفع",
+        "high": "مرتفعة",
         "low": "منخفضة",
-        "normal": "عادى",
-        "urgent": "عاجل"
+        "normal": "عادية",
+        "urgent": "عاجلة"
       },
       "statuses": {
-        "closed": "مغلق",
-        "escalated": "تم التصعيد",
+        "closed": "مغلقة",
+        "escalated": "مصعّدة",
         "inProgress": "قيد التنفيذ",
-        "open": "إجابة مفتوحة",
-        "resolved": "تم الحل"
+        "open": "مفتوحة",
+        "resolved": "محلولة"
       },
       "tabs": {
-        "escalated": "تم التصعيد",
+        "escalated": "مصعّدة",
         "inProgress": "قيد التنفيذ",
-        "open": "إجابة مفتوحة",
-        "resolved": "تم الحل"
+        "open": "مفتوحة",
+        "resolved": "محلولة"
+      },
+      "casework": {
+        "number": "رقم الحالة",
+        "requester": "مقدّم الطلب",
+        "opened": "تاريخ الفتح",
+        "age": "المدة منذ الفتح",
+        "unavailable": "غير متاح",
+        "you": "أنت",
+        "assigned": "مسندة",
+        "unassigned": "غير مسندة",
+        "directory": "دليل أعضاء الفريق غير متاح.",
+        "conversation": "المحادثة",
+        "request": "الطلب الأصلي",
+        "internal": "ملاحظة داخلية · للموظفين فقط",
+        "privateHint": "يمكن للموظفين فقط قراءة هذه الملاحظة. لن تُرسل إلى العميل بالبريد الإلكتروني.",
+        "event": "حدث داخلي في سجل الحالة",
+        "reply": "الرد على العميل",
+        "replyUnavailable": "الرد بالبريد الإلكتروني غير متاح. لن تُرسل أي رسالة.",
+        "handoffs": "الإحالات",
+        "inbox": "الإحالات الواردة",
+        "handoffUnavailable": "سجلات الإحالات غير متاحة.",
+        "lookup": "البحث عن حساب",
+        "lookupUnavailable": "البحث عن حساب غير متاح.",
+        "lookupHint": "يمكنك إنشاء حالة دون ربطها بحساب.",
+        "supportView": "عرض الدعم",
+        "consentUnavailable": "يتعذّر حاليًا طلب موافقة ولي الأمر.",
+        "denied": "ليس لديك إذن لفتح هذه الحالة.",
+        "eventUpdate": "تم تحديث الحالة",
+        "notLinked": "غير مرتبط",
+        "caseInfo": "معلومات الحالة",
+        "caseActions": "إدارة الحالة",
+        "resolution": "الحل",
+        "summaryUnavailable": "إجماليات قائمة الانتظار غير متاحة.",
+        "previousResolution": "الحل السابق قبل إعادة فتح الحالة"
       }
     },
     "complianceWork": {

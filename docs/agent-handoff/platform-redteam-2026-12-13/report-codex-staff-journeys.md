@@ -1,3 +1,34 @@
+# D18 Phase B step 1 | Support and Care
+
+Started on `2e485fc6b7b520fec439ee73d1a502ea417036d4`. Parent consent sample `89e510cf7164c29b93d20d4bc2db80eaf0da8a0c`. Shared case components `38eb159dfb5cd3b0f610c38cba72576e034af21b`. Queue and case record `3dbe4985f26de627955563da7f68b24123c6f3b5`. Checked proposal 2 at `b403801d6df99eed757deec95b44a57f286eb2f8`. The next sections cover this step only. Earlier entries are historical.
+
+## Requests for the lead and Devin
+
+- The parent web and mobile consent designs for proposal 12 are available at [the width reviewer](../../../design/samples/2026-12-staff/sizes.html?surface=web). Direct entry is [consent.html](../../../design/samples/2026-12-staff/consent.html). Approval and active viewing are distinct. Antigravity owns the customer interaction. The sample makes no network call.
+- Review the following four new BFF permissions after checking the service. The integration branch contains the service handlers. The BFF still refuses those routes at `b403801d`. Keep the recipient view restricted to its signed-in team. In `services/admin-svc/src/routes/support.ts` check the handoff read and update predicates. Both engineering and DevOps currently rely on `platform.read`. Finance and Security reads can also authorize updates. The list and update lack tenant filters, and a malformed case filter is ignored. Please require explicit team and write authority, check tenant scope, and reject invalid filters before enabling them.
+- Devin, please preserve `caseNumber`, `requesterName`, `requesterEmail`, `sourceChannel`, and comment `kind`, `visibility` and `deliveryStatus` through the shared ticket detail adapter. It currently drops these fields and maps non-events to comments. The queue includes the intake fields. A selected row is safe for display only after the authorized detail confirms its ID and version. The proposed operator directory does not exist. We need a tenant-scoped eligible assignee read, including Support and Care.
+- The reply handler queues outbound mail before its database transaction. A lost receipt may mean mail was already queued. Please provide idempotent delivery and a durable receipt before enabling retries. The screen must never infer delivery from HTTP success.
+- Antigravity, the new visibility tests use `it.fails`. Switch them to ordinary assertions when the reply UI lands. Verify both service `kind: "reply"` and the visibility marker. Exercise the full summary separately from the scoped sample when a summary is available.
+
+## Route inventory
+
+All paths below are relative to `/api/admin-svc/support`. Browser requests use `/api/bff/admin` in front of the full path. The SSR summary and fallback are authenticated server reads.
+
+| Page or surface | Method and path | State at `3dbe4985` |
+| --- | --- | --- |
+| `/platform/support` | `GET /tickets/summary` | Whole queue for the current staff scope. Failed or incomplete data cannot become queue totals. |
+| Queue fallback and grid | `GET /tickets` | Fallback qualifies all four counts as the newest 50. The browser grid requests pages by cursor, status and search. A denied summary does not fall back. |
+| New case | `POST /tickets` | No manually entered account IDs. |
+| Case and `?record=` | `GET /tickets/:id` and `PATCH /tickets/:id` | Authorized detail and existing versioned status, priority, assignment and resolution changes. |
+| Private note | `POST /tickets/:id/comments` | Staff-only text. Never an email. |
+| Customer reply | `POST /tickets/:id/replies` | New BFF permission requested. |
+| Case handoffs | `GET /handoffs?ticketId=…` and `POST /tickets/:id/handoffs` | New BFF permissions requested. |
+| Receiving team | `GET /handoffs?team=…` and `PATCH /handoffs/:handoffId` | Same new GET permission plus the new PATCH. Confirm ownership and tenant scoping first. |
+
+No browser calls to internal intake, invitation, sign-in recovery, MFA reset, account lookup, operator directory, parent consent or support-view routes. No edits to roles, BFF policy or settings.
+
+---
+
 # D18 choice 8 | Status controls, 2026-12-14
 
 ## Revision and scope
