@@ -282,6 +282,35 @@ export function buildGoogleClassroomOAuthScopes(context?: OAuthConfigContext): s
  * decrypted credentials; Google Classroom scopes depend on the tenant's
  * effective Classroom Sync flags, syncMode, and published provider policy.
  */
+/**
+ * D20 N6: boolean-only credential configuration posture per provider.
+ * Checks only whether env values are non-empty; never returns secret values.
+ */
+export function getProviderCredentialPosture(env: NodeJS.ProcessEnv = process.env) {
+  return {
+    clever: {
+      configured: Boolean(env.CLEVER_CLIENT_ID?.trim() && env.CLEVER_CLIENT_SECRET?.trim()),
+      credentialModel: "platform_oauth" as const,
+    },
+    google_classroom: {
+      configured: Boolean(env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim()),
+      credentialModel: "platform_oauth" as const,
+    },
+    classlink: {
+      configured: Boolean(env.CLASSLINK_CLIENT_ID?.trim() && env.CLASSLINK_CLIENT_SECRET?.trim()),
+      credentialModel: "platform_oauth" as const,
+    },
+    canvas: {
+      configured: true,
+      credentialModel: "per_district" as const,
+    },
+    canva: {
+      configured: Boolean(env.CANVA_CLIENT_ID?.trim() && env.CANVA_CLIENT_SECRET?.trim()),
+      credentialModel: "platform_oauth" as const,
+    },
+  };
+}
+
 function getOAuthConfig(
   connectorId: string,
   connection?: OAuthConfigContext,
@@ -544,8 +573,24 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       includePaused: true,
       includeAllTenants: Boolean(isPlatformAdmin && !queryTenant),
     });
-    return { connectors };
+    const posture = getProviderCredentialPosture();
+    return {
+      connectors: connectors.map((c: any) => ({
+        ...c,
+        configured:
+          (posture as Record<string, { configured: boolean }>)[c.id === "canvas_lms" ? "canvas" : c.id]
+            ?.configured ?? false,
+      })),
+    };
   });
+
+  app.get(
+    "/api/integrations/providers/posture",
+    { preHandler: requireAdmin },
+    async () => ({
+      providers: getProviderCredentialPosture(),
+    }),
+  );
 
   app.post(
     "/api/integrations/waitlist",

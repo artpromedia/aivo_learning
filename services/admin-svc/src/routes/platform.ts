@@ -2024,6 +2024,40 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         return reply.code(503).send({ error: "fleet_unavailable" });
       }
 
+      const providerConfiguration = [
+        {
+          providerId: "clever",
+          provider: "Clever",
+          configured: Boolean(process.env.CLEVER_CLIENT_ID?.trim() && process.env.CLEVER_CLIENT_SECRET?.trim()),
+          credentialModel: "platform_oauth",
+        },
+        {
+          providerId: "google_classroom",
+          provider: "Google Classroom",
+          configured: Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()),
+          credentialModel: "platform_oauth",
+        },
+        {
+          providerId: "classlink",
+          provider: "ClassLink",
+          configured: Boolean(process.env.CLASSLINK_CLIENT_ID?.trim() && process.env.CLASSLINK_CLIENT_SECRET?.trim()),
+          credentialModel: "platform_oauth",
+        },
+        {
+          providerId: "canvas",
+          provider: "Canvas",
+          configured: true,
+          credentialModel: "per_district",
+        },
+        {
+          providerId: "canva",
+          provider: "Canva",
+          configured: Boolean(process.env.CANVA_CLIENT_ID?.trim() && process.env.CANVA_CLIENT_SECRET?.trim()),
+          credentialModel: "platform_oauth",
+        },
+      ];
+      const configuredByProvider = new Map(providerConfiguration.map((p) => [p.providerId, p.configured]));
+
       const integrations = [...byProvider.values()]
         .map((agg) => {
           // Roll-up: any error > any unknown > any disconnected > any
@@ -2049,6 +2083,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
             providerId: agg.providerId,
             provider: agg.providerId.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
             kind: agg.kind,
+            configured: configuredByProvider.get(agg.providerId) ?? false,
             connections: agg.connections,
             statusCounts: agg.statusCounts,
             health,
@@ -2067,6 +2102,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         .sort((a, b) => a.providerId.localeCompare(b.providerId));
       return {
         integrations,
+        providerConfiguration,
         // B16: an admin must know when the projection could not see the
         // whole fleet — a capped read is reported, never silently partial.
         truncated: lmsTruncated || sisTruncated,
