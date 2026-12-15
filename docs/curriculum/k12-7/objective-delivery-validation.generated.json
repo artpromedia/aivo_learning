@@ -4,8 +4,8 @@
  "inputs": {
   "workOrderManifestSha256": "7907f35c366c1c45bca314873310ed2596aba635a25997340f6c59f0852ff8f9",
   "rendererSources": {
-   "apps/web/src/components/learner/lesson-shell/StepActivity.tsx": "8924516e41b9c3f34e96cb0deae91ec7d74394489e1db341b5d0e79a53dc006c",
-   "apps/mobile/src/components/lessonShell.tsx": "2d3117c79ebcdd6f2d77ebb8edb9c908400cd823cbf069033c5578a2dfbaf3e5",
+   "apps/web/src/components/learner/lesson-shell/StepActivity.tsx": "388d0a270c4f188309eb606d1e4d620f2689b78277ac9d5145ec964ad8817431",
+   "apps/mobile/src/components/lessonShell.tsx": "b2287e5a81ce4bb026f5272c7b92b84bd8858426edb380aa4a1193a81b3b5226",
    "apps/web/src/components/learner/stage/band/index.tsx": "5c4580269725985f82391b57a61cd3821d64df50eae488dbffe5cc453eedea94",
    "apps/mobile/src/components/stage/band/BandActivityNative.tsx": "1d151c5a2c20a544e02539f0e96ae1f0c844bd1cb24f51f3ae48b2943d275524",
    "apps/web/src/components/learner/kindergarten/kModel.ts": "44f84699625aeb8f0401434b5eef95ec70a48364635edf70698d98c9794f4707",
