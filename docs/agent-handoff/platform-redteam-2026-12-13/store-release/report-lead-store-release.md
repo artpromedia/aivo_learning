@@ -37,7 +37,7 @@ All four failed attempts (`language-family-parent` twice, and the first attempts
 
 - `apps/mobile` unit tests: 1,634 of 1,634 (`npm test`), which includes `run-maestro-flows.test.ts` 41 of 41 with 10 new cases.
 - `node --test scripts/ci/__tests__/print-failed-attempts.test.mjs`: 11 of 11 (4 new). One new case builds a shard where an early flow fails twice and the last flow passes, and checks that the early flow's step, text and trail are printed and the last flow's are not.
-- `e2e-lane-result.test.mjs` with the known-failures tests: 54 of 54. `e2e-certification.test.mjs`: 35 of 35.
+- `e2e-lane-result.test.mjs`: 9 of 9 (1 new). Together with the digest and known-failures test files: 54 of 54. `e2e-certification.test.mjs`: 35 of 35.
 - `bash scripts/ci/validate-workflows.sh`: pass.
 
 ### Not checked
