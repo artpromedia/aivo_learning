@@ -11,16 +11,19 @@ or teacher/adult-supplied plans for the instructional side.
 1. AIVO's Clever application must be approved by Clever for district-app
    (Secure Sync) access.
 2. Configure the redirect URI
-   `https://<integration-svc>/api/integrations/oauth/callback` on the Clever
-   application.
+   `https://api.aivolearning.com/api/integrations/oauth/callback` (from Helm
+   values) on the Clever application.
 3. Set `CLEVER_CLIENT_ID` and `CLEVER_CLIENT_SECRET` on integration-svc.
 
 ## 2. District flow
 
 1. The district adds AIVO in its Clever district dashboard and shares the
    schools/data it wants synced (district authorization).
-2. District console → Integrations → **Clever** → *Connect*; the district
-   admin signs in with Clever.
+2. District console → Integrations → **Clever** → *Connect* (initiates
+   `GET /api/integrations/oauth/clever/authorize`; requires platform OAuth
+   credentials `CLEVER_CLIENT_ID` / `CLEVER_CLIENT_SECRET`, `AIVO_FEATURE_SIS_SYNC`,
+   and the lead-managed BFF allowlist entries for Clever OAuth authorize and
+   roster sync); the district admin signs in with Clever.
 3. AIVO resolves the admin's district from `GET /v3.0/me`, then fetches the
    **district-app token** from `GET https://clever.com/oauth/tokens?district=<id>`
    using HTTP Basic client authentication. Only the district ID and district

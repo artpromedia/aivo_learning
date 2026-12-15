@@ -7,7 +7,9 @@ any of this.
 ## 1. Google Cloud project prerequisites
 
 1. Enable the **Google Classroom API** (and, if change notifications are
-   wanted, the **Cloud Pub/Sub API**) on the OAuth client's project.
+   wanted, the **Cloud Pub/Sub API**) on the OAuth client's project, with OAuth
+   redirect URI `https://api.aivolearning.com/api/integrations/oauth/callback`
+   (from Helm values).
 2. OAuth consent screen must list every scope below that the district's
    mode requires. Scopes are requested **incrementally** — roster-only
    connections never prompt for classwork or submission scopes.
@@ -43,7 +45,7 @@ metadata-only by design.
 1. Create the topic and grant `classroom-notifications@system.gserviceaccount.com`
    the `roles/pubsub.publisher` role on it.
 2. Create a **push** subscription to
-   `https://<integration-svc>/api/classroom-sync/notifications/google`
+   `https://api.aivolearning.com/api/classroom-sync/notifications/google`
    with OIDC token auth (service account of your choosing; set its email
    as `GC_PUBSUB_PUSH_SERVICE_ACCOUNT` and the configured audience as
    `GC_PUBSUB_PUSH_AUDIENCE`).
@@ -83,5 +85,9 @@ metadata-only by design.
   you expect (`ACTIVE` vs `NOT_GRANTED` with the missing scopes listed).
 - `GET /api/classroom-sync/connections/:id/health` shows courses, mapped
   count, last success, cursor states, and registration expiries.
-- Grade passback / submission write must show `NOT_SUPPORTED` — anything
-  else is a bug (no write-back exists for Classroom Sync v1).
+- By default (`classroomSyncSubmissions` off), Classroom Sync is read-only and
+  grade passback / submission write show `NOT_SUPPORTED`. Optional gated
+  write-back (`assignment_create`, `grade_passback`, requesting
+  `classroom.coursework.students`) exists in code only when both
+  `classroomSync` and `classroomSyncSubmissions` are enabled for the tenant and
+  allowed by provider policy.
