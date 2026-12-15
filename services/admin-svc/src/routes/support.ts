@@ -55,7 +55,7 @@ import {
   resolveSupportResolution,
 } from "../lib/support-resolution.js";
 import { adminRouteLog } from "../lib/route-log.js";
-import { requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
+import { requireInternalServicePolicy, requirePlatformCapabilityPolicy } from "../lib/owner-route-policy.js";
 
 const STATUSES = new Set(["open", "in_progress", "escalated", "resolved", "closed"]);
 
@@ -373,7 +373,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     };
   }>(
     "/api/admin-svc/internal/support/intake",
-    { schema: { tags: ["support", "internal"] } },
+    { schema: { tags: ["support", "internal"] }, preHandler: requireInternalServicePolicy },
     async (req, reply) => {
       const provided =
         (typeof req.headers["x-internal-key"] === "string" && req.headers["x-internal-key"]) ||
@@ -1631,6 +1631,10 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
   // ── GET /api/admin-svc/support/lookup?q=&type=account|tenant|learner&caseId= ──
   app.get(
     "/api/admin-svc/support/lookup",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
     async (req: FastifyRequest, reply: FastifyReply) => {
       const actor = await requireCapability(req, reply, "support.read");
       if (!actor) return;
@@ -1757,6 +1761,10 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
   // ── GET /api/admin-svc/support/cases/:caseId/learner-context ─────────────
   app.get(
     "/api/admin-svc/support/cases/:caseId/learner-context",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
     async (req: FastifyRequest, reply: FastifyReply) => {
       const actor = await requireCapability(req, reply, "support.read");
       if (!actor) return;
@@ -1834,6 +1842,10 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
   // ── POST /api/admin-svc/support/cases/:caseId/support-view/request ───────
   app.post(
     "/api/admin-svc/support/cases/:caseId/support-view/request",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      preHandler: requirePlatformCapabilityPolicy,
+    },
     async (req: FastifyRequest, reply: FastifyReply) => {
       const actor = await requireCapability(req, reply, "impersonation.start");
       if (!actor) return;

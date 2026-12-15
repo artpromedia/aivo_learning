@@ -4,6 +4,7 @@ import {
   Permission,
   hasEffectivePermission,
   isPlatformRole,
+  matchesInternalServiceToken,
   matchesLegacyInternalSecret,
   verifyJWT,
   type PlatformCapability,
@@ -25,7 +26,7 @@ export type OwnerRoutePolicy =
       resource: string;
       action: "read" | "write";
       scope: "internal-machine";
-      secretMode: "internal-jobs-secret" | "internal-service-key" | "governance-internal-key";
+      secretMode: "internal-jobs-secret" | "internal-service-key" | "internal-service-token" | "governance-internal-key";
     }
   | {
       disposition: "schoolAdmin";
@@ -176,7 +177,7 @@ const dual = (
 
 const internal = (
   resource: string,
-  secretMode: "internal-jobs-secret" | "internal-service-key" | "governance-internal-key",
+  secretMode: "internal-jobs-secret" | "internal-service-key" | "internal-service-token" | "governance-internal-key",
 ): OwnerRoutePolicy => ({
   disposition: "internalService",
   resource,
@@ -196,7 +197,9 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "POST /__governance/export": internal("governance.export", "governance-internal-key"),
   "POST /internal/jobs/:jobName/run-now": internal("jobs.internal-trigger", "internal-jobs-secret"),
   "POST /api/admin-svc/internal/moderation": internal("moderation.ingest", "internal-service-key"),
-  "POST /api/admin-svc/internal/support/intake": internal("support.intake", "internal-service-key"),
+  // The help center holds INTERNAL_SERVICE_TOKEN, not INTERNAL_SERVICE_KEY, so
+  // this route takes the shared service token on either header.
+  "POST /api/admin-svc/internal/support/intake": internal("support.intake", "internal-service-token"),
 
   // ── School-scoped customer-admin routes (23) ──────────────────────────────
   "GET /admin/schools/:schoolId/overview": school("school.overview", "read", SCHOOL_OVERVIEW_ROLES),
@@ -643,6 +646,17 @@ export async function requireInternalServicePolicy(req: FastifyRequest, reply: F
     }
     if (!secretMatchesSha256(req.headers["x-aivo-internal-secret"], expected)) {
       reply.code(401).send({ error: "internal_secret_required" });
+    }
+    return;
+  }
+  if (policy.secretMode === "internal-service-token") {
+    // What a sender built on the shared service token presents: either
+    // header, matched against every configured internal service secret.
+    const key = req.headers["x-internal-key"];
+    const token = req.headers["x-service-token"];
+    const offered = (typeof key === "string" && key) || (typeof token === "string" && token) || "";
+    if (!offered || !matchesInternalServiceToken(offered)) {
+      reply.code(401).send({ error: "internal_auth_required", code: "internal_auth_required" });
     }
     return;
   }

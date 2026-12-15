@@ -67,7 +67,7 @@ describe("admin-svc owner route policy registry and release coverage", () => {
     }
   });
 
-  it("verifies all 287 mounted routes in full release mode with zero pending and zero errors", () => {
+  it("verifies all 299 mounted routes in full release mode with zero pending and zero errors", () => {
     const result = verifyRouteRegister(
       mounted,
       {
@@ -84,7 +84,8 @@ describe("admin-svc owner route policy registry and release coverage", () => {
     );
     assert.deepEqual(result.pending, []);
     assert.deepEqual(result.errors, []);
-    assert.equal(result.checked, 287);
+    // 287 before the D18 support routes (proposals 1, 2, 3 and 12) added 12.
+    assert.equal(result.checked, 299);
     assert.deepEqual(verifyOwnerPolicyCatalog(adminRouteReview), []);
   });
 
@@ -110,14 +111,15 @@ describe("admin-svc owner route policy registry and release coverage", () => {
     }
   });
 
-  it("enforces authorized, wrong-role, wrong-scope, revoked-authority, and implicit HEAD behavior for all 240 owner routes", async () => {
+  it("enforces authorized, wrong-role, wrong-scope, revoked-authority, and implicit HEAD behavior for all 252 owner routes", async () => {
     // Build a clean isolated Fastify mirror using the EXACT route templates, HTTP
     // methods, and preHandler guard functions observed from buildApp() so every
-    // single one of the 240 routes + implicit HEAD is exercised directly without
+    // single one of the 252 routes + implicit HEAD is exercised directly without
     // touching an external database.
     const guardApp = Fastify({ logger: false });
     const policyEntries = Object.entries(OWNER_ROUTE_POLICIES);
-    assert.equal(policyEntries.length, 240);
+    // 240 before the D18 support routes added 12.
+    assert.equal(policyEntries.length, 252);
 
     // Confirm every policy entry actually mounted on realApp with the exact guard function identity.
     const mountedByKey = new Map<string, MountedStaffRoute>();
@@ -231,6 +233,43 @@ async function assertPolicyForRoute(
         : { "x-internal-key": process.env.INTERNAL_SERVICE_KEY! };
     const ok = await app.inject({ method: method as any, url, headers: goodHeader, payload: {} });
     assert.equal(ok.statusCode, 200, `${ctx}: valid internal secret must pass`);
+    if (policy.secretMode === "internal-service-token") {
+      // The shared service token, on either header, and nothing else.
+      const saved = process.env.INTERNAL_SERVICE_TOKEN;
+      process.env.INTERNAL_SERVICE_TOKEN = "test-internal-service-token-value-0123456789";
+      try {
+        for (const header of ["x-internal-key", "x-service-token"]) {
+          const viaToken = await app.inject({
+            method: method as any,
+            url,
+            headers: { [header]: process.env.INTERNAL_SERVICE_TOKEN },
+            payload: {},
+          });
+          assert.equal(viaToken.statusCode, 200, `${ctx}: the service token on ${header} must pass`);
+          const wrongToken = await app.inject({ method: method as any, url, headers: { [header]: "wrong-token" }, payload: {} });
+          assert.equal(wrongToken.statusCode, 401, `${ctx}: a wrong value on ${header} must 401`);
+        }
+        const asBearer = await app.inject({
+          method: method as any,
+          url,
+          headers: { authorization: `Bearer ${process.env.INTERNAL_SERVICE_TOKEN}` },
+          payload: {},
+        });
+        assert.equal(asBearer.statusCode, 401, `${ctx}: the token as a bearer must 401`);
+      } finally {
+        if (saved === undefined) delete process.env.INTERNAL_SERVICE_TOKEN;
+        else process.env.INTERNAL_SERVICE_TOKEN = saved;
+      }
+    } else if (policy.secretMode === "internal-service-key") {
+      // A key-only route does not take the key on the token header.
+      const onTokenHeader = await app.inject({
+        method: method as any,
+        url,
+        headers: { "x-service-token": process.env.INTERNAL_SERVICE_KEY! },
+        payload: {},
+      });
+      assert.equal(onTokenHeader.statusCode, 401, `${ctx}: x-service-token must 401 on a key-only route`);
+    }
     return;
   }
 
