@@ -18,6 +18,7 @@ import {
   appendAudit,
 } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
+import { supportConsentDecisionSchema } from "./schemas.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_DECISIONS = new Set(["approve", "deny", "revoke"]);
@@ -25,6 +26,7 @@ const VALID_DECISIONS = new Set(["approve", "deny", "revoke"]);
 export async function registerSupportConsentRoutes(app: FastifyInstance, dbOverride?: any) {
   app.post(
     "/api/family/support-consent/:requestId/decision",
+    { schema: supportConsentDecisionSchema },
     async (req, reply) => {
       const user = await authenticateRequest(req, reply);
       if (!user) return;

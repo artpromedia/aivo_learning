@@ -310,6 +310,10 @@
           "minCases": 4
         },
         {
+          "file": "test/d18-proposal12-support-consent.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/d2-calendar-month.test.ts",
           "minCases": 4
         },

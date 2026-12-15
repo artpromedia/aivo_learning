@@ -22,15 +22,16 @@ import {
   users,
 } from "@aivo/db";
 import { signJWT } from "@aivo/security";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const RUN = Date.now().toString(36);
 const TENANT_ID = "d1800012-0002-4000-8000-000000000001";
 const SUBJECT_USER_ID = "d1800012-0002-4000-8000-000000000011";
 const OTHER_USER_ID = "d1800012-0002-4000-8000-000000000012";
 const SUPPORT_ACTOR_ID = "d1800012-0002-4000-8000-000000000099";
 
-describe("D18 Proposal 12 (family-svc): customer support-consent decision (real Postgres)", { skip: !DATABASE_URL }, () => {
+describe("D18 Proposal 12 (family-svc): customer support-consent decision (real Postgres)", { skip: SKIP }, () => {
   let app: FastifyInstance;
   let db: any;
   let ticketId: string;
