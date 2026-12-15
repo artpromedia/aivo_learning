@@ -387,6 +387,61 @@ test(
       });
       assert.equal(gRefuse.statusCode, 403);
       assert.equal(gRefuse.json().error, "account_not_rostered");
+
+      // 10. On HTTPS environments the binding cookie carries the __Host- prefix.
+      // A browser accepts such a cookie only with Secure, Path=/ and no Domain,
+      // so a slip in any of them would make every callback fail there. The
+      // callback must look the cookie up under the prefixed name, and clear it
+      // with the same attributes.
+      const savedNodeEnv = process.env.NODE_ENV;
+      try {
+        for (const mode of ["production", "staging"]) {
+          process.env.NODE_ENV = mode;
+          const hStart = await app.inject({
+            method: "GET",
+            url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
+          });
+          assert.equal(hStart.statusCode, 200, `${mode} start=${hStart.body}`);
+          const hSet = hStart.cookies.filter((c: any) => /aivo_sso_b_/.test(c.name)) as any[];
+          assert.equal(hSet.length, 1, `${mode}: one binding cookie`);
+          assert.match(hSet[0].name, /^__Host-aivo_sso_b_[0-9a-f]{16}$/);
+          assert.equal(hSet[0].secure, true);
+          assert.equal(hSet[0].path, "/");
+          assert.equal(hSet[0].domain, undefined);
+          assert.equal(hSet[0].httpOnly, true);
+          assert.equal(String(hSet[0].sameSite).toLowerCase(), "lax");
+          assert.equal(hSet[0].maxAge, 600);
+
+          const hCallback = `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(hStart.json().state)}`;
+          nextCleverIdentity = { id: `clever-t-${suffix}`, district: `dist-${suffix}` };
+
+          // The right value under the unprefixed name is not the binding here.
+          const bare = await app.inject({
+            method: "GET",
+            url: hCallback,
+            cookies: { [hSet[0].name.replace("__Host-", "")]: hSet[0].value },
+          });
+          assert.equal(bare.statusCode, 403, `${mode} bare=${bare.body}`);
+          assert.equal(bare.json().error, "invalid_state");
+
+          const hOk = await app.inject({
+            method: "GET",
+            url: hCallback,
+            cookies: { [hSet[0].name]: hSet[0].value },
+          });
+          assert.equal(hOk.statusCode, 200, `${mode} hOk=${hOk.body}`);
+          assert.equal(hOk.json().user.id, teacher.id);
+          const hCleared = hOk.cookies.find((c: any) => c.name === hSet[0].name) as any;
+          assert.ok(hCleared, `${mode}: the callback clears the prefixed cookie`);
+          assert.equal(hCleared.value, "");
+          assert.equal(hCleared.secure, true);
+          assert.equal(hCleared.path, "/");
+          assert.equal(hCleared.domain, undefined);
+        }
+      } finally {
+        if (savedNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = savedNodeEnv;
+      }
     } finally {
       await db.delete(tenantStudentDataConsent).where(eq(tenantStudentDataConsent.tenantId, tenant.id)).catch(() => {});
       await db.delete(ssoOauthTransactions).where(eq(ssoOauthTransactions.tenantId, tenant.id)).catch(() => {});
