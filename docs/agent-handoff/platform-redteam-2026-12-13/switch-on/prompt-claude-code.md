@@ -7,7 +7,7 @@ You are the integration lead (Claude Code) on artpromedia/aivo_learning. You are
 The owner wants every new-design switch on and the old design removed (D21). On `main` today that cannot happen, for three reasons (`evidence/switch-blockers.md`):
 
 1. **Six of the twelve switches choose screens that are not built or not wired.** These are the five D15 switches (`AIVO_FEATURE_ONE_PRODUCT_*`) and `AIVO_PLATFORM_HOME_V3`. Turning them on changes nothing. Their screens wait for owner gates that were never answered: D15 Phase B "stays closed until the answers are recorded in DECISIONS D15" (your log, 14 Dec).
-2. **The switches that are wired have never been checked while on.** No suite, render or staging run has used them.
+2. **The switches that are wired are held or unchecked.** The control plane is held by D14 choice 4, the learner experience by D7, and the learner stage by the default Mobile E2E flows, which assume the old frame. No suite, render or staging run has used any of them while on.
 3. **The release path is blocked.** Staging cannot certify `main` (lesson supply for `ccss-math.4.MD.B.4`), and production has four owner-side gaps from run 126.
 
 Part 1 opens the gates. It is the owner's step, and you prepare and record it. Parts 2 to 4 are the work the gates unlock. The agents' prompts are in this folder.
@@ -16,10 +16,10 @@ Part 1 opens the gates. It is the owner's step, and you prepare and record it. P
 
 All under `docs/agent-handoff/platform-redteam-2026-12-13/`:
 
-1. `evidence/switch-blockers.md`: every switch, its reader, what turning it on does today, and what blocks it.
-2. `lead-status.md`: "D14", "Open with the owner"; "D15"; "D17"; the D21 and #604 sections; "Owner decisions".
-3. `DECISIONS.md`: D14, D15, D17, D20, D21, D22.
-4. The two gate pages with the owner: `one-product/gate/index.html` (D15) and `aivo-focus/gate/index.html` (D17). Also `one-product/questions-for-counsel.md` and `staff-journeys/gate-page.md`.
+1. `evidence/switch-blockers.md`: every switch, its reader, what turning it on does today, and what blocks it. It agrees with your own table (`lead-status.md`, "The owner asked for the new design to be turned on", at `f51ff16e7`) and adds the gates and the release path.
+2. `lead-status.md`: "D14", "Open with the owner"; "D15" and "Legal and clinical questions"; "D17"; the D21 and #604 sections; "Owner decisions".
+3. `DECISIONS.md`: D7, D14, D15, D17, D20, D21, D22, D23.
+4. The two gate pages with the owner: `one-product/gate/index.html` (D15) and `aivo-focus/gate/index.html` (D17). Also `staff-journeys/gate-page.md`.
 5. `cutover/prompt-claude-code.md` (D21) and `cutover/pr-604-*.md` (the defects already assigned).
 
 If `switch-on/` or `evidence/switch-blockers.md` is missing on your branch, merge `claude/laughing-ritchie-8qm4se` into the integration branch. It is docs only.
@@ -27,8 +27,9 @@ If `switch-on/` or `evidence/switch-blockers.md` is missing on your branch, merg
 ## Rules
 
 - **The owner answers; you recommend.** Each question carries the recommendation already written in its brief, with the file and section it comes from. Do not invent a recommendation where none is written; say "no recommendation on file".
-- **Counsel and the clinical lead answer their items.** You prepare the packet and the owner sends it. Nothing is built that assumes their answer (D15 BRIEF, rule 4).
-- **Record each answer verbatim** in `DECISIONS.md` under its decision (D14, D15, D17, D20, D21 or D23) and in `lead-status.md` "Owner decisions", with the date. An answer given in chat to another session counts only once it is recorded there.
+- **Counsel and the clinical lead answer their items.** You prepare the packet and the owner sends it. Nothing is built that assumes their answer.
+- **Do not ask again what is answered.** D15 choices 14 to 16, the photos in 17, and 18 to 27 ("Keep as is", 14 Dec) are answered. Reconcile the D15 index row and the "Owner decisions" row with the D15 section in your first change to those files, as you noted.
+- **Record each answer verbatim** in `DECISIONS.md` under its decision (D7, D14, D15, D17, D20, D21 or D23) and in `lead-status.md` "Owner decisions", with the date. An answer given in chat to another session counts only once it is recorded there.
 - **One message, grouped.** Put the gates to the owner in one message, in the order below, so that answering the first group alone already unlocks build work. Point to the gate pages for the design choices; they hold the samples.
 - **No switch is turned on before its screens pass the checks in Part 3.** Turning on an empty switch proves nothing, and it hides the gap.
 - **Release rules stand.** No forced green, no retries hoping for green, no admin bypass on your own, production only with the owner's approval of the run and its flag lines (D21).
@@ -43,7 +44,7 @@ Ask the owner to confirm which surfaces are in this cutover. List them with thei
 
 | Surface | Switches | State |
 | --- | --- | --- |
-| Learner lesson and Studio | `AIVO_FEATURE_LEARNER_STAGE_V1`, `AIVO_FEATURE_LEARNER_EXPERIENCE_V2`, the two `*_AIVO_UNIFIED_LEARNING_STUDIO` | Built; never checked while on (the Studio is on in staging for web) |
+| Learner lesson and Studio | `AIVO_FEATURE_LEARNER_STAGE_V1`, `AIVO_FEATURE_LEARNER_EXPERIENCE_V2`, the two `*_AIVO_UNIFIED_LEARNING_STUDIO` | Built. The stage needs the mobile flows rewritten; the learner experience needs D7; the Studio is on in staging for web |
 | District, school and sponsor consoles | `AIVO_FEATURE_ADMIN_DASHBOARDS_V3` | Frame built; homes and queue page not built (D14 step 6) |
 | Platform console | `AIVO_PLATFORM_HOME_V3`, `AIVO_PLATFORM_CONTROL_PLANE_V2` | Home not built or wired; control plane held by D14 choice 4 |
 | Sign-in, family, educator, IEP, public site | the five `AIVO_FEATURE_ONE_PRODUCT_*` | Not built (D15 gate) |
@@ -55,28 +56,26 @@ Recommendation (yours, from the record): the first five rows are this cutover; D
 
 ### Group B: answers that unlock building now
 
-1. **The D15 gate** (`one-product/gate/index.html`; BRIEF section 8). The design and product choices 1 to 13, the portrait question in 17, and 28 to 30. Also confirm the approval of the invitation journeys that Codex recorded (`8d8a270d`), which you were not present for. Phase B can open one area at a time. Your reading of which choices each area needs (check it against the gate page before you send):
+1. **The D15 gate** (`one-product/gate/index.html`; BRIEF section 8). Open: the design and product choices 1 to 13, the portraits in 17, and 28 to 30. Choices 18 to 27 are answered "Keep as is", so the rebuilt screens draw today's behaviour there and need nothing from counsel. Also confirm the approval of the invitation journeys that Codex recorded (`8d8a270d`), which you were not present for. Phase B can open one area at a time. Your reading of which open choices each area needs (check it against the gate page before you send):
    - shared patterns (step 1): 4 and 5;
    - access (step 2): 1, 7, 10, 13, 29 and 30;
-   - family (step 3): 2, 9 and 11, plus legal 18 and 22;
-   - educator and the learner record (step 4): 3, 7, 8, 12, plus clinical 26;
-   - IEP and assessments (step 5): 12, plus legal and clinical 19 to 27;
-   - public site (step 6): 6, 13 and 17 (14 to 16 are answered);
-   - documents (step 7): 13, 28 and 29, plus legal 20 and 21.
-
-   So steps 1, 2 and 6 can open on the owner's answers alone. Steps 3, 4 and 7 can open with the parts that assume no legal answer, and step 5 waits for counsel.
+   - family (step 3): 2, 9 and 11;
+   - educator and the learner record (step 4): 3, 7, 8 and 12;
+   - IEP and assessments (step 5): 12;
+   - public site (step 6): 6, 13 and the portraits in 17;
+   - documents (step 7): 13, 28 and 29.
 2. **The four D14 questions left open** (lead-status, "D14", "Open with the owner"). Sponsor roles and admission (Devin's sections 7.3 and 7.4, with your three conditions), the timing of learner names, reading twice (finding 7e; your recommendation is the first option) and what the privacy rule costs a sponsor. Choices 2, 3, 5 and 6 were taken as recommended; ask once whether any should differ. One more question follows from the cutover. **The sponsor console shares `AIVO_FEATURE_ADMIN_DASHBOARDS_V3` with the district and school consoles**, and D14 says it "is not switched on in production before" the admission answer. Either the owner answers admission now, or the owner approves a separate sponsor switch so that district and school can go first. A new switch is a flag change, which is yours to make with the owner's approval.
 3. **The platform console.** D14 choice 4 (2026-12-13) says the rebuilt home has its own switch and `AIVO_PLATFORM_CONTROL_PLANE_V2` stays unset. "Every switch on" would reverse that. Put both options:
    - Keep choice 4 (recommended on the record): the rebuilt home is built and wired into today's shell and switched on. The control plane stays off until its service work, B1 to B10 in `apps/platform-admin/CONTROL_PLANE.md` (13 draft pull requests, #578 to #590, from 11 Dec), is reviewed and the D18 gate is answered.
    - Reverse choice 4: the control plane goes on only after B1 to B10 are merged and verified as `CONTROL_PLANE.md` asks ("Do not enable the rollout on the strength of unit tests alone").
-4. **The D20 answer.** D20 proposals 1 and 3 are on `main` without a recorded gate answer (your log, 15 Dec). Ask the owner to approve them as built, or to keep their switches off and send them back for the gate. Restate the rule: no Clever or Google student keys in any environment until R1 is fixed and deployed (R1 is in #607).
-5. **Gate B items the build needs.** List each new migration, route or contract change Phase B needs as it comes up, starting with the badge revocation store (Note 1 on #603). Each one needs its own approval (D7, rule 11).
+4. **D7, for the learner experience switch.** DECISIONS D7 says V2 "needs server changes before it can be switched on for any learner", in Devin's DV2-7 proposal for the owner. Put DV2-7 to the owner when it is complete, or say it is not; until D7 is answered, `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` stays off.
+5. **The D20 answer.** D20 proposals 1 and 3 are on `main` without a recorded gate answer (your log, 15 Dec). Ask the owner to approve them as built, or to keep their switches off and send them back for the gate. Restate the rule: no Clever or Google student keys in any environment until R1 is fixed and deployed (R1 is in #607).
+6. **Gate B items the build needs.** List each new migration, route or contract change Phase B needs as it comes up, starting with the badge revocation store (Note 1 on #603). Each one needs its own approval (D7, rule 11).
 
 ### Group C: send to counsel and the clinical lead
 
 Ask the owner to name who answers, and to send them the packets:
 
-- D15 choices 18 to 27 (`one-product/questions-for-counsel.md`);
 - D17 choice 10 (clinical or safety lead);
 - D22 item 8: supports in a tutor session with no approved profile (clinical lead);
 - D3 (the AAC symbol licence; D11-R10 waits for it) and D4 (crisis resources by locale and clinical sign-off).
@@ -124,13 +123,21 @@ In this order:
 
 It runs beside today's jobs, which keep the switches off, so both designs stay green until the old one is removed. Make it required on the integration branch once it is green, and ask the owner before it becomes a required check on `main`.
 
-**Per switch, before its staging line.** A switch gets its staging overlay line only when all of these hold, on the commit you will merge:
+**Per switch, before its staging line.** On the commit you will merge:
 
-1. Every page it chooses is built and reads the switch (no empty switch).
-2. Its unit and UI tests pass with the switch on, and with it off.
-3. The render matrix and screenshots at four widths and in Arabic pass with it on, and you have recorded baselines for that build (D14 step 8 for the consoles).
-4. The defects on that surface from `cutover/pr-604-*.md` are fixed (`evidence/switch-blockers.md`, section 2). S10, F6, R2 and R5 come before the learner switches. S1 comes before any IEP progress screen. S3 to S6 come before the family area.
-5. Its gate answers are recorded (Part 1).
+1. The switch chooses something that is built. The admin frame counts as built; a switch that no page reads does not get a line.
+2. Its unit and UI tests pass with the switch on and with it off.
+3. The staging journeys that touch its surface pass with it on. For the learner stage this means the default Mobile E2E flows rewritten for the new frame (Antigravity); its line goes in `infra/helm/aivo-service/values-staging-identity-svc.yaml`, because identity-svc decides the value.
+4. No open decision holds it: D7 for the learner experience, D14 choice 4 for the control plane.
+
+Your plan to bring the admin frame to staging in a pull request of its own, after the fix-forward pull request, fits these rules once you know which staging journeys assume the old frame.
+
+**Per switch, before its production line.** Everything above, and:
+
+1. The render matrix and screenshots at four widths and in Arabic pass with it on, and you have recorded baselines for that build (D14 step 8 for the consoles).
+2. The defects on that surface are fixed (`evidence/switch-blockers.md`, section 2). S10, F6, R2 and R5 come before the learner switches. S1 comes before any IEP progress screen. S3 to S6 come before the family area.
+3. Its gate answers are recorded (Part 1), and for the sponsor console the admission answer or a separate switch.
+4. Staging has certified the commit with the switch on.
 
 **The staging switch pull request.** Keep it separate from #607, as you planned: one overlay line per switch, staging only, with the evidence above linked per line. Learner switches first, then the consoles, then the D15 areas in the order they are built.
 

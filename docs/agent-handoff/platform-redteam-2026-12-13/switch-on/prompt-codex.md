@@ -71,7 +71,7 @@ Read it in the area's layout where one layout serves the whole area, otherwise i
 
 - Who is admitted to a page does not change in a layout commit. Admission follows the owner's answer to choice 7, with its own tests.
 - The public site waits for the owner's approval of the new marketing sample set (choice 6).
-- The IEP area builds nothing that assumes an answer to choices 18 to 27.
+- Choices 18 to 27 are answered "Keep as is": the IEP and family screens draw today's behaviour there (consent text, turning an accommodation off, the family's copy, notices, caregivers, the support-level words) and add nothing those questions held back.
 
 ## Report
 

@@ -27,6 +27,8 @@ The lead adds a CI job that runs with every new-design switch on. You write the 
    - the D11 behaviour that the switch changes.
 
    Use the lesson fixtures that exist; ask Devin for a fixture you lack.
+
+   **The Mobile E2E flows come first for the stage switch.** The default flows assume the old frame. `apps/mobile/.maestro/flows/deeplink-stage-homework-mode.yaml` waits for `lesson-exit`, which `TutorStage.tsx` hides when the stage is on (the lead's table, `lead-status.md`, "The owner asked for the new design to be turned on"). The phone app reads the stage switch from identity-svc at run time, so a staging line turns it on for every phone that signs in to staging. Find every flow that waits for an id the stage frame hides or moves. Rewrite each so it passes with the stage on, and keep it passing with the stage off. List the flows you changed. Do not delete a flow or weaken an assertion.
 2. **The consoles: D14 step 7.**
    - Shell behaviour, chart and board input;
    - `e2e/tests/ui/admin-input-*.ui.spec.ts`, with condition 14;
@@ -41,9 +43,11 @@ Put each new spec in "Requests for the lead" so that it is added to `e2e.yml` an
 ## 3. The phone app
 
 - **Parity per D15 area,** when the lead opens it: the sign-in, family, educator, IEP and assessment screens in `apps/mobile`, as in `one-product/mobile-parity.md`.
-- **How the phone app learns a switch.** The web app reads its switches on the server. The phone app's access screens read a build-time setting (`apps/mobile/src/accountEntry.ts:3`), and the Studio follows `EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`, which is off in the store build profile (`apps/mobile/eas.json`). So a phone changes only with a store release (D19). Write a short proposal with two options and their costs:
-  - build-time settings per store release;
-  - a server-read setting, which needs a route. Devin writes that route's Gate B proposal. You build nothing for it until the owner answers.
+- **How the phone app learns a switch.** Two ways exist today:
+  - the learner stage comes from identity-svc at run time, through the hook the phone app shares with the web app (`apps/web/src/hooks/useLearnerStageFlag.ts`);
+  - the access screens read a build-time setting (`apps/mobile/src/accountEntry.ts:3`), and the Studio follows `EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`, which is off in the store build profile (`apps/mobile/eas.json`). These change on a phone only with a store release (D19).
+
+  Write a short proposal for the D15 areas: build-time settings per store release, or a run-time setting read the way the stage is. Give the cost of each. If the run-time option changes identity-svc's flags answer, Devin writes it as a Gate B proposal. You build nothing for it until the owner answers.
 - **Native changes need a new build.** Say which of your commits change native configuration, as you did for the fonts commit.
 
 ## 4. What a device must check

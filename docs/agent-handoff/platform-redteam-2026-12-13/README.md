@@ -445,8 +445,8 @@ On 2026-12-15 the owner asked how to fix what blocks turning the new design on, 
 **Today** (`evidence/switch-blockers.md`, read on `main` at `0345ef40c`):
 
 - **Not built or not wired.** The five D15 switches and `AIVO_PLATFORM_HOME_V3` choose screens that do not exist, so turning them on changes nothing. The admin frame reads its switch; the homes do not yet.
-- **Never checked while on.** The learner switches, the admin frame, the control plane and the parent card are wired, and no check has run with them on.
-- **Owner gates open:** the D15 gate, four D14 questions, the D17 gate, a D20 answer, and items for counsel and the clinical lead.
+- **Held or never checked while on.** The learner switches, the admin frame, the control plane and the parent card are wired. The control plane is held by D14 choice 4, the learner experience by D7, and the learner stage by the default Mobile E2E flows, which assume the old frame. No check has run with any of them on.
+- **Owner gates open:** the D15 gate (choices 18 to 27 are already answered "Keep as is"), four D14 questions, D7, the D17 gate, a D20 answer, and items for the clinical lead and counsel.
 - **Release path:** staging cannot certify `main` until a lesson for `ccss-math.4.MD.B.4` passes review; S9 must be fixed before production applies migration `0513`; production run 126 left four owner-side gaps.
 
 **The prompts.** Hand each over whole. The lead's comes first: its Part 1 is the message that opens the gates.

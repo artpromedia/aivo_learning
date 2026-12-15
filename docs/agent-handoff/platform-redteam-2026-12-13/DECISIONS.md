@@ -27,7 +27,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D20 | District integrations: Clever, Google Classroom and Canvas (and Canva if confirmed) connected by districts, with teachers' work there steering lessons through the D16 pipeline, and the unchecked learner sign-in closed first | **Owner direction 2026-12-14** (see D20); 12 choices open, choice 12 for counsel | The lead, Devin, Antigravity and Codex, per `integrations/BRIEF.md`; Phase 0 items N1 to N9, N1 first |
 | D21 | Completion review of D0 to D20, then the integration branch through its pull request, `main` and staging into production, with every existing frontend retired for the new design | **Owner direction 2026-12-15** (see D21); choice 1 answered 2026-12-15 (Path A: the N1 fix, then `main` if the fix is not certified in time); choices 2 to 7 open | The lead, per `cutover/prompt-claude-code.md`; agents as the lead assigns |
 | D22 | Eight access, checkout and support rules that the review of 23 commits raised | **Decided 2026-12-15** (see D22): the owner adopted the lead's recommendation on all eight; the eighth goes to the clinical lead | Devin (seven fixes), Codex (the console for the third), the clinical lead (the eighth), and the merge of the integration pull request for the first and fourth |
-| D23 | Turn the new design on: open the owner gates that keep its screens from being built, fix the defects on switched surfaces, and prove each switch while it is on | **Lead proposal 2026-12-15** (see D23); six choices open, and the gates it lists stay under D14, D15, D17, D20 and D21 | The lead (`switch-on/prompt-claude-code.md`), Devin, Codex and Antigravity (`switch-on/prompt-*.md`) |
+| D23 | Turn the new design on: open the owner gates that keep its screens from being built, fix the defects on switched surfaces, and prove each switch while it is on | **Lead proposal 2026-12-15** (see D23); six choices open, and the gates it lists stay under D7, D14, D15, D17, D20 and D21 | The lead (`switch-on/prompt-claude-code.md`), Devin, Codex and Antigravity (`switch-on/prompt-*.md`) |
 
 ## D0 · Release before 2026-12-16
 
@@ -633,17 +633,18 @@ The lead checked the 23 commits that the commit-message gate refuses on the inte
 
 ## D23 · Turning the new design on (lead proposal, 2026-12-15)
 
-The owner wants every new-design switch on and the old design removed (D21). Read on `main` at `0345ef40c`, six of the twelve switches choose screens that are not built or not wired, and the wired switches have never been checked while on (`evidence/switch-blockers.md`). The screens wait for owner gates that are still open:
+The owner wants every new-design switch on and the old design removed (D21). Read on `main` at `0345ef40c`, six of the twelve switches choose screens that are not built or not wired. Of the wired ones, the control plane is held by D14 choice 4, the learner experience by D7, and the learner stage by the default Mobile E2E flows, and none has been checked while on (`evidence/switch-blockers.md`; the lead's own table in `lead-status.md`). The screens and switches wait for owner gates that are still open:
 
-- the D15 gate;
+- the D15 gate (choices 1 to 13, the portraits in 17, and 28 to 30; 18 to 27 are answered "Keep as is");
 - four D14 questions;
+- D7, for the learner experience;
 - the D17 gate;
 - a D20 answer;
-- items for counsel and the clinical lead.
+- items for the clinical lead and counsel (D3, D4, D17 choice 10, D22 item 8).
 
 D23 asks the lead to put those gates to the owner in one message, and gives each agent its part once an area opens.
 
-**What D23 does not change.** Each gate's answer is recorded under its own decision (D14, D15, D17, D20, D21). D23 approves no migration, route, contract, role or admission change, and no flag line in staging or production. Those follow rule 11 and D21.
+**What D23 does not change.** Each gate's answer is recorded under its own decision (D7, D14, D15, D17, D20, D21). D23 approves no migration, route, contract, role or admission change, and no flag line in staging or production. Those follow rule 11 and D21.
 
 **Choices for the owner.** The recommendation comes first in each.
 

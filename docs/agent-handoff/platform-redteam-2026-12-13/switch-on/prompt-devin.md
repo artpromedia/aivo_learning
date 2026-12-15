@@ -55,12 +55,13 @@ The lead opens each area once the owner's answers for it are recorded in `DECISI
 - contracts, with a Gate B proposal for anything new;
 - fixtures for the adult browser lanes.
 
-The IEP area also needs counsel's answers to choices 18 to 27 (D15 BRIEF, rule 4). Build nothing that assumes one of them.
+Choices 18 to 27 are answered "Keep as is" (DECISIONS D15, 14 Dec; the lead's reading is in `lead-status.md`, "Legal and clinical questions"). The IEP area keeps today's behaviour on all ten and builds nothing that each question held back.
 
 ## 6. Proposals that need the owner (write, do not build)
 
+- **DV2-7, for D7.** `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` stays off until the owner answers D7, which needs server changes first (DECISIONS D7). Make sure your DV2-7 proposal on the branch is complete and current, and tell the lead what is missing from it.
 - **The badge revocation store** (Note 1 on #603). It needs a migration, so write it as a Gate B proposal with its cost and what happens without it.
-- **How the phone app learns a server switch**, with Antigravity. The access screens on mobile read a build-time setting (`apps/mobile/src/accountEntry.ts:3`). If Antigravity proposes a server-read setting, write the route's contract as a Gate B proposal.
+- **How the phone app learns a server switch**, with Antigravity. The access screens on mobile read a build-time setting (`apps/mobile/src/accountEntry.ts:3`). The learner stage already comes from identity-svc at run time (`/api/users/me/flags`, `services/identity-svc/src/routes/feature-flags.ts`). If Antigravity proposes that the access switch come the same way, say whether it needs a change to that route's answer; a change is written as a Gate B proposal.
 
 ## Report
 
