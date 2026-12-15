@@ -3641,6 +3641,13 @@
       "when": 1795564801100,
       "tag": "0520_integration_disconnect_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 520,
+      "version": "7",
+      "when": 1795564801200,
+      "tag": "0521_integration_tables_erasure_fence",
+      "breakpoints": true
     }
   ]
 }
