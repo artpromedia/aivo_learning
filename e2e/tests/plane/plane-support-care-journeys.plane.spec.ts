@@ -182,6 +182,18 @@ async function installHermeticSupportBff(page: Page, actorRole: "SUPPORT" | "CUS
   return { ticket, capturedPatches, capturedComments };
 }
 
+/** The four summary tiles of the support queue, by their `data-stat` key. */
+const SUMMARY_TILES = ["open", "escalated", "urgent", "closed"] as const;
+
+/**
+ * A case in the queue, found by the fixture's own subject. A pointer opens the
+ * case by clicking the row (its first cell here); the button inside that cell
+ * is the keyboard and screen-reader control and sits under the cell's content,
+ * so a pointer click aimed at it never lands.
+ */
+const caseRow = (page: Page, subject: string) => page.getByRole("row").filter({ hasText: subject });
+const openCase = (page: Page, subject: string) => caseRow(page, subject).getByRole("cell").first().click();
+
 test.describe("D18 Phase B Step 1 — Hermetic Support & Customer Care journeys", () => {
   test("Support: sees counts, opens a case, assigns to self, adds an internal note, and reaches impersonation", async ({
     browser,
@@ -200,21 +212,21 @@ test.describe("D18 Phase B Step 1 — Hermetic Support & Customer Care journeys"
       expect(res?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1, name: "Platform support" })).toBeVisible();
 
-      // Counts strip renders all four support summary tiles.
-      for (const label of ["Open", "Escalated", "Urgent", "Closed"]) {
-        await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
+      // Counts strip renders all four support summary tiles, each qualified as
+      // a count over the newest 50 cases (the sample, not the whole queue).
+      for (const id of SUMMARY_TILES) {
+        await expect(page.locator(`[data-stat="${id}"]`)).toBeVisible();
+        await expect(page.locator(`[data-stat="${id}"] [data-stat-foot]`)).toContainText("50");
       }
-      await expect(page.getByText("in the newest 50 cases").first()).toBeVisible();
 
       // Open the case from the grid into the drawer.
-      const row = page.getByText(bff.ticket.subject).first();
-      await expect(row).toBeVisible();
-      await row.click();
+      await expect(caseRow(page, bff.ticket.subject)).toBeVisible();
+      await openCase(page, bff.ticket.subject);
 
       const drawer = page.getByRole("dialog");
       await expect(drawer).toBeVisible();
       await expect(drawer.getByRole("heading", { name: bff.ticket.subject })).toBeVisible();
-      await expect(drawer.getByText(bff.ticket.body)).toBeVisible();
+      await expect(drawer.locator('li[data-kind="request"]')).toContainText(bff.ticket.body);
 
       // Assign case to self and verify expectedVersion + disabled state after assignment.
       const assignBtn = drawer.getByRole("button", { name: "Assign to me" });
@@ -235,7 +247,7 @@ test.describe("D18 Phase B Step 1 — Hermetic Support & Customer Care journeys"
       await commentBox.fill(noteText);
       await drawer.getByRole("button", { name: "Post comment" }).click();
 
-      await expect(drawer.getByText(noteText)).toBeVisible();
+      await expect(drawer.locator('li[data-kind="note"]', { hasText: noteText })).toBeVisible();
       await expect(commentBox).toHaveValue("");
       expect(bff.capturedComments).toContainEqual({ body: noteText });
 
@@ -268,8 +280,8 @@ test.describe("D18 Phase B Step 1 — Hermetic Support & Customer Care journeys"
       await expect(page.getByRole("heading", { level: 1, name: "Platform support" })).toBeVisible();
 
       // Counts strip renders cleanly.
-      for (const label of ["Open", "Escalated", "Urgent", "Closed"]) {
-        await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
+      for (const id of SUMMARY_TILES) {
+        await expect(page.locator(`[data-stat="${id}"]`)).toBeVisible();
       }
 
       // Zero support-view or impersonation links/buttons anywhere on the page or sidebar.
@@ -278,7 +290,7 @@ test.describe("D18 Phase B Step 1 — Hermetic Support & Customer Care journeys"
       await expect(page.getByRole("button", { name: /impersonat|support view|view as/i })).toHaveCount(0);
 
       // Open the case, assign to self, and add an internal note.
-      await page.getByText(bff.ticket.subject).first().click();
+      await openCase(page, bff.ticket.subject);
       const drawer = page.getByRole("dialog");
       await expect(drawer).toBeVisible();
 
@@ -294,7 +306,7 @@ test.describe("D18 Phase B Step 1 — Hermetic Support & Customer Care journeys"
       const commentBox = drawer.getByPlaceholder("Add an internal comment");
       await commentBox.fill(careNote);
       await drawer.getByRole("button", { name: "Post comment" }).click();
-      await expect(drawer.getByText(careNote)).toBeVisible();
+      await expect(drawer.locator('li[data-kind="note"]', { hasText: careNote })).toBeVisible();
 
       // Direct load of /platform/impersonation returns HTTP 403 in place.
       const impRes = await page.goto("/platform/impersonation", { waitUntil: "domcontentloaded" });

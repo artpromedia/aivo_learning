@@ -116,10 +116,10 @@ export default async function SupportPage({
         localTimestamps
         provenance={{ ...result.provenance, source: tb("gridHeading") }}
         items={[
-          { label: tb("open"), value: value("open"), foot: scope },
-          { label: tb("escalated"), value: value("escalated"), foot: scope, tone: "danger" },
-          { label: tb("urgent"), value: value("urgent"), foot: scope, tone: "danger" },
-          { label: tb("closed"), value: value("closed"), foot: scope, tone: "ok" },
+          { id: "open", label: tb("open"), value: value("open"), foot: scope },
+          { id: "escalated", label: tb("escalated"), value: value("escalated"), foot: scope, tone: "danger" },
+          { id: "urgent", label: tb("urgent"), value: value("urgent"), foot: scope, tone: "danger" },
+          { id: "closed", label: tb("closed"), value: value("closed"), foot: scope, tone: "ok" },
         ]}
       />
       <SupportClient

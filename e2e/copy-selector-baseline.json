@@ -4,7 +4,7 @@
     "e2e/tests/fullstack/enterprise-positive.fullstack.spec.ts": 13,
     "e2e/tests/plane/plane-overview-degraded.plane.spec.ts": 3,
     "e2e/tests/plane/plane-overview.plane.spec.ts": 15,
-    "e2e/tests/plane/plane-shell.plane.spec.ts": 5,
+    "e2e/tests/plane/plane-shell.plane.spec.ts": 4,
     "e2e/tests/plane/platform-error-boundary.plane.spec.ts": 3,
     "e2e/tests/staging/notification-destinations.spec.ts": 1,
     "e2e/tests/ui/admin-dashboard.ui.spec.ts": 12,
