@@ -720,6 +720,7 @@ export async function runFlows(opts) {
     persist();
   };
 
+  try {
   for (let i = 0; i < flows.length; i++) {
     const flow = flows[i];
     // The budget guard measures against THIS flow's cap, not the lane
@@ -924,15 +925,17 @@ export async function runFlows(opts) {
     journal({ kind: "flow-final", ...final });
     persist(); // evidence survives an external kill from here on
   }
-
-  // RELEASE, whatever happened in the segment (idempotent when the acquire
-  // failed): the gate restores the domain canonical, then releases it, so a
-  // writer flow that died mid-switch never leaks into the next reader lane.
-  if (gateAttempted && gateCmd) {
-    const rel = runGate(gateCmd, "release", { env, waitSeconds: 0, log });
-    journal({ kind: "gate", phase: "release", ok: rel.ok, exitCode: rel.exitCode, durationMs: rel.durationMs, at: new Date().toISOString() });
-    if (!rel.ok) {
-      log(`::warning title=Exclusive gate release failed::exit ${rel.exitCode} — the lane cleanup step retries the restore-and-release; an unreleased lease expires on its own`);
+  } finally {
+    // RELEASE, whatever happened in the segment (flow failure, timeout, budget
+    // exhaustion, or unexpected error): the gate restores the domain canonical,
+    // then releases it, so a writer flow that died mid-switch never leaks into
+    // the next reader lane.
+    if (gateAttempted && gateCmd) {
+      const rel = runGate(gateCmd, "release", { env, waitSeconds: 0, log });
+      journal({ kind: "gate", phase: "release", ok: rel.ok, exitCode: rel.exitCode, durationMs: rel.durationMs, at: new Date().toISOString() });
+      if (!rel.ok) {
+        log(`::warning title=Exclusive gate release failed::exit ${rel.exitCode} — the lane cleanup step retries the restore-and-release; an unreleased lease expires on its own`);
+      }
     }
   }
 

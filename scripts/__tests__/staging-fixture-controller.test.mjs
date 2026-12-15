@@ -4596,7 +4596,7 @@ test("a lane holding NO lease on the locale never writes it — a writer may own
   assert.match(pc.detail, /holds no lease on parent\.language-preferences/);
 });
 
-test("a READER heals locale RESIDUE (no writer can be active while it holds the shared lease)", async () => {
+test("a READER refuses non-canonical shared domain by name (D19 M2: domain, field, expected, found) and releases its shared lease", async () => {
   const { api, calls, state, env } = await convergedFixture();
   const leaseStore = new InMemoryLeaseStore();
   state.uiLocaleNative = "ar"; // a dead writer's leftover
@@ -4607,9 +4607,15 @@ test("a READER heals locale RESIDUE (no writer can be active while it holds the 
       leaseResources: ["lesson_run.beta"], leaseSharedResources: [LOCALE],
     }),
   );
-  assert.equal(reader.blockingFailures.length, 0);
-  assert.deepEqual(calls.languageSet, [{ transport: "native", uiLocale: "en" }]);
-  assert.equal(state.uiLocaleNative, "en");
+  assert.ok(reader.blockingFailures.length > 0, "reader must refuse non-canonical shared domain");
+  const pc = pcOf(reader, "parent.uiLocale");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /domain=parent\.language-preferences/);
+  assert.match(pc.detail, /field=uiLocale/);
+  assert.match(pc.detail, /expected=en/);
+  assert.match(pc.detail, /found=ar/);
+  assert.deepEqual(calls.languageSet, [], "shared reader must not mutate the domain");
+  assert.equal(state.uiLocaleNative, "ar");
 });
 
 test("RESTORE ON RELEASE: the writer's cleanup returns the account canonical before it lets readers in", async () => {

@@ -2878,7 +2878,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
       if (!mayWrite) {
         ok = false;
-        facts.push(`${label}: drifted uiLocale=${before.uiLocale}, want ${want} — ${whyNot}`);
+        facts.push(
+          `${label}: domain=${LOCALE_RESOURCE} field=uiLocale expected=${want} found=${before.uiLocale} — ${whyNot}`,
+        );
         return;
       }
       await api.language!.set(s, want);
@@ -3275,19 +3277,32 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         `capability-absent: contract requires uiLocale=${want} but this entrypoint wired no ControllerApi.language — the stored locale can be neither read nor healed`,
       );
     } else {
-      const holdsLocale = mayMutateLeased && (heldExclusive.has(LOCALE_RESOURCE) || heldShared.has(LOCALE_RESOURCE));
-      const mayWrite = convergesMutable && holdsLocale;
+      // D19 M2: Shared readers check canonical state and REFUSE by name
+      // (domain, field, expected, found) instead of silently mutating a shared
+      // domain. Only an exclusive holder heals `parent.language-preferences`.
+      const holdsExclusiveLocale = mayMutateLeased && heldExclusive.has(LOCALE_RESOURCE);
+      const holdsSharedOnlyLocale = mayMutateLeased && !holdsExclusiveLocale && heldShared.has(LOCALE_RESOURCE);
+      const mayWrite = convergesMutable && holdsExclusiveLocale;
       const whyNot = !convergesMutable
         ? `verb=${verb} never writes; run converge (or a lane preflight) to heal`
         : !mayMutateLeased
           ? "this run's leases were refused, so it writes nothing"
-          : `this lane holds no lease on ${LOCALE_RESOURCE} (a writer in another lane may own it right now), so it must not write it`;
+          : holdsSharedOnlyLocale
+            ? `shared reader preflight refuses non-canonical domain=${LOCALE_RESOURCE} rather than mutating under a reader lease`
+            : `this lane holds no lease on ${LOCALE_RESOURCE} (a writer in another lane may own it right now), so it must not write it`;
       try {
         const healed = await healAccountLanguage(mayWrite, whyNot);
         // A lane that neither leases nor consumes the locale records the
         // drift as a fact but is not failed by it — its flows never read it.
         const consumes = !convergesMutable || leaseScope.includes(LOCALE_RESOURCE) || sharedScope.includes(LOCALE_RESOURCE);
         postcondition("parent.uiLocale", healed.ok || !consumes, healed.facts.join(" · "));
+        if (!healed.ok && holdsSharedOnlyLocale && leaseManager) {
+          // Refused shared reader must release its leases immediately so a
+          // writer can restore the domain without waiting for TTL expiry.
+          heldShared.clear();
+          heldExclusive.clear();
+          await leaseManager.releaseAll();
+        }
       } catch (err) {
         postcondition(
           "parent.uiLocale",
