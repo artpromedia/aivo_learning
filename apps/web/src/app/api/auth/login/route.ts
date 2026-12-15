@@ -87,8 +87,12 @@ export async function POST(req: Request) {
       // to the sealed notice. This sign-in wrote no session, so without the
       // notice the page sends the person back to sign-in with nothing said.
       // The server actions and the Clerk exchange write it the same way.
+      // If the notice cannot be written, `next` is left out: the client then
+      // shows the message below instead of following a link that leads back.
+      let noticeWritten = false;
       try {
         await writeRoleNotSetUpNotice(result.rawRole ?? "UNKNOWN");
+        noticeWritten = true;
       } catch {
         /* the answer below still carries the code and the message */
       }
@@ -100,7 +104,7 @@ export async function POST(req: Request) {
             message: "This workspace is not set up for your role yet. Contact your school or district administrator for help.",
             ref: "AIVO-AUTH",
           },
-          next: "/signin/workspace-not-set-up",
+          ...(noticeWritten ? { next: "/signin/workspace-not-set-up" } : {}),
         },
         { status: 403 },
       );

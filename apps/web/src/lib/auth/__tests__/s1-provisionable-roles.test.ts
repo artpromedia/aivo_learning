@@ -28,10 +28,13 @@ vi.mock("next/navigation", () => ({
 }));
 
 const cookieStore = new Map<string, string>();
+/** Set by a test that needs the cookie write to fail; reset after each test. */
+let cookieWriteFails = false;
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) => (cookieStore.has(name) ? { name, value: cookieStore.get(name)! } : undefined),
     set: (name: string, value: string) => {
+      if (cookieWriteFails) throw new Error("cookie store unavailable");
       cookieStore.set(name, value);
     },
     delete: (name: string) => {
@@ -263,6 +266,33 @@ describe("S1 (ED-1, ED-2): every identity-svc provisionable role lands safely wi
       expect(notice).not.toBeNull();
       expect(notice?.notice).toBe("role_not_enabled");
       expect(notice?.rawRole).toBe(rawRole);
+      expect(writeSessionMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(UNMAPPED)(
+    "POST /api/auth/login for %s names no page when the notice could not be written, and keeps the code and message",
+    async (rawRole) => {
+      identityAnswers(rawRole);
+      const { POST } = await import("@/app/api/auth/login/route");
+      const { ROLE_NOT_SETUP_NOTICE_COOKIE } = await import("../role-not-setup-notice");
+
+      cookieWriteFails = true;
+      let res: Response;
+      try {
+        res = await POST(signInRequest("/api/auth/login", rawRole));
+      } finally {
+        cookieWriteFails = false;
+      }
+      // Without the notice the page behind `next` sends the person straight
+      // back to sign-in, so the answer must not point there.
+      expect(res.status).toBe(403);
+      const body = await res.json();
+      expect(body.error.code).toBe("ROLE_NOT_ENABLED");
+      expect(typeof body.error.message).toBe("string");
+      expect(body.error.message.length).toBeGreaterThan(0);
+      expect(body).not.toHaveProperty("next");
+      expect(cookieStore.has(ROLE_NOT_SETUP_NOTICE_COOKIE)).toBe(false);
       expect(writeSessionMock).not.toHaveBeenCalled();
     },
   );
