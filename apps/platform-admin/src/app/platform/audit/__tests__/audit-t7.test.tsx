@@ -127,7 +127,7 @@ describe("D18 T7 (OPS-1, OPS-2) — audit filters, actor role, and timezone form
 
     await act(async () => {
       setFieldValue(form.querySelector('input[name="resourceId"]') as HTMLInputElement, "lead_99");
-      setFieldValue(form.querySelector('input[name="tenantId"]') as HTMLInputElement, tenantUuid);
+      setFieldValue(form.querySelector('input[name="auditedTenant"]') as HTMLInputElement, tenantUuid);
       setFieldValue(form.querySelector('select[name="result"]') as HTMLSelectElement, "failure");
       setFieldValue(form.querySelector('input[name="from"]') as HTMLInputElement, "2026-12-01");
       setFieldValue(form.querySelector('input[name="to"]') as HTMLInputElement, "2026-12-14");

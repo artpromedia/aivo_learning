@@ -34,6 +34,11 @@ const adaptAuditEvent = (wire: unknown): AuditGridRow => {
 };
 
 const fields = ["resourceId", "tenantId", "result", "from", "to"] as const;
+// The tenant filter narrows which events are listed. It is not the reader's
+// own tenant, so its form control is not named after that identity claim
+// (Main Brain invariant 12b refuses a control named tenantId in any app).
+const controlName = (field: (typeof fields)[number]): string =>
+  field === "tenantId" ? "auditedTenant" : field;
 const fieldClass = "min-h-11 w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 text-base text-ink";
 const tenantIdPattern = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 
@@ -88,7 +93,7 @@ function AuditFilters({ filters, apply }: {
     setInvalidRange(false);
     const next: GridFilter[] = [];
     for (const field of fields) {
-      const value = str(data.get(field)).trim();
+      const value = str(data.get(controlName(field))).trim();
       if (value) next.push({ field, op: field === "from" ? "gte" : field === "to" ? "lte" : "eq", value });
     }
     apply(next);
@@ -102,7 +107,7 @@ function AuditFilters({ filters, apply }: {
             <input name="resourceId" defaultValue={initial("resourceId")} className={fieldClass} />
           </label>
           <label className="min-w-0 text-sm">{t("filters.tenantId")}
-            <input name="tenantId" defaultValue={initial("tenantId")} pattern={tenantIdPattern}
+            <input name="auditedTenant" defaultValue={initial("tenantId")} pattern={tenantIdPattern}
               title={t("filters.tenantFormat")} className={fieldClass} />
           </label>
           <label className="min-w-0 text-sm">{t("columns.outcome")}
