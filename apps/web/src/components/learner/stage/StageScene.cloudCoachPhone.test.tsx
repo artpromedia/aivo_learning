@@ -320,4 +320,64 @@ describe("D11-R4 StageScene CloudCoachStrip and phone reflow", () => {
     });
     expect(container.querySelector('[data-stage-coach] img')?.getAttribute("src")).not.toBe("/assets/cloud-coach/well-done.svg");
   });
+
+  it("M7: accepts physical keyboard -, ., / on fraction range scenes, blocks Enter on unfinished fractions, and omits unsupported keys on count scenes", async () => {
+    const onSubmit = vi.fn(async (): Promise<SceneSubmitResult> => ({
+      result: "correct",
+      reveal: null,
+      feedback: "Great!",
+      revealHint: null,
+      revealAnotherWay: null,
+    }));
+    const fracRange = sampleScene({
+      sceneId: "nova-frac-range-m7",
+      answer: {
+        kind: "range",
+        target: -2.4,
+        tolerance: 0.001,
+        numericGrammar: { version: "numeric/v1", decimal: ".", fraction: true },
+      },
+    });
+    mountWorking(fracRange, { onSubmit });
+
+    // Brackets are never accepted by interpretNumeric and must not be offered
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="("]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key=")"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="/"]')).toBeTruthy();
+
+    // Type -12/ via physical keyboard; Enter on unfinished "-12/" must NOT submit
+    for (const key of ["-", "1", "2", "/"]) {
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      });
+    }
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    // Complete denominator and submit via Enter
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "5", bubbles: true }));
+    });
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ sceneResponse: expect.objectContaining({ value: "-12/5" }) }),
+      expect.anything(),
+    );
+  });
+
+  it("M7: omits unsupported fraction, decimal, negative, and bracket keys on count StageScenes", () => {
+    mountWorking(sampleScene({ sceneId: "nova-count-m7", answer: { kind: "count", target: 5 } }));
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="/"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="fraction"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="."]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="("]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="1"]')).toBeTruthy();
+  });
 });

@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MathKeypad } from "./MathKeypad.js";
 import {
   applyMathKeypadKey,
+  getMathKeypadGridKeys,
+  hasUnfilledMathSlot,
   MATH_KEYPAD_KEYS,
   mathKeypadTargetPx,
   type MathKeypadKeyId,
@@ -29,7 +31,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("mathKeypadModel (AG2-2)", () => {
+describe("mathKeypadModel (AG2-2 / S10 / M7)", () => {
   it("computes target size floors for adults (>= 44px), learner registers (>= 64px), prek2 (72px), and scaled stages", () => {
     expect(mathKeypadTargetPx("adult")).toBe(44);
     expect(mathKeypadTargetPx("learner")).toBe(64);
@@ -41,34 +43,52 @@ describe("mathKeypadModel (AG2-2)", () => {
     expect(mathKeypadTargetPx("learner", "g35", 0.5) * 0.5).toBeGreaterThanOrEqual(64);
   });
 
-  it("builds fractions, decimals, negatives, and parentheses with fraction template and backspace", () => {
-    let val = "";
-    val = applyMathKeypadKey(val, "fraction");
-    expect(val).toBe("□/□");
-    val = applyMathKeypadKey(val, "3");
-    expect(val).toBe("3/□");
-    val = applyMathKeypadKey(val, "4");
-    expect(val).toBe("3/4");
-    val = applyMathKeypadKey(val, "backspace");
-    expect(val).toBe("3/");
+  it("keeps caret in the numerator until / is pressed (S10) and builds multi-character numerators and denominators", () => {
+    const typeKeys = (keys: readonly MathKeypadKeyId[], initial = "") =>
+      keys.reduce((acc, k) => applyMathKeypadKey(acc, k), initial);
 
-    let negDec = "";
-    for (const key of ["−", "0", ".", "7", "5"] as MathKeypadKeyId[]) {
-      negDec = applyMathKeypadKey(negDec, key);
-    }
-    expect(negDec).toBe("-0.75");
+    // S10 regression cases: multi-digit numerator and negative numerator stay in numerator until "/"
+    expect(typeKeys(["fraction"])).toBe("□/□");
+    expect(typeKeys(["fraction", "1", "2", "5"])).toBe("125/□");
+    expect(typeKeys(["fraction", "1", "2", "/", "5"])).toBe("12/5");
+    expect(typeKeys(["fraction", "1", "2", "/", "3", "4"])).toBe("12/34");
+    expect(typeKeys(["fraction", "−", "3", "4"])).toBe("-34/□");
+    expect(typeKeys(["fraction", "−", "3", "/", "4"])).toBe("-3/4");
+    expect(typeKeys(["fraction", "3", "/", "4"])).toBe("3/4");
+    expect(typeKeys(["fraction", "3", "/", "4", "backspace"])).toBe("3/");
+    expect(typeKeys(["fraction", "1", "2", "backspace"])).toBe("1/□");
+    expect(typeKeys(["fraction", "1", "backspace"])).toBe("□/□");
+    expect(typeKeys(["fraction", "backspace"])).toBe("");
 
-    let paren = "";
-    for (const key of ["(", "−", "3", ")", "/", "4"] as MathKeypadKeyId[]) {
-      paren = applyMathKeypadKey(paren, key);
-    }
-    expect(paren).toBe("(-3)/4");
+    // Prefix whole number + fraction key advances straight to denominator
+    expect(typeKeys(["1", "2", "fraction"])).toBe("12/");
+    expect(typeKeys(["1", "2", "fraction", "5"])).toBe("12/5");
+    expect(typeKeys(["1", "2", "fraction", "5", "6"])).toBe("12/56");
+    expect(typeKeys(["1", "2", "fraction", "backspace"])).toBe("12");
 
-    // Prefix whole number + fraction template
-    let prefix = applyMathKeypadKey("12", "fraction");
-    expect(prefix).toBe("12/□");
-    prefix = applyMathKeypadKey(prefix, "backspace");
-    expect(prefix).toBe("12");
+    // Decimals, negatives, and parentheses
+    expect(typeKeys(["−", "0", ".", "7", "5"])).toBe("-0.75");
+    expect(typeKeys(["(", "−", "3", ")", "/", "4"])).toBe("(-3)/4");
+
+    // Unfinished fractions are flagged by hasUnfilledMathSlot (M7)
+    expect(hasUnfilledMathSlot("□/□")).toBe(true);
+    expect(hasUnfilledMathSlot("3/□")).toBe(true);
+    expect(hasUnfilledMathSlot("12/□")).toBe(true);
+    expect(hasUnfilledMathSlot("12/")).toBe(true);
+    expect(hasUnfilledMathSlot("/5")).toBe(true);
+    expect(hasUnfilledMathSlot("12/5")).toBe(false);
+    expect(hasUnfilledMathSlot("-3/4")).toBe(false);
+    expect(hasUnfilledMathSlot("")).toBe(false);
+  });
+
+  it("omits unsupported fraction and bracket keys when capabilities restrict them (M7)", () => {
+    const decimalOnly = getMathKeypadGridKeys({ fractions: false, parentheses: false });
+    const ids = decimalOnly.map((k) => k.id);
+    expect(ids).not.toContain("/");
+    expect(ids).not.toContain("fraction");
+    expect(ids).not.toContain("(");
+    expect(ids).not.toContain(")");
+    expect(ids).toEqual(expect.arrayContaining(["0", "1", "9", "−", "."]));
   });
 });
 

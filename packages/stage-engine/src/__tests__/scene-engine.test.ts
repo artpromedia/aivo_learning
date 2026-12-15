@@ -347,10 +347,10 @@ describe("scene engine — widened math keypad input (AG2-2)", () => {
     return result.scene;
   }
 
-  it("accepts fractions, decimals, negatives, and parentheses through padInput and snapshots them for server grading", () => {
+  it("accepts fractions, decimals, negatives, and parentheses through padInput and keeps caret in numerator until / (S10)", () => {
     const fracScene = rangeScene(0.75, true);
     let state = working(projectSceneForClient(fracScene));
-    for (const key of ["fraction", "3", "4"]) state = padInput(state, key);
+    for (const key of ["fraction", "3", "/", "4"]) state = padInput(state, key);
     expect(state.entry).toBe("3/4");
     const fracSnap = snapshotAnswer(state);
     expect(fracSnap.kind).toBe("submit");
@@ -358,6 +358,31 @@ describe("scene engine — widened math keypad input (AG2-2)", () => {
       expect(fracSnap.response.value).toBe("3/4");
       expect(evaluateSceneAnswer(fracScene, fracSnap.response)).toBe("correct");
     }
+
+    // S10: multi-digit numerator and negative numerator stay in numerator until "/"
+    const multiFracScene = rangeScene(2.4, true);
+    let multiState = working(projectSceneForClient(multiFracScene));
+    for (const key of ["fraction", "1", "2", "5"]) multiState = padInput(multiState, key);
+    expect(multiState.entry).toBe("125/□");
+    expect(snapshotAnswer(multiState).kind).toBe("needs_input");
+
+    let multiDone = working(projectSceneForClient(multiFracScene));
+    for (const key of ["fraction", "1", "2", "/", "5"]) multiDone = padInput(multiDone, key);
+    expect(multiDone.entry).toBe("12/5");
+    const multiSnap = snapshotAnswer(multiDone);
+    expect(multiSnap.kind).toBe("submit");
+    if (multiSnap.kind === "submit") {
+      expect(multiSnap.response.value).toBe("12/5");
+      expect(evaluateSceneAnswer(multiFracScene, multiSnap.response)).toBe("correct");
+    }
+
+    let negFrac = working(projectSceneForClient(rangeScene(-0.75, true)));
+    for (const key of ["fraction", "−", "3", "/", "4"]) negFrac = padInput(negFrac, key);
+    expect(negFrac.entry).toBe("-3/4");
+
+    let prefixFrac = working(projectSceneForClient(multiFracScene));
+    for (const key of ["1", "2", "fraction", "5"]) prefixFrac = padInput(prefixFrac, key);
+    expect(prefixFrac.entry).toBe("12/5");
 
     const negDecScene = rangeScene(-0.75, false);
     let decState = working(projectSceneForClient(negDecScene));
@@ -380,12 +405,18 @@ describe("scene engine — widened math keypad input (AG2-2)", () => {
     }
   });
 
-  it("asks for input when a fraction template slot is still empty", () => {
+  it("asks for input when a fraction template slot or trailing slash is unfinished (M7)", () => {
     let state = working(projectSceneForClient(HERO));
     state = padInput(state, "fraction");
     expect(state.entry).toBe("□/□");
     expect(snapshotAnswer(state).kind).toBe("needs_input");
-    state = padInput(state, "backspace");
+    state = padInput(state, "3");
+    expect(state.entry).toBe("3/□");
+    expect(snapshotAnswer(state).kind).toBe("needs_input");
+    state = padInput(state, "/");
+    expect(state.entry).toBe("3/");
+    expect(snapshotAnswer(state).kind).toBe("needs_input");
+    state = padInput(padInput(state, "backspace"), "backspace");
     expect(state.entry).toBe("");
   });
 });

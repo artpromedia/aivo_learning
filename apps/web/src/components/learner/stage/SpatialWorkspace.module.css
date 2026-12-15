@@ -3,7 +3,7 @@
 .toolbar { margin-block-end: var(--stage-geometry-gap, 12px); }
 .toolbar > * { flex: 1; }
 .tabs { display: none; margin-block-end: var(--stage-geometry-gap, 12px); }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 23%); gap: var(--stage-geometry-gap, 12px); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(312px, 30%); gap: var(--stage-geometry-gap, 12px); }
 .workColumn { min-width: 0; }
 .description { margin-block: 0 12px; }
 .scene { position: relative; width: 100%; height: clamp(300px, 44dvh, 560px); overflow: hidden; border: 2px solid var(--stage-color-border); border-radius: var(--radius-lg); background: var(--stage-color-background); }

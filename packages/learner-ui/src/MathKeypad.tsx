@@ -3,11 +3,13 @@
 import * as React from "react";
 import {
   DEFAULT_MATH_KEYPAD_LABELS,
+  getMathKeypadGridKeys,
   MATH_KEYPAD_BACKSPACE_KEY,
-  MATH_KEYPAD_GRID_KEYS,
+  mathKeypadColumns,
   mathKeypadTargetPx,
   resolveMathKeypadLabel,
   type MathKeypadAudience,
+  type MathKeypadCapabilities,
   type MathKeypadKeyId,
   type MathKeypadKeySpec,
   type MathKeypadLabels,
@@ -29,6 +31,8 @@ export interface MathKeypadProps {
   stageScale?: number;
   /** Optional decimal glyph displayed on the decimal key (default `"."`). */
   decimalGlyph?: string;
+  /** Optional parser capability filter to omit keys the surface refuses (M7). */
+  capabilities?: MathKeypadCapabilities;
   /** Optional i18n labels (defaults to English). */
   labels?: Partial<MathKeypadLabels>;
   /** Optional switch-scan target registrar (@aivo/learner-ui seam). */
@@ -191,6 +195,7 @@ export function MathKeypad({
   register,
   stageScale = 1,
   decimalGlyph = ".",
+  capabilities,
   labels: labelOverrides,
   registerScanTarget,
   scanIdPrefix = "math-keypad",
@@ -202,6 +207,11 @@ export function MathKeypad({
     () => ({ ...DEFAULT_MATH_KEYPAD_LABELS, ...labelOverrides }),
     [labelOverrides],
   );
+  const gridKeys = React.useMemo(
+    () => getMathKeypadGridKeys(capabilities),
+    [capabilities],
+  );
+  const columns = mathKeypadColumns(gridKeys);
   const minPx = mathKeypadTargetPx(audience, register, stageScale);
 
   return (
@@ -215,13 +225,13 @@ export function MathKeypad({
       className={className}
       style={{
         display: "grid",
-        gridTemplateColumns: `repeat(4, minmax(${minPx}px, 1fr))`,
+        gridTemplateColumns: `repeat(${columns}, minmax(${minPx}px, 1fr))`,
         gap: 8,
         width: "100%",
         boxSizing: "border-box",
       }}
     >
-      {MATH_KEYPAD_GRID_KEYS.map((spec) => {
+      {gridKeys.map((spec) => {
         const label = resolveMathKeypadLabel(spec, labels);
         const displayText =
           spec.id === "."
@@ -245,7 +255,7 @@ export function MathKeypad({
         );
       })}
       <MathKeypadButton
-        spec={MATH_KEYPAD_BACKSPACE_KEY}
+        spec={{ ...MATH_KEYPAD_BACKSPACE_KEY, scanOrder: gridKeys.length }}
         label={resolveMathKeypadLabel(MATH_KEYPAD_BACKSPACE_KEY, labels)}
         displayText={`⌫ ${labels.backspace}`}
         minPx={minPx}

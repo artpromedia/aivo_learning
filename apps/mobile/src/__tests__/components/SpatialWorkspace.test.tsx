@@ -56,3 +56,25 @@ test("native adapter hands a reported eraser path to erase and never commits it 
   expect(draw).not.toHaveBeenCalled();
   request.mockRestore(); cancel.mockRestore();
 });
+test("M7: tablet spatial answer card is >= 320pt wide so keys do not overlap and omits unsupported fraction/bracket keys", () => {
+  const RN = require("react-native") as typeof import("react-native");
+  const dimsSpy = jest.spyOn(RN, "useWindowDimensions").mockReturnValue({ width: 1024, height: 768, scale: 2, fontScale: 1 });
+  try {
+    const scene = scenes["fraction-bar"], snapshot = learnerSpatialParitySnapshot("fraction-bar");
+    const controller = createLearnerStageController(); controller.dispatch({ type: "SNAPSHOT_RECEIVED", snapshot });
+    const state = controller.getSnapshot();
+    const context: LearnerStageRenderContext = { state, dispatch: controller.dispatch, submit: jest.fn(), updateDraft: jest.fn() };
+    const result = render(<SpatialWorkspaceNative context={context} scene={scene} preferences={preferences} />);
+    const answerPanel = result.getByLabelText("Answer");
+    const flat = RN.StyleSheet.flatten(answerPanel.props.style);
+    expect(flat.width).toBeGreaterThanOrEqual(320);
+    expect(result.queryByTestId("canvas-key-fraction")).toBeNull();
+    expect(result.queryByTestId("canvas-key-divide")).toBeNull();
+    expect(result.queryByTestId("canvas-key-open-paren")).toBeNull();
+    expect(result.queryByTestId("canvas-key-close-paren")).toBeNull();
+    expect(result.getByTestId("canvas-key-1")).toBeTruthy();
+    expect(result.getByTestId("canvas-key-decimal")).toBeTruthy();
+  } finally {
+    dimsSpy.mockRestore();
+  }
+});

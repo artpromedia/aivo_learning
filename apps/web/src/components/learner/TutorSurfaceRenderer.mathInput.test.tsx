@@ -94,7 +94,7 @@ describe("AG1-6 TutorSurfaceRenderer math_expression accessibility (MI-10)", () 
     }
   });
 
-  it("AG2-2 mounts shared MathKeypad and submits fractions entered via keypad", () => {
+  it("AG2-2 / S10 mounts shared MathKeypad and submits multi-digit fractions entered via keypad", () => {
     const onCapture = vi.fn();
     const [beat] = normalizeStageBeats([
       {
@@ -112,18 +112,40 @@ describe("AG1-6 TutorSurfaceRenderer math_expression accessibility (MI-10)", () 
     const keypad = container.querySelector('[data-testid="tutor-math-keypad"]');
     expect(keypad, "shared MathKeypad must mount on math_expression surface").toBeTruthy();
 
+    const submit = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const input = container.querySelector("input") as HTMLInputElement;
+
+    // M7: unfinished fraction ("□/□", "12/□", "12/") cannot be submitted
     act(() => {
       container.querySelector<HTMLButtonElement>('button[data-key="fraction"]')?.click();
-      container.querySelector<HTMLButtonElement>('button[data-key="3"]')?.click();
-      container.querySelector<HTMLButtonElement>('button[data-key="4"]')?.click();
+      container.querySelector<HTMLButtonElement>('button[data-key="1"]')?.click();
+      container.querySelector<HTMLButtonElement>('button[data-key="2"]')?.click();
     });
+    expect(input.value).toBe("12/□");
+    expect(submit.disabled).toBe(true);
+    act(() => {
+      container.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(onCapture).not.toHaveBeenCalled();
 
-    const input = container.querySelector("input") as HTMLInputElement;
-    expect(input.value).toBe("3/4");
+    act(() => {
+      container.querySelector<HTMLButtonElement>('button[data-key="/"]')?.click();
+    });
+    expect(input.value).toBe("12/");
+    expect(submit.disabled).toBe(true);
+    act(() => {
+      container.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(onCapture).not.toHaveBeenCalled();
 
-    const submit = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    act(() => {
+      container.querySelector<HTMLButtonElement>('button[data-key="5"]')?.click();
+    });
+    expect(input.value).toBe("12/5");
+    expect(submit.disabled).toBe(false);
+
     act(() => submit.click());
-    expect(onCapture).toHaveBeenCalledWith({ kind: "math", value: "3/4" });
+    expect(onCapture).toHaveBeenCalledWith({ kind: "math", value: "12/5" });
   });
 });
 

@@ -114,6 +114,7 @@ function MathWorkbenchInner({ activity, register, prompt, locked = false, status
                 register={register}
                 disabled={locked}
                 decimalGlyph={decimalGlyph}
+                capabilities={{ fractions: false, parentheses: false }}
                 labels={keypadLabels}
                 testId="math-workbench-keypad"
                 onKey={(key) => setAnswer((prev) => applyMathKeypadKey(prev, key, { decimalSeparator: decimalGlyph }))}
