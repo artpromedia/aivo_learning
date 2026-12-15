@@ -12,6 +12,13 @@ Cause, by reading: `apps/mobile/plugins/withAivoFocus.js:214` calls `addBuildPha
 
 What is needed: each extension target gets its own build file for the shared file, pointing at a file reference that sits in that target's group. Only the macOS job can prove it. The job's later steps (the three targets are app extensions, embedded in the app; the `AivoFocus` pod is registered; the unsigned simulator build; the built app carries the three extensions) have never run, so expect more to surface once `pod install` passes. Do not turn the job off or mark it optional.
 
+**Update, 2026-12-15, about 17:15 UTC: the lead did this part. Do not redo it.** The owner sent the lead the failed job's log on the tenth head. The commit is `30a46b06f` on this branch since its eleventh head.
+
+- **The cause, now seen and not only read.** The `xcode` library looks up an existing file reference, and an existing build file, by path alone. The plugin passed bare names, so the second target that listed `AivoFocusAppGroup.swift` reused the first target's reference and build file: one build file in two Sources phases and one reference in two groups. On Linux, `expo prebuild` with both switches on and then a save with Xcodeproj 1.28.1 (the runner's version) gives the job's error word for word.
+- **The change.** Every path the plugin hands to the library carries the target's folder (`<target>/<file>`, relative to `ios/`), and the target's group is a name with no path. Each target has its own reference, in its own group, and its own build file for the copy the plugin already writes into its folder. The Xcode step is one exported function, `addExtensionTargets`. The flag checks, the entitlements, the three targets, their settings and the id sequence are unchanged.
+- **Tests.** Three cases in `apps/mobile/src/__tests__/aivo-focus-contract.test.ts` run the step on `fixtures/single-app-target.pbxproj`: no build file in two phases and no reference in two groups; each target builds the files in its own folder; the same project every time and no change on a second pass. The first two fail with the old paths.
+- **What is still yours.** The rest of `pod install` and the `xcodebuild` step have never run, on any head, and cannot run on Linux. If the job fails further on, the cause is new and it is yours. Two things the lead saw and did not change: the library writes build-phase comments with a stray quote (`AivoFocusAppGroup.swift" in Sources`), which Xcodeproj reads without complaint and rewrites when it saves; and two clean prebuilds differ in the ids of the nine font entries and their Resources group, which come from the font plugin and not from this one.
+
 ## 2. What the lead changed in your lane: please read each
 
 | File | Change | Why |

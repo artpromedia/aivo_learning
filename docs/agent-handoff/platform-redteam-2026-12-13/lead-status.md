@@ -1888,6 +1888,44 @@ How each was checked is in the section above. Product code changes in one file, 
 
 **What the push does not do.** Staff still cannot create a coupon from the console screen: the console client and its dialog are with Devin and Codex. The certification stack still runs with step-up enforcement off. None of the defects the review of the 23 commits found is fixed. The lead's recommendation that the pull request is not merged until S1, S3, S4, S7 and S10 are fixed stands, and the merge is the owner's.
 
+### After the tenth head: `authority-stacks` passes, and two more causes fixed off the branch (2026-12-15)
+
+**The tenth head, `ad828ae08`, final reading at 17:23 UTC:** 158 checks, 128 passed, 24 skipped, 6 failed, none running. `authority-stacks` passed at 16:49 UTC, for the first time on this pull request: the coupon journey, the ten journeys after it, the authority probe and the public enquiry journey ran on a GitHub runner. `lint-commits` and `database` passed again. Nine of the ten required checks passed. The tenth, `verify`, failed, and only because it needs `db-certification-assessment` and `db-certification`: its log names those two and nothing else. `cross-platform-status` was skipped. So this head cannot merge, for a cause that is not in its diff.
+
+**The six failures, each read in its log.** Four jobs failed on their own; `db-certification` ("assessment-svc attestation verdict FAIL") and `verify` only report the assessment job:
+
+| Check | Cause | Owner |
+| --- | --- | --- |
+| `focus-compile-ios` | `pod install` stops at Xcodeproj's "no parent for object `AivoFocusAppGroup.swift`", as on every head | Antigravity; fixed off the branch by the lead, below |
+| `db-certification-assessment` | One case of 494, `baseline-finalize-e2e.test.ts:351`: `finalized: 0, alreadyFinalized: 2, blocked: 1`. The same case and the same counts as on the fifth head, `336bca953`: the race between the test files that sweep one database | Devin; fixed off the branch by the lead, below |
+| `seed-preflight` | The `pr` fixture family does not exist on staging (register 410, login 401) | The lead, held item |
+| `mobile-e2e-verdict` | "seed-preflight did not succeed" | Follows the one above |
+
+No job was re-run. The assessment failure is not caused by the tenth head: its diff touches no file of assessment-svc, and the test files and the worker are the same on `main`.
+
+**The owner sent the lead the failed log of `focus-compile-ios` (about 16:45 UTC) and the failed page of `db-certification-assessment` (about 17:02 UTC), each with no words.** The lead read each as it read the earlier ones: fix the cause. Both causes sit in another agent's lane and both were already written up for that agent, so the hand-off files now say that the lead did them.
+
+**The iOS Focus plugin, commit `30a46b06f`.** The `xcode` library looks up an existing file reference and an existing build file by path alone. `withAivoFocus.js` passed bare file names, and two extension targets list `AivoFocusAppGroup.swift`, so the second reused the first one's reference and build file. The project had one build file in two Sources phases and one reference in two groups; CocoaPods refuses to save that, and the second target would have compiled the first target's copy. Now every path carries the target's folder and the target's group has no path, so each target has its own reference and build file for the copy the plugin already writes. The Xcode step is one exported function so a test can run it.
+
+- Reproduced on Linux: `expo prebuild` with both switches on, then a save with Xcodeproj 1.28.1, the runner's version. Before the change the save fails with the job's error word for word; after it the save passes, also after every target's build settings are edited as the post-install hook does.
+- Every file reference of the new project sits in one group and resolves to a file on disk; each extension's Sources phase names the files in its own folder.
+- The job's own target check passes on the new project (three app-extension targets, depended on and embedded).
+- A second prebuild over the same `ios/` changes nothing. Two clean prebuilds give the same 141 lines for the plugin's objects; they differ only in the ids of nine font entries and their group, which the font plugin writes.
+- Three new cases in `aivo-focus-contract.test.ts` on a one-target fixture project; two of them fail with the old paths. The mobile suite passes, 1,648 of 1,648; typecheck and lint pass.
+- **Not checked:** the rest of `pod install` and the `xcodebuild` step. They need macOS and have never run on any head, so the job may fail further on for a cause nobody has seen yet. That cause would be Antigravity's.
+
+**The sweep race in the assessment tests, commit `3068c6cac`.** The fix is the one proposed to Devin after the fifth head: `test/helpers/reconciliation-sweep-lock.ts` holds one Postgres advisory lock in a transaction on its own connection, and five tests take it from before they back-date a run until their last assertion. No assertion changes; with whitespace ignored the four test files gain 24 lines and lose none.
+
+- On Postgres 16 with the reviewed bank imported: the four files in parallel, five runs, 33 of 33 cases each.
+- The certification runner for the service with its three workers: 494 executed, 494 passed, none skipped. The runner then refused to attest, because the files were not yet committed in the checkout it ran in; that refusal is its rule for a changed tree.
+- The manifest check passes: the helper is not a suite.
+- **Not shown:** the race was not reproduced locally, so the proof that it is gone is the reasoning and not a failing run turned green. Two heads of ten have hit it.
+- **Why it matters for the merge:** `verify` is a required check and needs `db-certification-assessment`. On a head that hits the race the pull request cannot merge, and the lead does not re-run a failed job hoping for green.
+
+**Neither commit is on the integration branch.** They are on the lead's side branch with this record. A push restarts every check and dismisses any review, so the lead asks the owner first, as before.
+
+**Main, for the record:** staging run 1301 for merge commit `322fa5d58` had deployed web and backend by 17:03 UTC and was collecting journey evidence. The lead expects that step to fail on `lesson.servable` for `4.MD.B.4`, the cause already with Devin.
+
 ### The four reviews of N1 (2026-12-15)
 
 Four reviews ran on the fix while the checks ran: other ways to a learner session, the changed staging spec, the stage from pull request to merge, and the stage from merge to production. A second reader then tried to refute each statement: of 108, it confirmed 83 as written, corrected 25 in part and refuted none. What follows uses the corrected form. The lead checked four statements itself and marks them.
@@ -2521,3 +2559,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **the owner accepted the 23 commit subjects and said to push ("Accept and push", about 15:35 UTC).** The ninth head of #604 went to the integration branch in one fast-forward push: migration `0521`, the gate's list with the 23 subjects, the review of the 23 commits, D22 and the records. `lint-commits` and `database` are expected to pass; four checks stay red with their owners. The pull request stays a draft, and the lead recommends no merge until the defects that reach users are fixed.
 - 2026-12-15 (first lead session): **the ninth head's checks read; an approving review from `aivo-ai` stands on it since 16:05 UTC; the coupon path behind `authority-stacks` is fixed off the branch.** `lint-commits` and `database` passed for the first time. The four failures are the four expected. After the owner sent the failed `authority-stacks` job page, the lead fixed the admin proxy (`34a134ba3`) and the certification journey with its launcher (`2df5fecb4`) on `lead/604-round9`: the lane passes locally (19 ran, 0 skipped, 0 failed), as do the two steps of the job that follow it. Not pushed to the integration branch; a push dismisses the review and waits for the owner's word. Gap recorded: the certification stack runs with step-up enforcement off. Section "After the ninth head".
 - 2026-12-15 (first lead session): **the owner said "Push coupon fix" (about 16:24 UTC); the tenth head of #604 went to the integration branch in one fast-forward push.** It carries the proxy fix (`34a134ba3`), the journey and launcher fix (`2df5fecb4`) and two record commits. The push dismisses the review of 16:05 UTC. Expected: `authority-stacks` green for the first time; `focus-compile-ios`, `seed-preflight` and `mobile-e2e-verdict` red with their owners. Section "The tenth head of #604".
+- 2026-12-15 (first lead session): **the tenth head's checks read (158: 128 passed, 24 skipped, 6 failed); `authority-stacks` passed on a GitHub runner for the first time; the required check `verify` failed for the assessment test race alone.** The owner sent the failed `focus-compile-ios` log and the failed `db-certification-assessment` page. Both causes are fixed off the branch: `30a46b06f` (each Focus extension target gets its own file reference and build file; reproduced and checked with the runner's Xcodeproj version; the rest of `pod install` and the compile need macOS and are not checked) and `3068c6cac` (the five tests that sweep take turns under a Postgres advisory lock; no assertion changed; 494 of 494 locally; the race itself not reproduced). Not pushed: the lead asks the owner first.

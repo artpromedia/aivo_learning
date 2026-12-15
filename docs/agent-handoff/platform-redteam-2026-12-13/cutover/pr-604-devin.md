@@ -85,6 +85,13 @@ All are on the integration branch once the lead's batch lands (commits with `Lan
 - **Proposed fix (not built):** every test that calls the sweep holds one Postgres advisory lock, on its own connection, from before it back-dates its session until after its assertions. Sweeps then never overlap, and no assertion changes. `p07-four-area-certification` asserts the same count at line 1075 and is exposed in the same way.
 - **Do not** change `stats.finalized >= 1` to accept an already finalized session: the test would then pass when the worker did nothing.
 
+**Update, 2026-12-15, about 17:20 UTC: it happened again, and the lead built the proposed fix. Do not redo it.** `db-certification-assessment` failed the same case with the same counts on the tenth head, `ad828ae08` (job 152706374491), and the owner sent the lead the failed job's page. `verify`, a required check, needs `db-certification-assessment`, so the race can hold up a merge. The commit is `3068c6cac` on this branch since its eleventh head.
+
+- **The fix is the one proposed above.** `test/helpers/reconciliation-sweep-lock.ts` holds one Postgres advisory lock in a transaction on its own connection. Five tests take it from before they back-date a run until their last assertion: section I of `baseline-finalize-e2e`, case C8 of `p07-four-area-certification`, the two sweep tests of `baseline-finalization-state` and the consent test of `baseline-run-authority`. With whitespace ignored the diff of the four test files is 24 added lines and no removed line: no assertion changed.
+- **Two more ways the same race could fail a test,** found while wrapping them and closed by the same lock: the fairness test of `baseline-finalization-state` asserts the order of two back-dated runs before it sweeps, and both files that sweep twice assert that the second sweep finalizes nothing.
+- **A new test that back-dates a run for the sweep, or calls the sweep, must take the lock too.** `baseline-response-time` already avoids the sweep by calling the finalizer for its one run.
+- **Not closed by the lock:** a run that any test leaves awaiting finalization for more than the worker's ten minutes of real time becomes eligible without back-dating, and the certification run takes about seven. Nothing fails on that today.
+
 ### Three deploy risks in your lane that no check on #604 shows
 
 The lead found these while writing the pull request's description. Each passes CI and can still stop or change a deploy. Please answer each in your report; none is fixed.
