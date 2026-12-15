@@ -92,7 +92,7 @@ const READINESS_ROLES = [
 ] as const;
 const PLATFORM_ADMIN_ONLY = ["PLATFORM_ADMIN"] as const;
 const CONTENT_READ = ["content.read", "content.manage"] as const;
-const CONTENT_SUFFICIENCY_READ = ["content.read", "curriculum.read", "content.manage"] as const;
+const CONTENT_SUFFICIENCY_READ = ["curriculum.read", "content.read", "content.manage"] as const;
 const DEPLOYMENT_READ = ["tenants.read", "tenants.manage"] as const;
 
 const cap = (
