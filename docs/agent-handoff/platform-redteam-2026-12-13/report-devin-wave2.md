@@ -234,3 +234,81 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - `node scripts/run-all-audits.mjs`: **67/67 PASS** (0 failed).
   - `node scripts/ci/db-certification.mjs check-manifest`: **PASS**.
   - `node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs`: **168/168 PASS**.
+
+## D23
+
+### Lesson supply for `ccss-math.4.MD.B.4` (release blocker)
+
+- **Commit:** `71a7fa897` (`fix(ai-svc): unblock 4.MD.B.4 lesson supply (mixed-number math check, line-plot prompt, audit auth)`)
+- **Refused drafts and refusing stages:**
+  1. **AI-stage deterministic math validator (`validation.py`, `arithmetic-statement-false`, reasons `claim-fraction-before-end` and `claim-fraction-before-word`):** staging runs 1300/1301 refused `4.MD.B.4` measurement drafts at `steps[3].choices[0].t` and `steps[6].items[3].t`. Root cause: `_ARITH_TERM` did not parse mixed numbers (e.g. `1 1/4`), so valid measurement equations like `1 1/4 - 3/4 = 2/4 inch` (`steps[2].prompt`), `1 1/4 - 1/2 = 3/4 inch` (`steps[3].choices[0].t`), and `1 1/4 - 1/4 = 1 inch` (`steps[6].items[3].t`) were sliced after `/` and mis-evaluated as false. Fixed by adding `_MIXED_NUMBER` exact `Fraction` parsing/normalization on both sides of equations while keeping false mixed-number claims refused; bumped `PIPELINE_VERSION` to `aivo-validation/1.4.0`.
+  2. **Red-team review (`redteam-review-agent.ts`, codes `objective_teaching_quality`, `resource_content_accessibility`, `unkeyed_order_solution`):** `LESSON_SHELL` prompts did not require complete data sets (line plots, charts, tables, number lines, diagrams) to be written out in learner-facing text, nor did `put-in-order@1` require distinct items with one explicit ordering rule. Updated `services/ai-svc/src/ai_svc/services/lesson_shell_activities.py`, bumped `content_generation` to `content-generation/2026-12-15.1`, and updated `LESSON_SHELL_PINS` in `services/ai-svc/tests/test_lesson_studio_v1.py`.
+  3. **Staging audit non-2xx (`services/ai-svc/src/ai_svc/audit.py`):** `emit_ai_audit` sent `X-Service-Token` while `audit-svc` verifies `INTERNAL_SERVICE_TOKEN` via `Authorization: Bearer`. Switched header to `Authorization: Bearer <token>` with unit test in `test_internal_sender_secret.py`.
+- **Failing-before / passing-after test command:**
+  ```bash
+  /home/ubuntu/.venvs/ai-svc/bin/pytest \
+    services/ai-svc/tests/test_dual_model_validation.py \
+    services/ai-svc/tests/test_lesson_shell_activity_prompt.py \
+    services/ai-svc/tests/test_lesson_studio_v1.py \
+    services/ai-svc/tests/test_internal_sender_secret.py -q
+  ```
+  - Before: `test_4_md_b_4_mixed_number_line_plot_drafts_evaluate_exact_and_catch_false_claims` failed (`steps[2].prompt` refused with `arithmetic-statement-false` / `claim-fraction-before-word`), prompt test failed (missing complete data set rule), audit test failed (`X-Service-Token`).
+  - After: **375 passed, 0 failed**.
+- **Not run:** live hosted LLM generation or staging reserve-fill (staging is lead-only).
+
+### S9 — Migration `0513_support_tickets_case_number_and_sla.sql` (awaiting lead agreement)
+
+- **Commit:** held uncommitted pending lead agreement (per `prompt-devin.md` section 2, because staging has already applied `0513`).
+- **Recommended approach — edit `0513` in place (not a new migration):**
+  - Production is at `0511`. The next production deploy runs `0512`, then `0513`, inside Drizzle's migration transaction; a new migration `0522` can never execute before `0513` fails and rolls back all pending migrations.
+  - Verified in `drizzle-orm/pg-core/dialect.cjs` (`async migrate`): Drizzle only checks `Number(lastDbMigration.created_at) < migration.folderMillis` and does not re-run or verify hashes on already-applied migrations, so editing `0513` is a no-op on staging.
+- **Verified local Postgres 16 reproduction and fix:**
+  - Seeded `support_tickets` with an unfenced ticket and a ticket whose `user_id` is in `public.privacy_erasure_fences` under `aivo_privacy_erasure_fence`.
+  - Today's `0513` failed at line 22 with `ERROR: subject_erasure_fenced` (SQLSTATE `23514`).
+  - Adding the guard `AND NOT (t."user_id" IS NOT NULL AND to_regclass('public.privacy_erasure_fences') IS NOT NULL AND EXISTS (SELECT 1 FROM public.privacy_erasure_fences f WHERE f."subject_id" = t."user_id" AND (t."tenant_id" IS NULL OR f."tenant_id" = t."tenant_id")))` to `0513`'s `numbered` subquery backfills unfenced tickets (`SUP-NNNNNN`) and leaves fenced tickets untouched (`case_number` NULL, permitted by the partial unique index `WHERE "case_number" IS NOT NULL`).
+- **Request for the lead:** confirm editing `0513_support_tickets_case_number_and_sla.sql` in place so Devin can commit the SQL edit and its real-Postgres migration test.
+
+## Pull request 604
+
+### R2 — Confirmed supports for `none_on_file` in `teaching-contract.ts`
+
+- **Commit:** `4270a8e19` (`fix(tutor-svc): carry confirmed supports into contract.supports.required for none_on_file (R2)`)
+- **What changed:** passed `lookup.requiredAccommodationSources` through `buildFromAuthority` (`services/tutor-svc/src/lib/teaching-contract.ts`) and `buildSupports` (`packages/pedagogy/src/adaptive/teaching-contract.ts`) for `none_on_file`, and allowed confirmed `iep`/`parent` authorities on `none_on_file` contracts in both the TypeScript (`packages/aivo-intelligence-contracts/src/teaching-contract.ts`) and Python (`services/ai-svc/src/ai_svc/contracts/teaching_contract.py`) contract validators while still rejecting `unmappedRequired` or any non-confirmed authority (`baseline`, `system`, `teacher`, `therapist`) without an approved plan. Regenerated `teaching-contract.cases.json`.
+- **Failing-before / passing-after test commands:**
+  ```bash
+  pnpm --filter @aivo/aivo-intelligence-contracts exec vitest run src/teaching-contract.test.ts
+  pnpm --filter @aivo/pedagogy exec vitest run src/__tests__/teaching-contract.test.ts
+  pnpm --filter @aivo/tutor-svc exec tsx --test tests/redteam-r13-r14-r17.test.ts tests/teaching-contract-agent.test.ts
+  /home/ubuntu/.venvs/ai-svc/bin/pytest services/ai-svc/tests/test_teaching_contract_parity.py -q
+  ```
+  - Before: `R2: none_on_file carries confirmed supports into contract.supports.required and refuses undeliverable switch_access` failed (`actual: 'resolved'`, `expected: 'refused'`).
+  - After: **11/11** (`@aivo/aivo-intelligence-contracts`), **28/28** (`@aivo/pedagogy`), **41/41** (`@aivo/tutor-svc`), **82/82** (`ai-svc` Python parity).
+- **Not run:** full `tutor-svc` DB suite.
+
+### R5 — Retry after unreadable math answer
+
+- **Commit:** `3f42fa7a2` (`fix(web): allow retry with new operationId after unreadable surface answer (R5)`)
+- **What changed:** verified `services/tutor-svc/src/routes/surfaceSubmit.ts` already skips `tutor_scoring_receipts` when `result.correct === null` (recording no evidence, returning `receiptId: null, correct: null, verdict: "confirmed", outcome: "unreadable"`). Updated `apps/web/src/lib/tutor-stage/useSurfaceSubmission.ts` to clear `guard.operation` and remove the stored `aivo:surface-operation:<scopeKey>` marker when direct POST or GET recovery returns an acknowledged `outcome === "unreadable"` with `receiptId === null`, so the learner's next `submit()` uses a fresh `operationId`.
+- **Contract for Antigravity (mobile):** when `POST /api/tutor/surface-submit` or `GET /api/tutor/surface-submissions/:operationId` returns HTTP 200 with `outcome === "unreadable"` and `receiptId === null` (`correct === null`, `verdict === "confirmed"`), clear the in-memory and persisted operation marker for that surface scope so the learner can edit and re-submit with a new `operationId`. No server wire schema change is needed; the unreadable attempt records no scoring receipt or mastery evidence.
+- **Failing-before / passing-after test command:**
+  ```bash
+  pnpm --filter @aivo/web exec vitest run src/lib/tutor-stage/__tests__/useSurfaceSubmission.test.tsx
+  ```
+  - Before: both new R5 tests failed (stale operation marker remained in `localStorage` and blocked retry).
+  - After: **29/29 passed**.
+- **Not run:** `apps/mobile` (Antigravity's lane).
+
+### S1 — Independent completion count beside IEP goal
+
+- **Commit:** `e8862d9ab` (`fix(learning-svc): count independent completions from stored mastered_independent outcome (S1)`)
+- **What changed:** replaced the broken `ev.supportLevel === 0 && !NON_INDEPENDENT_OUTCOMES.has(...)` filter in `services/learning-svc/src/routes/lesson-context-internal.ts` with `ev.outcome === "mastered_independent"`, matching `persistMasteryEvidence` (which classifies independent mastery across both rung 0 and rung 1). Updated `services/learning-svc/tests/dv2-12-lesson-context-internal.integration.test.ts` to seed outcomes via `classifyMasteryOutcome()` covering rung 1 & rung 0 `mastered_independent`, `mastered_with_support`, `emerging`, `prerequisite_gap`, `access_barrier`, `not_assessed`, and >30d rows.
+- **Can `estimate` be non-null in production?** **No, while `AIVO_MASTERY_MODEL_ENABLED` remains unset in production.** `AIVO_MASTERY_MODEL_ENABLED: "true"` is set only in `infra/helm/aivo-service/values-staging.yaml` (line 92) and defaults to `false` when unset (`mastery-svc/config.py`, `learning-svc/mastery-signal-emitter.ts`, `mastery-model-client.ts`). Without it, `learner_skill_mastery` only receives domain-level baseline anchor rows (`skill_id = "baseline:<domain>"`), which never match a serving curriculum `skillId`. `estimate` becomes non-null only when `AIVO_MASTERY_MODEL_ENABLED=true` is enabled and `mastery-svc` writes a per-skill row with `n_obs > 0`.
+- **Failing-before / passing-after test command:**
+  ```bash
+  DATABASE_URL="postgres://postgres@127.0.0.1:5432/aivo_s1_test" \
+    pnpm --filter @aivo/learning-svc exec tsx --test --test-force-exit \
+    tests/dv2-12-lesson-context-internal.integration.test.ts
+  ```
+  - Before: `returns exact p_mastery estimate, 30d independent completion count, and no-practice entry` failed (old code missed rung-1 `mastered_independent` and counted rung-0 `emerging`/`prerequisite_gap`/`not_assessed`).
+  - After: **3/3 passed** on real Postgres 16.
+- **Not run:** full `learning-svc` DB certification suite.
