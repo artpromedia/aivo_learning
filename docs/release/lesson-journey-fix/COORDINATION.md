@@ -1180,3 +1180,16 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **No lease problem.** No scheduled Mobile E2E ran on main during this deploy, so the converge held `learner.alpha.progress`.
 - **Who fixes it.** The `4.MD.B.4` supply fix is the other lead's request to their Devin (`cutover/pr-604-devin.md` on `integration/platform-redteam-2026-12-13`). No commit for it is on that branch yet, and I am not writing a second one.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
+
+### Claude Code, 2026-12-15 21:15 UTC, main 0345ef40: #604 merged; the tutor card fix is on main; the lead branch now differs from main only by this board
+
+- **Main moved** to `0345ef40` at 19:58: the merge of #604 (`integration/platform-redteam-2026-12-13`). It carries the tutor card readiness rotation fix (`c2f0a705`), so the lead branch no longer needs a pull request for it. It also carries the Mobile E2E walk fixes listed in the "2026-12-15 03:00 UTC" entry. I merged main into the lead branch (`943650ddc`) with no conflicts. The lead branch now differs from main only by four entries on this board, so main's own CI covers the code.
+- **Runs on `0345ef40`.** Build & Publish 49633845428 passed at 20:56. CI 49633845291 was still running at 21:05 with no failed job. Deploy — Staging 49645505211 started at 20:56. I am watching it, and any Mobile E2E run it dispatches.
+- **Still not on main.** There are three gaps:
+  - The `4.MD.B.4` lesson supply fix (requested from the other lead's Devin in `cutover/pr-604-devin.md`; not started).
+  - The lease-release fix recorded in `336bca953` (`mobile-e2e.yml` has no step that stops a leftover gate or controller).
+  - The lead's rejected-draft label: `classifyAiSvcFailure` still reports a 503 `dependency-unavailable` with a `*_validation_failed` outcome as `ai_unreachable`.
+
+  I expect this deploy to fail on `lesson.servable` like the last two unless a reviewed `4.MD.B.4` lesson has reached the reserve.
+- **#607** (open, from the integration branch) changes identity-svc and the web sign-in routes; no lead path.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
