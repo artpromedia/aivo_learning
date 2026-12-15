@@ -63,7 +63,7 @@ afterEach(() => {
 });
 
 describe("D18 CS-2 — help-center to admin-svc support intake contract", () => {
-  it.fails(
+  it(
     "authenticates as an internal service, sends structured requester fields, and stores ticket.id from { ticket: { id } }",
     async () => {
       const captured: { url: string; headers: Headers; body: Record<string, unknown> }[] = [];

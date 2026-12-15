@@ -24,6 +24,13 @@ export const supportTickets = pgTable(
     resolution: text("resolution"),
     /** Admin/support agent the ticket is assigned to. */
     assigneeId: uuid("assignee_id"),
+    /** Structured requester contact and intake provenance (D18 Proposal 1). */
+    requesterEmail: text("requester_email"),
+    requesterName: text("requester_name"),
+    requesterRole: text("requester_role"),
+    sourceChannel: text("source_channel").notNull().default("console"),
+    sourceRequestId: text("source_request_id"),
+    topic: text("topic"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },

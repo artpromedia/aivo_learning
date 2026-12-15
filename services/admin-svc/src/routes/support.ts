@@ -36,7 +36,7 @@ import {
   appendAudit,
   users,
 } from "@aivo/db";
-import { hasPlatformCapability } from "@aivo/security";
+import { hasPlatformCapability, matchesInternalServiceToken } from "@aivo/security";
 import { requireCapability } from "../lib/auth.js";
 import { encodeCursor, decodeCursor } from "./audit.js";
 import {
@@ -59,7 +59,10 @@ export function tabToStatus(tab: unknown): string | null {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SYSTEM_SERVICE_ACTOR_ID = "00000000-0000-0000-0000-000000000000";
 const PRIORITIES = new Set(["low", "normal", "high", "urgent"]);
+const INTAKE_CHANNELS = new Set(["help_center", "in_product", "console"]);
+const ALLOWED_INTAKE_SERVICES = new Set(["help-center", "web", "family-svc"]);
 
 /**
  * Tenant visibility: PLATFORM_ADMIN is cross-tenant; a SUPPORT agent that is
@@ -201,6 +204,12 @@ function mapTicket(row: any) {
     priority: row.priority ?? "normal",
     resolution: row.resolution ?? null,
     assigneeId: row.assigneeId ?? null,
+    requesterEmail: row.requesterEmail ?? null,
+    requesterName: row.requesterName ?? null,
+    requesterRole: row.requesterRole ?? null,
+    sourceChannel: row.sourceChannel ?? "console",
+    sourceRequestId: row.sourceRequestId ?? null,
+    topic: row.topic ?? null,
     createdAt: row.createdAt?.toISOString?.() ?? null,
     updatedAt: row.updatedAt?.toISOString?.() ?? null,
     version: typeof row.rowVersion === "string" ? row.rowVersion : null,
@@ -249,6 +258,185 @@ async function timelineEvent(db: any, ticketId: string, actor: any, body: string
 }
 
 export function registerSupportRoutes(app: FastifyInstance, db: any): void {
+  // ── Internal Support Intake (D18 Proposal 1 / CS-1, CS-2, CS-3) ───────────
+  // Machine-to-machine intake from help-center, web, and family-svc.
+  // Authenticates via x-internal-key or x-service-token against
+  // INTERNAL_SERVICE_TOKEN (never Authorization: Bearer) plus an allowlisted
+  // x-internal-service caller header. Idempotent on (sourceChannel, sourceRequestId).
+  app.post<{
+    Body: {
+      subject?: string;
+      body?: string;
+      description?: string;
+      priority?: string;
+      tenantId?: string | null;
+      userId?: string | null;
+      requesterEmail?: string | null;
+      requesterName?: string | null;
+      requesterRole?: string | null;
+      role?: string | null;
+      sourceChannel?: string | null;
+      sourceRequestId?: string | null;
+      requestId?: string | null;
+      topic?: string | null;
+    };
+  }>(
+    "/api/admin-svc/internal/support/intake",
+    { schema: { tags: ["support", "internal"] } },
+    async (req, reply) => {
+      const provided =
+        (typeof req.headers["x-internal-key"] === "string" && req.headers["x-internal-key"]) ||
+        (typeof req.headers["x-service-token"] === "string" && req.headers["x-service-token"]) ||
+        "";
+      if (!provided || !matchesInternalServiceToken(provided)) {
+        return reply
+          .code(401)
+          .send({ error: "internal_auth_required", code: "internal_auth_required" });
+      }
+      const callerService =
+        typeof req.headers["x-internal-service"] === "string"
+          ? req.headers["x-internal-service"].trim().toLowerCase()
+          : "";
+      if (!ALLOWED_INTAKE_SERVICES.has(callerService)) {
+        return reply
+          .code(403)
+          .send({ error: "untrusted_internal_service", code: "untrusted_internal_service" });
+      }
+
+      const body = req.body ?? {};
+      const subject = String(body.subject ?? "").trim().slice(0, 256);
+      if (!subject) {
+        return reply.code(400).send({ error: "subject is required", code: "invalid_input" });
+      }
+      const priority = body.priority ? String(body.priority).trim() : "normal";
+      if (!PRIORITIES.has(priority)) {
+        return reply.code(400).send({
+          error: "priority must be low|normal|high|urgent",
+          code: "invalid_input",
+        });
+      }
+
+      const rawChannel = body.sourceChannel
+        ? String(body.sourceChannel).trim().toLowerCase()
+        : callerService === "help-center"
+          ? "help_center"
+          : "in_product";
+      if (!INTAKE_CHANNELS.has(rawChannel)) {
+        return reply.code(400).send({
+          error: "sourceChannel must be help_center|in_product|console",
+          code: "invalid_input",
+        });
+      }
+
+      const tenantId = body.tenantId ? String(body.tenantId).trim() : null;
+      if (tenantId && !UUID_RE.test(tenantId)) {
+        return reply.code(400).send({ error: "tenantId must be a UUID", code: "invalid_input" });
+      }
+      const userId = body.userId ? String(body.userId).trim() : null;
+      if (userId && !UUID_RE.test(userId)) {
+        return reply.code(400).send({ error: "userId must be a UUID", code: "invalid_input" });
+      }
+
+      const requesterEmail = body.requesterEmail ? String(body.requesterEmail).trim() : null;
+      const requesterName = body.requesterName ? String(body.requesterName).trim() : null;
+      const requesterRole =
+        (body.requesterRole ?? body.role) ? String(body.requesterRole ?? body.role).trim() : null;
+      const sourceRequestId =
+        (body.sourceRequestId ?? body.requestId)
+          ? String(body.sourceRequestId ?? body.requestId).trim()
+          : null;
+      const topic = body.topic ? String(body.topic).trim() : null;
+      const ticketBody = String(body.body ?? body.description ?? "");
+
+      if (sourceRequestId) {
+        const [existing] = await db
+          .select(TICKET_COLUMNS)
+          .from(supportTickets)
+          .where(
+            and(
+              eq(supportTickets.sourceChannel, rawChannel),
+              eq(supportTickets.sourceRequestId, sourceRequestId),
+            ),
+          )
+          .limit(1);
+        if (existing) {
+          return reply.code(200).send({ ticket: mapTicket(existing), duplicate: true });
+        }
+      }
+
+      const intakeActor = {
+        sub: userId ?? SYSTEM_SERVICE_ACTOR_ID,
+        email: requesterEmail ?? `${callerService}@internal.aivo`,
+        role: "INTERNAL_SERVICE",
+        tenantId,
+      };
+
+      try {
+        const created = await db.transaction(async (tx: any) => {
+          const [row] = await tx
+            .insert(supportTickets)
+            .values({
+              subject,
+              body: ticketBody,
+              tenantId,
+              userId,
+              priority,
+              status: "open",
+              requesterEmail,
+              requesterName,
+              requesterRole,
+              sourceChannel: rawChannel,
+              sourceRequestId,
+              topic,
+            })
+            .returning(TICKET_COLUMNS);
+
+          await audit(tx, "support.ticket.intake_created", intakeActor, row, {
+            sourceChannel: rawChannel,
+            sourceRequestId,
+            callerService,
+            topic,
+            requesterRole,
+            priority,
+            outcome: "ok",
+          });
+          await timelineEvent(
+            tx,
+            row.id,
+            {
+              sub: userId,
+              email: requesterEmail ?? `${callerService}@internal.aivo`,
+              role: requesterRole ?? callerService,
+            },
+            `Case received via ${rawChannel}${topic ? ` (${topic})` : ""}.`,
+          );
+          return row;
+        });
+
+        return reply.code(201).send({ ticket: mapTicket(created), duplicate: false });
+      } catch (err: any) {
+        const pgCode = err?.code ?? err?.cause?.code;
+        if (pgCode === "23505" && sourceRequestId) {
+          const [existing] = await db
+            .select(TICKET_COLUMNS)
+            .from(supportTickets)
+            .where(
+              and(
+                eq(supportTickets.sourceChannel, rawChannel),
+                eq(supportTickets.sourceRequestId, sourceRequestId),
+              ),
+            )
+            .limit(1);
+          if (existing) {
+            return reply.code(200).send({ ticket: mapTicket(existing), duplicate: true });
+          }
+        }
+        adminRouteLog.logger.error({ err, callerService }, "support intake failed");
+        return reply.code(503).send(UNAVAILABLE);
+      }
+    },
+  );
+
   // ── List ──────────────────────────────────────────────────────────────────
   // AdminDataGrid cursor envelope (packet A3): one page + opaque cursors,
   // keyset on (createdAt, id) newest-first. The `tickets` key stays for the

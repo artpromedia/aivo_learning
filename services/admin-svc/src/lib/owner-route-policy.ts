@@ -191,11 +191,12 @@ const internal = (
  * standalone workforce/compliance handlers verified directly by function identity).
  */
 export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = Object.freeze({
-  // ── Internal machine-to-machine routes (4) ────────────────────────────────
+  // ── Internal machine-to-machine routes (5) ────────────────────────────────
   "POST /__governance/erase": internal("governance.erase", "governance-internal-key"),
   "POST /__governance/export": internal("governance.export", "governance-internal-key"),
   "POST /internal/jobs/:jobName/run-now": internal("jobs.internal-trigger", "internal-jobs-secret"),
   "POST /api/admin-svc/internal/moderation": internal("moderation.ingest", "internal-service-key"),
+  "POST /api/admin-svc/internal/support/intake": internal("support.intake", "internal-service-key"),
 
   // ── School-scoped customer-admin routes (23) ──────────────────────────────
   "GET /admin/schools/:schoolId/overview": school("school.overview", "read", SCHOOL_OVERVIEW_ROLES),
