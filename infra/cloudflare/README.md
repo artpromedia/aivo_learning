@@ -143,7 +143,12 @@ If either secret is missing, the host-routing check and the
 `platform-login-gate` job each fail with an error that names it. If the token
 is set but Access still redirects (token wrong, expired, revoked or not in a
 Service Auth policy), both fail with "stopped at the Cloudflare Access login"
-instead of an opaque status code. `platform-login-gate` checks the token
+instead of an opaque status code. If the admin host answers 401 or 403 with
+the token presented and no redirect, the host-routing check fails with that
+status and "refused in front of the app": the app's health route is exempt
+from the app's own Access check, so the refusal was given before the app.
+Check first that the secrets hold the bare Client ID and Client Secret, not
+the header lines the dashboard shows. `platform-login-gate` checks the token
 before the fixture waiver (`PLATFORM_LOGIN_GATE_WAIVER`), so the waiver covers
 missing operator fixtures only, never the token. Both scripts hand the token
 to curl or fetch without printing it; the shell scripts pass it to curl as a

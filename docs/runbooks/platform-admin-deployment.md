@@ -62,7 +62,10 @@ the workforce console). Policy and rationale:
    the `platform-login-gate` job each fail with an error naming it. If the
    token is set but Access still redirects (wrong, expired, revoked or not in
    a Service Auth policy), both fail with "stopped at the Cloudflare Access
-   login". `platform-login-gate` checks the token before the fixture waiver
+   login". If the admin host answers 401 or 403 with the token presented and
+   no redirect, the host-routing check fails with that status and "refused in
+   front of the app"; check first that the secrets hold the bare Client ID
+   and Client Secret. `platform-login-gate` checks the token before the fixture waiver
    (`PLATFORM_LOGIN_GATE_WAIVER`), so the waiver covers missing operator
    fixtures only, never the token. The token passes the edge only; the gate still signs in with its
    synthetic operator fixtures (password + TOTP). When the token expires,
