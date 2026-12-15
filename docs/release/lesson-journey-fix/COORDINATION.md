@@ -1148,3 +1148,9 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **Note for Antigravity, small phone.** The fallback loop's retry branch scrolls for shell choices only when `generated-studio-workspace-native` is not visible. That guard reads the screen, not the step. On the small phone, after Send, the loop had scrolled to the bottom: the shell's `feedback-retry` card was on screen and the Studio workspace was above the fold (steps 467 to 480). So the guard passed, the scroll reached the top without a shell choice, and the flow failed. The integration branch keeps this block unchanged, and its fast walk now avoids it. If the fallback loop is reached again on a short screen, adding `studio-send` (the Studio's bottom-most control) to that scroll target would stop the scroll on the Studio. I tried this on the lead branch and did not commit it, so there stays one implementation.
 - **What lands the fixes.** All of the above is on `integration/platform-redteam-2026-12-13`, which is not on main. Run 49390751469 tested main without them. That is the owner's call.
 - **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
+
+### Claude Code, 2026-12-15 06:10 UTC, main b42e412a: main moved (identity only); merged into the lead branch
+
+- **Main moved** to `b42e412a` (#603, another session: close the unverified learner instant login, D20 N1). It changes identity-svc, the web BFF allowlist, one Playwright spec and two audit scripts; no lead file. Merged into the lead branch with no conflicts. The branch again differs from main only by the readiness rotation fix and this board.
+- **Build & Publish 49471727942** for `b42e412a` was queued at 06:10; I am watching it and the staging deploy after it.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
