@@ -484,14 +484,14 @@ function ConnectionPanel({
           </div>
         ) : tab === "overview" ? (
           <OverviewTab t={t} health={health} capabilities={capabilities}
-            onReconnect={onReconnect} onRetrySync={() => void runSync("instructional.delta")} />
+            onReconnect={onReconnect} onRetrySync={() => void runSync("instructional.full")} />
         ) : tab === "courses" ? (
           <CoursesTab t={t} tc={tc} connectionId={connectionId} onHealthChanged={health.reload} />
         ) : tab === "policy" ? (
           <PolicyTab t={t} connectionId={connectionId} />
         ) : tab === "history" ? (
           <HistoryTab t={t} health={health} onSyncNow={() => void runSync("instructional.full")}
-            onRetry={() => void runSync("instructional.delta")} />
+            onRetry={() => void runSync("instructional.full")} />
         ) : (
           <DataTab t={t} connectionId={connectionId} health={health.data ?? null}
             onDeleted={() => { toast(t("deleteStarted"), { tone: "success" }); health.reload(); }} />

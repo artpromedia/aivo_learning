@@ -156,8 +156,6 @@ export const CONNECTORS = [
  */
 const LMS_WRITE_CONNECTORS = new Set(["google_classroom", "canvas_lms", "schoology"]);
 const LMS_WRITE_FEATURES = ["assignment_create", "grade_passback"] as const;
-const GC_ANNOUNCEMENTS_READ_SCOPE =
-  "https://www.googleapis.com/auth/classroom.announcements.readonly";
 
 export function lmsWritesEnabled(
   flags?: Pick<TenantSyncFlags, "classroomSync" | "classroomSyncSubmissions">,
@@ -243,11 +241,10 @@ export function buildGoogleClassroomOAuthScopes(context?: OAuthConfigContext): s
     return [...scopes];
   }
 
-  // Read-only Classroom Sync pilot scopes.
+  // Read-only Classroom Sync pilot scopes (D20 N8: unused announcements.readonly removed).
   scopes.add(GC_SCOPES.courseworkStudentsRead);
   scopes.add(GC_SCOPES.courseworkMaterialsRead);
   scopes.add(GC_SCOPES.submissionsStudentsRead);
-  scopes.add(GC_ANNOUNCEMENTS_READ_SCOPE);
   scopes.add(GC_SCOPES.topicsRead);
 
   const effectiveSyncMode =
@@ -1243,7 +1240,11 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       const connection = await assertConnectionAccess(db, user, connectionId);
       if (!connection)
         return reply.code(404).send({ error: "Connection not found or access denied" });
-      if (connection.status !== "active" && connection.status !== "authorized") {
+      if (
+        connection.status !== "active" &&
+        connection.status !== "authorized" &&
+        connection.status !== "error"
+      ) {
         return reply
           .code(400)
           .send({ error: `Cannot sync connection with status: ${connection.status}` });

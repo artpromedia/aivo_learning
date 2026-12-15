@@ -189,14 +189,38 @@ export function mapCanvasModule(m: Record<string, any>): InstructionalTopic {
   };
 }
 
-export function mapCanvasAssignment(a: Record<string, any>, moduleByAssignment: Map<string, string>): InstructionalClasswork {
+export function extractCanvasOverrideStudentIds(overrides: unknown): string[] {
+  if (!Array.isArray(overrides)) return [];
+  const ids = new Set<string>();
+  for (const ov of overrides) {
+    if (ov && Array.isArray((ov as any).student_ids)) {
+      for (const sid of (ov as any).student_ids) {
+        if (sid != null && String(sid).trim() !== "") {
+          ids.add(String(sid));
+        }
+      }
+    }
+  }
+  return [...ids];
+}
+
+export function mapCanvasAssignment(
+  a: Record<string, any>,
+  moduleByAssignment: Map<string, string>,
+  overrideStudentIds?: string[],
+): InstructionalClasswork {
+  const isOverrideOnly = Boolean(a.only_visible_to_overrides);
+  const resolvedOverrideIds = isOverrideOnly
+    ? (overrideStudentIds ?? extractCanvasOverrideStudentIds(a.overrides))
+    : undefined;
   return {
     externalId: `assignment-${a.id}`,
     itemKind: Array.isArray(a.submission_types) && a.submission_types.includes("online_quiz") ? "QUIZ" : "ASSIGNMENT",
     title: sanitizeText(a.name, 500) ?? "Assignment",
     description: sanitizeText(a.description),
     sourceState: a.workflow_state === "published" ? "PUBLISHED" : a.workflow_state === "deleted" ? "DELETED" : "DRAFT",
-    assigneeMode: a.only_visible_to_overrides ? "INDIVIDUAL" : "ALL_LEARNERS",
+    assigneeMode: isOverrideOnly ? "INDIVIDUAL" : "ALL_LEARNERS",
+    ...(isOverrideOnly ? { assigneeExternalIds: resolvedOverrideIds ?? [] } : {}),
     topicExternalId: moduleByAssignment.get(String(a.id)),
     availableAt: a.unlock_at ?? undefined,
     dueAt: a.due_at ?? undefined,
@@ -371,11 +395,31 @@ export const canvasInstructional: InstructionalConnector = {
       }
     }
 
-    const assignments = await canvasPaged(ctx, `/api/v1/courses/${course}/assignments?per_page=${PER_PAGE}`);
+    const assignments = await canvasPaged(
+      ctx,
+      `/api/v1/courses/${course}/assignments?include[]=overrides&per_page=${PER_PAGE}`,
+    );
+    const mappedAssignments: InstructionalClasswork[] = [];
+    for (const a of assignments) {
+      let overrideStudentIds: string[] | undefined;
+      if (a.only_visible_to_overrides) {
+        if (Array.isArray(a.overrides)) {
+          overrideStudentIds = extractCanvasOverrideStudentIds(a.overrides);
+        } else {
+          // D20 N8: fetch override student IDs; if unreadable, fail closed to [] (assign to nobody).
+          const fetchedOverrides = await canvasPaged(
+            ctx,
+            `/api/v1/courses/${course}/assignments/${encodeURIComponent(String(a.id))}/overrides?per_page=${PER_PAGE}`,
+          ).catch(() => []);
+          overrideStudentIds = extractCanvasOverrideStudentIds(fetchedOverrides);
+        }
+      }
+      mappedAssignments.push(mapCanvasAssignment(a, moduleByAssignment, overrideStudentIds));
+    }
     return {
       topics,
       classwork: [
-        ...assignments.map((a) => mapCanvasAssignment(a, moduleByAssignment)),
+        ...mappedAssignments,
         ...materialItems,
       ],
       complete: true,
