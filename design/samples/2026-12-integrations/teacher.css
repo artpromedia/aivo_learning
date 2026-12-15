@@ -1,0 +1,168 @@
+.review-view {
+  --review-pad: clamp(20px, 2.3vw, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.review-view:lang(ar) { line-height: 1.75; }
+.review-view :is(h1, h2, h3) {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.review-view:lang(en) :is(h1, h2, h3) { letter-spacing: -.035em; }
+.review-view:lang(ar) :is(h1, h2, h3) { line-height: 1.55; letter-spacing: normal; }
+.review-view h1 { font-size: clamp(30px, 3.3vw, 44px); }
+.review-view h2 { font-size: clamp(21px, 2vw, 26px); }
+.review-view h3 { font-size: 20px; }
+.review-view :is(button, select) {
+  background: var(--paper);
+  color: var(--ink);
+  max-inline-size: 100%;
+  min-inline-size: 44px;
+  min-block-size: 46px;
+  cursor: pointer;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  font: inherit;
+  padding: 9px 16px;
+}
+.review-view button {
+  font-weight: 700;
+  line-height: 1.4;
+}
+.review-view select { padding-inline: 12px; }
+.review-view button:hover { background: var(--soft); }
+.review-view .review-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.review-view .review-primary:hover { background: var(--ink); box-shadow: 0 4px 14px #28233f30; }
+.review-view button:disabled { background: var(--soft); color: var(--muted); border-color: var(--edge); cursor: default; }
+.review-bar, .review-tabs, .review-state, .review-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.review-bar { justify-content: space-between; gap: 12px; }
+.review-tabs {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 5px;
+  gap: 4px;
+}
+.review-tabs button { border-color: transparent; color: var(--muted); }
+.review-tabs button[aria-pressed="true"] { background: var(--soft); color: var(--ink); }
+.review-state { font-size: 14px; color: var(--muted); }
+.review-view .review-state select { font-size: 16px; }
+.review-content, .review-heading, .review-detail, .review-decision,
+.review-inset, .review-notice, .review-dialog form, .review-dialog label {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.review-content, .review-detail { gap: 22px; }
+.review-meta { font-size: 14px; color: var(--muted); }
+.review-heading .review-meta { font-weight: 700; }
+.review-grid, .review-courses {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px;
+}
+.review-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.review-card, .review-dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  padding: var(--review-pad);
+  box-shadow: 0 9px 26px #28233f07, 0 2px 5px #28233f03;
+}
+.review-queue { padding: 12px; }
+.review-queue h2 { margin: 10px 12px 6px; font-size: 21px; }
+.review-queue > p { margin: 0 12px 15px; }
+.review-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.review-list button {
+  display: grid;
+  text-align: start;
+  gap: 5px;
+  font-weight: 400;
+  padding: 14px 12px;
+  border: 2px solid transparent;
+  line-height: 1.5;
+}
+.review-list button[aria-pressed="true"] { background: var(--page); border-color: var(--ink); }
+.review-queue select { display: none; }
+.review-detail h2 { margin-block: 6px 10px; }
+.review-inset, .review-readonly { background: var(--soft); border-radius: 18px; padding: 20px; }
+.review-ai {
+  background: var(--paper);
+  border: 1.5px dashed var(--muted);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  justify-self: start;
+}
+.review-notice button, .review-detail > button, .review-inset button { justify-self: start; }
+.review-inset button, .review-notice button, .review-decision .review-actions { margin-block-start: 8px; }
+.review-decision { gap: 4px; }
+.review-actions { align-items: stretch; }
+.review-dialog {
+  inline-size: min(540px, calc(100% - 24px));
+  max-block-size: calc(100% - 32px);
+  max-inline-size: none;
+  margin: auto;
+  font: inherit;
+}
+.review-dialog::backdrop { background: #28233f66; }
+.review-dialog form { gap: 16px; }
+.review-dialog label { font-weight: 700; }
+.review-dialog select { font-weight: 400; inline-size: 100%; }
+.review-dialog [role="alert"] { background: var(--soft); border-radius: 14px; padding: 12px; }
+.review-dialog .review-actions { justify-content: end; }
+@media (min-width: 741px) {
+  .review-view { grid-template-columns: minmax(0, 1fr) auto; }
+  .review-bar { grid-area: 1 / 2; align-self: center; gap: 20px; }
+  .review-content { display: contents; }
+  .review-heading { grid-area: 1 / 1; align-self: center; }
+  .review-content > :not(.review-heading) { grid-column: 1 / -1; }
+}
+@media (min-width: 741px) and (max-width: 1000px) {
+  .review-bar { flex-direction: column; align-items: end; gap: 10px; }
+}
+@media (max-width: 1000px) {
+  .review-grid { grid-template-columns: minmax(236px, 1fr) minmax(0, 1.75fr); gap: 14px; }
+  .review-inset { padding: 16px; }
+  .review-decision .review-actions button { flex: 1 1 125px; }
+  .review-decision .review-actions .review-primary { flex-basis: 100%; }
+}
+@media (max-width: 740px) {
+  .review-view, .review-content, .review-detail { gap: 16px; }
+  .review-grid, .review-courses { grid-template-columns: minmax(0, 1fr); }
+  .review-heading { gap: 4px; }
+  .review-queue { padding: 16px 18px; }
+  .review-queue h2 { margin: 0; font-size: 18px; }
+  .review-queue > p { margin: 4px 0 10px; }
+  .review-queue select { display: block; inline-size: 100%; }
+  .review-list { display: none; }
+  .review-inset button { inline-size: 100%; }
+}
+@media (max-width: 530px) {
+  .review-tabs, .review-state { inline-size: 100%; }
+  .review-tabs button, .review-state select { flex: 1 1 auto; }
+  .review-state { gap: 6px; }
+  .review-dialog .review-actions button, .review-decision .review-actions button { flex: 1 1 100%; }
+}
+@media (forced-colors: active) {
+  .review-view button[aria-pressed="true"] { border-color: Highlight; text-decoration: underline; }
+}

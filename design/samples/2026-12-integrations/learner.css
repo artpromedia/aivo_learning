@@ -1,0 +1,228 @@
+/* The review controls are separate from the learner's touch targets. */
+.lesson-demo {
+  --lesson-target:64px;
+  --lesson-coach:120px;
+  --lesson-radius:16px;
+  --lesson-size:20px;
+  --lesson-heading:36px;
+  --lesson-color:var(--violet);
+  --lesson-board:var(--page);
+  max-inline-size:960px;
+  margin-inline:auto;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.lesson-demo[data-grade=prek2] {
+  --lesson-target:72px;
+  --lesson-coach:146px;
+  --lesson-radius:22px;
+  --lesson-size:22px;
+  --lesson-heading:40px;
+}
+.lesson-demo[data-grade=g68] {
+  --lesson-coach:84px;
+  --lesson-radius:14px;
+  --lesson-size:19px;
+  --lesson-heading:34px;
+}
+.lesson-demo[data-grade=g912] {
+  --lesson-coach:64px;
+  --lesson-radius:12px;
+  --lesson-size:18px;
+  --lesson-heading:30px;
+}
+.lesson-demo:not([data-style=standard]) {
+  --lesson-coach:56px;
+  --lesson-color:var(--ink);
+  --lesson-board:var(--paper);
+}
+.lesson-demo * { box-sizing:border-box }
+.lesson-controls {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
+  gap:12px;
+  margin-block-end:24px;
+}
+.lesson-controls label { color:var(--muted); font-size:14px; font-weight:650 }
+.lesson-controls select {
+  display:block;
+  width:100%;
+  min-height:44px;
+  padding:8px;
+  margin-top:5px;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--edge);
+  border-radius:10px;
+  font:inherit;
+  font-size:16px;
+  font-weight:550;
+}
+.lesson-demo :focus-visible { outline:4px solid var(--focus); outline-offset:3px }
+.lesson-demo :is(.lesson-stage,.lesson-dialog) {
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:var(--paper);
+  color:var(--ink);
+  font-size:var(--lesson-size);
+  line-height:1.55;
+  padding:clamp(16px,3vw,32px);
+}
+.lesson-demo:not([data-style=standard]) .lesson-stage { border-color:var(--edge) }
+.lesson-demo :is(h1,h2,p) { margin:0; color:inherit }
+.lesson-demo :is(h1,h2) {
+  line-height:1.18;
+  letter-spacing:-.03em;
+  font-size:clamp(26px,4.3vw,var(--lesson-heading));
+}
+.lesson-demo p { font-size:inherit; line-height:1.55 }
+.lesson-demo button {
+  min-inline-size:var(--lesson-target);
+  min-block-size:var(--lesson-target);
+  max-inline-size:100%;
+  padding:10px 18px;
+  display:inline-flex;
+  gap:12px;
+  justify-content:center;
+  align-items:center;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--edge);
+  border-radius:var(--lesson-radius);
+  font:inherit;
+  font-size:max(18px,.92em);
+  font-weight:650;
+  line-height:1.3;
+  cursor:pointer;
+  white-space:normal;
+  text-align:center;
+}
+.lesson-demo button:hover { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink) }
+.lesson-demo button svg { flex:none }
+.lesson-top,.lesson-intro,.lesson-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+}
+.lesson-top {
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  padding-bottom:18px;
+  gap:12px;
+}
+.lesson-subject { font-weight:700 }
+.lesson-subject span { padding-inline:.25em; color:var(--muted) }
+.lesson-demo .lesson-cue { background:var(--lesson-board) }
+.lesson-cue svg:first-child { color:var(--lesson-color) }
+.lesson-demo:is([data-reading=symbols],[data-reading=none]) .lesson-cue svg:first-child { width:44px; height:44px }
+.lesson-demo:is([data-reading=symbols],[data-reading=none]) .lesson-actions svg { width:36px; height:36px }
+.lesson-demo[data-reading=none] .lesson-cue span,
+.lesson-demo[data-reading=none] .lesson-intro p {
+  position:absolute;
+  width:1px;
+  height:1px;
+  clip-path:inset(50%);
+  overflow:hidden;
+}
+.lesson-demo[data-reading=none] .lesson-cue svg:first-child { width:56px; height:56px }
+.lesson-intro { margin-block:24px; gap:20px }
+.lesson-intro img { width:var(--lesson-coach); height:auto }
+.lesson-intro p { margin-block-start:6px; color:var(--muted) }
+.lesson-math {
+  background:var(--lesson-board);
+  border-radius:var(--lesson-radius);
+  padding:clamp(12px,3vw,30px);
+}
+.lesson-number {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:10px auto 30px;
+  font-size:26px;
+  font-weight:650;
+  max-width:680px;
+}
+.lesson-track {
+  display:flex;
+  flex:1;
+  height:4px;
+  background:var(--ink);
+  align-items:center;
+  justify-content:space-between;
+}
+.lesson-track i { position:relative; height:24px; width:4px; border-radius:4px; background:var(--ink) }
+.lesson-track .lesson-point::after {
+  content:"";
+  position:absolute;
+  inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  border:4px solid var(--paper);
+  background:var(--lesson-color);
+  outline:2px solid var(--lesson-color);
+}
+.lesson-picks {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  max-inline-size:548px;
+  margin:auto;
+}
+.lesson-picks button { min-height:max(86px,var(--lesson-target)); gap:18px }
+.lesson-picks strong { font-size:36px; line-height:1.12 }
+.lesson-picks button[aria-pressed=true] {
+  border-color:var(--lesson-color);
+  box-shadow:inset 0 0 0 2px var(--lesson-color);
+}
+.lesson-strip { display:flex; width:min(100%,112px); gap:3px }
+.lesson-strip > * {
+  flex:1;
+  border:2px solid var(--lesson-color);
+  border-radius:3px;
+  height:32px;
+}
+.lesson-strip i { background:var(--lesson-color) }
+.lesson-actions { margin-block-start:24px }
+.lesson-demo .lesson-live:not(:empty) { margin-top:20px; text-align:center }
+.lesson-demo .lesson-dialog {
+  width:min(560px,94vw);
+  max-height:90dvh;
+  margin:auto;
+}
+.lesson-dialog::backdrop { background:rgb(40 35 63 / .45) }
+.lesson-sheet > p { margin-block-start:14px }
+.lesson-sheet > svg { display:block; width:76px; height:76px; margin:16px auto }
+.lesson-origin { background:var(--lesson-board); margin-block-start:18px; padding:16px; border-radius:var(--lesson-radius) }
+.lesson-origin p { font-size:18px; color:var(--muted) }
+.lesson-sheet .lesson-actions button { flex:1 1 200px }
+.lesson-sheet button[data-lesson=close],.lesson-stage button[data-lesson=begin] {
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+}
+.lesson-demo .lesson-isolate { margin-block:48px; text-align:center }
+.lesson-isolate .lesson-cue { flex-direction:column; padding:24px; font-size:24px }
+.lesson-demo[data-style=cvi] .lesson-isolate .lesson-cue svg:first-child { width:128px; height:128px }
+.lesson-isolate .lesson-cue svg:last-child { display:none }
+.lesson-demo[data-style=cvi] .lesson-top { border-color:transparent }
+@media(max-width:680px) {
+  .lesson-controls select { font-size:15px; padding-inline:6px }
+  .lesson-top,.lesson-intro { flex-direction:column; text-align:center }
+  .lesson-intro { margin-block:18px; gap:12px }
+  .lesson-intro img { max-width:88px }
+  .lesson-demo button { padding:10px 12px; gap:8px }
+  .lesson-picks button { flex-direction:column; padding:10px 6px; gap:9px }
+  .lesson-strip { max-width:84px }
+  .lesson-strip > * { height:24px }
+  .lesson-actions { align-items:stretch; gap:12px }
+  .lesson-actions button { flex:1 1 98px; flex-direction:column }
+  .lesson-number { margin:8px auto 18px; gap:10px }
+}
+@media(forced-colors:active) {
+  .lesson-strip i,.lesson-track,.lesson-track i,.lesson-track .lesson-point::after { background:CanvasText }
+  .lesson-picks button[aria-pressed=true] { border:4px double Highlight }
+}
