@@ -58,9 +58,11 @@ function pkceChallenge(verifier: string): string {
  * cookie, or with another browser's, matches no row: it is refused, and the
  * transaction stays unconsumed for the browser that started it.
  *
- * The value is reused while it lives, so two sign-ins started in two tabs of
- * one browser both complete. It is never sent to the provider or returned in a
- * response body.
+ * Each transaction has a cookie of its own, named after its state, so two
+ * sign-ins started at the same moment in one browser cannot overwrite each
+ * other's value. The value is never sent to the provider or returned in a
+ * response body, and the callback removes the cookie once the transaction is
+ * consumed.
  */
 const BROWSER_BINDING_TTL_SECONDS = Math.floor(OAUTH_TX_TTL_MS / 1000);
 const BROWSER_BINDING_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -72,27 +74,40 @@ function browserBindingIsSecure(): boolean {
 /**
  * `__Host-` makes the browser accept the cookie only from this host over
  * HTTPS, so a sibling subdomain cannot plant a value of its own choosing. It
- * needs Secure, so plain-HTTP development and tests use the bare name.
+ * needs Secure, so plain-HTTP development and tests use the bare name. The
+ * suffix is a prefix of the state's hash: it tells the callback which cookie
+ * belongs to the state it was handed, and says nothing about the value.
  */
-function browserBindingCookieName(): string {
-  return browserBindingIsSecure() ? "__Host-aivo_sso_browser" : "aivo_sso_browser";
+function browserBindingCookieName(state: string): string {
+  const base = browserBindingIsSecure() ? "__Host-aivo_sso_b_" : "aivo_sso_b_";
+  return `${base}${sha256Hex(state).slice(0, 16)}`;
 }
 
-function readBrowserBinding(req: any): string | null {
-  const raw = req.cookies?.[browserBindingCookieName()];
+function browserBindingCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: browserBindingIsSecure(),
+    sameSite: "lax" as const,
+    path: "/",
+  };
+}
+
+function readBrowserBinding(req: any, state: string): string | null {
+  const raw = req.cookies?.[browserBindingCookieName(state)];
   return typeof raw === "string" && BROWSER_BINDING_PATTERN.test(raw) ? raw : null;
 }
 
-function ensureBrowserBinding(req: any, reply: any): string {
-  const binding = readBrowserBinding(req) ?? crypto.randomBytes(32).toString("base64url");
-  reply.setCookie(browserBindingCookieName(), binding, {
-    httpOnly: true,
-    secure: browserBindingIsSecure(),
-    sameSite: "lax",
-    path: "/",
+function issueBrowserBinding(reply: any, state: string): string {
+  const binding = crypto.randomBytes(32).toString("base64url");
+  reply.setCookie(browserBindingCookieName(state), binding, {
+    ...browserBindingCookieOptions(),
     maxAge: BROWSER_BINDING_TTL_SECONDS,
   });
   return binding;
+}
+
+function clearBrowserBinding(reply: any, state: string): void {
+  reply.clearCookie(browserBindingCookieName(state), browserBindingCookieOptions());
 }
 
 function boundStateHash(state: string, browserBinding: string): string {
@@ -226,7 +241,7 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
-    const stateHash = boundStateHash(state, ensureBrowserBinding(req, reply));
+    const stateHash = boundStateHash(state, issueBrowserBinding(reply, state));
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.CLEVER_SSO_REDIRECT_URI?.trim() ||
@@ -292,7 +307,7 @@ export async function registerVerifiedProviderSsoRoutes(
 
     // The browser that started the sign-in holds the other half of the key.
     // Without it nothing is looked up and nothing is consumed.
-    const browserBinding = readBrowserBinding(req);
+    const browserBinding = readBrowserBinding(req, state);
     if (!browserBinding) {
       return reply.code(403).send({ error: "invalid_state" });
     }
@@ -315,6 +330,7 @@ export async function registerVerifiedProviderSsoRoutes(
     if (!tx) {
       return reply.code(403).send({ error: "invalid_state" });
     }
+    clearBrowserBinding(reply, state);
 
     // Server-side OAuth code exchange
     const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
@@ -518,7 +534,7 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
-    const stateHash = boundStateHash(state, ensureBrowserBinding(req, reply));
+    const stateHash = boundStateHash(state, issueBrowserBinding(reply, state));
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.GOOGLE_STUDENT_SSO_REDIRECT_URI?.trim() ||
@@ -565,7 +581,7 @@ export async function registerVerifiedProviderSsoRoutes(
       return reply.code(400).send({ error: "invalid_state" });
     }
 
-    const browserBinding = readBrowserBinding(req);
+    const browserBinding = readBrowserBinding(req, state);
     if (!browserBinding) {
       return reply.code(403).send({ error: "invalid_state" });
     }
@@ -587,6 +603,7 @@ export async function registerVerifiedProviderSsoRoutes(
     if (!tx) {
       return reply.code(403).send({ error: "invalid_state" });
     }
+    clearBrowserBinding(reply, state);
 
     const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tx.tenantId)).limit(1);
     if (!(tenant?.settings as any)?.googleStudentSsoEnabled) {

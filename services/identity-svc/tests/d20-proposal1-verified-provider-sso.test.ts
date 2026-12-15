@@ -20,13 +20,18 @@ import { registerVerifiedProviderSsoRoutes } from "../src/routes/verified-provid
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
-const BROWSER_COOKIE = "aivo_sso_browser";
+const BINDING_COOKIE = /^aivo_sso_b_[0-9a-f]{16}$/;
 
-/** The cookie a browser holds after it called a start route. */
-function browserOf(start: any): Record<string, string> {
-  const set = start.cookies.find((c: any) => c.name === BROWSER_COOKIE);
-  assert.ok(set, "the start route gives the browser its binding cookie");
-  return { [BROWSER_COOKIE]: set.value };
+/** The binding cookie a start route set, as the browser would hold it. */
+function bindingOf(start: any): { name: string; value: string; raw: any } {
+  const set = start.cookies.filter((c: any) => BINDING_COOKIE.test(c.name));
+  assert.equal(set.length, 1, "the start route gives the browser one binding cookie");
+  return { name: set[0].name, value: set[0].value, raw: set[0] };
+}
+
+/** The cookie jar of a browser that called these start routes. */
+function browserOf(...starts: any[]): Record<string, string> {
+  return Object.fromEntries(starts.map((start) => [bindingOf(start).name, bindingOf(start).value]));
 }
 
 test(
@@ -182,25 +187,24 @@ test(
       assert.equal(replay.statusCode, 403);
       assert.equal(replay.json().error, "invalid_state");
 
-      // 2a. The start route binds the transaction to the browser: an HttpOnly cookie,
-      // never echoed in the body, and not derivable from the state.
+      // 2a. The start route binds the transaction to the browser: an HttpOnly cookie
+      // of its own, never echoed in the body, and not sent to the provider.
       const aStart = await app.inject({
         method: "GET",
         url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
       });
-      const aSet = aStart.cookies.find((c: any) => c.name === BROWSER_COOKIE) as any;
-      assert.ok(aSet, "start sets the binding cookie");
+      const aSet = bindingOf(aStart);
       assert.match(aSet.value, /^[A-Za-z0-9_-]{43}$/);
-      assert.equal(aSet.httpOnly, true);
-      assert.equal(String(aSet.sameSite).toLowerCase(), "lax");
-      assert.equal(aSet.path, "/");
+      assert.equal(aSet.raw.httpOnly, true);
+      assert.equal(String(aSet.raw.sameSite).toLowerCase(), "lax");
+      assert.equal(aSet.raw.path, "/");
       assert.ok(!aStart.body.includes(aSet.value), "the binding value is not in the response body");
       assert.ok(!aStart.json().authorizationUrl.includes(aSet.value), "the binding value is not sent to the provider");
       const aState = aStart.json().state;
       const aCallback = `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(aState)}`;
       nextCleverIdentity = { id: `clever-t-${suffix}`, district: `dist-${suffix}` };
 
-      // 2b. Another browser that was handed the unused callback link is refused,
+      // 2b. Another browser that was handed the unused callback link is refused:
       // with no cookie at all ...
       const noCookie = await app.inject({ method: "GET", url: aCallback });
       assert.equal(noCookie.statusCode, 403);
@@ -212,47 +216,55 @@ test(
         method: "GET",
         url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
       });
-      assert.notEqual(browserOf(bStart)[BROWSER_COOKIE], aSet.value);
+      const bSet = bindingOf(bStart);
+      assert.notEqual(bSet.name, aSet.name);
+      assert.notEqual(bSet.value, aSet.value);
       const otherBrowser = await app.inject({ method: "GET", url: aCallback, cookies: browserOf(bStart) });
       assert.equal(otherBrowser.statusCode, 403);
       assert.equal(otherBrowser.json().error, "invalid_state");
       assert.equal(otherBrowser.cookies.find((c: any) => c.name === "refreshToken"), undefined);
 
+      // ... with its own value put under the first browser's cookie name ...
+      const forged = await app.inject({ method: "GET", url: aCallback, cookies: { [aSet.name]: bSet.value } });
+      assert.equal(forged.statusCode, 403);
+      assert.equal(forged.json().error, "invalid_state");
+      assert.equal(forged.cookies.find((c: any) => c.name === "refreshToken"), undefined);
+
       // ... and with a value that is not a binding at all.
-      const malformed = await app.inject({ method: "GET", url: aCallback, cookies: { [BROWSER_COOKIE]: "x" } });
+      const malformed = await app.inject({ method: "GET", url: aCallback, cookies: { [aSet.name]: "x" } });
       assert.equal(malformed.statusCode, 403);
       assert.equal(malformed.json().error, "invalid_state");
 
       // 2c. None of those attempts consumed the transaction: the browser that
-      // started the sign-in still completes it, once.
+      // started the sign-in still completes it, once, and the callback removes
+      // the cookie it used.
       const aOk = await app.inject({ method: "GET", url: aCallback, cookies: browserOf(aStart) });
       assert.equal(aOk.statusCode, 200, `aOk=${aOk.body}`);
       assert.equal(aOk.json().user.id, teacher.id);
+      const cleared = aOk.cookies.find((c: any) => c.name === aSet.name) as any;
+      assert.ok(cleared, "the callback clears the binding cookie it consumed");
+      assert.equal(cleared.value, "");
       const aReplay = await app.inject({ method: "GET", url: aCallback, cookies: browserOf(aStart) });
       assert.equal(aReplay.statusCode, 403);
 
-      // 2d. Two sign-ins started in one browser (two tabs) share the binding and
-      // both complete; a start that receives a malformed cookie replaces it.
-      const tab1 = await app.inject({
-        method: "GET",
-        url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
-        cookies: browserOf(bStart),
-      });
-      assert.deepEqual(browserOf(tab1), browserOf(bStart));
-      for (const start of [bStart, tab1]) {
+      // 2d. Two sign-ins started at the same moment in one browser, neither
+      // request carrying a cookie yet: each has its own cookie, so neither
+      // overwrites the other and both complete, in either order.
+      const [tab1, tab2] = await Promise.all([
+        app.inject({ method: "GET", url: `/api/auth/sso/clever/start?tenantId=${tenant.id}` }),
+        app.inject({ method: "GET", url: `/api/auth/sso/clever/start?tenantId=${tenant.id}` }),
+      ]);
+      assert.notEqual(bindingOf(tab1).name, bindingOf(tab2).name);
+      const jar = browserOf(bStart, tab1, tab2);
+      assert.equal(Object.keys(jar).length, 3);
+      for (const start of [tab2, bStart, tab1]) {
         const done = await app.inject({
           method: "GET",
           url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(start.json().state)}`,
-          cookies: browserOf(bStart),
+          cookies: jar,
         });
         assert.equal(done.statusCode, 200, `tab=${done.body}`);
       }
-      const reissued = await app.inject({
-        method: "GET",
-        url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
-        cookies: { [BROWSER_COOKIE]: "x" },
-      });
-      assert.match(browserOf(reissued)[BROWSER_COOKIE], /^[A-Za-z0-9_-]{43}$/);
 
       // 3. Learner sign-in WITHOUT district student-data consent fails closed (403 consent_missing)
       const sStart1 = await app.inject({
