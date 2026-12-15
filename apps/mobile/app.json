@@ -146,6 +146,7 @@
     "newArchEnabled": false,
     "plugins": [
       "./plugins/withLaunchStatusBar",
+      "./plugins/withAndroidDirectSplashHandover",
       [
         "expo-splash-screen",
         {
