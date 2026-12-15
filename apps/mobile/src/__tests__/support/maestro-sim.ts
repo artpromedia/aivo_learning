@@ -36,6 +36,7 @@ export interface Screen {
   inputText?(text: string, now: number): void;
   eraseText?(count: number, now: number): void;
   hideKeyboard?(now: number): void;
+  openLink?(link: string, now: number): void;
 }
 
 export interface SimOptions {
@@ -214,11 +215,24 @@ export class MaestroSim {
         this.trail.push("hideKeyboard");
         return true;
       }
+      if (raw === "scroll") {
+        this.now += 300;
+        this.opts.screen.scroll("DOWN", this.now);
+        this.trail.push("scroll");
+        return true;
+      }
       throw new Error(`simulator does not model command ${raw}`);
     }
     const [name, body] = Object.entries(raw as Record<string, unknown>)[0]!;
     const b = (body ?? {}) as Record<string, unknown>;
     switch (name) {
+      case "openLink": {
+        const link = typeof body === "string" ? this.text(body) : this.text(b.link ?? "");
+        this.now += 300;
+        this.opts.screen.openLink?.(link, this.now);
+        this.trail.push(`openLink ${link}`);
+        return true;
+      }
       case "evalScript":
         this.js(String(body).replace(/^\$\{([\s\S]*)\}$/, "$1"));
         this.now += 5;

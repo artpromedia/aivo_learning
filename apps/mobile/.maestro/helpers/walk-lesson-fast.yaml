@@ -153,11 +153,11 @@ appId: com.aivo.mobile
             - runFlow:
                 when:
                   visible:
-                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done)"
+                    id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done)"
                     enabled: true
                 commands:
                   - tapOn:
-                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done)"
+                      id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done)"
                       enabled: true
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
@@ -171,11 +171,11 @@ appId: com.aivo.mobile
             - runFlow:
                 when:
                   visible:
-                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-0)"
+                    id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-0)"
                     enabled: true
                 commands:
                   - tapOn:
-                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-0)"
+                      id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-0)"
                       enabled: true
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
@@ -188,11 +188,11 @@ appId: com.aivo.mobile
             - runFlow:
                 when:
                   visible:
-                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-1)"
+                    id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-1)"
                     enabled: true
                 commands:
                   - tapOn:
-                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-1)"
+                      id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-1)"
                       enabled: true
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
@@ -205,11 +205,11 @@ appId: com.aivo.mobile
             - runFlow:
                 when:
                   visible:
-                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-2)"
+                    id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-2)"
                     enabled: true
                 commands:
                   - tapOn:
-                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-2)"
+                      id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-2)"
                       enabled: true
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
@@ -222,11 +222,11 @@ appId: com.aivo.mobile
             - runFlow:
                 when:
                   visible:
-                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-3)"
+                    id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-3)"
                     enabled: true
                 commands:
                   - tapOn:
-                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-3)"
+                      id: "(lesson-next|stage-submit|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-3)"
                       enabled: true
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
@@ -373,9 +373,10 @@ appId: com.aivo.mobile
                             file: submit-lesson-band.yaml
                         - evalScript: '${output.lwActed = true}'
 
-      # A shell choice. No answer key is on the wire, so the walk answers like
-      # a learner: the first choice, and after the server asks for a retry
-      # the second.
+      # A shell choice (or Learner Stage V1 `stage-choice-*`). No answer key is
+      # on the wire, so the walk answers like a learner: the first choice, and
+      # after the server asks for a retry the second. Folding `stage-choice-.*`
+      # into this single union adds zero lookup cost when stage is off.
       - runFlow:
           when:
             true: '${output.lwActed != true && output.lwChoice == 0}'
@@ -383,18 +384,19 @@ appId: com.aivo.mobile
             - runFlow:
                 when:
                   visible:
-                    id: "lesson-choice-0"
+                    id: "(lesson-choice-0|stage-choice-.*)"
                     enabled: true
                 commands:
                   - scrollUntilVisible:
                       element:
-                        id: "lesson-choice-0"
+                        id: "(lesson-choice-0|stage-choice-.*)"
                       direction: DOWN
                       timeout: 5000
                       centerElement: true
                       optional: true
                   - tapOn:
-                      id: "lesson-choice-0"
+                      id: "(lesson-choice-0|stage-choice-.*)"
+                      enabled: true
                       optional: true
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
@@ -406,18 +408,19 @@ appId: com.aivo.mobile
             - runFlow:
                 when:
                   visible:
-                    id: "lesson-choice-1"
+                    id: "(lesson-choice-1|stage-choice-.*)"
                     enabled: true
                 commands:
                   - scrollUntilVisible:
                       element:
-                        id: "lesson-choice-1"
+                        id: "(lesson-choice-1|stage-choice-.*)"
                       direction: UP
                       timeout: 5000
                       centerElement: true
                       optional: true
                   - tapOn:
-                      id: "lesson-choice-1"
+                      id: "(lesson-choice-1|stage-choice-.*)"
+                      enabled: true
                       optional: true
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'

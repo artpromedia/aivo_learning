@@ -35,14 +35,18 @@ tags:
     link: "https://app.aivolearning.com/learner/stage/nova?mode=homework"
     autoVerify: true
 # Stage chrome: the always-present header exit control (id, never label).
+# Legacy frame renders `lesson-exit` (`LessonShellHeader`); the bounded
+# Learner Stage V1 frame (`LearnerStageFrame`) renders `exit` in the top bar.
 - extendedWaitUntil:
     visible:
-      id: "lesson-exit"
+      id: "(lesson-exit|exit)"
     timeout: 30000
-# And we LEFT the learner home — neither home composition's root is on
-# screen (the Day-One gate, PR #103, renders today-plan-root or the W1
-# learner-home-root; the old mission-card copy only existed on the latter).
+# And we LEFT the learner home — none of the three home composition roots is
+# on screen (`today-plan-root`, `learner-home-root`, or Learner Stage V1's
+# `today-tasks`).
 - assertNotVisible:
     id: "today-plan-root"
 - assertNotVisible:
     id: "learner-home-root"
+- assertNotVisible:
+    id: "today-tasks"
