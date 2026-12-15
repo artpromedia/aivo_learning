@@ -19,6 +19,7 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { dbSuiteDatabaseUrl } from "./helpers/db-gate.js";
+import { withReconciliationSweepLock } from "./helpers/reconciliation-sweep-lock.js";
 
 const URL = dbSuiteDatabaseUrl() ?? "";
 const SKIP = !URL;
@@ -334,37 +335,41 @@ test("§I: reconciliation worker finalizes a completed-but-unfinalized session e
   );
   const { configuredServingEstimator } = await import("../src/routes/baseline-run.js");
   const sessionId = await driveToFinalizeReady();
-  // Simulate the incident shape: run complete, finalize never committed, and
-  // the session has sat past the worker's grace window.
-  await db.execute(sql`
-    UPDATE adaptive_baseline_sessions
-       SET updated_at = now() - interval '30 minutes'
-     WHERE id = ${sessionId}
-  `);
-  const [before] = (await db.execute(
-    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
-  )) as Array<{ c: number }>;
+  // The sweep is global and other files of the suite sweep the same database,
+  // so the back-dating, both sweeps and their assertions take one turn.
+  await withReconciliationSweepLock(db, async () => {
+    // Simulate the incident shape: run complete, finalize never committed, and
+    // the session has sat past the worker's grace window.
+    await db.execute(sql`
+      UPDATE adaptive_baseline_sessions
+         SET updated_at = now() - interval '30 minutes'
+       WHERE id = ${sessionId}
+    `);
+    const [before] = (await db.execute(
+      sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+    )) as Array<{ c: number }>;
 
-  const stats = await reconcileUnfinalizedBaselinesOnce(db, console, {
-    estimator: configuredServingEstimator(),
-  });
-  assert.ok(stats.finalized >= 1, `worker finalized the parked session (${JSON.stringify(stats)})`);
-  const [sess] = (await db.execute(
-    sql`SELECT finalized_at FROM adaptive_baseline_sessions WHERE id = ${sessionId}`,
-  )) as Array<{ finalized_at: string | null }>;
-  assert.ok(sess.finalized_at != null, "worker set finalized_at");
-  const [after] = (await db.execute(
-    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
-  )) as Array<{ c: number }>;
-  assert.equal(after.c, before.c + 1, "exactly one revision from the worker");
+    const stats = await reconcileUnfinalizedBaselinesOnce(db, console, {
+      estimator: configuredServingEstimator(),
+    });
+    assert.ok(stats.finalized >= 1, `worker finalized the parked session (${JSON.stringify(stats)})`);
+    const [sess] = (await db.execute(
+      sql`SELECT finalized_at FROM adaptive_baseline_sessions WHERE id = ${sessionId}`,
+    )) as Array<{ finalized_at: string | null }>;
+    assert.ok(sess.finalized_at != null, "worker set finalized_at");
+    const [after] = (await db.execute(
+      sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+    )) as Array<{ c: number }>;
+    assert.equal(after.c, before.c + 1, "exactly one revision from the worker");
 
-  // A second sweep replays idempotently — no duplicate revision, no re-score.
-  const again = await reconcileUnfinalizedBaselinesOnce(db, console, {
-    estimator: configuredServingEstimator(),
+    // A second sweep replays idempotently — no duplicate revision, no re-score.
+    const again = await reconcileUnfinalizedBaselinesOnce(db, console, {
+      estimator: configuredServingEstimator(),
+    });
+    assert.equal(again.finalized, 0);
+    const [final] = (await db.execute(
+      sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+    )) as Array<{ c: number }>;
+    assert.equal(final.c, after.c);
   });
-  assert.equal(again.finalized, 0);
-  const [final] = (await db.execute(
-    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
-  )) as Array<{ c: number }>;
-  assert.equal(final.c, after.c);
 });
