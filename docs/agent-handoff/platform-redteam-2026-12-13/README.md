@@ -430,10 +430,10 @@ On 2026-12-15 the owner asked for a review that shows D0 to D20 are implemented,
 
 **The steps.**
 
-- **Step 0 is today:** the owner chooses the production deploy before the cut-off (DECISIONS D21, choice 1).
+- **Step 0 is today:** the owner chose Path A on 15 Dec: the N1 fix through a narrow pull request, and `main` before the cut-off if the fix is not certified in time (DECISIONS D21, choice 1).
 - **Steps 1 and 2:** the lead writes the completion matrix and the surface map.
 - **Steps 3 to 5:** staging with the new design on, the integration pull request, and staging certification of the merge commit.
 - **Step 6:** a production plan for the owner's line-by-line approval.
 - **Step 7:** deletion of the old frontend after the soak.
 
-The seven choices are in DECISIONS D21.
+Choices 2 to 7 are open in DECISIONS D21.

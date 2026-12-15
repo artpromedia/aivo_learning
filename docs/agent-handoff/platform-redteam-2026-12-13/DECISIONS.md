@@ -25,13 +25,15 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D18 | Every staff team (sales, marketing, finance, support, care, DevOps, security, engineering and the super admin) can do its whole job in one console in the current design, with every write saved and audited in one activity log | **Owner direction 2026-12-14** (see D18); 14 choices open, choice 12 for the owner or counsel | Codex, Devin, Antigravity and the lead, per `staff-journeys/BRIEF.md`; Phase 0 items T1 to T15 |
 | D19 | Mobile E2E green on both platforms, a store release from that SHA, and new store images in the one-product design | **Owner direction 2026-12-14** (see D19); 8 choices open | The lead, Antigravity, Devin and Codex, per `store-release/BRIEF.md`; items M1 to M8, R1 to R6 and I1 to I6 |
 | D20 | District integrations: Clever, Google Classroom and Canvas (and Canva if confirmed) connected by districts, with teachers' work there steering lessons through the D16 pipeline, and the unchecked learner sign-in closed first | **Owner direction 2026-12-14** (see D20); 12 choices open, choice 12 for counsel | The lead, Devin, Antigravity and Codex, per `integrations/BRIEF.md`; Phase 0 items N1 to N9, N1 first |
-| D21 | Completion review of D0 to D20, then the integration branch through its pull request, `main` and staging into production, with every existing frontend retired for the new design | **Owner direction 2026-12-15** (see D21); 7 choices open, choice 1 is due today (the hosted-model window in production ends 2026-12-16) | The lead, per `cutover/prompt-claude-code.md`; agents as the lead assigns |
+| D21 | Completion review of D0 to D20, then the integration branch through its pull request, `main` and staging into production, with every existing frontend retired for the new design | **Owner direction 2026-12-15** (see D21); choice 1 answered 2026-12-15 (Path A: the N1 fix, then `main` if the fix is not certified in time); choices 2 to 7 open | The lead, per `cutover/prompt-claude-code.md`; agents as the lead assigns |
 
 ## D0 · Release before 2026-12-16
 
 On `main`, `infra/helm/aivo-service/values-production-ai-svc.yaml` sets `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-16"`. After that date production ai-svc stops using the hosted model and lessons fall back to authored templates. `claude/busy-goldberg-upcblj` (PR #598) moves the date to 2026-12-27 and carries the production host-routing fixes from #596 and #597. The lead needs the owner's approval to merge PR #598 and run Deploy — Production before 2026-12-16. The 11-day extension only buys time for D2.
 
 **Owner's answer (2026-12-13).** Merge PR #598 after Mobile E2E run 1633 (the only device run on its SHA) finishes, through the owner's admin bypass of the one-review rule (all ten required checks green; the owner's account authored the PR and cannot approve it). Staging redeploys `main`; once staging certifies the merge SHA, the lead runs Deploy — Production and verifies the ai-svc date, `smoke-host-routing` and post-rollout evidence. The owner confirmed both operator steps from PR #598 are done: `CF_ACCESS_AUD` in Vault `aivo-prod/platform-admin`, and the GitHub secrets `CF_ACCESS_AUD`, `PLATFORM_GATE_CF_ACCESS_CLIENT_ID` and `PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET`.
+
+**Still open on 2026-12-15.** No production deploy has run since 2026-12-12, so production still carries the 2026-12-16 date. The owner chose how to close D0 in D21, choice 1 (Path A).
 
 ## D1 · Visual system
 
@@ -525,6 +527,14 @@ The owner's words: "now write a prompt for the lead to conduct a review to ensur
 5. **Retiring the old mobile design.** Build a minimum-version gate and turn it on once the D19 store release is live, recommended. Or let old installs age out. Without a gate, the old design stays on every phone that does not update.
 6. **The help center and the shop,** if the lead finds they have no new-design version. Redesign them before the cutover, or leave them out of it with a redesign scheduled. Leaving them out is recommended, so that the main product is not held. It departs from "all existing frontend", so it is the owner's call.
 7. **The one approving review for the integration pull request.** A second maintainer reviews it, or the owner uses the admin bypass, as for PR #598, once the 10 checks pass. The lead never bypasses on its own.
+
+**Owner's answer, choice 1 (2026-12-15): Path A.** The owner chose "fix then main":
+
+1. The lead opens the narrow N1 pull request from `main` now. It is `claude/gifted-babbage-cdnidh`: two commits on `7eaba0228`, the fix (`6428c9a04`) and the audit exemptions for the closed route (`ffd8a88cb`).
+2. If its merge commit is staging-certified in time, the owner approves Deploy — Production of that commit, with the D9 waiver.
+3. If not, the owner approves Deploy — Production of `7eaba0228` before the cut-off, at the end of 2026-12-16 (UTC), and N1 follows straight after.
+
+This answer lifts the 15 Dec hold for the N1 pull request only. The store-release pull request stays on hold. Each production run still needs the owner's approval in the `production` environment.
 
 **What D21 does not approve.**
 
