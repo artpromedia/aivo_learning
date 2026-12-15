@@ -1671,6 +1671,23 @@ The owner repeated the failed job at 12:04 UTC and asked the lead to watch it. `
 - learning-svc reports a validation refusal by ai-svc as `ai_unreachable`. The name sent the first reading of this failure toward an outage. For Devin: a reason of its own for a draft the validator refused.
 - The journey report artifact of this attempt could not be downloaded from the lead's container (its storage host is not on the network allowlist); the job log and the diagnosis runs carry the evidence above.
 
+### Deploy — Production run 126 on `7eaba0228`: the D21 fallback, started 12:37 UTC (2026-12-15)
+
+**The owner's word.** After the second failure of staging run 1300 the lead asked: "Do you approve Deploy — Production of `7eaba0228` with `require_mobile=false` and the D9 waiver?" The owner answered "Deploy 7eaba0228". The lead started the run from `main` (at `b42e412a8`) at 12:37:40 UTC: run 126, id 49541677751.
+
+**Inputs.** `git_sha=7eaba0228ecbbcc24fe572e6b3073bd87b21436f`, `require_mobile=false`, and a `mobile_waiver_reason` that records D9 (web and backend only, no store release, until the first green exact-release Mobile E2E run and never after 2027-01-10; Mobile E2E 1637 on this commit failed). Every other input at its default: no Clerk waiver, no governance waiver, the restore drill required.
+
+**Checked before the start.** `main` was still `b42e412a8`, which differs from the candidate by the seven files of #603 and by no deploy value or script. No production run was in progress. Every push run on `7eaba0228` passed (build, CI, both E2E workflows, security, gitleaks, SBOM), staging run 1299 certified it and model runtime qualification 733 passed. No migration file differs between `8771b9f1a`, which production runs, and the candidate.
+
+**Gates passed by 12:41 UTC, before any change:** `verify-promotion`, `verify-manifest`, `verify-mobile-evidence` (waiver recorded), `verify-certification`, both schema checks, `verify-candidate-evidence`, `verify-restore-drill` (a fresh receipt exists) and `promotion-ready`.
+
+**Known before the end.**
+
+- **A migration run stuck in the queue will hold the post-rollout verdict.** Database Migrations run 472 (id 47899971604), dispatched on `main` on 7 Dec, has stood as `queued` with no job since. Its title names no staging target, so the quiescence rule of the post-rollout verdict counts it as a production mutation that is pending (`candidate-evidence-core.mjs`, `evaluateMutatorsQuiet`: a watched run that is not complete and has no mutation job scheduled is a HOLD). The lead did not start that run and asked the owner whether to cancel it before the verdict is taken.
+- The two older risks stand: the Cloudflare Access policy for the admin host (host-routing smoke and `platform-login-gate`) and `media-worker` held in `aivo-prod` (post-rollout HOLD).
+- N1 is not in this release. It follows once the lesson supply for `4.MD.B.4` is fixed and staging certifies `b42e412a8` or a later commit.
+- Nothing merges to `main` until this run has ended, #604 included.
+
 ### The four reviews of N1 (2026-12-15)
 
 Four reviews ran on the fix while the checks ran: other ways to a learner session, the changed staging spec, the stage from pull request to merge, and the stage from merge to production. A second reader then tried to refute each statement: of 108, it confirmed 83 as written, corrected 25 in part and refuted none. What follows uses the corrected form. The lead checked four statements itself and marks them.
@@ -2293,3 +2310,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **all ten required checks pass on #604 at `ed9e18b25`** (11:12 UTC; 129 of 158 jobs passed, 6 failed, each one of the six that wait on an owner). The pull request stays a draft. Staging run 1300 is still failed and not repeated; the owner has not answered.
 - 2026-12-15 (first lead session): #604 received an approving review on `ed9e18b25` at 11:49 UTC from the collaborator account that merged #603. Ruleset conditions are met on that head; the pull request stays a draft. The lead did not mark it ready or merge, added the D21 timing notice to the description, and pushes nothing to the integration branch until the owner decides.
 - 2026-12-15 (first lead session): the owner repeated the failed job of staging run 1300 at 12:04 UTC; it failed again at 12:26 UTC, on `lesson.servable` only. Read from the staging logs: every lesson candidate for `4.MD.B.4` was refused (three at the deterministic math check, five at the red-team review), so the reserve could not fill. Not N1, not an outage. `b42e412a8` stays uncertified; the lead asked the owner about the D21 fallback (`7eaba0228`) at once. Also found: the staging database carries `0512` to `0520` since 05:31 UTC (run 488, not started by the lead).
+- 2026-12-15 (first lead session): the owner approved the D21 fallback ("Deploy 7eaba0228"). The lead started Deploy — Production run 126 from `main` at 12:37:40 UTC with `require_mobile=false` and the D9 waiver reason. All gates before the first change passed by 12:41 UTC. Database Migrations run 472, queued since 7 Dec, will hold the post-rollout verdict unless it is cancelled; asked of the owner.
