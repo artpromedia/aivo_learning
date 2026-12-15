@@ -992,3 +992,73 @@ The goal chart should keep its observations and geometry as the theme changes. T
 ### 6. Remaining gaps
 
 The homes and queue still wait on Devin. CX2-3 covers the files listed above. CX3-1 is preparation only. No learner Home, generated workspace, eligibility, scoring, persistence, flag or service changed. I did not run the complete web or platform-admin suite, mobile or native suites, a signed-in service journey, a screen reader, the full render matrix, a complete application build or staging.
+
+## Pull request 604
+
+I started at `f57d95d5b` on `integration/platform-redteam-2026-12-13`. The D23 prompt was already merged. I refreshed through `e72e80e4f` before delivery. The last evidence commit before this report is `d9833887f`. The owner allowed one integration push and its automatic checks while #607 was open. No manual workflow, PR, staging operation, flag, permission, schema or service change.
+
+### Decisions and changes
+
+| Item | Commit | Result |
+| --- | --- | --- |
+| 1. Mobile top bar | 86fd404e6 | At 320 px keep the single-membership area label truncated with its full title. With a workspace switcher, hide the chip through 375 px. `AdminConsoleTopbar.tsx` selects the compact treatment only for the legacy header. `AdminScopeSwitcher.tsx` gives the workspace icon 48 px below md and anchors the list to the header. The default switcher is unchanged. |
+| 2. Coupon approval | eb2204b40 | `coupons/page.tsx` passes the signed operator and audit visibility. `CouponsClient.tsx` reviews the actual single or bulk request and keeps one request key. `CouponApproval.tsx` requests billing verification for config:update, sends both headers through the existing BFF client, validates the returned codes and distinguishes written, missing, unknown and replayed audit outcomes. The reference is the request key and the time is local receipt time. No server receipt ID is implied. An uncertain response needs an explicit retry with fresh proof and the same key. Added copy under paA.coupons in all ten platform catalogues. |
+| 3. Lead changes | Reviewed at f57d95d5b | Confirmed the OrderPractice move, Sequencer, namespaces, gallery, tests and colour lists. Audit selects auditedTenant and sends tenantId. Checked the seven terminology edits and eleven IEP strings for meaning, with no obvious loss of the history or estimate qualifications. This is not native-language sign-off. StatStrip and the four support tiles expose stable identifiers. The StepActivity digest matches the generated manifest. No pinned renderer changed. |
+| D22 | 71dcb0fed | `ai-governance/page.tsx` uses the same @aivo/security/platform content.manage decision as the moderation route, with the verified wire role and effective grants. The server skips the source and omits its summary and mixed subtitle when denied. `AiGovernanceClient.tsx` receives only a boolean, defaults to denied, and creates neither the moderation fetcher nor its grid when denied. Costs remain. `fallback-localization.test.tsx` opts into the permitted case. No policy edits. |
+| Held support proposal | 1f339c45e | Replaced `staff-journeys/support-ui-proposal-2.patch`, 22 files, outside live code. Keep drawers and drafts mounted on reread, clear lookup on closure, refresh uncertain sends without resending, handle nested Escape only in the newest trap, drop Engineering as a destination and restore review focus. Preserve reasons on failure, refresh the timeline with team and reason, fix heading levels, tolerate isolated invalid lookup rows, remove unused copy and cover all home variants. The inbox summary does not expose free-text reasons. |
+| D20 | f7c6601df | [Held queue](integrations/student-match-queue.patch) and [provider entry and return design](integrations/sign-in-states.md). The patch uses the canonical school context and the existing classroomSync reader. No live caller or forwarding entry. No provider starts, callback changes or instant login. |
+| Co-learning race | 3c58b3c75 | [Test-only proposal](cutover/parent-colearning-resume.patch) for the owning lane. The ended heading can paint before the passive effect requests the debrief. Complete the session read in act and check both matching and mismatched summaries without a longer wait. |
+
+### Verification
+
+I used a sparse checkout via the connected GitHub account because direct Git transport requested credentials. I verified the base commit, file hashes and trees, then checked each proposed commit tree against the locally staged tree. I used local dependencies outside the project and isolated fixtures. No dependencies or build settings changed.
+
+| Check | Base | Revised |
+| --- | --- | --- |
+| Web Vitest, AdminConsoleTopbar.test.tsx | 2 failed, 1 passed | 3 passed on the web config. Chromium found 8 overflows in 40 cases before, 0 in 40 after. At 320 px both directions fit the account control and the open workspace list. |
+| CouponApproval.test.tsx and mounted checks | Mounted flow 3 failed, 1 passed. The approval module did not exist. Testing a first pass against the reduced browser catalogue caught 13 failures in 17 tests. | 17 tests passed with clientMessages, 4 mounted cases passed separately. An early focus assertion in the temporary harness failed once under concurrent compilation. The 8 Chromium runs all reached and focused the receipt. |
+| incident-access.test.tsx | 2 failed, 1 passed | 3 passed. Marketing and a narrowed administrator skip moderation. A permitted operator retains both reads. |
+| Platform Vitest, dashboard, chart, role parity, switches, incident access, moderation fallback and coupon suites | 95 passed in the six original dashboard, role, switch and fallback files | 126 passed in 11 files, including the two existing expected failures on legacy wrappers. Separate BFF client and step-up marker tests 9 passed. |
+| Held support tests, isolated Vitest | Original proposal run with unchanged reply assertions as ordinary tests, 40 passed and 13 new failures | 53 passed. With the seven platform selection cases, 60 passed. Six additional inbox checks passed. Focused typecheck and 8 browser checks passed. |
+| Held matching tests | Page regression failed | 22 passed. Extractor reports the two intended missing entries and 41 unrelated stale manual entries in the subset. The held patch passed the term and strict glossary checks. |
+| Co-learning test with delayed setImmediate | 2 of 2 passed normally, 1 of 2 with 30 ms simulated dispatch delay | 3 of 3 passed normally and delayed. Removing the session match in scratch fails the negative case. |
+| All three held diffs | | git apply --check --whitespace=error-all passed against the applicable files. |
+
+The web term checker found 2 accepted, 0 unexpected and 0 stale findings. The pnpm i18n:check wrapper hit an IPC permission error. Running the same validator with `node --import tsx scripts/i18n-mt.ts --check -- --strict` passed all nine translated catalogues. I did not change active web copy.
+
+## D23
+
+### Platform home
+
+`b66157d29` adds the page choice in `apps/platform-admin/src/app/platform/page.tsx`, the composition in `components/dashboard/PlatformHome.tsx`, its scoped `PlatformHome.module.css`, and `app/platform/__tests__/home-v3.test.tsx`. The workforce exit and console admission still run first. The current authorized, localized dashboard builder supplies all values. The top four cards use the shared row and card styling. The remaining figures, queues, exact chart tables, audit activity and secondary signals stay available when supplied. The projection has formatted values without verified comparison windows. I display the period and source, without parsing formatted text into historical numbers. Free-text support subjects and incident titles stay off the new home.
+
+| AIVO_PLATFORM_HOME_V3 | AIVO_PLATFORM_CONTROL_PLANE_V2 | Result |
+| --- | --- | --- |
+| Off | Off | Existing overview in the current shell |
+| Off | On | Existing CommandHome in the control-plane shell |
+| On | Off | Rebuilt home in the current shell |
+| On | On | Rebuilt home in the control-plane shell, pending confirmation of precedence |
+
+Neither switch enables the other. These are render choices only. The home tests failed 3 of 7 on the base and passed all 7 after the change. The suite exercises all four combinations, the workforce exit, an unavailable read, invalid period handling and a private case subject.
+
+### D14 and D15
+
+Step 6 for customer homes still waits for the new step 3 models. The existing district builder predates the required comparison and series contract. School and special education still embed learner names in row text and action labels. There is no separate sponsor builder or verified queue read with tile-to-row equality tests. The school entry is `/admin`. Rebuild the existing `/admin/school/[schoolId]/sped?tab=deadlines` on the queue pattern in the same series as name-free home rows. Keep one list. Admission, the sponsor guard and both old home routes are unchanged. The lead's D23 entry opens no D15 area. No D15 page or reader was changed.
+
+### Evidence and limitations
+
+[Capture manifest](evidence/d23-codex/captures.sha256) records SHA-256 of the original PNGs. Each image alongside it uses the same relative name with a lossless WebP extension. These are local fixtures with fictional data, mocked service boundaries and no signed-in deployment. The platform captures render the actual page content and component styles with space reserved for shell navigation. The top-bar harness substitutes a logo-sized box at larger widths. The governance captures are server renders before the client grid completes its read.
+
+- [Platform](evidence/d23-codex/platform) covers 390, 834, 1112 and 1440 px in English and Arabic. All 16 before/after pairs were byte-identical for home off, both with and without the control plane. In all 16 V3 views, no horizontal overflow or visible control below 44 px high. At 1440 the first plotted chart ended at 895 px in English and 845 px in Arabic in the content fixture.
+- [Top bar](evidence/d23-codex/topbar) records the 320 px regression and menu. [Coupons](evidence/d23-codex/coupons) covers review, verification and receipt. [Governance](evidence/d23-codex/governance) covers Marketing and an authorized operator. These are PR 604 corrections without a new flag.
+- [Held support](evidence/d23-codex/support) covers review, failed delivery and hand-off. [Held matching](evidence/d23-codex/matching) covers five widths in both directions. Ten before/after pairs matched with the switch off.
+
+The focused platform `tsc --noEmit` found 0 diagnostics with a direct source alias for the operator provisioning types. Shared admin UI Vitest passed 101 of 101. The paired sparse checks passed admin E2E wiring and the no-fixtures guard. The i18n call-site scan found 0 defects in 70 base and 72 final files. The design checker reported the same 119 ledger failures in both subsets. The surface-copy check reported 0 blocking strings and the same 24 incomplete folder counts on both. I did not lower a ledger against absent files. `node scripts/run-all-audits.mjs` reported 0 passed and 67 failed on both attempts in this partial workspace. The complete workspace build, full app suites, authenticated browser journeys, native devices, assistive technology, live payment and mail delivery, provider callbacks, staging and production remain unverified.
+
+### Requests for the lead
+
+1. Add `/platform` to the switch-on job for all four combinations, including a restricted operator, workforce exit, Arabic and a failed source. Confirm precedence with the owner. Repeat the full checks in a complete checkout. If precedence is reversed, the both-on test should fail. A moderation request as Marketing or a missing costs grid would disprove the D22 fix.
+2. Ask Devin to complete the two coupon convenience wrappers and convert the two pinned contract cases to ordinary passing tests with all assertions intact. The live screen uses the shared transport directly. Confirm the existing content.manage contract with Devin. No new grants are needed.
+3. Keep support held for service review, especially the update precondition and 409 handling, uncertain sends and team enforcement. Confirm the visible requester address rule with Devin. Review the overlay-kit change with the input lane. Add the five previously listed admin forwarding patterns only with the approved patch.
+4. For D20, ask Devin to reconcile the route guard and actor source. The guard currently admits platform and district roles and populates req.user while the matching handlers expect school access and read req.auth. Verify school, learner, tenant, connection and pending status on the server, plus email verification. In the same commit as the first approved screen add integrations GET `/api/integrations/connectors/:id/student-match-queue` and POST `/api/integrations/connectors/:id/student-match-queue/:itemId/resolve`. Run `node apps/web/scripts/extract-bff-calls.mjs --check`. Keep provider routes closed pending confirmation of the same-browser return.
+5. Route the co-learning test proposal to the owning lane and notify design when each D14 builder lands. A home row or accessible name containing a learner's name blocks that home and the coupled queue.
