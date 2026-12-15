@@ -66,6 +66,13 @@ function pkceChallenge(verifier: string): string {
  */
 const BROWSER_BINDING_TTL_SECONDS = Math.floor(OAUTH_TX_TTL_MS / 1000);
 const BROWSER_BINDING_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+/**
+ * Unfinished sign-ins one browser may hold at a time. Each leaves a cookie
+ * that the browser sends with every request to this host until it expires, so
+ * a client that starts sign-ins in a loop could otherwise grow the Cookie
+ * header past what the ingress accepts and lock itself out of the host.
+ */
+const BROWSER_BINDING_MAX_PENDING = 8;
 
 function browserBindingIsSecure(): boolean {
   return process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging";
@@ -78,9 +85,20 @@ function browserBindingIsSecure(): boolean {
  * suffix is a prefix of the state's hash: it tells the callback which cookie
  * belongs to the state it was handed, and says nothing about the value.
  */
+function browserBindingCookieBase(): string {
+  return browserBindingIsSecure() ? "__Host-aivo_sso_b_" : "aivo_sso_b_";
+}
+
 function browserBindingCookieName(state: string): string {
-  const base = browserBindingIsSecure() ? "__Host-aivo_sso_b_" : "aivo_sso_b_";
-  return `${base}${sha256Hex(state).slice(0, 16)}`;
+  return `${browserBindingCookieBase()}${sha256Hex(state).slice(0, 16)}`;
+}
+
+/** The binding cookies of unfinished sign-ins that this request carries. */
+function pendingBrowserBindingNames(req: any): string[] {
+  const base = browserBindingCookieBase();
+  return Object.keys(req.cookies ?? {}).filter(
+    (name) => name.startsWith(base) && /^[0-9a-f]{16}$/.test(name.slice(base.length)),
+  );
 }
 
 function browserBindingCookieOptions() {
@@ -97,7 +115,18 @@ function readBrowserBinding(req: any, state: string): string | null {
   return typeof raw === "string" && BROWSER_BINDING_PATTERN.test(raw) ? raw : null;
 }
 
-function issueBrowserBinding(reply: any, state: string): string {
+/**
+ * Gives the transaction its cookie. A browser already holding the most
+ * unfinished sign-ins allowed has those cookies removed first: the sign-in
+ * being started is the one the person is waiting for, and refusing it would
+ * keep them out until the old cookies expire. The older transactions can then
+ * no longer be completed and must be started again.
+ */
+function issueBrowserBinding(req: any, reply: any, state: string): string {
+  const pending = pendingBrowserBindingNames(req);
+  if (pending.length >= BROWSER_BINDING_MAX_PENDING) {
+    for (const name of pending) reply.clearCookie(name, browserBindingCookieOptions());
+  }
   const binding = crypto.randomBytes(32).toString("base64url");
   reply.setCookie(browserBindingCookieName(state), binding, {
     ...browserBindingCookieOptions(),
@@ -241,7 +270,7 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
-    const stateHash = boundStateHash(state, issueBrowserBinding(reply, state));
+    const stateHash = boundStateHash(state, issueBrowserBinding(req, reply, state));
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.CLEVER_SSO_REDIRECT_URI?.trim() ||
@@ -534,7 +563,7 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
-    const stateHash = boundStateHash(state, issueBrowserBinding(reply, state));
+    const stateHash = boundStateHash(state, issueBrowserBinding(req, reply, state));
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.GOOGLE_STUDENT_SSO_REDIRECT_URI?.trim() ||

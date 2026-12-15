@@ -266,6 +266,56 @@ test(
         assert.equal(done.statusCode, 200, `tab=${done.body}`);
       }
 
+      // 2e. A browser may hold eight unfinished sign-ins. Below that a start
+      // removes nothing. The start that finds eight removes those cookies and
+      // keeps its own, so the Cookie header cannot grow without bound and the
+      // sign-in the person is waiting for still completes.
+      const pendingStarts: any[] = [];
+      let pendingJar: Record<string, string> = {};
+      for (let i = 0; i < 8; i++) {
+        const start = await app.inject({
+          method: "GET",
+          url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
+          cookies: pendingJar,
+        });
+        assert.equal(start.statusCode, 200, `pending=${start.body}`);
+        const set = start.cookies.filter((c: any) => BINDING_COOKIE.test(c.name));
+        assert.equal(set.length, 1, "a start below the limit sets its own cookie and clears none");
+        pendingStarts.push(start);
+        pendingJar = { ...pendingJar, [set[0].name]: set[0].value };
+      }
+      assert.equal(Object.keys(pendingJar).length, 8);
+      const ninth = await app.inject({
+        method: "GET",
+        url: `/api/auth/sso/clever/start?tenantId=${tenant.id}`,
+        cookies: { ...pendingJar, unrelated: "kept" },
+      });
+      assert.equal(ninth.statusCode, 200, `ninth=${ninth.body}`);
+      const ninthSet = ninth.cookies.filter((c: any) => BINDING_COOKIE.test(c.name));
+      const ninthCleared = ninthSet.filter((c: any) => c.value === "");
+      const ninthIssued = ninthSet.filter((c: any) => c.value !== "");
+      assert.deepEqual(ninthCleared.map((c: any) => c.name).sort(), Object.keys(pendingJar).sort());
+      for (const c of ninthCleared) assert.equal(c.path, "/");
+      assert.equal(ninthIssued.length, 1, "the ninth start still gets its own cookie");
+      assert.ok(!(ninthIssued[0].name in pendingJar));
+      assert.equal(ninth.cookies.find((c: any) => c.name === "unrelated"), undefined, "no other cookie is touched");
+      // The browser now holds only the ninth cookie: an older sign-in is
+      // refused and must be started again; the ninth completes.
+      const afterJar = { [ninthIssued[0].name]: ninthIssued[0].value };
+      const dropped = await app.inject({
+        method: "GET",
+        url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(pendingStarts[0].json().state)}`,
+        cookies: afterJar,
+      });
+      assert.equal(dropped.statusCode, 403);
+      assert.equal(dropped.json().error, "invalid_state");
+      const ninthDone = await app.inject({
+        method: "GET",
+        url: `/api/auth/sso/clever/callback?code=abc&state=${encodeURIComponent(ninth.json().state)}`,
+        cookies: afterJar,
+      });
+      assert.equal(ninthDone.statusCode, 200, `ninthDone=${ninthDone.body}`);
+
       // 3. Learner sign-in WITHOUT district student-data consent fails closed (403 consent_missing)
       const sStart1 = await app.inject({
         method: "GET",
