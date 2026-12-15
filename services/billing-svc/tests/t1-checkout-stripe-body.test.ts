@@ -26,6 +26,8 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
+import { getTableColumns, type SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { signJWT } from "@aivo/security";
 import { billingDiscountReservations, subscriptions } from "@aivo/db";
 import { listAmountCentsForOffer } from "@aivo/billing-entitlements";
@@ -66,6 +68,228 @@ interface ReservationRecord {
   createdAt: Date;
 }
 
+const pgDialect = new PgDialect();
+
+function sqlColumnToJsKeyMap(table: unknown): Map<string, string> {
+  const map = new Map<string, string>();
+  const cols = getTableColumns(table as any);
+  for (const [jsKey, col] of Object.entries(cols)) {
+    const sqlName = (col as { name?: string }).name ?? jsKey;
+    map.set(sqlName.toLowerCase(), jsKey);
+    map.set(jsKey.toLowerCase(), jsKey);
+  }
+  return map;
+}
+
+function normalizeComparable(v: unknown): number | string | boolean | null {
+  if (v === null || v === undefined) return null;
+  if (v instanceof Date) return v.getTime();
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(v)) {
+    const parsed = Date.parse(v);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  if (typeof v === "number" || typeof v === "string" || typeof v === "boolean") return v;
+  return String(v);
+}
+
+/**
+ * Fail-closed Drizzle WHERE clause evaluator (M5).
+ * Compiles any Drizzle SQL expression via PgDialect().sqlToQuery() and evaluates
+ * its boolean predicate tree against each in-memory row. Throws on any
+ * unrecognized operator or column so a query filter can never silently pass.
+ */
+function buildDrizzlePredicate(
+  table: unknown,
+  cond: SQL | undefined,
+): (row: Record<string, any>) => boolean {
+  if (!cond) return () => true;
+  const colMap = sqlColumnToJsKeyMap(table);
+  const compiled = pgDialect.sqlToQuery(cond);
+  const tokens: string[] = [];
+  const tokenRe =
+    /\s*("(?:[^"]+)"(?:\."(?:[^"]+)")?|\$\d+|<>|!=|<=|>=|[(),=<>]|[A-Za-z_][A-Za-z0-9_]*)\s*/g;
+  let cursor = 0;
+  while (cursor < compiled.sql.length) {
+    tokenRe.lastIndex = cursor;
+    const m = tokenRe.exec(compiled.sql);
+    if (!m || m.index !== cursor) {
+      throw new Error(`Unsupported SQL token at offset ${cursor} in WHERE clause: ${compiled.sql}`);
+    }
+    tokens.push(m[1]!);
+    cursor = tokenRe.lastIndex;
+  }
+
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const consume = (expected?: string) => {
+    const tok = tokens[pos++];
+    if (expected && tok?.toLowerCase() !== expected.toLowerCase()) {
+      throw new Error(`Expected '${expected}' but got '${tok ?? "<EOF>"}' in WHERE: ${compiled.sql}`);
+    }
+    return tok;
+  };
+  const readParam = () => {
+    const tok = consume();
+    if (!tok || !tok.startsWith("$")) {
+      throw new Error(`Expected parameter placeholder ($n) but got '${tok ?? "<EOF>"}' in WHERE: ${compiled.sql}`);
+    }
+    const idx = Number(tok.slice(1)) - 1;
+    if (idx < 0 || idx >= compiled.params.length) {
+      throw new Error(`Parameter index ${tok} out of range in WHERE: ${compiled.sql}`);
+    }
+    return compiled.params[idx];
+  };
+  const readColumnJsKey = () => {
+    const tok = consume();
+    if (!tok) throw new Error(`Expected column identifier in WHERE: ${compiled.sql}`);
+    const parts = tok.split(".").map((p) => p.replace(/^"|"$/g, ""));
+    const colName = parts[parts.length - 1]!.toLowerCase();
+    const jsKey = colMap.get(colName);
+    if (!jsKey) {
+      throw new Error(`Unknown column '${colName}' in WHERE: ${compiled.sql}`);
+    }
+    return jsKey;
+  };
+
+  const parseOr = (): ((row: Record<string, any>) => boolean) => {
+    let left = parseAnd();
+    while (peek()?.toLowerCase() === "or") {
+      consume("or");
+      const right = parseAnd();
+      const prev = left;
+      left = (row) => prev(row) || right(row);
+    }
+    return left;
+  };
+
+  const parseAnd = (): ((row: Record<string, any>) => boolean) => {
+    let left = parseNot();
+    while (peek()?.toLowerCase() === "and") {
+      consume("and");
+      const right = parseNot();
+      const prev = left;
+      left = (row) => prev(row) && right(row);
+    }
+    return left;
+  };
+
+  const parseNot = (): ((row: Record<string, any>) => boolean) => {
+    if (peek()?.toLowerCase() === "not") {
+      consume("not");
+      const inner = parseNot();
+      return (row) => !inner(row);
+    }
+    return parsePrimary();
+  };
+
+  const parsePrimary = (): ((row: Record<string, any>) => boolean) => {
+    if (peek() === "(") {
+      consume("(");
+      const inner = parseOr();
+      consume(")");
+      return inner;
+    }
+    const jsKey = readColumnJsKey();
+    const op = consume()?.toLowerCase();
+    if (op === "is") {
+      let negated = false;
+      if (peek()?.toLowerCase() === "not") {
+        consume("not");
+        negated = true;
+      }
+      consume("null");
+      return (row) => (negated ? row[jsKey] != null : row[jsKey] == null);
+    }
+    if (op === "in" || (op === "not" && peek()?.toLowerCase() === "in")) {
+      const negated = op === "not";
+      if (negated) consume("in");
+      consume("(");
+      const values: Array<ReturnType<typeof normalizeComparable>> = [];
+      if (peek() !== ")") {
+        values.push(normalizeComparable(readParam()));
+        while (peek() === ",") {
+          consume(",");
+          values.push(normalizeComparable(readParam()));
+        }
+      }
+      consume(")");
+      return (row) => {
+        const actual = normalizeComparable(row[jsKey]);
+        const hit = actual !== null && values.includes(actual);
+        return negated ? !hit : hit;
+      };
+    }
+    const expected = normalizeComparable(readParam());
+    switch (op) {
+      case "=":
+        return (row) => {
+          const actual = normalizeComparable(row[jsKey]);
+          return actual !== null && expected !== null && actual === expected;
+        };
+      case "<>":
+      case "!=":
+        return (row) => {
+          const actual = normalizeComparable(row[jsKey]);
+          return actual !== null && expected !== null && actual !== expected;
+        };
+      case ">":
+        return (row) => {
+          const actual = normalizeComparable(row[jsKey]);
+          return actual !== null && expected !== null && actual > expected;
+        };
+      case ">=":
+        return (row) => {
+          const actual = normalizeComparable(row[jsKey]);
+          return actual !== null && expected !== null && actual >= expected;
+        };
+      case "<":
+        return (row) => {
+          const actual = normalizeComparable(row[jsKey]);
+          return actual !== null && expected !== null && actual < expected;
+        };
+      case "<=":
+        return (row) => {
+          const actual = normalizeComparable(row[jsKey]);
+          return actual !== null && expected !== null && actual <= expected;
+        };
+      default:
+        throw new Error(`Unsupported SQL operator '${op ?? "<EOF>"}' in WHERE: ${compiled.sql}`);
+    }
+  };
+
+  const predicate = parseOr();
+  if (pos !== tokens.length) {
+    throw new Error(`Trailing unparsed tokens starting at '${tokens[pos]}' in WHERE: ${compiled.sql}`);
+  }
+  return predicate;
+}
+
+function buildDrizzleComparator(
+  table: unknown,
+  orderExpr: SQL | undefined,
+): ((a: Record<string, any>, b: Record<string, any>) => number) | null {
+  if (!orderExpr) return null;
+  const colMap = sqlColumnToJsKeyMap(table);
+  const compiled = pgDialect.sqlToQuery(orderExpr);
+  const m = /^(?:"[^"]+"\.)?"([^"]+)"(?:\s+(asc|desc))?$/i.exec(compiled.sql.trim());
+  if (!m) {
+    throw new Error(`Unsupported ORDER BY clause: ${compiled.sql}`);
+  }
+  const jsKey = colMap.get(m[1]!.toLowerCase());
+  if (!jsKey) {
+    throw new Error(`Unknown ORDER BY column '${m[1]}' in: ${compiled.sql}`);
+  }
+  const dir = m[2]?.toLowerCase() === "desc" ? -1 : 1;
+  return (a, b) => {
+    const av = normalizeComparable(a[jsKey]);
+    const bv = normalizeComparable(b[jsKey]);
+    if (av === bv) return 0;
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    return av < bv ? -1 * dir : 1 * dir;
+  };
+}
+
 /** Extract SQL text + bound parameter values from a Drizzle `sql` object. */
 function inspectSql(query: unknown): { text: string; params: unknown[] } {
   const parts: string[] = [];
@@ -95,6 +319,7 @@ function createInMemoryBillingDb(seeds: CouponSeed[]) {
   const coupons = new Map<string, Record<string, any>>();
   const campaigns = new Map<string, { lifecycle: string; plan_ids: string[]; channels: string[] }>();
   const reservations: ReservationRecord[] = [];
+  const subscriptionRows: Array<Record<string, any>> = [];
   let resSeq = 1;
 
   for (const s of seeds) {
@@ -125,30 +350,28 @@ function createInMemoryBillingDb(seeds: CouponSeed[]) {
     });
   }
 
+  const rowsForTable = (table: unknown): Array<Record<string, any>> => {
+    if (table === billingDiscountReservations) return reservations;
+    if (table === subscriptions) return subscriptionRows;
+    return [];
+  };
+
   const db: any = {
     reservations,
     select: () => ({
       from: (table: unknown) => ({
-        where: (_cond: unknown) => {
-          const resolveRows = () => {
-            if (table === subscriptions) return [];
-            if (table === billingDiscountReservations) {
-              const now = Date.now();
-              return reservations
-                .filter(
-                  (r) =>
-                    (r.status === "reserved" || r.status === "checkout_created") &&
-                    r.expiresAt.getTime() > now,
-                )
-                .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-            }
-            return [];
-          };
+        where: (cond?: SQL) => {
+          const predicate = buildDrizzlePredicate(table, cond);
+          const matching = () => rowsForTable(table).filter(predicate);
           return {
-            orderBy: () => ({
-              limit: async (n: number) => resolveRows().slice(0, n),
-            }),
-            limit: async (n: number) => resolveRows().slice(0, n),
+            orderBy: (orderExpr?: SQL) => {
+              const cmp = buildDrizzleComparator(table, orderExpr);
+              const ordered = () => (cmp ? [...matching()].sort(cmp) : matching());
+              return {
+                limit: async (n: number) => ordered().slice(0, n),
+              };
+            },
+            limit: async (n: number) => matching().slice(0, n),
           };
         },
       }),
@@ -179,11 +402,16 @@ function createInMemoryBillingDb(seeds: CouponSeed[]) {
     }),
     update: (table: unknown) => ({
       set: (patch: Record<string, any>) => ({
-        where: async () => {
-          if (table === billingDiscountReservations && reservations.length > 0) {
-            Object.assign(reservations[reservations.length - 1]!, patch);
+        where: async (cond?: SQL) => {
+          const predicate = buildDrizzlePredicate(table, cond);
+          const updated: Array<Record<string, any>> = [];
+          for (const row of rowsForTable(table)) {
+            if (predicate(row)) {
+              Object.assign(row, patch);
+              updated.push(row);
+            }
           }
-          return [];
+          return updated;
         },
       }),
     }),
@@ -215,9 +443,30 @@ function createInMemoryBillingDb(seeds: CouponSeed[]) {
         row.redemptions += 1;
         return { rows: [{ redemptions: row.redemptions }] };
       }
+      // releaseRedemptionSlots
+      if (upper.includes("UPDATE BILLING_COUPONS") && upper.includes("REDEMPTIONS -")) {
+        const delta = Number(params[0] ?? 1);
+        const code = String(params[1] ?? "").trim().toUpperCase();
+        const row = coupons.get(code);
+        if (row) row.redemptions = Math.max(0, row.redemptions - delta);
+        return { rows: [] };
+      }
       // releaseExpiredReservations
       if (upper.includes("UPDATE BILLING_DISCOUNT_RESERVATIONS")) {
-        return { rows: [] };
+        const codeFilter = params[0] ? String(params[0]).trim().toUpperCase() : null;
+        const now = Date.now();
+        const expired: Array<{ code: string }> = [];
+        for (const r of reservations) {
+          if (
+            (r.status === "reserved" || r.status === "checkout_created") &&
+            r.expiresAt.getTime() < now &&
+            (!codeFilter || r.code === codeFilter)
+          ) {
+            r.status = "expired";
+            expired.push({ code: r.code });
+          }
+        }
+        return { rows: expired };
       }
       // countUserRedemptions
       if (upper.includes("FROM BILLING_DISCOUNT_RESERVATIONS") && upper.includes("COUNT")) {
@@ -504,3 +753,168 @@ test("D18 T1: live reservation for a different plan (Pro-only vs Premium checkou
     await app.close();
   }
 });
+
+test("M5: findLiveReservationForUserTenant ignores other users, other tenants, non-reserved statuses, and expired holds", async () => {
+  const stripe = installFakeStripe();
+  const db = createInMemoryBillingDb([
+    { code: "SAVE20", discount_pct: 20, plan_ids: ["pro"], channels: ["web_checkout"] },
+  ]);
+  const future = new Date(Date.now() + 3600_000);
+  const past = new Date(Date.now() - 60_000);
+  const OTHER_USER_ID = "d1800000-0001-4000-8000-000000000099";
+  const OTHER_TENANT_ID = "d1800000-0001-4000-8000-000000000098";
+
+  // Seed four reservations that must NEVER match USER_ID + TENANT_ID in findLiveReservationForUserTenant:
+  // 1) Another user's live hold in the same tenant
+  // 2) Same user's live hold in another tenant
+  // 3) Same user/tenant hold already bound to a checkout session (status = 'checkout_created')
+  // 4) Same user/tenant hold whose TTL already expired
+  db.reservations.push(
+    {
+      id: "res-other-user",
+      code: "SAVE20",
+      userId: OTHER_USER_ID,
+      tenantId: TENANT_ID,
+      learnerId: null,
+      status: "reserved",
+      discountPct: 20,
+      checkoutSessionId: null,
+      stripeCouponId: null,
+      expiresAt: future,
+      createdAt: new Date(Date.now() - 1_000),
+    },
+    {
+      id: "res-other-tenant",
+      code: "SAVE20",
+      userId: USER_ID,
+      tenantId: OTHER_TENANT_ID,
+      learnerId: null,
+      status: "reserved",
+      discountPct: 20,
+      checkoutSessionId: null,
+      stripeCouponId: null,
+      expiresAt: future,
+      createdAt: new Date(Date.now() - 2_000),
+    },
+    {
+      id: "res-already-checkout",
+      code: "SAVE20",
+      userId: USER_ID,
+      tenantId: TENANT_ID,
+      learnerId: null,
+      status: "checkout_created",
+      discountPct: 20,
+      checkoutSessionId: "cs_existing",
+      stripeCouponId: "AIVO-DISC-SAVE20-20",
+      expiresAt: future,
+      createdAt: new Date(Date.now() - 3_000),
+    },
+    {
+      id: "res-expired",
+      code: "SAVE20",
+      userId: USER_ID,
+      tenantId: TENANT_ID,
+      learnerId: null,
+      status: "reserved",
+      discountPct: 20,
+      checkoutSessionId: null,
+      stripeCouponId: null,
+      expiresAt: past,
+      createdAt: new Date(Date.now() - 4_000),
+    },
+  );
+
+  const app = Fastify({ logger: false });
+  registerCouponRoutes(app, db);
+  registerPlanRoutes(app, db);
+  await app.ready();
+
+  try {
+    const token = await parentJwt();
+    const checkoutRes = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_ID,
+        termsAccepted: true,
+      }),
+    });
+    assert.equal(checkoutRes.statusCode, 200);
+    assert.equal(stripe.createdSessions.length, 1);
+    const { body } = stripe.createdSessions[0]!;
+    assert.equal(body.discounts, undefined, "must not attach another user's, tenant's, or non-reserved hold");
+    assert.equal(body.metadata.aivo_discount_code, undefined);
+    // None of the four unrelated reservations may be mutated.
+    assert.equal(db.reservations[0]!.status, "reserved");
+    assert.equal(db.reservations[0]!.checkoutSessionId, null);
+    assert.equal(db.reservations[1]!.status, "reserved");
+    assert.equal(db.reservations[2]!.checkoutSessionId, "cs_existing");
+  } finally {
+    await app.close();
+  }
+});
+
+test("M5: attachReservationToCheckout updates only the matching reservation id and preserves later rows", async () => {
+  const stripe = installFakeStripe();
+  const db = createInMemoryBillingDb([
+    { code: "SAVE20", discount_pct: 20, plan_ids: ["pro"], channels: ["web_checkout"] },
+    { code: "OTHER10", discount_pct: 10, plan_ids: ["pro"], channels: ["web_checkout"] },
+  ]);
+  const app = Fastify({ logger: false });
+  registerCouponRoutes(app, db);
+  registerPlanRoutes(app, db);
+  await app.ready();
+
+  try {
+    const token = await parentJwt();
+    const redeemRes = await app.inject({
+      method: "POST",
+      url: "/api/billing/coupons/redeem",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({ code: "SAVE20", tenantId: TENANT_ID }),
+    });
+    assert.equal(redeemRes.statusCode, 200);
+    const callerRes = db.reservations[0]!;
+
+    // Another user reserves OTHER10 AFTER callerRes so callerRes is NOT the tail element.
+    const bystander: ReservationRecord = {
+      id: "res-bystander-tail",
+      code: "OTHER10",
+      userId: "d1800000-0001-4000-8000-000000000077",
+      tenantId: TENANT_ID,
+      learnerId: null,
+      status: "reserved",
+      discountPct: 10,
+      checkoutSessionId: null,
+      stripeCouponId: null,
+      expiresAt: new Date(Date.now() + 3600_000),
+      createdAt: new Date(Date.now() + 1_000),
+    };
+    db.reservations.push(bystander);
+
+    const checkoutRes = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_ID,
+        termsAccepted: true,
+        couponCode: "SAVE20",
+      }),
+    });
+    assert.equal(checkoutRes.statusCode, 200);
+    assert.equal(stripe.createdSessions.length, 1);
+    assert.equal(callerRes.status, "checkout_created");
+    assert.equal(callerRes.checkoutSessionId, "cs_test_t1_1");
+    assert.equal(bystander.status, "reserved", "bystander reservation must remain untouched");
+    assert.equal(bystander.checkoutSessionId, null);
+  } finally {
+    await app.close();
+  }
+});
+
