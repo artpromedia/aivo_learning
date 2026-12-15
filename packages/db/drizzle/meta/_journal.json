@@ -3606,6 +3606,13 @@
       "when": 1795564800600,
       "tag": "0515_support_consent_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 515,
+      "version": "7",
+      "when": 1795564800700,
+      "tag": "0516_user_external_identities",
+      "breakpoints": true
     }
   ]
 }
