@@ -8,7 +8,10 @@ import { SurfaceReceiptReview } from "@mobile/components/SurfaceReceiptReview";
 import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
 import { domainResponseArtifact, scoringTarget, surfaceScopeKey } from "@/lib/tutor-stage/surfaceScoring";
 
-jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key }));
+jest.mock("@mobile/i18n", () => ({
+  useTranslations: () => (key: string) => key,
+  useLocale: () => ({ layoutDirection: "ltr" }),
+}));
 const mockMetadata = new Map<string, string>();
 jest.mock("@mobile/lib/secureStorage", () => ({ secureKeyValueStore: {
   getItem: jest.fn(async (key: string) => mockMetadata.get(key) ?? null),
@@ -184,4 +187,178 @@ test("native surface handles confirmed correct:null participation receipt with r
   await waitFor(() => expect(screen.getByText("participation")).toBeTruthy());
   expect(screen.getByText("Engagement recorded")).toBeTruthy();
   expect(screen.queryByText("unknown")).toBeNull();
+});
+
+test("R5: mobile TutorSurfaceRenderer clears stored operation marker on unreadable POST and retries with a new operationId", async () => {
+  const { TutorSurfaceRenderer } = require("@mobile/components/TutorSurfaceRenderer") as typeof import("@mobile/components/TutorSurfaceRenderer");
+  const { createSecureKeyValueStore, secureStoreKey } = require("@mobile/lib/secureStoreKey") as typeof import("@mobile/lib/secureStoreKey");
+  const exactBeat = {
+    isFallback: false,
+    renderMode: "math_expression" as const,
+    surface: {
+      id: "math-surface-1",
+      servedSurfaceId,
+      kind: "math_expression",
+      prompt: "Write one half",
+      scoring: { mode: "exact" },
+      accessibility: { altText: "Math expression input" },
+    },
+  };
+  const storageKey = `aivo:surface-operation:${surfaceScopeKey({ ...scope, surfaceId: "math-surface-1", servedSurfaceId, scoringMode: "exact" })}`;
+
+  // Verify the real SecureStore key encoder maps and deletes the colon-containing operation key cleanly.
+  const rawStore = new Map<string, string>();
+  const realAdapter = createSecureKeyValueStore({
+    getItemAsync: async (k) => rawStore.get(k) ?? null,
+    setItemAsync: async (k, v) => { rawStore.set(k, v); },
+    deleteItemAsync: async (k) => { rawStore.delete(k); },
+  });
+  await realAdapter.setItem(storageKey, JSON.stringify({ version: 1, scopeKey: "k", id: "op-enc" }));
+  expect(rawStore.has(secureStoreKey(storageKey))).toBe(true);
+  await realAdapter.removeItem(storageKey);
+  expect(rawStore.has(secureStoreKey(storageKey))).toBe(false);
+
+  fetchMock
+    .mockImplementationOnce((_url, init) =>
+      Promise.resolve(
+        reply({
+          ...receipt,
+          surfaceId: "math-surface-1",
+          mode: "exact",
+          receiptId: null,
+          correct: null,
+          verdict: "confirmed",
+          outcome: "unreadable",
+          feedback: "That math expression could not be read. Check it and try again.",
+          operationId: JSON.parse(init.body).operationId,
+        }),
+      ),
+    )
+    .mockImplementationOnce((_url, init) =>
+      Promise.resolve(
+        reply({
+          ...receipt,
+          surfaceId: "math-surface-1",
+          mode: "exact",
+          receiptId: "r-math-2",
+          correct: true,
+          score: 1,
+          verdict: "confirmed",
+          outcome: "scored",
+          feedback: "Correct!",
+          operationId: JSON.parse(init.body).operationId,
+        }),
+      ),
+    );
+
+  const onCapture = jest.fn();
+  render(<TutorSurfaceRenderer beat={exactBeat as never} scope={scope} onCapture={onCapture} />);
+  await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
+
+  fireEvent.changeText(screen.getByTestId("tutor-math-input"), "1//2");
+  await act(async () => {
+    fireEvent.press(screen.getByTestId("tutor-math-submit"));
+  });
+  await waitFor(() => expect(screen.getByText("That math expression could not be read. Check it and try again.")).toBeTruthy());
+  expect(mockMetadata.has(storageKey)).toBe(false);
+  expect(secureKeyValueStore.removeItem).toHaveBeenCalledWith(storageKey);
+  expect(screen.getByTestId("tutor-math-input").props.editable).not.toBe(false);
+  expect(screen.queryByText("recover")).toBeNull();
+
+  const firstOpId = JSON.parse(fetchMock.mock.calls[0][1].body).operationId;
+
+  fireEvent.changeText(screen.getByTestId("tutor-math-input"), "1/2");
+  await act(async () => {
+    fireEvent.press(screen.getByTestId("tutor-math-submit"));
+  });
+  await waitFor(() => expect(screen.getByText("Correct!")).toBeTruthy());
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  const secondOpId = JSON.parse(fetchMock.mock.calls[1][1].body).operationId;
+  expect(secondOpId).not.toBe(firstOpId);
+});
+
+test("R5: mobile restart + GET recovery drops stored operation marker when unreadable and retries with a new operationId", async () => {
+  const { TutorSurfaceRenderer } = require("@mobile/components/TutorSurfaceRenderer") as typeof import("@mobile/components/TutorSurfaceRenderer");
+  const exactBeat = {
+    isFallback: false,
+    renderMode: "math_expression" as const,
+    surface: {
+      id: "math-surface-2",
+      servedSurfaceId,
+      kind: "math_expression",
+      prompt: "Write one half",
+      scoring: { mode: "exact" },
+      accessibility: { altText: "Math expression input" },
+    },
+  };
+  const storageKey = `aivo:surface-operation:${surfaceScopeKey({ ...scope, surfaceId: "math-surface-2", servedSurfaceId, scoringMode: "exact" })}`;
+  fetchMock.mockRejectedValueOnce(new Error("network drop"));
+  const first = render(<TutorSurfaceRenderer beat={exactBeat as never} scope={scope} onCapture={jest.fn()} />);
+  await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
+
+  fireEvent.changeText(screen.getByTestId("tutor-math-input"), "1//2");
+  await act(async () => {
+    fireEvent.press(screen.getByTestId("tutor-math-submit"));
+  });
+  await waitFor(() => expect(screen.getByText("unknown")).toBeTruthy());
+  const firstOpId = JSON.parse(fetchMock.mock.calls[0][1].body).operationId;
+  expect(mockMetadata.get(storageKey)).toContain(firstOpId);
+
+  // Simulate app restart with durable operation marker still in SecureStore.
+  first.unmount();
+  render(<TutorSurfaceRenderer beat={exactBeat as never} scope={scope} onCapture={jest.fn()} />);
+  await waitFor(() => expect(screen.getByText("unknown")).toBeTruthy());
+
+  fetchMock
+    .mockResolvedValueOnce(
+      reply({
+        contractVersion: "surface-operation.v1",
+        operationId: firstOpId,
+        status: "confirmed",
+        receipt: {
+          ...receipt,
+          surfaceId: "math-surface-2",
+          mode: "exact",
+          receiptId: null,
+          correct: null,
+          verdict: "confirmed",
+          outcome: "unreadable",
+          feedback: "Check your expression and try again.",
+          operationId: firstOpId,
+        },
+      }),
+    )
+    .mockImplementationOnce((_url, init) =>
+      Promise.resolve(
+        reply({
+          ...receipt,
+          surfaceId: "math-surface-2",
+          mode: "exact",
+          receiptId: "r-recovered-retry",
+          correct: true,
+          score: 1,
+          verdict: "confirmed",
+          outcome: "scored",
+          feedback: "Nice work!",
+          operationId: JSON.parse(init.body).operationId,
+        }),
+      ),
+    );
+
+  await act(async () => {
+    fireEvent.press(screen.getByText("recover"));
+  });
+  await waitFor(() => expect(screen.getByText("Check your expression and try again.")).toBeTruthy());
+  expect(fetchMock.mock.calls[1][1].method).toBe("GET");
+  expect(mockMetadata.has(storageKey)).toBe(false);
+  expect(secureKeyValueStore.removeItem).toHaveBeenCalledWith(storageKey);
+
+  fireEvent.changeText(screen.getByTestId("tutor-math-input"), "1/2");
+  await act(async () => {
+    fireEvent.press(screen.getByTestId("tutor-math-submit"));
+  });
+  await waitFor(() => expect(screen.getByText("Nice work!")).toBeTruthy());
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+  const secondOpId = JSON.parse(fetchMock.mock.calls[2][1].body).operationId;
+  expect(secondOpId).not.toBe(firstOpId);
 });
