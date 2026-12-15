@@ -1,8 +1,642 @@
+diff --git a/apps/platform-admin/messages/ar.json b/apps/platform-admin/messages/ar.json
+index 58a81b4..b97ba21 100644
+--- a/apps/platform-admin/messages/ar.json
++++ b/apps/platform-admin/messages/ar.json
+@@ -4508,6 +4508,55 @@
+         "open": "مفتوحة",
+         "resolved": "محلولة"
+       },
++      "accountSearch": {
++        "label": "اسم الحساب أو عنوان البريد الإلكتروني",
++        "hint": "أدخل حرفين على الأقل. لن يغيّر البحث أي شيء في الحالة.",
++        "search": "البحث عن حسابات",
++        "results": "الحسابات المطابقة (حتى 25 حسابًا)",
++        "empty": "لا توجد حسابات مطابقة.",
++        "masked": "تظهر الأسماء وعناوين البريد الإلكتروني بشكل جزئي فقط.",
++        "denied": "ليس لديك إذن للبحث عن حسابات."
++      },
++      "transfers": {
++        "team": "الفريق المستلم",
++        "finance": "الشؤون المالية",
++        "devops": "فريق DevOps",
++        "security": "الأمن",
++        "engineering": "الهندسة",
++        "content": "المحتوى",
++        "reason": "ما المطلوب من الفريق؟",
++        "shared": "سيطّلع الفريق على سبب الإحالة. لا تدرج ملاحظات خاصة أو بيانات شخصية.",
++        "create": "إحالة الحالة",
++        "review": "مراجعة الإحالة",
++        "empty": "لا توجد إحالات بعد.",
++        "recent": "أحدث الإحالات، بحد أقصى 100 إحالة",
++        "open": "مفتوحة",
++        "acknowledged": "تم تأكيد الاستلام",
++        "declined": "مرفوضة",
++        "resolved": "محلولة",
++        "acknowledge": "تأكيد الاستلام",
++        "decline": "رفض",
++        "resolve": "حل الإحالة",
++        "note": "النتيجة التي سيتلقاها فريق الدعم",
++        "saved": "تم تسجيل الإحالة.",
++        "denied": "ليس لديك إذن للاطّلاع على هذه الإحالات.",
++        "changed": "تم تحديث الإحالة.",
++        "unknown": "النتيجة غير معروفة. أعد تحميل الإحالات قبل المحاولة مرة أخرى."
++      },
++      "outbound": {
++        "title": "الرد على العميل",
++        "send": "إرسال بريد إلكتروني",
++        "review": "مراجعة الرد",
++        "email": "المستلم",
++        "private": "سيُرسل هذا الرد إلى العميل بالبريد الإلكتروني. لا تدرج ملاحظات خاصة.",
++        "confirm": "تحقق من المستلم ونص الرسالة بالكامل قبل الإرسال.",
++        "missing": "للرد، يجب أن يظهر رقم الحالة وعنوان البريد الإلكتروني لمقدّم الطلب في هذه الحالة.",
++        "queued": "أُضيفت الرسالة إلى قائمة انتظار الإرسال",
++        "sent": "تم إرسال البريد الإلكتروني",
++        "failed": "تعذّر تسليم البريد الإلكتروني",
++        "unknown": "لم يتم تأكيد التسليم. راجع المحادثة قبل المحاولة مرة أخرى.",
++        "edit": "تعديل الرد"
++      },
+       "casework": {
+         "number": "رقم الحالة",
+         "requester": "مقدّم الطلب",
+diff --git a/apps/platform-admin/messages/de.json b/apps/platform-admin/messages/de.json
+index 09a286d..bca74b5 100644
+--- a/apps/platform-admin/messages/de.json
++++ b/apps/platform-admin/messages/de.json
+@@ -4508,6 +4508,55 @@
+         "open": "Offen",
+         "resolved": "Gelöst"
+       },
++      "accountSearch": {
++        "label": "Kontoname oder E-Mail-Adresse",
++        "hint": "Geben Sie mindestens zwei Zeichen ein. Die Suche ändert nichts am Fall.",
++        "search": "Konten suchen",
++        "results": "Passende Konten (bis zu 25)",
++        "empty": "Keine passenden Konten gefunden.",
++        "masked": "Namen und E-Mail-Adressen sind teilweise ausgeblendet.",
++        "denied": "Sie sind nicht berechtigt, nach Konten zu suchen."
++      },
++      "transfers": {
++        "team": "Empfangendes Team",
++        "finance": "Finanzen",
++        "devops": "DevOps-Team",
++        "security": "Sicherheit",
++        "engineering": "Entwicklung",
++        "content": "Inhalte",
++        "reason": "Was soll das Team tun?",
++        "shared": "Das Team sieht diesen Grund. Lassen Sie vertrauliche Notizen und personenbezogene Daten weg.",
++        "create": "Fall übergeben",
++        "review": "Übergabe prüfen",
++        "empty": "Noch keine Übergaben.",
++        "recent": "Die letzten Übergaben, maximal 100",
++        "open": "Offen",
++        "acknowledged": "Eingang bestätigt",
++        "declined": "Abgelehnt",
++        "resolved": "Gelöst",
++        "acknowledge": "Eingang bestätigen",
++        "decline": "Ablehnen",
++        "resolve": "Als gelöst markieren",
++        "note": "Ergebnis für das Supportteam",
++        "saved": "Übergabe erfasst.",
++        "denied": "Sie haben keinen Zugriff auf diese Übergaben.",
++        "changed": "Übergabe aktualisiert.",
++        "unknown": "Das Ergebnis ist unbekannt. Laden Sie die Übergaben neu, bevor Sie es erneut versuchen."
++      },
++      "outbound": {
++        "title": "Antwort an den Kunden",
++        "send": "E-Mail senden",
++        "review": "Antwort prüfen",
++        "email": "Empfänger",
++        "private": "Diese Antwort wird per E-Mail an den Kunden gesendet. Lassen Sie vertrauliche Notizen weg.",
++        "confirm": "Prüfen Sie vor dem Senden den Empfänger und die vollständige Nachricht.",
++        "missing": "Zum Antworten müssen die Fallnummer und die E-Mail-Adresse der anfragenden Person im Fall sichtbar sein.",
++        "queued": "E-Mail in der Warteschlange",
++        "sent": "E-Mail gesendet",
++        "failed": "E-Mail-Zustellung fehlgeschlagen",
++        "unknown": "Die Zustellung wurde nicht bestätigt. Prüfen Sie die Unterhaltung, bevor Sie es erneut versuchen.",
++        "edit": "Antwort bearbeiten"
++      },
+       "casework": {
+         "number": "Fallnummer",
+         "requester": "Anfragende Person",
+diff --git a/apps/platform-admin/messages/en.json b/apps/platform-admin/messages/en.json
+index d12b7f1..124b145 100644
+--- a/apps/platform-admin/messages/en.json
++++ b/apps/platform-admin/messages/en.json
+@@ -4508,6 +4508,55 @@
+         "open": "Open",
+         "resolved": "Resolved"
+       },
++      "accountSearch": {
++        "label": "Account name or email",
++        "hint": "Enter at least two characters. Searching won’t change the case.",
++        "search": "Find accounts",
++        "results": "Matching accounts (up to 25)",
++        "empty": "No matching accounts.",
++        "masked": "Names and email addresses are partially hidden.",
++        "denied": "You don’t have permission to look up accounts."
++      },
++      "transfers": {
++        "team": "Receiving team",
++        "finance": "Finance",
++        "devops": "DevOps",
++        "security": "Security",
++        "engineering": "Engineering",
++        "content": "Content",
++        "reason": "What does the team need to do?",
++        "shared": "The team will see this reason. Leave out private notes and personal details.",
++        "create": "Hand off case",
++        "review": "Review handoff",
++        "empty": "No handoffs yet.",
++        "recent": "Up to 100 recent handoffs",
++        "open": "Open",
++        "acknowledged": "Acknowledged",
++        "declined": "Declined",
++        "resolved": "Resolved",
++        "acknowledge": "Acknowledge",
++        "decline": "Decline",
++        "resolve": "Resolve",
++        "note": "Outcome for the support team",
++        "saved": "Handoff recorded.",
++        "denied": "You don’t have access to these handoffs.",
++        "changed": "Handoff updated.",
++        "unknown": "The outcome is unknown. Reload the handoffs before trying again."
++      },
++      "outbound": {
++        "title": "Customer reply",
++        "send": "Send email",
++        "review": "Review reply",
++        "email": "Recipient",
++        "private": "This reply will be emailed to the customer. Leave out private notes.",
++        "confirm": "Check the recipient and the full message before sending.",
++        "missing": "To reply, you need a case number and a requester email address shown on this case.",
++        "queued": "Email queued",
++        "sent": "Email sent",
++        "failed": "Email delivery failed",
++        "unknown": "Delivery not confirmed. Check the conversation before trying again.",
++        "edit": "Edit reply"
++      },
+       "casework": {
+         "number": "Case number",
+         "requester": "Requester",
+diff --git a/apps/platform-admin/messages/es.json b/apps/platform-admin/messages/es.json
+index 3c33f2a..218cd47 100644
+--- a/apps/platform-admin/messages/es.json
++++ b/apps/platform-admin/messages/es.json
+@@ -4508,6 +4508,55 @@
+         "open": "Abierto",
+         "resolved": "Resuelto"
+       },
++      "accountSearch": {
++        "label": "Nombre de la cuenta o correo electrónico",
++        "hint": "Introduzca al menos dos caracteres. La búsqueda no modificará el caso.",
++        "search": "Buscar cuentas",
++        "results": "Cuentas coincidentes (hasta 25)",
++        "empty": "No se encontraron cuentas coincidentes.",
++        "masked": "Los nombres y las direcciones de correo electrónico están parcialmente ocultos.",
++        "denied": "No tiene permiso para buscar cuentas."
++      },
++      "transfers": {
++        "team": "Equipo receptor",
++        "finance": "Finanzas",
++        "devops": "Equipo de DevOps",
++        "security": "Seguridad",
++        "engineering": "Ingeniería",
++        "content": "Contenido",
++        "reason": "¿Qué debe hacer el equipo?",
++        "shared": "El equipo verá este motivo. No incluya notas privadas ni datos personales.",
++        "create": "Traspasar caso",
++        "review": "Revisar traspaso",
++        "empty": "Aún no hay traspasos.",
++        "recent": "Hasta 100 traspasos recientes",
++        "open": "Abierto",
++        "acknowledged": "Recepción confirmada",
++        "declined": "Rechazado",
++        "resolved": "Resuelto",
++        "acknowledge": "Confirmar recepción",
++        "decline": "Rechazar",
++        "resolve": "Resolver",
++        "note": "Resultado para el equipo de soporte",
++        "saved": "Traspaso registrado.",
++        "denied": "No tiene acceso a estos traspasos.",
++        "changed": "Traspaso actualizado.",
++        "unknown": "Se desconoce el resultado. Vuelva a cargar los traspasos antes de intentarlo de nuevo."
++      },
++      "outbound": {
++        "title": "Respuesta al cliente",
++        "send": "Enviar correo electrónico",
++        "review": "Revisar respuesta",
++        "email": "Destinatario",
++        "private": "Esta respuesta se enviará al cliente por correo electrónico. No incluya notas privadas.",
++        "confirm": "Compruebe el destinatario y el mensaje completo antes de enviarlo.",
++        "missing": "Para responder, el caso debe mostrar su número y el correo electrónico de la persona solicitante.",
++        "queued": "Correo en cola",
++        "sent": "Correo enviado",
++        "failed": "No se pudo entregar el correo",
++        "unknown": "La entrega no se ha confirmado. Revise la conversación antes de intentarlo de nuevo.",
++        "edit": "Editar respuesta"
++      },
+       "casework": {
+         "number": "Número de caso",
+         "requester": "Solicitante",
+diff --git a/apps/platform-admin/messages/fr.json b/apps/platform-admin/messages/fr.json
+index 2c836be..68cc917 100644
+--- a/apps/platform-admin/messages/fr.json
++++ b/apps/platform-admin/messages/fr.json
+@@ -4508,6 +4508,55 @@
+         "open": "Ouvert",
+         "resolved": "Résolu"
+       },
++      "accountSearch": {
++        "label": "Nom du compte ou adresse e-mail",
++        "hint": "Saisissez au moins deux caractères. La recherche ne modifiera pas le cas.",
++        "search": "Rechercher des comptes",
++        "results": "Comptes correspondants (25 maximum)",
++        "empty": "Aucun compte ne correspond à la recherche.",
++        "masked": "Les noms et les adresses e-mail sont partiellement masqués.",
++        "denied": "Vous n’avez pas l’autorisation de rechercher des comptes."
++      },
++      "transfers": {
++        "team": "Équipe destinataire",
++        "finance": "Finances",
++        "devops": "Équipe DevOps",
++        "security": "Sécurité",
++        "engineering": "Ingénierie",
++        "content": "Contenu",
++        "reason": "Que doit faire l’équipe ?",
++        "shared": "L’équipe verra ce motif. N’incluez ni notes privées ni données personnelles.",
++        "create": "Transférer le cas",
++        "review": "Vérifier le transfert",
++        "empty": "Aucun transfert pour le moment.",
++        "recent": "Les 100 derniers transferts au maximum",
++        "open": "Ouvert",
++        "acknowledged": "Réception confirmée",
++        "declined": "Refusé",
++        "resolved": "Résolu",
++        "acknowledge": "Confirmer la réception",
++        "decline": "Refuser",
++        "resolve": "Résoudre",
++        "note": "Résultat à communiquer à l’équipe d’assistance",
++        "saved": "Transfert enregistré.",
++        "denied": "Vous n’avez pas accès à ces transferts.",
++        "changed": "Transfert mis à jour.",
++        "unknown": "Le résultat est inconnu. Rechargez les transferts avant de réessayer."
++      },
++      "outbound": {
++        "title": "Réponse au client",
++        "send": "Envoyer l’e-mail",
++        "review": "Vérifier la réponse",
++        "email": "Destinataire",
++        "private": "Cette réponse sera envoyée au client par e-mail. N’incluez aucune note privée.",
++        "confirm": "Vérifiez le destinataire et l’intégralité du message avant l’envoi.",
++        "missing": "Pour répondre, le numéro du dossier et l’adresse e-mail du demandeur doivent figurer dans le dossier.",
++        "queued": "E-mail en attente d’envoi",
++        "sent": "E-mail envoyé",
++        "failed": "Échec de la remise de l’e-mail",
++        "unknown": "La remise n’a pas été confirmée. Consultez le fil de discussion avant de réessayer.",
++        "edit": "Modifier la réponse"
++      },
+       "casework": {
+         "number": "Numéro de cas",
+         "requester": "Demandeur",
+diff --git a/apps/platform-admin/messages/hi.json b/apps/platform-admin/messages/hi.json
+index a99cdd8..45e04d5 100644
+--- a/apps/platform-admin/messages/hi.json
++++ b/apps/platform-admin/messages/hi.json
+@@ -4508,6 +4508,55 @@
+         "open": "खुले",
+         "resolved": "हल किए गए"
+       },
++      "accountSearch": {
++        "label": "खाते का नाम या ईमेल पता",
++        "hint": "कम से कम दो अक्षर दर्ज करें। खोजने से मामले में कोई बदलाव नहीं होगा।",
++        "search": "खाते खोजें",
++        "results": "मेल खाने वाले खाते (अधिकतम 25)",
++        "empty": "कोई खाता नहीं मिला।",
++        "masked": "नाम और ईमेल पते आंशिक रूप से छिपे हैं।",
++        "denied": "आपको खाते खोजने की अनुमति नहीं है।"
++      },
++      "transfers": {
++        "team": "मामला सँभालने वाली टीम",
++        "finance": "वित्त",
++        "devops": "DevOps टीम",
++        "security": "सुरक्षा",
++        "engineering": "इंजीनियरिंग",
++        "content": "सामग्री",
++        "reason": "टीम को क्या करना है?",
++        "shared": "टीम को यह कारण दिखाई देगा। निजी नोट या व्यक्तिगत जानकारी शामिल न करें।",
++        "create": "मामला सौंपें",
++        "review": "हस्तांतरण की समीक्षा करें",
++        "empty": "अभी तक कोई मामला नहीं सौंपा गया है।",
++        "recent": "हाल के अधिकतम 100 हस्तांतरण",
++        "open": "खुला",
++        "acknowledged": "प्राप्ति की पुष्टि हुई",
++        "declined": "अस्वीकृत",
++        "resolved": "हल किया गया",
++        "acknowledge": "प्राप्ति की पुष्टि करें",
++        "decline": "अस्वीकार करें",
++        "resolve": "हल करें",
++        "note": "सहायता टीम के लिए नतीजा",
++        "saved": "हस्तांतरण दर्ज किया गया।",
++        "denied": "आपको इन हस्तांतरणों को देखने की अनुमति नहीं है।",
++        "changed": "हस्तांतरण अपडेट किया गया।",
++        "unknown": "नतीजा पता नहीं है। दोबारा कोशिश करने से पहले हस्तांतरणों की सूची फिर से लोड करें।"
++      },
++      "outbound": {
++        "title": "ग्राहक को जवाब",
++        "send": "ईमेल भेजें",
++        "review": "जवाब की समीक्षा करें",
++        "email": "प्राप्तकर्ता",
++        "private": "यह जवाब ग्राहक को ईमेल से भेजा जाएगा। निजी नोट शामिल न करें।",
++        "confirm": "भेजने से पहले प्राप्तकर्ता और पूरे संदेश की जाँच करें।",
++        "missing": "जवाब देने के लिए इस मामले में मामला संख्या और अनुरोधकर्ता का ईमेल पता दिखाई देना ज़रूरी है।",
++        "queued": "ईमेल भेजने की कतार में है",
++        "sent": "ईमेल भेज दिया गया",
++        "failed": "ईमेल प्राप्तकर्ता तक नहीं पहुँच सका",
++        "unknown": "ईमेल पहुँचने की पुष्टि नहीं हुई है। दोबारा कोशिश करने से पहले बातचीत देखें।",
++        "edit": "जवाब में बदलाव करें"
++      },
+       "casework": {
+         "number": "मामला संख्या",
+         "requester": "अनुरोधकर्ता",
+diff --git a/apps/platform-admin/messages/ja.json b/apps/platform-admin/messages/ja.json
+index 962284f..339117a 100644
+--- a/apps/platform-admin/messages/ja.json
++++ b/apps/platform-admin/messages/ja.json
+@@ -4508,6 +4508,55 @@
+         "open": "未解決",
+         "resolved": "解決済み"
+       },
++      "accountSearch": {
++        "label": "アカウント名またはメールアドレス",
++        "hint": "2文字以上入力してください。検索してもケースの内容は変わりません。",
++        "search": "アカウントを検索",
++        "results": "一致するアカウント（最大25件）",
++        "empty": "一致するアカウントはありません。",
++        "masked": "氏名とメールアドレスは一部非表示になっています。",
++        "denied": "アカウントを検索する権限がありません。"
++      },
++      "transfers": {
++        "team": "引き継ぎ先のチーム",
++        "finance": "財務",
++        "devops": "DevOps チーム",
++        "security": "セキュリティ",
++        "engineering": "エンジニアリング",
++        "content": "コンテンツ",
++        "reason": "チームにどのような対応を依頼しますか？",
++        "shared": "引き継ぎ先のチームにこの理由が表示されます。非公開のメモや個人情報は含めないでください。",
++        "create": "ケースを引き継ぐ",
++        "review": "引き継ぎ内容を確認",
++        "empty": "引き継ぎはまだありません。",
++        "recent": "最近の引き継ぎ（最大100件）",
++        "open": "未解決",
++        "acknowledged": "受領確認済み",
++        "declined": "辞退済み",
++        "resolved": "解決済み",
++        "acknowledge": "受領を確認",
++        "decline": "辞退する",
++        "resolve": "解決済みにする",
++        "note": "サポートチームに伝える対応結果",
++        "saved": "引き継ぎを記録しました。",
++        "denied": "これらの引き継ぎを閲覧する権限がありません。",
++        "changed": "引き継ぎを更新しました。",
++        "unknown": "結果は不明です。再試行する前に引き継ぎを再読み込みしてください。"
++      },
++      "outbound": {
++        "title": "お客様への返信",
++        "send": "メールを送信",
++        "review": "返信内容を確認",
++        "email": "宛先",
++        "private": "この返信はお客様にメールで送信されます。非公開のメモは含めないでください。",
++        "confirm": "送信前に宛先とメッセージの全文を確認してください。",
++        "missing": "返信するには、このケースにケース番号と依頼者のメールアドレスが表示されている必要があります。",
++        "queued": "メールの送信待ち",
++        "sent": "メール送信済み",
++        "failed": "メールの配信に失敗しました",
++        "unknown": "配信を確認できませんでした。再試行する前にやり取りを確認してください。",
++        "edit": "返信を編集"
++      },
+       "casework": {
+         "number": "ケース番号",
+         "requester": "依頼者",
+diff --git a/apps/platform-admin/messages/ko.json b/apps/platform-admin/messages/ko.json
+index a92cbeb..e29fd62 100644
+--- a/apps/platform-admin/messages/ko.json
++++ b/apps/platform-admin/messages/ko.json
+@@ -4508,6 +4508,55 @@
+         "open": "미해결",
+         "resolved": "해결됨"
+       },
++      "accountSearch": {
++        "label": "계정 이름 또는 이메일 주소",
++        "hint": "두 글자 이상 입력하세요. 검색해도 사례 내용은 변경되지 않습니다.",
++        "search": "계정 찾기",
++        "results": "일치하는 계정(최대 25개)",
++        "empty": "일치하는 계정이 없습니다.",
++        "masked": "이름과 이메일 주소는 일부만 표시됩니다.",
++        "denied": "계정을 조회할 권한이 없습니다."
++      },
++      "transfers": {
++        "team": "인계받을 팀",
++        "finance": "재무",
++        "devops": "DevOps 팀",
++        "security": "보안",
++        "engineering": "엔지니어링",
++        "content": "콘텐츠",
++        "reason": "팀에서 어떤 작업을 해야 하나요?",
++        "shared": "인계받을 팀에 이 사유가 표시됩니다. 비공개 메모나 개인정보는 포함하지 마세요.",
++        "create": "사례 인계",
++        "review": "인계 내용 검토",
++        "empty": "아직 인계 내역이 없습니다.",
++        "recent": "최근 인계 내역 최대 100건",
++        "open": "미해결",
++        "acknowledged": "접수 확인됨",
++        "declined": "거절됨",
++        "resolved": "해결됨",
++        "acknowledge": "접수 확인",
++        "decline": "거절",
++        "resolve": "해결",
++        "note": "지원팀에 전달할 처리 결과",
++        "saved": "인계 내역을 기록했습니다.",
++        "denied": "이 인계 내역을 볼 권한이 없습니다.",
++        "changed": "인계 내역을 업데이트했습니다.",
++        "unknown": "결과를 알 수 없습니다. 다시 시도하기 전에 인계 내역을 다시 불러오세요."
++      },
++      "outbound": {
++        "title": "고객에게 보낼 답장",
++        "send": "이메일 보내기",
++        "review": "답장 검토",
++        "email": "받는 사람",
++        "private": "이 답장은 고객에게 이메일로 전송됩니다. 비공개 메모는 포함하지 마세요.",
++        "confirm": "보내기 전에 받는 사람과 메시지 전체를 확인하세요.",
++        "missing": "답장하려면 사례 번호와 요청자의 이메일 주소가 이 사례에 표시되어야 합니다.",
++        "queued": "이메일 전송 대기 중",
++        "sent": "이메일 전송 완료",
++        "failed": "이메일 전달 실패",
++        "unknown": "이메일 전달 여부가 확인되지 않았습니다. 다시 시도하기 전에 대화를 확인하세요.",
++        "edit": "답장 수정"
++      },
+       "casework": {
+         "number": "사례 번호",
+         "requester": "요청자",
+diff --git a/apps/platform-admin/messages/pt.json b/apps/platform-admin/messages/pt.json
+index adbc9d1..fb1162f 100644
+--- a/apps/platform-admin/messages/pt.json
++++ b/apps/platform-admin/messages/pt.json
+@@ -4508,6 +4508,55 @@
+         "open": "Aberto",
+         "resolved": "Resolvido"
+       },
++      "accountSearch": {
++        "label": "Nome da conta ou e-mail",
++        "hint": "Digite pelo menos dois caracteres. A busca não alterará o caso.",
++        "search": "Buscar contas",
++        "results": "Contas correspondentes (até 25)",
++        "empty": "Nenhuma conta corresponde à busca.",
++        "masked": "Os nomes e endereços de e-mail estão parcialmente ocultos.",
++        "denied": "Você não tem permissão para buscar contas."
++      },
++      "transfers": {
++        "team": "Equipe de destino",
++        "finance": "Finanças",
++        "devops": "Equipe de DevOps",
++        "security": "Segurança",
++        "engineering": "Engenharia",
++        "content": "Conteúdo",
++        "reason": "O que a equipe precisa fazer?",
++        "shared": "A equipe verá este motivo. Não inclua notas privadas nem dados pessoais.",
++        "create": "Transferir caso",
++        "review": "Revisar transferência",
++        "empty": "Ainda não há transferências.",
++        "recent": "Até 100 transferências recentes",
++        "open": "Aberta",
++        "acknowledged": "Recebimento confirmado",
++        "declined": "Recusada",
++        "resolved": "Resolvida",
++        "acknowledge": "Confirmar recebimento",
++        "decline": "Recusar",
++        "resolve": "Resolver",
++        "note": "Resultado para a equipe de suporte",
++        "saved": "Transferência registrada.",
++        "denied": "Você não tem acesso a essas transferências.",
++        "changed": "Transferência atualizada.",
++        "unknown": "O resultado é desconhecido. Recarregue as transferências antes de tentar novamente."
++      },
++      "outbound": {
++        "title": "Resposta ao cliente",
++        "send": "Enviar e-mail",
++        "review": "Revisar resposta",
++        "email": "Destinatário",
++        "private": "Esta resposta será enviada ao cliente por e-mail. Não inclua notas privadas.",
++        "confirm": "Confira o destinatário e a mensagem completa antes de enviar.",
++        "missing": "Para responder, o número do caso e o e-mail do solicitante devem aparecer neste caso.",
++        "queued": "E-mail na fila de envio",
++        "sent": "E-mail enviado",
++        "failed": "Falha na entrega do e-mail",
++        "unknown": "A entrega não foi confirmada. Confira a conversa antes de tentar novamente.",
++        "edit": "Editar resposta"
++      },
+       "casework": {
+         "number": "Número do caso",
+         "requester": "Solicitante",
+diff --git a/apps/platform-admin/messages/zh.json b/apps/platform-admin/messages/zh.json
+index 0562485..9fab860 100644
+--- a/apps/platform-admin/messages/zh.json
++++ b/apps/platform-admin/messages/zh.json
+@@ -4508,6 +4508,55 @@
+         "open": "未结",
+         "resolved": "已解决"
+       },
++      "accountSearch": {
++        "label": "账户名称或电子邮件地址",
++        "hint": "请至少输入两个字符。搜索不会更改工单。",
++        "search": "查找账户",
++        "results": "匹配的账户（最多 25 个）",
++        "empty": "未找到匹配的账户。",
++        "masked": "姓名和电子邮件地址已部分隐藏。",
++        "denied": "您无权查找账户。"
++      },
++      "transfers": {
++        "team": "接收团队",
++        "finance": "财务",
++        "devops": "DevOps 团队",
++        "security": "安全",
++        "engineering": "工程",
++        "content": "内容",
++        "reason": "需要该团队做什么？",
++        "shared": "接收团队可以看到此原因。请勿填写私人备注或个人信息。",
++        "create": "转交工单",
++        "review": "检查转交内容",
++        "empty": "暂无转交记录。",
++        "recent": "最近的转交记录（最多 100 条）",
++        "open": "未结",
++        "acknowledged": "已确认接收",
++        "declined": "已拒绝",
++        "resolved": "已解决",
++        "acknowledge": "确认接收",
++        "decline": "拒绝",
++        "resolve": "标记为已解决",
++        "note": "反馈给支持团队的处理结果",
++        "saved": "已记录此次转交。",
++        "denied": "您无权查看这些转交记录。",
++        "changed": "转交记录已更新。",
++        "unknown": "处理结果未知。请重新加载转交记录后再试。"
++      },
++      "outbound": {
++        "title": "给客户的回复",
++        "send": "发送电子邮件",
++        "review": "检查回复",
++        "email": "收件人",
++        "private": "此回复将通过电子邮件发送给客户。请勿包含私人备注。",
++        "confirm": "发送前，请核对收件人并检查完整的消息内容。",
++        "missing": "工单中必须显示工单编号和请求人的电子邮件地址，才能回复。",
++        "queued": "邮件已加入发送队列",
++        "sent": "邮件已发送",
++        "failed": "邮件投递失败",
++        "unknown": "尚未确认邮件是否送达。请查看对话后再试。",
++        "edit": "编辑回复"
++      },
+       "casework": {
+         "number": "工单编号",
+         "requester": "请求人",
+diff --git a/apps/platform-admin/src/app/platform/page.tsx b/apps/platform-admin/src/app/platform/page.tsx
+index 1783203..a6303b9 100644
+--- a/apps/platform-admin/src/app/platform/page.tsx
++++ b/apps/platform-admin/src/app/platform/page.tsx
+@@ -1,3 +1,4 @@
++import { TeamInbox } from "./support/TeamInbox";
+ import { PlatformHome } from "@/components/dashboard/PlatformHome";
+ import { controlPlaneEnabled, platformHomeV3Enabled } from "@/lib/control-plane";
+ import { CommandHome } from "@/components/dashboard/CommandHome";
+@@ -49,10 +50,13 @@ export default async function PlatformOverviewPage({
+   // The home switch selects page content only. With both switches on
+   // the control plane keeps its shell and V3 supplies the home.
+   const rebuilt = platformHomeV3Enabled();
+-  if (!rebuilt && controlPlaneEnabled()) return <CommandHome session={session} period={period} />;
++  const inbox = <TeamInbox session={session} />;
++  if (!rebuilt && controlPlaneEnabled()) {
++    return <><CommandHome session={session} period={period} />{inbox}</>;
++  }
+   const vm = localizeDashboard(await buildDashboard(session, period), registryT);
+
+-  if (rebuilt) return <PlatformHome vm={vm} team={team} />;
++  if (rebuilt) return <><PlatformHome vm={vm} team={team} />{inbox}</>;
+
+   return (
+     <>
+@@ -80,6 +84,7 @@ export default async function PlatformOverviewPage({
+
+       <div className="space-y-10">
+         <DashboardToolbar vm={vm} team={team} />
++        {inbox}
+
+         <AttentionCenter items={vm.attention} allClear={vm.allClear} snapshot={vm.snapshot} />
+
 diff --git a/apps/platform-admin/src/app/platform/support/AccountLookup.tsx b/apps/platform-admin/src/app/platform/support/AccountLookup.tsx
 new file mode 100644
+index 0000000..1a00210
 --- /dev/null
 +++ b/apps/platform-admin/src/app/platform/support/AccountLookup.tsx
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,119 @@
 +"use client";
 +
 +import { useId, useRef, useState } from "react";
@@ -18,8 +652,8 @@ new file mode 100644
 +type State = "idle" | "loading" | "denied" | "expired" | "unavailable" | Matches;
 +const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 +
-+// Only retain the two display fields. A single mismatched or unmasked row
-+// invalidates the response, including when its envelope claims it is masked.
++// Enforce the envelope policy first. Retain only independently validated
++// display fields so one damaged row cannot hide unrelated safe matches.
 +function matches(data: unknown, requireMasked: boolean): Matches | null {
 +  const value = data as { type?: unknown; masked?: unknown; results?: unknown } | null;
 +  if (value?.type !== "account" || typeof value.masked !== "boolean" || (requireMasked && !value.masked)
@@ -27,18 +661,19 @@ new file mode 100644
 +
 +  const accounts: Account[] = [];
 +  for (const row of value.results) {
-+    if (row?.masked !== value.masked) return null;
++    if (row?.masked !== value.masked) continue;
 +    const { name, email } = row;
 +    if ((name !== null && (typeof name !== "string" || uuid.test(name.trim())))
-+      || (email !== null && typeof email !== "string") || (!name?.trim() && !email?.trim())) return null;
++      || (email !== null && typeof email !== "string") || (!name?.trim() && !email?.trim())) continue;
 +    if (value.masked) {
 +      // Match the service's maskName / maskEmail formats, never mask a raw
 +      // Care response in the browser and present it as safe.
-+      if (typeof name === "string" && !name.split(" ").every(part => part === "*" || /^\S\*{3}$/.test(part))) return null;
-+      if (email !== null && email !== "***" && !/^[^@\s]{1,2}\*{3}@[^@\s]+$/.test(email)) return null;
-+    } else if (email !== null && !/^[^@\s]+@[^@\s]+$/.test(email)) return null;
++      if (typeof name === "string" && !name.split(" ").every(part => part === "*" || /^\S\*{3}$/.test(part))) continue;
++      if (email !== null && email !== "***" && !/^[^@\s]{1,2}\*{3}@[^@\s]+$/.test(email)) continue;
++    } else if (email !== null && !/^[^@\s]+@[^@\s]+$/.test(email)) continue;
 +    accounts.push({ name, email });
 +  }
++  if (value.results.length && !accounts.length) return null;
 +  return { masked: value.masked, accounts };
 +}
 +
@@ -121,247 +756,22 @@ new file mode 100644
 +    </>
 +  );
 +}
-diff --git a/apps/platform-admin/src/app/platform/page.tsx b/apps/platform-admin/src/app/platform/page.tsx
---- a/apps/platform-admin/src/app/platform/page.tsx
-+++ b/apps/platform-admin/src/app/platform/page.tsx
-@@ -1,8 +1,12 @@
- import { controlPlaneEnabled } from "@/lib/control-plane";
- import { CommandHome } from "@/components/dashboard/CommandHome";
- import { readWorkforceSession } from "@/lib/auth/session";
--import { requireConsole } from "@/lib/auth/console";
-+import { isConsoleAllowed, mayManage, requireConsole } from "@/lib/auth/console";
- import { getTranslations } from "next-intl/server";
-+import { isAllowed } from "@/lib/platform-api/bff-allowlist";
-+import { ScopedClientMessages } from "@/i18n/ScopedClientMessages";
-+import { Handoffs } from "./support/Handoffs";
-+import "./support/Support.css";
- import { ROLES } from "@/lib/rbac/roles";
- import { PageHeader } from "@/components/primitives";
- import { ReadOnlyPill, ScopedBanner } from "@/components/ui/StatStrip";
-@@ -48,6 +52,15 @@
-   if (controlPlaneEnabled()) return <CommandHome session={session} period={period} />;
-   const vm = localizeDashboard(await buildDashboard(session, period), registryT);
- 
-+  // Derive the receiving team from the signed-in seat, never a URL
-+  // parameter. Super holds the content seat. This view reads no case detail.
-+  const target = session.role === "super" ? "content"
-+    : session.role === "finance" || session.role === "security" || session.role === "engineering" || session.role === "devops"
-+      ? session.role : null;
-+  const consoleKey = target === "finance" ? "billing" : target === "security" ? "security"
-+    : target === "content" ? "content" : "jobs";
-+  const transfers = ["api", "admin-svc", "support", "handoffs"];
-+
-   return (
-     <>
-       {session.role === "super" ? (
-@@ -74,6 +87,16 @@
- 
-       <div className="space-y-10">
-         <DashboardToolbar vm={vm} team={team} />
-+
-+        {target && isConsoleAllowed(session, consoleKey) && (
-+          <ScopedClientMessages namespaces={["support"]}>
-+            <div className="support-work">
-+              <Handoffs key={session.operatorId} team={target}
-+                canRead={isAllowed("admin", "GET", transfers)}
-+                canUpdate={mayManage(session, consoleKey) && isAllowed("admin", "PATCH", [...transfers, ":id"])} />
-+            </div>
-+          </ScopedClientMessages>
-+        )}
- 
-         <AttentionCenter items={vm.attention} allClear={vm.allClear} snapshot={vm.snapshot} />
- 
-diff --git a/apps/platform-admin/src/app/platform/support/SupportClient.tsx b/apps/platform-admin/src/app/platform/support/SupportClient.tsx
---- a/apps/platform-admin/src/app/platform/support/SupportClient.tsx
-+++ b/apps/platform-admin/src/app/platform/support/SupportClient.tsx
-@@ -23,7 +23,13 @@
- import { DialogTrap } from "@aivo/overlay-kit";
- import { RECORD_PARAM } from "@aivo/admin-contracts/record-links";
- import { CaseAge, CaseHistory, CaseTime } from "./CaseHistory";
-+import { bffGet } from "@/lib/platform-api/client";
-+import { Reply } from "./Reply";
-+import { AccountLookup } from "./AccountLookup";
-+import { Handoffs } from "./Handoffs";
- import "./Support.css";
-+
-+type CaseAccess = { lookup?: boolean; requireMasked?: boolean; conversation: boolean; reply: boolean; readHandoffs: boolean; createHandoffs: boolean };
- 
- type Intake = { requesterName?: string | null; requesterEmail?: string | null; caseNumber?: string | null };
- 
-@@ -142,11 +148,13 @@
- export function SupportClient({
-   canManage,
-   canRequestView = false,
-+  access,
-   selfId,
-   initialCaseId = null,
- }: {
-   canManage: boolean;
-   canRequestView?: boolean;
-+  access?: CaseAccess;
-   selfId: string;
-   initialCaseId?: string | null;
- }) {
-@@ -284,11 +292,6 @@
-         reloadKey={reload}
-       />
- 
--      <section className="support-panel">
--        <h2>{labels("inbox")}</h2>
--        <p className="support-muted">{labels("handoffUnavailable")}</p>
--      </section>
--
-       {creating && effectiveManage ? (
-         <NewCaseDialog
-           onClose={() => setCreating(false)}
-@@ -307,6 +310,7 @@
-           key={openId}
-           id={openId}
-           selection={selection}
-+          access={access}
-           canRequestView={effectiveManage && canRequestView}
-           canManage={effectiveManage}
-           selfId={selfId}
-@@ -401,6 +405,7 @@
-   selection,
-   canManage,
-   canRequestView = false,
-+  access,
-   selfId,
-   setAuthority,
-   messages,
-@@ -411,6 +416,7 @@
-   selection: QueueCase | null;
-   canManage: boolean;
-   canRequestView?: boolean;
-+  access?: CaseAccess;
-   selfId: string;
-   setAuthority: (state: Authority) => void;
-   messages: { denied: string; signedOut: string; failed: string; unknown: string };
-@@ -446,7 +452,18 @@
-     setDetail("loading");
-     setDetailFailure(null);
-     startTransition(async () => {
--      const res = await fetchSupportCase(id);
-+      // Read one audited detail. The compact reader discards audience and
-+      // delivery fields, so the conversation needs the original envelope.
-+      const res = access?.conversation
-+        ? await bffGet<SupportTicketDetail & Intake>(
-+          `admin/api/admin-svc/support/tickets/${encodeURIComponent(id)}`, () => null, (wire) => {
-+            const { ticket, comments } = wire as { ticket: SupportTicketDetail & Intake; comments: SupportTicketDetail["comments"] };
-+            if (!ticket || !Array.isArray(comments) || !WIRE_STATUSES.has(ticket.status)
-+              || !WIRE_PRIORITIES.has(ticket.priority)) throw new Error("Invalid case record");
-+            return { ...ticket, comments };
-+          },
-+        )
-+        : await fetchSupportCase(id);
-       if (res.status === "success" && res.data && res.data.id === id) {
-         const stored = res.data.resolution ?? "";
-         setDetail(res.data);
-@@ -475,7 +492,7 @@
-         if (failure === "signed_out") setAuthority("signed_out");
-       }
-     });
--  }, [id, setAuthority]);
-+  }, [id, setAuthority, access?.conversation]);
- 
-   useEffect(() => {
-     load();
-@@ -557,6 +574,8 @@
-     ? selection : null;
-   const requester = ticket?.requesterName || ticket?.requesterEmail ? ticket : matched;
-   const caseNumber = ticket?.caseNumber ?? matched?.caseNumber;
-+  const address = ticket?.requesterEmail?.trim();
-+  const replyAvailable = canManage && access?.conversation && access.reply;
-   const fromHelpCenter = ticket?.comments.some((entry) =>
-     entry.kind === "event" && entry.body.startsWith("Case received via help_center"),
-   );
-@@ -620,16 +639,19 @@
-                         placeholder={t("drawer.commentPlaceholder")} />
-                     </Field>
-                   </ComposeLog>
--                  <section className="support-panel">
--                    <h3>{labels("reply")}</h3>
--                    <p className="support-muted">{labels("replyUnavailable")}</p>
--                  </section>
-+                  {replyAvailable && address && caseNumber && /^SUP-\d+$/.test(caseNumber) ? (
-+                    <Reply id={id} caseNumber={caseNumber} email={address} name={ticket.requesterName ?? undefined}
-+                      subject={title} onRecorded={() => { onChanged(); load({ keepDraft: true }); }} onDenied={setAuthority} />
-+                  ) : (
-+                    <section className="support-panel">
-+                      <h3>{labels("reply")}</h3>
-+                      <p className="support-muted">{replyAvailable ? t("outbound.missing") : labels("replyUnavailable")}</p>
-+                    </section>
-+                  )}
-                 </>
-               )}
--              <section className="support-panel">
--                <h3>{labels("handoffs")}</h3>
--                <p className="support-muted">{labels("handoffUnavailable")}</p>
--              </section>
-+              <Handoffs ticketId={ticket.id} canRead={!!access?.readHandoffs}
-+                canCreate={canManage && access?.createHandoffs} onChanged={() => onChanged()} />
-             </div>
-             <aside className="support-stack" aria-label={labels("caseInfo")}>
-               <section className="support-panel">
-@@ -697,7 +719,8 @@
-               )}
-               <section className="support-panel">
-                 <h3>{labels("lookup")}</h3>
--                <p className="support-muted">{labels("lookupUnavailable")}</p>
-+                <AccountLookup caseId={ticket.id} canLookup={access?.lookup === true}
-+                  requireMasked={access?.requireMasked !== false} />
-               </section>
-               {canManage && canRequestView && (
-                 <section className="support-panel">
-diff --git a/apps/platform-admin/src/app/platform/support/page.tsx b/apps/platform-admin/src/app/platform/support/page.tsx
---- a/apps/platform-admin/src/app/platform/support/page.tsx
-+++ b/apps/platform-admin/src/app/platform/support/page.tsx
-@@ -5,6 +5,7 @@
- import { PageHeader } from "@/components/primitives";
- import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
- import { readSupportSource, svcJsonMeta, type SvcMeta } from "@/lib/platform-api/server";
-+import { isAllowed } from "@/lib/platform-api/bff-allowlist";
- import { SupportClient } from "./SupportClient";
- import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
- 
-@@ -88,6 +89,16 @@
-   // Care shares the case queue, but never sees the support-view surface.
-   const canRequestView = canManage && (session.role === "support" || session.role === "super")
-     && mayManage(session, "impersonation");
-+  const support = ["api", "admin-svc", "support"];
-+  const ticket = [...support, "tickets", ":id"];
-+  const access = {
-+    lookup: isAllowed("admin", "GET", [...support, "lookup"]),
-+    requireMasked: session.role !== "support" && session.role !== "super",
-+    conversation: isAllowed("admin", "GET", ticket),
-+    reply: canManage && isAllowed("admin", "POST", [...ticket, "replies"]),
-+    readHandoffs: isAllowed("admin", "GET", [...support, "handoffs"]),
-+    createHandoffs: canManage && isAllowed("admin", "POST", [...ticket, "handoffs"]),
-+  };
-   const result = await supportCounts();
-   if (result.kind === "denied") {
-     return <p role="alert" className="support-alert">{tb("errors.denied")}</p>;
-@@ -125,6 +136,7 @@
-       <SupportClient
-         key={`${session.operatorId}:${session.wireRole}:${session.permissions.join(",")}`}
-         canManage={canManage}
-+        access={access}
-         canRequestView={canRequestView}
-         selfId={session.operatorId}
-         initialCaseId={initialCaseId}
 diff --git a/apps/platform-admin/src/app/platform/support/CaseHistory.tsx b/apps/platform-admin/src/app/platform/support/CaseHistory.tsx
+index 2bf6d50..cf57d59 100644
 --- a/apps/platform-admin/src/app/platform/support/CaseHistory.tsx
 +++ b/apps/platform-admin/src/app/platform/support/CaseHistory.tsx
-@@ -44,6 +44,7 @@
+@@ -44,6 +44,10 @@ type CaseLabels = {
  // templates. In particular, an assignment event contains a private operator ID.
  function CaseEvent({ body, statusLabels, priorityLabels }: { body: string } & CaseLabels) {
    const t = useTranslations("platformB.support");
-+  if (body.startsWith("Handed off to ")) return <>{t("casework.handoffs")}</>;
++  const handoff = /^Handed off to (finance|devops|security|engineering|content): ([\s\S]+)\.$/.exec(body);
++  if (handoff) {
++    return <>{t("casework.handoffs")} · {t(`transfers.${handoff[1]}`)} · <bdi>{handoff[2]}</bdi></>;
++  }
    if (body.startsWith("Case received via ")) return <>{t("casework.opened")}</>;
    if (body.startsWith("Assigned to ")) return <>{t("casework.assigned")}</>;
    if (body === "Unassigned.") return <>{t("casework.unassigned")}</>;
-@@ -67,16 +68,23 @@
+@@ -67,16 +71,23 @@ export function CaseHistory({ ticket, fromHelpCenter, ...labels }: {
  } & CaseLabels) {
    const t = useTranslations("platformB.support");
    // The service returns oldest first. The case sample puts recent activity
@@ -392,13 +802,15 @@ diff --git a/apps/platform-admin/src/app/platform/support/CaseHistory.tsx b/apps
            <CaseTime value={entry.createdAt} />
 diff --git a/apps/platform-admin/src/app/platform/support/Handoffs.tsx b/apps/platform-admin/src/app/platform/support/Handoffs.tsx
 new file mode 100644
+index 0000000..3230219
 --- /dev/null
 +++ b/apps/platform-admin/src/app/platform/support/Handoffs.tsx
-@@ -0,0 +1,267 @@
+@@ -0,0 +1,322 @@
 +"use client";
 +
 +import { useCallback, useEffect, useId, useRef, useState } from "react";
-+import { useTranslations } from "next-intl";
++import { useLocale, useTranslations } from "next-intl";
++import { Drawer } from "@/components/ui/Drawer";
 +import { Field, StatusPill } from "@aivo/admin-ui";
 +import { Button } from "@/components/primitives";
 +import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -408,6 +820,9 @@ new file mode 100644
 +
 +const teams = ["finance", "devops", "security", "engineering", "content"] as const;
 +type Team = (typeof teams)[number];
++// Read existing Engineering handoffs, but do not send new requests
++// to a seat without permission to acknowledge or close them.
++const destinations = teams.filter(team => team !== "engineering");
 +type Scope = { ticketId: string; team?: never } | { team: Team; ticketId?: never };
 +const tones = { open: "neutral", acknowledged: "neutral", resolved: "ok", declined: "warn" } as const;
 +type Status = keyof typeof tones;
@@ -425,7 +840,7 @@ new file mode 100644
 +  | { targetTeam: Team; reason: string }
 +  | { row: Handoff; status: Exclude<Status, "open">; resolutionNote?: string };
 +type Editor = { busy: boolean; save: (change: Change) => Promise<boolean> };
-+type Failure = "denied" | "sessionEnded" | "handoffUnavailable" | "mutationFailed" | "unknown";
++type Failure = "denied" | "sessionEnded" | "handoffUnavailable";
 +type Props = {
 +  ticketId?: string;
 +  team?: Team;
@@ -460,9 +875,10 @@ new file mode 100644
 +  const scope: Scope | null = team === undefined && validId(ticketId) ? { ticketId }
 +    : ticketId === undefined && team && teams.includes(team) ? { team } : null;
 +  const write = scope?.team ? canUpdate === true : canCreate === true;
++  const Heading = team ? "h2" : "h3";
 +  return (
 +    <section className="support-panel">
-+      <h3>{t(team ? "inbox" : "handoffs")}</h3>
++      <Heading>{t(team ? "inbox" : "handoffs")}</Heading>
 +      {canRead === true && scope ? (
 +        <ScopedHandoffs key={`${scope.team ?? scope.ticketId}-${write}`} scope={scope} write={write} onChanged={onChanged} />
 +      ) : <p className="support-muted">{t("handoffUnavailable")}</p>}
@@ -477,27 +893,36 @@ new file mode 100644
 +  const labels = useTranslations("platformB.support.casework");
 +  const [records, setRecords] = useState<Handoff[] | Failure | "loading">("loading");
 +  const [busy, setBusy] = useState(false);
++  const [expanded, setExpanded] = useState(false);
++  const locale = useLocale();
 +  const [notice, setNotice] = useState<"saved" | "changed" | null>(null);
++  const [failure, setFailure] = useState<"mutationFailed" | "unknown" | null>(null);
 +  const sequence = useRef(0);
 +  const submitting = useRef(false);
 +  const { team, ticketId } = scope;
++  const RowHeading = team ? "h3" : "h4";
 +
 +  const load = useCallback(async () => {
 +    const current = ++sequence.current;
-+    setRecords("loading");
++    setBusy(true);
++    setRecords(previous => Array.isArray(previous) ? previous : "loading");
 +    setNotice(null);
 +    const query = team ? `team=${team}` : `ticketId=${ticketId}`;
 +    const result = await bffGet<{ handoffs: unknown }>(
 +      `admin/api/admin-svc/support/handoffs?${query}`, () => null,
 +    );
 +    if (sequence.current !== current) return;
++    setBusy(false);
 +    const rows = result.status === "success" ? result.data?.handoffs : undefined;
 +    const filter: Scope = team ? { team } : { ticketId };
 +    if (Array.isArray(rows) && rows.every(row => isScoped(row, filter))
 +      && new Set(rows.map(row => row.id)).size === rows.length) {
++      setFailure(null);
 +      setRecords(rows);
 +    } else {
-+      setRecords(refusal(result) ?? "handoffUnavailable");
++      const rejected = refusal(result);
++      if (rejected) setRecords(rejected);
++      else setRecords(previous => Array.isArray(previous) ? previous : "handoffUnavailable");
 +    }
 +  }, [team, ticketId]);
 +
@@ -508,13 +933,14 @@ new file mode 100644
 +  }, [load]);
 +
 +  async function save(change: Change) {
-+    if (!write || submitting.current || !Array.isArray(records)) return false;
++    if (!write || busy || failure === "unknown" || submitting.current || !Array.isArray(records)) return false;
 +    const update = "row" in change;
 +    if (update ? !team || change.row.targetTeam !== team || !records.includes(change.row)
-+      : !ticketId || !teams.includes(change.targetTeam) || !change.reason.trim()) return false;
++      : !ticketId || !destinations.some(team => team === change.targetTeam) || !change.reason.trim()) return false;
 +
 +    const current = sequence.current;
 +    submitting.current = true;
++    setFailure(null);
 +    setBusy(true);
 +    setNotice(null);
 +    const result = update
@@ -536,7 +962,9 @@ new file mode 100644
 +        || records.some(row => row.id === receipt.id))) {
 +      const refused = result.status === "error" && result.httpStatus && result.httpStatus >= 400 && result.httpStatus < 500;
 +      // A missing or mismatched receipt must never trigger an automatic second write.
-+      setRecords(refusal(result) ?? (refused ? "mutationFailed" : "unknown"));
++      const rejected = refusal(result);
++      if (rejected) setRecords(rejected);
++      else setFailure(refused ? "mutationFailed" : "unknown");
 +      return false;
 +    }
 +    setRecords(update ? records.map(row => row.id === receipt.id ? receipt : row) : [receipt, ...records].slice(0, 100));
@@ -547,7 +975,7 @@ new file mode 100644
 +
 +  if (records === "loading") return <p role="status">{common("loading")}</p>;
 +  if (!Array.isArray(records)) {
-+    const message = records === "sessionEnded" || records === "mutationFailed" ? errors(records)
++    const message = records === "sessionEnded" ? errors(records)
 +      : records === "handoffUnavailable" ? labels(records) : t(records);
 +    return (
 +      <>
@@ -558,21 +986,25 @@ new file mode 100644
 +      </>
 +    );
 +  }
-+  return (
++  const content = (
 +    <>
 +      <div className="support-actions">
 +        {team && <strong>{t(team)}</strong>}
 +        {!write && <ReadOnlyPill />}
 +        <span className="support-muted">{t("recent")}</span>
 +      </div>
-+      {write && ticketId && <RequestHandoff busy={busy} save={save} />}
++      {failure && <p role="alert">{failure === "unknown" ? t("unknown") : errors("mutationFailed")}</p>}
++      {failure === "unknown" && (
++        <Button variant="secondary" onClick={load} disabled={busy}>{common("retry")}</Button>
++      )}
++      {write && ticketId && <RequestHandoff busy={busy || failure === "unknown"} save={save} />}
 +      {busy && <p role="status">{common("loading")}</p>}
 +      {notice && <p role="status">{t(notice)}</p>}
 +      {!records.length && <p>{t("empty")}</p>}
 +      {records.map(row => (
 +        <article className="support-panel" key={row.id}>
 +          <div className="support-actions">
-+            <h4 className="font-bold">{t(row.targetTeam)}</h4>
++            <RowHeading className="font-bold">{t(row.targetTeam)}</RowHeading>
 +            <StatusPill label={t(row.status)} tone={tones[row.status]} />
 +            {row.createdAt && <CaseTime value={row.createdAt} />}
 +          </div>
@@ -585,11 +1017,30 @@ new file mode 100644
 +          )}
 +          {row.resolvedAt && <CaseTime value={row.resolvedAt} />}
 +          {write && team && (row.status === "open" || row.status === "acknowledged") && (
-+            <Outcome row={row} busy={busy} save={save} />
++            <Outcome row={row} busy={busy || failure === "unknown"} save={save} />
 +          )}
 +        </article>
 +      ))}
 +    </>
++  );
++  if (!team || !records.length) return content;
++  // The reason and outcome are free text. Keep both out of the home
++  // summary, including the button's accessible name.
++  return (
++    <div className="support-actions">
++      <strong>{t(team)} · {new Intl.NumberFormat(locale).format(records.length)}</strong>
++      <span className="support-muted">{t("recent")}</span>
++      <Button variant="secondary" onClick={() => setExpanded(true)}>{labels("handoffs")}</Button>
++      <Drawer open={expanded} onClose={() => setExpanded(false)} label={labels("inbox")}>
++        <div className="support-record">
++          <div className="support-actions">
++            <h2>{labels("inbox")}</h2>
++            <Button variant="ghost" onClick={() => setExpanded(false)}>{common("drawer.close")}</Button>
++          </div>
++          {content}
++        </div>
++      </Drawer>
++    </div>
 +  );
 +}
 +
@@ -600,35 +1051,50 @@ new file mode 100644
 +  const [team, setTeam] = useState<Team | "">("");
 +  const [reason, setReason] = useState("");
 +  const [review, setReview] = useState(false);
++  const panel = useRef<HTMLDivElement>(null);
++  const moveFocus = useRef(false);
++  const showReview = (next: boolean) => {
++    moveFocus.current = true;
++    setReview(next);
++  };
++  useEffect(() => {
++    if (!moveFocus.current) return;
++    moveFocus.current = false;
++    // Review opens on Cancel, and Cancel returns to the initiating button.
++    // After a save the form is empty, so start again at the team picker.
++    const target = !review && !team ? "select" : "button";
++    panel.current?.querySelector<HTMLElement>(target)?.focus();
++  }, [review, team]);
++
 +  const send = async () => {
 +    if (!team || !review || !reason.trim()) return;
 +    if (await save({ targetTeam: team, reason: reason.trim() })) {
 +      setReason("");
 +      setTeam("");
-+      setReview(false);
++      showReview(false);
 +    }
 +  };
 +  if (review && team) {
 +    return (
-+      <div className="support-stack">
++      <div ref={panel} className="support-stack">
 +        <div role="status">
 +          <strong>{t("team")} · {t(team)}</strong>
 +          <p dir="auto" className="whitespace-pre-line">{reason.trim()}</p>
 +        </div>
 +        <p className="support-muted">{t("shared")}</p>
 +        <div className="support-actions">
-+          <Button variant="secondary" disabled={busy} onClick={() => setReview(false)}>{common("cancel")}</Button>
++          <Button variant="secondary" disabled={busy} onClick={() => showReview(false)}>{common("cancel")}</Button>
 +          <Button disabled={busy} onClick={send}>{t("create")}</Button>
 +        </div>
 +      </div>
 +    );
 +  }
 +  return (
-+    <div className="support-stack">
++    <div ref={panel} className="support-stack">
 +      <Field htmlFor={id} label={t("team")}>
 +        <select id={id} required disabled={busy} value={team} onChange={e => setTeam(e.target.value as Team)}>
 +          <option value="" disabled>{t("team")}</option>
-+          {teams.map(key => <option key={key} value={key}>{t(key)}</option>)}
++          {destinations.map(key => <option key={key} value={key}>{t(key)}</option>)}
 +        </select>
 +      </Field>
 +      <Field htmlFor={id + "-reason"} label={t("reason")} hint={t("shared")}>
@@ -636,7 +1102,7 @@ new file mode 100644
 +          aria-describedby={id + "-reason-hint"} value={reason} onChange={e => setReason(e.target.value)} />
 +      </Field>
 +      <div className="support-actions">
-+        <Button disabled={busy || !team || !reason.trim()} onClick={() => setReview(true)}>{t("review")}</Button>
++        <Button disabled={busy || !team || !reason.trim()} onClick={() => showReview(true)}>{t("review")}</Button>
 +      </div>
 +    </div>
 +  );
@@ -664,9 +1130,10 @@ new file mode 100644
 +}
 diff --git a/apps/platform-admin/src/app/platform/support/Reply.tsx b/apps/platform-admin/src/app/platform/support/Reply.tsx
 new file mode 100644
+index 0000000..e85396b
 --- /dev/null
 +++ b/apps/platform-admin/src/app/platform/support/Reply.tsx
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,107 @@
 +"use client";
 +
 +import { useRef, useState } from "react";
@@ -682,13 +1149,14 @@ new file mode 100644
 +  comment?: { id?: string; ticketId?: string; visibility?: string; deliveryStatus?: string };
 +};
 +
-+export function Reply({ id, caseNumber, email, name, subject, onRecorded, onDenied }: {
++export function Reply({ id, caseNumber, email, name, subject, conversationRead, onRecorded, onDenied }: {
 +  id: string;
 +  caseNumber: string;
 +  email: string;
 +  name?: string;
 +  subject: string;
-+  onRecorded: () => void;
++  conversationRead: number;
++  onRecorded: () => number;
 +  onDenied: (reason: "denied" | "signed_out") => void;
 +}) {
 +  const t = useTranslations("platformB.support.outbound");
@@ -698,8 +1166,14 @@ new file mode 100644
 +  const [review, setReview] = useState(false);
 +  const [status, setStatus] = useState<"editing" | "pending" | "queued" | "failed" | "unknown" | "missing" | "rejected">("editing");
 +  const busy = useRef(false);
++  const [requiredRead, setRequiredRead] = useState(0);
++  const uncertain = () => {
++    setStatus("unknown");
++    // Only a case read begun after this response can unlock the draft.
++    setRequiredRead(onRecorded());
++  };
 +  const body = draft.trim();
-+  const locked = status === "pending" || status === "unknown" || status === "missing";
++  const locked = status === "pending" || (status === "unknown" && conversationRead < requiredRead) || status === "missing";
 +  const recipient = <bdi>{name ? `${name} <${email}>` : email}</bdi>;
 +  const cancel = () => { if (!busy.current) setReview(false); };
 +
@@ -721,14 +1195,15 @@ new file mode 100644
 +    }
 +    if (response.status !== "success") {
 +      if (response.status === "error" && response.code === "requester_email_missing") setStatus("missing");
-+      else setStatus(outcome === "rejected" ? "rejected" : "unknown");
++      else if (outcome === "rejected") setStatus("rejected");
++      else uncertain();
 +      return;
 +    }
 +    const { comment, deliveryStatus } = response.data ?? {};
 +    if (!comment?.id || comment.ticketId !== id || comment.visibility !== "customer"
 +      || (deliveryStatus !== "queued" && deliveryStatus !== "failed")
 +      || (comment.deliveryStatus && comment.deliveryStatus !== deliveryStatus)) {
-+      setStatus("unknown");
++      uncertain();
 +      return;
 +    }
 +    setStatus(deliveryStatus);
@@ -766,623 +1241,715 @@ new file mode 100644
 +    </ComposeLog>
 +  );
 +}
-diff --git a/apps/platform-admin/messages/ar.json b/apps/platform-admin/messages/ar.json
---- a/apps/platform-admin/messages/ar.json
-+++ b/apps/platform-admin/messages/ar.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "قيد التنفيذ",
-         "open": "مفتوحة",
-         "resolved": "محلولة"
-+      },
-+      "accountSearch": {
-+        "label": "اسم الحساب أو عنوان البريد الإلكتروني",
-+        "hint": "أدخل حرفين على الأقل. لن يغيّر البحث أي شيء في الحالة.",
-+        "search": "البحث عن حسابات",
-+        "results": "الحسابات المطابقة (حتى 25 حسابًا)",
-+        "empty": "لا توجد حسابات مطابقة.",
-+        "masked": "تظهر الأسماء وعناوين البريد الإلكتروني بشكل جزئي فقط.",
-+        "denied": "ليس لديك إذن للبحث عن حسابات."
-+      },
-+      "transfers": {
-+        "team": "الفريق المستلم",
-+        "finance": "الشؤون المالية",
-+        "devops": "فريق DevOps",
-+        "security": "الأمن",
-+        "engineering": "الهندسة",
-+        "content": "المحتوى",
-+        "reason": "ما المطلوب من الفريق؟",
-+        "shared": "سيطّلع الفريق على سبب الإحالة. لا تدرج ملاحظات خاصة أو بيانات شخصية.",
-+        "create": "إحالة الحالة",
-+        "review": "مراجعة الإحالة",
-+        "empty": "لا توجد إحالات بعد.",
-+        "recent": "أحدث الإحالات، بحد أقصى 100 إحالة",
-+        "open": "مفتوحة",
-+        "acknowledged": "تم تأكيد الاستلام",
-+        "declined": "مرفوضة",
-+        "resolved": "محلولة",
-+        "acknowledge": "تأكيد الاستلام",
-+        "decline": "رفض",
-+        "resolve": "حل الإحالة",
-+        "note": "النتيجة التي سيتلقاها فريق الدعم",
-+        "saved": "تم تسجيل الإحالة.",
-+        "denied": "ليس لديك إذن للاطّلاع على هذه الإحالات.",
-+        "changed": "تم تحديث الإحالة.",
-+        "unknown": "النتيجة غير معروفة. أعد تحميل الإحالات قبل المحاولة مرة أخرى."
-+      },
-+      "outbound": {
-+        "title": "الرد على العميل",
-+        "send": "إرسال بريد إلكتروني",
-+        "review": "مراجعة الرد",
-+        "message": "رسالة إلى العميل",
-+        "email": "المستلم",
-+        "private": "سيُرسل هذا الرد إلى العميل بالبريد الإلكتروني. لا تدرج ملاحظات خاصة.",
-+        "confirm": "تحقق من المستلم ونص الرسالة بالكامل قبل الإرسال.",
-+        "missing": "للرد، يلزم رقم حالة تم التحقق منه وعنوان بريد إلكتروني.",
-+        "queued": "أُضيفت الرسالة إلى قائمة انتظار الإرسال",
-+        "sent": "تم إرسال البريد الإلكتروني",
-+        "failed": "تعذّر تسليم البريد الإلكتروني",
-+        "unknown": "لم يتم تأكيد التسليم. راجع المحادثة قبل المحاولة مرة أخرى.",
-+        "audience": "تعذّر تحديد من يمكنه الاطّلاع على الرسالة",
-+        "saved": "تم تسجيل الرد",
-+        "edit": "تعديل الرد"
-       },
-       "casework": {
-         "number": "رقم الحالة",
-diff --git a/apps/platform-admin/messages/de.json b/apps/platform-admin/messages/de.json
---- a/apps/platform-admin/messages/de.json
-+++ b/apps/platform-admin/messages/de.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "In Bearbeitung",
-         "open": "Offen",
-         "resolved": "Gelöst"
-+      },
-+      "accountSearch": {
-+        "label": "Kontoname oder E-Mail-Adresse",
-+        "hint": "Geben Sie mindestens zwei Zeichen ein. Die Suche ändert nichts am Fall.",
-+        "search": "Konten suchen",
-+        "results": "Passende Konten (bis zu 25)",
-+        "empty": "Keine passenden Konten gefunden.",
-+        "masked": "Namen und E-Mail-Adressen sind teilweise ausgeblendet.",
-+        "denied": "Sie sind nicht berechtigt, nach Konten zu suchen."
-+      },
-+      "transfers": {
-+        "team": "Empfangendes Team",
-+        "finance": "Finanzen",
-+        "devops": "DevOps-Team",
-+        "security": "Sicherheit",
-+        "engineering": "Entwicklung",
-+        "content": "Inhalte",
-+        "reason": "Was soll das Team tun?",
-+        "shared": "Das Team sieht diesen Grund. Lassen Sie vertrauliche Notizen und personenbezogene Daten weg.",
-+        "create": "Fall übergeben",
-+        "review": "Übergabe prüfen",
-+        "empty": "Noch keine Übergaben.",
-+        "recent": "Die letzten Übergaben, maximal 100",
-+        "open": "Offen",
-+        "acknowledged": "Eingang bestätigt",
-+        "declined": "Abgelehnt",
-+        "resolved": "Gelöst",
-+        "acknowledge": "Eingang bestätigen",
-+        "decline": "Ablehnen",
-+        "resolve": "Als gelöst markieren",
-+        "note": "Ergebnis für das Supportteam",
-+        "saved": "Übergabe erfasst.",
-+        "denied": "Sie haben keinen Zugriff auf diese Übergaben.",
-+        "changed": "Übergabe aktualisiert.",
-+        "unknown": "Das Ergebnis ist unbekannt. Laden Sie die Übergaben neu, bevor Sie es erneut versuchen."
-+      },
-+      "outbound": {
-+        "title": "Antwort an den Kunden",
-+        "send": "E-Mail senden",
-+        "review": "Antwort prüfen",
-+        "message": "Nachricht an den Kunden",
-+        "email": "Empfänger",
-+        "private": "Diese Antwort wird per E-Mail an den Kunden gesendet. Lassen Sie vertrauliche Notizen weg.",
-+        "confirm": "Prüfen Sie vor dem Senden den Empfänger und die vollständige Nachricht.",
-+        "missing": "Für eine Antwort sind eine bestätigte Fallnummer und eine E-Mail-Adresse erforderlich.",
-+        "queued": "E-Mail in der Warteschlange",
-+        "sent": "E-Mail gesendet",
-+        "failed": "E-Mail-Zustellung fehlgeschlagen",
-+        "unknown": "Die Zustellung wurde nicht bestätigt. Prüfen Sie die Unterhaltung, bevor Sie es erneut versuchen.",
-+        "audience": "Empfängerkreis unbekannt",
-+        "saved": "Antwort erfasst",
-+        "edit": "Antwort bearbeiten"
-       },
-       "casework": {
-         "number": "Fallnummer",
-diff --git a/apps/platform-admin/messages/en.json b/apps/platform-admin/messages/en.json
---- a/apps/platform-admin/messages/en.json
-+++ b/apps/platform-admin/messages/en.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "In progress",
-         "open": "Open",
-         "resolved": "Resolved"
-+      },
-+      "accountSearch": {
-+        "label": "Account name or email",
-+        "hint": "Enter at least two characters. Searching won’t change the case.",
-+        "search": "Find accounts",
-+        "results": "Matching accounts (up to 25)",
-+        "empty": "No matching accounts.",
-+        "masked": "Names and email addresses are partially hidden.",
-+        "denied": "You don’t have permission to look up accounts."
-+      },
-+      "transfers": {
-+        "team": "Receiving team",
-+        "finance": "Finance",
-+        "devops": "DevOps",
-+        "security": "Security",
-+        "engineering": "Engineering",
-+        "content": "Content",
-+        "reason": "What does the team need to do?",
-+        "shared": "The team will see this reason. Leave out private notes and personal details.",
-+        "create": "Hand off case",
-+        "review": "Review handoff",
-+        "empty": "No handoffs yet.",
-+        "recent": "Up to 100 recent handoffs",
-+        "open": "Open",
-+        "acknowledged": "Acknowledged",
-+        "declined": "Declined",
-+        "resolved": "Resolved",
-+        "acknowledge": "Acknowledge",
-+        "decline": "Decline",
-+        "resolve": "Resolve",
-+        "note": "Outcome for the support team",
-+        "saved": "Handoff recorded.",
-+        "denied": "You don’t have access to these handoffs.",
-+        "changed": "Handoff updated.",
-+        "unknown": "The outcome is unknown. Reload the handoffs before trying again."
-+      },
-+      "outbound": {
-+        "title": "Customer reply",
-+        "send": "Send email",
-+        "review": "Review reply",
-+        "message": "Message to customer",
-+        "email": "Recipient",
-+        "private": "This reply will be emailed to the customer. Leave out private notes.",
-+        "confirm": "Check the recipient and the full message before sending.",
-+        "missing": "A verified case number and an email address are required to reply.",
-+        "queued": "Email queued",
-+        "sent": "Email sent",
-+        "failed": "Email delivery failed",
-+        "unknown": "Delivery not confirmed. Check the conversation before trying again.",
-+        "audience": "Audience unavailable",
-+        "saved": "Reply recorded",
-+        "edit": "Edit reply"
-       },
-       "casework": {
-         "number": "Case number",
-diff --git a/apps/platform-admin/messages/es.json b/apps/platform-admin/messages/es.json
---- a/apps/platform-admin/messages/es.json
-+++ b/apps/platform-admin/messages/es.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "En curso",
-         "open": "Abierto",
-         "resolved": "Resuelto"
-+      },
-+      "accountSearch": {
-+        "label": "Nombre de la cuenta o correo electrónico",
-+        "hint": "Introduzca al menos dos caracteres. La búsqueda no modificará el caso.",
-+        "search": "Buscar cuentas",
-+        "results": "Cuentas coincidentes (hasta 25)",
-+        "empty": "No se encontraron cuentas coincidentes.",
-+        "masked": "Los nombres y las direcciones de correo electrónico están parcialmente ocultos.",
-+        "denied": "No tiene permiso para buscar cuentas."
-+      },
-+      "transfers": {
-+        "team": "Equipo receptor",
-+        "finance": "Finanzas",
-+        "devops": "Equipo de DevOps",
-+        "security": "Seguridad",
-+        "engineering": "Ingeniería",
-+        "content": "Contenido",
-+        "reason": "¿Qué debe hacer el equipo?",
-+        "shared": "El equipo verá este motivo. No incluya notas privadas ni datos personales.",
-+        "create": "Traspasar caso",
-+        "review": "Revisar traspaso",
-+        "empty": "Aún no hay traspasos.",
-+        "recent": "Hasta 100 traspasos recientes",
-+        "open": "Abierto",
-+        "acknowledged": "Recepción confirmada",
-+        "declined": "Rechazado",
-+        "resolved": "Resuelto",
-+        "acknowledge": "Confirmar recepción",
-+        "decline": "Rechazar",
-+        "resolve": "Resolver",
-+        "note": "Resultado para el equipo de soporte",
-+        "saved": "Traspaso registrado.",
-+        "denied": "No tiene acceso a estos traspasos.",
-+        "changed": "Traspaso actualizado.",
-+        "unknown": "Se desconoce el resultado. Vuelva a cargar los traspasos antes de intentarlo de nuevo."
-+      },
-+      "outbound": {
-+        "title": "Respuesta al cliente",
-+        "send": "Enviar correo electrónico",
-+        "review": "Revisar respuesta",
-+        "message": "Mensaje para el cliente",
-+        "email": "Destinatario",
-+        "private": "Esta respuesta se enviará al cliente por correo electrónico. No incluya notas privadas.",
-+        "confirm": "Compruebe el destinatario y el mensaje completo antes de enviarlo.",
-+        "missing": "Para responder, necesita un número de caso verificado y una dirección de correo electrónico.",
-+        "queued": "Correo en cola",
-+        "sent": "Correo enviado",
-+        "failed": "No se pudo entregar el correo",
-+        "unknown": "La entrega no se ha confirmado. Revise la conversación antes de intentarlo de nuevo.",
-+        "audience": "No se puede determinar quién puede ver el mensaje",
-+        "saved": "Respuesta registrada",
-+        "edit": "Editar respuesta"
-       },
-       "casework": {
-         "number": "Número de caso",
-diff --git a/apps/platform-admin/messages/fr.json b/apps/platform-admin/messages/fr.json
---- a/apps/platform-admin/messages/fr.json
-+++ b/apps/platform-admin/messages/fr.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "En cours",
-         "open": "Ouvert",
-         "resolved": "Résolu"
-+      },
-+      "accountSearch": {
-+        "label": "Nom du compte ou adresse e-mail",
-+        "hint": "Saisissez au moins deux caractères. La recherche ne modifiera pas le cas.",
-+        "search": "Rechercher des comptes",
-+        "results": "Comptes correspondants (25 maximum)",
-+        "empty": "Aucun compte ne correspond à la recherche.",
-+        "masked": "Les noms et les adresses e-mail sont partiellement masqués.",
-+        "denied": "Vous n’avez pas l’autorisation de rechercher des comptes."
-+      },
-+      "transfers": {
-+        "team": "Équipe destinataire",
-+        "finance": "Finances",
-+        "devops": "Équipe DevOps",
-+        "security": "Sécurité",
-+        "engineering": "Ingénierie",
-+        "content": "Contenu",
-+        "reason": "Que doit faire l’équipe ?",
-+        "shared": "L’équipe verra ce motif. N’incluez ni notes privées ni données personnelles.",
-+        "create": "Transférer le cas",
-+        "review": "Vérifier le transfert",
-+        "empty": "Aucun transfert pour le moment.",
-+        "recent": "Les 100 derniers transferts au maximum",
-+        "open": "Ouvert",
-+        "acknowledged": "Réception confirmée",
-+        "declined": "Refusé",
-+        "resolved": "Résolu",
-+        "acknowledge": "Confirmer la réception",
-+        "decline": "Refuser",
-+        "resolve": "Résoudre",
-+        "note": "Résultat à communiquer à l’équipe d’assistance",
-+        "saved": "Transfert enregistré.",
-+        "denied": "Vous n’avez pas accès à ces transferts.",
-+        "changed": "Transfert mis à jour.",
-+        "unknown": "Le résultat est inconnu. Rechargez les transferts avant de réessayer."
-+      },
-+      "outbound": {
-+        "title": "Réponse au client",
-+        "send": "Envoyer l’e-mail",
-+        "review": "Vérifier la réponse",
-+        "message": "Message au client",
-+        "email": "Destinataire",
-+        "private": "Cette réponse sera envoyée au client par e-mail. N’incluez aucune note privée.",
-+        "confirm": "Vérifiez le destinataire et l’intégralité du message avant l’envoi.",
-+        "missing": "Pour répondre, vous devez disposer d’un numéro de cas vérifié et d’une adresse e-mail.",
-+        "queued": "E-mail en attente d’envoi",
-+        "sent": "E-mail envoyé",
-+        "failed": "Échec de la remise de l’e-mail",
-+        "unknown": "La remise n’a pas été confirmée. Consultez le fil de discussion avant de réessayer.",
-+        "audience": "Impossible de déterminer qui peut voir le message",
-+        "saved": "Réponse enregistrée",
-+        "edit": "Modifier la réponse"
-       },
-       "casework": {
-         "number": "Numéro de cas",
-diff --git a/apps/platform-admin/messages/hi.json b/apps/platform-admin/messages/hi.json
---- a/apps/platform-admin/messages/hi.json
-+++ b/apps/platform-admin/messages/hi.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "प्रगति पर",
-         "open": "खुले",
-         "resolved": "हल किए गए"
-+      },
-+      "accountSearch": {
-+        "label": "खाते का नाम या ईमेल पता",
-+        "hint": "कम से कम दो अक्षर दर्ज करें। खोजने से मामले में कोई बदलाव नहीं होगा।",
-+        "search": "खाते खोजें",
-+        "results": "मेल खाने वाले खाते (अधिकतम 25)",
-+        "empty": "कोई खाता नहीं मिला।",
-+        "masked": "नाम और ईमेल पते आंशिक रूप से छिपे हैं।",
-+        "denied": "आपको खाते खोजने की अनुमति नहीं है।"
-+      },
-+      "transfers": {
-+        "team": "मामला सँभालने वाली टीम",
-+        "finance": "वित्त",
-+        "devops": "DevOps टीम",
-+        "security": "सुरक्षा",
-+        "engineering": "इंजीनियरिंग",
-+        "content": "सामग्री",
-+        "reason": "टीम को क्या करना है?",
-+        "shared": "टीम को यह कारण दिखाई देगा। निजी नोट या व्यक्तिगत जानकारी शामिल न करें।",
-+        "create": "मामला सौंपें",
-+        "review": "हस्तांतरण की समीक्षा करें",
-+        "empty": "अभी तक कोई मामला नहीं सौंपा गया है।",
-+        "recent": "हाल के अधिकतम 100 हस्तांतरण",
-+        "open": "खुला",
-+        "acknowledged": "प्राप्ति की पुष्टि हुई",
-+        "declined": "अस्वीकृत",
-+        "resolved": "हल किया गया",
-+        "acknowledge": "प्राप्ति की पुष्टि करें",
-+        "decline": "अस्वीकार करें",
-+        "resolve": "हल करें",
-+        "note": "सहायता टीम के लिए नतीजा",
-+        "saved": "हस्तांतरण दर्ज किया गया।",
-+        "denied": "आपको इन हस्तांतरणों को देखने की अनुमति नहीं है।",
-+        "changed": "हस्तांतरण अपडेट किया गया।",
-+        "unknown": "नतीजा पता नहीं है। दोबारा कोशिश करने से पहले हस्तांतरणों की सूची फिर से लोड करें।"
-+      },
-+      "outbound": {
-+        "title": "ग्राहक को जवाब",
-+        "send": "ईमेल भेजें",
-+        "review": "जवाब की समीक्षा करें",
-+        "message": "ग्राहक के लिए संदेश",
-+        "email": "प्राप्तकर्ता",
-+        "private": "यह जवाब ग्राहक को ईमेल से भेजा जाएगा। निजी नोट शामिल न करें।",
-+        "confirm": "भेजने से पहले प्राप्तकर्ता और पूरे संदेश की जाँच करें।",
-+        "missing": "जवाब देने के लिए सत्यापित मामला संख्या और ईमेल पता ज़रूरी हैं।",
-+        "queued": "ईमेल भेजने की कतार में है",
-+        "sent": "ईमेल भेज दिया गया",
-+        "failed": "ईमेल प्राप्तकर्ता तक नहीं पहुँच सका",
-+        "unknown": "ईमेल पहुँचने की पुष्टि नहीं हुई है। दोबारा कोशिश करने से पहले बातचीत देखें।",
-+        "audience": "यह पता नहीं चल सका कि संदेश कौन देख सकता है",
-+        "saved": "जवाब दर्ज किया गया",
-+        "edit": "जवाब में बदलाव करें"
-       },
-       "casework": {
-         "number": "मामला संख्या",
-diff --git a/apps/platform-admin/messages/ja.json b/apps/platform-admin/messages/ja.json
---- a/apps/platform-admin/messages/ja.json
-+++ b/apps/platform-admin/messages/ja.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "進行中",
-         "open": "未解決",
-         "resolved": "解決済み"
-+      },
-+      "accountSearch": {
-+        "label": "アカウント名またはメールアドレス",
-+        "hint": "2文字以上入力してください。検索してもケースの内容は変わりません。",
-+        "search": "アカウントを検索",
-+        "results": "一致するアカウント（最大25件）",
-+        "empty": "一致するアカウントはありません。",
-+        "masked": "氏名とメールアドレスは一部非表示になっています。",
-+        "denied": "アカウントを検索する権限がありません。"
-+      },
-+      "transfers": {
-+        "team": "引き継ぎ先のチーム",
-+        "finance": "財務",
-+        "devops": "DevOps チーム",
-+        "security": "セキュリティ",
-+        "engineering": "エンジニアリング",
-+        "content": "コンテンツ",
-+        "reason": "チームにどのような対応を依頼しますか？",
-+        "shared": "引き継ぎ先のチームにこの理由が表示されます。非公開のメモや個人情報は含めないでください。",
-+        "create": "ケースを引き継ぐ",
-+        "review": "引き継ぎ内容を確認",
-+        "empty": "引き継ぎはまだありません。",
-+        "recent": "最近の引き継ぎ（最大100件）",
-+        "open": "未解決",
-+        "acknowledged": "受領確認済み",
-+        "declined": "辞退済み",
-+        "resolved": "解決済み",
-+        "acknowledge": "受領を確認",
-+        "decline": "辞退する",
-+        "resolve": "解決済みにする",
-+        "note": "サポートチームに伝える対応結果",
-+        "saved": "引き継ぎを記録しました。",
-+        "denied": "これらの引き継ぎを閲覧する権限がありません。",
-+        "changed": "引き継ぎを更新しました。",
-+        "unknown": "結果は不明です。再試行する前に引き継ぎを再読み込みしてください。"
-+      },
-+      "outbound": {
-+        "title": "お客様への返信",
-+        "send": "メールを送信",
-+        "review": "返信内容を確認",
-+        "message": "お客様へのメッセージ",
-+        "email": "宛先",
-+        "private": "この返信はお客様にメールで送信されます。非公開のメモは含めないでください。",
-+        "confirm": "送信前に宛先とメッセージの全文を確認してください。",
-+        "missing": "返信には確認済みのケース番号とメールアドレスが必要です。",
-+        "queued": "メールの送信待ち",
-+        "sent": "メール送信済み",
-+        "failed": "メールの配信に失敗しました",
-+        "unknown": "配信を確認できませんでした。再試行する前にやり取りを確認してください。",
-+        "audience": "公開範囲を確認できません",
-+        "saved": "返信を記録しました",
-+        "edit": "返信を編集"
-       },
-       "casework": {
-         "number": "ケース番号",
-diff --git a/apps/platform-admin/messages/ko.json b/apps/platform-admin/messages/ko.json
---- a/apps/platform-admin/messages/ko.json
-+++ b/apps/platform-admin/messages/ko.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "진행 중",
-         "open": "미해결",
-         "resolved": "해결됨"
-+      },
-+      "accountSearch": {
-+        "label": "계정 이름 또는 이메일 주소",
-+        "hint": "두 글자 이상 입력하세요. 검색해도 사례 내용은 변경되지 않습니다.",
-+        "search": "계정 찾기",
-+        "results": "일치하는 계정(최대 25개)",
-+        "empty": "일치하는 계정이 없습니다.",
-+        "masked": "이름과 이메일 주소는 일부만 표시됩니다.",
-+        "denied": "계정을 조회할 권한이 없습니다."
-+      },
-+      "transfers": {
-+        "team": "인계받을 팀",
-+        "finance": "재무",
-+        "devops": "DevOps 팀",
-+        "security": "보안",
-+        "engineering": "엔지니어링",
-+        "content": "콘텐츠",
-+        "reason": "팀에서 어떤 작업을 해야 하나요?",
-+        "shared": "인계받을 팀에 이 사유가 표시됩니다. 비공개 메모나 개인정보는 포함하지 마세요.",
-+        "create": "사례 인계",
-+        "review": "인계 내용 검토",
-+        "empty": "아직 인계 내역이 없습니다.",
-+        "recent": "최근 인계 내역 최대 100건",
-+        "open": "미해결",
-+        "acknowledged": "접수 확인됨",
-+        "declined": "거절됨",
-+        "resolved": "해결됨",
-+        "acknowledge": "접수 확인",
-+        "decline": "거절",
-+        "resolve": "해결",
-+        "note": "지원팀에 전달할 처리 결과",
-+        "saved": "인계 내역을 기록했습니다.",
-+        "denied": "이 인계 내역을 볼 권한이 없습니다.",
-+        "changed": "인계 내역을 업데이트했습니다.",
-+        "unknown": "결과를 알 수 없습니다. 다시 시도하기 전에 인계 내역을 다시 불러오세요."
-+      },
-+      "outbound": {
-+        "title": "고객에게 보낼 답장",
-+        "send": "이메일 보내기",
-+        "review": "답장 검토",
-+        "message": "고객에게 보낼 메시지",
-+        "email": "받는 사람",
-+        "private": "이 답장은 고객에게 이메일로 전송됩니다. 비공개 메모는 포함하지 마세요.",
-+        "confirm": "보내기 전에 받는 사람과 메시지 전체를 확인하세요.",
-+        "missing": "답장하려면 확인된 사례 번호와 이메일 주소가 필요합니다.",
-+        "queued": "이메일 전송 대기 중",
-+        "sent": "이메일 전송 완료",
-+        "failed": "이메일 전달 실패",
-+        "unknown": "이메일 전달 여부가 확인되지 않았습니다. 다시 시도하기 전에 대화를 확인하세요.",
-+        "audience": "공개 범위를 확인할 수 없음",
-+        "saved": "답장을 기록했습니다",
-+        "edit": "답장 수정"
-       },
-       "casework": {
-         "number": "사례 번호",
-diff --git a/apps/platform-admin/messages/pt.json b/apps/platform-admin/messages/pt.json
---- a/apps/platform-admin/messages/pt.json
-+++ b/apps/platform-admin/messages/pt.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "Em andamento",
-         "open": "Aberto",
-         "resolved": "Resolvido"
-+      },
-+      "accountSearch": {
-+        "label": "Nome da conta ou e-mail",
-+        "hint": "Digite pelo menos dois caracteres. A busca não alterará o caso.",
-+        "search": "Buscar contas",
-+        "results": "Contas correspondentes (até 25)",
-+        "empty": "Nenhuma conta corresponde à busca.",
-+        "masked": "Os nomes e endereços de e-mail estão parcialmente ocultos.",
-+        "denied": "Você não tem permissão para buscar contas."
-+      },
-+      "transfers": {
-+        "team": "Equipe de destino",
-+        "finance": "Finanças",
-+        "devops": "Equipe de DevOps",
-+        "security": "Segurança",
-+        "engineering": "Engenharia",
-+        "content": "Conteúdo",
-+        "reason": "O que a equipe precisa fazer?",
-+        "shared": "A equipe verá este motivo. Não inclua notas privadas nem dados pessoais.",
-+        "create": "Transferir caso",
-+        "review": "Revisar transferência",
-+        "empty": "Ainda não há transferências.",
-+        "recent": "Até 100 transferências recentes",
-+        "open": "Aberta",
-+        "acknowledged": "Recebimento confirmado",
-+        "declined": "Recusada",
-+        "resolved": "Resolvida",
-+        "acknowledge": "Confirmar recebimento",
-+        "decline": "Recusar",
-+        "resolve": "Resolver",
-+        "note": "Resultado para a equipe de suporte",
-+        "saved": "Transferência registrada.",
-+        "denied": "Você não tem acesso a essas transferências.",
-+        "changed": "Transferência atualizada.",
-+        "unknown": "O resultado é desconhecido. Recarregue as transferências antes de tentar novamente."
-+      },
-+      "outbound": {
-+        "title": "Resposta ao cliente",
-+        "send": "Enviar e-mail",
-+        "review": "Revisar resposta",
-+        "message": "Mensagem para o cliente",
-+        "email": "Destinatário",
-+        "private": "Esta resposta será enviada ao cliente por e-mail. Não inclua notas privadas.",
-+        "confirm": "Confira o destinatário e a mensagem completa antes de enviar.",
-+        "missing": "Para responder, é preciso ter um número de caso verificado e um endereço de e-mail.",
-+        "queued": "E-mail na fila de envio",
-+        "sent": "E-mail enviado",
-+        "failed": "Falha na entrega do e-mail",
-+        "unknown": "A entrega não foi confirmada. Confira a conversa antes de tentar novamente.",
-+        "audience": "Não foi possível identificar quem pode ver a mensagem",
-+        "saved": "Resposta registrada",
-+        "edit": "Editar resposta"
-       },
-       "casework": {
-         "number": "Número do caso",
-diff --git a/apps/platform-admin/messages/zh.json b/apps/platform-admin/messages/zh.json
---- a/apps/platform-admin/messages/zh.json
-+++ b/apps/platform-admin/messages/zh.json
-@@ -4507,6 +4507,58 @@
-         "inProgress": "进行中",
-         "open": "未结",
-         "resolved": "已解决"
-+      },
-+      "accountSearch": {
-+        "label": "账户名称或电子邮件地址",
-+        "hint": "请至少输入两个字符。搜索不会更改工单。",
-+        "search": "查找账户",
-+        "results": "匹配的账户（最多 25 个）",
-+        "empty": "未找到匹配的账户。",
-+        "masked": "姓名和电子邮件地址已部分隐藏。",
-+        "denied": "您无权查找账户。"
-+      },
-+      "transfers": {
-+        "team": "接收团队",
-+        "finance": "财务",
-+        "devops": "DevOps 团队",
-+        "security": "安全",
-+        "engineering": "工程",
-+        "content": "内容",
-+        "reason": "需要该团队做什么？",
-+        "shared": "接收团队可以看到此原因。请勿填写私人备注或个人信息。",
-+        "create": "转交工单",
-+        "review": "检查转交内容",
-+        "empty": "暂无转交记录。",
-+        "recent": "最近的转交记录（最多 100 条）",
-+        "open": "未结",
-+        "acknowledged": "已确认接收",
-+        "declined": "已拒绝",
-+        "resolved": "已解决",
-+        "acknowledge": "确认接收",
-+        "decline": "拒绝",
-+        "resolve": "标记为已解决",
-+        "note": "反馈给支持团队的处理结果",
-+        "saved": "已记录此次转交。",
-+        "denied": "您无权查看这些转交记录。",
-+        "changed": "转交记录已更新。",
-+        "unknown": "处理结果未知。请重新加载转交记录后再试。"
-+      },
-+      "outbound": {
-+        "title": "给客户的回复",
-+        "send": "发送电子邮件",
-+        "review": "检查回复",
-+        "message": "发给客户的消息",
-+        "email": "收件人",
-+        "private": "此回复将通过电子邮件发送给客户。请勿包含私人备注。",
-+        "confirm": "发送前，请核对收件人并检查完整的消息内容。",
-+        "missing": "回复需要经过验证的工单编号和电子邮件地址。",
-+        "queued": "邮件已加入发送队列",
-+        "sent": "邮件已发送",
-+        "failed": "邮件投递失败",
-+        "unknown": "尚未确认邮件是否送达。请查看对话后再试。",
-+        "audience": "无法确认消息的可见范围",
-+        "saved": "已记录回复",
-+        "edit": "编辑回复"
-       },
-       "casework": {
-         "number": "工单编号",
+diff --git a/apps/platform-admin/src/app/platform/support/SupportClient.tsx b/apps/platform-admin/src/app/platform/support/SupportClient.tsx
+index 31d4c58..33e672a 100644
+--- a/apps/platform-admin/src/app/platform/support/SupportClient.tsx
++++ b/apps/platform-admin/src/app/platform/support/SupportClient.tsx
+@@ -1,6 +1,6 @@
+ "use client";
+
+-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
++import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+ import { useRouter } from "next/navigation";
+ import Link from "next/link";
+ import { useTranslations } from "next-intl";
+@@ -23,8 +23,14 @@ import type {
+ import { DialogTrap } from "@aivo/overlay-kit";
+ import { RECORD_PARAM } from "@aivo/admin-contracts/record-links";
+ import { CaseAge, CaseHistory, CaseTime } from "./CaseHistory";
++import { bffGet } from "@/lib/platform-api/client";
++import { Reply } from "./Reply";
++import { AccountLookup } from "./AccountLookup";
++import { Handoffs } from "./Handoffs";
+ import "./Support.css";
+
++type CaseAccess = { lookup?: boolean; requireMasked?: boolean; conversation: boolean; reply: boolean; readHandoffs: boolean; createHandoffs: boolean };
++
+ type Intake = { requesterName?: string | null; requesterEmail?: string | null; caseNumber?: string | null };
+
+ function CaseNumber({ value }: { value?: string | null }) {
+@@ -142,11 +148,13 @@ function resultError(
+ export function SupportClient({
+   canManage,
+   canRequestView = false,
++  access,
+   selfId,
+   initialCaseId = null,
+ }: {
+   canManage: boolean;
+   canRequestView?: boolean;
++  access?: CaseAccess;
+   selfId: string;
+   initialCaseId?: string | null;
+ }) {
+@@ -284,11 +292,6 @@ export function SupportClient({
+         reloadKey={reload}
+       />
+
+-      <section className="support-panel">
+-        <h2>{labels("inbox")}</h2>
+-        <p className="support-muted">{labels("handoffUnavailable")}</p>
+-      </section>
+-
+       {creating && effectiveManage ? (
+         <NewCaseDialog
+           onClose={() => setCreating(false)}
+@@ -307,6 +310,7 @@ export function SupportClient({
+           key={openId}
+           id={openId}
+           selection={selection}
++          access={access}
+           canRequestView={effectiveManage && canRequestView}
+           canManage={effectiveManage}
+           selfId={selfId}
+@@ -385,7 +389,7 @@ function NewCaseDialog({
+             {PRIORITIES.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
+           </select>
+         </Field>
+-        <p className="support-muted">{t("casework.lookupUnavailable")} {t("casework.lookupHint")}</p>
++        <p className="support-muted">{t("casework.lookupHint")}</p>
+         {error ? <p role="alert" className="support-alert">{error}</p> : null}
+         <div className="support-actions">
+           <Button variant="ghost" onClick={onClose} disabled={pending}>{common("cancel")}</Button>
+@@ -401,6 +405,7 @@ function CaseDrawer({
+   selection,
+   canManage,
+   canRequestView = false,
++  access,
+   selfId,
+   setAuthority,
+   messages,
+@@ -411,6 +416,7 @@ function CaseDrawer({
+   selection: QueueCase | null;
+   canManage: boolean;
+   canRequestView?: boolean;
++  access?: CaseAccess;
+   selfId: string;
+   setAuthority: (state: Authority) => void;
+   messages: { denied: string; signedOut: string; failed: string; unknown: string };
+@@ -421,6 +427,9 @@ function CaseDrawer({
+   const common = useTranslations("platformB.common");
+   const labels = useTranslations("platformB.support.casework");
+   const [detail, setDetail] = useState<(SupportTicketDetail & Intake) | null | "loading" | "error">("loading");
++  const reads = useRef(0);
++  const [conversationRead, setConversationRead] = useState(0);
++  const [restrictLookup, setRestrictLookup] = useState(false);
+   const [detailFailure, setDetailFailure] = useState<DetailFailure | null>(null);
+   const [comment, setComment] = useState("");
+   const [commentUncertain, setCommentUncertain] = useState(false);
+@@ -443,13 +452,30 @@ function CaseDrawer({
+   };
+
+   const load = useCallback((options: { clearUncertain?: boolean; keepDraft?: boolean } = {}) => {
+-    setDetail("loading");
+-    setDetailFailure(null);
++    // Keep a confirmed record mounted during a same-case read. A different
++    // case or operator gets a fresh component, never another person's drafts.
++    const current = ++reads.current;
++    setDetail(previous => previous && typeof previous === "object" ? previous : "loading");
+     startTransition(async () => {
+-      const res = await fetchSupportCase(id);
++      // Read one audited detail. The compact reader discards audience and
++      // delivery fields, so the conversation needs the original envelope.
++      const res = access?.conversation
++        ? await bffGet<SupportTicketDetail & Intake>(
++          `admin/api/admin-svc/support/tickets/${encodeURIComponent(id)}`, () => null, (wire) => {
++            const { ticket, comments } = wire as { ticket: SupportTicketDetail & Intake; comments: SupportTicketDetail["comments"] };
++            if (!ticket || !Array.isArray(comments) || !WIRE_STATUSES.has(ticket.status)
++              || !WIRE_PRIORITIES.has(ticket.priority)) throw new Error("Invalid case record");
++            return { ...ticket, comments };
++          },
++        )
++        : await fetchSupportCase(id);
++      if (current !== reads.current) return;
+       if (res.status === "success" && res.data && res.data.id === id) {
+         const stored = res.data.resolution ?? "";
+         setDetail(res.data);
++        setDetailFailure(null);
++        setConversationRead(current);
++        setRestrictLookup(false);
+         // After a refused write the operator's unsaved note is kept, so a
+         // re-read never throws away what they typed.
+         setResolution((draft) => (options.keepDraft && draft.trim() ? draft : stored));
+@@ -469,16 +495,20 @@ function CaseDrawer({
+             : err === "HTTP_401" || err === "SESSION_EXPIRED"
+               ? "signed_out"
+               : "unavailable";
+-        setDetail("error");
++        if (failure !== "unavailable") setDetail("error");
++        else setDetail(previous => previous && typeof previous === "object" ? previous : "error");
+         setDetailFailure(failure);
+         if (failure === "denied") setAuthority("case_denied");
+         if (failure === "signed_out") setAuthority("signed_out");
+       }
+     });
+-  }, [id, setAuthority]);
++    return current;
++  }, [id, setAuthority, access?.conversation]);
+
+   useEffect(() => {
+     load();
++    const active = reads;
++    return () => { active.current++; };
+   }, [load]);
+
+   const refusalMessage = (refusal: PatchRefusal): string => {
+@@ -507,6 +537,9 @@ function CaseDrawer({
+     startTransition(async () => {
+       const res = await updateSupportCase(id, seen ? { ...input, expectedVersion: seen } : input);
+       if (res.status === "success") {
++        // Drop unmasked results as soon as closure is accepted, even if
++        // the subsequent conversation read is slow or unavailable.
++        if (input.status && RESOLVED_STATES.has(input.status)) setRestrictLookup(true);
+         if (successMessage) setAnnouncement(successMessage);
+         onChanged(res.data?.ticket);
+         load();
+@@ -557,6 +590,15 @@ function CaseDrawer({
+     ? selection : null;
+   const requester = ticket?.requesterName || ticket?.requesterEmail ? ticket : matched;
+   const caseNumber = ticket?.caseNumber ?? matched?.caseNumber;
++  // Require a reviewable recipient on the case. Never guess a linked
++  // account address or offer to send to a recipient staff cannot verify.
++  const address = ticket?.requesterEmail?.trim();
++  const openCase = ticket && !RESOLVED_STATES.has(ticket.status) && !detailFailure && !restrictLookup;
++  const refreshConversation = () => {
++    onChanged();
++    return load({ keepDraft: true });
++  };
++  const replyAvailable = canManage && access?.conversation && access.reply;
+   const fromHelpCenter = ticket?.comments.some((entry) =>
+     entry.kind === "event" && entry.body.startsWith("Case received via help_center"),
+   );
+@@ -584,7 +626,7 @@ function CaseDrawer({
+         {detailFailure === "unavailable" && (
+           <div role="alert" className="support-alert">
+             <p>{t("errors.unavailable")}</p>
+-            <Button variant="ghost" onClick={() => load()}>{common("retry")}</Button>
++            <Button variant="ghost" disabled={pending} onClick={() => load({ keepDraft: true })}>{common("retry")}</Button>
+           </div>
+         )}
+         {ticket && error && (
+@@ -599,7 +641,7 @@ function CaseDrawer({
+         )}
+         <p aria-live="polite" className="sr-only">{announcement}</p>
+         {ticket && (
+-          <div className="support-columns">
++          <fieldset disabled={!!detailFailure} className="support-columns min-w-0">
+             <div className="support-stack">
+               <CaseHistory fromHelpCenter={fromHelpCenter} ticket={ticket} statusLabels={statusLabels} priorityLabels={priorityLabels} />
+               {canManage && (
+@@ -620,16 +662,19 @@ function CaseDrawer({
+                         placeholder={t("drawer.commentPlaceholder")} />
+                     </Field>
+                   </ComposeLog>
+-                  <section className="support-panel">
+-                    <h3>{labels("reply")}</h3>
+-                    <p className="support-muted">{labels("replyUnavailable")}</p>
+-                  </section>
++                  {replyAvailable && address && caseNumber && /^SUP-\d+$/.test(caseNumber) ? (
++                    <Reply key={address} id={id} conversationRead={conversationRead} caseNumber={caseNumber} email={address} name={ticket.requesterName ?? undefined}
++                      subject={title} onRecorded={refreshConversation} onDenied={setAuthority} />
++                  ) : (
++                    <section className="support-panel">
++                      <h3>{labels("reply")}</h3>
++                      <p className="support-muted">{replyAvailable ? t("outbound.missing") : labels("replyUnavailable")}</p>
++                    </section>
++                  )}
+                 </>
+               )}
+-              <section className="support-panel">
+-                <h3>{labels("handoffs")}</h3>
+-                <p className="support-muted">{labels("handoffUnavailable")}</p>
+-              </section>
++              <Handoffs ticketId={ticket.id} canRead={!!access?.readHandoffs}
++                canCreate={canManage && access?.createHandoffs} onChanged={refreshConversation} />
+             </div>
+             <aside className="support-stack" aria-label={labels("caseInfo")}>
+               <section className="support-panel">
+@@ -697,7 +742,8 @@ function CaseDrawer({
+               )}
+               <section className="support-panel">
+                 <h3>{labels("lookup")}</h3>
+-                <p className="support-muted">{labels("lookupUnavailable")}</p>
++                <AccountLookup key={openCase ? "active" : "restricted"} caseId={ticket.id} canLookup={access?.lookup === true}
++                  requireMasked={!openCase || access?.requireMasked !== false} />
+               </section>
+               {canManage && canRequestView && (
+                 <section className="support-panel">
+@@ -706,7 +752,7 @@ function CaseDrawer({
+                 </section>
+               )}
+             </aside>
+-          </div>
++          </fieldset>
+         )}
+       </div>
+     </Drawer>
+diff --git a/apps/platform-admin/src/app/platform/support/TeamInbox.tsx b/apps/platform-admin/src/app/platform/support/TeamInbox.tsx
+new file mode 100644
+index 0000000..a2801fa
+--- /dev/null
++++ b/apps/platform-admin/src/app/platform/support/TeamInbox.tsx
+@@ -0,0 +1,25 @@
++import { ScopedClientMessages } from "@/i18n/ScopedClientMessages";
++import { isConsoleAllowed, mayManage, type PlatformSessionView } from "@/lib/auth/console";
++import { isAllowed } from "@/lib/platform-api/bff-allowlist";
++import { Handoffs } from "./Handoffs";
++import "./Support.css";
++
++// Derive the receiving team from the signed-in seat, never a URL
++// parameter. Super holds the content seat. This view reads no case detail.
++export function TeamInbox({ session }: { session: PlatformSessionView }) {
++  const target = session.role === "super" ? "content"
++    : session.role === "finance" || session.role === "security" || session.role === "engineering" || session.role === "devops"
++      ? session.role : null;
++  const consoleKey = target === "finance" ? "billing" : target === "security" ? "security"
++    : target === "content" ? "content" : "jobs";
++  const transfers = ["api", "admin-svc", "support", "handoffs"];
++  if (!target || !session.operatorId || !isConsoleAllowed(session, consoleKey) || !isAllowed("admin", "GET", transfers)) return null;
++  return (
++    <ScopedClientMessages namespaces={["support"]}>
++      <div className="support-work">
++        <Handoffs key={session.operatorId} team={target} canRead
++          canUpdate={mayManage(session, consoleKey) && isAllowed("admin", "PATCH", [...transfers, ":id"])} />
++      </div>
++    </ScopedClientMessages>
++  );
++}
+diff --git a/apps/platform-admin/src/app/platform/support/__tests__/proposal2-reply-visibility.test.tsx b/apps/platform-admin/src/app/platform/support/__tests__/proposal2-reply-visibility.test.tsx
+index d4c4723..94049b1 100644
+--- a/apps/platform-admin/src/app/platform/support/__tests__/proposal2-reply-visibility.test.tsx
++++ b/apps/platform-admin/src/app/platform/support/__tests__/proposal2-reply-visibility.test.tsx
+@@ -2,9 +2,7 @@
+ /**
+  * D18 Phase B Step 1 — Proposal 2 (Support reply, internal notes & failed email).
+  *
+- * Pinned as expected-to-fail (`it.fails`, NEVER skipped) until Devin lands
+- * Proposal 2 (`visibility: "internal" | "customer"` + `deliveryStatus`) and
+- * Codex wires the Case Thread distinction into `SupportClient.tsx`.
++ * The reviewed support patch supplies the case-thread distinction.
+  *
+  * Invariants enforced:
+  *   1. A customer-visible reply (`visibility: "customer"`) is rendered with an
+@@ -153,7 +151,7 @@ function findTimelineEntryContaining(rootEl: HTMLElement, snippet: string): HTML
+ }
+
+ describe("D18 Proposal 2 — customer reply vs internal note separation & failed email status", () => {
+-  it.fails(
++  it(
+     "never renders a customer reply as an internal note or an internal note as a customer reply",
+     async () => {
+       const el = await openSupportDrawerWithComments([
+@@ -191,7 +189,7 @@ describe("D18 Proposal 2 — customer reply vs internal note separation & failed
+     },
+   );
+
+-  it.fails(
++  it(
+     "renders a customer reply with deliveryStatus=failed explicitly as failed, never as sent",
+     async () => {
+       const el = await openSupportDrawerWithComments([
+diff --git a/apps/platform-admin/src/app/platform/support/__tests__/support-interactions.test.tsx b/apps/platform-admin/src/app/platform/support/__tests__/support-interactions.test.tsx
+new file mode 100644
+index 0000000..15cd50c
+--- /dev/null
++++ b/apps/platform-admin/src/app/platform/support/__tests__/support-interactions.test.tsx
+@@ -0,0 +1,284 @@
++// @vitest-environment jsdom
++import { act, Children, isValidElement, type ReactElement } from "react";
++import { createRoot, type Root } from "react-dom/client";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
++import messages from "../../../../../messages/en.json";
++import SupportPage from "../page";
++import { SupportClient } from "../SupportClient";
++import { Handoffs } from "../Handoffs";
++
++(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
++
++const update = vi.hoisted(() => vi.fn());
++vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
++vi.mock("@/lib/auth/console", () => ({
++  requireConsole: async () => ({ role: "care", permissions: [], operatorId: "self", wireRole: "CUSTOMER_CARE" }),
++  mayManage: () => true,
++}));
++vi.mock("@/lib/platform-api/bff-allowlist", () => ({ isAllowed: () => true }));
++vi.mock("@/lib/platform-api/server", () => ({
++  svcJsonMeta: async () => ({ ok: false, reason: "network" }),
++  readSupportSource: async () => ({ state: "empty", data: [] }),
++}));
++vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
++vi.mock("@/components/ui/AdminDataGrid", () => ({ AdminDataGrid: () => null }));
++vi.mock("@/lib/platform-api/grid", () => ({ cursorFetcher: () => vi.fn() }));
++vi.mock("@/lib/platform-api", () => ({
++  updateSupportCase: update, fetchSupportCase: vi.fn(), addSupportComment: vi.fn(), createSupportCase: vi.fn(),
++}));
++
++const id = "11111111-1111-4111-8111-111111111111";
++const ticket = {
++  id, version: "1", subject: "Question", caseNumber: "SUP-123", priority: "normal", status: "open",
++  requesterEmail: "mailbox@example.invalid", createdAt: "2026-12-11T12:00:00Z", updatedAt: "2026-12-11T12:00:00Z",
++};
++const handoff = {
++  id: "22222222-2222-4222-8222-222222222222", ticketId: id,
++  targetTeam: "finance", reason: "Check the charge", status: "open",
++};
++const access = { lookup: true, conversation: true, reply: true, readHandoffs: true, createHandoffs: true };
++const api = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
++const ok = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status });
++let host: HTMLDivElement;
++let root: Root;
++
++async function mount(view: ReactElement) {
++  vi.stubGlobal("fetch", api);
++  host = document.createElement("div");
++  document.body.append(host);
++  root = createRoot(host);
++  await act(async () => {
++    root.render(<NextIntlClientProvider messages={messages as AbstractIntlMessages} locale="en" timeZone="UTC">
++      {view}
++    </NextIntlClientProvider>);
++  });
++}
++
++afterEach(async () => {
++  await act(async () => root.unmount());
++  host.remove();
++  vi.unstubAllGlobals();
++  api.mockReset();
++  update.mockReset();
++});
++
++async function openCase() {
++  api.mockResolvedValueOnce(ok({ ticket, comments: [] })).mockResolvedValueOnce(ok({ handoffs: [] }));
++  await mount(<SupportClient canManage access={{ ...access, requireMasked: false }} selfId="self" initialCaseId={id} />);
++  expect(api.mock.calls[0][0]).toBe(`/api/bff/admin/api/admin-svc/support/tickets/${id}`);
++}
++
++function button(label: string) {
++  const control = Array.from(host.querySelectorAll("button")).find(b => b.textContent === label);
++  if (!control) throw new Error("Missing button " + label);
++  return control;
++}
++
++async function click(label: string) {
++  await act(async () => {
++    const target = button(label);
++    target.focus();
++    target.click();
++  });
++}
++
++function field(selector: string) {
++  const box = host.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(selector);
++  if (!box) throw new Error("Missing control " + selector);
++  return box;
++}
++
++async function fill(selector: string, text: string) {
++  const box = field(selector);
++  await act(async () => {
++    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), "value")!.set!.call(box, text);
++    box.dispatchEvent(new Event(box instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
++  });
++}
++
++async function review() {
++  await fill("#support-note", "Private note");
++  await fill("#support-reply", "  Public reply  ");
++  await click("Review reply");
++}
++
++async function lookup(masked: boolean, results: unknown[]) {
++  api.mockResolvedValueOnce(ok({ type: "account", masked, results }));
++  await fill('input[type="search"]', "ma");
++  await click("Find accounts");
++}
++
++const teamSelector = "select[required]";
++const reasonSelector = "textarea[required]";
++async function prepareHandoff() {
++  await fill(teamSelector, "finance");
++  await fill(reasonSelector, handoff.reason);
++  await click("Review handoff");
++}
++
++describe("support with audited detail and enabled actions", () => {
++  it("keeps the drawer and draft when Escape closes only the inner review", async () => {
++    await openCase();
++    await review();
++    expect(host.querySelectorAll('[role="dialog"]')).toHaveLength(2);
++    await act(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
++    expect(host.querySelectorAll('[role="dialog"]')).toHaveLength(1);
++    expect(field("#support-reply").value).toContain("Public reply");
++    expect(document.activeElement).toBe(button("Review reply"));
++    expect(api).toHaveBeenCalledTimes(2);
++  });
++
++  it.each(["failed", "queued"])("keeps a %s receipt through refresh and sends only a reply body", async deliveryStatus => {
++    await openCase();
++    await fill(reasonSelector, handoff.reason);
++    await review();
++    api.mockResolvedValueOnce(ok({
++      deliveryStatus, comment: { id: "reply", ticketId: id, visibility: "customer", deliveryStatus },
++    })).mockResolvedValueOnce(ok({ ticket, comments: [] }));
++    await click("Send email");
++    const [path, init] = api.mock.calls[2];
++    expect(path).toBe(`/api/bff/admin/api/admin-svc/support/tickets/${id}/replies`);
++    expect(init?.method).toBe("POST");
++    expect(JSON.parse(String(init?.body))).toEqual({ body: "Public reply" });
++    expect(host.textContent).toContain(deliveryStatus === "failed" ? "Email delivery failed" : "Email queued");
++    expect(field("#support-reply").value.trim()).toBe(deliveryStatus === "failed" ? "Public reply" : "");
++    expect(field("#support-note").value).toBe("Private note");
++    expect(field(reasonSelector).value).toBe(handoff.reason);
++    expect(api).toHaveBeenCalledTimes(4);
++  });
++
++  it("reads again on an unknown outcome and keeps the draft locked until a successful read", async () => {
++    await openCase();
++    await review();
++    api.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(ok({}, 503));
++    await click("Send email");
++    expect(api.mock.calls[3]?.[0]).toEqual(api.mock.calls[0][0]);
++    expect(button("Review reply").disabled).toBe(true);
++    api.mockResolvedValueOnce(ok({ ticket, comments: [{ id: "note", kind: "comment", body: "Fresh activity", createdAt: ticket.updatedAt }] }));
++    await click(messages.platformB.common.retry);
++    expect(host.textContent).toContain("Fresh activity");
++    expect(field("#support-reply").value.trim()).toBe("Public reply");
++    expect(button("Review reply").disabled).toBe(false);
++    expect(api.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
++  });
++
++  it("keeps valid masked matches and rejects raw rows for Care, without a Support view", async () => {
++    const content = await SupportPage({ searchParams: Promise.resolve({ record: id }) });
++    const client = Children.toArray(content.props.children).find(child => isValidElement(child) && child.type === SupportClient);
++    if (!isValidElement<{ access?: { requireMasked?: boolean }; canRequestView?: boolean }>(client)) {
++      throw new Error("Missing support console");
++    }
++    expect(client.props.access?.requireMasked).toBe(true);
++    expect(client.props.canRequestView).toBe(false);
++    api.mockResolvedValueOnce(ok({ ticket, comments: [] })).mockResolvedValueOnce(ok({ handoffs: [] }));
++    await mount(client);
++    await lookup(true, [
++      { name: "M***", email: "ma***@example.invalid", masked: true },
++      null,
++      { name: "Raw result", email: "raw@example.invalid", masked: true },
++      { name: "Raw result", email: "raw@example.invalid", masked: false },
++    ]);
++    expect(host.textContent).toContain("ma***@example.invalid");
++    expect(host.textContent).not.toContain("raw@example.invalid");
++    expect(host.textContent).not.toContain("Support view");
++    await lookup(false, [{ name: "Raw result", email: "raw@example.invalid", masked: false }]);
++    expect(host.textContent).not.toContain("raw@example.invalid");
++    expect(host.textContent).toContain("Account lookup is unavailable.");
++  });
++
++  it("shows the latest conversation and clears unmasked matches when a case closes", async () => {
++    await openCase();
++    await lookup(false, [{ name: null, email: "open@example.invalid", masked: false }]);
++    expect(host.textContent).toContain("open@example.invalid");
++    await fill("#support-resolution", "Resolved");
++    const closed = { ...ticket, status: "closed" };
++    update.mockResolvedValueOnce({ status: "success", data: { ticket: closed } });
++    api.mockResolvedValueOnce(ok({ ticket: closed, comments: [] }));
++    const close = Array.from(host.querySelectorAll<HTMLButtonElement>("aside button")).find(control => control.textContent === "Close");
++    await act(async () => { close?.click(); });
++    expect(update).toHaveBeenCalledWith(id, { expectedVersion: "1", status: "closed", resolution: "Resolved" });
++    expect(host.textContent).not.toContain("open@example.invalid");
++    await lookup(false, [{ name: null, email: "open@example.invalid", masked: false }]);
++    expect(host.textContent).not.toContain("open@example.invalid");
++  });
++
++  it("permits self assignment and unassignment only, without discarding an in-progress reply", async () => {
++    await openCase();
++    await fill("#support-reply", "Unsaved");
++    for (const assigneeId of ["self", null]) {
++      const assigned = { ...ticket, assigneeId };
++      update.mockResolvedValueOnce({ status: "success", data: { ticket: assigned } });
++      api.mockResolvedValueOnce(ok({ ticket: assigned, comments: [] }));
++      await click(assigneeId ? "Assign to me" : "Unassign");
++      expect(update).toHaveBeenLastCalledWith(id, { assigneeId, expectedVersion: ticket.version });
++      expect(field("#support-reply").value).toBe("Unsaved");
++    }
++    expect(host.querySelector('[name="assigneeId"]')).toBeNull();
++  });
++
++  it("omits Engineering and restores focus and typed reason after cancelled or refused handoffs", async () => {
++    await openCase();
++    expect(host.querySelector('option[value="engineering"]')).toBeNull();
++    await prepareHandoff();
++    expect(document.activeElement).toBe(button("Cancel"));
++    await click("Cancel");
++    expect(document.activeElement).toBe(button("Review handoff"));
++    await click("Review handoff");
++    api.mockResolvedValueOnce(ok({ code: "invalid_input" }, 400));
++    await click("Hand off case");
++    expect(host.textContent).toContain(messages.platformB.support.errors.mutationFailed);
++    await click("Cancel");
++    expect(field(reasonSelector).value).toBe(handoff.reason);
++  });
++
++  it("refreshes the history after creating a handoff and includes its translated team and reason", async () => {
++    await openCase();
++    await prepareHandoff();
++    const event = { id: "activity", kind: "event", createdAt: ticket.updatedAt, body: "Handed off to finance: Check the charge." };
++    api.mockResolvedValueOnce(ok({ handoff })).mockResolvedValueOnce(ok({ ticket, comments: [event] }));
++    await click("Hand off case");
++    expect(host.querySelector('li[data-kind="event"]')?.textContent).toContain("Finance");
++    expect(host.querySelector('li[data-kind="event"]')?.textContent).toContain(handoff.reason);
++    expect(api).toHaveBeenCalledTimes(4);
++  });
++
++  it("offers no unreviewable email destination when a case only has a linked account", async () => {
++    api.mockResolvedValueOnce(ok({ ticket: { ...ticket, userId: "linked", requesterEmail: null }, comments: [] }));
++    api.mockResolvedValueOnce(ok({ handoffs: [] }));
++    await mount(<SupportClient canManage access={access} selfId="self" initialCaseId={id} />);
++    expect(host.textContent).toContain("requester email address shown on this case");
++    expect(host.querySelector("#support-reply")).toBeNull();
++    expect(api).toHaveBeenCalledTimes(2);
++  });
++
++  it("keeps the handoff review after an unknown write and retries only the GET", async () => {
++    await openCase();
++    await prepareHandoff();
++    api.mockRejectedValueOnce(new Error("disconnected"));
++    await click("Hand off case");
++    expect(button("Hand off case").disabled).toBe(true);
++    api.mockResolvedValueOnce(ok({ handoffs: [] }));
++    await click(messages.platformB.common.retry);
++    await click("Cancel");
++    expect(field(reasonSelector).value).toBe(handoff.reason);
++    expect(api.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
++  });
++
++  it("reads only the team's handoffs, with properly nested headings and no case thread", async () => {
++    api.mockResolvedValueOnce(ok({ handoffs: [handoff] }));
++    await mount(<Handoffs team="finance" canRead canUpdate />);
++    expect(host.querySelector("h2")?.textContent).toBe("Incoming handoffs");
++    expect(host.innerHTML).not.toContain(handoff.reason);
++    await click("Handoffs");
++    expect(host.querySelector("article h3")?.textContent).toBe("Finance");
++    expect(host.querySelector('[role="dialog"]')?.textContent).toContain(handoff.reason);
++    expect(host.querySelector(".adu-timeline")).toBeNull();
++    expect(api).toHaveBeenCalledTimes(1);
++    expect(api.mock.calls[0][0]).toBe("/api/bff/admin/api/admin-svc/support/handoffs?team=finance");
++    await fill("textarea", "Reviewed");
++    api.mockResolvedValueOnce(ok({}, 400));
++    await click("Resolve");
++    expect(field("textarea").value).toBe("Reviewed");
++  });
++});
+diff --git a/apps/platform-admin/src/app/platform/support/page.tsx b/apps/platform-admin/src/app/platform/support/page.tsx
+index 3b0f90e..52b1576 100644
+--- a/apps/platform-admin/src/app/platform/support/page.tsx
++++ b/apps/platform-admin/src/app/platform/support/page.tsx
+@@ -5,6 +5,7 @@ import { requireConsole, mayManage } from "@/lib/auth/console";
+ import { PageHeader } from "@/components/primitives";
+ import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
+ import { readSupportSource, svcJsonMeta, type SvcMeta } from "@/lib/platform-api/server";
++import { isAllowed } from "@/lib/platform-api/bff-allowlist";
+ import { SupportClient } from "./SupportClient";
+ import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
+
+@@ -88,6 +89,16 @@ export default async function SupportPage({
+   // Care shares the case queue, but never sees the support-view surface.
+   const canRequestView = canManage && (session.role === "support" || session.role === "super")
+     && mayManage(session, "impersonation");
++  const support = ["api", "admin-svc", "support"];
++  const ticket = [...support, "tickets", ":id"];
++  const access = {
++    lookup: isAllowed("admin", "GET", [...support, "lookup"]),
++    requireMasked: session.role !== "support" && session.role !== "super",
++    conversation: isAllowed("admin", "GET", ticket),
++    reply: canManage && isAllowed("admin", "POST", [...ticket, "replies"]),
++    readHandoffs: isAllowed("admin", "GET", [...support, "handoffs"]),
++    createHandoffs: canManage && isAllowed("admin", "POST", [...ticket, "handoffs"]),
++  };
+   const result = await supportCounts();
+   if (result.kind === "denied") {
+     return <p role="alert" className="support-alert">{tb("errors.denied")}</p>;
+@@ -125,6 +136,7 @@ export default async function SupportPage({
+       <SupportClient
+         key={`${session.operatorId}:${session.wireRole}:${session.permissions.join(",")}`}
+         canManage={canManage}
++        access={access}
+         canRequestView={canRequestView}
+         selfId={session.operatorId}
+         initialCaseId={initialCaseId}
+diff --git a/packages/overlay-kit/src/index.test.tsx b/packages/overlay-kit/src/index.test.tsx
+index 463c55a..40df735 100644
+--- a/packages/overlay-kit/src/index.test.tsx
++++ b/packages/overlay-kit/src/index.test.tsx
+@@ -195,3 +195,21 @@ describe("useFocusTrap", () => {
+     expect(dialog.getAttribute("aria-label")).toBe("Jump to a page");
+   });
+ });
++
++it("only the top trap handles Escape, then the previous trap resumes", () => {
++  const closed: string[] = [];
++  function Stack({ review }: { review: boolean }) {
++    return (
++      <>
++        <Dialog open onClose={() => closed.push("drawer")} label="Drawer" />
++        {review && <Dialog open onClose={() => closed.push("review")} label="Review" />}
++      </>
++    );
++  }
++  const view = render(<Stack review />);
++  fireEvent.keyDown(document, { key: "Escape" });
++  expect(closed).toEqual(["review"]);
++  view.rerender(<Stack review={false} />);
++  fireEvent.keyDown(document, { key: "Escape" });
++  expect(closed).toEqual(["review", "drawer"]);
++});
+diff --git a/packages/overlay-kit/src/index.ts b/packages/overlay-kit/src/index.ts
+index 7060a4c..dd8ea5a 100644
+--- a/packages/overlay-kit/src/index.ts
++++ b/packages/overlay-kit/src/index.ts
+@@ -139,6 +139,11 @@ function applyInertOutside(container: HTMLElement): () => void {
+   };
+ }
+
++// All key handlers live on the document. stopPropagation alone cannot
++// suppress another listener on that same node. Order by activation, with
++// independent entries so releasing an underlying trap is safe too.
++const keyHandlers: Array<(event: KeyboardEvent) => void> = [];
++
+ export interface FocusTrapOptions {
+   /** Whether the trapped surface is currently open/mounted. */
+   active: boolean;
+@@ -216,6 +221,7 @@ export function activateOverlayTrap(
+   }
+
+   const onKeyDown = (e: KeyboardEvent) => {
++    if (keyHandlers[keyHandlers.length - 1] !== onKeyDown) return;
+     if (e.key === "Escape") {
+       e.stopPropagation();
+       options.onClose();
+@@ -241,6 +247,7 @@ export function activateOverlayTrap(
+   };
+
+   // Capture phase so we intercept Tab before descendant handlers.
++  keyHandlers.push(onKeyDown);
+   document.addEventListener("keydown", onKeyDown, true);
+
+   let released = false;
+@@ -248,6 +255,9 @@ export function activateOverlayTrap(
+     if (released) return;
+     released = true;
+     document.removeEventListener("keydown", onKeyDown, true);
++    const index = keyHandlers.indexOf(onKeyDown);
++    const topmost = index === keyHandlers.length - 1;
++    keyHandlers.splice(index, 1);
+     // Release inertness BEFORE restoring focus — an inert ancestor would
+     // silently swallow the focus() call.
+     releaseInert?.();
+@@ -263,7 +273,7 @@ export function activateOverlayTrap(
+     const focusStillOurs =
+       !nowFocused || nowFocused === document.body || container.contains(nowFocused);
+     if (
+-      focusStillOurs &&
++      topmost && focusStillOurs &&
+       previouslyFocused &&
+       typeof previouslyFocused.focus === "function" &&
+       document.contains(previouslyFocused)
