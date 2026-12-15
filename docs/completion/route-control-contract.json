@@ -6,7 +6,7 @@
       "web": {
         "routes": 408,
         "apis": 309,
-        "controls": 794
+        "controls": 795
       },
       "platform-admin": {
         "routes": 84,
@@ -28,7 +28,7 @@
       "routes": 509,
       "apis": 339,
       "screens": 119,
-      "controls": 1924
+      "controls": 1925
     }
   },
   "apps": {
@@ -623,6 +623,13 @@
               "store": "services/identity-svc",
               "path": "/api/district/classrooms${districtQs({",
               "auditWired": null
+            },
+            {
+              "name": "runRosterSync",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/integrations/${encodeURIComponent(id)}/sync",
+              "auditWired": false
             }
           ]
         },

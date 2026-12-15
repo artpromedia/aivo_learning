@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 408 | 309 | 794 |
+| apps/web | 408 | 309 | 795 |
 | apps/platform-admin | 84 | 19 | 758 |
 | apps/help-center | 17 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 302 |
-| **Repo** | **509 + 119 screens** | **339** | **1924** |
+| **Repo** | **509 + 119 screens** | **339** | **1925** |
 
 ## apps/web
 
@@ -46,7 +46,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/exports` | district_admin | — |
 | `/admin/district/families` | district_admin | listDistrictFamilies (service → services/identity-svc) |
 | `/admin/district/iep` | district_admin | getDistrictIepEvaluations (next-local → web-bff)<br>getDistrictIepLearners (next-local → web-bff)<br>getDistrictIepSummary (next-local → web-bff)<br>getDistrictSettings (service → services/identity-svc)<br>getIepAdminAnalytics (next-local → web-bff) |
-| `/admin/district/integrations` | district_admin | connectIntegration (next-local → web-bff)<br>getIntegrations (next-local → web-bff)<br>listDistrictClassrooms (service → services/identity-svc) |
+| `/admin/district/integrations` | district_admin | connectIntegration (next-local → web-bff)<br>getIntegrations (next-local → web-bff)<br>listDistrictClassrooms (service → services/identity-svc)<br>runRosterSync (next-local → web-bff) |
 | `/admin/district/interventions` | district_admin | getDistrictInterventions (service → services/identity-svc)<br>getDistrictSettings (service → services/identity-svc) |
 | `/admin/district/invitations` | district_admin | listDistrictInvitations (service → services/identity-svc)<br>resendDistrictInvitation (service → services/identity-svc)<br>revokeDistrictInvitation (service → services/identity-svc) |
 | `/admin/district/launch/[screen]` | district_admin | — |
