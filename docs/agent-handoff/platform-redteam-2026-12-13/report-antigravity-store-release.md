@@ -1,0 +1,96 @@
+# Antigravity report: D19 store release (M1, M2/M6, M7)
+
+## 1. Commits
+
+- **Starting SHA on `integration/platform-redteam-2026-12-13`:** `022f35f5` (rebased onto `c5369d02` for M1/M7 and `8bbb4545` for M2/M6)
+- **Code commits pushed to `integration/platform-redteam-2026-12-13`:**
+  - `0f6139db` — `fix(mobile-e2e): close chrome custom tab via close-tab control in web handoff (M1)`
+  - `6773d42d` — `fix(mobile-e2e): clear android multiline fields via select-all and bounded fallback (M7)`
+  - `72631cf2` — `fix(mobile): clear android 12+ splash exit animation listener in MainActivity.onCreate (M2, M6)`
+- **Report commit:** this commit (`report-antigravity-store-release.md`)
+
+## 2. Per work item
+
+### M1: `teacher-curriculum-web-handoff` — partial (code + hermetic contract test closed; emulator proof not run on this VM)
+
+- **Commit:** `0f6139db`
+- **Evidence for cause:** `docs/agent-handoff/platform-redteam-2026-12-13/evidence/mobile-e2e-49390751469.md` records that in exact-release run `49390751469`, after dismissing Chrome's first-run screen and taking `teacher-curriculum-web-handoff-chrome`, a single `pressKey: Back` left the Chrome Custom Tab open on `"This site can't be reached"` for `web.aivo-handoff.test`. The step digest showed the tab's `"Close tab"` and `"Minimize tab"` controls.
+- **What changed:**
+  - `apps/mobile/.maestro/flows/teacher-curriculum-web-handoff.yaml`: replaced the single unconditional `- pressKey: Back` after `teacher-curriculum-web-handoff-chrome` with a comment citing run `49390751469`, `- tapOn: { text: ".*Close tab.*", optional: true }`, an optional 5 s wait for `source-view`, and a bounded fallback (`repeat` with `while: { notVisible: { id: "source-view" } }`, `times: 3`, pressing `Back` and checking `source-view`). Kept the 15 s hard `extendedWaitUntil` for `source-view`, Chrome first-run dismissal, URL/Close assertions, `assertNotVisible: source-view`, and screenshot.
+  - `apps/mobile/src/__tests__/e2e-flow-contracts.test.ts`: added `D19 M1` contract test verifying the run `49390751469` citation, `"Close tab"` tap, `times: 3` bounded Back fallback, preserved first-run/pre-leave assertions, and preserved 15 s `source-view` wait.
+- **Proof:**
+  - Confirmed `D19 M1` failed on unmodified base (`23 pass, 1 fail`) and passed after the edit (`24 pass, 0 fail`).
+  - Confirmed YAML parses cleanly (`2` docs, `47` top-level commands) and `npm run audit:e2e` passes.
+- **What could not be verified:**
+  - The 5 local API 36 `google_apis` x86_64 emulator runs (fresh Chrome via `adb shell pm clear com.android.chrome` and already-dismissed Chrome) could not be run on this remote VM (`/dev/kvm`, Android `emulator`, and `maestro` are not installed).
+
+### M2 and M6: Android 12+ splash-screen handover timeout (`language-family-parent`, `login-teacher`, `clerk-email-wrong-code`) — partial (code + hermetic prebuild-pipeline test closed; emulator cold-launch proof not run on this VM)
+
+- **Commit:** `72631cf2`
+- **Evidence for cause:** `evidence/mobile-e2e-49390751469.md` ("Shard 5: what the artifacts show") established that all four shard 5 failures (`login-teacher` attempt 1, `clerk-email-wrong-code` attempt 1, `language-family-parent` attempts 1 and 2) were one fault: `ActivityTaskManager: Activity transferring splash screen timeout` on launch followed every 5 s by `WindowManager: Timed out waiting for animations to complete ... animationType=starting_reveal`, forcing every UiAutomation injected input event to wait out a 5 s timeout (10 s per key -> `DeviceServerDiedException: DEADLINE_EXCEEDED` at 120 s during `inputText`).
+  - Root cause in `expo-splash-screen` (`31.0.13`, `SplashScreenManager.kt:27-73`): `SplashScreenManager.registerOnActivity(this)` unconditionally registers `splashScreen.setOnExitAnimationListener(...)`, opting `MainActivity` into Android 12+'s Binder splash-screen transfer handover. Whenever cold launch on a busy 2-core API 36 emulator exceeds Android's 2 s handover window, `ActivityTaskManager` times out the transfer and leaves a permanent `starting_reveal` animation leash on `MainActivity`.
+- **What changed:**
+  - `apps/mobile/plugins/withAndroidDirectSplashHandover.js`: Expo config plugin (`withMainActivity`) that injects `if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) { splashScreen.clearOnExitAnimationListener() }` (and Java `getSplashScreen().clearOnExitAnimationListener();`) right after `SplashScreenManager.registerOnActivity(this)` in `MainActivity.onCreate`, before `super.onCreate(null)` and before first resume. Fails loudly if `SplashScreenManager.registerOnActivity(this)` is absent (guarding against plugin misordering). Keeps `SplashScreenManager`'s `OnPreDrawListener` (`preventAutoHideAsync()` / `hideAsync()`) intact while letting SystemUI remove the starting window directly on the first drawn frame with no IPC handover and no stale listener flag on warm starts.
+  - `apps/mobile/app.json`: registered `"./plugins/withAndroidDirectSplashHandover"` immediately before `"expo-splash-screen"` so its `withMainActivity` mod executes after `expo-splash-screen`'s `withMainActivity` (Expo runs `withMainActivity` mods LIFO).
+  - `apps/mobile/src/__tests__/android-splash-handover-m2-m6.test.ts`: added 3 hermetic tests running Expo's real `withPlugins` pipeline on Kotlin and Java `MainActivity` templates, verifying LIFO ordering, `Build.VERSION_CODES.S` guard, idempotency across repeated prebuilds, fail-loud misordering guard, and asserting no app JS calls `SplashScreen.setOptions(...)` (which would re-register `setOnExitAnimationListener`).
+- **Proof:**
+  - Confirmed `android-splash-handover-m2-m6.test.ts` failed on unmodified base (`1 pass, 2 fail`) and passed after the fix (`3 pass, 0 fail`).
+  - Verified full `app.json` plugin pipeline emits `SplashScreenManager.registerOnActivity(this)` -> `if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) { splashScreen.clearOnExitAnimationListener() }` -> `super.onCreate(null)` with `import android.os.Build`.
+  - Confirmed `apps/mobile/src/__tests__/components/launch-coordinator.test.tsx` and `launch-error-recovery.test.tsx` pass (`5/5`).
+- **What could not be verified:**
+  - Repeated cold launches on an API 36 emulator checking logcat for the absence of `Activity transferring splash screen timeout` and `Timed out waiting for animations to complete ... animationType=starting_reveal` (no `/dev/kvm`, Android `emulator`, or `maestro` on this VM).
+
+### M7: `helpers/replace-multiline-text.yaml` — partial (code + hermetic contract test closed; emulator timings not measured on this VM)
+
+- **Commit:** `6773d42d`
+- **Evidence for cause:** `evidence/mobile-e2e-49390751469.md` records that on the API 36 emulator in run `49390751469`, each `eraseText: 128` took 34–38 s. Android ran `3 × eraseText: 128` (384 backspaces, ~102–114 s) before typing and another `3 × eraseText: 128` on retype (768 backspaces, ~204–228 s), pushing `teacher-curriculum-dirty-publish-blocked` past its 600 s flow cap. Seeded `objective-text-1-1` (`scripts/ops/staging-fixture-controller-core.mts:2009`) is 65 characters; authored text is 40 characters; homework callers start empty.
+- **What changed:**
+  - `apps/mobile/.maestro/helpers/replace-multiline-text.yaml`: preserved the iOS single `tapOn` + `eraseText: 128` path and added an Android path that focuses the field, long-presses (`longPressOn`), taps `"Select all"` when visible, and clears with `eraseText: 1` (1 backspace instead of 384). When `"Select all"` is absent, falls back to tapping the bottom-right corner (`point: "95%,90%"`) + `eraseText: 75` (initial) or `80` + `40` (retype). Preserved the Android typed-value check + retype + `assertVisible`, `# typing-guard-exempt:` annotations, and run `45266597854` comment history alongside the run `49390751469` note. No test-only product behaviour added.
+  - `apps/mobile/src/__tests__/e2e-flow-contracts.test.ts`: added `D19 M7` contract test asserting comment history, preserved iOS path, Android `"Select all"` + `eraseText: 1`, `point: "95%,90%"` fallback, bounded backspace budgets (`<= 80` initial, `<= 125` retype vs 384 previously), and preserved verification/retype assertions.
+- **Proof:**
+  - Confirmed `D19 M7` failed on unmodified `replace-multiline-text.yaml` (`24 pass, 1 fail`) and passed after the edit (`25 pass, 0 fail`).
+  - Confirmed YAML parses cleanly (`2` docs, `4` top-level commands) and `npm run audit:e2e` passes.
+- **What could not be verified:**
+  - Before/after API 36 emulator timings for `replace-multiline-text.yaml` and the three shard 1 flows (`< 450 s`) could not be measured on this VM.
+
+### I2 (store-capture flows) and I5 (image accessibility checks) — not done (waiting on Gate S1)
+
+- Waiting on Gate S1 approval, Devin's store fixture accounts, and Codex's I1/I4 samples and exported panels.
+
+## 3. Commands run
+
+| Stage | Command | Pass | Fail |
+| --- | --- | --- | --- |
+| M1 base check (new test on unmodified flow) | `node --experimental-strip-types --test src/__tests__/e2e-flow-contracts.test.ts` (cwd `apps/mobile`) | 23 | 1 |
+| M1 post-fix | `node --experimental-strip-types --test src/__tests__/e2e-flow-contracts.test.ts` (cwd `apps/mobile`) | 24 | 0 |
+| M7 base check (new test on unmodified helper) | `node --experimental-strip-types --test src/__tests__/e2e-flow-contracts.test.ts` (cwd `apps/mobile`) | 24 | 1 |
+| M7 post-fix | `node --experimental-strip-types --test src/__tests__/e2e-flow-contracts.test.ts` (cwd `apps/mobile`) | 25 | 0 |
+| M2/M6 base check (new test on unmodified `app.json`) | `node --experimental-strip-types --test src/__tests__/android-splash-handover-m2-m6.test.ts` (cwd `apps/mobile`) | 1 | 2 |
+| M2/M6 post-fix + config/flow contract suites | `node --experimental-strip-types --test src/__tests__/android-splash-handover-m2-m6.test.ts src/__tests__/inter-font-cx2-1.test.ts src/__tests__/release-scope.test.ts src/__tests__/aivo-focus-contract.test.ts src/__tests__/clerk-native-exclusion.test.ts src/__tests__/e2e-flow-contracts.test.ts` (cwd `apps/mobile`) | 62 | 0 |
+| Maestro audits | `npm run audit:e2e` (cwd `apps/mobile`) | pass (327 strings matched, tags OK) | 0 |
+| Launch Jest component tests | `./node_modules/.bin/jest --config jest.config.cjs src/__tests__/components/launch-coordinator.test.tsx src/__tests__/components/launch-error-recovery.test.tsx` (cwd `apps/mobile`) | 5 (2 suites) | 0 |
+| Mobile design, copy, and store-copy audits | `npm run audit:design && npm run audit:copy && npm run lint:store-copy` (cwd `apps/mobile`) | pass (all checks; 84 store-copy checks) | 0 |
+| Full `apps/mobile` unit suite | `npm test` (cwd `apps/mobile`) | 1,639 | 0 |
+| ESLint on modified plugin & test files | `./node_modules/.bin/eslint plugins/withAndroidDirectSplashHandover.js src/__tests__/android-splash-handover-m2-m6.test.ts src/__tests__/e2e-flow-contracts.test.ts` (cwd `apps/mobile`) | pass (0 errors/warnings) | 0 |
+| YAML syntax validation | `python3` `yaml.safe_load_all` on `teacher-curriculum-web-handoff.yaml` and `replace-multiline-text.yaml` | 2 files | 0 |
+
+## 4. Requests for the lead
+
+1. **Emulator / exact-release verification for M1, M2/M6, and M7:** this remote VM lacks `/dev/kvm`, Android `emulator`, and `maestro`, so local API 36 emulator proof could not be executed here. All three fixes (M1 `0f6139db`, M7 `6773d42d`, M2/M6 `72631cf2`) are pushed to `integration/platform-redteam-2026-12-13` for the lead's M8 pull request and exact-release Android verification.
+2. **Note for M8 cherry-pick / PR:** `72631cf2` adds `apps/mobile/plugins/withAndroidDirectSplashHandover.js` and registers it in `apps/mobile/app.json` ahead of `expo-splash-screen`. Because the Android APK is rebuilt via `expo prebuild --platform android --no-install` in `mobile-e2e.yml`, the next exact-release build will automatically generate the updated `MainActivity.kt`.
+
+## 5. Predicted behaviour
+
+- **M1 (`teacher-curriculum-web-handoff`):**
+  - *Expected:* after `teacher-curriculum-web-handoff-chrome`, tapping `.*Close tab.*` closes the Chrome Custom Tab immediately and reveals `source-view` on both fresh-Chrome and dismissed-Chrome runs; if Chrome shows a different label, the bounded 3× `Back` loop closes it.
+  - *If diagnosis is wrong:* the 15 s wait for `source-view` still fails after tapping `Close tab` and up to 3 Back presses, and the new M3 command trail / failure digest will show the blocking Chrome label or activity state.
+- **M2/M6 (`withAndroidDirectSplashHandover`):**
+  - *Expected:* across every cold start on Android API 36, logcat contains zero `Activity transferring splash screen timeout` lines and zero `WindowManager: Timed out waiting for animations to complete ... animationType=starting_reveal` lines. Taps on `auth-email-input` / `auth-clerk-email-input` stay ~3–4 s (not 12.4 s) and `inputText` completes in ~15–35 s (not 120 s `DEADLINE_EXCEEDED`), eliminating the first-attempt retries on `login-teacher`, `clerk-email-wrong-code`, and both failures on `language-family-parent` (recovering ~580 s in shard 5 so all 20 flows execute inside the 3,120 s budget).
+  - *If diagnosis is wrong:* `Activity transferring splash screen timeout` or `animationType=starting_reveal` would still appear in `device-logcat.txt` (meaning something else re-registered an exit animation listener after `onCreate`), or `inputText` would still stall for a different reason visible in logcat/M3 trail.
+- **M7 (`replace-multiline-text.yaml`):**
+  - *Expected:* on pre-filled `objective-text-1-1`, Android's `"Select all"` + `eraseText: 1` clears the field in ~2–4 s instead of ~108 s, cutting ~100–200 s per curriculum flow so all three shard 1 flows finish comfortably under 450 s. Even if `"Select all"` is absent, `point: "95%,90%"` + `eraseText: 75` finishes in ~21 s instead of ~108 s without leaving a wrapped tail.
+  - *If diagnosis is wrong:* if Android API 36 places `"Select all"` in the overflow menu, the `point: "95%,90%"` fallback runs (~21 s, still ~5× faster); if `point: "95%,90%"` misses trailing text on a tall field, the preserved Android `notVisible` guard catches it and runs the bounded retype block (visible in the Maestro step log).
+
+## 6. New gaps found and did not fix
+
+- **Empty-field callers of `replace-multiline-text.yaml`:** `homework-typed-entry-guided.yaml` (lines 97, 117) and `homework-photo-unavailable-typed-entry.yaml` (line 73) call `replace-multiline-text.yaml` on fields (`homework-typed-intake`, `homework-chat-input`) that start empty. When empty, `"Select all"` does not appear, so Android runs the `eraseText: 75` fallback (~21 s on API 36 vs ~108 s previously). Left unchanged to avoid adding test-only state to the app or splitting caller contracts unless shard timing later requires reclaiming those ~21 s.
