@@ -26851,7 +26851,7 @@
   "iep": {
     "accom": {
       "offTitle": "Desativar «{accommodation}» para {learner}?",
-      "offEffect": "O plano atual mostrará esta adaptação como desativada. O histórico do plano indicará quem fez a alteração, quando e por quê.",
+      "offEffect": "O IEP atual mostrará esta adaptação como desativada. O histórico do plano indicará quem fez a alteração, quando e por quê.",
       "offReason": "Motivo da desativação (obrigatório)",
       "offConfirm": "Desativar a adaptação",
       "saving": "Salvando…",
@@ -27694,7 +27694,7 @@
   },
   "goalLessonPractice": {
     "title": "Prática nas aulas (estimativa)",
-    "description": "Esta estimativa se baseia nas aulas da AIVO realizadas de forma independente. Ela não conta para o progresso em relação à meta do PEI nem para os relatórios de progresso.",
+    "description": "Esta estimativa se baseia nas aulas da AIVO realizadas de forma independente. Ela não conta para o progresso em relação à meta do IEP nem para os relatórios de progresso.",
     "estimate": "Estimativa do modelo",
     "completions": "Aulas concluídas de forma independente nos últimos 30 dias",
     "lastPractice": "Última prática",

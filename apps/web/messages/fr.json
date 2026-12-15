@@ -26851,7 +26851,7 @@
   "iep": {
     "accom": {
       "offTitle": "Désactiver « {accommodation} » pour {learner} ?",
-      "offEffect": "Cet aménagement apparaîtra comme désactivé dans le plan actuel. L’historique du plan indiquera qui a effectué la modification, quand et pourquoi.",
+      "offEffect": "Cet aménagement apparaîtra comme désactivé dans l’IEP actuel. L’historique du plan indiquera qui a effectué la modification, quand et pourquoi.",
       "offReason": "Motif de la désactivation (obligatoire)",
       "offConfirm": "Désactiver l’aménagement",
       "saving": "Enregistrement…",
@@ -27694,7 +27694,7 @@
   },
   "goalLessonPractice": {
     "title": "Entraînement pendant les leçons (estimation)",
-    "description": "Cette estimation repose sur les leçons AIVO réalisées en autonomie. Elle ne compte ni dans la progression vers l’objectif du PEI ni dans les rapports de progression.",
+    "description": "Cette estimation repose sur les leçons AIVO réalisées en autonomie. Elle ne compte ni dans la progression vers l’objectif de l’IEP ni dans les rapports de progression.",
     "estimate": "Estimation du modèle",
     "completions": "Leçons terminées en autonomie au cours des 30 derniers jours",
     "lastPractice": "Dernier entraînement",

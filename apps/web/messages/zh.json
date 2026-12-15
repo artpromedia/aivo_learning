@@ -26851,7 +26851,7 @@
   "iep": {
     "accom": {
       "offTitle": "要为{learner}停用“{accommodation}”吗？",
-      "offEffect": "当前个别化教育计划将显示此项便利措施已停用。计划历史记录将注明更改人、更改时间和原因。",
+      "offEffect": "当前 IEP 将显示此项便利措施已停用。计划历史记录将注明更改人、更改时间和原因。",
       "offReason": "停用原因（必填）",
       "offConfirm": "停用便利措施",
       "saving": "正在保存…",

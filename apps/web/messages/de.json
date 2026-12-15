@@ -26851,7 +26851,7 @@
   "iep": {
     "accom": {
       "offTitle": "„{accommodation}“ für {learner} deaktivieren?",
-      "offEffect": "Im aktuellen Förderplan wird diese Maßnahme als deaktiviert angezeigt. Der Verlauf hält fest, wer die Änderung wann und aus welchem Grund vorgenommen hat.",
+      "offEffect": "Im aktuellen IEP wird diese Maßnahme als deaktiviert angezeigt. Der Verlauf hält fest, wer die Änderung wann und aus welchem Grund vorgenommen hat.",
       "offReason": "Grund für die Deaktivierung (erforderlich)",
       "offConfirm": "Maßnahme deaktivieren",
       "saving": "Wird gespeichert…",
