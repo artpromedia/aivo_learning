@@ -15,8 +15,10 @@ import {
   reconcileRosterEntityLinks,
   recordRosterUpkeepResult,
 } from "../services/roster-reconcile.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe("D20 Phase B Proposal 4: Clever v3.0 roles shape, 429/paging/timeout, and nightly roster reconcile", () => {
   it("mapCleverUser reads v3.0 nested roles.{student,teacher,staff} fields (grade, school, schools, sis_id, credentials)", () => {
@@ -109,7 +111,7 @@ describe("D20 Phase B Proposal 4: Clever v3.0 roles shape, 429/paging/timeout, a
     expect(seenSignals.every(Boolean)).toBe(true);
   });
 
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "real Postgres: reconcile soft-deletes after 2 absent runs, reactivates on return, aborts >50% anomaly, isolates tenants, and advances upkeep schedules",
     async () => {
       const db = createDb(DATABASE_URL!);

@@ -17,8 +17,10 @@ import {
   syncGuardianContactsAndSendFamilyNotices,
   type FamilyNoticePayload,
 } from "../services/guardian-notices.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe("D20 Phase B Proposal 5: Clever guardian contacts & idempotent family notice", () => {
   it("extractCleverGuardianContacts parses v3.0 roles.contact.student_relationships", () => {
@@ -50,7 +52,7 @@ describe("D20 Phase B Proposal 5: Clever guardian contacts & idempotent family n
     });
   });
 
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "real Postgres: requires district consent, upserts guardians, sends one idempotent notice naming provider, isolates cross-tenant learners, and records honest failure",
     async () => {
       const db = createDb(DATABASE_URL!);

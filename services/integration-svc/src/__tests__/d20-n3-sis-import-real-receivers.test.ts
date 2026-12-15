@@ -21,8 +21,10 @@ import { HttpRosterWriter } from "../pipeline/load.js";
 import { runSisImportJob, toCanonical } from "../services/sis-import-job.js";
 import { registerInternalRosterRoutes as registerIdentityRoster } from "../../../identity-svc/src/routes/internal-roster.js";
 import { registerInternalRosterRoutes as registerTenantRoster } from "../../../tenant-svc/src/routes/internal-roster.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const TEST_INTERNAL_TOKEN = "d20-n3-test-internal-service-token-1234567890";
 
 async function buildRealReceiverHarness(db: any) {
@@ -166,7 +168,7 @@ describe("D20 N3 (IN-8): sis-import-job sends full canonical records to real ide
     );
   });
 
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "real Postgres: Clever, ClassLink, and OneRoster CSV imports create teachers, classes, learners, and enrollments; missing consent skips & audits students",
     async () => {
       const db = createDb(DATABASE_URL!);

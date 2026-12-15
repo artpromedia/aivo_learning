@@ -8,8 +8,10 @@ import {
   encryptConnectionCredentials,
   reencryptConnectionCredentials,
 } from "../lib/credentials.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe("D20 Phase B Proposal 7: dedicated provider-token encryption key, kid rotation & boot refusal", () => {
   const key1 = crypto.randomBytes(32).toString("hex");
@@ -80,7 +82,7 @@ describe("D20 Phase B Proposal 7: dedicated provider-token encryption key, kid r
     expect(() => decryptConnectionCredentials(tampered, envK2)).toThrow(/kid mismatch/);
   });
 
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "real Postgres: persists v2 envelope on integration_connections and rotates legacy v1 row onto v2/k2",
     async () => {
       const db = createDb(DATABASE_URL!);

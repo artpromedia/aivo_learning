@@ -15,11 +15,13 @@ import {
   matchExternalStudents,
   resolveStudentMatchQueueItem,
 } from "../instructional/student-matching.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe("D20 Phase B Proposal 3: automatic student matching (SIS ID -> email -> LTI) & school-admin queue", () => {
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "real Postgres: matches by SIS ID, then email, then existing LTI link; queues unmatched & ambiguous; resolves cleanly and blocks cross-tenant learners",
     async () => {
       const db = createDb(DATABASE_URL!);

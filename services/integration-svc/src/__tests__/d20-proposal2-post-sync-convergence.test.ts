@@ -18,11 +18,13 @@ import {
   curriculumSources,
 } from "@aivo/db";
 import { convergeConfirmedCoursesAfterSync } from "../instructional/convergence.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe("D20 Phase B Proposal 2: post-sync convergence into D16 NEEDS_REVIEW syllabus review", () => {
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "real Postgres: converges CONFIRMED courses into NEEDS_REVIEW draft (zero curriculum_assignments), skips SUGGESTED courses, is idempotent, and isolates tenants",
     async () => {
       const db = createDb(DATABASE_URL!);

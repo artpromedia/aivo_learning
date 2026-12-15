@@ -12,8 +12,10 @@ import {
   integrationSyncLogs,
 } from "@aivo/db";
 import { registerConnectorRoutes, getProviderCredentialPosture } from "../routes/connectors.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 async function signTestJwt(payload: { sub: string; role: string; tenantId: string }) {
   return signJWT(payload as any);
@@ -39,7 +41,7 @@ describe("D20 N6 (configured flag) & N7 (Clever connect, reconnect, OAuth author
     expect(JSON.stringify(posture)).not.toContain("clever-id-1");
   });
 
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "N6 + N7 (real Postgres): posture endpoint + Clever connect, OAuth authorize, reconnect, and roster sync routes",
     async () => {
       const prevCleverId = process.env.CLEVER_CLIENT_ID;

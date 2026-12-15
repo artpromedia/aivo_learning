@@ -15,8 +15,10 @@ import {
 } from "@aivo/db";
 import { suggestCourseMappings } from "../instructional/matching.js";
 import { registerSisRoutes } from "../routes/sis.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe("D20 N2: tenant isolation in course matching (IN-17) & role check on POST /api/sis/import-export (IN-9)", () => {
   it("POST /api/sis/import-export refuses non-admin roles with 403 and allows DISTRICT_ADMIN and PLATFORM_ADMIN", async () => {
@@ -60,7 +62,7 @@ describe("D20 N2: tenant isolation in course matching (IN-17) & role check on PO
     }
   });
 
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "suggestCourseMappings (real Postgres) never scores or names another tenant's classroom",
     async () => {
       const db = createDb(DATABASE_URL!);

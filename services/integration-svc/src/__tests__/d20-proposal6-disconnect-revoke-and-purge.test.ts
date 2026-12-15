@@ -16,11 +16,13 @@ import {
   disconnectIntegrationConnection,
   runDueIntegrationDisconnectPurges,
 } from "../services/disconnect-service.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe("D20 Phase B Proposal 6: disconnect, Google/Canvas token revoke, receipt & gated scheduled purge", () => {
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "real Postgres: revokes Google & Canvas tokens, reports Clever not_supported, wipes credentials, disables schedule, gates purge OFF by default, and purges strictly inside tenant when enabled",
     async () => {
       const db = createDb(DATABASE_URL!);

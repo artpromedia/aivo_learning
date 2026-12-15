@@ -25,8 +25,10 @@ import {
 import { registerConnectorRoutes, buildGoogleClassroomOAuthScopes } from "../routes/connectors.js";
 import { canvasInstructional, mapCanvasAssignment } from "../instructional/canvas.js";
 import { resolveLearnerAssignments } from "../instructional/ingest.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe("D20 N8: four small integration fixes", () => {
   it("N8.4 (IN-15): Google Classroom OAuth scopes do not request unused announcements.readonly", () => {
@@ -118,7 +120,7 @@ describe("D20 N8: four small integration fixes", () => {
     }
   });
 
-  it.skipIf(!DATABASE_URL)(
+  it.skipIf(SKIP)(
     "N8.1 + N8.3 (real Postgres): watchdog error connection allows re-sync AND INDIVIDUAL item with missing/empty overrides assigns to nobody",
     async () => {
       const db = createDb(DATABASE_URL!);
