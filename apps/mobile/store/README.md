@@ -1,10 +1,10 @@
-# Store artwork from certified captures
+# Store artwork from the release build
 
 The owner approved the [D19 samples](../../../design/samples/2026-12-store/README.md) for Gate S1. The four HTML files describe frames, never simulated screens. The exporter supplies each screen from Antigravity’s I2 run. It uses the checked-in logo, Cloud Coach poses, Inter and Noto Sans Arabic without network access.
 
 ## Input
 
-Use the extracted artifact supplied by the lead from the certified release SHA. Retain its SHA and run ID for I6. Confirm that the captures show the actual app in light mode with reduced motion, a clean status bar, approved fixture data and no children's photos. File checks alone cannot certify a build or identify its content.
+Use the captures the lead supplied from the release build. Keep the commit SHA and run ID for I6. Confirm that the captures show the actual app in light mode with reduced motion, a clean status bar, approved fixture data and no children's photos. File checks alone cannot establish which build was captured or verify its content.
 
 | Relative directory | PNG pixels | Story numbers |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Use the extracted artifact supplied by the lead from the certified release SHA. 
 
 File order is `01-lesson.png`, `02-progress.png`, `03-accessibility.png`, `04-iep-goals.png`, `05-care-team.png`, `06-homework.png` and `07-motivation.png`. No eighth screenshot ships. The learner-profile claim remains on hold.
 
-Devin owns [the caption map](store-claims-map.json). For each store, map the exact visible headline and supporting line together, separated by a space or a spaced em dash. Include the Play graphic headline separately. The exporter matches the rendered text and runs [the R4 checks](../../../scripts/ci/verify-store-claims.mjs) on those entries. The full listing needs its own R4 check. Confirm that every caption describes the certified build, even if its record is current.
+Devin owns [the caption map](store-claims-map.json). For each store, map the exact visible headline and supporting line together, separated by a space or a spaced em dash. Include the Play graphic headline separately. The exporter matches the rendered text and runs [the R4 checks](../../../scripts/ci/verify-store-claims.mjs) on those entries. The full listing needs its own R4 check. Confirm that every caption describes the release build, even if its record is current.
 
 ## Local commands
 
