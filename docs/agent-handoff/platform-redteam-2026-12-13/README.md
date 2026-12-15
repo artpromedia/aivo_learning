@@ -158,7 +158,7 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `SHARED-BRIEF.md` | Codex, Devin, Antigravity: roles, hard rules, the integration branch, reports |
 | `LEAD-INTEGRATION.md` | Claude Code: waves 0 to 4 |
 | `handoff-codex.md`, `handoff-devin.md`, `handoff-antigravity.md` | Each agent's work items by wave |
-| `DECISIONS.md` | Owner decisions D0 to D20 |
+| `DECISIONS.md` | Owner decisions D0 to D21 |
 | `reference/clean-direction/` | The owner's visual reference, translated into Aivo's colours |
 | `reference/admin-dashboards/` | The owner's admin dashboard references (D14), and what they mean for Aivo |
 | `admin-dashboards/` | The admin dashboards rebuild (D14): the shared brief and one prompt for each agent |
@@ -168,8 +168,9 @@ You are Antigravity on artpromedia/aivo_learning. Check out integration/platform
 | `staff-journeys/` | Staff journeys (D18): every staff team's whole job in one console, in the current design, with one activity log; the shared brief and one prompt for each agent |
 | `store-release/` | Store release (D19): Mobile E2E green on both platforms, the store release from that SHA, and new store images in the one-product design; the shared brief and one prompt for each agent |
 | `integrations/` | District integrations (D20): Clever, Google Classroom and Canvas connected by districts, teachers' work steering lessons, and the unchecked learner sign-in closed first; the shared brief and one prompt for each agent |
+| `cutover/` | The completion review of D0 to D20 and the cutover to the new design (D21): the lead's prompt |
 | `classroom-sync/` | Classroom sync (D16): the class syllabus steering what Aivo teaches each week, across the teacher, parent, caregiver and support-role journeys; the shared brief and one prompt for each agent |
-| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16), the Aivo Focus review (D17), the staff journeys review (D18), Mobile E2E run 49390751469 (D19) and the district integrations review (D20) |
+| `evidence/` | Full findings: special education, math input, Mobile E2E, V2 UX, the D13 alignment check, the admin dashboards review, the one-product review (D15), the classroom-sync review (D16), the Aivo Focus review (D17), the staff journeys review (D18), Mobile E2E run 49390751469 (D19), the district integrations review (D20) and the cutover baseline (D21) |
 
 ## 10. Product direction decided on 2026-12-13 (D12)
 
@@ -408,3 +409,31 @@ The evidence is in `evidence/integrations.md` (IN-1 to IN-20).
 | Codex | `integrations/prompt-codex.md` |
 
 N1 ships before release work, with the owner's approval of the production deploy. The fix is written: commit `40b6dbaa3` on `claude/laughing-ritchie-8qm4se` (15 Dec), which applies cleanly to `main`. The 12 choices are in BRIEF section 8.
+
+## 20. Completion review and the cutover to the new design (D21)
+
+On 2026-12-15 the owner asked for a review that shows D0 to D20 are implemented, and for a path in which the integration branch passes its pull request, `main` and staging, and goes to production, with every existing frontend retired for the new design.
+
+**Today** (`evidence/cutover-baseline.md`):
+
+- **Production** runs `8771b9f1a` from 12 Dec. Its hosted-model window ends on **2026-12-16**. `main` at `7eaba0228` fixes the date and is staging-certified, but has not been deployed.
+- **The instant-login hole** is still in production; its fix is on the integration branch.
+- **The integration branch** is 595 commits ahead of `main`, with no pull request yet.
+- **The new design** is behind switches that are off in production and nearly all off in staging, so staging has not yet tested it.
+- **Open decisions:** D2, D3, D4, D7 and D8, and owner, legal and clinical choices in D14 to D20. D16 was recorded as not opened.
+
+**The prompt.** Hand it over whole:
+
+| Agent | Prompt |
+| --- | --- |
+| Claude Code (integration lead) | `cutover/prompt-claude-code.md` |
+
+**The steps.**
+
+- **Step 0 is today:** the owner chooses the production deploy before the cut-off (DECISIONS D21, choice 1).
+- **Steps 1 and 2:** the lead writes the completion matrix and the surface map.
+- **Steps 3 to 5:** staging with the new design on, the integration pull request, and staging certification of the merge commit.
+- **Step 6:** a production plan for the owner's line-by-line approval.
+- **Step 7:** deletion of the old frontend after the soak.
+
+The seven choices are in DECISIONS D21.

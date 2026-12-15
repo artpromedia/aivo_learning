@@ -25,6 +25,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D18 | Every staff team (sales, marketing, finance, support, care, DevOps, security, engineering and the super admin) can do its whole job in one console in the current design, with every write saved and audited in one activity log | **Owner direction 2026-12-14** (see D18); 14 choices open, choice 12 for the owner or counsel | Codex, Devin, Antigravity and the lead, per `staff-journeys/BRIEF.md`; Phase 0 items T1 to T15 |
 | D19 | Mobile E2E green on both platforms, a store release from that SHA, and new store images in the one-product design | **Owner direction 2026-12-14** (see D19); 8 choices open | The lead, Antigravity, Devin and Codex, per `store-release/BRIEF.md`; items M1 to M8, R1 to R6 and I1 to I6 |
 | D20 | District integrations: Clever, Google Classroom and Canvas (and Canva if confirmed) connected by districts, with teachers' work there steering lessons through the D16 pipeline, and the unchecked learner sign-in closed first | **Owner direction 2026-12-14** (see D20); 12 choices open, choice 12 for counsel | The lead, Devin, Antigravity and Codex, per `integrations/BRIEF.md`; Phase 0 items N1 to N9, N1 first |
+| D21 | Completion review of D0 to D20, then the integration branch through its pull request, `main` and staging into production, with every existing frontend retired for the new design | **Owner direction 2026-12-15** (see D21); 7 choices open, choice 1 is due today (the hosted-model window in production ends 2026-12-16) | The lead, per `cutover/prompt-claude-code.md`; agents as the lead assigns |
 
 ## D0 · Release before 2026-12-16
 
@@ -479,3 +480,55 @@ The owner asked whether districts can connect Aivo to Clever, Canva and Google C
 - Any sign-in path that does not check a provider token server-side.
 - Imported work steering lessons without a named adult's confirmation, unless the owner decides otherwise.
 - Removing, skipping or loosening a test, the instant login end-to-end test included.
+
+## D21 · Completion review and the cutover to the new design (owner direction, 2026-12-15)
+
+The owner's words: "now write a prompt for the lead to conduct a review to ensure that D0-D20 have been all implemented and ensure that once integration branch passes PR, passes main and staging it can be deployed as our production code all existing frontend willl be retired for this new design".
+
+**What the baseline found.** `evidence/cutover-baseline.md`, read on 2026-12-15:
+
+- **Production is behind, and a date is close.** Production still runs `8771b9f1a` (12 Dec). Its ai-svc values end the hosted-model window on 2026-12-16; after that, the values file says, ai-svc refuses to boot with those settings and running pods stop hosted egress. `main` at `7eaba0228` carries 2026-12-27 and is staging-certified (run 1299), but has not been deployed.
+- **The instant-login hole (IN-1)** is still in production. The fix, `40b6dbaa3`, is on the integration branch; the owner held its pull request on 15 Dec.
+- **The integration branch** is 595 commits ahead of `main` and 6 behind. It has no pull request, and no CI has run on its head. It adds eight migrations (`0512` to `0519`).
+- **The new design is switched off** in production, and all but the Unified Learning Studio are off in staging. A green staging run today certifies the old design.
+- **Not every decision is done or decided:**
+  - D2, D3, D4, D7 and D8 are open;
+  - D16 was recorded as not opened;
+  - D20 Phase B work is on the branch without a recorded gate answer;
+  - legal and clinical choices are open in D15, D17 and D20.
+- **Mobile.** I found no forced-update gate, so installed copies of the app would keep the old design.
+
+**Where it is written.** `cutover/prompt-claude-code.md`, for the lead.
+
+**How it runs.**
+
+- **Step 0, today:** the owner chooses the production deploy before the 16 Dec cut-off (choice 1).
+- **Steps 1 and 2:**
+  - a completion matrix for every D0 to D20 item, with evidence on the commit to be merged;
+  - a surface map of every frontend: new version, old version, switch, and what retiring the old one removes.
+- **Step 3:** staging shows the new design: switches on in staging, with the full checks run that way.
+- **Steps 4 and 5:** the integration pull request (10 required checks, strict, one review), the merge, and staging certification of the merge commit with the new design on.
+- **Step 6:** a production plan the owner approves line by line: commit, switch lines and order, hosted-model date, mobile scope, migrations, checks, rollback, people.
+- **Step 7:** after the soak, the old frontend is deleted through the same path.
+
+**Open choices.** Each has a recommendation.
+
+1. **Production before 16 Dec.**
+   - A, recommended: ship N1 through a narrow pull request now, and promote its merge commit if staging certifies it before the cut-off. If not, promote `7eaba0228` before the cut-off and N1 straight after.
+   - B: promote `7eaba0228` only, keeping the N1 hold.
+   - C: no deploy, and production AI stops using the hosted model after 16 Dec.
+
+   Recommended because it keeps lessons running and closes a child-safety hole that is live today.
+2. **How the old frontend retires.** Two steps, recommended: switch the new design on, wait out a soak, then delete the old code. Or one step: delete it with the switch. Recommended because turning a switch back restores the old design only while the old code exists.
+3. **The soak length per audience before deletion.** I suggest at least the first full school week after the switch, with no rollback and no open P0. Late December has few school days (an inference), so a calendar week may prove little.
+4. **All audiences at once, or one at a time** (learners, families, educators, district and school admins, the public site, platform staff), each when its new version is accepted. One at a time is recommended: the D15 switches are already split by audience, and a defect then reaches fewer people.
+5. **Retiring the old mobile design.** Build a minimum-version gate and turn it on once the D19 store release is live, recommended. Or let old installs age out. Without a gate, the old design stays on every phone that does not update.
+6. **The help center and the shop,** if the lead finds they have no new-design version. Redesign them before the cutover, or leave them out of it with a redesign scheduled. Leaving them out is recommended, so that the main product is not held. It departs from "all existing frontend", so it is the owner's call.
+7. **The one approving review for the integration pull request.** A second maintainer reviews it, or the owner uses the admin bypass, as for PR #598, once the 10 checks pass. The lead never bypasses on its own.
+
+**What D21 does not approve.**
+
+- Any production run, switch line, setting or secret without the owner's approval of that line, Step 0's deploy included.
+- Deleting old frontend code before the owner confirms the soak for that audience.
+- Marking an item done without evidence on the merged commit; skipping, loosening or deleting a test or gate.
+- Anything that waits on D2, D3, D4, D7 or D8, or on an open legal or clinical choice.
