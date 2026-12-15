@@ -51,6 +51,7 @@ import {
 import { suggestCourseMappings } from "./matching.js";
 import { upsertAlignmentSuggestions } from "./alignment.js";
 import { rebuildQueuesForCourse } from "./focus.js";
+import { convergeConfirmedCoursesAfterSync } from "./convergence.js";
 import {
   calendarResultItems,
   mappedClassroomIds,
@@ -558,6 +559,20 @@ export async function runInstructionalJob(
             });
             if (code === "REAUTH_REQUIRED") break; // No point hammering more courses on a dead grant.
           }
+        }
+        // D20 Phase B Proposal 2: feed CONFIRMED courses into D16 NEEDS_REVIEW syllabus drafts
+        // (teacher confirmation required before steering lessons; never auto-published).
+        try {
+          const conv = await convergeConfirmedCoursesAfterSync(db, {
+            tenantId: connRow.tenantId,
+            connectionId: connRow.id,
+            syncRunId: opts.syncLogId ?? null,
+            actorUserId: (connRow as any).connectedBy ?? null,
+          });
+          if (conv.converged > 0) bump("syllabusDraftsConverged", conv.converged);
+          if (conv.unchanged > 0) bump("syllabusDraftsUnchanged", conv.unchanged);
+        } catch {
+          // Non-fatal: persisted coursework stands even if convergence encounters an error.
         }
         const anySuccess = Object.values(counts).some((n) => n > 0);
         return {
