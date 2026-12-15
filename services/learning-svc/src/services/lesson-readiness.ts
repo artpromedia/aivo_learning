@@ -124,6 +124,13 @@ export interface LessonReadinessInput {
   };
   /** CURRENT durable mastery (masteredSkillIdsFrom the canonical evidence). */
   masteredSkillIds: ReadonlySet<string>;
+  /**
+   * The skills this tutor's last RECENT_ROTATION_SESSIONS completed sessions
+   * taught (recentSkillIdsOf). /prepare's planner rotates away from them, so
+   * the projection must too, or the hub names one objective while /prepare
+   * teaches the next. Absent → no rotation.
+   */
+  recentSkillIds?: ReadonlySet<string>;
   /** True when the learner has ANY completed-session evidence for this tutor. */
   hasEvidence: boolean;
   /** Fingerprint of the evidence read (latest completedAt + count) — folded
@@ -241,6 +248,7 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
           deliveryLevel: deliveryBand,
           gradeTarget,
           masteredSkillIds: input.masteredSkillIds,
+          recentSkillIds: input.recentSkillIds,
           // Same authored-lesson preference as the lesson planner: only when
           // no lesson can be generated for an unauthored skill.
           ...(input.scriptMode === "authored_only"
@@ -495,7 +503,7 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
 
 /* ------------------------- impure input loaders ------------------------- */
 
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { lessonPreparationRequests, lessonSessions } from "@aivo/db";
 import {
   deriveSkillEvidenceState,
@@ -504,8 +512,30 @@ import {
 
 export interface TutorEvidence {
   masteredSkillIds: Set<string>;
+  /** recentSkillIdsOf this tutor's newest completed sessions. */
+  recentSkillIds: Set<string>;
   hasEvidence: boolean;
   fingerprint: string | null;
+}
+
+/** How many of a tutor's newest completed sessions the skill walk rotates away from. */
+export const RECENT_ROTATION_SESSIONS = 3;
+
+/**
+ * The skills the newest completed sessions taught, newest first: each
+ * session's display skill code and its skill-graph ids (BX01: the sequencer
+ * walks graph ids). /prepare's planner and the readiness projection both read
+ * this, so they rotate away from the same skills.
+ */
+export function recentSkillIdsOf(
+  sessions: ReadonlyArray<{ skillCode?: unknown; graphSkillIds?: unknown } | null | undefined>,
+): Set<string> {
+  return new Set(
+    sessions
+      .slice(0, RECENT_ROTATION_SESSIONS)
+      .flatMap((s) => [s?.skillCode, ...(Array.isArray(s?.graphSkillIds) ? s.graphSkillIds : [])])
+      .filter((id): id is string => typeof id === "string" && id.length > 0),
+  );
 }
 
 /**
@@ -523,13 +553,23 @@ export async function loadEvidenceByTutorSku(
       tutorSku: lessonSessions.tutorSku,
       masteryAfter: lessonSessions.masteryAfter,
       completedAt: lessonSessions.completedAt,
+      // Only the two fields the rotation reads, never the whole session.
+      skillCode: sql<string | null>`${lessonSessions.sessionData} -> 'lessonShell' -> 'lesson' ->> 'skillCode'`,
+      graphSkillIds: sql<unknown>`${lessonSessions.sessionData} -> 'lessonShell' -> 'graphSkillIds'`,
     })
     .from(lessonSessions)
     .where(and(eq(lessonSessions.learnerId, learnerId), eq(lessonSessions.status, "COMPLETED")))
     .orderBy(desc(lessonSessions.completedAt))
     .limit(800);
-  const bySku = new Map<string, Array<{ masteryAfter: unknown; completedAt: Date | string | null }>>();
-  for (const row of rows as Array<{ tutorSku: string; masteryAfter: unknown; completedAt: Date | string | null }>) {
+  type EvidenceRow = {
+    tutorSku: string;
+    masteryAfter: unknown;
+    completedAt: Date | string | null;
+    skillCode: string | null;
+    graphSkillIds: unknown;
+  };
+  const bySku = new Map<string, EvidenceRow[]>();
+  for (const row of rows as EvidenceRow[]) {
     const list = bySku.get(row.tutorSku) ?? [];
     if (list.length < 50) list.push(row);
     bySku.set(row.tutorSku, list);
@@ -540,6 +580,7 @@ export async function loadEvidenceByTutorSku(
     const latest = sessions[0]?.completedAt ?? null;
     out.set(sku, {
       masteredSkillIds: masteredSkillIdsFrom(state),
+      recentSkillIds: recentSkillIdsOf(sessions),
       hasEvidence: sessions.length > 0,
       fingerprint: `${sessions.length}:${latest instanceof Date ? latest.toISOString() : String(latest ?? "")}`,
     });
