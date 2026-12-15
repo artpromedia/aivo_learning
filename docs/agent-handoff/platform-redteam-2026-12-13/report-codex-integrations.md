@@ -1,10 +1,81 @@
-# D20 · School integrations · Phase A
+# D20 · School integrations
 
-## Revision and scope
+## Owner decisions for D20
 
-The owner approved the [D20 design samples](../../../design/samples/2026-12-integrations/index.html) at `cf0841682a02f153370fd0a31ad67c1cca2e7a0f` on December 14, 2026. The owner chose Canvas LMS and excluded Canva for this phase.
+On 2026-12-14 (Chicago), the owner approved proposals 1–7 and migrations 0516–0520 for implementation on the integration branch. The approval question explicitly excluded production changes and the deletion schedule.
 
-Phase B remains gated on approval of the applicable proposals and answers to the remaining [D20 choices](integrations/BRIEF.md#8-open-choices-for-the-owner). Product work follows the routes and interaction behavior for each screen. The 30 days shown in the disconnect preview are an example. The deletion schedule still needs counsel’s decision.
+> Yes, record proposals 1–7 and the recommended choices 2–10
+
+The owner deferred selection of the first pilot district and provider.
+
+> Defer the pilot selection to the lead’s plan
+
+The owner previously chose “Canvas LMS only for now” and approved the [design samples](../../../design/samples/2026-12-integrations/index.html) at `cf0841682a02f153370fd0a31ad67c1cca2e7a0f`. The design approval was recorded in `d48d4191`. The lead owns the formal entry in [DECISIONS.md](DECISIONS.md).
+
+### Approved implementation scope
+
+The seven service commits were already on the branch at `b77a4d43abd751839907e8cea3ff6bc5c8e82ba5`. The table maps each approved proposal to its migration and commit. Differences between the proposals and code need review below.
+
+| Proposal | Migration | Service commit |
+| --- | --- | --- |
+| [1. Verified Clever sign-in and optional district-enabled Google student sign-in](integrations/proposal-1-clever-signin.md) | [0516](../../../packages/db/drizzle/0516_user_external_identities.sql) | `625decc6` |
+| [2. Imported assignments in the existing D16 syllabus review](integrations/proposal-2-syllabus-review.md) | None | `048558bf` |
+| [3. Student matching and school review of unresolved records](integrations/proposal-3-student-matching.md) | [0519](../../../packages/db/drizzle/0519_student_match_queue.sql) | `0c393548` |
+| [4. Nightly roster updates and reversible removals](integrations/proposal-4-roster-upkeep.md) | [0517](../../../packages/db/drizzle/0517_roster_sync_upkeep.sql) | `f3cf4119` |
+| [5. Clever guardian names, emails, learner links and family notices](integrations/proposal-5-guardians.md) | [0518](../../../packages/db/drizzle/0518_roster_guardian_contacts_and_family_notices.sql) | `301f48a0` |
+| [6. Disconnect, token revocation, scheduled deletion and receipts](integrations/proposal-6-disconnect.md) | [0520](../../../packages/db/drizzle/0520_integration_disconnect_receipts.sql) | `80f20ddf` |
+| [7. Dedicated provider-token encryption key and rotation](integrations/proposal-7-encryption-key.md) | None | `8aac1c68` |
+
+### Decisions by choice
+
+The numbers follow [section 8 of the brief](integrations/BRIEF.md#8-open-choices-for-the-owner). Choices 2–10 adopt the recommendations.
+
+| Choice | Direction |
+| --- | --- |
+| 1 | Include Canvas LMS alongside Clever and Google Classroom. Exclude Canva and proposal 9 for now. |
+| 2 | District administrators connect providers. School administrators see status. Teachers see whether their class is connected and whom to ask. |
+| 3 | Imported work can guide a lesson only after the teacher confirms the objective in D16. |
+| 4 | Match within the district by SIS ID, then verified email. Proposal 3 also permits an existing link in the same tenant when both are absent. Send unresolved or ambiguous records to a school administrator. |
+| 5 | Read assignment titles and descriptions only. Defer attachment contents and proposal 8 until a separate Google Drive scope review. |
+| 6 | Verify Clever sign-in on the server for rostered students and teachers. Keep instant login closed. Proposal 1 excludes new badge or QR sign-in. |
+| 7 | Record the district’s authorization basis before connecting. Give families a notice identifying the source and how to contact the school. Existing consent requirements stay in force. |
+| 8 | Keep grade return off for teacher-authored work. Disclose grade return for Aivo-created assignments wherever enabled. |
+| 9 | Use one administrator’s Google grant for the pilot and document which courses it covers. Domain-wide access is deferred. |
+| 10 | Limit public claims to what works in production until Phase C passes. |
+| 11 | Defer the first district and provider to the lead’s pilot plan. No pilot was selected or authorized to start. |
+| 12 | Counsel decides how to describe the providers in the subprocessor disclosures. |
+
+Counsel still needs to set the deletion schedule. The 30 days in the sample are illustrative. Keep `INTEGRATION_DISCONNECT_PURGE_ENABLED` unset. The owner must separately approve each production deployment, migration run, credential, secret, flag or tenant override.
+
+## Requests for the lead
+
+- Record the responses above in D20 with the date and the owner’s words, as [step 4 of the lead brief](integrations/prompt-claude-code.md) specifies. Include the sample approval, the five migrations and the pilot deferral. Leave the deletion schedule and choice 12 with counsel.
+- **Guardian data.** Migration 0518 includes a nullable phone column. [The import service](../../../services/integration-svc/src/services/guardian-notices.ts) reads phone numbers and writes them on insert and update. [The test](../../../services/integration-svc/src/__tests__/d20-proposal5-guardians-and-family-notice.test.ts) expects phone extraction. Neither the proposal’s field list nor the approval question included phone collection. Ask Devin to omit phone values and test that they stay absent unless the owner explicitly extends the scope.
+- **Student matching.** Ask Devin to show where email verification is enforced. [The matcher](../../../services/integration-svc/src/instructional/student-matching.ts) compares normalized email addresses without a visible verification check. Confirm that the existing-link fallback follows proposal 3 and that school administrators see only their school’s queue.
+- **Web access.** Reconcile the [interaction spec](integrations/interaction-spec.md) with [the sign-in routes](../../../services/identity-svc/src/routes/verified-provider-sso.ts). The service implements `GET` start and callback routes under `/api/auth/sso/clever` and `/api/auth/sso/google/student`. The [web forwarding list](../../../apps/web/src/lib/services/bff-allowlist.ts) lacks those paths, `GET /api/integrations/connectors/:id/student-match-queue` and `POST /api/integrations/connectors/:id/student-match-queue/:itemId/resolve` from [connectors.ts](../../../services/integration-svc/src/routes/connectors.ts). Confirm the public callback registrations separately. Keep instant login closed.
+- **Disconnect.** The existing `DELETE /api/integrations/disconnect/:connectionId` returns status and connection ID. It does not call [the receipt service](../../../services/integration-svc/src/services/disconnect-service.ts). Confirm the supported route and date source with Devin before wiring the button. Show the district, provider, records affected, preserved mastery history and actual deletion date. Require typed confirmation and block it when the date is unavailable. Report failed revocation or required provider action separately. Never display scheduled deletion as completed.
+
+## Design status
+
+The samples are approved. Phase B screen work follows the lead’s entry, the corresponding routes and Antigravity’s interactions. The [interaction report](report-antigravity-integrations.md) covers Phase 0 Clever controls and the Phase A specification. The design samples remain offline. No production behavior or consent change follows from this report.
+
+## Verification of the decision record
+
+I compared the handoff and sample README with the unedited files at `b77a4d43`. The previous design report was `d48d4191`. Only those two documents changed.
+
+| Local check | Unedited | Updated |
+| --- | --- | --- |
+| Decision text, proposal and migration links, choices, exclusions and sample guidance | 1 of 15 passed. The links worked but the new answers were missing. | 15 of 15 passed |
+| `python3 design/samples/2026-12-integrations/verify.py` with Chromium offline | 45 of 45 passed | 45 of 45 passed |
+| `node --check` on the sample scripts | 5 of 5 passed | 5 of 5 passed |
+| `node scripts/check-doc-hygiene.mjs` | 21 documents, 0 findings | 21 documents, 0 findings |
+| `node scripts/run-all-audits.mjs` in the sparse checkout | 31 of 67 passed | 31 of 67 passed |
+
+The sparse checkout contained 1,835 of 25,619 tracked paths. The same 36 audits failed on both runs. Public claims, document hygiene and store identity passed. Only a full checkout can establish release readiness. The tests used no live provider, district, native device or staging service.
+
+I exercised the guardian extraction function with fictional values. It retained a phone number from either the contact record or the user record. With both fields absent it returned null. I inspected the two database assignments without writing to the database.
+
+## Phase A history
 
 I started from `b89bfa7c3b2d3ffff71a096579304c79bdde6499` on `integration/platform-redteam-2026-12-13`. I read the lead’s instructions at `b24d1aa1150a16bc4239f3492e0cfa31f3c7cebd` through `git show FETCH_HEAD`, without merging that branch.
 
@@ -36,7 +107,7 @@ Checked December 14, 2026. The [Clever SSO assets](https://dev.clever.com/docs/c
 
 The [Google Identity guidelines](https://developers.google.com/identity/branding-guidelines) link to the [approved button archive](https://developers.google.com/static/identity/images/signin-assets.zip). The sample uses the full light, square, labeled PNGs at 4× from the Android + Web and iOS directories. Both scale proportionally and keep the supplied lettering, mark and spacing. Google receives the same button width as Clever. The accessible names match the labels. Signing in does not authorize Classroom data access.
 
-## Local evidence
+## Phase A verification
 
 | Check | Baseline | Review result |
 | --- | --- | --- |
@@ -51,15 +122,8 @@ The release runner used a partial local repository. Shell fetch could not authen
 
 The failed checks in the sample run were `prod:gaps`, `prod:surface-contract`, `journeys:inventory`, `route:audit`, `rbac:audit`, `audit-trail:audit`, `backend:parity`, `billing:audit`, `rostering:audit`, `feature-flag:audit`, `i18n:call-sites`, `education-context:non-duplication`, `ports:contract`, `audit:model-program-truth`, `audit:model-serving-manifests`, `audit:network-policy-render`, `audit:no-large-weights`, `audit:release-scope`, `audit:support-profile-invariants`, `audit:guardrail-flags-render`. Both render checks lacked findings files. The snapshot omits service trees, infrastructure and other inputs. It cannot reproduce the lead’s full baseline.
 
-## Requests for the lead
-
-- Record the sample approval and Canvas LMS choice in D20. Confirm the remaining decisions, including district authorization and grade return, before opening Phase B.
-- Reconcile the approved disconnect layout with the [interaction spec](integrations/interaction-spec.md) and [proposal 6](integrations/proposal-6-disconnect.md). The implementation needs the district and provider names, typed confirmation, a statement that mastery history is preserved, and the actual deletion date. Block confirmation if the date is unavailable. Show any provider action or failed revocation separately from deletion. A scheduled job is distinct from a completed deletion receipt.
-- Confirm the public callback and provider registrations against `infra/helm/aivo-service/values-production.yaml` lines 224–226. The sample copies `https://api.aivolearning.com/api/integrations/oauth/callback` exactly.
-- Recheck the release count in the complete checkout. The local command exited 1 on both store snapshots. The matching public claims and store identity gates now pass.
-
 ## Expected results and remaining gaps
 
 The [lead’s check](lead-status.md) confirmed zero public-claims findings and all three restored section marks in the store correction. The sample adds no runtime route, credentials, dependency or flag. No change to staging or native journeys is expected. Any provider request during offline review, district action on the school page, or confirmation of an unmatched objective would be a defect.
 
-The preview assumes one district Google account, teacher confirmation, assignment titles and descriptions only, and grades sent back only for Aivo-created work. The grade examples assume the district has enabled that feature. The [Canvas guide](../../integrations/classroom-sync-canvas-setup.md) separates grade return through LTI from the read-only import. The [Google guide](../../integrations/classroom-sync-google-setup.md) describes read-only access by default. In Phase B the card must describe the active capabilities for that district. Routing, scope, matching, revocation, deletion and pilot decisions remain with their owners. Phase B has not started.
+The grade examples assume the district has enabled grade return for Aivo-created assignments. The [Canvas guide](../../integrations/classroom-sync-canvas-setup.md) separates grade return through LTI from the read-only import. The [Google guide](../../integrations/classroom-sync-google-setup.md) describes read-only access by default. In Phase B the card must describe the active capabilities for that district.
