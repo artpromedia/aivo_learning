@@ -116,6 +116,14 @@ onFlowComplete:
 # same reveal rules (no centerElement on the end-of-column Next) and the
 # same stop-at-the-first-error guard as learner-lesson-complete.yaml: an
 # error BEFORE the scenario is a failure, not part of it.
+# Fast path first (D19 Lever 2): walk-lesson-fast checks LESSON_STOP_ID before
+# every action, so it stops as soon as lesson-finish-armed appears without
+# tapping the finishing Next. The 40-iteration fallback loop stays behind it
+# unchanged and is skipped when lesson-finish-armed is already visible.
+- runFlow:
+    file: ../helpers/walk-lesson-fast.yaml
+    env:
+      LESSON_STOP_ID: "lesson-finish-armed"
 - repeat:
     while:
       notVisible:

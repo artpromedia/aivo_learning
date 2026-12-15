@@ -22,11 +22,13 @@ import { FlowFailed, MaestroSim } from "./support/maestro-sim.ts";
 const maestro = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.maestro");
 const FILES = [
   "flows/learner-lesson-complete.yaml",
+  "flows/learner-lesson-complete-recovery.yaml",
   "helpers/walk-lesson-fast.yaml",
   "helpers/drive-teaching-studio.yaml",
   "helpers/drive-generated-studio.yaml",
   "helpers/settle-docked-lesson-control.yaml",
   "helpers/submit-lesson-band.yaml",
+  "helpers/reveal-lesson-start.yaml",
 ];
 const parsed: Record<string, unknown[]> = JSON.parse(
   execFileSync(
@@ -537,6 +539,68 @@ test("Mobile E2E #1635: walk-lesson-fast completes a generated-Studio challenge 
     }
   }
 });
+
+/**
+ * D19 Lever 2 (report 39e1cb4c): learner-lesson-complete-recovery must run
+ * walk-lesson-fast.yaml with LESSON_STOP_ID: "lesson-finish-armed" ahead of
+ * its 40-iteration fallback loop so recovery stops strictly BEFORE tapping the
+ * finishing Next while avoiding the slow loop's per-step missed-lookup tax.
+ */
+test("D19 Lever 2: learner-lesson-complete-recovery walks via walk-lesson-fast and stops before lesson-finish-armed", () => {
+  const recoveryFlow = parsed["learner-lesson-complete-recovery.yaml"]!.at(-1) as FlowCommand[];
+  const recFastAt = recoveryFlow.findIndex((c) => c.runFlow?.file === "../helpers/walk-lesson-fast.yaml");
+  const recLoopAt = recoveryFlow.findIndex((c) => c.repeat && JSON.stringify(c.repeat).includes("lesson-finish-armed"));
+  assert.ok(recFastAt >= 0 && recLoopAt === recFastAt + 1, "recovery flow must call walk-lesson-fast immediately before its fallback loop");
+  assert.equal(recoveryFlow[recFastAt]!.runFlow!.env!.LESSON_STOP_ID, "lesson-finish-armed");
+  assert.equal(recoveryFlow[recLoopAt]!.repeat!.times, 40);
+
+  const recoveryCases: [string, Step[], number][] = [
+    ["shell only", LESSONS["shell only"]!, 220],
+    ["fraction studio", LESSONS["fraction studio"]!, 320],
+    [
+      "generated challenge",
+      [
+        { kind: "generated", options: 3, correct: 2, ladder: true },
+        STUDIO_FRACTION,
+        { kind: "generated", options: 3, correct: 1, ladder: true },
+        { kind: "generatedSketch", hasDescription: true, ladder: true },
+        { kind: "generated", options: 3, correct: 2, ladder: true },
+        { kind: "generated", options: 3, correct: 0, ladder: true },
+      ],
+      650,
+    ],
+  ];
+  for (const [name, steps, maxSeconds] of recoveryCases) {
+    // Compare recovery's full walk (fast + loop) against loop-only under Android belowFold.
+    const loopScreen = new LessonScreen({ steps, belowFold: true, finishArmed: true });
+    const loopSim = new MaestroSim({ platform: "Android", screen: loopScreen, files: parsed });
+    loopSim.run(recoveryFlow[recLoopAt]);
+
+    const fastScreen = new LessonScreen({ steps, belowFold: true, finishArmed: true });
+    const fastSim = new MaestroSim({ platform: "Android", screen: fastScreen, files: parsed });
+    fastSim.run(recoveryFlow[recFastAt]);
+    fastSim.lastInteraction = fastSim.now;
+    fastSim.run(recoveryFlow[recLoopAt]);
+
+    const loopPasses = Number(/repeat ran (\d+)/.exec(fastSim.trail.filter((t) => t.startsWith("repeat ran")).at(-1) ?? "")?.[1] ?? 0);
+    assert.equal(fastScreen.completed, false, `${name}: recovery walk must NOT tap the finishing Next`);
+    assert.ok(
+      fastScreen.elements(fastSim.now).some((e) => e.id === "lesson-finish-armed"),
+      `${name}: lesson-finish-armed must be visible when the walk stops`,
+    );
+    assert.equal(fastScreen.supportSheet, false, `${name}: tap must not open Support`);
+    assert.equal(loopPasses, 0, `${name}: walk-lesson-fast should reach lesson-finish-armed without falling back to the slow loop`);
+    assert.ok(
+      fastSim.now < loopSim.now,
+      `${name}: recovery fast+loop (${Math.round(fastSim.now / 1000)}s) must beat loop-only (${Math.round(loopSim.now / 1000)}s)`,
+    );
+    assert.ok(
+      Math.round(fastSim.now / 1000) <= maxSeconds,
+      `${name}: recovery fast+loop (${Math.round(fastSim.now / 1000)}s) must stay <= ${maxSeconds}s`,
+    );
+  }
+});
+
 
 
 
