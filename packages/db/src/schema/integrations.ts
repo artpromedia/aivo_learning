@@ -389,3 +389,38 @@ export const studentMatchQueue = pgTable(
     index("idx_student_match_queue_pending").on(table.tenantId, table.connectionId, table.status),
   ],
 );
+
+/**
+ * D20 Phase B Proposal 6: disconnect receipts, provider token revocation status,
+ * and gated scheduled data-purge tracking.
+ */
+export const integrationDisconnectReceipts = pgTable(
+  "integration_disconnect_receipts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    connectionId: uuid("connection_id")
+      .notNull()
+      .references(() => integrationConnections.id, { onDelete: "cascade" }),
+    connectorId: text("connector_id").notNull(),
+    disconnectedByUserId: uuid("disconnected_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    disconnectedAt: timestamp("disconnected_at", { withTimezone: true }).defaultNow().notNull(),
+    tokenRevocationStatus: text("token_revocation_status").notNull(),
+    tokenRevocationDetail: text("token_revocation_detail"),
+    purgeWindowDays: integer("purge_window_days").notNull().default(30),
+    scheduledPurgeAt: timestamp("scheduled_purge_at", { withTimezone: true }).notNull(),
+    purgeStatus: text("purge_status").notNull().default("scheduled"),
+    purgedAt: timestamp("purged_at", { withTimezone: true }),
+    receiptHash: varchar("receipt_hash", { length: 64 }).notNull(),
+    summary: jsonb("summary").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_integration_disconnect_receipts_tenant_conn").on(table.tenantId, table.connectionId),
+    index("idx_integration_disconnect_receipts_due").on(table.purgeStatus, table.scheduledPurgeAt),
+  ],
+);
