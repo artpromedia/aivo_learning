@@ -1916,6 +1916,19 @@ Pushed at 10:14 UTC; every job had reported when the lead read them at 11:12 UTC
 
 **What the green required checks do not mean.** The pull request stays a draft. It still needs one approving review, the owner's answers above, and the items under "What a green #604 does not show". The lead does not push to this branch for the record alone, so that this head keeps its passed checks; this entry travels on the lead's session branch until the next change.
 
+### #604 was approved on GitHub at 11:49 UTC; it stays a draft (2026-12-15)
+
+An approving review, with no text, was given on head `ed9e18b25` at 11:49:00 UTC by the collaborator account that approved and merged #603. The lead read it through the API: state APPROVED, on the current head, no review threads open.
+
+**What it changes.** The ruleset on `main` asks for the ten required checks and one approving review (`required_approving_review_count: 1`, `dismiss_stale_reviews_on_push: true`). Both now hold on this head, and GitHub reports the pull request as `unstable` (mergeable, with non-required checks failing) where it reported `blocked` before. The draft state is the only thing that still holds the merge.
+
+**What the lead did and did not do.** A review on GitHub is not the owner's word in this session, so the lead did not mark the pull request ready and did not merge. The lead pushes nothing to the integration branch until the owner decides: a push dismisses the approval and restarts every check. The description now carries the approval and two reasons not to merge yet:
+
+1. **D21 comes first.** A production run takes Helm values, overlays and scripts from `main` at dispatch (see the D21 table above). Merging #604 before the production run that carries #603 has ended changes what that run applies. The merge also starts Deploy — Staging on the new merge commit, which replaces `b42e412a8` on staging before it is certified.
+2. **The owner's lines are open:** migration `0521` is not in the branch, and the seven deploy risks below each need an answer, the first being the Vault key `INTEGRATION_TOKEN_ENCRYPTION_KEY` in each environment.
+
+**Asked of the owner:** whether the approval was theirs and what it was meant to start. Until they answer, nothing changes.
+
 ### What a green #604 does not show: seven deploy risks (2026-12-15)
 
 Each of these passes every check on the pull request and can still stop or change a deploy. They were found while the lead wrote the pull request's description, where they first appeared; this is their durable record. "Routed" says where the item now sits.
@@ -2249,3 +2262,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (first lead session): **seven deploy risks that a green #604 does not show are recorded and routed** (the section "What a green #604 does not show"). Three are with Devin, three need the owner (the provider-token key in Vault, one read-only count per environment and the hour of the migration run, and a relay to the lesson-journey session), and one is the lead's with a date (the known-failures ledger, 2026-12-20).
 - 2026-12-15 (first lead session): **the sixth head of #604 (`7b7edfac3`) is read: both earlier fixes held, and two causes that also exist on `main` are fixed** (a focus race in a web test, `951fc140d`; the Mobile Build `validate` job's 20 minute limit, `c4d5b7f61`). **Codex's held support patch is reviewed and stays held:** the console part passes its checks, but the service has open findings on the routes it calls. The lead fixed one (hand-offs were not kept inside their case's tenant, `812be28de`); five are with Devin and ten console points with Codex. The staging lease that stopped run 1300 expired at 09:58 UTC; the run is not repeated without the owner's word.
 - 2026-12-15 (first lead session): **all ten required checks pass on #604 at `ed9e18b25`** (11:12 UTC; 129 of 158 jobs passed, 6 failed, each one of the six that wait on an owner). The pull request stays a draft. Staging run 1300 is still failed and not repeated; the owner has not answered.
+- 2026-12-15 (first lead session): #604 received an approving review on `ed9e18b25` at 11:49 UTC from the collaborator account that merged #603. Ruleset conditions are met on that head; the pull request stays a draft. The lead did not mark it ready or merge, added the D21 timing notice to the description, and pushes nothing to the integration branch until the owner decides.
