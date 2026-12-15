@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 import { loginWithIdentity } from "@/lib/auth/identity";
 import { writeSession } from "@/lib/auth/session";
+import { writeRoleNotSetUpNotice } from "@/lib/auth/role-not-setup-notice";
 import {
   peekSharedRateLimit,
   checkRateLimit,
@@ -82,6 +83,15 @@ export async function POST(req: Request) {
       );
     }
     if (result.status === 403 && result.code === "role_not_enabled") {
+      // The page named in `next` shows its explanation only to a web session or
+      // to the sealed notice. This sign-in wrote no session, so without the
+      // notice the page sends the person back to sign-in with nothing said.
+      // The server actions and the Clerk exchange write it the same way.
+      try {
+        await writeRoleNotSetUpNotice(result.rawRole ?? "UNKNOWN");
+      } catch {
+        /* the answer below still carries the code and the message */
+      }
       return NextResponse.json(
         {
           status: "error",

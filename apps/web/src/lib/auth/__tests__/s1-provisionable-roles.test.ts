@@ -213,6 +213,80 @@ describe("S1 (ED-1, ED-2): every identity-svc provisionable role lands safely wi
     },
   );
 
+  // The two JSON sign-in routes answer the same refusal. The web one names the
+  // not-set-up page, so it must also leave the notice that page reads; the
+  // cookieless one must not name a page its caller cannot open.
+  const UNMAPPED = DISTRICT_PROVISIONABLE_ROLES.filter((r) => mapIdentityRoleStrict(r) === null);
+
+  function identityAnswers(rawRole: string) {
+    globalThis.fetch = vi.fn().mockImplementation(async () =>
+      new Response(
+        JSON.stringify({
+          user: { id: `u-${rawRole}`, name: "Staff Member", role: rawRole, tenantId: "tenant-1" },
+          accessToken: "header.e30.sig",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+  }
+
+  function signInRequest(path: string, rawRole: string): Request {
+    return new Request(`http://localhost${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.90" },
+      body: JSON.stringify({ email: `${rawRole.toLowerCase()}@school.example`, password: "Password123!" }),
+    });
+  }
+
+  it("has unmapped provisionable roles to test with", () => {
+    expect(UNMAPPED).toContain("INTERVENER");
+    expect(UNMAPPED).toContain("SCHOOL_NURSE");
+  });
+
+  it.each(UNMAPPED)(
+    "POST /api/auth/login for %s leaves the notice the not-set-up page needs, and no session",
+    async (rawRole) => {
+      identityAnswers(rawRole);
+      const { POST } = await import("@/app/api/auth/login/route");
+      const { ROLE_NOT_SETUP_NOTICE_COOKIE, readRoleNotSetUpNotice } = await import("../role-not-setup-notice");
+
+      const res = await POST(signInRequest("/api/auth/login", rawRole));
+      expect(res.status).toBe(403);
+      const body = await res.json();
+      expect(body.error.code).toBe("ROLE_NOT_ENABLED");
+      expect(body.next).toBe("/signin/workspace-not-set-up");
+
+      // What the page reads on the next request: a sealed, fresh notice that
+      // names the role. Without it the page redirects to /signin.
+      expect(cookieStore.has(ROLE_NOT_SETUP_NOTICE_COOKIE)).toBe(true);
+      const notice = await readRoleNotSetUpNotice();
+      expect(notice).not.toBeNull();
+      expect(notice?.notice).toBe("role_not_enabled");
+      expect(notice?.rawRole).toBe(rawRole);
+      expect(writeSessionMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(UNMAPPED)(
+    "POST /api/auth/token for %s names no page a cookieless client cannot open, and keeps the code and message",
+    async (rawRole) => {
+      identityAnswers(rawRole);
+      const { POST } = await import("@/app/api/auth/token/route");
+      const { ROLE_NOT_SETUP_NOTICE_COOKIE } = await import("../role-not-setup-notice");
+
+      const res = await POST(signInRequest("/api/auth/token", rawRole));
+      expect(res.status).toBe(403);
+      const body = await res.json();
+      expect(body.error.code).toBe("ROLE_NOT_ENABLED");
+      expect(typeof body.error.message).toBe("string");
+      expect(body.error.message.length).toBeGreaterThan(0);
+      expect(body).not.toHaveProperty("next");
+      expect(body).not.toHaveProperty("accessToken");
+      expect(cookieStore.has(ROLE_NOT_SETUP_NOTICE_COOKIE)).toBe(false);
+      expect(writeSessionMock).not.toHaveBeenCalled();
+    },
+  );
+
   it("still offers Go to my dashboard when a role whose home admits it visits a different area", async () => {
     const html = renderToStaticMarkup(await RoleDenied({ user: makeUser("teacher") }));
     expect(html).toContain('href="/teacher"');
