@@ -91,6 +91,15 @@ Choices 18 to 27 are answered "Keep as is" (DECISIONS D15, 14 Dec; the lead's re
   8. Reply to nothing on GitHub; the lead answers the threads when your fixes are on the branch.
 - **Section 6 is unchanged:** B6.2 (the badge revocation store) and DV2-7 are still yours to write. The fixture route proposal (B6.5) is the lead's.
 
+**Lead, 2026-12-15, about 23:00 UTC: your order from here** (you asked which single item is next after S3 to S6):
+
+1. **S9 now.** The owner approved line B6.1. Commit the `0513` edit and its migration test to the four conditions in section 2.
+2. **Then the release path, before any builder:** the two R2 defects and the math-check forms in the review list above, and what the red-team review refuses in a 4.MD.B.4 draft (staging run 1302). R2 cannot merge as built, and the lesson reserve is what fails staging.
+3. **Then the D14 step 2 and step 3 builders:** Codex's customer homes and the plan reviews queue wait on them.
+4. **Then the PR 604 support items** (S7, S8, F4, L3, L4, the hand-off 409).
+
+S3 to S6 (`84faa83b`) are received and not yet reviewed by the lead. One thing seen: `unappliedDiscount` is in the checkout response and nothing in `apps/` reads it yet, so the family is not told which code did not apply until Codex shows it.
+
 ## 6. Proposals that need the owner (write, do not build)
 
 - **DV2-7, for D7.** `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` stays off until the owner answers D7, which needs server changes first (DECISIONS D7). Make sure your DV2-7 proposal on the branch is complete and current, and tell the lead what is missing from it.
