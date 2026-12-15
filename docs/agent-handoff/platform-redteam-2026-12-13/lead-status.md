@@ -1603,6 +1603,24 @@ The answer lifts the hold of 15 Dec for the N1 pull request only. The store-rele
 
 **Small point for later, not blocking.** `ffd8a88cb` exempts the prefix `/api/sso/instant/` from `rbac:audit` and `audit-trail:audit`. Only the closed route is under it today; the verified sign-in routes on this branch are under `/api/auth/sso/`. Matching the exact route is tighter. Lead item, on this branch, after `main` with N1 is merged back here.
 
+### What is not on this branch (branch audit, 2026-12-15)
+
+The owner asked whether every branch is merged here. No. Read from a full copy of the repository's commit history: GitHub has 854 branches; the head of 675 is contained in this branch at `447ebcc8`, and the head of 179 is not. Containment is by commit, so a branch merged by squash counts as not contained.
+
+**Since this work began (2026-12-12), the agents' work is here:** no `devin/`, `codex/` or `antigravity/` branch with a commit after 2026-12-05 is outside this branch.
+
+**Outside this branch and relevant to the cutover:**
+
+| Branch | Commits not here | What it is |
+| --- | --- | --- |
+| `integration/handwritten-math-2026-12-13` | 44 | The handwriting workstream, on its own integration branch by design, with no pull request. A pull request of this branch does not carry it. Whether it joins the cutover or ships apart is the owner's decision |
+| `main` | 6 | Pull request #602. The same changes are here as their originals; one differs by a comment. `main` is merged here before this branch's pull request (the ruleset is strict) |
+| `claude/gifted-babbage-cdnidh` | 8 | #603: the two N1 commits and the six of `main`. Both N1 commits are here as equivalent changes (`40b6dbaa3`, `b719e146d`) |
+| `ccr-586d77dd-r9ib4p` | 36 | Another session's coordination branch, last commit 2026-12-15 03:25 UTC. Against `main` it differs in four files: its log `docs/release/lesson-journey-fix/COORDINATION.md` and one change that is on neither `main` nor this branch, `c2f0a7053` "fix(learning-svc): readiness rotates away from recently taught skills as prepare does" (10 Dec), with `readiness-recent-rotation.test.ts`. Not reviewed by the lead. Whether it is wanted is the owner's decision |
+| The store-release branch | not on GitHub | Local to the second lead session, as its log says. Its commits were picked from this branch |
+
+**Older, outside this work** (D8, branch and pull-request clean-up, is open and covers them): the 13 control-plane drafts #578 to #590 (10 Dec); the open pull requests #549, #536 and #561; and 134 branches last committed to between June and November. Of the 45 branches last committed to in December, 5 have a merged pull request, 17 an open one, 2 a closed one and the rest none.
+
 ### Not checked
 
 - Nothing on staging or production. No run was dispatched, re-run or cancelled.
@@ -1826,3 +1844,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (second lead session): **Devin's D20 Phase B proposals 1 to 7 are on the branch and run by the lead on `8aac1c68`** (`625decc6`, `048558bf`, `0c393548`, `f3cf4119`, `301f48a0`, `80f20ddf`, `8aac1c68`). Migrations `0516` to `0520` are numbered in order with no gap or clash (journal index 515 to 519) and all apply on the lead's Postgres. The ten `d20-*` integration-svc test files pass 21 of 21 with vitest; the identity sign-in tests passed 3 of 3 on `625decc6`; the audits show no failure (67 of 67). Not done: a line-by-line read of any of the seven, base-against-head runs, a rollback of the migrations, a live provider sandbox. Devin's report calls the seven "approved"; **the owner's gate answer is still not written in DECISIONS D20**, and proposal 5 adds guardian contact fields, which D20 names as needing the gate. The lead records the answer when the owner confirms it. Owed by the lead after that: the web forwarding entries Devin lists, the `INTEGRATION_TOKEN_ENCRYPTION_KEY` line for the credentials list (a production secret, owner's approval of that line), `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset.
 - 2026-12-15 (first lead session): **took the integration branch back at the owner's word; D21 Step 0 is open.** Merged the D21 record (`589e28c9`, from `claude/laughing-ritchie-8qm4se` at `6ed2d801`, docs only). The owner chose Path A. **The N1 pull request is open: #603,** `claude/gifted-babbage-cdnidh` into `main` at 03:27 UTC, head `ffd8a88cb`, the two commits and nothing else. Mobile E2E #1637 on `7eaba0228` ended failed at 03:24 UTC. Not merged, nothing dispatched, re-run or cancelled. In progress: the lead's own run of the suites and audits on `ffd8a88cb`. See "D21".
 - 2026-12-15 (first lead session): **the owner confirmed N1 stays a separate pull request; the automated review of #603 is in.** One minor thread on `learner-sso.ts:149` (a malformed body is answered by Fastify's parser, 400 or 415, not by the refusal): checked by the lead, nobody is signed in, answered once on the thread, no push. One finding that predates N1 goes to Devin: learner badge revocations are kept in memory (`services/learner-sso.ts:162-163`), so a restart or another replica accepts a revoked badge until it expires. See "D21".
+- 2026-12-15 (first lead session): **branch audit for the owner: not every branch is on this branch.** 675 of 854 branch heads are contained here. Outside it and relevant: the handwriting integration branch (44 commits, separate by design), `main` (the 6 commits of #602, here as originals), and another session's `ccr-586d77dd-r9ib4p`, which carries one learning-svc fix that is on neither `main` nor this branch (`c2f0a7053`). See "D21", "What is not on this branch".
