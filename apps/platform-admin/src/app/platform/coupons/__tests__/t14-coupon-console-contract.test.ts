@@ -7,18 +7,9 @@
  *   2. `x-step-up-token` header with scope `config:update` (401 `step_up_required`);
  *   3. Awaited `auditDelivered` boolean returned in the response payload.
  *
- * Pinned as expected-to-fail (`it.fails`, NEVER skipped) until Devin and Codex
- * update `createCoupon` / `bulkGenerateCoupons` in
- * `apps/platform-admin/src/lib/platform-api/index.ts:187-198` to accept trailing
- * `(stepUpToken?: string, idempotencyKey?: string)` (matching
- * `setContractCollaborationLimits` and every other step-up helper in that file)
- * and wire `CouponsClient.tsx` to pass the step-up grant + idempotency key and
- * render `auditDelivered`.
- *
- * M6 fix: both calls pass the caller's explicit `stepUpToken` and
- * `idempotencyKey` arguments so that these `it.fails` cases will immediately
- * flip RED when the fix lands, prompting conversion to positive `it(...)`
- * assertions rather than silently staying green.
+ * Verifies that `createCoupon` and `bulkGenerateCoupons` in
+ * `apps/platform-admin/src/lib/platform-api/index.ts` forward caller
+ * `(stepUpToken, idempotencyKey)` headers and expose `auditDelivered`.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bulkGenerateCoupons, createCoupon } from "@/lib/platform-api";
@@ -35,7 +26,7 @@ afterEach(() => {
 });
 
 describe("D18 T14 (MK-4) — platform-admin coupon client matches billing-svc hardened contract", () => {
-  it.fails(
+  it(
     "createCoupon forwards caller stepUpToken and idempotencyKey headers and exposes auditDelivered",
     async () => {
       const calls: Array<{ url: string; headers: Headers }> = [];
@@ -78,7 +69,7 @@ describe("D18 T14 (MK-4) — platform-admin coupon client matches billing-svc ha
     },
   );
 
-  it.fails(
+  it(
     "bulkGenerateCoupons forwards caller stepUpToken and idempotencyKey headers and exposes auditDelivered",
     async () => {
       const calls: Array<{ url: string; headers: Headers }> = [];

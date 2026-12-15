@@ -48,9 +48,22 @@ tags:
     visible:
       id: "focus-status-chip"
     timeout: 30000
-# Trigger the blocked-navigation guard by pressing the blocked Home tab.
-- tapOn:
-    id: "nav-tab-home"
+# Trigger the blocked-navigation guard: tap the blocked Home tab when the
+# legacy nav bar is rendered, or open the learner home deep link when
+# LearnerStageFrame hides the tab bar (`stageOnly`).
+- runFlow:
+    when:
+      visible:
+        id: "nav-tab-home"
+    commands:
+      - tapOn:
+          id: "nav-tab-home"
+- runFlow:
+    when:
+      notVisible:
+        id: "focus-blocked-card"
+    commands:
+      - openLink: "aivo://learner"
 - extendedWaitUntil:
     visible:
       id: "focus-blocked-card"
