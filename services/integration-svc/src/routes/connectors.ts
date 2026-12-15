@@ -5,7 +5,8 @@ import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
 import { requireFeature, isFeatureEnabled } from "../lib/feature-gate.js";
 import { eq, and, desc } from "drizzle-orm";
-import { integrationConnections, integrationSyncLogs, integrationRosterMappings, integrationWaitlistEntries } from "@aivo/db";
+import { integrationConnections, integrationSyncLogs, integrationRosterMappings, integrationWaitlistEntries, studentMatchQueue } from "@aivo/db";
+import { resolveStudentMatchQueueItem } from "../instructional/student-matching.js";
 import { extractGoogleClassroom } from "../connectors/google_classroom/index.js";
 import { extractClever } from "../connectors/clever/index.js";
 import { buildClassLinkExport } from "../connectors/classlink/my-roster.js";
@@ -587,6 +588,59 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     async () => ({
       providers: getProviderCredentialPosture(),
     }),
+  );
+
+  /**
+   * D20 Phase B Proposal 3: School-admin / District-admin unmatched & ambiguous student queue.
+   * Refuses TEACHER / PARENT / LEARNER with 403; strictly tenant-scoped.
+   */
+  app.get(
+    "/api/integrations/connectors/:id/student-match-queue",
+    { preHandler: requireAdmin },
+    async (req: any, reply: any) => {
+      const tenantId = req.auth?.tenantId;
+      const role = String(req.auth?.role ?? "").toUpperCase();
+      if (!["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      const statusFilter = String(req.query?.status ?? "pending").trim();
+      const items = await db
+        .select()
+        .from(studentMatchQueue)
+        .where(
+          and(
+            eq(studentMatchQueue.tenantId, tenantId),
+            eq(studentMatchQueue.connectionId, req.params.id),
+            eq(studentMatchQueue.status, statusFilter),
+          ),
+        );
+      return { items };
+    },
+  );
+
+  app.post(
+    "/api/integrations/connectors/:id/student-match-queue/:itemId/resolve",
+    { preHandler: requireAdmin },
+    async (req: any, reply: any) => {
+      const tenantId = req.auth?.tenantId;
+      const role = String(req.auth?.role ?? "").toUpperCase();
+      if (!["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      const body = (req.body ?? {}) as { action?: string; learnerId?: string };
+      const action = body.action === "dismiss" ? "dismiss" : "match";
+      const res = await resolveStudentMatchQueueItem(db, {
+        tenantId,
+        queueItemId: req.params.itemId,
+        actorUserId: req.auth.sub,
+        action,
+        learnerId: body.learnerId,
+      });
+      if (!res.ok) {
+        return reply.code(res.error === "queue_item_not_found" ? 404 : 400).send({ error: res.error });
+      }
+      return res;
+    },
   );
 
   app.post(

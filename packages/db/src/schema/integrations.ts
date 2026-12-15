@@ -347,3 +347,45 @@ export const integrationFamilyNotices = pgTable(
     index("idx_integration_family_notices_tenant").on(table.tenantId, table.connectionId),
   ],
 );
+
+/**
+ * D20 Phase B Proposal 3: school-admin queue for unmatched or ambiguous external students.
+ */
+export const studentMatchQueue = pgTable(
+  "student_match_queue",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    connectionId: uuid("connection_id")
+      .notNull()
+      .references(() => integrationConnections.id, { onDelete: "cascade" }),
+    schoolId: uuid("school_id"),
+    provider: text("provider").notNull(),
+    externalStudentId: text("external_student_id").notNull(),
+    externalSisId: text("external_sis_id"),
+    externalEmail: text("external_email"),
+    displayName: text("display_name").notNull(),
+    reason: text("reason").notNull(),
+    candidateLearnerIds: jsonb("candidate_learner_ids").$type<string[]>().notNull().default([]),
+    status: text("status").notNull().default("pending"),
+    resolvedLearnerId: uuid("resolved_learner_id").references(() => learners.id, {
+      onDelete: "set null",
+    }),
+    resolvedByUserId: uuid("resolved_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_student_match_queue_conn_ext").on(
+      table.tenantId,
+      table.connectionId,
+      table.externalStudentId,
+    ),
+    index("idx_student_match_queue_pending").on(table.tenantId, table.connectionId, table.status),
+  ],
+);
