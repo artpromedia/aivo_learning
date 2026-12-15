@@ -1,14 +1,17 @@
 # D18 Phase B step 1 | Support and Care
 
-Started on `2e485fc6b7b520fec439ee73d1a502ea417036d4`. Parent consent sample `89e510cf7164c29b93d20d4bc2db80eaf0da8a0c`. Shared case components `38eb159dfb5cd3b0f610c38cba72576e034af21b`. Queue and case record `3dbe4985f26de627955563da7f68b24123c6f3b5`. Checked proposal 2 at `b403801d6df99eed757deec95b44a57f286eb2f8`. The next sections cover this step only. Earlier entries are historical.
+Started on `2e485fc6b7b520fec439ee73d1a502ea417036d4`. Parent consent sample `89e510cf7164c29b93d20d4bc2db80eaf0da8a0c`. Shared case components `38eb159dfb5cd3b0f610c38cba72576e034af21b`. Queue and case record `3dbe4985f26de627955563da7f68b24123c6f3b5`. Checked proposal 2 at `b403801d6df99eed757deec95b44a57f286eb2f8` and proposal 12 at `8bbb4545d44952dee910db0d740750933dc0a4fb`. The next sections cover this step only. Earlier entries are historical.
 
 ## Requests for the lead and Devin
 
 - The parent web and mobile consent designs for proposal 12 are available at [the width reviewer](../../../design/samples/2026-12-staff/sizes.html?surface=web). Direct entry is [consent.html](../../../design/samples/2026-12-staff/consent.html). Approval and active viewing are distinct. Antigravity owns the customer interaction. The sample makes no network call.
-- Review the following four new BFF permissions after checking the service. The integration branch contains the service handlers. The BFF still refuses those routes at `b403801d`. Keep the recipient view restricted to its signed-in team. In `services/admin-svc/src/routes/support.ts` check the handoff read and update predicates. Both engineering and DevOps currently rely on `platform.read`. Finance and Security reads can also authorize updates. The list and update lack tenant filters, and a malformed case filter is ignored. Please require explicit team and write authority, check tenant scope, and reject invalid filters before enabling them.
+- Review the four proposal 2 BFF permissions after checking the service. The integration branch contains the service handlers. The BFF still refuses those routes at `b403801d`. Keep the recipient view restricted to its signed-in team. In `services/admin-svc/src/routes/support.ts` check the handoff read and update predicates. Both engineering and DevOps currently rely on `platform.read`. Finance and Security reads can also authorize updates. The list and update lack tenant filters, and a malformed case filter is ignored. Please require explicit team and write authority, check tenant scope, and reject invalid filters before enabling them.
 - Devin, please preserve `caseNumber`, `requesterName`, `requesterEmail`, `sourceChannel`, and comment `kind`, `visibility` and `deliveryStatus` through the shared ticket detail adapter. It currently drops these fields and maps non-events to comments. The queue includes the intake fields. A selected row is safe for display only after the authorized detail confirms its ID and version. The proposed operator directory does not exist. We need a tenant-scoped eligible assignee read, including Support and Care.
 - The reply handler queues outbound mail before its database transaction. A lost receipt may mean mail was already queued. Please provide idempotent delivery and a durable receipt before enabling retries. The screen must never infer delivery from HTTP success.
 - Antigravity, the new visibility tests use `it.fails`. Switch them to ordinary assertions when the reply UI lands. Verify both service `kind: "reply"` and the visibility marker. Exercise the full summary separately from the scoped sample when a summary is available.
+
+- The proposal 12 lookup needs a separate GET grant. Please verify the case and tenant boundary before enabling the read. The service currently uses the open case to decide whether to remove masking and the actor scope to select accounts. Care must always receive masked rows. The UI requests accounts only and never uses this as a staff directory.
+- The separate proposal 12 support-view request is a step-up operation. Keep it unavailable until authorization, the customer receipt read and revocation enforcement are ready. Devin, please check that a declined or revoked decision cannot be overwritten by a later approval, that the target is bound to the case, and that loss of consent ends any active access. The customer decision handler has no current-status condition on the update.
 
 ## Route inventory
 
@@ -24,8 +27,33 @@ All paths below are relative to `/api/admin-svc/support`. Browser requests use `
 | Customer reply | `POST /tickets/:id/replies` | New BFF permission requested. |
 | Case handoffs | `GET /handoffs?ticketId=…` and `POST /tickets/:id/handoffs` | New BFF permissions requested. |
 | Receiving team | `GET /handoffs?team=…` and `PATCH /handoffs/:handoffId` | Same new GET permission plus the new PATCH. Confirm ownership and tenant scoping first. |
+| Case account search | `GET /lookup?type=account&q=…&caseId=…` | Proposal 12, review patch only. Separate GET grant requested. |
+| Support-only request | `POST /cases/:caseId/support-view/request` | Service exists. No browser call or grant requested here. Care has no control. |
 
-No browser calls to internal intake, invitation, sign-in recovery, MFA reset, account lookup, operator directory, parent consent or support-view routes. No edits to roles, BFF policy or settings.
+Customer sample only. The family service exposes `POST /api/family/support-consent/:requestId/decision` for approval, refusal or revocation. No browser calls to internal intake, invitation, sign-in recovery, MFA reset, operator directory, learner context, parent consent or support-view routes. No edits to roles, BFF policy or settings.
+
+## Step 1 implementation and evidence · 14 December 2026
+
+- **Consent design complete.** In `design/samples/2026-12-staff`, `consent.html` holds the brand and document, `consent.css` the web and mobile treatments, `consent.js` the bilingual decision states, `sizes.html` the width index, `README.md` the contract and `verify-consent.py` the offline paths. No customer endpoint. Receipt, expiry and revocation are separate states. Web and mobile are design samples only.
+- **Shared parts complete for this step.** Under `packages/admin-ui/src`, `Casework.tsx` adds the record, conversation and composition primitives, `Casework.css` provides their logical styles, `index.ts` exposes them and `__fixtures__/Casework.stories.tsx` shows both directions. Existing controls remain in use where available.
+- **Queue and record partial.** In `apps/platform-admin/src/app/platform/support`, `page.tsx` checks the session, management rights and summary. `SupportClient.tsx` displays the queue, age, case, requester, notes, allowed actions, read-only, denied and unavailable states. `CaseHistory.tsx` distinguishes case events and correspondence. `Support.css` sets responsive spacing, targets and focus. In `apps/platform-admin/messages` each of `ar.json`, `de.json`, `en.json`, `es.json`, `fr.json`, `hi.json`, `ja.json`, `ko.json`, `pt.json` and `zh.json` adds the corresponding case vocabulary. `scripts/ci/design-ratchets.json` lowers only the affected admin focus count from 55 to 54. Care shares the page and has no support-view control. Assignment is limited to self and unassign. No invented roster, lookup, customer access or delivery receipt.
+- **Reply, handoff and account search held.** [Source patch](staff-journeys/support-ui-proposal-2.patch) against `8bbb4545`, for review only. Applying it in a disposable copy reproduced all 17 files byte for byte. It is outside the application. `support/AccountLookup.tsx` checks the masking contract before showing account results. `support/Reply.tsx` reviews the server-selected recipient and separates queued, failed and uncertain delivery. `support/Handoffs.tsx` implements team receipt and case transfers. `platform/page.tsx` scopes received work to the team home. The two existing support components, support page and ten message files above add the access checks and display. The page reads the richer shape from the existing authorized ticket GET. No private thread in the receiving view. Recheck the route inventory, grants, scoped service checks, and adapter before integrating. Keep the two reply assertions intact when removing their expected-failure markers.
+
+### Checks and expected results
+
+| Local command or check | Before | Published UI | Review patch |
+| --- | --- | --- | --- |
+| `python3 verify-consent.py` with Chromium | Sample absent | 144 views, 896 targets, 96 paths and 64 timed expiries pass. A deadline extension fails. | Unchanged |
+| TypeScript, including test config, and platform Vitest | 2 type checks pass, 1,764/1,764 tests in 201 files | 2 pass, 1,766/1,766 in 202 files including 2 expected reply failures | 2 pass, 1,763/1,766. Two expected failures now succeed, one allowlist check finds six calls across the five patterns above. |
+| Gateway checks and render probes | 10/10 and 2/2 | 10/10 and 2/2 | 10/10 and 2/2 |
+| Isolated case probes with fixture responses | 6/35 pass | 35/35 pass | 64/64 pass including 9 reply and 19 lookup cases. Separate handoff probes 22/22. |
+| `pnpm turbo lint`, shared UI Vitest | 2/2 tasks and 101/101 tests | Same. Five extra component probes pass. | Same before lookup. Focused ESLint clean including lookup. |
+| Logo, raw colours, copy, production gaps, `pnpm check:admin-e2e-wiring` | 5/5, two existing P2 gaps | Same | Same before lookup |
+| `node scripts/ci/check-design-ratchets.mjs` and `node scripts/run-all-audits.mjs` | 39 ledger differences, 31/67 audit passes, 36 failures including missing inputs in the partial workspace | Same counts | Same counts before lookup |
+
+Additional offline Chromium checks passed for 28 component layouts, 32 support layouts and 16 handoff layouts in English and Arabic. Component minimum measured contrast was 6.11 for text, 3.50 for controls and 7.15 for focus. These use rendered markup and compiled styles. No live shell, native run, email delivery, full workspace build, staging, production or hosted checks.
+
+The next admin run should keep the queue green, show scoped totals only on a valid summary and hide the access action for Care. A raw requester ID, a total on denial, or a customer reply styled as private would invalidate this assessment. The full handoff, picker, lookup and consent flows still need service and policy coverage. No mobile runtime change is expected.
 
 ---
 
