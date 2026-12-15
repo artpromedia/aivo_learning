@@ -315,7 +315,7 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 
 ### D18 T14 — Coupon convenience wrappers (`platform-admin`)
 
-- **Commit:** `98848acee` (`fix(platform-admin): forward stepUpToken and idempotencyKey in coupon wrappers (D18 T14)`)
+- **Commit:** `6c4e1d8b6` (`fix(platform-admin): forward stepUpToken and idempotencyKey in coupon wrappers (D18 T14)`)
 - **What changed:** updated `createCoupon` and `bulkGenerateCoupons` in `apps/platform-admin/src/lib/platform-api/index.ts` to accept trailing `(stepUpToken?: string, idempotencyKey?: string)`, forward them through `bffMutate`, and type `auditDelivered` / `replayed`. Converted the two pinned `it.fails` cases in `apps/platform-admin/src/app/platform/coupons/__tests__/t14-coupon-console-contract.test.ts` to ordinary passing `it(...)` tests with all assertions intact.
 - **Failing-before / passing-after test command:**
   ```bash
@@ -329,7 +329,7 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 
 ### D22 O1 & O2 — `content.read` boundaries on corrections and reviewer registry (`learning-svc`)
 
-- **Commit:** `cd6aaa2f4` (`fix(learning-svc): enforce D22 O1/O2 content.read boundaries on corrections and reviewer registry`)
+- **Commit:** `18cb02181` (`fix(learning-svc): enforce D22 O1/O2 content.read boundaries on corrections and reviewer registry`)
 - **What changed:**
   - **O1 (`services/learning-svc/src/routes/corrections.ts`):** restricted `GET /api/learning/corrections/incidents/:id/impact-records`, `GET /api/learning/corrections/incidents/:id/receipts`, and `GET /api/learning/corrections/jobs/:jobId` to `resolveCorrectionOperator` (`PLATFORM_ADMIN`, tenant's own `DISTRICT_ADMIN`/`SCHOOL_ADMIN`, or internal service); omitted `jobs` for `content_reader` on `GET /incidents/:id` while keeping incident summaries readable; updated the file header comment to match.
   - **O2 (`services/learning-svc/src/routes/content-reviews.ts`):** refused `content.read` callers on `GET /api/learning/content-reviewers` (`operator(request, reply, false, false)`).
