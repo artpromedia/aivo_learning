@@ -1,3 +1,35 @@
+# D19 · Gate S1 approved, I4 capture handoff
+
+The owner approved sample `436bb6cee3c34e9b69e00d42cd396fc108140752` and choices 1–6 on December 14, 2026 (US Central). This covers the layout, sequence, real fixture captures, US English first, no children's photos or generated art and a coordinated release. It does not clear any public claim or authorize a workflow, submission, shard decision or production change. I4 starts at `eaff9108049406b0211cf039bba0f7b24b3b3e53`.
+
+## Capture request for Antigravity and the lead
+
+Please preserve the following relative PNG names inside the I2 artifact. Each profile is a separate capture, including the two Play tablets. Use the approved light theme, reduced motion, a clean status bar and fictional fixtures on the certified SHA. Keep the capture run ID and SHA with the evidence. Keep raw captures outside git.
+
+| Directory | Exact input pixels | Positions |
+| --- | --- | --- |
+| `en-US/iphone/` | 1290 × 2796 | 01–07 |
+| `en-US/ipad/` | 2732 × 2048 | 01–06 |
+| `en-US/android-phone/` | 1080 × 1920 | 01–07 |
+| `en-US/android-tablet-7/` | 1920 × 1080 | 01–06 |
+| `en-US/android-tablet-10/` | 2560 × 1440 | 01–06 |
+| `ar/iphone/` | 1290 × 2796 | 01, mirrored review proof only |
+
+Use `01-lesson.png`, `02-progress.png`, `03-accessibility.png`, `04-iep-goals.png`, `05-care-team.png`, `06-homework.png` and `07-motivation.png` in that order. The 32 US English images and one Arabic lesson are the complete source set. Do not export slot 08. Its claim remains past review. The two Play tablet outputs show full-screen app content, without the sample’s added text, to follow the large-screen guidance. The other visual treatments follow S1.
+
+## Current specifications · read December 14, 2026 (US Central)
+
+- [App Store Connect screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) allow 1–10 JPEG or PNG images per device size, with no alpha or transparency. The overview asks for the medium Dynamic Island class (1179 × 2556 or 1206 × 2622). The device table also describes large Dynamic Island (1260 × 2736, 1290 × 2796 or 1320 × 2868) or the large Face ID fallback (1284 × 2778 or 1242 × 2688). Supply both 1290 × 2796 and 1179 × 2556 from the same iPhone capture, preserving its aspect ratio. The supported 13-inch iPad class accepts landscape 2752 × 2064 or 2732 × 2048. Select the latter. Reversed dimensions are valid for the opposite orientation. Automatic scaling is available for other sizes with consistent UI. The future iPhone Duo rule starts in April 2027 for the indicated SDKs.
+- [Apple review guideline 2.3.3](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata) calls for in-use screens, allows explanatory overlays and excludes a gallery of just launch, title or login images. [Apple icon guidance](https://developer.apple.com/design/human-interface-guidelines/app-icons/) gives a 1024 × 1024 iOS layout. Retain the existing opaque icon.
+- [Google Play preview asset requirements](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en) call for at least two screenshots overall, 2–8 phone images, JPEG or 24-bit PNG without alpha, 320–3840 px sides, long side at most 2.3 times the short side and up to 8 MB per phone screenshot. Use 9:16 phones. Aim for at least four 1080 px or larger screenshots for recommendation placements and limit added phone copy to 20% of the image.
+- [Google Play large screens and graphics](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en) lists 7-inch and 10-inch tablet groups. Use 4–8 images per set at 16:9 landscape or 9:16 portrait, without extra copy. The large-screen range is 1080–7680 px. Both selected sizes also fit the narrower general limit. The required feature graphic is 1024 × 500 JPEG or opaque 24-bit PNG. The separate icon is 512 × 512, 32-bit PNG with alpha, at most 1024 KB. No other device surfaces are targeted.
+
+## Requests and remaining evidence
+
+Devin, after checking the build, please map the exact US English headline and supporting line together in `apps/mobile/store/store-claims-map.json` for each publishing surface, including the Play feature headline. The copy is in [the approved reviewer](../../../design/samples/2026-12-store/review.js). The existing R4 map names the previous captions. Do not clear a record based on design approval. I5 and the bilingual render review need real captures. The Arabic proof stays outside the US upload set.
+
+---
+
 # D19 · Store samples for Gate S1
 
 ## Revision and scope
