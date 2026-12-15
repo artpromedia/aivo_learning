@@ -458,6 +458,8 @@ On 2026-12-15 the owner asked how to fix what blocks turning the new design on, 
 | Codex | `switch-on/prompt-codex.md` |
 | Antigravity | `switch-on/prompt-antigravity.md` |
 
+**The gates as put to the owner** (lead, 2026-12-15): `switch-on/owner-gates.md`, with `switch-on/packet-clinical-lead.md` and `switch-on/packet-counsel.md` for the owner to send on.
+
 **The order.**
 
 1. The lead puts the gates to the owner in one message and records each answer.
