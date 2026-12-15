@@ -643,6 +643,66 @@ test("D19 Lever 3: walk-lesson-fast avoids per-pass Step-1 missed lookups during
   );
 });
 
+/**
+ * D19 Lever 4 (report 39e1cb4c): inside drive-generated-studio.yaml,
+ * - ascending mark revision (0 -> 1 -> 2 -> 3 with gsMoved) eliminates the
+ *   22-25 s studio-option-3 / studio-option-2 misses on every first retry;
+ * - moving the gsActed reset to the end avoids resetting Maestro's 7 s clock
+ *   right before studio-option-0 on non-mark steps;
+ * - setting gsKnownKind when studio-option-0 is visible prevents solved mark
+ *   steps from falling through non-mark tool checks and studio-send waits.
+ */
+test("D19 Lever 4: drive-generated-studio avoids descending mark misses, clock resets, and solved-step fall-through", () => {
+  const challengeLesson: Step[] = [
+    { kind: "generated", options: 3, correct: 2, ladder: true },
+    STUDIO_FRACTION,
+    { kind: "generated", options: 3, correct: 1, ladder: true },
+    { kind: "generatedSketch", hasDescription: true, ladder: true },
+    { kind: "generated", options: 3, correct: 2, ladder: true },
+    { kind: "generated", options: 3, correct: 0, ladder: true },
+  ];
+  const android = walk({ steps: challengeLesson, belowFold: true }, "Android", "fast+loop");
+  assert.equal(android.failure, null, "Android challengeLesson walk failed");
+  assert.equal(android.screen.completed, true, "Android challengeLesson completed");
+  assert.equal(android.loopPasses, 0, "Android challengeLesson stays on fast path");
+  assert.ok(
+    android.seconds <= 290,
+    `Android challengeLesson (${android.seconds}s) must stay <= 290s after Lever 4 (was 320s)`,
+  );
+  assert.ok(
+    android.sim.missedWaitMs <= 125_000,
+    `Android challengeLesson missed-wait (${android.sim.missedWaitMs}ms) must stay <= 125000ms after Lever 4 (was 149000ms)`,
+  );
+
+  const ios = walk({ steps: challengeLesson, docked: true }, "iOS", "fast+loop");
+  assert.equal(ios.failure, null, "iOS challengeLesson walk failed");
+  assert.equal(ios.screen.completed, true, "iOS challengeLesson completed");
+  assert.equal(ios.loopPasses, 0, "iOS challengeLesson stays on fast path");
+  assert.ok(
+    ios.seconds <= 1060,
+    `iOS challengeLesson (${ios.seconds}s) must stay <= 1060s after Lever 4 (was 1092s)`,
+  );
+  assert.ok(
+    ios.sim.missedWaitMs <= 395_000,
+    `iOS challengeLesson missed-wait (${ios.sim.missedWaitMs}ms) must stay <= 395000ms after Lever 4 (was 422000ms)`,
+  );
+
+  // Direct check on a solved mark step: calling drive-generated-studio.yaml
+  // once must NOT fall through non-mark tool probes or studio-send waits.
+  const solvedScreen = new LessonScreen({ steps: [{ kind: "generated", options: 3, correct: 0, ladder: true }], belowFold: true });
+  const solvedSim = new MaestroSim({ platform: "Android", screen: solvedScreen, files: parsed });
+  solvedSim.runFile("drive-generated-studio.yaml"); // answers correctly -> solved
+  const missedBeforeSolvedPass = solvedSim.missedWaitMs;
+  solvedSim.lastInteraction = solvedSim.now;
+  solvedSim.runFile("drive-generated-studio.yaml"); // second pass on already-solved mark step
+  const solvedPassMissed = solvedSim.missedWaitMs - missedBeforeSolvedPass;
+  assert.ok(
+    solvedPassMissed <= 10_000,
+    `already-solved mark step pass missed-wait (${solvedPassMissed}ms) must stay <= 10000ms (gsKnownKind + gated studio-send)`,
+  );
+});
+
+
 
 
 
