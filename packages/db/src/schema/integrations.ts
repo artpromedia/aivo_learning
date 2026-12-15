@@ -281,3 +281,69 @@ export const rosterSyncSchedules = pgTable(
     index("idx_roster_sync_schedules_tenant").on(table.tenantId),
   ],
 );
+
+/**
+ * D20 Phase B Proposal 5: Clever contacts / guardians linked to rostered students.
+ */
+export const rosterGuardianContacts = pgTable(
+  "roster_guardian_contacts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    externalContactId: text("external_contact_id").notNull(),
+    externalStudentId: text("external_student_id").notNull(),
+    learnerId: uuid("learner_id").references(() => learners.id, { onDelete: "set null" }),
+    fullName: text("full_name").notNull(),
+    email: text("email"),
+    phone: text("phone"),
+    relationship: text("relationship"),
+    status: text("status").notNull().default("active"),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_roster_guardian_contacts_pair").on(
+      table.tenantId,
+      table.provider,
+      table.externalContactId,
+      table.externalStudentId,
+    ),
+    index("idx_roster_guardian_contacts_learner").on(table.tenantId, table.learnerId),
+  ],
+);
+
+/**
+ * D20 Phase B Proposal 5: idempotent family notice log naming which district system feeds Aivo.
+ */
+export const integrationFamilyNotices = pgTable(
+  "integration_family_notices",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    connectionId: uuid("connection_id")
+      .notNull()
+      .references(() => integrationConnections.id, { onDelete: "cascade" }),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learners.id, { onDelete: "cascade" }),
+    guardianContactId: uuid("guardian_contact_id").references(() => rosterGuardianContacts.id, {
+      onDelete: "set null",
+    }),
+    recipientEmail: text("recipient_email").notNull(),
+    providerDisplayName: text("provider_display_name").notNull(),
+    noticeKind: text("notice_kind").notNull().default("district_system_notice"),
+    deliveryStatus: text("delivery_status").notNull().default("queued"),
+    idempotencyKey: varchar("idempotency_key", { length: 128 }).notNull().unique(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_integration_family_notices_tenant").on(table.tenantId, table.connectionId),
+  ],
+);
