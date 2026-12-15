@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import * as React from "react";
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "../../../../messages/en.json";
@@ -45,7 +45,7 @@ function renderRow(
   const onNavigate = handlers.onNavigate ?? vi.fn();
   const onReload = handlers.onReload ?? vi.fn();
   const view = render(
-    <NextIntlClientProvider locale="en" messages={en}>
+    <NextIntlClientProvider locale="en" messages={en as unknown as AbstractIntlMessages}>
       <CleverRosterRow
         row={row}
         onConnect={onConnect}

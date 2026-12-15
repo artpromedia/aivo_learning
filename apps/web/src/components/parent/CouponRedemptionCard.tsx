@@ -122,7 +122,8 @@ export function CouponRedemptionCard({
     if (res.status === "success" && res.data?.ok) {
       setPhase({ step: "redeemed", result: res.data });
       if (res.data.couponType === "DISCOUNT") {
-        onDiscountReserved?.((res.data.code || code).trim(), res.data);
+        // billing-svc answers a reservation without the code, so the typed code is the one reserved.
+        onDiscountReserved?.(code.trim(), res.data);
       }
       return;
     }

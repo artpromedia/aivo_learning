@@ -114,7 +114,8 @@ describe("F-34 startLearnerCheckout fallback", () => {
   });
 
   it("D18 T1 (MK-1): carries reserved couponCode on the wire to billing-svc checkout", async () => {
-    let sentBody: Record<string, unknown> | null = null;
+    // Assigned inside the fetch callback; the cast keeps the compiler from narrowing it to null.
+    let sentBody = null as Record<string, unknown> | null;
     routeFetch((url, init) => {
       if (url.includes("/api/bff/billing/")) {
         sentBody = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
