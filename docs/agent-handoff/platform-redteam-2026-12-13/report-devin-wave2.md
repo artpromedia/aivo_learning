@@ -346,7 +346,7 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 
 ### S3–S6 (D22 O5 & O6) — Reserved discount codes at checkout (`billing-svc`)
 
-- **Commit:** `6f29b1ee0` (`fix(billing-svc): resolve checkout reserved-coupon defects S3-S6 (D22 O5/O6)`)
+- **Commit:** `84faa83bc` (`fix(billing-svc): resolve checkout reserved-coupon defects S3-S6 (D22 O5/O6)`)
 - **What changed:**
   - **S3 (`plans.ts`, `discount-reservations.ts`):** when the caller already holds a live `'reserved'` slot for `couponRow.code`, `validateCouponRow` skips the aggregate `max_redemptions` cap so a single-use code reserved by this buyer applies at checkout instead of failing with `campaign.exhausted`.
   - **S4 / D22 O5 (`plans.ts`, `schemas.ts`, `t1-checkout-stripe-body.test.ts`):** when checkout omits `couponCode` and the implicit reservation does not fit (e.g. `plan_not_eligible`), checkout proceeds at full price and returns `unappliedDiscount: { code, reason }` while keeping the reservation intact; explicit `couponCode` mismatches still return 422. Rewrote Case B of `t1-checkout-stripe-body.test.ts` to the new D22 O5 rule (rule 4).
