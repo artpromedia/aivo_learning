@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "description": "D19 R4 canonical map of App Store and Google Play listing claim lines and screenshot captions to packages/public-claims-registry/src/records.json.",
+  "schemaVersion": 2,
+  "description": "D19 R4 canonical map of App Store and Google Play LISTING.md claim lines and Gate S1 approved screenshot captions (AppStore-Phone/Tablet, PlayStore-Phone, Play feature graphic) to packages/public-claims-registry/src/records.json. Slot 08 (virtual-brain-governance) is held off the upload set until reviewed.",
   "entries": [
     {
       "id": "appstore-listing-tutors",
@@ -82,34 +82,115 @@
       "text": "Parents manage consent, review and correct what AIVO knows, export learner records, and request account deletion anytime in Settings."
     },
     {
-      "id": "caption-01-hero-tutors",
+      "id": "appstore-caption-01-lesson",
       "surface": "app_store",
       "source": "apps/mobile/store/appstore/AppStore-Phone.html",
       "claimId": "tutor-count",
-      "text": "A tutor that learns how your child learns — 14 AI tutors · adapts to every ability",
-      "note": "Must be reworded per D15 answer 14 once product approves updated tutor-count text."
+      "text": "Learn with Cloud Coach — Ask for a hint as you work through a lesson."
     },
     {
-      "id": "caption-03-virtual-brain",
+      "id": "appstore-caption-02-progress",
       "surface": "app_store",
       "source": "apps/mobile/store/appstore/AppStore-Phone.html",
-      "claimId": "virtual-brain-governance",
-      "text": "A Virtual Brain of how your child learns best — A governed learner profile your family reviews and controls",
-      "note": "BLOCKED: virtual-brain-governance nextReviewAt=2026-11-15 is past review; drop caption unless record is reviewed first."
+      "claimId": null,
+      "text": "See what your child practiced — Follow progress from one lesson to the next.",
+      "note": "Awaiting product/owner claims record for family progress on app_store."
     },
     {
-      "id": "caption-04-accessibility",
+      "id": "appstore-caption-03-accessibility",
       "surface": "app_store",
       "source": "apps/mobile/store/appstore/AppStore-Phone.html",
       "claimId": "wcag-target",
-      "text": "Built for every way of learning — Read aloud · reduced motion · adjustable support"
+      "text": "Choose a calmer setup — Hear text read aloud, reduce motion or adjust support."
     },
     {
-      "id": "caption-07-care-team",
+      "id": "appstore-caption-04-iep-goals",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/AppStore-Phone.html",
+      "claimId": null,
+      "text": "Follow each IEP goal — Review work samples linked to each goal.",
+      "note": "Awaiting product/owner claims record for IEP goal evidence on app_store."
+    },
+    {
+      "id": "appstore-caption-05-care-team",
       "surface": "app_store",
       "source": "apps/mobile/store/appstore/AppStore-Phone.html",
       "claimId": "rbac",
-      "text": "Your whole care team, in sync — Teachers, therapists & family"
+      "text": "Meet your care team — See family, teachers and therapists in one place."
+    },
+    {
+      "id": "appstore-caption-06-homework",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/AppStore-Phone.html",
+      "claimId": "tutor-count",
+      "text": "Homework help step by step — Ask the AI tutor for a hint on a tricky problem."
+    },
+    {
+      "id": "appstore-caption-07-motivation",
+      "surface": "app_store",
+      "source": "apps/mobile/store/appstore/AppStore-Phone.html",
+      "claimId": null,
+      "text": "Celebrate small steps — Collect stars and badges. Build a streak at your own pace.",
+      "note": "Awaiting product/owner claims record for learner motivation/streaks on app_store."
+    },
+    {
+      "id": "playstore-caption-01-lesson",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/PlayStore-Phone.html",
+      "claimId": "tutor-count",
+      "text": "Learn with Cloud Coach — Ask for a hint as you work through a lesson."
+    },
+    {
+      "id": "playstore-caption-02-progress",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/PlayStore-Phone.html",
+      "claimId": null,
+      "text": "See what your child practiced — Follow progress from one lesson to the next.",
+      "note": "Awaiting product/owner claims record for family progress on play_store."
+    },
+    {
+      "id": "playstore-caption-03-accessibility",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/PlayStore-Phone.html",
+      "claimId": "wcag-target",
+      "text": "Choose a calmer setup — Hear text read aloud, reduce motion or adjust support."
+    },
+    {
+      "id": "playstore-caption-04-iep-goals",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/PlayStore-Phone.html",
+      "claimId": null,
+      "text": "Follow each IEP goal — Review work samples linked to each goal.",
+      "note": "Awaiting product/owner claims record for IEP goal evidence on play_store."
+    },
+    {
+      "id": "playstore-caption-05-care-team",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/PlayStore-Phone.html",
+      "claimId": "rbac",
+      "text": "Meet your care team — See family, teachers and therapists in one place."
+    },
+    {
+      "id": "playstore-caption-06-homework",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/PlayStore-Phone.html",
+      "claimId": "tutor-count",
+      "text": "Homework help step by step — Ask the AI tutor for a hint on a tricky problem."
+    },
+    {
+      "id": "playstore-caption-07-motivation",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/PlayStore-Phone.html",
+      "claimId": null,
+      "text": "Celebrate small steps — Collect stars and badges. Build a streak at your own pace.",
+      "note": "Awaiting product/owner claims record for learner motivation/streaks on play_store."
+    },
+    {
+      "id": "playstore-feature-graphic",
+      "surface": "play_store",
+      "source": "apps/mobile/store/playstore/PlayStore-Phone.html",
+      "claimId": "tutor-count",
+      "text": "Learn with Cloud Coach"
     }
   ]
 }

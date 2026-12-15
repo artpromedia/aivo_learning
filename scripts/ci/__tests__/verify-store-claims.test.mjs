@@ -102,7 +102,7 @@ test("fails on unmapped claim, missing store surface, past review date, and Focu
   assert.ok(codes.includes("focus_claim_forbidden"));
 });
 
-test("against real repo records.json on 2026-12-14, flags virtual-brain-governance as past_review_date and finds zero Focus claims in shipped LISTING.md files", () => {
+test("against real repo records.json on 2026-12-14, flags overdue/unmapped store entries, verifies virtual-brain-governance is past review, and finds zero Focus claims in shipped LISTING.md files", () => {
   const realRecords = JSON.parse(
     readFileSync(resolve(REPO_ROOT, "packages/public-claims-registry/src/records.json"), "utf8"),
   );
@@ -115,11 +115,18 @@ test("against real repo records.json on 2026-12-14, flags virtual-brain-governan
   ].map((p) => ({ path: p, content: readFileSync(resolve(REPO_ROOT, p), "utf8") }));
 
   const res = verifyStoreClaims({ recordsDoc: realRecords, mapDoc: realMap, listingFiles: listings, asOf: "2026-12-14" });
-  assert.equal(res.ok, false, "must fail while store records remain past review or lack store surface");
+  assert.equal(res.ok, false, "must fail while store records remain past review, unmapped, or lack store surface");
   assert.ok(
-    res.errors.some((e) => e.claimId === "virtual-brain-governance" && e.code === "past_review_date"),
-    "virtual-brain-governance must be flagged past_review_date",
+    res.errors.some((e) => e.code === "past_review_date"),
+    "overdue store records must be flagged past_review_date",
   );
+  assert.ok(
+    res.errors.some((e) => e.code === "unmapped_claim"),
+    "new Gate S1 captions without registry records must be flagged unmapped_claim",
+  );
+  // Confirm virtual-brain-governance in real records.json is indeed past review (why slot 08 is held)
+  const vbg = realRecords.records.find((r) => r.claimId === "virtual-brain-governance");
+  assert.ok(vbg && vbg.nextReviewAt < "2026-12-14", "virtual-brain-governance must remain past review until reviewed");
   assert.equal(
     res.errors.filter((e) => e.code === "focus_claim_forbidden").length,
     0,
