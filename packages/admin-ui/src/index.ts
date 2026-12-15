@@ -34,3 +34,4 @@ export * from "./KpiCard";
 export * from "./TimeSeries";
 export * from "./Breakdowns";
 export * from "./Patterns";
+export * from "./Casework";
