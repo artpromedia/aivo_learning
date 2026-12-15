@@ -170,6 +170,45 @@ describe("a projected scene cannot be self-graded by a client", () => {
       { kind: "none" },
     ]);
   });
+
+  it("preserves numericGrammar on projected range and count answers without leaking tolerance or target", () => {
+    const rangeWithFrac: SceneAnswer = {
+      kind: "range",
+      target: 0.75,
+      tolerance: 0.01,
+      numericGrammar: {
+        version: "numeric/v1",
+        decimal: ".",
+        fraction: true,
+        units: [{ label: "cm", multiplier: 1 }],
+      },
+    };
+    const countWithGrammar: SceneAnswer = {
+      kind: "count",
+      target: 5,
+      numericGrammar: { version: "numeric/v1", decimal: "." },
+    };
+    const projectedRange = projectSceneAnswerForClient(rangeWithFrac);
+    const projectedCount = projectSceneAnswerForClient(countWithGrammar);
+    expect(projectedRange).toEqual({
+      kind: "range",
+      target: 0.75,
+      numericGrammar: {
+        version: "numeric/v1",
+        decimal: ".",
+        fraction: true,
+        units: [{ label: "cm", multiplier: 1 }],
+      },
+    });
+    expect("tolerance" in projectedRange).toBe(false);
+    expect(projectedCount).toEqual({
+      kind: "count",
+      numericGrammar: { version: "numeric/v1", decimal: "." },
+    });
+    expect("target" in projectedCount).toBe(false);
+    expect(sceneKeyPaths({ answer: projectedRange })).toEqual([]);
+    expect(sceneKeyPaths({ answer: projectedCount })).toEqual([]);
+  });
 });
 
 describe("goal scenes grade the raw plan on the server", () => {

@@ -87,4 +87,85 @@ describe("StageSceneNative learner register", () => {
     expect(scene.prompt).toBe("How many altogether?");
     expect(scene.answer).toMatchObject({ kind: "choice", options: [4, 5, 6] });
   });
+
+  it("hides fraction keys on projected range scenes when numericGrammar.fraction is absent and shows them when enabled", async () => {
+    const { projectSceneForClient } = require("@aivo/content-pack/scene-client") as typeof import("@aivo/content-pack/scene-client");
+    jest.useFakeTimers();
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    const onAnswer = jest.fn(async () => ({ result: "correct", feedback: "Well done" }) as never);
+
+    const baseRange = {
+      sceneId: "range-plain",
+      tutor: "nova" as const,
+      band: "k5" as const,
+      theme: "nova-world",
+      skill: "Measurement",
+      primitive: "manipulate" as const,
+      variant: "ring",
+      prompt: "Enter the angle",
+      greet: "Try it",
+      win: "Nice",
+      sources: [{ label: "star", category: "a" }],
+      zones: [],
+      scaffolds: [],
+    };
+
+    const plainProjected = projectSceneForClient({
+      ...baseRange,
+      answer: { kind: "range", target: 90, tolerance: 2 },
+    });
+
+    const first = render(
+      <StageSceneNative
+        step={step}
+        scene={plainProjected}
+        learnerAgeBand="g35"
+        tutor={tutor}
+        awaitingNext={false}
+        onAnswer={onAnswer}
+      />,
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+      await Promise.resolve();
+    });
+    const goButtons = screen.getAllByRole("button", { name: "stage.letsGo" });
+    fireEvent.press(goButtons[goButtons.length - 1]);
+
+    expect(screen.queryByTestId("stage-pad-key-divide")).toBeNull();
+    expect(screen.queryByTestId("stage-pad-key-fraction")).toBeNull();
+    expect(screen.getByTestId("stage-pad-key-decimal")).toBeTruthy();
+    first.unmount();
+
+    const fracProjected = projectSceneForClient({
+      ...baseRange,
+      sceneId: "range-frac",
+      answer: {
+        kind: "range",
+        target: 0.75,
+        tolerance: 0.01,
+        numericGrammar: { version: "numeric/v1", decimal: ".", fraction: true },
+      },
+    });
+
+    render(
+      <StageSceneNative
+        step={step}
+        scene={fracProjected}
+        learnerAgeBand="g35"
+        tutor={tutor}
+        awaitingNext={false}
+        onAnswer={onAnswer}
+      />,
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+      await Promise.resolve();
+    });
+    const goButtons2 = screen.getAllByRole("button", { name: "stage.letsGo" });
+    fireEvent.press(goButtons2[goButtons2.length - 1]);
+
+    expect(screen.getByTestId("stage-pad-key-divide")).toBeTruthy();
+    expect(screen.getByTestId("stage-pad-key-fraction")).toBeTruthy();
+  });
 });

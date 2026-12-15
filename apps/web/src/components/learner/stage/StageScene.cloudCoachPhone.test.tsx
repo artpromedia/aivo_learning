@@ -380,4 +380,24 @@ describe("D11-R4 StageScene CloudCoachStrip and phone reflow", () => {
     expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="("]')).toBeNull();
     expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="1"]')).toBeTruthy();
   });
+
+  it("omits fraction keys and ignores physical / on range StageScenes when numericGrammar.fraction is not enabled", () => {
+    const plainRange = sampleScene({
+      sceneId: "nova-plain-range-no-frac",
+      answer: { kind: "range", target: 90, tolerance: 2 },
+    });
+    mountWorking(plainRange);
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="/"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="fraction"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="."]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="−"]')).toBeTruthy();
+
+    for (const key of ["3", "/", "4"]) {
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      });
+    }
+    const entryEl = container.querySelector("[aria-live='polite']");
+    expect(entryEl?.textContent).not.toContain("/");
+  });
 });

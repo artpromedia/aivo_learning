@@ -49,6 +49,7 @@
  * COMPILE error, not a runtime `undefined`. A stored `SceneSpec` is
  * assignable to `ClientSceneSpec` (it has more), never the other way round.
  */
+import type { NumericGrammar } from "./numeric-interpretation.js";
 import type { SceneAnswer, SceneBandActivity, SceneScienceActivity, SceneSpec } from "./scene-spec.js";
 export * from "./p7-activities.js";
 
@@ -74,10 +75,10 @@ export type ClientSceneAnswer =
       /** Option-index subset, present ONLY under the reducedChoices render flag (keeps the correct option — the server guarantees it, the client never learns which). */
       reduced?: number[];
     }
-  | { kind: "count" }
+  | { kind: "count"; numericGrammar?: NumericGrammar }
   | { kind: "placement" }
   | { kind: "echo"; pattern: number[] }
-  | { kind: "range"; target: number }
+  | { kind: "range"; target: number; numericGrammar?: NumericGrammar }
   | { kind: "values" }
   | { kind: "sequence" }
   | { kind: "assignments" }
@@ -108,6 +109,14 @@ export type ClientSceneSpec = Omit<SceneSpec, "answer" | "bandActivity" | "scien
   scienceActivity?: SceneScienceActivity;
 };
 
+function cloneNumericGrammar(grammar?: NumericGrammar): NumericGrammar | undefined {
+  if (!grammar) return undefined;
+  return {
+    ...grammar,
+    ...(grammar.units ? { units: grammar.units.map((u) => ({ ...u })) } : {}),
+  };
+}
+
 /** The stripped scene answer (pure; the stored answer is never mutated). */
 export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProjectionOptions = {}): ClientSceneAnswer {
   switch (answer.kind) {
@@ -118,14 +127,18 @@ export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProj
       const { correct: _correct, reduced, ...rest } = answer;
       return opts.reducedChoices && reduced ? { ...rest, reduced: [...reduced] } : rest;
     }
-    case "count":
-      return { kind: "count" };
+    case "count": {
+      const numericGrammar = cloneNumericGrammar(answer.numericGrammar);
+      return numericGrammar ? { kind: "count", numericGrammar } : { kind: "count" };
+    }
     case "placement":
       return { kind: "placement" };
     case "echo":
       return { kind: "echo", pattern: [...answer.pattern] };
-    case "range":
-      return { kind: "range", target: answer.target };
+    case "range": {
+      const numericGrammar = cloneNumericGrammar(answer.numericGrammar);
+      return numericGrammar ? { kind: "range", target: answer.target, numericGrammar } : { kind: "range", target: answer.target };
+    }
     case "values":
       return { kind: "values" };
     case "sequence":
