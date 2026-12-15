@@ -507,7 +507,7 @@ def teaching_contract_issues(value: Any) -> list[dict[str, str]]:
             "an approved plan pins a revision id and version; none on file pins neither")
     supports = c["supports"]
     confirmed_without_plan_authorities = {"iep", "parent"}
-    has_unapproved_required_authority = bool(supports["unmappedRequired"]) or any(
+    has_unapproved_required_authority = any(
         a not in confirmed_without_plan_authorities
         for s in supports["required"]
         for a in s["authorities"]

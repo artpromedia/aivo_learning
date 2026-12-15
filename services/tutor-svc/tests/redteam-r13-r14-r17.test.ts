@@ -344,4 +344,59 @@ test("R2: none_on_file carries confirmed supports into contract.supports.require
       { key: "visual_supports", authorities: ["iep"] },
     ],
   );
+
+  // R2 finding 1 (over-refusal): confirmed switch_access on none_on_file MUST be accepted
+  // when the surface offers a compatible mode ("switch").
+  const acceptedSwitch = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-none-3",
+    tutorKey: "sage",
+    subjectRequested: "reading",
+    lookup: noneOnFileLookup,
+    offeredResponseModes: ["touch", "switch"],
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    now: VERIFY_NOW,
+  });
+  assert.equal(acceptedSwitch.status, "resolved");
+  const switchTeaching = (acceptedSwitch as { status: "resolved"; teaching: SessionTeaching }).teaching;
+  assert.deepEqual(teachingContractIssues(switchTeaching.contract), []);
+  assert.ok(switchTeaching.contract.communication.allowedResponseModes.includes("switch"));
+  assert.deepEqual(
+    switchTeaching.contract.supports.required.map((s) => ({ key: s.key, authorities: s.authorities })),
+    [
+      { key: "read_aloud", authorities: ["parent"] },
+      { key: "switch_access", authorities: ["iep"] },
+    ],
+  );
+
+  // R2 finding 2 (lost contract): confirmed unmapped supports (visual_timer, first_then)
+  // mixed with mapped supports on none_on_file MUST preserve the contract, never drop it.
+  const mixedNoneOnFileLookup = {
+    status: "none_on_file" as const,
+    requiredAccommodations: ["read_aloud", "visual_timer", "first_then"],
+    requiredAccommodationSources: [
+      { accommodation: "read_aloud", authority: "iep" as const },
+      { accommodation: "visual_timer", authority: "iep" as const },
+      { accommodation: "first_then", authority: "parent" as const },
+    ],
+    confirmedSupports: ["read_aloud", "visual_timer", "first_then"],
+  };
+  const acceptedMixed = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-none-4",
+    tutorKey: "sage",
+    subjectRequested: "reading",
+    lookup: mixedNoneOnFileLookup,
+    offeredResponseModes: ["touch", "typing"],
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    now: VERIFY_NOW,
+  });
+  assert.equal(acceptedMixed.status, "resolved");
+  const mixedTeaching = (acceptedMixed as { status: "resolved"; teaching: SessionTeaching }).teaching;
+  assert.deepEqual(teachingContractIssues(mixedTeaching.contract), []);
+  assert.equal(mixedTeaching.contract.supports.required.length, 1);
+  assert.equal(mixedTeaching.contract.supports.required[0].key, "read_aloud");
+  assert.equal(mixedTeaching.contract.supports.unmappedRequired.length, 2);
 });

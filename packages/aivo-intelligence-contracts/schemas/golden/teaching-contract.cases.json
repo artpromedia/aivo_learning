@@ -1686,6 +1686,283 @@
         },
         "digest": "sha256:d612182c31f5fb5ca938a1839b515846926c5c22993e70a3a22c2b3f316c0b86"
       }
+    },
+    {
+      "id": "none-on-file-confirmed-iep-switch",
+      "description": "No approved profile on file, IEP-confirmed switch_access delivered on a compatible surface.",
+      "contract": {
+        "contractVersion": "teaching-contract/1",
+        "links": {
+          "instructionalContextFingerprint": "sha256:e4b489a401798ffc0a31e1913847db490501a030e90a643b3b383efd0bfe737a",
+          "lessonInstructionContractDigest": null
+        },
+        "subject": {
+          "id": "math",
+          "requested": "math",
+          "source": "request",
+          "tutorKey": "nova"
+        },
+        "grade": {
+          "enrolled": "5",
+          "enrolledSource": "learner_record",
+          "delivery": "5",
+          "deliverySource": "enrolled_grade_policy",
+          "readingDemand": null,
+          "presentation": "5"
+        },
+        "course": null,
+        "objective": {
+          "kind": "none",
+          "targetObjectiveId": null,
+          "standardCode": null,
+          "framework": null,
+          "jurisdiction": null,
+          "packId": null,
+          "packVersion": null,
+          "sourceDigest": null,
+          "prerequisiteId": null,
+          "returnToTargetId": null,
+          "individualizedAuthority": null
+        },
+        "placement": {
+          "state": "not_assessed",
+          "independentBand": null,
+          "supportedBand": null,
+          "sufficiency": "not_assessed",
+          "assessedAt": null
+        },
+        "priorResponse": null,
+        "language": {
+          "requestedInstruction": null,
+          "actualInstruction": "en",
+          "requestedResponse": null,
+          "actualResponse": "en",
+          "fallbackReason": null,
+          "englishProficiency": null
+        },
+        "communication": {
+          "method": null,
+          "allowedResponseModes": [
+            "switch"
+          ]
+        },
+        "plan": {
+          "status": "none_on_file",
+          "revisionId": null,
+          "profileVersion": null,
+          "resolvedAt": "2026-11-19T09:00:00Z",
+          "maxAgeSeconds": 300
+        },
+        "supports": {
+          "required": [
+            {
+              "key": "switch_access",
+              "authorities": [
+                "iep"
+              ],
+              "enforcement": "client_acknowledged"
+            }
+          ],
+          "unmappedRequired": [],
+          "floor": {
+            "maxChoices": null,
+            "languageComplexity": null,
+            "examplesRequired": null,
+            "scaffold": null
+          },
+          "fingerprint": "sha256:eefdc88ece5bd3491eaab4efe3a14c54608c96dece75382c0c0aa0e9c0e4c94d"
+        },
+        "scoring": {
+          "mode": "unavailable",
+          "reason": "objective_unbound"
+        },
+        "digest": "sha256:fcff972acd43a38244a6b0dac23bbe11fb7b98f871c1cdf13083976b78973312"
+      }
+    },
+    {
+      "id": "none-on-file-confirmed-parent-aac",
+      "description": "No approved profile on file, parent-confirmed AAC delivered on a compatible surface.",
+      "contract": {
+        "contractVersion": "teaching-contract/1",
+        "links": {
+          "instructionalContextFingerprint": "sha256:de7ce0f19a512e3297caaf12cc5594823b950d072be636ce0c7a15c6c3e563c8",
+          "lessonInstructionContractDigest": null
+        },
+        "subject": {
+          "id": "reading",
+          "requested": "reading",
+          "source": "request",
+          "tutorKey": "sage"
+        },
+        "grade": {
+          "enrolled": "4",
+          "enrolledSource": "learner_record",
+          "delivery": "4",
+          "deliverySource": "enrolled_grade_policy",
+          "readingDemand": null,
+          "presentation": "4"
+        },
+        "course": null,
+        "objective": {
+          "kind": "none",
+          "targetObjectiveId": null,
+          "standardCode": null,
+          "framework": null,
+          "jurisdiction": null,
+          "packId": null,
+          "packVersion": null,
+          "sourceDigest": null,
+          "prerequisiteId": null,
+          "returnToTargetId": null,
+          "individualizedAuthority": null
+        },
+        "placement": {
+          "state": "not_assessed",
+          "independentBand": null,
+          "supportedBand": null,
+          "sufficiency": "not_assessed",
+          "assessedAt": null
+        },
+        "priorResponse": null,
+        "language": {
+          "requestedInstruction": null,
+          "actualInstruction": "en",
+          "requestedResponse": null,
+          "actualResponse": "en",
+          "fallbackReason": null,
+          "englishProficiency": null
+        },
+        "communication": {
+          "method": null,
+          "allowedResponseModes": [
+            "aac"
+          ]
+        },
+        "plan": {
+          "status": "none_on_file",
+          "revisionId": null,
+          "profileVersion": null,
+          "resolvedAt": "2026-11-19T09:00:00Z",
+          "maxAgeSeconds": 300
+        },
+        "supports": {
+          "required": [
+            {
+              "key": "aac",
+              "authorities": [
+                "parent"
+              ],
+              "enforcement": "client_acknowledged"
+            }
+          ],
+          "unmappedRequired": [],
+          "floor": {
+            "maxChoices": null,
+            "languageComplexity": null,
+            "examplesRequired": null,
+            "scaffold": null
+          },
+          "fingerprint": "sha256:2f703c459d5c2ec7ef6652f153e6b365e6e2e1553cdf3d570427e2ae92a99477"
+        },
+        "scoring": {
+          "mode": "unavailable",
+          "reason": "objective_unbound"
+        },
+        "digest": "sha256:b472666df1551362a0ed9a42b0b28e71d375dad2a783480c0d38a667083fa969"
+      }
+    },
+    {
+      "id": "none-on-file-mixed-mapped-and-unmapped",
+      "description": "No approved profile on file, confirmed mapped (read_aloud) and unmapped (visual_timer, first_then) supports carried together.",
+      "contract": {
+        "contractVersion": "teaching-contract/1",
+        "links": {
+          "instructionalContextFingerprint": "sha256:3f774ea8ea3f240a47390b759b2de5466ce9bcc38e654b53a6f8963b1d6546ad",
+          "lessonInstructionContractDigest": null
+        },
+        "subject": {
+          "id": "reading",
+          "requested": "reading",
+          "source": "request",
+          "tutorKey": "sage"
+        },
+        "grade": {
+          "enrolled": "6",
+          "enrolledSource": "learner_record",
+          "delivery": "6",
+          "deliverySource": "enrolled_grade_policy",
+          "readingDemand": null,
+          "presentation": "6"
+        },
+        "course": null,
+        "objective": {
+          "kind": "none",
+          "targetObjectiveId": null,
+          "standardCode": null,
+          "framework": null,
+          "jurisdiction": null,
+          "packId": null,
+          "packVersion": null,
+          "sourceDigest": null,
+          "prerequisiteId": null,
+          "returnToTargetId": null,
+          "individualizedAuthority": null
+        },
+        "placement": {
+          "state": "not_assessed",
+          "independentBand": null,
+          "supportedBand": null,
+          "sufficiency": "not_assessed",
+          "assessedAt": null
+        },
+        "priorResponse": null,
+        "language": {
+          "requestedInstruction": null,
+          "actualInstruction": "en",
+          "requestedResponse": null,
+          "actualResponse": "en",
+          "fallbackReason": null,
+          "englishProficiency": null
+        },
+        "communication": {
+          "method": null,
+          "allowedResponseModes": []
+        },
+        "plan": {
+          "status": "none_on_file",
+          "revisionId": null,
+          "profileVersion": null,
+          "resolvedAt": "2026-11-19T09:00:00Z",
+          "maxAgeSeconds": 300
+        },
+        "supports": {
+          "required": [
+            {
+              "key": "read_aloud",
+              "authorities": [
+                "iep"
+              ],
+              "enforcement": "client_acknowledged"
+            }
+          ],
+          "unmappedRequired": [
+            "unmapped:53003abdb679b02c",
+            "unmapped:5ea4209c7c052678"
+          ],
+          "floor": {
+            "maxChoices": null,
+            "languageComplexity": null,
+            "examplesRequired": null,
+            "scaffold": null
+          },
+          "fingerprint": "sha256:20d12f162254681266220629fe0e7b4389bbab1eb5f37d7e6169a43cb2528fe4"
+        },
+        "scoring": {
+          "mode": "unavailable",
+          "reason": "objective_unbound"
+        },
+        "digest": "sha256:ae082f49854c5ba3ef15994abeb7ecdaaf961b7112ed7942289a0433cb9465b4"
+      }
     }
   ],
   "rejectCases": [

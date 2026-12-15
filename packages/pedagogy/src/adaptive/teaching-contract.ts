@@ -187,6 +187,8 @@ function buildSupports(
       if (!key) {
         // Unknown is carried as an opaque reference: it is required, it is
         // never assumed met, and no free-text label leaves the service.
+        // Without an approved plan, only adult-confirmed (IEP/parent) unmapped tokens carry through.
+        if (input.plan.status === "none_on_file" && authority !== "iep" && authority !== "parent") continue;
         if (normalizeSupportToken(source.token).length > 0) unmapped.add(unmappedSupportRef(source.token));
         continue;
       }
@@ -266,10 +268,22 @@ export function buildTeachingContract(input: BuildTeachingContractInput): BuildT
   const supports = buildSupports(input);
 
   // Response modes: the learner's verified modes, narrowed to what the
-  // surface offers. A required input support adds no mode by itself — if
-  // nothing allowed can deliver it, the turn is refused, not weakened.
-  const learnerModes = [...new Set(ctx.access.responseModes)];
+  // surface offers. When no approved profile is on file (ctx.access.responseModes
+  // is empty), adult-confirmed (IEP/parent) input supports authorize their
+  // compatible modes, narrowed strictly to what the surface declares it offers.
+  let learnerModes = [...new Set(ctx.access.responseModes)];
   const offered = input.offeredResponseModes ? new Set(input.offeredResponseModes) : null;
+  if (input.plan.status === "none_on_file" && learnerModes.length === 0 && offered !== null) {
+    const confirmedModes = new Set<AccessPlanResponseMode>();
+    for (const s of supports.required) {
+      if (!s.authorities.some((a) => a === "iep" || a === "parent")) continue;
+      const compatible = INPUT_SUPPORT_MODES[s.key as SupportKey];
+      if (compatible) {
+        for (const m of compatible) confirmedModes.add(m);
+      }
+    }
+    learnerModes = [...confirmedModes];
+  }
   const allowedResponseModes = offered ? learnerModes.filter((m) => offered.has(m)) : learnerModes;
   const undeliverable = supports.required
     .map((s) => s.key)
