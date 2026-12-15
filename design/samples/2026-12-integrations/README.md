@@ -5,7 +5,7 @@ Open [index.html](index.html) locally with the adjacent `2026-12-clean` folder i
 ## Walk through the design
 
 1. In [District](index.html#district), compare Clever’s class lists with Google Classroom and Canvas assignments. Choose **Connect** on Canvas. Select a basis and confirm the record before continuing. Copy the redirect address, try a redirect mismatch, then grant access and review the Class 5B link. Start a sync and inspect its outcome. **Preview states** lets you change every provider independently.
-2. Try **Disconnect** and **Stay connected**. Compare the example deletion date with **Deletion date unavailable**. The second state keeps access in place until the district can see the consequence. The example assumes a December 14, 2026 disconnect. The proposed 30 days and January 13 date require approval.
+2. Try **Disconnect** and **Stay connected**. Compare the example deletion date with **Deletion date unavailable**. The second state keeps access in place until the district can see the consequence. The example assumes a December 14, 2026 disconnect. The 30-day interval and January 13 date are examples. The deletion schedule remains with counsel.
 3. [School](index.html#school) shows status and the district contact without district actions. The preview controls change only the fictional scenario.
 4. In [Teacher](index.html#teacher), review three imports inside the syllabus review. Compare the suggested objective with the assignment description, correct the match or decide how to use the work. Try the journal entry with no match and the save failure. **My class** shows the linked course or who can connect it.
 5. In [Lesson](index.html#lesson), compare class work, preparation and independent practice. Try the four reading supports, grade bands and low-stimulation or CVI presentation. Open the source cue. Audio uses a local English device voice when available.
@@ -16,7 +16,9 @@ Use the language control for [district](index.html#district-ar), [school](index.
 
 ## Review boundaries
 
-The owner chose Canvas LMS. The remaining choices are shown for review. The Google example covers courses accessible to a single district account. Teachers review titles and descriptions only. Only grades for assignments created in Aivo go back. The connection and deletion receipts illustrate proposed behavior. The examples do not establish a district’s authority, a retention policy, or a working public callback.
+The [D20 decision record](../../../docs/agent-handoff/platform-redteam-2026-12-13/report-codex-integrations.md) covers the approved samples, proposals 1–7, migrations 0516–0520 and choices 1–10. The owner chose Canvas LMS and deferred selection of the first district and provider to the lead’s pilot plan.
+
+The Google example uses one administrator’s grant. Teachers review assignment titles and descriptions and confirm objectives before they guide lessons. Grade return applies only to Aivo-created assignments where enabled. The badge preview illustrates a choice on Clever’s screen. Proposal 1 excludes a new Aivo badge scanner for Clever. Connection and deletion receipts are examples. They establish no district authorization, retention policy or live callback.
 
 The official [Clever login button](https://dev.clever.com/docs/clever-sso-assets) and [Google Identity buttons](https://developers.google.com/identity/branding-guidelines) are whole assets. The teacher tools use the same source names as the school’s records. The adjacent clean samples provide Inter, Noto Sans Arabic and Cloud Coach.
 
