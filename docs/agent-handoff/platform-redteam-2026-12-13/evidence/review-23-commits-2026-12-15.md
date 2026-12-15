@@ -110,6 +110,8 @@ Both Git revert commits (`7e37c35db`, `4a8ec5a97`) carry a co-author trailer tha
 | O7 | Must a confirmed support be required in a tutor session when no profile is approved? (M3) | `8f84e97fc` | The owner's choice, with the clinical lead |
 | O8 | In account lookup, unmasking needs only that the operator names any open case they can access; results are not limited to that case's tenant or requester (`support.ts:1670-1681`). An operator with no tenant binding can read unmasked names and emails across tenants, 25 a query, and the audit row stores a count, not the query | `8bbb4545d` | Limit unmasked results to the case's tenant, and record the query in the audit row |
 
+**The owner answered all eight on 2026-12-15: "Adopt all eight"** (the lead's recommendations as put to the owner that day; recorded as D22 in `DECISIONS.md`). Two recommendations were made definite when put to the owner: O3 is no, and the console does not show Marketing a page that answers 403; O6 is once per code, in line with the code's per-user limit, unless a campaign says otherwise. O7 stays as built and goes to the clinical lead.
+
 ## What was not checked
 
 - No browser, simulator or device rendered anything. The two keypad layout findings are arithmetic from the styles.

@@ -79,3 +79,9 @@ A second reader compared every call with its handler: paths, methods, body field
 
 Smaller: three catalogue keys (`outbound.message`, `outbound.audience`, `outbound.saved`) are read by no component; the new-case dialog still says account lookup is unavailable; one malformed row hides every lookup result; the team inbox does not render when the control-plane flag is on.
 
+
+## Added 2026-12-15: one console item from the owner's answers (D22)
+
+The owner decided on 2026-12-15 that Marketing does not read safety incidents (D22 in `DECISIONS.md`, the third answer). Since `d816bb0cf` Marketing no longer holds `content.manage`, so on the AI governance screen the incident grid answers 403 for a Marketing operator (`apps/platform-admin/src/app/platform/ai-governance/AiGovernanceClient.tsx:67`), while the console table still gives Marketing that screen (`apps/platform-admin/src/lib/rbac/roles.ts:152`). The tenant AI costs grid on the same screen works for Marketing and stays.
+
+Please make the screen not request, and not show, the incident grid for an operator who cannot read it, with a test for a Marketing operator, and agree with Devin how the screen learns that. The service routes do not change.

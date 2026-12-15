@@ -26,6 +26,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D19 | Mobile E2E green on both platforms, a store release from that SHA, and new store images in the one-product design | **Owner direction 2026-12-14** (see D19); 8 choices open | The lead, Antigravity, Devin and Codex, per `store-release/BRIEF.md`; items M1 to M8, R1 to R6 and I1 to I6 |
 | D20 | District integrations: Clever, Google Classroom and Canvas (and Canva if confirmed) connected by districts, with teachers' work there steering lessons through the D16 pipeline, and the unchecked learner sign-in closed first | **Owner direction 2026-12-14** (see D20); 12 choices open, choice 12 for counsel | The lead, Devin, Antigravity and Codex, per `integrations/BRIEF.md`; Phase 0 items N1 to N9, N1 first |
 | D21 | Completion review of D0 to D20, then the integration branch through its pull request, `main` and staging into production, with every existing frontend retired for the new design | **Owner direction 2026-12-15** (see D21); choice 1 answered 2026-12-15 (Path A: the N1 fix, then `main` if the fix is not certified in time); choices 2 to 7 open | The lead, per `cutover/prompt-claude-code.md`; agents as the lead assigns |
+| D22 | Eight access, checkout and support rules that the review of 23 commits raised | **Decided 2026-12-15** (see D22): the owner adopted the lead's recommendation on all eight; the eighth goes to the clinical lead | Devin (seven fixes), Codex (the console for the third), the clinical lead (the eighth), and the merge of the integration pull request for the first and fourth |
 
 ## D0 · Release before 2026-12-16
 
@@ -604,3 +605,27 @@ The detail is in `lead-status.md`, "D21", "One branch and one pull request".
 - Deleting old frontend code before the owner confirms the soak for that audience.
 - Marking an item done without evidence on the merged commit; skipping, loosening or deleting a test or gate.
 - Anything that waits on D2, D3, D4, D7 or D8, or on an open legal or clinical choice.
+
+## D22 · Rules the review of the 23 commits raised (decided 2026-12-15)
+
+The lead checked the 23 commits that the commit-message gate refuses on the integration pull request (`evidence/review-23-commits-2026-12-15.md`). Eight questions were the owner's. The lead put each to the owner with what the code does today and a recommendation. **The owner's answer, 2026-12-15: "Adopt all eight".** The numbers in brackets are the evidence file's.
+
+| # | Question | Decided | Who builds it |
+| --- | --- | --- | --- |
+| 1 (O1) | May Marketing read learner-level correction records? | **No.** A holder of `content.read` sees the incident summary. Impact records, receipts and jobs stay with the platform admin and the tenant's own administrator | Devin |
+| 2 (O2) | May a holder of `content.read` read the reviewer registry (name, contact email, user id, qualification)? | **No** | Devin |
+| 3 (O3) | Should Marketing read safety incidents? | **No.** The console does not show Marketing a page that answers 403 | Codex for the console, with Devin |
+| 4 (O4) | Should a support case with no requester account show any learners? | **None** | Devin |
+| 5 (O8) | What does account lookup unmask? | **Unmasked results are limited to the tenant of the open case the operator names, and the audit row records the query** | Devin |
+| 6 (O5) | May a reserved code that does not fit the chosen plan stop a checkout that sent no code? | **No.** The checkout goes ahead at full price and says which code did not apply | Devin |
+| 7 (O6) | May one code discount more than one learner in a household? | **Once per code, in line with the code's per-user limit, unless a campaign says otherwise** | Devin |
+| 8 (O7) | Must a confirmed support be required in a tutor session when the learner has no approved profile? | **The code stays as it is, and the question goes to the clinical lead** | The clinical lead, through the owner |
+
+**A note on the third.** The lead's recommendation said to remove the AI governance screen from Marketing's console table. The lead then read the screen: it holds two grids, tenant AI costs and safety incidents, and Marketing may read the first (`ai:read`, kept for that purpose in `packages/security/src/permissions.ts`). The decision is that Marketing does not read safety incidents and is not shown a broken page. The smallest change that does both hides the incident grid from a role that cannot read it and keeps the costs grid. The owner is told and can ask for the whole screen to go.
+
+**What D22 does not approve.**
+
+- A change to the capability policy, a migration, a new route or a contract change. Each comes to the owner as its own Gate B line with the proposal (rule 11). The answers say what the rule is; they do not approve how it is built.
+- Any widening of a role's access. Every answer above narrows access or keeps it.
+- A change to the tutor teaching contract before the clinical lead answers the eighth.
+- The merge of the integration pull request, a production run, or the acceptance of the 23 commit subjects, which is a separate question to the owner.
