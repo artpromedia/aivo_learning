@@ -24,7 +24,7 @@ describe("D14 step 7 — useConsoleShellPreferences", () => {
     const { result, rerender } = renderHook(
       ({ scope }: { scope: "district" | "school" | "sponsor" }) =>
         useConsoleShellPreferences(scope, allowed),
-      { initialProps: { scope: "district" as const } },
+      { initialProps: { scope: "district" as "district" | "school" | "sponsor" } },
     );
 
     expect(result.current.railOpen).toBe(true);
