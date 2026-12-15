@@ -80,7 +80,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // its derived kill switch (AIVO_KILL_ONE_PRODUCT_<AREA>). With a gate off,
   // nothing an adult or visitor sees changes. None of them decides who may
   // open anything, and none switches another on. They do not replace
-  // AIVO_AUTH_ENTRY_V2, adultExperienceV2 or iepCanonicalCutover.
+  // adultExperienceV2, iepCanonicalCutover or AIVO_AUTH_ENTRY_V2.
   oneProductAccess: "AIVO_FEATURE_ONE_PRODUCT_ACCESS",
   oneProductFamily: "AIVO_FEATURE_ONE_PRODUCT_FAMILY",
   oneProductEducator: "AIVO_FEATURE_ONE_PRODUCT_EDUCATOR",

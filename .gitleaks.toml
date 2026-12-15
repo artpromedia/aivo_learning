@@ -112,6 +112,13 @@ condition = "AND"
 paths = ['''(^|/)scripts/migrations/staging-reconcile-rehearsal\.sh$''']
 regexes = ['''^0\d{3}_[a-z0-9_]+$''']
 
+[[allowlists]]
+description = "generic-api-key: the commit id of main that a design hand-off table records in its 'Main snapshot' column (the merge of pull request 595; git reads it as a commit), flagged on the two rows whose previous cell ends with the word access"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)design_handoff_aivo_studio_v15/Integration/learner-integration\.csv$''']
+regexes = ['''^8771b9f1a2de0dd5bbf902fa3867b87250166149$''']
+
 # ── high-confidence rules: fabricated test values, file by file ──────────────
 # Each file below was read: the value is a placeholder shape (ascending
 # letters, a word, a short or truncated signature, a PEM header only) or a
