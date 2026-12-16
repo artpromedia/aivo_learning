@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import en from "../../../../messages/en.json";
 
 const lookup = (path: string): unknown =>
@@ -31,6 +31,16 @@ import FamilyExperiencesPage from "../../(approved-marketing)/family-experiences
 import PricingPage from "../../(approved-marketing)/pricing/page";
 import EducatorsPage from "../../(approved-marketing)/educators/page";
 import { appHostUrl } from "@/lib/marketing-links";
+
+// These tests describe the page with its switch off. Pin it, so a run with
+// the switches on (switch-on.yml) tests the same screen; the switch-on
+// screen has its own tests.
+beforeEach(() => {
+  vi.stubEnv("AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE", "false");
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 async function resolveAsync(node: React.ReactNode): Promise<React.ReactNode> {
   if (Array.isArray(node)) return Promise.all(node.map(resolveAsync));

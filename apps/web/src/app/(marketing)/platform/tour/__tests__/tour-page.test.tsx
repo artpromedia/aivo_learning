@@ -11,7 +11,7 @@
  *   • the learner strip wears the real SyntheticBadge in the server render;
  *   • no retired copy anywhere in the rendered text, in any locale.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import fs from "node:fs";
@@ -61,6 +61,16 @@ import type { FamilyPricingViewModel, FamilyPlanVM } from "@/lib/marketing/famil
 import { appHostUrl } from "@/lib/marketing-links";
 import { locales } from "@/i18n/config";
 import { planDecision } from "@/lib/marketing/plan-decision";
+
+// These tests describe the page with its switch off. Pin it, so a run with
+// the switches on (switch-on.yml) tests the same screen; the switch-on
+// screen has its own tests.
+beforeEach(() => {
+  vi.stubEnv("AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE", "false");
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 /* ----------------------------------------------------------------- render */
 
