@@ -243,6 +243,7 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { fixtureDiagnosticsAllowed } from "../lib/fixture-diagnostics.js";
 import { resolveSelfLearner } from "../lib/learning-experience.js";
 import { readTodayResumeSource } from "../services/today-resume.js";
 import { matchesInternalServiceToken } from "@aivo/security";
@@ -6905,7 +6906,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               scriptRetired,
               fallbacksTried: [],
               includeFixtureDiagnostics:
-                access.relationship === "service" && request.headers["x-fixture-diagnostics"] === "1",
+                fixtureDiagnosticsAllowed(access.relationship, request.headers),
               fixtureFailureDetails: gate.fixtureFailureDetails,
             }),
           };
@@ -6927,7 +6928,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             scriptRetired,
             fallbacksTried: gateFallback ? ["authored"] : [],
             includeFixtureDiagnostics:
-              access.relationship === "service" && request.headers["x-fixture-diagnostics"] === "1",
+              fixtureDiagnosticsAllowed(access.relationship, request.headers),
             fixtureFailureDetails: gate.fixtureFailureDetails,
             ...(await readyTutorsWire().catch(() => ({}))),
           }),
