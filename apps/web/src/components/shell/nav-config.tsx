@@ -135,7 +135,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
   therapist: asNavItems("therapist"),
   admin: [
     // Shared landing — the /admin index role-switches the overview component.
-    { key: "admin.nav.overview", href: "/admin", icon: LayoutDashboard },
+    { key: "admin.nav.overview", href: "/admin", icon: LayoutDashboard, roles: ["district_admin", "school_admin", "sped_lead"] },
     // Platform-admin consoles have been MOVED to the isolated internal control
     // plane (apps/platform-admin, served only at admin.aivolearning.com). They
     // are intentionally ABSENT from this customer-facing navigation registry, so
@@ -146,8 +146,8 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.schools", href: "/admin/district/schools", icon: Building2, roles: ["district_admin"] },
     { key: "admin.nav.learners", href: "/admin/district/learners", icon: GraduationCap, roles: ["district_admin"] },
     { key: "admin.nav.staff", href: "/admin/district/staff", icon: Users, roles: ["district_admin"] },
-    { key: "admin.nav.billing", href: "/admin/sponsor", icon: HeartHandshake, roles: ["district_admin"] },
-    { key: "admin.nav.facilitators", href: "/admin/sponsor/facilitators", icon: HeartHandshake, roles: ["district_admin"] },
+    { key: "admin.nav.billing", href: "/admin/sponsor", icon: HeartHandshake, roles: ["district_admin", "sponsor_admin"] },
+    { key: "admin.nav.facilitators", href: "/admin/sponsor/facilitators", icon: HeartHandshake, roles: ["district_admin", "sponsor_admin"] },
     { key: "admin.nav.schoolAdmins", href: "/admin/district/admins", icon: UserCog, roles: ["district_admin"] },
     { key: "admin.nav.activity", href: "/admin/district/activity", icon: ClipboardList, roles: ["district_admin"] },
     { key: "admin.nav.corrections", href: "/admin/district/corrections", icon: ShieldCheck, roles: ["district_admin"] },
@@ -324,6 +324,18 @@ const ADMIN_GROUP_DEFS: Readonly<
       ],
     },
   ],
+  sponsor_admin: [
+    {
+      id: "command-center",
+      labelKey: "admin.navGroups.commandCenter",
+      hrefs: ["/admin/sponsor", "/admin/sponsor/facilitators"],
+    },
+    {
+      id: "trust-admin",
+      labelKey: "admin.navGroups.trustAdmin",
+      hrefs: ["/admin/settings"],
+    },
+  ],
   school_admin: [
     { id: "command-center", labelKey: "admin.navGroups.commandCenter", hrefs: ["/admin"] },
     {
@@ -421,6 +433,7 @@ export function adminNavGroups(role: Role): AdminNavGroup[] {
  */
 export const ADMIN_PHONE_TABS: Readonly<Partial<Record<Role, readonly string[]>>> = {
   district_admin: ["/admin", "/admin/district/learners", "/admin/district/iep", "/admin/district/exports"],
+  sponsor_admin: ["/admin/sponsor", "/admin/sponsor/facilitators", "/admin/settings"],
   school_admin: ["/admin", "/admin/school/classes", "/admin/school/import", "/admin/school/reports"],
   // Redesign Phase 11: a SPED lead's day is Today → Reviews → Caseload →
   // Interventions; the SPED families/consent console stays one tap away in

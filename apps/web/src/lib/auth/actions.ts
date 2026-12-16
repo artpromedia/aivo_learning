@@ -58,6 +58,7 @@ const VALID_ROLES = new Set<Role>([
   // with the typed 403 platform_surface_required contract. Platform
   // operators sign in on the isolated control plane only.
   "district_admin",
+  "sponsor_admin",
   "school_admin",
   "sped_lead",
 ]);
@@ -73,7 +74,7 @@ const VALID_ROLES = new Set<Role>([
  * it belongs to apps/platform-admin (WS-R1).
  */
 function loginSurfaceForRole(role: Role): LoginSurface {
-  if (role === "district_admin") return "district";
+  if (role === "district_admin" || role === "sponsor_admin") return "district";
   return "public";
 }
 

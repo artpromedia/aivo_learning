@@ -72,7 +72,11 @@ This is the lead's items L1 (review of the lane commits) and L3 (the checks Code
 
 The thirteen variables set to `true`: `AIVO_FEATURE_ONE_PRODUCT_ACCESS`, `_FAMILY`, `_EDUCATOR`, `_IEP`, `_PUBLIC_SITE`, `AIVO_FEATURE_ADMIN_DASHBOARDS_V3`, `AIVO_PLATFORM_HOME_V3`, `AIVO_PLATFORM_CONTROL_PLANE_V2`, `AIVO_FEATURE_ADULT_EXPERIENCE_V2`, `AIVO_FEATURE_LEARNER_EXPERIENCE_V2`, `AIVO_FEATURE_LEARNER_STAGE_V1`, `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`, `EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`.
 
-Results are in section 1. The web suite with every switch on: WEB_ON_RESULT
+Results are in section 1. The web suite with every switch on: 14,523 of 14,575 pass (48 skipped), 4 fail, in 1,359 files. The run started on `023b0418` and Devin's `47e8ddbd` was merged while it ran, so the tree was mixed; each failure was run again on `dded55d7`, with the switches off and on:
+- `scripts/internal-navigation.test.ts`: the five dead links in Devin's builders, failing with the switches off too (section 2.2).
+- `src/lib/services/__tests__/auth.test.ts`, "keeps a sponsor admin's canonical role": fails with the switches off too; caused by `47e8ddbd`. A sponsor session whose web role is still `district_admin` now gets a stand-in service token naming `DISTRICT_ADMIN`, because `NONPROFIT_ADMIN` no longer maps to `district_admin`. The services refuse it (it does not match `users.role`), so it fails closed, not open; the sponsor's calls fail once the 15-minute identity token expires on any path that has not gone through `getSession`'s rewrite. Added to Devin's E6.
+- `src/components/learner/studio/StudioSequenceClient.test.tsx`, two tests: fail only with `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO` on (each switch was set on alone; this one alone reproduces both). The file does not pin the switch off, and with it on the client goes through the Studio host, which the file's mock does not cover. Staging already has this switch on, so the served-launch path staging uses has no test in this file. Given to Antigravity as E8.
+So, apart from the Studio test, every switch on changes no web unit result.
 
 What a unit run with the switches on does not show: a page whose switch is read at build time, any browser journey, the phone app, and the services' own readers of `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` (learning-svc), which were not run with it on.
 

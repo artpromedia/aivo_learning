@@ -252,6 +252,24 @@ The typecheck passes. `@aivo/admin-contracts` passes 216 of 216, with a clean ty
 - `rebuilt-homes.test.ts`: **5/5 PASS**.
 - Full `NODE_OPTIONS="--max-old-space-size=8192" pnpm --filter ./apps/web run typecheck`: `exit 2` with **0 errors** in `rebuilt-homes.test.ts` (only `src/server/core/rbac.ts:79` — tracked under **E6** — and `StageScene.tsx:326` from unbuilt stage package remain).
 
+### Close-out E6 — Sponsor sessions, navigation, RBAC, operator impersonation, and `"district_admin"` audit
+- **Fixes applied:**
+  1. `apps/web/src/server/core/rbac.ts`: added `sponsor_admin: [P.BillingManage, P.AuditRead, P.AuditWrite]` to `ROLE_PERMS` and included `"sponsor_admin"` in `isAdmin()` (clears the `rbac.ts:79` web typecheck error).
+  2. `apps/web/src/app/admin/sponsor/facilitators/page.tsx`: switched `requireRole(["district_admin"])` → `requireRole([...SPONSOR_CONSOLE_ROLES])` so `sponsor_admin` keeps facilitators access.
+  3. `apps/web/src/components/shell/nav-config.tsx`: added `"sponsor_admin"` to `/admin/sponsor` and `/admin/sponsor/facilitators`, added `ADMIN_GROUP_DEFS.sponsor_admin` and `ADMIN_PHONE_TABS.sponsor_admin` (`/admin/sponsor`, `/admin/sponsor/facilitators`, `/admin/settings`), and scoped `/admin` overview nav to `["district_admin", "school_admin", "sped_lead"]`.
+  4. `apps/web/src/app/admin/page.tsx`: redirects `session.role === "sponsor_admin"` to `"/admin/sponsor"` instead of falling through to `/signin`.
+  5. `apps/web/src/app/api/auth/impersonate/route.ts` and `apps/web/src/app/api/auth/switch-workspace/route.ts`: mapped JWT role claims through `mapIdentityRoleStrict` first and added `"sponsor_admin"` (and support roles) to `ROLES`, so impersonating or switching to `NONPROFIT_ADMIN` / `FOUNDATION_ADMIN` writes `session.role = "sponsor_admin"` instead of `"parent"`.
+  6. `apps/web/src/lib/auth/actions.ts`: added `"sponsor_admin"` to `ADMIN_SURFACE_ROLES` and `loginSurfaceForRole` (`"district"`), so sponsors keep signing in via `/signin/district`.
+- **Audit of all 56 non-test production files matching `"district_admin"` in `apps/web/src`:**
+  - **Sponsors had access and MUST keep it (updated in B2/E6):**
+    - `app/admin/sponsor/page.tsx` (B2), `app/admin/sponsor/facilitators/page.tsx` (E6), `app/admin/page.tsx` (redirects to `/admin/sponsor`, E6), `components/shell/nav-config.tsx` (E6), `app/api/auth/impersonate/route.ts` (E6), `app/api/auth/switch-workspace/route.ts` (E6), `lib/auth/actions.ts` (E6), `lib/auth/identity.ts` (B2), `lib/auth/roles.ts` (B2), `lib/auth/session.ts` (B2), `lib/admin/access.ts` (B2), `lib/contracts/types.ts` (B2), `server/core/rbac.ts` (E6), `app/(auth)/signin/district/page.tsx` + `components/auth/DistrictSigninForm.tsx` (hidden `role=district_admin` routes to `/api/auth/district-login`, which returns the real sponsor role).
+  - **Sponsors do NOT belong here (district-only consoles/APIs/helpers — kept `"district_admin"` only):**
+    - District pages & launch/measurement/devices/exports/compliance/safety/continuity: `app/admin/compliance/{page,residency/page,transition/page}.tsx`, `app/admin/continuity/{page,[transitionId]/page}.tsx`, `app/admin/district/{devices,exports,measurement,measurement/[protocolId],overview}/page.tsx`, `app/admin/safety/page.tsx`, `app/admin/workspace/[section]/page.tsx`, `app/api/brain/[learnerId]/district-review/route.ts`, `app/api/district-launch/board-exports/route.ts`, `app/facilitator/page.tsx` (community facilitator surface), `app/profile-review/[learnerId]/ProfileReviewClient.tsx`, `components/admin/{AdminSettingsClient,DistrictDeviceConsole,SupportCaseDetail}.tsx`, `components/admin/v2/{SectionSnapshot,Workspace,sections,home/Home,home/Measures,home/model,learning/LearningPanel,learning/readMastery,people/PeoplePanel,people/read-directory}.ts(x)`, `components/admin/v3/shell/ConsoleFrame.tsx` (already detects `segment === "sponsor"` for sponsor nav and keeps the district switch link `district_admin`-only), `components/district-launch/{InsightsBridge,LaunchPage}.ts(x)`, `components/shell/AdminJumpPalette.tsx` (district learner/staff search only), `lib/admin-dashboard/{build-dashboard,registry,scope,sources/school-learner}.ts`, `lib/admin/org-admin-v2.ts` (district enterprise workspace), `lib/api/support-reason.ts`, `server/db/seed.ts`, `server/services/compliance/consent.ts`, `server/services/focus/release.ts`.
+- **Verification:**
+  - `e6-sponsor-sessions-and-impersonation.test.ts` + `b2-sponsor-admission.test.ts` + `ws-data-a.test.ts` + `dashboard-shell.test.tsx`: **48/48 PASS** (loads `/admin/sponsor` and `/admin/sponsor/facilitators` as a legacy sponsor cookie AND as an impersonated operator, verifies flat/grouped/phone sponsor nav, `ROLE_PERMS.sponsor_admin`, and `switch-workspace`).
+  - Full `NODE_OPTIONS="--max-old-space-size=8192" pnpm --filter ./apps/web run typecheck`: `rbac.ts:79` error is **0** (only Antigravity's unrelated `StageScene.tsx:326` remains).
+
+
 
 
 
