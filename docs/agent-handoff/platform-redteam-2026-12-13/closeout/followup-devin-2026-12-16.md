@@ -165,3 +165,32 @@ Still owed, in this order:
    - special education is accepted, with the overdue boundary owed;
    - school, district, sponsor and platform are not yet. The defects your fix introduced come first: the ended term shown as 0 days, the two signals for "ended", and "no term calendar found" for a failed read. Then the platform adapter.
 4. B4.3 (disconnect): state the supported route and the date source in the report, as B4 asked. Then section C.
+
+### 7.6 After the lead's check of `d6b97387` and `43e88a51` (16 Dec, overnight)
+
+**Done and checked:** 7.5.2 (integration-svc matching fixture), 7.5.4 (B4.3 route and date source in the report). The web builder and scope tests pass (57 of 57), and the platform dashboard tests pass (70 of 70). School and district now word a failed calendar read correctly and no longer say "Due in 0 days". The sponsor's ended term is one signal and no longer shows 0 days. **School, district and sponsor are accepted** for Codex to build against, with one note: the sponsor's not-read voucher panel sets `basis: latest_rows, limit 0`. Give it the same basis as every other not-read panel.
+
+Still owed, in this order:
+
+1. **The case manager caseload read never runs in staging or production.** The web app has its own database (`apps/web/src/server/db/client.ts:116-121` refuses to share the platform database). No web migration creates `sped_team_memberships`, so the new query always fails with "relation does not exist". `isMissingRelationError` swallows that, and the result is the service lines alone, the same as before. The tests pass only because they mock the table. The lead's 7.5.1 instruction was wrong to point you at the table; this is the correction. Two more points if the read ever did run:
+   - the family-role filter does not match iep-svc. iep-svc skips `parent_guardian` and `eligible_student` (`services/iep-svc/src/lib/authz.ts:97`); yours skips `parent`, `guardian`, `student` and `learner`;
+   - it ignores a learner released from the district (`authz.ts:241`).
+
+   **Do this instead.** Remove `spedTeamMemberships` from `apps/web/src/server/db/schema/iep.ts`, and remove the table read and the error swallow from `scope.ts`. For `case_manager`, ask iep-svc as the wizard already does. Export `fetchCaseloadLearnerIds` from `apps/web/src/server/services/iep/canonical-caseload.ts`; it calls `GET /api/iep/case-manager/caseload`, which applies the membership, state and plan rules. Use its ids together with the service lines, in both `assertCanReadLearner` and `readableLearnerIds`. If iep-svc is unreachable, keep the service lines alone: never widen on a failure. Leave `counselor` and `therapist` on service lines; that endpoint lists case managers only.
+
+   Test it with a mocked iep-svc, not a mocked table:
+   - a case manager on the caseload with no service line (admitted);
+   - iep-svc down (service lines only);
+   - a learner in another school (refused);
+   - a teacher, a therapist and a counselor (unchanged, today's sessions).
+
+   This changes who can open a page, so the today's-sessions cases are required.
+2. **The comms-svc colour ratchet fails** after `43e88a51` (D15 area 7). `node --test scripts/ci/__tests__/check-design-ratchets.test.mjs` reports `services/comms-svc` at 180 raw colour literals against its record of 171. That is the nine hex values in `services/comms-svc/src/lib/document-layout.ts`. Take them from `NATIVE_TOKENS.access` in `@aivo/design-tokens`; the values are the same. First check that comms-svc's build and start can load that package (its entry is TypeScript source). If they cannot, stop and tell the lead. Do not raise the ledger.
+3. **The platform builder is not on any page.** `buildRebuiltPlatformHomeViewModel` and the two new adapters are called only by their tests. With `AIVO_PLATFORM_HOME_V3` on, `/platform` renders `PlatformHome` from `buildDashboard` (`apps/platform-admin/src/app/platform/page.tsx:51-55`). Build nothing new tonight. In your report, either:
+   - name the change that would put the builder on the page; or
+   - propose deleting it.
+
+   The lead takes the platform home's acceptance from what the page renders.
+4. Then section C of `closeout/prompt-devin.md`, as far as it gets.
+
+Run the web scope, auth and teacher tests, and the design ratchet test, before you push.
