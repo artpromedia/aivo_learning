@@ -3426,6 +3426,16 @@
                         }
                       }
                     }
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }
@@ -5049,6 +5059,16 @@
                         }
                       }
                     }
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }

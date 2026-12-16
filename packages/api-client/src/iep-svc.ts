@@ -5554,6 +5554,7 @@ export interface operations {
                         kind: string;
                         anchor?: string;
                     }[];
+                    expectedVersion?: string | number;
                 };
             };
         };
@@ -6224,6 +6225,7 @@ export interface operations {
                         kind: string;
                         anchor?: string;
                     }[];
+                    expectedVersion?: string | number;
                 };
             };
         };
