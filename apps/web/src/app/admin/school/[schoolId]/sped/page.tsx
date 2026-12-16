@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { selectSchoolForScope } from "@aivo/admin-contracts";
 import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
 import { PlanReviewQueue } from "@/components/admin/v3/PlanReviewQueue";
+import { readLegacyPlanReviews } from "./readLegacyPlanReviews";
 import { getSession } from "@/lib/auth/session";
 import { isIepCanonicalEnabledForTenant } from "@/server/services/iep/cutover";
 import { SchoolSpedWorkspace } from "@/components/admin/SchoolSpedWorkspace";
@@ -28,9 +29,13 @@ export default async function SchoolSpedWorkspacePage({
   // D14 step 6. Rebuild this tab as the one named review queue. The retired
   // /admin/school/sped/reviews URL still redirects here with its filter.
   if (tab === "deadlines" && await adminDashboardsV3Enabled()) {
+    // The canonical BFF performs two more checks in the client. Never
+    // serialize a preview into its server component payload.
+    const legacyResult = canonical ? undefined : await readLegacyPlanReviews(session, scope.schoolId);
     return (
       <PlanReviewQueue
-        key={scope.schoolId}
+        key={`${canonical ? "canonical" : "legacy"}-${scope.schoolId}`}
+        legacyResult={legacyResult}
         schoolId={scope.schoolId}
         canonical={canonical}
         legacyAlias={scope.source === "legacy_tenant_alias"}

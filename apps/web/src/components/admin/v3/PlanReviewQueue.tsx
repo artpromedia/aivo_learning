@@ -1,94 +1,54 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { CountTiles, StatusPill, TableHeader } from "@aivo/admin-ui";
 import { getSchoolOverview, type SchoolOverview } from "@/lib/api";
-import { getSchoolSpedCaseload, getSchoolSpedQueues, type SchoolCaseloadWire } from "@/lib/api/iepCanonical";
+import { getSchoolSpedCaseload, getSchoolSpedQueues } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import type { Result } from "@/lib/contracts/types";
 import { recordPath } from "@/lib/admin-dashboard/navigation";
-import {
-  schoolEnvelope,
-  schoolHeader,
-  validSchoolData,
-} from "@/lib/admin-dashboard/sources/overview-validation";
+import { schoolEnvelope, schoolHeader } from "@/lib/admin-dashboard/sources/overview-validation";
 import { EscalateIepButton } from "@/components/admin/SpedActions";
 import { WORKSPACE_TABS, TAB_ANCHOR } from "@/components/iep-canonical/schoolWorkspaceTabs";
+import { failed, projectReviewPreview, type QueueData, type Review } from "./planReviewPreview";
 import styles from "./PlanReviewQueue.module.css";
 
 const periods = ["overdue", "due7", "due30", "due120"] as const;
 type Period = (typeof periods)[number];
 type Filter = Period | "all";
-type Review = NonNullable<SchoolOverview["upcomingIepReviews"]>[number];
-type QueueData = {
-  rows: Review[];
-  windows: NonNullable<SchoolOverview["iepWindows"]>;
-  source: SchoolOverview["sources"]["schoolIep"];
-  roster?: SchoolCaseloadWire;
-};
 interface Props {
   schoolId: string;
   canonical: boolean;
   legacyAlias: boolean;
   initialFilter?: string;
+  legacyResult?: Result<QueueData>;
 }
 
 function filterFor(raw?: string): Filter {
   return periods.find((id) => id === raw) ?? "all";
 }
 
-function failed(error?: Result<unknown>["error"]): Result<QueueData> {
-  return { status: "error", error };
-}
-
-async function readReviews({ schoolId, canonical, legacyAlias }: Props): Promise<Result<QueueData>> {
-  let roster: SchoolCaseloadWire | undefined;
-  if (canonical) {
-    // Preserve both school-scoped IEP checks before reading any review names.
-    // Do not fall through to a different workspace if either gate refuses.
-    const [queues, caseload] = await Promise.all([
-      getSchoolSpedQueues(schoolId),
-      getSchoolSpedCaseload(schoolId, { limit: 200 }),
-    ]);
-    if (queues.status !== "success" || !Array.isArray(queues.data)) return failed(queues.error);
-    if (caseload.status !== "success" || !Array.isArray(caseload.data?.rows)) return failed(caseload.error);
-    roster = caseload.data;
-    if (!roster || (!legacyAlias && roster.schoolId !== schoolId)) return failed();
-  }
+async function readCanonicalReviews({ schoolId, legacyAlias }: Props): Promise<Result<QueueData>> {
+  // Both dedicated canonical BFF checks must succeed before reading names.
+  const [queues, caseload] = await Promise.all([
+    getSchoolSpedQueues(schoolId),
+    getSchoolSpedCaseload(schoolId, { limit: 200 }),
+  ]);
+  if (queues.status !== "success" || !Array.isArray(queues.data)) return failed(queues.error);
+  if (caseload.status !== "success" || !Array.isArray(caseload.data?.rows)) return failed(caseload.error);
+  const roster = caseload.data;
+  if (!roster || (!legacyAlias && roster.schoolId !== schoolId)) return failed();
   const overview: Result<SchoolOverview> = await getSchoolOverview(schoolId);
   const data = overview.data;
   if (overview.status !== "success" || !data || !schoolHeader.safeParse(data).success)
     return failed(overview.error);
-  if ((!legacyAlias && data.schoolId !== schoolId) || (roster && roster.schoolId !== data.schoolId))
-    return failed();
+  if ((!legacyAlias && data.schoolId !== schoolId) || roster.schoolId !== data.schoolId) return failed();
   const source = data.sources.schoolIep;
   if (!schoolEnvelope.safeParse(source).success) return failed();
-  if (source.state === "permission_limited" || source.state === "not_configured") {
-    return failed({ code: source.state, message: "" });
-  }
-  const { activeIepGoals, iepWindows: windows, upcomingIepReviews: rows } = data;
-  if (
-    source.state === "unavailable" ||
-    !rows ||
-    !windows ||
-    windows.windowDays !== 120 ||
-    !validSchoolData("schoolIep", { activeIepGoals, windows, upcomingReviews: rows }) ||
-    windows.reviewsDue7 > windows.reviewsDue30 ||
-    windows.reviewsDue30 > windows.reviewsDue120 ||
-    rows.length > windows.reviewsOverdue + windows.reviewsDue120 ||
-    (source.state === "empty" && (rows.length || windows.reviewsOverdue || windows.reviewsDue120)) ||
-    rows.some(
-      (r) =>
-        !r.learnerId ||
-        !r.learnerName.trim() ||
-        typeof r.reviewDate !== "string" ||
-        !Number.isFinite(Date.parse(r.reviewDate)),
-    )
-  )
-    return failed();
-  return { status: "success", data: { source, rows, windows, roster } };
+  return projectReviewPreview(source, data.activeIepGoals, data.iepWindows, data.upcomingIepReviews, roster);
 }
 
 export function PlanReviewQueue(props: Props) {
@@ -100,7 +60,14 @@ export function PlanReviewQueue(props: Props) {
   const common = useTranslations("common");
   const [selected, setSelected] = useState<Filter>(() => filterFor(initialFilter));
   const [query, setQuery] = useState("");
-  const result = useResult(() => readReviews(props), [schoolId, canonical, legacyAlias]);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const client = useResult(() => readCanonicalReviews(props), [schoolId, canonical, legacyAlias], {
+    enabled: canonical,
+  });
+  const result = canonical ? client : (props.legacyResult ?? failed());
+  const fetching = canonical ? client.isFetching : pending;
+  const reload = canonical ? client.reload : () => startTransition(() => router.refresh());
   useEffect(() => {
     setSelected(filterFor(initialFilter));
   }, [initialFilter]);
@@ -133,12 +100,12 @@ export function PlanReviewQueue(props: Props) {
     </>
   );
   const retry = (
-    <button type="button" onClick={result.reload} disabled={result.isFetching}>
+    <button type="button" onClick={reload} disabled={fetching}>
       {common("actions.tryAgain")}
     </button>
   );
   const data = result.data;
-  if (result.status !== "success" || !data || result.isFetching) {
+  if (result.status !== "success" || !data || fetching) {
     const code = result.error?.code ?? "";
     const denied = [
       "SVC_401",
@@ -149,7 +116,7 @@ export function PlanReviewQueue(props: Props) {
       "IEP_CAPABILITY_REQUIRED",
       "permission_limited",
     ].includes(code);
-    const loading = result.status === "loading" || result.isFetching;
+    const loading = result.status === "loading" || fetching;
     const unconfigured = code === "not_configured";
     return (
       <section className={styles.queue} id="queue-detail">

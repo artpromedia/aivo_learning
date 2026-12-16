@@ -15,16 +15,23 @@ const io = vi.hoisted(() => ({
   queues: vi.fn(),
   caseload: vi.fn(),
   overview: vi.fn(),
+  server: vi.fn(),
+  refresh: vi.fn(),
 }));
 vi.mock("@/lib/admin/admin-dashboards-v3", () => ({ adminDashboardsV3Enabled: io.flags }));
 vi.mock("@/lib/auth/session", () => ({ getSession: io.session }));
 vi.mock("@/server/services/iep/cutover", () => ({ isIepCanonicalEnabledForTenant: io.canonical }));
+vi.mock("@/lib/admin-dashboard/sources/server", () => ({
+  readService: io.server,
+  failedSource: ({ state }: { state: string }) => ({ state, data: null }),
+}));
 vi.mock("@/lib/api", () => ({ getSchoolOverview: io.overview }));
 vi.mock("@/lib/api/iepCanonical", () => ({
   getSchoolSpedQueues: io.queues,
   getSchoolSpedCaseload: io.caseload,
 }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: io.refresh }),
   redirect: (to: string) => {
     throw new Error(to);
   },
@@ -103,6 +110,7 @@ beforeEach(() => {
     },
   });
   io.overview.mockResolvedValue(reply());
+  io.server.mockResolvedValue({ kind: "ok", body: reply().data, status: 200, requestId: "test" });
   history.replaceState(null, "", "/admin/school/north/sped?tab=deadlines");
 });
 afterEach(cleanup);
@@ -128,6 +136,7 @@ describe("the one school plan reviews queue", () => {
       await show("due7");
       expect(screen.getByText(canonical ? "Canonical deadlines" : "Legacy reviews")).toBeTruthy();
       expect(io.overview).not.toHaveBeenCalled();
+      expect(io.server).not.toHaveBeenCalled();
     },
   );
 
@@ -135,6 +144,7 @@ describe("the one school plan reviews queue", () => {
     await show(undefined, "en", tab);
     expect(screen.getByText(`Canonical ${tab}`)).toBeTruthy();
     expect(io.overview).not.toHaveBeenCalled();
+    expect(io.server).not.toHaveBeenCalled();
   });
 
   it.each([null, { role: "teacher", schoolId }, { role: "sped_lead", schoolId: "south" }])(
@@ -146,6 +156,7 @@ describe("the one school plan reviews queue", () => {
       await expect(show()).rejects.toThrow(session ? "/admin" : "/signin");
       expect(io.flags).not.toHaveBeenCalled();
       expect(io.overview).not.toHaveBeenCalled();
+      expect(io.server).not.toHaveBeenCalled();
     },
   );
 
@@ -156,6 +167,7 @@ describe("the one school plan reviews queue", () => {
       await show();
       expect(await screen.findByText(en.admin.dashboard.state.permissionLimited)).toBeTruthy();
       expect(io.overview).not.toHaveBeenCalled();
+      expect(io.server).not.toHaveBeenCalled();
       expect(screen.queryByText("Private detail")).toBeNull();
     },
   );
@@ -203,6 +215,109 @@ describe("the one school plan reviews queue", () => {
     expect(await screen.findByText("Escalate id-0")).toBeTruthy();
     expect(io.queues).not.toHaveBeenCalled();
     expect(io.caseload).not.toHaveBeenCalled();
+  });
+
+  it.each(["school_admin", "sped_lead"])(
+    "reads one authorized legacy preview on the server for %s",
+    async (role) => {
+      const session = { tenantId: "org", role, schoolId, accessToken: "never-serialize" };
+      io.session.mockResolvedValue(session);
+      io.canonical.mockResolvedValue(false);
+      io.server.mockResolvedValue({
+        kind: "ok",
+        body: reply({ upcomingIepReviews: [...reviews].reverse() }).data,
+      });
+      await show("due7");
+      expect(io.server).toHaveBeenCalledWith("admin", "/admin/schools/north/overview?period=30d", session);
+      expect(io.server).toHaveBeenCalledTimes(1);
+      expect(io.overview).not.toHaveBeenCalled();
+      expect(screen.getAllByRole("rowheader").map((cell) => cell.textContent)).toEqual([
+        "Example 1",
+        "Example 2",
+      ]);
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Example 2" } });
+      expect(screen.getAllByRole("rowheader")).toHaveLength(1);
+      expect(io.server).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("sends only the authorized projection over the server boundary", async () => {
+    io.canonical.mockResolvedValue(false);
+    io.session.mockResolvedValue({
+      tenantId: "org",
+      role: "school_admin",
+      schoolId,
+      accessToken: "never-serialize",
+    });
+    io.server.mockResolvedValue({
+      kind: "ok",
+      body: reply({
+        schoolName: "never-serialize",
+        upcomingIepReviews: reviews.map((row) => ({ ...row, privateData: "never-serialize" })),
+        iepWindows: { ...windows, hidden: "never-serialize" },
+      }).data,
+    });
+    const page = await SchoolSpedWorkspacePage({
+      params: Promise.resolve({ schoolId }),
+      searchParams: Promise.resolve({ tab: "deadlines" }),
+    });
+    expect(JSON.stringify(page.props)).toContain("Example 0");
+    expect(JSON.stringify(page.props)).not.toContain("never-serialize");
+  });
+
+  it.each(["permission_limited", "not_configured", "unavailable"] as const)(
+    "does not pass names for a legacy %s source or fall through to client reads",
+    async (state) => {
+      io.canonical.mockResolvedValue(false);
+      io.server.mockResolvedValue({
+        kind: "ok",
+        body: reply({ sources: { schoolIep: { state, readAt } } }).data,
+      });
+      const page = await SchoolSpedWorkspacePage({
+        params: Promise.resolve({ schoolId }),
+        searchParams: Promise.resolve({ tab: "deadlines" }),
+      });
+      expect(JSON.stringify(page.props)).not.toContain("Example");
+      await show();
+      const key = {
+        permission_limited: "permissionLimited",
+        not_configured: "notConfigured",
+        unavailable: "unavailable",
+      } as const;
+      expect(screen.getByText(en.admin.dashboard.state[key[state]])).toBeTruthy();
+      expect(screen.queryByRole("table")).toBeNull();
+      expect(io.overview).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["stale", "partial"] as const)(
+    "retains the %s legacy preview, totals and server retry",
+    async (state) => {
+      io.canonical.mockResolvedValue(false);
+      io.server.mockResolvedValue({
+        kind: "ok",
+        body: reply({
+          sources: { schoolIep: { state, readAt, snapshotAt: readAt, missingSources: ["other"] } },
+          upcomingIepReviews: reviews.slice(0, 1),
+        }).data,
+      });
+      await show("due120");
+      expect(screen.getByText(en.admin.dashboard.state[state])).toBeTruthy();
+      expect(screen.getByText(/Showing 0 of 6/)).toBeTruthy();
+      expect(screen.getByText(/Showing 1 of 7/)).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: en.common.actions.tryAgain }));
+      expect(io.refresh).toHaveBeenCalledTimes(1);
+      expect(io.overview).not.toHaveBeenCalled();
+    },
+  );
+
+  it("rejects another campus before passing the legacy preview to the browser", async () => {
+    io.canonical.mockResolvedValue(false);
+    io.server.mockResolvedValue({ kind: "ok", requestId: "sample", body: reply({ schoolId: "other" }).data });
+    await show();
+    expect(screen.getByText(en.admin.dashboard.state.unavailable)).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(io.overview).not.toHaveBeenCalled();
   });
 
   it("marks a capped read, including a window whose rows are outside the preview", async () => {
