@@ -31,47 +31,37 @@ export function ParaprofessionalStudentsList() {
 
   return (
     <TeacherPage>
-      <TeacherPageHeader
-        title={t("title")}
-        description={
-          ready
-            ? t("subtitle", { count: rows.length })
-            : students.loading
-              ? tc("states.loading")
-              : undefined
-        }
-      />
+      <TeacherPageHeader title={t("title")} />
 
-      {students.error ? (
-        <TeacherReadFailure error={students.error} onRetry={students.retry} />
+      {students.failed ? (
+        <TeacherReadFailure title={t("errorTitle")} read={students} />
       ) : students.loading && !ready ? (
         <TeacherStateFrame>
-          <TeacherSkeleton rows={4} />
+          <TeacherSkeleton label={tc("states.loading")} rows={4} />
         </TeacherStateFrame>
       ) : ready && rows.length === 0 ? (
         <TeacherStateFrame>
-          <TeacherStatePanel title={t("emptyTitle")} description={t("emptyBody")} />
+          <TeacherStatePanel kind="empty" title={t("empty")} body={t("emptyBody")} />
         </TeacherStateFrame>
       ) : ready ? (
         <TeacherSection>
           <div className={TEACHER_TABLE_WRAP}>
-            <table className="w-full border-collapse text-left" data-testid="paraprofessional-readonly-list">
+            <table className="w-full table-fixed border-collapse text-start [overflow-wrap:anywhere]" data-testid="paraprofessional-readonly-list">
+              <caption className="sr-only">{t("title")}</caption>
               <thead>
                 <tr>
-                  <th className={TEACHER_TH}>{t("columns.student")}</th>
-                  <th className={TEACHER_TH}>{t("columns.grade")}</th>
-                  <th className={TEACHER_TH}>{t("columns.mastery")}</th>
+                  <th scope="col" className={TEACHER_TH}>{t("colStudent")}</th>
+                  <th scope="col" className={TEACHER_TH}>{t("colMastery")}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((student) => (
                   <tr key={student.id}>
-                    <td className={TEACHER_TD}>{student.name}</td>
-                    <td className={TEACHER_TD}>{student.grade}</td>
+                    <th scope="row" className={TEACHER_TD}><bdi>{student.name}</bdi></th>
                     <td className={TEACHER_TD}>
-                      <div className="flex items-center gap-2">
-                        <MasteryChip value={student.mastery} />
-                        <MasteryBar value={student.mastery} />
+                      <div className="grid min-w-0 gap-2">
+                        <MasteryChip mastery={student.mastery} pct={student.masteryPct} />
+                        <MasteryBar mastery={student.mastery} pct={student.masteryPct} />
                       </div>
                     </td>
                   </tr>

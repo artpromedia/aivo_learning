@@ -20,45 +20,48 @@ import { mostSpecificActiveId, type NavContext } from "./navPrimitives";
  * The breakpoint switch is pure CSS so the server-rendered markup is correct
  * before hydration — there is no layout flash and no JS-measured viewport.
  */
-export function ResponsiveNavigation({
-  role,
-  user,
-  activeLearnerId,
-  sidebarFooter,
-  isVisible,
-}: {
+type NavigationProps = {
   role: NavRole;
   user: ShellUser;
   activeLearnerId?: string | null;
   sidebarFooter?: React.ReactNode;
   /** Hides registry destinations the tenant's rollout turns off (Focus). */
   isVisible?: (destination: NavDestination) => boolean;
-}) {
+};
+
+// A paraprofessional has just the read-only roster. Do not start teacher
+// message or notification reads for destinations that role cannot open.
+export function ResponsiveNavigation(props: NavigationProps) {
+  if (props.role === "teacher" && props.user.role === "paraprofessional") {
+    const visible = (destination: NavDestination) =>
+      destination.route === "/teacher/students" && (!props.isVisible || props.isVisible(destination));
+    return <NavigationFrame {...props} isVisible={visible} />;
+  }
+  return <NavigationWithBadges {...props} />;
+}
+
+function NavigationWithBadges(props: NavigationProps) {
+  const badgeFor = useNavBadges(props.role);
+  return <NavigationFrame {...props} badgeFor={badgeFor} />;
+}
+
+function NavigationFrame({
+  role, user, activeLearnerId, sidebarFooter, isVisible, badgeFor,
+}: NavigationProps & { badgeFor?: ReturnType<typeof useNavBadges> }) {
   const pathname = usePathname() ?? "";
-  const badgeFor = useNavBadges(role);
   const [moreOpen, setMoreOpen] = React.useState(false);
 
   // Any navigation closes the sheet — a menu that survives a route change
   // leaves the user staring at the menu they just used.
   React.useEffect(() => setMoreOpen(false), [pathname]);
 
-  // D15 Choice 7 (E7): paraprofessionals in the teacher shell see only the
-  // single read-only learner list entry (/teacher/students).
-  const effectiveIsVisible = React.useMemo(() => {
-    if (role === "teacher" && user.role === "paraprofessional") {
-      return (destination: NavDestination) =>
-        destination.webPath === "/teacher/students" && (!isVisible || isVisible(destination));
-    }
-    return isVisible;
-  }, [role, user.role, isVisible]);
-
   const activeDestinationId = React.useMemo(
     () =>
       mostSpecificActiveId(
-        effectiveIsVisible ? webDestinations(role).filter(effectiveIsVisible) : webDestinations(role),
+        isVisible ? webDestinations(role).filter(isVisible) : webDestinations(role),
         pathname,
       ),
-    [role, pathname, effectiveIsVisible],
+    [role, pathname, isVisible],
   );
 
   const ctx = React.useMemo<NavContext>(
@@ -66,10 +69,10 @@ export function ResponsiveNavigation({
       pathname,
       activeLearnerId,
       activeDestinationId,
-      badge: (destination: NavDestination) => badgeFor(destination.badgeSource),
-      visible: effectiveIsVisible,
+      badge: (destination: NavDestination) => badgeFor?.(destination.badgeSource) ?? null,
+      visible: isVisible,
     }),
-    [pathname, activeLearnerId, activeDestinationId, badgeFor, effectiveIsVisible],
+    [pathname, activeLearnerId, activeDestinationId, badgeFor, isVisible],
   );
 
   return (
