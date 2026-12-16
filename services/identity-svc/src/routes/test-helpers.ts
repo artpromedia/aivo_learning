@@ -27,6 +27,8 @@ import {
   userContactMethods,
   clerkMigrationLedger,
   auditEvents,
+  appendAudit,
+  passwordHistory,
   sessions,
 } from "@aivo/db";
 import { eq, and, sql, desc, inArray } from "drizzle-orm";
@@ -1346,6 +1348,138 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       .returning();
     if (verifyEmail === true) await verifiedContact(db, user.id, "email", lcEmail);
     return reply.status(201).send({ userId: user.id, created: true, emailVerified: verifyEmail === true });
+  });
+
+  // Create-only fixture registration (Gate B line B6.5). Mirrors what public
+  // /api/auth/register created for PARENT (own B2C_FAMILY tenant) and TEACHER
+  // (own B2B_SCHOOL tenant) before account entry v2 closed public register
+  // with 410 use_family_signup, with emailVerified=true, mfaEnabled=false,
+  // and NO learner. Existing accounts are NEVER modified (no password reset,
+  // rename, tenant move, or reactivation): same role answers 200 {created:false},
+  // different role answers 409.
+  const FIXTURE_REGISTER_ROLES = ["PARENT", "TEACHER"] as const;
+  const FIXTURE_REGISTER_TENANT: Record<
+    (typeof FIXTURE_REGISTER_ROLES)[number],
+    (name: string) => { type: "B2C_FAMILY" | "B2B_SCHOOL"; name: string }
+  > = {
+    PARENT: (name) => ({ type: "B2C_FAMILY", name: `${name}'s Family` }),
+    TEACHER: (name) => ({ type: "B2B_SCHOOL", name: `${name}'s School` }),
+  };
+
+  app.post<{
+    Body: {
+      email: string;
+      password: string;
+      name: string;
+      role: (typeof FIXTURE_REGISTER_ROLES)[number];
+    };
+  }>("/api/__test__/fixture-register", async (req, reply) => {
+    if (!fixtureRequestAllowed(req)) return reply.status(404).send({ error: "Not found" });
+    const db = (app as any).db;
+    const { email: rawEmail, password, name: rawName, role } = req.body ?? ({} as any);
+    if (typeof rawEmail !== "string" || !EMAIL_SHAPE.test(rawEmail.trim())) {
+      return reply.status(400).send({ error: "valid email required" });
+    }
+    if (typeof password !== "string" || password.length === 0) {
+      return reply.status(400).send({ error: "password required" });
+    }
+    if (typeof rawName !== "string" || rawName.trim().length === 0) {
+      return reply.status(400).send({ error: "name required" });
+    }
+    if (!FIXTURE_REGISTER_ROLES.includes(role)) {
+      return reply
+        .status(400)
+        .send({ error: `role must be one of ${FIXTURE_REGISTER_ROLES.join(", ")}` });
+    }
+
+    const email = rawEmail.trim().toLowerCase();
+    const name = rawName.trim();
+    const tenantSpec = FIXTURE_REGISTER_TENANT[role as (typeof FIXTURE_REGISTER_ROLES)[number]](name);
+    const passwordHash = await argon2.hash(password);
+    const ipAddress =
+      req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+    const userAgent = (req.headers["user-agent"] as string) || null;
+
+    type Outcome =
+      | { status: 201; body: { userId: string; created: true } }
+      | { status: 200; body: { userId: string; created: false } }
+      | { status: 409; body: { error: string } };
+
+    const resolveExisting = (existing: { id: string; role: string }): Outcome => {
+      if (existing.role !== role) {
+        return {
+          status: 409,
+          body: { error: `email already exists with role ${existing.role}` },
+        };
+      }
+      return { status: 200, body: { userId: existing.id, created: false } };
+    };
+
+    let outcome: Outcome;
+    try {
+      outcome = await db.transaction(async (tx: any): Promise<Outcome> => {
+        // Serialize concurrent first calls on the normalized address (same
+        // advisory xact lock key as /api/auth/register).
+        await tx.execute(
+          sql`SELECT pg_advisory_xact_lock(hashtextextended(${"registration:" + email}, 0))`,
+        );
+        const [existing] = await tx
+          .select({ id: users.id, role: users.role })
+          .from(users)
+          .where(sql`lower(${users.email}) = ${email}`)
+          .limit(1);
+        if (existing) {
+          return resolveExisting(existing);
+        }
+
+        const [tenant] = await tx.insert(tenants).values(tenantSpec).returning();
+        const [user] = await tx
+          .insert(users)
+          .values({
+            tenantId: tenant.id,
+            email,
+            passwordHash,
+            name,
+            role: role as any,
+            passwordChangedAt: new Date(),
+            provisionedBy: "self_registration",
+            emailVerified: true,
+            mfaEnabled: false,
+          } as any)
+          .returning();
+        await tx.insert(passwordHistory).values({ userId: user.id, passwordHash });
+        await verifiedContact(tx, user.id, "email", email);
+        await appendAudit(tx, "audit_events", auditEvents, {
+          tenantId: tenant.id,
+          userId: user.id,
+          eventType: "FIXTURE_REGISTER",
+          resourceType: "user",
+          resourceId: user.id,
+          details: { role, email, tenantType: tenantSpec.type },
+          ipAddress,
+          userAgent,
+        });
+        return { status: 201, body: { userId: user.id, created: true } };
+      });
+    } catch (err: any) {
+      const code = err?.code ?? err?.cause?.code;
+      if (code === "23505") {
+        const [existing] = await db
+          .select({ id: users.id, role: users.role })
+          .from(users)
+          .where(sql`lower(${users.email}) = ${email}`)
+          .limit(1);
+        if (existing) {
+          outcome = resolveExisting(existing);
+        } else {
+          throw err;
+        }
+      } else {
+        throw err;
+      }
+    }
+
+    return reply.status(outcome.status).send(outcome.body);
   });
 
   // -----------------------------------------------------------------------
