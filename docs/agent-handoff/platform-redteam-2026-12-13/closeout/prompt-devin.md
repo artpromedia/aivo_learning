@@ -143,3 +143,30 @@ DV2-5's per-locale gate and fallback path may be built with no number in it (`le
 - the 4.MD.B.4 fix cannot be made without lowering the floor or loosening a check;
 - a D15 access change cannot be tested against today's sessions;
 - anything here contradicts the code you find.
+
+---
+
+## Lead, 2026-12-16, after the full-checkout run and the review of your commits
+
+Received: `8d1a8df7`, `ebf4cbb8`, `d21e979b`, `2ff256ca`, `d218d501`. The detail of everything below is in `evidence/closeout-checks-2026-12-16.md`, section 2.2. **The revised 4.MD.B.4 proposal answers the four points and goes to the owner as B6.9**, with the lead's recommendation to approve. Build nothing in it until the owner answers.
+
+These come first, before any new item, because they make the branch fail a check or a rule the lead has to hold:
+
+- **E1. Three admin-service tests fail on your `8d1a8df7`** (whole suite 548 of 553 on a migrated database). Change the tests to the rule you built, nothing else: the school earlier window equals `now - termSince`; the AI-costs stub keys on the query, not on the order of reads, and the failing-read case still expects 200 with `previousCostState: "unavailable"`. Run the **whole** admin-svc suite on a database and give the count.
+- **E2. The web typecheck fails on your test** (`rebuilt-homes.test.ts:24,32`): use the scope's `kind` and `schoolId`. Your report says 0 errors; run `pnpm --filter ./apps/web run typecheck` and give its exit code.
+- **E3. District item 1.1: one condition is not met.** The opt-in activity read shares the overview's 4-connection pool with no bound of its own. Give it one (one permit, its own timeout, never queued behind or ahead of the core reads), and add a test with a **slow** activity read that shows the core figures arrive within their own budget and the breaker does not move. Then the measurement where the gate measures, with `lesson_sessions` in the seed and the plan output in the report, and note f.
+- **E4. The builders.** Fix each defect in section 2.2, point 4 of the evidence file, with a test that fails first. In particular:
+  - special education, "Due in 8–30 days" counts reviews due within 7 days twice. The segments of a bar under `basis: complete` must add up to its total; test that for every bar;
+  - no figure falls back to `0` or to a preview list; an absent window is "not read", with its reason;
+  - the sponsor builder takes the billing service's response as it is (`bought`, `activitySuppressionReason`, `economics.costPerActiveLearnerCents`) and its reason words (`small_cell_n_lt_5`, `complementary_region_lt_5`, `pair_lt_5`, `cohort_usage_withheld`), each with its own sentence. Build the fixtures from a real response of `buildSponsorDashboard`, not from a hand-written shape;
+  - the platform builder takes the system-health response as it is;
+  - five links go to pages that do not exist, and the web suite fails on them (`scripts/internal-navigation.test.ts`): `/admin/district/billing`, `/admin/district/compliance`, `/admin/school/sped/consent`. Link only to pages that exist, or to none;
+  - "not read" and "failed" are different words; a sparkline appears only with its own series and only where a comparison exists; labels say the window the number was measured over.
+- **E5. Checkout (`84faa83b`):**
+  - a parent who comes back from Stripe and checks out again for the same learner with the same code reuses their own hold and gets the discount, with a test. The new limit of 1 counts subscriptions, not attempts;
+  - lock the hold when it is read for attaching, and check that the attach updated a row; a second checkout that loses the race gets no discount and is told why (`unappliedDiscount`), with a test of two at once;
+  - release expired holds before any budget check, or drop the route's budget pre-check, which `claimRedemptionSlot` already enforces; test a single-use code after its hold expired;
+  - make the S6 test seed an absent limit and not let the fixture turn it into 1.
+- **A4 now covers a single code too:** the single create also inserts before recording its key (`coupons.ts:447-478`).
+
+Then the order in the list above (A, then B, then C, then D) is unchanged. In the report, give the whole-suite count for every service you touch, not the count of the files you ran.
