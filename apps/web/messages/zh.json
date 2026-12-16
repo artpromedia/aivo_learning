@@ -8556,6 +8556,16 @@
       "receiptDispute": "觉得不对？查看并更正档案"
     },
     "progress": {
+      "bySubject": {
+        "heading": "各科进度",
+        "subject": "科目",
+        "source": "课程记录",
+        "latest": "每项技能的最新结果",
+        "supportUnavailable": "暂时无法获取支持详情",
+        "resultsUnavailable": "暂时无法获取各科结果",
+        "notMeasured": "尚未评估支持情况",
+        "dateUnavailable": "暂无日期"
+      },
       "title": "进度",
       "scopedTo": "正在显示 {learner} 的进度。",
       "openProfile": "打开完整档案",

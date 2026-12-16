@@ -8556,6 +8556,16 @@
       "gentleNote": "このビューでは学習成績は要約されます — 気持ちの調整、自信、サポートはすべて表示されます。"
     },
     "progress": {
+      "bySubject": {
+        "heading": "教科別の進捗",
+        "subject": "教科",
+        "source": "レッスン記録",
+        "latest": "各スキルの最新結果",
+        "supportUnavailable": "支援の詳細を取得できません",
+        "resultsUnavailable": "教科別の結果を取得できません",
+        "notMeasured": "支援の程度は未測定です",
+        "dateUnavailable": "日付不明"
+      },
       "title": "進捗",
       "scopedTo": "{learner} の進捗を表示しています。",
       "openProfile": "プロフィール全体を開く",

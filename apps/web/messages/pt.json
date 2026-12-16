@@ -8556,6 +8556,16 @@
       "gentleNote": "As notas acadêmicas são resumidas nesta visão — regulação, confiança e apoios aparecem por completo."
     },
     "progress": {
+      "bySubject": {
+        "heading": "Progresso por disciplina",
+        "subject": "Disciplina",
+        "source": "Registros das aulas",
+        "latest": "Último resultado de cada habilidade",
+        "supportUnavailable": "Detalhes do apoio indisponíveis",
+        "resultsUnavailable": "Resultados por disciplina indisponíveis",
+        "notMeasured": "Apoio ainda não avaliado",
+        "dateUnavailable": "Data indisponível"
+      },
       "title": "Progresso",
       "scopedTo": "Mostrando o progresso de {learner}.",
       "openProfile": "Abrir o perfil completo",

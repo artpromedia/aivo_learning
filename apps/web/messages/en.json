@@ -4924,6 +4924,16 @@
       "gentleNote": "Academic scores are summarized for this view — regulation, confidence, and supports are shown in full."
     },
     "progress": {
+      "bySubject": {
+        "heading": "Progress by subject",
+        "subject": "Subject",
+        "source": "Lesson records",
+        "latest": "Latest result for each skill",
+        "supportUnavailable": "Support details unavailable",
+        "resultsUnavailable": "Subject results unavailable",
+        "notMeasured": "Support not measured yet",
+        "dateUnavailable": "Date unavailable"
+      },
       "title": "Progress",
       "scopedTo": "Showing {learner}'s progress.",
       "openProfile": "Open full profile",

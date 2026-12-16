@@ -8610,6 +8610,16 @@
       "gentleNote": "Las calificaciones académicas se resumen en esta vista; la regulación, la confianza y los apoyos se muestran completos."
     },
     "progress": {
+      "bySubject": {
+        "heading": "Progreso por materia",
+        "subject": "Materia",
+        "source": "Registros de las lecciones",
+        "latest": "Último resultado de cada habilidad",
+        "supportUnavailable": "Detalles del apoyo no disponibles",
+        "resultsUnavailable": "Resultados por materia no disponibles",
+        "notMeasured": "Aún no se ha medido el apoyo",
+        "dateUnavailable": "Fecha no disponible"
+      },
       "title": "Progreso",
       "scopedTo": "Mostrando el progreso de {learner}.",
       "openProfile": "Abrir el perfil completo",

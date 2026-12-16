@@ -8556,6 +8556,16 @@
       "gentleNote": "Schulische Werte werden in dieser Ansicht zusammengefasst – Regulation, Zuversicht und Unterstützungen werden vollständig angezeigt."
     },
     "progress": {
+      "bySubject": {
+        "heading": "Fortschritt nach Fach",
+        "subject": "Fach",
+        "source": "Unterrichtsdaten",
+        "latest": "Letztes Ergebnis je Fähigkeit",
+        "supportUnavailable": "Angaben zur Unterstützung nicht verfügbar",
+        "resultsUnavailable": "Ergebnisse nach Fach nicht verfügbar",
+        "notMeasured": "Unterstützung noch nicht erfasst",
+        "dateUnavailable": "Datum nicht verfügbar"
+      },
       "title": "Fortschritt",
       "scopedTo": "Fortschritt von {learner}.",
       "openProfile": "Vollständiges Profil öffnen",

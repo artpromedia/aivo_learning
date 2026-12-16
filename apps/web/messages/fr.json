@@ -8556,6 +8556,16 @@
       "gentleNote": "Les résultats scolaires sont résumés dans cette vue — la régulation, la confiance et les soutiens sont affichés en entier."
     },
     "progress": {
+      "bySubject": {
+        "heading": "Progrès par matière",
+        "subject": "Matière",
+        "source": "Suivi des leçons",
+        "latest": "Dernier résultat pour chaque compétence",
+        "supportUnavailable": "Détails de l’aide indisponibles",
+        "resultsUnavailable": "Résultats par matière indisponibles",
+        "notMeasured": "Aide pas encore évaluée",
+        "dateUnavailable": "Date indisponible"
+      },
       "title": "Progression",
       "scopedTo": "Progression de {learner}.",
       "openProfile": "Ouvrir le profil complet",

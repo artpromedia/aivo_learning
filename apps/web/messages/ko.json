@@ -8556,6 +8556,16 @@
       "receiptDispute": "뭔가 이상한가요? 프로필을 검토하고 수정하세요"
     },
     "progress": {
+      "bySubject": {
+        "heading": "과목별 진도",
+        "subject": "과목",
+        "source": "수업 기록",
+        "latest": "기술별 최근 결과",
+        "supportUnavailable": "지원 세부 정보를 불러올 수 없습니다",
+        "resultsUnavailable": "과목별 결과를 불러올 수 없습니다",
+        "notMeasured": "지원 수준을 아직 측정하지 않음",
+        "dateUnavailable": "날짜 정보 없음"
+      },
       "title": "진행 상황",
       "scopedTo": "{learner} 의 진행 상황을 표시합니다.",
       "openProfile": "전체 프로필 열기",
