@@ -5192,7 +5192,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             ? `after one lesson start and a ${LESSON_SERVABLE_WAIT_SECONDS}s wait; last refusal: ${lastRefusal ?? "none (the lesson start served)"}` +
               (rejectionsSince && depth.recentRejections
                 ? `; red-team rejections in the tenant since the start: ${depth.recentRejections.length}` +
-                  (depth.recentRejections.length ? ` (${rejectionCodeSummary(depth.recentRejections)}; quotes in journey-fixture-diagnostics.json reserveRejections)` : "")
+                  (depth.recentRejections.length
+                    ? ` (${rejectionCodeSummary(depth.recentRejections)}; quotes in journey-fixture-diagnostics.json reserveRejections)`
+                    : " (a cached rejection stored before the start is not listed)")
                 : "")
             : mutating
               ? "learner.alpha.progress lease is not held, so no refill was requested"
