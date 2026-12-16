@@ -1,0 +1,278 @@
+/**
+ * D14 Step 3 rebuilt School home view-model builder.
+ *
+ * Condition 8 (`lead-status.md:576, 685-686`): NO learner's name reaches this
+ * view model — not in queue row text, not in sublabels, not in action labels.
+ * Queue rows state what is due and when, and link to the plan reviews queue
+ * page (`/admin/school/sped/reviews`). Flag-off `buildSchoolViewModel` in
+ * `../school-builders.ts` is untouched.
+ */
+import type {
+  AcademicPeriod,
+  DashboardValue,
+  RankedRowsPanelData,
+  TrendPanelData,
+} from "@aivo/admin-contracts";
+import type { SchoolSourceBag } from "../sources/school";
+import type { CustomerAdminScope } from "../types";
+import {
+  buildComparison,
+  capAttention,
+  defaultRebuiltHostLabels,
+  formatUtcAsOf,
+  toDashboardValue,
+  type RebuiltAttentionItem,
+  type RebuiltAttentionStrip,
+  type RebuiltHostLabels,
+  type RebuiltKpiCard,
+  type RebuiltQueueRow,
+} from "./shared";
+
+export interface SchoolOverviewPreviousFields {
+  activeLearnersInPeriod?: number | null;
+  previousActiveLearnersInPeriod?: number | null;
+  previousCompletionRate?: number | null;
+  previousSessionsInWindow?: number | null;
+  previousWindow?: { windowStart: string; windowEnd: string };
+  previousWindowState?: "ok" | "unavailable";
+}
+
+export interface RebuiltSchoolHomeViewModel {
+  home: "school";
+  tenantId: string;
+  schoolId: string | null;
+  displayName: string | null;
+  period: AcademicPeriod;
+  periodLabel: string;
+  asOf: ReturnType<typeof formatUtcAsOf>;
+  kpis: RebuiltKpiCard<string>[];
+  trend: TrendPanelData<string>;
+  classHealth: RankedRowsPanelData<string>;
+  /** Plan-review queue preview with NO learner names (Condition 8). */
+  planReviewsQueue: {
+    rows: RebuiltQueueRow<string>[];
+    totalObligations: DashboardValue;
+    queueHref: string;
+  };
+  attention: RebuiltAttentionStrip<string>;
+  labels: RebuiltHostLabels;
+}
+
+export function buildRebuiltSchoolHomeViewModel(params: {
+  bag: SchoolSourceBag;
+  scope: CustomerAdminScope;
+  period: AcademicPeriod;
+  readAt: string;
+  previousWindow?: SchoolOverviewPreviousFields | null;
+}): RebuiltSchoolHomeViewModel {
+  const { bag, scope, period, readAt, previousWindow } = params;
+  const asOf = formatUtcAsOf(readAt);
+  const days = period === "7d" ? 7 : period === "30d" ? 30 : 90;
+  const periodLabel = `Last ${days} days (UTC)`;
+  const prevPeriodLabel = `vs previous ${days} days (UTC)`;
+
+  const prev = previousWindow ?? (bag.lessonActivity?.data as unknown as SchoolOverviewPreviousFields | undefined);
+  const prevAvailable = prev?.previousWindowState === "ok";
+
+  const learnersVal = toDashboardValue(bag.learners, (d) => d.total);
+  const completionVal = toDashboardValue(bag.lessonActivity, (d) => d.completionRate, { emptyWhenNull: true });
+  const activeLearnersVal: DashboardValue =
+    typeof prev?.activeLearnersInPeriod === "number"
+      ? bag.lessonActivity?.state === "stale"
+        ? {
+            state: "stale",
+            value: prev.activeLearnersInPeriod,
+            snapshotAt: bag.lessonActivity.sourceAsOf ?? bag.lessonActivity.readAt,
+          }
+        : { state: "ok", value: prev.activeLearnersInPeriod }
+      : toDashboardValue(bag.lessonActivity, (d) => d.sessionsInWindow, { emptyWhenNull: true });
+  const teachersVal = toDashboardValue(bag.staff, (d) => d.total);
+  const overdueReviewsVal = toDashboardValue(
+    bag.schoolIep,
+    (d) => d.windows?.reviewsOverdue ?? (d.upcomingReviews ?? []).filter((r) => r.overdue).length,
+  );
+
+  const trendRows = bag.lessonActivity?.data?.termTrend ?? [];
+  const completionSeries =
+    bag.lessonActivity?.state === "ok" && trendRows.length > 0
+      ? {
+          granularity: "day" as const,
+          labels: trendRows.map((d) => d.day),
+          points: trendRows.map<DashboardValue>((d) =>
+            d.sessions > 0 && typeof d.completionRate === "number"
+              ? { state: "ok", value: d.completionRate }
+              : { state: "empty" },
+          ),
+        }
+      : undefined;
+
+  const kpis: RebuiltKpiCard<string>[] = [
+    {
+      id: "school_learners",
+      label: "Enrolled learners",
+      unit: "count",
+      figure: learnersVal,
+      direction: "up_good",
+      comparison: { kind: "none", reason: "no_historical_snapshot" },
+      periodLabel: "Current snapshot (UTC)",
+      asOf,
+      href: "/admin/school/learners",
+    },
+    {
+      id: "school_active_learners",
+      label: "Active learners",
+      unit: "count",
+      figure: activeLearnersVal,
+      direction: "up_good",
+      comparison: buildComparison({
+        current: activeLearnersVal,
+        previous: prev?.previousActiveLearnersInPeriod,
+        previousAvailable: prevAvailable,
+        periodLabel: prevPeriodLabel,
+        windowStart: prev?.previousWindow?.windowStart,
+        windowEnd: prev?.previousWindow?.windowEnd,
+        missingReason: prev?.previousWindowState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
+      }),
+      periodLabel,
+      asOf,
+      href: "/admin/school/learners",
+    },
+    {
+      id: "school_completion_rate",
+      label: "Lesson completion rate",
+      unit: "percent",
+      figure: completionVal,
+      direction: "up_good",
+      comparison: buildComparison({
+        current: completionVal,
+        previous: prev?.previousCompletionRate,
+        previousAvailable: prevAvailable,
+        periodLabel: prevPeriodLabel,
+        windowStart: prev?.previousWindow?.windowStart,
+        windowEnd: prev?.previousWindow?.windowEnd,
+        missingReason: prev?.previousWindowState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
+      }),
+      ...(completionSeries ? { series: completionSeries } : {}),
+      periodLabel,
+      asOf,
+      href: "/admin/school/classes",
+    },
+    {
+      id: "school_teachers",
+      label: "Active teachers",
+      unit: "count",
+      figure: teachersVal,
+      direction: "up_good",
+      comparison: { kind: "none", reason: "no_historical_snapshot" },
+      periodLabel: "Current snapshot (UTC)",
+      asOf,
+      href: "/admin/school/staff",
+    },
+    {
+      id: "school_overdue_reviews",
+      label: "Overdue IEP reviews",
+      unit: "count",
+      figure: overdueReviewsVal,
+      direction: "down_good",
+      comparison: { kind: "none", reason: "countdown_metric" },
+      periodLabel: "Current snapshot (UTC)",
+      asOf,
+      href: "/admin/school/sped/reviews?filter=overdue",
+    },
+  ];
+
+  const trend: TrendPanelData<string> = {
+    kind: "trend",
+    variant: "line",
+    granularity: "day",
+    labels: trendRows.map((d) => d.day),
+    series: [
+      {
+        id: "completion_rate",
+        label: "Completion rate",
+        direction: "up_good",
+        points: trendRows.map<DashboardValue>((d) =>
+          d.sessions > 0 && typeof d.completionRate === "number"
+            ? { state: "ok", value: d.completionRate }
+            : { state: "empty" },
+        ),
+      },
+    ],
+  };
+
+  const classHealth: RankedRowsPanelData<string> = {
+    kind: "ranked_rows",
+    direction: "up_good",
+    rows: (bag.classHealth?.data ?? []).slice(0, 6).map((c) => ({
+      id: c.id,
+      label: c.name,
+      value:
+        typeof c.avgMastery === "number"
+          ? { state: "ok", value: c.avgMastery }
+          : { state: "empty" },
+      tone: c.status === "needs_support" ? "danger" : c.status === "at_risk" ? "warn" : "ok",
+      href: `/admin/school/classes/${c.id}`,
+    })),
+  };
+
+  // Condition 8: NO learner name anywhere in the queue rows.
+  const upcomingReviews = bag.schoolIep?.data?.upcomingReviews ?? [];
+  const queueRows: RebuiltQueueRow<string>[] = upcomingReviews.slice(0, 5).map((r, index) => ({
+    id: `plan-review-${index + 1}`,
+    obligation: "IEP review",
+    dueLabel: r.overdue
+      ? `Overdue by ${Math.abs(r.daysUntilReview)} days`
+      : `Due in ${r.daysUntilReview} days`,
+    tone: r.overdue ? "danger" : r.daysUntilReview <= 7 ? "warn" : "neutral",
+    href: r.overdue
+      ? "/admin/school/sped/reviews?filter=overdue"
+      : "/admin/school/sped/reviews",
+  }));
+
+  const totalObligations = toDashboardValue(bag.schoolIep, (d) =>
+    d.windows ? d.windows.reviewsOverdue + d.windows.reviewsDue120 : (d.upcomingReviews ?? []).length,
+  );
+
+  const attentionItems: RebuiltAttentionItem<string>[] = [];
+  if (overdueReviewsVal.state === "ok" && overdueReviewsVal.value > 0) {
+    attentionItems.push({
+      id: "school-overdue-iep",
+      severity: "critical",
+      title: "Overdue IEP reviews",
+      detail: `${overdueReviewsVal.value} annual plan reviews are past due`,
+      count: overdueReviewsVal.value,
+      href: "/admin/school/sped/reviews?filter=overdue",
+    });
+  }
+  const needsSupportClasses = (bag.classHealth?.data ?? []).filter((c) => c.status === "needs_support").length;
+  if (needsSupportClasses > 0) {
+    attentionItems.push({
+      id: "school-classes-support",
+      severity: "warning",
+      title: "Classes needing support",
+      detail: `${needsSupportClasses} classes are below mastery target`,
+      count: needsSupportClasses,
+      href: "/admin/school/classes",
+    });
+  }
+
+  return {
+    home: "school",
+    tenantId: scope.tenantId,
+    schoolId: scope.schoolId ?? null,
+    displayName: scope.displayName ?? null,
+    period,
+    periodLabel,
+    asOf,
+    kpis,
+    trend,
+    classHealth,
+    planReviewsQueue: {
+      rows: queueRows,
+      totalObligations,
+      queueHref: "/admin/school/sped/reviews",
+    },
+    attention: capAttention(attentionItems, "/admin/school/sped/reviews"),
+    labels: defaultRebuiltHostLabels(),
+  };
+}
