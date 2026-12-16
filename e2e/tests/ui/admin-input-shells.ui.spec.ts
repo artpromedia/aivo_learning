@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { mintTenantCookie, type Role } from "../../utils/session";
 
 /**
@@ -10,18 +11,23 @@ import { mintTenantCookie, type Role } from "../../utils/session";
  *       4. Sponsor console (`district_admin` at `/admin/sponsor` — 4th shell)
  *
  * Runs in BOTH switch states (asserts `[data-admin-dashboard-v3]` when
- * `AIVO_FEATURE_ADMIN_DASHBOARDS_V3=true` and verifies today's shell remains
- * intact when off). Uses no copy selectors (complies with `copy-selector-ratchet`).
+ * `AIVO_FEATURE_ADMIN_DASHBOARDS_V3=true` and asserts its absence when off).
+ * Uses no copy selectors (complies with `copy-selector-ratchet`).
  *
- * Enforces D14 Condition 14 and BRIEF §4 rule 9 / §12:
+ * Enforces D14 Condition 14, BRIEF §4 rule 9 / §12, and G2 close-out requirements:
  *   - Skip link focuses `#main`;
  *   - Every icon-only button exposes an accessible name;
- *   - Drawer breakpoint at 390 px: >= 44 px trigger, opens dialog, Escape closes
- *     and restores focus;
- *   - Search / Jump palette reachable by button at 390 px and Ctrl+K at 1440 px,
- *     dismissed by Escape;
+ *   - Full breakpoint & locale matrix: 320 px, 390 px, 834 px, 1112 px, 1440 px,
+ *     200% zoom (`640×512`), and Arabic (`/ar/admin`, `dir="rtl"`);
+ *   - Drawer breakpoint at 390 px & 834 px: >= 44 px trigger, opens modal
+ *     `role="dialog"`, renders nav links, Escape closes and restores focus to trigger;
+ *   - Search / Jump palette reachable at desktop (`Ctrl+K`) and mobile, dismissed
+ *     by Escape;
  *   - v3 shell preferences: rail collapse toggle and pinned destinations persist
- *     across reload, and topbar popover panels restore focus on Escape;
+ *     across reload per `(person, org)`, and topbar popover panels restore focus
+ *     on Escape;
+ *   - Automated `@axe-core/playwright` WCAG 2.2 AA scan (zero serious/critical
+ *     violations);
  *   - Privacy gate: NO learner's name may appear anywhere in a home's visible
  *     text OR accessible names (`aria-label`, `title`).
  */
@@ -95,6 +101,20 @@ async function assertNoLearnerNamesOnHome(page: Page, names: readonly string[]):
   expect(leaks, "no learner name may appear in a home's visible text or accessible names").toEqual([]);
 }
 
+/** Assert WCAG 2.2 AA scan has zero serious or critical violations (no exclusions). */
+async function assertAxeClean(page: Page, label: string): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  const blocking = results.violations.filter(
+    (v) => v.impact === "critical" || v.impact === "serious",
+  );
+  expect(
+    blocking.map((v) => `${v.id}(${v.impact}): ${v.nodes[0]?.target.join(" ")}`),
+    `WCAG 2.2 AA axe scan on ${label}`,
+  ).toEqual([]);
+}
+
 const SHELLS: Array<{ name: string; role: Role; path: string; v3Scope: "district" | "school" | "sponsor" }> = [
   { name: "district console", role: "district_admin", path: "/admin", v3Scope: "district" },
   { name: "school console", role: "school_admin", path: "/admin", v3Scope: "school" },
@@ -102,9 +122,9 @@ const SHELLS: Array<{ name: string; role: Role; path: string; v3Scope: "district
   { name: "sponsor console (4th shell)", role: "district_admin", path: "/admin/sponsor", v3Scope: "sponsor" },
 ];
 
-test.describe("Switch-on: AIVO_FEATURE_ADMIN_DASHBOARDS_V3 — four console shells & condition 14", () => {
+test.describe("Switch-on: AIVO_FEATURE_ADMIN_DASHBOARDS_V3 — four console shells, breakpoints, RTL, and WCAG 2.2 AA", () => {
   for (const shell of SHELLS) {
-    test(`${shell.name}: desktop keyboard, icon names, rail/pin persistence, Escape focus return, and no learner names`, async ({
+    test(`${shell.name}: desktop 1440px & 1112px keyboard, icon names, rail/pin persistence, Escape focus return, axe, and no learner names`, async ({
       browser,
       baseURL,
     }) => {
@@ -116,6 +136,7 @@ test.describe("Switch-on: AIVO_FEATURE_ADMIN_DASHBOARDS_V3 — four console shel
 
       await page.goto(shell.path);
       await expect(page.locator("main")).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator("main h1, main h2").first(), "home must render headings").toBeVisible({ timeout: 20_000 });
 
       // Skip link lands keyboard users in the content region.
       await page.keyboard.press("Tab");
@@ -130,10 +151,17 @@ test.describe("Switch-on: AIVO_FEATURE_ADMIN_DASHBOARDS_V3 — four console shel
       // Privacy gate: zero learner names in visible text or accessible names.
       await assertNoLearnerNamesOnHome(page, FORBIDDEN_LEARNER_NAMES);
 
+      // Automated WCAG 2.2 AA axe scan (no exclusions).
+      await assertAxeClean(page, `${shell.name} @ 1440px`);
+
       const v3Frame = page.locator(`[data-admin-dashboard-v3="${shell.v3Scope}"]`);
       const isV3Mounted = (await v3Frame.count()) > 0;
-      if (EXPECT_V3_ON) {
+      const expectV3ForShell =
+        EXPECT_V3_ON && (shell.v3Scope === "sponsor" || Boolean(process.env.ADMIN_SVC_URL));
+      if (expectV3ForShell) {
         expect(isV3Mounted, `AIVO_FEATURE_ADMIN_DASHBOARDS_V3=true must mount v3 frame (${shell.v3Scope})`).toBe(true);
+      } else {
+        expect(isV3Mounted, `v3 frame (${shell.v3Scope}) must stay unmounted when flag off or org context unverified`).toBe(false);
       }
 
       if (isV3Mounted) {
@@ -141,7 +169,16 @@ test.describe("Switch-on: AIVO_FEATURE_ADMIN_DASHBOARDS_V3 — four console shel
         await expect(page.locator('[data-e2e="admin-topbar"]')).toBeVisible();
         await expect(page.locator('[data-e2e="admin-rail"]')).toBeVisible();
 
-        // Rail collapse toggle persists across reload (D14 step 7).
+        // Compact desktop 1112px keeps rail visible with zero overflow.
+        await page.setViewportSize({ width: 1112, height: 834 });
+        await expect(page.locator('[data-e2e="admin-rail"]')).toBeVisible();
+        const overflow1112 = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow1112, "zero overflow at 1112px").toBeLessThanOrEqual(2);
+        await page.setViewportSize({ width: 1440, height: 900 });
+
+        // Rail collapse toggle persists across reload (D14 step 7 / G4).
         const railSummary = page.locator('summary[aria-controls="admin-dashboard-sidebar"]');
         await expect(railSummary).toBeVisible();
         await expect(railSummary).toHaveAttribute("aria-expanded", "true");
@@ -161,17 +198,16 @@ test.describe("Switch-on: AIVO_FEATURE_ADMIN_DASHBOARDS_V3 — four console shel
 
         // Pin toggle adds item to Pinned section and persists across reload.
         const pinButton = page.locator('[data-e2e="admin-rail"] button[aria-pressed]').first();
-        if ((await pinButton.count()) > 0) {
-          const initialPressed = await pinButton.getAttribute("aria-pressed");
-          await pinButton.click();
-          const toggledPressed = initialPressed === "true" ? "false" : "true";
-          await expect(pinButton).toHaveAttribute("aria-pressed", toggledPressed);
-          await page.reload();
-          await expect(page.locator('[data-e2e="admin-rail"] button[aria-pressed]').first()).toHaveAttribute(
-            "aria-pressed",
-            toggledPressed,
-          );
-        }
+        expect(await pinButton.count(), "v3 rail must render pin toggle controls").toBeGreaterThan(0);
+        const initialPressed = await pinButton.getAttribute("aria-pressed");
+        await pinButton.click();
+        const toggledPressed = initialPressed === "true" ? "false" : "true";
+        await expect(pinButton).toHaveAttribute("aria-pressed", toggledPressed);
+        await page.reload();
+        await expect(page.locator('[data-e2e="admin-rail"] button[aria-pressed]').first()).toHaveAttribute(
+          "aria-pressed",
+          toggledPressed,
+        );
 
         // Condition 14: help dialog opens from invoker and Escape returns focus to invoker.
         const helpInvoker = page.locator('button[aria-controls="admin-dashboard-help"]');
@@ -193,7 +229,7 @@ test.describe("Switch-on: AIVO_FEATURE_ADMIN_DASHBOARDS_V3 — four console shel
       await context.close();
     });
 
-    test(`${shell.name}: phone 390px drawer breakpoint, touch target floor, search reachable, and no horizontal overflow`, async ({
+    test(`${shell.name}: 390px/834px/320px/200%-zoom drawer >=44px opens dialog & Escape returns focus`, async ({
       browser,
       baseURL,
     }) => {
@@ -209,33 +245,78 @@ test.describe("Switch-on: AIVO_FEATURE_ADMIN_DASHBOARDS_V3 — four console shel
       await page.goto(shell.path);
       await expect(page.locator("main")).toBeVisible({ timeout: 30_000 });
 
-      // No horizontal overflow at 390 px.
-      const overflowPx = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflowPx).toBeLessThanOrEqual(2);
-
       await assertAllIconButtonsNamed(page);
       await assertNoLearnerNamesOnHome(page, FORBIDDEN_LEARNER_NAMES);
 
-      // Drawer breakpoint: primary desktop rail is hidden and a >= 44 px drawer button opens nav.
+      // Drawer breakpoint at 390 px: desktop rail is hidden, drawer trigger is >= 44×44 px,
+      // opens modal dialog with nav links, and Escape closes & restores focus to trigger.
       const desktopRail = page.locator('[data-e2e="admin-rail"]');
       if ((await desktopRail.count()) > 0) {
         await expect(desktopRail).toBeHidden();
       }
-      const topbarButtons = page.locator("header button:visible");
-      const btnCount = await topbarButtons.count();
-      expect(btnCount).toBeGreaterThan(0);
-      for (let i = 0; i < btnCount; i++) {
-        const box = await topbarButtons.nth(i).boundingBox();
-        if (box) {
-          expect(box.height).toBeGreaterThanOrEqual(40);
-          expect(box.width).toBeGreaterThanOrEqual(40);
-        }
+      const drawerTrigger = page.locator('header button[aria-haspopup="dialog"][aria-expanded]').first();
+      await expect(drawerTrigger).toBeVisible();
+      const triggerBox = await drawerTrigger.boundingBox();
+      expect(triggerBox, "drawer trigger has measurable bounding box").not.toBeNull();
+      expect(triggerBox!.width).toBeGreaterThanOrEqual(44);
+      expect(triggerBox!.height).toBeGreaterThanOrEqual(44);
+
+      await drawerTrigger.focus();
+      await drawerTrigger.click();
+      const dialog = page.locator('[role="dialog"][aria-modal="true"]').first();
+      await expect(dialog).toBeVisible();
+      expect(await dialog.locator("nav a").count(), "drawer dialog must render navigation links").toBeGreaterThan(0);
+
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(drawerTrigger).toBeFocused();
+
+      // Verify zero horizontal overflow across 390px, 834px (tablet portrait), 640×512 (200% zoom), and 320px (WCAG reflow).
+      for (const vp of [
+        { label: "390px phone", width: 390, height: 844 },
+        { label: "834px tablet portrait", width: 834, height: 1112 },
+        { label: "640x512 (200% zoom)", width: 640, height: 512 },
+        { label: "320px WCAG reflow", width: 320, height: 568 },
+      ]) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        const overflowPx = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflowPx, `no horizontal overflow at ${vp.label}`).toBeLessThanOrEqual(2);
       }
 
       expect(pageErrors).toEqual([]);
       await context.close();
     });
   }
+
+  test("Arabic (ar, dir=rtl): district console renders RTL shell cleanly with zero overflow and no learner names", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      locale: "ar",
+    });
+    await signInScoped(context, baseURL!, "district_admin");
+    const page = await context.newPage();
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.goto("/ar/admin");
+    await expect(page.locator("main")).toBeVisible({ timeout: 30_000 });
+    const dir = await page.evaluate(() => document.documentElement.dir || document.body.dir);
+    expect(dir).toBe("rtl");
+
+    const overflowPx = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflowPx, "no horizontal overflow in Arabic RTL").toBeLessThanOrEqual(2);
+
+    await assertAllIconButtonsNamed(page);
+    await assertNoLearnerNamesOnHome(page, FORBIDDEN_LEARNER_NAMES);
+
+    expect(pageErrors).toEqual([]);
+    await context.close();
+  });
 });

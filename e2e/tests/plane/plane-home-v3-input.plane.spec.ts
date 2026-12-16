@@ -42,7 +42,8 @@ async function signInAs(context: BrowserContext, baseURL: string, role: PlaneRol
 }
 
 test.describe("Switch-on: AIVO_PLATFORM_HOME_V3 — platform home in today's shell", () => {
-  for (const role of ["PLATFORM_ADMIN", "SUPPORT_AGENT"] as PlaneRole[]) {
+  const roles: readonly PlaneRole[] = ["PLATFORM_ADMIN", "SUPPORT"];
+  for (const role of roles) {
     test(`${role}: platform home honours AIVO_PLATFORM_HOME_V3 inside today's shell with zero learner names`, async ({
       browser,
       baseURL,
@@ -57,6 +58,18 @@ test.describe("Switch-on: AIVO_PLATFORM_HOME_V3 — platform home in today's she
       await expect(page.locator("[data-env]").first()).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("navigation", { name: "Navigation" })).toBeVisible();
 
+      // E6 non-empty guarantee: assert minimum rendered content before checking items.
+      const main = page.locator("main").first();
+      await expect(main).toBeVisible({ timeout: 30_000 });
+      await expect(main.locator("h1, h2").first(), `${role} platform home must render a heading`).toBeVisible({
+        timeout: 20_000,
+      });
+      await expect(
+        main.locator("a:visible, button:visible, summary:visible").first(),
+        `${role} platform home must render interactive controls`,
+      ).toBeVisible({ timeout: 20_000 });
+      expect(await main.locator("a:visible, button:visible, summary:visible").count()).toBeGreaterThanOrEqual(2);
+
       const v3Home = page.locator('[data-platform-home="v3"]');
       const hasV3Home = (await v3Home.count()) > 0;
       if (EXPECT_PLATFORM_HOME_V3) {
@@ -67,19 +80,34 @@ test.describe("Switch-on: AIVO_PLATFORM_HOME_V3 — platform home in today's she
 
       if (hasV3Home) {
         await expect(v3Home).toBeVisible();
-        // Provenance disclosure opens by keyboard on KPI cards.
-        const firstProvenance = v3Home.locator('[data-e2e="provenance"] summary').first();
-        if ((await firstProvenance.count()) > 0) {
-          await firstProvenance.focus();
-          await page.keyboard.press("Enter");
-          await expect(v3Home.locator('[data-e2e="provenance"][open]').first()).toBeVisible();
-        }
+        // E6: assert non-zero KPI cards and provenance disclosures before opening them.
+        const kpiCards = v3Home.locator('[data-e2e="kpi-card"]');
+        expect(await kpiCards.count(), `${role} v3 home must render at least one KPI card`).toBeGreaterThanOrEqual(1);
 
-        // Every chart panel exposes a companion table or disclosure.
-        const chartButtons = v3Home.locator("section button[aria-expanded]");
-        if ((await chartButtons.count()) > 0) {
-          await chartButtons.first().click();
-          await expect(v3Home.locator("table").first()).toBeVisible();
+        const provenanceSummaries = v3Home.locator('[data-e2e="provenance"] summary');
+        expect(
+          await provenanceSummaries.count(),
+          `${role} v3 home must render at least one provenance disclosure`,
+        ).toBeGreaterThanOrEqual(1);
+        const firstProvenance = provenanceSummaries.first();
+        await firstProvenance.focus();
+        await page.keyboard.press("Enter");
+        await expect(v3Home.locator('[data-e2e="provenance"][open]').first()).toBeVisible();
+
+        // Every chart panel rendered exposes an expand toggle and a companion table disclosure.
+        const chartPanels = v3Home.locator("article[data-type]");
+        const chartPanelCount = await chartPanels.count();
+        for (let i = 0; i < chartPanelCount; i++) {
+          const panel = chartPanels.nth(i);
+          const expandBtn = panel.locator("header button[aria-expanded]");
+          if ((await expandBtn.count()) > 0) {
+            await expandBtn.click();
+            await expect(expandBtn).toHaveAttribute("aria-expanded", "true");
+          }
+          const tableSummary = panel.locator("details:not([data-e2e='provenance']) > summary").first();
+          await expect(tableSummary).toBeVisible();
+          await tableSummary.click();
+          await expect(panel.locator("table").first()).toBeVisible();
         }
       }
 
