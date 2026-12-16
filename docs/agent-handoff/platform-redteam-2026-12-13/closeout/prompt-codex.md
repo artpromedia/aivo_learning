@@ -121,3 +121,5 @@ Run `pnpm --filter ./apps/platform-admin run typecheck` and the whole platform s
 - **`scripts/internal-navigation.test.ts` fails on one of yours:** `src/components/family/FamilyWorkspace.tsx:186`, `` `/parent/${key}` ``. Both targets exist (`/parent/messages`, `/parent/notifications`), but the checker cannot read the template. Write the two hrefs as literals, or add an exception naming both routes. Run that test before every push; it is part of the web suite.
 - The sponsor double count you found is confirmed and is with Devin (E4 item 2). Do not apply the C8 patch until the lead accepts each builder; the 22 failures are with Devin (E4 item 3).
 - Your requests for the switch-on job (areas 3 to 5 routes, the admin homes after acceptance, `/platform` with the home switch, a refused session, RTL and ten languages) are taken into L6.
+
+**Lead, 16 Dec afternoon: your current list is `closeout/followup-codex-2026-12-16.md`.** It replaces the notes above from today; where they disagree, it governs.

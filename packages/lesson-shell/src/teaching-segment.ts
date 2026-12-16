@@ -460,7 +460,7 @@ const measurementStateSchema = z.object({
 }).strict();
 const dataDisplayStateSchema = z.object({
   view: z.enum(["picture", "tally", "bar", "line_plot", "dot_plot", "histogram", "box", "scatter", "sample_means", "normal"]),
-  focus: z.enum(["read", "compare", "center", "spread", "shape", "variability", "fit", "sort", "random_sample", "inference", "study_design", "normal"]),
+  focus: z.enum(["read", "compare", "center", "spread", "fraction_difference", "shape", "variability", "fit", "sort", "random_sample", "inference", "study_design", "normal"]),
   values: z.array(z.number().finite().min(-10000).max(10000)).min(1).max(100),
   other: z.array(z.number().finite().min(-10000).max(10000)).max(100).optional(),
   scale: z.number().finite().positive().max(100).optional(),
@@ -880,6 +880,7 @@ export function dataDisplayAnswer(s: DataDisplayState): number {
     return Math.max(left, right);
   }
   if (s.focus === "spread") return stats.range;
+  if (s.focus === "fraction_difference") return Math.max(...s.values) - Math.min(...s.values);
   if (s.focus === "variability") return stats.iqr;
   if (s.focus === "fit" && s.view === "scatter") return stats.leastSquaresSlope;
   if (s.focus === "center") return stats.median;

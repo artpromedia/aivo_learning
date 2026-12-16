@@ -210,3 +210,5 @@ E6, item 6 (added about 04:00 UTC): `src/lib/services/__tests__/auth.test.ts` "k
 3. **Codex's held homes patch fails 22 of 178 against your revised builders** (`report-codex-wave2.md`, close-out, C8): 20 sponsor cases because the new consumer reads `dashboard.economics`, which the sponsor adapter does not supply, and 2 overview cases because the builder turns the cumulative 1/3/5 fixture into 1/2/2 buckets. Agree the sponsor shape with Codex in one note, and say in your report whether the 30-day input is cumulative or banded.
 4. Codex also asks you to check `sped-home.ts:57` (active goals falling back to an IEP count) and `school-home.ts:260-262` (the upcoming list falling back to total obligations). A missing figure is unavailable, never another figure.
 5. **E7 item 2 is still open:** `TeacherReads.test.tsx` fails 3 tests. Codex's `6245b7c4` fixed the list's types and navigation, which closes E7 item 1.
+
+**Lead, 16 Dec afternoon: your current list is `closeout/followup-devin-2026-12-16.md`.** It replaces the notes above from today; where they disagree, it governs.
