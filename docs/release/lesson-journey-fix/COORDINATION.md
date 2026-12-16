@@ -1308,3 +1308,34 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   The CI for `f70fa888` was queued at 17:52. The Mobile E2E PR lane fails in `seed-preflight` as before (the other lead's PR-lane fixture item).
 - **Still open, unchanged.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`), so a test-bridge validation refusal is still `ai_unreachable` and still ends a reserve fill. See the "2026-12-16 06:50 UTC" entry.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. Main is still `0345ef40`.
+
+### Claude Code, 2026-12-16 21:30 UTC, main bba989d3: #607 merged; staging deploy 49887560809 served one 4.MD.B.4 lesson but `lesson.servable` still failed, and the new sign-in switches failed the invitation and Clerk journeys
+
+- **#607 merged** at 18:45 (main `bba989d31`). The lead branch merged main cleanly (`e7c9ed644`) and still differs from main only by this file. Checked on `e7c9ed644`:
+  - lesson-shell typecheck passes; `teaching-scene-geometry`, `math-topic-map` and `teaching-generators` pass 65 of 65.
+  - learning-svc typecheck passes. `a1-staging-diagnostics`, `fixture-diagnostics-gate`, `lesson-gate-refusal`, `served-lesson-gate`, `lesson-reserve.integration`, `lesson-shell-p04-durable-completion`, `lesson-shell-prepare-recovery.integration`, `lesson-script-generator`, `c9-generated-activity` and `s1-studio-hinted-mastery` against local Postgres: 150 of 150.
+- **Runs on `bba989d3`.** CI 49875708702, Build & Publish 49875709160, E2E (API + UI journeys) 49875708477 and Mobile 49875708378 passed.
+- **Deploy — Staging 49887560809** failed in `journey-evidence`. Every job before it passed, from `resolve` through `district-fixture-probe`. `certify`, `dispatch-mobile-e2e` and `dispatch-model-qualification` were skipped, so no Mobile E2E ran. The deployed `/api/health` reported `bba989d3`.
+
+  | lane | result |
+  |---|---|
+  | core | 16 of 16 (store-listings passed on retry after `net::ERR_ABORTED` on `/verify-email`) |
+  | fixture | 7 passed, 8 failed, 5 not run (`focus-browser-strict-lock`, waiting on `lesson.servable`) |
+  | contract | 5 of 5 |
+  | clerk-exchange | 3 ran, 18 marked fixme |
+  | clerk | 16 of 21 |
+
+- **`lesson.servable` (4.MD.B.4, learner.alpha, Nova).** Of three prepare attempts, the third passed review and served:
+  1. refused by the red-team review for `unkeyed_order_solution` (102 s). The reviewer's own solve of an `order` step did not match the key.
+  2. refused for `objective_teaching_quality` and `paraphrased_disclosure` (112 s).
+  3. served a generated lesson (70 s).
+
+  The alias then needs 2 claimable reviewed lessons in the reserve. After the lesson start and a 360 s wait (24 reserve-depth reads) it had 0, so the converge failed. No attempt ended `ai_unreachable` this time. In run 49645505211 all three attempts were refused, so B6.9 has moved the review. At about one pass in three, and 100 s per generation, the reserve cannot reach 2 in 360 s.
+- **The reviewer quotes never reach staging.** `fixtureDiagnosticsAllowed` (`src/lib/fixture-diagnostics.ts`) needs a service caller with `x-fixture-diagnostics: 1` and `x-fixture-auth`. Nothing in the repository sends `x-fixture-diagnostics`. The fixture controller also calls prepare through the web BFF as the parent, so the caller is never `service`. The controller already reads `reviewFailureDetails` (`staging-fixture-controller.mts:1207`) but gets none, so this run's traces have reason codes and no quotes. The fix is in `scripts/ops` and possibly the BFF, which are not lead paths.
+- **New failures from the staging switches.** These journeys passed in run 49645505211. Since then `d009ce02d` and `f520a455d` turned on the one-product access, adult experience and learner switches in staging. The other lead's commit says the journeys had not run with them on.
+  - fixture: four collaboration and four identity invitation journeys. The invite link stops at "Signing you in…" after a 401; neither the v1 nor the v2 invitation surface renders in 30 s.
+  - clerk: J2, J4 and J5 find the seeded learner "E2ELearner" only inside a `<select>` `<option>`, which is never visible. J7 and J8 (invited teacher, invited caregiver) do not reach the invitation or the sign-in entry.
+
+  These are web and e2e paths that go with the switch-on work (B6.5). I have not changed them.
+- **Still open, now on main.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`), so a test-bridge validation refusal is still `ai_unreachable` and still ends a reserve fill. See the "2026-12-16 06:50 UTC" entry. No branch or open PR fixes it.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. The integration branch has nothing that is not on main.
