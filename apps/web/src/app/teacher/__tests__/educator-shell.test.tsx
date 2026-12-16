@@ -12,7 +12,10 @@ import TherapistLayout from "../../therapist/layout";
 const state = vi.hoisted(() => ({ guard: vi.fn(), enabled: vi.fn(), path: "/teacher" }));
 vi.mock("@/lib/auth/session", () => ({ requireRole: state.guard }));
 vi.mock("@/lib/one-product/area-flags", () => ({ oneProductEducatorEnabled: state.enabled }));
-vi.mock("next/navigation", () => ({ usePathname: () => state.path }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => state.path,
+  useSelectedLayoutSegment: () => state.path.split("/teacher/")[1]?.split("/")[0] ?? null,
+}));
 vi.mock("next-intl/server", () => ({ getTranslations: () => (key: string) => key }));
 vi.mock("@/components/shell/RoleDenied", () => ({ RoleDenied: () => <p>Denied</p> }));
 vi.mock("@/components/shell/RoleAppShell", () => ({
@@ -51,7 +54,10 @@ async function show(area: Area, enabled: boolean, path: string, locale = "en", r
       {page}
     </NextIntlClientProvider>,
   );
-  if (allowed) {
+  if (allowed && role === "paraprofessional" && path !== "/teacher/students") {
+    expect(screen.getByText("Denied")).toBeTruthy();
+    expect(screen.queryByText("Current page")).toBeNull();
+  } else if (allowed) {
     const expected = enabled && role === area;
     expect(screen.getByText("Current page").getAttribute("data-choice")).toBe(String(expected));
   }
@@ -123,7 +129,7 @@ it.each([
   ["therapist", "case_manager"],
   ["therapist", "counselor"],
 ] as const)("preserves the admitted %s session for %s", async (area, role) => {
-  await show(area, true, "/" + area, "en", role);
+  await show(area, true, role === "paraprofessional" ? "/teacher/students" : "/" + area, "en", role);
   expect(within(screen.getByTestId(area)).getByText("Current page")).toBeTruthy();
   expect(state.enabled).not.toHaveBeenCalled();
 });
@@ -137,4 +143,21 @@ it("keeps the classwork tabs on a nested quiz and marks the current destination"
   expect(within(tabs).getAllByRole("link").map(link => link.textContent)).toEqual([
     "Assignments", "Quizzes", "Gradebook", "Syllabus",
   ]);
+});
+
+it.each([false, true])("refuses the teacher home and gradebook to a paraprofessional with choice %s", async enabled => {
+  for (const path of ["/teacher", "/teacher/gradebook"]) {
+    await show("teacher", enabled, path, "en", "paraprofessional");
+    expect(screen.getByText("Denied")).toBeTruthy();
+    expect(screen.queryByText("Current page")).toBeNull();
+    expect(screen.queryByText("Handoff")).toBeNull();
+    expect(state.enabled).not.toHaveBeenCalled();
+    cleanup();
+  }
+});
+
+it("keeps the admitted teacher in the existing shell if the choice cannot be read", async () => {
+  state.enabled.mockRejectedValueOnce(new Error("Tenant unavailable"));
+  await show("teacher", false, "/teacher/students");
+  expect(within(screen.getByTestId("teacher")).getByText("Current page")).toBeTruthy();
 });

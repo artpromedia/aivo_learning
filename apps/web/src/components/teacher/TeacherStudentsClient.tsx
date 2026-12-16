@@ -1,6 +1,8 @@
 "use client";
 
 import { AdultWorkspaceEntry } from "@/components/adult-workspace/Entry";
+import { useEducatorChoice } from "@/components/teacher/EducatorChoice";
+import { RosterTable } from "@/components/teacher/RosterTable";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { RosterStudent, TeacherRosterEntry } from "@/lib/contracts/types";
@@ -21,6 +23,7 @@ function SourceChip({ source }: { source: TeacherRosterEntry["source"] }) {
 }
 
 export default function TeacherStudentsPage() {
+  const rebuilt = useEducatorChoice();
   const review = useTranslations("homeworkOversight");
   const t = useTranslations("teacher.students");
   const tc = useTranslations("common");
@@ -50,7 +53,7 @@ export default function TeacherStudentsPage() {
       <AdultWorkspaceEntry route={{ screen: "AC1", subview: "roster" }}>{tWorkspace("chooseLearner")}</AdultWorkspaceEntry>
       <TeacherPageHeader
         title={t("title")}
-        description={ready ? t("subtitle", { count: rows.length }) : loading ? tc("states.loading") : undefined}
+        description={ready ? rebuilt ? undefined : t("subtitle", { count: rows.length }) : loading ? tc("states.loading") : undefined}
         actions={ready && (
           <Link href="/teacher/learners/provision" className={TEACHER_PRIMARY_BUTTON}>
             <UserPlus className="size-4" aria-hidden /> {t("addLearner")}
@@ -63,7 +66,13 @@ export default function TeacherStudentsPage() {
         {students.failed && <TeacherReadFailure title={t("errorTitle")} read={students} />}
         {roster.failed && <TeacherReadFailure title={t("enrollment")} read={roster} />}
         {ready && rows.length === 0 && <TeacherStatePanel kind="empty" title={t("empty")} body={t("emptyBody")} />}
-        {rows && rows.length > 0 && (
+        {rebuilt && rows && rows.length > 0 && (
+          <RosterTable rows={rows} onOpen={setSelected} source={id => {
+            const enrollment = enrollmentById.get(id);
+            return enrollment && <SourceChip source={enrollment.source} />;
+          }} />
+        )}
+        {!rebuilt && rows && rows.length > 0 && (
           <div className={cn(TEACHER_MODAL, TEACHER_TABLE_WRAP, "border-0")}>
             <div className="min-w-[760px]">
             <div className={cn(TEACHER_TH, "grid grid-cols-[2fr_0.6fr_1fr_1fr_0.6fr] gap-3")}>

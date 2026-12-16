@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 
 const choice = vi.hoisted(() => ({ enabled: false, decide: vi.fn(), query: "" }));
 vi.mock("@/components/teacher/EducatorChoice", () => ({ useEducatorChoice: () => choice.enabled }));
+vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => ({ role: "teacher" }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}), useSearchParams: () => new URLSearchParams(choice.query) }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("next/link", () => ({ default: ({ children }: React.PropsWithChildren) => <span>{children}</span> }));
@@ -55,15 +56,15 @@ describe("educator layout choice in classwork", () => {
 
   it("keeps the two original grids and direct decision with the switch off", async () => {
     choice.enabled = false;
-    const view = render(<><Students /><Gradebook /><Reviews /></>);
+    const view = render(<>{await Students()}<Gradebook /><Reviews /></>);
     expect(view.queryAllByRole("table")).toHaveLength(0);
     expect(view.queryByRole("searchbox")).toBeNull();
     fireEvent.click((await view.findAllByText("confirm"))[0]!);
     expect(choice.decide).toHaveBeenCalledWith("r1", { decision: "confirmed", score: { correct: true } });
   });
 
-  it("searches and filters the authorized roster locally and preserves the open action", () => {
-    const view = render(<Students />);
+  it("searches and filters the authorized roster locally and preserves the open action", async () => {
+    const view = render(await Students());
     const table = view.getByRole("table");
     expect(table.querySelectorAll("tbody th[scope=row]")).toHaveLength(2);
     fireEvent.change(view.getByRole("searchbox"), { target: { value: "jt" } });
