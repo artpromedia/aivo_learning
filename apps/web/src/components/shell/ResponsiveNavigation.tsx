@@ -47,7 +47,8 @@ export function ResponsiveNavigation({
   const effectiveIsVisible = React.useMemo(() => {
     if (role === "teacher" && user.role === "paraprofessional") {
       return (destination: NavDestination) =>
-        destination.webPath === "/teacher/students" && (!isVisible || isVisible(destination));
+        (destination.route === "/students" || destination.route === "/teacher/students") &&
+        (!isVisible || isVisible(destination));
     }
     return isVisible;
   }, [role, user.role, isVisible]);

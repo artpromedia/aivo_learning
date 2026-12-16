@@ -220,7 +220,7 @@ export async function readSchoolSources(
     bag.classes = project("classes", env.classes, { total: d.counts?.classes, new30d: d.newClasses30d }, scope);
   }
   if (want.has("lessonActivity")) {
-    const ext = d as Record<string, unknown>;
+    const ext = d as unknown as Record<string, unknown>;
     bag.lessonActivity = project(
       "lessonActivity",
       env.lessonActivity,

@@ -42,15 +42,15 @@ export function ParaprofessionalStudentsList() {
         }
       />
 
-      {students.error ? (
-        <TeacherReadFailure error={students.error} onRetry={students.retry} />
+      {students.failed ? (
+        <TeacherReadFailure title={t("title")} read={students} />
       ) : students.loading && !ready ? (
         <TeacherStateFrame>
-          <TeacherSkeleton rows={4} />
+          <TeacherSkeleton label={tc("states.loading")} rows={4} />
         </TeacherStateFrame>
       ) : ready && rows.length === 0 ? (
         <TeacherStateFrame>
-          <TeacherStatePanel title={t("emptyTitle")} description={t("emptyBody")} />
+          <TeacherStatePanel kind="empty" title={t("title")} body={t("subtitle", { count: 0 })} />
         </TeacherStateFrame>
       ) : ready ? (
         <TeacherSection>
@@ -58,20 +58,20 @@ export function ParaprofessionalStudentsList() {
             <table className="w-full border-collapse text-left" data-testid="paraprofessional-readonly-list">
               <thead>
                 <tr>
-                  <th className={TEACHER_TH}>{t("columns.student")}</th>
-                  <th className={TEACHER_TH}>{t("columns.grade")}</th>
-                  <th className={TEACHER_TH}>{t("columns.mastery")}</th>
+                  <th className={TEACHER_TH}>{t("colStudent")}</th>
+                  <th className={TEACHER_TH}>{t("colActive")}</th>
+                  <th className={TEACHER_TH}>{t("colMastery")}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((student) => (
                   <tr key={student.id}>
                     <td className={TEACHER_TD}>{student.name}</td>
-                    <td className={TEACHER_TD}>{student.grade}</td>
+                    <td className={TEACHER_TD}>{student.lastActive}</td>
                     <td className={TEACHER_TD}>
                       <div className="flex items-center gap-2">
-                        <MasteryChip value={student.mastery} />
-                        <MasteryBar value={student.mastery} />
+                        <MasteryChip mastery={student.mastery} pct={student.masteryPct} />
+                        <MasteryBar mastery={student.mastery} pct={student.masteryPct} />
                       </div>
                     </td>
                   </tr>

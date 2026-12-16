@@ -13010,6 +13010,7 @@
         "learner": "{inviter} invited you to join {learner}’s learning on Aivo.",
         "school_admin": "{inviter} invited you to administer {learner}’s school account on Aivo.",
         "district_admin": "{inviter} invited you to administer {learner}’s district account on Aivo.",
+        "sponsor_admin": "{inviter} invited you to administer {learner}’s sponsor account on Aivo.",
         "sped_lead": "{inviter} invited you to lead special education support for {learner} on Aivo.",
         "platform_admin": "{inviter} invited you to an Aivo platform administration role for {learner}’s organization.",
         "community_facilitator": "{inviter} invited you to support {learner} as a community facilitator in their assigned Aivo cohort — billing, consents, and IEP legal records stay private.",

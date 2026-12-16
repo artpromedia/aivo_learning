@@ -445,38 +445,120 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
       return;
     }
 
-    const created = await insertCoupon(db, code, parsed.fields, assignedEmail);
-    if (!created) {
+    type SingleTxResult =
+      | { kind: "created"; responseBody: Record<string, unknown> }
+      | { kind: "replay"; status: number; body: Record<string, unknown> }
+      | { kind: "conflict" }
+      | { kind: "duplicate_code" };
+
+    const txResult: SingleTxResult = await db.transaction(async (tx: any) => {
+      // A4 single-code: claim the idempotency slot inside the same transaction
+      // as insertCoupon so concurrent retries serialize on the unique index and
+      // any failure rolls back both the coupon and the idempotency key atomically.
+      const claimed = await tx
+        .insert(idempotencyKeys)
+        .values({
+          tenantId: idem.scope,
+          route,
+          idempotencyKey: idem.key,
+          responseStatus: 201,
+          responseBody: { __idem: { requestSha256: digest, pending: true } },
+          expiresAt: new Date(Date.now() + COUPON_IDEMPOTENCY_TTL_MS),
+        })
+        .onConflictDoNothing({
+          target: [idempotencyKeys.tenantId, idempotencyKeys.route, idempotencyKeys.idempotencyKey],
+        })
+        .returning({ key: idempotencyKeys.idempotencyKey });
+
+      if (claimed.length === 0) {
+        const [existing] = await tx
+          .select({
+            body: idempotencyKeys.responseBody,
+            status: idempotencyKeys.responseStatus,
+            expiresAt: idempotencyKeys.expiresAt,
+          })
+          .from(idempotencyKeys)
+          .where(
+            and(
+              eq(idempotencyKeys.tenantId, idem.scope),
+              eq(idempotencyKeys.route, route),
+              eq(idempotencyKeys.idempotencyKey, idem.key),
+            ),
+          )
+          .limit(1);
+        if (existing && new Date(existing.expiresAt) > new Date()) {
+          if ((existing.body as any)?.__idem?.requestSha256 !== digest) {
+            return { kind: "conflict" };
+          }
+          const { __idem: _omit, ...rest } = (existing.body ?? {}) as Record<string, unknown>;
+          return { kind: "replay", status: existing.status, body: { ...rest, replayed: true } };
+        }
+      }
+
+      const created = await insertCoupon(tx, code, parsed.fields, assignedEmail);
+      if (!created) {
+        await tx
+          .delete(idempotencyKeys)
+          .where(
+            and(
+              eq(idempotencyKeys.tenantId, idem.scope),
+              eq(idempotencyKeys.route, route),
+              eq(idempotencyKeys.idempotencyKey, idem.key),
+            ),
+          );
+        return { kind: "duplicate_code" };
+      }
+
+      let auditDelivered = false;
+      await tx.execute(sql`SAVEPOINT sp_single_coupon_audit`);
+      try {
+        const audit = await emitBillingAudit(tx, auditLog, {
+          eventType: "billing.coupon.created",
+          userId: me.sub ?? null,
+          resourceId: code,
+          details: {
+            couponType: parsed.fields.couponType,
+            code,
+            discountPct: parsed.fields.couponType === "DISCOUNT" ? parsed.fields.discountPct : undefined,
+            grantsTier: parsed.fields.grantsTier,
+            grantsPlan: parsed.fields.grantsPlan,
+            grantsSeatLimit: parsed.fields.grantsSeatLimit,
+            grantsDurationDays: parsed.fields.grantsDurationDays,
+            maxRedemptions: parsed.fields.maxRedemptions,
+            maxRedemptionsPerUser: parsed.fields.maxRedemptionsPerUser,
+            emailBound: Boolean(assignedEmail),
+            campaign: parsed.fields.campaign,
+            startsAt: parsed.fields.startsAt,
+            expiresAt: parsed.fields.expiresAt,
+            stepUp: stepUp.mode,
+          },
+        });
+        auditDelivered = audit.delivered;
+        await tx.execute(sql`RELEASE SAVEPOINT sp_single_coupon_audit`);
+      } catch {
+        await tx.execute(sql`ROLLBACK TO SAVEPOINT sp_single_coupon_audit`);
+      }
+
+      const responseBody = { ok: true, code, auditDelivered };
+      await saveCouponIdempotency(tx, idem.scope, route, idem.key, digest, 201, responseBody);
+      return { kind: "created", responseBody };
+    });
+
+    if (txResult.kind === "conflict") {
+      reply.code(409).send({ error: "idempotency_key_reused_with_different_payload" });
+      return;
+    }
+    if (txResult.kind === "replay") {
+      reply.code(txResult.status as 201).send(txResult.body);
+      return;
+    }
+    if (txResult.kind === "duplicate_code") {
       reply.code(409).send({ error: "duplicate_code" });
       return;
     }
 
     couponsCreated.increment(1, { type: parsed.fields.couponType });
-    const audit = await emitBillingAudit(db, auditLog, {
-      eventType: "billing.coupon.created",
-      userId: me.sub ?? null,
-      resourceId: code,
-      details: {
-        couponType: parsed.fields.couponType,
-        code,
-        discountPct: parsed.fields.couponType === "DISCOUNT" ? parsed.fields.discountPct : undefined,
-        grantsTier: parsed.fields.grantsTier,
-        grantsPlan: parsed.fields.grantsPlan,
-        grantsSeatLimit: parsed.fields.grantsSeatLimit,
-        grantsDurationDays: parsed.fields.grantsDurationDays,
-        maxRedemptions: parsed.fields.maxRedemptions,
-        maxRedemptionsPerUser: parsed.fields.maxRedemptionsPerUser,
-        emailBound: Boolean(assignedEmail),
-        campaign: parsed.fields.campaign,
-        startsAt: parsed.fields.startsAt,
-        expiresAt: parsed.fields.expiresAt,
-        stepUp: stepUp.mode,
-      },
-    });
-
-    const responseBody = { ok: true, code, auditDelivered: audit.delivered };
-    await saveCouponIdempotency(db, idem.scope, route, idem.key, digest, 201, responseBody);
-    reply.code(201).send(responseBody);
+    reply.code(201).send(txResult.responseBody);
   });
 
   // ── Admin: bulk-generate unique campaign codes ──────────────────────────────
