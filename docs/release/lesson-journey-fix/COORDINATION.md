@@ -1206,3 +1206,24 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **`lesson.servable`.** For learner.alpha with tutor Nova (`ccss-math.4.MD.B.4`), the converge found 0 claimable reviewed lessons against a floor of 2. It started one lesson and waited 360 s. The last refusal was `lesson_gate_failed redteam-review` (requestId `fxc-prep-dcae030446bc`). The reserve held 0 ready lessons this time; at 17:27 it held 2, all for other cells.
 - **Who fixes it.** It is the same supply problem, still assigned to the other lead's Devin. It has no commit on main or in an open PR. The two Mobile E2E PR-lane runs for #607 (22:13, 22:15) were cancelled; they are the other lead's.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
+
+### Claude Code, 2026-12-16 00:20 UTC, main 0345ef40: why run 49645505211 refused the 4.MD.B.4 lesson; Devin's fix and proposal on the integration branch touch lead paths
+
+- **What the run's own artifact says.** I checked `journey-fixture-diagnostics.json` (`prepareTraces`) in `staging-journey-report` for run 49645505211, the other lead's run 1302. There were three prepare attempts:
+  - Attempts 1 (`fxc-prep-87303154bb24`, 48 s) and 2 (`fxc-prep-d5f831539431`, 41 s) ended 503 `lesson_generation_unavailable`, reason `ai_unreachable`, with no draft.
+  - Attempt 3 (`fxc-prep-dcae030446bc`, 112 s) produced a draft that passed every gate before the review. The red-team review then rejected it for one reason: `objective_teaching_quality` (verdict `rtv_f15c89f9754c6bee13cdf1f6`). The script was retired.
+
+  This matches the other lead's reading in `5837d5e67`.
+- **On the integration branch, not on main.** Devin's `c7b35ed0c` changes three ai-svc files:
+  - the math check reads mixed numbers such as 1 1/4 instead of rejecting them as `arithmetic-statement-false`;
+  - the `LESSON_SHELL` prompt asks for complete data sets;
+  - `content_generation` is bumped to `content-generation/2026-12-15.1`.
+- **Devin's proposal for the review rejection** (`75d0c829a`, `switch-on/proposal-4-md-b-4-objective-coverage.md`) is not built and needs the owner's Gate B approval. It would change three things:
+  - the `4.MD.B.4` entry in `packages/lesson-shell/src/math-topic-map.ts`: add eighths and change `focus` from `read` to `spread`;
+  - one prompt rule in ai-svc;
+  - `LESSON_PROMPT_VERSION` in `services/learning-svc/src/services/lesson-script-versions.ts`, from `lesson-shell/2.6.0` to `2.7.0`, with the tests and scorecard bound to it.
+
+  The first and last are lead paths. I will not write a competing change. If the owner approves it, I can check the topic map change and the pin move against the lesson-shell and learning-svc suites.
+- **The `ai_unreachable` label.** Section 7 of the proposal only reports the label; it changes no code. It adds the ai-svc 503 answers that `classifyAiSvcFailure` folds into `ai_unreachable`: `owned_model_refused`, `SelfHostedUnavailable`, `GenerationSupportDenied`, `LLM generation failed`, and a 429 quota answer. That is the lead's open rejected-draft proposal, wider than I first wrote it. It is still waiting for the owner to say who writes it. Without it, attempts 1 and 2 cannot be told apart from a network failure.
+- **#607** was closed at 22:16 without merging. Main is still `0345ef40`.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
