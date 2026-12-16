@@ -460,4 +460,20 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - Result: **6/6 passed** (covers `open` omitted→refused, `open` declared→resolved, `rebind` inheriting `held`, `refreshSessionTeaching` inheriting `held` vs dropping `"switch"`→refused).
 - **Not run:** full `tutor-svc` DB integration suite; B6.7 implementation (held for owner approval).
 
+### A4 — Bulk coupon creation + idempotency record in one transaction
+
+- **Root cause:** `POST /api/billing/admin/coupons/bulk` (`services/billing-svc/src/routes/coupons.ts:556-606`) inserted codes one by one outside a transaction and called `saveCouponIdempotency` only at the end, leaving orphan codes on mid-batch failure and allowing a retry with the same `Idempotency-Key` to create a second set.
+- **What changed:** Wrapped the idempotency slot claim (`ON CONFLICT DO NOTHING` on `(tenant_id, route, idempotency_key)` with in-tx conflict/replay check for concurrent retries), the `insertCoupon` loop, the savepoint-guarded `emitBillingAudit(tx, ...)`, and `saveCouponIdempotency(tx, ...)` inside a single `db.transaction(async (tx) => ...)` in `services/billing-svc/src/routes/coupons.ts`.
+- **Failing-before / passing-after Postgres test (`services/billing-svc/tests/coupon-hardening.test.ts`):**
+  - Injects a real Postgres `BEFORE INSERT` fault on the 2nd row of a 3-code bulk request, drops the trigger, retries with the same `Idempotency-Key`, and replays a 3rd time.
+  - **Before fix:** FAILED (`AssertionError: mid-batch failure must leave zero orphan codes: 1 !== 0`).
+  - **After fix:**
+    ```bash
+    DATABASE_URL="postgres://postgres@127.0.0.1:5432/aivo_d14_test" pnpm --filter @aivo/billing-svc exec tsx --test --test-force-exit tests/coupon-hardening.test.ts
+    pnpm --filter @aivo/billing-svc exec tsc --noEmit
+    ```
+    - Result: **12/12 passed**, `tsc --noEmit` clean (0 errors).
+- **Not run:** full `billing-svc` test suite beyond `coupon-hardening.test.ts`.
+
+
 

@@ -553,57 +553,138 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
         }
       }
 
-      const codes: string[] = [];
-      for (let i = 0; i < count; i++) {
-        let created = false;
-        // Collisions are ~impossible (49-bit space); retry a few times anyway.
-        for (let attempt = 0; attempt < 5 && !created; attempt++) {
-          const candidate = generateCouponCode(prefix);
-          created = await insertCoupon(
-            db,
-            candidate,
-            parsed.fields,
-            assignedEmails ? assignedEmails[i] : null,
-          );
-          if (created) codes.push(candidate);
+      type BulkTxResult =
+        | { kind: "created"; responseBody: Record<string, unknown> }
+        | { kind: "replay"; status: number; body: Record<string, unknown> }
+        | { kind: "conflict" }
+        | { kind: "code_generation_failed" };
+
+      const txResult: BulkTxResult = await db.transaction(async (tx: any) => {
+        // Claim the idempotency slot inside the same transaction so concurrent
+        // retries with the same Idempotency-Key serialize on the unique index
+        // and mid-batch failures roll back both the codes and the key atomically.
+        const claimed = await tx
+          .insert(idempotencyKeys)
+          .values({
+            tenantId: idem.scope,
+            route,
+            idempotencyKey: idem.key,
+            responseStatus: 201,
+            responseBody: { __idem: { requestSha256: digest, pending: true } },
+            expiresAt: new Date(Date.now() + COUPON_IDEMPOTENCY_TTL_MS),
+          })
+          .onConflictDoNothing({
+            target: [idempotencyKeys.tenantId, idempotencyKeys.route, idempotencyKeys.idempotencyKey],
+          })
+          .returning({ key: idempotencyKeys.idempotencyKey });
+
+        if (claimed.length === 0) {
+          const [existing] = await tx
+            .select({
+              body: idempotencyKeys.responseBody,
+              status: idempotencyKeys.responseStatus,
+              expiresAt: idempotencyKeys.expiresAt,
+            })
+            .from(idempotencyKeys)
+            .where(
+              and(
+                eq(idempotencyKeys.tenantId, idem.scope),
+                eq(idempotencyKeys.route, route),
+                eq(idempotencyKeys.idempotencyKey, idem.key),
+              ),
+            )
+            .limit(1);
+          if (existing && new Date(existing.expiresAt) > new Date()) {
+            if ((existing.body as any)?.__idem?.requestSha256 !== digest) {
+              return { kind: "conflict" };
+            }
+            const { __idem: _omit, ...rest } = (existing.body ?? {}) as Record<string, unknown>;
+            return { kind: "replay", status: existing.status, body: { ...rest, replayed: true } };
+          }
         }
-        if (!created) {
-          reply.code(500).send({ error: "code_generation_failed" });
-          return;
+
+        const codes: string[] = [];
+        for (let i = 0; i < count; i++) {
+          let created = false;
+          // Collisions are ~impossible (49-bit space); retry a few times anyway.
+          for (let attempt = 0; attempt < 5 && !created; attempt++) {
+            const candidate = generateCouponCode(prefix);
+            created = await insertCoupon(
+              tx,
+              candidate,
+              parsed.fields,
+              assignedEmails ? assignedEmails[i] : null,
+            );
+            if (created) codes.push(candidate);
+          }
+          if (!created) {
+            throw new Error("code_generation_failed");
+          }
         }
+
+        // Audit the batch WITHOUT the plaintext codes — the codes are returned
+        // once in this response; the admin list remains the retrieval surface.
+        // Guarded by a savepoint so a non-strict audit failure cannot abort the
+        // surrounding coupon transaction.
+        await tx.execute(sql`SAVEPOINT billing_audit`);
+        const audit = await emitBillingAudit(tx, auditLog, {
+          eventType: "billing.coupon.created",
+          userId: me.sub ?? null,
+          resourceId: `bulk:${prefix}`,
+          details: {
+            action: "bulk_generate",
+            couponType: parsed.fields.couponType,
+            count,
+            prefix,
+            campaign: parsed.fields.campaign,
+            emailBound: Boolean(assignedEmails),
+            maxRedemptions: parsed.fields.maxRedemptions,
+            maxRedemptionsPerUser: parsed.fields.maxRedemptionsPerUser,
+            startsAt: parsed.fields.startsAt,
+            expiresAt: parsed.fields.expiresAt,
+            stepUp: stepUp.mode,
+          },
+        });
+        if (!audit.delivered) {
+          await tx.execute(sql`ROLLBACK TO SAVEPOINT billing_audit`);
+        } else {
+          await tx.execute(sql`RELEASE SAVEPOINT billing_audit`);
+        }
+
+        const responseBody = {
+          ok: true,
+          count: codes.length,
+          campaign: parsed.fields.campaign,
+          codes,
+          auditDelivered: audit.delivered,
+        };
+        await saveCouponIdempotency(tx, idem.scope, route, idem.key, digest, 201, responseBody);
+        return { kind: "created", responseBody };
+      }).catch((err: unknown) => {
+        if (err instanceof Error && err.message === "code_generation_failed") {
+          return { kind: "code_generation_failed" } as BulkTxResult;
+        }
+        throw err;
+      });
+
+      if (txResult.kind === "conflict") {
+        (reply as FastifyReply).code(409).send({
+          error: "This Idempotency-Key was already used with a different request.",
+          code: "idempotency_conflict",
+        });
+        return;
+      }
+      if (txResult.kind === "replay") {
+        (reply as FastifyReply).code(txResult.status).send(txResult.body);
+        return;
+      }
+      if (txResult.kind === "code_generation_failed") {
+        reply.code(500).send({ error: "code_generation_failed" });
+        return;
       }
 
       couponsCreated.increment(count, { type: parsed.fields.couponType });
-      // Audit the batch WITHOUT the plaintext codes — the codes are returned
-      // once in this response; the admin list remains the retrieval surface.
-      const audit = await emitBillingAudit(db, auditLog, {
-        eventType: "billing.coupon.created",
-        userId: me.sub ?? null,
-        resourceId: `bulk:${prefix}`,
-        details: {
-          action: "bulk_generate",
-          couponType: parsed.fields.couponType,
-          count,
-          prefix,
-          campaign: parsed.fields.campaign,
-          emailBound: Boolean(assignedEmails),
-          maxRedemptions: parsed.fields.maxRedemptions,
-          maxRedemptionsPerUser: parsed.fields.maxRedemptionsPerUser,
-          startsAt: parsed.fields.startsAt,
-          expiresAt: parsed.fields.expiresAt,
-          stepUp: stepUp.mode,
-        },
-      });
-
-      const responseBody = {
-        ok: true,
-        count: codes.length,
-        campaign: parsed.fields.campaign,
-        codes,
-        auditDelivered: audit.delivered,
-      };
-      await saveCouponIdempotency(db, idem.scope, route, idem.key, digest, 201, responseBody);
-      reply.code(201).send(responseBody);
+      reply.code(201).send(txResult.responseBody);
     },
   );
 
