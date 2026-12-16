@@ -1,0 +1,90 @@
+.page {
+  container: therapist-goals / inline-size;
+  min-inline-size: 0;
+  color: var(--access-ink);
+  text-align: start;
+  font:
+    400 max(1rem, 16px) / 1.5 var(--font-body, Inter),
+    "Noto Sans Arabic",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.page,
+.columns,
+.stack,
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.25rem;
+}
+.page h1 {
+  font-size: clamp(1.625rem, 3vw, 2rem);
+  font-weight: 750;
+  line-height: 1.25;
+}
+.card h2 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  font-weight: 750;
+}
+.header,
+.measurement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.header a,
+.page button {
+  min-block-size: max(44px, var(--access-adult-target));
+}
+.header a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--access-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.header a:focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.card,
+.note {
+  padding: clamp(1rem, 2.5cqi, 1.625rem);
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  box-shadow: var(--access-shadow);
+  gap: 0.875rem;
+}
+.note {
+  background: var(--access-soft);
+  box-shadow: none;
+}
+.card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+.card dt,
+.domain {
+  font-weight: 650;
+  color: var(--access-muted);
+}
+.measurement {
+  padding-block: 0.875rem;
+  border-block: 1px solid var(--access-line);
+}
+.stale {
+  padding-inline-start: 0.875rem;
+  border-inline-start: 4px solid var(--access-warning);
+}
+@container therapist-goals (min-width: 52rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1.8fr) minmax(17rem, 1fr);
+  }
+}
