@@ -475,5 +475,55 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
     - Result: **12/12 passed**, `tsc --noEmit` clean (0 errors).
 - **Not run:** full `billing-svc` test suite beyond `coupon-hardening.test.ts`.
 
+### A5 — `unappliedDiscount` closed `reason` enum, `billing-svc` OpenAPI/`api:check`, and per-customer limit (O6 / D4.5)
+
+1. **Closed `unappliedDiscount.reason` list (B6.12, for Codex):**
+   - Exported `UNAPPLIED_DISCOUNT_REASONS` + `assertUnappliedDiscountReason` in `services/billing-svc/src/routes/schemas.ts:1130-1151`, set `enum: [...UNAPPLIED_DISCOUNT_REASONS]`, `required: ["code", "reason"]`, `additionalProperties: false` on `createCheckoutSessionSchema.response[200].properties.unappliedDiscount`, and guarded assignment in `services/billing-svc/src/routes/plans.ts`.
+   - **Closed list (9 values, every value `plans.ts:601-689` can produce):**
+     1. `"checkout_already_in_progress"`
+     2. `"inactive"`
+     3. `"not_active_yet"`
+     4. `"expired"`
+     5. `"exhausted"`
+     6. `"customer_restricted"`
+     7. `"plan_not_eligible"`
+     8. `"channel_not_eligible"`
+     9. `"per_user_limit_reached"`
+   - **Test (`services/billing-svc/tests/t1-checkout-stripe-body.test.ts`):** Verifies all 9 listed reasons pass both `assertUnappliedDiscountReason` and Fastify's JSON Schema validator, and an unlisted reason (`"unlisted_reason"`) is rejected by both (`8/8` pass).
+2. **OpenAPI & `api:check`:**
+   - Regenerated `packages/api-client/openapi/billing-svc.json` and `packages/api-client/src/billing-svc.ts` via `pnpm --filter @aivo/api-client run api:generate` (carries `unappliedDiscount` with the 9-value `reason` enum; zero drift on the other 6 services).
+   - Verified `pnpm --filter @aivo/api-client run api:check` passes after committing.
+3. **Per-customer limit default `1` (`discount-reservations.ts:235`, O6) & D4.5 read-only query (not run):**
+   - **Affected existing codes:** Active `DISCOUNT` codes in `billing_coupons` where `max_redemptions_per_user IS NULL` (including linked `billing_price_campaigns` with no per-customer cap).
+   - **What a customer who already used one twice sees next time:** Existing discounted subscriptions are untouched. On the next checkout/redeem attempt for that code, `countUserRedemptions >= 1` triggers `"per_user_limit_reached"`:
+     - Explicit `couponCode`: HTTP **422** `{ error: "Campaign code cannot be applied", code: "campaign.per_user_limit_reached", reason: "per_user_limit_reached" }`.
+     - Omitted `couponCode` (implicit unattached reservation): checkout proceeds at full price with `unappliedDiscount: { code, reason: "per_user_limit_reached" }`.
+     - To keep any legacy code repeatable per customer, set `max_redemptions_per_user > 1`.
+   - **Exact read-only production query (D4.5 — do not run from agent):**
+     ```sql
+     SELECT
+       COUNT(*) FILTER (WHERE c.active AND (c.expires_at IS NULL OR c.expires_at > NOW()))::int AS active_uncapped_discount_codes,
+       COUNT(*)::int AS total_uncapped_discount_codes,
+       (
+         SELECT COUNT(*)::int
+         FROM (
+           SELECT r.code, r.user_id
+           FROM billing_discount_reservations r
+           JOIN billing_coupons bc ON bc.code = r.code
+           WHERE bc.coupon_type = 'DISCOUNT'
+             AND bc.max_redemptions_per_user IS NULL
+             AND bc.active = true
+             AND (bc.expires_at IS NULL OR bc.expires_at > NOW())
+             AND r.status IN ('checkout_created', 'redeemed')
+           GROUP BY r.code, r.user_id
+           HAVING COUNT(*) >= 1
+         ) prior_users
+       ) AS active_code_user_pairs_with_prior_use
+     FROM billing_coupons c
+     WHERE c.coupon_type = 'DISCOUNT'
+       AND c.max_redemptions_per_user IS NULL;
+     ```
+
+
 
 
