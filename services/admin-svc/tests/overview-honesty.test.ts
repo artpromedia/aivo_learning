@@ -253,11 +253,13 @@ test(
         },
       ] as any);
 
+      const beforeReq = Date.now();
       const res = await app.inject({
         method: "GET",
         url: `/admin/schools/${tenant.id}/overview?period=7d`,
         headers: auth,
       });
+      const afterReq = Date.now();
       assert.equal(res.statusCode, 200, res.body);
       const body = res.json() as any;
       assert.equal(body.windowDays, 7);
@@ -270,10 +272,13 @@ test(
       assert.equal(body.previousSessionsInWindow, 2);
       assert.equal(body.previousCompletionRate, 50);
       assert.equal(body.previousWindowState, "ok");
-      assert.equal(
-        new Date(body.previousWindow.windowEnd).getTime() -
-          new Date(body.previousWindow.windowStart).getTime(),
-        7 * 86_400_000,
+      const termSinceMs = new Date(body.previousWindow.windowEnd).getTime();
+      const prevDurationMs =
+        termSinceMs - new Date(body.previousWindow.windowStart).getTime();
+      assert.ok(
+        prevDurationMs >= beforeReq - termSinceMs &&
+          prevDurationMs <= afterReq - termSinceMs,
+        `expected previousWindow duration (${prevDurationMs}ms) to equal elapsed now - termSince ([${beforeReq - termSinceMs}, ${afterReq - termSinceMs}])`,
       );
       assert.equal(body.sources.lessonActivity.state, "ok");
     } finally {
