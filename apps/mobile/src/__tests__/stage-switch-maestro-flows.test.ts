@@ -42,6 +42,7 @@ const FILES = [
   "helpers/drive-generated-studio.yaml",
   "helpers/settle-docked-lesson-control.yaml",
   "helpers/submit-lesson-band.yaml",
+  "helpers/certification-open-link.yaml",
 ];
 
 const parsed: Record<string, unknown[]> = Object.fromEntries(
@@ -447,14 +448,24 @@ test("learner-lesson-lock checks active lesson, walks to completion, and exits w
 class FocusGuardLessonScreen implements Screen {
   blockedOpen = false;
   hintShown = false;
+  iosOpenDialog = false;
   scanIdx = 0;
   private readonly stageEnabled: boolean;
+  private readonly requireIosOpenDialog: boolean;
 
-  constructor(stageEnabled: boolean) {
+  constructor(stageEnabled: boolean, requireIosOpenDialog = false) {
     this.stageEnabled = stageEnabled;
+    this.requireIosOpenDialog = requireIosOpenDialog;
   }
 
   elements(): Element[] {
+    if (this.iosOpenDialog) {
+      return [
+        { text: 'Open in "Aivo Learning"?' },
+        { text: "Cancel", enabled: true },
+        { text: "Open", enabled: true },
+      ];
+    }
     const out: Element[] = [
       { id: "focus-status-chip", text: "Focus active" },
       { id: "lesson-shell-root" },
@@ -478,6 +489,11 @@ class FocusGuardLessonScreen implements Screen {
   }
 
   tap(el: Element) {
+    if (this.iosOpenDialog && el.text === "Open") {
+      this.iosOpenDialog = false;
+      this.blockedOpen = true;
+      return;
+    }
     if (el.id === "nav-tab-home") {
       this.blockedOpen = true;
       return;
@@ -497,7 +513,11 @@ class FocusGuardLessonScreen implements Screen {
 
   openLink(link: string) {
     if (link.startsWith("aivo://learner")) {
-      this.blockedOpen = true;
+      if (this.requireIosOpenDialog) {
+        this.iosOpenDialog = true;
+      } else {
+        this.blockedOpen = true;
+      }
     }
   }
 
@@ -505,7 +525,64 @@ class FocusGuardLessonScreen implements Screen {
   swipe() {}
 }
 
-test("learner-focus-switch-guard triggers FocusBlockedCard with stage OFF and stage ON (stageOnly hides nav-tab-home)", () => {
+test("E4: walk-lesson-fast picks the second stage choice (index 1) on retry when choice 0 is wrong", () => {
+  const cmds = commandsOf("walk-lesson-fast.yaml");
+  let attempts = 0;
+  let picked: string[] = [];
+  let selected: string | null = null;
+  let awaitingNext = false;
+  let done = false;
+  const screen: Screen = {
+    elements() {
+      if (done) return [{ id: "lesson-root-completed" }];
+      const out: Element[] = [
+        { id: "learner-stage-frame" },
+        { id: "lesson-shell-root" },
+        { id: "lesson-root-step" },
+        { id: "learner-stage-runtime" },
+        { id: "stage-choice-a", text: "Choice A", enabled: !awaitingNext },
+        { id: "stage-choice-b", text: "Choice B", enabled: !awaitingNext },
+        {
+          id: "stage-submit",
+          text: awaitingNext ? "Next" : "Check",
+          enabled: awaitingNext || selected !== null,
+        },
+      ];
+      return out;
+    },
+    tap(el) {
+      if (el.id === "stage-choice-a" || el.id === "stage-choice-b") {
+        selected = el.id;
+        picked.push(el.id);
+        return;
+      }
+      if (el.id === "stage-submit") {
+        if (awaitingNext) {
+          done = true;
+        } else if (selected === "stage-choice-b") {
+          awaitingNext = true;
+        } else {
+          attempts += 1;
+          selected = null;
+        }
+      }
+    },
+    scroll() {},
+    swipe() {},
+  };
+  const sim = new MaestroSim({
+    platform: "Android",
+    screen,
+    files: parsed,
+    env: { LESSON_STOP_ID: "lesson-root-completed" },
+  });
+  sim.runCommands(cmds);
+  assert.equal(done, true, "walk-lesson-fast must complete after retrying with choice 1");
+  assert.equal(attempts, 1, "first choice was wrong once");
+  assert.deepEqual(picked, ["stage-choice-a", "stage-choice-b"], "retry must tap choice index 1, not index 0 again");
+});
+
+test("learner-focus-switch-guard triggers FocusBlockedCard with stage OFF and stage ON on Android and iOS (E4)", () => {
   const cmds = commandsOf("learner-focus-switch-guard.yaml");
   const focusChipAt = indexOfCommand(
     cmds,
@@ -517,11 +594,13 @@ test("learner-focus-switch-guard triggers FocusBlockedCard with stage OFF and st
   );
   const tail = cmds.slice(focusChipAt);
 
-  for (const stageEnabled of [false, true]) {
-    const screen = new FocusGuardLessonScreen(stageEnabled);
-    const sim = new MaestroSim({ platform: "Android", screen, files: parsed });
-    sim.runCommands(tail);
-    assert.equal(screen.hintShown, true, `stageEnabled=${stageEnabled}: visited grown-up hint`);
-    assert.equal(screen.blockedOpen, false, `stageEnabled=${stageEnabled}: dismissed focus guard`);
+  for (const platform of ["Android", "iOS"] as const) {
+    for (const stageEnabled of [false, true]) {
+      const screen = new FocusGuardLessonScreen(stageEnabled, platform === "iOS");
+      const sim = new MaestroSim({ platform, screen, files: parsed });
+      sim.runCommands(tail);
+      assert.equal(screen.hintShown, true, `${platform} stageEnabled=${stageEnabled}: visited grown-up hint`);
+      assert.equal(screen.blockedOpen, false, `${platform} stageEnabled=${stageEnabled}: dismissed focus guard`);
+    }
   }
 });

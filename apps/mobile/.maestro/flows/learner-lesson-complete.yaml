@@ -495,6 +495,12 @@ tags:
     commands:
       - assertVisible:
           id: "mastery-ceremony"
+      # E4 / RT-01: keep the placeholder-name check on the stage-on ceremony.
+      # Product note for lead: MasteryCeremony.tsx currently renders neither
+      # ${MAESTRO_LEARNER_NAME} nor "Here's what you worked through" (only
+      # title, outcome, stars/xp, and ceremony-done), so those two checks
+      # cannot pass until product decides whether MasteryCeremony should show them.
+      - assertNotVisible: ".*Jordan.*"
       - scrollUntilVisible:
           element:
             id: "ceremony-done"

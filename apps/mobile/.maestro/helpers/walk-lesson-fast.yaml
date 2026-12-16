@@ -394,11 +394,31 @@ appId: com.aivo.mobile
                       timeout: 5000
                       centerElement: true
                       optional: true
-                  - tapOn:
-                      id: "(lesson-choice-0|stage-choice-.*)"
-                      enabled: true
-                      optional: true
-                      retryTapIfNoChange: false
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "lesson-choice-0"
+                          enabled: true
+                      commands:
+                        - tapOn:
+                            id: "lesson-choice-0"
+                            enabled: true
+                            optional: true
+                            retryTapIfNoChange: false
+                  - runFlow:
+                      when:
+                        notVisible:
+                          id: "lesson-choice-0"
+                        visible:
+                          id: "stage-choice-.*"
+                          enabled: true
+                      commands:
+                        - tapOn:
+                            id: "stage-choice-.*"
+                            index: 0
+                            enabled: true
+                            optional: true
+                            retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
                   - evalScript: '${output.lwChoice = 1}'
       - runFlow:
@@ -418,11 +438,32 @@ appId: com.aivo.mobile
                       timeout: 5000
                       centerElement: true
                       optional: true
-                  - tapOn:
-                      id: "(lesson-choice-1|stage-choice-.*)"
-                      enabled: true
-                      optional: true
-                      retryTapIfNoChange: false
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "lesson-choice-1"
+                          enabled: true
+                      commands:
+                        - tapOn:
+                            id: "lesson-choice-1"
+                            enabled: true
+                            optional: true
+                            retryTapIfNoChange: false
+                  - runFlow:
+                      when:
+                        notVisible:
+                          id: "lesson-choice-1"
+                        visible:
+                          id: "stage-choice-.*"
+                          index: 1
+                          enabled: true
+                      commands:
+                        - tapOn:
+                            id: "stage-choice-.*"
+                            index: 1
+                            enabled: true
+                            optional: true
+                            retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
                   - evalScript: '${output.lwChoice = 0}'
 

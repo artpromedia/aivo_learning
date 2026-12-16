@@ -63,7 +63,10 @@ tags:
       notVisible:
         id: "focus-blocked-card"
     commands:
-      - openLink: "aivo://learner"
+      - runFlow:
+          file: ../helpers/certification-open-link.yaml
+          env:
+            LINK: "aivo://learner"
 - extendedWaitUntil:
     visible:
       id: "focus-blocked-card"
