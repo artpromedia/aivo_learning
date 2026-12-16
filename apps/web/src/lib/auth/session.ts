@@ -409,6 +409,10 @@ export async function requireRole(allowed: Role[]): Promise<{ user: User; allowe
     try {
       const h = await headers();
       currentPath = h.get("x-aivo-pathname");
+      // Keep the query string (e.g. /onboarding/contributors?learnerId=…),
+      // or the page the user returns to loses its place and sends them home.
+      const search = h.get("x-aivo-search");
+      if (currentPath && search && search.startsWith("?")) currentPath += search;
     } catch {
       // No request headers scope in unit tests; fall back to /signin?reason=expired.
     }
