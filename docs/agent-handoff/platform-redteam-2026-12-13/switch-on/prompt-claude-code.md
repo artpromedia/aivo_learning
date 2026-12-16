@@ -167,3 +167,5 @@ In `lead-status.md`, a "D23" section with:
 - the switch table from `evidence/switch-blockers.md` brought up to date.
 
 Name what you did not check.
+
+**Lead, 2026-12-16: the close-out list for this lane is `closeout/prompt-claude-code.md`.** It was written against the branch at `bd2f8999`, item by item against the code. Where it and this file disagree, the close-out list governs; the detail of each item here still stands.

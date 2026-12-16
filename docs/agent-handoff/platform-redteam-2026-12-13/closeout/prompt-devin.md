@@ -1,0 +1,145 @@
+# Close-out: Devin
+
+From the lead, 2026-12-16, written at branch head `bd2f8999`. This list replaces the order in `switch-on/prompt-devin.md` and `cutover/pr-604-devin.md`; the detail of each older item is still in those files. Work top to bottom. Report under "Close-out" in `report-devin-wave2.md`, using the ids below.
+
+## Rules
+
+1. No pull request, no Actions run, no staging, no reply on GitHub. Only the lead does those, and #607 stays closed until the owner says the fixes are in.
+2. Gate B: a migration, a route, a role or capability change, or a change to a contract another service or a client reads is a written proposal first. Build after the owner approves its line. If a fix needs one, stop and bring the lead the line. Two changes on this branch crossed that rule (A3, A5); do not add a third.
+3. A test fails first. Give the failing command and the passing command in the report. Never loosen the lesson floor, the math check or the red-team review; never approve a lesson by hand.
+4. Say what you did not run.
+5. Push to `integration/platform-redteam-2026-12-13` only. Merge, never rebase.
+
+## Received and checked by the lead
+
+| Commit | What | The lead's check |
+| --- | --- | --- |
+| `0f5bff73` | S9, the `0513` edit and its test | Run through the real migrator on a fenced database and on a database that had the old `0513`: holds. All four conditions met |
+| `b49d00d2` | Math-check forms | Every form in the review is read correctly now. Two residues in A7 |
+| `b81c2e68` | R2 follow-up | Tests pass (11, 28, 85). Three open points in A3 |
+| `25d7664d` | S1, hinted Studio rung 1 | Read, not run. A6 |
+| `75d0c829` | The 4.MD.B.4 proposal | Read and checked against the code. Returned with four points in A1 |
+| `84faa83b` | Checkout S3 to S6 | Read in part. A5 |
+
+## A. Before #607 can reopen
+
+### A1. Revise `switch-on/proposal-4-md-b-4-objective-coverage.md` (still: build nothing)
+
+The proposal is the right shape. Four things stop the lead putting it to the owner as it stands.
+
+1. **`focus: "spread"` is the wrong focus for grade 4.** In `packages/lesson-shell/src/teaching-topic-generators.ts:3570` it renders "The range is …; the IQR is …", and the guided task at `:3581` asks "What is the range of …?". Today only box plots use it (`math-topic-map.ts:3252`). Range and interquartile range are grade 6 terms.
+2. **The numbers would print as rounded decimals.** `nlabel` (`teaching-topic-generators.ts:138`) keeps two places. With your proposed values the range prints "0.75" and the interquartile range "0.38" in a lesson about adding and subtracting fractions with eighths.
+3. **It is not shown that the topic-map entry is in what the reviewer judged.** Show from the code what the review envelope holds for a generated lesson (`redteam-review-agent.ts`, near line 832), and whether the topic-map teaching segment is in it. If it is not, the entry does not change the verdict and the prompt rule carries the whole fix; say which.
+4. **The proof is too thin for one staging run.** A test that the prompt contains a sentence does not show a lesson can be built to it. Add to the proposal, as tests that will fail first:
+   - the 4.MD.B.4 teaching segment, rendered: the plot has halves, quarters and eighths; the question is the difference between the longest and the shortest; every number is a fraction; no "range", "IQR" or "median" appears;
+   - one hand-built K to 5 plan that follows your new rule (a scored `sort-into-groups@1` step that places measurements on the plot's marks, and a scored step and check that subtract from the plot) passes every deterministic gate: schema, `realizeGeneratedLesson`, the math check. This is a fixture for the gates. It is never written to a reserve.
+
+Then propose the smallest change that gives item 1 its answer: most likely a new focus for line plots (the difference between longest and shortest, in fractions), in the generator, with no renderer change. Say whether web or mobile renders anything differently.
+
+Add two things the next staging run needs, each as a line in the proposal:
+
+- **The review's reason text in the run's diagnostics.** Run 1302 says only `objective_teaching_quality`. If the next run fails, one word is all we get again. Propose carrying the reviewer's stated reason for a rejected fixture lesson into `prepareTraces` (fixture learners only, no learner data), and say what it changes.
+- **`owned_model_refused` as its own reason.** Your section 7 shows that a 503 from ai-svc for a refused draft is counted as `ai_unreachable`. Propose the classification (which codes, which reason name, who reads `reason` today) and its test. No gate changes.
+
+### A2. The prompt pin
+
+The lesson-shell prompt text has been different from what `lesson-shell/2.6.0` was sealed against since `c7b35ed0`. That is true on this branch and must not reach `main` that way. It moves once, to `2.7.0`, in the commit that builds A1, with every file your proposal lists. Until then, change nothing more in `lesson_shell_activities.py`. Also say whether `PIPELINE_VERSION` (`aivo-validation/1.4.0`, `validation.py:63`) must move for the two changes to the math check, and what is bound to it.
+
+### A3. R2: three open points on `b81c2e68`
+
+1. **A rule changed without a line.** Both validators now accept `unmappedRequired` on a contract with no approved plan (TypeScript near 704, Python near 509). The lead has put it to the owner as B6.6. Until it is answered, change neither validator again.
+2. **A confirmed visual timer or first-then is carried and then nothing happens.** The clinical lead's answer is: "the session must be refused if that support cannot be provided." Today the token sits in `unmappedRequired`; no catalogue entry, no render-profile field, no refusal. With Antigravity, write **one** proposal, `switch-on/proposal-regulation-supports-delivery.md` (B6.7): the catalogue entries, the projection in `adaptation_profile.py` and `adaptation.ts`, one field shape for the render profile (Antigravity has asked for two different ones; agree one), which clients read it, what an older app does with it, and the test from a served session to the renderer. Build nothing.
+3. **A surface that does not say which modes it offers.** When `offered` is null, a learner with a confirmed AAC or switch support and no plan is still refused. List every caller of `buildFromAuthority` and `buildTeachingContract` and say, for each, whether it declares its modes. Add a test per caller. If a production surface passes null, that is a defect: say which.
+
+Also say in the report: the modes come from what the confirmed support is compatible with, not from a stored record of the learner. Say whether a stored source exists on this path and why you did not use it.
+
+### A4. Bulk coupon creation can run twice
+
+`services/billing-svc/src/routes/coupons.ts:556-605` inserts the codes one by one outside a transaction and saves the idempotency record only at the end. A request that fails or times out part-way leaves codes behind, and a retry with the same key creates a second set. Make the bulk write and its idempotency record one unit (a failing test first, on Postgres: stop it part-way, retry with the same key, count the codes). Codex removes the retry button for this case in the meantime.
+
+### A5. `unappliedDiscount` (`84faa83b`)
+
+1. The checkout response gained a field and the schema gives its `reason` as any string (`schemas.ts:1198-1205`). The lead has put the field to the owner as B6.12. Make `reason` a closed list: every value `plans.ts:609-682` can produce, named in the schema, with a test that an unlisted value cannot be sent. Give Codex the list.
+2. `packages/api-client/openapi/billing-svc.json` does not carry the field. Regenerate it and run `api:check`; report the result.
+3. **The per-customer limit now defaults to 1** when a campaign sets none (`discount-reservations.ts:235`). The rule is approved (O6). What it does to codes that exist today is not written anywhere. Write it: which codes have no limit, and what a customer who used one twice sees next time. Give the lead the read-only count as an exact query (D4.5). Do not run it.
+
+### A6. S1: rows written before `25d7664d`
+
+Your report proposes a production count and reclassifying `adaptive_mastery_evidence` rows. Give the lead the exact read-only query (D4.4) and say what you would do for each possible answer. Any reclassification is a data change and its own line. Run nothing.
+
+### A7. Math check: two residues
+
+1. A sign, a space, then a number. `- 1 1/2 = 3/2` passes and `- 1 1/2 = -3/2` is refused: the check drops the sign, as it would for a list mark. For a hyphen that is a fair reading of a bulleted line; pin it with a test so it is a rule and not an accident. `− 1 1/2 = 3/2` (the Unicode minus, which is never a list mark) passes the same way, and that one is a misread: fix it.
+2. Your test has no true counterpart for the no-space division, the negative product or the bare-number form. The lead ran them and they pass today; add them so they stay that way (`1 1/2÷3 = 1/2`, `2 x -1 1/2 = -3`, `Step 2 1 1/4 - 2 = -3/4`).
+
+Not asked: `Ribbon 3 1/2 + 1/2 = 1` (a label number, then a fraction) is refused although true. That ambiguity was there before and the refusal is the safe side. Say so in the report and leave it.
+
+### A8. Small answers the lead still needs
+
+One or two lines each, in the report:
+
+1. Which CI job runs `support-tickets-case-number-migration.db.test.ts` with a database, and why it is not in `scripts/ci/db-certification-manifest.json`. Add it if it can skip.
+2. Deploy risk 2 (`cutover/pr-604-devin.md`): erasure planning after `0516` and `0518`, on a migrated database.
+3. Deploy risk 3: the public start routes (rate limit, expired rows, redirect settings, gateway exposure). The lead holds four web entries on this.
+4. "audit emit non-2xx": does the audit record exist on staging? If you cannot tell without staging, say what the lead should look for.
+5. Did you read the lead's `57b50d7a8`, and is anything in it wrong?
+6. `pr-604-devin.md` section 3 (the lead's changes) and section 4 (Q1 pronunciation list and `content.manage`; Q2 `prelearner-external-delivery.test.ts` outside the glob).
+7. Section 2: discount codes with no campaign. The read-only count as an exact query (D4.6) and the smallest options.
+8. M1, M2, M4, M8 and the lines under `b403801d6`, `8bbb4545d`, `839910b5d`.
+
+## B. What the switches wait on
+
+Codex and Antigravity cannot start their halves until these land. One home or one area at a time, each with fixtures for every state.
+
+### B1. D14, the console homes' data (opened 13 Dec; nothing built since)
+
+1. Answer the seven notes on routes 1.2, 1.3 and 1.6.
+2. Rebuild item 1.1 (the district fields) to the conditions of finding 11.
+3. The view-model builders, in this order: district, school, special education, sponsor. Comparison, series and direction on each figure that has them, an explicit "none" with its reason on the rest. **No learner's name in the school and special-education models:** `apps/web/src/lib/admin-dashboard/school-builders.ts:337-374` still puts `learnerName` and `name` in row text and action labels.
+4. The platform home: say in one line whether today's `buildDashboard` gives the rebuilt home what it needs. Codex built against it in `b66157d2`.
+5. The plan reviews queue read, and the test that each tile's count equals the rows under the same filter.
+6. Item 1.4, the sponsor figures: each only after its rule is in the proposal file and the reader test covers it.
+
+### B2. Sponsor roles and admission (approved as B2.1, three conditions)
+
+Sessions already issued keep working, with a test; the web guard and the service check change in one release; the district role is removed only after the owner has seen a read-only query showing no district tenant holds sponsor vouchers. Give the lead that query (D4.3). Do not remove the district role.
+
+### B3. D15 Phase B data: areas 3, 4 and 5
+
+Read hooks and their failure states, fixtures for the adult browser lanes, and the two approved data changes exactly as written in `proposal-d15-iep-section-version.md` and `proposal-d15-learner-picture.md`. Choices 7 and 7b change who can open a page: build them only with a test that sessions issued today still work, and stop if one cannot. Areas 2, 6 and 7 wait for the owner's answer on the name (B1.13).
+
+### B4. D20, the rows marked yours
+
+1. Guardian phone values: omit them and test that they stay absent. `guardian-notices.ts:26,64-79,174` still carries `phone`.
+2. Student matching: the guard admits platform and district roles and fills `req.user`, while the handlers expect school access and read `req.auth`. Fix or confirm; say where "verified" email is enforced, what the existing-link fallback does, and that a school administrator sees only their school's queue. Codex's queue screen is held on this.
+3. Disconnect: the supported route and the date source, before the button is wired.
+
+## C. The rest of PR 604
+
+In this order, each with its test:
+
+1. **Support, findings 2 to 6:** the unknown send (reply row before the send, an idempotency key, "unknown" is not "failed"); the tenant name unmasked while flagged `masked`; the hand-off state precondition (409); `canAccessTicket` given a row where a tenant id is expected; "queued" with no mail provider. Then the two lower points (the newest-100 inbox; the lookup term in access logs). Codex's held console patch waits on these.
+2. S7 (help-center intake `tenantId`), S8 with O4.
+3. L1 to L4.
+4. F1, F2, F3, F5. A new scope, or dropping the table, is a Gate B line.
+
+## D. Proposals to write (build nothing)
+
+| File to write | What it must hold |
+| --- | --- |
+| `switch-on/proposal-regulation-supports-delivery.md` | A3 point 2, with Antigravity (B6.7) |
+| `switch-on/proposal-support-handoff-team-rule.md` | Support finding 1: which capability resolves which team's hand-off, the policy change, who gains and who loses access (B6.13) |
+| `switch-on/proposal-badge-revocation-store.md` | B6.2: the migration, its cost, and what happens without it |
+| `switch-on/proposal-d20-export-erase-handlers.md` | The export and erase handlers for `roster_guardian_contacts` and `integration_family_notices`, and the purge rule counsel set. `INTEGRATION_DISCONNECT_PURGE_ENABLED` stays unset |
+| DV2-7, `proposal-v2-eligibility.md` | It is not in the repository. Write it complete, or say what is missing |
+| O8 | The case with no tenant |
+| With Antigravity: `switch-on/proposal-mobile-version-policy.md` and `switch-on/proposal-mobile-d15-switches.md` | Your half: the route or the block, where it is served from, its cache rule, what it costs, and whether `/api/users/me/flags` must change its answer (B6.10, B6.11) |
+
+DV2-5's per-locale gate and fallback path may be built with no number in it (`learner-safety.ts:302` is still an empty list). No number and no fallback wording reaches a learner before the clinical lead has reviewed it.
+
+## Stop and tell the lead when
+
+- a fix needs a migration, a route, a capability or a contract change with no approved line;
+- the 4.MD.B.4 fix cannot be made without lowering the floor or loosening a check;
+- a D15 access change cannot be tested against today's sessions;
+- anything here contradicts the code you find.

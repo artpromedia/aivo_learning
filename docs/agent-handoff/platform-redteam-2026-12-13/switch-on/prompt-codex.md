@@ -93,3 +93,5 @@ For each item, give:
 - the screenshots with the switch off (before and after) and with it on, at four widths and in Arabic;
 - the tests with both states and the commands you ran;
 - what you did not check.
+
+**Lead, 2026-12-16: the close-out list for this lane is `closeout/prompt-codex.md`.** It was written against the branch at `bd2f8999`, item by item against the code. Where it and this file disagree, the close-out list governs; the detail of each item here still stands.

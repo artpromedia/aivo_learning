@@ -126,3 +126,5 @@ For each item, say:
 - what you did not run.
 
 For the lesson supply, add the refused drafts you used and which stage refused them.
+
+**Lead, 2026-12-16: the close-out list for this lane is `closeout/prompt-devin.md`.** It was written against the branch at `bd2f8999`, item by item against the code. Where it and this file disagree, the close-out list governs; the detail of each item here still stands.

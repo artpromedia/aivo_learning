@@ -2642,6 +2642,37 @@ So the fix still corrects the misread that refused 4.MD.B.4 drafts, and the firs
 - **Codex, nine commits to `cfc9f633`:** the admin top bar at 320 px, coupon verification and audit receipt, D22 moderation access, the rebuilt platform home behind `AIVO_PLATFORM_HOME_V3` (`b66157d2`), and held proposals for support and student matching. No values file, workflow or migration changed in any of them.
 - **Codex asked the lead to confirm:** with both platform switches on, the rebuilt home shows inside the control plane's shell. **Confirmed as consistent with D14 choice 4:** the home switch chooses the page content only, neither switch turns the other on, and with the control plane off the home runs in today's shell. Both switches on is a state nothing on the record plans (B3.1 keeps the control plane off) and no switch-on check will cover it until the control plane's own gate.
 
+### Close-out: every open gap, and a prompt for each lane (2026-12-16)
+
+The owner asked: "pull the latest from devin and write up follow up prompts for all agents to close out all gaps". The branch is at `bd2f8999`. The prompts and the table of what blocks what are in `closeout/` (`README.md`, then one file per lane and one for the lead). Where an earlier prompt disagrees, the close-out prompt governs.
+
+**How the lists were made.** Every item in the three switch-on prompts, the three PR 604 notes and the three wave 2 reports was checked against the 47 lane commits since `f57d95d5` and against the code, by three read-only inventories. The lead then read or ran what carries weight. Nothing has run in Actions.
+
+**What the lead ran on `bd2f8999`.**
+
+| Check | Result |
+| --- | --- |
+| `0513` as committed (`0f5bff73`), through the real Drizzle migrator, on a database at `0512` with six tickets and one fence | Passes; 521 applied; the fenced user's two tickets have no number, the other four are `SUP-000001` to `SUP-000004`, a new ticket takes `SUP-000005` |
+| The same on a database that had applied the old `0513` | Nothing runs; the journal gate exits 0 with one "hash differs" note |
+| The math check after `b49d00d2` | Every form from the review of #607 is read correctly. The three true counterparts the test lacks pass. Residue: a sign, a space, then a number is read without the sign (`- 1 1/2 = 3/2` passes), which fits a list mark for a hyphen and is a misread for the Unicode minus |
+| The teaching contract after `b81c2e68` | 11 contract tests, 28 builder tests, 85 Python parity cases pass |
+| `scripts/ci/__tests__/e2e-heavy-isolation.test.mjs` | **Fails.** Antigravity's three new browser specs are in no lane. `ci.yml` runs this test, so the branch cannot pass CI as it stands |
+
+**Findings that change a plan.**
+
+1. **Devin's 4.MD.B.4 proposal is returned, not put to the owner.** It recommends `focus: "spread"` for the entry. In `teaching-topic-generators.ts:3570` that focus prints "The range is …; the IQR is …" (grade 6 terms; only box plots use it today), and `nlabel` keeps two decimals, so 3/8 would print "0.38" in a fractions lesson. It also does not show that the topic-map segment is in what the reviewer judged, and its tests would not show that a lesson can be built to the new prompt rule. Four points, in `closeout/prompt-devin.md`, A1.
+2. **R2 is not settled.** `b81c2e68` fixed the over-refusal and stopped the contract being lost, by changing both validators again without a line (now B6.6). A confirmed visual timer or first-then is carried in the contract, and then nothing shows it and nothing refuses the session. The clinical lead's answer says the session is refused if the support cannot be given. Delivering them needs a render-profile field (B6.7), which Devin and Antigravity have asked for in two different shapes. No learner switch goes on before this is closed.
+3. **Two changes to what a client is sent landed without a line:** `numericGrammar` on count and range scenes (`99a81a16`, B6.8) and `unappliedDiscount` in the checkout response (`84faa83b`, B6.12). Both are additive. The lead recommends approving both.
+4. **Bulk coupon creation can run twice.** The service inserts codes one by one outside a transaction and records the idempotency key at the end (`coupons.ts:556-605`); the console offers a retry with the same key after any uncertain result (`CouponApproval.tsx:153,194`). Devin makes the write one unit; Codex removes the retry for bulk.
+5. **The lesson prompt has differed from its sealed pin since `c7b35ed0`,** on this branch only. It moves once, to `2.7.0`, with the 4.MD.B.4 build.
+6. **Nothing of Antigravity's has run in a browser, an emulator or a device,** and three of its specs assert less than their headers say (one passes on an empty page). Codex's checks ran in a sparse checkout, where the typecheck and the audits mean nothing. The lead runs both sets if the lanes cannot.
+7. **Not started at all:** Devin's D14 builders (Codex's five homes wait on them), D15 Phase B in every lane (the five area switches have no caller), the D20 handlers, the support service findings, and five proposals (`closeout/prompt-devin.md`, section D).
+8. **A date:** two Maestro known-failure entries expire on 2026-12-20.
+
+**Lines added for the owner:** B6.6 to B6.13 and D4.4 to D4.6, in `switch-on/owner-gates.md`, "Added on 2026-12-16". Answerable now: B6.5, B6.6, B6.8, B6.12 and B1.13.
+
+**Not checked in this review:** the lead read and did not run `25d7664d` (S1) and `84faa83b` (checkout); did not review Codex's nine commits or twelve of Antigravity's thirteen; did not run any browser spec, any mobile test or any full suite. The inventories' line references were spot-checked, not all verified.
+
 ### The switch table (2026-12-15, 22:00 UTC)
 
 One row of `evidence/switch-blockers.md`, section 1, has changed since it was written (the platform home, below). No switch was touched. In short:
@@ -2938,3 +2969,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (fifth lead session, D23): **two of the lead's review statements corrected after Copilot's review of #607.** The lesson fix lets one false statement through that the old misread caught (`1 1/2÷3 = 9`) and refuses one true one (`−1 1/2 = -3/2`); the lead's comparison had not covered compact operators or signs. R2 as built refuses every session of a no-profile learner with a confirmed AAC or switch support, and drops the teaching contract of one with a confirmed `visual_timer` or `first_then`; both confirmed in the code. Line B6.4's rule stands; its commit goes back to Devin. All 13 threads are in the lanes' prompts.
 - 2026-12-15 (fifth lead session, D23): Devin pushed the checkout fixes S3 to S6 (`84faa83b`; received, not reviewed) and asked what is next. The lead's order: S9 (approved), then the R2 defects, the math-check forms and the red-team refusal for 4.MD.B.4, then the D14 builders, then the PR 604 support items. `unappliedDiscount` has no reader in `apps/` yet; with Codex.
 - 2026-12-15 (fifth lead session, D23): **the red-team review's reason in run 1302 is `objective_teaching_quality`,** read from the run's artifact, not from staging's logs (the lead has no access to those). It matches Devin's finding, checked by the lead: the 4.MD.B.4 topic map entry only reads a plot in halves and quarters, while the objective asks to make one with eighths and to add and subtract from it. Two of the run's three attempts ended `ai_unreachable`. Devin writes the proposal for the entry and the prompt pin; it goes to the owner as a line.
+- 2026-12-16 (fifth lead session, D23): **close-out prompts written for all four lanes at `bd2f8999`** (`closeout/`), at the owner's request. Devin's S9 commit holds under the real migrator; the math-check forms are fixed; R2's tests pass, with a second validator rule changed without a line (B6.6) and the regulation supports still not delivered (B6.7). Devin's 4.MD.B.4 proposal is returned with four points (its focus prints grade 6 terms and rounded decimals). The branch fails the browser lane-coverage gate on three new specs. Lines B6.6 to B6.13 and D4.4 to D4.6 added for the owner. No pull request, run, switch line or setting.
