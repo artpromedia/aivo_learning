@@ -195,6 +195,28 @@ describe("LessonRegulationSupports web components (AG2-3)", () => {
     ).toBeNull();
   });
 
+  it("E3: never shows the same word twice in First-Then when a cached legacy lesson has an unknown stage", async () => {
+    const { deriveFirstThenCopy, normalizeLessonStage } = await import("./regulationSupportsModel.js");
+    const legacyStage = normalizeLessonStage("cached_legacy_stage");
+    expect(legacyStage).toBeNull();
+    const copy = deriveFirstThenCopy({
+      currentLabel: legacyStage ?? "",
+      nextLabel: null,
+      fallbackThenLabel: "Finish and celebrate",
+    });
+    expect(copy.first.trim().length).toBeGreaterThan(0);
+    expect(copy.then.trim().length).toBeGreaterThan(0);
+    expect(copy.first.toLowerCase()).not.toBe(copy.then.toLowerCase());
+
+    act(() => {
+      root.render(<FirstThenStrip firstLabel="" thenLabel={null} />);
+    });
+    const firstText = container.querySelector('[data-testid="lesson-first-then-strip-first"]')?.textContent ?? "";
+    const thenText = container.querySelector('[data-testid="lesson-first-then-strip-then"]')?.textContent ?? "";
+    expect(firstText).not.toContain("Finish and celebrate");
+    expect(thenText).toContain("Finish and celebrate");
+  });
+
   it("renders standalone FirstThenStrip and VisualTimer cleanly when paused", () => {
     act(() => {
       root.render(

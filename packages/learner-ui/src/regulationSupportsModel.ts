@@ -140,14 +140,23 @@ export function findNextDistinctStage(
 export function deriveFirstThenCopy(args: {
   currentLabel: string;
   nextLabel?: string | null;
+  fallbackFirstLabel?: string;
   fallbackThenLabel: string;
 }): FirstThenCopy {
-  const first = args.currentLabel.trim() || args.fallbackThenLabel;
+  const trimmedFallbackThen = args.fallbackThenLabel.trim() || "Finish and celebrate";
+  const trimmedFallbackFirst = args.fallbackFirstLabel?.trim() || "This step";
+  const safeFirstFallback =
+    trimmedFallbackFirst.toLowerCase() !== trimmedFallbackThen.toLowerCase()
+      ? trimmedFallbackFirst
+      : "This step";
+  const first = args.currentLabel.trim() || safeFirstFallback;
   const candidateThen = args.nextLabel?.trim() || "";
   const then =
     candidateThen && candidateThen.toLowerCase() !== first.toLowerCase()
       ? candidateThen
-      : args.fallbackThenLabel;
+      : trimmedFallbackThen.toLowerCase() !== first.toLowerCase()
+        ? trimmedFallbackThen
+        : "All done";
   return { first, then };
 }
 
