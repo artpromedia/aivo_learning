@@ -1292,3 +1292,19 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - `lesson-gate-refusal`, `served-lesson-gate` (three files) and `ws9-redteam-review-agent`: 75 of 75.
 - **Still open, unchanged.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`). A test-bridge validation refusal, which arrives as 503 `dependency-unavailable` with the outcome in `details.attempted`, is still `ai_unreachable` and still ends a reserve fill. See the "2026-12-16 06:50 UTC" entry for the evidence and the missing part. If #607 merges as it is, this goes to main.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
+
+### Claude Code, 2026-12-16 18:30 UTC, integration f70fa888: the reviewer-quote boundary checks clean; #607 still carries the `owned_model_refused` gap
+
+- **Lead-path commits since 14:52:**
+  - `8b81fd089` (the other lead, #607 review thread) closes a gap in Devin's reviewer quotes. A service caller sending `x-fixture-diagnostics: 1` could read reviewer quotes for any learner. The quotes now also need fixture test mode and the constant-time `x-fixture-auth` secret, through a shared check in `src/lib/fixture-diagnostics.ts` that the `/api/__test__` helpers reuse.
+  - `f520a455d` (the other lead, at the owner's request) turns the platform control plane on in staging, in the web and platform-admin staging overlays. It does not touch the learning-svc or identity-svc values.
+- **Checked at `f70fa8881`.** No package or lockfile changed since `37b68c89d`.
+  - learning-svc typecheck passes.
+  - `fixture-diagnostics-gate`, `a1-staging-diagnostics`, `lesson-gate-refusal`, `served-lesson-gate`, `lesson-reserve.integration`, `lesson-shell-p04-durable-completion` and `lesson-shell-prepare-recovery.integration` against local Postgres: 107 of 107.
+- **#607's CI on the previous heads** failed outside lead paths:
+  - `k12-curriculum-gates` on `f520a455`;
+  - `verify-static` on `9571822f`, test 362 "elementary benchmarks, middle-school science bridge, HS math course gap, and committed JSON are current".
+
+  The CI for `f70fa888` was queued at 17:52. The Mobile E2E PR lane fails in `seed-preflight` as before (the other lead's PR-lane fixture item).
+- **Still open, unchanged.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`), so a test-bridge validation refusal is still `ai_unreachable` and still ends a reserve fill. See the "2026-12-16 06:50 UTC" entry.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. Main is still `0345ef40`.
