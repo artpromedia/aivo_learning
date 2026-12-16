@@ -9384,3 +9384,30 @@ test("a lesson_generation_unavailable refusal keeps generationFailure codes and 
   assert.deepEqual(unavailable.generationSafety, []);
   assert.match(prepareRefusalHint([], unavailable), /could not run the responsible-AI review/);
 });
+
+test("A1-Diag-1 & A1-Diag-2: parsePrepareRefusal carries bounded reviewFailureDetails and owned_model_refused reason", () => {
+  const withDetails = parsePrepareRefusal({
+    code: "lesson_gate_failed",
+    verdictOutcome: "rejected",
+    verdictSource: "fresh_review",
+    reviewFailureReasons: ["objective_teaching_quality"],
+    reviewFailureDetails: [
+      { dimension: "objective_teaching_quality", quote: "Missing eighth tick marks\n\tand fraction subtraction." },
+      { dimension: "bad dimension", quote: "ignored" },
+    ],
+  });
+  assert.deepEqual(withDetails.reviewFailureDetails, [
+    { dimension: "objective_teaching_quality", quote: "Missing eighth tick marks and fraction subtraction." },
+  ]);
+
+  const withoutDetails = parsePrepareRefusal({ code: "lesson_gate_failed", verdictOutcome: "rejected" });
+  assert.equal(withoutDetails.reviewFailureDetails, undefined);
+
+  const ownedRefused = parsePrepareRefusal({
+    code: "lesson_generation_unavailable",
+    reason: "owned_model_refused",
+    generationFailure: { safety: ["math_check_failed"] },
+  });
+  assert.equal(ownedRefused.reason, "owned_model_refused");
+  assert.deepEqual(ownedRefused.generationSafety, ["math_check_failed"]);
+});

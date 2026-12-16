@@ -28,9 +28,10 @@ export function roleHome(role: Role): string {
     case "paraprofessional":
       return "/teacher/students";
     case "therapist":
+      return "/therapist";
     case "counselor":
     case "case_manager":
-      return "/therapist";
+      return "/staff/me/caseload";
     case "community_facilitator":
       return "/facilitator";
     case "learner":
@@ -58,7 +59,7 @@ export function roleSettings(role: Role): string {
   if (isAdminRole(role)) return "/admin/settings";
   if (role === "community_facilitator") return "/facilitator";
   if (role === "paraprofessional") return "/teacher/students";
-  if (role === "counselor" || role === "case_manager") return "/therapist/settings";
+  if (role === "counselor" || role === "case_manager") return "/staff/me/caseload";
   return `/${role}/settings`;
 }
 
@@ -76,9 +77,10 @@ export function isUnmappedProvisionableRole(rawRole: string | null | undefined):
 }
 
 /**
- * True when the layout/page at `roleHome(role)` currently admits `role` (D15 S1 + B1.7/E7).
- * Under D15 Choice 7, `case_manager` and `counselor` are admitted at `/therapist`
- * and `paraprofessional` is admitted only at the read-only `/teacher/students` list.
+ * True when the layout/page at `roleHome(role)` currently admits `role` (D15 S1 + Choice 7).
+ * Under D15 Choice 7, `case_manager` and `counselor` land on the `(staff)` case
+ * workspace (`/staff/me/caseload`, which already admits them), `/therapist` stays
+ * `therapist`-only, and `paraprofessional` is admitted only at `/teacher/students`.
  */
 export function roleHomeAdmitsRole(role: Role): boolean {
   switch (role) {

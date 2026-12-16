@@ -9,12 +9,12 @@ import { HandoffCompletion } from "@/components/handoff/HandoffCompletion";
 import { TherapistScopeProvider } from "@/components/therapist/TherapistScope";
 
 export default async function TherapistLayout({ children }: { children: React.ReactNode }) {
-  // D15 Choice 7 (B1.7): case managers and counselors land on the case workspace
-  // they can already open alongside therapists.
-  const { user, allowed } = await requireRole(["therapist", "case_manager", "counselor"]);
+  // D15 Choice 7 (7.1): case managers and counselors land on the (staff) case
+  // workspace they can already open (/staff/me/caseload); /therapist stays
+  // therapist-only.
+  const { user, allowed } = await requireRole(["therapist"]);
   if (!allowed) return <RoleDenied user={user} />;
-  // The supporting roles keep their existing session and destinations.
-  const enabled = user.role === "therapist" && await oneProductEducatorEnabled();
+  const enabled = await oneProductEducatorEnabled();
   if (enabled) {
     return (
       <EducatorShell role="therapist" name={user.name} avatarUrl={user.avatarUrl}>

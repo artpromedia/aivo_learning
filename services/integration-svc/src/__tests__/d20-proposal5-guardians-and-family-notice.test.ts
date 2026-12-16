@@ -47,9 +47,9 @@ describe("D20 Phase B Proposal 5: Clever guardian contacts & idempotent family n
       externalStudentId: "stu-1",
       fullName: "Rosa Rivera",
       email: "parent@example.com",
-      phone: "+1-555-0100",
       relationship: "Parent",
     });
+    expect("phone" in contacts[0]).toBe(false);
   });
 
   it.skipIf(SKIP)(

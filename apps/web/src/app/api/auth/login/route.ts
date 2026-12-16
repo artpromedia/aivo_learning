@@ -93,8 +93,13 @@ export async function POST(req: Request) {
       try {
         await writeRoleNotSetUpNotice(result.rawRole ?? "UNKNOWN");
         noticeWritten = true;
-      } catch {
-        /* the answer below still carries the code and the message */
+      } catch (err) {
+        // Content-free: no role, no account, no cookie value. The answer
+        // below still carries the code and the message.
+        console.error(
+          "[auth-login] role_notice_write_failed:",
+          err instanceof Error ? err.name : "unknown",
+        );
       }
       return NextResponse.json(
         {

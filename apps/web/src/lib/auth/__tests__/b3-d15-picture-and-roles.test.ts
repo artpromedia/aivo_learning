@@ -43,8 +43,8 @@ describe("D15 Choices 7 & 7b (B1.7, B1.7b): support role admission & paused prov
     expect(mapIdentityRole("CASE_MANAGER")).toBe("case_manager");
     expect(mapIdentityRole("COUNSELOR")).toBe("counselor");
     expect(mapIdentityRole("PARAPROFESSIONAL")).toBe("paraprofessional");
-    expect(roleHome("case_manager")).toBe("/therapist");
-    expect(roleHome("counselor")).toBe("/therapist");
+    expect(roleHome("case_manager")).toBe("/staff/me/caseload");
+    expect(roleHome("counselor")).toBe("/staff/me/caseload");
     expect(roleHome("paraprofessional")).toBe("/teacher/students");
     expect(roleHomeAdmitsRole("case_manager")).toBe(true);
     expect(roleHomeAdmitsRole("counselor")).toBe(true);

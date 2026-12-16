@@ -39,7 +39,23 @@ describe("D20 Phase B Proposal 3: automatic student matching (SIS ID -> email ->
         .returning();
       const [uEmail] = await db
         .insert(users)
-        .values({ tenantId: tenantA.id, email: `email+${suffix}@p3a.test`, name: "Leo Email", role: "LEARNER" } as any)
+        .values({
+          tenantId: tenantA.id,
+          email: `email+${suffix}@p3a.test`,
+          emailVerified: true,
+          name: "Leo Email",
+          role: "LEARNER",
+        } as any)
+        .returning();
+      const [uUnverifiedEmail] = await db
+        .insert(users)
+        .values({
+          tenantId: tenantA.id,
+          email: `unverified+${suffix}@p3a.test`,
+          emailVerified: false,
+          name: "Unverified Email Learner",
+          role: "LEARNER",
+        } as any)
         .returning();
       const [uLti] = await db
         .insert(users)
@@ -57,6 +73,16 @@ describe("D20 Phase B Proposal 3: automatic student matching (SIS ID -> email ->
       const [lEmail] = await db
         .insert(learners)
         .values({ tenantId: tenantA.id, userId: uEmail.id, parentId: adminA.id, name: "Leo Email", gradeLevel: "5" } as any)
+        .returning();
+      const [_lUnverified] = await db
+        .insert(learners)
+        .values({
+          tenantId: tenantA.id,
+          userId: uUnverifiedEmail.id,
+          parentId: adminA.id,
+          name: "Unverified Email Learner",
+          gradeLevel: "5",
+        } as any)
         .returning();
       const [lLti] = await db
         .insert(learners)
@@ -110,6 +136,7 @@ describe("D20 Phase B Proposal 3: automatic student matching (SIS ID -> email ->
           students: [
             { externalStudentId: "ext-sis-1", sisId: `SIS-${suffix}-1`, email: "wrong@p3a.test", displayName: "Maya SIS" },
             { externalStudentId: "ext-email-1", email: `EMAIL+${suffix}@P3A.TEST`, displayName: "Leo Email" },
+            { externalStudentId: "ext-unverified-1", email: `unverified+${suffix}@p3a.test`, displayName: "Unverified Email Learner" },
             { externalStudentId: "ext-lti-1", displayName: "Sam LTI" },
             { externalStudentId: "ext-unmatched-1", sisId: `SIS-${suffix}-OTHER`, displayName: "Nadia Unmatched" },
           ],
@@ -118,20 +145,22 @@ describe("D20 Phase B Proposal 3: automatic student matching (SIS ID -> email ->
         expect(res.matchedBySisId).toBe(1);
         expect(res.matchedByEmail).toBe(1);
         expect(res.matchedByExistingLink).toBe(1);
-        expect(res.queuedUnmatched).toBe(1);
+        expect(res.queuedUnmatched).toBe(2);
 
-        // Verify queued item is pending and did NOT match tenantB's learner with SIS-OTHER
+        // Verify queued items are pending: unverified email did NOT match, and tenantB's SIS-OTHER did NOT match
         const pending = await db
           .select()
           .from(studentMatchQueue)
           .where(and(eq(studentMatchQueue.tenantId, tenantA.id), eq(studentMatchQueue.status, "pending")));
-        expect(pending).toHaveLength(1);
-        expect(pending[0].externalStudentId).toBe("ext-unmatched-1");
+        expect(pending).toHaveLength(2);
+        const pendingExtIds = pending.map((p) => p.externalStudentId).sort();
+        expect(pendingExtIds).toEqual(["ext-unmatched-1", "ext-unverified-1"]);
+        const unmatchedRow = pending.find((p) => p.externalStudentId === "ext-unmatched-1")!;
 
         // Cross-tenant manual resolution is refused
         const crossRefuse = await resolveStudentMatchQueueItem(db, {
           tenantId: tenantA.id,
-          queueItemId: pending[0].id,
+          queueItemId: unmatchedRow.id,
           actorUserId: adminA.id,
           action: "match",
           learnerId: lOther.id,
@@ -141,7 +170,7 @@ describe("D20 Phase B Proposal 3: automatic student matching (SIS ID -> email ->
         // Same-tenant school-admin resolution succeeds & creates roster mapping
         const resolved = await resolveStudentMatchQueueItem(db, {
           tenantId: tenantA.id,
-          queueItemId: pending[0].id,
+          queueItemId: unmatchedRow.id,
           actorUserId: adminA.id,
           action: "match",
           learnerId: lManual.id,

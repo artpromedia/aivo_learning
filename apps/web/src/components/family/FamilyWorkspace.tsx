@@ -180,7 +180,7 @@ function Frame({
           {area === "parent" && /\/parent\/(messages|notifications)$/.test(path) && (
             <nav className={styles.inbox} aria-label={t("parent.nav.messages")}>
               {(["messages", "notifications"] as const).map((key) => {
-                const href = `/parent/${key}`;
+                const href = key === "messages" ? "/parent/messages" : "/parent/notifications";
                 return (
                   <Link
                     href={href}

@@ -12,7 +12,12 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-const flags = vi.hoisted(() => ({ focusSessions: true }));
+const flags = vi.hoisted(() => ({ focusSessions: true, family: false }));
+vi.mock("@/server/services/tenant-flags", () => ({
+  resolveWebTenantFlags: vi.fn(async (tenantId: string) => ({
+    oneProductFamily: tenantId === "family" && flags.family,
+  })),
+}));
 vi.mock("@/server/services/focus/rollout", () => ({
   resolveFocusTenantRollout: vi.fn(async () => ({
     focusSessions: flags.focusSessions,
@@ -25,6 +30,7 @@ vi.mock("@/server/services/focus/rollout", () => ({
 }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn(() => { throw new Error("redirect"); }) }));
 vi.mock("@/lib/auth/session", () => ({
+  getSession: vi.fn(async () => ({ userId: "p-1", role: "parent", tenantId: "family" })),
   getCurrentUser: vi.fn(async () => ({ id: "p-1", role: "parent", tenantId: "family" })),
   requireRole: vi.fn(async () => ({ user: { id: "p-1", role: "parent", tenantId: "family" }, allowed: true })),
 }));
@@ -40,20 +46,14 @@ vi.mock("@/components/parent/focus/FocusPausedView", () => ({
     </p>
   ),
 }));
-vi.mock("@/components/parent/ParentShell", async () => {
-  const { useFocusRollout } = await import("@/components/parent/focus/FocusRolloutContext");
-  return {
-    ParentShell: ({ children }: { children: React.ReactNode }) => {
-      const rollout = useFocusRollout();
-      return (
-        <div data-shell-focus={String(rollout.focusSessions)} data-shell-checkout={String(rollout.checkoutConfigured)}>
-          {children}
-        </div>
-      );
-    },
-  };
-});
+vi.mock("@/components/parent/ParentShell", () => ({
+  ParentShell: ({ children }: { children: React.ReactNode }) => <RolloutProbe shell="classic">{children}</RolloutProbe>,
+}));
+vi.mock("@/components/family/FamilyWorkspace", () => ({
+  ParentWorkspace: ({ children }: { children: React.ReactNode }) => <RolloutProbe shell="family">{children}</RolloutProbe>,
+}));
 
+import { useFocusRollout } from "@/components/parent/focus/FocusRolloutContext";
 import ParentFocusPage from "../page";
 import ParentLayout from "../../layout";
 
@@ -83,9 +83,20 @@ async function page(focusSessions: boolean, learner?: string): Promise<HTMLDivEl
   return mount(await ParentFocusPage({ searchParams: Promise.resolve({ learner }) }));
 }
 
+function RolloutProbe({ shell, children }: { shell: string; children: React.ReactNode }) {
+  const rollout = useFocusRollout();
+  return (
+    <div data-shell={shell} data-shell-focus={String(rollout.focusSessions)} data-shell-checkout={String(rollout.checkoutConfigured)}>
+      {children}
+    </div>
+  );
+}
+
 async function layout(focusSessions: boolean): Promise<HTMLDivElement> {
   flags.focusSessions = focusSessions;
-  return mount(await ParentLayout({ children: <p>child</p> }));
+  const el = mount(await ParentLayout({ children: <p>child</p> }));
+  expect(el.querySelector("[data-shell]")?.getAttribute("data-shell")).toBe(flags.family ? "family" : "classic");
+  return el;
 }
 
 describe("/parent/focus × Focus rollout", () => {
@@ -102,7 +113,11 @@ describe("/parent/focus × Focus rollout", () => {
   });
 });
 
-describe("parent layout × Focus rollout", () => {
+describe.each([false, true])("parent layout × Focus rollout (family switch %s)", (family) => {
+  beforeEach(() => {
+    flags.family = family;
+  });
+
   it("Focus on: every parent page reads Focus on", async () => {
     const el = await layout(true);
     expect(el.querySelector("[data-shell-focus]")?.getAttribute("data-shell-focus")).toBe("true");

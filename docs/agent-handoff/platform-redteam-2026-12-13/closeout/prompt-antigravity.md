@@ -113,3 +113,10 @@ The nits in the evidence file (the decimal key and the grammar's separator, dire
 - **B6.8 approved:** `numericGrammar` stays in what clients are sent. Finish the three G3 loose ends and push them with the rest of your local commits (merge, do not rebase shared commits).
 - **B1.13: "Aivo Learning".** Phone text names the product "Aivo Learning".
 - **B6.6:** no learner switch is turned on, in any spec run that stands for staging, until B6.7 delivers the regulation supports (your G1).
+
+**Lead, 16 Dec evening: yes, go on with your local list, and push it.**
+- Commit the G2 spec edits with E3 to E8, then fetch and **merge** (not rebase) and push.
+- **The rebuilt admin homes are not merged or accepted.** Codex's homes patch is held until the lead accepts each builder, so there is nothing new to run the admin specs against. Run the browser specs, switches off and on, against what is on the branch. For the admin homes, record the cases as waiting on acceptance; do not apply the patch yourself.
+- **E1 and E2 checked (`165bbfbf`, `80a05788`):** the keypad now refuses a fraction after a bare sign or point, the submit check agrees, and digits, Backspace and Enter no longer reach the page.
+  - One follow-up to E2: the handler listens on the window and skips only text fields. With an answer typed and focus on a button or link (the hint, the break, the coach), Enter now runs the check instead of pressing that button. Skip the handler when the focused element is a button, link or any other control, and add a test.
+- G6.2: report the sharded mobile Jest count as a whole-suite count, with the number of shards.

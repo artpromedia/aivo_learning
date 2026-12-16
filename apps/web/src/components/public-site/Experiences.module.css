@@ -1,0 +1,83 @@
+.band {
+  width: min(1216px, calc(100% - 2rem));
+  margin: clamp(2rem, 6vw, 4rem) auto;
+  color: var(--access-ink);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  scroll-margin-block-start: 6rem;
+}
+.band :is(h1, h2, h3) {
+  color: inherit;
+  font-family: inherit;
+  line-height: 1.2;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.band h1 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
+.band h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.band h3 { font-size: clamp(1.125rem, 2.5vw, 1.375rem); }
+.band :is(p, figure) { margin-block: 1rem; max-width: 68ch; }
+.band :is(.note, figcaption) { color: var(--access-muted); }
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1.25rem;
+  margin-block-start: 1.25rem;
+}
+.panel {
+  background: var(--access-surface);
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  min-width: 0;
+}
+.panel table {
+  font-size: 1rem;
+  margin-block: 1rem;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.panel caption {
+  text-align: start;
+  color: var(--access-muted);
+  padding-block: .375rem;
+}
+.panel :is(th, td) {
+  padding-block: .75rem;
+  border-block-end: 1px solid var(--access-line);
+  text-align: end;
+}
+.panel th:first-child {
+  text-align: start;
+  width: 46%;
+  padding-inline-end: .5rem;
+}
+.bar {
+  display: block;
+  height: .375rem;
+  width: 90%;
+  margin-inline-start: auto;
+  margin-block-start: .25rem;
+  background: var(--access-soft);
+  fill: var(--access-ink);
+}
+.band[dir="rtl"] .bar { transform: scaleX(-1); }
+.panel details { border-block-start: 1px solid var(--access-line); }
+.panel summary {
+  padding-block: .75rem;
+  min-height: var(--access-adult-target);
+  cursor: pointer;
+  color: var(--access-ink);
+  font-weight: 600;
+}
+.panel summary:focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 30rem) {
+  .panel th:first-child { width: 40%; }
+  .panel th { hyphens: auto; }
+}

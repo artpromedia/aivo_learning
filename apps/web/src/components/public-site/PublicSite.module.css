@@ -1,0 +1,148 @@
+.site {
+  min-block-size: 100vh;
+  padding-block: clamp(14px, 2vw, 26px) 32px;
+  background: var(--access-page);
+  color: var(--access-ink);
+  font-family: var(--font-inter, Inter), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.site :is(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.header, .footer, .home {
+  inline-size: min(1216px, 100% - 2rem);
+  margin-inline: auto;
+}
+.header, .hero, .tile {
+  border: 1px solid var(--access-line);
+  background: var(--access-surface);
+  border-radius: 24px;
+  box-shadow: var(--access-shadow);
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 4;
+  gap: 12px;
+  padding: 12px 22px;
+  align-items: center;
+  justify-content: space-between;
+}
+.header a, .header button, .home a, .footer a, .footer button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  max-inline-size: 100%;
+  font-size: 1rem;
+  font-weight: 600;
+  text-underline-offset: .25em;
+}
+.header a:hover, .home a:hover, .footer a:hover, .footer button:hover { text-decoration: underline }
+.skip {
+  position: absolute;
+  inset-inline-start: 8px;
+  inset-block-start: -20rem;
+  background: var(--access-surface);
+  padding: 12px;
+}
+.skip:focus { inset-block-start: 8px; z-index: 2 }
+.brand img { inline-size: clamp(90px, 9vw, 115px); block-size: auto }
+.links, .tools, .footer > div, .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.links a { padding-inline: 12px; color: var(--access-muted); border-radius: 12px }
+.links a:is(:hover, [aria-current]) { background: var(--access-soft); color: var(--access-ink) }
+.campaignLinks { display: flex; gap: 22px; flex-wrap: wrap }
+.tools { gap: 10px }
+.tools > a, .actions .action {
+  color: var(--access-surface);
+  background: var(--access-ink);
+  border-radius: var(--access-field-radius);
+  padding: 10px 18px;
+  justify-content: center;
+}
+.navigation button { display: none }
+.footer {
+  margin-block-start: clamp(36px, 6vw, 80px);
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--access-line);
+}
+.footer > div { column-gap: 24px }
+.footer :is(a,button) { color: var(--access-muted) }
+.home { padding-block-start: clamp(20px, 3vw, 42px) }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0,1.04fr) minmax(0,1fr);
+  gap: 30px;
+  padding: 18px;
+  align-items: center;
+}
+.intro { padding: clamp(18px,3vw,48px); padding-inline-end: 6px }
+.intro > strong { color: var(--access-accent) }
+.site .home :is(h1,h2) {
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.13;
+  letter-spacing: -.035em;
+  color: inherit;
+  text-wrap: balance;
+  text-align: start;
+}
+.site .home h1 { font-size: clamp(2rem,4.1vw,3.625rem); margin-block: 14px 18px }
+.site .home h2 { font-size: clamp(1.5rem,2.5vw,2rem); margin-block: clamp(32px,4vw,52px) 20px }
+.site:lang(ar) .home :is(h1,h2), .site:lang(hi) .home :is(h1,h2) { line-height: 1.4; letter-spacing: normal }
+.intro p { font-size: clamp(1.05rem,1.4vw,1.25rem); color: var(--access-muted); max-inline-size: 48ch }
+.actions { column-gap: 24px; margin-block-start: 28px }
+.actions .action { min-block-size: 54px; padding: 12px 20px; gap: 10px }
+.actions a + a { text-decoration: underline }
+.photo { inline-size: 100%; block-size: 100%; min-block-size: 320px; max-block-size: 520px; object-fit: cover; border-radius: 18px }
+.paths { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px }
+.paths .tile { border-color: var(--access-control); padding: clamp(16px,1.8vw,24px); gap: 14px; border-radius: 20px; font-weight: 400; color: var(--access-muted) }
+.tile strong { display: block; color: var(--access-ink); font-size: 1.125rem; margin-block-end: 4px }
+.tile > svg { margin-inline-start: auto }
+.home svg { flex-shrink: 0 }
+.site[dir=rtl] .tile > svg { transform: scaleX(-1) }
+.symbol { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border-radius: 15px; background: var(--access-soft); color: var(--access-ink) }
+@media(max-width: 72rem) {
+  .campaignLinks { display: none }
+  .header { padding: 10px 14px }
+  .tools { margin-inline-start: auto }
+  .navigation { order: 1 }
+  .navigation button { display: inline-flex; justify-content: center; border: 1px solid var(--access-control); border-radius: 14px }
+  .links {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(100% + 6px);
+    display: none;
+    padding: 12px;
+    border-radius: 20px;
+    background: var(--access-surface);
+    border: 1px solid var(--access-control);
+    box-shadow: var(--access-shadow);
+  }
+  .links[data-expanded=true] { display: grid }
+}
+@media(max-width: 58rem) {
+  .paths { grid-template-columns: 1fr }
+  .hero { gap: 14px }
+}
+@media(max-width: 46rem) {
+  .hero { grid-template-columns: 1fr; padding: 12px }
+  .intro { padding: 16px 10px 6px }
+  .photo { min-block-size: 0; block-size: auto; aspect-ratio: 3 / 2 }
+}
+@media(max-width: 32rem) {
+  .header { gap: 6px; padding: 10px; display: grid; grid-template-columns: 1fr auto auto }
+  .tools { display: contents }
+  .tools > a { grid-column: 1 / -1; grid-row: 2 }
+  .navigation { grid-column: 3; grid-row: 1 }
+  .actions a { inline-size: 100%; justify-content: center }
+}

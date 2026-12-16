@@ -18,8 +18,11 @@ import {
   buildComparison,
   capAttention,
   defaultRebuiltHostLabels,
+  formatUnresolvedTermLabel,
   formatUtcAsOf,
+  panelReadMeta,
   toDashboardValue,
+  type PanelReadMeta,
   type RebuiltAttentionItem,
   type RebuiltAttentionStrip,
   type RebuiltHostLabels,
@@ -43,9 +46,9 @@ export interface RebuiltDistrictHomeViewModel {
   periodLabel: string;
   asOf: ReturnType<typeof formatUtcAsOf>;
   kpis: RebuiltKpiCard<string>[];
-  trend: TrendPanelData<string>;
-  seatRing: RingPanelData<string>;
-  learnersBySchool: RankedRowsPanelData<string>;
+  trend: TrendPanelData<string> & PanelReadMeta;
+  seatRing: RingPanelData<string> & PanelReadMeta;
+  learnersBySchool: RankedRowsPanelData<string> & PanelReadMeta;
   attention: RebuiltAttentionStrip<string>;
   labels: RebuiltHostLabels;
 }
@@ -60,8 +63,26 @@ export function buildRebuiltDistrictHomeViewModel(params: {
 }): RebuiltDistrictHomeViewModel {
   const { bag, scope, period, readAt, learnerActivity } = params;
   const asOf = formatUtcAsOf(readAt);
-  const periodDays = bag.participationTrend?.data?.windowDays ?? (period === "7d" ? 7 : period === "30d" ? 30 : 90);
-  const periodLabel = `Last ${periodDays} days (UTC)`;
+  const pr = bag.periodResolution;
+  const periodDays =
+    pr?.windowDays ??
+    bag.participationTrend?.data?.windowDays ??
+    (period === "7d" ? 7 : period === "30d" ? 30 : 90);
+  const termUnresolved = pr && pr.resolved === false;
+  const periodLabel =
+    period === "term"
+      ? termUnresolved
+        ? formatUnresolvedTermLabel("term", pr.windowDays, pr.reasonCode)
+        : pr?.resolved && typeof pr.windowDays === "number" && pr.windowDays > 0
+          ? `This term (${pr.windowDays} days, UTC)`
+          : "Current term (window unavailable)"
+      : period === "year"
+        ? termUnresolved
+          ? formatUnresolvedTermLabel("year", pr.windowDays, pr.reasonCode)
+          : pr?.resolved && typeof pr.windowDays === "number" && pr.windowDays > 0
+            ? `This school year (${pr.windowDays} days, UTC)`
+            : "Current school year (window unavailable)"
+        : `Last ${periodDays} days (UTC)`;
   const prevPeriodLabel = `vs previous ${periodDays} days (UTC)`;
 
   const learnersVal = toDashboardValue(bag.learners, (d) => d.total);
@@ -194,7 +215,7 @@ export function buildRebuiltDistrictHomeViewModel(params: {
     },
   ];
 
-  const trend: TrendPanelData<string> = {
+  const trend: TrendPanelData<string> & PanelReadMeta = {
     kind: "trend",
     variant: "line",
     granularity: "day",
@@ -217,9 +238,10 @@ export function buildRebuiltDistrictHomeViewModel(params: {
         ),
       },
     ],
+    ...panelReadMeta(bag.participationTrend),
   };
 
-  const seatRing: RingPanelData<string> = {
+  const seatRing: RingPanelData<string> & PanelReadMeta = {
     kind: "ring",
     value: learnersVal,
     total: seatLimitVal,
@@ -228,11 +250,12 @@ export function buildRebuiltDistrictHomeViewModel(params: {
       learnersVal.state === "ok" && seatLimitVal.state === "ok"
         ? `${learnersVal.value} of ${seatLimitVal.value} seats assigned`
         : "Seat allocation summary",
+    ...panelReadMeta(bag.organizationSummary),
   };
 
   const bySchool = bag.learnersBySchool?.data;
   const totalAssigned = bySchool?.total ?? 0;
-  const learnersBySchool: RankedRowsPanelData<string> = {
+  const learnersBySchool: RankedRowsPanelData<string> & PanelReadMeta = {
     kind: "ranked_rows",
     direction: "neutral",
     total: toDashboardValue(bag.learnersBySchool, (d) => d.total),
@@ -246,6 +269,7 @@ export function buildRebuiltDistrictHomeViewModel(params: {
           : { state: "empty" },
       ...(slice.kind === "school" ? { href: `/admin/district/schools/${slice.schoolId}` } : {}),
     })),
+    ...panelReadMeta(bag.learnersBySchool),
   };
 
   const attentionItems: RebuiltAttentionItem<string>[] = [];
@@ -253,8 +277,8 @@ export function buildRebuiltDistrictHomeViewModel(params: {
     attentionItems.push({
       id: "district-sped-reviews",
       severity: "warning",
-      title: "Upcoming IEP reviews",
-      detail: `${bag.districtSped.data.upcomingIepReviews} plan reviews due across schools`,
+      title: "IEP reviews due or overdue",
+      detail: `${bag.districtSped.data.upcomingIepReviews} plan reviews overdue (past 365 days) or due within 120 days across schools`,
       count: bag.districtSped.data.upcomingIepReviews,
       href: "/admin/district/sped",
     });
@@ -270,7 +294,7 @@ export function buildRebuiltDistrictHomeViewModel(params: {
       href: "/admin/district/integrations",
     });
   }
-  if (bag.compliance?.data?.state === "not_configured") {
+  if (bag.compliance?.state === "not_configured" || bag.compliance?.data?.state === "not_configured") {
     attentionItems.push({
       id: "district-compliance-setup",
       severity: "notice",

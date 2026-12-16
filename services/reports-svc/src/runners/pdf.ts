@@ -15,6 +15,32 @@ export interface Branding {
   tenantName?: string;
   logoUrl?: string;
   primaryColor?: string;
+  locale?: string;
+}
+
+/** D1 design tokens (packages/design-tokens/src/generated/tokens.css:5-24). */
+export const REPORT_DOCUMENT_BRAND_NAME = "Aivo Learning" as const;
+const REPORT_INK = "#28233F";
+const REPORT_MUTED = "#5D5671";
+const REPORT_LINE = "#E4E0EC";
+
+const REPORT_LOCALE_FONTS: Record<string, { lang: string; dir: "ltr" | "rtl"; font: string }> = {
+  en: { lang: "en", dir: "ltr", font: "'Inter',system-ui,sans-serif" },
+  es: { lang: "es", dir: "ltr", font: "'Inter',system-ui,sans-serif" },
+  fr: { lang: "fr", dir: "ltr", font: "'Inter',system-ui,sans-serif" },
+  de: { lang: "de", dir: "ltr", font: "'Inter',system-ui,sans-serif" },
+  pt: { lang: "pt", dir: "ltr", font: "'Inter',system-ui,sans-serif" },
+  zh: { lang: "zh", dir: "ltr", font: "'Noto Sans SC','Inter',system-ui,sans-serif" },
+  ja: { lang: "ja", dir: "ltr", font: "'Noto Sans JP','Inter',system-ui,sans-serif" },
+  ko: { lang: "ko", dir: "ltr", font: "'Noto Sans KR','Inter',system-ui,sans-serif" },
+  ar: { lang: "ar", dir: "rtl", font: "'Noto Sans Arabic','Inter',system-ui,sans-serif" },
+  hi: { lang: "hi", dir: "ltr", font: "'Noto Sans Devanagari','Inter',system-ui,sans-serif" },
+};
+
+/** D15 Area 7 (IA-28): keep filenames free of learner names. */
+export function buildProgressReportFilename(date: Date = new Date()): string {
+  const iso = date.toISOString().slice(0, 10);
+  return `progress-${iso}.pdf`;
 }
 
 export function renderReportHtml(
@@ -23,7 +49,12 @@ export function renderReportHtml(
   rows: Array<Record<string, unknown>>,
   branding: Branding = {},
 ): string {
-  const accent = branding.primaryColor ?? "#4f46e5";
+  const accent = branding.primaryColor ?? REPORT_INK;
+  const normLocale = (branding.locale ?? "en").trim().toLowerCase().split("-")[0];
+  const localeSpec = REPORT_LOCALE_FONTS[normLocale] ?? REPORT_LOCALE_FONTS.en;
+  const brandLabel = branding.tenantName ?? REPORT_DOCUMENT_BRAND_NAME;
+  const textAlign = localeSpec.dir === "rtl" ? "right" : "left";
+  const lineHeight = localeSpec.lang === "ar" ? "1.55" : "1.4";
   const head = columns.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("");
   const body = rows
     .map(
@@ -31,19 +62,22 @@ export function renderReportHtml(
         `<tr>${columns.map((c) => `<td>${escapeHtml(String(r[c.key] ?? ""))}</td>`).join("")}</tr>`,
     )
     .join("");
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
-    body{font-family:system-ui,sans-serif;color:#111;margin:32px}
-    header{display:flex;align-items:center;gap:12px;border-bottom:3px solid ${accent};padding-bottom:12px}
-    h1{font-size:20px;margin:0}
-    table{width:100%;border-collapse:collapse;margin-top:16px;font-size:12px}
-    th{background:${accent};color:#fff;text-align:left;padding:6px 8px}
-    td{padding:6px 8px;border-bottom:1px solid #eee}
-    .meta{color:#666;font-size:11px;margin-top:4px}
+  return `<!doctype html><html lang="${localeSpec.lang}" dir="${localeSpec.dir}"><head><meta charset="utf-8"><style>
+    @page{margin:15mm 16mm}
+    body{font-family:${localeSpec.font};color:${REPORT_INK};background:#fff;margin:0;padding:15mm 16mm;font-size:11pt;line-height:${lineHeight}}
+    header{display:flex;align-items:center;gap:12px;border-bottom:2px solid ${accent};padding-bottom:12px}
+    h1{font-size:20pt;margin:0;color:${REPORT_INK}}
+    table{width:100%;border-collapse:collapse;margin-top:16px;font-size:11pt}
+    thead{display:table-header-group}
+    tr{break-inside:avoid}
+    th{background:${accent};color:#fff;text-align:${textAlign};padding:8px 10px}
+    td{padding:8px 10px;border-bottom:1px solid ${REPORT_LINE};text-align:${textAlign}}
+    .meta{color:${REPORT_MUTED};font-size:10.5pt;margin-top:4px}
   </style></head><body>
     <header>
-      ${branding.logoUrl ? `<img src="${escapeHtml(branding.logoUrl)}" height="32" alt="logo">` : ""}
+      ${branding.logoUrl ? `<img src="${escapeHtml(branding.logoUrl)}" height="32" alt="${escapeHtml(brandLabel)}">` : ""}
       <div><h1>${escapeHtml(title)}</h1>
-      <div class="meta">${escapeHtml(branding.tenantName ?? "AIVO")} · generated ${new Date().toISOString()}</div></div>
+      <div class="meta">${escapeHtml(brandLabel)} · ${new Date().toISOString()}</div></div>
     </header>
     <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
   </body></html>`;

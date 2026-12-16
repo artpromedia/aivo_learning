@@ -27,9 +27,9 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 export default async function SigninPage({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string; plan?: string; invite?: string; error?: string; role?: string; intent?: string; adult?: string; recovery?: string }>;
+  searchParams: Promise<{ returnTo?: string; plan?: string; invite?: string; error?: string; role?: string; intent?: string; adult?: string; recovery?: string; reason?: string }>;
 }) {
-  const { returnTo, invite, intent, adult, recovery, plan, error, role } = await searchParams;
+  const { returnTo, invite, intent, adult, recovery, plan, error, role, reason } = await searchParams;
   // Only honour same-site absolute paths (no open redirects).
   const safeReturnTo =
     returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : undefined;
@@ -44,11 +44,11 @@ export default async function SigninPage({
   if (accessEntryEnabled()) {
     if (invite) redirect(`/invite/${encodeURIComponent(invite)}`);
     const isFamily = intent === "signup";
-    if (!isFamily && !adult && !recovery && !returnTo && !plan && !error && !role && (await readCookieIds()).length) {
+    if (!isFamily && !adult && !recovery && !returnTo && !plan && !error && !role && !reason && (await readCookieIds()).length) {
       const { profiles } = await resolveDeviceProfiles(await getDb());
       if (profiles.length) redirect("/signin/learner");
     }
-    return <AuthScreenShell><AccessEntry family={isFamily} plan={plan} initialRecovery={recovery === "1"} capabilities={serverAuthCapabilities()} /></AuthScreenShell>;
+    return <AuthScreenShell><AccessEntry family={isFamily} plan={plan} initialRecovery={recovery === "1"} sessionExpired={reason === "expired"} capabilities={serverAuthCapabilities()} /></AuthScreenShell>;
   }
   if (!clerkWebEnabled() && safeReturnTo && knownDistrictReturn(safeReturnTo)) {
     const t = await getTranslations("auth.district");

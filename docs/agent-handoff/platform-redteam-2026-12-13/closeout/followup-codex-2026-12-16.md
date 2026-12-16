@@ -29,6 +29,14 @@ From the lead. Branch: `integration/platform-redteam-2026-12-13`, read at `632b7
 
 `scripts/internal-navigation.test.ts` reports `src/components/family/FamilyWorkspace.tsx:186 → /parent/[param]`. Both real targets exist (`/parent/messages`, `/parent/notifications`), but the checker cannot read `` `/parent/${key}` ``. Write the two hrefs as literals. Failing that, add an exception to the test that names both routes, with the reason.
 
+### 1b. Five more failures from your family commits (the lead's full web run, finished after this file was first written)
+
+The whole web suite, switches off: **14,879 of 14,936 run pass, 9 fail** (48 skipped). The run started on `484e19fc`; every failing file was run again on `68b0ae11` with the same result. Three of the failures are Devin's (`TeacherReads.test.tsx`), one is the link above, and five are yours:
+- `src/app/parent/focus/__tests__/focus-page-rollout.test.tsx`, both cases: the parent layout now calls `getSession` (`2a4387d0`), and the test's mock of `@/lib/auth/session` does not define it.
+- `src/components/parent/ParentReadStates.test.tsx`, three cases (expired roster offers sign-in; roster retry; onboarding after an empty roster): `/parent/progress` is now an async server page choosing `ProgressRoute` by the family switch (`306202b0`), and the test renders it as before.
+
+Make each test render the path it means with the family switch off, and add the same cases with the switch on. Then show both ways that today's parents still get the sign-in, retry and onboarding states. These are the states a family sees when a read fails; a test that no longer reaches them does not show they survive. Your report's "534 of 534 focused" did not include these files: run the whole suite.
+
 ## 2. The owner's answers of 16 Dec that reach you
 
 - **B1.13: the product is named "Aivo Learning" in text.** D15 areas 2, 6 and 7 are open. Build their screens in the build order, each only after Devin's read for that area lands, and keep them behind their switch. Where today's text names the product "Aivo" alone, change it to "Aivo Learning" in all ten locales, in the same commit as the screen. Product and legal text that counsel or the owner approved word for word is not changed without their line.
@@ -77,3 +85,8 @@ C9, then C10 for each area as Devin's reads land, then C11 if counsel returns co
 - a change alters who can open a page;
 - a held patch no longer applies cleanly to an accepted builder;
 - a test can only pass by changing what it asserts about the product.
+
+## 7. The builders (added 16 Dec, evening)
+
+The lead's acceptance review is `evidence/builder-acceptance-2026-12-16.md`. **The special-education builder is accepted to build against.** Apply only that home's part of `closeout/d14-homes-and-reviews.patch` (the special-education home and the plan reviews queue) against `sped-home.ts` at `d2f50f82`. Run your set of tests and report the before and after counts. Devin owes two fixes there (not read vs failed, and the 12-month overdue label). They do not change the shape; show "not read" where the builder says `not_configured`.
+District, school, sponsor and platform are not accepted: hold their parts.

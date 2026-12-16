@@ -19,8 +19,12 @@ import {
   buildComparison,
   capAttention,
   defaultRebuiltHostLabels,
+  formatReviewDueLabel,
+  formatUnresolvedTermLabel,
   formatUtcAsOf,
+  panelReadMeta,
   toDashboardValue,
+  type PanelReadMeta,
   type RebuiltAttentionItem,
   type RebuiltAttentionStrip,
   type RebuiltHostLabels,
@@ -46,14 +50,14 @@ export interface RebuiltSchoolHomeViewModel {
   periodLabel: string;
   asOf: ReturnType<typeof formatUtcAsOf>;
   kpis: RebuiltKpiCard<string>[];
-  trend: TrendPanelData<string>;
-  classHealth: RankedRowsPanelData<string>;
+  trend: TrendPanelData<string> & PanelReadMeta;
+  classHealth: RankedRowsPanelData<string> & PanelReadMeta;
   /** Plan-review queue preview with NO learner names (Condition 8). */
   planReviewsQueue: {
     rows: RebuiltQueueRow<string>[];
     totalObligations: DashboardValue;
     queueHref: string;
-  };
+  } & PanelReadMeta;
   attention: RebuiltAttentionStrip<string>;
   labels: RebuiltHostLabels;
 }
@@ -67,21 +71,29 @@ export function buildRebuiltSchoolHomeViewModel(params: {
 }): RebuiltSchoolHomeViewModel {
   const { bag, scope, period, readAt, previousWindow } = params;
   const asOf = formatUtcAsOf(readAt);
-  const windowDays = bag.lessonActivity?.data?.windowDays;
-  // E4: label the actual measured window ("term" and "year" are NOT "Last 90 days").
+  const pr = bag.periodResolution;
+  const windowDays = pr?.windowDays ?? bag.lessonActivity?.data?.windowDays;
+  // 7.4: when `term` or `year` falls back because no calendar term was found
+  // (`pr.resolved === false` / `reasonCode === "no_term_calendar"`), label it
+  // as the fallback day window with an explicit note — never "This term".
+  const termUnresolved = pr && pr.resolved === false;
   const periodLabel =
     period === "7d"
       ? "Last 7 days (UTC)"
       : period === "30d"
         ? "Last 30 days (UTC)"
         : period === "term"
-          ? typeof windowDays === "number" && windowDays > 0
-            ? `This term (${windowDays} days, UTC)`
-            : "This term (UTC)"
+          ? termUnresolved
+            ? formatUnresolvedTermLabel("term", windowDays, pr.reasonCode)
+            : pr?.resolved && typeof windowDays === "number" && windowDays > 0
+              ? `This term (${windowDays} days, UTC)`
+              : "Current term (window unavailable)"
           : period === "year"
-            ? typeof windowDays === "number" && windowDays > 0
-              ? `This school year (${windowDays} days, UTC)`
-              : "This school year (UTC)"
+            ? termUnresolved
+              ? formatUnresolvedTermLabel("year", windowDays, pr.reasonCode)
+              : pr?.resolved && typeof windowDays === "number" && windowDays > 0
+                ? `This school year (${windowDays} days, UTC)`
+                : "Current school year (window unavailable)"
             : `Last ${windowDays ?? 90} days (UTC)`;
   const prevPeriodLabel =
     period === "7d"
@@ -131,6 +143,13 @@ export function buildRebuiltSchoolHomeViewModel(params: {
         }
       : undefined;
 
+  const prevMissingReason =
+    prev?.previousWindowState === "ok"
+      ? "missing_earlier_window"
+      : prev?.previousWindowState === "unavailable"
+        ? "source_unreadable"
+        : "earlier_window_not_read";
+
   const completionComparison = buildComparison({
     current: completionVal,
     previous: prev?.previousCompletionRate,
@@ -138,7 +157,7 @@ export function buildRebuiltSchoolHomeViewModel(params: {
     periodLabel: prevPeriodLabel,
     windowStart: prev?.previousWindow?.windowStart,
     windowEnd: prev?.previousWindow?.windowEnd,
-    missingReason: prev?.previousWindowState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
+    missingReason: prevMissingReason,
   });
 
   const kpis: RebuiltKpiCard<string>[] = [
@@ -166,7 +185,7 @@ export function buildRebuiltSchoolHomeViewModel(params: {
         periodLabel: prevPeriodLabel,
         windowStart: prev?.previousWindow?.windowStart,
         windowEnd: prev?.previousWindow?.windowEnd,
-        missingReason: prev?.previousWindowState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
+        missingReason: prevMissingReason,
       }),
       periodLabel,
       asOf,
@@ -198,7 +217,7 @@ export function buildRebuiltSchoolHomeViewModel(params: {
     },
     {
       id: "school_overdue_reviews",
-      label: "Overdue IEP reviews",
+      label: "Overdue IEP reviews (past 365 days)",
       unit: "count",
       figure: overdueReviewsVal,
       direction: "down_good",
@@ -209,7 +228,7 @@ export function buildRebuiltSchoolHomeViewModel(params: {
     },
   ];
 
-  const trend: TrendPanelData<string> = {
+  const trend: TrendPanelData<string> & PanelReadMeta = {
     kind: "trend",
     variant: "line",
     granularity: "day",
@@ -226,9 +245,10 @@ export function buildRebuiltSchoolHomeViewModel(params: {
         ),
       },
     ],
+    ...panelReadMeta(bag.lessonActivity),
   };
 
-  const classHealth: RankedRowsPanelData<string> = {
+  const classHealth: RankedRowsPanelData<string> & PanelReadMeta = {
     kind: "ranked_rows",
     direction: "up_good",
     rows: (bag.classHealth?.data ?? []).slice(0, 6).map((c) => ({
@@ -238,28 +258,44 @@ export function buildRebuiltSchoolHomeViewModel(params: {
         typeof c.avgMastery === "number"
           ? { state: "ok", value: c.avgMastery }
           : { state: "empty" },
-      tone: c.status === "needs_support" ? "danger" : c.status === "at_risk" ? "warn" : "ok",
+      // 7.4: `no_data` classes get `neutral` tone, never `ok` ("On track").
+      tone:
+        c.status === "needs_support"
+          ? "danger"
+          : c.status === "at_risk"
+            ? "warn"
+            : c.status === "no_data"
+              ? "neutral"
+              : "ok",
       href: `/admin/school/classes/${c.id}`,
     })),
+    ...panelReadMeta(bag.classHealth),
   };
 
   // Condition 8: NO learner name anywhere in the queue rows.
+  // 7.5.3: align overdue boundary with KPI (`reviewDate < readAt`) — never "Due in 0 days".
   const upcomingReviews = bag.schoolIep?.data?.upcomingReviews ?? [];
-  const queueRows: RebuiltQueueRow<string>[] = upcomingReviews.slice(0, 5).map((r, index) => ({
-    id: `plan-review-${index + 1}`,
-    obligation: "IEP review",
-    dueLabel: r.overdue
-      ? `Overdue by ${Math.abs(r.daysUntilReview)} days`
-      : `Due in ${r.daysUntilReview} days`,
-    tone: r.overdue ? "danger" : r.daysUntilReview <= 7 ? "warn" : "neutral",
-    href: r.overdue
-      ? "/admin/school/sped/reviews?filter=overdue"
-      : "/admin/school/sped/reviews",
-  }));
+  const queueRows: RebuiltQueueRow<string>[] = upcomingReviews.slice(0, 5).map((r, index) => {
+    const { isOverdue, dueLabel } = formatReviewDueLabel(r.reviewDate, r.daysUntilReview, readAt);
+    return {
+      id: `plan-review-${index + 1}`,
+      obligation: "IEP review",
+      dueLabel,
+      tone: isOverdue ? "danger" : r.daysUntilReview <= 7 ? "warn" : "neutral",
+      href: isOverdue
+        ? "/admin/school/sped/reviews?filter=overdue"
+        : "/admin/school/sped/reviews",
+    };
+  });
 
-  const totalObligations = toDashboardValue(bag.schoolIep, (d) =>
-    d.windows ? d.windows.reviewsOverdue + d.windows.reviewsDue120 : (d.upcomingReviews ?? []).length,
-  );
+  // Never fall back to the capped upcomingReviews preview list when service
+  // windows are absent — return `not_configured` (not read) instead.
+  const totalObligations: DashboardValue =
+    bag.schoolIep?.state === "ok" && !bag.schoolIep.data?.windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.schoolIep, (d) =>
+          d.windows ? d.windows.reviewsOverdue + d.windows.reviewsDue120 : undefined,
+        );
 
   const attentionItems: RebuiltAttentionItem<string>[] = [];
   if (overdueReviewsVal.state === "ok" && overdueReviewsVal.value > 0) {
@@ -278,7 +314,7 @@ export function buildRebuiltSchoolHomeViewModel(params: {
       id: "school-classes-support",
       severity: "warning",
       title: "Classes needing support",
-      detail: `${needsSupportClasses} classes are below mastery target`,
+      detail: `${needsSupportClasses} classes are below mastery or completion target`,
       count: needsSupportClasses,
       href: "/admin/school/classes",
     });
@@ -299,6 +335,7 @@ export function buildRebuiltSchoolHomeViewModel(params: {
       rows: queueRows,
       totalObligations,
       queueHref: "/admin/school/sped/reviews",
+      ...panelReadMeta(bag.schoolIep),
     },
     attention: capAttention(attentionItems, "/admin/school/sped/reviews"),
     labels: defaultRebuiltHostLabels(),

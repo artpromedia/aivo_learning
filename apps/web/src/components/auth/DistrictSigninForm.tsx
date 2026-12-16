@@ -104,7 +104,7 @@ export function DistrictSigninForm({
         <Label htmlFor="district-password">{t("signin.password")}</Label>
         <PasswordInput containerClassName="aivo-access-field" showLabel={t("access.showPassword")} hideLabel={t("access.hidePassword")} id="district-password" name="password" autoComplete="current-password" />
         <div className="mb-5 mt-2">
-          <Link href="/forgot-password" className="inline-flex min-h-[44px] items-center text-sm font-extrabold text-primary hover:underline">
+          <Link href="/forgot-password?credential=identity" className="inline-flex min-h-[44px] items-center text-sm font-extrabold text-primary hover:underline">
             {t("signin.forgot")}
           </Link>
         </div>

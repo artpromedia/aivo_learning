@@ -324,6 +324,12 @@ describe("D14 Step 3 rebuilt home builders", () => {
 
   it("E4: school home never falls back Active learners to sessionsInWindow and labels term/year accurately", () => {
     const baseBag: SchoolSourceBag = {
+      periodResolution: {
+        requested: "term",
+        resolved: true,
+        windowDays: 64,
+        source: "school_calendar_terms",
+      },
       schoolSummary: okEnvelope({ name: "Oakridge" }),
       learners: okEnvelope({ total: 100, new30d: 4, supportBreakdown: null }),
       lessonActivity: okEnvelope({
@@ -370,7 +376,7 @@ describe("D14 Step 3 rebuilt home builders", () => {
         waitlisted: 0,
         activityState: "suppressed",
         activitySuppressed: true,
-        activitySuppressionReason: "small_cell_n_lt_5",
+        activitySuppressionReason: "small_cell_pair_lt_5",
       },
       economics: {
         currency: "usd",
@@ -380,7 +386,6 @@ describe("D14 Step 3 rebuilt home builders", () => {
         costPerActiveLearnerState: "suppressed",
       },
       term: { status: "active", startsAt: null, endsAt: null, graceEndsAt: null, daysRemaining: 45 },
-      vouchers: { redeemed: 120, issued: 60, expired: 15, revoked: 5, truncatedToLatest: 200 },
       cohortsState: "ok",
       cohorts: [
         {
@@ -403,36 +408,120 @@ describe("D14 Step 3 rebuilt home builders", () => {
           usageSuppressionReason: "pair_lt_5",
           attendanceRatePct: null,
         },
-        {
-          cohortId: "c3",
-          cohortName: "West Cohort",
-          learnerCount: null,
-          state: "suppressed",
-          suppressionReason: "cohort_usage_withheld",
-          usageState: "suppressed",
-          usageSuppressionReason: "cohort_usage_withheld",
-          attendanceRatePct: null,
-        },
       ],
     };
 
     const vm = buildRebuiltSponsorHomeViewModel({ scope: scope!, dashboard: payload, readAt: READ_AT });
     const activeKpi = vm.kpis.find((k) => k.id === "sponsor_active_learners")!;
-    expect(activeKpi.figure).toEqual({ state: "withheld", reason: "small_group" });
+    expect(activeKpi.figure).toEqual({ state: "withheld", reason: "protects_other_group" });
     expect(activeKpi.comparison).toEqual({ kind: "none", reason: "window_withheld" });
-    expect(vm.voucherMix.basis).toEqual({ kind: "latest_rows", limit: 200 });
+    expect(vm.voucherMix.sourceState).toBe("not_configured");
     // sharePct is 10 / 40 = 25% of total assigned learners, NOT attendanceRatePct (92%)
     expect(vm.cohorts.rows[0]!.sharePct).toEqual({ state: "ok", value: 25 });
     expect(vm.cohorts.rows[1]!.value).toEqual({ state: "withheld", reason: "protects_other_group" });
-    expect(vm.cohorts.rows[2]!.value).toEqual({ state: "withheld", reason: "below_source_threshold" });
+    expect((vm.cohorts.rows[1] as any).suppressionReason).toBe("complementary_region_lt_5");
     expect(Object.keys(vm.suppressionReasonCopy).sort()).toEqual([
       "cohort_usage_withheld",
       "complementary_region_lt_5",
       "pair_lt_5",
       "small_cell_n_lt_5",
+      "small_cell_pair_lt_5",
     ]);
 
     const unavailableVm = buildRebuiltSponsorHomeViewModel({ scope: scope!, dashboard: null, readAt: READ_AT });
     expect(unavailableVm.kpis.every((k) => k.figure.state === "unavailable")).toBe(true);
+
+    // Optional dashboard.economics: when absent (adapter does not supply it yet),
+    // costPerActiveLearner returns not_configured instead of throwing or inventing 0.
+    const { economics: _omitted, ...withoutEconomics } = payload;
+    const noEconVm = buildRebuiltSponsorHomeViewModel({
+      scope: scope!,
+      dashboard: withoutEconomics,
+      readAt: READ_AT,
+    });
+    expect(noEconVm.kpis.find((k) => k.id === "sponsor_cost_per_active")!.figure).toEqual({
+      state: "not_configured",
+    });
+  });
+
+  it("never falls back to another figure when service windows are absent and handles cumulative review windows honestly", () => {
+    // Missing windows in SPED must NOT fall back to activeIepGoals; in School must NOT fall back to upcomingReviews.length.
+    const spedNoWin = buildRebuiltSpedHomeViewModel({
+      bag: {
+        reviewDeadlines: okEnvelope({
+          activeIepGoals: 18,
+          windows: null,
+          upcomingReviews: [
+            { learnerId: "l1", learnerName: "A", reviewDate: "2026-12-20", daysUntilReview: 4, overdue: false },
+          ],
+        }),
+        interventions: okEnvelope({ activeTotal: 5, inHistogram: 5, truncated: false, byTier: [], recent: [] }),
+        consent: okEnvelope({ activeTotal: 10, revokedTotal: 0, consentGapCount: 0, byType: [], recent: [] }),
+      },
+      scope: SCHOOL_SCOPE,
+      period: "30d",
+      readAt: READ_AT,
+    });
+    expect(spedNoWin.kpis.find((k) => k.id === "sped_active_ieps")!.figure).toEqual({ state: "not_configured" });
+    expect(spedNoWin.kpis.find((k) => k.id === "sped_reviews_overdue")!.figure).toEqual({ state: "not_configured" });
+
+    const schoolNoWin = buildRebuiltSchoolHomeViewModel({
+      bag: {
+        schoolSummary: okEnvelope({ name: "Oak Elementary" }),
+        schoolIep: okEnvelope({
+          activeIepGoals: 18,
+          windows: null,
+          upcomingReviews: [
+            { learnerId: "l1", learnerName: "A", reviewDate: "2026-12-20", daysUntilReview: 4, overdue: false },
+          ],
+        }),
+        classHealth: okEnvelope([]),
+      },
+      scope: SCHOOL_SCOPE,
+      period: "30d",
+      readAt: READ_AT,
+    });
+    expect(schoolNoWin.planReviewsQueue.totalObligations).toEqual({ state: "not_configured" });
+
+    // Real cumulative service distribution (school-overview.ts:435-451):
+    // reviewsDue7=3 ([now, +7d)), reviewsDue30=8 ([now, +30d)), reviewsDue120=14 ([now, +120d))
+    // => bands: overdue=2, due7=3, due8to30=5, due31to120=6 (sum = 16).
+    const spedCumulative = buildRebuiltSpedHomeViewModel({
+      bag: {
+        reviewDeadlines: okEnvelope({
+          activeIepGoals: 25,
+          upcomingReviews: [],
+          windows: { activeIeps: 20, reviewsOverdue: 2, reviewsDue7: 3, reviewsDue30: 8, reviewsDue120: 14, windowDays: 120 },
+        }),
+        interventions: okEnvelope({ activeTotal: 5, inHistogram: 5, truncated: false, byTier: [], recent: [] }),
+        consent: okEnvelope({ activeTotal: 10, revokedTotal: 0, consentGapCount: 0, byType: [], recent: [] }),
+      },
+      scope: SCHOOL_SCOPE,
+      period: "30d",
+      readAt: READ_AT,
+    });
+    expect(spedCumulative.reviewDeadlineMix.segments.map((s) => s.value)).toEqual([
+      { state: "ok", value: 2 },
+      { state: "ok", value: 3 },
+      { state: "ok", value: 5 },
+      { state: "ok", value: 6 },
+    ]);
+
+    // Inconsistent window (reviewsDue30 < reviewsDue7): must reject with unavailable rather than negative band.
+    const spedInconsistent = buildRebuiltSpedHomeViewModel({
+      bag: {
+        reviewDeadlines: okEnvelope({
+          activeIepGoals: 25,
+          upcomingReviews: [],
+          windows: { activeIeps: 20, reviewsOverdue: 1, reviewsDue7: 9, reviewsDue30: 4, reviewsDue120: 10, windowDays: 120 },
+        }),
+        interventions: okEnvelope({ activeTotal: 5, inHistogram: 5, truncated: false, byTier: [], recent: [] }),
+        consent: okEnvelope({ activeTotal: 10, revokedTotal: 0, consentGapCount: 0, byType: [], recent: [] }),
+      },
+      scope: SCHOOL_SCOPE,
+      period: "30d",
+      readAt: READ_AT,
+    });
+    expect(spedInconsistent.reviewDeadlineMix.segments.every((s) => s.value.state === "unavailable")).toBe(true);
   });
 });

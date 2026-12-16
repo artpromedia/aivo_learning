@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { displayNameFor, initialsFrom } from "@aivo/identity-display";
 import type { Role, User } from "@/lib/contracts/types";
@@ -382,13 +382,37 @@ export async function getCurrentUser(): Promise<User | null> {
   };
 }
 
+import { sanitizeReturnTo } from "./return-to";
+export { sanitizeReturnTo };
+
 /**
- * Route guard. Redirects to /signin when unauthenticated; otherwise returns
- * the user and whether their role is permitted (the caller renders the
- * PermissionDenied state when `allowed` is false).
+ * AU-21: Build the /signin redirect URL for an ended or missing session,
+ * preserving a safe returnTo path and reason=expired for the status notice.
+ */
+export function buildExpiredSigninUrl(pathname: string | null | undefined): string {
+  const safe = sanitizeReturnTo(pathname);
+  const params = new URLSearchParams({ reason: "expired" });
+  if (safe) params.set("returnTo", safe);
+  return `/signin?${params.toString()}`;
+}
+
+/**
+ * Route guard. Redirects to /signin?reason=expired&returnTo=... when
+ * unauthenticated; otherwise returns the user and whether their role is
+ * permitted (the caller renders the PermissionDenied state when `allowed`
+ * is false).
  */
 export async function requireRole(allowed: Role[]): Promise<{ user: User; allowed: boolean }> {
   const user = await getCurrentUser();
-  if (!user) redirect("/signin");
+  if (!user) {
+    let currentPath: string | null = null;
+    try {
+      const h = await headers();
+      currentPath = h.get("x-aivo-pathname");
+    } catch {
+      // No request headers scope in unit tests; fall back to /signin?reason=expired.
+    }
+    redirect(buildExpiredSigninUrl(currentPath));
+  }
   return { user, allowed: allowed.includes(user.role) };
 }
