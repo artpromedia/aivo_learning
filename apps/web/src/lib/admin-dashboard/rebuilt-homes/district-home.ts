@@ -254,7 +254,9 @@ export function buildRebuiltDistrictHomeViewModel(params: {
   };
 
   const bySchool = bag.learnersBySchool?.data;
-  const totalAssigned = bySchool?.total ?? 0;
+  // No total read means no share: the rows are empty then, and a share is
+  // never computed against an assumed zero.
+  const totalAssigned = bySchool?.total;
   const learnersBySchool: RankedRowsPanelData<string> & PanelReadMeta = {
     kind: "ranked_rows",
     direction: "neutral",
@@ -264,7 +266,7 @@ export function buildRebuiltDistrictHomeViewModel(params: {
       label: slice.kind === "other" ? `Other (${slice.schoolsInGroup ?? 0} schools)` : (slice.name ?? "Unnamed school"),
       value: { state: "ok", value: slice.learners },
       sharePct:
-        totalAssigned > 0
+        typeof totalAssigned === "number" && totalAssigned > 0
           ? { state: "ok", value: Math.round((slice.learners / totalAssigned) * 100) }
           : { state: "empty" },
       ...(slice.kind === "school" ? { href: `/admin/district/schools/${slice.schoolId}` } : {}),

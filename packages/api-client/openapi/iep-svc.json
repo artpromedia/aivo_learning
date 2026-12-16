@@ -11122,6 +11122,16 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }
@@ -11643,6 +11653,16 @@
                       "type": "object",
                       "additionalProperties": true
                     }
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }
@@ -12178,6 +12198,16 @@
                       "type": "object",
                       "additionalProperties": true
                     }
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }
@@ -12713,6 +12743,16 @@
                       "type": "object",
                       "additionalProperties": true
                     }
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }
@@ -13278,6 +13318,16 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }
@@ -13797,6 +13847,16 @@
                     "type": [
                       "string",
                       "null"
+                    ]
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
                     ]
                   }
                 }
@@ -14320,6 +14380,16 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }
@@ -14825,6 +14895,16 @@
                   "equipmentNeeds": {
                     "type": "array",
                     "items": {}
+                  },
+                  "expectedVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
                   }
                 }
               }

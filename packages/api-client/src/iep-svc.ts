@@ -9707,6 +9707,7 @@ export interface operations {
                         [key: string]: unknown;
                     }[];
                     contexts?: string[];
+                    expectedVersion?: string | number;
                 };
             };
         };
@@ -10009,6 +10010,7 @@ export interface operations {
                     evidence?: {
                         [key: string]: unknown;
                     }[];
+                    expectedVersion?: string | number;
                 };
             };
         };
@@ -10313,6 +10315,7 @@ export interface operations {
                     evidence?: {
                         [key: string]: unknown;
                     }[];
+                    expectedVersion?: string | number;
                 };
             };
         };
@@ -10617,6 +10620,7 @@ export interface operations {
                     evidence?: {
                         [key: string]: unknown;
                     }[];
+                    expectedVersion?: string | number;
                 };
             };
         };
@@ -10937,6 +10941,7 @@ export interface operations {
                         [key: string]: unknown;
                     }[];
                     ageOfMajorityRequiredBy?: string | null;
+                    expectedVersion?: string | number;
                 };
             };
         };
@@ -11239,6 +11244,7 @@ export interface operations {
                     }[];
                     strategies?: unknown[];
                     crisisPlanReference?: string | null;
+                    expectedVersion?: string | number;
                 };
             };
         };
@@ -11541,6 +11547,7 @@ export interface operations {
                     }[];
                     services?: unknown[] | Record<string, never> | null;
                     decidedByMeetingId?: string | null;
+                    expectedVersion?: string | number;
                 };
             };
         };
@@ -11837,6 +11844,7 @@ export interface operations {
                     kind?: string | null;
                     details?: string | null;
                     equipmentNeeds?: unknown[];
+                    expectedVersion?: string | number;
                 };
             };
         };
