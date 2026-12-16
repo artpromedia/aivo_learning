@@ -170,3 +170,13 @@ These come first, before any new item, because they make the branch fail a check
 - **A4 now covers a single code too:** the single create also inserts before recording its key (`coupons.ts:447-478`).
 
 Then the order in the list above (A, then B, then C, then D) is unchanged. In the report, give the whole-suite count for every service you touch, not the count of the files you ran.
+
+**E6, added about 03:00 UTC: the sponsor role (`47e8ddbd`) breaks today's sponsor sessions. Fix it before anything else in section B.** It is on the integration branch only; nothing is deployed. The shape matches B2.1 (operators through audited impersonation, the district role kept until D4.3, the web guard and the service check in one commit), and the test of an already-issued cookie passes. But after that cookie becomes `sponsor_admin`:
+
+1. the web typecheck fails: `src/server/core/rbac.ts:79`, `ROLE_PERMS` has no `sponsor_admin`;
+2. `/admin/sponsor/facilitators` still calls `requireRole(["district_admin"])`, so a sponsor loses a page they have today;
+3. every sponsor-console entry in `src/components/shell/nav-config.tsx` (the console, facilitators, and the role's nav groups and phone tabs) is `district_admin` only, so a sponsor's navigation loses them;
+4. operators have no way in. Read from the code: `impersonate/route.ts:128-130` sets the session role to `mapRole(claims.role)`, which lower-cases `NONPROFIT_ADMIN` to `nonprofit_admin`, finds it missing from the list at lines 23-26, and returns `parent`; `normalizeLegacySponsorSession` only rewrites `district_admin` cookies, so the impersonated session stays `parent` and the console refuses it. With the platform admin's direct entry removed, no operator path is left. Map the identity sponsor roles to `sponsor_admin` there (and in `switch-workspace/route.ts:29`), and show the operator path with a test;
+5. go through every one of the 40-odd files that test `"district_admin"` (`grep -rln '"district_admin"' apps/web/src`) and say, for each, whether a sponsor had that access before and must keep it.
+
+The new tests pass as written (web 17 of 17 with `ws-data-a`, billing 3 of 3). Condition 1 of B2.1 is "sessions already issued keep working, and a test shows it". The test must load the pages and navigation a sponsor had before, as the sponsor, and find them; a role-mapping test does not show it.
