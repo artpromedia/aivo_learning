@@ -681,6 +681,12 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 - **Line A1-Diag-2 (`owned_model_refused` vs `ai_unreachable`):** `classifyAiSvcFailure` (`lesson-script-generator.ts`) maps HTTP `503` with `error.code` `"owned_model_refused"` or `"test_bridge_validation_failed"` (top-level or under FastAPI `detail`) to `reason: "owned_model_refused"`, leaving transport/timeout/generic 5xx as `"ai_unreachable"`.
 - **Verification:** `learning-svc` `tsc --noEmit` 0 errors, `a1-staging-diagnostics.test.ts` + `served-lesson-gate-ws9-fit.test.ts` + `c9-generated-activity.test.ts` **37/37 PASS**; `scripts/__tests__/staging-fixture-controller.test.mjs` **309/309 PASS**.
 
+### Evening Follow-up — Section 7.1 (Choice 7: `(staff)` workspace + caseload scoping)
+- **Therapist layout restored (`apps/web/src/app/therapist/layout.tsx`):** Removed `case_manager` and `counselor` from `/therapist` (`requireRole(["therapist"])` only).
+- **Landing route (`apps/web/src/lib/auth/roles.ts`):** `roleHome("case_manager")` and `roleHome("counselor")` (and `roleSettings`) now point to `/staff/me/caseload` (the `(staff)` case workspace already admitting `teacher`, `therapist`, `case_manager`, `counselor` via `app/(staff)/layout.tsx` and `app/(staff)/staff/layout.tsx`). `roleHomeAdmitsRole` stays `true`.
+- **Caseload scoping (`apps/web/src/server/core/scope.ts`):** Scoped `case_manager` and `counselor` in BOTH `assertCanReadLearner` and `readableLearnerIds` to the existing `iep_services.provider_id → iep_profiles.learner_id` assignment within `actor.tenantId` (zero new tables/migrations/routes; single read and list agree). `community_facilitator` stays refused.
+- **Verification:** `ws-data-a.test.ts` (15/15 — assigned opens, same-tenant unassigned refused, cross-tenant refused, `community_facilitator` refused) + `s1-provisionable-roles.test.ts` (20/20) + `caseload-brain-review.test.tsx` (8/8) = **43/43 PASS**; `apps/web` typecheck **exit 0**.
+
 
 
 

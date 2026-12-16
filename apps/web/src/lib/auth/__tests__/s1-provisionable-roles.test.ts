@@ -89,13 +89,15 @@ import { signInWithRole } from "@/lib/auth/actions";
 import { RoleDenied } from "@/components/shell/RoleDenied";
 
 /**
- * Current layout admission rules (updated under D15 Choice 7 / B1.7:
- * case_manager + counselor admitted on /therapist; paraprofessional on /teacher).
+ * Current layout admission rules (updated under D15 Choice 7 / 7.1:
+ * case_manager + counselor land on /staff/me/caseload; /therapist stays
+ * therapist-only; paraprofessional stays read-only on /teacher/students).
  */
 const LAYOUT_ADMITS: Record<string, readonly Role[]> = {
   "/teacher": ["teacher"],
   "/teacher/students": ["teacher", "paraprofessional"],
-  "/therapist": ["therapist", "case_manager", "counselor"],
+  "/therapist": ["therapist"],
+  "/staff/me/caseload": ["teacher", "therapist", "case_manager", "counselor"],
   "/caregiver": ["caregiver"],
   "/parent/home": ["parent"],
   "/admin": ["district_admin", "school_admin", "sped_lead"],

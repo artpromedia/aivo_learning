@@ -107,9 +107,11 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
         );
       return Boolean(link);
     }
-    case "therapist": {
-      // Therapist caseload = learners with an IEP service line delivered by this
-      // therapist. Join iep_services (provider) → iep_profiles (learner).
+    case "therapist":
+    case "case_manager":
+    case "counselor": {
+      // Caseload = learners with an IEP service line assigned to this provider
+      // in the same tenant. Join iep_services (provider) → iep_profiles (learner).
       const [link] = await db
         .select({ id: iepServices.id })
         .from(iepServices)
@@ -215,7 +217,9 @@ export async function readableLearnerIds(
         );
       return new Set(rows.map((r) => r.learnerId));
     }
-    case "therapist": {
+    case "therapist":
+    case "case_manager":
+    case "counselor": {
       const rows = await db
         .select({ learnerId: iepProfiles.learnerId })
         .from(iepServices)
