@@ -49,7 +49,7 @@ export interface Result<T> {
 export type Role = "learner" | "parent" | "caregiver" | "teacher" | "therapist"
   | "counselor" | "paraprofessional" | "case_manager"
   | "community_facilitator"
-  | "platform_admin" | "district_admin" | "school_admin" | "sped_lead";
+  | "platform_admin" | "district_admin" | "sponsor_admin" | "school_admin" | "sped_lead";
 
 export type FunctioningLevel = 1 | 2 | 3 | 4 | 5; // 1 = standard … 5 = pre-symbolic
 

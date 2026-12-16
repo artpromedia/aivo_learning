@@ -1,5 +1,7 @@
 "use client";
 
+import { CaseFrame } from "@/app/(iep-workspace)/CaseFrame";
+import type { IepPresentation } from "@/app/(iep-workspace)/presentation";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -59,7 +61,7 @@ function successorNumber(overview: CanonicalLearnerOverview): number | null {
   return next?.versionNumber ?? null;
 }
 
-export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
+export function LearnerOverviewCanonical({ learnerId, presentation }: { learnerId: string; presentation?: IepPresentation }) {
   const tAcc = useTranslations("staffIep.author.edit.accommodations");
   const tSupports = useTranslations("staffIep.supportTokens");
   const r = useResult(() => getCanonicalLearnerOverview(learnerId), [learnerId], { identity: learnerId });
@@ -176,12 +178,8 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
       ? impl.unmappedAccommodations
       : unmappedFromRows;
 
-  return (
-    <StaffPage width="wide">
-      <StaffPageHeader
-        title="IEP overview — canonical"
-        meta={
-          <div className="flex flex-wrap items-center gap-2">
+  const meta = (
+    <div className="flex flex-wrap items-center gap-2">
             <Pill visual={PLAN_TYPE_META[planType]} />
             {planStatus ? (
               <span
@@ -194,36 +192,21 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
                 }
               >
                 {planStatus === "in_force"
-                  ? "Plan status: In force"
+                  ? presentation?.words.inForce ?? "Plan status: In force"
                   : planStatus === "scheduled_only"
-                    ? "Plan status: Scheduled only"
+                    ? presentation?.words.scheduled ?? "Plan status: Scheduled only"
                     : planStatus === "lapsed"
-                      ? "Plan status: Lapsed"
+                      ? presentation?.words.lapsed ?? "Plan status: Lapsed"
                       : `Plan status: ${planStatus.replace(/_/g, " ")}`}
               </span>
             ) : null}
           </div>
-        }
-        actions={
-          <>
-          <Link
-            href={`/learners/${encodeURIComponent(learnerId)}/iep/evidence`}
-            className={STAFF_SECONDARY_BUTTON}
-          >
-            <Microscope className="size-4" aria-hidden /> Open Evidence Map
-          </Link>
-          <Link
-            href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
-            className={STAFF_PRIMARY_BUTTON}
-          >
-            <Sparkles className="size-4" aria-hidden /> Open IEP Agent workspace
-          </Link>
-          </>
-        }
-      />
-
+  );
+  const banner = (
+    <>
       {overview.renderedVersion ? (
         <VersionBanner
+          presentation={presentation}
           state={versionState}
           versionNumber={overview.renderedVersion.versionNumber}
           effectiveStart={renderedSummary?.effectiveStart ?? overview.plan.effectiveStart}
@@ -238,15 +221,17 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
 
       {scheduledVersion && scheduledVersion.id !== overview.renderedVersion?.id && (
         <VersionBanner
+          presentation={presentation}
           state="scheduled"
           versionNumber={scheduledVersion.versionNumber}
           effectiveStart={scheduledVersion.effectiveStart}
           effectiveEnd={scheduledVersion.effectiveEnd}
         />
       )}
-
-      {(implAccommodations.length > 0 || unmappedAccommodations.length > 0) && (
-        <StaffSection headingId="accommodations-heading" title="Accommodations" bodyClassName="flex flex-col gap-2.5">
+    </>
+  );
+  const supports = (implAccommodations.length > 0 || unmappedAccommodations.length > 0) && (
+        <StaffSection headingId="accommodations-heading" title={presentation?.words.supports ?? "Accommodations"} bodyClassName="flex flex-col gap-2.5">
           {unmappedAccommodations.length > 0 && (
             <StaffNotice role="status" tone="warning">
               <strong>
@@ -399,9 +384,10 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
             </ul>
           )}
         </StaffSection>
-      )}
+      );
 
-      <StaffSection headingId="goals-heading" title="Goals" bodyClassName="flex flex-col gap-2.5">
+  const goals = (
+      <StaffSection headingId="goals-heading" title={presentation?.words.goals ?? "Goals"} bodyClassName="flex flex-col gap-2.5">
         {overview.renderedVersion && overview.renderedVersion.goals.length > 0 ? (
           overview.renderedVersion.goals.map((g) => (
             <GoalProgressStatusCard
@@ -411,14 +397,17 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
               progress={g.progress}
               learnerId={learnerId}
               goalId={g.id}
+              presentation={presentation}
             />
           ))
         ) : (
           <EmptyState title="No goals recorded" body="Goals for this version will appear here once they're authored." />
         )}
       </StaffSection>
+  );
 
-      <StaffSection headingId="services-heading" title="Services" bodyClassName="flex flex-col gap-2.5">
+  const services = (
+      <StaffSection headingId="services-heading" title={presentation?.words.services ?? "Services"} bodyClassName="flex flex-col gap-2.5">
         {overview.renderedVersion && overview.renderedVersion.servicePrescriptions.length > 0 ? (
           <div tabIndex={0} role="region" aria-labelledby="services-heading" className="overflow-x-auto rounded-input border border-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
             <table className="w-full min-w-[560px] text-left text-xs">
@@ -448,8 +437,10 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
           <EmptyState title="No services prescribed" body="Prescribed services for this version will appear here." />
         )}
       </StaffSection>
+  );
 
-      <StaffSection headingId="open-items-heading" title="Open items" bodyClassName="flex flex-col gap-2.5">
+  const meetings = (
+      <StaffSection headingId="open-items-heading" title={presentation?.words.meetings ?? "Open items"} bodyClassName="flex flex-col gap-2.5">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-input border border-default bg-card p-3.5">
             <div className="text-xs font-bold uppercase tracking-wide text-muted">Consents pending</div>
@@ -490,17 +481,19 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
           </div>
         </div>
       </StaffSection>
+  );
 
-      <StaffSection headingId="recommendations-heading" title="Recommendations awaiting decision" bodyClassName="flex flex-col gap-2.5">
+  const proposals = (
+      <StaffSection headingId="recommendations-heading" title={presentation?.words.proposals ?? "Recommendations awaiting decision"} bodyClassName="flex flex-col gap-2.5">
         {overview.openRecommendations.length > 0 ? (
           <ul className="flex flex-col gap-1.5">
             {overview.openRecommendations.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-2 rounded-input border border-default bg-card p-3">
                 <span className="text-xs font-bold text-ink-2">{r.title}</span>
                 <div className="flex items-center gap-2">
-                  <Pill visual={{ glyph: r.materiality === "material" ? "⚡" : "◑", label: r.materiality, text: r.materiality === "material" ? "#B91C1C" : "#075985", bg: r.materiality === "material" ? "#FEECEB" : "#E0F2FE" }} />
+                  <Pill visual={{ glyph: r.materiality === "material" ? "⚡" : "◑", label: presentation && r.materiality === "material" ? presentation.words.material : r.materiality, text: r.materiality === "material" ? "#B91C1C" : "#075985", bg: r.materiality === "material" ? "#FEECEB" : "#E0F2FE" }} />
                   <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/recommendations/${encodeURIComponent(r.id)}`} className="text-xs font-bold text-ink-2 underline underline-offset-2">
-                    Review
+                    {presentation?.words.review ?? "Review"}
                   </Link>
                 </div>
               </li>
@@ -510,8 +503,10 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
           <EmptyState title="No recommendations awaiting decision" body="Open or in-review recommendations for this plan will appear here." variant="compact" />
         )}
       </StaffSection>
+  );
 
-      <StaffSection headingId="notices-heading" title="Notices" bodyClassName="flex flex-col gap-2.5">
+  const notices = (
+      <StaffSection headingId="notices-heading" title={presentation?.words.notices ?? "Notices"} bodyClassName="flex flex-col gap-2.5">
         {overview.recentNotices.length > 0 ? (
           <ul className="flex flex-col gap-1.5">
             {overview.recentNotices.map((n) => (
@@ -534,6 +529,43 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
           <EmptyState title="No notices yet" body="Notices issued for this learner will appear here." variant="compact" />
         )}
       </StaffSection>
+  );
+  if (presentation) {
+    return <CaseFrame learnerId={learnerId} presentation={presentation} overview={overview}
+      banner={<>{meta}{banner}</>} supports={supports} goals={goals} services={services}
+      meetings={meetings} notices={notices} proposals={proposals} />;
+  }
+
+  return (
+    <StaffPage width="wide">
+      <StaffPageHeader
+        title="IEP overview — canonical"
+        meta={meta}
+        actions={
+          <>
+          <Link
+            href={`/learners/${encodeURIComponent(learnerId)}/iep/evidence`}
+            className={STAFF_SECONDARY_BUTTON}
+          >
+            <Microscope className="size-4" aria-hidden /> Open Evidence Map
+          </Link>
+          <Link
+            href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
+            className={STAFF_PRIMARY_BUTTON}
+          >
+            <Sparkles className="size-4" aria-hidden /> Open IEP Agent workspace
+          </Link>
+          </>
+        }
+      />
+
+      {banner}
+      {supports}
+      {goals}
+      {services}
+      {meetings}
+      {proposals}
+      {notices}
     </StaffPage>
   );
 }

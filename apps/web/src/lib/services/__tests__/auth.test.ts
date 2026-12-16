@@ -131,10 +131,14 @@ describe("mintServiceToken session-context preservation (round 9)", () => {
       } as SessionData);
       return (await jose.jwtVerify(token!, publicKey, { issuer: "aivo:identity-svc" })).payload;
     };
+    // Both legacy cookies (webRole: "district_admin") and newly issued sponsor
+    // sessions (webRole: "sponsor_admin") preserve the canonical identity role.
     for (const sponsor of ["NONPROFIT_ADMIN", "FOUNDATION_ADMIN"]) {
-      const payload = await mint("district_admin", sponsor);
-      expect(payload.role).toBe(sponsor);
-      expect(payload.availableRoles).toEqual([sponsor]);
+      for (const webRole of ["district_admin", "sponsor_admin"]) {
+        const payload = await mint(webRole, sponsor);
+        expect(payload.role).toBe(sponsor);
+        expect(payload.availableRoles).toEqual([sponsor]);
+      }
     }
     expect((await mint("district_admin", "DISTRICT_ADMIN")).role).toBe("DISTRICT_ADMIN");
     // A stored token whose role does not map to the session's web role never

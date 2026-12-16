@@ -15,6 +15,8 @@
  * confirm | needs another look — and a concurrent decision shows read-only
  * who checked it first.
  */
+import { useEducatorChoice } from "@/components/teacher/EducatorChoice";
+import { DecisionGroup } from "@/components/adult-workspace/patterns/Proposal";
 import * as React from "react";
 import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStatePanel, TeacherSkeleton, TEACHER_SECONDARY_BUTTON, TEACHER_TEXT_LINK, TEACHER_ROW } from "@/components/teacher/ui/TeacherPage";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -25,7 +27,9 @@ import { decideKReview, toKRubricReviewItem } from "@/lib/api/k-review";
 import { KRubricReview } from "@/components/learner/kindergarten/KRubricReview";
 
 export default function TeacherReviewQueuePage() {
+  const rebuilt = useEducatorChoice();
   const t = useTranslations("teacher.reviewQueue");
+  const words = useTranslations("teacher.classworkChoice");
   const tc = useTranslations("common");
   const router = useRouter();
   const search = useSearchParams();
@@ -66,13 +70,17 @@ export default function TeacherReviewQueuePage() {
     void load();
   }, [load]);
 
-  async function decide(responseId: string, decision: "confirmed" | "rejected", correct?: boolean) {
-    setBusy(responseId);
-    setNotice("");
-    const r = await decideDomainReview(responseId, {
+  function submit(responseId: string, decision: "confirmed" | "rejected", correct?: boolean) {
+    return decideDomainReview(responseId, {
       decision,
       ...(decision === "confirmed" ? { score: { correct: correct ?? false } } : {}),
     });
+  }
+
+  async function decide(responseId: string, decision: "confirmed" | "rejected", correct?: boolean) {
+    setBusy(responseId);
+    setNotice("");
+    const r = await submit(responseId, decision, correct);
     setBusy("");
     if (r.status === "success") {
       setNotice(t("decided"));
@@ -85,9 +93,10 @@ export default function TeacherReviewQueuePage() {
   const byLearner = new Map<string, DomainReviewQueueItem[]>();
   for (const it of items) {
     const name = it.learnerName ?? it.learnerId;
-    const group = byLearner.get(name) ?? [];
+    const key = rebuilt ? it.learnerId : name;
+    const group = byLearner.get(key) ?? [];
     group.push(it);
-    byLearner.set(name, group);
+    byLearner.set(key, group);
   }
 
   return (
@@ -114,8 +123,8 @@ export default function TeacherReviewQueuePage() {
       {status === "unavailable" && <TeacherStatePanel kind="unavailable" title={t("unavailable")} />}
       {status === "empty" && <TeacherStatePanel kind="empty" title={t("empty")} />}
 
-      {[...byLearner.entries()].map(([learnerName, group]) => (
-        <TeacherSection key={learnerName} title={learnerName}>
+      {(!rebuilt || (!loading && status === "idle")) && [...byLearner.entries()].map(([learnerName, group]) => (
+        <TeacherSection key={learnerName} title={rebuilt ? group[0]?.learnerName ?? t("learner") : learnerName}>
           <ul className="grid gap-3">
             {group.map((it) => {
               const kItem = toKRubricReviewItem(it);
@@ -162,7 +171,33 @@ export default function TeacherReviewQueuePage() {
                     {t("aiSuggestion")}: {JSON.stringify(it.aiSuggestion)}
                   </p>
                 )}
-                {it.status === "pending" && <div className="flex flex-wrap gap-2">
+                {rebuilt && it.status === "pending" && (
+                  <DecisionGroup
+                    revision={JSON.stringify([it.learnerId, it.reviewId, it.responseId, it.itemVersion, it.rubricVersion])}
+                    label={t("responded")}
+                    subject={it.learnerName ?? t("learner")}
+                    choices={{
+                      agree: { label: t("confirm"), consequence: words("correct") },
+                      ask: { label: t("confirmIncorrect"), consequence: words("incorrect") },
+                      decline: { label: t("reject"), consequence: words("reject") },
+                    }}
+                    confirm={words("saveDecision")}
+                    failed={t("decideFailed")}
+                    cancel={tc("actions.cancel")}
+                    onConfirm={async selection => {
+                      const result = await submit(
+                        it.responseId,
+                        selection === "decline" ? "rejected" : "confirmed",
+                        selection === "agree",
+                      );
+                      if (result.status !== "success") throw new Error("Review decision failed");
+                      await load();
+                      setNotice(t("decided"));
+                      return t("decided");
+                    }}
+                  />
+                )}
+                {!rebuilt && it.status === "pending" && <div className="flex flex-wrap gap-2">
                   <button
                     disabled={busy === it.responseId}
                     onClick={() => void decide(it.responseId, "confirmed", true)}

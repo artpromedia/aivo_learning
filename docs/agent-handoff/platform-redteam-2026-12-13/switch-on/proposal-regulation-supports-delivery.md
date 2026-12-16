@@ -1,78 +1,84 @@
-# Proposal: delivering confirmed regulation supports (`first_then` and `visual_timer`) to web and mobile renderers (Gate B line B6.7)
+# Gate B Proposal (B6.7): Regulation Supports Delivery (`visual_timer` and `first_then`)
 
-From Antigravity (renderer, compatibility, and E2E verification half; Devin's service/catalogue/projection half noted explicitly below for co-sign), for the owner, 2026-12-16. Written against `integration/platform-redteam-2026-12-13` at `2ff256ca`. **Nothing here is built.** This adds fields to `RenderProfile` and updates `SUPPORT_CATALOG` / client capability readiness, so it requires the owner's approval of line **B6.7** first.
+**Status:** Proposed (not built; awaiting owner Gate B approval; joint proposal by Devin & Antigravity)
+**Authors:** Devin (catalogue, `brain-svc`, `lesson-shell`, `learning-svc`) & Antigravity (web/mobile renderers, client capability declaration, older-app compatibility, and served-session-to-widget tests)
+**Date:** 2026-12-16
+**Related:** Close-out **A3** point 2 (`closeout/prompt-devin.md`), Close-out **G1** (`closeout/prompt-antigravity.md`), Owner Gate **B6.7** (`switch-on/owner-gates.md`), R2 / D22 clinical lead rule (required confirmed supports must be delivered or the session must be refused with a clear adult-facing explanation)
 
-## What is broken
+---
 
-1. **Both regulation widgets stay hidden in every served session.** `apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx:1570` (`<LessonRegulationSupports>`) and `apps/mobile/src/screens/TutorStage.tsx:1313` (`<LessonRegulationSupportsNative>`) render the first-then strip and non-pressuring visual timer (commit `e72e80e4`), driven by `resolveRegulationSupports(source)` in `packages/learner-ui/src/regulationSupportsModel.ts`. Both pass the session's `renderProfile`, whose current producers send neither boolean regulation flags nor `first_then` / `visual_timer` tokens:
-   - Upstream stores `"first_then"` and `"visual_timer"` in `LearnerSupportProfile.regulation.supports` (`services/assessment-svc/src/services/support-profile.ts:76-78`, `packages/aivo-intelligence-contracts/schemas/LearnerSupportProfile.schema.json:388-389,650,656`) and IEP/parent confirmations (`services/iep-svc/src/lib/accommodation-token-seed.ts:34-35`, migrations `0491`/`0495`).
-   - `services/brain-svc/src/brain_svc/services/adaptation_profile.py:175-186` (`support_profile_accommodations`) and `packages/lesson-shell/src/adaptation.ts:121-131` read `profile.regulation.supports` and project only `"movement_breaks"`, dropping `"first_then"` and `"visual_timer"`.
-   - `packages/pedagogy/src/adaptive/support-requirements.ts` (`SUPPORT_KEYS` / `SUPPORT_CATALOG`) has no entries for `"first_then"` or `"visual_timer"`. Devin's R2 fix (`b81c2e68`) keeps confirmed unmapped tokens in `unmappedRequired` on `none_on_file` contracts so the teaching contract is not dropped, but **does not add catalogue entries, does not deliver the widgets, and does not refuse sessions when a client cannot render them**.
-   - `packages/lesson-shell/src/types.ts:800-851` (`renderProfileSchema`) and `services/learning-svc/src/services/support-delivery.ts` (`enforceRequiredRenderFlags`, `projectSessionSupportsForClient`) have no field for first-then or visual timer.
-2. **Clinical lead's rule (D22 item 8, 2026-12-15):** *"a confirmed support is given or the session must be refused if that support cannot be provided."* Silently dropping `first_then` or `visual_timer` in served sessions violates that rule and holds the learner switches.
+## 1. Problem
 
-## One agreed field shape (resolving the earlier ambiguity)
+`visual_timer` and `first_then` are stored by upstream IEP and assessment producers (`services/assessment-svc/src/services/support-profile.ts:76-78`, `services/iep-svc/src/lib/accommodation-token-seed.ts:34-35`, migrations `0491` / `0495`, `LearnerSupportProfile.schema.json:388-389,650,656`), and both web (`packages/learner-ui/src/RegulationSupports.tsx`, `LessonShellClient.tsx:1571`) and mobile (`apps/mobile/src/components/RegulationSupportsNative.tsx`, `TutorStage.tsx:1314`) already have widgets to render them.
 
-Previous notes in `report-antigravity-wave2.md` mentioned both `regulationSupports?: string[]` and `firstThen?: boolean` / `visualTimer?: boolean`. **This proposal picks ONE shape:**
+However, four middle layers drop them today:
+1. `packages/pedagogy/src/adaptive/support-requirements.ts` (`SUPPORT_KEYS` / `SUPPORT_CATALOG`) has no entries for `visual_timer` or `first_then`, so confirmed supports land in `supports.unmappedRequired` instead of `supports.required` (commit `b81c2e68` preserved them in `unmappedRequired` on `none_on_file` contracts so contracts are not dropped, but does not register them in the catalogue or deliver widgets).
+2. `services/brain-svc/src/brain_svc/services/adaptation_profile.py:175-186` (`support_profile_accommodations`) reads `profile.regulation.supports` and projects only `movement_breaks`.
+3. `packages/lesson-shell/src/adaptation.ts:121-131` (`supportProfileAccommodations`) likewise projects only `movement_breaks`.
+4. `packages/lesson-shell/src/types.ts:800-851` (`renderProfileSchema`) and `services/learning-svc/src/services/support-delivery.ts` emit no regulation-support flags and enforce no delivery refusal when a client cannot render them.
 
-- Add two optional booleans to `renderProfileSchema` (`packages/lesson-shell/src/types.ts:800-851`):
-  - `firstThen: z.boolean().optional()`
-  - `visualTimer: z.boolean().optional()`
-- **Why optional booleans (not a string array):**
-  - Matches every recent accommodation flag on `renderProfileSchema`: `lowStimulation`, `dyslexiaFont`, `hapticsEnabled`, and `extraHints` (`packages/lesson-shell/src/types.ts:831-845`), where absent = not requested, `true` = on, `false` = explicitly declined.
-  - Fits `SUPPORT_CATALOG[key].renderFlag` and `enforceRequiredRenderFlags` (`services/learning-svc/src/services/support-delivery.ts:167-200`) with zero special-case array merging.
-  - Carries no raw accommodation tokens or clinical terms to the learner client (`packages/lesson-shell/src/support-wire.ts:5-10`).
-  - Once approved, `regulationSupports?: string[]` in `RegulationSupportSource` (`packages/learner-ui/src/regulationSupportsModel.ts`) can be retired or kept strictly as an internal test-only alias; production renderers read `renderProfile.firstThen` and `renderProfile.visualTimer`.
+---
 
-## Proposed changes — split by lane
+## 2. Agreed Single Design (Resolves the Two-Shape Split)
 
-### Devin's half (services, catalogue, and readiness — for Devin to verify and co-sign)
+### 2.1 Support Catalogue Entries (`packages/pedagogy/src/adaptive/support-requirements.ts`)
+Add two canonical entries to `SUPPORT_KEYS` and `SUPPORT_CATALOG`:
+- **`first_then`**:
+  - Synonyms: `"first_then"`, `"first-then"`, `"first then"`, `"first/then"`, `"firstthen"`, `"first-then board"`, `"first-then strip"` (matching `packages/learner-ui/src/regulationSupportsModel.ts:32-43`).
+  - `renderFlag: "firstThen"`.
+  - `deliveryCapability: "first_then"` (required client capability when authority is confirmed `iep` or `parent`).
+  - `compatibleModes`: not a response-mode restriction (does not constrain `responseModes`).
+- **`visual_timer`**:
+  - Synonyms: `"visual_timer"`, `"visual-timer"`, `"visual timer"`, `"visualtimer"`, `"time timer"`, `"a visual timer"` (matching `regulationSupportsModel.ts:45-52`).
+  - `renderFlag: "visualTimer"`.
+  - `deliveryCapability: "visual_timer"` (required client capability when authority is confirmed `iep` or `parent`).
+  - `compatibleModes`: not a response-mode restriction (non-pressuring visual countdown only; never fails or locks a step on expiry).
 
-1. **`packages/pedagogy/src/adaptive/support-requirements.ts` (`SUPPORT_KEYS`, `SUPPORT_CATALOG`):**
-   - Register `first_then` (`renderFlag: "firstThen"`, channel `"presentation"`, learner-safe label `"First, then strip"`, required capability `"regulation_supports"` — or per-support capabilities `"first_then"` and `"visual_timer"` if Devin prefers finer granularity) and `visual_timer` (`renderFlag: "visualTimer"`, channel `"presentation"`, learner-safe label `"Visual timer"`, required capability `"regulation_supports"`).
-   - Map synonyms (`"first_then"`, `"first-then"`, `"first then"`, `"first/then"`, `"first-then board"` → `first_then`; `"visual_timer"`, `"visual-timer"`, `"visual timer"`, `"time timer"`, `"countdown warnings"` → `visual_timer`), moving both tokens out of `unmappedRequired` for both approved plans and `none_on_file` confirmed IEP/parent supports.
-2. **`services/brain-svc/src/brain_svc/services/adaptation_profile.py:175-186` and `packages/lesson-shell/src/adaptation.ts:121-181`:**
-   - Project `"first_then"` and `"visual_timer"` from `profile.regulation.supports` alongside `"movement_breaks"`, map them to `renderProfile.firstThen` and `renderProfile.visualTimer`, and add learner-safe Made-for-you chips (`firstThen: "First, then"`, `visualTimer: "Visual timer"`) to `SUPPORT_CHIP`.
-3. **`packages/lesson-shell/src/types.ts:800-851` (`renderProfileSchema`) and `packages/lesson-shell/src/support-wire.ts:48`:**
-   - Add `firstThen: z.boolean().optional()` and `visualTimer: z.boolean().optional()` to `renderProfileSchema`.
-   - Add `"regulation_supports"` to `CLIENT_CAPABILITIES` (or `CLIENT_RENDERER_CAPABILITIES`, whichever Devin's support-readiness engine evaluates for refusal) so `services/learning-svc/src/services/support-delivery.ts` enforces delivery vs refusal identically to `switch_access` / `read_aloud`.
-4. **`services/learning-svc/src/services/support-delivery.ts`:**
-   - When `first_then` or `visual_timer` is `required` (confirmed by IEP or parent) and the client declares `regulation_supports: true`, set `renderProfile.firstThen = true` / `renderProfile.visualTimer = true` and serve the session.
-   - When `first_then` or `visual_timer` is `required` and the client does **not** declare `regulation_supports: true` (e.g., an older mobile binary), evaluate readiness as `unavailable` and refuse the session with `support_unavailable` (honest update/support notice), satisfying the clinical lead's rule.
+With both tokens in `SUPPORT_CATALOG`, confirmed `first_then` and `visual_timer` move out of `supports.unmappedRequired` and into `supports.required` on both `approved` and `none_on_file` teaching contracts.
 
-### Antigravity's half (web and mobile renderers, compatibility, and tests)
+### 2.2 Profile Projection Parity (`adaptation_profile.py` & `adaptation.ts`)
+- `services/brain-svc/src/brain_svc/services/adaptation_profile.py:175-186` (`support_profile_accommodations`):
+  - Add `("first_then", "first_then" in regulation)` and `("visual_timer", "visual_timer" in regulation)`.
+- `packages/lesson-shell/src/adaptation.ts:121-131` (`supportProfileAccommodations`):
+  - Add `["first_then", regulation.includes("first_then")]` and `["visual_timer", regulation.includes("visual_timer")]`.
+  - `renderFlagForToken` automatically resolves `"first_then" → "firstThen"` and `"visual_timer" → "visualTimer"` via the shared `@aivo/pedagogy` catalogue.
 
-1. **Which renderers read the fields:**
-   - **Web:** `apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx:1570` passes `source={rp}` into `<LessonRegulationSupports>` (`packages/learner-ui/src/RegulationSupports.tsx`), which calls `resolveRegulationSupports(source)` (`packages/learner-ui/src/regulationSupportsModel.ts:63-92`). That function already activates `showFirstThen` on `source.firstThen === true` and `showVisualTimer` on `source.visualTimer === true`, and honours explicit `false` opt-out.
-   - **Mobile:** `apps/mobile/src/screens/TutorStage.tsx:1313` passes `source={session.renderProfile}` into `<LessonRegulationSupportsNative>` (`apps/mobile/src/components/RegulationSupportsNative.tsx`), using the exact same `resolveRegulationSupports` model.
-   - **Client capability declaration:** Web (`apps/web/src/lib/lesson-shell/useLessonSession.ts`) and mobile (`apps/mobile/src/hooks/useLessonSession.ts` / `prepareLesson` request builder) declare `regulation_supports: true` in `clientCapabilities` on prepare/reconcile once B6.7 is approved and built.
-2. **What an older app version does when it meets the fields:**
-   - **Wire parsing safety:** `renderProfileSchema` in older mobile builds (pre-`e72e80e4`) is a non-strict Zod object schema (`z.object({...})`), and mobile JSON deserialization ignores unknown object properties — so an older binary will **not crash** if it receives `firstThen` or `visualTimer`.
-   - **Silent-drop hazard without capability gating:** An older binary pre-`e72e80e4` does **not** mount `<LessonRegulationSupportsNative>`, so if the server blindly served a session with `firstThen: true` or `visualTimer: true` to an older app, the learner would receive the lesson **without** their confirmed regulation support — violating the clinical lead's rule.
-   - **Compatibility guarantee:** Because older binaries do not send `regulation_supports: true` in `clientCapabilities`:
-     - Learners **without** a confirmed `first_then` or `visual_timer` continue to run on older builds with zero disruption.
-     - Learners **with** a confirmed `first_then` or `visual_timer` on an older binary receive `support_unavailable` instead of a silently unaccommodated lesson, prompting them (or their adult) to update the app or use web.
-     - Builds containing `e72e80e4`+ plus the capability declaration receive `firstThen: true` / `visualTimer: true` and render both widgets visibly.
-   - **Native config impact:** None. No `app.json`, `eas.json`, or native module change is needed.
+### 2.3 One Agreed Field Shape on `RenderProfile` (`packages/lesson-shell/src/types.ts:800-851`)
+**Use optional booleans only — matching `lowStimulation`, `dyslexiaFont`, `hapticsEnabled`, and `extraHints`:**
+```ts
+firstThen: z.boolean().optional(),
+visualTimer: z.boolean().optional(),
+```
+- **Do not** add a second parallel `regulationSupports: string[]` field on `RenderProfile` (eliminates the two-shape split).
+- Carries no raw accommodation tokens or clinical terms to the learner client (`packages/lesson-shell/src/support-wire.ts:5-10`); only learner-safe booleans travel on the wire.
+- Both `packages/learner-ui/src/regulationSupportsModel.ts:19-22` (`source.firstThen === true`, `source.visualTimer === true`) and `LessonShellClient.tsx:1571` / `TutorStage.tsx:1314` already read these exact two boolean properties.
 
-## Verification plan (end-to-end from served session to visible widget)
+### 2.4 Delivery Enforcement (`services/learning-svc/src/services/support-delivery.ts`)
+- When `first_then` or `visual_timer` is a confirmed required support (`iep` / `parent`) and `clientCapabilities` advertises `first_then: true` / `visual_timer: true`, `support-delivery.ts` sets `renderProfile.firstThen = true` / `renderProfile.visualTimer = true` and serves the session.
+- When `first_then` or `visual_timer` is a confirmed required support (`iep` / `parent`) and `clientCapabilities` omits the corresponding capability (older app), `support-delivery.ts` **refuses the session** (`support_undeliverable`) with a clear adult-facing explanation telling the adult to update the app or open on web — never silently omitting a required support.
+
+### 2.5 Client Renderers, Capability Declarations, and Older-App Compatibility (Antigravity's half)
+- **Web renderer:** `apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx:1570-1571` passes `source={rp}` directly into `<LessonRegulationSupports>` (`packages/learner-ui/src/RegulationSupports.tsx`), which calls `resolveRegulationSupports(source)` (`packages/learner-ui/src/regulationSupportsModel.ts:63-92`). That function already sets `showFirstThen` on `source.firstThen === true` and `showVisualTimer` on `source.visualTimer === true`, honours explicit `false` opt-out, and renders nothing when absent. Web's prepare/reconcile client (`clientCapabilities.ts` / `useLessonSession.ts`) advertises `first_then: true, visual_timer: true`.
+- **Mobile renderer:** `apps/mobile/src/screens/TutorStage.tsx:1313-1314` passes `source={session.renderProfile}` into `<LessonRegulationSupportsNative>` (`apps/mobile/src/components/RegulationSupportsNative.tsx`), using the exact same `resolveRegulationSupports` model. Mobile's prepare/reconcile client advertises `first_then: true, visual_timer: true`.
+- **What an older app version does when it meets the fields:**
+  - **Wire parsing safety:** `renderProfileSchema` in older mobile builds (pre-`e72e80e4`) is a non-strict Zod object schema (`z.object({...})`), and mobile JSON deserialization ignores unknown object properties — so an older binary will **not crash** or fail schema parsing if it encounters `firstThen` or `visualTimer` on an optional/preference-only profile.
+  - **Silent-drop prevention (clinical lead rule):** Older binaries (pre-`e72e80e4`) do **not** mount `<LessonRegulationSupportsNative>` and do **not** advertise `first_then: true` or `visual_timer: true` in `clientCapabilities`. Because `support-delivery.ts` gates required confirmed supports on those capability flags:
+    - Learners **without** a confirmed `first_then` or `visual_timer` continue to run on older builds with zero disruption.
+    - Learners **with** a confirmed `first_then` or `visual_timer` on an older binary receive `support_undeliverable` instead of a silently unaccommodated lesson, directing the adult to update the app or use web.
+    - Updated builds (containing `e72e80e4`+ and the capability declarations) receive `firstThen: true` / `visualTimer: true` and visibly render both widgets.
+- **Native configuration & release impact:** None. Zero `app.json`, `eas.json`, Podfile, Gradle, or native module changes are required; the mobile capability declaration can ship in the D19 store release (and via OTA update for fingerprint-compatible installs). Zero DB migrations and zero new routes.
+
+---
+
+## 3. End-to-End Test Plan (Served Session → Renderer)
 
 Every test is written failing-first before implementation:
 
-1. **Producer + contract tests (Devin):**
-   - `packages/pedagogy`: confirmed `first_then` and `visual_timer` resolve via `SUPPORT_CATALOG` (no longer in `unmappedRequired`) for both approved plans and `none_on_file` learners.
-   - `services/brain-svc` & `packages/lesson-shell`: `support_profile_accommodations` and `adaptation.ts` project `first_then` and `visual_timer` into `renderProfile.firstThen` and `renderProfile.visualTimer`; learner with neither gets both absent/`undefined`.
-   - `services/learning-svc`: `prepare` with `clientCapabilities: { regulation_supports: true }` serves `renderProfile.firstThen === true` / `renderProfile.visualTimer === true`; `prepare` with `regulation_supports` omitted (older client) refuses with `support_unavailable` when either support is required.
-2. **Served-session-to-renderer tests (Antigravity):**
-   - **Web (`apps/web`):** Integration test constructing a real `PrepareLessonResponse` through `packages/lesson-shell` (`adaptation.ts` + `renderProfileSchema.parse(...)`) with a learner whose profile requests `first_then` and `visual_timer`, feeding that exact response into `<LessonShellClient>` and asserting both `[data-testid="lesson-first-then-strip"]` and `[data-testid="lesson-visual-timer"]` render visibly with live stage labels and non-pressuring elapsed readout — and stay absent (`null`) when both flags are omitted or `false`.
-   - **Mobile (`apps/mobile`):** RNTL test feeding the same parsed `PrepareLessonResponse` (`renderProfile.firstThen: true, visualTimer: true`) through `useLessonSession` / `TutorStage` and asserting `lesson-first-then-strip` and `lesson-visual-timer` render visibly, stay absent when omitted/`false`, and respect pause on break.
+### 3.1 Service, Catalogue, and Projection Tests (Devin)
+1. **Catalogue & teaching contract (`packages/pedagogy` + `packages/aivo-intelligence-contracts` + `services/ai-svc`):** Confirm `visual_timer` and `first_then` land in `supports.required` (with `unmappedRequired: []`) for both `approved` and `none_on_file` contracts; regenerate `teaching-contract.cases.json`.
+2. **Projection parity (`services/brain-svc` + `packages/lesson-shell`):** Fixture with `regulation.supports: ["first_then", "visual_timer"]` produces identical accommodation tokens in Python and TS and sets `renderProfile.firstThen === true` and `renderProfile.visualTimer === true`; learner with neither gets both omitted/`undefined`.
+3. **Delivery enforcement (`services/learning-svc`):** `POST /api/lessons/prepare` refuses with `support_undeliverable` when a learner has confirmed `first_then`/`visual_timer` and `clientCapabilities` omits them (older app simulation), and succeeds with `renderProfile.firstThen: true, renderProfile.visualTimer: true` when advertised.
 
-## Cost and risk
-
-- **Zero DB migrations, zero new routes, zero native binary changes.**
-- **Risk of refusing older mobile installs** for learners with confirmed `first_then` / `visual_timer`: intentional and required by the clinical lead's rule; mitigated by shipping the mobile capability declaration in the D19 store release (and OTA update for fingerprint-compatible builds) before turning learner switches on in production.
-- **No learner-facing clinical exposure:** only booleans (`firstThen`, `visualTimer`) and plain learner labels travel on the wire.
-
-## The line to approve (Gate B6.7)
-
-Register `first_then` and `visual_timer` in `SUPPORT_CATALOG`, project them in `brain-svc` and `@aivo/lesson-shell`, add optional booleans `firstThen` and `visualTimer` to `renderProfileSchema` plus client capability gating (`regulation_supports`) in `learning-svc`, and wire web + mobile capability declarations and served-session-to-renderer tests. Built by Devin (catalogue, `brain-svc`, `lesson-shell`, `learning-svc`) and Antigravity (web/mobile capability declaration and session-to-renderer tests) on the integration branch.
+### 3.2 Served-Session-to-Widget Renderer Tests (Antigravity)
+4. **Web integration (`apps/web`):** Construct a real `PrepareLessonResponse` through `packages/lesson-shell` (`adaptation.ts` + `renderProfileSchema.parse(...)`) for a learner whose support profile requests `first_then` and `visual_timer`, feed that exact served response into `<LessonShellClient>`, and assert both `[data-testid="lesson-first-then-strip"]` and `[data-testid="lesson-visual-timer"]` render visibly with live stage labels and non-pressuring elapsed readout — and stay absent (`null`) when both flags are omitted or explicitly `false`.
+5. **Mobile integration (`apps/mobile`):** RNTL test feeding the same parsed `PrepareLessonResponse` (`renderProfile.firstThen: true, visualTimer: true`) through `useLessonSession` / `TutorStage` and asserting `lesson-first-then-strip` and `lesson-visual-timer` render visibly, stay absent when omitted/`false`, and pause cleanly on break.

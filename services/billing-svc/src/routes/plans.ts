@@ -98,6 +98,8 @@ import {
   getUsageSchema,
   listInvoicesSchema,
   createCheckoutSessionSchema,
+  assertUnappliedDiscountReason,
+  type UnappliedDiscountReason,
   createPortalSessionSchema,
   resumeSubscriptionSchema,
   getEntitlementsSchema,
@@ -590,7 +592,8 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       // Non-DISCOUNT codes (subscription/provisioning grants) keep riding as
       // attribution metadata only — they are entitlement grants, not prices.
       let discount: CheckoutDiscountArgs | null = null;
-      let unappliedDiscount: { code: string; reason: string } | null = null;
+      let expectedCheckoutSessionId: string | null = null;
+      let unappliedDiscount: { code: string; reason: UnappliedDiscountReason } | null = null;
       const explicitCouponCode = body.couponCode?.trim() || null;
       const implicitReservation = !explicitCouponCode
         ? await findLiveReservationForUserTenant(db, user.sub, body.tenantId)
@@ -618,7 +621,10 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
             // S4 / D22 O5: a checkout that sent no code is never blocked by an
             // incompatible implicit reservation; proceed at full price and tell
             // the caller which code did not apply.
-            unappliedDiscount = { code: effectiveCouponCode!, reason };
+            unappliedDiscount = {
+              code: effectiveCouponCode!,
+              reason: assertUnappliedDiscountReason(reason),
+            };
             effectiveCouponCode = null;
             discount = null;
             return null;
@@ -632,15 +638,12 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
 
         const couponRow = await lookupCoupon(db, effectiveCouponCode);
         if (couponRow && (couponRow.coupon_type ?? "DISCOUNT") === "DISCOUNT") {
-          // S3: if this caller already holds a live 'reserved' slot for this code,
-          // skip the aggregate max_redemptions budget check so single-use codes
-          // reserved by this buyer are not refused as exhausted before reserveDiscount().
-          const callerHold =
-            implicitReservation ??
-            (await findLiveUnattachedReservation(db, couponRow.code, user.sub, body.tenantId));
-          const check = validateCouponRow(
-            callerHold ? { ...couponRow, max_redemptions: null } : couponRow,
-          );
+          // E5 / S3: skip the route's aggregate max_redemptions pre-check here;
+          // reserveDiscount() atomically releases expired holds FIRST and then
+          // enforces max_redemptions via claimRedemptionSlot(), so a single-use
+          // code whose hold expired (or is held by this buyer) never reads as
+          // exhausted before expired holds are returned to the budget.
+          const check = validateCouponRow({ ...couponRow, max_redemptions: null });
           if (!check.valid) {
             const refused = rejectOrSkip(check.reason);
             if (refused) return refused;
@@ -662,7 +665,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
               if (refused) return refused;
             } else {
               try {
-                const { reservation } = await db.transaction((tx: any) =>
+                const { reservation, reusingBoundHold } = await db.transaction((tx: any) =>
                   reserveDiscount(tx, {
                     code: couponRow.code,
                     discountPct: couponRow.discount_pct ?? 0,
@@ -676,7 +679,14 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
                   couponRow.code,
                   couponRow.discount_pct ?? 0,
                 );
-                discount = { stripeCouponId, code: couponRow.code, reservationId: reservation.id };
+                discount = {
+                  stripeCouponId,
+                  code: couponRow.code,
+                  reservationId: reservation.id,
+                };
+                expectedCheckoutSessionId = reusingBoundHold
+                  ? reservation.checkoutSessionId
+                  : null;
               } catch (err) {
                 if (err instanceof DiscountReservationError) {
                   const refused = rejectOrSkip(err.reason);
@@ -691,7 +701,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       }
 
       try {
-        const session = await createPlanCheckoutSession({
+        let session = await createPlanCheckoutSession({
           tenantId: body.tenantId,
           userId: user.sub,
           customerId: existing?.stripeCustomerId ?? null,
@@ -718,13 +728,47 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           return reply.code(503).send({ error: "Stripe did not return a checkout URL" });
         }
         if (discount) {
-          // Bind the reservation to the session that now carries the
-          // discount; the webhook consumes it on confirmed payment, and
-          // checkout.session.expired (or the sweep) releases it.
-          await attachReservationToCheckout(db, discount.reservationId, {
+          // E5: lock and check that the attach actually updated 1 row. If a
+          // concurrent checkout won the race for this hold, never hand out a
+          // second discounted session — create a full-price session and tell
+          // the caller why via `unappliedDiscount`.
+          const attached = await attachReservationToCheckout(db, discount.reservationId, {
             checkoutSessionId: session.id,
             stripeCouponId: discount.stripeCouponId,
+            learnerId: body.learnerId ?? null,
+            expectedCheckoutSessionId,
           });
+          if (!attached) {
+            const lostCode = discount.code;
+            discount = null;
+            effectiveCouponCode = null;
+            unappliedDiscount = {
+              code: lostCode,
+              reason: "checkout_already_in_progress",
+            };
+            session = await createPlanCheckoutSession({
+              tenantId: body.tenantId,
+              userId: user.sub,
+              customerId: existing?.stripeCustomerId ?? null,
+              customerEmail: user.email ?? null,
+              plan: selfServePlan,
+              offerVersion: offerOnSale,
+              learnerId: body.learnerId ?? null,
+              selectedSubjects: body.selectedSubjects ?? [],
+              successUrl: body.successUrl,
+              cancelUrl: body.cancelUrl,
+              termsAcceptedAt: new Date(),
+              skipTrial: hadPriorSubscription,
+              couponCode: null,
+              utmSource: body.utmSource ?? null,
+              utmMedium: body.utmMedium ?? null,
+              utmCampaign: body.utmCampaign ?? null,
+              discount: null,
+            });
+            if (!session.url) {
+              return reply.code(503).send({ error: "Stripe did not return a checkout URL" });
+            }
+          }
         }
         checkoutSessionsCreated.increment(1, { plan: body.planId });
         await emitBillingAudit(db, auditLog, {

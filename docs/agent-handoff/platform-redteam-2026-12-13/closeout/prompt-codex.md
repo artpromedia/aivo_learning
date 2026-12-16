@@ -96,3 +96,28 @@ The disconnect button with its receipt, and the family notice screens, are not b
 - a screen needs a route, a proxy entry or a response field that does not exist;
 - a D15 page cannot keep today's sessions working;
 - a check in a complete checkout fails on one of your nine commits and the fix is not obvious.
+
+---
+
+## Lead, 2026-12-16, after the full-checkout run and the review of your commits
+
+The lead ran the checks you could not (`evidence/closeout-checks-2026-12-16.md`). The platform typecheck fails with 2 errors and the platform suite with 1 failure, all three from your `eb2204b4` and `71dcb0fe`. The rebuilt platform home (`b66157d2`) is sound and passes with its switch on; `86fd404e` is sound. Do these first:
+
+- **E1.** `batch-three.test.tsx:217,235`: pass an operator fixture. Keep `operator` required.
+- **E2.** `batch-two.test.tsx:207`: mount `AiGovernanceClient` with `canReadIncidents`; add a case without it that asserts no moderation request is made.
+- **E3.** In `CouponApproval`, a `409 duplicate_code` that answers a retry made from the uncertain state means "this code may already exist: check the list", not "nothing is confirmed; please retry". Test it. This goes with C1.
+- **E4.** Add the component tests the report says passed separately and are not in the tree: the uncertain state, the 24-hour expiry guard, and a result from a cancelled challenge being ignored.
+- **E5.** Correct the report: the checkout was partial and the typecheck was not the full one.
+
+Run `pnpm --filter ./apps/platform-admin run typecheck` and the whole platform suite before you push, and give both results. If your checkout still cannot, say so; the lead runs them.
+
+**For C8, know this before you build a home:** the lead's review found defects in Devin's builders (the evidence file, section 2.2, point 4), and Devin is fixing them as E4. Build each home only on a builder the lead has marked accepted.
+
+**Owner answers, 16 Dec ("all approved, use Aivo Learning"; recorded in `DECISIONS.md`, end of D23).**
+- **B1.13: the product is named "Aivo Learning" in text.** D15 areas 2, 6 and 7 are open: build their screens in the build order, after Devin's data for each, and replace the line above that says to build nothing for them. Where a screen today says "Aivo" alone as the product name, change it to "Aivo Learning" in all ten locales, in the same commit as the screen.
+- **B6.12 approved:** show `unappliedDiscount` at checkout, from the closed list of reasons Devin gives you, one catalogue message per reason.
+
+**Lead, about 06:30 UTC on `484e19fc`, after your `da91c96c`.**
+- **`scripts/internal-navigation.test.ts` fails on one of yours:** `src/components/family/FamilyWorkspace.tsx:186`, `` `/parent/${key}` ``. Both targets exist (`/parent/messages`, `/parent/notifications`), but the checker cannot read the template. Write the two hrefs as literals, or add an exception naming both routes. Run that test before every push; it is part of the web suite.
+- The sponsor double count you found is confirmed and is with Devin (E4 item 2). Do not apply the C8 patch until the lead accepts each builder; the 22 failures are with Devin (E4 item 3).
+- Your requests for the switch-on job (areas 3 to 5 routes, the admin homes after acceptance, `/platform` with the home switch, a refused session, RTL and ten languages) are taken into L6.

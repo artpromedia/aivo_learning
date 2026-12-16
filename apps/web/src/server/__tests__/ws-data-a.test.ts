@@ -134,10 +134,10 @@ describe("F-15 assertCanReadLearner enforces relationship scope", () => {
   });
 });
 
-// ─────────────────── F-19: sponsor-admin login mapping ───────────────────
-describe("F-19 sponsor-org identity roles map to an admin web role", () => {
-  it("maps NONPROFIT_ADMIN / FOUNDATION_ADMIN to district_admin", () => {
-    expect(mapIdentityRole("NONPROFIT_ADMIN")).toBe("district_admin");
-    expect(mapIdentityRole("FOUNDATION_ADMIN")).toBe("district_admin");
+// ─────────────────── F-19 / B2.1: sponsor-admin login mapping ───────────────────
+describe("F-19 / B2.1 sponsor-org identity roles map to sponsor_admin web role", () => {
+  it("maps NONPROFIT_ADMIN / FOUNDATION_ADMIN to sponsor_admin", () => {
+    expect(mapIdentityRole("NONPROFIT_ADMIN")).toBe("sponsor_admin");
+    expect(mapIdentityRole("FOUNDATION_ADMIN")).toBe("sponsor_admin");
   });
 });

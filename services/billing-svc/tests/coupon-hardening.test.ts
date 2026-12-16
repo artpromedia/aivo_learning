@@ -20,6 +20,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
+import { sql } from "drizzle-orm";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -772,6 +773,183 @@ test("D18 T14 (MK-4): coupon create & bulk require step-up and idempotency, repo
       "inactive",
     );
   } finally {
+    await teardown(app, db);
+  }
+});
+
+// ── Close-out A4: bulk coupon creation + idempotency record must be one transaction ──
+
+test("A4: bulk coupon creation rolls back on mid-batch failure so retry with same Idempotency-Key creates exactly count codes", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const adminAuth = `Bearer ${await seedAdminToken(db)}`;
+  const prefix = `A4TX${randomUUID().slice(0, 6).toUpperCase()}`;
+  const trigFn = `fail_second_${prefix.toLowerCase()}`;
+  const trigName = `trg_${trigFn}`;
+
+  try {
+    // Fault-inject on the 2nd insert for this prefix inside Postgres itself so
+    // the real HTTP handler stops part-way through a 3-code bulk request.
+    await db.execute(sql.raw(`
+      CREATE OR REPLACE FUNCTION ${trigFn}() RETURNS trigger AS $$
+      DECLARE existing_cnt integer;
+      BEGIN
+        IF NEW.code LIKE '${prefix}-%' THEN
+          SELECT COUNT(*) INTO existing_cnt FROM billing_coupons WHERE code LIKE '${prefix}-%';
+          IF existing_cnt >= 1 THEN
+            RAISE EXCEPTION 'a4_injected_mid_batch_failure';
+          END IF;
+        END IF;
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+      DROP TRIGGER IF EXISTS ${trigName} ON billing_coupons;
+      CREATE TRIGGER ${trigName}
+        BEFORE INSERT ON billing_coupons
+        FOR EACH ROW EXECUTE FUNCTION ${trigFn}();
+    `));
+
+    const idemKey = `a4-bulk-tx-${randomUUID()}`;
+    const payload = { count: 3, prefix, couponType: "DISCOUNT", discountPct: 10 };
+
+    // Attempt 1 fails part-way (after row 1).
+    const first = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons/bulk",
+      headers: adminWriteHeaders(adminAuth, idemKey, "valid-step-up"),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(first.statusCode, 500, `expected 500 on mid-batch fault, got ${first.statusCode}: ${first.body}`);
+
+    // Remove the fault trigger before retrying with the same Idempotency-Key.
+    await db.execute(sql.raw(`
+      DROP TRIGGER IF EXISTS ${trigName} ON billing_coupons;
+      DROP FUNCTION IF EXISTS ${trigFn}();
+    `));
+
+    const countAfterFail = await db.execute(
+      sql`SELECT COUNT(*)::int AS c FROM billing_coupons WHERE code LIKE ${`${prefix}-%`}`,
+    );
+    assert.equal(Number(((countAfterFail as any).rows ?? countAfterFail)[0].c), 0, "mid-batch failure must leave zero orphan codes");
+
+    // Attempt 2 retries with the same Idempotency-Key and must create exactly 3 codes.
+    const retry = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons/bulk",
+      headers: adminWriteHeaders(adminAuth, idemKey, "valid-step-up"),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(retry.statusCode, 201, retry.body);
+    assert.equal(retry.json().codes.length, 3);
+
+    const countAfterRetry = await db.execute(
+      sql`SELECT COUNT(*)::int AS c FROM billing_coupons WHERE code LIKE ${`${prefix}-%`}`,
+    );
+    assert.equal(Number(((countAfterRetry as any).rows ?? countAfterRetry)[0].c), 3, "retry must result in exactly count codes");
+
+    // Attempt 3 with the same Idempotency-Key replays the exact same 3 codes and writes nothing new.
+    const replay = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons/bulk",
+      headers: adminWriteHeaders(adminAuth, idemKey, null),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(replay.statusCode, 201, replay.body);
+    assert.equal(replay.json().replayed, true);
+    assert.deepEqual(replay.json().codes, retry.json().codes);
+
+    const countAfterReplay = await db.execute(
+      sql`SELECT COUNT(*)::int AS c FROM billing_coupons WHERE code LIKE ${`${prefix}-%`}`,
+    );
+    assert.equal(Number(((countAfterReplay as any).rows ?? countAfterReplay)[0].c), 3);
+  } finally {
+    await db.execute(sql.raw(`
+      DROP TRIGGER IF EXISTS ${trigName} ON billing_coupons;
+      DROP FUNCTION IF EXISTS ${trigFn}();
+    `)).catch(() => {});
+    await db.execute(sql`DELETE FROM billing_coupons WHERE code LIKE ${`${prefix}-%`}`).catch(() => {});
+    await teardown(app, db);
+  }
+});
+
+test("A4 single-code: single coupon creation rolls back if idempotency save fails, and replays cleanly on retry", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const adminAuth = `Bearer ${await seedAdminToken(db)}`;
+  const code = uniq("A4SINGLE");
+  const idemKey = `a4-single-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const trigFn = `a4_fail_idem_${Date.now()}`;
+  const trigName = `trg_${trigFn}`;
+
+  try {
+
+    // Fault-inject a Postgres BEFORE UPDATE failure on idempotency_keys for this
+    // key so saveCouponIdempotency() throws inside the transaction.
+    await db.execute(sql.raw(`
+      CREATE OR REPLACE FUNCTION ${trigFn}() RETURNS trigger AS $$
+      BEGIN
+        IF NEW.idempotency_key = '${idemKey}' THEN
+          RAISE EXCEPTION 'injected_idempotency_save_failure';
+        END IF;
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+      CREATE TRIGGER ${trigName}
+        BEFORE UPDATE ON idempotency_keys
+        FOR EACH ROW EXECUTE FUNCTION ${trigFn}();
+    `));
+
+    const payload = {
+      code,
+      couponType: "DISCOUNT",
+      discountPct: 10,
+      maxRedemptions: 1,
+    };
+
+    const first = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth, idemKey, "valid-step-up"),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(first.statusCode, 500, `expected 500 from injected idempotency failure, got ${first.statusCode}: ${first.body}`);
+
+    await db.execute(sql.raw(`
+      DROP TRIGGER IF EXISTS ${trigName} ON idempotency_keys;
+      DROP FUNCTION IF EXISTS ${trigFn}();
+    `));
+
+    // Because insertCoupon + saveCouponIdempotency share one transaction, zero
+    // orphan coupon row may remain after the failure.
+    const countAfterFail = await db.execute(
+      sql`SELECT COUNT(*)::int AS c FROM billing_coupons WHERE code = ${code}`,
+    );
+    assert.equal(Number(((countAfterFail as any).rows ?? countAfterFail)[0].c), 0, "idempotency save failure must roll back the coupon row");
+
+    // Retry with the same Idempotency-Key succeeds with 201 and creates the code once.
+    const retry = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth, idemKey, "valid-step-up"),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(retry.statusCode, 201, retry.body);
+    assert.equal(retry.json().code, code);
+
+    // Attempt 3 replays the cached 201 without hitting duplicate_code.
+    const replay = await app.inject({
+      method: "POST",
+      url: "/api/billing/admin/coupons",
+      headers: adminWriteHeaders(adminAuth, idemKey, null),
+      payload: JSON.stringify(payload),
+    });
+    assert.equal(replay.statusCode, 201, replay.body);
+    assert.equal(replay.json().replayed, true);
+    assert.equal(replay.json().code, code);
+  } finally {
+    await db.execute(sql.raw(`
+      DROP TRIGGER IF EXISTS ${trigName} ON idempotency_keys;
+      DROP FUNCTION IF EXISTS ${trigFn}();
+    `)).catch(() => {});
+    await db.execute(sql`DELETE FROM billing_coupons WHERE code = ${code}`).catch(() => {});
     await teardown(app, db);
   }
 });

@@ -33,6 +33,7 @@ export default async function AdminOverviewPage({
 }) {
   const session = await getSession();
   if (!session) redirect("/signin");
+  if (session.role === "sponsor_admin") redirect("/admin/sponsor");
   // Platform roles are never served here (they live on the isolated control
   // plane and enter customer consoles only via audited impersonation, which
   // arrives holding a customer role) — same rule the layouts enforce.

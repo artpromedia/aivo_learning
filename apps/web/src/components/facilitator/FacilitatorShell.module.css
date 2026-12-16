@@ -1,0 +1,46 @@
+.stack, .panel, .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.panel, .form { overflow-wrap: anywhere; text-align: start; color: var(--access-ink); }
+.panel {
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  padding: clamp(1rem, 2vw, 1.625rem);
+  scroll-margin-block-start: 1rem;
+}
+.panel:target { border-color: var(--access-accent); }
+.panel h1, .panel h2, .counts dd { font-weight: 700; font-size: 1.375rem; line-height: 1.3; }
+.panel h1 { font-size: 2rem; }
+.panel p, .counts dt, .panel time { color: var(--access-muted); }
+.panel time, .panel thead { font-size: .875rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.cohort { display: inline-block; margin-inline-end: .75rem; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .625rem; }
+.counts div { padding: 1rem; background: var(--access-page); border-radius: var(--access-field-radius); }
+.panel table { inline-size: 100%; border-collapse: collapse; }
+.panel th, .panel td, .panel li { text-align: start; padding: .75rem .5rem; border-block-end: 1px solid var(--access-line); }
+.form label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; font-weight: 700; }
+.form .check { display: flex; align-items: center; min-block-size: 48px; }
+.check input { inline-size: 1.25rem; block-size: 1.25rem; flex: none; accent-color: var(--access-ink); }
+.form select, .form textarea, .action, .secondary {
+  background: var(--access-surface);
+  border: 1px solid var(--access-control);
+  border-radius: var(--access-field-radius);
+  padding: .625rem .875rem;
+  min-inline-size: 44px;
+  min-block-size: var(--access-adult-target);
+  max-inline-size: 100%;
+}
+.action, .secondary { font-weight: 700; }
+.action { color: var(--access-surface); background: var(--access-adult-action); border-color: var(--access-ink); }
+.action:disabled { cursor: not-allowed; background: var(--access-muted); }
+.form :focus-visible, .panel button:focus-visible { outline: 3px solid var(--focus-ring-color); outline-offset: 2px; }
+@media (max-width: 52rem) {
+  .panel table, .panel tbody, .panel tr, .panel th, .panel td { display: block; }
+  .panel thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .panel tr { border-block-start: 1px solid var(--access-line); }
+  .panel :is(th, td) { padding: .375rem 0; border: none; }
+  .panel td[data-label] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .625rem; }
+  .panel td[data-label]::before { content: attr(data-label); color: var(--access-muted); }
+  .anchors.anchors { display: flex; }
+  .anchors a { flex: 1; }
+}

@@ -349,7 +349,9 @@ function createInMemoryBillingDb(seeds: CouponSeed[]) {
       grants_seat_limit: null,
       grants_duration_days: null,
       assigned_email: null,
-      max_redemptions_per_user: s.max_redemptions_per_user ?? 1,
+      // E5: preserve absent max_redemptions_per_user as null so the S6 test
+      // genuinely exercises reserveDiscount's default cap of 1.
+      max_redemptions_per_user: s.max_redemptions_per_user ?? null,
       starts_at: null,
       campaign: null,
     });
@@ -455,6 +457,23 @@ function createInMemoryBillingDb(seeds: CouponSeed[]) {
         }
         row.redemptions += 1;
         return { rows: [{ redemptions: row.redemptions }] };
+      }
+      // releaseExpiredReservations
+      if (upper.includes("UPDATE BILLING_DISCOUNT_RESERVATIONS") && upper.includes("SET STATUS = 'EXPIRED'")) {
+        const now = Date.now();
+        const codeFilter = params.length > 0 ? String(params[0]).trim().toUpperCase() : null;
+        const expired: Array<{ code: string }> = [];
+        for (const r of reservations) {
+          if (
+            (r.status === "reserved" || r.status === "checkout_created") &&
+            r.expiresAt.getTime() < now &&
+            (!codeFilter || r.code === codeFilter)
+          ) {
+            r.status = "expired";
+            expired.push({ code: r.code });
+          }
+        }
+        return { rows: expired };
       }
       // releaseRedemptionSlots
       if (upper.includes("UPDATE BILLING_COUPONS") && upper.includes("REDEMPTIONS -")) {
@@ -1111,4 +1130,263 @@ test("M5: attachReservationToCheckout updates only the matching reservation id a
     await app.close();
   }
 });
+
+test("A5: unappliedDiscount.reason is a closed enum and rejects unlisted values in schema and runtime guard", async () => {
+  const {
+    createCheckoutSessionSchema,
+    UNAPPLIED_DISCOUNT_REASONS,
+    assertUnappliedDiscountReason,
+  } = await import("../src/routes/schemas.js");
+  const checkApp = Fastify({ logger: false });
+  checkApp.post(
+    "/_check-unapplied-discount",
+    { schema: { body: createCheckoutSessionSchema.response[200] } },
+    async () => ({ ok: true }),
+  );
+  await checkApp.ready();
+
+  try {
+    const basePayload = {
+      checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_1",
+      sessionId: "cs_test_1",
+      discount: null,
+    };
+
+    for (const reason of UNAPPLIED_DISCOUNT_REASONS) {
+      assert.equal(assertUnappliedDiscountReason(reason), reason);
+      const ok = await checkApp.inject({
+        method: "POST",
+        url: "/_check-unapplied-discount",
+        payload: { ...basePayload, unappliedDiscount: { code: "SAVE20", reason } },
+      });
+      assert.equal(ok.statusCode, 200, `expected listed reason ${reason} to pass schema validation: ${ok.body}`);
+    }
+
+    // Unlisted reason must fail BOTH the runtime guard and Fastify's JSON schema validator.
+    assert.throws(() => assertUnappliedDiscountReason("unlisted_reason"), /Unlisted unappliedDiscount\.reason/);
+    const bad = await checkApp.inject({
+      method: "POST",
+      url: "/_check-unapplied-discount",
+      payload: { ...basePayload, unappliedDiscount: { code: "SAVE20", reason: "unlisted_reason" } },
+    });
+    assert.equal(bad.statusCode, 400, "unlisted unappliedDiscount.reason must be rejected by createCheckoutSessionSchema");
+
+    const nullOk = await checkApp.inject({
+      method: "POST",
+      url: "/_check-unapplied-discount",
+      payload: { ...basePayload, unappliedDiscount: null },
+    });
+    assert.equal(nullOk.statusCode, 200, "null unappliedDiscount must remain valid");
+  } finally {
+    await checkApp.close();
+  }
+});
+
+test("E5.1: parent returning from Stripe and retrying checkout for the SAME learner + code reuses their own hold", async () => {
+  const stripe = installFakeStripe();
+  const db = createInMemoryBillingDb([
+    {
+      code: "RETRY20",
+      discount_pct: 20,
+      plan_ids: ["pro"],
+      channels: ["web_checkout"],
+      max_redemptions: 10,
+      max_redemptions_per_user: null,
+    },
+  ]);
+  const app = Fastify({ logger: false });
+  registerCouponRoutes(app, db);
+  registerPlanRoutes(app, db);
+  await app.ready();
+
+  try {
+    const token = await parentJwt();
+    const first = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_ID,
+        termsAccepted: true,
+        couponCode: "RETRY20",
+      }),
+    });
+    assert.equal(first.statusCode, 200, first.body);
+    const firstSessionId = first.json().sessionId;
+    assert.equal(db.reservations.length, 1);
+
+    // Parent clicks Back in Stripe and submits checkout again for the SAME learner + code.
+    const retry = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_ID,
+        termsAccepted: true,
+        couponCode: "RETRY20",
+      }),
+    });
+    assert.equal(retry.statusCode, 200, retry.body);
+    assert.equal(retry.json().unappliedDiscount, null);
+    assert.equal(db.reservations.length, 1, "retrying for the same learner must reuse the single hold");
+    assert.equal(db.reservations[0]!.checkoutSessionId, retry.json().sessionId);
+    assert.notEqual(retry.json().sessionId, firstSessionId);
+  } finally {
+    await app.close();
+  }
+});
+
+test("E5.2: two concurrent checkouts racing on one hold cannot share it; loser gets no discount + unappliedDiscount", async () => {
+  const stripe = installFakeStripe();
+  const db = createInMemoryBillingDb([
+    {
+      code: "RACE20",
+      discount_pct: 20,
+      plan_ids: ["pro"],
+      channels: ["web_checkout"],
+      max_redemptions: 10,
+      max_redemptions_per_user: null,
+    },
+  ]);
+  const app = Fastify({ logger: false });
+  registerCouponRoutes(app, db);
+  registerPlanRoutes(app, db);
+  await app.ready();
+
+  try {
+    const token = await parentJwt();
+    // Pre-reserve so both concurrent checkouts read the same 'reserved' hold before Stripe responds.
+    const redeem = await app.inject({
+      method: "POST",
+      url: "/api/billing/coupons/redeem",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({ code: "RACE20", tenantId: TENANT_ID }),
+    });
+    assert.equal(redeem.statusCode, 200, redeem.body);
+    assert.equal(db.reservations.length, 1);
+
+    // Deterministic 2-caller barrier: hold the first checkout after reserveDiscount()
+    // until the second checkout has ALSO read the same 'reserved' hold, so both
+    // race into attachReservationToCheckout() at once.
+    const origTx = db.transaction;
+    let entered = 0;
+    let releaseBarrier!: () => void;
+    const barrier = new Promise<void>((resolve) => {
+      releaseBarrier = resolve;
+    });
+    db.transaction = async (fn: any) => {
+      const res = await origTx(fn);
+      if (res && typeof res === "object" && "reservation" in res) {
+        entered += 1;
+        if (entered === 2) releaseBarrier();
+        await barrier;
+      }
+      return res;
+    };
+
+    let a: any;
+    let b: any;
+    try {
+      [a, b] = await Promise.all([
+        app.inject({
+          method: "POST",
+          url: "/api/billing/checkout/session",
+          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+          payload: JSON.stringify({
+            tenantId: TENANT_ID,
+            planId: "pro",
+            learnerId: LEARNER_ID,
+            termsAccepted: true,
+            couponCode: "RACE20",
+          }),
+        }),
+        app.inject({
+          method: "POST",
+          url: "/api/billing/checkout/session",
+          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+          payload: JSON.stringify({
+            tenantId: TENANT_ID,
+            planId: "pro",
+            learnerId: LEARNER_ID,
+            termsAccepted: true,
+            couponCode: "RACE20",
+          }),
+        }),
+      ]);
+    } finally {
+      db.transaction = origTx;
+    }
+
+    assert.equal(a.statusCode, 200, a.body);
+    assert.equal(b.statusCode, 200, b.body);
+    const bodies = [a.json(), b.json()];
+    const winners = bodies.filter((x) => x.unappliedDiscount == null);
+    const losers = bodies.filter((x) => x.unappliedDiscount != null);
+    assert.equal(winners.length, 1, "exactly one concurrent checkout may bind the hold");
+    assert.equal(losers.length, 1, "the losing concurrent checkout must receive no discount");
+    assert.deepEqual(losers[0]!.unappliedDiscount, {
+      code: "RACE20",
+      reason: "checkout_already_in_progress",
+    });
+    assert.equal(db.reservations[0]!.checkoutSessionId, winners[0]!.sessionId);
+  } finally {
+    await app.close();
+  }
+});
+
+test("E5.3: single-use code succeeds after its prior hold expires before the daily sweep", async () => {
+  const stripe = installFakeStripe();
+  const db = createInMemoryBillingDb([
+    {
+      code: "EXPIRED1USE",
+      discount_pct: 25,
+      plan_ids: ["pro"],
+      channels: ["web_checkout"],
+      max_redemptions: 1,
+      max_redemptions_per_user: null,
+    },
+  ]);
+  const app = Fastify({ logger: false });
+  registerCouponRoutes(app, db);
+  registerPlanRoutes(app, db);
+  await app.ready();
+
+  try {
+    const token = await parentJwt();
+    // Claim the single slot via redeem, then expire the hold in the DB without running the sweep.
+    const redeem = await app.inject({
+      method: "POST",
+      url: "/api/billing/coupons/redeem",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({ code: "EXPIRED1USE", tenantId: TENANT_ID }),
+    });
+    assert.equal(redeem.statusCode, 200, redeem.body);
+    assert.equal(db.reservations.length, 1);
+    db.reservations[0]!.expiresAt = new Date(Date.now() - 60_000);
+
+    const checkout = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      payload: JSON.stringify({
+        tenantId: TENANT_ID,
+        planId: "pro",
+        learnerId: LEARNER_ID,
+        termsAccepted: true,
+        couponCode: "EXPIRED1USE",
+      }),
+    });
+    assert.equal(checkout.statusCode, 200, checkout.body);
+    assert.equal(checkout.json().unappliedDiscount, null);
+    assert.equal(db.reservations[0]!.status, "expired");
+    assert.equal(db.reservations[1]!.status, "checkout_created");
+  } finally {
+    await app.close();
+  }
+});
+
 

@@ -26,6 +26,9 @@
  * plain-language summary — D06: "never raw editable JSON".
  */
 import * as React from "react";
+import { AiMarker } from "@/components/adult-workspace/patterns/Proposal";
+import type copy from "./proposal-copy.json";
+import styles from "./ProposalReview.module.css";
 import { LessonPracticeCard } from "./LessonPracticeCard";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -197,7 +200,9 @@ function patchToDiff(patch: IepPatch): { label: string; rows: DiffRow[]; reason?
   }
 }
 
-function PatchDiffCard({ patch, index }: { patch: IepPatch; index: number }) {
+type ProposalWords = typeof copy.en;
+
+function PatchDiffCard({ patch, index, words }: { patch: IepPatch; index: number; words?: ProposalWords }) {
   const { label, rows, reason } = patchToDiff(patch);
   return (
     <div className="rounded-input border border-default bg-card p-3.5">
@@ -205,12 +210,12 @@ function PatchDiffCard({ patch, index }: { patch: IepPatch; index: number }) {
         {index + 1}. {label}
       </h3>
       <table className="mt-2 w-full text-left text-xs">
-        <caption className="sr-only">Current versus proposed values for {label}</caption>
+        <caption className="sr-only">{words ? words.changes : "Current versus proposed values for"} {label}</caption>
         <thead className="text-xs font-bold uppercase tracking-wide text-muted">
           <tr>
-            <th className="py-1 pr-3">Field</th>
-            <th className="py-1 pr-3">Current</th>
-            <th className="py-1">Proposed</th>
+            <th className="py-1 pr-3">{words?.field ?? "Field"}</th>
+            <th className="py-1 pr-3">{words?.current ?? "Current"}</th>
+            <th className="py-1">{words?.proposed ?? "Proposed"}</th>
           </tr>
         </thead>
         <tbody>
@@ -221,11 +226,11 @@ function PatchDiffCard({ patch, index }: { patch: IepPatch; index: number }) {
               </th>
               <td className="py-1.5 pr-3">
                 <span className="text-muted line-through decoration-2">{r.current}</span>
-                <span className="ml-1.5 text-xs font-bold uppercase text-muted">current</span>
+                <span className="ml-1.5 text-xs font-bold uppercase text-muted">{words?.current ?? "current"}</span>
               </td>
               <td className="py-1.5">
                 <span className="font-bold text-ink">{r.proposed}</span>
-                <span className="ml-1.5 text-xs font-bold uppercase text-ink-2">proposed</span>
+                <span className="ml-1.5 text-xs font-bold uppercase text-ink-2">{words?.proposed ?? "proposed"}</span>
               </td>
             </tr>
           ))}
@@ -441,7 +446,11 @@ async function firstSchemaFailure(
   return null;
 }
 
-export function RecommendationReview({ learnerId, recommendationId }: { learnerId: string; recommendationId: string }) {
+export function RecommendationReview({ learnerId, recommendationId, words }: {
+  learnerId: string;
+  recommendationId: string;
+  words?: ProposalWords;
+}) {
   const [boot, setBoot] = React.useState<"loading" | "ready" | "not_enabled" | "error">("loading");
   const [bootError, setBootError] = React.useState<string | null>(null);
   const [rec, setRec] = React.useState<RecommendationDetailWire | null>(null);
@@ -596,24 +605,47 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
   const chainComplete = rec.requiredChain.length > 0 && rec.requiredChain.every((c) => c.satisfied);
   const decidable = rec.state === "open" || rec.state === "in_review";
 
+  const differences = (
+      <section aria-labelledby="diff-heading" className="flex flex-col gap-3">
+        <h2 id="diff-heading" className="text-sm font-bold text-ink">
+          {words ? words.changes : <>Current vs. proposed — base version {rec.baseVersionId.slice(0, 8)}</>}
+        </h2>
+        {rec.patches.map((p, i) => (
+          <PatchDiffCard key={i} patch={p} index={i} words={words} />
+        ))}
+      </section>
+  );
+  const effect = words && decidingOutcome && {
+    approved: words.approval,
+    modified: words.edit,
+    deferred: words.later,
+    rejected: words.decline,
+  }[decidingOutcome];
+
   return (
-    <div className="mx-auto flex max-w-[900px] flex-col gap-5 p-5">
+    <div className={words ? styles.review : "mx-auto flex max-w-[900px] flex-col gap-5 p-5"}>
       <div className="flex items-center gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
           className="inline-flex items-center gap-1 text-xs font-bold text-muted hover:text-ink"
         >
-          <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
+          <ChevronLeft className="size-4" aria-hidden /> {words?.back ?? "Back to IEP overview"}
         </Link>
       </div>
 
-      <div className="flex items-start justify-between gap-3">
+      <div className={words ? styles.title : "flex items-start justify-between gap-3"}>
         <div>
+          {words && (
+            <div data-proposal-origin={rec.origin}>
+              {rec.origin === "iep_agent" || rec.origin === "brain_engine" ? <AiMarker label={words.ai} /> :
+                <strong>{rec.origin === "parent_request" ? words.request : words.team}</strong>}
+            </div>
+          )}
           <h1 className="font-heading text-xl font-bold text-ink">{rec.title}</h1>
           {/* Learner identity — mandatory on every RT D2 screen. */}
           <p className="mt-0.5 text-sm font-bold text-ink-2">
             {learnerName ?? "Learner"}
-            {goal ? ` · Goal (${goal.domain})` : ""} · recommendation for team review
+            {goal ? ` · Goal (${goal.domain})` : ""} {words ? <span>{words.decider}</span> : "· recommendation for team review"}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -640,13 +672,14 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
         />
       ) : (
         <p className="text-xs font-bold text-muted">
-          Drafted against base version {rec.baseVersionId.slice(0, 8)}… (version detail unavailable in this view).
+          {words ? words.unavailable : <>Drafted against base version {rec.baseVersionId.slice(0, 8)}… (version detail unavailable in this view).</>}
         </p>
       )}
 
+      {words && differences}
       <section aria-labelledby="why-now-heading">
         <h2 id="why-now-heading" className="text-sm font-bold text-ink">
-          Why now
+          {words?.why ?? "Why now"}
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-ink-2">{rec.rationale}</p>
         {rec.reasonCodes.length > 0 && (
@@ -676,7 +709,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
 
       <section aria-labelledby="evidence-heading">
         <h2 id="evidence-heading" className="text-sm font-bold text-ink">
-          Evidence citations ({rec.evidence.length})
+          {words?.evidence ?? "Evidence citations"} ({rec.evidence.length})
         </h2>
         {rec.evidence.length === 0 ? (
           <p className="mt-1 text-xs font-semibold text-error">No evidence citations recorded.</p>
@@ -701,18 +734,11 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
         )}
       </section>
 
-      <section aria-labelledby="diff-heading" className="flex flex-col gap-3">
-        <h2 id="diff-heading" className="text-sm font-bold text-ink">
-          Current vs. proposed — base version {rec.baseVersionId.slice(0, 8)}
-        </h2>
-        {rec.patches.map((p, i) => (
-          <PatchDiffCard key={i} patch={p} index={i} />
-        ))}
-      </section>
+      {!words && differences}
 
       <section aria-labelledby="chain-heading" className="flex flex-col gap-2">
         <h2 id="chain-heading" className="text-sm font-bold text-ink">
-          Required decision chain
+          {words?.chain ?? "Required decision chain"}
         </h2>
         <p className="text-xs text-muted">
           Every outstanding step below must be satisfied before this change takes legal effect — approving here
@@ -750,9 +776,9 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       {decidable ? (
         <section aria-labelledby="decide-heading" className="rounded-input border border-default bg-card p-4">
           <h2 id="decide-heading" className="text-sm font-bold text-ink">
-            Record the team&apos;s decision
+            {words?.choice ?? "Record the team's decision"}
           </h2>
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Decision outcome">
+          <div className={words ? styles.choices : "mt-2 flex flex-wrap gap-2"} role="group" aria-label={words?.choice ?? "Decision outcome"}>
             {(["approved", "modified", "deferred", "rejected"] as const).map((o) => (
               <button
                 key={o}
@@ -761,17 +787,24 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                 className={`min-h-[44px] rounded-input border-2 px-4 text-sm font-bold ${decidingOutcome === o ? "border-action text-ink-2 bg-surface-hover" : "border-default text-ink-2"}`}
                 onClick={() => setDecidingOutcome(o)}
               >
-                {o[0]!.toUpperCase() + o.slice(1)}
+                {words?.[o] ?? o[0]!.toUpperCase() + o.slice(1)}
               </button>
             ))}
           </div>
           {decidingOutcome && (
             <div className="mt-3 flex flex-col gap-2.5">
+              {words && effect && (
+                <div id="proposal-effect" role="status" className={styles.effect}>
+                  <strong>{words[decidingOutcome]}</strong>
+                  <p>{effect}</p>
+                </div>
+              )}
               <label htmlFor="decision-reason" className="text-xs font-bold text-ink-2">
-                Reason (required — becomes part of the record)
+                {words?.reason ?? "Reason (required — becomes part of the record)"}
               </label>
               <textarea
                 id="decision-reason"
+                aria-describedby={words ? "proposal-effect" : undefined}
                 className="min-h-[80px] w-full rounded-md border border-default bg-surface p-2.5 text-sm"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -815,7 +848,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                   ) : null}
                 </div>
               )}
-              <div className="flex gap-2">
+              <div className={words ? styles.actions : "flex gap-2"}>
                 <button
                   type="button"
                   className="min-h-[44px] rounded-input bg-action px-4 text-sm font-bold text-action-fg disabled:opacity-60"
@@ -826,7 +859,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                   }
                   onClick={() => void submitDecision()}
                 >
-                  {busy ? "Recording…" : `Confirm ${decidingOutcome}`}
+                  {busy ? (words?.busy ?? "Recording…") : (words?.confirm ?? `Confirm ${decidingOutcome}`)}
                 </button>
                 <button
                   type="button"
@@ -836,7 +869,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                     setReason("");
                   }}
                 >
-                  Cancel
+                  {words?.cancel ?? "Cancel"}
                 </button>
               </div>
             </div>

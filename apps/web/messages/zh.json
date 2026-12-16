@@ -8556,6 +8556,16 @@
       "receiptDispute": "觉得不对？查看并更正档案"
     },
     "progress": {
+      "bySubject": {
+        "heading": "各科进度",
+        "subject": "科目",
+        "source": "课程记录",
+        "latest": "每项技能的最新结果",
+        "supportUnavailable": "暂时无法获取支持详情",
+        "resultsUnavailable": "暂时无法获取各科结果",
+        "notMeasured": "尚未评估支持情况",
+        "dateUnavailable": "暂无日期"
+      },
       "title": "进度",
       "scopedTo": "正在显示 {learner} 的进度。",
       "openProfile": "打开完整档案",
@@ -10305,6 +10315,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "按姓名或首字母搜索",
+      "focus": "重点领域",
+      "all": "所有领域",
+      "reset": "重置",
+      "noMatches": "没有匹配结果。请清空搜索或更改筛选条件。",
+      "saveDecision": "保存决定",
+      "correct": "将此回答记为正确。",
+      "incorrect": "将此回答记为错误。",
+      "reject": "拒绝此回答，不予评分。"
+    },
     "reads": {
       "questions": "题目数",
       "submissions": "提交数",
@@ -27748,6 +27769,12 @@
         "doneOpen": "打开 IEP 工作区"
       },
       "edit": {
+        "versionCheck": {
+          "stale": "自你打开后，此部分已更新。你的修改仍在这里。加载最新版本前，请复制想要保留的内容。",
+          "missing": "此条目缺少版本信息。请先加载可验证的版本，再保存修改。",
+          "reload": "放弃我对此条目的修改并加载最新版本",
+          "failed": "无法加载更新的版本。你的修改仍在这里。"
+        },
         "loading": "正在加载编写工作区…",
         "loadFailed": "无法加载用于编写的草稿",
         "saveFailed": "保存未能完成。",
@@ -29571,6 +29598,23 @@
     }
   },
   "assessmentEcosystem": {
+    "adultFlow": {
+      "invitation": "您收到了一份评估请求",
+      "description": "一位成年协调员想了解您的观察结果。请打开请求以核对您的账户。请勿分享此链接。",
+      "open": "打开私密请求",
+      "private": "私密邀请",
+      "wrong": "请使用受邀账户",
+      "verified": "您的账户已通过验证",
+      "verify": "验证您的账户",
+      "wrongHint": "此账户无法查看该请求。请使用收到邀请的账户。",
+      "verifiedHint": "此账户已收到邀请。您可以继续查看请求。",
+      "verifyHint": "请使用受邀账户登录，或创建账户并验证收到邀请的电子邮箱。",
+      "switch": "切换账户",
+      "continue": "使用我的账户继续",
+      "signIn": "登录",
+      "create": "创建并验证账户",
+      "back": "返回消息"
+    },
     "nextSteps": {
       "title": "接下来会怎样",
       "loading": "正在查看探索进度…",
@@ -34991,6 +35035,22 @@
       "individualPlan": "学习者个人订阅"
     },
     "checkout": {
+      "unapplied": {
+        "title": "未应用折扣",
+        "inProgress": "此优惠码正在另一笔订单中使用。",
+        "inactive": "此优惠码已停用。",
+        "notActiveYet": "此优惠码尚未生效。",
+        "expired": "此优惠码已过期。",
+        "exhausted": "此优惠码的总使用次数已达上限。",
+        "customerRestricted": "此优惠码是为其他电子邮箱发放的。",
+        "planNotEligible": "此优惠码不适用于您选择的套餐。",
+        "channelNotEligible": "此优惠码不能在网站上使用。",
+        "perUserLimitReached": "您已达到此优惠码的个人使用次数上限。",
+        "other": "本次结账无法使用此优惠码。",
+        "fullPrice": "如果继续，您将按原价支付。",
+        "cancel": "返回套餐列表",
+        "continue": "按原价继续"
+      },
       "pending": {
         "title": "我们正在确认您的付款",
         "body": "账单系统尚未记录这笔付款。此页面会自动更新——请勿重复付款。"

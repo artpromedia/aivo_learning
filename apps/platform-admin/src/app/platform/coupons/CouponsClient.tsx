@@ -201,11 +201,11 @@ function GrantFields({ f, set }: { f: GrantFormState; set: (patch: Partial<Grant
   );
 }
 
-function CouponDialog({ bulk, operator, onCancel, onCreated }: {
+function CouponDialog({ bulk, operator, onCancel, onRefreshList }: {
   bulk: boolean;
   operator: CouponOperator;
   onCancel: () => void;
-  onCreated: () => void;
+  onRefreshList: () => void;
 }) {
   const t = useTranslations("paA.coupons");
   const [code, setCode] = useState("");
@@ -255,7 +255,7 @@ function CouponDialog({ bulk, operator, onCancel, onCreated }: {
         onClick={(e) => e.stopPropagation()}>
         {receipt ? (
           <>
-            <DialogTrap onClose={() => generated && !saved ? setConfirmDismiss(true) : onCreated()} />
+            <DialogTrap onClose={() => generated && !saved ? setConfirmDismiss(true) : onRefreshList()} />
             <CouponReceipt receipt={receipt} operator={operator} />
             {generated ? <>
                 <p className="mt-1.5 text-sm text-slate-500">{t("copyOrDownloadThemNowThisIs")}</p>
@@ -266,7 +266,7 @@ function CouponDialog({ bulk, operator, onCancel, onCreated }: {
                 {confirmDismiss ? (
                   <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">{t("youHavenTDownloadedOrCopiedThis")}<span className="mt-2 flex flex-wrap justify-end gap-2">
                       <Button variant="ghost" onClick={() => setConfirmDismiss(false)}>{t("goBack")}</Button>
-                      <Button onClick={onCreated}>{t("closeAnyway")}</Button>
+                      <Button onClick={onRefreshList}>{t("closeAnyway")}</Button>
                     </span>
                   </div>
                 ) : null}
@@ -293,13 +293,13 @@ function CouponDialog({ bulk, operator, onCancel, onCreated }: {
                   >
                     {copied ? t("copied") : t("copyAll")}
                   </Button>
-                  <Button onClick={() => (saved ? onCreated() : setConfirmDismiss(true))}>{t("done")}</Button>
+                  <Button onClick={() => (saved ? onRefreshList() : setConfirmDismiss(true))}>{t("done")}</Button>
                 </div>
-            </> : <div className="mt-5 flex justify-end"><Button onClick={onCreated}>{t("done")}</Button></div>}
+            </> : <div className="mt-5 flex justify-end"><Button onClick={onRefreshList}>{t("done")}</Button></div>}
           </>
         ) : attempt ? (
           <CouponApproval attempt={attempt} operator={operator} onEdit={() => setAttempt(null)}
-            onComplete={setReceipt} onCancel={onCancel} />
+            onComplete={setReceipt} onCancel={onRefreshList} />
         ) : (
           <>
             <DialogTrap onClose={onCancel} />
@@ -560,7 +560,7 @@ export function CouponsClient({ canManage, operator }: { canManage: boolean; ope
             setCreating(false);
             setBulk(false);
           }}
-          onCreated={() => {
+          onRefreshList={() => {
             setCreating(false);
             setBulk(false);
             mutated();

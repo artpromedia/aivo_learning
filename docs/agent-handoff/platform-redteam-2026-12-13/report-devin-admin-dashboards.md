@@ -216,3 +216,82 @@ The typecheck passes. `@aivo/admin-contracts` passes 216 of 216, with a clean ty
   - `apps/platform-admin/src/lib/dashboard/rebuilt-home.ts` (zero dependency on `AIVO_PLATFORM_CONTROL_PLANE_V2`-only code; explicit `sponsor` tenant count; real 24h and usage-trend comparisons)
 - **Verification:** `apps/web/src/lib/admin-dashboard/` 149/149 PASS (including Condition 8 zero-learner-name proof and sponsor/district/school/SPED state tests); `apps/platform-admin/src/lib/dashboard/__tests__/rebuilt-home.test.ts` 2/2 PASS; `apps/platform-admin` `tsc --noEmit` 0 errors; `apps/web` `tsc --noEmit` 0 errors in `src/lib/admin-dashboard/`.
 
+### Close-out B1.4 & B1.5 — Platform `buildDashboard` check and plan-reviews queue read
+- **B1.4 (`buildDashboard` vs. Codex's rebuilt platform home `b66157d2`):** Today's `buildDashboard` gives `PlatformHome` role-scoped KPI display strings, attention items, panels, queue, and provenance, but does **not** expose the Option 1 prior-window comparisons (`delta`, `direction`, `omitted`) or daily series from routes 1.2/1.3/1.6 — `buildRebuiltPlatformHomeViewModel` (`apps/platform-admin/src/lib/dashboard/rebuilt-home.ts`) supplies those once `PlatformHome` switches over.
+- **B1.5 (Plan reviews queue read + tile-count-equals-rows invariant):** Added `apps/web/src/lib/admin-dashboard/rebuilt-homes/plan-reviews-queue.ts` (`readPlanReviewsQueue` calling `readSchoolSources(session, schoolId, ["schoolIep"], ...)` for per-request server authorization, plus `buildPlanReviewsQueueViewModel` and shared `matchesPlanReviewFilter` predicate) and `apps/web/src/lib/admin-dashboard/rebuilt-homes/__tests__/plan-reviews-queue.test.ts`.
+- **Verification:** `plan-reviews-queue.test.ts` + `rebuilt-homes.test.ts` **10/10 PASS** (proves every tile `all` / `overdue` / `due7` / `due30` count equals `rows.length` under the same filter with and without search, learner names appear on the authorized queue page while staying absent from School/SPED homes, and unavailable/denied states never fabricate `0`); `tsc --noEmit` 0 errors in `plan-reviews-queue.ts` and `plan-reviews-queue.test.ts`.
+
+### Close-out B2 — Sponsor roles and admission (B2.1, all three conditions)
+- **Web role & legacy-session compatibility (Condition 1):** Added `"sponsor_admin"` to `Role` (`apps/web/src/lib/contracts/types.ts`), mapped `NONPROFIT_ADMIN` and `FOUNDATION_ADMIN` → `"sponsor_admin"` (`apps/web/src/lib/auth/identity.ts:25-26`, `roleHome("sponsor_admin") = "/admin/sponsor"` in `apps/web/src/lib/auth/roles.ts`), and added `normalizeLegacySponsorSession()` in `apps/web/src/lib/auth/session.ts` so already-issued cookies (`role: "district_admin"` with a JWT claiming `NONPROFIT_ADMIN` or `FOUNDATION_ADMIN`) seamlessly resolve as `"sponsor_admin"` without forcing re-login.
+- **Paired web guard + service check in one release (Condition 2):**
+  - `apps/web/src/lib/admin/access.ts` + `apps/web/src/app/admin/sponsor/page.tsx`: admits `SPONSOR_CONSOLE_ROLES` (`sponsor_admin`, plus `district_admin` temporarily until D4.3 runs) and removes direct `platform_admin` entry (operators use audited impersonation).
+  - `services/billing-svc/src/routes/sponsor-vouchers.ts`: removes direct `PLATFORM_ADMIN` cross-tenant bypass from `SPONSOR_MANAGEMENT_ROLES` and `ensureSponsorAdmin`, requiring `SPONSOR_MANAGEMENT_ROLES.has(role) && user.tenantId === tenantId` (`DISTRICT_ADMIN` kept until D4.3 runs).
+- **Exact read-only production query (D4.3, Condition 3 — NOT RUN; `DISTRICT_ADMIN` NOT removed):**
+  ```sql
+  SELECT
+    COUNT(DISTINCT t.id)::int AS district_tenants_with_sponsor_vouchers,
+    COUNT(c.code)::int AS sponsor_voucher_rows_on_district_tenants
+  FROM tenants t
+  JOIN billing_coupons c
+    ON c.campaign = t.id::text
+   AND c.coupon_type = 'SPONSOR_VOUCHER'
+  WHERE t.type = 'B2B_DISTRICT';
+  ```
+  *(In `services/billing-svc/src/lib/sponsor-vouchers.ts:271,277`, sponsor vouchers store `coupon_type = 'SPONSOR_VOUCHER'` and `campaign = tenant.id`.)* Once the owner sees `0` from D4.3, remove `"district_admin"` from `SPONSOR_CONSOLE_ROLES` / `page.tsx` and `"DISTRICT_ADMIN"` from `SPONSOR_MANAGEMENT_ROLES` in one paired commit.
+- **Verification:**
+  - `apps/web`: `b2-sponsor-admission.test.ts` + `ws-data-a.test.ts` + `dashboard-shell.test.tsx` + `s1-provisionable-roles.test.ts` + `route-guard.test.ts` **71/71 PASS**; `tsc --noEmit` 0 errors in `lib/auth/`, `lib/admin/`, `app/admin/sponsor/`.
+  - `services/billing-svc`: `b2-sponsor-admission.test.ts` **3/3 PASS** (proves direct `PLATFORM_ADMIN` 403, cross-tenant sponsor 403, own-tenant `FOUNDATION_ADMIN`/`NONPROFIT_ADMIN`/`DISTRICT_ADMIN` admitted); `tsc --noEmit` 0 errors.
+
+### Close-out E1 — Three `admin-svc` tests updated to the built rules + whole-suite Postgres run
+- `services/admin-svc/tests/overview-honesty.test.ts`: updated `"widened session read isolates current and previous windows"` to assert that `previousWindow` duration equals elapsed `now - termSince` (matching Note b equal-duration windows) instead of a fixed `7 * 86_400_000` ms.
+- `services/admin-svc/tests/ws2-ai-costs.test.ts`: updated `aiCostsStub` to key on the query (`hasLtBound` from Drizzle's `where` SQL tree + `select(fields)`) instead of `.then` call order, keeping both cases intact including 200 with `previousCostState: "unavailable"` when the earlier read fails.
+- **Whole-suite verification (`services/admin-svc`, fresh migrated Postgres 16):** `pnpm --filter @aivo/admin-svc test` → **551 passed, 0 failed, 2 skipped (553 total)** (`exit 0`).
+
+### Close-out E2 — `rebuilt-homes.test.ts` scope fix + full `apps/web` typecheck
+- Fixed `DISTRICT_SCOPE` and `SCHOOL_SCOPE` in `apps/web/src/lib/admin-dashboard/rebuilt-homes/__tests__/rebuilt-homes.test.ts` to use `CustomerAdminScope`'s `kind` (`"organization"` / `"school"`) and `schoolId` instead of `schoolSelection`.
+- `rebuilt-homes.test.ts`: **5/5 PASS**.
+- Full `NODE_OPTIONS="--max-old-space-size=8192" pnpm --filter ./apps/web run typecheck`: `exit 2` with **0 errors** in `rebuilt-homes.test.ts` (only `src/server/core/rbac.ts:79` — tracked under **E6** — and `StageScene.tsx:326` from unbuilt stage package remain).
+
+### Close-out E6 — Sponsor sessions, navigation, RBAC, operator impersonation, and `"district_admin"` audit
+- **Fixes applied:**
+  1. `apps/web/src/server/core/rbac.ts`: added `sponsor_admin: [P.BillingManage, P.AuditRead, P.AuditWrite]` to `ROLE_PERMS` and included `"sponsor_admin"` in `isAdmin()` (clears the `rbac.ts:79` web typecheck error).
+  2. `apps/web/src/app/admin/sponsor/facilitators/page.tsx`: switched `requireRole(["district_admin"])` → `requireRole([...SPONSOR_CONSOLE_ROLES])` so `sponsor_admin` keeps facilitators access.
+  3. `apps/web/src/components/shell/nav-config.tsx`: added `"sponsor_admin"` to `/admin/sponsor` and `/admin/sponsor/facilitators`, added `ADMIN_GROUP_DEFS.sponsor_admin` and `ADMIN_PHONE_TABS.sponsor_admin` (`/admin/sponsor`, `/admin/sponsor/facilitators`, `/admin/settings`), and scoped `/admin` overview nav to `["district_admin", "school_admin", "sped_lead"]`.
+  4. `apps/web/src/app/admin/page.tsx`: redirects `session.role === "sponsor_admin"` to `"/admin/sponsor"` instead of falling through to `/signin`.
+  5. `apps/web/src/app/api/auth/impersonate/route.ts` and `apps/web/src/app/api/auth/switch-workspace/route.ts`: mapped JWT role claims through `mapIdentityRoleStrict` first and added `"sponsor_admin"` (and support roles) to `ROLES`, so impersonating or switching to `NONPROFIT_ADMIN` / `FOUNDATION_ADMIN` writes `session.role = "sponsor_admin"` instead of `"parent"`.
+  6. `apps/web/src/lib/auth/actions.ts`: added `"sponsor_admin"` to `ADMIN_SURFACE_ROLES` and `loginSurfaceForRole` (`"district"`), so sponsors keep signing in via `/signin/district`.
+- **Audit of all 56 non-test production files matching `"district_admin"` in `apps/web/src`:**
+  - **Sponsors had access and MUST keep it (updated in B2/E6):**
+    - `app/admin/sponsor/page.tsx` (B2), `app/admin/sponsor/facilitators/page.tsx` (E6), `app/admin/page.tsx` (redirects to `/admin/sponsor`, E6), `components/shell/nav-config.tsx` (E6), `app/api/auth/impersonate/route.ts` (E6), `app/api/auth/switch-workspace/route.ts` (E6), `lib/auth/actions.ts` (E6), `lib/auth/identity.ts` (B2), `lib/auth/roles.ts` (B2), `lib/auth/session.ts` (B2), `lib/admin/access.ts` (B2), `lib/contracts/types.ts` (B2), `server/core/rbac.ts` (E6), `app/(auth)/signin/district/page.tsx` + `components/auth/DistrictSigninForm.tsx` (hidden `role=district_admin` routes to `/api/auth/district-login`, which returns the real sponsor role).
+  - **Sponsors do NOT belong here (district-only consoles/APIs/helpers — kept `"district_admin"` only):**
+    - District pages & launch/measurement/devices/exports/compliance/safety/continuity: `app/admin/compliance/{page,residency/page,transition/page}.tsx`, `app/admin/continuity/{page,[transitionId]/page}.tsx`, `app/admin/district/{devices,exports,measurement,measurement/[protocolId],overview}/page.tsx`, `app/admin/safety/page.tsx`, `app/admin/workspace/[section]/page.tsx`, `app/api/brain/[learnerId]/district-review/route.ts`, `app/api/district-launch/board-exports/route.ts`, `app/facilitator/page.tsx` (community facilitator surface), `app/profile-review/[learnerId]/ProfileReviewClient.tsx`, `components/admin/{AdminSettingsClient,DistrictDeviceConsole,SupportCaseDetail}.tsx`, `components/admin/v2/{SectionSnapshot,Workspace,sections,home/Home,home/Measures,home/model,learning/LearningPanel,learning/readMastery,people/PeoplePanel,people/read-directory}.ts(x)`, `components/admin/v3/shell/ConsoleFrame.tsx` (already detects `segment === "sponsor"` for sponsor nav and keeps the district switch link `district_admin`-only), `components/district-launch/{InsightsBridge,LaunchPage}.ts(x)`, `components/shell/AdminJumpPalette.tsx` (district learner/staff search only), `lib/admin-dashboard/{build-dashboard,registry,scope,sources/school-learner}.ts`, `lib/admin/org-admin-v2.ts` (district enterprise workspace), `lib/api/support-reason.ts`, `server/db/seed.ts`, `server/services/compliance/consent.ts`, `server/services/focus/release.ts`.
+- **Verification:**
+  - `e6-sponsor-sessions-and-impersonation.test.ts` + `b2-sponsor-admission.test.ts` + `ws-data-a.test.ts` + `dashboard-shell.test.tsx`: **48/48 PASS** (loads `/admin/sponsor` and `/admin/sponsor/facilitators` as a legacy sponsor cookie AND as an impersonated operator, verifies flat/grouped/phone sponsor nav, `ROLE_PERMS.sponsor_admin`, and `switch-workspace`).
+  - Full `NODE_OPTIONS="--max-old-space-size=8192" pnpm --filter ./apps/web run typecheck`: `rbac.ts:79` error is **0** (only Antigravity's unrelated `StageScene.tsx:326` remains).
+  - **Item 6 (`7d951afd2`):** `identityRoleClaim` in `apps/web/src/lib/services/auth.ts` now normalizes via `normalizeLegacySponsorSession(session)`, so `mintServiceToken` preserves `NONPROFIT_ADMIN`/`FOUNDATION_ADMIN` on both legacy `district_admin` cookies and new `sponsor_admin` sessions (`src/lib/services/__tests__/auth.test.ts` **5/5 PASS**).
+
+### Close-out E3 — District item 1.1 opt-in activity isolation + seeded `EXPLAIN ANALYZE`
+- **Dedicated pool, 1-permit gate, and own timeout:**
+  - `services/admin-svc/src/index.ts`: created a dedicated 1-connection `activityDb` pool (`max: 1`, `statement_timeout: DISTRICT_OVERVIEW_ACTIVITY_TIMEOUT_MS || 1500ms`) separate from the 4-connection `overviewDb` pool and passed `{ overviewDb, activityDb }` to `registerDistrictOverviewRoutes`.
+  - `services/admin-svc/src/lib/district-overview-read.ts`: gave `readLearnerActivity` its own non-blocking 1-permit gate (`activityInFlight`, failing fast with `state: "unavailable"` on concurrent calls rather than queuing behind or ahead of the 8 core reads) and its own `Promise.race` timeout (`activityTimeoutMs`, default `1500ms`), running on `activityDb` without touching the shared 4-permit semaphore or shared circuit breaker.
+- **Slow-read isolation test (`services/admin-svc/tests/district-overview-item11.test.ts`):**
+  - Seeds a real district + learner + `lesson_sessions` row, injects a 600ms slow `activityDb` with `activityTimeoutMs: 120`, fires 2 concurrent `?includeActivity=1` requests, and verifies: both return HTTP 200 in `< 450ms` (actual `425ms` total suite) with valid core figures (`learners.total === 1`, `sources.learners.state === "ok"`), `slowActivityCalls === 1` (1-permit fail-fast), `learners.activityState === "unavailable"`, and `slowReader.breaker.state() === "closed"` (`1/1 PASS`, `exit 0`).
+- **Seeded `lesson_sessions` `EXPLAIN (ANALYZE, BUFFERS)` (50 learners × 20 sessions = 1,000 rows on migrated Postgres 16):**
+  - `Execution Time: 1.132 ms`, `Planning Time: 0.381 ms`, `Buffers: shared hit=36`.
+  - Plan: `Aggregate` → `Sort (quicksort, 71kB)` → `Hash Join (ls.learner_id = l.id)` joining `Bitmap Index Scan on idx_learners_tenant_unreleased` (50 rows, 10 buffers) with `Seq Scan on lesson_sessions` (1,000 rows matched, 14 filtered, 26 buffers) — confirming no `(tenant_id, started_at)` index exists on `lesson_sessions`, which is why the opt-in read stays off by default (`<= 8` core statements) and isolated on its own 1-connection pool + 1-permit gate + 1500ms timeout.
+
+### Close-out E4 — Rebuilt-home builder defects & 5 dead links
+- **SPED (`sped-home.ts`):** `Due in 8–30 days` now computes `reviewsDue30 - reviewsDue7` so `overdue + due7 + due8to30 + dueLater === totalObligations` under `basis: { kind: "complete" }`; removed all `0` and `upcomingReviews` preview-list fallbacks when `windows` is absent (emits `not_configured`); removed the 2 dead `/admin/school/sped/consent` links.
+- **Sponsor (`sponsor-home.ts`):** Aligned `SponsorDashboardPayload` to the real `billing-svc` `buildSponsorDashboard` + `SponsorImpactReport` responses (`seats.bought`, `seats.activitySuppressionReason`, `economics.costPerActiveLearnerCents`, `term.daysRemaining`, `SponsorCohortImpactRow`); mapped all 4 service suppression reasons (`small_cell_n_lt_5`, `complementary_region_lt_5`, `pair_lt_5`, `cohort_usage_withheld`) with distinct sentences in `SPONSOR_SUPPRESSION_REASON_COPY` (unknown reasons never default to `"small_group"`); fixed cohort `sharePct` to compute share of total assigned learners instead of active rate.
+- **District (`district-home.ts`):** Removed the mastery sparkline from `Active learners`; distinguished not-read (`not_configured`) from failed (`unavailable`); prevented `New learners` from falling back to `delta30d` on non-30d windows; replaced the 3 dead `/admin/district/billing` and `/admin/district/compliance` links with `/admin/compliance` or omitted `href`.
+- **School (`sources/school.ts` + `school-home.ts`):** Forwarded `activeLearnersInPeriod`, `previousActiveLearnersInPeriod`, `previousCompletionRate`, `previousSessionsInWindow`, `previousWindow`, and `previousWindowState` in `sources/school.ts`; stopped falling back `Active learners` to `sessionsInWindow` and `overdueReviewsVal` to `upcomingReviews`; labeled `term`/`year` accurately (`This term (...)` / `This school year (...)`) instead of `Last 90 days`; gated `completionSeries` sparkline on `comparison.kind === "real"`.
+- **Platform (`apps/platform-admin/src/lib/dashboard/rebuilt-home.ts`):** Consumes the real flat `system-health` fields (`aiRequests24h`, `aiEstimatedCostUsd24h`, `aiAvgLatencyMs24h`); gated sparklines on `comparison.kind === "real"`; included `nonprofit` + `foundation` + `unknown` in `tenantMix` so `basis: { kind: "complete" }` segments sum to `tenantsTotal`.
+- **Verification:** `rebuilt-homes.test.ts` **7/7 PASS**, `scripts/internal-navigation.test.ts` **1/1 PASS** (0 dead links), `apps/platform-admin` `rebuilt-home.test.ts` **2/2 PASS**.
+
+
+
+
+
+
+
+

@@ -107,3 +107,13 @@ Not started: the staging switch pull request (one switch line at a time, each ap
 ## Stop conditions
 
 Stop and go to the owner when: an answer changes who can open a page and there is no test for today's sessions; a fix needs a migration or a route Gate B has not approved; a switch-on check fails and a recorded decision would have to change; the lesson supply can only be fixed by lowering the floor or loosening a check.
+
+---
+
+## Lead, 2026-12-16, after the full-checkout run
+
+L1 and L3 are done for every lane commit to `d218d501` (`evidence/closeout-checks-2026-12-16.md`). Each lane has an "E" list at the end of its prompt. What is left on the lead's side:
+
+- The local run of the browser specs (L2) waits for Antigravity's G2.
+- The switch-on job (L6): the platform suite passes with every switch on except the control plane, which stays off (D14 choice 4). Build the job with that set, the control plane in its own row that is allowed to fail until B1 to B10 are merged, and the web suite's switch-on result in mind.
+- `helm` and `kustomize` must be on the path for the audits to mean anything; CI has them.

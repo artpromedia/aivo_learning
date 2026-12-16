@@ -380,7 +380,7 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 
 - **Commit:** `b81c2e68e` (`fix(r2): accept compatible surface modes and unmapped confirmed supports on none_on_file`)
 - **What changed:**
-  - **Over-refusal (`packages/pedagogy/src/adaptive/teaching-contract.ts`):** When `plan.status === "none_on_file"` and `ctx.access.responseModes` is empty (no approved `accessProfile` revision exists yet), adult-confirmed (`iep`/`parent`) input supports (`aac`, `switch_access`) authorize their compatible response modes narrowed strictly to `offeredResponseModes`, so compatible surfaces are accepted while incompatible or undeclared surfaces still fail closed with `required_mode_unsupported`.
+  - **Over-refusal (`packages/pedagogy/src/adaptive/teaching-contract.ts`):** When `plan.status === "none_on_file"` and `ctx.access.responseModes` is empty (no approved `accessProfile` revision exists yet), adult-confirmed (`iep`/`parent`) input supports (`aac`, `switch_access`) authorize their compatible response modes narrowed strictly to `offeredResponseModes`, so compatible surfaces are accepted while incompatible or undeclared surfaces still fail closed with `required_support_unavailable`.
   - **Lost contract on unmapped confirmed supports (`packages/pedagogy/src/adaptive/teaching-contract.ts`, `packages/aivo-intelligence-contracts/src/teaching-contract.ts`, `services/ai-svc/src/ai_svc/contracts/teaching_contract.py`):** `buildSupports` carries `iep`/`parent`-confirmed unmapped tokens (`visual_timer`, `first_then`, etc.) into `supports.unmappedRequired` on `none_on_file`, and both TS and Python `validateTeachingContract` accept `supports.unmappedRequired` on `none_on_file` without any wire-shape change.
   - **Golden cases (`packages/pedagogy/src/__tests__/teaching-contract.test.ts`, `packages/aivo-intelligence-contracts/schemas/golden/teaching-contract.cases.json`):** Added `none-on-file-confirmed-iep-switch`, `none-on-file-confirmed-parent-aac`, and `none-on-file-mixed-mapped-and-unmapped`.
 - **Deploy note:** `ai-svc` must deploy before or with `tutor-svc` so the Python validator accepts `none_on_file` contracts carrying `iep`/`parent` supports and `unmappedRequired`.
@@ -424,3 +424,221 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - Before: `hinted` stayed `0` and `classifyMasteryOutcome` returned `mastered_independent`.
   - After: **2/2 passed** (`mastered_with_support` when hinted; `mastered_independent` when unhinted), **67/67** release audits, and DB certification manifest PASS.
 - **Not run:** full `learning-svc` DB certification suite.
+
+---
+
+## Close-out
+
+### A1 & A2 — Revised `switch-on/proposal-4-md-b-4-objective-coverage.md` and `PIPELINE_VERSION` (proposal only; nothing built)
+
+- **File:** `docs/agent-handoff/platform-redteam-2026-12-13/switch-on/proposal-4-md-b-4-objective-coverage.md`
+- **All four lead points answered:**
+  1. Replaced grade-6 `focus: "spread"` (which prints `"range"` / `"IQR"`) with a new grade-4 focus `focus: "fraction_difference"` for `data_display` (`teaching-segment.ts:463,882`, `teaching-generators.ts:59`, `teaching-topic-generators.ts:3490-3630`, `math-topic-map.ts:2017-2035`), with zero web or mobile renderer changes.
+  2. Added an exact-fraction formatter `fractionLabel()` for eighths/quarters/halves so no rounded decimals (`0.75`, `0.38`) from `nlabel` appear.
+  3. Proved from code that `step.teaching` is **not** in the red-team reviewer envelope (`shellLessonForRedteamReview` at `served-lesson-gate.ts:464-508` → `shellStepReviewMaterials` at `:361-409` → `buildIsolatedReviewerPayload` at `redteam-review-agent.ts:756-847`; zero references to `.teaching` in `served-lesson-gate.ts`). Therefore the `lesson_shell_activities.py` prompt rule carries the `objective_teaching_quality` verdict fix, while `math-topic-map.ts` + `teaching-topic-generators.ts` align the learner-facing teaching studio separately.
+  4. Added both stronger failing-first tests (rendered `4.MD.B.4` teaching segment in fractions with no `"range"`/`"IQR"`/`"median"`, plus a hand-built K–5 deterministic-gate fixture passing `lesson-script/1`, `realizeGeneratedLesson`, and `validation.py`, never written to a reserve) and both staging-run diagnostic lines (**Line A1-Diag-1**: bounded reviewer `evidenceQuote` details in `prepareTraces` for fixture learners only; **Line A1-Diag-2**: classify HTTP `503` `owned_model_refused` / `test_bridge_validation_failed` as `reason: "owned_model_refused"` instead of `ai_unreachable`, listing every `reason` consumer).
+- **A2 (`LESSON_PROMPT_VERSION` & `PIPELINE_VERSION`):** `lesson_shell_activities.py` stays untouched until A1 is approved, when `lesson-shell/2.6.0` moves once to `lesson-shell/2.7.0` with all bound files and a re-sealed scorecard. `PIPELINE_VERSION` (`aivo-validation/1.4.0`, `services/ai-svc/src/ai_svc/routing/validation.py:63`) is bound only to `ValidationResult.pipeline_version` (`validation.py:358`) for telemetry/audit provenance (no cache key, scorecard, or test pins it); moving it to `aivo-validation/1.5.0` with A7 is low-cost hygiene.
+- **Not run:** proposal-only revision; no code or tests changed.
+
+### A3 — R2 three open points (`proposal-regulation-supports-delivery.md` B6.7 + caller audit & tests)
+
+1. **Validator hold (B6.6):** Neither TS (`packages/aivo-intelligence-contracts/src/teaching-contract.ts`) nor Python (`services/ai-svc/src/ai_svc/contracts/teaching_contract.py`) validator was modified.
+2. **Regulation supports delivery proposal (B6.7, build nothing):** Wrote `docs/agent-handoff/platform-redteam-2026-12-13/switch-on/proposal-regulation-supports-delivery.md` aligning Devin & Antigravity on ONE `RenderProfile` field shape (optional booleans `firstThen?: boolean`, `visualTimer?: boolean` matching `lowStimulation`/`dyslexiaFont` and `regulationSupportsModel.ts:19-22`, without a second `regulationSupports: string[]` field), `SUPPORT_CATALOG` entries for `first_then`/`visual_timer`, projection parity in `adaptation_profile.py:175-186` and `adaptation.ts:121-131`, fail-closed `support-delivery.ts` refusal on older apps for required supports, and end-to-end served-session → renderer tests.
+3. **Complete caller audit of `buildTeachingContract` / `buildFromAuthority` / `resolveSessionTeaching`:**
+   - `buildTeachingContract` (`packages/pedagogy/src/adaptive/teaching-contract.ts:261`): sole production caller is `buildFromAuthority` (`services/tutor-svc/src/lib/teaching-contract.ts:548`).
+   - `buildFromAuthority` (`services/tutor-svc/src/lib/teaching-contract.ts:471`): sole caller is `resolveSessionTeaching` (`services/tutor-svc/src/lib/teaching-contract.ts:465`).
+   - Production callers of `resolveSessionTeaching`:
+     1. `services/tutor-svc/src/routes/agentSession.ts:1033` (`POST /api/tutor/agent/session/open`) — reads `body.offeredResponseModes ?? body.clientCapabilities?.responseModes`; passes `undefined` (`null`) when omitted.
+     2. `services/tutor-svc/src/routes/agentSession.ts:1159` (`POST /api/tutor/agent/session/open` curriculum objective rebind) — forwards the same `offeredResponseModes` (inherits `held.offeredResponseModes`).
+     3. `services/tutor-svc/src/lib/teaching-contract.ts:673` (`refreshSessionTeaching`) called by `services/tutor-svc/src/routes/agentSession.ts:662` (`POST /api/tutor/agent/session/turn`) — forwards explicit turn modes or inherits `held.offeredResponseModes`.
+   - **Production surface defect flagged:** Zero callers in `apps/web` or `apps/mobile` currently send `offeredResponseModes` or `clientCapabilities.responseModes` to `POST /api/tutor/agent/session/open` or `/turn` (they send `clientCapabilities` only to `learning-svc` `/prepare`). Consequently, on production web/mobile agent sessions, `offered` arrives as `null` and a `none_on_file` learner with confirmed `aac_integration` or `switch_access` is refused with `required_support_unavailable` until web/mobile agent-session callers declare their offered modes.
+   - **Why support-compatible modes were used on `none_on_file`:** On `none_on_file`, no approved `learner_adaptive_profiles` row exists (`ctx.access.responseModes` is `[]` at `instructional-context.ts:341`), and `lookupGoverningProfile` returns only confirmed accommodation tokens/sources (`sped_accommodation_confirmations` / `parent_accommodation_confirmations`), not a stored learner `communication.expressive` or `access.inputs` vector. No stored learner mode source exists on this path, so `buildSupports` derives the required mode set from `SUPPORT_CATALOG[key].compatibleModes`.
+- **Verification command:**
+  ```bash
+  pnpm --filter @aivo/tutor-svc exec tsx --test tests/redteam-r13-r14-r17.test.ts
+  ```
+  - Result: **6/6 passed** (covers `open` omitted→refused, `open` declared→resolved, `rebind` inheriting `held`, `refreshSessionTeaching` inheriting `held` vs dropping `"switch"`→refused).
+- **Not run:** full `tutor-svc` DB integration suite; B6.7 implementation (held for owner approval).
+
+### A4 — Bulk coupon creation + idempotency record in one transaction
+
+- **Root cause:** `POST /api/billing/admin/coupons/bulk` (`services/billing-svc/src/routes/coupons.ts:556-606`) inserted codes one by one outside a transaction and called `saveCouponIdempotency` only at the end, leaving orphan codes on mid-batch failure and allowing a retry with the same `Idempotency-Key` to create a second set.
+- **What changed:** Wrapped the idempotency slot claim (`ON CONFLICT DO NOTHING` on `(tenant_id, route, idempotency_key)` with in-tx conflict/replay check for concurrent retries), the `insertCoupon` loop, the savepoint-guarded `emitBillingAudit(tx, ...)`, and `saveCouponIdempotency(tx, ...)` inside a single `db.transaction(async (tx) => ...)` in `services/billing-svc/src/routes/coupons.ts`.
+- **Failing-before / passing-after Postgres test (`services/billing-svc/tests/coupon-hardening.test.ts`):**
+  - Injects a real Postgres `BEFORE INSERT` fault on the 2nd row of a 3-code bulk request, drops the trigger, retries with the same `Idempotency-Key`, and replays a 3rd time.
+  - **Before fix:** FAILED (`AssertionError: mid-batch failure must leave zero orphan codes: 1 !== 0`).
+  - **After fix:**
+    ```bash
+    DATABASE_URL="postgres://postgres@127.0.0.1:5432/aivo_d14_test" pnpm --filter @aivo/billing-svc exec tsx --test --test-force-exit tests/coupon-hardening.test.ts
+    pnpm --filter @aivo/billing-svc exec tsc --noEmit
+    ```
+    - Result: **12/12 passed**, `tsc --noEmit` clean (0 errors).
+- **Not run:** full `billing-svc` test suite beyond `coupon-hardening.test.ts`.
+
+### A5 — `unappliedDiscount` closed `reason` enum, `billing-svc` OpenAPI/`api:check`, and per-customer limit (O6 / D4.5)
+
+1. **Closed `unappliedDiscount.reason` list (B6.12, for Codex):**
+   - Exported `UNAPPLIED_DISCOUNT_REASONS` + `assertUnappliedDiscountReason` in `services/billing-svc/src/routes/schemas.ts:1130-1151`, set `enum: [...UNAPPLIED_DISCOUNT_REASONS]`, `required: ["code", "reason"]`, `additionalProperties: false` on `createCheckoutSessionSchema.response[200].properties.unappliedDiscount`, and guarded assignment in `services/billing-svc/src/routes/plans.ts`.
+   - **Closed list (9 values, every value `plans.ts:601-689` can produce):**
+     1. `"checkout_already_in_progress"`
+     2. `"inactive"`
+     3. `"not_active_yet"`
+     4. `"expired"`
+     5. `"exhausted"`
+     6. `"customer_restricted"`
+     7. `"plan_not_eligible"`
+     8. `"channel_not_eligible"`
+     9. `"per_user_limit_reached"`
+   - **Test (`services/billing-svc/tests/t1-checkout-stripe-body.test.ts`):** Verifies all 9 listed reasons pass both `assertUnappliedDiscountReason` and Fastify's JSON Schema validator, and an unlisted reason (`"unlisted_reason"`) is rejected by both (`8/8` pass).
+2. **OpenAPI & `api:check`:**
+   - Regenerated `packages/api-client/openapi/billing-svc.json` and `packages/api-client/src/billing-svc.ts` via `pnpm --filter @aivo/api-client run api:generate` (carries `unappliedDiscount` with the 9-value `reason` enum; zero drift on the other 6 services).
+   - Verified `pnpm --filter @aivo/api-client run api:check` passes after committing.
+3. **Per-customer limit default `1` (`discount-reservations.ts:235`, O6) & D4.5 read-only query (not run):**
+   - **Affected existing codes:** Active `DISCOUNT` codes in `billing_coupons` where `max_redemptions_per_user IS NULL` (including linked `billing_price_campaigns` with no per-customer cap).
+   - **What a customer who already used one twice sees next time:** Existing discounted subscriptions are untouched. On the next checkout/redeem attempt for that code, `countUserRedemptions >= 1` triggers `"per_user_limit_reached"`:
+     - Explicit `couponCode`: HTTP **422** `{ error: "Campaign code cannot be applied", code: "campaign.per_user_limit_reached", reason: "per_user_limit_reached" }`.
+     - Omitted `couponCode` (implicit unattached reservation): checkout proceeds at full price with `unappliedDiscount: { code, reason: "per_user_limit_reached" }`.
+     - To keep any legacy code repeatable per customer, set `max_redemptions_per_user > 1`.
+   - **Exact read-only production query (D4.5 — do not run from agent):**
+     ```sql
+     SELECT
+       COUNT(*) FILTER (WHERE c.active AND (c.expires_at IS NULL OR c.expires_at > NOW()))::int AS active_uncapped_discount_codes,
+       COUNT(*)::int AS total_uncapped_discount_codes,
+       (
+         SELECT COUNT(*)::int
+         FROM (
+           SELECT r.code, r.user_id
+           FROM billing_discount_reservations r
+           JOIN billing_coupons bc ON bc.code = r.code
+           WHERE bc.coupon_type = 'DISCOUNT'
+             AND bc.max_redemptions_per_user IS NULL
+             AND bc.active = true
+             AND (bc.expires_at IS NULL OR bc.expires_at > NOW())
+             AND r.status IN ('checkout_created', 'redeemed')
+           GROUP BY r.code, r.user_id
+           HAVING COUNT(*) >= 1
+         ) prior_users
+       ) AS active_code_user_pairs_with_prior_use
+     FROM billing_coupons c
+     WHERE c.coupon_type = 'DISCOUNT'
+       AND c.max_redemptions_per_user IS NULL;
+     ```
+
+### A6 — S1: rows written before `25d7664d` (D4.4 read-only query & per-outcome plan; nothing run)
+
+- **Exact read-only production query (D4.4 — run by lead/owner only, not run here):**
+  ```sql
+  SELECT
+    COUNT(*)::int AS total_studio_evidence_rows,
+    COUNT(*) FILTER (WHERE e.outcome = 'mastered_independent' AND e.support_level = 1)::int AS studio_rung1_independent_rows,
+    COUNT(*) FILTER (
+      WHERE e.outcome = 'mastered_independent'
+        AND e.support_level = 1
+        AND EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(COALESCE(s.session_data->'studio'->'completion'->'scoredSteps', '[]'::jsonb)) AS st
+          WHERE (st->>'hintUsed')::boolean IS TRUE
+        )
+    )::int AS misclassified_hinted_rows
+  FROM adaptive_mastery_evidence e
+  JOIN lesson_sessions s ON s.id = e.lesson_session_id
+  WHERE e.source_surface = 'lesson_studio';
+  ```
+- **Action per possible answer:**
+  - **`total_studio_evidence_rows = 0` or `misclassified_hinted_rows = 0`** (expected while `lesson_studio` stays switched off in production): **no action**, no data change, no Gate B line.
+  - **`misclassified_hinted_rows > 0`:** Open a separate **Gate B data-change line** for owner approval before executing anything:
+    1. Run a read-only dry-run `SELECT` of the affected `adaptive_mastery_evidence` IDs and recomputed `hints_used` counts.
+    2. After approval, run one transactional `UPDATE adaptive_mastery_evidence` setting `outcome = 'mastered_with_support'` and `hints_used` to the exact hinted step count from `lesson_sessions.session_data->'studio'->'completion'->'scoredSteps'` for those rows only, and verify `misclassified_hinted_rows = 0`.
+    3. `lesson-context-internal.ts` computes independent completions live from `adaptive_mastery_evidence.outcome`, so no separate cache or rollup repair is needed.
+- **Not run:** read-only SQL provided only; nothing executed.
+
+### A7 — Math check residues (`validation.py`, `aivo-validation/1.5.0`)
+
+- **What changed (`services/ai-svc/src/ai_svc/routing/validation.py`):**
+  - Updated `_SIGN` from `r"[-\u2212]?"` to `r"(?:-|\u2212[ \t]*)?"` so a spaced Unicode minus (`− 1 1/2 = 3/2`) is read as a negative sign (refused as `arithmetic-statement-false`) while a spaced ASCII hyphen (`- 1 1/2 = 3/2`) remains a bullet/list mark. Extended the `x` → `*` normalization to allow horizontal space after `-` (`(?=-[ \t]*\d)`), keeping algebraic `2x - 3 = 5` untouched.
+  - Bumped `PIPELINE_VERSION` from `aivo-validation/1.4.0` to `aivo-validation/1.5.0` (telemetry/audit provenance only, per A2).
+- **Failing-before / passing-after test (`services/ai-svc/tests/test_dual_model_validation.py::test_deterministic_math_a7_residues_and_true_counterparts`):**
+  - **Before fix:** FAILED on `"\u2212 1 1/2 = 3/2"` (`assert ('pass', 'ok') == ('fail', 'arithmetic-statement-false')`).
+  - **After fix:**
+    ```bash
+    PYTHONPATH=src /home/ubuntu/.venvs/ai-svc/bin/pytest tests/test_dual_model_validation.py
+    ```
+    - Result: **33/33 passed** (pins hyphen bullet `- 1 1/2 = 3/2` pass / `- 1 1/2 = -3/2` fail, spaced Unicode minus `− 1 1/2 = 3/2` fail / `− 1 1/2 = -3/2` & `− 1 1/2 = − 3/2` pass, and true counterparts `1 1/2÷3 = 1/2`, `2 x -1 1/2 = -3`, `Step 2 1 1/4 - 2 = -3/4`).
+- **Unchanged by design:** `Ribbon 3 1/2 + 1/2 = 1` (a label number followed by a fraction) stays refused as `arithmetic-statement-false`; that ambiguity pre-dates these edits and refusing it is the safe side.
+- **Not run:** rest of `services/ai-svc/tests/` beyond `test_dual_model_validation.py`.
+
+### A8 — Eight small answers for the lead
+
+1. **`support-tickets-case-number-migration.db.test.ts` CI job & manifest:** Runs with a real migrated Postgres in `.github/workflows/ci.yml:3609-3610` (`packages/db suite vs real Postgres`, `pnpm --filter @aivo/db test`, BLOCKING, using `AIVO_TEST_DATABASE_URL` which the test checks first — so it does not skip). It is absent from `scripts/ci/db-certification-manifest.json` because `db-certification.mjs` discovers service legs (`services/*` and `apps/web`), not `packages/db`.
+2. **Deploy risk 2 — Erasure planning after `0516` and `0518`:** `0521` (lead commit `343ea998c`) added the erasure fence triggers on `user_external_identities`, `roster_guardian_contacts`, and `integration_family_notices`, and both learner-keyed tables are marked `review_required` in the lifecycle inventory. However, `0516`/`0518` cascade children are not yet in the approved erasure manifest and their export/erase handlers are still open under D20; until those manifest entries and handlers land (with a DB test proving erasure/retention plans build without `409 privacy_cascade_policy_review_required`), erasure planning against a migrated DB can refuse.
+3. **Deploy risk 3 — Public SSO start routes (`GET /api/auth/sso/clever/start`, `GET /api/auth/sso/google/student/start`):**
+   - **Rate limit:** None on either route today (gap — needs per-IP + per-tenant rate limiting before enabling).
+   - **Expired row cleanup:** None removes expired rows from `sso_oauth_transactions` today (gap — needs a periodic sweep or opportunistic cleanup on start).
+   - **Redirect URI settings:** `CLEVER_SSO_REDIRECT_URI` and `GOOGLE_STUDENT_SSO_REDIRECT_URI` are set in no k8s/Helm manifest today and fall back to `https://api.aivolearning.com/api/auth/sso/{clever,google/student}/callback` (`verified-provider-sso.ts:293,588`); staging must set `https://api-staging.aivolearning.com/...` (and prod `https://api.aivolearning.com/...`) in `values-{staging,production}-identity-svc.yaml`.
+   - **Gateway/ingress exposure:** `infra/k8s/overlays/hetzner/web-ingress.yaml:107-112` notes `/api/auth/*` is fanned out to `identity-svc` on the live ingress (apart from the 3 Next.js overrides), so both start routes are reachable via `identity-svc` once deployed — keep the web forwarding entries held until rate-limiting, cleanup, and per-env redirect URIs are wired.
+4. **"ai-svc audit emit non-2xx" on staging:** Cannot verify staging DB directly from this VM. Because `emit_ai_audit` (`services/ai-svc/src/ai_svc/audit.py:74-90`) only logs `"ai-svc audit emit non-2xx"` when `audit-svc` returned HTTP `>= 400` (before `c7b35ed0c` fixed the `Authorization: Bearer` header, `audit-svc` answered 401), those pre-fix generation audit records were **not** stored. On staging, the lead should check `audit_events` for `action` matching the generation `event_type` around `2026-12-15 12:10–12:15 UTC` (expect 0 rows for the 401 calls) and confirm zero `"ai-svc audit emit non-2xx"` log lines after `c7b35ed0c` deploys.
+5. **Lead commit `57b50d7a8` (R1 browser-bound SSO state):** Read (`services/identity-svc/src/routes/verified-provider-sso.ts` + `d20-proposal1-verified-provider-sso.test.ts`). Sound and nothing wrong: hashing `(state, HttpOnly cookie)` into `state_hash` avoids a migration, uses `__Host-` on HTTPS, reuses the cookie across tabs, and fails closed with `403 invalid_state` without consuming the transaction. Only caller requirement to keep in mind: web/mobile clients must initiate `/start` from the browser itself (top-level redirect or credentialed fetch), never server-side.
+6. **`pr-604-devin.md` §3 & §4:**
+   - **§3 (all 12 lead changes in Devin's lane):** Read every item; all 12 are right and none needs reverting.
+   - **§4 Q1 (`GET /api/admin-svc/audio/pronunciation`, `owner-route-policy.ts:273`):** Intended as a sixth read to reconcile to `CONTENT_READ` (`content.read` / `content.manage`) under D18 choice 5 so Marketing can read the pronunciation list without writing; hold the policy change for a Gate B line before editing.
+   - **§4 Q2 (`services/assessment-svc/tests/prelearner-external-delivery.test.ts`):** Pure unit test (uses `node:test` + `fakeTx`, no DB) accidentally placed in `tests/` instead of `test/`; should be moved into `services/assessment-svc/test/` so CI runs it.
+7. **§2 — Discount codes with no price campaign (D4.6 read-only query, not run) & smallest options:**
+   - **Exact read-only production query (D4.6):**
+     ```sql
+     SELECT
+       COUNT(*)::int AS active_discount_codes_without_published_campaign
+     FROM billing_coupons c
+     LEFT JOIN billing_price_campaigns p
+       ON p.code = UPPER(TRIM(c.code))
+      AND p.lifecycle = 'published'
+     WHERE c.coupon_type = 'DISCOUNT'
+       AND c.active = true
+       AND (c.expires_at IS NULL OR c.expires_at > NOW())
+       AND p.code IS NULL;
+     ```
+   - **Smallest options:**
+     - *Console creating new `DISCOUNT` codes:* require/create a linked `billing_price_campaigns` row in the same request (or route `DISCOUNT` creation exclusively through the Price Campaigns console) so no un-applicable code can be minted; parent sees normal discount application.
+     - *Existing production codes:* if count is `0`, no action; if `> 0`, either (a) let legacy uncampaigned codes lapse (parent sees 422 `campaign.inactive` on explicit entry, or full price with `unappliedDiscount.reason = "inactive"` on omitted code), or (b) run a reviewed one-time backfill creating `published` `billing_price_campaigns` rows for approved live codes (parent sees normal discount application).
+8. **M1, M2, M4, M8 and minor lines under `b403801d6`, `8bbb4545d`, `839910b5d`:** All verified accurate and queued for their respective follow-up commits:
+   - **M1 (`mastery-signal-emitter.ts:324`):** pass lesson completion timestamp instead of emission `now()`.
+   - **M2 (`lesson-shell.ts:1385-1387`):** preserve confirmed supports on `none_on_file` in tutors hub readiness check so hub and `/prepare` agree.
+   - **M4 (`pilot-status.ts:174`):** align `'CANCELED'` → `'CANCELLED'` (and guard repeated `tab`/`q` query params).
+   - **M8 (`0513` / `support.ts`):** use `lpad` only up to 6 digits (`CASE WHEN n >= 1000000 THEN 'SUP-' || n::text ELSE 'SUP-' || lpad(n::text, 6, '0') END`), parse `oldestOpenAt` as UTC (`Z`), and run the real migration file (already done in `0f5bff737`).
+   - **`b403801d6` / `8bbb4545d` / `839910b5d` minor lines:** fix in Section C alongside Support findings 2–6 and S7–S8/L1–L4 (don't set `first_response_at` on failed delivery; lock consent decision against double-write and reject non-UUID `subjectUserId`; add erase/export handling for `support_tickets.requester_email`/`requester_name`).
+
+### B3 — D15 Phase B data changes (B1.B1, B1.B2, Choices 7 & 7b)
+- **B1.B1 (`proposal-d15-iep-section-version.md`, zero migration):** Added `services/iep-svc/src/lib/section-version.ts` (`checkSectionExpectedVersion`) and wired it into `services/iep-svc/src/routes/version-sections.ts` (present levels `PATCH`), `services/iep-svc/src/routes/version-supports.ts` (all 8 draft support section `PATCH`es, allowing optional `expectedVersion` in schema), and `services/iep-svc/src/routes/goals.ts` (`PATCH /api/iep/goals/:goalId`). Accepts optional `expectedVersion` (body) or `If-Match` (header), returns HTTP `409 { code: "STALE_VERSION", currentVersion, updatedBy, updatedAt }` on conflict, and remains backward-compatible when omitted.
+- **B1.B2 (`proposal-d15-learner-picture.md`, zero migration):** Added `apps/web/src/lib/auth/learner-picture.ts` (`resolveLearnerPictureKey` reading stored `picture:<key>` with deterministic FNV-1a `learner.id` fallback — never list position `i`), added `pictureKey` to `DeviceLearnerProfile` in `apps/web/src/server/auth/device-learner-profiles.ts`, and updated `apps/web/src/components/auth/LearnerProfileForm.tsx` to render icons from `pictureKey` instead of `PICTURE_CHOICES[i % length]`.
+- **Choices 7 & 7b (`owner-gates.md:88-89`, with existing-session proof):**
+  - Choice 7: `apps/web/src/app/therapist/layout.tsx` now admits `["therapist", "case_manager", "counselor"]`; `apps/web/src/app/teacher/layout.tsx` now admits `["teacher", "paraprofessional"]`; updated `roleHomeAdmitsRole` in `apps/web/src/lib/auth/roles.ts`.
+  - Choice 7b: `services/identity-svc/src/lib/provisionable-roles.ts` pauses new provisioning of `INTERVENER` and `SCHOOL_NURSE` (`PAUSED_PROVISIONABLE_ROLES`, excluded from `DISTRICT_PROVISIONABLE_ROLES`) while leaving existing users/sessions untouched.
+- **Verification:**
+  - `services/iep-svc`: `src/lib/section-version.test.ts` **4/4 PASS**; `tsc --noEmit` 0 errors.
+  - `apps/web`: `b3-d15-picture-and-roles.test.ts` + `s1-provisionable-roles.test.ts` + `learner-profiles-route.test.ts` **32/32 PASS** (proves existing sessions keep working, paused roles stay safe, and learner pictures never shift on add/remove/reorder).
+- **Note:** D15 Areas 2, 6, and 7 remain held on owner decision B1.13 ("Aivo Learning" vs "Aivo").
+
+### E7 — Narrow paraprofessional admission to a single read-only learner list page
+- **Route & segment gate:** Added `apps/web/src/app/teacher/TeacherRoleGate.tsx` (wired into `apps/web/src/app/teacher/layout.tsx`) so paraprofessionals are admitted ONLY to segment `"students"` (`/teacher/students`); every other `/teacher/*` segment (root `/teacher`, `gradebook`, `assignments`, `quizzes`, `messages`, `settings`, `iep`, etc.) renders the server-built `RoleDenied` screen and never mounts the teacher page.
+- **Read-only list page & single nav entry:** Split `apps/web/src/app/teacher/students/page.tsx` into a Server Component rendering `apps/web/src/components/teacher/ParaprofessionalStudentsList.tsx` (pure read-only table: student, grade, mastery — zero write controls or provisioning links) for `paraprofessional` and `apps/web/src/components/teacher/TeacherStudentsClient.tsx` for `teacher`; filtered `ResponsiveNavigation.tsx` to show only `/teacher/students` when `user.role === "paraprofessional"`.
+- **Home, settings, and read scope:** Updated `roleHome("paraprofessional")` and `roleSettings("paraprofessional")` to `"/teacher/students"`, replaced blanket `roleHomeAdmitsRole` with an explicit role switch in `apps/web/src/lib/auth/roles.ts`, and scoped `paraprofessional` in `apps/web/src/server/core/scope.ts` to `ACCEPTED learner_teachers` (with fail-closed `isAdmin(actor.role)` default).
+- **Verification:** `e7-paraprofessional-readonly-list.test.ts` + `b3-d15-picture-and-roles.test.ts` + `s1-provisionable-roles.test.ts`: **27/27 PASS** (loads `/teacher/students` read-only list and refuses `/teacher/gradebook` and `/teacher` with `RoleDenied` without mounting the page).
+
+### E5 + A4 single-code — Checkout hold reuse/concurrency/expiry + transactional single-code coupon creation
+- **E5.1 (Same-learner Stripe retry):** Added `findLiveBoundReservationForLearner` (`FOR UPDATE`) in `services/billing-svc/src/lib/discount-reservations.ts` and updated `reserveDiscount` + `attachReservationToCheckout` (also stamping `learnerId` on first attach) so a parent returning from Stripe and retrying for the SAME learner + code reuses their own live hold without double-counting attempts against the 1-per-user limit; a checkout for a DIFFERENT learner still fails with `422 per_user_limit_reached`.
+- **E5.2 (Concurrent checkout attach race):** Locked the reservation row (`FOR UPDATE`) in `findLiveUnattachedReservation`, `findLiveBoundReservationForLearner`, and `attachReservationToCheckout`, and made `attachReservationToCheckout` return `boolean` (`updated.length > 0`). In `services/billing-svc/src/routes/plans.ts`, when `attachReservationToCheckout` returns `false`, the losing concurrent checkout creates a full-price session (`discount: null`) and returns `unappliedDiscount: { code, reason: "checkout_already_in_progress" }`.
+- **E5.3 (S3 after hold expiry before daily sweep):** Removed the route's aggregate `max_redemptions` pre-check in `plans.ts` (`validateCouponRow({ ...couponRow, max_redemptions: null })`), delegating aggregate budget enforcement to `reserveDiscount` which releases expired holds before `claimRedemptionSlot`.
+- **E5.4 (S6 absent-limit fixture):** Fixed `services/billing-svc/tests/t1-checkout-stripe-body.test.ts:354` (`s.max_redemptions_per_user ?? null`, no longer `?? 1`) so the S6 test genuinely exercises `reserveDiscount`'s default cap of 1.
+- **A4 single-code (`POST /api/billing/admin/coupons`):** Wrapped idempotency slot claim (`ON CONFLICT DO NOTHING` + in-tx conflict/replay handling), `insertCoupon`, savepoint-guarded `emitBillingAudit`, and `saveCouponIdempotency` in one `db.transaction` in `services/billing-svc/src/routes/coupons.ts`; added Postgres trigger fault-injection test in `services/billing-svc/tests/coupon-hardening.test.ts` proving zero orphan coupon on idempotency-save failure and clean retry/replay.
+- **Test-suite alignment:** Updated `coupon-rbac.test.ts` stub (`onConflictDoNothing`) and `sponsor-disclosure-routes.test.ts` (`FOUNDATION_ADMIN` with own `tenantId` per B2.1); cleared the 3 `apps/web` TS errors in `school.ts`, `ResponsiveNavigation.tsx`, and `ParaprofessionalStudentsList.tsx`.
+- **Verification:**
+  - `services/billing-svc`: `tsc --noEmit` 0 errors; **whole `billing-svc` test suite on Postgres 16** (`tests/*.test.ts`): **exit 0 (0 failures)**, including `t1-checkout-stripe-body.test.ts` (**11/11 PASS**) and `coupon-hardening.test.ts` (**13/13 PASS**).
+  - `apps/web`: `tsc --noEmit` reports **0 errors** in Devin files (only unrelated `StageScene.tsx:326`).
+
+
+
+
+
+
+
+
+

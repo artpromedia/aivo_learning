@@ -1,3 +1,4 @@
+import type { IepPresentation } from "@/app/(iep-workspace)/presentation";
 import * as React from "react";
 import Link from "next/link";
 import { isDecisionRuleKind } from "@aivo/iep-contracts";
@@ -22,6 +23,7 @@ export function GoalProgressStatusCard({
   progress,
   learnerId,
   goalId,
+  presentation,
 }: {
   statement: string;
   domain: string;
@@ -29,7 +31,9 @@ export function GoalProgressStatusCard({
   /** When present with `goalId`, renders links to the full Goal Progress and Goal Builder screens. */
   learnerId?: string;
   goalId?: string;
+  presentation?: IepPresentation;
 }) {
+  const words = presentation?.words;
   const meta = progress ? (GOAL_PROGRESS_META[progress.status] ?? GOAL_PROGRESS_META.insufficient_data) : GOAL_PROGRESS_META.insufficient_data;
   const insufficient = !progress || progress.status === "insufficient_data";
   const choiceNeeded = extractDecisionRuleChoiceRequired(progress);
@@ -41,7 +45,7 @@ export function GoalProgressStatusCard({
           <div className="text-xs font-bold uppercase tracking-wide text-muted">{domain}</div>
           <div className="text-sm font-bold text-ink">{statement}</div>
         </div>
-        <Pill visual={meta} />
+        <Pill visual={words && insufficient ? { ...meta, label: words.insufficient } : meta} />
       </div>
 
       {choiceNeeded ? (
@@ -64,15 +68,15 @@ export function GoalProgressStatusCard({
           className="mt-2.5 rounded-md border border-dashed px-3 py-2.5 text-xs font-semibold"
           style={{ color: GOAL_PROGRESS_META.insufficient_data.text, backgroundColor: GOAL_PROGRESS_META.insufficient_data.bg, borderColor: `${GOAL_PROGRESS_META.insufficient_data.text}40` }}
         >
-          Not enough observations yet to compute a trend for this goal. No status is inferred from a
-          partial record — this is a data gap, not a score of zero.
+          {words ? words.gap : <>Not enough observations yet to compute a trend for this goal. No status is inferred from a
+          partial record — this is a data gap, not a score of zero.</>}
           {progress?.sufficiency ? ` ${progress.sufficiency}` : ""}
         </div>
       ) : (
         <div>
         <dl className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
           <div>
-            <dt className="font-bold text-muted">Independent</dt>
+            <dt className="font-bold text-muted">{words?.independent ?? "Independent"}</dt>
             <dd className="font-bold text-ink">
               {progress?.currentLevel.independent
                 ? `${progress.currentLevel.independent.value} as of ${progress.currentLevel.independent.asOf}`
@@ -80,7 +84,7 @@ export function GoalProgressStatusCard({
             </dd>
           </div>
           <div>
-            <dt className="font-bold text-muted">Supported</dt>
+            <dt className="font-bold text-muted">{words?.supported ?? "Supported"}</dt>
             <dd className="font-bold text-ink">
               {progress?.currentLevel.supported
                 ? `${progress.currentLevel.supported.value} as of ${progress.currentLevel.supported.asOf}`
@@ -97,13 +101,13 @@ export function GoalProgressStatusCard({
             href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}`}
             className="inline-flex min-h-[24px] items-center rounded-md text-xs font-bold text-ink-2 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
-            View progress
+            {words?.open ?? "View progress"}
           </Link>
           <Link
             href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
             className="inline-flex min-h-[24px] items-center rounded-md text-xs font-bold text-ink-2 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
-            {choiceNeeded ? "Choose a canonical rule" : "Measurement plan"}
+            {choiceNeeded ? "Choose a canonical rule" : words?.plan ?? "Measurement plan"}
           </Link>
         </div>
       )}

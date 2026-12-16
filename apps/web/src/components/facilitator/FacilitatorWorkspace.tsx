@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { FacilitatorShell } from "./FacilitatorShell";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export interface FacilitatorCohort {
@@ -54,7 +55,7 @@ const MODE_LABELS: Record<FacilitatorCheckinItem["mode"], string> = {
   device_handoff: "Shared device handoff",
 };
 
-export function FacilitatorWorkspace({ initialName }: { initialName: string }) {
+export function FacilitatorWorkspace({ initialName, educator = false }: { initialName: string; educator?: boolean }) {
   const [data, setData] = React.useState<FacilitatorWorkspaceData | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -65,6 +66,7 @@ export function FacilitatorWorkspace({ initialName }: { initialName: string }) {
   const [note, setNote] = React.useState("");
   const [needsCalmSupport, setNeedsCalmSupport] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
+  const [savedLearner, setSavedLearner] = React.useState<string | null>(null);
   const [submitMessage, setSubmitMessage] = React.useState<string | null>(null);
 
   const loadWorkspace = React.useCallback(async () => {
@@ -98,6 +100,7 @@ export function FacilitatorWorkspace({ initialName }: { initialName: string }) {
     if (learnerId) setSelectedLearnerId(learnerId);
     else if (data?.roster[0]) setSelectedLearnerId(data.roster[0].learnerId);
     setSubmitMessage(null);
+    if (educator) setSavedLearner(null);
     setDrawerOpen(true);
   }
 
@@ -123,6 +126,7 @@ export function FacilitatorWorkspace({ initialName }: { initialName: string }) {
         const errBody = await res.json().catch(() => ({}));
         throw new Error(errBody?.message || errBody?.error || "Could not record session check-in.");
       }
+      if (educator) setSavedLearner(target.displayName);
       setNote("");
       setNeedsCalmSupport(false);
       setDrawerOpen(false);
@@ -133,6 +137,19 @@ export function FacilitatorWorkspace({ initialName }: { initialName: string }) {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (educator) {
+    return (
+      <FacilitatorShell
+        initialName={initialName} data={data} loading={loading} failed={error !== null} retry={loadWorkspace}
+        openCheckin={openCheckinFor} open={drawerOpen} close={() => setDrawerOpen(false)}
+        learner={selectedLearnerId} setLearner={setSelectedLearnerId} mode={mode} setMode={setMode}
+        note={note} setNote={setNote} calm={needsCalmSupport} setCalm={setNeedsCalmSupport}
+        submit={handleSubmitCheckin} submitting={submitting} saveFailed={submitMessage !== null && savedLearner === null}
+        savedLearner={savedLearner}
+      />
+    );
   }
 
   const displayName = data?.facilitatorName || initialName || "Facilitator";

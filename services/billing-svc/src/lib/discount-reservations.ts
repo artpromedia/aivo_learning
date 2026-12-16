@@ -75,14 +75,15 @@ export async function releaseExpiredReservations(ex: any, code?: string): Promis
   return released.length;
 }
 
-/** The caller's live unattached ('reserved') reservation for a code, when one exists. */
+/** The caller's live unattached ('reserved') reservation for a code, when one exists.
+ *  Locks the row (`FOR UPDATE`) when called inside a transaction that supports it (E5). */
 export async function findLiveUnattachedReservation(
   tx: any,
   code: string,
   userId: string,
   tenantId: string,
 ): Promise<DiscountReservationRow | null> {
-  const [row] = await tx
+  const base = tx
     .select()
     .from(billingDiscountReservations)
     .where(
@@ -95,6 +96,35 @@ export async function findLiveUnattachedReservation(
       ),
     )
     .limit(1);
+  const [row] = typeof base.for === "function" ? await base.for("update") : await base;
+  return row ?? null;
+}
+
+/** E5: the caller's live bound ('checkout_created') reservation for the SAME
+ *  learner + code, locked `FOR UPDATE` so a parent retrying from Stripe reuses
+ *  their own hold without double-counting attempts against the 1-per-user limit. */
+export async function findLiveBoundReservationForLearner(
+  tx: any,
+  code: string,
+  userId: string,
+  tenantId: string,
+  learnerId: string,
+): Promise<DiscountReservationRow | null> {
+  const base = tx
+    .select()
+    .from(billingDiscountReservations)
+    .where(
+      and(
+        eq(billingDiscountReservations.code, code),
+        eq(billingDiscountReservations.userId, userId),
+        eq(billingDiscountReservations.tenantId, tenantId),
+        eq(billingDiscountReservations.learnerId, learnerId),
+        eq(billingDiscountReservations.status, "checkout_created"),
+        gt(billingDiscountReservations.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  const [row] = typeof base.for === "function" ? await base.for("update") : await base;
   return row ?? null;
 }
 
@@ -206,11 +236,14 @@ export interface ReserveDiscountArgs {
 export async function reserveDiscount(
   tx: any,
   args: ReserveDiscountArgs,
-): Promise<{ reservation: DiscountReservationRow; alreadyReserved: boolean }> {
+): Promise<{
+  reservation: DiscountReservationRow;
+  alreadyReserved: boolean;
+  reusingBoundHold?: boolean;
+}> {
   await releaseExpiredReservations(tx, args.code);
-  // Only an unattached 'reserved' hold is reused idempotently (double-click safe).
-  // A 'checkout_created' reservation is already bound to a Stripe Checkout Session
-  // and must never be re-bound to a second checkout/subscription (S6 / D22 O6).
+  // 1. An unattached 'reserved' hold is reused idempotently (double-click safe),
+  //    locked FOR UPDATE inside the transaction.
   const existing = await findLiveUnattachedReservation(tx, args.code, args.userId, args.tenantId);
   if (existing) {
     // A held slot is not a licence to apply a code that has since been
@@ -220,6 +253,30 @@ export async function reserveDiscount(
     const check = row ? validateCouponRow({ ...row, max_redemptions: null }) : { valid: false as const, reason: "inactive" };
     if (!check.valid) throw new DiscountReservationError(check.reason);
     return { reservation: existing, alreadyReserved: true };
+  }
+
+  // 2. E5: a parent who comes back from Stripe and checks out again for the
+  //    SAME learner with the SAME code reuses their own live 'checkout_created'
+  //    hold (the limit of 1 counts subscriptions, not checkout attempts).
+  //    A checkout for a DIFFERENT learner never re-binds this hold (S6 / D22 O6).
+  if (args.learnerId) {
+    const existingForSameLearner = await findLiveBoundReservationForLearner(
+      tx,
+      args.code,
+      args.userId,
+      args.tenantId,
+      args.learnerId,
+    );
+    if (existingForSameLearner) {
+      const row = await lookupCoupon(tx, args.code);
+      const check = row ? validateCouponRow({ ...row, max_redemptions: null }) : { valid: false as const, reason: "inactive" };
+      if (!check.valid) throw new DiscountReservationError(check.reason);
+      return {
+        reservation: existingForSameLearner,
+        alreadyReserved: true,
+        reusingBoundHold: true,
+      };
+    }
   }
 
   // A caller that does not pass the per-user cap (the household checkout,
@@ -261,29 +318,64 @@ export async function reserveDiscount(
 
 /**
  * Bind a reservation to the provider checkout session that now carries the
- * discount, extending the hold to the session's lifetime. The quote/campaign
- * revision is part of the session's idempotency key (stripe.ts), so a stale
- * reservation can never resurrect a stale-priced session (C07).
+ * discount, extending the hold to the session's lifetime.
+ *
+ * E5: locks the hold row inside a transaction and checks that the guarded
+ * UPDATE actually modified 1 row. Returns `true` when this checkout won the
+ * hold, or `false` when a concurrent checkout already bound it.
  */
 export async function attachReservationToCheckout(
   db: any,
   reservationId: string,
-  args: { checkoutSessionId: string; stripeCouponId: string },
-): Promise<void> {
-  await db
-    .update(billingDiscountReservations)
-    .set({
-      status: "checkout_created",
-      checkoutSessionId: args.checkoutSessionId,
-      stripeCouponId: args.stripeCouponId,
-      expiresAt: new Date(Date.now() + CHECKOUT_HOLD_HOURS * 3600_000),
-    })
-    .where(
-      and(
-        eq(billingDiscountReservations.id, reservationId),
-        eq(billingDiscountReservations.status, "reserved"),
-      ),
-    );
+  args: {
+    checkoutSessionId: string;
+    stripeCouponId: string;
+    learnerId?: string | null;
+    /** Set when retrying checkout for the same learner: must still match the prior session id. */
+    expectedCheckoutSessionId?: string | null;
+  },
+): Promise<boolean> {
+  const runAttach = async (tx: any): Promise<boolean> => {
+    const lockQuery = tx
+      .select()
+      .from(billingDiscountReservations)
+      .where(eq(billingDiscountReservations.id, reservationId))
+      .limit(1);
+    const [locked] =
+      typeof lockQuery.for === "function" ? await lockQuery.for("update") : await lockQuery;
+    if (!locked) return false;
+
+    const whereCond = args.expectedCheckoutSessionId
+      ? and(
+          eq(billingDiscountReservations.id, reservationId),
+          eq(billingDiscountReservations.status, "checkout_created"),
+          eq(billingDiscountReservations.checkoutSessionId, args.expectedCheckoutSessionId),
+        )
+      : and(
+          eq(billingDiscountReservations.id, reservationId),
+          eq(billingDiscountReservations.status, "reserved"),
+        );
+
+    const upd = tx
+      .update(billingDiscountReservations)
+      .set({
+        status: "checkout_created",
+        checkoutSessionId: args.checkoutSessionId,
+        stripeCouponId: args.stripeCouponId,
+        ...(args.learnerId && !locked.learnerId ? { learnerId: args.learnerId } : {}),
+        expiresAt: new Date(Date.now() + CHECKOUT_HOLD_HOURS * 3600_000),
+      })
+      .where(whereCond);
+    const updated =
+      typeof upd.returning === "function"
+        ? await upd.returning({ id: billingDiscountReservations.id })
+        : await upd;
+    return Array.isArray(updated) && updated.length > 0;
+  };
+
+  return typeof db.transaction === "function"
+    ? db.transaction((tx: any) => runAttach(tx))
+    : runAttach(db);
 }
 
 /**

@@ -19,6 +19,7 @@
  * pointing at content that is no longer on the version.
  */
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { checkSectionExpectedVersion } from "../lib/section-version.js";
 import type { FastifyInstance } from "fastify";
 import {
   spedAccommodations,
@@ -262,7 +263,15 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
           summary: `Update ${kind.noun} on a DRAFT version`,
           security,
           params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
-          body: { type: "object", additionalProperties: false, minProperties: 1, properties: bodyProps },
+          body: {
+            type: "object",
+            additionalProperties: false,
+            minProperties: 1,
+            properties: {
+              ...bodyProps,
+              expectedVersion: { anyOf: [{ type: "string" }, { type: "number" }] },
+            },
+          },
           response: { 200: anyObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
         },
         preHandler: authenticate,
@@ -277,6 +286,8 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
         const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
         if (!access) return;
         if (version.state !== "draft") return reply.status(409).send(notDraft(version.state, kind.noun));
+        const stale = checkSectionExpectedVersion(req, row as { updatedAt: Date | string; updatedBy?: string | null }, version.contentHash);
+        if (stale) return reply.status(409).send(stale);
 
         const outcome = await db.transaction(async (tx) => {
           const [updated] = await tx.update(t).set({ ...toSupportColumns(kind, req.body as Record<string, unknown>), updatedBy: claims.sub, updatedAt: new Date() }).where(eq(t.id, id)).returning();

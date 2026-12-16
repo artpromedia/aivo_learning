@@ -8610,6 +8610,16 @@
       "gentleNote": "Las calificaciones académicas se resumen en esta vista; la regulación, la confianza y los apoyos se muestran completos."
     },
     "progress": {
+      "bySubject": {
+        "heading": "Progreso por materia",
+        "subject": "Materia",
+        "source": "Registros de las lecciones",
+        "latest": "Último resultado de cada habilidad",
+        "supportUnavailable": "Detalles del apoyo no disponibles",
+        "resultsUnavailable": "Resultados por materia no disponibles",
+        "notMeasured": "Aún no se ha medido el apoyo",
+        "dateUnavailable": "Fecha no disponible"
+      },
       "title": "Progreso",
       "scopedTo": "Mostrando el progreso de {learner}.",
       "openProfile": "Abrir el perfil completo",
@@ -10359,6 +10369,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "Buscar por nombre o iniciales",
+      "focus": "Área",
+      "all": "Todas las áreas",
+      "reset": "Restablecer",
+      "noMatches": "Sin resultados. Borra la búsqueda o cambia el filtro.",
+      "saveDecision": "Guardar decisión",
+      "correct": "Registrar esta respuesta como correcta.",
+      "incorrect": "Registrar esta respuesta como incorrecta.",
+      "reject": "Rechazar esta respuesta sin puntuarla."
+    },
     "reads": {
       "questions": "Preguntas",
       "submissions": "Entregas",
@@ -27802,6 +27823,12 @@
         "doneOpen": "Abrir el espacio de trabajo del IEP"
       },
       "edit": {
+        "versionCheck": {
+          "stale": "Esta sección cambió desde que la abriste. Tus cambios siguen aquí. Copia lo que quieras conservar antes de cargar la última versión.",
+          "missing": "Falta la versión de esta entrada. Para guardar cambios, carga una versión que podamos verificar.",
+          "reload": "Descartar mis cambios en esta entrada y cargar la última versión",
+          "failed": "No se pudo cargar una versión más reciente. Tus cambios siguen aquí."
+        },
         "loading": "Cargando el espacio de redacción…",
         "loadFailed": "No se pudo cargar el borrador para su redacción",
         "saveFailed": "El guardado no se completó.",
@@ -29625,6 +29652,23 @@
     }
   },
   "assessmentEcosystem": {
+    "adultFlow": {
+      "invitation": "Tienes una solicitud de evaluación",
+      "description": "Una persona adulta que coordina la evaluación ha pedido tus observaciones. Abre la solicitud para verificar tu cuenta. No compartas este enlace.",
+      "open": "Abrir solicitud privada",
+      "private": "Invitación privada",
+      "wrong": "Usa la cuenta invitada",
+      "verified": "Tu cuenta está verificada",
+      "verify": "Verifica tu cuenta",
+      "wrongHint": "Esta cuenta no puede ver la solicitud. Usa la cuenta que recibió la invitación.",
+      "verifiedHint": "Esta cuenta recibió la invitación. Puedes continuar a la solicitud.",
+      "verifyHint": "Inicia sesión con la cuenta invitada o crea una cuenta y verifica la dirección que recibió la invitación.",
+      "switch": "Cambiar de cuenta",
+      "continue": "Continuar con mi cuenta",
+      "signIn": "Iniciar sesión",
+      "create": "Crear y verificar cuenta",
+      "back": "Volver al mensaje"
+    },
     "nextSteps": {
       "title": "Qué pasa ahora",
       "loading": "Comprobando cómo va el Descubrimiento…",
@@ -35045,6 +35089,22 @@
       "individualPlan": "Suscripción individual del estudiante"
     },
     "checkout": {
+      "unapplied": {
+        "title": "No se aplicó el descuento",
+        "inProgress": "Este código ya se está usando en otro proceso de pago.",
+        "inactive": "Este código ya no está activo.",
+        "notActiveYet": "Este código aún no está activo.",
+        "expired": "Este código ha caducado.",
+        "exhausted": "Se ha alcanzado el límite total de usos de este código.",
+        "customerRestricted": "Este código se emitió para otra dirección de correo electrónico.",
+        "planNotEligible": "Este código no se aplica al plan que elegiste.",
+        "channelNotEligible": "No puedes usar este código en el sitio web.",
+        "perUserLimitReached": "Ya alcanzaste tu límite personal de usos de este código.",
+        "other": "No puedes usar este código para esta compra.",
+        "fullPrice": "Si continúas, pagarás el precio completo.",
+        "cancel": "Volver a los planes",
+        "continue": "Continuar al precio completo"
+      },
       "pending": {
         "title": "Estamos confirmando tu pago",
         "body": "Facturación aún no ha registrado el pago. Esta página se actualiza sola; por favor, no vuelvas a pagar."

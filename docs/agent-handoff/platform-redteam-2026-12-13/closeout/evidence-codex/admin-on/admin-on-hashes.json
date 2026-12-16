@@ -1,0 +1,1539 @@
+{
+  "scope": "Offline switch-on component renders. Real page, renderHome, data status, toolbar, home UI and role builders. Sessions and reads use fixtures. Outside shell navigation, sign-in, launch, first-run, telemetry, content certification and methodology drawer were not exercised.",
+  "states": [
+    "healthy",
+    "empty",
+    "unavailable",
+    "stale"
+  ],
+  "districtOnly": [
+    "activity (only learner activity is unavailable)",
+    "stalelearners (only the learner totals source is stale)"
+  ],
+  "locales": [
+    "en",
+    "ar"
+  ],
+  "roles": [
+    "district",
+    "school",
+    "sped"
+  ],
+  "inputs": {
+    "fixtures": "apps/web/src/lib/admin-dashboard/rebuilt-homes/__tests__/rebuilt-homes.test.ts",
+    "sourceBodies": "The healthy district and school envelopes include the optional activity and previous-window fields. Empty and unavailable use null data, stale preserves values at 2026-12-15T12:00:00Z. Suppression belongs to the sponsor builder.",
+    "css": "Web Tailwind and globals, warm theme, local fonts, admin-ui, console and home component CSS.",
+    "measurement": "Full width captures. Each frame was also measured with the console main inset and open rail CSS applied. Hashes are SHA-256 of the exact WebP in its ZIP.",
+    "artifacts": {
+      "apps/web/src/components/admin/v3/home/Overview.module.css": "a0564bd2cebfec178e6c98c09f3399b4440b8785a989788296f9a1cffd732180",
+      "apps/web/src/components/admin/v3/home/Overview.tsx": "2d3041e9f6fcc8d0cd484ce8f8f78c8002a960c9d3b997ca12bd84debb8ec391",
+      "apps/web/src/components/admin/v3/home/copy.json": "42e7952677ccb76601590ec8c9bee74a39291488a082e9e76d11a47b89e86ebe",
+      "apps/web/src/components/admin/v3/home/copy.ts": "ecbb9f305bdf9f6412d9e4c4d4503e692b54cf83a0d5e8a5aabb11ce1bd623cf",
+      "apps/web/src/components/admin/v3/home/labels.ts": "38a8de9ae7a4938759b11c461f82bf6501bd011ccf56ba466122c7bb254abbaf",
+      "apps/web/src/components/admin/v3/home/readHome.ts": "b637be39288e7c07bf7f3d2683c48463fda55f584b5d81cdbb22dc6272a8461b",
+      "apps/web/src/components/admin/v3/home/renderHome.tsx": "118a4bc7a0383816c8c8e41d2a94b7133aae716a76561ca5efd73cee41bbc49d"
+    },
+    "chromium": "141.0.7390.0",
+    "viewports": [
+      [
+        320,
+        800
+      ],
+      [
+        390,
+        800
+      ],
+      [
+        834,
+        1112
+      ],
+      [
+        1112,
+        834
+      ],
+      [
+        1440,
+        960
+      ]
+    ]
+  },
+  "archives": [
+    {
+      "file": "admin-on-320-en.zip",
+      "sha256": "012435894ce322967446fd281494511dfe9dd488f4a89790b3987f8c9d217d58",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-320-ar.zip",
+      "sha256": "6c90b301c77ceea191ff968a3d1555d22c1003502344149b905a0b0734e5f165",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-320-district.zip",
+      "sha256": "5dca0a5a25b37b027334f34f0d297aef8c1246904153fcbd04caedf4f250490d",
+      "frames": 4
+    },
+    {
+      "file": "admin-on-390-en.zip",
+      "sha256": "41544730cd742c73f732a7e8faa8c46798ebd730939c4d38d35fc64f4f5f8d9c",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-390-ar.zip",
+      "sha256": "8e6a2c575f65543fbfa34c7716b4011898caef84f4888737fcd8121e54547321",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-390-district.zip",
+      "sha256": "922446d91cff56e90b3e6dc06469ffb6a16a7af3c8c86b3dc5993ec71aa60bc4",
+      "frames": 4
+    },
+    {
+      "file": "admin-on-834-en.zip",
+      "sha256": "5e0f55b9a2455bc2238c810e9cd3f5d745219ee083197c861cbdb84a328f7896",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-834-ar.zip",
+      "sha256": "e5adef06eeb3855dfa663053be5d7861ff0f69510ceb8ac4108978984cd073a9",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-834-district.zip",
+      "sha256": "b15afeda204fae8cdf80a30daa7730a98e2577d708459c55fa5e8ee7a3792522",
+      "frames": 4
+    },
+    {
+      "file": "admin-on-1112-en.zip",
+      "sha256": "b1adc142e67cda1d8762efa866290c1c98b8a58a77906b7c370c31f626d7afc9",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-1112-ar.zip",
+      "sha256": "45b2d54b0a2eed0ee5430a489df3b7c68f096546c6f566c6d97cf9087bf37784",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-1112-district.zip",
+      "sha256": "613a8246045d452511c4d6c842eb1df1fee40305af8c0878b42b0071c888b50a",
+      "frames": 4
+    },
+    {
+      "file": "admin-on-1440-en.zip",
+      "sha256": "aeb8cf9c9758fa94c28dd82820a899b62512e6d732ec8e6bf7c8b7be000e0710",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-1440-ar.zip",
+      "sha256": "d4d4ecfaa1f7eb4d44d218fa2667c2575d3f7cb0773de035de9024be60d4c779",
+      "frames": 12
+    },
+    {
+      "file": "admin-on-1440-district.zip",
+      "sha256": "5bcc4bb6cceec78bfa2201aa14f47288144e01fcda8a6de662343d623fa29892",
+      "frames": 4
+    }
+  ],
+  "frames": [
+    {
+      "file": "district-en-empty-320.webp",
+      "sha256": "173e4e733b24356c6c7bf9b84584f6dd7bce3aae7c1b74ab9a185836ead19024",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-en-healthy-320.webp",
+      "sha256": "ce4efc2380b4b077afac80779887afba7e17df31996a17a1a7449ee84a89a445",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-en-stale-320.webp",
+      "sha256": "d2c66e44c4787091930c6d264f074877531a5d17e21fe559e68b97b9740bf014",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-unavailable-320.webp",
+      "sha256": "9350778b233726b0ba4ed9aea0b0f744f17355975e45c7fd8b423559758d54ea",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-en-empty-320.webp",
+      "sha256": "ebcbff159c99ba9f95f116626ea06b662d8a31d9494ddc1e6dc467786e0c888a",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-en-healthy-320.webp",
+      "sha256": "ba8df8fe1f460ba636fd851fc381098dd1166d2950613b72a9a0c3b60115b3e8",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-stale-320.webp",
+      "sha256": "c1ebc9e2c31d95889d4fd0e51cd5b4df63c0dec60a6b31060adb76b9e53b2b10",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-unavailable-320.webp",
+      "sha256": "86a089c40b07d3e8611b33b0c146125d3a4accf2575d99ef176e48c05927da72",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-empty-320.webp",
+      "sha256": "c865636ea5f59abfb5e38a0d8d7ae34af93b3dab187c2b2aa34408b44627fb08",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-healthy-320.webp",
+      "sha256": "672e8dc770983dbf6025a3ab8f83450143cddafe2ad7023237b55a946157ae13",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-stale-320.webp",
+      "sha256": "eb0a9da73b1384b3c0aaba2ef7d4ebb56d19ec0cb944fe807a39d3abfcb57dc6",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-unavailable-320.webp",
+      "sha256": "247ddab216e0b133494488fa7154bfb646f940de523dd31bd92bb521498c24c3",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-empty-320.webp",
+      "sha256": "264f2a39e56133987c2a8e00ea4b10e84bd437e3926e44fe2eb187f937f6fbfa",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-ar-healthy-320.webp",
+      "sha256": "17b38bda035865cd739b5c46abdaf70a86087d957083a73ac71cb2b2ec07b0c7",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-ar-stale-320.webp",
+      "sha256": "d774f394c42ff30f64b325c5907fd81ad2480949a9fd822619e26083aec04e95",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-unavailable-320.webp",
+      "sha256": "0d47fd6863019a67131d0d6b76de4155739c3c1e1e77d08c3814b26c63c02002",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-ar-empty-320.webp",
+      "sha256": "eab166445e9c0404a391423dc9f677ed285c40b44ed31fe83f34e510f4d289e1",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-ar-healthy-320.webp",
+      "sha256": "d89a65794cc91bc78bbda90b36dcf4404d14c2db7b1b40a556677f518755fd06",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-stale-320.webp",
+      "sha256": "39ae2bdaa1f0b578924cbfab3c263394b698f3a0ece6b317d4992722866b5bf7",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-unavailable-320.webp",
+      "sha256": "d1a394352beabac98d2c2f765402add63bd21adbadb98371652a2507f646c03a",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-empty-320.webp",
+      "sha256": "3b61d2700a73551604da4ef96b001373f80bf8d6cf6035c35f2183e96fe8b017",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-healthy-320.webp",
+      "sha256": "dfd08a0848b29acfe89cc1f8793101340b089af795cef3324f921bb644b536ad",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-stale-320.webp",
+      "sha256": "f0c7906582335a2f6376372100f3aa294f37cd72c4b385fa2abda697acefb4f0",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-unavailable-320.webp",
+      "sha256": "f4642b7f26f607c4257c7a521048c11ae1e36b36762136a9953cd5486a4d64f6",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-activity-320.webp",
+      "sha256": "fc29183c94318024945fca63e23c92e64c5c9a730b9985c32cc72c57881b8ee6",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-stalelearners-320.webp",
+      "sha256": "418431840b1a8dc523951d76ba9f1ed69936e15d024a203634c2bcf87e56f56d",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-activity-320.webp",
+      "sha256": "083e31954bb12dcd525ae988c5792434c0408f242d033465c29d74dcb50fb3d5",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-stalelearners-320.webp",
+      "sha256": "d4f6b7076dc3b251739567a7670efd2f0ffde0a6dbfa1e33ba778720f043caa7",
+      "viewportWidth": 320,
+      "insetWidth": 296,
+      "scrollWidth": 320,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-empty-390.webp",
+      "sha256": "d137f6f9b390e939b274c3959a831e462c3721d719a027f5ac660df450f5aead",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-en-healthy-390.webp",
+      "sha256": "a130be558a524b7014df30fabd5cfa99ff62971f9fb59ac49296e61c2eae58c6",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-en-stale-390.webp",
+      "sha256": "c89a5b5eb283807411fc06e0c1dc9fbb7f44b1ddeef155fb64f347446808737e",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-unavailable-390.webp",
+      "sha256": "751c397f611d7ccb91bcca0b25b04b400ecce688d8074d66a3de94d0b289e584",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-en-empty-390.webp",
+      "sha256": "90ea2320f3dfd5241322558042c88e95d90fe57484c2499558e4fe7a30ffbd2b",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-en-healthy-390.webp",
+      "sha256": "70ef6a11ee010b902e270b625ff4c1f4fe7e1e06b944a589b3e73a9398c78b2d",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-stale-390.webp",
+      "sha256": "b2e8ba1662ee1029f98f0e6fa8d99c96f76de30d14d4358ae49ebd1f579dd287",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-unavailable-390.webp",
+      "sha256": "e6b00517a684153f23050ef7a712da4af33f929063f56ff2bd7b2358a01b7968",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-empty-390.webp",
+      "sha256": "2be8a1699efc4796b70c74eb004c5023280f83bc3bd67a1adc6d196383ee230c",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-healthy-390.webp",
+      "sha256": "f24d9051230081ba7fba43e951c628a075672c8ef1bb2c64619cb7423d61377d",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-stale-390.webp",
+      "sha256": "9b3240ab281a4d5314946b367fd01018fc3db6615972055fee8d7a9904928d75",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-unavailable-390.webp",
+      "sha256": "d43eb1808d867dd4a8f50a8de51b91ab7f9521f3f1e62a0c46d5b48e723b35e8",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-empty-390.webp",
+      "sha256": "2d326d066031a2f0540842b5b103bc02775f08c790af931266149d243a8e62db",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-ar-healthy-390.webp",
+      "sha256": "eab6b7c4b04a1c41adc30075ac9364cc076c3fbd7311a1a8fe7713d2348de11d",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-ar-stale-390.webp",
+      "sha256": "5b775a5a290b30e71cba0ab0adfdd54c47a1ff7b5ec6149ffddaa4024d9508e3",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-unavailable-390.webp",
+      "sha256": "2f57d3a6b588429555d55272cc99fb2e48b7b1561c7c0416da75acffe46d8502",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-ar-empty-390.webp",
+      "sha256": "d674dddc777c7baf7186b7521713b9e1945fbf9231af5095304de8c851c88244",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-ar-healthy-390.webp",
+      "sha256": "82ff9396d51e91a98469439a542f485a8aff6dc941f8836cbd646329d4d2aa26",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-stale-390.webp",
+      "sha256": "fb382c77dfd187d9daec87c1cdfe8de61557ef0aa5291ecaa8d16518b136ab04",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-unavailable-390.webp",
+      "sha256": "e6e7a4ab7844560beaac6420ea382ffcfc14e580c9d2c1f6822ea52b6cbdcd66",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-empty-390.webp",
+      "sha256": "ea2bf7cde41047fed663ad8aba431463bc9c047efad34efe03b08e93e55dfaa6",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-healthy-390.webp",
+      "sha256": "74bcc6bc35eb808c96fe4df66ef1a7fba63f134de2f962334352fa23d5f15054",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-stale-390.webp",
+      "sha256": "1700eb8e57b8d58cb5f3f6f61b94eced01fd754f16094e674b6cac42db95b689",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-unavailable-390.webp",
+      "sha256": "bb5288e34f81e3c83f3749f29289b4430e26e44747a83b49a4e64c11376ef19d",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-activity-390.webp",
+      "sha256": "89bb20f8ac48c831aff8266726ff6ba49b17e16e9ad5a866c121e2c337c5428d",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-stalelearners-390.webp",
+      "sha256": "247ba805b97f58270e3835c977c5e114a58eaf2e09658c2f28748453329c6ba7",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-activity-390.webp",
+      "sha256": "b37ca493a0d6d1b11af37ec47c3125114b44a9dc60645ac4092dd5f12c1e6daf",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-stalelearners-390.webp",
+      "sha256": "b6af9947259b09c2560c44c6bf023e74d288586be596423a10a5e2c3ab6c3741",
+      "viewportWidth": 390,
+      "insetWidth": 366,
+      "scrollWidth": 390,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-empty-834.webp",
+      "sha256": "fc3d557acb83ada69480bd00b069ebdb3964d405f0874f095e1ca924b335268b",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-en-healthy-834.webp",
+      "sha256": "98aa6196f43f9d2457c8cde18cc12b2474586945e635343544712a5b525cb645",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-en-stale-834.webp",
+      "sha256": "8f14cc05f54d0ef705ea9e6f84b2107e354c1b7e9a31de2f71dd81da24f41643",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-unavailable-834.webp",
+      "sha256": "f30ac8c67206e59b3de7f3ed6d75aa40175d55324ad84ec738361a354ded8eff",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-en-empty-834.webp",
+      "sha256": "01adb1aac8337956c558e7511453cadad24f12fbb326cba84c55638a16c9d2e6",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-en-healthy-834.webp",
+      "sha256": "3ccfcb0104b0ee39a8b5a19866ff950d79c9785c641c6d2f5a1073440b2eeddb",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-stale-834.webp",
+      "sha256": "379ea463c0b43b489acc098f771b52edbcc330c8e80242db10bc857b225c4024",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-unavailable-834.webp",
+      "sha256": "5308ca9d3faa42397846c0a67348d149a640ea7b9210dc045853a217984bbd34",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-empty-834.webp",
+      "sha256": "d7ddc03b1adbb3539219b3fdaa104766552560dd06b08d8f6070ec94c10054f0",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-healthy-834.webp",
+      "sha256": "38173a5aa586b8c85cca72b0b8bb3bf3a646b22ad59146ad5b2c01bd66c3c2f9",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-stale-834.webp",
+      "sha256": "2ad161ea85592f89e57538e6b8b715cb0c0f950b327f9fb6ac3e9aaa9c206e17",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-unavailable-834.webp",
+      "sha256": "fd03f5c901f91628fd6256b33d06ded3d2974721a13c960bfcbd595fc169c025",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-empty-834.webp",
+      "sha256": "88d9a7095434253b249ab896c74608ee1847f20d98ee8f9010653b1c0106f9f0",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-ar-healthy-834.webp",
+      "sha256": "5819c28d89b5a6e8db5cef0e453526e4e629d7b6f4a7e22b4795e802ed935494",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-ar-stale-834.webp",
+      "sha256": "a754cfa48ab586a4610b41885fbb73f0a298315b456c10a10d7dc2fd8d0f8678",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-unavailable-834.webp",
+      "sha256": "b30f4b166f5604e63a04695c4ebaeb398efd7207a11a9f71d58f56777bd0bec3",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-ar-empty-834.webp",
+      "sha256": "7746be6f39e7241f95f95f9cd28411d1385472b2e9e78788896564c589b30493",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-ar-healthy-834.webp",
+      "sha256": "801189d07d20bf33d3604f34d05a63b394805dbc5cff5b6a3735d40c57189caf",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-stale-834.webp",
+      "sha256": "7f1acbd7884afd15d2766be5d9b3336106125d1ee2ee755284239381e6d1cd7c",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-unavailable-834.webp",
+      "sha256": "1f7a454584e9d6b941161cfda0163e58446671b23a8bd86c6f9d14d260c66efa",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-empty-834.webp",
+      "sha256": "338b0461a5188b0373cf510d7655a2fae675dac617e9aaa9038641f008cbce0d",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-healthy-834.webp",
+      "sha256": "cbd38ce6a904843bf802b6c395f4b218509de2e4f24270b34d14c9cf7369b32c",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-stale-834.webp",
+      "sha256": "83db34bbe0259174f456a4cfaf709f367605ca0e5bb34c843a355e675f83b122",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-unavailable-834.webp",
+      "sha256": "b80fa244a01cbe18174675180724db6f1ad7f19903ae701527efe083d5dd929b",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-activity-834.webp",
+      "sha256": "7cbfc0d723b6404a567f93dbf606325a4473c52c6634eb61daeee9858b53500f",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-stalelearners-834.webp",
+      "sha256": "5fb54c4bd7896792bb865d44d0f8f3dddab377d1f0d6ea12accdab38ecd357cd",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-activity-834.webp",
+      "sha256": "90fb51042b47d5b9227902c492d1510a37aaf36df49917f3d53c75ac4d3bf90c",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-stalelearners-834.webp",
+      "sha256": "8fa37370afea10837399317c88d8198f54f270d650aaf4f65c80fed3f0a0851f",
+      "viewportWidth": 834,
+      "insetWidth": 798,
+      "scrollWidth": 834,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-empty-1112.webp",
+      "sha256": "47424ecf6058089f41687feb056fab54e6c0d9690ea5e92ab4a5fdfb5acb1dec",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-en-healthy-1112.webp",
+      "sha256": "87a3d43d63b1cf511ebeda44c5c72cd6566564781f7742a5401c52c9e7c4cc31",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-en-stale-1112.webp",
+      "sha256": "daf454ee516c2e2ab91d8a520c6f18ddc46ca99b648b08c908fe9ddad69ecbcd",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-unavailable-1112.webp",
+      "sha256": "58e3465d648396986b47b67a0e0baf33abfae49898c2330b4ada1815f282acbf",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-en-empty-1112.webp",
+      "sha256": "1ef72ebb394d04c83e3ba3a207fa9dd34dc0be1172e3d089d90092e06a289086",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-en-healthy-1112.webp",
+      "sha256": "a140436cd75ffa6d2ff3f63b058334cee9fec36bf4ffb6e257c5f561f86e0bc6",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-stale-1112.webp",
+      "sha256": "93e8735c4764386ab0e117b629e8b308f5fb1c2d5bab4d5c01c7fa19a6cae75f",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-unavailable-1112.webp",
+      "sha256": "caf8dec66e6d9eaa341782dffaa0546594ff6cb473d22e9d71992bd31778d568",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-empty-1112.webp",
+      "sha256": "b3214f422bb9dc231627d3e6dc4fc62a902e969aa543d038d0ad0f7834e4a199",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-healthy-1112.webp",
+      "sha256": "9313941e36a4956f3bbf9733de6d3380d610cd33e7bf27f75685d92db9130fe7",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-stale-1112.webp",
+      "sha256": "7f5bebfd89bf9742e8a057054ac84361c16a0f45ced452609e81eb75af6fdaf0",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-unavailable-1112.webp",
+      "sha256": "98148acbc2ec0d18b07f1abde6e2b765a2eeb13be1efa0e7219584e544d0c805",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-empty-1112.webp",
+      "sha256": "7529bed2bb09dd084d9d2bfa7f4903f341c0190666ad05253c06c0bc758faff7",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-ar-healthy-1112.webp",
+      "sha256": "dbd39889dc40b3ea52a1cf3bf499fb51d57d4f6ffc34961bb27551d68a014469",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-ar-stale-1112.webp",
+      "sha256": "4fde4a3ac6abdafbadf465aa1e94e4ffc60be68b6e50f7e2f8bc6857aebc1c3e",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-unavailable-1112.webp",
+      "sha256": "cc2eab33dec71fff42ae5ad5e8ffcb4b0a3c9842ec799a279d5a286b8b5edfb9",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-ar-empty-1112.webp",
+      "sha256": "bafac7082be7b0d3d69efca9838efd27338c0829fa90118b3169d65751b7d3d2",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-ar-healthy-1112.webp",
+      "sha256": "8ff12f38cabb7c9b30478e012532cca99f44968dcd7de532add3d1967593a2ee",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-stale-1112.webp",
+      "sha256": "7b26b036043d8e4493fb720cecf0b3388f3cc7c0713275147066e45151ffa067",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-unavailable-1112.webp",
+      "sha256": "383a16c36f72bdbd09539c07b190cd499e24828e496ca3bcc7055ddb277ceee6",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-empty-1112.webp",
+      "sha256": "c2e889ae27e69cacd452ad2e5c786753574cd22197e23c25d1bf7a7e972df014",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-healthy-1112.webp",
+      "sha256": "38f9ac222c4fbb5318e36dfc5858c564e68c5767a4d41252455fa8b5d09f6fd5",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-stale-1112.webp",
+      "sha256": "0b3dc851060aadee11b2d0f7ef1233c479f307d598e7e8d53a81a4452d69f0c3",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-unavailable-1112.webp",
+      "sha256": "6cb690488a74f7c9d4763714c7eba5c6f61d8023374feff99442ad243ed60e0a",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-activity-1112.webp",
+      "sha256": "4a8ae5107a56cf67a90748a4b6ac79a40d652880212e25be7a6e76b91b823faa",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-stalelearners-1112.webp",
+      "sha256": "dce9740acdcf7dde27d34341fed26ec67c6fd7754dd175d76bac388d84d82a12",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-activity-1112.webp",
+      "sha256": "7cf3ba1391fcf08a765e7e6c4757bd946214b03bff6cb8d861d3deb0836fb7c1",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-stalelearners-1112.webp",
+      "sha256": "95c3d554f940da6cd4a10f4da296d4d4c1c93bab27df516399401e932aad0402",
+      "viewportWidth": 1112,
+      "insetWidth": 844,
+      "scrollWidth": 1112,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-empty-1440.webp",
+      "sha256": "c4c600640f5740c2a284e909a12ef8fc75e4afd2c213f34c776ebb6f009e04fb",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-en-healthy-1440.webp",
+      "sha256": "ce864bb6b8918815fe0b1b8c80aceb32d848bb3a2851b03710a3a928fc1c408e",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-en-stale-1440.webp",
+      "sha256": "ce215fbb3d403a67fa385339b6d13b97abfb22b1d3d3c72bf6756f51ad2dba99",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-unavailable-1440.webp",
+      "sha256": "1ce61b0057c8852e9d864983b3e4cd6fbaefa2d4be23014adec2f33d6eb22b82",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-en-empty-1440.webp",
+      "sha256": "d651fc248377fb5d55d8841fad01f8052be105172366e92c34dac2ac959c14dd",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-en-healthy-1440.webp",
+      "sha256": "d8346e3127c0617d595c0bd2d0a52a06e1b3fb872d832b5955b80edea5d45c8c",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-stale-1440.webp",
+      "sha256": "59de6c72d6a9508e347d256f985093fcd62bbbe8ec74ce81c44dc71795522fb3",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-en-unavailable-1440.webp",
+      "sha256": "4ba6c016fc7cfa4786618e345f51ff62ad33423076f5ba9aa56ff9293ada84d3",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-empty-1440.webp",
+      "sha256": "83a794b36144945875a628f6b3d2f1b936b0abf3bf6bbee43dae583653cd7c8c",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-en-healthy-1440.webp",
+      "sha256": "62933c8e37caa30f63aa4d7107fb400c10f3135bd5eb42eb5c26f09a7b0e6f5b",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-stale-1440.webp",
+      "sha256": "9b46ecaf7181129b9c01bf3e1a9a4aa243ba412b9149d3892efb85268c028187",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-en-unavailable-1440.webp",
+      "sha256": "333b83334b7f1595afcc3a29e0e5641206685a13481f2f900f3d63f46e205f37",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-empty-1440.webp",
+      "sha256": "63e9dbe90a05b28703d5877d110c5663f7cfb5b4ed28d46069569805109502f8",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "district-ar-healthy-1440.webp",
+      "sha256": "799cb6b5b2c9096bb681225edb5c12b33d4d3b908f5a5f71be688edfdba15223",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 0
+    },
+    {
+      "file": "district-ar-stale-1440.webp",
+      "sha256": "a8dfc893edbd29c55904fbd455364ecb5001050f497b7a3b570cfd6ffdb0e278",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-unavailable-1440.webp",
+      "sha256": "b5f9573ab4d2088430d94a40a1f9653b341eebb63df75906df07edb6e2f95f70",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 6
+    },
+    {
+      "file": "school-ar-empty-1440.webp",
+      "sha256": "7ba4747279ccf0d918f4b01c71c327b26f605c78291486bbb553341a8eb8ada4",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "school-ar-healthy-1440.webp",
+      "sha256": "430a2799b5723dd4a2260e29e4e0331d27776586a1e3efe982c6edfa2bb92735",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-stale-1440.webp",
+      "sha256": "eb9ac17700dbc12eb77f50c32aa2c3b99c641bd60db589e2e89441d01e845322",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "school-ar-unavailable-1440.webp",
+      "sha256": "bc8f6cae7ef3628f11071265c52a732016de8907a29c90f92cf8c8c32c136075",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-empty-1440.webp",
+      "sha256": "aad68f72f6495cc51c2ee25ff1cdf4592794dddd809a8473b66d6d4406dd1fca",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "sped-ar-healthy-1440.webp",
+      "sha256": "1432900ae516189d6a52afc4cd1a43a6a4bdea96b3dd49a225098387075bdc52",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-stale-1440.webp",
+      "sha256": "ad3b493b17832ed47f0af32a371c9240f98be555a797cc67d297b3e93538e2f4",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 0
+    },
+    {
+      "file": "sped-ar-unavailable-1440.webp",
+      "sha256": "d9b86a1e77d17478e66fc1203014f12da5ef17b247c3bac16f8cbdc08902792c",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 5,
+      "unreadable": 5
+    },
+    {
+      "file": "district-ar-activity-1440.webp",
+      "sha256": "28dfcef4ef317a3bf6622fd76be47004c17061cb3fcaec6a4c5180619cba116a",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-ar-stalelearners-1440.webp",
+      "sha256": "25ceedf58046d8d2131abc53e8ff9177f3e3ba6e03a6e36aa752b37b227b7f6e",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "rtl",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-activity-1440.webp",
+      "sha256": "4e1401ed84bbb418fa214d27855c50692e5446d7daff589b9c3eca36eecf0e1f",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    },
+    {
+      "file": "district-en-stalelearners-1440.webp",
+      "sha256": "b453fea32d39e38db65dfe2aeaccceee36d55a354dbc7cd6a02588dbef47248a",
+      "viewportWidth": 1440,
+      "insetWidth": 1128,
+      "scrollWidth": 1440,
+      "direction": "ltr",
+      "kpis": 6,
+      "unreadable": 1
+    }
+  ]
+}

@@ -79,7 +79,9 @@ function Anonymous({ token }: { token: string }) {
 function Connected({
   entry,
   principal,
+  adultFlow = false,
 }: {
+  adultFlow?: boolean;
   entry: PreparationEntry;
   principal: WebPrincipal;
 }) {
@@ -189,6 +191,7 @@ function Connected({
   return (
     <Shell
       screen={f.screen}
+      adultFlow={adultFlow}
       identity={identity}
       nav={nav}
       scopeName={
@@ -253,6 +256,7 @@ function Connected({
         <RequestAccess
           flow={f}
           token={entry.token}
+          copy={adultFlow ? (key) => translate(`adultFlow.${key}`) : undefined}
           homeHref={principal.homeHref}
         />
       ) : (
@@ -361,13 +365,15 @@ function Scoped({
 export function PreparationWorkspace({
   entry,
   principal,
+  adultFlow = false,
 }: {
+  adultFlow?: boolean;
   entry: WebEntry;
   principal: WebPrincipal | null;
 }) {
   if (entry.kind === "link")
     return principal ? (
-      <Connected entry={entry} principal={principal} />
+      <Connected entry={entry} principal={principal} adultFlow={adultFlow} />
     ) : (
       <Anonymous token={entry.token} />
     );

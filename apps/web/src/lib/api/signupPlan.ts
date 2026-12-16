@@ -22,6 +22,7 @@
  */
 import type { Result } from "../contracts/types";
 import { apiUrl, authHeaders } from "./wire/base";
+import { discountWarning, type UnappliedDiscount } from "./wire/plan-checkout";
 import { normalizeFreeActivation } from "./wire/free-activation";
 import {
   ALL_PLAN_IDS,
@@ -498,6 +499,8 @@ export function isStaleOfferError(result: Result<unknown>): boolean {
   return result.status === "error" && result.error?.code === "offer.stale";
 }
 
+type SignupCheckout = { checkoutUrl: string; unappliedDiscount?: UnappliedDiscount };
+
 /**
  * Start the Stripe-hosted checkout for a paid plan trial. `termsAccepted` is
  * always true here because the UI gates this call behind the explicit consent
@@ -511,7 +514,7 @@ export async function startSignupCheckout(args: {
   cancelUrl: string;
   /** Consumer offer version displayed to the parent (validated by the server). */
   offerVersion?: string;
-}): Promise<Result<{ checkoutUrl: string }>> {
+}): Promise<Result<SignupCheckout>> {
   const body = JSON.stringify({
     ...(args.tenantId ? { tenantId: args.tenantId } : {}),
     planId: args.planId,
@@ -526,7 +529,7 @@ export async function startSignupCheckout(args: {
   // billing-svc is deployed the web app carries no Stripe key, so going there
   // first answered every paid signup with 503 CHECKOUT_UNCONFIGURED.
   const paths = ["/api/bff/billing/api/billing/checkout/session", "/api/billing/checkout/session"];
-  let last: Result<{ checkoutUrl: string }> = {
+  let last: Result<SignupCheckout> = {
     status: "error",
     error: { code: "NETWORK", message: "Could not reach checkout.", ref: "AIVO-CHECKOUT-NET" },
   };
@@ -545,8 +548,10 @@ export async function startSignupCheckout(args: {
     }
     const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     if (isBff && isBillingTopologyMiss(res, payload)) continue;
-    last = resultFromBody<{ checkoutUrl: string }>(res, payload, (data) =>
-      typeof data.checkoutUrl === "string" && data.checkoutUrl ? { checkoutUrl: data.checkoutUrl } : null,
+    last = resultFromBody<SignupCheckout>(res, payload, (data) =>
+      typeof data.checkoutUrl === "string" && data.checkoutUrl
+        ? { checkoutUrl: data.checkoutUrl, ...discountWarning(data.unappliedDiscount) }
+        : null,
     );
     return last;
   }

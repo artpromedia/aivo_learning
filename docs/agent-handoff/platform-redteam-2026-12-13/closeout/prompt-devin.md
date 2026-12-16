@@ -143,3 +143,70 @@ DV2-5's per-locale gate and fallback path may be built with no number in it (`le
 - the 4.MD.B.4 fix cannot be made without lowering the floor or loosening a check;
 - a D15 access change cannot be tested against today's sessions;
 - anything here contradicts the code you find.
+
+---
+
+## Lead, 2026-12-16, after the full-checkout run and the review of your commits
+
+Received: `8d1a8df7`, `ebf4cbb8`, `d21e979b`, `2ff256ca`, `d218d501`. The detail of everything below is in `evidence/closeout-checks-2026-12-16.md`, section 2.2. **The revised 4.MD.B.4 proposal answers the four points and goes to the owner as B6.9**, with the lead's recommendation to approve. Build nothing in it until the owner answers.
+
+These come first, before any new item, because they make the branch fail a check or a rule the lead has to hold:
+
+- **E1. Three admin-service tests fail on your `8d1a8df7`** (whole suite 548 of 553 on a migrated database). Change the tests to the rule you built, nothing else: the school earlier window equals `now - termSince`; the AI-costs stub keys on the query, not on the order of reads, and the failing-read case still expects 200 with `previousCostState: "unavailable"`. Run the **whole** admin-svc suite on a database and give the count.
+- **E2. The web typecheck fails on your test** (`rebuilt-homes.test.ts:24,32`): use the scope's `kind` and `schoolId`. Your report says 0 errors; run `pnpm --filter ./apps/web run typecheck` and give its exit code.
+- **E3. District item 1.1: one condition is not met.** The opt-in activity read shares the overview's 4-connection pool with no bound of its own. Give it one (one permit, its own timeout, never queued behind or ahead of the core reads), and add a test with a **slow** activity read that shows the core figures arrive within their own budget and the breaker does not move. Then the measurement where the gate measures, with `lesson_sessions` in the seed and the plan output in the report, and note f.
+- **E4. The builders.** Fix each defect in section 2.2, point 4 of the evidence file, with a test that fails first. In particular:
+  - special education, "Due in 8–30 days" counts reviews due within 7 days twice. The segments of a bar under `basis: complete` must add up to its total; test that for every bar;
+  - no figure falls back to `0` or to a preview list; an absent window is "not read", with its reason;
+  - the sponsor builder takes the billing service's response as it is (`bought`, `activitySuppressionReason`, `economics.costPerActiveLearnerCents`) and its reason words (`small_cell_n_lt_5`, `complementary_region_lt_5`, `pair_lt_5`, `cohort_usage_withheld`), each with its own sentence. Build the fixtures from a real response of `buildSponsorDashboard`, not from a hand-written shape;
+  - the platform builder takes the system-health response as it is;
+  - five links go to pages that do not exist, and the web suite fails on them (`scripts/internal-navigation.test.ts`): `/admin/district/billing`, `/admin/district/compliance`, `/admin/school/sped/consent`. Link only to pages that exist, or to none;
+  - "not read" and "failed" are different words; a sparkline appears only with its own series and only where a comparison exists; labels say the window the number was measured over.
+- **E5. Checkout (`84faa83b`):**
+  - a parent who comes back from Stripe and checks out again for the same learner with the same code reuses their own hold and gets the discount, with a test. The new limit of 1 counts subscriptions, not attempts;
+  - lock the hold when it is read for attaching, and check that the attach updated a row; a second checkout that loses the race gets no discount and is told why (`unappliedDiscount`), with a test of two at once;
+  - release expired holds before any budget check, or drop the route's budget pre-check, which `claimRedemptionSlot` already enforces; test a single-use code after its hold expired;
+  - make the S6 test seed an absent limit and not let the fixture turn it into 1.
+- **A4 now covers a single code too:** the single create also inserts before recording its key (`coupons.ts:447-478`).
+
+Then the order in the list above (A, then B, then C, then D) is unchanged. In the report, give the whole-suite count for every service you touch, not the count of the files you ran.
+
+**E6, added about 03:00 UTC: the sponsor role (`47e8ddbd`) breaks today's sponsor sessions. Fix it before anything else in section B.** It is on the integration branch only; nothing is deployed. The shape matches B2.1 (operators through audited impersonation, the district role kept until D4.3, the web guard and the service check in one commit), and the test of an already-issued cookie passes. But after that cookie becomes `sponsor_admin`:
+
+1. the web typecheck fails: `src/server/core/rbac.ts:79`, `ROLE_PERMS` has no `sponsor_admin`;
+2. `/admin/sponsor/facilitators` still calls `requireRole(["district_admin"])`, so a sponsor loses a page they have today;
+3. every sponsor-console entry in `src/components/shell/nav-config.tsx` (the console, facilitators, and the role's nav groups and phone tabs) is `district_admin` only, so a sponsor's navigation loses them;
+4. operators have no way in. Read from the code: `impersonate/route.ts:128-130` sets the session role to `mapRole(claims.role)`, which lower-cases `NONPROFIT_ADMIN` to `nonprofit_admin`, finds it missing from the list at lines 23-26, and returns `parent`; `normalizeLegacySponsorSession` only rewrites `district_admin` cookies, so the impersonated session stays `parent` and the console refuses it. With the platform admin's direct entry removed, no operator path is left. Map the identity sponsor roles to `sponsor_admin` there (and in `switch-workspace/route.ts:29`), and show the operator path with a test;
+5. go through every one of the 40-odd files that test `"district_admin"` (`grep -rln '"district_admin"' apps/web/src`) and say, for each, whether a sponsor had that access before and must keep it.
+
+The new tests pass as written (web 17 of 17 with `ws-data-a`, billing 3 of 3). Condition 1 of B2.1 is "sessions already issued keep working, and a test shows it". The test must load the pages and navigation a sponsor had before, as the sponsor, and find them; a role-mapping test does not show it.
+
+**E7, added about 03:30 UTC: choice 7 is built wider than the owner approved (`99bcdd99`).** The section version check (B1.B1), the stable learner picture (B1.B2) and the pause in 7b are as proposed, and your tests pass here (web 24 of 24, iep-svc 4 of 4). But the owner approved "paraprofessionals get a **read-only list** in the teacher shell", and `apps/web/src/app/teacher/layout.tsx` now admits `paraprofessional` to the whole teacher area: gradebook, assignments, quizzes, messages, settings and the rest. The permission map (`rbac.ts:83`) gives them no write permission, so the services should refuse their writes, but the pages still show teacher controls, and the `role === "teacher"` scoping in `server/core/scope.ts` decides what they see. Narrow it to the list: one read-only page (and its navigation entry) for paraprofessionals, every other teacher page refusing them with the role-denied screen, and a test that loads the list and one refused page as a paraprofessional. `roleHomeAdmitsRole` returning `true` for every role should follow that, not run ahead of it.
+
+E6, item 6 (added about 04:00 UTC): `src/lib/services/__tests__/auth.test.ts` "keeps a sponsor admin's canonical role" now fails, with the switches off. A session whose web role is still `district_admin` and whose identity token says `NONPROFIT_ADMIN` gets a stand-in token naming `DISTRICT_ADMIN`. The services refuse it, so it fails closed, but a sponsor's calls then fail once their 15-minute token expires on any path that skips `getSession`'s rewrite. Make `mintServiceToken` follow the rewrite (or prove every caller goes through `getSession`) and update the test to cover both the old and the new session.
+
+**Lead, checked about 04:30 UTC on `d4b63b58`:**
+- **E1 (`72df2244`) done.** The two admin-svc tests now check the equal earlier window (note b) and pick the stub's rows by query shape, not read order. 13 of 13 pass here on a database. Not a forced pass: the product code is unchanged and the tests now assert what the code does.
+- **E2 (`0f524aeb`) done.** The web typecheck is clean (exit 0), which also shows the `ROLE_PERMS` error from E6 is gone.
+- **E6 (`dfe9f147`) done except item 6.** Sponsors keep the console, facilitators and their navigation; impersonating a sponsor now gives `sponsor_admin`; the 40 auth, shell and session test files pass. Two notes for the record, no change asked: the impersonation and switch-workspace lists also gained `counselor`, `paraprofessional`, `case_manager` and `community_facilitator`, so impersonating those roles now gives their own role where it gave `parent` (a correction); and a sponsor's web permissions narrow from all of a district admin's to billing and audit, which is B2.1's intent. **Item 6 is still open:** `auth.test.ts` "keeps a sponsor admin's canonical role" still fails.
+- E7 and the five dead links (E4) are still open.
+
+**Owner answers, 16 Dec ("all approved, use Aivo Learning"; recorded in `DECISIONS.md`, end of D23).** What they open for you:
+- **B6.9 approved, all four parts.** Build A1 and A2 as the revised proposal (`d218d501`) says: the prompt rule, the 4.MD.B.4 teaching segment, the pin moving once to `lesson-shell/2.7.0`, and the scorecard. The floor, the math check and the red-team review stay exactly as they are; if the fix needs any of them loosened, stop and tell the lead.
+- **B6.12 approved,** with `reason` as a closed list: finish A5 and give Codex the list.
+- **B6.6 approved as a step.** The rule in `b81c2e68` stands. No learner switch is on until B6.7 delivers the supports; the clinical lead's refusal question stays open, so change nothing that refuses or admits a session.
+- **B6.5 approved as written.** You build the create-only fixture route in identity-svc, test mode only, exactly as `switch-on/proposal-fixture-register-route.md` says, on its own branch from `main` (first list every row the register transaction writes, as the proposal asks). Push the branch; the lead opens its pull request when the owner says the fixes are in.
+- **B1.13: "Aivo Learning".** D15 areas 2, 6 and 7 are open; your B3 data for them comes next after E6 item 6, E7 and E4.
+
+**E7 reopened, about 05:30 UTC, after `39b8a286`.** The shape is right: one read-only list at `/teacher/students`, every other teacher page refused, and the teacher's own list moved unchanged into `TeacherStudentsClient` (byte for byte). The auth tests pass, 338 of 338. But:
+1. **The web typecheck fails, 10 errors, and two of them are live defects.** `ParaprofessionalStudentsList.tsx:45-46` reads `students.error` and `students.retry`, which the hook does not have (it has `failed`, `errorCode`, `reload`), and passes `TeacherReadFailure` props it does not take: a failed read shows no failure and no retry. `ResponsiveNavigation.tsx:50` reads `destination.webPath`, which does not exist (the field is `href`): a paraprofessional's navigation shows no entry at all, not even the list.
+2. **`TeacherReads.test.tsx` fails 3 tests.** It renders the students page, which is now an async server page. Point it at `TeacherStudentsClient`, and add the paraprofessional list's own read-failure case.
+3. **The refusal is in the browser.** `TeacherRoleGate` is a client component, so the server page under it still runs for a paraprofessional and its output is sent in the page payload. Checked: no teacher page loads learner data on the server today (`settings` and `teaching-preview` have their own teacher check; `will-teach` reads a tenant flag), so nothing leaks now. Move the refusal to the server anyway, so that a page that later loads data on the server cannot leak it.
+4. **`scope.ts` changes access for three more roles.** `assertCanReadLearner` used to let any role without its own case read any learner in the tenant by id. Now it refuses every role that is not an admin. That closes a read that was too wide, but it changes what counselors, case managers and community facilitators can open, and choice 7 sends counselors and case managers to the therapist workspace "they can already open". List every route those three roles reach through `assertCanReadLearner`, say what each loses, and add a test of today's session for each. Keep the narrowing unless that list shows a page the owner's choice 7 says they keep; if it does, stop and tell the lead.
+
+**E4 checked, about 06:30 UTC, on `484e19fc` (`fcd24301`).** The five dead links are gone. Still open:
+1. **The web typecheck fails once more, on your change:** `src/lib/admin-dashboard/sources/school.ts:223`, `d as Record<string, unknown>` (TS2352).
+2. **The platform home counts sponsors twice.** `services/admin-svc/src/routes/platform.ts:687` already sets `tenantCounts.sponsor = nonprofit + foundation`; `apps/platform-admin/src/lib/dashboard/rebuilt-home.ts:275` adds `nonprofit + foundation` to it again. Codex's fixture gives 47 where the service total is 42. Confirmed from the code. Fix the builder and its test (the test should expect the service's total).
+3. **Codex's held homes patch fails 22 of 178 against your revised builders** (`report-codex-wave2.md`, close-out, C8): 20 sponsor cases because the new consumer reads `dashboard.economics`, which the sponsor adapter does not supply, and 2 overview cases because the builder turns the cumulative 1/3/5 fixture into 1/2/2 buckets. Agree the sponsor shape with Codex in one note, and say in your report whether the 30-day input is cumulative or banded.
+4. Codex also asks you to check `sped-home.ts:57` (active goals falling back to an IEP count) and `school-home.ts:260-262` (the upcoming list falling back to total obligations). A missing figure is unavailable, never another figure.
+5. **E7 item 2 is still open:** `TeacherReads.test.tsx` fails 3 tests. Codex's `6245b7c4` fixed the list's types and navigation, which closes E7 item 1.

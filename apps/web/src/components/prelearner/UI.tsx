@@ -1,5 +1,6 @@
 import * as React from "react";
 import { BookOpen, ClipboardList, FileText, Leaf, Lock } from "lucide-react";
+import { AssessmentFrame } from "@/components/assessment/AssessmentFrame";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import {
   roleLabels,
@@ -143,6 +144,7 @@ export function Recovery({
   );
 }
 export function Shell({
+  adultFlow = false,
   screen,
   identity,
   scopeName,
@@ -153,6 +155,7 @@ export function Shell({
   onLearner,
   children,
 }: {
+  adultFlow?: boolean;
   screen: ScreenId;
   identity?: { name: string; role: string; actorRole: Person["role"] };
   scopeName?: string;
@@ -199,6 +202,16 @@ export function Shell({
           {name}
         </button>
       ));
+  }
+  if (adultFlow) {
+    return (
+      <AssessmentFrame variant="request" screen={screen} identity={identity} scopeName={scopeName}
+        onOwn={nav === "respondent" ? onOwn : undefined}>
+        <main ref={main} id="preparation-view" tabIndex={-1} className="preparation">
+          {children}
+        </main>
+      </AssessmentFrame>
+    );
   }
   return (
     <div className="preparation">

@@ -14,7 +14,10 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import enMessages from "../../../../messages/en.json";
-import { DISTRICT_PROVISIONABLE_ROLES } from "../../../../../../services/identity-svc/src/lib/provisionable-roles";
+import {
+  DISTRICT_PROVISIONABLE_ROLES,
+  PAUSED_PROVISIONABLE_ROLES,
+} from "../../../../../../services/identity-svc/src/lib/provisionable-roles";
 import type { Role, User } from "@/lib/contracts/types";
 
 const redirectMock = vi.fn((url: string) => {
@@ -86,14 +89,17 @@ import { signInWithRole } from "@/lib/auth/actions";
 import { RoleDenied } from "@/components/shell/RoleDenied";
 
 /**
- * Current layout admission rules (unchanged by S1 — admission is BRIEF §8 item 7).
+ * Current layout admission rules (updated under D15 Choice 7 / B1.7:
+ * case_manager + counselor admitted on /therapist; paraprofessional on /teacher).
  */
 const LAYOUT_ADMITS: Record<string, readonly Role[]> = {
   "/teacher": ["teacher"],
-  "/therapist": ["therapist"],
+  "/teacher/students": ["teacher", "paraprofessional"],
+  "/therapist": ["therapist", "case_manager", "counselor"],
   "/caregiver": ["caregiver"],
   "/parent/home": ["parent"],
   "/admin": ["district_admin", "school_admin", "sped_lead"],
+  "/admin/sponsor": ["sponsor_admin", "district_admin"],
   "/facilitator": ["community_facilitator"],
   "/learner": ["learner"],
 };
@@ -129,12 +135,14 @@ describe("S1 (ED-1, ED-2): every identity-svc provisionable role lands safely wi
     globalThis.fetch = originalFetch;
   });
 
-  it("uses identity-svc's own DISTRICT_PROVISIONABLE_ROLES list (10 roles including INTERVENER and SCHOOL_NURSE)", () => {
+  it("uses identity-svc's own DISTRICT_PROVISIONABLE_ROLES list (Choice 7b: INTERVENER and SCHOOL_NURSE paused)", () => {
     expect(DISTRICT_PROVISIONABLE_ROLES).toContain("COUNSELOR");
     expect(DISTRICT_PROVISIONABLE_ROLES).toContain("PARAPROFESSIONAL");
     expect(DISTRICT_PROVISIONABLE_ROLES).toContain("CASE_MANAGER");
-    expect(DISTRICT_PROVISIONABLE_ROLES).toContain("INTERVENER");
-    expect(DISTRICT_PROVISIONABLE_ROLES).toContain("SCHOOL_NURSE");
+    expect(DISTRICT_PROVISIONABLE_ROLES).not.toContain("INTERVENER");
+    expect(DISTRICT_PROVISIONABLE_ROLES).not.toContain("SCHOOL_NURSE");
+    expect(PAUSED_PROVISIONABLE_ROLES).toContain("INTERVENER");
+    expect(PAUSED_PROVISIONABLE_ROLES).toContain("SCHOOL_NURSE");
   });
 
   it.each(DISTRICT_PROVISIONABLE_ROLES)(
@@ -216,10 +224,12 @@ describe("S1 (ED-1, ED-2): every identity-svc provisionable role lands safely wi
     },
   );
 
-  // The two JSON sign-in routes answer the same refusal. The web one names the
-  // not-set-up page, so it must also leave the notice that page reads; the
-  // cookieless one must not name a page its caller cannot open.
-  const UNMAPPED = DISTRICT_PROVISIONABLE_ROLES.filter((r) => mapIdentityRoleStrict(r) === null);
+  // The two JSON sign-in routes answer the same refusal for paused unmapped roles.
+  // The web one names the not-set-up page, so it must also leave the notice that
+  // page reads; the cookieless one must not name a page its caller cannot open.
+  const UNMAPPED = [...DISTRICT_PROVISIONABLE_ROLES, ...PAUSED_PROVISIONABLE_ROLES].filter(
+    (r) => mapIdentityRoleStrict(r) === null,
+  );
 
   function identityAnswers(rawRole: string) {
     globalThis.fetch = vi.fn().mockImplementation(async () =>
@@ -328,9 +338,11 @@ describe("S1 (ED-1, ED-2): every identity-svc provisionable role lands safely wi
     expect(html).not.toContain("ring-primary");
   });
 
-  it("Finding 18: UNMAPPED_PROVISIONABLE_ROLES matches DISTRICT_PROVISIONABLE_ROLES minus mapIdentityRoleStrict", async () => {
+  it("Finding 18: UNMAPPED_PROVISIONABLE_ROLES matches active+paused provisionable roles minus mapIdentityRoleStrict", async () => {
     const { UNMAPPED_PROVISIONABLE_ROLES, isUnmappedProvisionableRole } = await import("../roles");
-    const derived = DISTRICT_PROVISIONABLE_ROLES.filter((r) => mapIdentityRoleStrict(r) === null);
+    const derived = [...DISTRICT_PROVISIONABLE_ROLES, ...PAUSED_PROVISIONABLE_ROLES].filter(
+      (r) => mapIdentityRoleStrict(r) === null,
+    );
     expect([...UNMAPPED_PROVISIONABLE_ROLES]).toEqual(derived);
     expect(isUnmappedProvisionableRole("INTERVENER")).toBe(true);
     expect(isUnmappedProvisionableRole("SCHOOL_NURSE")).toBe(true);

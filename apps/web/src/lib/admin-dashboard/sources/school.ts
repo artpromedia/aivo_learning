@@ -31,6 +31,12 @@ export interface SchoolSourceBag {
     sessionsInWindow: number | null;
     termTrend: NonNullable<SchoolOverview["termTrend"]> | null;
     windowDays: number;
+    activeLearnersInPeriod?: number | null;
+    previousActiveLearnersInPeriod?: number | null;
+    previousCompletionRate?: number | null;
+    previousSessionsInWindow?: number | null;
+    previousWindow?: { windowStart: string; windowEnd: string } | null;
+    previousWindowState?: "ok" | "unavailable" | null;
   }>;
   classHealth?: AdminSourceResult<NonNullable<SchoolOverview["classes"]>>;
   rosterHealth?: AdminSourceResult<NonNullable<SchoolOverview["rostering"]>>;
@@ -214,6 +220,7 @@ export async function readSchoolSources(
     bag.classes = project("classes", env.classes, { total: d.counts?.classes, new30d: d.newClasses30d }, scope);
   }
   if (want.has("lessonActivity")) {
+    const ext = d as unknown as Record<string, unknown>;
     bag.lessonActivity = project(
       "lessonActivity",
       env.lessonActivity,
@@ -223,6 +230,24 @@ export async function readSchoolSources(
         sessionsInWindow: d.sessionsInWindow,
         termTrend: d.termTrend,
         windowDays: d.windowDays,
+        activeLearnersInPeriod:
+          typeof ext.activeLearnersInPeriod === "number" ? ext.activeLearnersInPeriod : null,
+        previousActiveLearnersInPeriod:
+          typeof ext.previousActiveLearnersInPeriod === "number"
+            ? ext.previousActiveLearnersInPeriod
+            : null,
+        previousCompletionRate:
+          typeof ext.previousCompletionRate === "number" ? ext.previousCompletionRate : null,
+        previousSessionsInWindow:
+          typeof ext.previousSessionsInWindow === "number" ? ext.previousSessionsInWindow : null,
+        previousWindow:
+          ext.previousWindow && typeof ext.previousWindow === "object"
+            ? (ext.previousWindow as { windowStart: string; windowEnd: string })
+            : null,
+        previousWindowState:
+          ext.previousWindowState === "ok" || ext.previousWindowState === "unavailable"
+            ? ext.previousWindowState
+            : null,
       },
       scope,
       { methodology: "completionRate" },
