@@ -34991,6 +34991,14 @@
       "individualPlan": "Abonnement individuel de l’apprenant"
     },
     "checkout": {
+      "unapplied": {
+        "title": "Réduction non appliquée",
+        "inProgress": "Ce code est déjà utilisé pour un autre paiement en cours.",
+        "other": "Ce code ne peut pas être utilisé pour cet achat.",
+        "fullPrice": "Si vous continuez, vous paierez le plein tarif.",
+        "cancel": "Retour aux offres",
+        "continue": "Continuer au plein tarif"
+      },
       "pending": {
         "title": "Nous confirmons votre paiement",
         "body": "La facturation n’a pas encore enregistré le paiement. Cette page se met à jour toute seule — merci de ne pas payer à nouveau."

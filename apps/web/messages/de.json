@@ -34991,6 +34991,14 @@
       "individualPlan": "Individuelles Lernenden-Abo"
     },
     "checkout": {
+      "unapplied": {
+        "title": "Rabatt nicht angewendet",
+        "inProgress": "Dieser Code wird bereits bei einem anderen Kauf verwendet.",
+        "other": "Für diesen Kauf können Sie den Code nicht verwenden.",
+        "fullPrice": "Wenn Sie fortfahren, zahlen Sie den vollen Preis.",
+        "cancel": "Zurück zu den Tarifen",
+        "continue": "Zum vollen Preis fortfahren"
+      },
       "pending": {
         "title": "Wir bestätigen Ihre Zahlung",
         "body": "Die Abrechnung hat die Zahlung noch nicht erfasst. Diese Seite aktualisiert sich von selbst – bitte nicht erneut bezahlen."

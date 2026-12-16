@@ -35043,6 +35043,14 @@
       "individualPlan": "Individual learner subscription"
     },
     "checkout": {
+      "unapplied": {
+        "title": "Discount not applied",
+        "inProgress": "This code is already in use in another checkout.",
+        "other": "You can’t use this code for this checkout.",
+        "fullPrice": "If you continue, you’ll pay the full price.",
+        "cancel": "Back to plans",
+        "continue": "Continue at full price"
+      },
       "pending": {
         "title": "We're confirming your payment",
         "body": "Billing hasn't recorded the payment yet. This page updates on its own — please don't pay again."

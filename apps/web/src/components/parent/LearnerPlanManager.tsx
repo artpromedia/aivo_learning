@@ -14,6 +14,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { CouponRedemptionCard } from "@/components/parent/CouponRedemptionCard";
 import { FocusAddonCard } from "@/components/parent/FocusAddonCard";
+import { useCheckoutRedirect } from "./billing/useCheckoutRedirect";
 import { useErrorText } from "@/lib/errors/useErrorText";
 
 function formatLocalDateTime(iso: string | null | undefined, locale: string): string | null {
@@ -59,6 +60,8 @@ export function LearnerPlanManager({
   // All hooks must run before any early return (react-hooks/rules-of-hooks):
   // the checkout UI state is declared here, above the loading/error guards.
   const [checkoutBusy, setCheckoutBusy] = React.useState<"pro" | "premium" | null>(null);
+  const resetCheckout = React.useCallback(() => setCheckoutBusy(null), []);
+  const checkoutRedirect = useCheckoutRedirect(learnerId, tenantId, resetCheckout);
   const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
   const [reservedCouponCode, setReservedCouponCode] = React.useState<string | null>(null);
   // Per-plan trial/price consent — the checkout CTA stays disabled until the
@@ -96,6 +99,7 @@ export function LearnerPlanManager({
     setCheckoutBusy(planId);
     const sel =
       subjects.status === "success" ? (subjects.data?.selectedSubjects.map((s) => s.id) ?? []) : [];
+    const finishCheckout = checkoutRedirect.begin();
     const res = await api.startLearnerCheckout(tenantId, {
       planId,
       learnerId,
@@ -105,8 +109,8 @@ export function LearnerPlanManager({
       ...(reservedCouponCode ? { couponCode: reservedCouponCode } : {}),
     });
     if (res.status === "success" && res.data?.checkoutUrl) {
-      window.location.assign(res.data.checkoutUrl);
-      return; // navigating away — keep the button in its busy state
+      finishCheckout(res.data.checkoutUrl, res.data.unappliedDiscount);
+      return; // stay busy until navigation or dismissal
     }
     // Fail LOUD: never leave the parent staring at an unresponsive button.
     setCheckoutBusy(null);
@@ -296,6 +300,7 @@ export function LearnerPlanManager({
                     <input
                       type="checkbox"
                       checked={agreed}
+                      disabled={checkoutBusy !== null}
                       onChange={(e) => setConsent((c) => ({ ...c, [planId]: e.target.checked }))}
                       className="mt-0.5 size-4 shrink-0 accent-action"
                     />
@@ -327,6 +332,7 @@ export function LearnerPlanManager({
               );
             })}
           </div>
+          {checkoutRedirect.dialog}
           {checkoutError && (
             <p role="alert" className="mt-3 text-sm font-semibold text-error">
               {checkoutError}

@@ -34991,6 +34991,14 @@
       "individualPlan": "学习者个人订阅"
     },
     "checkout": {
+      "unapplied": {
+        "title": "未应用折扣",
+        "inProgress": "此优惠码正在另一笔订单中使用。",
+        "other": "本次结账无法使用此优惠码。",
+        "fullPrice": "如果继续，您将按原价支付。",
+        "cancel": "返回套餐列表",
+        "continue": "按原价继续"
+      },
       "pending": {
         "title": "我们正在确认您的付款",
         "body": "账单系统尚未记录这笔付款。此页面会自动更新——请勿重复付款。"

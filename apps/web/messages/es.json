@@ -35045,6 +35045,14 @@
       "individualPlan": "Suscripción individual del estudiante"
     },
     "checkout": {
+      "unapplied": {
+        "title": "No se aplicó el descuento",
+        "inProgress": "Este código ya se está usando en otro proceso de pago.",
+        "other": "No puedes usar este código para esta compra.",
+        "fullPrice": "Si continúas, pagarás el precio completo.",
+        "cancel": "Volver a los planes",
+        "continue": "Continuar al precio completo"
+      },
       "pending": {
         "title": "Estamos confirmando tu pago",
         "body": "Facturación aún no ha registrado el pago. Esta página se actualiza sola; por favor, no vuelvas a pagar."

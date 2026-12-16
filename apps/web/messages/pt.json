@@ -34991,6 +34991,14 @@
       "individualPlan": "Assinatura individual do aluno"
     },
     "checkout": {
+      "unapplied": {
+        "title": "Desconto não aplicado",
+        "inProgress": "Este código já está em uso em outro pagamento.",
+        "other": "Você não pode usar este código nesta compra.",
+        "fullPrice": "Se continuar, você pagará o preço integral.",
+        "cancel": "Voltar aos planos",
+        "continue": "Continuar pelo preço integral"
+      },
       "pending": {
         "title": "Estamos confirmando seu pagamento",
         "body": "O faturamento ainda não registrou o pagamento. Esta página se atualiza sozinha — por favor, não pague novamente."
