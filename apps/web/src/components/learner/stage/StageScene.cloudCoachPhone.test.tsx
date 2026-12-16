@@ -429,7 +429,7 @@ describe("D11-R4 StageScene CloudCoachStrip and phone reflow", () => {
   });
 
   it("E2 follow-up: skips physical keyboard handler when focus is on a button or link so Enter presses that control instead of submitting", () => {
-    const onSubmit = vi.fn(async () => ({ ok: true }));
+    const onSubmit = vi.fn(async (): Promise<SceneSubmitResult> => null);
     const fracRange = sampleScene({
       sceneId: "nova-range-e2-focus-control",
       answer: {
