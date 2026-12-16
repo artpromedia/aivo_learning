@@ -16,6 +16,14 @@ export const metadata: Metadata = {
  * support roles whose roleHome does not admit them.
  */
 export default async function WorkspaceNotSetUpPage() {
+  // A fresh notice means a sign-in was refused in this browser within the
+  // last five minutes. Show it first, even when an earlier session is still
+  // in the cookie: the person who just tried must not be sent on to the
+  // earlier account's home (PR 607 review).
+  const notice = await readRoleNotSetUpNotice();
+  if (notice) {
+    return <RoleDenied rawRole={notice.rawRole} />;
+  }
   const user = await getCurrentUser();
   if (user) {
     if (roleHomeAdmitsRole(user.role)) {
@@ -23,9 +31,5 @@ export default async function WorkspaceNotSetUpPage() {
     }
     return <RoleDenied user={user} />;
   }
-  const notice = await readRoleNotSetUpNotice();
-  if (!notice) {
-    redirect("/signin");
-  }
-  return <RoleDenied rawRole={notice.rawRole} />;
+  redirect("/signin");
 }
