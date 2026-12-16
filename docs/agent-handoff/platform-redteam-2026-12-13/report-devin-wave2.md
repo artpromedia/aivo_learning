@@ -394,3 +394,33 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - Before: `redteam-r13-r14-r17.test.ts` failed on `acceptedSwitch` (`'refused'` vs `'resolved'`), and unmapped `visual_timer`/`first_then` failed `required_support_without_approved_plan`.
   - After: **5/5** tutor-svc, **28/28** pedagogy, **1255/1255** contracts, **85/85** Python parity, **67/67** release audits, and DB certification manifest PASS.
 - **Not run:** full `tutor-svc` DB certification suite.
+
+### Math-check forms (#607 findings 4–5 & §1 follow-ups 1–2) — exact evaluation without loosening
+
+- **Commit:** `b49d00d29` (`fix(ai-svc): evaluate fraction division, Unicode minus, no-space ops, and negative products exactly`)
+- **What changed (`services/ai-svc/src/ai_svc/routing/validation.py`):**
+  - Grouped mixed numbers and simple fraction literals **before** replacing `÷` with `/`, fixing fraction-divided-by-fraction precedence (`1 1/2 ÷ 1/2 = 3` passes; `= 3/4` refused; `3/4 ÷ 1/2 = 3/2` passes) and no-space division around mixed numbers (`1 1/2÷3 = 9` and `3÷1 1/2 = 9` refused).
+  - Accepted Unicode minus `\u2212` alongside ASCII `-` in `_SIGN` / `_MIXED_NUMBER` / `_ARITH_TERM` (`−1 1/2 = -3/2` passes; `−1 1/2 = 3/2` refused).
+  - Removed the `(?<!\d\s)` lookbehind so statements after a bare number and space (`Step 2 1 1/4 - 2 = 0.5`) are checked from their start.
+  - Extended `x` → `*` normalization to negative right operands (`2 x -1 1/2 = -4`, `2 x -3 = -4` refused) without misreading algebraic `2x - 3 = 5`.
+- **Note for the record (`prompt-devin.md:23`):** Earlier `4.MD.B.4` draft fixtures in `test_dual_model_validation.py` are reconstructions, not raw refused drafts from staging (staging run 1302's artifact holds no draft text).
+- **Failing-before / passing-after test command:**
+  ```bash
+  /home/ubuntu/.venvs/ai-svc/bin/pytest services/ai-svc/tests/test_dual_model_validation.py -q
+  ```
+  - Before: `test_deterministic_math_review_forms` failed on `1 1/2 ÷ 1/2 = 3` (falsely refused) and left the unchecked forms unflagged.
+  - After: **32/32 passed**.
+- **Not run:** live staging red-team review (no LLM credentials on VM; held per owner direction).
+
+### S1 (#607 finding 7) — Studio rung-1 hinted completion writer (`learning-svc`)
+
+- **Commit:** `25d7664da` (`fix(s1): count hints on non-counted studio scored steps so hinted rung-1 never classifies as mastered_independent`)
+- **Finding confirmed & fixed (`services/learning-svc/src/routes/lesson-studio-journey.ts`):** `hinted` was incremented only inside `if (receipt.countsTowardMastery)`, so a 5-step rung-1 studio lesson with 4 independent steps and 1 hinted non-counted step (`counts=false`, e.g. `submitted` / `criteria_not_met`) passed `hints: 0` and `ratio: 0.8` to `persistMasteryEvidence` and stored `mastered_independent`. Extracted `tallyStudioMasterySteps()` and moved `if (step.hintUsed) hinted += 1` outside `if (step.counts)`.
+- **What existing rows need:** Run a read-only count on `adaptive_mastery_evidence` joining `lesson_sessions` for `source_surface = 'lesson_studio' AND scaffold_rung = 1 AND outcome = 'mastered_independent' AND hints_used = 0` where `session_data->'studio'->'completion'->'scoredSteps'` has any `hintUsed = true`; reclassify matching rows to `mastered_with_support` if non-zero (expected `0` while `lesson_studio` stays behind its switch in production).
+- **Failing-before / passing-after test command:**
+  ```bash
+  pnpm --filter @aivo/learning-svc exec tsx --test tests/s1-studio-hinted-mastery.test.ts
+  ```
+  - Before: `hinted` stayed `0` and `classifyMasteryOutcome` returned `mastered_independent`.
+  - After: **2/2 passed** (`mastered_with_support` when hinted; `mastered_independent` when unhinted), **67/67** release audits, and DB certification manifest PASS.
+- **Not run:** full `learning-svc` DB certification suite.
