@@ -524,6 +524,35 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
        AND c.max_redemptions_per_user IS NULL;
      ```
 
+### A6 — S1: rows written before `25d7664d` (D4.4 read-only query & per-outcome plan; nothing run)
+
+- **Exact read-only production query (D4.4 — run by lead/owner only, not run here):**
+  ```sql
+  SELECT
+    COUNT(*)::int AS total_studio_evidence_rows,
+    COUNT(*) FILTER (WHERE e.outcome = 'mastered_independent' AND e.support_level = 1)::int AS studio_rung1_independent_rows,
+    COUNT(*) FILTER (
+      WHERE e.outcome = 'mastered_independent'
+        AND e.support_level = 1
+        AND EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(COALESCE(s.session_data->'studio'->'completion'->'scoredSteps', '[]'::jsonb)) AS st
+          WHERE (st->>'hintUsed')::boolean IS TRUE
+        )
+    )::int AS misclassified_hinted_rows
+  FROM adaptive_mastery_evidence e
+  JOIN lesson_sessions s ON s.id = e.lesson_session_id
+  WHERE e.source_surface = 'lesson_studio';
+  ```
+- **Action per possible answer:**
+  - **`total_studio_evidence_rows = 0` or `misclassified_hinted_rows = 0`** (expected while `lesson_studio` stays switched off in production): **no action**, no data change, no Gate B line.
+  - **`misclassified_hinted_rows > 0`:** Open a separate **Gate B data-change line** for owner approval before executing anything:
+    1. Run a read-only dry-run `SELECT` of the affected `adaptive_mastery_evidence` IDs and recomputed `hints_used` counts.
+    2. After approval, run one transactional `UPDATE adaptive_mastery_evidence` setting `outcome = 'mastered_with_support'` and `hints_used` to the exact hinted step count from `lesson_sessions.session_data->'studio'->'completion'->'scoredSteps'` for those rows only, and verify `misclassified_hinted_rows = 0`.
+    3. `lesson-context-internal.ts` computes independent completions live from `adaptive_mastery_evidence.outcome`, so no separate cache or rollup repair is needed.
+- **Not run:** read-only SQL provided only; nothing executed.
+
+
 
 
 
