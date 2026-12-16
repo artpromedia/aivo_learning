@@ -321,14 +321,17 @@ export function CaregiverWorkspace({ user, children }: Adult) {
     { href: "/caregiver/settings", label: t("caregiver.nav.settings") },
     { href: "/caregiver/access", label: t("caregiver.nav.access") },
     { href: "/caregiver/learners", label: t("caregiver.nav.learners") },
-    { href: "/caregiver/resources", label: t("caregiver.nav.resources") },
   ];
+  if (can("caregiver.resources.view"))
+    items.push({ href: "/caregiver/resources", label: t("caregiver.nav.resources") });
   if (can("caregiver.notifications.receive"))
     items.push({ href: "/caregiver/notifications", label: t("caregiver.nav.notifications") });
   if (can("caregiver.assignments.view"))
     items.push({ href: "/caregiver/assignments", label: t("caregiver.nav.assignments") });
-  if (can("caregiver.schedule.view"))
+  if (can("caregiver.schedule.view")) {
     items.push({ href: "/caregiver/calendar", label: t("caregiver.nav.calendar") });
+    items.push({ href: "/caregiver/sessions", label: t("caregiver.nav.sessions") });
+  }
   if (can("caregiver.reports.view"))
     items.push({ href: "/caregiver/reports", label: t("caregiver.nav.reports") });
   const picker = learners.length > 1 && (

@@ -306,3 +306,21 @@ describe("parent inbox filter", () => {
     },
   );
 });
+
+it.each([true, false])(
+  "keeps secondary caregiver links within the same grant, granted %s",
+  async (granted) => {
+    scope({
+      effective: {
+        grants: [
+          { ...grant, permissions: granted ? ["caregiver.resources.view", "caregiver.schedule.view"] : [] },
+        ],
+      },
+    });
+    await show("caregiver");
+    fireEvent.click(screen.getByRole("button", { name: /Example/ }));
+    for (const path of ["resources", "calendar", "sessions"]) {
+      expect(Boolean(document.querySelector(`a[href="/caregiver/${path}"]`))).toBe(granted);
+    }
+  },
+);
