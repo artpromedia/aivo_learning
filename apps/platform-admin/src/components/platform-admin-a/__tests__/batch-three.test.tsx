@@ -60,6 +60,7 @@ const recovery = {
   rails: [{ rail: "synthetic-rail", counts: { retryable: 4, dead_letter: 2 }, staleLeases: 1, oldestUnappliedAt: asOf, replay: { canReplay: true, note: "synthetic" } }],
   reconciliation: { state: "mid_sweep", sweepEpoch: 3, resumeCursorPresent: true, updatedAt: asOf },
 };
+const operator = { name: "Finance desk", email: "", initials: "FD", role: "finance" as const, canReadAudit: false };
 const coupon = { code: "SYNTHETIC", coupon_type: "DISCOUNT", discount_pct: 20, redemptions: 2, active: true, max_redemptions: 5 };
 beforeEach(() => {
   vi.mocked(cost.listServiceCostPeriods).mockResolvedValue({ status: "success", data: { periods: [period], asOf, source } });
@@ -214,7 +215,7 @@ describe("coupons and campaigns", () => {
   it("uses the actual coupon envelope without dead tabs, search or sort controls, and confirms disabling", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ coupons: [coupon] })));
     vi.mocked(deactivateCoupon).mockResolvedValue({ status: "success", data: {} });
-    await mount(<CouponsClient canManage />);
+    await mount(<CouponsClient canManage operator={operator} />);
     expect(document.querySelector('[role="tablist"]')).toBeNull();
     expect(document.querySelector('input[type="search"]')).toBeNull();
     const row = [...document.querySelectorAll("tr")].find((row) => row.textContent?.includes(coupon.code))!;
@@ -232,7 +233,7 @@ describe("coupons and campaigns", () => {
   });
   it.each([false, true])("keeps empty and unavailable coupon reads distinct (%s)", async (failed) => {
     vi.stubGlobal("fetch", vi.fn(async () => failed ? json({}, 503) : json({ coupons: [] })));
-    await mount(<CouponsClient canManage={false} />);
+    await mount(<CouponsClient canManage={false} operator={operator} />);
     expect(document.body.textContent).toContain(failed ? messages.adminDataGrid.errorTitle : messages.paA.coupons.noCouponCodesYet);
   });
   it("preserves the truthful unshipped-campaign state and offers retry", async () => {
