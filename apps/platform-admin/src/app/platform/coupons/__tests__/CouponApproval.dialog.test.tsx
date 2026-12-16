@@ -17,6 +17,7 @@ afterEach(() => {
   act(() => root.unmount());
   document.body.replaceChildren();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 async function review(attempt: CouponAttempt, outcome: () => Promise<Response>) {
@@ -94,6 +95,70 @@ describe("uncertain coupon writes", () => {
     }
     expect(new Headers(send.mock.calls[5]![1]?.headers).get("x-step-up-token")).toBe("new-grant");
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ code: "TRIAL", replayed: true }));
+  });
+
+  it.each([{ error: "duplicate_code" }, { code: "duplicate_code" }])(
+    "sends a duplicate on retry to the list without offering another write (%j)",
+    async (conflict) => {
+      const { dialog, button, verify, send, onComplete, onCancel, onEdit } =
+        await review(single, async () => Response.json({}, { status: 503 }));
+      send.mockResolvedValueOnce(Response.json({ factor: "totp", challengeToken: "new-challenge" }))
+        .mockResolvedValueOnce(Response.json({ token: "new-grant" }))
+        .mockResolvedValueOnce(Response.json(conflict, { status: 409 }));
+      await verify(labels.verifyAndRetry);
+      expect(new Headers(send.mock.calls[5]![1]?.headers).get("idempotency-key")).toBe(single.key);
+      expect(dialog.querySelector('[role="alert"]')?.textContent).toBe(labels.codeUnconfirmed);
+      expect(button(labels.verifyAndRetry)).toBeUndefined();
+      expect(dialog.querySelectorAll("button")).toHaveLength(1);
+      expect(document.activeElement).toBe(button(labels.checkCodes));
+      await act(async () => button(labels.checkCodes)!.click());
+      expect(onCancel).toHaveBeenCalledOnce();
+      expect(onEdit).not.toHaveBeenCalled();
+      expect(onComplete).not.toHaveBeenCalled();
+      expect(send).toHaveBeenCalledTimes(6);
+    },
+  );
+
+  it("keeps an initial duplicate editable when there was no uncertain write", async () => {
+    const { button, onEdit } = await review(single, async () => Response.json({ error: "duplicate_code" }, { status: 409 }));
+    expect(button(labels.checkCodes)).toBeUndefined();
+    await act(async () => button(labels.goBack)!.click());
+    expect(onEdit).toHaveBeenCalledOnce();
+  });
+
+  it("makes no second write when verification finishes at the 24-hour replay boundary", async () => {
+    const start = Date.now();
+    const now = vi.spyOn(Date, "now").mockReturnValue(start);
+    const { button, dialog, verify, send, onComplete } =
+      await review(single, async () => Response.json({}, { status: 503 }));
+    send.mockResolvedValueOnce(Response.json({ factor: "totp", challengeToken: "new-challenge" }))
+      .mockImplementationOnce(async () => {
+        now.mockReturnValue(start + 24 * 60 * 60 * 1000);
+        return Response.json({ token: "new-grant" });
+      });
+    await verify(labels.verifyAndRetry);
+    expect(send).toHaveBeenCalledTimes(5);
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(button(labels.verifyAndRetry)).toBeUndefined();
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toBe(labels.codeUnconfirmed);
+    expect(document.activeElement).toBe(button(labels.checkCodes));
+  });
+
+  it("ignores a grant from a cancelled challenge even after a replacement opens", async () => {
+    const { button, verify, send, onComplete } =
+      await review(single, async () => Response.json({}, { status: 503 }));
+    let finish!: (response: Response) => void;
+    const delayed = new Promise<Response>((resolve) => { finish = resolve; });
+    send.mockResolvedValueOnce(Response.json({ factor: "totp", challengeToken: "cancelled" }))
+      .mockReturnValueOnce(delayed);
+    await verify(labels.verifyAndRetry);
+    expect(send).toHaveBeenCalledTimes(5);
+    await act(async () => button(en.auth.stepUp.cancel)!.click());
+    await act(async () => button(labels.verifyAndRetry)!.click());
+    await act(async () => finish(Response.json({ token: "late-grant" })));
+    expect(send).toHaveBeenCalledTimes(5);
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(button(en.auth.stepUp.totpButton)).toBeDefined();
   });
 
   it("still lets an operator verify again when billing refused the bulk request before writing", async () => {

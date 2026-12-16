@@ -97,18 +97,16 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
   const [verifying, setVerifying] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [uncertain, setUncertain] = useState(false);
+  const [resolution, setResolution] = useState<"review" | "retry" | "checkList">("review");
+  const uncertain = resolution !== "review";
+  const checkList = resolution === "checkList";
   const [challenge, setChallenge] = useState(0);
   const firstSend = useRef<number | null>(null);
-  const [expired, setExpired] = useState(false);
   const activeChallenge = useRef(0);
   const confirm = useRef<HTMLButtonElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const input = attempt.input;
   const bulk = "count" in input;
-  // Billing can commit individual codes before the batch replay record exists.
-  // Once the outcome is unknown, return to a fresh read instead of resubmitting.
-  const checkList = bulk && uncertain;
   const action = bulk ? t("generate") : t("createCoupon");
 
   useEffect(() => {
@@ -121,6 +119,11 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
     setVerifying(false);
   }
 
+  function returnToList() {
+    setResolution("checkList");
+    setError(t(bulk ? "bulkUnconfirmed" : "codeUnconfirmed"));
+  }
+
   async function elevated(proof: string) {
     // Ignore a result from a cancelled challenge, and consume each handoff once.
     if (!challenge || activeChallenge.current !== challenge || !panel.current) return;
@@ -131,8 +134,7 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
     const now = Date.now();
     firstSend.current ??= now;
     if (uncertain && now - firstSend.current >= 24 * 60 * 60 * 1000) {
-      setExpired(true);
-      setError(t("unconfirmed"));
+      returnToList();
       return;
     }
     setBusy(true);
@@ -142,16 +144,23 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
       return;
     }
     setBusy(false);
-    if (result.status === "error" && result.error === "step_up_required"
+    // A named insert can commit before its replay record. A duplicate on
+    // retry does not confirm which request won, so reconcile via the list.
+    if (!bulk && uncertain && result.status === "error" && result.httpStatus === 409
+      && (result.code === "duplicate_code" || result.error === "duplicate_code")) {
+      returnToList();
+    } else if (result.status === "error" && result.error === "step_up_required"
       && (result.httpStatus == null || result.httpStatus === 401 || result.httpStatus === 403)) {
       setError(other("operatorLifecycle.outcome.stepUpExpired"));
     } else if (result.status === "error" && result.httpStatus === 401) {
       setError(t("sessionExpired"));
     } else if (result.status === "error" && result.httpStatus && result.httpStatus < 500 && result.httpStatus !== 408) {
       setError(t("mutationFailed"));
+    } else if (bulk) {
+      returnToList();
     } else {
-      setUncertain(true);
-      setError(t(bulk ? "bulkUnconfirmed" : "unconfirmed"));
+      setResolution("retry");
+      setError(t("unconfirmed"));
     }
   }
 
@@ -195,7 +204,7 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
           ) : (
             <>
               <Button variant="ghost" disabled={busy} onClick={uncertain ? onCancel : onEdit}>{t(uncertain ? "close" : "goBack")}</Button>
-              <Button disabled={busy || expired} onClick={(event) => {
+              <Button disabled={busy} onClick={(event) => {
                 confirm.current = event.currentTarget;
                 activeChallenge.current = challenge + 1;
                 setChallenge(challenge + 1);
