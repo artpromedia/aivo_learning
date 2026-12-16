@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame, useSetupPresentation } from "@/components/onboarding/SetupFrame";
+
 /**
  * "School & curriculum" — the standalone FULL canonical context editor
  * (SchoolAffiliationForm in editor mode). No longer a numbered onboarding
@@ -19,6 +21,7 @@ import { isSignupPlanId } from "@/lib/api/signupPlan";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export default function SchoolStepPage() {
+  const switched = useSetupPresentation();
   const t = useTranslations("onboarding");
   const ts = useTranslations("onboarding.school");
   const tc = useTranslations("common");
@@ -41,20 +44,22 @@ export default function SchoolStepPage() {
     ? `/onboarding/plan?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}${carriedPlan ? `&plan=${carriedPlan}` : ""}`
     : `/parent/learners/${encodeURIComponent(learnerId)}/curriculum`;
 
-  return (
+  const content = (
     <div
       className="theme-warm flex min-h-screen flex-col items-center px-5 text-ink"
-      style={{
+      style={switched ? undefined : {
         background:
           "radial-gradient(ellipse 100% 60% at 50% 0%, var(--brand-wash) 0%, transparent 55%), var(--canvas)",
       }}
     >
-      <header className="flex w-full max-w-[640px] items-center justify-between py-5">
-        <AivoLogo className="h-[30px] w-auto" />
-        <Link href="/parent/home" className="text-sm font-extrabold text-muted">
-          {t("maybeLater")}
-        </Link>
-      </header>
+      {!switched && (
+        <header className="flex w-full max-w-[640px] items-center justify-between py-5">
+          <AivoLogo className="h-[30px] w-auto" />
+          <Link href="/parent/home" className="text-sm font-extrabold text-muted">
+            {t("maybeLater")}
+          </Link>
+        </header>
+      )}
 
       <main className="flex w-full max-w-[640px] flex-1 flex-col pb-10">
         <div className="rounded-3xl border border-default bg-card p-8 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
@@ -79,5 +84,11 @@ export default function SchoolStepPage() {
         </div>
       </main>
     </div>
+  );
+
+  return (
+    <SetupFrame progress={isOnboardingFlow ? { current: "addLearner" } : undefined}>
+      {content}
+    </SetupFrame>
   );
 }

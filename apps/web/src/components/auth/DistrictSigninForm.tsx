@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AccessStep } from "./AccessStep";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -28,7 +29,8 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 export function DistrictSigninForm({
   returnTo,
   errorCode: initialErrorCode,
-}: { returnTo?: string; errorCode?: string } = {}) {
+  oneProduct = false,
+}: { returnTo?: string; errorCode?: string; oneProduct?: boolean } = {}) {
   const t = useTranslations("auth");
   const params = useSearchParams();
   const errorCode = initialErrorCode ?? params.get("error");
@@ -59,15 +61,21 @@ export function DistrictSigninForm({
     );
   }
 
-  return (
+  const form = (
     <>
-      <div className="mb-5 flex flex-col items-center gap-1">
-        <AivoLogo className="h-9 w-auto" />
-        <span className="font-body text-xs font-extrabold uppercase tracking-wide text-primary">
-          {t("district.badge")}
-        </span>
-      </div>
-      <h1 className="aivo-access-heading text-center font-heading text-2xl font-bold text-ink">{t("district.title")}</h1>
+      {oneProduct ? (
+        <p className="mb-2 font-bold text-muted">{t("district.badge")}</p>
+      ) : (
+        <div className="mb-5 flex flex-col items-center gap-1">
+          <AivoLogo className="h-9 w-auto" />
+          <span className="font-body text-xs font-extrabold uppercase tracking-wide text-primary">
+            {t("district.badge")}
+          </span>
+        </div>
+      )}
+      <h1 className="aivo-access-heading text-center font-heading text-2xl font-bold text-ink">
+        {oneProduct ? t("district.title").replace(/\bAivo\b(?! Learning)/, "Aivo Learning") : t("district.title")}
+      </h1>
       <p className="aivo-access-lede mb-6 mt-1.5 text-center text-base text-muted">{t("district.subtitle")}</p>
 
       {errorCode && (
@@ -130,9 +138,9 @@ export function DistrictSigninForm({
         <p role="alert" className="mb-3 text-center text-sm font-bold text-red-600">{ssoError}</p>
       )}
 
-      <div className="flex items-center gap-3 rounded-input border border-teal-100 bg-teal-50 px-4 py-3">
-        <ShieldCheck className="size-5 shrink-0 text-teal-600" aria-hidden />
-        <div className="text-sm leading-snug text-slate-600">
+      <div className={oneProduct ? "aivo-access-status" : "flex items-center gap-3 rounded-input border border-teal-100 bg-teal-50 px-4 py-3"}>
+        <ShieldCheck className={oneProduct ? "size-5 shrink-0 text-ink" : "size-5 shrink-0 text-teal-600"} aria-hidden />
+        <div className={oneProduct ? "text-base text-muted" : "text-sm leading-snug text-slate-600"}>
           <b className="text-ink">{t("district.useOrgTitle")}</b>
           <br />
           {t("district.useOrgBody")}
@@ -146,4 +154,5 @@ export function DistrictSigninForm({
       </p>
     </>
   );
+  return oneProduct ? <AccessStep step="security">{form}</AccessStep> : form;
 }

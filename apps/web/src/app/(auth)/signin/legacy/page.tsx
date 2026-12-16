@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { AccessFrame } from "@/components/auth/AccessFrame";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -5,9 +8,9 @@ import { roleHome } from "@/lib/auth/roles";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { readLegacyNotice } from "@/lib/auth/legacy-notice";
 import { AuthAside } from "@/components/auth/AuthShell";
-import { InnerAuthShell as AuthShell } from "@/components/auth/InnerAuthShell";
+import { InnerAuthShell as AuthShell, InnerAuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { SigninForm } from "@/components/auth/SigninForm";
-import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
+import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { LegacyDoorNotice } from "@/components/auth/clerk/LegacyDoorNotice";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
@@ -43,14 +46,22 @@ export default async function LegacySigninPage({
     // issued; direct to the Clerk door with context preserved in the signed
     // auth-state cookie (captured by the middleware on /signin/* entry).
     const sealed = await readLegacyNotice();
-    return (
-      <AuthScreenShell>
-        <LegacyDoorNotice org={sealed?.org ?? null} />
-      </AuthScreenShell>
-    );
+    const content = <LegacyDoorNotice org={sealed?.org ?? null} />;
+    return oneProductAccessEnabled()
+      ? <AuthScreenShell oneProduct>{content}</AuthScreenShell>
+      : <InnerAuthScreenShell>{content}</InnerAuthScreenShell>;
   }
 
   const t = await getTranslations("auth.adultPanel");
+  const oneProduct = oneProductAccessEnabled();
+  const form = <SigninForm returnTo={safeReturnTo} door="legacy" oneProduct={oneProduct} />;
+  if (oneProduct) {
+    return (
+      <AccessFrame footer={<Link href="/trust/privacy-child-data">{t("trust")}</Link>}>
+        {form}
+      </AccessFrame>
+    );
+  }
   return (
     <AuthShell
       aside={<AuthAside heading={t("heading")} body={t("body")} trust={t("trust")} />}
@@ -58,7 +69,7 @@ export default async function LegacySigninPage({
       <div className="mb-5 flex justify-center">
         <AivoLogo className="h-[46px] w-auto" />
       </div>
-      <SigninForm returnTo={safeReturnTo} door="legacy" />
+      {form}
     </AuthShell>
   );
 }

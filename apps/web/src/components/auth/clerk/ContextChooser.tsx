@@ -19,6 +19,7 @@ import { Banner } from "./Banner";
 import { ContextOption, type ContextTint } from "./ContextOption";
 import { FocusHeading } from "./FocusHeading";
 import { destinationForAccess } from "@/lib/auth/access-destination";
+import { AccessStepText } from "../AccessStepText";
 import { StatusCard } from "./StatusCard";
 
 export interface ChooserWorkspace {
@@ -49,6 +50,7 @@ export function ContextChooser({
   adultUserId,
   activeTenantId,
   accessV2 = false,
+  oneProduct = false,
   preferred = null,
 }: {
   workspaces: ChooserWorkspace[];
@@ -60,6 +62,7 @@ export function ContextChooser({
   /** Active tenant recorded alongside the remembered learner (IDs only). */
   activeTenantId: string | null;
   accessV2?: boolean;
+  oneProduct?: boolean;
   preferred?: string | null;
 }) {
   const t = useTranslations("auth.context");
@@ -136,9 +139,11 @@ export function ContextChooser({
   return (
     <>
       <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
-        {t("multiTitle")}
+        {oneProduct ? <AccessStepText name="choose" /> : t("multiTitle")}
       </FocusHeading>
-      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("multiSubtitle")}</p>
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">
+        {oneProduct ? <AccessStepText name="options" /> : t("multiSubtitle")}
+      </p>
 
       {switchError && (
         <Banner tone="error" className="mt-4">

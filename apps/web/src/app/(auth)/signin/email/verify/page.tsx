@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
-import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
+import { InnerAuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { EmailVerify } from "@/components/auth/clerk/EmailVerify";
 
 /** B2 — email code verification. A live session bounces forward (history
@@ -10,9 +12,8 @@ import { EmailVerify } from "@/components/auth/clerk/EmailVerify";
 export default async function SigninEmailVerifyPage() {
   if (!clerkWebEnabled()) redirect("/signin");
   await redirectForwardIfSignedIn();
-  return (
-    <AuthScreenShell>
-      <EmailVerify />
-    </AuthScreenShell>
-  );
+  const content = <EmailVerify />;
+  return oneProductAccessEnabled()
+    ? <AuthScreenShell oneProduct>{content}</AuthScreenShell>
+    : <InnerAuthScreenShell>{content}</InnerAuthScreenShell>;
 }

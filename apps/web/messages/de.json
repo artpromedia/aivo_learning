@@ -1449,6 +1449,10 @@
       "signOut": "Abmelden"
     },
     "bootstrap": {
+      "confirmationTitle": "Bestätigung durch Eltern oder Erziehungsberechtigte",
+      "confirmationTerms": "Nutzungsbedingungen",
+      "confirmationPrivacy": "Datenschutzerklärung",
+      "confirmationChildData": "Als Nächstes fragen wir nach Ihrem Kind — seine Angaben bleiben sicher in Aivo Learning und landen nie in Ihrem Anmeldeprofil.",
       "newTab": "öffnet in einem neuen Tab",
       "title": "Willkommen bei Aivo Learning",
       "subtitle": "Ein paar Angaben vervollständigen Ihr Konto als Elternteil oder Erziehungsberechtigte:r.",
@@ -18041,6 +18045,7 @@
         "learner": "{inviter} hat Sie eingeladen, dem Lernweg von {learner} bei Aivo beizutreten.",
         "school_admin": "{inviter} hat Sie eingeladen, das Schulkonto von {learner} bei Aivo zu verwalten.",
         "district_admin": "{inviter} hat Sie eingeladen, das Bezirkskonto von {learner} bei Aivo zu verwalten.",
+        "sponsor_admin": "{inviter} hat Sie eingeladen, das Sponsorenkonto von {learner} bei Aivo Learning zu verwalten.",
         "sped_lead": "{inviter} hat Sie eingeladen, die sonderpädagogische Förderung von {learner} bei Aivo zu leiten.",
         "platform_admin": "{inviter} hat Sie zu einer Aivo-Plattformadministration für die Organisation von {learner} eingeladen.",
         "community_facilitator": "{inviter} hat Sie eingeladen, {learner} als Community-Begleitung in der zugewiesenen Aivo-Fördergruppe zu unterstützen — Abrechnung, Einwilligungen und IEP-Unterlagen bleiben privat.",

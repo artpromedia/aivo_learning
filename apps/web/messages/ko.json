@@ -1449,6 +1449,10 @@
       "signOut": "로그아웃"
     },
     "bootstrap": {
+      "confirmationTitle": "부모 또는 보호자 확인",
+      "confirmationTerms": "이용약관",
+      "confirmationPrivacy": "개인정보 처리방침",
+      "confirmationChildData": "다음으로 학습자에 대해 여쭤볼게요 — 학습자의 정보는 Aivo Learning 안에 안전하게 보관되고, 회원님의 로그인 프로필에는 절대 들어가지 않아요.",
       "newTab": "새 탭에서 열림",
       "title": "Aivo Learning에 오신 것을 환영해요",
       "subtitle": "몇 가지 정보만 더 입력하면 부모 또는 보호자 계정이 완성돼요.",
@@ -18041,6 +18045,7 @@
         "learner": "{inviter} 님이 Aivo에서 {learner} 님의 학습에 참여하도록 초대했습니다.",
         "school_admin": "{inviter} 님이 Aivo에서 {learner} 님의 학교 계정 관리자로 초대했습니다.",
         "district_admin": "{inviter} 님이 Aivo에서 {learner} 님의 교육구 계정 관리자로 초대했습니다.",
+        "sponsor_admin": "{inviter} 님이 Aivo Learning에서 {learner} 님의 후원자 계정 관리자로 초대했습니다.",
         "sped_lead": "{inviter} 님이 Aivo에서 {learner} 님의 특수교육 지원을 이끌도록 초대했습니다.",
         "platform_admin": "{inviter} 님이 {learner} 님의 조직에 대한 Aivo 플랫폼 관리 역할로 초대했습니다.",
         "community_facilitator": "{inviter}님이 배정된 Aivo 코호트의 커뮤니티 진행자로서 {learner}님을 지원하도록 초대했습니다 — 결제, 동의서 및 IEP 기록은 비공개로 유지됩니다.",

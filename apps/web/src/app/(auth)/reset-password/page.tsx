@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { AccessFrame } from "@/components/auth/AccessFrame";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -20,9 +23,18 @@ export default async function ResetPasswordPage({
     if (authProviderMode() !== "legacy") redirect("/signin");
   }
   const t = await getTranslations("auth.adultPanel");
+  const oneProduct = oneProductAccessEnabled();
+  const form = <ResetPasswordView token={trimmedToken || null} oneProduct={oneProduct} />;
+  if (oneProduct) {
+    return (
+      <AccessFrame footer={<Link href="/trust/privacy-child-data">{t("trust")}</Link>}>
+        {form}
+      </AccessFrame>
+    );
+  }
   return (
     <AuthShell aside={<AuthAside heading={t("heading")} body={t("body")} trust={t("trust")} />}>
-      <ResetPasswordView token={trimmedToken || null} />
+      {form}
     </AuthShell>
   );
 }

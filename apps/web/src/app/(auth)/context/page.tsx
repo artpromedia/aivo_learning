@@ -1,3 +1,5 @@
+import { AccessStep } from "@/components/auth/AccessStep";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { safeSameSitePath } from "@/lib/auth/signed-return";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { redirect } from "next/navigation";
@@ -68,16 +70,23 @@ export default async function ContextPage({searchParams}: {searchParams?: Promis
     schools.length > 1;
   if (!ambiguous) redirect(roleHome(roleFromExchange(data.user.role)));
 
+  const oneProduct = oneProductAccessEnabled();
+  const chooser = (
+    <ContextChooser
+      oneProduct={oneProduct}
+      accessV2={accessEntryEnabled()}
+      preferred={preferred}
+      workspaces={workspaces}
+      learners={learners}
+      accessPending={accessPending}
+      schools={schools}
+      adultUserId={data.user.id}
+      activeTenantId={data.user.tenantId ?? null}
+    />
+  );
   return (
-    <AuthScreenShell>
-      <ContextChooser accessV2={accessEntryEnabled()} preferred={preferred}
-        workspaces={workspaces}
-        learners={learners}
-        accessPending={accessPending}
-        schools={schools}
-        adultUserId={data.user.id}
-        activeTenantId={data.user.tenantId ?? null}
-      />
+    <AuthScreenShell oneProduct={oneProduct}>
+      {oneProduct ? <AccessStep step="context">{chooser}</AccessStep> : chooser}
     </AuthScreenShell>
   );
 }

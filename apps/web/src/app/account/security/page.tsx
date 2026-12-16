@@ -1,9 +1,16 @@
+import { AccessCard } from "@/components/auth/AccessCard";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+import { AppShell } from "@/components/shell/AppShell";
+import { AccessSkipLink } from "@/components/auth/AccessFrame";
+import { AccessStep } from "@/components/auth/AccessStep";
+import frame from "@/components/auth/AccessFrame.module.css";
+import styles from "./security.module.css";
 import { AuthCard } from "@/components/auth/clerk/AuthCard";
 import { readCookieIds, readPreviousPairingCandidates } from "@/server/auth/device-learner-profiles";
 import { redirect } from "next/navigation";
@@ -37,6 +44,41 @@ export default async function AccountSecurityPage({
     (await readCookieIds()).length === 0 &&
     (await readPreviousPairingCandidates()).length > 0;
   const actions = await getTranslations("common.actions");
+  const back = (
+    <Link href={roleHome(session.role)} className="aivo-access-back mb-4 inline-flex items-center gap-2 underline">
+      <ArrowLeft className="size-5 shrink-0 rtl:rotate-180" aria-hidden />
+      {actions("backToDashboard")}
+    </Link>
+  );
+  const content = setupPassword ? (
+    <AccessSecurity setupPassword />
+  ) : (
+    <SecurityCenter
+      accessV2={v2}
+      needsPairing={needsPairing}
+      privileged={isAdminRole(session.role)}
+      guardian={session.role === "parent"}
+    />
+  );
+  // The shared role shell already owns the main landmark and language menu.
+  // Keep the role's established destination, including the operator handoff.
+  if (v2 && oneProductAccessEnabled()) {
+    return (
+      <div className={`theme-workspace ${styles.security}`} data-aivo-workspace={session.role}>
+        <AccessSkipLink />
+        <AppShell>
+          <div id="main-content" tabIndex={-1} className="aivo-access">
+            <div className={frame.frame} data-access-frame="adult">
+              <AccessCard>
+                {back}
+                <AccessStep step="security">{content}</AccessStep>
+              </AccessCard>
+            </div>
+          </div>
+        </AppShell>
+      </div>
+    );
+  }
   return (
     <div className="aivo-access aivo-access-stage">
       <header className="aivo-access-header">
@@ -45,20 +87,8 @@ export default async function AccountSecurityPage({
       </header>
       <main id="main-content" className="aivo-access-content">
         <AuthCard>
-          <Link href={roleHome(session.role)} className="aivo-access-back mb-4 inline-flex items-center gap-2 underline">
-            <ArrowLeft className="size-5 shrink-0 rtl:rotate-180" aria-hidden />
-            {actions("backToDashboard")}
-          </Link>
-          {setupPassword ? (
-            <AccessSecurity setupPassword />
-          ) : (
-            <SecurityCenter
-              accessV2={v2}
-              needsPairing={needsPairing}
-              privileged={isAdminRole(session.role)}
-              guardian={session.role === "parent"}
-            />
-          )}
+          {back}
+          {content}
         </AuthCard>
       </main>
     </div>

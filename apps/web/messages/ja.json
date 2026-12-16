@@ -1449,6 +1449,10 @@
       "signOut": "サインアウト"
     },
     "bootstrap": {
+      "confirmationTitle": "保護者による確認",
+      "confirmationTerms": "利用規約",
+      "confirmationPrivacy": "プライバシーポリシー",
+      "confirmationChildData": "次に学習者についてお伺いします — その情報は Aivo Learning の中に安全に保管され、あなたのサインインプロフィールには入りません。",
       "newTab": "新しいタブで開きます",
       "title": "Aivo Learning へようこそ",
       "subtitle": "あと少しの入力で保護者アカウントが完成します。",
@@ -18041,6 +18045,7 @@
         "learner": "{inviter} さんがあなたを Aivo の {learner} さんの学習に招待しました。",
         "school_admin": "{inviter} さんがあなたを Aivo の {learner} さんの学校アカウント管理に招待しました。",
         "district_admin": "{inviter} さんがあなたを Aivo の {learner} さんの学区アカウント管理に招待しました。",
+        "sponsor_admin": "{inviter} さんがあなたを Aivo Learning の {learner} さんのスポンサーアカウント管理に招待しました。",
         "sped_lead": "{inviter} さんがあなたを Aivo の {learner} さんの特別支援教育の担当に招待しました。",
         "platform_admin": "{inviter} さんがあなたを {learner} さんの組織の Aivo プラットフォーム管理者に招待しました。",
         "community_facilitator": "{inviter}さんが、担当するAivoコホートのコミュニティ・ファシリテーターとして{learner}さんの学習支援にあなたを招待しました — 請求・同意・IEP記録は非公開のままです。",

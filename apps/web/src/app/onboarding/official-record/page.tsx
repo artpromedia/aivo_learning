@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame } from "@/components/onboarding/SetupFrame";
+
 /**
  * Official-record onboarding station — between the contributor step and the
  * baseline (canonical stage id `official_record`, next action
@@ -40,7 +42,11 @@ import { IepIngestionFlow } from "@/components/iep/IepIngestionFlow";
 
 export default function OfficialRecordStationPage() {
   const params = useSearchParams();
-  return <OfficialRecordStation key={params.get("learnerId") ?? ""} />;
+  return (
+    <SetupFrame main progress={{ current: "assessment" }}>
+      <OfficialRecordStation key={params.get("learnerId") ?? ""} />
+    </SetupFrame>
+  );
 }
 
 function OfficialRecordStation() {

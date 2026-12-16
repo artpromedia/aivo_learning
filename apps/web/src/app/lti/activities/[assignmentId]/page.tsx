@@ -1,6 +1,8 @@
 import { AlertCircle } from "lucide-react";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { getSession } from "@/lib/auth/session";
 import { isWebTenantFlagEnabled, resolveWebTenantFlags } from "@/server/services/tenant-flags";
+import { CourseRefusal, type CourseError } from "../../CourseRefusal";
 import { LtiActivityClient } from "./LtiActivityClient";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +14,13 @@ function ServerRefusal({
   title,
   body,
 }: {
-  code: string;
+  code: CourseError;
   title: string;
   body: string;
 }) {
+  if (oneProductAccessEnabled()) {
+    return <CourseRefusal code={code} testId="lti-activity-error" learner />;
+  }
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-12">
       <div

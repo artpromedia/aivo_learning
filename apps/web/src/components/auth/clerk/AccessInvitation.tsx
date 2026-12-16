@@ -4,7 +4,7 @@ import * as React from "react";
 import { MailOpen, UserRoundCheck, MailWarning } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth, useUser } from "@clerk/nextjs";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/primitives/Button";
 import { signOutAction } from "@/lib/auth/actions";
 import type { AuthCapabilities } from "@/lib/auth/capabilities";
@@ -15,6 +15,10 @@ import { IdentityReview } from "./IdentityReview";
 import { PrivilegedVerification } from "./PrivilegedVerification";
 import { ExchangeRunner } from "./ExchangeRunner";
 import { Banner } from "./Banner";
+import { AccessFrame, AccessSkipLink } from "@/components/auth/AccessFrame";
+import step from "../AccessStep.module.css";
+import styles from "./AccessInvitation.module.css";
+import { invitationLabels } from "./AccessInvitationLabels";
 import { AuthCard } from "./AuthCard";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import { maskEmail, emailDomainTail } from "./mask";
@@ -45,11 +49,53 @@ function SignedInAddress({ userId }: { userId: string }) {
   );
 }
 
+function InvitationTitle({ invite, role, fallback }: { invite: Invitation; role?: string; fallback: string }) {
+  const titles = invitationLabels(useLocale());
+  if (role === "parent" || role === "caregiver") return titles.family;
+  // A family may invite a teacher to collaborate without assigning school access.
+  if (invite.kind === "identity") {
+    if (role === "district_admin") return titles.district;
+    if (role === "teacher" || role === "school_admin") return titles.school;
+  }
+  return fallback;
+}
+
 type InvitationProps = {
   token: string | null;
   revision?: string;
   capabilities: AuthCapabilities;
+  oneProduct?: boolean;
 };
+
+function InvitationFrame({ oneProduct, children }: { oneProduct: boolean; children: React.ReactNode }) {
+  const header = (
+    <header className="aivo-access-header">
+      {oneProduct && <AccessSkipLink />}
+      <AivoLogo className="h-auto" />
+      <AuthLanguageControl />
+    </header>
+  );
+  if (oneProduct) {
+    return (
+      <div data-aivo-surface="auth" className="theme-warm aivo-access aivo-access-stage">
+        {header}
+        <AccessFrame>
+          <div className={`${step.step} ${styles.review}`} data-access-step="invitation">
+            {children}
+          </div>
+        </AccessFrame>
+      </div>
+    );
+  }
+  return (
+    <main className="aivo-access aivo-access-stage">
+      {header}
+      <div className="aivo-access-content">
+        <AuthCard>{children}</AuthCard>
+      </div>
+    </main>
+  );
+}
 
 export function AccessInvitation(props: InvitationProps) {
   // A response from an earlier link must never replace the next review.
@@ -60,6 +106,7 @@ function InvitationReview({
   token,
   revision,
   capabilities,
+  oneProduct = false,
 }: InvitationProps) {
   const t = useTranslations("auth");
   const router = useRouter();
@@ -150,11 +197,13 @@ function InvitationReview({
   };
   const role = rawRole && (roleLabels[rawRole] ?? rawRole);
   const roleLabel =
-    role && ["parent", "caregiver", "teacher", "therapist"].includes(role)
-      ? t(`roles.${role}`)
-      : role?.includes("admin")
-        ? t("context.adminRole")
-        : null;
+    oneProduct && role === "district_admin"
+      ? t("signup.districtAdminRole")
+      : role && ["parent", "caregiver", "teacher", "therapist"].includes(role)
+        ? t(`roles.${role}`)
+        : role?.includes("admin")
+          ? t("context.adminRole")
+          : null;
 
   async function accept() {
     if (busy || !invite) return;
@@ -224,144 +273,142 @@ function InvitationReview({
   const wrongAccount = isSignedIn && mismatch;
   const waiting = !invite || !isLoaded;
   return (
-    <main className="aivo-access aivo-access-stage">
-      <header className="aivo-access-header">
-        <AivoLogo className="h-auto" />
-        <AuthLanguageControl />
-      </header>
-      <div className="aivo-access-content">
-        <AuthCard>
-          {accepted ? (
-            <ExchangeRunner invitationDestination={resourcePath} />
-          ) : identityReview ? (
-            <IdentityReview variant="adopt" />
-          ) : mfaRequired ? (
-            <PrivilegedVerification
-              onVerified={() => {
-                setMfaRequired(false);
-                void accept();
-              }}
-            />
-          ) : invitationChanged ? (
-            <div data-testid="invite-changed" className="space-y-4">
-              <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
-                <MailWarning aria-hidden className="size-7" />
-              </div>
-              <FocusHeading className="aivo-access-heading text-center">{t("access.inviteChangedTitle")}</FocusHeading>
-              <Banner tone="warn">{t("access.inviteChangedBody")}</Banner>
-              <Button
-                fullWidth
-                className="aivo-access-primary py-3"
-                onClick={() => {
-                  setInvitationChanged(false);
-                  setRetry((n) => n + 1);
-                }}
-              >
-                {t("access.inviteChangedAction")}
-              </Button>
-            </div>
-          ) : error === "expired" || error === "unknown" ? (
-            <InviteUnavailable reason={error} token={null} embedded />
-          ) : error || (waiting && delayed) ? (
-            <div className="space-y-4">
-              <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
-                <MailWarning aria-hidden className="size-7" />
-              </div>
-              <FocusHeading className="aivo-access-heading text-center">{t("access.invitePaused")}</FocusHeading>
-              <Banner tone="warn">{error === "rate_limited" ? t("code.rate") : t("access.service")}</Banner>
-              <Button
-                fullWidth
-                className="aivo-access-primary py-3"
-                onClick={() => {
-                  if (delayed) window.location.reload();
-                  else setRetry((n) => n + 1);
-                }}
-              >
-                {t("exchange.retry")}
-              </Button>
-            </div>
-          ) : !invite || !isLoaded ? (
-            <div className="space-y-4 text-center">
-              <MailOpen className="mx-auto size-9 text-primary" aria-hidden />
-              <p role="status" className="aivo-access-status">{t("exchange.loadingTitle")}</p>
-            </div>
-          ) : choice && !isSignedIn ? (
-            <AccessEntry
-              key={choice}
-              capabilities={capabilities}
-              invitedEmail={invite.email}
-              inviteSetup={choice === "new"}
-            />
-          ) : (
-            <div className="space-y-4">
-              <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
-                {wrongAccount ? <UserRoundCheck className="size-7" aria-hidden /> : <MailOpen className="size-7" aria-hidden />}
-              </div>
-              <FocusHeading key={wrongAccount ? "switch" : "review"} className="aivo-access-heading text-center">
-                {wrongAccount ? t("invite.mismatchTitle") : t("invite.title")}
-              </FocusHeading>
-              {wrongAccount && <Banner tone="warn">{t("invite.mismatchBody")}</Banner>}
-              {!wrongAccount && invite.organizationName && (
-                <p className="aivo-access-lede text-center [overflow-wrap:anywhere]">
-                  {t("access.inviteScope", { scope: invite.organizationName })}
-                </p>
-              )}
-              <dl className="divide-y divide-default rounded-input bg-primary/5 px-4 py-1 text-start">
-                {wrongAccount && userId && <SignedInAddress userId={userId} />}
-                {!wrongAccount && invite.inviterName && (
-                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
-                    <dt className="text-muted">{t("access.invitedBy")}</dt>
-                    <dd className="min-w-0 font-bold [overflow-wrap:anywhere]" dir="auto">{invite.inviterName}</dd>
-                  </div>
-                )}
-                {roleLabel && (
-                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
-                    <dt className="text-muted">{t("access.invitationRole")}</dt>
-                    <dd className="font-bold">{roleLabel}</dd>
-                  </div>
-                )}
-                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
-                  <dt className="text-muted">{wrongAccount ? t("access.invitedAccount") : t("password.emailLabel")}</dt>
-                  <dd className="min-w-0 font-bold [overflow-wrap:anywhere]">
-                    <p><bdi dir="ltr">{invite.email}</bdi></p>
-                  </dd>
-                </div>
-              </dl>
-              {acceptError && <Banner tone="error">{acceptError}</Banner>}
-              {isSignedIn ? (
-                <>
-                  {!wrongAccount && (
-                    <Button fullWidth className="aivo-access-primary py-3" onClick={() => void accept()} loading={busy}>
-                      {t("access.acceptInvite")}
-                    </Button>
-                  )}
-                  <form action={signOutAction}>
-                    <input type="hidden" name="accessInviteReturn" value="1" />
-                    <Button
-                      key={wrongAccount ? "switch-required" : "switch-optional"}
-                      fullWidth
-                      className={wrongAccount ? "aivo-access-primary py-3" : "aivo-access-secondary"}
-                      variant={wrongAccount ? "primary" : "ghost"}
-                      type="submit"
-                    >
-                      {t("invite.switchAccount")}
-                    </Button>
-                  </form>
-                </>
-              ) : (
-                <>
-                  <Button fullWidth className="aivo-access-primary py-3" onClick={() => setChoice("existing")}>
-                    {t("password.cta")}
-                  </Button>
-                  <Button fullWidth className="aivo-access-secondary" variant="secondary" onClick={() => setChoice("new")}>
-                    {t("access.inviteSetup")}
-                  </Button>
-                </>
-              )}
-            </div>
+    <InvitationFrame oneProduct={oneProduct}>
+      {accepted ? (
+        <ExchangeRunner invitationDestination={resourcePath} />
+      ) : identityReview ? (
+        <IdentityReview variant="adopt" oneProduct={oneProduct} />
+      ) : mfaRequired ? (
+        <PrivilegedVerification
+          onVerified={() => {
+            setMfaRequired(false);
+            void accept();
+          }}
+        />
+      ) : invitationChanged ? (
+        <div data-testid="invite-changed" className="space-y-4">
+          <div className={oneProduct ? step.icon : "mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary"}>
+            <MailWarning aria-hidden className="size-7" />
+          </div>
+          <FocusHeading className="aivo-access-heading text-center">{t("access.inviteChangedTitle")}</FocusHeading>
+          <Banner tone="warn">{t("access.inviteChangedBody")}</Banner>
+          <Button
+            fullWidth
+            className="aivo-access-primary py-3"
+            onClick={() => {
+              setInvitationChanged(false);
+              setRetry((n) => n + 1);
+            }}
+          >
+            {t("access.inviteChangedAction")}
+          </Button>
+        </div>
+      ) : error === "expired" || error === "unknown" ? (
+        <InviteUnavailable reason={error} token={null} embedded />
+      ) : error || (waiting && delayed) ? (
+        <div className="space-y-4">
+          <div className={oneProduct ? step.icon : "mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary"}>
+            <MailWarning aria-hidden className="size-7" />
+          </div>
+          <FocusHeading className="aivo-access-heading text-center">{t("access.invitePaused")}</FocusHeading>
+          <Banner tone="warn">{error === "rate_limited" ? t("code.rate") : t("access.service")}</Banner>
+          <Button
+            fullWidth
+            className="aivo-access-primary py-3"
+            onClick={() => {
+              if (delayed) window.location.reload();
+              else setRetry((n) => n + 1);
+            }}
+          >
+            {t("exchange.retry")}
+          </Button>
+        </div>
+      ) : !invite || !isLoaded ? (
+        <div className="space-y-4 text-center">
+          <MailOpen className="mx-auto size-9 text-primary" aria-hidden />
+          <p role="status" className="aivo-access-status">{t("exchange.loadingTitle")}</p>
+        </div>
+      ) : choice && !isSignedIn ? (
+        <AccessEntry
+          key={choice}
+          oneProduct={oneProduct}
+          capabilities={capabilities}
+          invitedEmail={invite.email}
+          inviteSetup={choice === "new"}
+        />
+      ) : (
+        <div className="space-y-4">
+          <div className={oneProduct ? step.icon : "mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary"}>
+            {wrongAccount ? <UserRoundCheck className="size-7" aria-hidden /> : <MailOpen className="size-7" aria-hidden />}
+          </div>
+          <FocusHeading key={wrongAccount ? "switch" : "review"} className="aivo-access-heading text-center">
+            {wrongAccount ? t("invite.mismatchTitle") : oneProduct ? (
+              <InvitationTitle invite={invite} role={role} fallback={t("invite.title")} />
+            ) : t("invite.title")}
+          </FocusHeading>
+          {oneProduct && !wrongAccount && (
+            <p className="aivo-access-lede">{t("invite.subtitle")}</p>
           )}
-        </AuthCard>
-      </div>
-    </main>
+          {wrongAccount && <Banner tone="warn">{t("invite.mismatchBody")}</Banner>}
+          {!wrongAccount && invite.organizationName && (
+            <p className="aivo-access-lede text-center [overflow-wrap:anywhere]">
+              {t("access.inviteScope", { scope: invite.organizationName })}
+            </p>
+          )}
+          <dl className="divide-y divide-default rounded-input bg-primary/5 px-4 py-1 text-start">
+            {wrongAccount && userId && <SignedInAddress userId={userId} />}
+            {!wrongAccount && invite.inviterName && (
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+                <dt className="text-muted">{t("access.invitedBy")}</dt>
+                <dd className="min-w-0 font-bold [overflow-wrap:anywhere]" dir="auto">{invite.inviterName}</dd>
+              </div>
+            )}
+            {roleLabel && (
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+                <dt className="text-muted">{t("access.invitationRole")}</dt>
+                <dd className="font-bold">{roleLabel}</dd>
+              </div>
+            )}
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+              <dt className="text-muted">{wrongAccount ? t("access.invitedAccount") : t("password.emailLabel")}</dt>
+              <dd className="min-w-0 font-bold [overflow-wrap:anywhere]">
+                <p><bdi dir="ltr">{invite.email}</bdi></p>
+              </dd>
+            </div>
+          </dl>
+          {acceptError && <Banner tone="error">{acceptError}</Banner>}
+          {isSignedIn ? (
+            <>
+              {!wrongAccount && (
+                <Button fullWidth className="aivo-access-primary py-3" onClick={() => void accept()} loading={busy}>
+                  {t("access.acceptInvite")}
+                </Button>
+              )}
+              <form action={signOutAction}>
+                <input type="hidden" name="accessInviteReturn" value="1" />
+                <Button
+                  key={wrongAccount ? "switch-required" : "switch-optional"}
+                  fullWidth
+                  className={wrongAccount ? "aivo-access-primary py-3" : "aivo-access-secondary"}
+                  variant={wrongAccount ? "primary" : "ghost"}
+                  type="submit"
+                >
+                  {t("invite.switchAccount")}
+                </Button>
+              </form>
+            </>
+          ) : (
+            <>
+              <Button fullWidth className="aivo-access-primary py-3" onClick={() => setChoice("existing")}>
+                {t("password.cta")}
+              </Button>
+              <Button fullWidth className="aivo-access-secondary" variant="secondary" onClick={() => setChoice("new")}>
+                {t("access.inviteSetup")}
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+    </InvitationFrame>
   );
 }

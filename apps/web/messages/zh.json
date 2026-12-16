@@ -1449,6 +1449,10 @@
       "signOut": "退出登录"
     },
     "bootstrap": {
+      "confirmationTitle": "家长或监护人确认",
+      "confirmationTerms": "使用条款",
+      "confirmationPrivacy": "隐私政策",
+      "confirmationChildData": "接下来我们会询问您的学习者的情况——这些信息会安全地保存在 Aivo Learning 中，绝不会进入您的登录资料。",
       "newTab": "在新标签页中打开",
       "title": "欢迎来到 Aivo Learning",
       "subtitle": "再填几项信息，即可完成您的家长或监护人账户。",
@@ -18041,6 +18045,7 @@
         "learner": "{inviter} 邀请你加入 {learner} 在 Aivo 的学习。",
         "school_admin": "{inviter} 邀请你管理 {learner} 在 Aivo 的学校账户。",
         "district_admin": "{inviter} 邀请你管理 {learner} 在 Aivo 的学区账户。",
+        "sponsor_admin": "{inviter} 邀请你管理 {learner} 在 Aivo Learning 的赞助方账户。",
         "sped_lead": "{inviter} 邀请你在 Aivo 上负责 {learner} 的特殊教育支持。",
         "platform_admin": "{inviter} 邀请你担任 {learner} 所属机构的 Aivo 平台管理角色。",
         "community_facilitator": "{inviter} 邀请您作为社区辅导员在指定的 Aivo 学习小组中支持 {learner}——账单、同意书和 IEP 法律记录保持私密。",

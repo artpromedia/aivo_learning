@@ -1,8 +1,10 @@
 import { cookies } from "next/headers";
 import * as jose from "jose";
 import { AlertCircle } from "lucide-react";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { getSession } from "@/lib/auth/session";
 import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
+import { CourseRefusal, type CourseError } from "../CourseRefusal";
 import { DeepLinkPickerClient } from "./DeepLinkPickerClient";
 
 export const dynamic = "force-dynamic";
@@ -34,10 +36,13 @@ function RefusalPanel({
   title,
   body,
 }: {
-  code: string;
+  code: CourseError;
   title: string;
   body: string;
 }) {
+  if (oneProductAccessEnabled()) {
+    return <CourseRefusal code={code} testId="lti-deep-link-error" />;
+  }
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-12">
       <div

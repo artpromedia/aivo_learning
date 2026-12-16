@@ -1,0 +1,72 @@
+{
+  "en": {
+    "welcome": "Welcome back",
+    "hint": "Use your family, school or work email.",
+    "privacy": "Read how Aivo Learning uses your information.",
+    "app": "Prefer the Aivo Learning app?",
+    "skip": "Skip to content"
+  },
+  "ar": {
+    "welcome": "مرحبًا بعودتك",
+    "hint": "استخدم بريدك الإلكتروني الشخصي أو المدرسي أو بريد العمل.",
+    "privacy": "تعرّف إلى كيفية استخدام Aivo Learning لمعلوماتك.",
+    "app": "تفضّل تطبيق Aivo Learning؟",
+    "skip": "تخطَّ إلى المحتوى"
+  },
+  "de": {
+    "welcome": "Willkommen zurück",
+    "hint": "Verwenden Sie Ihre private, schulische oder berufliche E-Mail-Adresse.",
+    "privacy": "Erfahren Sie, wie Aivo Learning Ihre Daten verwendet.",
+    "app": "Lieber die App von Aivo Learning?",
+    "skip": "Zum Inhalt springen"
+  },
+  "es": {
+    "welcome": "Te damos la bienvenida",
+    "hint": "Usa tu correo familiar, escolar o de trabajo.",
+    "privacy": "Lee cómo usa Aivo Learning tu información.",
+    "app": "¿Prefieres la app de Aivo Learning?",
+    "skip": "Saltar al contenido"
+  },
+  "fr": {
+    "welcome": "Bon retour",
+    "hint": "Utilisez votre adresse e-mail familiale, scolaire ou professionnelle.",
+    "privacy": "Découvrez comment Aivo Learning utilise vos informations.",
+    "app": "Vous préférez l’application Aivo Learning ?",
+    "skip": "Aller au contenu"
+  },
+  "hi": {
+    "welcome": "फिर से स्वागत है",
+    "hint": "अपने परिवार, स्कूल या कार्यस्थल का ईमेल इस्तेमाल करें।",
+    "privacy": "पढ़ें कि Aivo Learning आपकी जानकारी का उपयोग कैसे करता है।",
+    "app": "Aivo Learning ऐप पसंद है?",
+    "skip": "सामग्री पर जाएँ"
+  },
+  "ja": {
+    "welcome": "おかえりなさい",
+    "hint": "ご家庭、学校、職場のメールアドレスをお使いください。",
+    "privacy": "Aivo Learning による情報の利用方法を確認する",
+    "app": "Aivo Learning アプリのほうがよいですか？",
+    "skip": "本文へスキップ"
+  },
+  "ko": {
+    "welcome": "다시 만나서 반가워요",
+    "hint": "가족, 학교 또는 직장 이메일을 사용하세요.",
+    "privacy": "Aivo Learning에서 회원님의 정보를 어떻게 사용하는지 알아보세요.",
+    "app": "Aivo Learning 앱이 더 편하신가요?",
+    "skip": "본문으로 건너뛰기"
+  },
+  "pt": {
+    "welcome": "Boas-vindas de volta",
+    "hint": "Use seu e-mail pessoal, escolar ou profissional.",
+    "privacy": "Saiba como o Aivo Learning usa suas informações.",
+    "app": "Prefere o app do Aivo Learning?",
+    "skip": "Ir para o conteúdo"
+  },
+  "zh": {
+    "welcome": "欢迎回来",
+    "hint": "请使用家庭、学校或工作邮箱。",
+    "privacy": "了解 Aivo Learning 如何使用你的信息。",
+    "app": "更喜欢用 Aivo Learning 应用？",
+    "skip": "跳到主要内容"
+  }
+}

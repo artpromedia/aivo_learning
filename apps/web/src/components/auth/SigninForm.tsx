@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AccessStep } from "./AccessStep";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -27,7 +28,9 @@ const ROLES: { id: AdultRole; icon: LucideIcon }[] = [
 export function SigninForm({
   returnTo,
   door,
+  oneProduct = false,
 }: {
+  oneProduct?: boolean;
   returnTo?: string;
   /**
    * Which door hosts this form (WS-5): "legacy" when rendered at
@@ -69,7 +72,7 @@ export function SigninForm({
     );
   }
 
-  return (
+  const form = (
     <>
       <h1 className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">{t("signin.title")}</h1>
       <p className="aivo-access-lede mt-1.5 text-center text-base text-muted">{t("signin.subtitle")}</p>
@@ -175,7 +178,7 @@ export function SigninForm({
       )}
 
       <p className="mt-6 text-center text-sm text-muted">
-        {t("signin.noAccount")}{" "}
+        {oneProduct ? t("signin.noAccount").replace(/\bAivo\b(?! Learning)/, "Aivo Learning") : t("signin.noAccount")}{" "}
         <Link href={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : "/signup"} className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
           {t("signin.signup")}
         </Link>
@@ -187,4 +190,5 @@ export function SigninForm({
       </p>
     </>
   );
+  return oneProduct ? <AccessStep step="security">{form}</AccessStep> : form;
 }

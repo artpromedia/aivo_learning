@@ -1,0 +1,3835 @@
+{
+  "scope": "Offline Chromium 143 captures of four web routes in the parent layout. All people and reads are synthetic. No requests left the offline browser. No account credentials or deployment were used.",
+  "source": {
+    "base": "cfd95af122c6facf1b0649c3116c6cb9ae6f292a",
+    "file": "apps/web/src/components/family/FamilyWorkspace.tsx",
+    "beforeGitBlob": "d46a1a76af6259643fbdd1080ecf407b91205762",
+    "afterGitBlob": "0337f2a6e861e0215a3b74af0f342c62b348d289",
+    "change": "Two literal inbox hrefs in place of the computed path."
+  },
+  "switch": "AIVO_FEATURE_ONE_PRODUCT_FAMILY",
+  "capture": "React page and layout exports, actual area reader, tenant Focus UI resolver, shell selection, roster provider, useResult, error controls and views. Bundled with esbuild. Playwright rendered local route and asset responses with repository CSS, Tailwind, fonts, English and Arabic catalogues. Warm theme, UTC, reduced motion, 1 CSS pixel per device pixel. Viewport captures preserve fixed navigation.",
+  "limits": "Session, role, tenant flags, tenant Focus rollout, router, links, locale preferences, badge counts and service responses use fixtures. Unrelated prompts, sign-out actions and administrative surfaces are excluded. The captures do not test hosted authentication, authorization, API availability, Next.js streaming, checkout or a live browser journey.",
+  "cases": {
+    "messages-inbox": "/parent/messages with one learner and no conversations. Both rebuilt links resolve, and only Messages is current.",
+    "notifications-inbox": "/parent/notifications with one learner, no notifications or tasks. Both rebuilt links resolve, and only Notifications is current.",
+    "focus-paused": "/parent/focus?learner=learner-b with tenant Focus paused. The second authorized learner is selected and the paused view remains available.",
+    "focus-center": "/parent/focus?learner=learner-b with tenant Focus available. The second authorized learner is selected and Focus Center renders.",
+    "progress-expired": "/parent/progress after SVC_401. Sign in points to /signin. No retry, onboarding or progress read.",
+    "progress-retry": "/parent/progress after SERVICE_UNREACHABLE. Try again is available. No sign-in, onboarding or progress read.",
+    "progress-recovered": "/parent/progress after clicking Try again. The second roster read supplies Learner A. Exactly one mastery read targets learner-a and the selected layout links to the matching profile.",
+    "progress-empty": "/parent/progress after an empty successful roster. Add a learner points to /onboarding/learner/new. No sign-in, retry or progress read."
+  },
+  "method": "Each archive contains the off and on frames at one width. SHA-256 comparisons use the raw pixel bytes before WebP compression. Before-off was captured separately for every case. Before-on was also captured for the two inbox routes. Where a comparison matched and both WebP files were byte-identical, only one copy is stored. Each filename encodes mode, route, state, locale and width.",
+  "summary": {
+    "framesCaptured": 312,
+    "offOnPairs": 96,
+    "matchingBeforeOff": 96,
+    "matchingInboxBeforeOn": 24,
+    "viewportOverflow": [],
+    "browserErrors": 0,
+    "unexpectedRequests": 0
+  },
+  "archives": [
+    {
+      "file": "family-read-states-320.zip",
+      "sha256": "ecab2b09e63b8f0f261860eef2bd0841c13898502b5dba7370a273e18738e8d3",
+      "frames": 32
+    },
+    {
+      "file": "family-read-states-390.zip",
+      "sha256": "09171da65e4557feb471fbe55f6c029cd32e5d808b3dfdb74b897d566f213ad7",
+      "frames": 32
+    },
+    {
+      "file": "family-read-states-768.zip",
+      "sha256": "87751628df6c26258196932087bfe73c6b95c37101dee4b1156d9ff1a7e5e846",
+      "frames": 32
+    },
+    {
+      "file": "family-read-states-834.zip",
+      "sha256": "c9f541d8dc0feef860a9193b1cd9d0006fa9be17810dd72c3b53165887900c73",
+      "frames": 32
+    },
+    {
+      "file": "family-read-states-1112.zip",
+      "sha256": "6c3fe7cde359ff728981e323ad2d7e61c28686d1384bc1688d8d89e0123b51bd",
+      "frames": 32
+    },
+    {
+      "file": "family-read-states-1440.zip",
+      "sha256": "a69ce6f27bec7f922242b641aadd1314e7f5ec61d6fc10b5445c180c908917a2",
+      "frames": 32
+    }
+  ],
+  "captures": [
+    {
+      "file": "off-focus-center-ar-320.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 4153,
+      "dir": "rtl",
+      "rawSha256": "e66d67cccd5da77cbf0b733cfa5e299e965ca3059b19c5e02c7066cf50035345",
+      "webpSha256": "fb4c212f07b692e5a63d110ff4abebaf01b60d735e88a73371defa0f130ce498",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "e66d67cccd5da77cbf0b733cfa5e299e965ca3059b19c5e02c7066cf50035345"
+    },
+    {
+      "file": "off-focus-center-en-320.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 4532,
+      "dir": "ltr",
+      "rawSha256": "4154ce05189ced93d7d60547e7b891fccd286dc4b018bde0d7d00ab59c6bb015",
+      "webpSha256": "a0bbfce70885fecb74f5afa99708c1d3317a0e802798770567453fd6a0a07e82",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "4154ce05189ced93d7d60547e7b891fccd286dc4b018bde0d7d00ab59c6bb015"
+    },
+    {
+      "file": "off-focus-paused-ar-320.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 835,
+      "dir": "rtl",
+      "rawSha256": "68773f5ef8b0f91929832d97f0196475d26883b6ee704f06818d003e67351cf6",
+      "webpSha256": "edace11dfd9990996e6ab9799eb53ff3b81b0f3295034d8ec6a9e3de292a6d60",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "68773f5ef8b0f91929832d97f0196475d26883b6ee704f06818d003e67351cf6"
+    },
+    {
+      "file": "off-focus-paused-en-320.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 856,
+      "dir": "ltr",
+      "rawSha256": "a5da1ef95a618ccea6c9cdacd94fd0f3bfe4197392e2fce9f207fd2ab9c6278d",
+      "webpSha256": "7e6244b1d2588aade32c6fc88ebdebb62cce16fec3f55d1cd1ae7b4c5b98bb2d",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "a5da1ef95a618ccea6c9cdacd94fd0f3bfe4197392e2fce9f207fd2ab9c6278d"
+    },
+    {
+      "file": "off-messages-inbox-ar-320.webp",
+      "route": "/parent/messages",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 1220,
+      "dir": "rtl",
+      "rawSha256": "3dd883e31b93c863a6c1760d71089419ca45ca5c695bb3818e7d67133381f736",
+      "webpSha256": "b3b3170bd30dcfbb76011ed0d049dbe2594eb80f22ea028658e6600e5c5bfb40",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "3dd883e31b93c863a6c1760d71089419ca45ca5c695bb3818e7d67133381f736"
+    },
+    {
+      "file": "off-messages-inbox-en-320.webp",
+      "route": "/parent/messages",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 1244,
+      "dir": "ltr",
+      "rawSha256": "15322ea2ece985d196d250ca6a83ea9142bc464d54e06acaea32dea58704f071",
+      "webpSha256": "45905868f4d9bc19186d0a44203dda41782baec5e2c3eb1f4731d300a83eab8a",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "15322ea2ece985d196d250ca6a83ea9142bc464d54e06acaea32dea58704f071"
+    },
+    {
+      "file": "off-notifications-inbox-ar-320.webp",
+      "route": "/parent/notifications",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "rtl",
+      "rawSha256": "6938c14f7c43c22759b820da3bf7f3fef3ff35f6a21ee29f1d218b3757ce6693",
+      "webpSha256": "3c231a8b52f5ff88b4ed9c4c0de871bca05f9c16ad469f4fea4f403e41ba2259",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "6938c14f7c43c22759b820da3bf7f3fef3ff35f6a21ee29f1d218b3757ce6693"
+    },
+    {
+      "file": "off-notifications-inbox-en-320.webp",
+      "route": "/parent/notifications",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 781,
+      "dir": "ltr",
+      "rawSha256": "2d9d29fd621bfd12d7c8e48cf6fd902cefb86d45c5c766b4dc5a8aeffb0a40fc",
+      "webpSha256": "a6ff03b195beecd590acc269a5ca3d17e1261610baf7a6c7682e4f0c5a6b1164",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "2d9d29fd621bfd12d7c8e48cf6fd902cefb86d45c5c766b4dc5a8aeffb0a40fc"
+    },
+    {
+      "file": "off-progress-empty-ar-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "rtl",
+      "rawSha256": "7b2eb391c32aa89fcd107a620004ae0f896554a4675ec2856a524dd54465b830",
+      "webpSha256": "996ce55586a1c09e77b678e8c0f32688580b502328b2ebcf0dbdc2e832170377",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "7b2eb391c32aa89fcd107a620004ae0f896554a4675ec2856a524dd54465b830"
+    },
+    {
+      "file": "off-progress-empty-en-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "ltr",
+      "rawSha256": "ed35027e20676dc6125caee7df4c29de5cd54b244b166b227de4edf638f6c766",
+      "webpSha256": "1515a9b2f28751fb6256f9b2ccd2ed21a684ef0d60cb01765bee44777e8fd30a",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "ed35027e20676dc6125caee7df4c29de5cd54b244b166b227de4edf638f6c766"
+    },
+    {
+      "file": "off-progress-expired-ar-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "rtl",
+      "rawSha256": "2c0bdbf11db8ea661eb96adf0e87c78b7119996876e99b6dc259382956589198",
+      "webpSha256": "b4a30872b3e5fcf1660c6d748175c8a8bd2ea6fcf01d4de9538734df35dcd573",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "2c0bdbf11db8ea661eb96adf0e87c78b7119996876e99b6dc259382956589198"
+    },
+    {
+      "file": "off-progress-expired-en-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "ltr",
+      "rawSha256": "67829c840146767045b9ae84379b53170754abd7c9d339219c14fcd70e96ad0e",
+      "webpSha256": "738559952a1374f2600572d9e7c4974fa946f15aa84ee964080149e89e8d594a",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "67829c840146767045b9ae84379b53170754abd7c9d339219c14fcd70e96ad0e"
+    },
+    {
+      "file": "off-progress-recovered-ar-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "rtl",
+      "rawSha256": "8f8a6948c2679e6d0ca9e3cb599911493e51d45011de10d43c25576586d7de10",
+      "webpSha256": "8769d8c34666ed8508e5ffafb343de76619930e472002a9513f6448e4f46321c",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "8f8a6948c2679e6d0ca9e3cb599911493e51d45011de10d43c25576586d7de10"
+    },
+    {
+      "file": "off-progress-recovered-en-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "ltr",
+      "rawSha256": "24be9a3fb4a18b770569323821d40d68fa0ed0996923cf74c08fcc35d79b0091",
+      "webpSha256": "2367afed507e84bc59fef044956bde77486feca6eb5fefe8ea1b2ccbc6b362e3",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "24be9a3fb4a18b770569323821d40d68fa0ed0996923cf74c08fcc35d79b0091"
+    },
+    {
+      "file": "off-progress-retry-ar-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "rtl",
+      "rawSha256": "c047614085b3a10dfd260c2dbeb98558c6fcf69730ee72ed71e9fcb8d2c24315",
+      "webpSha256": "0043c4da6289cb1b48bebc6a02427107b4f8e4479d27540fac4572483c51b308",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "c047614085b3a10dfd260c2dbeb98558c6fcf69730ee72ed71e9fcb8d2c24315"
+    },
+    {
+      "file": "off-progress-retry-en-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "ltr",
+      "rawSha256": "64d7df473c1fba9d8380acd6f74436dab984999a0c764fd2c991709c6bb750b1",
+      "webpSha256": "c09801387694d50376fc042627fcf36ef71cf42fa5bae4914c243aaae86ac3a7",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "64d7df473c1fba9d8380acd6f74436dab984999a0c764fd2c991709c6bb750b1"
+    },
+    {
+      "file": "on-focus-center-ar-320.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 4275,
+      "dir": "rtl",
+      "rawSha256": "6b411f732c9cf34f693dcba35bdf2ebb34bf78e7f26098854b17a94e52c294f3",
+      "webpSha256": "4875bc82dadf9f8b45b509c2617f0eb6eaf931a72738444b9eb626c32771bc3d",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-center-en-320.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 4644,
+      "dir": "ltr",
+      "rawSha256": "18e1aa6a24d218c04927499bf80c99b2178560de5c3ccd8c256c49eed53220ee",
+      "webpSha256": "e86b826aab4c47a55c1ef55219a4df2534a3393d1706b4f91b994e6e4ab44697",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-ar-320.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 957,
+      "dir": "rtl",
+      "rawSha256": "74af08e9d12b73d41c2eed105370c7d0e95e712301f5ac2ec9a3c3689607e668",
+      "webpSha256": "3c28e57275e2a9ca8ab1f87df109ce60e84fb439d543b8ff30a0202cab796edb",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-en-320.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 968,
+      "dir": "ltr",
+      "rawSha256": "f5a74fcf9ba1d91dabf11a5bb3fc7ba7eb9f4c7d348de85064724a658f0e2aff",
+      "webpSha256": "28df8ef736ffe34ee5ec4b8353237d412a3959d13e57ebefebf54381aa40e7eb",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-messages-inbox-ar-320.webp",
+      "route": "/parent/messages",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 1407,
+      "dir": "rtl",
+      "rawSha256": "80f0bbc2e744acd39b6267538d5044e5f6670bb25364efa2fa6d2f3053fd064a",
+      "webpSha256": "ffab71f806dccbd8ac61b6f1aa6441db2a61ee11a895b135a0d1192e2ac6b145",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "80f0bbc2e744acd39b6267538d5044e5f6670bb25364efa2fa6d2f3053fd064a"
+    },
+    {
+      "file": "on-messages-inbox-en-320.webp",
+      "route": "/parent/messages",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 1421,
+      "dir": "ltr",
+      "rawSha256": "d163a3e004c30c962f0699176d415d68e8bdd8f960c854056a1b864a5dbfb3f0",
+      "webpSha256": "1d699838b00d8dc1798883538a964c5bb3735daea30ba14dfb23bf4d60f14003",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "d163a3e004c30c962f0699176d415d68e8bdd8f960c854056a1b864a5dbfb3f0"
+    },
+    {
+      "file": "on-notifications-inbox-ar-320.webp",
+      "route": "/parent/notifications",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 899,
+      "dir": "rtl",
+      "rawSha256": "69c275a9525b7dc6989931a3ddfe66e7f214a38e58509e595e5d35695162bcb6",
+      "webpSha256": "7601577cb117ea47784359ec51ab6a5c4092ce6bcc9df22720e96c77a542a9ce",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "69c275a9525b7dc6989931a3ddfe66e7f214a38e58509e595e5d35695162bcb6"
+    },
+    {
+      "file": "on-notifications-inbox-en-320.webp",
+      "route": "/parent/notifications",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 958,
+      "dir": "ltr",
+      "rawSha256": "bc7c78a03ed1106ba5180c2551c7d5debcb115902d4a35ca0f85a4f2477f6903",
+      "webpSha256": "50e5ac197cf369ce7feb05b278780f5f30aa78683c2b7dad25a52dee6a263239",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "bc7c78a03ed1106ba5180c2551c7d5debcb115902d4a35ca0f85a4f2477f6903"
+    },
+    {
+      "file": "on-progress-empty-ar-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "rtl",
+      "rawSha256": "b1202e8b95dce168986b2168bfbf0cc8a5b69fd005923c2f02158b340fee7691",
+      "webpSha256": "20ecefd10b9c945a896b2ab4aba0b3b741dc082bd80ef078b06e20672218e1ad",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-empty-en-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "ltr",
+      "rawSha256": "202be98093e24e42521e89a85c2b81f7a2a2693482b416640f008bf33bec6d63",
+      "webpSha256": "4625119397a43dba39ab067328e64a204141d352c9d35b64f053ae51d13f19c9",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-ar-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "rtl",
+      "rawSha256": "e0570c4fb6e503f3855d790dcbc6797d24a6b52c0b3f047d40fa8dca04ec2307",
+      "webpSha256": "86f38e605858cc5681a9ae28dcfb241026c72dd4d23426b53d0dfdb2c4364632",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-en-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "ltr",
+      "rawSha256": "cd0bc93e0b1b8243e3142f62352139f6d6afdcf97cf941a7f4c50d9f7b4c655d",
+      "webpSha256": "5d9ec5f10b5ef48d9009af43116bc505c6c66b738f64ad40035c885d7b0ba1c0",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-ar-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "rtl",
+      "rawSha256": "973787770d3a375e9433372e76989b8f309f3e1191d2be6c26febfcd1bc76069",
+      "webpSha256": "cb879f73465dda1d595b8d54ba507a64874b6c9a2bb13c73250e0982b47570e8",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-en-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "ltr",
+      "rawSha256": "753549e638cf3b87b9c627a86ed144745e0e7ca977ed9e77bcf603af469a44a2",
+      "webpSha256": "8d703db64a3f5b103f5fd65c07e3a8514a25b7e1b0c2d3909627612edcac7dc4",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-ar-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "rtl",
+      "rawSha256": "84e3406eee046097e71e86a80ae27932bd13e5f70f4108d186653ffed9e109b7",
+      "webpSha256": "b7668c74bad5ecb84dea52d2b75e2e4d67b0d6d8c4c7a0d5689ae30bf32deb21",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-en-320.webp",
+      "route": "/parent/progress",
+      "width": 320,
+      "height": 740,
+      "scrollWidth": 320,
+      "scrollHeight": 740,
+      "dir": "ltr",
+      "rawSha256": "8853241db63c3653cc35d167b931c56c48854ce242a983b567dc7c1cb40a9e0e",
+      "webpSha256": "87e403fcdf830a26ced255418c6d37fc6764e61f40b488d1a3c3a3234e867052",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "off-focus-center-ar-390.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 3553,
+      "dir": "rtl",
+      "rawSha256": "064c64f0946c70dda78acf7b3814e6216322e4336c04d957a0dc378efb3c1833",
+      "webpSha256": "edd408553343c8245f10acdbe52ed5416dcd852fdd272185d818686e42351e1a",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "064c64f0946c70dda78acf7b3814e6216322e4336c04d957a0dc378efb3c1833"
+    },
+    {
+      "file": "off-focus-center-en-390.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 3854,
+      "dir": "ltr",
+      "rawSha256": "894d3789d2833df97a88cd67e83c67a258412e605c7729eee7c452946b86aaff",
+      "webpSha256": "5e527ea43acda686e9b4c0a0c902cf2de8c7865e1419b8ab5a3ccd6295c3233b",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "894d3789d2833df97a88cd67e83c67a258412e605c7729eee7c452946b86aaff"
+    },
+    {
+      "file": "off-focus-paused-ar-390.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "8093534ba1f3c5f265a7f26b8fe031c58f6941c13a2ddeb4e6f173cde5c05072",
+      "webpSha256": "4d0a1b7dd378e7ae066665507dfc58c21acdd321529eb263dfb2df2f60008930",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "8093534ba1f3c5f265a7f26b8fe031c58f6941c13a2ddeb4e6f173cde5c05072"
+    },
+    {
+      "file": "off-focus-paused-en-390.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "187b64fbcedaaaf1795274e7c7efd92e3e32fcca616cf0abbce57f666da1299c",
+      "webpSha256": "c417fe818e209d6ca74bc408d20e2e39bd37b61b9f5115142cb2c94a49f6ffd0",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "187b64fbcedaaaf1795274e7c7efd92e3e32fcca616cf0abbce57f666da1299c"
+    },
+    {
+      "file": "off-messages-inbox-ar-390.webp",
+      "route": "/parent/messages",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1220,
+      "dir": "rtl",
+      "rawSha256": "65858268100c744ffa2ac17022cdac0e3b127334f83138ccaa44452af2d78083",
+      "webpSha256": "4003f28b22e1862ef5e1dcac870ae61bd35fcd927d19aefffe3a97cc5a056740",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "65858268100c744ffa2ac17022cdac0e3b127334f83138ccaa44452af2d78083"
+    },
+    {
+      "file": "off-messages-inbox-en-390.webp",
+      "route": "/parent/messages",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1220,
+      "dir": "ltr",
+      "rawSha256": "b6a89b6dec91b34a64307d5db31171c14b47e7256dbfeaffe1ca16c27e7d96e0",
+      "webpSha256": "0b4d44b6bfd832e82b1a63c6008e47703c05923a4a6ab3adf4d5dcf376835374",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "b6a89b6dec91b34a64307d5db31171c14b47e7256dbfeaffe1ca16c27e7d96e0"
+    },
+    {
+      "file": "off-notifications-inbox-ar-390.webp",
+      "route": "/parent/notifications",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "fd783b8d4cf9f01aa91716dd7eface54cad37eb0c1b1f1731555d66a7b3dcaf3",
+      "webpSha256": "cb0de2ee50846cd4de8674949404d2512a02623dfae64bacef7467cd62dd8f1e",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "fd783b8d4cf9f01aa91716dd7eface54cad37eb0c1b1f1731555d66a7b3dcaf3"
+    },
+    {
+      "file": "off-notifications-inbox-en-390.webp",
+      "route": "/parent/notifications",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "ad09c2943effa340b19c2590e43305487a280ced0382ee65bc4b6493abfd40f2",
+      "webpSha256": "b83f4d5e3d7c944daeda8969492bb8ff2ebf973b571d6969ecb9be63657ab27e",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "ad09c2943effa340b19c2590e43305487a280ced0382ee65bc4b6493abfd40f2"
+    },
+    {
+      "file": "off-progress-empty-ar-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "9d11295d6afea79619fa1886b3c179681bbcc22eea0d0fd990472c8cd669d670",
+      "webpSha256": "89102806fa6177a02e5d63d3932cd9a04638c7776b23f029cc5d09f75015595a",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "9d11295d6afea79619fa1886b3c179681bbcc22eea0d0fd990472c8cd669d670"
+    },
+    {
+      "file": "off-progress-empty-en-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "e1ef4391c2a688ed96d1452d668e4fa55a9ec346b6251e3cb88b7e5c162dcf5f",
+      "webpSha256": "55198715c7b71e78149f83b2dcae786f7a6935a1789259bd5defe6dc6fb23dea",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "e1ef4391c2a688ed96d1452d668e4fa55a9ec346b6251e3cb88b7e5c162dcf5f"
+    },
+    {
+      "file": "off-progress-expired-ar-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "a073164778af0cd943e2cf9fd6dd43843b61a4621ac9ef38e83a0af3f8e2566e",
+      "webpSha256": "f013bb00abb856963b4f8c428088c944c1a3f406089ac10f28951da2cc9bf349",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "a073164778af0cd943e2cf9fd6dd43843b61a4621ac9ef38e83a0af3f8e2566e"
+    },
+    {
+      "file": "off-progress-expired-en-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "6a36f86948c7c64b9759a56f794e58a14767c5ecd345892fa7d8514fd6ac5216",
+      "webpSha256": "1534b9d93c03a95ec6763ed20bf7cad05a50909996c2d9b795c637b401c57300",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "6a36f86948c7c64b9759a56f794e58a14767c5ecd345892fa7d8514fd6ac5216"
+    },
+    {
+      "file": "off-progress-recovered-ar-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "2a77a55785788bad13d5e7c18bea5910013d9f76c5df7b4346f60feade650411",
+      "webpSha256": "c8538be166627a07ed6f0c816ee6a85da482b5a7b5168f29b627429b37ae7deb",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "2a77a55785788bad13d5e7c18bea5910013d9f76c5df7b4346f60feade650411"
+    },
+    {
+      "file": "off-progress-recovered-en-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "8ce8faf3aac0f87c77395e3d3ec63fb4a6ae2eb0f088d52ce37b445a056a6f5c",
+      "webpSha256": "55e4b777192addfc8acee35b803bab1588dab9ce5815f880566dcc432d42e1a1",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "8ce8faf3aac0f87c77395e3d3ec63fb4a6ae2eb0f088d52ce37b445a056a6f5c"
+    },
+    {
+      "file": "off-progress-retry-ar-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "c0b72d7fc81e792fc1b6c8046b052406031a5b6c6e078f798f1565c00a4c5ffb",
+      "webpSha256": "3efc528d7609330d1f576fefc897270645147a3f80af6aa8bbcaa36e3ef80682",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "c0b72d7fc81e792fc1b6c8046b052406031a5b6c6e078f798f1565c00a4c5ffb"
+    },
+    {
+      "file": "off-progress-retry-en-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "5934944264e50e84a6ac3f1c190d7b87e30a0d9bcf2e404ad06d44834c29f52f",
+      "webpSha256": "ed560051751aa6c2e73d7bd95961486914a06a8e5383d907a0bbc5cfde574f4f",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "5934944264e50e84a6ac3f1c190d7b87e30a0d9bcf2e404ad06d44834c29f52f"
+    },
+    {
+      "file": "on-focus-center-ar-390.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 3675,
+      "dir": "rtl",
+      "rawSha256": "d4fab2e04f2b0c6c34d6447cc7e844b7f9fc73fceaa40da6c0790c7f61eacadf",
+      "webpSha256": "a51f398361815b656171c0ec7a26b58963b66a317fae693be1a32dd7395577ee",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-center-en-390.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 3966,
+      "dir": "ltr",
+      "rawSha256": "fd86dd5206bb1ae60f77429aa9e5d46f06df895ba43e2905d61d82455299a94b",
+      "webpSha256": "d64099a0693cab2be8193706e38865551a0ecd96fd0f21b2f0d2aacd63ca7dee",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-ar-390.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 894,
+      "dir": "rtl",
+      "rawSha256": "ec5cab8b651ee6ed86f201b7934bb54e88c60587fc9e2b5858f80d93a7cfec19",
+      "webpSha256": "8146cc41a34bae14bf7310c80dcfe2a71d5878f26b87177e6605e89694abaf4c",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-en-390.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 926,
+      "dir": "ltr",
+      "rawSha256": "5a57c7911612e8a303d67c38ba9fa2b2db4bfe8652b5856ff17f651cffdcb6da",
+      "webpSha256": "a304f9bd2d993442a7a5bd8652d2b53c158e90d728af3efb40f3f1adb80d9146",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-messages-inbox-ar-390.webp",
+      "route": "/parent/messages",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1407,
+      "dir": "rtl",
+      "rawSha256": "72e8aa6ccb8bced1eb09aa34395ec5353496406c88ae62a93d2458fc8ca72e7e",
+      "webpSha256": "7c2d69ad555beb2811261fac99701f103566ea9cb4cbc8c93f9b1abb2745bfe2",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "72e8aa6ccb8bced1eb09aa34395ec5353496406c88ae62a93d2458fc8ca72e7e"
+    },
+    {
+      "file": "on-messages-inbox-en-390.webp",
+      "route": "/parent/messages",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1397,
+      "dir": "ltr",
+      "rawSha256": "1b630ab1697f6cf4866e160cb9e3f7791876aecaec6408eaa74a9a594ef80dc6",
+      "webpSha256": "30e37439399c0a72f58f07d33385fe208097172643ee0d4af845730aa5bde966",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "1b630ab1697f6cf4866e160cb9e3f7791876aecaec6408eaa74a9a594ef80dc6"
+    },
+    {
+      "file": "on-notifications-inbox-ar-390.webp",
+      "route": "/parent/notifications",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 899,
+      "dir": "rtl",
+      "rawSha256": "c4c0556406365d1f52bbe6f5c1f8971042c762e102c37c11b7b4fcceb373edf9",
+      "webpSha256": "5cc4590cde36f16a8cce50d47d417885609dac1e6cefa18940ccd12b40028e07",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "c4c0556406365d1f52bbe6f5c1f8971042c762e102c37c11b7b4fcceb373edf9"
+    },
+    {
+      "file": "on-notifications-inbox-en-390.webp",
+      "route": "/parent/notifications",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 889,
+      "dir": "ltr",
+      "rawSha256": "fab2de3de65dc0cce1f3fb7e6ad54066b769be9238d4a243ca2ba2932dca05c3",
+      "webpSha256": "69c8497b02c56261ea931aedbad06dca16cb222bef1835842df7b54a56e5d1b1",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "fab2de3de65dc0cce1f3fb7e6ad54066b769be9238d4a243ca2ba2932dca05c3"
+    },
+    {
+      "file": "on-progress-empty-ar-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "ff52714bebcf5d7f1062cbf76a88bddbcaf7270cb65815b266cec5f722633235",
+      "webpSha256": "759850478943f150036406d4ede521e35c06e932faa45c39505411bb637a49c9",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-empty-en-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "8783c6616e94a8ff0897a29ddf90442292b4bd326709871ebffa30fd7dea852e",
+      "webpSha256": "83811a37f2c4b56b0faa017e21cb3576b20cfce0dba40a823ae57d3e104e3a9f",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-ar-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "28a5f8edd9bc25692d628c61a7700538b59165d198c7d0199209c267392284b6",
+      "webpSha256": "03ca94a2739676987d591b52907ef74b033699d8f51ae7a7e497a99b297a3540",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-en-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "12fbbc34e05700ed5cff21b73dc628a90f3a60e893fff3a8af51ef9489bb3674",
+      "webpSha256": "77891848fad8153241dbf5400df1a07f1c9844c533fbcf53452f6b8860431d90",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-ar-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "4907c502344835253d32b50cb2ec473ca8fb2bb5ef62f9cb43209f520745fe8c",
+      "webpSha256": "f0b33dbcbb3f7b4c52596276879664a86860db3660e92946e5cffe694e2970f6",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-en-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "2e3329a33211598187a9dddee39ca463d2023fa2f284e5fc2808a0b2e189eefe",
+      "webpSha256": "97b68f465f7207fd801cd7c857241f27b502d4fec01533dbaccb8c18bf5d3963",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-ar-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "rtl",
+      "rawSha256": "91f20d4f5129c1a7cae74808a61de06be794e1c25f1e6dff8e211d340f854a1d",
+      "webpSha256": "f385d9a74ed07f094dac7e97737256b042f1822cb23c70143a710e4973b4d3bc",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-en-390.webp",
+      "route": "/parent/progress",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "dir": "ltr",
+      "rawSha256": "b9e4d6a601c341ce7be2cfe75038e0c054b3738c99c462c0463f66ddfa45f18b",
+      "webpSha256": "714e5ed9a419115d34ebaec9bd584c5553715e167dd4070fec9bcb17671f9750",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "off-focus-center-ar-768.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 2904,
+      "dir": "rtl",
+      "rawSha256": "536dbc11fd9560bbff7158c8720b2fd2e87c1d3334f353920a45d9bba8741eaa",
+      "webpSha256": "d83f01ea7bd6c1e383c6205169e01f214cc0b667320bbd568f320f2e849a57db",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "536dbc11fd9560bbff7158c8720b2fd2e87c1d3334f353920a45d9bba8741eaa"
+    },
+    {
+      "file": "off-focus-center-en-768.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 3016,
+      "dir": "ltr",
+      "rawSha256": "efad3ab9234e48e3b1e6fa9951b1ef3e570644a3c32e9ada11334dec22020c88",
+      "webpSha256": "327aa06313855dfb4aa2af48fa43651269491be4e9008e1fa13dd78bb3e04e5c",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "efad3ab9234e48e3b1e6fa9951b1ef3e570644a3c32e9ada11334dec22020c88"
+    },
+    {
+      "file": "off-focus-paused-ar-768.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "b20933d17d52246da1b3d61d71739fad92e93f606b2402e6af06baab90ba88e5",
+      "webpSha256": "78cdd30f40d569a13099eb979b630b34bf17bb913595e9a24fe47c734b671732",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "b20933d17d52246da1b3d61d71739fad92e93f606b2402e6af06baab90ba88e5"
+    },
+    {
+      "file": "off-focus-paused-en-768.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "a961dace5e11eb77c68da21e1b1f6193436406ed8ac3a60151bad14050b134cc",
+      "webpSha256": "af2edf45299b5c9ea81f31694cf85d5cbbff82b049e49c1d80c35b7b4fc68350",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "a961dace5e11eb77c68da21e1b1f6193436406ed8ac3a60151bad14050b134cc"
+    },
+    {
+      "file": "off-messages-inbox-ar-768.webp",
+      "route": "/parent/messages",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1202,
+      "dir": "rtl",
+      "rawSha256": "745d87d396511f0b64c6b5a573562fd27e6b8cae3948874b09a6da63878ca795",
+      "webpSha256": "ea457d5257add4a9bea10431597ba0046235dd3cf17bad6cc7b116895b1810eb",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "745d87d396511f0b64c6b5a573562fd27e6b8cae3948874b09a6da63878ca795"
+    },
+    {
+      "file": "off-messages-inbox-en-768.webp",
+      "route": "/parent/messages",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1202,
+      "dir": "ltr",
+      "rawSha256": "0b82e84e3612d16a30748663b487035eb138627d93e0385d61b1adc7d505b2e1",
+      "webpSha256": "f8755042561311af01f68a38e3ae48cc79bf47e140a47e3efe07876bd7f14021",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "0b82e84e3612d16a30748663b487035eb138627d93e0385d61b1adc7d505b2e1"
+    },
+    {
+      "file": "off-notifications-inbox-ar-768.webp",
+      "route": "/parent/notifications",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "73529d81e4d1726f4c6b8e4b769ad8648d9f10c1bc53b723f0ab1d8e7ca4f724",
+      "webpSha256": "ee794a5bb45618ab780e1576abefc54c3889a686e8311971866c73ba62c9c688",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "73529d81e4d1726f4c6b8e4b769ad8648d9f10c1bc53b723f0ab1d8e7ca4f724"
+    },
+    {
+      "file": "off-notifications-inbox-en-768.webp",
+      "route": "/parent/notifications",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "a8e4668b90c2f1148662277fd018ab4c5c645938000ce444626a87f9d81c3246",
+      "webpSha256": "cdadd30f68135cb33b4aeb1168721bf5d8257703a6cb3505c09e6335c0dbe1a9",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "a8e4668b90c2f1148662277fd018ab4c5c645938000ce444626a87f9d81c3246"
+    },
+    {
+      "file": "off-progress-empty-ar-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "6aea0cec6553e7c4c67736396ec5bc31aaf983ae716c57e75de9a52bea8be6c1",
+      "webpSha256": "e19e94bcae1c4b0fd10b0c7ab0faa114ac342099ca512ff1cd673bc6d46902e4",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "6aea0cec6553e7c4c67736396ec5bc31aaf983ae716c57e75de9a52bea8be6c1"
+    },
+    {
+      "file": "off-progress-empty-en-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "7d2274d5b3180eb18a2b76f3c99a8aa63693300fe180760734511f8a401311be",
+      "webpSha256": "d6e81eab9bbb699f0b2597f557426a63d4133cb5b29b87c47ace6e267cb29075",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "7d2274d5b3180eb18a2b76f3c99a8aa63693300fe180760734511f8a401311be"
+    },
+    {
+      "file": "off-progress-expired-ar-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "7e900ba996711fd0467f749535b97ca8e5939c5e72469a1477818b4e3ced5184",
+      "webpSha256": "02ba4e1ea273496ec36dddbdca42dfd1f964990ae073046e548e57107e14ca42",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "7e900ba996711fd0467f749535b97ca8e5939c5e72469a1477818b4e3ced5184"
+    },
+    {
+      "file": "off-progress-expired-en-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "b9d748c1be233d56745bddfd8f522862e1dc24580bf48b8daf865b48c8672b5a",
+      "webpSha256": "377b1ba95ae84589967a99d6b36ea812baae313b568087a00176cb17e44780d0",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "b9d748c1be233d56745bddfd8f522862e1dc24580bf48b8daf865b48c8672b5a"
+    },
+    {
+      "file": "off-progress-recovered-ar-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "d78c8e20b475f2c91f4e18ed8afc6203cfc44fb0c3cd128ffbf0258e2e176793",
+      "webpSha256": "6c31b985c13114b1f1e32fa3b885499c34fb9e36854974b080a48bc09083bdf8",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "d78c8e20b475f2c91f4e18ed8afc6203cfc44fb0c3cd128ffbf0258e2e176793"
+    },
+    {
+      "file": "off-progress-recovered-en-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "1a410549cee609f3619f86f1cd0bd7c6d31d52d7315e772157d3d498c19e0099",
+      "webpSha256": "9e694ff77b75fe09ed632a61ece88c1855dd2d5e61376979baddf551321413a2",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "1a410549cee609f3619f86f1cd0bd7c6d31d52d7315e772157d3d498c19e0099"
+    },
+    {
+      "file": "off-progress-retry-ar-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "66b95d4e281d773027f2ad5a43ce2870d60d25cfd096102bdd6a665d7166898d",
+      "webpSha256": "cde2dbf2f0c8f742fd9010df00413086d81710bb5622eb991126bb57f71b463f",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "66b95d4e281d773027f2ad5a43ce2870d60d25cfd096102bdd6a665d7166898d"
+    },
+    {
+      "file": "off-progress-retry-en-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "6735e9f7df4b3c2e4607499309f5abece71170ac72c500c4ed3a4ab3bb0cb28a",
+      "webpSha256": "d4632f5995f9cb8a568bc520685c9c5506358a6eb77091ffe46775b190ae7ee1",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "6735e9f7df4b3c2e4607499309f5abece71170ac72c500c4ed3a4ab3bb0cb28a"
+    },
+    {
+      "file": "on-focus-center-ar-768.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 3003,
+      "dir": "rtl",
+      "rawSha256": "b896985385c9f7380bd1587cc8bdf3d44aaa3dcfa7757e50f616c1708acc457b",
+      "webpSha256": "76f6c871b2535777a10d9ed02b46e25fcd66eb8644c0d72b64d1000856fcdaa3",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-center-en-768.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 3128,
+      "dir": "ltr",
+      "rawSha256": "e563af989b84664c2885ae6f0b50845c8899a6b92120c8d9046f4357bdf4a16b",
+      "webpSha256": "f2813c93c73ad1df9971e4d6b7ac1c0c41005d1190fdc1070712e380d4e16deb",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-ar-768.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "00222a887bb6e301b9f6e3c14bd350867e0511bd9c7789023fc0578ec08c1b4a",
+      "webpSha256": "b5fdefd83e7d1d807d5fb28a5ac2032b94b53dfd13a6cccc85b3daa855884a1c",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-en-768.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "cd70e27cf2277b5f4f2a1260dda0e14743801bf225745d3e629e4c1161ad6ccc",
+      "webpSha256": "97d47a94070c090c84eb18671137ed2c27aba463b197455ec13aff08d730fe02",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-messages-inbox-ar-768.webp",
+      "route": "/parent/messages",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1389,
+      "dir": "rtl",
+      "rawSha256": "8b3f574830cfbe0eb31fdc1cc3fc152676caba4d1fb13548e1dd556bd25d0615",
+      "webpSha256": "712ebb34d3279089a7ece1427b7d05809d02323e519a89a8e0dcb8ca549df2fe",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "8b3f574830cfbe0eb31fdc1cc3fc152676caba4d1fb13548e1dd556bd25d0615"
+    },
+    {
+      "file": "on-messages-inbox-en-768.webp",
+      "route": "/parent/messages",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1379,
+      "dir": "ltr",
+      "rawSha256": "9ebdbce840385f3e1658f96f38be0ba31dd756ebae54b1014c1b7d238d13e351",
+      "webpSha256": "8d11bde9dd179f2b04018d1210d117ecb2dc57dc22c7755f0584fde30f22dfb1",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "9ebdbce840385f3e1658f96f38be0ba31dd756ebae54b1014c1b7d238d13e351"
+    },
+    {
+      "file": "on-notifications-inbox-ar-768.webp",
+      "route": "/parent/notifications",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "8096dcbcb5e720fe0acce1b46f5251405dd1a82d85792b63f9d9afa941271a87",
+      "webpSha256": "0f7562b7a27d5f17655e7497439b2d0199951263f58bead3e6eda3aae21d8c48",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "8096dcbcb5e720fe0acce1b46f5251405dd1a82d85792b63f9d9afa941271a87"
+    },
+    {
+      "file": "on-notifications-inbox-en-768.webp",
+      "route": "/parent/notifications",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "f3a84bb05481c1c5d8b33895949ec58ecf9d42eb0f2c38fdf8836891b6f6e6c0",
+      "webpSha256": "536eb8ac66d0eb84fd5082f4c11ece86980a29da62c1f79abea74e89ff6df7c2",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "f3a84bb05481c1c5d8b33895949ec58ecf9d42eb0f2c38fdf8836891b6f6e6c0"
+    },
+    {
+      "file": "on-progress-empty-ar-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "18dbffdb3fdb968289ad05c815250e63086dd59bbe8f006930b6d17adfcb8718",
+      "webpSha256": "c6641543d02d8e538cd79cd6aa910ce8100b96a0b83b9e2585a55d16c76b1aa7",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-empty-en-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "71877ec84176ff8461208b3d3668f843d884481c6f69691c25abc03f5268d478",
+      "webpSha256": "e7b693d0981adba7f7e2e9af124299aa60eea86ff41519d8388de85cf830d457",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-ar-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "5f43ad11bd8e503bbb5490e02742801b5222b3afa599a94ab5665f20c05abf35",
+      "webpSha256": "e3595fdab332d99704e20b63c9372cdf1abeed2cd5db889c22e880552aa62577",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-en-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "93075f5be3255b2574a76d21dddcc7789e07d2d8d0b6d17b486573ff0bdc9e12",
+      "webpSha256": "38fd5187f680db6319251e760c292f6a689294faec7a4917dc9b06caa7161839",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-ar-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "63b61960fd0baf0528e80384614048c7f1f9b6db209028aad5487705c7eb4567",
+      "webpSha256": "6c5a523c71cd939410f6ba00581816dcc4212153fccd2b60d95ec7e881ee4902",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-en-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "9da2b293f1dd3fb6da1d8a7ba68872c6444f2384a5b8210f83f20043fc0debaf",
+      "webpSha256": "2d789128e36921ce3f3e59458ad49abaab7c2930368d999be128d15e31a19af6",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-ar-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "rtl",
+      "rawSha256": "b6a69f27abd8870ef4810620b080da030087d5e04cc6586b9eff8eb746c5ed81",
+      "webpSha256": "f7b5f962077d4b45e95a4359650b92d543eb876088b59d1dd369cf3cf3f0d22b",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-en-768.webp",
+      "route": "/parent/progress",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "dir": "ltr",
+      "rawSha256": "679e660bf820f960f56e48cda6fd9cf4be345ce44604c8ecb38fd3c1829526a6",
+      "webpSha256": "82ca8b5f8a8d1b83d5131632ac0229228bb603fd98800c9f5b26a3f309e3469a",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "off-focus-center-ar-834.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 2899,
+      "dir": "rtl",
+      "rawSha256": "0c6d0b23095fb595d3bd7e59508f454de0d54d73ff4cb539db40833e09b9bdc1",
+      "webpSha256": "5f0cb5d13570cbabf062a4f63f6e94be0eda497179d04e67207bc172321159d5",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "0c6d0b23095fb595d3bd7e59508f454de0d54d73ff4cb539db40833e09b9bdc1"
+    },
+    {
+      "file": "off-focus-center-en-834.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 2990,
+      "dir": "ltr",
+      "rawSha256": "e1ce938f51a15c85d0a168c26cb4a47e434970e6bd7d81b298008679ecc7308e",
+      "webpSha256": "9a5f9a8b619c9e883f052ad522d64d04bf3d41571f6cd269e34c82e4de7218fa",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "e1ce938f51a15c85d0a168c26cb4a47e434970e6bd7d81b298008679ecc7308e"
+    },
+    {
+      "file": "off-focus-paused-ar-834.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "5c25cc9ddec1dba5a0ad6c1eab84fba569f3d67fb795c04d0f5c0ddbb28763da",
+      "webpSha256": "87115ce44bbb45685dec195a3058b6ee8c65620fe4406a1846a31934f9ffc819",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "5c25cc9ddec1dba5a0ad6c1eab84fba569f3d67fb795c04d0f5c0ddbb28763da"
+    },
+    {
+      "file": "off-focus-paused-en-834.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "b2893b613222f70c774fa82d542e2407f0198aaa3039b31ac04bd48571e70b28",
+      "webpSha256": "7610c2ac600afcbb686fbcf0d999b68cce821c15c0c693a89110191f30d84a81",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "b2893b613222f70c774fa82d542e2407f0198aaa3039b31ac04bd48571e70b28"
+    },
+    {
+      "file": "off-messages-inbox-ar-834.webp",
+      "route": "/parent/messages",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1158,
+      "dir": "rtl",
+      "rawSha256": "8593a8e07ac88dfaffe64f7a3d8bc89fb24b53123438fc26d4abe7a0ebf9149a",
+      "webpSha256": "fe1cf10e3ec5e8835438d0a6d4d3abc43fe4fa0c743db6796b73d3117f0fc953",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "8593a8e07ac88dfaffe64f7a3d8bc89fb24b53123438fc26d4abe7a0ebf9149a"
+    },
+    {
+      "file": "off-messages-inbox-en-834.webp",
+      "route": "/parent/messages",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1158,
+      "dir": "ltr",
+      "rawSha256": "aa0a486a1e6aab88ae445b870ddb6b6187f2577dda01b265ce35f5fdbd667944",
+      "webpSha256": "f9ce4d43ddbe44d222d83cb70974e0002d11e8b81bd67b36eaa418fafe68bc1f",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "aa0a486a1e6aab88ae445b870ddb6b6187f2577dda01b265ce35f5fdbd667944"
+    },
+    {
+      "file": "off-notifications-inbox-ar-834.webp",
+      "route": "/parent/notifications",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "5bacb7590296fbe688efee26eb166dad3cf637bd911c61b3701f5db3bf332eee",
+      "webpSha256": "3ec46009353d2a7ed8822d411a66cf87ea8466a4862d13e9d7239750b588ba0d",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "5bacb7590296fbe688efee26eb166dad3cf637bd911c61b3701f5db3bf332eee"
+    },
+    {
+      "file": "off-notifications-inbox-en-834.webp",
+      "route": "/parent/notifications",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "6c8cbdffdc0bb3fc1bf53c2df6cdaf4b5497f84d3905d382dc44d2f842b68ad2",
+      "webpSha256": "055361c8c7cede87c6e33d4a5cdb0401cdbaa085956bffe5c5d32d84060d8c93",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "6c8cbdffdc0bb3fc1bf53c2df6cdaf4b5497f84d3905d382dc44d2f842b68ad2"
+    },
+    {
+      "file": "off-progress-empty-ar-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "7e81d85234821ee29fb8eb2d10d56491434b3fa6fee10fcf53a13559d6ac0690",
+      "webpSha256": "0c1ab6da985690e86b4c6e93c134a5a7362ad2f2201d6df47b07f569646d3e08",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "7e81d85234821ee29fb8eb2d10d56491434b3fa6fee10fcf53a13559d6ac0690"
+    },
+    {
+      "file": "off-progress-empty-en-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "62ec2c568f7e9b44d65d0ddba0d1e59833d41c3bbdcdf1e27a88fa4e4c12d020",
+      "webpSha256": "30e6a516a8300e963e2146a3bac40c22c018b39ce1357ad085fbc92b61cdff26",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "62ec2c568f7e9b44d65d0ddba0d1e59833d41c3bbdcdf1e27a88fa4e4c12d020"
+    },
+    {
+      "file": "off-progress-expired-ar-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "d8787085845ba7f8202fe67dc8c013a6e921ac60f34fae3c747e6dde0fbe1139",
+      "webpSha256": "dc37e0b4b331c7e9cdad473b2eda329516355e354a59395fbec2c268e4484275",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "d8787085845ba7f8202fe67dc8c013a6e921ac60f34fae3c747e6dde0fbe1139"
+    },
+    {
+      "file": "off-progress-expired-en-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "1a6a8e15d7efedbbb5c7e58d62a7b8ff5dbabe47244f438969796c6068c6d50b",
+      "webpSha256": "dd0081a2041ad5d5bb655acdadbfc7f3a57fbc49ba448782534c2f53ac940f4b",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "1a6a8e15d7efedbbb5c7e58d62a7b8ff5dbabe47244f438969796c6068c6d50b"
+    },
+    {
+      "file": "off-progress-recovered-ar-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "8fdb90ebec6765ee02f862c9b49af3815d7c2a0c6c3084c60500afcb5dd9ee4c",
+      "webpSha256": "7d7443e13e78d5c1ca256d53b41e6d8b12d38df323980db892292354d373b5c3",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "8fdb90ebec6765ee02f862c9b49af3815d7c2a0c6c3084c60500afcb5dd9ee4c"
+    },
+    {
+      "file": "off-progress-recovered-en-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "ef586dbed7dd8bbc14d345fa710a6c8cd7b2290ad69e4a8825929ea435493aa1",
+      "webpSha256": "eb5b648ecd44855c5cb50affdc89ccef904336304d5a47b70756d23e000fab18",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "ef586dbed7dd8bbc14d345fa710a6c8cd7b2290ad69e4a8825929ea435493aa1"
+    },
+    {
+      "file": "off-progress-retry-ar-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "bc0beef4519859504230970665933b85d4e616d05c32619d0366bd8b4450c329",
+      "webpSha256": "7aa91427dfe62770c52703eb83a5d5b3afaa1aa9e9559b84e8fcc90e2bcb48f8",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "bc0beef4519859504230970665933b85d4e616d05c32619d0366bd8b4450c329"
+    },
+    {
+      "file": "off-progress-retry-en-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "9133eeb3bfe6e2fe0038a2e0f2c806e2d7884f7ea1a7298ceab10a341ab601ef",
+      "webpSha256": "3c9d15819078d0e18ae7950a6abee1136a1f468ff1f4fad14403843a0edbc000",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "9133eeb3bfe6e2fe0038a2e0f2c806e2d7884f7ea1a7298ceab10a341ab601ef"
+    },
+    {
+      "file": "on-focus-center-ar-834.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 2957,
+      "dir": "rtl",
+      "rawSha256": "8f2607d0d7d87213b952c257c4f461cf909c1e5fcba606be209cd64776b1f5a8",
+      "webpSha256": "e29e1942374ae4963134f2be57636ad5a3e4054b013ecf543302ab147ee735aa",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-center-en-834.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 3014,
+      "dir": "ltr",
+      "rawSha256": "ca63efa5d5cfd8644beb0dc523ddb96be14a88c01cfe42b7c9a82b6bdac381d9",
+      "webpSha256": "5749530640daff5bdabf2682079ae64ad03c7232d92a568b6e4b44c983e323c8",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-ar-834.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "e50de200b8fd06b07d1f306d16cea3dc43f34372ecd0496b376e26fae2ec39ee",
+      "webpSha256": "fcd080a98f418a767a9a14599cd5508d6a83282c9f098ac81438e1ff87a07613",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-en-834.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "3facb46ef80276fc60d5c550e3aca85284f8c240d5e2eedf028e757a32ec65a5",
+      "webpSha256": "3d5677554a33291d1ca4c0a158411f7e0a55690718c86a114b75b94314e9781e",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-messages-inbox-ar-834.webp",
+      "route": "/parent/messages",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1389,
+      "dir": "rtl",
+      "rawSha256": "d1140f4be9236aeec6dc68933e0f657964e726ff5025140fb03196ac4d82a7c1",
+      "webpSha256": "4698902c32497597698ab5b916d638063432c9baaf4e4b69d6ec295c2fd22af0",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "d1140f4be9236aeec6dc68933e0f657964e726ff5025140fb03196ac4d82a7c1"
+    },
+    {
+      "file": "on-messages-inbox-en-834.webp",
+      "route": "/parent/messages",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1379,
+      "dir": "ltr",
+      "rawSha256": "ffd6fe8aab7d8750c85933de576b7aad41e31a8d641b01cc967be191fde5cf16",
+      "webpSha256": "729443d55d84e1a4ab0aca04e917be7fe1467bed767b730800af507155a84e95",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "ffd6fe8aab7d8750c85933de576b7aad41e31a8d641b01cc967be191fde5cf16"
+    },
+    {
+      "file": "on-notifications-inbox-ar-834.webp",
+      "route": "/parent/notifications",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "b426a84a83bd33f03c3914f7bcae6dd9ea1de18934c71077f87a3bea0b95ea54",
+      "webpSha256": "fac84bf0da54624d71b4b8635aa371d5f0bfa8ad353265bbb6ce6bbbd6d5c08d",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "b426a84a83bd33f03c3914f7bcae6dd9ea1de18934c71077f87a3bea0b95ea54"
+    },
+    {
+      "file": "on-notifications-inbox-en-834.webp",
+      "route": "/parent/notifications",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "9a6dcba12809618b0f539a380e180e8044ea6facd3c85732f45a5ed06a84e021",
+      "webpSha256": "9f031dca84176a0dbb40fc750ef43009c786eb88498e6772e4daff97510c4363",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "9a6dcba12809618b0f539a380e180e8044ea6facd3c85732f45a5ed06a84e021"
+    },
+    {
+      "file": "on-progress-empty-ar-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "fc1bde8dd42da61e19fb096bd13517f14b3f15ea0c01be168a92282507a92456",
+      "webpSha256": "51e554c2822fb7fd95bc3ea190e66b45ac977299fd4a446beca3bc2bc3778349",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-empty-en-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "a3f3bfe725102c9c2643ce00e5f4749985102c446d3cfcc60c6e03ae78e79530",
+      "webpSha256": "1d429ab4b309f7da39ab706725a2345717c056cd90a834928589f29d3f7b634a",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-ar-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "fd8f04eca5bf93a75869383a86b055c639d953063e72c40b159e40f65d8fff65",
+      "webpSha256": "6ffb9cef2d552421d34f6eedf4616d22826b2ab83f73f8a874bba680a955ade3",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-en-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "c3227c15a922ccc16e697b4ca1ff52622b69ff1067da77bc7228121547b21a6e",
+      "webpSha256": "18cbfba308d6550ebef6eb4bb02c7d3bcaa10c292ec98cbdbba9d31d48381dfe",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-ar-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "6973b6fb04d39ae9989a186c83a5f3f5efdda7b4d1dc1ddf5c014b70db2ad5a8",
+      "webpSha256": "6a807e4787c521d2efecdb53e8298668b2a75fc68348e51ffa2acc89f7547d1c",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-en-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "1007f120478745a955185caa2d6a71412c75f8efe6c8f237f93f3cfee4b34ea5",
+      "webpSha256": "08ca362e9daed13b819948e2d0656dff1c65245863ead907d98cf302a6c16fdb",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-ar-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "rtl",
+      "rawSha256": "33ce607bb5dc253f5f8223b3a40653131988c1e03cd49a3f3b31a3a7c38e71bc",
+      "webpSha256": "3363be36afff8e02fea015fbe8322724cc412cdef030dbd055e605cf03d62553",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-en-834.webp",
+      "route": "/parent/progress",
+      "width": 834,
+      "height": 1112,
+      "scrollWidth": 834,
+      "scrollHeight": 1112,
+      "dir": "ltr",
+      "rawSha256": "67d635df4c090c64d162aaebebaf78af2982c1575f3b7d3be5fc8f46a777cb18",
+      "webpSha256": "852c2e53d3121749bfc7f1c1e6cb1e3a213ec5cc58786c9898465fec7bfdf3a8",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "off-focus-center-ar-1112.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 2523,
+      "dir": "rtl",
+      "rawSha256": "bc114d4490300429b74659a29098649995e2eb0499e85792e7f26c820f7f5092",
+      "webpSha256": "2dc9d0fcc0fade153dc4271f3aec9365eafc16e0daaad70f6f381b45e9bdbfd9",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "bc114d4490300429b74659a29098649995e2eb0499e85792e7f26c820f7f5092"
+    },
+    {
+      "file": "off-focus-center-en-1112.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 2848,
+      "dir": "ltr",
+      "rawSha256": "472fcf3610265ee17a1c5045a75d98e4e543d453a168f7e68b58d0ad5a9c581d",
+      "webpSha256": "e9ff5a7c1afb9aef01ebeb194a791badd77dd1c6df4a48e27ea58604ce0b9361",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "472fcf3610265ee17a1c5045a75d98e4e543d453a168f7e68b58d0ad5a9c581d"
+    },
+    {
+      "file": "off-focus-paused-ar-1112.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "6db00bf14006bdf8f8e7fc9d2ecf58e4df897d9e5035678357000e77370e078b",
+      "webpSha256": "0372d88cc194f2b44d13897df528516267e0f205e27902b472a1a833c8f59dff",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "6db00bf14006bdf8f8e7fc9d2ecf58e4df897d9e5035678357000e77370e078b"
+    },
+    {
+      "file": "off-focus-paused-en-1112.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "9aa62933db01671e02740913913917eb3dabcacdd1ad47c4ee63e812a1b280ee",
+      "webpSha256": "d27c095d370bda86a84d4f88f093449d5b1c3fe5c760e7f7276a795bbbde2bf9",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "9aa62933db01671e02740913913917eb3dabcacdd1ad47c4ee63e812a1b280ee"
+    },
+    {
+      "file": "off-messages-inbox-ar-1112.webp",
+      "route": "/parent/messages",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 1034,
+      "dir": "rtl",
+      "rawSha256": "77243d58998fba97018dc74b101650ee6b66ceaea6eb3ee76c10f9effc280bbe",
+      "webpSha256": "4107c0032db401da8b692cff36bb1bb7a1f75c5630717f4c4c7d1fe71c94b447",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "77243d58998fba97018dc74b101650ee6b66ceaea6eb3ee76c10f9effc280bbe"
+    },
+    {
+      "file": "off-messages-inbox-en-1112.webp",
+      "route": "/parent/messages",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 1034,
+      "dir": "ltr",
+      "rawSha256": "b27e38ddd4ad53a080cbb5bad2b08cd64a4650caf677bdc4bc0ca1a8d3c27349",
+      "webpSha256": "9f30c4cd2d953bf84f7a6d0491a3e267f72b4b62892ca6eda25c54825a71258a",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "b27e38ddd4ad53a080cbb5bad2b08cd64a4650caf677bdc4bc0ca1a8d3c27349"
+    },
+    {
+      "file": "off-notifications-inbox-ar-1112.webp",
+      "route": "/parent/notifications",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "8b2e1fdfb15a203ab2120ed8cc7d0588a7ccb0868f275872b7ecbb22866f424e",
+      "webpSha256": "d457c2f5ce252d8ee9de0c206feb4a9bca0166feab98753733dd224524334689",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "8b2e1fdfb15a203ab2120ed8cc7d0588a7ccb0868f275872b7ecbb22866f424e"
+    },
+    {
+      "file": "off-notifications-inbox-en-1112.webp",
+      "route": "/parent/notifications",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "8ca204585ee0b4a690a6ff62ddfabc0f41801002639b120501eea6832acbda1d",
+      "webpSha256": "59953093fadd3ee56c0bc4578b7ed6576f39129076095d91824e51810239926d",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "8ca204585ee0b4a690a6ff62ddfabc0f41801002639b120501eea6832acbda1d"
+    },
+    {
+      "file": "off-progress-empty-ar-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "89d9f4a008fc5566e0d9814320ccc29d9a37f3e976754bb29c062f7a3305c921",
+      "webpSha256": "bec85f5ec55be80e925c06bcee22d16bd74fd2df4dec49eb55fb7e2f898f7042",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "89d9f4a008fc5566e0d9814320ccc29d9a37f3e976754bb29c062f7a3305c921"
+    },
+    {
+      "file": "off-progress-empty-en-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "18c52e8a57f34467c574f87e17df15a29e5bea2d7a72cd5e793ef9109ab32d43",
+      "webpSha256": "f422877d1e9a78afe2f1d7a9b20d49223d0b2571012479f30db2cde548eaf928",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "18c52e8a57f34467c574f87e17df15a29e5bea2d7a72cd5e793ef9109ab32d43"
+    },
+    {
+      "file": "off-progress-expired-ar-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "11e584c2c1e967237c74d5005dd758e7fc3cbe44330eb41b3bd17c7f7e19bfa4",
+      "webpSha256": "cf9f2d1cd809eae8b02607e1e094bb3f70bdbbb08dc989cf08de5660bc6af9b1",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "11e584c2c1e967237c74d5005dd758e7fc3cbe44330eb41b3bd17c7f7e19bfa4"
+    },
+    {
+      "file": "off-progress-expired-en-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "4e26daecdae6167c30f90ef32336c75e7a7d64b984076f41058a5589330fdd61",
+      "webpSha256": "0204da84740d9fbe0ec74c383c17d5ddbdf0bff5fa6141488582c89fc2d120c8",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "4e26daecdae6167c30f90ef32336c75e7a7d64b984076f41058a5589330fdd61"
+    },
+    {
+      "file": "off-progress-recovered-ar-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "bf0a6a85a63f5c6de7125c5300e5fbdd8356c9126068e7648e1ed32f63b72769",
+      "webpSha256": "a9653323619b1bf6790a1fb4763c10a6061ff1ec7cbcb9adeaaaf08e0d6f2ac7",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "bf0a6a85a63f5c6de7125c5300e5fbdd8356c9126068e7648e1ed32f63b72769"
+    },
+    {
+      "file": "off-progress-recovered-en-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "0fd010dc05006b937c7abcdd92616726f9d9a3d0357c7fa1058e2bf336a57882",
+      "webpSha256": "a07ec460462db78b00689b8cc4448b8f24a5c076f723ca35e91764e410f7a53a",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "0fd010dc05006b937c7abcdd92616726f9d9a3d0357c7fa1058e2bf336a57882"
+    },
+    {
+      "file": "off-progress-retry-ar-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "ba378163fecc85482f8fbe77e9904ab9acd258a1b9484a74a2d4beefe553390f",
+      "webpSha256": "6d3bf11176c312e3b1d3330a08739d8dcd1d13c7594842c6ed0cf4a208107540",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "ba378163fecc85482f8fbe77e9904ab9acd258a1b9484a74a2d4beefe553390f"
+    },
+    {
+      "file": "off-progress-retry-en-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "b233911ac63321a6660fe5ac9162210dab49820656c066c5880c490ae44ca6a2",
+      "webpSha256": "d9933582868a320f20459413d7f6541d82c74c5793e6092364cc7e4b83d7b8d0",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "b233911ac63321a6660fe5ac9162210dab49820656c066c5880c490ae44ca6a2"
+    },
+    {
+      "file": "on-focus-center-ar-1112.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 2419,
+      "dir": "rtl",
+      "rawSha256": "091bddfcd973c6ab634f44b3a3cc6d9effa8760dc1c8a23b10ab7f285a3e1517",
+      "webpSha256": "561d6ff3486f64d77f4253142ee431dc8efbe7a4ac8f1794d622a19418d7bd48",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-center-en-1112.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 2527,
+      "dir": "ltr",
+      "rawSha256": "6a1f62f3e48ad963e8f5108bd4c6d7d19f0e533f0fefef56c3cdaf12110b76c3",
+      "webpSha256": "89e62db931f39b74f3f2b8b7ef133e0e82a21f7efc675cb86b1a449ebee93e4b",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-ar-1112.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "810ff496ea87cf34b9c8126f1202f1ac5c4dbb85989014655f2bce98e9c0c9e5",
+      "webpSha256": "283697e5fdbe05b3ba0c773c0e46fab7b4b03b5e3b39a31744708d962a2ebe64",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-en-1112.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "34ea699ad30d150637bfde5cd90a2a3f481a07a93c59c628dc281c7ec4381f49",
+      "webpSha256": "5268d3ab8e523d64e6469873ed0d974830d3ebc9d28a59341aa57e5f76ee82eb",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-messages-inbox-ar-1112.webp",
+      "route": "/parent/messages",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 1201,
+      "dir": "rtl",
+      "rawSha256": "6eaf50b7bcd4264717776cf5c713b7b92853c9ca400a4c058a05a9380a77e47a",
+      "webpSha256": "b34b3173f373baa2760bddf1e6861d66c158af78cb0cb5c1ff000efca1aff948",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "6eaf50b7bcd4264717776cf5c713b7b92853c9ca400a4c058a05a9380a77e47a"
+    },
+    {
+      "file": "on-messages-inbox-en-1112.webp",
+      "route": "/parent/messages",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 1191,
+      "dir": "ltr",
+      "rawSha256": "4ce8c0f7089749ab847fa439142236e5c14d188bed8c5a47679f82636860b18b",
+      "webpSha256": "07a3c58aefb4857ec30230cb20f5a0da49c947b718ef1311bb77fcf544bc903e",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "4ce8c0f7089749ab847fa439142236e5c14d188bed8c5a47679f82636860b18b"
+    },
+    {
+      "file": "on-notifications-inbox-ar-1112.webp",
+      "route": "/parent/notifications",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "26df49ea509086b5f830f5b621348c8ddacfc700d32c528cb7f6410ced6dc0ae",
+      "webpSha256": "69884acf72a42ebdc77797211a58cc9b1665bb8d382fc3175946407181391e71",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "26df49ea509086b5f830f5b621348c8ddacfc700d32c528cb7f6410ced6dc0ae"
+    },
+    {
+      "file": "on-notifications-inbox-en-1112.webp",
+      "route": "/parent/notifications",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "323a23d17d5491a043895443232bfcd0e9a670a6152d91624163ae051366719d",
+      "webpSha256": "8e82606874c3d9b0ec6e658fffb00496c54b57e3d39d6df6397ceb48cc389960",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "323a23d17d5491a043895443232bfcd0e9a670a6152d91624163ae051366719d"
+    },
+    {
+      "file": "on-progress-empty-ar-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "f762c42f55499f29cd3621b280e35e48e126a0d08f388308d3b8fb1c970ed346",
+      "webpSha256": "c8791db1c7a191c7a091ac4dd097e8359e06dec55a0516cde91d18177d7e3432",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-empty-en-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "05b7b2b6e8ef0583dbed7c37f4dfbc908735efac76b50906cb772e6456d8d97d",
+      "webpSha256": "d75bdd8ad271a51d15939647fe5cd6929ad09f209540d205dbc5fac533397c25",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-ar-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "ea5ced44bc9bc492ee6db729dc473a6116a42bdb59c08a0734bd6b9837e48cdd",
+      "webpSha256": "cbab71b1ae5385dbcf7d834a18bd70ddabd531e9b02974867ff9db15a5de5864",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-en-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "192fa18fd48ba41336af5d41cd7df798a660bf606a3c7166e8d9f06992af6ca3",
+      "webpSha256": "6db53207f68d80cdbc3db85d21b453cf3531f90c58847c0bb74452c7b0903c1d",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-ar-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "c58dc9b2605e761a436f7253489e5191fdcf1e9a69be18e0dccfd35f1ebcebf6",
+      "webpSha256": "1ed65f27586e5ca763596e1b20a0ab7a3052cb40f7445e807e5cc2cd870253fd",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-en-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "9a18ab6be7b61c5e82e1305b82c5c0c4b83e61b7fafabd2eecb92567e84124bf",
+      "webpSha256": "77177713818c344f0af380ff1b4b64be4e7a151f4271b194aa06c8ca794d11d5",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-ar-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "rtl",
+      "rawSha256": "2d20e55dee21930a59ba965ba8b22db2fb2fdff16116784b140cbc2fdb480a25",
+      "webpSha256": "f44785cc8b7d77ee2440c67ee2798f25f65064f1a45093053d57b88b284a2b8c",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-en-1112.webp",
+      "route": "/parent/progress",
+      "width": 1112,
+      "height": 834,
+      "scrollWidth": 1112,
+      "scrollHeight": 834,
+      "dir": "ltr",
+      "rawSha256": "44bd67b98299b06344c5bac618f310dcc826086f335d521f994c38297e5415c5",
+      "webpSha256": "78b5088f3ff98e806a13f8a2c6c5e9c31a40fc9c069200592b0fe3e2e0149309",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "off-focus-center-ar-1440.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2140,
+      "dir": "rtl",
+      "rawSha256": "60d0a00bbc23bcea47d75e907c408d95fad9cde95bc7b2bea7fae3142eaefdd6",
+      "webpSha256": "068db61f863e27f07dba16352d5821be711266a2a2e92d6a41e8adb700c74461",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "60d0a00bbc23bcea47d75e907c408d95fad9cde95bc7b2bea7fae3142eaefdd6"
+    },
+    {
+      "file": "off-focus-center-en-1440.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2220,
+      "dir": "ltr",
+      "rawSha256": "93343154f80dbbb926c13cd675a03de798ad4c26388b76aa3f5a73dfb0ddece7",
+      "webpSha256": "b0c37dc02e674ebff1201fd3b520db314b7d72fc7021dd5a773df9b6fdc562da",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "93343154f80dbbb926c13cd675a03de798ad4c26388b76aa3f5a73dfb0ddece7"
+    },
+    {
+      "file": "off-focus-paused-ar-1440.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "73f026284c30dcc0e40c83c3041a8de81029b64868dc675ff5df0c97b2815734",
+      "webpSha256": "cf28c2b24ce084a88bdfe1f8209c807d809e288e5be9356685a8a9ddeaf05693",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "73f026284c30dcc0e40c83c3041a8de81029b64868dc675ff5df0c97b2815734"
+    },
+    {
+      "file": "off-focus-paused-en-1440.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "c6d591f4d9e3b9f1c36a08ce1ea8cc68816cabd01cd1e61c81adf32c5ef4440c",
+      "webpSha256": "981c2604c552254b151e1c0cfc2863da08c362835b426e7cc024d8004e408438",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      },
+      "beforeRawSha256": "c6d591f4d9e3b9f1c36a08ce1ea8cc68816cabd01cd1e61c81adf32c5ef4440c"
+    },
+    {
+      "file": "off-messages-inbox-ar-1440.webp",
+      "route": "/parent/messages",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1034,
+      "dir": "rtl",
+      "rawSha256": "e1d0925ff039eb56d49a678f07eadb19f5b027dfdc6aa758a6480132cdd2879b",
+      "webpSha256": "359b80a2d457a8719b37d31997cb78ba8819d5d029d4b07a4999be07fa3789f8",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "e1d0925ff039eb56d49a678f07eadb19f5b027dfdc6aa758a6480132cdd2879b"
+    },
+    {
+      "file": "off-messages-inbox-en-1440.webp",
+      "route": "/parent/messages",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1034,
+      "dir": "ltr",
+      "rawSha256": "2f77bba06fe2e47a175df4d8d6afaae312e3d70b360eeb1ced49bb3b470d8e34",
+      "webpSha256": "fdda13819534d81b0332f563f30bf6bd9e7de3a4f6a69fa9dffd3c52683a9c18",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "2f77bba06fe2e47a175df4d8d6afaae312e3d70b360eeb1ced49bb3b470d8e34"
+    },
+    {
+      "file": "off-notifications-inbox-ar-1440.webp",
+      "route": "/parent/notifications",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "cddf871adb142eb3c4edf7bca2584d5b4850013707a984ed1fbabd18ea8c2c63",
+      "webpSha256": "842811aa2b47e27fd1228c0a2a3366f07c66a78aef9e084a82385c56507434c8",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "cddf871adb142eb3c4edf7bca2584d5b4850013707a984ed1fbabd18ea8c2c63"
+    },
+    {
+      "file": "off-notifications-inbox-en-1440.webp",
+      "route": "/parent/notifications",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "c073bde730a0ee9cd7f2a69734057951d25764c79b288e6fd650039465fd8257",
+      "webpSha256": "27a40aaec57af0f37f03ac5ce44cce24631557d67fcd0c7500b117901f7d1c51",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "c073bde730a0ee9cd7f2a69734057951d25764c79b288e6fd650039465fd8257"
+    },
+    {
+      "file": "off-progress-empty-ar-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "4054d553ab104b326fafc17a11c6d5a994df41bac78ff3b7660284ce40f9632a",
+      "webpSha256": "271edf66912ed81283831e7707ef663379458dac6ce3471f21651a546c92b4a3",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "4054d553ab104b326fafc17a11c6d5a994df41bac78ff3b7660284ce40f9632a"
+    },
+    {
+      "file": "off-progress-empty-en-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "efea1888083dd577ea7f95ca2809fbd14e26775701e6fdbe08d4b188fef4ecc9",
+      "webpSha256": "ce82dab6790c7158fc20f066a98be812596e9ac6dcdd4fd87a77c20d9c591d28",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "efea1888083dd577ea7f95ca2809fbd14e26775701e6fdbe08d4b188fef4ecc9"
+    },
+    {
+      "file": "off-progress-expired-ar-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "7713a584d8238f73aea50de5e05943dce9186b3435ce1707903414c810d5dd94",
+      "webpSha256": "82cdeccd9909a02cf47e03b042beff6c652f0594ad4e48925833eddc2f4ada13",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "7713a584d8238f73aea50de5e05943dce9186b3435ce1707903414c810d5dd94"
+    },
+    {
+      "file": "off-progress-expired-en-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "21342caa1f2c8cf0b421f7e3b4bf0ab7bedd29fa5d19b048a51f1a9447b31524",
+      "webpSha256": "49dd2ce94d8802037e40551300a001036735555c7d7eff28a1e98de672b82484",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "21342caa1f2c8cf0b421f7e3b4bf0ab7bedd29fa5d19b048a51f1a9447b31524"
+    },
+    {
+      "file": "off-progress-recovered-ar-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "452fd652eb80b7e8be505c82166ba8b4994738fe81497f3410a628fc95900051",
+      "webpSha256": "392767f132f6bacbbd74cc8d0b141f9f0b48e6350678c1cde70e7649d04b32a9",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "452fd652eb80b7e8be505c82166ba8b4994738fe81497f3410a628fc95900051"
+    },
+    {
+      "file": "off-progress-recovered-en-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "2b0adf2c63b143e8cf7016961288014bd9a3996750b24718e085bfeaa774677a",
+      "webpSha256": "af0277a7edacae6ac54ca5ed341d4a6f8440c9475dce29cc57730c6fbd32d063",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "2b0adf2c63b143e8cf7016961288014bd9a3996750b24718e085bfeaa774677a"
+    },
+    {
+      "file": "off-progress-retry-ar-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "32d265025a6588aa3d4425059b1d8466ad73a9d13699c804a0eee4de69a30263",
+      "webpSha256": "9b41adbb6bb5207a997ae97f4a19742d561216012561b3698e766d38a12d9cca",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "32d265025a6588aa3d4425059b1d8466ad73a9d13699c804a0eee4de69a30263"
+    },
+    {
+      "file": "off-progress-retry-en-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "b6f9171749dc66c65a3788c90492481aa15ba8cae9f3586e1429082f8fb0716f",
+      "webpSha256": "dd8e21881a81d68e7de67e76bd6c96ffc68bb3dcb70236b063e6291a76fcf8a8",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      },
+      "beforeRawSha256": "b6f9171749dc66c65a3788c90492481aa15ba8cae9f3586e1429082f8fb0716f"
+    },
+    {
+      "file": "on-focus-center-ar-1440.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2316,
+      "dir": "rtl",
+      "rawSha256": "0010e43dfec86bfdb9ed37f9f788fa3cfd7c0aa079a03150bb1ecf7da94f16e8",
+      "webpSha256": "1d0405a6a43976174a89bd8b51f7c06fa8b682a2051886a4a4ffa5e4cd33c1f2",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-center-en-1440.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2389,
+      "dir": "ltr",
+      "rawSha256": "eb82bd27cb47602d6043fa587651adbc096a6912a53b17a5e058f63093759a77",
+      "webpSha256": "90c3a02dda43ab3e948767779754aceb40731d6bd2f1f893cc8cbc6c47d4a497",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-ar-1440.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "cd15e59b801640f08918454bf57665730b378f83c8bd862c115c36caeb972eb7",
+      "webpSha256": "8f64670885c295aa75ce9ba08a5ffa3998d597315d6c75d6afec7eac49e1e270",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-focus-paused-en-1440.webp",
+      "route": "/parent/focus?learner=learner-b",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "a8089b40cb07dd2e1fcc8ed952f3abe348f195885c9ef9c2f356d50f54fc10ab",
+      "webpSha256": "01a1fcd159f2fe08d71c477dd97117c57721cc469a2fb240e4d855db8808389f",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 2,
+        "sessionReads": [
+          "learner-a",
+          "learner-b"
+        ],
+        "gates": 1
+      }
+    },
+    {
+      "file": "on-messages-inbox-ar-1440.webp",
+      "route": "/parent/messages",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1201,
+      "dir": "rtl",
+      "rawSha256": "7b53cd0c629d75bdff3baf5895cc8c1970107f31a85eb97a058306f85401856e",
+      "webpSha256": "a21161a9262c29b97b1521b340f4ee93490c705c537b7b82e6888e2c74134335",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "7b53cd0c629d75bdff3baf5895cc8c1970107f31a85eb97a058306f85401856e"
+    },
+    {
+      "file": "on-messages-inbox-en-1440.webp",
+      "route": "/parent/messages",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1191,
+      "dir": "ltr",
+      "rawSha256": "e425c7189c8dd547116febe0f339fbb74067896eb2603a974376683474b0f018",
+      "webpSha256": "a5a8fbaac7c9b3f513cc9500babaebcd4eed5e362b0cc362d25b820816f6a7f5",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "e425c7189c8dd547116febe0f339fbb74067896eb2603a974376683474b0f018"
+    },
+    {
+      "file": "on-notifications-inbox-ar-1440.webp",
+      "route": "/parent/notifications",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "3d27994ca2a815ac3c6539e69015703cd5cbdcdc553ead1f4c3dcc241f7321bd",
+      "webpSha256": "2905a566d971295fa14838dc54a2b6391563fa91e98977d14d9c2b11249541ce",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "3d27994ca2a815ac3c6539e69015703cd5cbdcdc553ead1f4c3dcc241f7321bd"
+    },
+    {
+      "file": "on-notifications-inbox-en-1440.webp",
+      "route": "/parent/notifications",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "3941f50793610121204deeebef5706793966cd86bcc819be8be54454571b3793",
+      "webpSha256": "cf9af209b60c33d315cea1539cf287655758da21d3264002dd382cccd81fe4a6",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 1
+      },
+      "beforeRawSha256": "3941f50793610121204deeebef5706793966cd86bcc819be8be54454571b3793"
+    },
+    {
+      "file": "on-progress-empty-ar-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "a2b2671a76e43897a6ccae9b62286b54dd66cb7159162fbb884d482d195f0ebc",
+      "webpSha256": "019f2187cf4394f05c80a490841c0b16028d9d96f9e8c570aad4e1dc19e6235d",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-empty-en-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "f968d014879e2482f91a52ad33086f89b79120b365a1c0dc3a9acdd0b2d084ee",
+      "webpSha256": "d9b19be222140ffadd0d7110d1acad582c6d64de2c7d5348b1cea621d06e5c82",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-ar-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "23e1d35d1797e6c94ce4ff10aa79288a1f0a1458c7cde8b2c573325c4da00d6b",
+      "webpSha256": "e3f5b6ca6526c0ee709cd294df171f0c1329ff211edf830a5502619acb68158d",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-expired-en-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "0125b7c5855f3d4a98a2679d2364235db101ce2d725602b1abfbc40a3fd7d24b",
+      "webpSha256": "b4d9c3883b9a4c505ddf44a5783e89b6e257c3aff59b65704f2509c3d57d2bbc",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-ar-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "42c742a8687321c775c1f299d20cb9e15e83b191b2bee29d8e006a8d1e815e64",
+      "webpSha256": "e112dbbe8857b9b6e171b32fbd64f3357782d1270c2f0c142756cdd8c5672dec",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-recovered-en-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "0cfbb6c86b0c3d471b217905a58614e112821965c700e011976f3dca71d457a5",
+      "webpSha256": "c46bf6084e218731106f675bcff8beb1d1d2ef18638d1b6f344676c6595b33a9",
+      "calls": {
+        "roster": 2,
+        "map": [
+          "learner-a"
+        ],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-ar-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "rtl",
+      "rawSha256": "391cdbe7465a7ddeba199bbe4e9124796d1b1e33685ff53387c2bd9cc13bf549",
+      "webpSha256": "a8fe61cfa604fa92f804483f08c2bd233881f689078d6a919aebab07aad75fb2",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    },
+    {
+      "file": "on-progress-retry-en-1440.webp",
+      "route": "/parent/progress",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "dir": "ltr",
+      "rawSha256": "a8395df1fa218c6ee98167be50cce2686596e9c79493bcb33dfb7a445f2d0a14",
+      "webpSha256": "13cc1f957c75ced12818e733c19890f31cb7c6c572b8e5be4666d9e3c116d596",
+      "calls": {
+        "roster": 1,
+        "map": [],
+        "focus": 1,
+        "sessionReads": [],
+        "gates": 2
+      }
+    }
+  ]
+}

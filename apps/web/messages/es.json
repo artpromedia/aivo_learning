@@ -1503,6 +1503,10 @@
       "signOut": "Cerrar sesión"
     },
     "bootstrap": {
+      "confirmationTitle": "Confirmación del padre, la madre o el tutor legal",
+      "confirmationTerms": "Términos de uso",
+      "confirmationPrivacy": "Política de privacidad",
+      "confirmationChildData": "Después te preguntaremos por tu estudiante — sus datos se quedan seguros en Aivo Learning, nunca en tu perfil de inicio de sesión.",
       "newTab": "se abre en una pestaña nueva",
       "title": "Te damos la bienvenida a Aivo Learning",
       "subtitle": "Unos pocos datos completan tu cuenta de padre, madre o tutor legal.",
@@ -18095,6 +18099,7 @@
         "learner": "{inviter} te ha invitado a unirte al aprendizaje de {learner} en Aivo.",
         "school_admin": "{inviter} te ha invitado a administrar la cuenta escolar de {learner} en Aivo.",
         "district_admin": "{inviter} te ha invitado a administrar la cuenta del distrito de {learner} en Aivo.",
+        "sponsor_admin": "{inviter} te ha invitado a administrar la cuenta de patrocinador de {learner} en Aivo Learning.",
         "sped_lead": "{inviter} te ha invitado a dirigir el apoyo de educación especial de {learner} en Aivo.",
         "platform_admin": "{inviter} te ha invitado a un puesto de administración de la plataforma Aivo en la organización de {learner}.",
         "community_facilitator": "{inviter} te invitó a apoyar a {learner} como facilitador comunitario en su cohorte asignada de Aivo — la facturación, los consentimientos y los registros IEP permanecen privados.",

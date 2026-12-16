@@ -1,8 +1,11 @@
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+import invitation from "@/components/auth/clerk/AccessInvitation.module.css";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import styles from "@/components/auth/InnerAuthShell.module.css";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { invitationLabels } from "@/components/auth/clerk/AccessInvitationLabels";
 import { DistrictInvitationEntry } from "@/components/district-launch/DistrictInvitationEntry";
 import { ColdInvitation } from "@/components/adult-workspace/ColdInvitation";
 import { AdultWorkspace } from "@/components/adult-workspace/AdultWorkspace";
@@ -21,9 +24,13 @@ import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
  * auth-zone language control itself — positioned at the logical inline end so it mirrors
  * under RTL. A language change re-renders in place: `token` and `email` stay in the URL.
  */
-function InviteGate({ children }: { children: React.ReactNode }) {
+function InviteGate({ children, oneProduct = false }: { children: React.ReactNode; oneProduct?: boolean }) {
   return (
-    <div data-testid="invite-gate" className={styles.surface}>
+    <div
+      data-testid="invite-gate"
+      className={oneProduct ? `${styles.surface} ${invitation.recipient}` : styles.surface}
+      data-access-step={oneProduct ? "recipient" : undefined}
+    >
       {/* A flow row, not an overlay: the invite branches centre their own full-height
           stages, and an absolutely-positioned control overlaps their headers at ≤360px. */}
       <div className="flex justify-end px-4 pt-4">
@@ -150,14 +157,16 @@ export default async function AcceptInvitePage({
   const adult = session ? await webAdultSession(session) : null;
   if (adult) {
     const homeHref = roleHome(user.role);
-    return <InviteGate>{token
-      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email} inviteEmail={email ?? null} allowTeamFallback={!recipientReview}/>
+    const oneProduct = oneProductAccessEnabled();
+    const offlineTitle = oneProduct ? invitationLabels(await getLocale()).offline : undefined;
+    return <InviteGate oneProduct={oneProduct}>{token
+      ? <ColdInvitation offlineTitle={offlineTitle} token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email} inviteEmail={email ?? null} allowTeamFallback={!recipientReview}/>
       : invite
         ? <AdultWorkspace initial={{ screen: 'INV5', recordId: invite, ...(revision ? { revision } : {}) }} session={adult} homeHref={homeHref}/>
         // No credential and no record to open: the signed-in recipient's own
         // pending collaboration (team) invitations, which match on the
         // verified email — the adult workspace has no record to serve here.
-        : <AcceptInviteClient token={null} inviteId={null} inviteEmail={email ?? null} currentEmail={user.email} homeHref={homeHref}/>
+        : <AcceptInviteClient offlineTitle={offlineTitle} token={null} inviteId={null} inviteEmail={email ?? null} currentEmail={user.email} homeHref={homeHref}/>
     }</InviteGate>;
   }
   // Staff-account activation was handled by the identity branch above. A non-adult

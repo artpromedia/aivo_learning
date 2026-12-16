@@ -1,0 +1,120 @@
+.picker {
+  font-size: max(1.125rem, 18px);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.picker :is(p, a, button, button > span, input) {
+  font-size: inherit;
+  overflow-wrap: anywhere;
+  max-inline-size: 100%;
+}
+.picker :is(a, button, input:not([type="hidden"])) {
+  min-block-size: var(--access-learner-target);
+  min-inline-size: var(--access-learner-target);
+  border-color: var(--access-control);
+  white-space: normal;
+}
+.picker :is(a, button, input):focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+/* Keep the learner target size while reserving violet for the selected picture. */
+.picker button[data-primitive="Button"][data-variant="primary"] {
+  --primitive-action: var(--access-adult-action);
+  background: var(--primitive-action);
+  border-color: var(--primitive-action);
+  color: var(--action-fg);
+}
+.picker [role="radiogroup"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
+  gap: 10px;
+}
+.picker button[role="radio"] {
+  flex-direction: row;
+  align-items: center;
+  min-block-size: 76px;
+  gap: 12px;
+  padding: 12px;
+  color: var(--ink);
+  border-color: var(--access-control);
+}
+.picker [role="radio"] > span:first-child {
+  flex-shrink: 0;
+}
+.picker [role="radio"] > span:first-child > span:first-child {
+  inline-size: 44px;
+  block-size: 44px;
+  background: var(--access-soft);
+  color: var(--ink);
+  outline: none;
+}
+.picker [role="radio"] > span:first-child > span:first-child svg {
+  inline-size: 32px;
+  block-size: 32px;
+}
+.picker button[role="radio"][aria-checked="true"] {
+  border-color: var(--access-accent);
+  box-shadow: inset 0 0 0 2px var(--access-accent);
+}
+.picker [role="radio"][aria-checked="true"] > span:first-child > span {
+  background: var(--access-accent);
+  color: var(--action-fg);
+}
+.picker [data-selected-picture] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--access-accent);
+}
+.picker [data-selected-picture] svg {
+  flex-shrink: 0;
+  inline-size: 36px;
+  block-size: 36px;
+}
+.picker [role="group"] {
+  max-inline-size: 406px;
+  gap: 8px;
+}
+.picker [role="group"] button {
+  padding: 6px;
+  border: 1.5px solid var(--access-control);
+  border-radius: var(--access-button-radius);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+}
+.picker [role="group"] button:nth-child(10) {
+  font-size: 1.125rem;
+}
+.picker [role="group"] button:hover {
+  background: var(--access-soft);
+}
+.picker input[name="pin"] {
+  font-size: 1.375rem;
+}
+.picker nav {
+  gap: 0.5rem 1rem;
+}
+.picker nav :is(button, a) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 380px) {
+  .picker [role="group"] {
+    gap: 6px;
+  }
+  .picker [role="group"] button {
+    padding: 4px;
+  }
+}
+@media (forced-colors: active) {
+  .picker button[role="radio"][aria-checked="true"] {
+    border: 3px solid Highlight;
+  }
+  .picker :is(a, button, input):focus-visible {
+    outline-color: Highlight;
+  }
+}

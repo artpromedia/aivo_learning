@@ -1449,6 +1449,10 @@
       "signOut": "تسجيل الخروج"
     },
     "bootstrap": {
+      "confirmationTitle": "تأكيد الوالد أو الوصي",
+      "confirmationTerms": "شروط الاستخدام",
+      "confirmationPrivacy": "سياسة الخصوصية",
+      "confirmationChildData": "سنسألك عن المتعلّم بعد قليل — تبقى بياناته محفوظة بأمان داخل Aivo Learning، ولا تدخل أبدًا في ملف تسجيل دخولك.",
       "newTab": "يفتح في علامة تبويب جديدة",
       "title": "مرحبًا بك في Aivo Learning",
       "subtitle": "بعض التفاصيل القليلة تُكمل حسابك كوليّ أمر.",
@@ -18041,6 +18045,7 @@
         "learner": "دعاك {inviter} للانضمام إلى رحلة تعلّم {learner} على Aivo.",
         "school_admin": "دعاك {inviter} لإدارة حساب مدرسة {learner} على Aivo.",
         "district_admin": "دعاك {inviter} لإدارة حساب المنطقة التعليمية الخاص بـ {learner} على Aivo.",
+        "sponsor_admin": "دعاك {inviter} لإدارة حساب الجهة الراعية لـ {learner} على Aivo Learning.",
         "sped_lead": "دعاك {inviter} لقيادة دعم التربية الخاصة لـ {learner} على Aivo.",
         "platform_admin": "دعاك {inviter} لدور إدارة منصة Aivo لمؤسسة {learner}.",
         "community_facilitator": "دعاك {inviter} لدعم {learner} كميسّر مجتمعي ضمن مجموعته المخصّصة على Aivo — تبقى الفوترة والموافقات وسجلات IEP خاصة.",

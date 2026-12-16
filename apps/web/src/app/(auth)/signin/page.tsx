@@ -1,3 +1,4 @@
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { AccessEntry } from "@/components/auth/clerk/AccessEntry";
 import { readCookieIds, resolveDeviceProfiles } from "@/server/auth/device-learner-profiles";
@@ -48,7 +49,19 @@ export default async function SigninPage({
       const { profiles } = await resolveDeviceProfiles(await getDb());
       if (profiles.length) redirect("/signin/learner");
     }
-    return <AuthScreenShell><AccessEntry family={isFamily} plan={plan} initialRecovery={recovery === "1"} sessionExpired={reason === "expired"} capabilities={serverAuthCapabilities()} /></AuthScreenShell>;
+    const oneProduct = oneProductAccessEnabled();
+    return (
+      <AuthScreenShell oneProduct={oneProduct}>
+        <AccessEntry
+          oneProduct={oneProduct}
+          family={isFamily}
+          plan={plan}
+          initialRecovery={recovery === "1"}
+          sessionExpired={reason === "expired"}
+          capabilities={serverAuthCapabilities()}
+        />
+      </AuthScreenShell>
+    );
   }
   if (!clerkWebEnabled() && safeReturnTo && knownDistrictReturn(safeReturnTo)) {
     const t = await getTranslations("auth.district");

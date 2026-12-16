@@ -5,10 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AcceptInvitePage from '../page';
 import InviteTokenPage from '../../invite/[token]/page';
 
-const state = vi.hoisted(() => ({ signedIn: false, enabled: true, provider: 'clerk', preview: vi.fn() }));
+const state = vi.hoisted(() => ({ signedIn: false, locale: 'en', frame: false, enabled: true, provider: 'clerk', preview: vi.fn() }));
+vi.mock('@/lib/one-product/area-flags', () => ({ oneProductAccessEnabled: () => state.frame }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 vi.mock('next/navigation', () => ({ redirect: (url: string) => { throw new Error(url); } }));
-vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
+vi.mock('next-intl/server', () => ({ getLocale: async () => state.locale, getTranslations: async () => (key: string) => key }));
 vi.mock('@/lib/auth/access-entry', () => ({ accessEntryEnabled: () => state.enabled }));
 vi.mock('@/lib/auth/provider-mode', () => ({ clerkWebEnabled: () => true, serverAuthCapabilities: () => ({}) }));
 vi.mock('@/lib/auth/session', () => ({
@@ -18,8 +19,8 @@ vi.mock('@/lib/auth/session', () => ({
 vi.mock('@/components/adult-workspace/session', () => ({ webAdultSession: async () => ({ principalId: 'recipient' }) }));
 vi.mock('@/lib/auth/identity', () => ({ previewIdentityInvite: state.preview }));
 vi.mock('@/components/adult-workspace/ColdInvitation', () => ({
-  ColdInvitation: ({ token, revision, allowTeamFallback, inviteEmail }: { token: string; revision: string; allowTeamFallback: boolean; inviteEmail: string | null }) =>
-    <p data-invite-email={inviteEmail ?? ''}>Recipient review {token} {revision} {String(allowTeamFallback)}</p>,
+  ColdInvitation: ({ token, revision, allowTeamFallback, inviteEmail, offlineTitle }: { offlineTitle?: string; token: string; revision: string; allowTeamFallback: boolean; inviteEmail: string | null }) =>
+    <p data-offline-title={offlineTitle} data-invite-email={inviteEmail ?? ''}>Recipient review {token} {revision} {String(allowTeamFallback)}</p>,
 }));
 vi.mock('@/components/auth/clerk/AccessInvitation', () => ({ AccessInvitation: ({ token, revision }: { token: string; revision: string }) => <p>Public entry {token} {revision}</p> }));
 vi.mock('@/components/auth/AuthLanguageControl', () => ({ AuthLanguageControl: () => null }));
@@ -35,7 +36,7 @@ vi.mock('@/components/invite/InviteUnavailable', () => ({ InviteUnavailable: () 
 const address = { token: 'recipient-token', revision: '7' };
 const recipient = { ...address, review: 'recipient' };
 beforeEach(() => {
-  state.signedIn = false; state.enabled = true; state.provider = 'clerk'; state.preview.mockReset();
+  state.signedIn = false; state.locale = 'en'; state.frame = false; state.enabled = true; state.provider = 'clerk'; state.preview.mockReset();
   vi.stubEnv('IDENTITY_SVC_URL', 'https://identity.example.test');
 });
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
@@ -62,14 +63,24 @@ describe('email invitation routing', () => {
     expect(screen.getByText('Public entry collaboration-token')).toBeTruthy();
   });
 
-  it('resumes recipient review after sign-in without re-entering public invitation lookup', async () => {
+  it.each([false, true])('resumes private recipient review after sign-in with access frame %s', async (frame) => {
+    state.frame = frame;
     const back = '/accept-invite?token=recipient-token&revision=7&review=recipient';
     await expect(AcceptInvitePage({ searchParams: Promise.resolve(recipient) }))
       .rejects.toThrow('/signin?returnTo=' + encodeURIComponent(back));
     state.signedIn = true;
     render(await AcceptInvitePage({ searchParams: Promise.resolve(recipient) }));
     expect(screen.getByText('Recipient review recipient-token 7 false')).toBeTruthy();
+    expect(screen.getByTestId('invite-gate').getAttribute('data-access-step')).toBe(frame ? 'recipient' : null);
     expect(state.preview).not.toHaveBeenCalled();
+  });
+
+  it.each(['en', 'ar', 'de', 'es', 'fr', 'hi', 'ja', 'ko', 'pt', 'zh'])('names the product on the %s private offline offer', async (locale) => {
+    state.signedIn = true;
+    state.locale = locale;
+    state.frame = true;
+    render(await AcceptInvitePage({ searchParams: Promise.resolve(recipient) }));
+    expect(screen.getByText('Recipient review recipient-token 7 false').getAttribute('data-offline-title')).toContain('Aivo Learning');
   });
 
   it('distinguishes private and identity links on the original Clerk path', async () => {

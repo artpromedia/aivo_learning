@@ -1,0 +1,28 @@
+.security header > div {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: clamp(1rem, 4vw, 1.5rem);
+}
+.security header > div > div {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+.security main {
+  padding-inline: clamp(1rem, 4vw, 1.5rem);
+}
+.security [data-access-step="security"] [role="group"] {
+  min-inline-size: 0;
+  background: var(--access-soft);
+  border-color: var(--access-line);
+}
+
+.security [role="group"] :global(.break-all) {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  font-size: max(1rem, 16px);
+}
+.security :global(.aivo-access-back):focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 3px;
+}

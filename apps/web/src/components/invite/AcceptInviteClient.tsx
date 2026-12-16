@@ -140,6 +140,7 @@ export function AcceptInviteClient({
   inviteEmail,
   currentEmail,
   homeHref,
+  offlineTitle,
 }: {
   token: string | null;
   /** B05: nudge emails link `/accept-invite?invite=<id>` (no token, no email). */
@@ -147,6 +148,7 @@ export function AcceptInviteClient({
   inviteEmail: string | null;
   currentEmail: string;
   homeHref: string;
+  offlineTitle?: string;
 }) {
   const t = useTranslations("mobile.pages.inviteGate");
   const ta = useTranslations("mobile.pages.acceptInvite");
@@ -798,7 +800,9 @@ export function AcceptInviteClient({
                 <AlertTriangle className="size-[30px] text-amber-700" aria-hidden />
               </div>
               <FocusHeading className="aivo-access-heading text-center">
-                {errReason ? t(ERROR_TITLE_KEY[errReason]) : tc("states.errorTitle")}
+                {errReason === "offline" && offlineTitle
+                  ? offlineTitle
+                  : errReason ? t(ERROR_TITLE_KEY[errReason]) : tc("states.errorTitle")}
               </FocusHeading>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {errReason ? t(ERROR_BODY_KEY[errReason]) : (errMsg ?? teamAccept("errorBody"))}

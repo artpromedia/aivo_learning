@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { AccessFrame } from "@/components/auth/AccessFrame";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -33,10 +36,20 @@ export default async function DistrictSigninPage({
       ? params.returnTo
       : undefined;
 
+  const oneProduct = oneProductAccessEnabled();
+  const form = <DistrictSigninForm oneProduct={oneProduct} returnTo={safeReturnTo} errorCode={params.error} />;
+  if (oneProduct) {
+    const t = await getTranslations("auth.adultPanel");
+    return (
+      <AccessFrame footer={<Link href="/trust/privacy-child-data">{t("trust")}</Link>}>
+        {form}
+      </AccessFrame>
+    );
+  }
   const t = await getTranslations("auth.district");
   return (
     <AuthShell aside={<AuthAside heading={t("panelHeading")} body={t("panelBody")} />}>
-      <DistrictSigninForm returnTo={safeReturnTo} errorCode={params.error} />
+      {form}
     </AuthShell>
   );
 }
