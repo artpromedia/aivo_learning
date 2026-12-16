@@ -68,6 +68,15 @@ describe("invitation posture is read from what the page renders", () => {
     );
   });
 
+  it("the card heading matches the v2 title and every one-product invitation kind, whole names only", () => {
+    for (const name of ["You're invited", "Family invitation", "School staff invitation", "District invitation"]) {
+      assert.ok(V2_INVITATION_HEADING.test(name), name);
+    }
+    for (const name of ["Invitation", "Family invitation expired", "This invitation is no longer available", ""]) {
+      assert.ok(!V2_INVITATION_HEADING.test(name), name);
+    }
+  });
+
   it("a sign-in page without a returnTo is not the invitation gate", () => {
     assert.equal(isSignInRedirect({ url: () => "https://staging.example.test/signin" } as unknown as Page), false);
     assert.equal(isSignInRedirect({ url: () => "https://staging.example.test/invite/access?returnTo=x" } as unknown as Page), false);

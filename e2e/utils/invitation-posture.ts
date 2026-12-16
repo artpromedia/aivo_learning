@@ -9,8 +9,14 @@ import { expect, type Locator, type Page } from "@playwright/test";
  */
 export type InvitationPosture = "v1" | "v2";
 
-/** The invitation card's heading under account entry v2 (en auth.invite.title). */
-export const V2_INVITATION_HEADING = "You're invited";
+/**
+ * The invitation card's heading under account entry v2: en auth.invite.title,
+ * or, with the one-product design switched on, the invitation's kind
+ * (AccessInvitationLabels en: family, school staff, district). Exact, whole
+ * names only, so a card that shows none of them still fails to be found.
+ */
+export const V2_INVITATION_HEADING =
+  /^(?:You're invited|Family invitation|School staff invitation|District invitation)$/;
 /** The card prints the invited address in its one <bdi> (AccessInvitation). */
 export const V2_INVITED_ADDRESS = "main p > bdi";
 /** The card's accept control, rendered only to a signed-in Clerk session (en auth.access.acceptInvite). */
