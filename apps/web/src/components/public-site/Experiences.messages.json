@@ -1,0 +1,112 @@
+{
+  "en": {
+    "description": "Explore the pilot, how measurements were taken and how to read a sample progress report.",
+    "measure": "Measure",
+    "source": "Source",
+    "verified": "Record verified",
+    "unavailable": "The pilot summary is currently unavailable.",
+    "accounts": "Parents in the pilot",
+    "pending": "We share a parent’s account only with their permission. There are no verified accounts to display yet.",
+    "simulated": "Simulated",
+    "missing": "Sample reports and parent accounts are currently unavailable."
+  },
+  "es": {
+    "description": "Conoce la prueba piloto, cómo se tomaron las mediciones y cómo leer un ejemplo de informe de progreso.",
+    "measure": "Medida",
+    "source": "Fuente",
+    "verified": "Registro verificado",
+    "unavailable": "El resumen de la prueba piloto no está disponible en este momento.",
+    "accounts": "Familias que participaron en la prueba piloto",
+    "pending": "Solo compartimos testimonios con el permiso de cada familia. Aún no hay testimonios verificados para mostrar.",
+    "simulated": "Simulación",
+    "missing": "Los ejemplos de informes y los testimonios de las familias no están disponibles en este momento."
+  },
+  "fr": {
+    "description": "Découvrez le projet pilote, les méthodes de mesure et la façon de lire un exemple de rapport de progression.",
+    "measure": "Mesure",
+    "source": "Source",
+    "verified": "Fiche vérifiée le",
+    "unavailable": "Le résumé du projet pilote est actuellement indisponible.",
+    "accounts": "Parents ayant participé au projet pilote",
+    "pending": "Nous partageons les témoignages des parents uniquement avec leur accord. Aucun témoignage vérifié n’est encore disponible.",
+    "simulated": "Simulation",
+    "missing": "Les exemples de rapports et les témoignages des parents sont actuellement indisponibles."
+  },
+  "de": {
+    "description": "Erfahren Sie, wie im Pilotprojekt gemessen wurde und wie Sie einen Beispielbericht zum Lernfortschritt lesen.",
+    "measure": "Messgröße",
+    "source": "Quelle",
+    "verified": "Eintrag geprüft am",
+    "unavailable": "Die Zusammenfassung des Pilotprojekts ist derzeit nicht verfügbar.",
+    "accounts": "Eltern im Pilotprojekt",
+    "pending": "Wir veröffentlichen Erfahrungsberichte nur mit Zustimmung der Eltern. Es liegen noch keine geprüften Berichte vor.",
+    "simulated": "Simulation",
+    "missing": "Beispielberichte und Erfahrungsberichte der Eltern sind derzeit nicht verfügbar."
+  },
+  "pt": {
+    "description": "Conheça o projeto-piloto, veja como foram feitas as medições e saiba como ler um exemplo de relatório de progresso.",
+    "measure": "Medida",
+    "source": "Fonte",
+    "verified": "Registro verificado em",
+    "unavailable": "O resumo do projeto-piloto está indisponível no momento.",
+    "accounts": "Pais que participaram do projeto-piloto",
+    "pending": "Só compartilhamos os relatos dos pais com a autorização deles. Ainda não há relatos verificados para exibir.",
+    "simulated": "Simulação",
+    "missing": "Os exemplos de relatórios e os relatos dos pais estão indisponíveis no momento."
+  },
+  "ar": {
+    "description": "تعرّف على التجربة وكيفية إجراء القياسات واطّلع على مثال يوضّح كيفية قراءة تقرير التقدّم.",
+    "measure": "المقياس",
+    "source": "المصدر",
+    "verified": "تاريخ التحقّق من السجل",
+    "unavailable": "ملخّص التجربة غير متاح حاليًا.",
+    "accounts": "أولياء الأمور المشاركون في التجربة",
+    "pending": "لا ننشر تجارب أولياء الأمور إلا بإذنهم. لا توجد حاليًا تجارب موثّقة لعرضها.",
+    "simulated": "محاكاة",
+    "missing": "نماذج التقارير وتجارب أولياء الأمور غير متاحة حاليًا."
+  },
+  "hi": {
+    "description": "जानें कि पायलट में माप कैसे लिए गए और प्रगति रिपोर्ट का नमूना कैसे पढ़ें।",
+    "measure": "माप",
+    "source": "स्रोत",
+    "verified": "रिकॉर्ड के सत्यापन की तारीख",
+    "unavailable": "पायलट का सारांश अभी उपलब्ध नहीं है।",
+    "accounts": "पायलट में शामिल अभिभावक",
+    "pending": "हम अभिभावकों के अनुभव उनकी अनुमति से ही साझा करते हैं। अभी दिखाने के लिए कोई सत्यापित अनुभव नहीं है।",
+    "simulated": "सिम्युलेटेड आँकड़े",
+    "missing": "नमूना रिपोर्ट और अभिभावकों के अनुभव अभी उपलब्ध नहीं हैं।"
+  },
+  "zh": {
+    "description": "了解试点项目及其测量方法，并学习如何阅读进度报告示例。",
+    "measure": "指标",
+    "source": "来源",
+    "verified": "记录核实日期",
+    "unavailable": "试点摘要暂时无法查看。",
+    "accounts": "参与试点的家长",
+    "pending": "我们只会在获得家长许可后分享他们的经历。目前暂无已核实的分享内容。",
+    "simulated": "模拟数据",
+    "missing": "报告示例和家长分享暂时无法查看。"
+  },
+  "ja": {
+    "description": "試行の内容や測定方法を確認し、サンプルを使って学習進捗レポートの読み方を学べます。",
+    "measure": "測定項目",
+    "source": "出典",
+    "verified": "記録の確認日",
+    "unavailable": "現在、試行の概要を表示できません。",
+    "accounts": "試行に参加した保護者の声",
+    "pending": "保護者の体験談は、ご本人の許可を得た場合にのみ掲載します。現在、確認済みの体験談はありません。",
+    "simulated": "シミュレーション",
+    "missing": "現在、レポートのサンプルと保護者の体験談を表示できません。"
+  },
+  "ko": {
+    "description": "시범 운영에서 어떻게 측정했는지 알아보고 예시를 통해 학습 진도 보고서를 읽는 방법을 확인하세요.",
+    "measure": "측정 항목",
+    "source": "출처",
+    "verified": "기록 확인일",
+    "unavailable": "현재 시범 운영 요약을 확인할 수 없습니다.",
+    "accounts": "시범 운영에 참여한 학부모의 이야기",
+    "pending": "학부모의 허락을 받은 이야기만 공유합니다. 아직 확인을 마친 이야기가 없습니다.",
+    "simulated": "모의 자료",
+    "missing": "현재 예시 보고서와 학부모의 이야기를 확인할 수 없습니다."
+  }
+}

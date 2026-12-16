@@ -1,3 +1,5 @@
+import { Subjects, subjectMetadata } from "@/components/public-site/Subjects";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import Platform from "@/components/gate3/Platform";
 import * as React from "react";
 import type { Metadata } from "next";
@@ -33,6 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const tutor = await localizedTutor(slug);
   if (!tutor) return {};
+  if (oneProductPublicSiteEnabled()) return subjectMetadata(await getLocale(), tutor);
   const t = await getTranslations("marketing.tutorDetail");
   const title = t("metaTitle", { name: tutor.name, subject: tutor.subject });
   const description = t("metaDescription", { summary: tutor.summary });
@@ -50,6 +53,9 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const tutor = await localizedTutor(slug);
   if (!tutor) notFound();
+  if (oneProductPublicSiteEnabled()) {
+    return <Subjects locale={await getLocale()} subjects={await localizedTutors()} selected={tutor} />;
+  }
 
   const t = await getTranslations("marketing.tutorDetail");
   const tc = await getTranslations("marketing.common");

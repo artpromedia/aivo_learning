@@ -1,3 +1,5 @@
+import { Subjects, subjectMetadata } from "@/components/public-site/Subjects";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import Platform from "@/components/gate3/Platform";
 import * as React from "react";
 import type { Metadata } from "next";
@@ -25,6 +27,7 @@ const TUTOR_CARD_OVERRIDES =
   SHARED_TUTOR_CARD_OVERRIDES;
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (oneProductPublicSiteEnabled()) return subjectMetadata(await getLocale());
   const t = await getTranslations("marketing.tutorsPage.meta");
   const title = t("title");
   const description = t("description");
@@ -39,6 +42,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TutorsPage() {
+  if (oneProductPublicSiteEnabled()) {
+    return <Subjects locale={await getLocale()} subjects={await localizedTutors()} />;
+  }
   const t = await getTranslations("marketing.tutorsPage");
   const tc = await getTranslations("marketing.common");
   const hero = t.raw("hero") as { eyebrow: string; title: string; sub: string; ctaPrimary: string; ctaPrimaryHref: string; ctaSecondary: string; ctaSecondaryHref: string; trust: string };
