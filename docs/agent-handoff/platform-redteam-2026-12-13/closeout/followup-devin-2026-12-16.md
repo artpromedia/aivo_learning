@@ -1,0 +1,99 @@
+# Devin: follow-up, 16 Dec 2026 (afternoon)
+
+From the lead. Branch: `integration/platform-redteam-2026-12-13`, read at `632b7047`. This replaces the running notes appended to `closeout/prompt-devin.md` today. Where they disagree, this file governs. Sections A to D of that file still stand for anything this file does not mention.
+
+## Rules (unchanged)
+
+- Push to the integration branch only. Fetch and **merge** before you push; never rebase or force-push a shared commit.
+- No pull request, no Actions run, nothing on staging or production. The owner has paused Actions until the fixes are in; the lead opens pull requests.
+- A migration, new route, capability or contract change needs its own owner line (Gate B). The fixture route below is approved; nothing else new is.
+- The lesson floor, the math check and the red-team review are never loosened.
+- Before each push: the whole suite of every service and app you touched, `node scripts/run-all-audits.mjs`, and `pnpm --filter ./apps/web run typecheck` (it must exit 0; "0 errors in my files" is not a pass). In the report, give the whole-suite count, not the count of the files you ran.
+- Commit trailer `Lane: devin`.
+
+## Checked and closed since this morning
+
+| Item | Commit | The lead's check |
+| --- | --- | --- |
+| E1, admin-svc tests | `72df2244` | 13 of 13 on a database; tests now assert what the code does |
+| E2, web typecheck | `0f524aeb` | exit 0 at the time |
+| E5, checkout holds, and A4 for a single code | `dc490966` | billing-svc whole suite **679 of 679** on Postgres 16 with Redis |
+| E6, sponsor role, items 1 to 5 | `dfe9f147` | sponsors keep the console, facilitators and navigation; impersonating a sponsor gives `sponsor_admin` |
+| E6 item 6, stand-in token | `7d951afd` | `auth.test.ts` passes |
+| E4, the five dead links | `fcd24301` | gone |
+| E3, the activity read's own pool, permit and timeout | `24089867` | `district-overview-item11` and the other overview tests pass, 21 of 21 |
+| The web typecheck | at `632b7047` | exit 0 |
+| The platform suite | at `632b7047` | 1,820 of 1,820 |
+| A5 / B6.12, closed reason list | `acbff3f8` | nine reasons in `schemas.ts:1127`; Codex's checkout shows each one with its own message |
+
+## 1. Paraprofessionals and the learner read (E7). Do this first
+
+This changes who can open a page, so it comes before everything else.
+
+1. **`src/components/teacher/TeacherReads.test.tsx` fails 3 tests.** It renders `@/app/teacher/students/page`, which is now an async server page. Render `TeacherStudentsClient` (the teacher's list, moved unchanged), and add the paraprofessional list's own read-failure and retry case.
+2. **Two commits edited the same files.** Codex's `6245b7c4`/`3fefb8b5` and your `dc490966` both changed `ParaprofessionalStudentsList.tsx` and `ResponsiveNavigation.tsx`. Read the merged result. Make sure there is one version, that its failure state uses the hook's real fields (`failed`, `errorCode`, `reload`), and that a paraprofessional's navigation shows exactly the list. Add a test for each.
+3. **Refuse on the server.** `TeacherRoleGate` is a client component, so every teacher page under it still runs on the server for a paraprofessional, and its output goes in the page payload. No teacher page loads learner data on the server today, so nothing leaks now. Refuse paraprofessionals on the server for every teacher page except `/teacher/students`, and test one refused page as a paraprofessional without a browser.
+4. **`server/core/scope.ts`, `assertCanReadLearner`'s default branch.** It used to let any role without its own case read any learner in the tenant by id; now only admins can. That closes a read that was too wide. It also changes what counselors, case managers and community facilitators can open. Do these three steps:
+   - List every route those three roles reach through `assertCanReadLearner`, and what each now refuses.
+   - Add a test with today's session for each role.
+   - Keep the narrowing, unless the list shows a page that the owner's choice 7 says they keep ("case managers and counselors land on the case workspace they can already open"). If it does, stop and tell the lead.
+
+## 2. The 4.MD.B.4 lesson fix (B6.9, approved by the owner on 16 Dec). The release path waits on it
+
+Build all four parts of `switch-on/proposal-4-md-b-4-objective-coverage.md` as revised in `d218d501`:
+
+- the lesson prompt rule;
+- the 4.MD.B.4 teaching segment with eighths and the grade-4 question;
+- the pin moving **once** to `lesson-shell/2.7.0`;
+- the scorecard.
+
+Requirements:
+- The scorecard runs locally on the generated lessons and shows the objective covered.
+- The red-team reviewer still never sees `step.teaching` (`shellLessonForRedteamReview`).
+- Contracts, pedagogy and Python parity still pass.
+
+If the fix needs the floor lowered, the math check loosened or the reviewer changed, stop and tell the lead.
+
+## 3. The rebuilt homes (E4, E3)
+
+No home is accepted yet, and Codex's held homes patch waits on each one.
+
+1. **The platform home counts sponsor tenants twice.** `services/admin-svc/src/routes/platform.ts:687` already sets `tenantCounts.sponsor = nonprofit + foundation`. `apps/platform-admin/src/lib/dashboard/rebuilt-home.ts:275` adds `nonprofit + foundation` again (the fixture gives 47 where the service total is 42). Fix the builder, and make the test expect the service's total.
+2. **The sponsor shape.** Codex's patch fails 20 sponsor cases against your revised builder, because the consumer reads `dashboard.economics` and the sponsor adapter does not supply it. Agree the shape with Codex in one note in your report: which fields exist, which may be absent, and what absent means.
+3. **The 30-day input.** Codex's patch fails 2 overview cases because the builder turns the cumulative 1/3/5 fixture into 1/2/2 buckets. Say in your report whether the input is cumulative or banded, with the service line that decides it. Test the real distribution, and keep a rejection test with a genuinely inconsistent window.
+4. **Fallbacks.** Check `sped-home.ts:57` (active goals falling back to an IEP count) and `school-home.ts:260-262` (the upcoming list falling back to total obligations). A missing figure is "not read", with its reason. It is never another figure and never `0`.
+5. **E3, the measurement.** Your `EXPLAIN` ran on 1,000 `lesson_sessions` rows and shows a sequential scan. The gate measures at **260,000 learners** (`evidence/d14-phase-b-2026-12-14.md`, lines 206 and 215).
+   - Seed `lesson_sessions` at that scale; you may change the seed script, but not the thresholds.
+   - Report the plan output, row counts and windows. That is also note f.
+   - If it needs an index, that is a Gate B item: stop and tell the lead.
+6. When a builder is done, say in your report, builder by builder, "ready for acceptance", with its test count. The lead accepts each one before Codex applies anything.
+
+## 4. Support: the approved recipient rule is not what the service does
+
+The approved proposal (`staff-journeys/proposal-d18-support-reply-handoff.md`, section 4; `DECISIONS.md:483`) says a case without its own `requester_email` answers **422**. `services/admin-svc/src/routes/support.ts:1107-1115` instead falls back to the linked user's email, so an operator can send to an address the case never showed them. Do these three steps:
+- Remove the fallback.
+- Add a test of a case with a linked user and no requester email, which must answer 422.
+- Confirm the rule in your wave 2 report.
+
+Codex also asks for the exact permission the incident screen needs. Name it in the same note.
+
+## 5. Approved builds, in this order after sections 1 to 4
+
+1. **B6.5, the fixture account route (approved as written).** Build `switch-on/proposal-fixture-register-route.md` exactly, test mode only, on its own branch from `main` named `devin/fixture-register-route`.
+   - First list every row the register transaction writes.
+   - Push the branch; the lead opens its pull request when the owner says the fixes are in.
+2. **D15 B3 data for areas 2, 6 and 7.** The owner chose "Aivo Learning" (B1.13), so these areas are open. Codex's access, public-site and document screens wait on your reads. Send each read with its contract and tests, one area at a time, and tell Codex in your report which one landed.
+
+## 6. Proposals still owed (write, build nothing)
+
+- **B6.13:** `switch-on/proposal-support-handoff-team-rule.md`, the hand-off team rule. Codex's support patch is held on it.
+- **B6.7:** the field that makes a confirmed visual timer or first-then reach the screen. Antigravity has a draft of the same proposal on its machine; one file, yours, with theirs merged in.
+- **D4.5:** what the per-customer limit of 1 does to codes already in use, written up for the owner.
+- Codex's question: does a sponsor's 30-day report window shorten after a membership change? Answer it in your report.
+
+## Stop and tell the lead when
+
+- a fix needs a migration, a route or a permission that has no owner line;
+- a change alters who can open a page and you have no test of today's sessions;
+- the lesson fix needs the floor, the math check or the reviewer changed;
+- a test can only pass by changing what it asserts about the product.
