@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderServerMarkup } from "@/test-utils/render-server";
 import { NextIntlClientProvider, createTranslator, type AbstractIntlMessages } from "next-intl";
 import { clientMessages, loadMessages } from "@/i18n/messages";
 import AccessPage from "../page";
@@ -15,7 +15,7 @@ vi.mock("next-intl/server", () => ({ getTranslations: async (namespace: string) 
 afterEach(() => vi.clearAllMocks());
 async function render(page: typeof AccessPage) {
   const messages = await loadMessages("de") as typeof import("../../../../../messages/en.json");
-  return { messages, html: renderToStaticMarkup(<NextIntlClientProvider locale="de" timeZone="UTC" messages={clientMessages(messages) as AbstractIntlMessages} onError={error => { throw error; }}>{await page({})}</NextIntlClientProvider>) };
+  return { messages, html: await renderServerMarkup(<NextIntlClientProvider locale="de" timeZone="UTC" messages={clientMessages(messages) as AbstractIntlMessages} onError={error => { throw error; }}>{await page({})}</NextIntlClientProvider>) };
 }
 describe("localized access and feature-flag server pages", () => {
   it("localizes access headings, summary and imported policy display labels", async () => {
