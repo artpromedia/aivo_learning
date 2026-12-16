@@ -112,3 +112,7 @@ The lead ran the checks you could not (`evidence/closeout-checks-2026-12-16.md`)
 Run `pnpm --filter ./apps/platform-admin run typecheck` and the whole platform suite before you push, and give both results. If your checkout still cannot, say so; the lead runs them.
 
 **For C8, know this before you build a home:** the lead's review found defects in Devin's builders (the evidence file, section 2.2, point 4), and Devin is fixing them as E4. Build each home only on a builder the lead has marked accepted.
+
+**Owner answers, 16 Dec ("all approved, use Aivo Learning"; recorded in `DECISIONS.md`, end of D23).**
+- **B1.13: the product is named "Aivo Learning" in text.** D15 areas 2, 6 and 7 are open: build their screens in the build order, after Devin's data for each, and replace the line above that says to build nothing for them. Where a screen today says "Aivo" alone as the product name, change it to "Aivo Learning" in all ten locales, in the same commit as the screen.
+- **B6.12 approved:** show `unappliedDiscount` at checkout, from the closed list of reasons Devin gives you, one catalogue message per reason.

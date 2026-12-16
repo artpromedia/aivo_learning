@@ -108,3 +108,8 @@ The nits in the evidence file (the decimal key and the grammar's separator, dire
 **Before you push (lead, 2026-12-16, about 02:30 UTC).** Devin pushed `switch-on/proposal-regulation-supports-delivery.md` at 00:56 UTC (`267e82ad`), and your log shows you created a file with the same name. There is one proposal for B6.7, written by both of you. Fetch, merge (never rebase what you have pushed, never force), and fold your half (the renderers, an older app's behaviour, the session-to-widget test) into Devin's file as its own section; keep one field shape, agreed with Devin. The lead has not yet read either version.
 
 **E8, added 16 Dec about 04:00 UTC: the Studio launch test assumes the Studio switch is off.** `apps/web/src/components/learner/studio/StudioSequenceClient.test.tsx` fails two tests ("prepares the explicit Today occurrence…", "shows the exact recovery copy…") when `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO=true`, and passes when it is unset. Staging runs with it on. Pin the switch in each test and add the same two cases with it on, through the Studio host, so the path staging uses is tested. If the cases fail with it on for a product reason, stop and tell the lead.
+
+**Owner answers, 16 Dec ("all approved, use Aivo Learning"; recorded in `DECISIONS.md`, end of D23).**
+- **B6.8 approved:** `numericGrammar` stays in what clients are sent. Finish the three G3 loose ends and push them with the rest of your local commits (merge, do not rebase shared commits).
+- **B1.13: "Aivo Learning".** Phone text names the product "Aivo Learning".
+- **B6.6:** no learner switch is turned on, in any spec run that stands for staging, until B6.7 delivers the regulation supports (your G1).
