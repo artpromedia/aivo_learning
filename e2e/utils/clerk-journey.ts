@@ -24,6 +24,7 @@ import {
   readBoundedRefusalText,
 } from "./step-up-diagnosis";
 import { AcceptInviteRefusalError, classifyAcceptInvite } from "./accept-invite-diagnosis";
+import { V2_INVITATION_HEADING } from "./invitation-posture";
 // OTP timeout budgets (red-team §A): the shared, dependency-free ladder in
 // utils/otp-budget.ts — re-exported so journeys import ONE module. The
 // module-load assert lives there; the per-journey enforcement is below.
@@ -927,12 +928,12 @@ export type InvitationScreen = "v1" | "v2";
 /**
  * Open an invitation link. v1 bounces a signed-out visitor to /signin with
  * the invite captured in the signed auth-state cookie; v2 keeps the visitor
- * on the invitation (AccessInvitation, "You're invited") and rewrites the
+ * on the invitation (AccessInvitation, V2_INVITATION_HEADING) and rewrites the
  * address to /invite/access once the context loads.
  */
 export async function openInvitation(page: Page, token: string): Promise<InvitationScreen> {
   await page.goto(`/invite/${encodeURIComponent(token)}`);
-  const v2Card = page.getByRole("heading", { name: "You're invited" });
+  const v2Card = page.getByRole("heading", { name: V2_INVITATION_HEADING });
   await Promise.race([
     page.waitForURL(/\/signin/, { timeout: 30_000 }).catch(() => {}),
     v2Card.waitFor({ state: "visible", timeout: 30_000 }).catch(() => {}),
@@ -1485,7 +1486,9 @@ export async function assertClerkJourney(opts: ClerkJourneyExpectation): Promise
       tag(`exchange contexts.learners must carry the seeded learner "${opts.familyLearnerName}"`),
     ).toContain(opts.familyLearnerName);
     await expect(
-      opts.page.getByText(opts.familyLearnerName).first(),
+      // Visible matches only: the learner switcher's <option> carries the
+      // name too, and an option never reads as visible.
+      opts.page.getByText(opts.familyLearnerName).filter({ visible: true }).first(),
       tag(`the signed-in surface must show the seeded learner "${opts.familyLearnerName}"`),
     ).toBeVisible({ timeout: 30_000 });
   }

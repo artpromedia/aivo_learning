@@ -28,12 +28,15 @@ import {
   clerkMigrationLedger,
   auditEvents,
   sessions,
+  passwordHistory,
+  appendAudit,
 } from "@aivo/db";
 import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import argon2 from "argon2";
 import crypto from "node:crypto";
 import { signJWT, hashOtpCode } from "@aivo/security";
 import { mintInviteToken } from "./district-invitations.js";
+import { hashPassword, selfServeTenantSpec } from "./auth.js";
 import {
   restoreClerkLinksForReactivatedUser,
   retryClerkUnlockForUser,
@@ -1137,7 +1140,8 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
   if (!fixtureAuthConfigured()) {
     identityRouteLog.logger.warn(
       "IDENTITY_TEST_MODE=1 but FIXTURE_AUTH_TOKEN is not set: fixture routes " +
-        "/api/__test__/mint-invite and /api/__test__/seed-account stay dark. " +
+        "/api/__test__/mint-invite, /api/__test__/seed-account and " +
+        "/api/__test__/fixture-register stay dark. " +
         "Set FIXTURE_AUTH_TOKEN (any non-empty secret) to enable them.",
     );
     return;
@@ -1347,6 +1351,152 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
     if (verifyEmail === true) await verifiedContact(db, user.id, "email", lcEmail);
     return reply.status(201).send({ userId: user.id, created: true, emailVerified: verifyEmail === true });
   });
+
+  // -----------------------------------------------------------------------
+  // POST /api/__test__/fixture-register — create-only PARENT/TEACHER account
+  // (Gate B line B6.5; docs/agent-handoff/platform-redteam-2026-12-13/
+  // switch-on/proposal-fixture-register-route.md). Same fixtureRequestAllowed
+  // guard as mint-invite/seed-account: 404 {error:"Not found"} without the
+  // exact x-fixture-auth header.
+  //
+  // What POST /api/auth/register wrote (the path that ran before its
+  // account-entry-v2 `410 use_family_signup` early return), in its order:
+  //   1. pg_advisory_xact_lock(hashtextextended('registration:' || email, 0)),
+  //      then a lower(email) lookup; an address on file writes nothing.
+  //   2. tenants  {name: "<name>'s Family" | "<name>'s School",
+  //                type: B2C_FAMILY (PARENT) | B2B_SCHOOL (TEACHER)}
+  //   3. users    {tenantId, email (trimmed, lowercased), passwordHash
+  //                (hashPassword), name, role, passwordChangedAt: now,
+  //                provisionedBy: "self_registration", emailVerified: false}
+  //                (mfaEnabled false by column default)
+  //   4. password_history {userId, passwordHash}
+  //   5. audit_events (hash-chained, appendAudit) {eventType: "REGISTER",
+  //                resourceType: "user", resourceId: userId, tenantId, userId,
+  //                details: {role, email, tenantType}, ipAddress, userAgent}
+  //   6. queueEmailVerification: email_verification_tokens {userId, tokenHash,
+  //      expiresAt +24h} (after retiring the user's unused tokens: none for a
+  //      new user), email_outbox {verify_email template row, status pending},
+  //      and the superseded-row sweep (no-op for a new user).
+  //   7. After commit: an HTTP dispatch to comms-svc
+  //      /api/comms/internal/verify-email (on failure, email_outbox.last_error
+  //      is updated). Then a 650 ms timing pad; no session, token or cookie.
+  // It wrote no learner, no consent row, no user_contact_methods row, no
+  // tenant_memberships row and published no event.
+  //
+  // Replicated here, in ONE transaction under the same advisory lock: 2, 3
+  // (with emailVerified: true and mfaEnabled: false set explicitly, per the
+  // approved spec), 4 (password rotation/reuse checks read it), and one audit
+  // row (5) — typed E2E_FIXTURE_REGISTER, as family-svc's fixture routes type
+  // theirs, so a fixture creation never reads as a real self-registration.
+  // NOT replicated: 6 and 7 — the address is created verified, so a
+  // verification link would only be a dangling credential and an outbound
+  // email to a fixture inbox.
+  //
+  // Create-only: an address on file (any case) is never written to — no
+  // password reset, rename, tenant move, reactivation or MFA change. Same role
+  // → 200 {created:false}; another role → 409. Concurrent first calls
+  // serialize on the advisory lock, so the second sees the first's committed
+  // row and answers created:false; users.email has no unique index today (only
+  // users_email_lower_idx), so the 23505 branch below is a belt-and-braces
+  // fallback, not the arbiter.
+  // -----------------------------------------------------------------------
+  const FIXTURE_REGISTER_ROLES = ["PARENT", "TEACHER"] as const;
+  type FixtureRegisterRole = (typeof FIXTURE_REGISTER_ROLES)[number];
+
+  app.post<{ Body: { email: string; password: string; name: string; role: FixtureRegisterRole } }>(
+    "/api/__test__/fixture-register",
+    async (req, reply) => {
+      if (!fixtureRequestAllowed(req)) return reply.status(404).send({ error: "Not found" });
+      const db = (app as any).db;
+      const { email, password, name, role } = req.body ?? ({} as any);
+      if (typeof email !== "string" || !EMAIL_SHAPE.test(email) || email.length > 255) {
+        return reply.status(400).send({ error: "valid email required" });
+      }
+      if (typeof password !== "string" || password.length === 0) {
+        return reply.status(400).send({ error: "password required" });
+      }
+      // 240 keeps "<name>'s Family"/"<name>'s School" inside tenants.name's 255.
+      if (typeof name !== "string" || name.trim().length === 0 || name.length > 240) {
+        return reply.status(400).send({ error: "name required" });
+      }
+      if (!FIXTURE_REGISTER_ROLES.includes(role)) {
+        return reply
+          .status(400)
+          .send({ error: `role must be one of ${FIXTURE_REGISTER_ROLES.join(", ")}` });
+      }
+      const lcEmail = email.trim().toLowerCase();
+      const onFile = sql`lower(${users.email}) = ${lcEmail}`;
+
+      const answerExisting = (existing: { id: string; role: string }) =>
+        existing.role === role
+          ? reply.status(200).send({ userId: existing.id, created: false })
+          : reply.status(409).send({ error: `email already exists with role ${existing.role}` });
+
+      const [existing] = await db
+        .select({ id: users.id, role: users.role })
+        .from(users)
+        .where(onFile)
+        .limit(1);
+      if (existing) return answerExisting(existing);
+
+      const passwordHash = await hashPassword(password);
+      const tenantSpec = selfServeTenantSpec(role, name);
+      let result: { created: true; userId: string } | { created: false; existing: { id: string; role: string } };
+      try {
+        result = await db.transaction(async (tx: any) => {
+          await tx.execute(
+            sql`SELECT pg_advisory_xact_lock(hashtextextended(${"registration:" + lcEmail}, 0))`,
+          );
+          const [raced] = await tx
+            .select({ id: users.id, role: users.role })
+            .from(users)
+            .where(onFile)
+            .limit(1);
+          if (raced) return { created: false, existing: raced };
+          const [tenant] = await tx.insert(tenants).values(tenantSpec).returning();
+          const [user] = await tx
+            .insert(users)
+            .values({
+              tenantId: tenant.id,
+              email: lcEmail,
+              passwordHash,
+              name,
+              role,
+              passwordChangedAt: new Date(),
+              provisionedBy: "self_registration",
+              emailVerified: true,
+              mfaEnabled: false,
+            })
+            .returning();
+          await tx.insert(passwordHistory).values({ userId: user.id, passwordHash });
+          await appendAudit(tx, "audit_events", auditEvents, {
+            tenantId: tenant.id,
+            userId: user.id,
+            eventType: "E2E_FIXTURE_REGISTER",
+            resourceType: "user",
+            resourceId: user.id,
+            details: { role, email: lcEmail, tenantType: tenantSpec.type },
+            ipAddress:
+              req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+          return { created: true, userId: user.id };
+        });
+      } catch (err) {
+        const e = err as { code?: unknown; cause?: { code?: unknown } };
+        if (e?.code !== "23505" && e?.cause?.code !== "23505") throw err;
+        const [winner] = await db
+          .select({ id: users.id, role: users.role })
+          .from(users)
+          .where(onFile)
+          .limit(1);
+        if (!winner) throw err;
+        result = { created: false, existing: winner };
+      }
+      if (!result.created) return answerExisting(result.existing);
+      return reply.status(201).send({ userId: result.userId, created: true });
+    },
+  );
 
   // -----------------------------------------------------------------------
   // WS-6 Clerk journey seams (design contract spec/01 cohorts). Same

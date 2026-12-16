@@ -6,6 +6,7 @@ const mockRedirect = vi.fn((url: string) => {
   throw Object.assign(new Error(`NEXT_REDIRECT:${url}`), { digest: `NEXT_REDIRECT;${url}` });
 });
 let mockPathname: string | null = null;
+let mockSearch: string | null = null;
 let mockCookieVal: string | undefined;
 
 vi.mock("next/navigation", () => ({
@@ -15,7 +16,11 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers(mockPathname ? { "x-aivo-pathname": mockPathname } : {}),
+  headers: async () =>
+    new Headers({
+      ...(mockPathname ? { "x-aivo-pathname": mockPathname } : {}),
+      ...(mockSearch !== null ? { "x-aivo-search": mockSearch } : {}),
+    }),
   cookies: async () => ({
     get: () => (mockCookieVal ? { value: mockCookieVal } : undefined),
     set: vi.fn(),
@@ -95,6 +100,7 @@ describe("D15 Area 2 (Access): AU-21 session-ended returnTo & AU-3 per-credentia
   beforeEach(() => {
     mockRedirect.mockClear();
     mockPathname = null;
+    mockSearch = null;
     mockCookieVal = undefined;
   });
 
@@ -125,6 +131,22 @@ describe("D15 Area 2 (Access): AU-21 session-ended returnTo & AU-3 per-credentia
     expect(mockRedirect).toHaveBeenCalledWith(
       "/signin?reason=expired&returnTo=%2Fteacher%2Fstudents",
     );
+  });
+
+  it("AU-21: an expired session keeps the page's query string, so the contributors step keeps its learner", async () => {
+    mockPathname = "/onboarding/contributors";
+    mockSearch = "?learnerId=L-1&name=Maya";
+    await expect(requireRole(["parent"])).rejects.toThrow("NEXT_REDIRECT:");
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "/signin?reason=expired&returnTo=%2Fonboarding%2Fcontributors%3FlearnerId%3DL-1%26name%3DMaya",
+    );
+    // An empty or malformed search adds nothing, and the path stays as it was.
+    for (const search of ["", "learnerId=L-1"]) {
+      mockRedirect.mockClear();
+      mockSearch = search;
+      await expect(requireRole(["parent"])).rejects.toThrow("NEXT_REDIRECT:");
+      expect(mockRedirect).toHaveBeenCalledWith("/signin?reason=expired&returnTo=%2Fonboarding%2Fcontributors");
+    }
   });
 
   it("AU-21: buildExpiredSigninUrl omits unsafe returnTo while preserving reason=expired", () => {

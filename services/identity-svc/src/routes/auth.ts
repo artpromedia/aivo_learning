@@ -1,3 +1,4 @@
+import { isPausedProvisionableRole } from "../lib/provisionable-roles.js";
 import { exchangeWorkforceSso } from "../lib/workforce-sso.js";
 import { WorkforceRefusal } from "../lib/workforce-claims.js";
 import { canonicalWebOrigin } from "../lib/auth-abuse.js";
@@ -140,8 +141,34 @@ import {
   INVITE_REQUEST_NEW_DAY_LIMIT,
 } from "../lib/invite-rate-limit.js";
 
-async function hashPassword(password: string): Promise<string> {
+/** The password hash register writes. Exported so the test-mode fixture
+ *  register route (test-helpers.ts) hashes with the very same function. */
+export async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
+}
+
+/**
+ * The tenant a self-serve registration provisions for its account: each
+ * persona gets its own fresh tenant so the new account is isolated and can be
+ * scoped/upgraded later (staff typically then join an existing org via the
+ * invite flow). Tenant type drives the licensing model downstream (see
+ * users.ts seat enforcement): B2C_FAMILY → parent-pay, B2B_* → seat-licensed.
+ * Shared with the test-mode fixture register route so both name it alike.
+ */
+export function selfServeTenantSpec(
+  role: string,
+  name: string,
+): { type: "B2C_FAMILY" | "B2B_SCHOOL" | "B2B_DISTRICT"; name: string } {
+  const TENANT_FOR_ROLE: Record<
+    string,
+    { type: "B2C_FAMILY" | "B2B_SCHOOL" | "B2B_DISTRICT"; name: string }
+  > = {
+    PARENT: { type: "B2C_FAMILY", name: `${name}'s Family` },
+    TEACHER: { type: "B2B_SCHOOL", name: `${name}'s School` },
+    SCHOOL_ADMIN: { type: "B2B_SCHOOL", name: `${name}'s School` },
+    DISTRICT_ADMIN: { type: "B2B_DISTRICT", name: `${name}'s District` },
+  };
+  return TENANT_FOR_ROLE[role] ?? TENANT_FOR_ROLE.PARENT;
 }
 
 /**
@@ -1039,21 +1066,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const newHash = await hashPassword(password);
       const started = performance.now();
 
-      // Each self-serve persona gets its own freshly-provisioned tenant so
-      // the new account is isolated and can be scoped/upgraded later (staff
-      // typically then join an existing org via the invite flow). Tenant
-      // type drives the licensing model downstream (see users.ts seat
-      // enforcement): B2C_FAMILY → parent-pay, B2B_* → seat-licensed.
-      const TENANT_FOR_ROLE: Record<
-        string,
-        { type: "B2C_FAMILY" | "B2B_SCHOOL" | "B2B_DISTRICT"; name: string }
-      > = {
-        PARENT: { type: "B2C_FAMILY", name: `${name}'s Family` },
-        TEACHER: { type: "B2B_SCHOOL", name: `${name}'s School` },
-        SCHOOL_ADMIN: { type: "B2B_SCHOOL", name: `${name}'s School` },
-        DISTRICT_ADMIN: { type: "B2B_DISTRICT", name: `${name}'s District` },
-      };
-      const tenantSpec = TENANT_FOR_ROLE[role] ?? TENANT_FOR_ROLE.PARENT;
+      // Each self-serve persona gets its own freshly-provisioned tenant
+      // (see selfServeTenantSpec).
+      const tenantSpec = selfServeTenantSpec(role, name);
 
       let created: Awaited<ReturnType<typeof queueEmailVerification>>;
       try {
@@ -3136,6 +3151,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const operatorInvite = isProvisionableOperatorRole(role);
       if (!operatorInvite && !(INVITE_ACCEPT_ROLES as readonly string[]).includes(role)) {
         return reply.status(400).send({ error: "This invitation has an unsupported role." });
+      }
+      // D15 Choice 7b: an invitation for a paused role (intervener, school
+      // nurse) creates no account until that role's screens exist. Existing
+      // users and their sessions are untouched; only acceptance is refused.
+      if (isPausedProvisionableRole(role)) {
+        return reply.status(400).send({
+          error: "This invitation can't be accepted yet. Ask the person who invited you to try again later.",
+          code: "invite_role_paused",
+        });
       }
 
       const email = invite.email.trim().toLowerCase();

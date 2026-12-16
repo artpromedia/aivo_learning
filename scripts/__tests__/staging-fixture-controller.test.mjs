@@ -59,6 +59,7 @@ import {
   buildFixturesApi,
   buildLiveApi,
   buildSanitizedDiagnostics,
+  parseReserveRejections,
   describeUpstreamError,
   writeSecretsOut,
   createHttpTransport,
@@ -9087,6 +9088,142 @@ test("buildFixturesApi lessonReserveDepth reads claimable, waits on it, and refu
   await assert.rejects(fx.lessonReserveDepth(input), /answered without claimable\/readyTotal/);
 });
 
+// ── 4.MD.B.4 supply: why the reserve refill's drafts were rejected ──
+
+test("lesson.servable: the wait asks for the tenant's rejections since its lesson start, and the refusal names their codes", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 0 } } });
+  const realDepth = api.fixtures.lessonReserveDepth;
+  api.fixtures.lessonReserveDepth = async (input) => {
+    const depth = await realDepth(input);
+    if (!input.rejectionsSince) return depth;
+    return {
+      ...depth,
+      recentRejections: [
+        { verdictId: "rtv_2", failureReasons: ["unkeyed_order_solution"] },
+        { verdictId: "rtv_1", failureReasons: ["objective_teaching_quality", "paraphrased_disclosure", "unkeyed_order_solution"] },
+      ],
+    };
+  };
+  const before = Date.now();
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-rejections", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "failed");
+  const waited = calls.lessonReserveDepth.at(-1);
+  assert.equal(waited.atLeast, 2);
+  assert.ok(Date.parse(waited.rejectionsSince) >= before - 1000, "rejectionsSince is the time of this lesson start");
+  assert.equal(calls.lessonReserveDepth[0].rejectionsSince, undefined, "the first, plain read asks for no rejections");
+  assert.match(
+    entry.verification.detail,
+    /red-team rejections in the tenant since the start: 2 \(unkeyed_order_solution×2, objective_teaching_quality×1, paraphrased_disclosure×1; quotes in journey-fixture-diagnostics\.json reserveRejections\)/,
+  );
+});
+
+test("buildFixturesApi lessonReserveDepth sends rejectionsSince only when asked and keeps the parsed rejections on the transport", async () => {
+  let answers = [];
+  const seen = [];
+  const fakeFetch = async (url, init) => {
+    seen.push({ url: String(url), body: JSON.parse(String(init?.body ?? "{}")) });
+    return new Response(JSON.stringify(answers.shift()), { status: 200 });
+  };
+  let clock = 0;
+  const transport = createHttpTransport({ fetchImpl: fakeFetch, log: () => {}, deps: { sleep: async () => {}, now: () => clock } });
+  const fx = buildFixturesApi(BASE, FIXTURE_TOKEN, fakeFetch, async (ms) => { clock += ms; }, transport);
+  const input = { learnerId: "l-1", tutorSlug: "nova" };
+  const rejection = {
+    verdictId: "rtv_1",
+    createdAt: "2026-12-16T21:00:00.000Z",
+    failureReasons: ["unkeyed_order_solution", "bad code"],
+    details: [{ dimension: "unkeyed_order_solution", quote: "Step 2 order mismatch" }],
+  };
+
+  answers = [{ claimable: 0, readyTotal: 0, recentRejections: [rejection] }];
+  const plain = await fx.lessonReserveDepth(input);
+  assert.deepEqual(seen.at(-1).body, input, "no rejectionsSince unless asked");
+  assert.equal(plain.recentRejections, undefined);
+  assert.deepEqual(transport.reserveRejections, []);
+
+  const since = "2026-12-16T20:55:00.000Z";
+  answers = [{ claimable: 0, readyTotal: 0, recentRejections: [rejection] }];
+  const read = await fx.lessonReserveDepth({ ...input, rejectionsSince: since });
+  assert.deepEqual(seen.at(-1).body, { ...input, rejectionsSince: since });
+  const parsed = [{ ...rejection, failureReasons: ["unkeyed_order_solution"] }];
+  assert.deepEqual(read.recentRejections, parsed);
+  assert.deepEqual(transport.reserveRejections, parsed);
+});
+
+test("parseReserveRejections bounds entries, codes and quotes, and refuses a non-array", () => {
+  assert.equal(parseReserveRejections(undefined), null);
+  assert.equal(parseReserveRejections({}), null);
+  const many = Array.from({ length: 9 }, (_, i) => ({
+    verdictId: `rtv_${i}`,
+    createdAt: "2026-12-16T21:00:00.000Z",
+    failureReasons: ["ok_code", "bad code", 7],
+    details: [
+      { dimension: "ok_code", quote: "q\nline" },
+      { dimension: "bad dimension", quote: "dropped" },
+      { dimension: "ok_code", quote: "x".repeat(400) },
+      { dimension: "ok_code", quote: "third" },
+      { dimension: "ok_code", quote: "fourth" },
+    ],
+  }));
+  const parsed = parseReserveRejections([null, { createdAt: "no id" }, ...many]);
+  assert.equal(parsed.length, 4, "at most six raw entries are read; the two without a verdict id are skipped");
+  assert.deepEqual(parsed[0].failureReasons, ["ok_code"]);
+  assert.equal(parsed[0].details.length, 3);
+  assert.equal(parsed[0].details[0].quote, "q line");
+  assert.ok(parsed[0].details[1].quote.length <= 200);
+});
+
+test("buildSanitizedDiagnostics carries reserveRejections and a refusal's reviewer quotes, scrubbed of secrets", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const res = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-1-1", only: ["parent.primary"] }));
+  const transport = createHttpTransport();
+  transport.prepareTraces.push({
+    requestId: "fxc-prep-quotes",
+    upstreamRequestId: null,
+    operationKey: "fixture-prepare.quotes",
+    tutorSlug: "nova",
+    elapsedMs: 1,
+    httpStatus: 503,
+    outcome: "refused",
+    reconcilePolls: 0,
+    safeReasonCodes: ["lesson_gate_failed"],
+    failedGates: ["redteam-review"],
+    contentSource: "generated",
+    refusal: {
+      retryable: true,
+      verdictOutcome: "rejected",
+      verdictSource: "fresh_review",
+      reviewFailureReasons: ["objective_teaching_quality"],
+      reviewFailureDetails: [{ dimension: "objective_teaching_quality", quote: `No eighths. ${FIXTURE_TOKEN}` }],
+      verdictId: "rtv_x",
+      lessonDigestPrefix: "abc",
+      contentSource: "generated",
+      fallbacksTried: [],
+      scriptRetired: true,
+      code: "lesson_gate_failed",
+      reason: null,
+      state: null,
+    },
+  });
+  transport.reserveRejections.push({
+    verdictId: "rtv_1",
+    createdAt: "2026-12-16T21:00:00.000Z",
+    failureReasons: ["unkeyed_order_solution"],
+    details: [{ dimension: "unkeyed_order_solution", quote: `Step 2 order mismatch ${PARENT_EMAIL}` }],
+  });
+  const diag = buildSanitizedDiagnostics({ result: res, transport, env, verb: "converge", platform: "web", namespace: "web-1-1" });
+  assert.equal(diag.reserveRejections.length, 1);
+  assert.equal(diag.reserveRejections[0].verdictId, "rtv_1");
+  assert.match(diag.reserveRejections[0].details[0].quote, /^Step 2 order mismatch /);
+  assert.match(diag.prepareTraces[0].refusal.reviewFailureDetails[0].quote, /^No eighths\. /);
+  const serialized = JSON.stringify(diag);
+  assert.ok(!serialized.includes(PARENT_EMAIL), "email must be redacted");
+  assert.ok(!serialized.includes(FIXTURE_TOKEN), "fixture token must be redacted");
+});
+
 test("buildFixturesApi lessonPinnedAlpha reuses the mobile stage request shape and preserves refusal details", async () => {
   const answers = [
     {
@@ -9410,4 +9547,70 @@ test("A1-Diag-1 & A1-Diag-2: parsePrepareRefusal carries bounded reviewFailureDe
   });
   assert.equal(ownedRefused.reason, "owned_model_refused");
   assert.deepEqual(ownedRefused.generationSafety, ["math_check_failed"]);
+});
+
+// ── B6.5: register closed under account entry v2 → the create-only fixture route ──
+test("B6.5: a register answering 410 use_family_signup creates the account through the fixture register route", async () => {
+  const closed = () => json200({ error: "use_family_signup" }, 410);
+  const seen = [];
+  const fixtureRoute = (answer) => (url, init) => {
+    seen.push({ url, auth: new Headers(init?.headers).get("x-fixture-auth"), body: JSON.parse(String(init?.body ?? "{}")) });
+    return answer.clone();
+  };
+  const env = { FIXTURE_AUTH_TOKEN: "fixture-secret" };
+
+  // a new PARENT: created through the route, with the fixture header
+  let t = fakeTransport([closed(), fixtureRoute(json200({ userId: "u-1", created: true }, 201))]);
+  assert.equal(await buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), "created");
+  assert.equal(t.sent.length, 2);
+  assert.ok(t.sent[0].url.endsWith("/api/auth/register"));
+  assert.equal(seen[0].url, `${BASE}/api/bff/identity/api/__test__/fixture-register`);
+  assert.equal(seen[0].auth, "fixture-secret");
+  assert.deepEqual(seen[0].body, { email: "p@x.test", password: "pw", name: "E2E Parent", role: "PARENT" });
+
+  // an account that exists: the route changes nothing and answers created: false
+  t = fakeTransport([closed(), fixtureRoute(json200({ userId: "u-2", created: false }, 200))]);
+  assert.equal(await buildLiveApi(BASE, env, t.transport).family.register("t@x.test", "pw", "E2E Teacher", "TEACHER"), "exists");
+  assert.equal(seen[1].body.role, "TEACHER");
+
+  // another role on that email: the route's 409 is an error, never a success
+  t = fakeTransport([closed(), fixtureRoute(json200({ error: "role_mismatch" }, 409))]);
+  await assert.rejects(
+    buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"),
+    /identity-svc \/api\/__test__\/fixture-register failed: HTTP 409/,
+  );
+
+  // no fixture token: an honest fixture-auth failure, and no second request
+  t = fakeTransport([closed()]);
+  await assert.rejects(buildLiveApi(BASE, {}, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), /^Error: fixture-auth: register closed/);
+  assert.equal(t.sent.length, 1);
+
+  // a role the route does not serve: refused before any fixture call
+  t = fakeTransport([closed()]);
+  await assert.rejects(
+    buildLiveApi(BASE, env, t.transport).family.register("c@x.test", "pw", "E2E Caregiver", "CAREGIVER"),
+    /serves PARENT and TEACHER only, not CAREGIVER/,
+  );
+  assert.equal(t.sent.length, 1);
+});
+
+test("B6.5: a register that still works (account entry v2 off) never calls the fixture route", async () => {
+  const env = { FIXTURE_AUTH_TOKEN: "fixture-secret" };
+  let t = fakeTransport([json200({ status: "success", data: { userId: "u" } }, 201)]);
+  assert.equal(await buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), "created");
+  assert.equal(t.sent.length, 1);
+  t = fakeTransport([json200({ status: "error", error: { code: "EMAIL_TAKEN" } }, 409)]);
+  assert.equal(await buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), "exists");
+  assert.equal(t.sent.length, 1);
+  // any other refusal is still an error, not a fallback
+  t = fakeTransport([json200({ status: "error", error: { code: "VALIDATION" } }, 400)]);
+  await assert.rejects(buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), /register failed: HTTP 400/);
+  assert.equal(t.sent.length, 1);
+});
+
+test("B6.5: the four register sites all go through family.register, and the route is replay-safe", () => {
+  const core = readFileSync(path.resolve(HERE, "../ops/staging-fixture-controller-core.mts"), "utf8");
+  const sites = [...core.matchAll(/api\.family\.register\((\w+Email), \w+Password, "([^"]+)", "(PARENT|TEACHER)"\)/g)].map((m) => `${m[2]}:${m[3]}`);
+  assert.deepEqual(sites.sort(), ["E2E Collab Invitee:PARENT", "E2E Foreign:PARENT", "E2E Parent:PARENT", "E2E Teacher:TEACHER"]);
+  assert.equal(FIXTURE_ROUTE_REPLAY["fixture-register"], "sequential-idempotent");
 });
