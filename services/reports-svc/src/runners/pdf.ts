@@ -37,6 +37,44 @@ const REPORT_LOCALE_FONTS: Record<string, { lang: string; dir: "ltr" | "rtl"; fo
   hi: { lang: "hi", dir: "ltr", font: "'Noto Sans Devanagari','Inter',system-ui,sans-serif" },
 };
 
+export type ReportLocale = keyof typeof REPORT_LOCALE_FONTS;
+
+/**
+ * F7 (#607 review): the only locales a report PDF renders in are the keys of
+ * REPORT_LOCALE_FONTS. Anything else (absent, unknown, malformed) is English.
+ */
+export function resolveReportLocale(value: unknown): ReportLocale {
+  if (typeof value !== "string") return "en";
+  const primary = value.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  return Object.prototype.hasOwnProperty.call(REPORT_LOCALE_FONTS, primary) ? primary : "en";
+}
+
+/**
+ * The request's language (Accept-Language, forwarded by the web BFF): the
+ * highest-weighted supported tag wins; a header with no supported tag, or no
+ * header, is English. q=0 means "not acceptable" and is skipped.
+ */
+export function reportLocaleFromAcceptLanguage(header: unknown): ReportLocale {
+  const raw = Array.isArray(header) ? header.join(",") : header;
+  if (typeof raw !== "string" || !raw.trim()) return "en";
+  const ranked = raw
+    .split(",")
+    .slice(0, 32)
+    .map((part, index) => {
+      const [tag, ...attrs] = part.trim().split(";");
+      const qAttr = attrs.map((a) => a.trim()).find((a) => a.startsWith("q="));
+      const q = qAttr === undefined ? 1 : Number(qAttr.slice(2));
+      return { tag: (tag ?? "").trim(), q: Number.isFinite(q) ? q : 0, index };
+    })
+    .filter((t) => t.tag && t.tag !== "*" && t.q > 0)
+    .sort((a, b) => b.q - a.q || a.index - b.index);
+  for (const t of ranked) {
+    const primary = t.tag.toLowerCase().split(/[-_]/)[0] ?? "";
+    if (Object.prototype.hasOwnProperty.call(REPORT_LOCALE_FONTS, primary)) return primary;
+  }
+  return "en";
+}
+
 /** D15 Area 7 (IA-28): keep filenames free of learner names. */
 export function buildProgressReportFilename(date: Date = new Date()): string {
   const iso = date.toISOString().slice(0, 10);
@@ -50,8 +88,7 @@ export function renderReportHtml(
   branding: Branding = {},
 ): string {
   const accent = branding.primaryColor ?? REPORT_INK;
-  const normLocale = (branding.locale ?? "en").trim().toLowerCase().split("-")[0];
-  const localeSpec = REPORT_LOCALE_FONTS[normLocale] ?? REPORT_LOCALE_FONTS.en;
+  const localeSpec = REPORT_LOCALE_FONTS[resolveReportLocale(branding.locale)];
   const brandLabel = branding.tenantName ?? REPORT_DOCUMENT_BRAND_NAME;
   const textAlign = localeSpec.dir === "rtl" ? "right" : "left";
   const lineHeight = localeSpec.lang === "ar" ? "1.55" : "1.4";
