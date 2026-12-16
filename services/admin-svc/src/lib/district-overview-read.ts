@@ -88,10 +88,20 @@ export interface OrgSchoolsSection {
 export interface LearnersSection {
   total: number;
   delta30: number;
+  newInPeriod: number;
+  previousNewInPeriod: number;
+  previousWindow: { windowStart: string; windowEnd: string };
   assignedTotal: number;
   topSlices: Array<{ schoolId: string; name: string | null; learners: number }>;
   otherSchools: number;
   otherLearners: number;
+}
+
+export interface LearnerActivityRead {
+  state: "ok" | "unavailable";
+  activeInPeriod: number | null;
+  previousActiveInPeriod: number | null;
+  previousWindow: { windowStart: string; windowEnd: string };
 }
 
 export interface PilotsSection {
@@ -173,6 +183,18 @@ export interface OverviewReadRequest {
 
 export interface DistrictOverviewReader {
   read(req: OverviewReadRequest): Promise<DistrictOverviewSections>;
+  /**
+   * Opt-in isolated active-learner read (Finding 11): runs ONLY when the
+   * caller asks (`?includeActivity=1`), never holds any of the 4 shared
+   * semaphore permits, never trips the shared circuit breaker, and never
+   * drops the 8-statement reuse cache. Bounds cast to ::timestamp to match
+   * lesson_sessions.started_at.
+   */
+  readLearnerActivity(params: {
+    tenantId: string;
+    trendWindowDays: number;
+    now: Date;
+  }): Promise<LearnerActivityRead>;
   snapshots: DistrictOverviewSnapshotStore;
   breaker: CircuitBreaker;
   /** In-flight + fresh-window coalescing map size (tests/metrics). */
@@ -215,6 +237,11 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
     const thirtyDaysAgo = new Date(req.now.getTime() - 30 * DAY_MS);
     const reviewWindowEnd = new Date(req.now.getTime() + SPED_REVIEW_WINDOW_DAYS * DAY_MS);
     const lookbackStart = new Date(req.now.getTime() - SPED_REVIEW_LOOKBACK_DAYS * DAY_MS);
+    const currentActivityStart = new Date(req.now.getTime() - req.trendWindowDays * DAY_MS);
+    const previousActivityStart = new Date(req.now.getTime() - 2 * req.trendWindowDays * DAY_MS);
+    const previousTrendStart = new Date(
+      Date.parse(`${req.trendSinceKey}T00:00:00.000Z`) - req.trendWindowDays * DAY_MS,
+    );
     const ctx = (source: string) => ({
       source,
       requestId: req.requestId,
@@ -274,14 +301,22 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
         }),
 
         // R2 — learners: ONE index scan builds per-school groups; totals,
-        // 30-day delta, deterministic top-5, and the collapsed "other" row
-        // all derive from that CTE. No learner row ever reaches Node.
+        // 30-day delta, current/previous period new learners (0 extra statements),
+        // deterministic top-5, and the collapsed "other" row all derive from that CTE.
         run("learners", async (): Promise<LearnersSection> => {
           const res: any = await db.execute(sql`
             WITH per_school AS (
               SELECT school_id,
                      count(*)::int AS learners,
-                     count(*) FILTER (WHERE created_at >= ${thirtyDaysAgo.toISOString()}::timestamp)::int AS delta30
+                     count(*) FILTER (WHERE created_at >= ${thirtyDaysAgo.toISOString()}::timestamp)::int AS delta30,
+                     count(*) FILTER (
+                       WHERE created_at >= ${currentActivityStart.toISOString()}::timestamp
+                         AND created_at < ${req.now.toISOString()}::timestamp
+                     )::int AS new_in_period,
+                     count(*) FILTER (
+                       WHERE created_at >= ${previousActivityStart.toISOString()}::timestamp
+                         AND created_at < ${currentActivityStart.toISOString()}::timestamp
+                     )::int AS previous_new_in_period
               FROM learners
               WHERE tenant_id = ${tid} AND district_released_at IS NULL
               GROUP BY school_id
@@ -295,6 +330,8 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
             SELECT
               (SELECT coalesce(sum(learners), 0)::int FROM per_school)                    AS total,
               (SELECT coalesce(sum(delta30), 0)::int FROM per_school)                     AS delta30,
+              (SELECT coalesce(sum(new_in_period), 0)::int FROM per_school)               AS new_in_period,
+              (SELECT coalesce(sum(previous_new_in_period), 0)::int FROM per_school)      AS previous_new_in_period,
               (SELECT coalesce(sum(learners), 0)::int FROM ranked)                        AS assigned_total,
               (SELECT coalesce(jsonb_agg(jsonb_build_object(
                         'schoolId', r.school_id,
@@ -312,6 +349,12 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
           return {
             total: requiredCount(row.total),
             delta30: requiredCount(row.delta30),
+            newInPeriod: requiredCount(row.new_in_period ?? 0),
+            previousNewInPeriod: requiredCount(row.previous_new_in_period ?? 0),
+            previousWindow: {
+              windowStart: previousActivityStart.toISOString(),
+              windowEnd: currentActivityStart.toISOString(),
+            },
             assignedTotal: requiredCount(row.assigned_total),
             topSlices,
             otherSchools: requiredCount(row.other_schools),
@@ -372,15 +415,15 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
           };
         }),
 
-        // R4 — participation/mastery trend: bounded by the resolved window
-        // (≤366 rows), ordered by day for deterministic assembly.
+        // R4 — participation/mastery trend: bounded by current + previous
+        // resolved windows (≤732 rows), ordered by day (0 extra statements).
         run("trend", async (): Promise<TrendRow[]> => {
           const res: any = await db.execute(sql`
             SELECT day, mastery, on_track, at_risk, needs_support
             FROM district_mastery_daily
-            WHERE tenant_id = ${tid} AND day >= ${req.trendSinceKey}
+            WHERE tenant_id = ${tid} AND day >= ${previousTrendStart.toISOString().slice(0, 10)}
             ORDER BY day ASC
-            LIMIT 366
+            LIMIT ${req.trendWindowDays * 2}
           `);
           return ((res.rows ?? res) as any[]).map((r) => ({
             day: String(r.day).slice(0, 10),
@@ -587,6 +630,55 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
     snapshots,
     breaker,
     coalesceSize: () => inflight.size,
+    async readLearnerActivity({ tenantId, trendWindowDays, now }) {
+      const currentStart = new Date(now.getTime() - trendWindowDays * DAY_MS);
+      const previousStart = new Date(now.getTime() - 2 * trendWindowDays * DAY_MS);
+      const previousWindow = {
+        windowStart: previousStart.toISOString(),
+        windowEnd: currentStart.toISOString(),
+      };
+      try {
+        // Isolated from the 8 core reads' semaphore, breaker, and reuse cache (Finding 11).
+        // Bounds cast to ::timestamp matching lesson_sessions.started_at.
+        const res: any = await db.execute(sql`
+          SELECT
+            count(DISTINCT ls.learner_id) FILTER (
+              WHERE ls.started_at >= ${currentStart.toISOString()}::timestamp
+                AND ls.started_at < ${now.toISOString()}::timestamp
+            )::int AS active_in_period,
+            count(DISTINCT ls.learner_id) FILTER (
+              WHERE ls.started_at >= ${previousStart.toISOString()}::timestamp
+                AND ls.started_at < ${currentStart.toISOString()}::timestamp
+            )::int AS previous_active_in_period
+          FROM lesson_sessions ls
+          JOIN learners l
+            ON l.id = ls.learner_id
+           AND l.tenant_id = ${tenantId}
+           AND l.district_released_at IS NULL
+          WHERE ls.tenant_id = ${tenantId}
+            AND ls.started_at >= ${previousStart.toISOString()}::timestamp
+            AND ls.started_at < ${now.toISOString()}::timestamp
+        `);
+        const row = aggregateRow(res);
+        return {
+          state: "ok",
+          activeInPeriod: requiredCount(row.active_in_period),
+          previousActiveInPeriod: requiredCount(row.previous_active_in_period),
+          previousWindow,
+        };
+      } catch (error) {
+        log.warn("district_overview_learner_activity_unavailable", {
+          errorName: error instanceof Error ? error.name : "UnknownError",
+          errorCode: (error as any)?.code ?? (error as any)?.cause?.code ?? null,
+        });
+        return {
+          state: "unavailable",
+          activeInPeriod: null,
+          previousActiveInPeriod: null,
+          previousWindow,
+        };
+      }
+    },
     async read(req) {
       // Coalesce identical (tenant, period, contract) reads: concurrent
       // callers share ONE in-flight execution, and callers inside the
