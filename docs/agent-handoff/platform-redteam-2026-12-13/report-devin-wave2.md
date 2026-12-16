@@ -687,6 +687,10 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 - **Caseload scoping (`apps/web/src/server/core/scope.ts`):** Scoped `case_manager` and `counselor` in BOTH `assertCanReadLearner` and `readableLearnerIds` to the existing `iep_services.provider_id → iep_profiles.learner_id` assignment within `actor.tenantId` (zero new tables/migrations/routes; single read and list agree). `community_facilitator` stays refused.
 - **Verification:** `ws-data-a.test.ts` (15/15 — assigned opens, same-tenant unassigned refused, cross-tenant refused, `community_facilitator` refused) + `s1-provisionable-roles.test.ts` (20/20) + `caseload-brain-review.test.tsx` (8/8) = **43/43 PASS**; `apps/web` typecheck **exit 0**.
 
+### Evening Follow-up — Section 7.2 (Shared strict `returnTo` open-redirect fix)
+- **Single shared validator (`apps/web/src/lib/auth/return-to.ts`):** Added `sanitizeReturnTo` (re-exported from `lib/auth/session.ts` and used by `safeReturnToRaw` in `lib/auth/actions.ts`, replacing both prior checks). Rejects backslashes (`\` and `%5C`/`%5c`) and any ASCII control or whitespace character before parsing, resolves via `new URL(raw, "https://aivo.invalid")`, requires `parsed.origin === "https://aivo.invalid"`, blocks auth loops, and returns `pathname + search + hash` only.
+- **Verification:** `apps/web/src/lib/auth/__tests__/` **31/31 files, 346/346 tests PASS** (explicitly asserting `/\evil.example`, `/%5Cevil.example`, `/\tevil.example`, `/\nevil.example`, `//evil.example`, `https://evil.example` refused and `/parent/home?tab=1#x` passes); `apps/web` typecheck **exit 0**.
+
 
 
 

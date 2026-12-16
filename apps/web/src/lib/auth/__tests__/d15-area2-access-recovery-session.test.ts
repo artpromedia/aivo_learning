@@ -98,11 +98,21 @@ describe("D15 Area 2 (Access): AU-21 session-ended returnTo & AU-3 per-credentia
     mockCookieVal = undefined;
   });
 
-  it("AU-21: sanitizeReturnTo allows same-site workspace paths and rejects open redirects or auth loops", () => {
+  it("AU-21 / 7.2: sanitizeReturnTo allows same-site paths with search/hash and rejects open redirects, backslashes, control/whitespace, and auth loops", () => {
     expect(sanitizeReturnTo("/teacher/students")).toBe("/teacher/students");
     expect(sanitizeReturnTo("/therapist/clients/l-1/iep")).toBe("/therapist/clients/l-1/iep");
+    expect(sanitizeReturnTo("/parent/home?tab=1#x")).toBe("/parent/home?tab=1#x");
+    // Open-redirect vectors (7.2)
+    expect(sanitizeReturnTo("/\\evil.example")).toBeNull();
+    expect(sanitizeReturnTo("/%5Cevil.example")).toBeNull();
+    expect(sanitizeReturnTo("/%5cevil.example")).toBeNull();
+    expect(sanitizeReturnTo("/\tevil.example")).toBeNull();
+    expect(sanitizeReturnTo("/\nevil.example")).toBeNull();
+    expect(sanitizeReturnTo("//evil.example")).toBeNull();
     expect(sanitizeReturnTo("//evil.example/phish")).toBeNull();
+    expect(sanitizeReturnTo("https://evil.example")).toBeNull();
     expect(sanitizeReturnTo("https://evil.example/phish")).toBeNull();
+    // Auth loops
     expect(sanitizeReturnTo("/signin")).toBeNull();
     expect(sanitizeReturnTo("/signin/district")).toBeNull();
     expect(sanitizeReturnTo("/signout")).toBeNull();

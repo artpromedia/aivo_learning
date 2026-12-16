@@ -382,26 +382,8 @@ export async function getCurrentUser(): Promise<User | null> {
   };
 }
 
-/**
- * AU-21: Validate a same-site returnTo path so expired-session redirects can
- * return adults to the page they were on without open redirects or auth loops.
- */
-export function sanitizeReturnTo(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
-  if (
-    trimmed === "/signin" ||
-    trimmed.startsWith("/signin/") ||
-    trimmed.startsWith("/signin?") ||
-    trimmed === "/signout" ||
-    trimmed.startsWith("/signout/") ||
-    trimmed.startsWith("/api/")
-  ) {
-    return null;
-  }
-  return trimmed;
-}
+import { sanitizeReturnTo } from "./return-to";
+export { sanitizeReturnTo };
 
 /**
  * AU-21: Build the /signin redirect URL for an ended or missing session,
