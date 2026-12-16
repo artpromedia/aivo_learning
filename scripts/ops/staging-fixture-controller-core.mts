@@ -1409,7 +1409,14 @@ export interface ControllerApi {
      * `claimable` reaches it or `waitSeconds` pass; the last read is returned
      * either way. A 404 answers when the route is not deployed on staging.
      */
-    lessonReserveDepth?(input: { learnerId: string; tutorSlug: string; atLeast?: number; waitSeconds?: number }): Promise<LessonReserveDepth>;
+    lessonReserveDepth?(input: {
+      learnerId: string;
+      tutorSlug: string;
+      atLeast?: number;
+      waitSeconds?: number;
+      /** ISO time: also read the red-team rejections in the learner's tenant since then (E2E fixture learners only). */
+      rejectionsSince?: string;
+    }): Promise<LessonReserveDepth>;
     /** learning-svc POST /api/__test__/lesson-pinned-alpha → pins reviewed generated content for the lesson tutor. */
     lessonPinnedAlpha?(input: { learnerId: string; tutorSlug: string; expectObjectivePrefix: string }): Promise<LessonPinnedAlpha>;
     /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
@@ -1563,6 +1570,18 @@ export interface LessonReserveDepth {
   objectiveId?: string | null;
   probe?: string | null;
   mismatch?: Record<string, number>;
+  /** The red-team rejections since `rejectionsSince`, newest first (codes and bounded quotes). */
+  recentRejections?: Array<{ verdictId: string; failureReasons: string[] }>;
+}
+
+/** `unkeyed_order_solution×2, objective_teaching_quality×1`: the codes the reserve's rejections carried. */
+export function rejectionCodeSummary(rejections: ReadonlyArray<{ failureReasons: string[] }> | undefined): string {
+  const counts = new Map<string, number>();
+  for (const r of rejections ?? []) for (const code of new Set(r.failureReasons)) counts.set(code, (counts.get(code) ?? 0) + 1);
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([code, n]) => `${code}×${n}`)
+    .join(", ");
 }
 
 export interface LessonPinnedAlpha {
@@ -5117,8 +5136,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       let action: FixtureEntry["action"] = "reused";
       let lastRefusal: string | null = null;
       let prepareSessionNotAbandoned = false;
+      let rejectionsSince: string | null = null;
       if (depth.claimable < LESSON_SERVABLE_FLOOR && mutating && mayWrite("lesson.servable") && api.lessonShell) {
         action = "reset";
+        rejectionsSince = new Date().toISOString();
         try {
           // The hosted test bridge checks the learner's third_party_ai consent
           // before serving, as session.completed_alpha's own start does.
@@ -5145,6 +5166,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           tutorSlug,
           atLeast: LESSON_SERVABLE_FLOOR,
           waitSeconds: LESSON_SERVABLE_WAIT_SECONDS,
+          ...(rejectionsSince ? { rejectionsSince } : {}),
         });
       }
       const { claimable, readyTotal } = depth;
@@ -5167,7 +5189,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       } else {
         const why =
           action === "reset"
-            ? `after one lesson start and a ${LESSON_SERVABLE_WAIT_SECONDS}s wait; last refusal: ${lastRefusal ?? "none (the lesson start served)"}`
+            ? `after one lesson start and a ${LESSON_SERVABLE_WAIT_SECONDS}s wait; last refusal: ${lastRefusal ?? "none (the lesson start served)"}` +
+              (rejectionsSince && depth.recentRejections
+                ? `; red-team rejections in the tenant since the start: ${depth.recentRejections.length}` +
+                  (depth.recentRejections.length ? ` (${rejectionCodeSummary(depth.recentRejections)}; quotes in journey-fixture-diagnostics.json reserveRejections)` : "")
+                : "")
             : mutating
               ? "learner.alpha.progress lease is not held, so no refill was requested"
               : `verb=${verb} does not request a refill (run converge or provision)`;

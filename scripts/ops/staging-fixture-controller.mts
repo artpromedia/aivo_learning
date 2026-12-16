@@ -337,6 +337,37 @@ export interface PrepareTraceEntry {
   refusal?: PrepareRefusalDiagnosis;
 }
 
+/** One rejected red-team verdict from lesson-reserve-depth's `recentRejections`. */
+export interface ReserveRejectionEntry {
+  verdictId: string;
+  createdAt: string;
+  failureReasons: string[];
+  details: Array<{ dimension: string; quote: string }>;
+}
+
+const SAFE_REJECTION_CODE_RE = /^[A-Za-z0-9_.:\-]{1,96}$/;
+
+/** Parse `recentRejections` defensively: bounded codes, at most 3 quotes of 200 characters, at most 6 entries. */
+export function parseReserveRejections(raw: unknown): ReserveRejectionEntry[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: ReserveRejectionEntry[] = [];
+  for (const item of raw.slice(0, 6)) {
+    const r = item as { verdictId?: unknown; createdAt?: unknown; failureReasons?: unknown; details?: unknown } | null;
+    if (!r || typeof r.verdictId !== "string") continue;
+    const failureReasons = Array.isArray(r.failureReasons)
+      ? r.failureReasons.filter((c): c is string => typeof c === "string" && SAFE_REJECTION_CODE_RE.test(c)).slice(0, 8)
+      : [];
+    const details = safeFailureDetails(r.details);
+    out.push({
+      verdictId: r.verdictId.slice(0, 160),
+      createdAt: typeof r.createdAt === "string" ? r.createdAt.slice(0, 40) : "",
+      failureReasons,
+      details,
+    });
+  }
+  return out;
+}
+
 /** What the server said about a refused prepare, reduced to codes (staging 1262). */
 export interface PrepareRefusalDiagnosis {
   /** The server's own retry hint; null when the body carried none (a server older than the refusal contract). */
@@ -404,6 +435,12 @@ export interface HttpTransport {
   ledger: RequestLedger;
   /** Sanitized lesson-shell/prepare trace entries recorded during this run. */
   prepareTraces: PrepareTraceEntry[];
+  /**
+   * The red-team rejections in the fixture learner's tenant that the last
+   * lesson-reserve-depth read returned (the background refill's verdicts never
+   * reach a prepare refusal). Replaced on each read that carries them.
+   */
+  reserveRejections: ReserveRejectionEntry[];
   /** Transport clock, abortable sleep, and active cancellation signal (injectable for tests). */
   now: () => number;
   sleep: (ms: number, signal?: AbortSignal) => Promise<void>;
@@ -434,6 +471,7 @@ export function createHttpTransport(options: HttpTransportOptions = {}): HttpTra
   let currentAlias: string | null = null;
   const table = new Map<string, RequestLedgerRow>();
   const prepareTraces: PrepareTraceEntry[] = [];
+  const reserveRejections: ReserveRejectionEntry[] = [];
   const row = (endpoint: string): RequestLedgerRow => {
     let r = table.get(endpoint);
     if (!r) {
@@ -462,6 +500,7 @@ export function createHttpTransport(options: HttpTransportOptions = {}): HttpTra
         ),
     },
     prepareTraces,
+    reserveRejections,
     now: nowFn,
     sleep: sleepFn,
     ...(options.signal ? { signal: options.signal } : {}),
@@ -851,13 +890,26 @@ export function buildFixturesApi(
     },
     async lessonReserveDepth(input) {
       const read = async (): Promise<LessonReserveDepth> => {
-        const j = await testRoute<{ claimable?: unknown; readyTotal?: unknown; objectiveId?: unknown; probe?: unknown; mismatch?: unknown }>(
+        const j = await testRoute<{
+          claimable?: unknown;
+          readyTotal?: unknown;
+          objectiveId?: unknown;
+          probe?: unknown;
+          mismatch?: unknown;
+          recentRejections?: unknown;
+        }>(
           "learning-svc",
           "lesson-reserve-depth",
-          { learnerId: input.learnerId, tutorSlug: input.tutorSlug },
+          {
+            learnerId: input.learnerId,
+            tutorSlug: input.tutorSlug,
+            ...(input.rejectionsSince ? { rejectionsSince: input.rejectionsSince } : {}),
+          },
           [200],
           3,
         );
+        const rejections = input.rejectionsSince ? parseReserveRejections(j.recentRejections) : null;
+        if (rejections) transport.reserveRejections.splice(0, transport.reserveRejections.length, ...rejections);
         // A route that predates the claim's own match answers only readyLessons, which counted
         // every ready row; that count is not what a lesson start can claim, so it is not read.
         if (typeof j.claimable !== "number" || typeof j.readyTotal !== "number") {
@@ -871,6 +923,7 @@ export function buildFixturesApi(
           mismatch: j.mismatch && typeof j.mismatch === "object" && !Array.isArray(j.mismatch)
             ? Object.fromEntries(Object.entries(j.mismatch).filter(([, value]) => typeof value === "number" && Number.isInteger(value))) as Record<string, number>
             : {},
+          ...(rejections ? { recentRejections: rejections } : {}),
         };
       };
       let depth = await read();
@@ -2745,6 +2798,8 @@ export interface SanitizedFixtureDiagnostics {
     byEndpoint: RequestLedgerRow[];
   };
   prepareTraces: PrepareTraceEntry[];
+  /** Why the reserve refill's drafts were rejected (lesson-reserve-depth recentRejections), quotes bounded. */
+  reserveRejections: ReserveRejectionEntry[];
 }
 
 function collectSecretValues(
@@ -2778,6 +2833,16 @@ function sanitizeDiagnosticText(raw: string, secrets: readonly string[]): string
 }
 
 /** The refusal diagnosis with every string passed through the diagnostics sanitizer (defence in depth: the parser already keeps codes only). */
+function sanitizeFailureDetailList(
+  details: ReadonlyArray<{ dimension: string; quote: string }>,
+  secrets: readonly string[],
+): Array<{ dimension: string; quote: string }> {
+  return details.slice(0, 3).map((d) => ({
+    dimension: sanitizeDiagnosticText(d.dimension, secrets),
+    quote: sanitizeDiagnosticText(d.quote, secrets),
+  }));
+}
+
 function sanitizeRefusal(d: PrepareRefusalDiagnosis, secrets: readonly string[]): PrepareRefusalDiagnosis {
   const text = (value: string | null): string | null => (value === null ? null : sanitizeDiagnosticText(value, secrets));
   return {
@@ -2785,6 +2850,7 @@ function sanitizeRefusal(d: PrepareRefusalDiagnosis, secrets: readonly string[])
     verdictOutcome: text(d.verdictOutcome),
     verdictSource: text(d.verdictSource),
     reviewFailureReasons: d.reviewFailureReasons.map((reason) => sanitizeDiagnosticText(reason, secrets)),
+    ...(d.reviewFailureDetails?.length ? { reviewFailureDetails: sanitizeFailureDetailList(d.reviewFailureDetails, secrets) } : {}),
     verdictId: text(d.verdictId),
     lessonDigestPrefix: text(d.lessonDigestPrefix),
     contentSource: text(d.contentSource),
@@ -2826,7 +2892,7 @@ function blockedByAliasOf(detail: string): string | null {
  */
 export function buildSanitizedDiagnostics(input: {
   result: Awaited<ReturnType<typeof runController>>;
-  transport: Pick<HttpTransport, "ledger" | "prepareTraces">;
+  transport: Pick<HttpTransport, "ledger" | "prepareTraces"> & Partial<Pick<HttpTransport, "reserveRejections">>;
   env: Record<string, string | undefined>;
   verb: string;
   platform: string;
@@ -2915,6 +2981,12 @@ export function buildSanitizedDiagnostics(input: {
       safeReasonCodes: t.safeReasonCodes.map((c) => sanitizeDiagnosticText(c, secrets)),
       failedGates: t.failedGates.map((g) => sanitizeDiagnosticText(g, secrets)),
       ...(t.refusal ? { refusal: sanitizeRefusal(t.refusal, secrets) } : {}),
+    })),
+    reserveRejections: (transport.reserveRejections ?? []).map((r) => ({
+      verdictId: sanitizeDiagnosticText(r.verdictId, secrets),
+      createdAt: sanitizeDiagnosticText(r.createdAt, secrets),
+      failureReasons: r.failureReasons.map((c) => sanitizeDiagnosticText(c, secrets)),
+      details: sanitizeFailureDetailList(r.details, secrets),
     })),
   };
 

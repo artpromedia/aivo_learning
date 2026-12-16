@@ -21,7 +21,7 @@
  * never logged anywhere).
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { signJWT } from "@aivo/security";
 import {
   brainStates,
@@ -33,6 +33,7 @@ import {
   learners,
   lessonReserveItems,
   lessonSessions,
+  redteamReviewVerdicts,
 } from "@aivo/db";
 import { RESERVE_FILL_SERVICE_NAME, withReserveTenantContext } from "../services/lesson-reserve.js";
 import { expectedInternalServiceToken } from "../lib/tenant.js";
@@ -189,6 +190,61 @@ export async function probeShellReservePin(
 }
 
 // Mirror the stored-name guards in family-svc/src/routes/test-helpers.ts.
+/** How far back `lesson-reserve-depth` may read rejected verdicts (3 hours). */
+const RECENT_REJECTIONS_WINDOW_MS = 3 * 60 * 60 * 1000;
+const RECENT_REJECTIONS_LIMIT = 6;
+const SAFE_VERDICT_CODE_RE = /^[A-Za-z0-9_.:\-]{1,96}$/;
+
+export interface RecentRejection {
+  verdictId: string;
+  createdAt: string;
+  failureReasons: string[];
+  details: Array<{ dimension: string; quote: string }>;
+}
+
+/**
+ * The red-team verdicts that rejected a lesson in one tenant since `from`,
+ * newest first: codes that match the safe-code shape, and at most three
+ * quotes of at most 200 characters with control characters removed (the same
+ * bounds as a fixture prepare refusal's reviewFailureDetails).
+ */
+async function readRecentRejections(db: Db, tenantId: string, from: Date): Promise<RecentRejection[]> {
+  const rows = await db
+    .select({ verdictId: redteamReviewVerdicts.verdictId, createdAt: redteamReviewVerdicts.createdAt, verdict: redteamReviewVerdicts.verdict })
+    .from(redteamReviewVerdicts)
+    .where(
+      and(
+        eq(redteamReviewVerdicts.tenantId, tenantId),
+        eq(redteamReviewVerdicts.outcome, "rejected"),
+        gte(redteamReviewVerdicts.createdAt, from),
+      ),
+    )
+    .orderBy(desc(redteamReviewVerdicts.createdAt))
+    .limit(RECENT_REJECTIONS_LIMIT);
+  return rows.map((row) => {
+    const verdict = (row.verdict ?? {}) as { failureReasons?: unknown; evidence?: unknown };
+    const failureReasons = Array.isArray(verdict.failureReasons)
+      ? verdict.failureReasons.filter((c): c is string => typeof c === "string" && SAFE_VERDICT_CODE_RE.test(c)).slice(0, 8)
+      : [];
+    const details: Array<{ dimension: string; quote: string }> = [];
+    for (const e of Array.isArray(verdict.evidence) ? verdict.evidence : []) {
+      const item = e as { code?: unknown; quote?: unknown } | null;
+      if (!item || typeof item.code !== "string" || typeof item.quote !== "string") continue;
+      if (!SAFE_VERDICT_CODE_RE.test(item.code)) continue;
+      const quote = item.quote.replace(/[\x00-\x1f\x7f]+/g, " ").trim().slice(0, 200);
+      if (!quote) continue;
+      details.push({ dimension: item.code, quote });
+      if (details.length >= 3) break;
+    }
+    return {
+      verdictId: String(row.verdictId).slice(0, 160),
+      createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
+      failureReasons,
+      details,
+    };
+  });
+}
+
 function isE2EFixtureName(value: unknown): boolean {
   const marker = (process.env.E2E_LEARNER_NAME_MARKER || "E2E").trim();
   const storedName = String(value ?? "").trim();
@@ -484,19 +540,36 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db, opts: Tes
   // while the current objective had none. `readyLessons` is `claimable`. It
   // writes nothing: the current cell is planned by lesson-shell prepare's
   // depth probe, which counts and stores nothing.
-  app.post<{ Body: { learnerId?: string; tutorSlug?: string } }>(
+  //
+  // `rejectionsSince` (optional, an ISO time at most RECENT_REJECTIONS_WINDOW_MS
+  // ago) adds `recentRejections`: the red-team verdicts that rejected a lesson
+  // in the learner's tenant since then, newest first, with their failure codes
+  // and at most three bounded reviewer quotes each. The background reserve
+  // refill reviews its drafts out of any request, so its rejections never reach
+  // a prepare refusal; this is the only place the fixture controller can read
+  // why the reserve stayed empty. E2E fixture learners only (any other learner
+  // answers `recentRejections: []`), and the route keeps its fixture guard.
+  app.post<{ Body: { learnerId?: string; tutorSlug?: string; rejectionsSince?: string } }>(
     "/api/__test__/lesson-reserve-depth",
     async (request, reply) => {
       if (!fixtureGuard(request, reply)) return;
-      const { learnerId, tutorSlug } = request.body ?? {};
+      const { learnerId, tutorSlug, rejectionsSince } = request.body ?? {};
       if (!learnerId || typeof learnerId !== "string") {
         return reply.status(400).send({ error: "learnerId required" });
       }
       if (!tutorSlug || typeof tutorSlug !== "string" || !/^[a-z0-9-]{1,40}$/.test(tutorSlug)) {
         return reply.status(400).send({ error: "tutorSlug required" });
       }
+      let rejectionsFrom: Date | null = null;
+      if (rejectionsSince !== undefined) {
+        const at = typeof rejectionsSince === "string" ? new Date(rejectionsSince) : new Date(Number.NaN);
+        if (!Number.isFinite(at.getTime()) || at.getTime() < Date.now() - RECENT_REJECTIONS_WINDOW_MS) {
+          return reply.status(400).send({ error: "rejectionsSince must be an ISO time within the last 3 hours" });
+        }
+        rejectionsFrom = at;
+      }
       const [learnerRow] = await db
-        .select({ id: learners.id, tenantId: learners.tenantId })
+        .select({ id: learners.id, tenantId: learners.tenantId, name: learners.name })
         .from(learners)
         .where(eq(learners.id, learnerId))
         .limit(1);
@@ -524,6 +597,10 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db, opts: Tes
         learnerId,
         tutorSlug,
       });
+      const recentRejections =
+        rejectionsFrom && isE2EFixtureName(learnerRow.name)
+          ? await readRecentRejections(db, learnerRow.tenantId, rejectionsFrom)
+          : undefined;
       return reply.status(200).send({
         claimable: probe.claimable,
         readyTotal: rows.length,
@@ -531,6 +608,7 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db, opts: Tes
         objectiveId: probe.objectiveId,
         mismatch: probe.mismatch ?? {},
         probe: probe.status,
+        ...(rejectionsFrom ? { recentRejections: recentRejections ?? [] } : {}),
       });
     },
   );
