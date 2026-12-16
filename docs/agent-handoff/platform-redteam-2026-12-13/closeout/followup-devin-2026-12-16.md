@@ -100,7 +100,19 @@ Codex also asks for the exact permission the incident screen needs. Name it in t
 
 ## 7. Next, after your report of the afternoon list (added 16 Dec, evening)
 
-The lead has received `1a3094b7`, `15c2a0ea`, `f7a19878`, `6a485c25` and `43e88a51`. It is checking the builders for acceptance itself; you have nothing to do on them unless it writes back. Your next items, in order:
+The lead has received `1a3094b7`, `15c2a0ea`, `f7a19878`, `6a485c25` and `43e88a51`. It is checking the builders for acceptance itself; you have nothing to do on them unless it writes back. Your next items, in order (7.0 first):
+
+### 7.0 The 4.MD.B.4 fix (`53af89c2`): two things left before it is accepted
+
+Checked by the lead:
+- the pin moved once, and no file outside a stale worktree still names `lesson-shell/2.6.0`;
+- the prompt rule, the new `fraction_difference` focus and the fraction-only segment are as proposed;
+- the floor, the math check and the reviewer envelope are untouched;
+- ai-svc's prompt, studio and dual-validation tests pass, 352 of 352, and the candidate test passes 4 of 4.
+
+Two things remain:
+1. **The lesson-shell suite fails once, on your new segment** (21,962 of 21,963): "copy-lints the generated math-topic and proposal dump". `4.MD.B.4: variable-free prompt introduced a variable: Read each X on the line plot at its fraction tick mark.` A grade-4 learner can read "X" as a variable, which is what the lint guards. Reword the copy ("each mark on the line plot"), wherever the segment says X. Do not change the lint.
+2. **Part 4 of the approved proposal is not built.** These are the two diagnostic lines for the next staging run: the reviewer's quoted reason for a rejected fixture lesson carried into `prepareTraces` (fixture learners only), and a refused draft classified as `owned_model_refused` instead of `ai_unreachable`. Build both exactly as section 5 of the proposal says, with their tests. The next staging run is the proof of the whole fix, so it needs them.
 
 ### 7.1 Choice 7: the direction you asked for
 
