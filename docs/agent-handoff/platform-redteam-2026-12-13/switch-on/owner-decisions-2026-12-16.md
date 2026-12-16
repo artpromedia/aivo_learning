@@ -98,7 +98,7 @@ The `model` scope is already declared not applicable: ticket #593, expiring 2027
 | a | Map `media-worker` to `model`, one line in the policy file, through a pull request. The hold is accepted only while the model waiver stands. When it expires on 10 Jan 2027, or once the model scope is required again, the hold counts as a problem again. The verdict stays capped at partial, as it already is |
 | b | Change nothing. The verdict keeps reporting the hold, and you read it as expected each time |
 
-**The lead's recommendation:** a. It is narrow and ends with the existing waiver. `media-worker` is a model-serving component, so the `model` scope is the right one. It changes a gate, so it needs your line; the lead has not made it.
+**Answered 16 Dec: a, approved** ("approve the media-worker policy mapping"). Built in #607. The lead's recommendation was a. It is narrow and ends with the existing waiver. `media-worker` is a model-serving component, so the `model` scope is the right one. It changes a gate, so it needs your line; the lead has not made it.
 
 ### B5. Production reads (D4.2, D4.3)
 

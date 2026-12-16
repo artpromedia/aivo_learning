@@ -1964,6 +1964,12 @@ describe("post-rollout: controlled installation before any GO", () => {
     assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED_PARTIAL, JSON.stringify(v.reasons, null, 2));
     v = evaluate({ phase: "post-rollout", scope: modelNA, context: preMutationContext({ scope: modelNA }), snapshot: heldSnapshot(["identity-svc"], modelNA) });
     has(v, "production-rollout:component-held");
+    // D1.2 / B4a (owner, 2026-12-16): media-worker (owned speech and image
+    // models) is accepted held only under the same model waiver.
+    v = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: heldSnapshot(["media-worker"]) });
+    has(v, "production-rollout:component-held");
+    v = evaluate({ phase: "post-rollout", scope: modelNA, context: preMutationContext({ scope: modelNA }), snapshot: heldSnapshot(["media-worker"], modelNA) });
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED_PARTIAL, JSON.stringify(v.reasons, null, 2));
   });
 
   test("a failed rollout job / failed deploy report / other run's rollout HOLDs", () => {
