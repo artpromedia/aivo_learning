@@ -557,6 +557,7 @@ export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Objec
   "homework-assignment": "pre-handler-429", // creates a NEW assignment per call
   "lesson-session": "pre-handler-429", // creates a NEW lesson session per call
   "seed-account": "sequential-idempotent", // upsert by email ({created}); unique email
+  "fixture-register": "sequential-idempotent", // create-only by unique email; a replay after success answers {created: false}
   "clerk-cohort": "idempotent", // the controller sends only pin_tenant, which sets one tenant's door to a fixed value
   "quiz-fixture": "sequential-idempotent", // converges one quiz (select-then-insert, no unique key)
   "teacher-classroom": "sequential-idempotent", // converges one teacher-owned classroom (+ its school learner by name)
@@ -730,6 +731,11 @@ export function buildFixturesApi(
     async seedAccount(input) {
       const j = await testRoute<{ userId?: string; created?: boolean }>("identity-svc", "seed-account", input, [200, 201]);
       if (!j.userId) throw new Error("identity-svc /api/__test__/seed-account answered without a userId");
+      return { userId: j.userId, created: j.created === true };
+    },
+    async fixtureRegister(input) {
+      const j = await testRoute<{ userId?: string; created?: boolean }>("identity-svc", "fixture-register", input, [200, 201]);
+      if (!j.userId) throw new Error("identity-svc /api/__test__/fixture-register answered without a userId");
       return { userId: j.userId, created: j.created === true };
     },
     async quizFixture(input) {
@@ -1497,6 +1503,21 @@ export function buildLiveApi(
         const env = r.json as Envelope<{ userId: string }> | null;
         if (env?.status === "success") return "created";
         if (r.status === 409 || env?.error?.code === "EMAIL_TAKEN") return "exists";
+        // B6.5: account entry v2 closes the public register route (410
+        // use_family_signup). A fixture account is then created through the
+        // create-only test route, which never changes an account that exists.
+        const closedCode = (r.json as { error?: unknown } | null)?.error;
+        if (r.status === 410 && (closedCode === "use_family_signup" || env?.error?.code === "use_family_signup")) {
+          if (role !== "PARENT" && role !== "TEACHER") {
+            throw new Error(`register closed (HTTP 410 use_family_signup) and the fixture register route serves PARENT and TEACHER only, not ${role}`);
+          }
+          const fixtureRegister = api.fixtures?.fixtureRegister;
+          if (!fixtureRegister) {
+            throw new Error("fixture-auth: register closed (HTTP 410 use_family_signup) and FIXTURE_AUTH_TOKEN is unset, so the fixture register route cannot be used");
+          }
+          const made = await fixtureRegister.call(api.fixtures, { email, password, name, role });
+          return made.created ? "created" : "exists";
+        }
         throw new Error(`register failed: HTTP ${r.status} ${env?.error?.code ?? ""} ${env?.error?.message ?? ""}`.trim());
       },
       async login(email, password) {

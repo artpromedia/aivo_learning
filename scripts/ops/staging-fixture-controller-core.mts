@@ -1334,6 +1334,14 @@ export interface ControllerApi {
     verifiedIssuerHolders(email: string): Promise<Array<{ userId: string; tenantId: string; role: string; deactivated: boolean }>>;
     seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string; verifyEmail?: boolean }): Promise<{ userId: string; created: boolean }>;
     /**
+     * B6.5: identity-svc POST /api/__test__/fixture-register {email, password, name, role}
+     * → 201 {userId, created: true} for a new PARENT or TEACHER (a tenant of its own, no
+     * learner) or 200 {userId, created: false} for an existing account of that role, which
+     * it never changes; 409 for another role (thrown). Used only when the public register
+     * route answers 410 use_family_signup (account entry v2).
+     */
+    fixtureRegister?(input: { email: string; password: string; name: string; role: "PARENT" | "TEACHER" }): Promise<{ userId: string; created: boolean }>;
+    /**
      * identity-svc GET /api/__test__/clerk-state?email= → the accounts that hold
      * the address and each account tenant's sign-in door (authProvider). Ids and
      * enum values only. Read-only.

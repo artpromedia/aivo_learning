@@ -9411,3 +9411,69 @@ test("A1-Diag-1 & A1-Diag-2: parsePrepareRefusal carries bounded reviewFailureDe
   assert.equal(ownedRefused.reason, "owned_model_refused");
   assert.deepEqual(ownedRefused.generationSafety, ["math_check_failed"]);
 });
+
+// ── B6.5: register closed under account entry v2 → the create-only fixture route ──
+test("B6.5: a register answering 410 use_family_signup creates the account through the fixture register route", async () => {
+  const closed = () => json200({ error: "use_family_signup" }, 410);
+  const seen = [];
+  const fixtureRoute = (answer) => (url, init) => {
+    seen.push({ url, auth: new Headers(init?.headers).get("x-fixture-auth"), body: JSON.parse(String(init?.body ?? "{}")) });
+    return answer.clone();
+  };
+  const env = { FIXTURE_AUTH_TOKEN: "fixture-secret" };
+
+  // a new PARENT: created through the route, with the fixture header
+  let t = fakeTransport([closed(), fixtureRoute(json200({ userId: "u-1", created: true }, 201))]);
+  assert.equal(await buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), "created");
+  assert.equal(t.sent.length, 2);
+  assert.ok(t.sent[0].url.endsWith("/api/auth/register"));
+  assert.equal(seen[0].url, `${BASE}/api/bff/identity/api/__test__/fixture-register`);
+  assert.equal(seen[0].auth, "fixture-secret");
+  assert.deepEqual(seen[0].body, { email: "p@x.test", password: "pw", name: "E2E Parent", role: "PARENT" });
+
+  // an account that exists: the route changes nothing and answers created: false
+  t = fakeTransport([closed(), fixtureRoute(json200({ userId: "u-2", created: false }, 200))]);
+  assert.equal(await buildLiveApi(BASE, env, t.transport).family.register("t@x.test", "pw", "E2E Teacher", "TEACHER"), "exists");
+  assert.equal(seen[1].body.role, "TEACHER");
+
+  // another role on that email: the route's 409 is an error, never a success
+  t = fakeTransport([closed(), fixtureRoute(json200({ error: "role_mismatch" }, 409))]);
+  await assert.rejects(
+    buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"),
+    /identity-svc \/api\/__test__\/fixture-register failed: HTTP 409/,
+  );
+
+  // no fixture token: an honest fixture-auth failure, and no second request
+  t = fakeTransport([closed()]);
+  await assert.rejects(buildLiveApi(BASE, {}, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), /^Error: fixture-auth: register closed/);
+  assert.equal(t.sent.length, 1);
+
+  // a role the route does not serve: refused before any fixture call
+  t = fakeTransport([closed()]);
+  await assert.rejects(
+    buildLiveApi(BASE, env, t.transport).family.register("c@x.test", "pw", "E2E Caregiver", "CAREGIVER"),
+    /serves PARENT and TEACHER only, not CAREGIVER/,
+  );
+  assert.equal(t.sent.length, 1);
+});
+
+test("B6.5: a register that still works (account entry v2 off) never calls the fixture route", async () => {
+  const env = { FIXTURE_AUTH_TOKEN: "fixture-secret" };
+  let t = fakeTransport([json200({ status: "success", data: { userId: "u" } }, 201)]);
+  assert.equal(await buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), "created");
+  assert.equal(t.sent.length, 1);
+  t = fakeTransport([json200({ status: "error", error: { code: "EMAIL_TAKEN" } }, 409)]);
+  assert.equal(await buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), "exists");
+  assert.equal(t.sent.length, 1);
+  // any other refusal is still an error, not a fallback
+  t = fakeTransport([json200({ status: "error", error: { code: "VALIDATION" } }, 400)]);
+  await assert.rejects(buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), /register failed: HTTP 400/);
+  assert.equal(t.sent.length, 1);
+});
+
+test("B6.5: the four register sites all go through family.register, and the route is replay-safe", () => {
+  const core = readFileSync(path.resolve(HERE, "../ops/staging-fixture-controller-core.mts"), "utf8");
+  const sites = [...core.matchAll(/api\.family\.register\((\w+Email), \w+Password, "([^"]+)", "(PARENT|TEACHER)"\)/g)].map((m) => `${m[2]}:${m[3]}`);
+  assert.deepEqual(sites.sort(), ["E2E Collab Invitee:PARENT", "E2E Foreign:PARENT", "E2E Parent:PARENT", "E2E Teacher:TEACHER"]);
+  assert.equal(FIXTURE_ROUTE_REPLAY["fixture-register"], "sequential-idempotent");
+});
