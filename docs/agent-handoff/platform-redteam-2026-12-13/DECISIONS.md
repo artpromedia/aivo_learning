@@ -776,3 +776,10 @@ D23 asks the lead to put those gates to the owner in one message, and gives each
 - **What this does not change:** the post-rollout verdict still reports the hold (`component-held`), because `scripts/ci/candidate-evidence-policy.json` accepts a held component only through `heldComponentScopes`. Making the verdict accept it changes a gate, and it comes to the owner as its own line (`switch-on/owner-decisions-2026-12-16.md`, B4a).
 - **Provisioning it later** is its own item: a production settings file through a pull request, a reviewed bundle on a production read-only disk, then the secret and configmap made by the owner, then the speech and image switch lines.
 - **B4a: approved.** The owner wrote: "approve the media-worker policy mapping". `scripts/ci/candidate-evidence-policy.json`, `heldComponentScopes`, now maps `media-worker` to `model`. The post-rollout verdict accepts a held `media-worker` only while the `model` scope is declared not applicable (ticket #593, expiring 2027-01-10), and the verdict stays capped at partial. Without that waiver the hold is a problem again (`verify-candidate-evidence.test.mjs`, the post-rollout held test). It reaches `main` with #607.
+
+**Answered by the owner, 2026-12-16 (A2 and D21 choice 7).** The owner wrote: "resolve the two held threads, I'll approve as owner. I used iamofemeofem to approve 607". It answers A2 and A1 of `switch-on/owner-decisions-2026-12-16.md`.
+
+- **A2, option a:** the lead replied on threads 4937739252 (the R2 rule) and 4937901938 (the regulation widgets) with the recorded condition and the open clinical question, and resolved both. No learner switch goes on until B6.7 delivers the supports and the clinical lead has answered.
+- **A1 / D21 choice 7:** the owner gives the approving review, from the account `iamofemeofem`. #607 was approved at `47d910dc` (14:35 UTC). Every required check passed on that head; the three non-required failures are the fixture cause (B6.5) and the report-only control-plane-on job.
+- **Not decided by this:** the merge itself. Merging to `main` starts Build & Publish Artifacts, and Deploy — Staging follows it automatically (B2).
+
