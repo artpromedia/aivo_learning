@@ -27736,6 +27736,12 @@
         "doneOpen": "Open the IEP workspace"
       },
       "edit": {
+        "versionCheck": {
+          "stale": "This section changed since you opened it. Your edits are still here. Copy anything you want to keep before loading the latest version.",
+          "missing": "The version of this entry is missing. You can’t save changes until you load a version we can verify.",
+          "reload": "Discard my edits to this entry and load the latest version",
+          "failed": "We couldn’t load a newer version. Your edits are still here."
+        },
         "loading": "Loading the authoring workspace…",
         "loadFailed": "Could not load the draft for authoring",
         "saveFailed": "The save did not go through.",

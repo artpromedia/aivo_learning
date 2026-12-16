@@ -27769,6 +27769,12 @@
         "doneOpen": "IEP-Arbeitsbereich öffnen"
       },
       "edit": {
+        "versionCheck": {
+          "stale": "Dieser Abschnitt hat sich seit dem Öffnen geändert. Ihre Eingaben sind noch da. Kopieren Sie vor dem Laden der aktuellen Version alles, was Sie behalten möchten.",
+          "missing": "Die Versionsangabe für diesen Eintrag fehlt. Laden Sie eine überprüfbare Version, bevor Sie Änderungen speichern.",
+          "reload": "Meine Änderungen an diesem Eintrag verwerfen und die aktuelle Version laden",
+          "failed": "Eine neuere Version konnte nicht geladen werden. Ihre Eingaben sind noch da."
+        },
         "loading": "Erstellungs-Arbeitsbereich wird geladen…",
         "loadFailed": "Der Entwurf konnte nicht zur Bearbeitung geladen werden",
         "saveFailed": "Das Speichern ist fehlgeschlagen.",

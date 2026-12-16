@@ -27769,6 +27769,12 @@
         "doneOpen": "Abrir o espaço de trabalho do IEP"
       },
       "edit": {
+        "versionCheck": {
+          "stale": "Esta seção mudou desde que você a abriu. Suas alterações ainda estão aqui. Copie o que deseja manter antes de carregar a versão mais recente.",
+          "missing": "Falta a informação da versão desta entrada. Para salvar as alterações, carregue uma versão que possamos verificar.",
+          "reload": "Descartar minhas alterações nesta entrada e carregar a versão mais recente",
+          "failed": "Não foi possível carregar uma versão mais recente. Suas alterações ainda estão aqui."
+        },
         "loading": "Carregando o espaço de elaboração…",
         "loadFailed": "Não foi possível carregar o rascunho para elaboração",
         "saveFailed": "O salvamento não foi concluído.",

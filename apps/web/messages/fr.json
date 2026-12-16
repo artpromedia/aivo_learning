@@ -27769,6 +27769,12 @@
         "doneOpen": "Ouvrir l'espace de travail IEP"
       },
       "edit": {
+        "versionCheck": {
+          "stale": "Cette section a changé depuis son ouverture. Vos modifications sont toujours là. Copiez ce que vous souhaitez conserver avant de charger la dernière version.",
+          "missing": "La version de cette entrée est inconnue. Pour enregistrer vos modifications, chargez une version vérifiable.",
+          "reload": "Abandonner mes modifications de cette entrée et charger la dernière version",
+          "failed": "Impossible de charger une version plus récente. Vos modifications sont toujours là."
+        },
         "loading": "Chargement de l'espace de rédaction…",
         "loadFailed": "Impossible de charger le brouillon pour la rédaction",
         "saveFailed": "L'enregistrement n'a pas abouti.",
