@@ -2267,6 +2267,8 @@
       "copy": "复制编号",
       "discountNotice": "结账需要已发布的价格活动。在此创建优惠码不会发布活动。",
       "unconfirmed": "计费服务未确认结果。请先检查优惠码列表，再重新提交同一请求。",
+      "bulkUnconfirmed": "部分或全部优惠码可能已生成。再次批量生成前，请先检查优惠码列表。",
+      "checkCodes": "检查优惠码列表",
       "couponType": "优惠券类型",
       "pilotAccessFullTenantEntitlementTierSeats": "试点访问 — 完整的租户权利（级别 + 席位 + 持续时间）",
       "subscriptionGrantDirectSubscriptionTime": "订阅授权——直接订阅时间",

@@ -86,6 +86,7 @@ describe("Coupon approval", () => {
     for (const key of [
       "review", "verifyCreate", "created", "auditWritten", "auditMissing", "auditUnknown", "requestRef",
       "received", "copy", "discountNotice", "unconfirmed", "replayed", "verifyAndRetry", "auditLink",
+      "bulkUnconfirmed", "checkCodes",
     ] as const) expect(labels[key], key).toBeTruthy();
     expect(payload.operatorLifecycle.outcome.stepUpExpired).toBeTruthy();
     expect(payload.confirmDialog.failedFallback).toBeTruthy();

@@ -2267,6 +2267,8 @@
       "copy": "Copiar referencia",
       "discountNotice": "Para pagar se necesita una campaña de precios publicada. Crear un código aquí no publica ninguna campaña.",
       "unconfirmed": "Facturación no confirmó el resultado. Revisa la lista de códigos antes de volver a enviar la misma solicitud.",
+      "bulkUnconfirmed": "Es posible que ya se hayan creado algunos o todos los códigos. Revisa la lista de cupones antes de crear otro lote.",
+      "checkCodes": "Revisar la lista de cupones",
       "couponType": "Tipo de cupón",
       "pilotAccessFullTenantEntitlementTierSeats": "Acceso piloto: derecho total del inquilino (nivel + puestos + duración)",
       "subscriptionGrantDirectSubscriptionTime": "Subvención de suscripción: tiempo de suscripción directa",

@@ -2267,6 +2267,8 @@
       "copy": "Copy reference",
       "discountNotice": "Checkout requires a published price campaign. Creating a code here does not publish a campaign.",
       "unconfirmed": "Billing did not confirm the result. Check the codes list before retrying this same request.",
+      "bulkUnconfirmed": "Some or all of the codes may already have been created. Check the coupon list before creating another batch.",
+      "checkCodes": "Check coupon list",
       "couponType": "Coupon type",
       "pilotAccessFullTenantEntitlementTierSeats": "Pilot access — full tenant entitlement (tier + seats + duration)",
       "subscriptionGrantDirectSubscriptionTime": "Subscription grant — direct subscription time",

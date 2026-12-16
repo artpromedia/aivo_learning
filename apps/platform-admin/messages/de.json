@@ -2267,6 +2267,8 @@
       "copy": "Referenz kopieren",
       "discountNotice": "Für die Zahlung ist eine veröffentlichte Preisaktion erforderlich. Wenn Sie hier einen Code erstellen, wird keine Aktion veröffentlicht.",
       "unconfirmed": "Die Abrechnung hat das Ergebnis nicht bestätigt. Prüfen Sie die Codeliste, bevor Sie dieselbe Anfrage erneut senden.",
+      "bulkUnconfirmed": "Möglicherweise wurden bereits einige oder alle Codes erstellt. Prüfen Sie die Gutscheinliste, bevor Sie weitere Codes erstellen.",
+      "checkCodes": "Gutscheinliste prüfen",
       "couponType": "Coupontyp",
       "pilotAccessFullTenantEntitlementTierSeats": "Pilotzugang — vollständige Mandantenberechtigung (Stufe, Plätze und Dauer)",
       "subscriptionGrantDirectSubscriptionTime": "Abonnementgewährung – direkte Abonnementzeit",

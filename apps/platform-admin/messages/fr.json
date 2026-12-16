@@ -2267,6 +2267,8 @@
       "copy": "Copier la référence",
       "discountNotice": "Le paiement nécessite une campagne tarifaire publiée. La création d’un code ici ne publie pas de campagne.",
       "unconfirmed": "Le service de facturation n’a pas confirmé le résultat. Vérifiez la liste des codes avant de renvoyer cette demande.",
+      "bulkUnconfirmed": "Certains codes ou tous les codes ont peut-être déjà été créés. Consultez la liste des codes de réduction avant de créer un autre lot.",
+      "checkCodes": "Consulter la liste des codes",
       "couponType": "Type de coupon",
       "pilotAccessFullTenantEntitlementTierSeats": "Accès pilote — droit complet des locataires (niveau + sièges + durée)",
       "subscriptionGrantDirectSubscriptionTime": "Octroi d’abonnement – durée de souscription directe",
