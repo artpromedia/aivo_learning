@@ -41,6 +41,8 @@ export async function renderConsoleFrame({ user, orgName, fallback, children }: 
       role={user.role}
       words={{ ...words, home: sectionLabel(locale, "Home") }}
       orgName={orgName}
+      personId={user.id}
+      organizationId={user.tenantId ?? null}
       sections={orgName ? orgSections(user.role, locale) : []}
       name={name}
       skipLink={<SkipLink />}
