@@ -22,7 +22,7 @@ function SourceChip({ source }: { source: TeacherRosterEntry["source"] }) {
   return <TeacherChip>{t(`sources.${source}`)}</TeacherChip>;
 }
 
-export default function TeacherStudentsPage() {
+export function TeacherStudentsClient() {
   const rebuilt = useEducatorChoice();
   const review = useTranslations("homeworkOversight");
   const t = useTranslations("teacher.students");
@@ -186,3 +186,5 @@ export default function TeacherStudentsPage() {
     </TeacherPage>
   );
 }
+
+export default TeacherStudentsClient;
