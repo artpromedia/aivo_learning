@@ -49,15 +49,15 @@ Recorded in `switch-on/owner-gates.md`, "Added on 2026-12-16". In short:
 
 | Id | Line | State |
 | --- | --- | --- |
-| B6.6 | R2: both validators now accept a confirmed support that has no catalogue entry on a contract with no plan (`b81c2e68`). The support is carried; nothing delivers it and nothing refuses the session | Can be answered now |
+| B6.6 | R2: both validators now accept a confirmed support that has no catalogue entry on a contract with no plan (`b81c2e68`). The support is carried; nothing delivers it and nothing refuses the session | **Answered 16 Dec: approved as a step; no learner switch on until B6.7 delivers** |
 | B6.7 | The render-profile field that makes a confirmed visual timer or first-then reach the screen | Comes with a proposal (Devin and Antigravity) |
-| B6.8 | `numericGrammar` in what a client is sent for count and range scenes (`99a81a16`) | Can be answered now |
-| B6.9 | The 4.MD.B.4 fix and the prompt pin to `lesson-shell/2.7.0` | Proposal returned to Devin with four points; comes back revised |
+| B6.8 | `numericGrammar` in what a client is sent for count and range scenes (`99a81a16`) | **Answered 16 Dec: approved** |
+| B6.9 | The 4.MD.B.4 fix and the prompt pin to `lesson-shell/2.7.0` | **Answered 16 Dec: approved, all four parts** |
 | B6.10 | A public route that tells the phone app its minimum version | Comes with a proposal (Antigravity and Devin) |
 | B6.11 | How the phone app learns a D15 switch at run time | Comes with a proposal (Antigravity and Devin) |
-| B6.12 | `unappliedDiscount` in the checkout response (`84faa83b`) | Can be answered now |
+| B6.12 | `unappliedDiscount` in the checkout response (`84faa83b`) | **Answered 16 Dec: approved, reason a closed list** |
 | B6.13 | The support hand-off team rule (a capability change) | Comes with Devin's proposal |
 | D4.4 to D4.6 | Three read-only production counts (Studio evidence rows; codes with no per-customer limit; discount codes with no campaign) | Each comes with its exact query |
-| B6.5 | The fixture register route, test mode only (`switch-on/proposal-fixture-register-route.md`) | Can be answered now; open since 15 Dec |
-| B1.13 | The name in text: "Aivo Learning" or "Aivo". Holds D15 areas 2, 6 and 7 | Can be answered now; no recommendation on file |
+| B6.5 | The fixture register route, test mode only (`switch-on/proposal-fixture-register-route.md`) | **Answered 16 Dec: approved as written** |
+| B1.13 | The name in text: "Aivo Learning" or "Aivo". Holds D15 areas 2, 6 and 7 | **Answered 16 Dec: "Aivo Learning"** |
 | B6.2 and the rest of the open list | As before | Unchanged |
