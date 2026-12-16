@@ -347,11 +347,14 @@ export function StageScene({
       const isAllowedDecimal = key === "." && mathKeypadCapabilities.decimals !== false;
       const isAllowedSlash = key === "/" && mathKeypadCapabilities.fractions !== false;
       if (isDigit || isAllowedMinus || isAllowedDecimal || isAllowedSlash) {
+        event.preventDefault();
         sound.cue("tap");
         setState((s) => padInput(s, key));
       } else if (key === "Backspace") {
+        event.preventDefault();
         setState((s) => padInput(s, "del"));
       } else if (key === "Enter" && state.entry !== "" && !hasUnfilledMathSlot(state.entry)) {
+        event.preventDefault();
         runCheck();
       }
     };
@@ -1154,6 +1157,7 @@ export function StageScene({
                 <div className="mt-6 flex items-center justify-end">
                   <button
                     type="button"
+                    data-testid="stage-lets-go"
                     onClick={() => {
                       setState((s) => toWorking(s));
                       sound.cue("tap");
@@ -1250,6 +1254,7 @@ export function StageScene({
           <div className="mt-4 flex justify-end">
             <button
               type="button"
+              data-testid="stage-lets-go"
               onClick={() => {
                 setState((s) => toWorking(s));
                 sound.cue("tap");

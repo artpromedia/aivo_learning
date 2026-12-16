@@ -23,6 +23,8 @@ interface Props {
   words: typeof labels.en & { home: string };
   sections: readonly Section[];
   orgName?: string;
+  personId?: string;
+  organizationId?: string | null;
   primary: string | null;
   allowed: readonly string[];
   campuses: readonly Campus[];
@@ -94,7 +96,7 @@ function Panel({ panel, label, trigger, children, className }: {
 }
 
 export function ConsoleFrame({
-  role, words, orgName, sections, name, primary, campuses, allowed, skipLink, avatar,
+  role, words, orgName, personId, organizationId, sections, name, primary, campuses, allowed, skipLink, avatar,
   account, children, fallback,
 }: Props) {
   const segment = useSelectedLayoutSegment();
@@ -122,9 +124,10 @@ export function ConsoleFrame({
     ? [...groups, { id: "district", href: "/admin", label: words.district, items: [] }]
     : groups;
   const navDestinations = commands(navigation);
-  const { pins, railOpen, setRailOpen } = useConsoleShellPreferences(
+  const { pins, railOpen, setRailOpen, groups: groupCollapse } = useConsoleShellPreferences(
     consoleScope,
     navDestinations.map((d) => d.href),
+    { personId, organizationId },
   );
 
   if (!sponsor && !orgName) return fallback;
@@ -144,7 +147,7 @@ export function ConsoleFrame({
   const destinations = commands(groups);
   const nav = (onNavigate?: () => void) => (
     <ConsoleNav groups={navigation} path={path} label={sponsor ? sponsorTitle : words.admin}
-      hrefFor={hrefFor} onNavigate={onNavigate} pins={pins} />
+      hrefFor={hrefFor} onNavigate={onNavigate} pins={pins} groupCollapse={groupCollapse} />
   );
 
   return (
