@@ -7,54 +7,29 @@
  */
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/client";
-import { learners, learnerTeachers, iepServices, iepProfiles, spedTeamMemberships } from "../db/schema";
+import { learners, learnerTeachers, iepServices, iepProfiles } from "../db/schema";
+import { fetchCaseloadLearnerIds } from "../services/iep/canonical-caseload";
 import { type Actor, isReadScopedRole, isAdmin } from "./rbac";
 import type { TeacherScopeSyncOutcome } from "../services/family/teacher-scope-sync";
 
-const FAMILY_TEAM_ROLES = new Set(["parent", "guardian", "student", "learner"]);
-
-function isActiveUnexpiredStaffMembership(
-  row: { role?: string | null; expiresAt?: Date | string | null },
-  nowMs: number,
-): boolean {
-  if (row.expiresAt && new Date(row.expiresAt).getTime() <= nowMs) return false;
-  if (row.role && FAMILY_TEAM_ROLES.has(row.role.toLowerCase())) return false;
-  return true;
-}
-
-function isMissingRelationError(err: unknown): boolean {
-  if (!err || typeof err !== "object") return false;
-  const e = err as { code?: string; cause?: { code?: string }; message?: string };
-  const code = e.code ?? e.cause?.code;
-  if (code === "42P01") return true;
-  return typeof e.message === "string" && e.message.includes("does not exist");
-}
-
-async function queryActiveStaffTeamMemberships(
-  db: Db,
-  tenantId: string,
-  personId: string,
-  learnerId?: string,
-): Promise<Array<{ learnerId: string; role: string; expiresAt: Date | string | null }>> {
+/**
+ * A case manager's caseload as iep-svc reports it (`GET
+ * /api/iep/case-manager/caseload`: active case-manager memberships on open
+ * plans). The web app has its own database, which holds no
+ * `sped_team_memberships`, so it asks the service that owns the rule.
+ * Any failure (iep-svc unset, unreachable, an error answer) gives the empty
+ * set: the caller then has service lines only, never more (fail closed).
+ */
+async function caseManagerCaseload(actor: Actor): Promise<Set<string>> {
+  if (actor.role !== "case_manager") return new Set();
   try {
-    const conds = [
-      eq(spedTeamMemberships.tenantId, tenantId),
-      eq(spedTeamMemberships.personId, personId),
-      eq(spedTeamMemberships.state, "active"),
-    ];
-    if (learnerId) conds.push(eq(spedTeamMemberships.learnerId, learnerId));
-    return await db
-      .select({
-        learnerId: spedTeamMemberships.learnerId,
-        role: spedTeamMemberships.role,
-        expiresAt: spedTeamMemberships.expiresAt,
-      })
-      .from(spedTeamMemberships)
-      .where(and(...conds));
+    return await fetchCaseloadLearnerIds(actor);
   } catch (err) {
-    // Self-contained web PGlite schema may not include @aivo/db's sped_team_memberships.
-    if (isMissingRelationError(err)) return [];
-    throw err;
+    console.warn(
+      "[scope] case_manager_caseload_unavailable:",
+      err instanceof Error ? err.name : "unknown",
+    );
+    return new Set();
   }
 }
 
@@ -157,14 +132,10 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
     case "therapist":
     case "case_manager":
     case "counselor": {
-      // Match iep-svc's `resolveIepLearnerAccess`: active, unexpired
-      // `sped_team_memberships` row (case_manager / team_member) PLUS
-      // `iep_services.providerId` for providers delivering a service line.
-      const nowMs = Date.now();
-      const teamRows = await queryActiveStaffTeamMemberships(db, actor.tenantId, actor.id, learnerId);
-      if (teamRows.some((r) => isActiveUnexpiredStaffMembership(r, nowMs))) {
-        return true;
-      }
+      // Therapists, counselors and case managers: an IEP service line this
+      // provider delivers. Case managers also: the learners iep-svc lists on
+      // their caseload (D15 choice 7; the same rule iep-svc enforces).
+      if ((await caseManagerCaseload(actor)).has(learnerId)) return true;
       const [link] = await db
         .select({ id: iepServices.id })
         .from(iepServices)
@@ -273,17 +244,12 @@ export async function readableLearnerIds(
     case "therapist":
     case "case_manager":
     case "counselor": {
-      const nowMs = Date.now();
-      const teamRows = await queryActiveStaffTeamMemberships(db, actor.tenantId, actor.id);
       const serviceRows = await db
         .select({ learnerId: iepProfiles.learnerId })
         .from(iepServices)
         .innerJoin(iepProfiles, eq(iepServices.profileId, iepProfiles.id))
         .where(and(eq(iepServices.tenantId, actor.tenantId), eq(iepServices.providerId, actor.id)));
-      const ids = new Set<string>();
-      for (const r of teamRows) {
-        if (isActiveUnexpiredStaffMembership(r, nowMs)) ids.add(r.learnerId);
-      }
+      const ids = await caseManagerCaseload(actor);
       for (const r of serviceRows) ids.add(r.learnerId);
       return ids;
     }

@@ -378,19 +378,3 @@ export type IepGoalProgressRow = typeof iepGoalProgress.$inferSelect;
 export type IepProposalRow = typeof iepProposals.$inferSelect;
 export type IepIngestionRow = typeof iepIngestions.$inferSelect;
 export type IepIngestionItemRow = typeof iepIngestionItems.$inferSelect;
-
-/**
- * Read-only Drizzle handle for the canonical `sped_team_memberships` table
- * owned by `@aivo/db` (used by `iep-svc`'s `resolveIepLearnerAccess` and
- * `apps/web/src/server/core/scope.ts` for case-manager/counselor caseloads).
- */
-export const spedTeamMemberships = pgTable("sped_team_memberships", {
-  id: text("id").primaryKey(),
-  tenantId: text("tenant_id").notNull(),
-  learnerId: text("learner_id").notNull(),
-  planId: text("plan_id").notNull(),
-  personId: text("person_id").notNull(),
-  role: text("role").notNull(),
-  state: text("state").notNull(),
-  expiresAt: timestamp("expires_at", { withTimezone: true }),
-});
