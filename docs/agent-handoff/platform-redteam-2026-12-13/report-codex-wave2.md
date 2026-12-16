@@ -1069,6 +1069,109 @@ The original platform `tsc --noEmit` used a partial checkout and a source alias 
 
 ### Close-out
 
+#### Family verification and Area 2 on the complete checkout
+
+**C0.** The initial sparse checkout lacked workspace modules and test files, so my earlier focused runs could not establish whole-web coverage. I reconstructed the complete file tree from the archive cache and Git objects fetched from GitHub. Before running package commands, `git status` reported a clean working tree on `integration/platform-redteam-2026-12-13`. `git rev-parse HEAD` returned `cfd95af122c6facf1b0649c3116c6cb9ae6f292a`. The root tree matched `e86d8b196e1e5a21e8d8a4758a50c1aca4a54a7b`, with 25,992 tracked files and no sparse paths. `pnpm install --frozen-lockfile` and `pnpm turbo build --filter="./packages/*"` passed, with all 62 tasks built. Git transport required credentials, so I fetched through the GitHub connector, verified object IDs locally and used Git merge.
+
+| Check | Family changes on `cfd95af1` | Integrated through `6e51091d` with Area 2 |
+| --- | --- | --- |
+| `cd apps/web && npx vitest run` | 14,893 passed, 3 failed, 48 skipped in 1,379 files | 15,422 passed, 0 failed, 48 skipped in 1,405 files |
+| `pnpm --filter ./apps/web run typecheck` | Exit 0 | Exit 2, one `TS2322` in the learner keyboard test |
+| `pnpm --filter ./apps/platform-admin run test --maxWorkers=2 --minWorkers=1` | 1,820 passed in 208 files | 1,822 passed in 208 files |
+| `pnpm --filter ./apps/platform-admin run typecheck` | Exit 0 for application and tests | Exit 0 for application and tests |
+| `node scripts/run-all-audits.mjs` | 64 of 67 passed | 66 of 67 passed |
+| `node scripts/ci/check-design-ratchets.mjs`, `node scripts/ci/check-official-logo.mjs` and `node apps/web/scripts/extract-bff-calls.mjs --check` | All three exited 0 | Design failed in `comms-svc`. Logo and BFF passed |
+
+The unpartitioned `npx vitest run` and retries with four and three workers exited 137 under memory pressure. I completed the same suite with `npx vitest run --shard=i/n`, using a disk-backed temporary directory. I discarded interrupted runs and counted only finished groups. I compared their paths with all seven patterns in `apps/web/vitest.config.ts` and checked that each file appeared exactly once. The web typecheck ran separately. I added no skips or navigation exceptions.
+
+**Web coverage.** On the family tree the only failures were the three cases in `TeacherReads.test.tsx`. Shards 2 and 4 of 4 finished. I covered the two interrupted quarters with shards 1–3 and 7–9 of 12. The 48 skipped cases are included in the collected counts. On the merged tree, all 13 teacher-read and 31 educator-shell cases passed, including the lead’s `bd61a017` role correction.
+
+The first integrated pass across 12 shards reported 15,415 passed, 7 failed and 48 skipped. Four failures came from my new account-security fixtures, based on the earlier read. I aligned those fixtures with the lead’s recorded 7.1 decision. The page still uses the same role helper. The other three came from the learner rhythm-pad reconnect and restored-verdict probes. I rechecked the complete groups for the new fixtures and the tests changed by `6e51091d`, plus the learner group. The final tally includes the second runs of shards 1, 2, 4 and 5 and the eight other completed shards. The only file differences in those eight runs were test files belonging to other shards. All 33 account-security cases passed. The seven tests in `d01-learning-probe-scene-owned-reconnect.test.tsx` and `d01-learning-probe-verify7-restored-verdict.test.tsx` passed in shard 5 with two workers after three failures with three workers. I did not change either file. For a full rerun from `apps/web`, run `npx vitest run --shard=i/12` for each integer `i` from 1 to 12. I used `VITEST_MIN_FORKS=1` with `VITEST_MAX_FORKS=2` for the reruns.
+
+**Typecheck.** The web compiler exceeded the available memory in a single pass. I used the installed TypeScript incremental builder with the original web configuration, saving its diagnostics in batches. It processed all 7,280 files. I then ran the workspace typecheck again. The single remaining diagnostic is `src/components/learner/stage/StageScene.cloudCoachPhone.test.tsx:442`. The `onSubmit` mock introduced in the keyboard follow-up returns `{ ok: true }`. The component requires `Promise<SceneSubmitResult>`. Its ten Vitest cases pass. I flagged it for Antigravity. A mock typed `async (): Promise<SceneSubmitResult> => null` preserves the expectation that pressing Enter on the focused control never submits.
+
+**Audit findings.** The untouched base and family edit initially had the same five failures. Installing Helm and Kustomize locally cleared both render checks. Three generated journey files were stale, mobile parity reported a missing direct roster read on the teacher page, and nine non-English catalogues lacked `team.accept.blurb.sponsor_admin`. Area 2 completes the sponsor invitation message in all ten languages. The earlier inventory commit `dc1e78cd` cleared `journeys:inventory`. The onboarding update removed one hard-coded string. I ran `node scripts/check-language-surface-copy.mjs --update-ratchet` to lower its count from nine to eight. The final audit run still reports `mobile:parity:strict` because mobile `TeacherHome` calls `listTeacherRoster` and the web `/teacher` page has no direct call. The separate design check reports 180 raw colour literals in `services/comms-svc` against the recorded 171, the nine identified by the lead in Devin’s follow-up 7.6. The ledger is unchanged. The BFF check covers 891 web and 237 platform-admin call sites.
+
+##### Sections 1 and 1b. Family workspace and read states
+
+The integration branch received `1f5b159e` and `5f05fefd` during the full family run. All three files match the tested changes byte for byte. I retained the incoming commits by fast-forward merge and added the missing image pairs. `1f5b159e` uses the literal destinations `/parent/messages` and `/parent/notifications`. In `5f05fefd`, the layout test supplies a parent session and tenant flag, then passes its actual rollout context through the selected shell. The progress tests await the server page and exercise the existing roster reader. They check the sign-in link after an expired session, a retry that restores the correct learner after a temporary failure, and the onboarding link only after a successful empty read. Neither admission nor production switch values changed.
+
+Run this from `apps/web` on the original tree and again with the family changes. The navigation case failed once, Focus failed twice and progress failed three times before the fix. The post-change files pass 1, 6 and 31 cases respectively. The five additional cases cover the other family setting.
+
+```sh
+npx vitest run scripts/internal-navigation.test.ts src/app/parent/focus/__tests__/focus-page-rollout.test.tsx src/components/parent/ParentReadStates.test.tsx src/components/teacher/TeacherReads.test.tsx
+```
+
+All four routes below use `AIVO_FEATURE_ONE_PRODUCT_FAMILY`. [Family image index](closeout/evidence-codex/family-read-states/family-read-states.json) lists the paths and hashes for 96 pairs. All 96 original and off renders matched across English and Arabic at 320, 390, 768, 834, 1112 and 1440 px. The 24 earlier switched inbox renders also matched after making the links literal.
+
+| Route | Regression test | [320 px screenshot pairs](closeout/evidence-codex/family-read-states/family-read-states-320.zip) |
+| --- | --- | --- |
+| `/parent/messages` | `internal-navigation.test.ts` | `messages-inbox` |
+| `/parent/notifications` | `internal-navigation.test.ts` | `notifications-inbox` |
+| `/parent/focus` | `focus-page-rollout.test.tsx` | `focus-center`, `focus-paused` |
+| `/parent/progress` | `ParentReadStates.test.tsx` | `progress-expired`, `progress-retry`, `progress-recovered`, `progress-empty` |
+
+##### C10. Area 2 access
+
+`a299bd22` uses Devin’s `f7a19878` reads. Every web route in this table uses `AIVO_FEATURE_ONE_PRODUCT_ACCESS` through `oneProductAccessEnabled()`. The reader also requires the existing V2 entry path. The merge retains `2be1e55d`. A fresh refusal takes precedence over an older session. With the notice absent, a parent reaches `/parent/home`, a paraprofessional reaches `/teacher/students`, a therapist reaches `/therapist`, a counselor or case manager reaches `/staff/me/caseload` and a learner reaches `/learner` in both modes. `access-status.test.tsx` passed all 44 cases after the merge, including a refusal in a browser with a teacher session. The selected view retains the existing provider, tenant, session and role checks, invitation and MFA decisions, credential-specific password recovery, and the signed return destination. The two parent confirmations keep their original wording and submit the same document versions. The product name in the changed prose is Aivo Learning.
+
+The [Area 2 evidence directory](closeout/evidence-codex/area2/) contains 486 pairs. Each pair uses an offline Chromium render with synthetic sessions and service responses. All original and off comparisons matched. After `2be1e55d`, I repeated the 160 status captures with a fresh refusal and an earlier parent session in the setup fixture. Both modes showed the refusal before reading the parent session, and all 160 images still matched. In the tables, a state such as `signin` identifies `off-signin-en-320.webp` and `on-signin-en-320.webp` in the linked archive. Onboarding puts the mode last, as in `setup-en-320-off.webp` and `setup-en-320-on.webp`. The corresponding JSON indexes give all sizes, English and Arabic filenames, test states and checksums.
+
+| Route or state | Test that failed on the earlier presentation | Off and on screenshots at 320 px |
+| --- | --- | --- |
+| `/signin, /signin?reason=expired, /signin?recovery=1` | `access.test.tsx` | [signin, expired, reset](closeout/evidence-codex/area2/access-en-320.zip) |
+| `/signup → /signin?intent=signup` | `access.test.tsx` | [signup](closeout/evidence-codex/area2/access-en-320.zip) |
+| `/signin/learner` | `learner-access.test.tsx` | [picker, pin](closeout/evidence-codex/area2/access-en-320.zip) |
+| `/welcome` | `WelcomeScreen.access.test.tsx` | [welcome](closeout/evidence-codex/area2/access-en-320.zip) |
+| `/context` | `access-steps.test.tsx` | [context](closeout/evidence-codex/area2/access-en-320.zip) |
+| `/signin/verify` | `access-steps.test.tsx` | [verify](closeout/evidence-codex/area2/access-en-320.zip) |
+| `/signin/review` | `access-steps.test.tsx` | [review](closeout/evidence-codex/area2/access-en-320.zip) |
+| `/signin/recovery` | `access-steps.test.tsx` | [recovery](closeout/evidence-codex/area2/access-en-320.zip) |
+| `/signin/district` | `identity-access.test.tsx` | [district](closeout/evidence-codex/area2/identity-en-320.zip) |
+| `/signin/legacy` | `identity-access.test.tsx` | [legacy, notice](closeout/evidence-codex/area2/identity-en-320.zip) |
+| `/forgot-password?credential=identity` | `identity-access.test.tsx` | [forgot](closeout/evidence-codex/area2/identity-en-320.zip) |
+| `/reset-password with a synthetic nonempty token` | `identity-access.test.tsx` | [resetlink](closeout/evidence-codex/area2/identity-en-320.zip) |
+| `/verify-email` | `access-return.test.tsx` | [confirm](closeout/evidence-codex/area2/access-status-en.zip) |
+| `/signin/callback/oauth` | `access-return.test.tsx` | [callback](closeout/evidence-codex/area2/access-status-en.zip) |
+| `/signin/email/verify` | `access-return.test.tsx` | [code](closeout/evidence-codex/area2/access-status-en.zip) |
+| `/signout` | `access-return.test.tsx` | [signout](closeout/evidence-codex/area2/access-status-en.zip) |
+| `/signin/callback/complete` | `ExchangeRunner.state-matrix.test.tsx` | [deactivated, suspended, staff](closeout/evidence-codex/area2/access-exchange-en.zip) |
+| `/invite/[token]` | `access-invitation.test.tsx` | [inviteFamily, inviteStaff, inviteDistrict, inviteMismatch, inviteExpired](closeout/evidence-codex/area2/invitations-security-en-320.zip) |
+| `/accept-invite` | `recipient-routing.test.tsx`, `AcceptInviteClient.test.tsx` | [invitePrivate](closeout/evidence-codex/area2/invitations-security-en-320.zip) |
+| `/account/security` | `account/security/__tests__/page.test.tsx` | [password, security](closeout/evidence-codex/area2/invitations-security-en-320.zip) |
+| `/district-access` | `district-access/__tests__/invitation.test.tsx` | [guest, create, matched, mismatch, expired](closeout/evidence-codex/area2/district-invitations-en-320.zip) |
+| `/platform-handoff` | `access-status.test.tsx` | [handoff](closeout/evidence-codex/area2/status-en-320.zip) |
+| `/signin/workspace-not-set-up` | `access-status.test.tsx` | [setup](closeout/evidence-codex/area2/status-en-320.zip) |
+| `Root 404` | `access-status.test.tsx` | [missing](closeout/evidence-codex/area2/status-en-320.zip) |
+| `/lti/launch` | `access-status.test.tsx` | [launch, signedOut, blocked](closeout/evidence-codex/area2/status-en-320.zip) |
+| `/lti/deep-link` | `access-status.test.tsx` | [deepLink](closeout/evidence-codex/area2/status-en-320.zip) |
+| `/lti/activities/[assignmentId]` | `access-status.test.tsx` | [activity](closeout/evidence-codex/area2/status-en-320.zip) |
+| `/onboarding/setup` | `setup-frame.test.tsx` | [setup](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/learner/new` | `setup-frame.test.tsx` | [learner-new](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/learner/school` | `setup-frame.test.tsx` | [learner-school](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/plan` | `setup-frame.test.tsx` | [plan](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/assessment` | `setup-frame.test.tsx` | [assessment](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/contributors` | `setup-frame.test.tsx` | [contributors](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/official-record` | `setup-frame.test.tsx` | [official-record](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/brain-review` | `setup-frame.test.tsx` | [brain-review](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/brain-build` | `setup-frame.test.tsx` | [brain-build](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/create-pin` | `setup-frame.test.tsx` | [create-pin](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+| `/onboarding/pin-gate` | `setup-frame.test.tsx` | [pin-gate](closeout/evidence-codex/area2/onboarding-en-320.zip) |
+
+From `apps/web`, use the same test files first against the earlier screens at `f7a19878` with the new tests and shared frame available, then against the updated pages. The expiry and identity-routing assertions in Devin’s tests already passed before the presentation work. Returning the sign-in page to `f7a19878` produced 13 failures and 15 passes across `access.test.tsx` and `signup-clerk-redirect.test.tsx`. With the new page, all 28 passed. Both modes submit the signup and password recovery forms to their respective email code strategies. The five original signup redirect cases pass in both runs.
+
+```sh
+npx vitest run 'src/app/(auth)/signin/__tests__' 'src/app/(auth)/signup/__tests__/signup-clerk-redirect.test.tsx' src/components/auth/__tests__/learner-access.test.tsx src/components/auth/clerk/WelcomeScreen.access.test.tsx src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx src/lib/auth/__tests__/d15-area2-access-recovery-session.test.ts
+npx vitest run src/app/accept-invite/__tests__ src/app/account/security/__tests__ src/app/district-access/__tests__ src/components/invite/AcceptInviteClient.test.tsx src/components/invite/sponsor-invitation.test.ts
+npx vitest run src/app/platform-handoff/__tests__/access-status.test.tsx src/app/onboarding/__tests__/setup-frame.test.tsx
+```
+
+**Screens and limits.** The district preview returns an expiry timestamp for the new invitation card. The public family and staff context returns an expired response without a display date or a decline action. I left those controls out. Private recipient review keeps its decline option. The LTI deep-link picker compares uppercase roles with lowercase roles written by the session handler. A teacher arriving from launch can be refused with either switch setting. I reported this to the lead and left admission unchanged. The district screen can still display an unstructured English error returned by the service. The new setup frame fixes the 331 px overflow in the former 320 px English build and review views. The two old English consent links remain short with the switch off. The switched view separates them from the checkboxes and increases their targets.
+
+**For the lead.** Add the converted auth, invitation, district access, security, onboarding, status and LTI folders to the design and logo checks and the routes above to L6, including sign-in after expiry, both recovery paths, refusal, keyboard access and Arabic. The existing staff platform sign-in frame remains under D18. No platform login flag was added. C9’s `home-v3-states.test.tsx` passed all 12 cases, including Arabic at 320 px. Keep the `/platform` browser job with L6. The earlier delivery already contains the special-education home and plan review queue at `5ece3909`, the public site at `9b2d9c1a` and document checks at `c49f8fbc`. I did not apply any part of the held home patch. Devin’s school-scoped matching guard landed in `d3d9fe87`, followed by the connection and audit check in `c9c5b9a6`. C4 through C6, Areas 6 and 7 and counsel text are unchanged here. I did not run live providers, live LMS, deployments, staging, production, Actions or a pull request.
+
+The results above supersede the earlier web and typecheck limits. The sections below preserve the previous delivery records.
+
 #### 16 December follow-up, sections 1, 1b and 7
 
 **Complete checkout.** I started this follow-up at `ae997ed9` and merged integration through `63fa014c` before preparing the commits. The application checks include `74ec7ec8`. The next change was the lead's overnight note. I used the complete tracked tree, workspace packages and local builds of brand and lesson-shell. The earlier partial-checkout note below describes the previous delivery. The full web suite and web typecheck hit a memory limit. See C0 below.
