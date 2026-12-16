@@ -2713,6 +2713,41 @@ What "complete" means for the pull request (items held by an owner decision or a
   - L4: answer the 13 #607 threads.
 - If an agent is idle for 2 hours with a small open item, the lead makes the fix itself and says so.
 
+**Overnight results, 07:15 UTC 16 Dec.**
+- **Agents:**
+  - Antigravity pushed the G2 specs and the Enter-key fix.
+  - Codex pushed the family link, the five parent tests, the special education home, the public-site gate and the switched sign-in and onboarding screens.
+  - Devin pushed 7.5. Its 7.6 items 1 and 2 were done by the lead after two idle hours (`af50ba22` caseload from iep-svc; `32188b17` comms colour record).
+- **The lead's own fixes:**
+  - the switch-on workflow and lanes (`636057c7`);
+  - the refused-sign-in notice and the PR 607 doc corrections (`2be1e55d`);
+  - stale tests pinned to the switch they describe (`bd61a017`, `6e51091d`);
+  - the typecheck (`cd653d2a`);
+  - mobile parity (`f225d036`, `0fff58b5`);
+  - the i18n matrix (`42e95127`).
+- **Local checks, all green except one ungated reports-svc file:**
+
+  | Check | Result |
+  | --- | --- |
+  | Web, switches off | 15,423 + 1 fixed, of 15,472; 48 skipped |
+  | Web, switches on | 15,424 of 15,472; 48 skipped |
+  | Platform-admin, switches on | 1,822 of 1,822 |
+  | Billing-svc | 679 of 679 |
+  | Admin-svc | 553, 2 skipped |
+  | Integration-svc | 884, 10 skipped |
+  | IEP-svc | 722 of 722 |
+  | Learning-svc | 2,411, 17 skipped |
+  | Comms-svc | 548, 0 failed |
+  | Lesson-shell | 21,963 of 21,963 |
+  | ai-svc | 4,053, 24 skipped |
+  | Audits | 67 of 67 |
+  | `scripts/ci` tests | 1,664, 0 failed |
+  | Switch-on browser specs | 18 of 18, switches off and on |
+
+  The exception is `reports-svc/tests/role-exports.db.test.ts`, which fails 4 of 7 locally, also without this branch's `pdf.ts` change; no workflow runs it; it is with Devin.
+- **Still with Devin:** 7.6 item 3 (the platform builder is on no page) and section C.
+- **Pull request:** #607 is reopened with the full body, and the 28 review threads are answered.
+
 **Later, 16 Dec:** Devin's 7.1, 7.2 and B4.1-B4.2 are checked and done (web auth, scope and teacher 587 of 587). The case managers' caseload is read from service lines, not from IEP team membership as iep-svc does. integration-svc fails 1 of 884 after the verified-email rule (fixture). Second builder review: special education stays accepted; the other four are not yet, with three new defects from the fix (an ended sponsor term shown as 0, two signals for ended, a failed calendar read labelled "not found") and no platform adapter. Codex has pushed nothing since `da91c96c`; its follow-up (the family link, five parent tests, the special-education home) is unstarted. Antigravity's G2 specs are still local. **Builders, 16 Dec evening (`evidence/builder-acceptance-2026-12-16.md`):** special education accepted for Codex to build against (two shape-neutral fixes owed). District, school, sponsor and platform are not yet: confirmed a term label on a 30-day fallback (school), overdue reviews called upcoming (district), the sponsor pair reason with no sentence and absent cohorts shown as none, two dead platform links, and platform input types that do not match the service; plus "not read" shown as failed in the shared helper. Back to Devin as 7.4. Devin's 7.0 (`d2f50f82`) is checked: copy-lint passes and the two diagnostic lines are built (4 of 4). The reviewer quote is gated on a service caller plus a header, not on the learner being a fixture learner, which is narrower in practice but not what the proposal says: noted to Devin. **Evening, 16 Dec:** Devin reports the afternoon list done (`1a3094b7` and four more). Checked so far: the 4.MD.B.4 fix (`53af89c2`) is as proposed, with the pin moved once, ai-svc 352 of 352 and the candidate test 4 of 4. Two things are left: one copy-lint failure in lesson-shell ("Read each X"), and the two diagnostic lines (part 4) are not built. Antigravity's keypad fixes (`165bbfbf`, `80a05788`) are right; one follow-up on Enter with a focused button. Devin's choice 7 escalation is answered from the gate page's wording: case managers and counselors belong in the `(staff)` case workspace, not the therapist shell, scoped to their own caseload from an existing record, or stop. An older open redirect in the sign-in return path (`/\evil.example`) goes to Devin. The rebuilt home builders are with the lead for acceptance. **Full web suite (L3), switches off, started on `484e19fc`, failures re-run on `68b0ae11`: 14,879 of 14,936 run pass, 9 fail** (48 skipped): 3 Devin (`TeacherReads`, E7), 1 Codex (the family link), 5 Codex (parent Focus rollout and parent read states, from the family switch work). Platform 1,820 of 1,820, billing 679 of 679, web typecheck exit 0 at `632b7047`. Follow-up prompts: `closeout/followup-devin-2026-12-16.md`, `closeout/followup-codex-2026-12-16.md`. **E7 fix (`39b8a286`) is the right shape but reopened:** the web typecheck fails with 10 errors, two of them live (a failed read shows no failure; a paraprofessional's navigation shows no entry), three teacher read tests fail, the refusal is in the browser, and `scope.ts` now refuses single-learner reads for counselors, case managers and community facilitators (a tightening that needs its own list and tests). **Devin's D15 B3 (`99bcdd99`):** the section version check, the stable picture and the 7b pause are as proposed; choice 7 is built wider than approved (paraprofessionals get the whole teacher area, not a read-only list). Back to Devin as E7.
 9. Sound on review: Codex's top bar and rebuilt platform home; Devin's O1 and O2, T14, R5 and S1; six of Antigravity's commits.
 
