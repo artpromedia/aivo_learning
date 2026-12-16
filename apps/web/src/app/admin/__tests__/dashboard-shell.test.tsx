@@ -116,6 +116,7 @@ describe("admin layout boundary", () => {
     { session: null, to: "/signin" },
     { session: { role: "district_admin" }, to: "/admin" },
     { session: { role: "school_admin", tenantId: "tenant" }, to: "/admin" },
+    { session: { role: "platform_admin", tenantId: "tenant" }, to: "/admin" },
   ])("runs the sponsor page guard before checking the flag ($to)", async ({ session, to }) => {
     state.session.mockResolvedValue(session);
     await expect(SponsorPage()).rejects.toThrow(to);

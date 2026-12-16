@@ -165,6 +165,27 @@ export interface SessionResolution {
   impersonationEnded: boolean;
 }
 
+/**
+ * B2.1 backward-compat for sessions already issued before `sponsor_admin`
+ * existed: a cookie carrying `role: "district_admin"` whose signed identity
+ * JWT claims `NONPROFIT_ADMIN` or `FOUNDATION_ADMIN` resolves as
+ * `"sponsor_admin"` so existing sponsor sessions keep working without re-login.
+ */
+export function normalizeLegacySponsorSession(session: SessionData): SessionData {
+  if (session.role !== "district_admin" || !session.accessToken) return session;
+  const parts = session.accessToken.split(".");
+  if (parts.length < 2) return session;
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1]!, "base64url").toString("utf8")) as { role?: unknown };
+    if (payload.role === "NONPROFIT_ADMIN" || payload.role === "FOUNDATION_ADMIN") {
+      return { ...session, role: "sponsor_admin" };
+    }
+  } catch {
+    // Malformed token payload: leave role unchanged so downstream verification decides.
+  }
+  return session;
+}
+
 export async function resolveSession(): Promise<SessionResolution> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
@@ -180,9 +201,9 @@ export async function resolveSession(): Promise<SessionResolution> {
       // cookie mutation is allowed so it stops riding every request
       // (red-team round 4, gap C). Null already fails closed either way.
       if (!verified) await clearStaleSessionCookie(store);
-      return { session: verified, impersonationEnded: false };
+      return { session: verified ? normalizeLegacySponsorSession(verified) : null, impersonationEnded: false };
     }
-    return { session: parsed, impersonationEnded: false };
+    return { session: normalizeLegacySponsorSession(parsed), impersonationEnded: false };
   }
   return { session: null, impersonationEnded: false };
 }

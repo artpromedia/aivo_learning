@@ -27,8 +27,14 @@ import {
   requestSponsorRenewal,
 } from "../lib/sponsor-vouchers.js";
 
+/**
+ * B2.1 sponsor admission (paired with apps/web/src/app/admin/sponsor/page.tsx):
+ * - Direct PLATFORM_ADMIN cross-tenant bypass is removed; operators use audited
+ *   impersonation (which carries the sponsor role and tenantId).
+ * - DISTRICT_ADMIN remains until the owner sees the D4.3 read-only query
+ *   confirming zero district tenants hold sponsor vouchers.
+ */
 const SPONSOR_MANAGEMENT_ROLES = new Set([
-  "PLATFORM_ADMIN",
   "FOUNDATION_ADMIN",
   "NONPROFIT_ADMIN",
   "DISTRICT_ADMIN",
@@ -59,7 +65,6 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JW
 
 function ensureSponsorAdmin(user: JWTPayload, tenantId: string, reply: FastifyReply): boolean {
   const role = String(user.role ?? "").toUpperCase();
-  if (role === "PLATFORM_ADMIN") return true;
   if (SPONSOR_MANAGEMENT_ROLES.has(role) && user.tenantId === tenantId) return true;
   reply.code(403).send({ error: "Sponsor administrator access required for this tenant" });
   return false;
