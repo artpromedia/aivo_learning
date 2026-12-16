@@ -188,3 +188,31 @@ The typecheck passes. `@aivo/admin-contracts` passes 216 of 216, with a clean ty
 - It grows with the table, though. A tenant whose `lesson_sessions` table is much larger than 100,000 rows would cross the threshold.
 - The `learners.created_at` part uses an existing index, `idx_learners_tenant_unreleased`; there is no seq scan.
 - I propose no index now. Before the district switch is turned on, R9 should be measured at production row counts. If it crosses 25 ms, a `(tenant_id, started_at)` index on `lesson_sessions` comes back as its own Gate B item.
+
+## D14 Phase B — Step 2 Rebuild (Finding 11 + 7 Notes) and Step 3 View-Model Builders
+
+### Step 2a: Seven lead notes on routes 1.2, 1.3, and 1.6 (`993971264`)
+- **Parallel earlier-window reads (note a):** Moved earlier AI-usage read in `GET /admin/platform/system-health` and earlier AI-cost read in `GET /admin/platform/ai-costs` into the main parallel `Promise.all` batches in `services/admin-svc/src/routes/platform.ts`.
+- **Equal elapsed windows (note b):** Aligned `usage-trends` previous window to equal elapsed duration of the current window rather than a mismatched day-count offset.
+- **Explicit earlier-window bounds on AI costs (note d):** `GET /admin/platform/ai-costs` now emits `previousCostWindow: { windowStart, windowEnd }` alongside `previousCostUsd`.
+- **School overview current-window fallback (note e):** `services/admin-svc/src/routes/school-overview.ts` tries the widened `[previousWindowStart, now)` query first and falls back to `[termSince, now)` on error, preserving current metrics while setting `previousWindowState: "unavailable"`.
+- **Test cleanup & boundary coverage (note g):** `services/admin-svc/tests/usage-trends.test.ts` cleans up inserted tenant/user/learner fixtures and covers previous-window boundaries; `services/admin-svc/tests/d14-step2-notes.test.ts` covers AI-costs `previousCostWindow` and school-overview widened-read fallback (9/9 focused route tests + 2/2 new note tests PASS against local Postgres 16 `aivo_d14_test`).
+- **Stale snapshot labels & report evidence (notes c & f):** Stale-snapshot comparison suppression is enforced in the rebuilt home builders (`comparison: { kind: "none", reason: "stale_current_value" }` whenever `figure.state === "stale"`, with `snapshotAt` carried directly from the snapshot's stored timestamp rather than `now`); local query plan/timing table above remains from the 10k/100k seeded benchmark.
+
+### Step 2b: District overview Item 1.1 rebuilt under Finding 11 conditions (`b87a3ddbd`)
+- **Default 8-statement budget preserved:** `GET /admin/districts/:id/overview` executes at most 8 core read statements by default and never queries `lesson_sessions` unless `?includeActivity=1` (or `true`) is explicitly requested.
+- **Folded + isolated reads:** `newInPeriod`, `previousNewInPeriod`, and `previousWindow` are folded into the existing learner aggregate, and `participationTrend.previousWindow` / `previousWindowState` into the existing trend read (`services/admin-svc/src/lib/district-overview-read.ts`). Opt-in `readLearnerActivity()` casts bounds to `::timestamp`, runs outside the shared semaphore, circuit breaker, and reuse cache, and degrades only its own fields on failure (`activityState: "unavailable"`).
+- **Contract & API client:** Updated `packages/admin-contracts/src/district-overview-contract.ts`, `services/admin-svc/src/routes/district-overview-schema.ts`, and regenerated `packages/api-client/openapi/admin-svc.json` + `packages/api-client/src/admin-svc.ts` (note: full multi-service `api:generate` requires built `services/iep-svc/dist/index.js`, so only `admin-svc` artifacts were regenerated).
+- **Verification:** `@aivo/admin-contracts` 216/216 PASS; `district-overview` contract/scale tests 8/8 PASS; `services/admin-svc/tests/district-overview-item11.test.ts` 1/1 PASS (verifying ≤8 default statements, 0 default `lesson_sessions` queries, opt-in active counts, and isolated failure containment).
+
+### Step 3: Rebuilt home view-model builders (`a4d49f9e6`)
+- Removed the dead `deltaPct: undefined` assignment at `apps/web/src/lib/admin-dashboard/district-builders.ts:88` while leaving all flag-off view models (`district-builders.ts`, `school-builders.ts`, `sped-builders.ts`) untouched.
+- Added pure D14 rebuilt home builders on `@aivo/admin-contracts` (`SharedKpiFields`, `DashboardValue`, `KpiComparison`, `TrendPanelData`, `RingPanelData`, `RankedRowsPanelData`, `StackedBarPanelData`):
+  - `apps/web/src/lib/admin-dashboard/rebuilt-homes/shared.ts` (value/comparison mapping, UTC `asOf`, attention cap at 3 with overflow link, host label bundle with all 9 `change.omitted` sentences and privacy-safe `small_group` copy)
+  - `apps/web/src/lib/admin-dashboard/rebuilt-homes/district-home.ts`
+  - `apps/web/src/lib/admin-dashboard/rebuilt-homes/school-home.ts` (Condition 8: zero learner names anywhere in view model; queue links to `/admin/school/sped/reviews`)
+  - `apps/web/src/lib/admin-dashboard/rebuilt-homes/sped-home.ts` (Condition 8: zero learner names anywhere in view model; queue links to `/admin/school/sped/reviews`)
+  - `apps/web/src/lib/admin-dashboard/rebuilt-homes/sponsor-home.ts` (`resolveSponsorScope` reads verified `tenantId` + raw token role `NONPROFIT_ADMIN`/`FOUNDATION_ADMIN`, preserves `suppressed`/`unavailable` without zeroing, maps pair suppression to `small_group`/`protects_other_group`, and declares `basis: { kind: "latest_rows", limit: 200 }` when capped per Condition 9)
+  - `apps/platform-admin/src/lib/dashboard/rebuilt-home.ts` (zero dependency on `AIVO_PLATFORM_CONTROL_PLANE_V2`-only code; explicit `sponsor` tenant count; real 24h and usage-trend comparisons)
+- **Verification:** `apps/web/src/lib/admin-dashboard/` 149/149 PASS (including Condition 8 zero-learner-name proof and sponsor/district/school/SPED state tests); `apps/platform-admin/src/lib/dashboard/__tests__/rebuilt-home.test.ts` 2/2 PASS; `apps/platform-admin` `tsc --noEmit` 0 errors; `apps/web` `tsc --noEmit` 0 errors in `src/lib/admin-dashboard/`.
+
