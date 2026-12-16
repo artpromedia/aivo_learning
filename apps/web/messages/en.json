@@ -10925,6 +10925,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "Search by name or initials",
+      "focus": "Focus",
+      "all": "All areas",
+      "reset": "Reset",
+      "noMatches": "No matches. Clear the search or change the filter.",
+      "saveDecision": "Save decision",
+      "correct": "Record this response as correct.",
+      "incorrect": "Record this response as incorrect.",
+      "reject": "Reject this response without giving a score."
+    },
     "reads": {
       "questions": "Questions",
       "submissions": "Submissions",

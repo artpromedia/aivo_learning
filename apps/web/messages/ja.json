@@ -10315,6 +10315,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "名前またはイニシャルで検索",
+      "focus": "重点分野",
+      "all": "すべての分野",
+      "reset": "リセット",
+      "noMatches": "一致する結果がありません。検索条件を消すかフィルターを変更してください。",
+      "saveDecision": "判断を保存",
+      "correct": "この回答を正解として記録します。",
+      "incorrect": "この回答を不正解として記録します。",
+      "reject": "採点せずにこの回答を却下します。"
+    },
     "reads": {
       "questions": "問題数",
       "submissions": "提出数",

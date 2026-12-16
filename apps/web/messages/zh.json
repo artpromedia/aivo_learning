@@ -10315,6 +10315,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "按姓名或首字母搜索",
+      "focus": "重点领域",
+      "all": "所有领域",
+      "reset": "重置",
+      "noMatches": "没有匹配结果。请清空搜索或更改筛选条件。",
+      "saveDecision": "保存决定",
+      "correct": "将此回答记为正确。",
+      "incorrect": "将此回答记为错误。",
+      "reject": "拒绝此回答，不予评分。"
+    },
     "reads": {
       "questions": "题目数",
       "submissions": "提交数",

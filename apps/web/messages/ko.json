@@ -10315,6 +10315,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "이름 또는 이니셜 검색",
+      "focus": "중점 영역",
+      "all": "모든 영역",
+      "reset": "초기화",
+      "noMatches": "일치하는 결과가 없습니다. 검색어를 지우거나 필터를 변경하세요.",
+      "saveDecision": "결정 저장",
+      "correct": "이 답변을 정답으로 기록합니다.",
+      "incorrect": "이 답변을 오답으로 기록합니다.",
+      "reject": "점수를 매기지 않고 이 답변을 반려합니다."
+    },
     "reads": {
       "questions": "문항 수",
       "submissions": "제출 건수",

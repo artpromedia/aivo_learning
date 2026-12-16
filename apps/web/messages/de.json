@@ -10315,6 +10315,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "Nach Namen oder Initialen suchen",
+      "focus": "Schwerpunkt",
+      "all": "Alle Bereiche",
+      "reset": "Zurücksetzen",
+      "noMatches": "Keine Treffer. Löschen Sie die Suche oder ändern Sie den Filter.",
+      "saveDecision": "Entscheidung speichern",
+      "correct": "Diese Antwort als richtig werten.",
+      "incorrect": "Diese Antwort als falsch werten.",
+      "reject": "Diese Antwort ohne Bewertung ablehnen."
+    },
     "reads": {
       "questions": "Fragen",
       "submissions": "Abgaben",

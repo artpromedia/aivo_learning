@@ -10369,6 +10369,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "Buscar por nombre o iniciales",
+      "focus": "Área",
+      "all": "Todas las áreas",
+      "reset": "Restablecer",
+      "noMatches": "Sin resultados. Borra la búsqueda o cambia el filtro.",
+      "saveDecision": "Guardar decisión",
+      "correct": "Registrar esta respuesta como correcta.",
+      "incorrect": "Registrar esta respuesta como incorrecta.",
+      "reject": "Rechazar esta respuesta sin puntuarla."
+    },
     "reads": {
       "questions": "Preguntas",
       "submissions": "Entregas",

@@ -10315,6 +10315,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "Rechercher par nom ou initiales",
+      "focus": "Domaine",
+      "all": "Tous les domaines",
+      "reset": "Réinitialiser",
+      "noMatches": "Aucun résultat. Effacez la recherche ou modifiez le filtre.",
+      "saveDecision": "Enregistrer la décision",
+      "correct": "Marquer cette réponse comme correcte.",
+      "incorrect": "Marquer cette réponse comme incorrecte.",
+      "reject": "Rejeter cette réponse sans la noter."
+    },
     "reads": {
       "questions": "Nombre de questions",
       "submissions": "Travaux remis",
