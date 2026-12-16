@@ -1,6 +1,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { localePath, type Locale } from "@/i18n/config";
+import familyLabels from "@/components/gate3/familyMessages.json";
+import familyCopy from "@/components/public-site/Families.messages.json";
 import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-types";
 import { paidPlans, savingsRenderable } from "@/lib/marketing/family-pricing-types";
 import { planFeatureRows, type FeatureRowKey } from "@/lib/marketing/plan-feature-rows";
@@ -29,26 +32,34 @@ import { SupportCostComparisonTable } from "./SupportCostComparisonTable";
  * Degraded ⇒ explanatory copy + safe CTAs, no figures anywhere.
  */
 export async function FamilyPricingExperience({
-  vm,
+  vm: input,
   retryHref,
   appearance,
+  publicLocale,
 }: {
   vm: FamilyPricingViewModel;
   retryHref: string;
   appearance?: "approved";
+  publicLocale?: Locale;
 }) {
   const t = await getTranslations("marketing.familyPricing");
+  const publicCopy = publicLocale && familyCopy[publicLocale];
+  // Use the sample’s short plan labels without modifying the billing response.
+  const vm = publicCopy ? {
+    ...input,
+    plans: input.plans.map(plan => ({ ...plan, name: plan.name.replace(/^aivo(?: learning)?\s+/i, "") })),
+  } : input;
 
   if (vm.degraded) {
     return (
-      <section id={appearance === "approved" ? "seats" : undefined} className="@container bg-surface" data-testid="family-pricing-degraded" data-degraded-reason={vm.degradedReason ?? undefined}>
+      <section id={appearance === "approved" || publicLocale ? "seats" : undefined} className="@container bg-surface" data-testid="family-pricing-degraded" data-degraded-reason={vm.degradedReason ?? undefined}>
         <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub text-center">
           <p className="font-body text-base text-muted-strong">{t("degraded")}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Cta href="/contact" variant="secondary">
+            <Cta href={publicLocale ? localePath(publicLocale, "/contact") : "/contact"} variant="secondary">
               {t("degradedCta")}
             </Cta>
-            <Cta href={retryHref} variant="tertiary">
+            <Cta href={publicLocale ? localePath(publicLocale, retryHref) : retryHref} variant="tertiary">
               {t("degradedRetry")}
             </Cta>
           </div>
@@ -73,16 +84,21 @@ export async function FamilyPricingExperience({
   ];
 
   return (
-    <section id={appearance === "approved" ? "seats" : undefined} className={`@container bg-card${appearance === "approved" ? " approved-family-pricing" : ""}`} data-testid="family-pricing" data-plan-catalog-version={vm.catalogVersion}>
+    <section id={appearance === "approved" || publicLocale ? "seats" : undefined} className={`@container bg-card${appearance === "approved" ? " approved-family-pricing" : ""}`} data-testid="family-pricing" data-plan-catalog-version={vm.catalogVersion}>
       <div className="mx-auto max-w-[1240px] px-6 pt-6">
-        <FamilyPlanCards plans={vm.plans} annualAvailable={vm.annualAvailable} discountLive={savings} />
-        <p className="mx-auto mt-5 max-w-[640px] text-center font-body text-sm leading-relaxed text-muted">{t("perLearnerNote")}</p>
+        <FamilyPlanCards
+          plans={vm.plans}
+          annualAvailable={vm.annualAvailable}
+          discountLive={savings}
+          publicCopy={publicCopy && { allSubjects: publicCopy.allSubjects }}
+        />
+        {!publicCopy && <p className="mx-auto mt-5 max-w-[640px] text-center font-body text-sm leading-relaxed text-muted">{t("perLearnerNote")}</p>}
         {!vm.annualAvailable ? <p className="mt-1.5 text-center font-body text-xs text-muted">{t("annualPending")}</p> : null}
-        <p className="mt-3 text-center font-body text-sm">
+        {!publicCopy && <p className="mt-3 text-center font-body text-sm">
           <Link href="/testimonials" className="font-bold text-ink underline decoration-subtle underline-offset-4 hover:text-primary">
             {t("readExperiencesLink")}
           </Link>
-        </p>
+        </p>}
       </div>
 
       {appearance === "approved" && (
@@ -126,9 +142,21 @@ export async function FamilyPricingExperience({
         </>
       ) : null}
 
-      <SupportCostComparisonTable plans={vm.plans} />
-
-      <FocusAddOnCard focus={vm.focus} />
+      {publicLocale && publicCopy ? (
+        vm.focus && (
+          <div data-testid="focus-addon" data-addon-id={vm.focus.id} data-addon-catalog-version={vm.focus.catalogVersion}>
+            <h2>{vm.focus.name.replace(/^aivo(?: learning)?\s+/i, "")}</h2>
+            <p>{t("focus.eyebrow")} · <bdi>{vm.focus.displayPrice}</bdi> {t("perUnitMonth")}</p>
+            <Link href={localePath(publicLocale, vm.focus.learnMoreHref)}>{familyLabels[publicLocale].library}</Link>
+            <a href={vm.focus.ctaHref}>{publicCopy.focus}</a>
+          </div>
+        )
+      ) : (
+        <>
+          <SupportCostComparisonTable plans={vm.plans} />
+          <FocusAddOnCard focus={vm.focus} />
+        </>
+      )}
     </section>
   );
 }

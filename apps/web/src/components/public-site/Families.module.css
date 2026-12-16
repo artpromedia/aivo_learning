@@ -1,0 +1,143 @@
+.page {
+  inline-size: min(1216px, calc(100% - 2rem));
+  margin-inline: auto;
+  margin-block: clamp(24px, 4vw, 58px);
+  color: var(--access-ink);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.hero, .panel, .trial, .plans [data-aivo-plan-card], .plans [data-addon-id] {
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: 26px;
+  box-shadow: var(--access-shadow);
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 30px;
+  padding: 18px;
+}
+.copy {
+  padding: clamp(16px, 3.1vw, 48px);
+  padding-inline-end: 8px;
+}
+.page :is(h1, h2, h3) {
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.18;
+  text-wrap: balance;
+  color: var(--access-ink);
+}
+.page h1 {
+  font-size: clamp(2.1rem, 4.3vw, 3.9rem);
+  margin-block: 14px 18px;
+}
+.page h2 { font-size: clamp(1.45rem, 2.35vw, 2rem); }
+.page h3 { font-size: 1.25rem; }
+.page[dir="rtl"] :is(h1,h2,h3) { line-height: 1.5; letter-spacing: normal; }
+.page:where(:lang(en), :lang(de), :lang(fr), :lang(es), :lang(pt)) h1 { letter-spacing: -.045em; }
+.page :is(.copy, .intro, .panel, .trial) p { color: var(--access-muted); }
+.page :is(.copy, .intro) .eyebrow {
+  color: var(--access-accent);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.copy > p, .intro > p { font-size: clamp(1.05rem, 1.45vw, 1.25rem); max-inline-size: 48ch; }
+.photo {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 320px;
+  max-block-size: 520px;
+  border-radius: 18px;
+  object-fit: cover;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 25px;
+  margin-block-start: 28px;
+}
+.page :is(a, button, summary) {
+  min-block-size: var(--access-adult-target);
+  min-inline-size: 44px;
+  cursor: pointer;
+}
+.actions a, .panel a, .plans [data-addon-id] a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--access-ink);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.page a:hover { text-decoration-thickness: 2px; }
+.actions a.primary, .plans [data-aivo-plan-card] a:first-of-type {
+  justify-content: center;
+  background: var(--access-ink);
+  color: var(--access-surface);
+  min-block-size: 54px;
+  padding: 12px 24px;
+  border-radius: var(--access-field-radius);
+  text-decoration: none;
+}
+.page a.primary:hover, .plans [data-aivo-plan-card] a:hover { text-decoration: underline; }
+.actions svg { flex: none; }
+.page[dir="rtl"] .actions svg { transform: scaleX(-1); }
+.page :is(a, button, summary, select, input):focus-visible {
+  outline: 3px solid var(--focus-ring-color, var(--access-focus));
+  outline-offset: 4px;
+  box-shadow: none;
+}
+.band, .trial, .plans, .plans [data-addon-id] { margin-block-start: clamp(32px, 3.8vw, 52px); }
+.band { scroll-margin-block-start: 20px; }
+.band > h2 { margin-block-end: 19px; }
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+.panel, .trial, .plans [data-addon-id] { padding: clamp(18px, 2.8vw, 36px); }
+.panel h3:not(:first-child), .panel p:not(:first-child), .panel [data-claim-id], .trial p { margin-block-start: 15px; }
+.panel table {
+  inline-size: 100%;
+  margin-block-start: 20px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.panel caption { padding-block-end: 10px; color: var(--access-muted); text-align: start; }
+.panel :is(th,td) {
+  border-block-end: 1px solid var(--access-line);
+  padding: 12px clamp(3px, 1vw, 8px);
+  text-align: start;
+  vertical-align: top;
+}
+.panel thead { background: var(--access-soft); }
+.panel details + details { border-block-start: 1px solid var(--access-line); }
+.panel summary { padding-block: 14px; font-weight: 700; }
+.panel details p { padding-block-end: 14px; max-inline-size: 68ch; }
+.trial:empty { display: none; }
+.meta, .source { font-size: .9375rem; color: var(--access-muted); }
+.source { margin-block-start: 20px; }
+.trial p { max-inline-size: 80ch; }
+.plans > section { background: transparent; }
+.plans > section > div { padding-inline: 0; }
+.plans [data-aivo-plan-card] {
+  min-inline-size: 0;
+  padding: clamp(16px, 2.3vw, 32px);
+}
+.plans :is(p, li, summary, button, a) { font-size: 1rem; line-height: 1.5; }
+.plans :is(p, li) span { font-size: inherit; }
+.plans [role="group"] { flex-wrap: wrap; max-inline-size: 100%; }
+.plans [data-aivo-plan-card] svg { color: inherit; }
+.plans [data-addon-id] a { margin-inline-end: 24px; }
+@media (max-width: 800px) {
+  .hero, .pair { grid-template-columns: minmax(0, 1fr); }
+  .hero { gap: 22px; padding: 14px; }
+  .copy { padding: 10px; }
+  .photo { block-size: auto; min-block-size: 0; }
+  .actions { gap: 8px 18px; }
+}

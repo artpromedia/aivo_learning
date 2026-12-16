@@ -1,3 +1,5 @@
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
+import { FamiliesPricing, familyLocale, familyMetadata } from "@/components/public-site/Families";
 import Family from "@/components/gate3/Family";
 import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
@@ -7,7 +9,8 @@ import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
 
 const PATH = "/families/pricing";
 
-export const generateMetadata = (): Promise<Metadata> => gtmMetadata("familyPricing", PATH);
+export const generateMetadata = (): Promise<Metadata> =>
+  oneProductPublicSiteEnabled() ? familyMetadata(PATH) : gtmMetadata("familyPricing", PATH);
 
 /**
  * Family pricing — the canonical family-pricing route.
@@ -23,6 +26,14 @@ export const generateMetadata = (): Promise<Metadata> => gtmMetadata("familyPric
  */
 export default async function FamilyPricingPage() {
   const vm = await getFamilyPricingViewModel();
+  if (oneProductPublicSiteEnabled()) {
+    const locale = familyLocale(await getLocale());
+    return (
+      <FamiliesPricing locale={locale} vm={vm}>
+        <FamilyPricingExperience vm={vm} retryHref={PATH} publicLocale={locale} />
+      </FamiliesPricing>
+    );
+  }
   return (
     <>
       <GtmStructuredData ns="familyPricing" path={PATH} />

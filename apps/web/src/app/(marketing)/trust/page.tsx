@@ -1,8 +1,28 @@
+import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 import { Trust } from "@/components/gate3/PublicPages";
 import { legalPageMetadata } from "@/components/marketing/legal-metadata";
+import { TrustOverview, trustLabels } from "@/components/public-site/Trust";
+import { LEGAL_PUBLICATION } from "@/content/legal/publication";
+import { PUBLIC_BRAND_NAME } from "@/lib/marketing/public-site-reads";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 
-export const generateMetadata = () => legalPageMetadata("trust");
+function showOverview() {
+  return oneProductPublicSiteEnabled() && LEGAL_PUBLICATION.trust.status === "published";
+}
 
-export default function TrustPage() {
-  return <Trust page="home" />;
+export async function generateMetadata(): Promise<Metadata> {
+  const metadata = await legalPageMetadata("trust");
+  if (!showOverview()) return metadata;
+  const { title } = trustLabels(await getLocale());
+  return {
+    ...metadata,
+    title: { absolute: `${title} · ${PUBLIC_BRAND_NAME}` },
+    openGraph: { ...metadata.openGraph, title },
+  };
+}
+
+export default async function TrustPage() {
+  if (!showOverview()) return <Trust page="home" />;
+  return <TrustOverview locale={await getLocale()} />;
 }

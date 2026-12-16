@@ -74,3 +74,34 @@ The existing web export in `apps/web/src/app/api/iep/[learnerId]/export/route.ts
 ## Verification boundary
 
 At `0023b6ae` the five approved sheets in English and Arabic fit 320, 390, 834, 1112 and 1440 px in offline Chromium (50 checks). All 20 A4 and Letter preview prints contained extractable text, including Arabic in each Arabic sheet. These are sample prints. Service output, mail clients, screen readers, long records, font embedding in workers and the eight other languages still require renderer tests. Include invalid links, incomplete evidence, denied access, missing fonts and mixed-script dates in those tests.
+
+## C10 Area 7 renderer check at `ae997ed9`
+
+Devin's `43e88a51` adds three email renderers and updates the table report runner. I checked the functions locally with Node 24.24.0. The five approved sheets above remain the design reference. I sent no mail and did not run a production worker.
+
+- **Email.** With the same inputs, all three subjects and plain-text messages matched English in each of es, fr, de, pt, zh, ja and ko (21 of 21). None matched English in ar or hi. `services/comms-svc/src/lib/document-layout.ts:167–178` falls back to English for seven catalogues. The service source search found definitions only. Devin should complete those translations and test the subject, preview, HTML and plain text per recipient before connecting delivery.
+- **Reports.** The local runner returned `text/html; charset=utf-8` starting with `<!doctype html>`. In `services/reports-svc/src/runners/`, `engine.ts:201–213,237–238` retains the requested extension from `formats.ts:74` even for this fallback. Devin should test that the stored suffix, content type and bytes agree when the browser is missing. The date-only filename helper has no service caller. The parent and caregiver views still use `downloadPdf` at lines 521 and 507. Keep the authorized reads separate when connecting the family renderer.
+- **Rollout.** The five readers in `apps/web/src/lib/one-product/area-flags.ts` cover web pages. The lead should confirm how document delivery is gated before switching templates. Choice 20 still holds the family IEP copy.
+
+Run from the repository root to repeat the checks.
+
+```bash
+(cd services/comms-svc && TSX_DISABLE_CACHE=1 node --import tsx --input-type=module <<'JS'
+import * as d from './src/lib/document-layout.ts'
+const mail = locale => [
+  d.renderSignInCodeDocument({locale, code:'123456'}),
+  d.renderInvitationDocument({locale, roleLabel:'Teacher', acceptUrl:'https://example.test/accept'}),
+  d.renderReportReadyDocument({locale, periodLabel:'2026', reportUrl:'https://example.test/report'})
+]
+const en = mail('en')
+for (const lang of Object.keys(d.DOCUMENT_LOCALE_SPECS))
+  console.log(lang, mail(lang).filter((m,i) => m.subject === en[i].subject && m.text === en[i].text).length)
+JS
+)
+node --input-type=module <<'JS'
+import {renderReportPdf} from './services/reports-svc/src/runners/pdf.ts'
+const pdf = await renderReportPdf('Test', [], [], {locale:'ar'})
+console.log(pdf.contentType, pdf.buffer.toString('utf8',0,15))
+JS
+rg -n 'render(SignInCode|Invitation|ReportReady)Document|buildProgressReportFilename|downloadPdf\(' services/{comms-svc,reports-svc}/src apps/web/src/components/{parent/views/ReportsView,caregiver/CaregiverViews}.tsx
+```

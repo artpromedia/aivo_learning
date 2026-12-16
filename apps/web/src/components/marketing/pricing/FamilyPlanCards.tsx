@@ -44,12 +44,14 @@ export function FamilyPlanCards({
   annualAvailable,
   discountLive,
   facts,
+  publicCopy,
 }: {
   plans: readonly FamilyPlanVM[];
   annualAvailable: boolean;
   discountLive: boolean;
   /** The view model's cross-plan facts; when a caller passes only plans, the same facts are rebuilt from them. */
   facts?: CatalogFacts;
+  publicCopy?: { allSubjects: string };
 }) {
   const t = useTranslations("marketing.familyPricing");
   const th = useTranslations("marketing.pricing.household");
@@ -93,7 +95,7 @@ export function FamilyPlanCards({
         </div>
       ) : null}
 
-      {proPremiumDiff ? (
+      {proPremiumDiff && !publicCopy ? (
         <div
           data-testid="pro-premium-diff-banner"
           className="mb-6 rounded-2xl border border-subtle bg-surface px-5 py-3.5 text-center font-body text-sm font-semibold text-ink-2"
@@ -106,7 +108,7 @@ export function FamilyPlanCards({
         {plans.map((plan) => {
           const Icon = ICONS[plan.id];
           const price = annual && plan.annualAmountCents ? formatCents(plan.annualAmountCents) : plan.displayPrice;
-          const points = t.raw(`plans.${plan.id}.points`) as string[];
+          const points = publicCopy ? [] : t.raw(`plans.${plan.id}.points`) as string[];
           const rows = planFeatureRows(plan, rowFacts);
           const renderRows = () =>
             rows.map((row) => {
@@ -114,7 +116,7 @@ export function FamilyPlanCards({
               return (
                 <li key={row.key} data-feature-row={row.key} className="flex items-start gap-2.5 font-body text-sm font-semibold leading-snug text-ink">
                   <RowIcon className="mt-px size-4 shrink-0 text-primary" aria-hidden />
-                  <span>{t(row.labelKey, row.params)}</span>
+                  <span>{publicCopy && row.labelKey === "featureRows.subjectsAll" ? publicCopy.allSubjects : t(row.labelKey, row.params)}</span>
                 </li>
               );
             });
@@ -126,11 +128,15 @@ export function FamilyPlanCards({
                 plan.featured ? "border-2 border-primary shadow-selected" : "border border-subtle shadow-card"
               }`}
             >
-              <span className={`grid size-11 place-items-center rounded-2xl ${plan.featured ? "bg-gradient-primary text-ink-inverse" : "bg-primary/10 text-primary"}`}>
-                <Icon className="size-[22px]" aria-hidden />
-              </span>
-              <h3 className="mt-4 font-heading text-xl font-bold text-ink">{plan.name}</h3>
-              <p className="font-body text-sm text-muted">{t(`plans.${plan.id}.for`)}</p>
+              {publicCopy ? <h2>{plan.name}</h2> : (
+                <>
+                  <span className={`grid size-11 place-items-center rounded-2xl ${plan.featured ? "bg-gradient-primary text-ink-inverse" : "bg-primary/10 text-primary"}`}>
+                    <Icon className="size-[22px]" aria-hidden />
+                  </span>
+                  <h3 className="mt-4 font-heading text-xl font-bold text-ink">{plan.name}</h3>
+                  <p className="font-body text-sm text-muted">{t(`plans.${plan.id}.for`)}</p>
+                </>
+              )}
               <div className="mt-4 flex flex-wrap items-baseline gap-1.5">
                 <span className="font-heading text-4xl font-bold leading-none text-ink">{price}</span>
                 {plan.amountCents > 0 ? <span className="font-body text-base font-semibold text-muted">{unit}</span> : null}
@@ -149,14 +155,14 @@ export function FamilyPlanCards({
                 </summary>
                 <ul className="mt-3 flex flex-col gap-2">{renderRows()}</ul>
               </details>
-              <ul className="mb-6 flex flex-1 flex-col gap-2.5">
+              {publicCopy ? <div className="flex-1" /> : <ul className="mb-6 flex flex-1 flex-col gap-2.5">
                 {points.map((f) => (
                   <li key={f} className="flex items-start gap-2.5 font-body text-sm text-muted-strong">
                     <Check className="mt-0.5 size-[18px] shrink-0 text-success" strokeWidth={2.4} aria-hidden />
                     {f}
                   </li>
                 ))}
-              </ul>
+              </ul>}
               {plan.familyTrial && plan.trialHref ? (
                 <div className="flex flex-col gap-2">
                   <a
