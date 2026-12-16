@@ -471,16 +471,7 @@ describe("D14 Step 3 rebuilt home builders", () => {
 
     const schoolNoWin = buildRebuiltSchoolHomeViewModel({
       bag: {
-        schoolSummary: okEnvelope({
-          totalLearners: 10,
-          activeLearners: 8,
-          totalTeachers: 2,
-          avgMastery: 75,
-          avgCompletion: 80,
-          sessionsInWindow: 20,
-          termTrend: [],
-          windowDays: 30,
-        }),
+        schoolSummary: okEnvelope({ name: "Oak Elementary" }),
         schoolIep: okEnvelope({
           activeIepGoals: 18,
           windows: null,
