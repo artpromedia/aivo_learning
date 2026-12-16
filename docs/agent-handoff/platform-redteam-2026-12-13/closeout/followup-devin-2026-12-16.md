@@ -194,3 +194,12 @@ Still owed, in this order:
 4. Then section C of `closeout/prompt-devin.md`, as far as it gets.
 
 Run the web scope, auth and teacher tests, and the design ratchet test, before you push.
+
+**Lead, 16 Dec, 06:40 UTC.** You had pushed nothing for two hours, so the lead did 7.6 items 1 and 2:
+- **Item 1** (`af50ba22`): the caseload now comes from iep-svc, the table read is gone, and today's sessions are tested.
+- **Item 2** (`32188b17`): comms-svc is back under its colour record without raising it. The token package cannot be loaded by `node dist/index.js` yet. If you want the document layout to read `@aivo/design-tokens`, propose giving that package a JavaScript build first.
+
+Still yours:
+- **Item 3:** the platform builder, report only.
+- **Item 4:** section C.
+- **One more:** `services/reports-svc/tests/role-exports.db.test.ts` fails 4 of 7 locally against Postgres. The export job ends `source_unavailable`. It fails the same way with your `pdf.ts` change reverted, and no workflow runs that file. Find out whether it failed on `main` too, and say so in your report.
