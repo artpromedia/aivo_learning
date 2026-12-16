@@ -2,11 +2,13 @@ import * as React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
   DEFAULT_MATH_KEYPAD_LABELS,
+  getMathKeypadGridKeys,
   MATH_KEYPAD_BACKSPACE_KEY,
-  MATH_KEYPAD_GRID_KEYS,
+  mathKeypadColumns,
   mathKeypadTargetPx,
   resolveMathKeypadLabel,
   type MathKeypadAudience,
+  type MathKeypadCapabilities,
   type MathKeypadKeyId,
   type MathKeypadKeySpec,
   type MathKeypadLabels,
@@ -28,6 +30,8 @@ export interface MathKeypadNativeProps {
   register?: MathKeypadRegister;
   /** Optional decimal glyph displayed on the decimal key (default `"."`). */
   decimalGlyph?: string;
+  /** Optional parser capability filter to omit keys the surface refuses (M7). */
+  capabilities?: MathKeypadCapabilities;
   /** Optional label overrides (defaults to translated `learner.lesson.stage.mathKeypad` keys). */
   labels?: Partial<MathKeypadLabels>;
   /** Optional prefix for per-key `testID` (e.g. `"canvas-key"` -> `"canvas-key-1"`). */
@@ -59,6 +63,7 @@ export function MathKeypadNative({
   audience = "learner",
   register,
   decimalGlyph = ".",
+  capabilities,
   labels: labelOverrides,
   testIdPrefix = "math-keypad",
   testID = "math-keypad-native",
@@ -94,12 +99,18 @@ export function MathKeypadNative({
   );
 
   const minTarget = mathKeypadTargetPx(audience, register);
-  const rows: readonly (readonly MathKeypadKeySpec[])[] = [
-    MATH_KEYPAD_GRID_KEYS.slice(0, 4),
-    MATH_KEYPAD_GRID_KEYS.slice(4, 8),
-    MATH_KEYPAD_GRID_KEYS.slice(8, 12),
-    MATH_KEYPAD_GRID_KEYS.slice(12, 16),
-  ];
+  const gridKeys = React.useMemo(
+    () => getMathKeypadGridKeys(capabilities),
+    [capabilities],
+  );
+  const columns = mathKeypadColumns(gridKeys);
+  const rows = React.useMemo<readonly (readonly MathKeypadKeySpec[])[]>(() => {
+    const out: MathKeypadKeySpec[][] = [];
+    for (let i = 0; i < gridKeys.length; i += columns) {
+      out.push(gridKeys.slice(i, i + columns));
+    }
+    return out;
+  }, [gridKeys, columns]);
 
   const backspaceLabel = resolveMathKeypadLabel(MATH_KEYPAD_BACKSPACE_KEY, labels);
 

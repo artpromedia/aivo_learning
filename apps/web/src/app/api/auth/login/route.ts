@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 import { loginWithIdentity } from "@/lib/auth/identity";
 import { writeSession } from "@/lib/auth/session";
+import { writeRoleNotSetUpNotice } from "@/lib/auth/role-not-setup-notice";
 import {
   peekSharedRateLimit,
   checkRateLimit,
@@ -82,6 +83,24 @@ export async function POST(req: Request) {
       );
     }
     if (result.status === 403 && result.code === "role_not_enabled") {
+      // The page named in `next` shows its explanation only to a web session or
+      // to the sealed notice. This sign-in wrote no session, so without the
+      // notice the page sends the person back to sign-in with nothing said.
+      // The server actions and the Clerk exchange write it the same way.
+      // If the notice cannot be written, `next` is left out: the client then
+      // shows the message below instead of following a link that leads back.
+      let noticeWritten = false;
+      try {
+        await writeRoleNotSetUpNotice(result.rawRole ?? "UNKNOWN");
+        noticeWritten = true;
+      } catch (err) {
+        // Content-free: no role, no account, no cookie value. The answer
+        // below still carries the code and the message.
+        console.error(
+          "[auth-login] role_notice_write_failed:",
+          err instanceof Error ? err.name : "unknown",
+        );
+      }
       return NextResponse.json(
         {
           status: "error",
@@ -90,7 +109,7 @@ export async function POST(req: Request) {
             message: "This workspace is not set up for your role yet. Contact your school or district administrator for help.",
             ref: "AIVO-AUTH",
           },
-          next: "/signin/workspace-not-set-up",
+          ...(noticeWritten ? { next: "/signin/workspace-not-set-up" } : {}),
         },
         { status: 403 },
       );

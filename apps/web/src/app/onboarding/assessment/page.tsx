@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame, useSetupPresentation } from "@/components/onboarding/SetupFrame";
+
 import styles from "@/components/assessment/FlowSurface.module.css";
 
 import * as React from "react";
@@ -45,6 +47,9 @@ const SECTION_KEYS = SECTIONS.map((s) => s.key);
 
 export default function AssessmentPage() {
   const t = useTranslations("onboarding.assessment");
+  const team = useTranslations("parent.team");
+  const switched = useSetupPresentation();
+  const discovery = useTranslations("todayTasks");
   const router = useRouter();
   const params = useSearchParams();
   const qpLearnerId = params.get("learnerId") ?? "";
@@ -128,6 +133,14 @@ export default function AssessmentPage() {
     syncStep(step);
   };
 
+  // Question runners already own a main landmark and their save-and-exit
+  // action. Only the picker and interstitials need a main here.
+  const panel = (content: React.ReactNode) => (
+    <SetupFrame main progress={{ current: "assessment" }} exit={gate.phase === "idle" ? undefined : null}>
+      {content}
+    </SetupFrame>
+  );
+
   // A fresh family round MAY begin with the coordinator’s named request list
   // (discovery preparation). Preparation is optional (owner decision): the
   // parent's own assessment below stays the default path, and the preparation
@@ -136,31 +149,42 @@ export default function AssessmentPage() {
   const currentDraft = draft.status === "success" && draft.data?.learnerId === learnerId ? draft.data : null;
   const freshRound = Boolean(learnerId && currentDraft && !returnTo
     && !currentDraft.submitted && Object.keys(currentDraft.answers ?? {}).length === 0);
-  if (!qpLearnerId && owned.status === "error") return <ErrorState onRetry={owned.reload} />;
+  if (!qpLearnerId && owned.status === "error") return panel(<ErrorState onRetry={owned.reload} />);
   if (!qpLearnerId && (owned.data?.length ?? 0) > 1) {
-    return <section><h1>Choose a learner</h1><ul>{owned.data?.map(child => {
-      const search = new URLSearchParams(params.toString());
-      search.set("learnerId", child.id);
-      if (child.firstName) search.set("name", child.firstName);
-      return <li key={child.id}><Link className="inline-flex min-h-11 items-center font-bold text-action underline"
-        href={"/onboarding/assessment?" + search.toString()}>{child.firstName}</Link></li>;
-    })}</ul></section>;
+    return panel(
+      <section data-setup-picker={switched || undefined}>
+        <h1>{switched ? team("selectLearner") : "Choose a learner"}</h1>
+        <ul>
+          {owned.data?.map((child) => {
+            const search = new URLSearchParams(params.toString());
+            search.set("learnerId", child.id);
+            if (child.firstName) search.set("name", child.firstName);
+            return (
+              <li key={child.id}>
+                <Link className="inline-flex min-h-11 items-center font-bold text-action underline"
+                  href={"/onboarding/assessment?" + search.toString()}>{child.firstName}</Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>,
+    );
   }
   if (learnerId && draft.status === "success" && draft.data && !currentDraft) {
-    return <ErrorState onRetry={draft.reload} />;
+    return panel(<ErrorState onRetry={draft.reload} />);
   }
 
   // Wait for learner + draft resolution before rendering (avoids a flash of
   // the "add a learner first" empty state / the wrong instrument).
   if ((!qpLearnerId && owned.status === "loading") || (learnerId && draft.status === "loading")) {
-    return (
+    return panel(
       <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <Loading />
       </div>
     );
   }
   if (learnerId && draft.status === "error") {
-    return (
+    return panel(
       <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <div className="w-full max-w-md">
           <ErrorState onRetry={draft.reload} />
@@ -171,14 +195,14 @@ export default function AssessmentPage() {
 
   // ── submit-gate interstitials (legacy path) ────────────────────────────────
   if (gate.phase === "submitting") {
-    return (
+    return panel(
       <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <Loading label={t("submitting")} />
       </div>
     );
   }
   if (gate.phase !== "idle") {
-    return (
+    return panel(
       <div data-workspace-theme="warm" className={`${styles.surface} font-sans grid min-h-screen place-items-center bg-canvas px-6 text-ink`}>
         <div className="w-full max-w-[520px] animate-pop-in rounded-lg bg-white px-8 py-9 text-center ">
           {gate.phase === "submitted" && (
@@ -294,7 +318,7 @@ export default function AssessmentPage() {
             className="inline-flex min-h-11 items-center font-bold text-action underline"
             href={`/discovery-preparation/${encodeURIComponent(learnerId)}?source=family`}
           >
-            Prepare discovery
+            {switched ? discovery("discovery") : "Prepare discovery"}
           </Link>
         </p>
       ) : null}
@@ -306,21 +330,22 @@ export default function AssessmentPage() {
     // submit (422 jumps back; sync_failed blocks with retry on its submitted
     // panel). Continue is explicit and carries the honest sync status.
     return (
-      <>
+      <SetupFrame progress={{ current: "assessment" }} exit={null}>
         {splitNote}
         <RoleAssessmentRunner
+          adultFlow={switched}
           learnerId={learnerId}
           learnerName={name}
           role="parent"
           saveExitHref="/parent/home"
           onContinue={() => void routeAfterSubmit()}
         />
-      </>
+      </SetupFrame>
     );
   }
 
   return (
-    <>
+    <SetupFrame main={!learnerId} progress={{ current: "assessment" }} exit={learnerId ? null : undefined}>
       {splitNote}
       <AssessmentRunner
         key={runnerKey}
@@ -332,6 +357,6 @@ export default function AssessmentPage() {
         finalCtaKey="startDiscovery"
         onComplete={() => void submitNow()}
       />
-    </>
+    </SetupFrame>
   );
 }

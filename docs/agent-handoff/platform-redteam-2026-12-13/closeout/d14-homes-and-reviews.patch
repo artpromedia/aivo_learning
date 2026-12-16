@@ -1,0 +1,4684 @@
+diff --git a/apps/web/src/app/admin/__tests__/plan-review-queue.test.tsx b/apps/web/src/app/admin/__tests__/plan-review-queue.test.tsx
+new file mode 100644
+index 0000000..da45674
+--- /dev/null
++++ b/apps/web/src/app/admin/__tests__/plan-review-queue.test.tsx
+@@ -0,0 +1,363 @@
++// @vitest-environment jsdom
++import { readFileSync } from "node:fs";
++import { URL as NodeURL } from "node:url";
++import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
++import { NextIntlClientProvider } from "next-intl";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import en from "../../../../messages/en.json";
++import ar from "../../../../messages/ar.json";
++import SchoolSpedWorkspacePage from "../school/[schoolId]/sped/page";
++
++const io = vi.hoisted(() => ({
++  flags: vi.fn(),
++  session: vi.fn(),
++  canonical: vi.fn(),
++  queues: vi.fn(),
++  caseload: vi.fn(),
++  overview: vi.fn(),
++  server: vi.fn(),
++  refresh: vi.fn(),
++}));
++vi.mock("@/lib/admin/admin-dashboards-v3", () => ({ adminDashboardsV3Enabled: io.flags }));
++vi.mock("@/lib/auth/session", () => ({ getSession: io.session }));
++vi.mock("@/server/services/iep/cutover", () => ({ isIepCanonicalEnabledForTenant: io.canonical }));
++vi.mock("@/lib/admin-dashboard/sources/server", () => ({
++  readService: io.server,
++  failedSource: ({ state }: { state: string }) => ({ state, data: null }),
++}));
++vi.mock("@/lib/api", () => ({ getSchoolOverview: io.overview }));
++vi.mock("@/lib/api/iepCanonical", () => ({
++  getSchoolSpedQueues: io.queues,
++  getSchoolSpedCaseload: io.caseload,
++}));
++vi.mock("next/navigation", () => ({
++  useRouter: () => ({ refresh: io.refresh }),
++  redirect: (to: string) => {
++    throw new Error(to);
++  },
++}));
++vi.mock("@/components/admin/SchoolSpedWorkspace", () => ({
++  SchoolSpedWorkspace: ({ section }: { section: string }) => <p>Legacy {section}</p>,
++}));
++vi.mock("@/components/iep-canonical/SchoolSpedWorkspaceCanonical", () => ({
++  SchoolSpedWorkspaceCanonical: ({ initialTab }: { initialTab: string }) => <p>Canonical {initialTab}</p>,
++}));
++vi.mock("@/components/admin/SpedActions", () => ({
++  EscalateIepButton: ({ learnerId }: { learnerId: string }) => <button>Escalate {learnerId}</button>,
++}));
++
++const schoolId = "north";
++const readAt = "2026-12-16T12:00:00.000Z";
++const offset = [-1, 0, 6.9, 7, 29.9, 30, 119];
++const reviews = offset.map((days, i) => ({
++  learnerId: `id-${i}`,
++  learnerName: `Example ${i}`,
++  reviewDate: new Date(Date.parse(readAt) + days * 86400000).toISOString(),
++  daysUntilReview: Math.round(days),
++  overdue: days < 0,
++}));
++const windows = {
++  activeIeps: 7,
++  reviewsOverdue: 1,
++  reviewsDue7: 2,
++  reviewsDue30: 4,
++  reviewsDue120: 6,
++  windowDays: 120,
++};
++function reply(changes = {}) {
++  return {
++    status: "success",
++    data: {
++      schoolId,
++      activeIepGoals: 3,
++      sources: { schoolIep: { state: "ok", readAt } },
++      upcomingIepReviews: reviews,
++      iepWindows: windows,
++      ...changes,
++    },
++  };
++}
++
++async function show(filter?: string, locale = "en", tab = "deadlines") {
++  const page = await SchoolSpedWorkspacePage({
++    params: Promise.resolve({ schoolId }),
++    searchParams: Promise.resolve({ tab, filter }),
++  });
++  const { admin, common, iep } = locale === "ar" ? ar : en;
++  const messages = {
++    admin: { school: { pages: admin.school.pages }, dashboard: admin.dashboard },
++    common: { states: common.states, actions: common.actions },
++    iep: { canonical: { schoolWorkspace: iep.canonical.schoolWorkspace } },
++  };
++  return render(
++    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
++      {page}
++    </NextIntlClientProvider>,
++  );
++}
++
++beforeEach(() => {
++  vi.resetAllMocks();
++  io.session.mockResolvedValue({ userId: "operator", tenantId: "org", role: "school_admin", schoolId });
++  io.flags.mockResolvedValue(true);
++  io.canonical.mockResolvedValue(true);
++  io.queues.mockResolvedValue({ status: "success", data: [] });
++  io.caseload.mockResolvedValue({
++    status: "success",
++    data: {
++      schoolId,
++      rows: [{ learnerId: "id-0", caseManager: { personId: "private-id" } }],
++    },
++  });
++  io.overview.mockResolvedValue(reply());
++  io.server.mockResolvedValue({ kind: "ok", body: reply().data, status: 200, requestId: "test" });
++  history.replaceState(null, "", "/admin/school/north/sped?tab=deadlines");
++});
++afterEach(cleanup);
++
++describe("the one school plan reviews queue", () => {
++  it.each(["ar", "de", "en", "es", "fr", "hi", "ja", "ko", "pt", "zh"])(
++    "ships the search, filter and incomplete-list copy in %s",
++    (locale) => {
++      const url = new NodeURL(`../../../../messages/${locale}.json`, import.meta.url);
++      const { pages } = JSON.parse(readFileSync(url, "utf8")).admin.school;
++      expect(pages.reviewWindow).toContain("{days}");
++      for (const key of ["reviewSearch", "reviewClear", "reviewPartial", "reviewNoMatch"]) {
++        expect(pages[key]?.trim().length).toBeGreaterThan(0);
++      }
++    },
++  );
++
++  it.each([true, false])(
++    "keeps the original workspace with the switch off, canonical %s",
++    async (canonical) => {
++      io.flags.mockResolvedValue(false);
++      io.canonical.mockResolvedValue(canonical);
++      await show("due7");
++      expect(screen.getByText(canonical ? "Canonical deadlines" : "Legacy reviews")).toBeTruthy();
++      expect(io.overview).not.toHaveBeenCalled();
++      expect(io.server).not.toHaveBeenCalled();
++    },
++  );
++
++  it.each(["overview", "caseload"])("leaves the %s tab alone", async (tab) => {
++    await show(undefined, "en", tab);
++    expect(screen.getByText(`Canonical ${tab}`)).toBeTruthy();
++    expect(io.overview).not.toHaveBeenCalled();
++    expect(io.server).not.toHaveBeenCalled();
++  });
++
++  it.each([null, { role: "teacher", schoolId }, { role: "sped_lead", schoolId: "south" }])(
++    "runs session, role and campus checks before the switch or reads",
++    async (session) => {
++      io.session.mockResolvedValue(
++        session && { ...session, tenantId: "org", availableSchoolIds: [session.schoolId] },
++      );
++      await expect(show()).rejects.toThrow(session ? "/admin" : "/signin");
++      expect(io.flags).not.toHaveBeenCalled();
++      expect(io.overview).not.toHaveBeenCalled();
++      expect(io.server).not.toHaveBeenCalled();
++    },
++  );
++
++  it.each(["queues", "caseload"] as const)(
++    "does not disclose a name if canonical %s denies access",
++    async (key) => {
++      io[key].mockResolvedValue({ status: "error", error: { code: "SVC_403", message: "Private detail" } });
++      await show();
++      expect(await screen.findByText(en.admin.dashboard.state.permissionLimited)).toBeTruthy();
++      expect(io.overview).not.toHaveBeenCalled();
++      expect(io.server).not.toHaveBeenCalled();
++      expect(screen.queryByText("Private detail")).toBeNull();
++    },
++  );
++
++  it.each([
++    ["overdue", 1],
++    ["due7", 2],
++    ["due30", 4],
++    ["due120", 6],
++    ["bogus", 7],
++  ] as const)("opens the %s window by due instant, with no extra boundary day", async (filter, count) => {
++    await show(filter);
++    const table = await screen.findByRole("table");
++    expect(within(table).getAllByRole("rowheader")).toHaveLength(count);
++    expect(screen.queryByText("private-id")).toBeNull();
++    expect(screen.queryByText(/Escalate/)).toBeNull();
++    expect(io.overview).toHaveBeenCalledWith(schoolId);
++    expect(io.overview).toHaveBeenCalledTimes(1);
++  });
++
++  it.each(["en", "ar"])("filters and searches only in the visible queue in %s", async (locale) => {
++    await show(undefined, locale);
++    const table = await screen.findByRole("table");
++    const controls = within(screen.getByRole("group")).getAllByRole("button");
++    expect(controls).toHaveLength(4);
++    for (const [i, count] of [1, 2, 4, 6].entries()) {
++      fireEvent.click(controls[i]);
++      expect(controls[i].getAttribute("aria-pressed")).toBe("true");
++      expect(controls[i].textContent).toContain(new Intl.NumberFormat(locale).format(count));
++      expect(within(table).getAllByRole("rowheader")).toHaveLength(count);
++    }
++    fireEvent.click(controls[3]);
++    expect(within(table).getAllByRole("rowheader")).toHaveLength(7);
++    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "example 0" } });
++    expect(within(table).getAllByRole("rowheader")).toHaveLength(1);
++    expect(location.search).not.toContain("example");
++    expect(screen.getByRole("link", { name: "Example 0" }).getAttribute("href")).toBe("/learners/id-0/iep");
++    expect(io.overview).toHaveBeenCalledTimes(1);
++  });
++
++  it("keeps the existing escalation action only on the legacy school path", async () => {
++    io.session.mockResolvedValue({ userId: "operator", tenantId: "org", role: "sped_lead", schoolId });
++    io.canonical.mockResolvedValue(false);
++    await show("overdue");
++    expect(await screen.findByText("Escalate id-0")).toBeTruthy();
++    expect(io.queues).not.toHaveBeenCalled();
++    expect(io.caseload).not.toHaveBeenCalled();
++  });
++
++  it.each(["school_admin", "sped_lead"])(
++    "reads one authorized legacy preview on the server for %s",
++    async (role) => {
++      const session = { tenantId: "org", role, schoolId, accessToken: "never-serialize" };
++      io.session.mockResolvedValue(session);
++      io.canonical.mockResolvedValue(false);
++      io.server.mockResolvedValue({
++        kind: "ok",
++        body: reply({ upcomingIepReviews: [...reviews].reverse() }).data,
++      });
++      await show("due7");
++      expect(io.server).toHaveBeenCalledWith("admin", "/admin/schools/north/overview?period=30d", session);
++      expect(io.server).toHaveBeenCalledTimes(1);
++      expect(io.overview).not.toHaveBeenCalled();
++      expect(screen.getAllByRole("rowheader").map((cell) => cell.textContent)).toEqual([
++        "Example 1",
++        "Example 2",
++      ]);
++      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Example 2" } });
++      expect(screen.getAllByRole("rowheader")).toHaveLength(1);
++      expect(io.server).toHaveBeenCalledTimes(1);
++    },
++  );
++
++  it("sends only the authorized projection over the server boundary", async () => {
++    io.canonical.mockResolvedValue(false);
++    io.session.mockResolvedValue({
++      tenantId: "org",
++      role: "school_admin",
++      schoolId,
++      accessToken: "never-serialize",
++    });
++    io.server.mockResolvedValue({
++      kind: "ok",
++      body: reply({
++        schoolName: "never-serialize",
++        upcomingIepReviews: reviews.map((row) => ({ ...row, privateData: "never-serialize" })),
++        iepWindows: { ...windows, hidden: "never-serialize" },
++      }).data,
++    });
++    const page = await SchoolSpedWorkspacePage({
++      params: Promise.resolve({ schoolId }),
++      searchParams: Promise.resolve({ tab: "deadlines" }),
++    });
++    expect(JSON.stringify(page.props)).toContain("Example 0");
++    expect(JSON.stringify(page.props)).not.toContain("never-serialize");
++  });
++
++  it.each(["permission_limited", "not_configured", "unavailable"] as const)(
++    "does not pass names for a legacy %s source or fall through to client reads",
++    async (state) => {
++      io.canonical.mockResolvedValue(false);
++      io.server.mockResolvedValue({
++        kind: "ok",
++        body: reply({ sources: { schoolIep: { state, readAt } } }).data,
++      });
++      const page = await SchoolSpedWorkspacePage({
++        params: Promise.resolve({ schoolId }),
++        searchParams: Promise.resolve({ tab: "deadlines" }),
++      });
++      expect(JSON.stringify(page.props)).not.toContain("Example");
++      await show();
++      const key = {
++        permission_limited: "permissionLimited",
++        not_configured: "notConfigured",
++        unavailable: "unavailable",
++      } as const;
++      expect(screen.getByText(en.admin.dashboard.state[key[state]])).toBeTruthy();
++      expect(screen.queryByRole("table")).toBeNull();
++      expect(io.overview).not.toHaveBeenCalled();
++    },
++  );
++
++  it.each(["stale", "partial"] as const)(
++    "retains the %s legacy preview, totals and server retry",
++    async (state) => {
++      io.canonical.mockResolvedValue(false);
++      io.server.mockResolvedValue({
++        kind: "ok",
++        body: reply({
++          sources: { schoolIep: { state, readAt, snapshotAt: readAt, missingSources: ["other"] } },
++          upcomingIepReviews: reviews.slice(0, 1),
++        }).data,
++      });
++      await show("due120");
++      expect(screen.getByText(en.admin.dashboard.state[state])).toBeTruthy();
++      expect(screen.getByText(/Showing 0 of 6/)).toBeTruthy();
++      expect(screen.getByText(/Showing 1 of 7/)).toBeTruthy();
++      fireEvent.click(screen.getByRole("button", { name: en.common.actions.tryAgain }));
++      expect(io.refresh).toHaveBeenCalledTimes(1);
++      expect(io.overview).not.toHaveBeenCalled();
++    },
++  );
++
++  it("rejects another campus before passing the legacy preview to the browser", async () => {
++    io.canonical.mockResolvedValue(false);
++    io.server.mockResolvedValue({ kind: "ok", requestId: "sample", body: reply({ schoolId: "other" }).data });
++    await show();
++    expect(screen.getByText(en.admin.dashboard.state.unavailable)).toBeTruthy();
++    expect(screen.queryByRole("table")).toBeNull();
++    expect(io.overview).not.toHaveBeenCalled();
++  });
++
++  it("marks a capped read, including a window whose rows are outside the preview", async () => {
++    io.overview.mockResolvedValue(reply({ upcomingIepReviews: reviews.slice(0, 1) }));
++    await show("due30");
++    expect(await screen.findByText(/Showing 0 of 4/)).toBeTruthy();
++    expect(screen.queryByText(en.admin.school.pages.spedReviewsEmpty)).toBeNull();
++    expect(screen.queryByText(/Example/)).toBeNull();
++  });
++
++  it.each([{ schoolId: "elsewhere" }, { upcomingIepReviews: null }, { sources: {} }])(
++    "rejects mismatched or incomplete replies without a false zero",
++    async (override) => {
++      io.overview.mockResolvedValue(reply(override));
++      await show();
++      expect(await screen.findByText(en.admin.dashboard.state.unavailable)).toBeTruthy();
++      expect(screen.queryByRole("group")).toBeNull();
++      expect(screen.queryByText(/Example/)).toBeNull();
++    },
++  );
++
++  it("retries a failed read in scope and distinguishes a confirmed empty result", async () => {
++    io.overview.mockResolvedValueOnce({ status: "error" }).mockResolvedValue(
++      reply({
++        upcomingIepReviews: [],
++        iepWindows: { ...windows, reviewsOverdue: 0, reviewsDue7: 0, reviewsDue30: 0, reviewsDue120: 0 },
++      }),
++    );
++    await show();
++    fireEvent.click(await screen.findByRole("button", { name: en.common.actions.tryAgain }));
++    expect(await screen.findByText(en.admin.school.pages.spedReviewsEmpty)).toBeTruthy();
++    expect(io.overview).toHaveBeenCalledTimes(2);
++  });
++
++  it.each(["partial", "stale"] as const)("marks %s rows and offers a fresh read", async (state) => {
++    const source = { state, readAt, snapshotAt: readAt, missingSources: ["other"] };
++    io.overview.mockResolvedValue(reply({ sources: { schoolIep: source } }));
++    await show();
++    expect(await screen.findByText(en.admin.dashboard.state[state])).toBeTruthy();
++    expect(screen.getByRole("button", { name: en.common.actions.tryAgain })).toBeTruthy();
++    expect(screen.getByRole("table")).toBeTruthy();
++  });
++});
+diff --git a/apps/web/src/app/admin/district/overview/page.tsx b/apps/web/src/app/admin/district/overview/page.tsx
+index d474514..7f43985 100644
+--- a/apps/web/src/app/admin/district/overview/page.tsx
++++ b/apps/web/src/app/admin/district/overview/page.tsx
+@@ -1,3 +1,5 @@
++import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
++import { renderHome } from "@/components/admin/v3/home/renderHome";
+ import { orgAdminContext } from "@/lib/admin/org-admin-v2";
+ import { OrgHome } from "@/components/admin/v2/home/Home";
+ import { LaunchEntry } from "@/components/district-launch/LaunchEntry";
+@@ -27,6 +29,12 @@ export default async function DistrictOverviewPage({
+   const session = await getSession();
+   if (!session) redirect("/signin");
+   const period = parseAcademicPeriod((await searchParams).period);
++  if (await adminDashboardsV3Enabled()) {
++    if (session.role !== "district_admin") redirect("/admin");
++    const home = await renderHome(session, period, null, <ContentCertificationCard />);
++    if (!home) redirect("/admin");
++    return home;
++  }
+   const vm = await buildCustomerAdminDashboard(session, period);
+   if (!vm) redirect("/admin");
+   if (vm.role !== "district_admin") redirect("/admin");
+diff --git a/apps/web/src/app/admin/page.tsx b/apps/web/src/app/admin/page.tsx
+index 79bb731..e1ba788 100644
+--- a/apps/web/src/app/admin/page.tsx
++++ b/apps/web/src/app/admin/page.tsx
+@@ -1,3 +1,5 @@
++import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
++import { renderHome } from "@/components/admin/v3/home/renderHome";
+ import { orgAdminContext } from "@/lib/admin/org-admin-v2";
+ import { OrgHome } from "@/components/admin/v2/home/Home";
+ import { LaunchEntry } from "@/components/district-launch/LaunchEntry";
+@@ -42,6 +44,17 @@ export default async function AdminOverviewPage({
+   // `?school=` is a campus PREFERENCE for multi-school admins — the resolver
+   // validates it against the session's durable assignment set and fails
+   // closed on anything unlisted (school-scope canonicalization).
++  if (await adminDashboardsV3Enabled()) {
++    const home = await renderHome(session, period, params.school ?? null);
++    return home ?? (
++      <PermissionChangedState
++        titleKey={session.tenantId ? "admin.deniedTitle" : "admin.dashboard.noTenant.title"}
++        bodyKey={session.tenantId ? "admin.deniedBody" : "admin.dashboard.noTenant.body"}
++        safeHref={session.tenantId ? "/admin" : "/signin"}
++        safeLabelKey={session.tenantId ? "admin.dashboard.header.fallbackWorkspace" : "admin.dashboard.noTenant.cta"}
++      />
++    );
++  }
+   const vm = await buildCustomerAdminDashboard(session, period, {
+     requestedSchoolId: params.school ?? null,
+   });
+diff --git a/apps/web/src/app/admin/school/[schoolId]/sped/page.tsx b/apps/web/src/app/admin/school/[schoolId]/sped/page.tsx
+index 62c198a..4d6f314 100644
+--- a/apps/web/src/app/admin/school/[schoolId]/sped/page.tsx
++++ b/apps/web/src/app/admin/school/[schoolId]/sped/page.tsx
+@@ -1,5 +1,8 @@
+ import { redirect } from "next/navigation";
+ import { selectSchoolForScope } from "@aivo/admin-contracts";
++import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
++import { PlanReviewQueue } from "@/components/admin/v3/PlanReviewQueue";
++import { readLegacyPlanReviews } from "./readLegacyPlanReviews";
+ import { getSession } from "@/lib/auth/session";
+ import { isIepCanonicalEnabledForTenant } from "@/server/services/iep/cutover";
+ import { SchoolSpedWorkspace } from "@/components/admin/SchoolSpedWorkspace";
+@@ -22,7 +25,25 @@ export default async function SchoolSpedWorkspacePage({
+   });
+   if (!scope.ok) redirect("/admin");
+   const tab = normalizeWorkspaceTab(query.tab);
+-  if (await isIepCanonicalEnabledForTenant(session.tenantId)) {
++  const canonical = await isIepCanonicalEnabledForTenant(session.tenantId);
++  // D14 step 6. Rebuild this tab as the one named review queue. The retired
++  // /admin/school/sped/reviews URL still redirects here with its filter.
++  if (tab === "deadlines" && await adminDashboardsV3Enabled()) {
++    // The canonical BFF performs two more checks in the client. Never
++    // serialize a preview into its server component payload.
++    const legacyResult = canonical ? undefined : await readLegacyPlanReviews(session, scope.schoolId);
++    return (
++      <PlanReviewQueue
++        key={`${canonical ? "canonical" : "legacy"}-${scope.schoolId}`}
++        legacyResult={legacyResult}
++        schoolId={scope.schoolId}
++        canonical={canonical}
++        legacyAlias={scope.source === "legacy_tenant_alias"}
++        initialFilter={typeof query.filter === "string" ? query.filter : undefined}
++      />
++    );
++  }
++  if (canonical) {
+     return <SchoolSpedWorkspaceCanonical schoolId={scope.schoolId} initialTab={tab} />;
+   }
+   const section = tab === "deadlines" ? "reviews" : tab === "overview" && query.section === "interventions" ? "interventions" : tab;
+diff --git a/apps/web/src/app/admin/school/[schoolId]/sped/readLegacyPlanReviews.ts b/apps/web/src/app/admin/school/[schoolId]/sped/readLegacyPlanReviews.ts
+new file mode 100644
+index 0000000..35eb723
+--- /dev/null
++++ b/apps/web/src/app/admin/school/[schoolId]/sped/readLegacyPlanReviews.ts
+@@ -0,0 +1,28 @@
++import "server-only";
++import { failed, projectReviewPreview } from "@/components/admin/v3/planReviewPreview";
++import { buildPlanReviewsQueueViewModel } from "@/lib/admin-dashboard/rebuilt-homes/plan-reviews-queue";
++import { readSchoolSources } from "@/lib/admin-dashboard/sources/school";
++import type { SessionData } from "@/lib/auth/session";
++
++// B1.5's convenience reader drops the full window totals. Build from its
++// single authorized schoolIep read so the capped preview cannot look complete.
++export async function readLegacyPlanReviews(session: SessionData, schoolId: string) {
++  const scope = session.role === "sped_lead" ? "caseload" : "school";
++  const { schoolIep } = await readSchoolSources(session, schoolId, ["schoolIep"], scope, "30d");
++  if (!schoolIep) return failed();
++  const { state, readAt, snapshotAt, data } = schoolIep;
++  if (state === "permission_limited" || state === "not_configured")
++    return failed({ code: state, message: "" });
++  if (!data || (state !== "ok" && state !== "empty" && state !== "partial" && state !== "stale")) {
++    return failed();
++  }
++  // Keep stale/partial rows explicitly marked. B1.5 only models ok previews.
++  // Filter by exact instants locally, including due120, with no second read.
++  let rows = data.upcomingReviews;
++  if (state === "ok") {
++    const preview = buildPlanReviewsQueueViewModel({ schoolIep, readAt });
++    if (preview.state !== "ok" && preview.state !== "empty") return failed();
++    rows = [...preview.rows];
++  }
++  return projectReviewPreview({ state, readAt, snapshotAt }, data.activeIepGoals, data.windows, rows);
++}
+diff --git a/apps/web/src/app/admin/sponsor/__tests__/sponsor-home.test.tsx b/apps/web/src/app/admin/sponsor/__tests__/sponsor-home.test.tsx
+new file mode 100644
+index 0000000..3a3e366
+--- /dev/null
++++ b/apps/web/src/app/admin/sponsor/__tests__/sponsor-home.test.tsx
+@@ -0,0 +1,346 @@
++// @vitest-environment jsdom
++import { renderToString } from "react-dom/server";
++import { Suspense, type ReactNode } from "react";
++import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
++import AdminSponsorPage from "../page";
++import { SponsorDashboard } from "@/components/admin/SponsorDashboard";
++
++const stub = vi.hoisted(() => ({
++  session: vi.fn(),
++  flag: vi.fn(),
++  locale: vi.fn(),
++  read: vi.fn(),
++  refresh: vi.fn(),
++}));
++vi.mock("@/lib/auth/session", () => ({ getSession: stub.session }));
++vi.mock("@/lib/admin/admin-dashboards-v3", () => ({ adminDashboardsV3Enabled: stub.flag }));
++vi.mock("@/lib/admin-dashboard/sources/server", () => ({ readService: stub.read }));
++vi.mock("next-intl/server", () => ({ getLocale: stub.locale }));
++vi.mock("next/navigation", () => ({
++  redirect: (path: string) => {
++    throw new Error(path);
++  },
++  useRouter: () => ({ refresh: stub.refresh }),
++}));
++
++const tenantId = "sample-sponsor";
++const asOf = "2026-12-14T10:20:00.000Z";
++const token = (role: string, tenant = tenantId) =>
++  [
++    "test",
++    Buffer.from(JSON.stringify({ role, tenantId: tenant, sub: "operator" })).toString("base64url"),
++    "fixture",
++  ].join(".");
++const session = { userId: "operator", tenantId, role: "district_admin", accessToken: token("FOUNDATION_ADMIN") };
++const dashboard = {
++  tenantId,
++  asOf,
++  organizationName: "Sample programme",
++  privacyMode: "aggregate_only",
++  minCellSize: 5,
++  seats: {
++    bought: 500,
++    assigned: 450,
++    active: 400,
++    dormant: 50,
++    activityState: "ok",
++    available: 50,
++    waitlisted: 0,
++  },
++  economics: {
++    currency: "usd",
++    costPerActiveLearnerCents: 15000,
++    costPerActiveLearnerState: "ok",
++    totalContractCents: 6000000,
++  },
++  term: { daysRemaining: 20, status: "active" },
++  pendingRenewalRequests: 8,
++};
++const row = {
++  learnerCount: 120,
++  state: "ok",
++  usageState: "ok",
++  suppressed: false,
++  learningMinutes: 11230,
++  attendanceRatePct: 94,
++};
++const cohort = { ...row, cohortId: "c-1", cohortName: "Westside" };
++const hidden = {
++  ...cohort,
++  cohortId: "c-2",
++  cohortName: "Orchard",
++  suppressed: true,
++  state: "suppressed",
++  suppressionReason: "complementary_region_lt_5",
++  usageState: "suppressed",
++  usageSuppressionReason: "pair_lt_5",
++  learnerCount: 99991,
++  learningMinutes: 99992,
++  attendanceRatePct: 97,
++};
++const impact = {
++  tenantId,
++  generatedAt: asOf,
++  windowDays: 30,
++  privacyPosture: "aggregate_only_small_cell_suppressed",
++  minCellSize: 5,
++  cohortsState: "ok",
++  usageState: "ok",
++  overall: row,
++  cohorts: [cohort, { ...cohort, cohortId: "c-3", cohortName: "Lakeside", attendanceRatePct: 88 }, hidden],
++};
++const vouchers = Array.from({ length: 200 }, (_, i) => ({
++  createdAt: asOf,
++  tier: "pro",
++  active: true,
++  redeemed: i < 140,
++  expiresAt: null,
++  code: "PRIVATE_CODE",
++  assignedEmail: "PRIVATE_ADDRESS",
++  redeemUrl: "PRIVATE_URL",
++}));
++const ok = (body: unknown) => ({ kind: "ok", body });
++const failed = { kind: "failed", state: "unavailable", retryable: true };
++function reads(summary = ok(dashboard), report = ok(impact), list = ok({ vouchers })) {
++  stub.read.mockImplementation(async (_service: string, path: string) =>
++    path.endsWith("/dashboard") ? summary : path.endsWith("/impact-report") ? report : list,
++  );
++}
++
++beforeEach(() => {
++  vi.resetAllMocks();
++  stub.session.mockResolvedValue(session);
++  stub.flag.mockResolvedValue(true);
++  stub.locale.mockResolvedValue("en");
++  reads();
++});
++afterEach(() => {
++  cleanup();
++  vi.unstubAllGlobals();
++});
++
++async function home() {
++  const page = await AdminSponsorPage();
++  expect(page.type).toBe(Suspense);
++  return (await page.props.children) as ReactNode;
++}
++
++describe("sponsor home in the administration frame", () => {
++  it.each(["FOUNDATION_ADMIN", "NONPROFIT_ADMIN"])(
++    "selects only the presentation for an admitted sponsor_admin with a %s claim",
++    async (raw) => {
++      stub.session.mockResolvedValue({ ...session, role: "sponsor_admin", accessToken: token(raw) });
++      stub.flag.mockResolvedValue(false);
++      const original = await AdminSponsorPage();
++      expect(original.props.children.type).toBe(SponsorDashboard);
++      expect(stub.read).not.toHaveBeenCalled();
++
++      stub.flag.mockResolvedValue(true);
++      const { container } = render(<div>{await home()}</div>);
++      expect(screen.getByRole("heading", { name: "Sample programme" })).toBeTruthy();
++      expect(stub.read).toHaveBeenCalledTimes(3);
++      expect(container.innerHTML).not.toMatch(/PRIVATE_CODE|PRIVATE_ADDRESS|PRIVATE_URL/);
++    },
++  );
++
++  it("keeps the existing dashboard and landmark with the switch off", async () => {
++    stub.flag.mockResolvedValue(false);
++    const page = await AdminSponsorPage();
++    expect(page.type).toBe("main");
++    expect(page.props.className).toBe("mx-auto max-w-6xl px-4 py-8");
++    expect(page.props.children.type).toBe(SponsorDashboard);
++    expect(page.props.children.props).toEqual({ tenantId });
++    expect(stub.read).not.toHaveBeenCalled();
++  });
++
++  it.each([null, { ...session, role: "parent" }, { ...session, tenantId: "" }])(
++    "checks admission before the switch (%#)",
++    async (value) => {
++      stub.session.mockResolvedValue(value);
++      await expect(AdminSponsorPage()).rejects.toThrow(value ? "/admin" : "/signin");
++      expect(stub.flag).not.toHaveBeenCalled();
++      expect(stub.read).not.toHaveBeenCalled();
++    },
++  );
++
++  it.each([undefined, "malformed", token("DISTRICT_ADMIN"), token("FOUNDATION_ADMIN", "other")])(
++    "does not infer a sponsor scope from a mapped web role (%#)",
++    async (accessToken) => {
++      stub.session.mockResolvedValue({ ...session, accessToken });
++      const page = await AdminSponsorPage();
++      expect(page.type).toBe("div");
++      expect(page.props.children.type).toBe(SponsorDashboard);
++      expect(stub.read).not.toHaveBeenCalled();
++    },
++  );
++
++  it.each([...SUPPORTED_LOCALES])(
++    "renders the real builder and strips private source fields in %s",
++    async (locale) => {
++      stub.locale.mockResolvedValue(locale);
++      const body = await home();
++      const { container } = render(
++        <div style={{ inlineSize: 320 }} dir={locale === "ar" ? "rtl" : "ltr"}>
++          {body}
++        </div>,
++      );
++      expect(screen.getByRole("heading", { name: "Sample programme" })).toBeTruthy();
++      expect(container.querySelector("main")).toBeNull();
++      expect(container.querySelectorAll(".adu-kpi")).toHaveLength(4);
++      expect(screen.getByRole("meter").getAttribute("aria-valuenow")).toBe("450");
++      expect(container.textContent).toContain("Westside");
++      expect(container.textContent).toContain("Orchard");
++      expect(container.textContent).toContain(new Intl.NumberFormat(locale).format(200));
++      expect(JSON.stringify(body && typeof body === "object" && "props" in body && body.props)).not.toMatch(
++        /PRIVATE_|99991|99992|accessToken/,
++      );
++      expect(container.innerHTML).not.toMatch(/PRIVATE_|99991|99992|97%|undefined/);
++      expect(stub.read.mock.calls.map(([svc, path]) => [svc, path])).toEqual(
++        ["dashboard", "impact-report", "vouchers"].map((resource) => [
++          "billing",
++          "/api/billing/sponsors/" + tenantId + "/" + resource,
++        ]),
++      );
++    },
++  );
++
++  it("keeps a released count when usage is withheld, including in the chart table", async () => {
++    reads(
++      ok(dashboard),
++      ok({
++        ...impact,
++        cohorts: [{ ...hidden, suppressed: false, state: "ok", suppressionReason: null, learnerCount: 12 }],
++      }),
++    );
++    const { container } = render(await home());
++    expect(screen.getByRole("cell", { name: "12" })).toBeTruthy();
++    for (const button of container.querySelectorAll('button[aria-pressed="false"]')) fireEvent.click(button);
++    expect(screen.getAllByRole("table").length).toBeGreaterThan(3);
++    expect(container.innerHTML).not.toMatch(/99992|97%/);
++  });
++
++  it("keeps the Arabic text identical across the server and client render", async () => {
++    stub.locale.mockResolvedValue("ar");
++    const body = await home();
++    const server = document.createElement("div");
++    server.innerHTML = renderToString(body);
++    const { container } = render(body);
++    expect(container.textContent).toContain("المقاعد المخصصة");
++    expect(container.textContent).toBe(server.textContent);
++  });
++
++  it("does not expose a non-sponsor summary or a mismatched impact report", async () => {
++    reads(ok({ ...dashboard, tenantId: "other" }));
++    const { container, rerender } = render(await home());
++    expect(container.textContent).not.toContain(dashboard.organizationName);
++    expect(screen.queryByRole("meter")).toBeNull();
++    reads(ok(dashboard), ok({ ...impact, tenantId: "other" }));
++    rerender(await home());
++    expect(screen.getByRole("meter")).toBeTruthy();
++    expect(container.textContent).not.toContain(cohort.cohortName);
++  });
++
++  it("keeps an independently withheld cost and a failed cohort read apart from valid counts", async () => {
++    reads(
++      ok({
++        ...dashboard,
++        economics: {
++          ...dashboard.economics,
++          costPerActiveLearnerState: "suppressed",
++          costPerActiveLearnerCents: 8888800,
++        },
++      }),
++      ok({ ...impact, cohortsState: "unavailable" }),
++    );
++    const { container } = render(await home());
++    expect(container.textContent).not.toMatch(/88,?888|Westside/);
++    expect(container.textContent).toContain("400");
++    expect(container.textContent).toContain("All sponsored learners");
++    expect(container.querySelector('[data-state="unavailable"]')).toBeTruthy();
++  });
++
++  it("renders the suppressed pair without disclosing activity or cost", async () => {
++    stub.session.mockResolvedValue({ ...session, accessToken: token("NONPROFIT_ADMIN") });
++    reads(
++      ok({
++        ...dashboard,
++        seats: {
++          ...dashboard.seats,
++          activityState: "suppressed",
++          activitySuppressed: true,
++          activitySuppressionReason: "small_cell_pair_lt_5",
++          active: 99993,
++          dormant: 99994,
++        },
++      }),
++    );
++    const body = await home();
++    const { container } = render(body);
++    expect(container.innerHTML).not.toMatch(/99,?993|99,?994|\$150|150\.00|under five|< 5/);
++    expect(container.textContent).toMatch(/withheld|privacy/i);
++  });
++
++  it("shows loading then a retry for an unavailable dashboard without enabling writes", async () => {
++    stub.read.mockResolvedValue(failed);
++    const page = await AdminSponsorPage();
++    const { rerender } = render(page.props.fallback);
++    expect(screen.getByRole("status")).toBeTruthy();
++    rerender(await page.props.children);
++    expect(screen.queryByRole("meter")).toBeNull();
++    expect(screen.getAllByRole("button")).toHaveLength(1);
++    fireEvent.click(screen.getByRole("button"));
++    expect(stub.refresh).toHaveBeenCalledOnce();
++  });
++
++  it("does not convert a failed voucher list or impact read into an empty result", async () => {
++    stub.read.mockImplementation(async (_: string, path: string) =>
++      path.endsWith("/dashboard") ? ok(dashboard) : failed,
++    );
++    const { container } = render(await home());
++    expect(screen.getByRole("meter")).toBeTruthy();
++    expect(container.querySelectorAll('[data-state="unavailable"]').length).toBeGreaterThanOrEqual(2);
++    expect(container.querySelector(".adu-stack")).toBeNull();
++  });
++
++  it("keeps an empty read distinct from failure", async () => {
++    reads(
++      ok({
++        ...dashboard,
++        seats: { ...dashboard.seats, bought: 0, assigned: 0, available: 0, active: 0, dormant: 0 },
++        economics: { ...dashboard.economics, costPerActiveLearnerCents: null, costPerActiveLearnerState: "empty" },
++      }),
++      ok({ ...impact, cohorts: [] }),
++      ok({ vouchers: [] }),
++    );
++    const { container } = render(await home());
++    expect(screen.queryByRole("meter")).toBeNull();
++    expect(container.querySelector('[data-state="empty"]')).toBeTruthy();
++  });
++
++  it("preserves voucher issue, renewal and the aggregate export on the existing paths", async () => {
++    const send = vi
++      .fn<typeof fetch>()
++      .mockResolvedValueOnce(Response.json({ vouchers: [{ code: "DEMO", redeemUrl: "/redeem?code=DEMO" }] }))
++      .mockResolvedValueOnce(Response.json({ ok: true }));
++    vi.stubGlobal("fetch", send);
++    const { container } = render(await home());
++    const path = "/api/bff/billing/api/billing/sponsors/" + tenantId;
++    expect(container.querySelector('a[href$="format=csv"]')?.getAttribute("href")).toBe(
++      path + "/impact-report?format=csv",
++    );
++    fireEvent.click(screen.getByRole("checkbox"));
++    fireEvent.click(screen.getByRole("button", { name: "Issue vouchers" }));
++    expect(await screen.findByText("DEMO")).toBeTruthy();
++    await waitFor(() =>
++      expect(screen.getByRole("button", { name: "Request renewal" }).hasAttribute("disabled")).toBe(false),
++    );
++    fireEvent.click(screen.getByRole("button", { name: "Request renewal" }));
++    await waitFor(() => expect(stub.refresh).toHaveBeenCalledTimes(2));
++    expect(send.mock.calls.map(([url, init]) => [url, init?.method, JSON.parse(String(init?.body))])).toEqual([
++      [path + "/vouchers", "POST", { count: 1, requireEligibilityAttestation: true }],
++      [path + "/renewal-request", "POST", { requestedSeats: 500 }],
++    ]);
++  });
++});
+diff --git a/apps/web/src/app/admin/sponsor/page.tsx b/apps/web/src/app/admin/sponsor/page.tsx
+index a57f670..87eaa4c 100644
+--- a/apps/web/src/app/admin/sponsor/page.tsx
++++ b/apps/web/src/app/admin/sponsor/page.tsx
+@@ -1,4 +1,10 @@
++import { Suspense } from "react";
+ import { redirect } from "next/navigation";
++import { getLocale } from "next-intl/server";
++import { DashboardState } from "@aivo/admin-ui";
++import { SponsorHome } from "@/components/admin/v3/SponsorHome";
++import { sponsorWords } from "@/components/admin/v3/sponsor-words";
++import { presentationScope, readSponsorHome } from "./sponsor-read";
+ import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
+ import { SPONSOR_CONSOLE_ROLES } from "@/lib/admin/access";
+ import { getSession } from "@/lib/auth/session";
+@@ -28,7 +34,22 @@ export default async function AdminSponsorPage() {
+     redirect("/admin");
+   }
+   // The rebuilt shell already supplies the page's main landmark.
+-  const Container = (await adminDashboardsV3Enabled()) ? "div" : "main";
++  const rebuilt = await adminDashboardsV3Enabled();
++  const scope = rebuilt ? presentationScope(session) : null;
++  if (scope) {
++    const locale = await getLocale();
++    const words = sponsorWords(locale);
++    return (
++      <Suspense fallback={<DashboardState state="loading" message={words.loading} />}>
++        {readSponsorHome(scope, session).then((data) => (
++          <SponsorHome key={scope.tenantId} data={data} locale={locale} words={words} />
++        ))}
++      </Suspense>
++    );
++  }
++  // Preserve the current dashboard for
++  // every other admitted session, including those without an identity token.
++  const Container = rebuilt ? "div" : "main";
+   return (
+     <Container className="mx-auto max-w-6xl px-4 py-8">
+       <SponsorDashboard tenantId={session.tenantId} />
+diff --git a/apps/web/src/app/admin/sponsor/sponsor-read.ts b/apps/web/src/app/admin/sponsor/sponsor-read.ts
+new file mode 100644
+index 0000000..05d78ca
+--- /dev/null
++++ b/apps/web/src/app/admin/sponsor/sponsor-read.ts
+@@ -0,0 +1,244 @@
++import "server-only";
++
++import { decodeJwt } from "jose";
++import { z } from "zod";
++import type { DashboardValue } from "@aivo/admin-contracts";
++import type { SessionData } from "@/lib/auth/session";
++import type { ServiceRead, ServiceReadFailed } from "@/lib/admin-dashboard/sources/server";
++import {
++  buildRebuiltSponsorHomeViewModel,
++  resolveSponsorScope,
++  type SponsorHomeScope,
++  type SponsorDashboardPayload,
++} from "@/lib/admin-dashboard/rebuilt-homes/sponsor-home";
++
++// Presentation only, after admission. The mapped role does not identify the provider claim.
++// Use the identity claim from the sealed session, never a URL or the mapped role.
++// Billing still authenticates and authorizes each read.
++export function presentationScope(session: SessionData) {
++  if (!session.accessToken) return null;
++  try {
++    const claims = decodeJwt(session.accessToken);
++    if (claims.sub !== session.userId || claims.tenantId !== session.tenantId) return null;
++    return resolveSponsorScope({
++      tenantId: session.tenantId,
++      tokenRole: typeof claims.role === "string" ? claims.role : null,
++    });
++  } catch {
++    return null;
++  }
++}
++
++// Read only the public aggregate fields used here. Never pass a service body,
++// waitlist, invitation address or voucher code through the client boundary.
++const count = z.number().int().nonnegative();
++const state = z.enum(["ok", "suppressed", "unavailable", "empty"]);
++const time = z.string().datetime({ offset: true });
++const dashboard = z.object({
++  tenantId: z.string(),
++  organizationName: z.string(),
++  privacyMode: z.literal("aggregate_only"),
++  asOf: time,
++  pendingRenewalRequests: count,
++  seats: z.object({
++    bought: count,
++    assigned: count,
++    available: count,
++    waitlisted: count,
++    active: count.nullable(),
++    dormant: count.nullable(),
++    activityState: state,
++    activitySuppressed: z.boolean().optional(),
++    activitySuppressionReason: z.string().nullish(),
++  }),
++  economics: z.object({
++    currency: z.literal("usd"),
++    costPerActiveLearnerCents: count.nullable(),
++    costPerActiveLearnerState: state,
++  }),
++  term: z.object({ daysRemaining: z.number().int().nullable() }),
++});
++const row = z.object({
++  state,
++  suppressed: z.boolean(),
++  suppressionReason: z.string().nullish(),
++  usageState: state,
++  usageSuppressionReason: z.string().nullish(),
++  learnerCount: count.nullable(),
++  learningMinutes: count.nullable(),
++  attendanceRatePct: z.number().min(0).max(100).nullable(),
++});
++const impact = z.object({
++  tenantId: z.string(),
++  generatedAt: time,
++  windowDays: z.literal(30),
++  privacyPosture: z.literal("aggregate_only_small_cell_suppressed"),
++  cohortsState: z.enum(["ok", "unavailable"]),
++  overall: row,
++  cohorts: z.array(row.extend({ cohortId: z.string(), cohortName: z.string() })),
++});
++const vouchers = z.object({
++  vouchers: z
++    .array(
++      z.object({
++        createdAt: time,
++        expiresAt: time.nullable(),
++        active: z.boolean(),
++        redeemed: z.boolean(),
++        tier: z.string(),
++      }),
++    )
++    .max(200),
++});
++
++type Failure = ServiceReadFailed["state"];
++function decode<T>(read: ServiceRead<unknown>, schema: z.ZodType<T>) {
++  if (read.kind === "failed") return { error: read.state };
++  const result = schema.safeParse(read.body);
++  return result.success ? { body: result.data } : { error: "unavailable" as const };
++}
++
++function reason(value?: string | null) {
++  return value?.startsWith("small_cell_n_lt_") ? ("small_group" as const) : ("protects_other_group" as const);
++}
++
++function projectRow(r: z.infer<typeof row>) {
++  const countState = r.suppressed ? "suppressed" : r.state;
++  const usageState = countState === "ok" ? r.usageState : countState;
++  const countReason = reason(r.suppressionReason);
++  const usageReason = countState === "suppressed" ? countReason : reason(r.usageSuppressionReason);
++  function measure(value: number | null, usage = true): DashboardValue {
++    const state = usage ? usageState : countState;
++    if (state === "suppressed") return { state: "withheld", reason: usage ? usageReason : countReason };
++    if (state !== "ok") return { state };
++    return value == null ? { state: "unavailable" } : { state, value };
++  }
++  return {
++    countState,
++    countReason,
++    usageState,
++    usageReason,
++    learners: measure(r.learnerCount, false),
++    minutes: measure(r.learningMinutes),
++    attendance: measure(r.attendanceRatePct),
++  };
++}
++
++function voucherStatus(
++  row: z.infer<typeof vouchers>["vouchers"][number],
++  now: number,
++): "redeemed" | "revoked" | "issued" | "expired" {
++  if (row.redeemed) return "redeemed";
++  if (!row.active) return "revoked"; // Builder bucket. The public label is "Inactive".
++  return row.expiresAt && Date.parse(row.expiresAt) <= now ? "expired" : "issued";
++}
++
++export async function readSponsorHome(scope: SponsorHomeScope, session: SessionData) {
++  const { readService } = await import("@/lib/admin-dashboard/sources/server");
++  const base = "/api/billing/sponsors/" + encodeURIComponent(scope.tenantId);
++  const [summaryRead, impactRead, voucherRead] = await Promise.all([
++    readService("billing", base + "/dashboard", session),
++    readService("billing", base + "/impact-report", session),
++    readService("billing", base + "/vouchers", session),
++  ]);
++  const summary = decode(summaryRead, dashboard);
++  const report = decode(impactRead, impact);
++  const list = decode(voucherRead, vouchers);
++  const readAt = new Date().toISOString();
++  const d = summary.body;
++  if (!d || d.tenantId !== scope.tenantId) {
++    return { error: summary.error ?? ("unavailable" as Failure) };
++  }
++  const seats = d.seats;
++  const activityState = seats.activitySuppressed ? "suppressed" : seats.activityState;
++  const cost = d.economics;
++  const r = report.body?.tenantId === scope.tenantId ? report.body : undefined;
++  const rows =
++    r?.cohortsState === "ok"
++      ? r.cohorts.map((c) => ({
++          id: c.cohortId,
++          label: c.cohortName,
++          ...projectRow(c),
++        }))
++      : [];
++  const now = Date.parse(readAt);
++  const issues = list.body?.vouchers.map((v) => ({
++    date: v.createdAt,
++    tier: v.tier,
++    status: voucherStatus(v, now),
++  }));
++  const counts: SponsorDashboardPayload["vouchers"] = {
++    redeemed: 0,
++    issued: 0,
++    expired: 0,
++    revoked: 0,
++    truncatedToLatest: issues?.length === 200 ? 200 : null,
++  };
++  if (issues) for (const issue of issues) counts[issue.status]++;
++  const vm = buildRebuiltSponsorHomeViewModel({
++    scope,
++    readAt: d.asOf,
++    dashboard: {
++      seats: {
++        purchased: seats.bought,
++        assigned: seats.assigned,
++        active: seats.active,
++        dormant: seats.dormant,
++        activityState,
++        activityReason: reason(seats.activitySuppressionReason),
++      },
++      costPerActiveLearnerUsd:
++        cost.costPerActiveLearnerState === "ok" && cost.costPerActiveLearnerCents != null
++          ? cost.costPerActiveLearnerCents / 100
++          : null,
++      vouchers: counts,
++      termDaysRemaining: d.term.daysRemaining,
++      cohortsState: r?.cohortsState ?? "unavailable",
++      cohorts: rows.map((c) => ({
++        id: c.id,
++        name: c.label,
++        countState: c.countState,
++        countReason: c.countReason,
++        learnerCount: c.learners.state === "ok" ? c.learners.value : null,
++        usageState: c.usageState,
++        usageReason: c.usageReason,
++        activeRatePct: c.attendance.state === "ok" ? c.attendance.value : null,
++      })),
++    },
++  });
++  // The builder has one activity state and no independent voucher failure
++  // input. Preserve the two narrower service outcomes before serialization.
++  const costCard = vm.kpis.find((k) => k.id === "sponsor_cost_per_active");
++  if (costCard && activityState === "ok" && cost.costPerActiveLearnerState !== "ok") {
++    costCard.figure =
++      cost.costPerActiveLearnerState === "suppressed"
++        ? { state: "withheld", reason: "small_group" }
++        : { state: cost.costPerActiveLearnerState };
++  }
++  if (!issues) {
++    vm.voucherMix = {
++      kind: "stacked_bar",
++      total: { state: list.error ?? "unavailable" },
++      basis: { kind: "complete" },
++      segments: [],
++    };
++  }
++  return {
++    vm,
++    readAt,
++    organization: d.organizationName,
++    bought: seats.bought,
++    available: seats.available,
++    waiting: seats.waitlisted,
++    renewals: d.pendingRenewalRequests,
++    term: d.term.daysRemaining,
++    issues,
++    voucherError: list.error,
++    impactError: r?.cohortsState === "ok" ? undefined : (report.error ?? ("unavailable" as Failure)),
++    impactAt: r?.generatedAt,
++    overall: r ? projectRow(r.overall) : undefined,
++    minutes: rows.map(({ id, label, minutes }) => ({ id, label, value: minutes })),
++  };
++}
++
++export type SponsorHomeData = Awaited<ReturnType<typeof readSponsorHome>>;
+diff --git a/apps/web/src/components/admin/v3/PlanReviewQueue.module.css b/apps/web/src/components/admin/v3/PlanReviewQueue.module.css
+new file mode 100644
+index 0000000..6d37b94
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/PlanReviewQueue.module.css
+@@ -0,0 +1,136 @@
++.queue {
++  container: reviews / inline-size;
++  display: grid;
++  min-inline-size: 0;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 1rem;
++  color: var(--access-ink);
++  font-size: max(1rem, 16px);
++  line-height: 1.5;
++  overflow-wrap: anywhere;
++  scroll-margin-block-start: 8rem;
++}
++.queue :is(h1, p) {
++  margin: 0;
++}
++.queue h1 {
++  font-size: clamp(1.5rem, 3cqi, 2rem);
++  font-weight: 700;
++}
++.queue p {
++  color: var(--access-muted);
++}
++.queue nav {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 0.25rem;
++  border-block-end: 1px solid var(--access-line);
++}
++.queue :is(button, a, input) {
++  min-block-size: 44px;
++  min-inline-size: 44px;
++  font: inherit;
++}
++.queue :is(button, a, input):focus-visible {
++  outline: 3px solid var(--access-focus);
++  outline-offset: 3px;
++}
++.queue a {
++  display: inline-flex;
++  align-items: center;
++  color: var(--access-accent);
++  text-decoration: underline;
++}
++.queue nav a {
++  padding: 0.5rem 0.75rem;
++  color: var(--access-muted);
++  text-decoration: none;
++}
++.queue nav [aria-current] {
++  color: var(--access-accent);
++  border-block-end: 3px solid currentColor;
++  font-weight: 700;
++}
++.notice,
++.panel {
++  padding: clamp(0.75rem, 2cqi, 1.25rem);
++  border-radius: var(--access-card-radius);
++  border: 1px solid var(--access-line);
++  background: var(--access-surface);
++}
++.notice {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 0.75rem;
++  align-items: center;
++  justify-content: space-between;
++}
++.notice button,
++.panel input {
++  padding: 0.5rem 0.875rem;
++  border-radius: 0.75rem;
++  border: 1px solid var(--access-control);
++}
++.panel {
++  display: grid;
++  gap: 0.75rem;
++  grid-template-columns: minmax(0, 1fr);
++}
++.panel input::placeholder {
++  color: var(--access-muted);
++  opacity: 1;
++}
++.panel table {
++  inline-size: 100%;
++  border-collapse: collapse;
++  table-layout: fixed;
++  font-variant-numeric: tabular-nums;
++}
++.panel :is(th, td) {
++  text-align: start;
++  padding: 0.75rem;
++  border-block-start: 1px solid var(--access-line);
++}
++.panel th {
++  font-weight: 700;
++}
++.panel thead {
++  background: var(--access-soft);
++}
++.mobileLabel {
++  display: none;
++}
++@container reviews (max-width: 740px) {
++  .panel :is(table, tbody, tr, td, th) {
++    display: block;
++  }
++  .panel thead {
++    position: absolute;
++    clip-path: inset(50%);
++    inline-size: 1px;
++    block-size: 1px;
++    overflow: hidden;
++  }
++  .panel tbody tr {
++    padding-block: 0.75rem;
++    border-block-start: 1px solid var(--access-line);
++  }
++  .panel :is(td, th) {
++    border: 0;
++    padding: 0.125rem 0;
++  }
++  .mobileLabel {
++    display: block;
++    color: var(--access-muted);
++  }
++}
++@media (forced-colors: active) {
++  .queue {
++    --access-ink: CanvasText;
++    --access-muted: CanvasText;
++    --access-accent: LinkText;
++    --access-line: CanvasText;
++    --access-control: ButtonText;
++    --access-focus: Highlight;
++  }
++}
+diff --git a/apps/web/src/components/admin/v3/PlanReviewQueue.tsx b/apps/web/src/components/admin/v3/PlanReviewQueue.tsx
+new file mode 100644
+index 0000000..1159e5f
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/PlanReviewQueue.tsx
+@@ -0,0 +1,340 @@
++"use client";
++
++import { useEffect, useState, useTransition } from "react";
++import { useRouter } from "next/navigation";
++import Link from "next/link";
++import { useLocale, useTranslations } from "next-intl";
++import { CountTiles, StatusPill, TableHeader } from "@aivo/admin-ui";
++import { getSchoolOverview, type SchoolOverview } from "@/lib/api";
++import { getSchoolSpedCaseload, getSchoolSpedQueues } from "@/lib/api/iepCanonical";
++import { useResult } from "@/lib/api/useResult";
++import type { Result } from "@/lib/contracts/types";
++import { recordPath } from "@/lib/admin-dashboard/navigation";
++import { schoolEnvelope, schoolHeader } from "@/lib/admin-dashboard/sources/overview-validation";
++import { EscalateIepButton } from "@/components/admin/SpedActions";
++import { WORKSPACE_TABS, TAB_ANCHOR } from "@/components/iep-canonical/schoolWorkspaceTabs";
++import { failed, projectReviewPreview, type QueueData, type Review } from "./planReviewPreview";
++import styles from "./PlanReviewQueue.module.css";
++
++const periods = ["overdue", "due7", "due30", "due120"] as const;
++type Period = (typeof periods)[number];
++type Filter = Period | "all";
++interface Props {
++  schoolId: string;
++  canonical: boolean;
++  legacyAlias: boolean;
++  initialFilter?: string;
++  legacyResult?: Result<QueueData>;
++}
++
++function filterFor(raw?: string): Filter {
++  return periods.find((id) => id === raw) ?? "all";
++}
++
++async function readCanonicalReviews({ schoolId, legacyAlias }: Props): Promise<Result<QueueData>> {
++  // Both dedicated canonical BFF checks must succeed before reading names.
++  const [queues, caseload] = await Promise.all([
++    getSchoolSpedQueues(schoolId),
++    getSchoolSpedCaseload(schoolId, { limit: 200 }),
++  ]);
++  if (queues.status !== "success" || !Array.isArray(queues.data)) return failed(queues.error);
++  if (caseload.status !== "success" || !Array.isArray(caseload.data?.rows)) return failed(caseload.error);
++  const roster = caseload.data;
++  if (!roster || (!legacyAlias && roster.schoolId !== schoolId)) return failed();
++  const overview: Result<SchoolOverview> = await getSchoolOverview(schoolId);
++  const data = overview.data;
++  if (overview.status !== "success" || !data || !schoolHeader.safeParse(data).success)
++    return failed(overview.error);
++  if ((!legacyAlias && data.schoolId !== schoolId) || roster.schoolId !== data.schoolId) return failed();
++  const source = data.sources.schoolIep;
++  if (!schoolEnvelope.safeParse(source).success) return failed();
++  return projectReviewPreview(source, data.activeIepGoals, data.iepWindows, data.upcomingIepReviews, roster);
++}
++
++export function PlanReviewQueue(props: Props) {
++  const { schoolId, canonical, legacyAlias, initialFilter } = props;
++  const locale = useLocale();
++  const t = useTranslations("admin.school.pages");
++  const dash = useTranslations("admin.dashboard");
++  const ws = useTranslations("iep.canonical.schoolWorkspace");
++  const common = useTranslations("common");
++  const [selected, setSelected] = useState<Filter>(() => filterFor(initialFilter));
++  const [query, setQuery] = useState("");
++  const router = useRouter();
++  const [pending, startTransition] = useTransition();
++  const client = useResult(() => readCanonicalReviews(props), [schoolId, canonical, legacyAlias], {
++    enabled: canonical,
++  });
++  const result = canonical ? client : (props.legacyResult ?? failed());
++  const fetching = canonical ? client.isFetching : pending;
++  const reload = canonical ? client.reload : () => startTransition(() => router.refresh());
++  useEffect(() => {
++    setSelected(filterFor(initialFilter));
++  }, [initialFilter]);
++
++  function select(id: string) {
++    const next = filterFor(id);
++    setSelected(next);
++    const url = new URL(window.location.href);
++    if (next === "all") url.searchParams.delete("filter");
++    else url.searchParams.set("filter", next);
++    // Search is local. A learner name must never enter browser history.
++    window.history.replaceState(window.history.state, "", url);
++  }
++
++  const heading = (
++    <>
++      <nav aria-label={ws("tabsLabel")}>
++        {WORKSPACE_TABS.map((tab) => (
++          <Link
++            key={tab}
++            prefetch={false}
++            aria-current={tab === "deadlines" ? "page" : undefined}
++            href={`/admin/school/${encodeURIComponent(schoolId)}/sped?tab=${tab}#${TAB_ANCHOR[tab]}`}
++          >
++            {ws(`tabs.${tab}`)}
++          </Link>
++        ))}
++      </nav>
++      <h1>{dash("action.openReviews")}</h1>
++    </>
++  );
++  const retry = (
++    <button type="button" onClick={reload} disabled={fetching}>
++      {common("actions.tryAgain")}
++    </button>
++  );
++  const data = result.data;
++  if (result.status !== "success" || !data || fetching) {
++    const code = result.error?.code ?? "";
++    const denied = [
++      "SVC_401",
++      "SVC_403",
++      "UNAUTHENTICATED",
++      "FORBIDDEN",
++      "UNAUTHORIZED",
++      "IEP_CAPABILITY_REQUIRED",
++      "permission_limited",
++    ].includes(code);
++    const loading = result.status === "loading" || fetching;
++    const unconfigured = code === "not_configured";
++    return (
++      <section className={styles.queue} id="queue-detail">
++        {heading}
++        <div className={styles.notice} role={loading ? "status" : "alert"}>
++          {loading ? (
++            common("states.loading")
++          ) : denied ? (
++            dash("state.permissionLimited")
++          ) : unconfigured ? (
++            dash("state.notConfigured")
++          ) : (
++            <>
++              <span>{dash("state.unavailable")}</span>
++              {retry}
++            </>
++          )}
++        </div>
++      </section>
++    );
++  }
++
++  const { rows, windows, source, roster } = data;
++  const asOf = source.snapshotAt ?? source.readAt;
++  const total = windows.reviewsOverdue + windows.reviewsDue120;
++  const capped = total > rows.length;
++  const number = new Intl.NumberFormat(locale);
++  const when = new Intl.DateTimeFormat(locale, {
++    year: "numeric",
++    month: "short",
++    day: "numeric",
++    hour: "numeric",
++    minute: "2-digit",
++    timeZone: "UTC",
++    timeZoneName: "short",
++  });
++  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
++  const labels = {
++    overdue: dash("label.overdue"),
++    due7: t("reviewWindow", { days: number.format(7) }),
++    due30: t("reviewWindow", { days: number.format(30) }),
++    due120: t("reviewWindow", { days: number.format(120) }),
++  };
++  // The service uses half-open time windows. Its rounded daysUntilReview
++  // can put a row just inside a boundary on the wrong side of it.
++  const delta = (row: Review) => Date.parse(row.reviewDate) - Date.parse(asOf);
++  const term = query.trim().toLocaleLowerCase(locale);
++  const matching = rows.filter((row) => row.learnerName.toLocaleLowerCase(locale).includes(term));
++  function inWindow(key: Filter, records = matching) {
++    if (key === "all") return records;
++    if (key === "overdue") return records.filter((row) => delta(row) < 0);
++    const end = { due7: 7, due30: 30, due120: 120 }[key] * 86_400_000;
++    return records.filter((row) => delta(row) >= 0 && delta(row) < end);
++  }
++  const visible = inWindow(selected);
++  const totals = {
++    all: total,
++    overdue: windows.reviewsOverdue,
++    due7: windows.reviewsDue7,
++    due30: windows.reviewsDue30,
++    due120: windows.reviewsDue120,
++  };
++  const summary = dash("queue.showing", {
++    shown: number.format(visible.length),
++    total: number.format(totals[selected]),
++  });
++  const unavailable = dash("state.unavailable");
++  const states = {
++    unavailable,
++    permission_limited: dash("state.permissionLimited"),
++    not_configured: dash("state.notConfigured"),
++    empty: dash("state.empty"),
++    partial: dash("state.partial"),
++    stale: dash("state.stale"),
++    estimated: dash("state.estimated"),
++    small_group: unavailable,
++    protects_other_group: unavailable,
++    below_source_threshold: unavailable,
++  };
++  return (
++    <section className={styles.queue} id="queue-detail">
++      {heading}
++      <p>
++        {dash("category.iep_compliance")} ·{" "}
++        <time dateTime={asOf}>{dash("freshness.dataFrom", { time: when.format(Date.parse(asOf)) })}</time>
++      </p>
++      {(source.state === "stale" || source.state === "partial") && (
++        <div className={styles.notice} role="status">
++          <span>{source.state === "stale" ? dash("state.stale") : dash("state.partial")}</span>
++          {retry}
++        </div>
++      )}
++      {capped && (
++        <p className={styles.notice}>
++          {t("reviewPartial")}{" "}
++          {dash("queue.showing", { shown: number.format(rows.length), total: number.format(total) })}
++        </p>
++      )}
++      <CountTiles
++        label={ws("tabs.deadlines")}
++        selected={selected}
++        allId="all"
++        onSelect={select}
++        states={states}
++        format={number.format}
++        announcement={`${selected === "all" ? dash("action.openReviews") : labels[selected]} · ${number.format(visible.length)}`}
++        items={periods.map((id) => {
++          const count = inWindow(id).length;
++          // Search is deliberately scoped to loaded records. In a capped
++          // window, even an empty preview cannot prove the total is zero.
++          const incomplete = source.state === "partial" || (capped && inWindow(id, rows).length < totals[id]);
++          return {
++            id,
++            label: labels[id],
++            count: { state: incomplete ? "partial" : "ok", value: count },
++            tone: id === "overdue" ? "danger" : id === "due7" ? "warn" : undefined,
++          };
++        })}
++      />
++      <div className={styles.panel}>
++        <TableHeader
++          title={dash("queue.cell.obligationIep")}
++          search={
++            <input
++              type="search"
++              aria-label={t("reviewSearch")}
++              placeholder={t("reviewSearch")}
++              autoComplete="off"
++              value={query}
++              onChange={(event) => setQuery(event.target.value)}
++            />
++          }
++          seeAll={
++            <button
++              type="button"
++              onClick={() => {
++                setQuery("");
++                select("all");
++              }}
++            >
++              {t("reviewClear")}
++            </button>
++          }
++        />
++        <p>{summary}</p>
++        {visible.length === 0 ? (
++          <p>{total === 0 && source.state !== "partial" ? t("spedReviewsEmpty") : t("reviewNoMatch")}</p>
++        ) : (
++          <table role="table" aria-label={dash("action.openReviews")}>
++            <thead role="rowgroup">
++              <tr role="row">
++                <th role="columnheader" scope="col">
++                  {t("spedReviewsLearnerCol")}
++                </th>
++                <th role="columnheader" scope="col">
++                  {t("spedReviewsDueCol")}
++                </th>
++                <th role="columnheader" scope="col">
++                  {t("spedReviewsStatusCol")}
++                </th>
++                <th role="columnheader" scope="col">
++                  {canonical ? ws("columns.caseManager") : t("spedReviewsActionsCol")}
++                </th>
++              </tr>
++            </thead>
++            <tbody role="rowgroup">
++              {visible.map((row) => {
++                const href = recordPath("/learners", row.learnerId, "/iep");
++                const manager = roster?.rows.find((entry) => entry.learnerId === row.learnerId);
++                const overdue = delta(row) < 0;
++                const label = overdue
++                  ? labels.overdue
++                  : row.daysUntilReview === 0
++                    ? t("spedReviewsDueToday")
++                    : t("spedReviewsDueIn", { days: row.daysUntilReview });
++                return (
++                  <tr key={row.learnerId} role="row">
++                    <th scope="row" role="rowheader">
++                      {href ? (
++                        <Link prefetch={false} href={href}>
++                          <bdi>{row.learnerName}</bdi>
++                        </Link>
++                      ) : (
++                        <bdi>{row.learnerName}</bdi>
++                      )}
++                    </th>
++                    <td role="cell">
++                      <time dateTime={row.reviewDate}>{date.format(Date.parse(row.reviewDate))}</time>
++                    </td>
++                    <td role="cell">
++                      <StatusPill
++                        label={label}
++                        tone={overdue ? "danger" : row.daysUntilReview <= 7 ? "warn" : "neutral"}
++                      />
++                    </td>
++                    <td role="cell">
++                      {canonical ? (
++                        <>
++                          <span className={styles.mobileLabel} aria-hidden="true">
++                            {ws("columns.caseManager")}
++                          </span>
++                          {!manager || manager.caseManagerUnavailableReason
++                            ? unavailable
++                            : manager.caseManager
++                              ? ws("caseManagerAssigned")
++                              : ws("caseManagerUnassigned")}
++                        </>
++                      ) : (
++                        href && <EscalateIepButton schoolId={schoolId} learnerId={row.learnerId} />
++                      )}
++                    </td>
++                  </tr>
++                );
++              })}
++            </tbody>
++          </table>
++        )}
++      </div>
++    </section>
++  );
++}
+diff --git a/apps/web/src/components/admin/v3/SponsorHome.module.css b/apps/web/src/components/admin/v3/SponsorHome.module.css
+new file mode 100644
+index 0000000..ff08135
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/SponsorHome.module.css
+@@ -0,0 +1,104 @@
++.home {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 0.75rem;
++  color: var(--access-ink);
++  font-size: max(16px, 1rem);
++  line-height: 1.5;
++  overflow-wrap: anywhere;
++  font-variant-numeric: tabular-nums;
++  container: sponsor / inline-size;
++}
++.header,
++.controls,
++.controls label {
++  display: flex;
++  align-items: center;
++  flex-wrap: wrap;
++  gap: 0.75rem;
++}
++.header {
++  justify-content: space-between;
++}
++.header p {
++  color: var(--access-muted);
++}
++.header h1 {
++  font-size: 1.625rem;
++  line-height: 1.25;
++  font-weight: 700;
++}
++.controls :is(label, button, a),
++.panel :is(a, button) {
++  min-block-size: 44px;
++  max-inline-size: 100%;
++}
++.controls input[type="number"] {
++  inline-size: 5rem;
++  border-radius: 0.625rem;
++  padding: 0.5rem;
++  border: 1px solid var(--access-control);
++  min-block-size: 44px;
++}
++.controls input[type="checkbox"] {
++  inline-size: 1.25rem;
++  block-size: 1.25rem;
++}
++.primary {
++  display: inline-flex;
++  align-items: center;
++  padding: 0.5rem 1rem;
++  font-weight: 700;
++  color: var(--access-surface);
++  background: var(--access-ink);
++  border: 1px solid var(--access-ink);
++  border-radius: 0.75rem;
++}
++.pair {
++  display: grid;
++  gap: 1rem;
++  grid-template-columns: minmax(0, 1fr);
++}
++@container sponsor (min-width: 48rem) {
++  .pair {
++    grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr);
++  }
++}
++.panel {
++  min-inline-size: 0;
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 0.875rem;
++  background: var(--access-surface);
++  border: 1px solid var(--access-line);
++  padding: clamp(0.875rem, 1.25vw, 1.125rem);
++  border-radius: 1rem;
++  scroll-margin-block-start: 6rem;
++}
++.panel h2 {
++  font-weight: 700;
++  font-size: 1.125rem;
++}
++.panel a {
++  display: inline-flex;
++  align-items: center;
++  color: var(--access-accent);
++  text-decoration: underline;
++}
++.scroll {
++  overflow-x: auto;
++}
++.scroll table {
++  min-inline-size: 36rem;
++}
++.panel table {
++  inline-size: 100%;
++}
++.panel :is(th, td) {
++  text-align: start;
++  padding: 0.75rem 0.375rem;
++  border-block-end: 1px solid var(--access-line);
++}
++.panel thead {
++  color: var(--access-muted);
++}
+diff --git a/apps/web/src/components/admin/v3/SponsorHome.tsx b/apps/web/src/components/admin/v3/SponsorHome.tsx
+new file mode 100644
+index 0000000..e150cf5
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/SponsorHome.tsx
+@@ -0,0 +1,397 @@
++"use client";
++
++import { useState, useTransition } from "react";
++import { useRouter } from "next/navigation";
++import { CalendarDays, CircleDollarSign, Armchair, UsersRound } from "lucide-react";
++import { formatMetricOr, METRIC_FORMATS } from "@aivo/admin-contracts/metric-format";
++import type { DashboardValue } from "@aivo/admin-contracts";
++import {
++  AttentionStrip,
++  DashboardState,
++  KpiCard,
++  KpiRow,
++  RankedBars,
++  RingChart,
++  StackedBar,
++  StatusPill,
++  valueText,
++  type AttentionItem,
++} from "@aivo/admin-ui";
++import { Button } from "@/components/primitives/Button";
++import type { SponsorHomeData } from "@/app/admin/sponsor/sponsor-read";
++import { homeLabels } from "./home/labels";
++import type { SponsorWords } from "./sponsor-words";
++import styles from "./SponsorHome.module.css";
++
++type Ready = Extract<SponsorHomeData, { vm: object }>;
++type Props = { locale: string; words: SponsorWords; data: SponsorHomeData };
++type Issued = { code: string; redeemUrl: string };
++const tones = { redeemed: "ok", issued: "neutral", expired: "warn", revoked: "danger" } as const;
++
++function rank<T extends { value: DashboardValue }>(rows: T[]) {
++  const score = ({ value }: T) => (value.state === "ok" ? value.value : -1);
++  return [...rows].sort((a, b) => score(b) - score(a));
++}
++
++export function SponsorHome({ data, words, locale }: Props) {
++  const router = useRouter();
++  const [pending, start] = useTransition();
++  const refresh = () => start(() => router.refresh());
++  const retry = (
++    <Button variant="secondary" loading={pending} onClick={refresh}>
++      {words.retry}
++    </Button>
++  );
++  const { states } = homeLabels(locale);
++  if (data.error) {
++    return (
++      <DashboardState
++        state={data.error}
++        message={states[data.error]}
++        retry={data.error === "unavailable" ? retry : undefined}
++      />
++    );
++  }
++  return <Overview {...{ data, words, locale, refresh, pending, retry }} />;
++}
++
++function Overview({
++  data,
++  words: w,
++  locale,
++  refresh,
++  pending,
++  retry,
++}: Omit<Props, "data"> & {
++  data: Ready;
++  refresh: () => void;
++  pending: boolean;
++  retry: React.ReactNode;
++}) {
++  const { vm, issues, overall, term } = data;
++  const { labels, states, change } = homeLabels(locale);
++  const [expanded, setExpanded] = useState(false);
++  const [busy, setBusy] = useState(false);
++  const [codes, setCodes] = useState<Issued[]>([]);
++  const [result, setResult] = useState<"sent" | "uncertain" | null>(null);
++  // The server passes only data and translated copy. Keep format functions
++  // on this side of the client boundary for both chart and table views.
++  const number = (n: number) => formatMetricOr(n, METRIC_FORMATS.count, locale, states.unavailable);
++  const money = (n: number) =>
++    formatMetricOr(n, { ...METRIC_FORMATS.usd, precision: 2 }, locale, states.unavailable);
++  const percent = (n: number) => formatMetricOr(n, METRIC_FORMATS.percent, locale, states.unavailable);
++  const when = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
++  const asOf = (at: string) => ({ at, label: when.format(new Date(at)) + " UTC" });
++  const snapshot = { source: w.contract, period: w.snapshot, asOf: asOf(vm.asOf.at) };
++  const chart = { states, labels, percent, format: number };
++  const report = { ...chart, source: w.impact, period: w.window, asOf: asOf(data.impactAt ?? data.readAt) };
++  const base = "/api/bff/billing/api/billing/sponsors/" + encodeURIComponent(vm.scope.tenantId);
++  const latest =
++    vm.voucherMix.basis.kind === "latest_rows"
++      ? w.latest.replace("{n}", number(vm.voucherMix.basis.limit))
++      : w.history;
++
++  async function submit(input?: FormData) {
++    if (busy || pending) return;
++    setBusy(true);
++    setResult(null);
++    const count = Number(input?.get("count"));
++    try {
++      const response = await fetch(base + (input ? "/vouchers" : "/renewal-request"), {
++        method: "POST",
++        headers: { "content-type": "application/json" },
++        body: JSON.stringify(
++          input
++            ? { count, requireEligibilityAttestation: input.has("attest") }
++            : { requestedSeats: Math.max(1, data.bought) },
++        ),
++      });
++      if (!response.ok) throw new Error();
++      const receipt = await response.json();
++      if (input) {
++        const issued: Issued[] = receipt?.vouchers;
++        if (
++          !Array.isArray(issued) ||
++          issued.length !== count ||
++          !issued.every((item) => typeof item?.code === "string" && typeof item.redeemUrl === "string")
++        )
++          throw new Error();
++        setCodes((old) => [...issued, ...old]);
++      } else {
++        if (receipt?.ok !== true) throw new Error();
++        setResult("sent");
++      }
++    } catch {
++      setResult("uncertain");
++    } finally {
++      setBusy(false);
++      refresh();
++    }
++  }
++
++  const card = (id: string) => vm.kpis.find((k) => k.id === "sponsor_" + id)!;
++  const remaining = term != null && term < 0 ? w.ended : w.term;
++  const metrics = [
++    [card("assigned_seats"), w.assigned, Armchair, number, w.snapshot],
++    [card("active_learners"), w.active, UsersRound, number, w.window],
++    [card("cost_per_active"), w.cost, CircleDollarSign, money, w.window],
++    term == null
++      ? ([card("dormant_seats"), w.dormant, Armchair, number, w.window] as const)
++      : ([
++          card("term_remaining"),
++          remaining,
++          CalendarDays,
++          (v: number) => number(Math.abs(v)),
++          w.snapshot,
++        ] as const),
++  ] as const;
++  const notice = (id: string, label: string, n: number, severity: AttentionItem["severity"]): AttentionItem => ({
++    id,
++    label,
++    count: { state: "ok", value: n },
++    severity,
++    renderLink: (body) => <a href={"#" + id}>{body}</a>,
++  });
++  const attention: [AttentionItem, ...AttentionItem[]] = [
++    notice("renewal", w.pending, data.renewals, data.renewals ? "warning" : "notice"),
++    notice("issue", w.available, data.available, "notice"),
++  ];
++  const warning = vm.attention.items.find((item) => item.id === "sponsor-term-renewal");
++  if (warning && term != null) attention.push(notice("term", remaining, Math.abs(term), warning.severity));
++  const attendance = rank(
++    vm.cohorts.rows.map(({ id, label, sharePct }) => ({
++      id,
++      label,
++      value: sharePct ?? { state: "unavailable" as const },
++    })),
++  );
++  const failure = (title: string, state: "unavailable" | "permission_limited" | "not_configured") => (
++    <DashboardState
++      state={state}
++      message={title + " · " + states[state]}
++      retry={state === "unavailable" ? retry : undefined}
++    />
++  );
++
++  return (
++    <div className={styles.home} data-sponsor-home="v3">
++      <header className={styles.header}>
++        <div>
++          <p>
++            {w.title} · {w.window}
++          </p>
++          <h1>
++            <bdi>{data.organization}</bdi>
++          </h1>
++        </div>
++        <div className={styles.controls}>
++          <Button variant="secondary" loading={pending} onClick={refresh}>
++            {w.refresh}
++          </Button>
++          <a className={styles.primary} href="#issue">
++            {w.issue}
++          </a>
++        </div>
++      </header>
++      <AttentionStrip
++        {...snapshot}
++        states={states}
++        title={w.summary}
++        format={number}
++        severityLabels={{ notice: labels.tone.neutral, warning: labels.tone.warn, critical: labels.tone.danger }}
++        result={{ state: "items", items: attention }}
++      />
++      <section aria-label={w.summary}>
++        <KpiRow>
++          {metrics.map(([metric, title, Icon, format, period]) => (
++            <KpiCard
++              key={metric.id}
++              {...snapshot}
++              {...{ states, labels, change, title, format, period, retry }}
++              metric={{ ...metric, asOf: snapshot.asOf }}
++              icon={<Icon size={20} aria-hidden />}
++              changeUnit="absolute"
++              formatChange={format}
++            />
++          ))}
++        </KpiRow>
++      </section>
++      <div className={styles.pair}>
++        {data.impactError ? (
++          failure(w.attendance, data.impactError)
++        ) : (
++          <RankedBars
++            {...report}
++            title={w.attendance}
++            format={percent}
++            data={{ ...vm.cohorts, rows: attendance }}
++            labels={{ ...labels, value: w.rate, category: w.group }}
++          />
++        )}
++        <RingChart
++          {...chart}
++          {...snapshot}
++          title={w.funded}
++          labels={{ ...labels, value: w.assigned, total: w.funded }}
++          data={{
++            ...vm.seatRing,
++            summary:
++              w.assigned + " · " + valueText(vm.seatRing.value, number, states) + " / " + number(data.bought),
++          }}
++        />
++      </div>
++      <div className={styles.pair}>
++        {data.impactError ? (
++          failure(w.minutes, data.impactError)
++        ) : (
++          <RankedBars
++            {...report}
++            title={w.minutes}
++            data={{ ...vm.cohorts, rows: rank(data.minutes) }}
++            labels={{ ...labels, value: w.minutes, category: w.group }}
++          />
++        )}
++        {data.voucherError ? (
++          failure(w.mix, data.voucherError)
++        ) : !issues?.length ? (
++          <DashboardState state="empty" message={w.history + " · " + labels.empty} />
++        ) : (
++          <StackedBar
++            {...chart}
++            title={w.mix}
++            source={w.history}
++            period={w.snapshot}
++            asOf={asOf(data.readAt)}
++            basisLabel={latest}
++            data={{
++              ...vm.voucherMix,
++              segments: vm.voucherMix.segments.map((part) => ({
++                ...part,
++                label: w[part.id as keyof typeof tones],
++              })),
++            }}
++          />
++        )}
++      </div>
++      <section id="issue" className={styles.panel}>
++        <h2>{w.issue}</h2>
++        <form
++          className={styles.controls}
++          onSubmit={(event) => {
++            event.preventDefault();
++            void submit(new FormData(event.currentTarget));
++          }}
++        >
++          <label>
++            {w.amount}
++            <input name="count" type="number" required min={1} max={100} defaultValue={1} />
++          </label>
++          <label>
++            <input type="checkbox" name="attest" />
++            {w.attest}
++          </label>
++          <Button type="submit" disabled={busy || pending}>
++            {w.submit}
++          </Button>
++        </form>
++        {codes.length > 0 && (
++          <ul aria-live="polite" dir="ltr">
++            {codes.map(({ code, redeemUrl }) => (
++              <li key={code}>
++                <strong>{code}</strong> · <bdi>{redeemUrl}</bdi>
++              </li>
++            ))}
++          </ul>
++        )}
++        {result === "uncertain" && <p role="alert">{w.uncertain}</p>}
++      </section>
++      <section className={styles.panel} id="renewal">
++        <div className={styles.header}>
++          <h2 id="term">{w.contract}</h2>
++          <Button variant="secondary" disabled={busy || pending} onClick={() => void submit()}>
++            {w.renew}
++          </Button>
++        </div>
++        <p>
++          {w.pending} · {number(data.renewals)} · {w.waiting} · {number(data.waiting)} · {w.dormant} ·{" "}
++          {valueText(card("dormant_seats").figure, number, states)}
++        </p>
++        {result === "sent" && <p role="status">{w.sent}</p>}
++      </section>
++      {overall && (
++        <section className={styles.panel}>
++          <div className={styles.header}>
++            <h2>{w.impact}</h2>
++            <a href={base + "/impact-report?format=csv"}>{w.export}</a>
++          </div>
++          <div className={styles.scroll} role="region" aria-label={w.impact} tabIndex={0}>
++            <table>
++              <thead>
++                <tr>
++                  <th>{w.group}</th>
++                  <th>{w.learners}</th>
++                  <th>{w.minutes}</th>
++                  <th>{w.rate}</th>
++                </tr>
++              </thead>
++              <tbody>
++                <tr>
++                  <th scope="row">{w.all}</th>
++                  <td>{valueText(overall.learners, number, states)}</td>
++                  <td>{valueText(overall.minutes, number, states)}</td>
++                  <td>{valueText(overall.attendance, percent, states)}</td>
++                </tr>
++                {vm.cohorts.rows.map((row, i) => (
++                  <tr key={row.id}>
++                    <th scope="row">
++                      <bdi>{row.label}</bdi>
++                    </th>
++                    <td>{valueText(row.value, number, states)}</td>
++                    <td>{valueText(data.minutes[i].value, number, states)}</td>
++                    <td>{row.sharePct && valueText(row.sharePct, percent, states)}</td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++        </section>
++      )}
++      {!!issues?.length && (
++        <section className={styles.panel}>
++          <div className={styles.header}>
++            <h2>{latest}</h2>
++            {issues.length > 5 && (
++              <Button variant="secondary" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
++                {expanded ? w.less : w.showAll}
++              </Button>
++            )}
++          </div>
++          <table>
++            <thead>
++              <tr>
++                <th>{labels.date} (UTC)</th>
++                <th>{w.tier}</th>
++                <th>{w.mix}</th>
++              </tr>
++            </thead>
++            <tbody>
++              {issues.slice(0, expanded ? issues.length : 5).map(({ date, status, tier }, i) => (
++                <tr key={i}>
++                  <td>
++                    <time dateTime={date}>{when.format(new Date(date))}</time>
++                  </td>
++                  <td>
++                    <bdi>{tier}</bdi>
++                  </td>
++                  <td>
++                    <StatusPill tone={tones[status]} label={w[status]} />
++                  </td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </section>
++      )}
++    </div>
++  );
++}
+diff --git a/apps/web/src/components/admin/v3/home/Overview.module.css b/apps/web/src/components/admin/v3/home/Overview.module.css
+new file mode 100644
+index 0000000..4a6d8e4
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/home/Overview.module.css
+@@ -0,0 +1,143 @@
++.home {
++  display: grid;
++  gap: 1.25rem;
++  min-inline-size: 0;
++  grid-template-columns: minmax(0, 1fr);
++  container: overview / inline-size;
++  color: var(--access-ink);
++  overflow-wrap: anywhere;
++}
++.home :is(h1, h2, h3, p, ul) {
++  margin: 0;
++}
++.home h1 {
++  font-size: 1.625rem;
++  font-weight: 750;
++  line-height: 1.25;
++}
++.home h2 {
++  font-size: 1.125rem;
++  font-weight: 700;
++}
++.home a {
++  color: var(--access-accent);
++  text-underline-offset: 0.2em;
++}
++.home a:hover {
++  text-decoration: underline;
++}
++.home :focus-visible {
++  outline: 3px solid var(--access-focus);
++  outline-offset: 3px;
++}
++.toolbar,
++.strip,
++.periods,
++.list li {
++  display: flex;
++  align-items: center;
++  flex-wrap: wrap;
++  gap: 0.75rem;
++}
++.toolbar {
++  justify-content: space-between;
++}
++.toolbar > div {
++  color: var(--access-muted);
++}
++.toolbar h1 {
++  color: var(--access-ink);
++  margin-block-end: 0.25rem;
++}
++.periods,
++.card,
++.strip {
++  background: var(--access-surface);
++  border: 1px solid var(--access-line);
++  border-radius: 1rem;
++}
++.periods {
++  gap: 0.125rem;
++  padding: 0.25rem;
++}
++.periods a,
++.strip a,
++.open,
++.list a {
++  display: inline-flex;
++  align-items: center;
++  min-block-size: 44px;
++  font-weight: 600;
++}
++.periods a {
++  padding-inline: 0.75rem;
++  color: var(--access-muted);
++}
++.periods [aria-current] {
++  background: var(--access-tint);
++  color: var(--access-accent);
++  border-radius: 0.75rem;
++}
++.strip {
++  gap: 0.25rem 1.5rem;
++  padding: 0.5rem 1rem;
++}
++.strip [data-severity="critical"] strong,
++.list [data-tone="danger"] {
++  color: var(--access-danger);
++}
++.grid {
++  display: grid;
++  gap: 1rem;
++  grid-template-columns: minmax(0, 1fr);
++}
++.card {
++  padding: 1.25rem;
++  min-inline-size: 0;
++  display: grid;
++  align-content: start;
++  gap: 0.75rem;
++}
++.card p {
++  color: var(--access-muted);
++}
++.list {
++  list-style: none;
++  padding: 0;
++}
++.list li {
++  justify-content: space-between;
++  border-block-start: 1px solid var(--access-line);
++  padding-block: 0.375rem;
++}
++.list span {
++  background: var(--access-soft);
++  border-radius: 0.5rem;
++  padding: 0.25rem 0.6rem;
++}
++@container overview (min-width:54rem) {
++  .grid {
++    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
++  }
++  .grid > .more:nth-child(3) {
++    grid-column: 1 / -1;
++  }
++}
++@container overview (max-width:32rem) {
++  .card {
++    padding: 1rem;
++  }
++  .home h1 {
++    font-size: 1.375rem;
++  }
++  .list li {
++    gap: 0.25rem;
++  }
++}
++
++.more {
++  display: grid;
++  align-content: start;
++  gap: 1rem;
++  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
++}
+diff --git a/apps/web/src/components/admin/v3/home/Overview.test.tsx b/apps/web/src/components/admin/v3/home/Overview.test.tsx
+new file mode 100644
+index 0000000..c846a6c
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/home/Overview.test.tsx
+@@ -0,0 +1,222 @@
++// @vitest-environment jsdom
++import { act } from "react";
++import { hydrateRoot, type Root } from "react-dom/client";
++import { homeCopy } from "./copy";
++import { homeLabels } from "./labels";
++import { renderToString, renderToStaticMarkup } from "react-dom/server";
++import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
++import AdminOverviewPage from "@/app/admin/page";
++import DistrictOverviewPage from "@/app/admin/district/overview/page";
++
++const fixture = vi.hoisted(() => ({
++  enabled: false,
++  locale: "en",
++  role: "school_admin",
++  district: vi.fn(),
++  school: vi.fn(),
++  sped: vi.fn(),
++  legacy: vi.fn(),
++}));
++vi.mock("server-only", () => ({}));
++vi.mock("next-intl/server", () => ({
++  getLocale: async () => fixture.locale,
++  getTranslations: async () => (key: string) => key.split(".").at(-1),
++}));
++vi.mock("@/lib/admin/admin-dashboards-v3", () => ({ adminDashboardsV3Enabled: async () => fixture.enabled }));
++vi.mock("@/lib/admin/org-admin-v2", () => ({ orgAdminContext: async () => null }));
++vi.mock("@/lib/auth/session", () => ({
++  getSession: async () => ({
++    tenantId: "tenant-1",
++    role: fixture.role,
++    schoolId: "east",
++    availableSchoolIds: ["east", "west"],
++  }),
++}));
++vi.mock("@/lib/admin-dashboard/build-dashboard", () => ({ buildCustomerAdminDashboard: fixture.legacy }));
++vi.mock("@/lib/admin-dashboard/sources/district", () => ({ readDistrictSources: fixture.district }));
++vi.mock("@/lib/admin-dashboard/sources/school", () => ({ readSchoolSources: fixture.school }));
++vi.mock("@/lib/admin-dashboard/sources/sped", () => ({ readSpedSources: fixture.sped }));
++vi.mock("@/lib/admin-dashboard/tenant-identity", () => ({
++  readVerifiedTenantIdentity: async () => ({ name: "North district", orgKind: "district" }),
++}));
++vi.mock("@/components/admin/v2/home/Home", () => ({ OrgHome: () => null }));
++vi.mock("@/components/admin/dashboard/AdminDashboardShell", () => ({
++  AdminDashboardShell: () => <div>Original home</div>,
++}));
++vi.mock("@/components/admin/dashboard/PermissionChangedState", () => ({
++  PermissionChangedState: () => <div>Denied</div>,
++}));
++vi.mock("@/components/admin/dashboard/AdminMethodologyDrawer", () => ({ AdminMethodologyDrawer: () => null }));
++vi.mock("@/components/admin/dashboard/AdminRefreshScope", () => ({
++  AdminRefreshScope: ({ children }: { children: React.ReactNode }) => children,
++}));
++vi.mock("@/components/admin/dashboard/AdminRefreshButton", () => ({ AdminRefreshButton: () => null }));
++vi.mock("@/components/admin/dashboard/AdminHomeViewed", () => ({ AdminHomeViewed: () => null }));
++vi.mock("@/components/admin/dashboard/AdminSessionGuard", () => ({ AdminSessionGuard: () => null }));
++vi.mock("@/components/admin/dashboard/AdminDataStatusIsland", () => ({ AdminDataStatusIsland: () => null }));
++vi.mock("@/app/admin/district/overview/ContentCertificationCard", () => ({
++  ContentCertificationCard: () => <div>Certification</div>,
++}));
++vi.mock("@/components/admin/DistrictFirstRunChecklist", () => ({ DistrictFirstRunChecklist: () => null }));
++vi.mock("@/components/district-launch/LaunchEntry", () => ({ LaunchEntry: () => null }));
++
++const readAt = "2026-12-15T00:00:00Z";
++const ok = (data: unknown) => ({ state: "ok", data, readAt, source: "fixture" });
++const reviews = ok({
++  activeIepGoals: 30,
++  windows: {
++    activeIeps: 18,
++    reviewsOverdue: 1,
++    reviewsDue7: 1,
++    reviewsDue30: 3,
++    reviewsDue120: 5,
++    windowDays: 120,
++  },
++  upcomingReviews: [
++    {
++      learnerId: "secret-id",
++      learnerName: "Private Learner",
++      name: "Private Learner",
++      reviewDate: readAt,
++      daysUntilReview: -2,
++      overdue: true,
++    },
++  ],
++});
++
++async function render(role: string, enabled: boolean, direct = false, school = "west") {
++  fixture.role = role;
++  fixture.enabled = enabled;
++  fixture.legacy.mockResolvedValue({ role, scope: { tenantId: "tenant-1" } });
++  const params = { searchParams: Promise.resolve({ school, period: "30d" }) };
++  return renderToStaticMarkup(await (direct ? DistrictOverviewPage(params) : AdminOverviewPage(params)));
++}
++
++afterEach(() => {
++  vi.resetAllMocks();
++  vi.unstubAllGlobals();
++});
++describe.each(["en", "ar"])("rebuilt homes in %s at 320px", (locale) => {
++  beforeEach(() => {
++    vi.stubGlobal("innerWidth", 320);
++    fixture.locale = locale;
++  });
++  it.each(["school_admin", "sped_lead", "district_admin"])(
++    "keeps %s on the original page when off",
++    async (role) => {
++      fixture.locale = locale;
++      expect(await render(role, false)).toContain("Original home");
++      if (role === "district_admin") expect(await render(role, false, true)).toContain("Original home");
++      for (const read of [fixture.school, fixture.district, fixture.sped]) expect(read).not.toHaveBeenCalled();
++    },
++  );
++  it.each(["school_admin", "sped_lead"])(
++    "shows obligations without identities in the %s home or its accessible names",
++    async (role) => {
++      fixture.locale = locale;
++      fixture.school.mockResolvedValue({
++        schoolIep: reviews,
++        staff: ok({ total: 14 }),
++        learners: ok({ total: 120 }),
++      });
++      fixture.sped.mockResolvedValue({ reviewDeadlines: reviews });
++      const html = await render(role, true);
++      expect(html).toContain("/admin/school/west/sped?tab=deadlines&amp;filter=overdue");
++      expect(html).not.toMatch(/Private Learner|secret-id|Original home|\/admin\/school\/sped\/consent/);
++      expect(html).toContain("adu-kpi");
++      expect(fixture.legacy).not.toHaveBeenCalled();
++      expect((role === "school_admin" ? fixture.school : fixture.sped).mock.calls[0]?.[1]).toBe("west");
++      expect(role === "school_admin" ? fixture.sped : fixture.school).not.toHaveBeenCalled();
++    },
++  );
++  it("denies an unassigned campus before reading any source", async () => {
++    expect(await render("school_admin", true, false, "outside")).toContain("Denied");
++    expect(fixture.school).not.toHaveBeenCalled();
++  });
++  it.each([false, true])(
++    "keeps independent district figures when activity fails (direct=%s)",
++    async (direct) => {
++      fixture.locale = locale;
++      fixture.district.mockResolvedValue({
++        learners: ok({ total: 400, activityState: "unavailable" }),
++        schools: ok({ total: 8 }),
++        organizationSummary: ok({ name: "Fallback", orgKind: "district", seatLimit: 500 }),
++      });
++      const html = await render("district_admin", true, direct);
++      expect(html).toContain("North district");
++      expect(html).toContain("adu-unread");
++      expect(html).toMatch(/400|٤٠٠/);
++      expect(html.includes("Certification")).toBe(direct);
++      expect(fixture.district).toHaveBeenCalledTimes(1);
++      expect(fixture.legacy).not.toHaveBeenCalled();
++    },
++  );
++});
++
++describe.each(["en", "ar"])("source states in %s", (locale) => {
++  it.each(["stale", "empty", "permission_limited", "unavailable", "not_configured"] as const)(
++    "renders a distinct %s reading, never a zero",
++    async (state) => {
++      fixture.locale = locale;
++      fixture.district.mockResolvedValue({
++        learners: {
++          state,
++          readAt,
++          source: "fixture",
++          sourceAsOf: readAt,
++          data: state === "stale" ? { total: 400 } : null,
++        },
++      });
++      const html = await render("district_admin", true);
++      const card = html.match(/<article[\s\S]*?<\/article>/)?.[0];
++      expect(card).toContain(homeLabels(locale).states[state]);
++      expect(card).not.toMatch(/<bdi>[0٠]<\/bdi>/);
++      if (state === "stale") expect(card).toMatch(/400|٤٠٠/);
++    },
++  );
++  it("keeps session counts distinct and refuses an overlapping review distribution", async () => {
++    fixture.locale = locale;
++    fixture.school.mockResolvedValue({
++      lessonActivity: ok({ sessionsInWindow: 310, completionRate: 84, termTrend: [], windowDays: 30 }),
++    });
++    const school = await render("school_admin", true);
++    expect(school).toContain(homeCopy(locale).sessions);
++    expect(school).not.toContain(homeCopy(locale).active);
++    fixture.sped.mockResolvedValue({ reviewDeadlines: reviews });
++    const sped = await render("sped_lead", true);
++    expect(sped).toContain(homeCopy(locale).deadlines);
++    expect(sped).not.toContain(homeCopy(locale).month);
++  });
++});
++
++it("hydrates the Arabic school home at 320px without changing the server text or exposing a learner", async () => {
++  vi.stubGlobal("innerWidth", 320);
++  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
++  fixture.locale = "ar";
++  fixture.role = "school_admin";
++  fixture.enabled = true;
++  fixture.school.mockResolvedValue({ schoolIep: reviews, learners: ok({ total: 121 }) });
++  const page = await AdminOverviewPage({ searchParams: Promise.resolve({ school: "west" }) });
++  const host = document.createElement("div");
++  host.setAttribute("dir", "rtl");
++  host.style.width = "320px";
++  document.body.appendChild(host);
++  let root: Root | undefined;
++  try {
++    host.innerHTML = renderToString(page);
++    const initial = host.textContent;
++    expect(initial).toContain(homeCopy("ar").school);
++    const errors: unknown[] = [];
++    await act(async () => {
++      root = hydrateRoot(host, page, { onRecoverableError: (e) => errors.push(e) });
++    });
++    expect(host.textContent).toBe(initial);
++    expect(errors).toEqual([]);
++    expect(host.innerHTML).not.toMatch(/Private Learner|secret-id/);
++  } finally {
++    await act(async () => {
++      root?.unmount();
++    });
++    host.remove();
++  }
++});
+diff --git a/apps/web/src/components/admin/v3/home/Overview.tsx b/apps/web/src/components/admin/v3/home/Overview.tsx
+new file mode 100644
+index 0000000..fa11174
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/home/Overview.tsx
+@@ -0,0 +1,297 @@
++"use client";
++
++import { Activity, BookOpen, CalendarClock, GraduationCap, School, Users } from "lucide-react";
++import {
++  formatMetric,
++  METRIC_FORMATS,
++  RETURN_PARAM,
++  withParams,
++  type AdminReadState,
++  type DashboardValue,
++} from "@aivo/admin-contracts";
++import { KpiCard, KpiRow, RankedBars, RingChart, StackedBar, TrendChart, valueText } from "@aivo/admin-ui";
++import type {
++  RebuiltDistrictHomeViewModel,
++  RebuiltSchoolHomeViewModel,
++  RebuiltSpedHomeViewModel,
++} from "@/lib/admin-dashboard/rebuilt-homes";
++import type { CustomerAdminScope } from "@/lib/admin-dashboard/types";
++import { dashboardReturnPath, recordPath, scopedHref } from "@/lib/admin-dashboard/navigation";
++import { homeCopy } from "./copy";
++import { homeLabels } from "./labels";
++import styles from "./Overview.module.css";
++
++type Model = RebuiltDistrictHomeViewModel | RebuiltSchoolHomeViewModel | RebuiltSpedHomeViewModel;
++type Props = {
++  model: Model;
++  scope: CustomerAdminScope;
++  period: string;
++  locale: string;
++  trendState?: AdminReadState;
++  rowsState?: AdminReadState;
++  sessions?: boolean;
++  windows?: boolean;
++  completeMix?: boolean;
++  reviewDays?: number[];
++};
++
++const names = {
++  enrolled_learners: "enrolled",
++  active_learners: "active",
++  new_learners: "newLearners",
++  active_schools: "schools",
++  seat_utilization: "seats",
++  compliance_score: "compliance",
++  school_learners: "enrolled",
++  school_active_learners: "active",
++  school_completion_rate: "completion",
++  school_teachers: "staff",
++  school_overdue_reviews: "overdue",
++  sped_active_ieps: "ieps",
++  sped_reviews_overdue: "overdue",
++  sped_reviews_due_30d: "due30",
++  sped_active_interventions: "interventions",
++  sped_consent_active: "consents",
++  "district-sped-reviews": "upcoming",
++  "district-roster-gaps": "roster",
++  "district-compliance-setup": "setup",
++  "school-overdue-iep": "overdue",
++  "school-classes-support": "support",
++  "sped-overdue": "overdue",
++  "sped-due-7d": "due7",
++  "sped-consent-pending": "consentGaps",
++  mastery: "mastery",
++  on_track: "onTrack",
++  completion_rate: "completion",
++  overdue: "late",
++  due_7d: "week",
++  due_30d: "month",
++  due_120d: "later",
++} as const satisfies Record<string, keyof ReturnType<typeof homeCopy>>;
++
++const live = new Set(["active_learners", "new_learners", "school_active_learners", "school_completion_rate"]);
++const needsWindows = new Set([
++  "sped_active_ieps",
++  "sped_reviews_overdue",
++  "sped_reviews_due_30d",
++  "school_overdue_reviews",
++]);
++const icons = [Users, Activity, BookOpen, School, CalendarClock, GraduationCap];
++const unknown: DashboardValue = { state: "unavailable" };
++export function Overview({
++  model,
++  scope,
++  period,
++  locale,
++  trendState,
++  rowsState,
++  sessions,
++  windows,
++  completeMix,
++  reviewDays,
++}: Props) {
++  const c = homeCopy(locale);
++  const { states, labels, change } = homeLabels(locale);
++  const label = (id: string) => c[names[id as keyof typeof names]] ?? states.unavailable;
++  const count = (n: number) => formatMetric(n, METRIC_FORMATS.count, locale) ?? states.unavailable;
++  const percent = (n: number) => formatMetric(n, METRIC_FORMATS.percent1, locale) ?? states.unavailable;
++  const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
++  const stamp = new Intl.DateTimeFormat(locale, {
++    day: "numeric",
++    month: "short",
++    year: "numeric",
++    hour: "2-digit",
++    minute: "2-digit",
++    timeZone: "UTC",
++  });
++  const asOf = { at: model.asOf.at, label: stamp.format(new Date(model.asOf.at)) + " UTC" };
++  const dates = (keys: readonly string[]) =>
++    keys.map((key) => (Number.isFinite(Date.parse(key)) ? date.format(new Date(key)) : states.unavailable));
++  const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
++  const frame = { labels, states, asOf, period, source: c.analytics };
++  const snapshot = { ...frame, period: c.snapshot };
++  const queue =
++    model.home === "district" ? undefined : recordPath("/admin/school", model.schoolId, "/sped?tab=deadlines");
++  const from = dashboardReturnPath(scope, model.period);
++  function destination(path?: string) {
++    if (!path) return;
++    if (path.startsWith("/admin/school/sped/reviews")) {
++      const filter = new URLSearchParams(path.split("?")[1]).get("filter");
++      return queue && filter ? queue + "&filter=" + encodeURIComponent(filter) : queue;
++    }
++    if (path === "/admin/district/billing" || path === "/admin/school/sped/consent") return;
++    return scopedHref(path === "/admin/district/compliance" ? "/admin/compliance" : path, scope);
++  }
++  function link(path: string | undefined, text: string) {
++    const href = destination(path);
++    return href ? <a href={href}>{text}</a> : text;
++  }
++  function note(state?: AdminReadState) {
++    return state && state !== "ok" ? states[state] : states.unavailable;
++  }
++  function cards(start: number, end: number) {
++    return model.kpis.slice(start, end).map((k, i) => {
++      const Icon = icons[start + i] ?? Activity;
++      const isPlan = needsWindows.has(k.id);
++      const title = sessions && k.id === "school_active_learners" ? c.sessions : label(k.id);
++      const metric = {
++        ...k,
++        asOf,
++        figure: isPlan && !windows && "value" in k.figure ? unknown : k.figure,
++        comparison: k.comparison.kind === "real" ? { ...k.comparison, periodLabel: c.previous } : k.comparison,
++        // Mastery percentages cannot represent a series of learner counts.
++        series: k.id === "school_completion_rate" ? k.series : undefined,
++      };
++      const fmt = k.unit === "percent" ? percent : count;
++      return (
++        <KpiCard
++          key={k.id}
++          {...(live.has(k.id) ? frame : snapshot)}
++          source={isPlan || model.home === "sped" ? c.records : c.analytics}
++          {...{ metric, title, change }}
++          format={fmt}
++          icon={<Icon size={20} aria-hidden />}
++          dates={metric.series && dates(metric.series.labels)}
++          renderLink={(text) => link(k.href, text)}
++          changeUnit="percent"
++          formatChange={(n, unit) => (unit === "percent" ? percent(n) : fmt(n))}
++        />
++      );
++    });
++  }
++  function rows() {
++    if (model.home === "sped") return null;
++    const district = model.home === "district";
++    const title = district ? c.bySchool : c.classes;
++    const panel = district ? model.learnersBySchool : model.classHealth;
++    const data = {
++      ...panel,
++      rows: panel.rows.map((r) => ({
++        ...r,
++        label: district && !r.href ? c.other : r.label === "Unnamed school" ? c.unnamed : r.label,
++        href: r.href && recordPath(district ? "/admin/district/schools" : "/admin/school/classes", r.id),
++      })),
++    };
++    return rowsState === "ok" || rowsState === "empty" ? (
++      <RankedBars
++        {...snapshot}
++        title={title}
++        data={data}
++        format={district ? count : percent}
++        percent={percent}
++        renderLink={(href, text) => (
++          <a href={withParams(scopedHref(href, scope), { [RETURN_PARAM]: from })}>{text}</a>
++        )}
++      />
++    ) : (
++      <section className={styles.card}>
++        <h2>{title}</h2>
++        <p>{note(rowsState)}</p>
++      </section>
++    );
++  }
++  const attention = model.attention.items.filter((item) => windows || item.id !== "school-overdue-iep");
++  const preview = model.home === "district" ? null : model.planReviewsQueue;
++  return (
++    <>
++      {!!attention.length && (
++        <section className={styles.strip} aria-label={c.attention}>
++          <h2>{c.attention}</h2>
++          {attention.map((a) => (
++            <span key={a.id} data-severity={a.severity}>
++              {link(a.href, label(a.id))}
++              {a.count != null && <strong> · {count(a.count)}</strong>}
++            </span>
++          ))}
++        </section>
++      )}
++      <KpiRow>{cards(0, 4)}</KpiRow>
++      <div className={styles.grid}>
++        {model.home !== "sped" &&
++          (trendState === "ok" || trendState === "empty" ? (
++            <TrendChart
++              {...frame}
++              title={model.home === "district" ? c.participation : c.completion}
++              data={{ ...model.trend, series: model.trend.series.map((s) => ({ ...s, label: label(s.id) })) }}
++              dates={dates(model.trend.labels)}
++              format={percent}
++            />
++          ) : (
++            <section className={styles.card}>
++              <h2>{model.home === "district" ? c.participation : c.completion}</h2>
++              <p>{note(trendState)}</p>
++            </section>
++          ))}
++        {model.home === "district" ? (
++          <RingChart
++            {...snapshot}
++            title={c.seats}
++            data={{ ...model.seatRing, summary: c.seats }}
++            format={count}
++            percent={percent}
++          />
++        ) : model.home === "school" ? (
++          rows()
++        ) : completeMix ? (
++          <StackedBar
++            {...snapshot}
++            title={c.deadlines}
++            source={c.records}
++            data={{
++              ...model.reviewDeadlineMix,
++              segments: model.reviewDeadlineMix.segments.map((s) => ({ ...s, label: label(s.id) })),
++            }}
++            basisLabel={c.queue}
++            format={count}
++            percent={percent}
++          />
++        ) : (
++          <section className={styles.card}>
++            <h2>{c.deadlines}</h2>
++            <p>{states.unavailable}</p>
++          </section>
++        )}
++        {model.home === "district" && rows()}
++        {preview && (
++          <section className={styles.card}>
++            <h2>{c.queue}</h2>
++            <p>
++              {labels.total} ·{" "}
++              {valueText(
++                !windows && "value" in preview.totalObligations ? unknown : preview.totalObligations,
++                count,
++                states,
++              )}
++            </p>
++            {preview.rows.length > 0 && (
++              <ul className={styles.list}>
++                {preview.rows.map((row, index) => {
++                  const days = reviewDays?.[index];
++                  const when =
++                    typeof days === "number" && Number.isFinite(days)
++                      ? relative.format(days, "day")
++                      : states.unavailable;
++                  return (
++                    <li key={row.id}>
++                      {link(row.href, c.review)}
++                      <span data-tone={row.tone}>{when}</span>
++                    </li>
++                  );
++                })}
++              </ul>
++            )}
++            {queue && (
++              <a className={styles.open} href={queue}>
++                {c.open}
++              </a>
++            )}
++            <p>
++              {c.records} · <time dateTime={asOf.at}>{asOf.label}</time>
++            </p>
++          </section>
++        )}
++        {model.kpis.length > 4 && <div className={styles.more}>{cards(4, model.kpis.length)}</div>}
++      </div>
++    </>
++  );
++}
+diff --git a/apps/web/src/components/admin/v3/home/copy.json b/apps/web/src/components/admin/v3/home/copy.json
+new file mode 100644
+index 0000000..e18b639
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/home/copy.json
+@@ -0,0 +1,472 @@
++{
++  "en": {
++    "district": "District overview",
++    "school": "School overview",
++    "sped": "Special education overview",
++    "snapshot": "Current snapshot",
++    "previous": "Previous period",
++    "attention": "Needs attention",
++    "enrolled": "Enrolled learners",
++    "active": "Active learners",
++    "newLearners": "New learners",
++    "schools": "Schools",
++    "seats": "Seats in use",
++    "compliance": "Compliance readiness",
++    "completion": "Lesson completion",
++    "staff": "Staff",
++    "overdue": "Overdue IEP reviews",
++    "ieps": "Active IEPs",
++    "due30": "Reviews due within 30 days",
++    "interventions": "Active interventions",
++    "consents": "Active parent consents",
++    "mastery": "Average mastery",
++    "onTrack": "On track",
++    "participation": "Learning progress",
++    "bySchool": "Learners by school",
++    "other": "Other schools",
++    "unnamed": "Unnamed school",
++    "classes": "Mastery by class",
++    "upcoming": "Upcoming IEP reviews",
++    "roster": "Schools awaiting rosters",
++    "setup": "Compliance setup required",
++    "support": "Classes needing support",
++    "due7": "Reviews due within 7 days",
++    "consentGaps": "Missing parent consent",
++    "queue": "Plan reviews",
++    "review": "IEP review",
++    "open": "View reviews",
++    "deadlines": "Review deadlines",
++    "late": "Overdue",
++    "week": "Within 7 days",
++    "month": "8–30 days",
++    "later": "31–120 days",
++    "analytics": "Analytics",
++    "records": "Plan records",
++    "sessions": "Learning sessions",
++    "period": "Reporting period",
++    "refresh": "Refresh"
++  },
++  "es": {
++    "district": "Resumen del distrito",
++    "school": "Resumen de la escuela",
++    "sped": "Resumen de educación especial",
++    "snapshot": "Situación actual",
++    "previous": "Período anterior",
++    "attention": "Requiere atención",
++    "enrolled": "Estudiantes matriculados",
++    "active": "Estudiantes activos",
++    "newLearners": "Estudiantes nuevos",
++    "schools": "Escuelas",
++    "seats": "Plazas en uso",
++    "compliance": "Preparación para el cumplimiento normativo",
++    "completion": "Finalización de lecciones",
++    "staff": "Personal",
++    "overdue": "Revisiones de IEP atrasadas",
++    "ieps": "IEP activos",
++    "due30": "Revisiones que vencen en 30 días o menos",
++    "interventions": "Intervenciones activas",
++    "consents": "Consentimientos parentales vigentes",
++    "mastery": "Dominio promedio",
++    "onTrack": "Según lo previsto",
++    "participation": "Progreso del aprendizaje",
++    "bySchool": "Estudiantes por escuela",
++    "other": "Otras escuelas",
++    "unnamed": "Escuela sin nombre",
++    "classes": "Dominio por clase",
++    "upcoming": "Próximas revisiones de IEP",
++    "roster": "Escuelas a la espera de listas de estudiantes",
++    "setup": "Se debe configurar el cumplimiento normativo",
++    "support": "Clases que necesitan apoyo",
++    "due7": "Revisiones que vencen en 7 días o menos",
++    "consentGaps": "Falta el consentimiento parental",
++    "queue": "Revisiones de planes",
++    "review": "Revisión del IEP",
++    "open": "Ver revisiones",
++    "deadlines": "Plazos de revisión",
++    "late": "Vencido",
++    "week": "En 7 días o menos",
++    "month": "De 8 a 30 días",
++    "later": "De 31 a 120 días",
++    "analytics": "Análisis",
++    "records": "Registros de planes",
++    "sessions": "Sesiones de aprendizaje",
++    "period": "Período del informe",
++    "refresh": "Actualizar"
++  },
++  "fr": {
++    "district": "Vue d’ensemble du district",
++    "school": "Vue d’ensemble de l’école",
++    "sped": "Vue d’ensemble de l’éducation spécialisée",
++    "snapshot": "Situation actuelle",
++    "previous": "Période précédente",
++    "attention": "Points à examiner",
++    "enrolled": "Élèves inscrits",
++    "active": "Élèves actifs",
++    "newLearners": "Nouveaux élèves",
++    "schools": "Écoles",
++    "seats": "Places utilisées",
++    "compliance": "Préparation à la mise en conformité",
++    "completion": "Achèvement des leçons",
++    "staff": "Personnel",
++    "overdue": "Révisions d’IEP en retard",
++    "ieps": "IEP actifs",
++    "due30": "Révisions à effectuer sous 30 jours",
++    "interventions": "Interventions en cours",
++    "consents": "Consentements parentaux en vigueur",
++    "mastery": "Niveau moyen de maîtrise",
++    "onTrack": "En bonne voie",
++    "participation": "Progrès d’apprentissage",
++    "bySchool": "Élèves par école",
++    "other": "Autres écoles",
++    "unnamed": "École sans nom",
++    "classes": "Maîtrise par classe",
++    "upcoming": "Prochaines révisions d’IEP",
++    "roster": "Écoles en attente des listes d’élèves",
++    "setup": "Paramètres de conformité à définir",
++    "support": "Classes ayant besoin de soutien",
++    "due7": "Révisions à effectuer sous 7 jours",
++    "consentGaps": "Consentement parental manquant",
++    "queue": "Révisions des plans",
++    "review": "Révision de l’IEP",
++    "open": "Voir les révisions",
++    "deadlines": "Échéances de révision",
++    "late": "En retard",
++    "week": "Sous 7 jours",
++    "month": "De 8 à 30 jours",
++    "later": "De 31 à 120 jours",
++    "analytics": "Analyses",
++    "records": "Dossiers des plans",
++    "sessions": "Séances d’apprentissage",
++    "period": "Période du rapport",
++    "refresh": "Actualiser"
++  },
++  "de": {
++    "district": "Schulbezirk im Überblick",
++    "school": "Schule im Überblick",
++    "sped": "Sonderpädagogik im Überblick",
++    "snapshot": "Aktueller Stand",
++    "previous": "Vorheriger Zeitraum",
++    "attention": "Handlungsbedarf",
++    "enrolled": "Angemeldete Lernende",
++    "active": "Aktive Lernende",
++    "newLearners": "Neue Lernende",
++    "schools": "Schulen",
++    "seats": "Belegte Plätze",
++    "compliance": "Vorbereitung auf die Einhaltung der Vorgaben",
++    "completion": "Abschluss von Lektionen",
++    "staff": "Personal",
++    "overdue": "Überfällige IEP-Prüfungen",
++    "ieps": "Aktive IEPs",
++    "due30": "Prüfungen in den nächsten 30 Tagen",
++    "interventions": "Laufende Fördermaßnahmen",
++    "consents": "Gültige Einwilligungen der Eltern",
++    "mastery": "Durchschnittlicher Lernstand",
++    "onTrack": "Im Plan",
++    "participation": "Lernfortschritt",
++    "bySchool": "Lernende nach Schule",
++    "other": "Weitere Schulen",
++    "unnamed": "Schule ohne Namen",
++    "classes": "Lernstand nach Klasse",
++    "upcoming": "Anstehende IEP-Prüfungen",
++    "roster": "Schulen mit ausstehenden Klassenlisten",
++    "setup": "Konformitätseinstellungen erforderlich",
++    "support": "Klassen mit Unterstützungsbedarf",
++    "due7": "Prüfungen in den nächsten 7 Tagen",
++    "consentGaps": "Fehlende Einwilligung der Eltern",
++    "queue": "Planprüfungen",
++    "review": "IEP-Prüfung",
++    "open": "Prüfungen ansehen",
++    "deadlines": "Prüffristen",
++    "late": "Überfällig",
++    "week": "Innerhalb von 7 Tagen",
++    "month": "8–30 Tage",
++    "later": "31–120 Tage",
++    "analytics": "Analysen",
++    "records": "Planunterlagen",
++    "sessions": "Lernsitzungen",
++    "period": "Berichtszeitraum",
++    "refresh": "Aktualisieren"
++  },
++  "pt": {
++    "district": "Visão geral do distrito",
++    "school": "Visão geral da escola",
++    "sped": "Visão geral da educação especial",
++    "snapshot": "Situação atual",
++    "previous": "Período anterior",
++    "attention": "Requer atenção",
++    "enrolled": "Estudantes matriculados",
++    "active": "Estudantes ativos",
++    "newLearners": "Novos estudantes",
++    "schools": "Escolas",
++    "seats": "Vagas em uso",
++    "compliance": "Preparação para a conformidade",
++    "completion": "Conclusão das aulas",
++    "staff": "Equipe",
++    "overdue": "Revisões de IEP em atraso",
++    "ieps": "IEPs ativos",
++    "due30": "Revisões com prazo de até 30 dias",
++    "interventions": "Intervenções em andamento",
++    "consents": "Consentimentos vigentes dos responsáveis",
++    "mastery": "Domínio médio",
++    "onTrack": "Dentro do previsto",
++    "participation": "Progresso da aprendizagem",
++    "bySchool": "Estudantes por escola",
++    "other": "Outras escolas",
++    "unnamed": "Escola sem nome",
++    "classes": "Domínio por turma",
++    "upcoming": "Próximas revisões de IEP",
++    "roster": "Escolas aguardando listas de estudantes",
++    "setup": "É preciso configurar a conformidade",
++    "support": "Turmas que precisam de apoio",
++    "due7": "Revisões com prazo de até 7 dias",
++    "consentGaps": "Falta o consentimento dos responsáveis",
++    "queue": "Revisões de planos",
++    "review": "Revisão do IEP",
++    "open": "Ver revisões",
++    "deadlines": "Prazos de revisão",
++    "late": "Em atraso",
++    "week": "Em até 7 dias",
++    "month": "De 8 a 30 dias",
++    "later": "De 31 a 120 dias",
++    "analytics": "Análises",
++    "records": "Registros de planos",
++    "sessions": "Sessões de aprendizagem",
++    "period": "Período do relatório",
++    "refresh": "Atualizar"
++  },
++  "ar": {
++    "district": "نظرة عامة على المنطقة التعليمية",
++    "school": "نظرة عامة على المدرسة",
++    "sped": "نظرة عامة على التربية الخاصة",
++    "snapshot": "الوضع الحالي",
++    "previous": "الفترة السابقة",
++    "attention": "ما يحتاج إلى متابعة",
++    "enrolled": "الطلاب المسجّلون",
++    "active": "الطلاب النشطون",
++    "newLearners": "الطلاب الجدد",
++    "schools": "المدارس",
++    "seats": "المقاعد المستخدمة",
++    "compliance": "الاستعداد للامتثال",
++    "completion": "إكمال الدروس",
++    "staff": "الموظفون",
++    "overdue": "مراجعات خطط IEP المتأخرة",
++    "ieps": "خطط IEP السارية",
++    "due30": "مراجعات مستحقة خلال ٣٠ يومًا",
++    "interventions": "التدخلات الجارية",
++    "consents": "موافقات أولياء الأمور السارية",
++    "mastery": "متوسط الإتقان",
++    "onTrack": "على المسار الصحيح",
++    "participation": "تقدّم التعلّم",
++    "bySchool": "الطلاب حسب المدرسة",
++    "other": "مدارس أخرى",
++    "unnamed": "مدرسة بلا اسم",
++    "classes": "الإتقان حسب الصف",
++    "upcoming": "مراجعات خطط IEP المقبلة",
++    "roster": "مدارس تنتظر قوائم الطلاب",
++    "setup": "يلزم ضبط إعدادات الامتثال",
++    "support": "صفوف تحتاج إلى دعم",
++    "due7": "مراجعات مستحقة خلال ٧ أيام",
++    "consentGaps": "موافقة ولي الأمر مفقودة",
++    "queue": "مراجعات الخطط",
++    "review": "مراجعة خطة IEP",
++    "open": "عرض المراجعات",
++    "deadlines": "المواعيد النهائية للمراجعة",
++    "late": "متأخرة",
++    "week": "خلال ٧ أيام",
++    "month": "من ٨ إلى ٣٠ يومًا",
++    "later": "من ٣١ إلى ١٢٠ يومًا",
++    "analytics": "التحليلات",
++    "records": "سجلات الخطط",
++    "sessions": "جلسات التعلّم",
++    "period": "فترة التقرير",
++    "refresh": "تحديث"
++  },
++  "hi": {
++    "district": "स्कूल ज़िले का अवलोकन",
++    "school": "स्कूल का अवलोकन",
++    "sped": "विशेष शिक्षा का अवलोकन",
++    "snapshot": "मौजूदा स्थिति",
++    "previous": "पिछली अवधि",
++    "attention": "ध्यान देने की ज़रूरत है",
++    "enrolled": "नामांकित विद्यार्थी",
++    "active": "सक्रिय विद्यार्थी",
++    "newLearners": "नए विद्यार्थी",
++    "schools": "स्कूल",
++    "seats": "इस्तेमाल में सीटें",
++    "compliance": "नियमों के पालन की तैयारी",
++    "completion": "पाठ पूरे करने की स्थिति",
++    "staff": "स्टाफ़",
++    "overdue": "IEP की लंबित समीक्षाएँ जिनकी समय-सीमा बीत गई है",
++    "ieps": "सक्रिय IEP",
++    "due30": "अगले 30 दिनों में होने वाली समीक्षाएँ",
++    "interventions": "जारी हस्तक्षेप",
++    "consents": "अभिभावकों की मान्य सहमतियाँ",
++    "mastery": "औसत दक्षता",
++    "onTrack": "तय गति से प्रगति",
++    "participation": "सीखने की प्रगति",
++    "bySchool": "स्कूल के अनुसार विद्यार्थी",
++    "other": "अन्य स्कूल",
++    "unnamed": "बिना नाम वाला स्कूल",
++    "classes": "कक्षा के अनुसार दक्षता",
++    "upcoming": "IEP की आगामी समीक्षाएँ",
++    "roster": "विद्यार्थियों की सूचियों की प्रतीक्षा कर रहे स्कूल",
++    "setup": "अनुपालन की सेटिंग तय करें",
++    "support": "सहायता की ज़रूरत वाली कक्षाएँ",
++    "due7": "अगले 7 दिनों में होने वाली समीक्षाएँ",
++    "consentGaps": "अभिभावक की सहमति नहीं मिली",
++    "queue": "योजनाओं की समीक्षाएँ",
++    "review": "IEP की समीक्षा",
++    "open": "समीक्षाएँ देखें",
++    "deadlines": "समीक्षा की समय-सीमाएँ",
++    "late": "समय-सीमा बीत गई",
++    "week": "7 दिनों के भीतर",
++    "month": "8 से 30 दिन",
++    "later": "31 से 120 दिन",
++    "analytics": "विश्लेषण",
++    "records": "योजनाओं के रिकॉर्ड",
++    "sessions": "सीखने के सत्र",
++    "period": "रिपोर्ट की अवधि",
++    "refresh": "रीफ़्रेश करें"
++  },
++  "zh": {
++    "district": "学区概览",
++    "school": "学校概览",
++    "sped": "特殊教育概览",
++    "snapshot": "当前概况",
++    "previous": "上一周期",
++    "attention": "需要关注",
++    "enrolled": "在册学生",
++    "active": "活跃学生",
++    "newLearners": "新增学生",
++    "schools": "学校",
++    "seats": "已用席位",
++    "compliance": "合规准备情况",
++    "completion": "课程完成情况",
++    "staff": "教职工",
++    "overdue": "已逾期的 IEP 审查",
++    "ieps": "有效的 IEP",
++    "due30": "30 天内到期的审查",
++    "interventions": "进行中的干预措施",
++    "consents": "有效的家长同意书",
++    "mastery": "平均掌握程度",
++    "onTrack": "进度正常",
++    "participation": "学习进度",
++    "bySchool": "各校学生人数",
++    "other": "其他学校",
++    "unnamed": "未命名学校",
++    "classes": "各班掌握程度",
++    "upcoming": "即将进行的 IEP 审查",
++    "roster": "等待学生名册的学校",
++    "setup": "需完成合规设置",
++    "support": "需要支持的班级",
++    "due7": "7 天内到期的审查",
++    "consentGaps": "缺少家长同意",
++    "queue": "计划审查",
++    "review": "IEP 审查",
++    "open": "查看审查",
++    "deadlines": "审查截止日期",
++    "late": "已逾期",
++    "week": "7 天内",
++    "month": "8 至 30 天",
++    "later": "31 至 120 天",
++    "analytics": "数据分析",
++    "records": "计划记录",
++    "sessions": "学习时段",
++    "period": "报告周期",
++    "refresh": "刷新"
++  },
++  "ja": {
++    "district": "学区の概要",
++    "school": "学校の概要",
++    "sped": "特別支援教育の概要",
++    "snapshot": "現在の状況",
++    "previous": "前の期間",
++    "attention": "確認が必要な項目",
++    "enrolled": "在籍学習者数",
++    "active": "利用中の学習者数",
++    "newLearners": "新規学習者数",
++    "schools": "学校",
++    "seats": "使用中の利用枠",
++    "compliance": "規定遵守の準備状況",
++    "completion": "レッスンの完了状況",
++    "staff": "職員",
++    "overdue": "期限を過ぎたIEPの見直し",
++    "ieps": "有効なIEP",
++    "due30": "30日以内に期限を迎える見直し",
++    "interventions": "実施中の介入",
++    "consents": "有効な保護者の同意",
++    "mastery": "平均習得度",
++    "onTrack": "順調",
++    "participation": "学習の進捗",
++    "bySchool": "学校別の学習者数",
++    "other": "その他の学校",
++    "unnamed": "名称未設定の学校",
++    "classes": "クラス別の習得度",
++    "upcoming": "今後のIEPの見直し",
++    "roster": "名簿の提出を待っている学校",
++    "setup": "規定遵守に関する設定が必要です",
++    "support": "支援が必要なクラス",
++    "due7": "7日以内に期限を迎える見直し",
++    "consentGaps": "保護者の同意なし",
++    "queue": "計画の見直し",
++    "review": "IEPの見直し",
++    "open": "見直しを表示",
++    "deadlines": "見直しの期限",
++    "late": "期限超過",
++    "week": "7日以内",
++    "month": "8～30日",
++    "later": "31～120日",
++    "analytics": "分析",
++    "records": "計画の記録",
++    "sessions": "学習セッション",
++    "period": "報告期間",
++    "refresh": "更新"
++  },
++  "ko": {
++    "district": "교육구 개요",
++    "school": "학교 개요",
++    "sped": "특수교육 개요",
++    "snapshot": "현재 현황",
++    "previous": "이전 기간",
++    "attention": "확인이 필요한 항목",
++    "enrolled": "등록 학습자",
++    "active": "활동 중인 학습자",
++    "newLearners": "신규 학습자",
++    "schools": "학교",
++    "seats": "사용 중인 좌석",
++    "compliance": "규정 준수 준비 상태",
++    "completion": "수업 완료 현황",
++    "staff": "교직원",
++    "overdue": "기한이 지난 IEP 검토",
++    "ieps": "유효한 IEP",
++    "due30": "30일 이내에 기한이 되는 검토",
++    "interventions": "진행 중인 중재",
++    "consents": "유효한 보호자 동의",
++    "mastery": "평균 숙달도",
++    "onTrack": "정상 진행 중",
++    "participation": "학습 진행 상황",
++    "bySchool": "학교별 학습자 수",
++    "other": "기타 학교",
++    "unnamed": "이름이 없는 학교",
++    "classes": "학급별 숙달도",
++    "upcoming": "예정된 IEP 검토",
++    "roster": "학생 명단을 기다리는 학교",
++    "setup": "규정 준수 설정 필요",
++    "support": "지원이 필요한 학급",
++    "due7": "7일 이내에 기한이 되는 검토",
++    "consentGaps": "보호자 동의 누락",
++    "queue": "계획 검토",
++    "review": "IEP 검토",
++    "open": "검토 보기",
++    "deadlines": "검토 기한",
++    "late": "기한 초과",
++    "week": "7일 이내",
++    "month": "8~30일",
++    "later": "31~120일",
++    "analytics": "분석",
++    "records": "계획 기록",
++    "sessions": "학습 세션",
++    "period": "보고 기간",
++    "refresh": "새로고침"
++  }
++}
+diff --git a/apps/web/src/components/admin/v3/home/copy.ts b/apps/web/src/components/admin/v3/home/copy.ts
+new file mode 100644
+index 0000000..9392e19
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/home/copy.ts
+@@ -0,0 +1,11 @@
++import labels from "./copy.json";
++
++type HomeCopy = Readonly<typeof labels.en>;
++const translations: Record<keyof typeof labels, HomeCopy> = labels;
++
++export function homeCopy(locale: string): HomeCopy {
++  const code = locale.toLowerCase().split(/[-_]/)[0] ?? "";
++  return Object.hasOwn(translations, code)
++    ? translations[code as keyof typeof translations]
++    : translations.en;
++}
+diff --git a/apps/web/src/components/admin/v3/home/labels.test.ts b/apps/web/src/components/admin/v3/home/labels.test.ts
+new file mode 100644
+index 0000000..96aa98b
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/home/labels.test.ts
+@@ -0,0 +1,34 @@
++import { describe, expect, it } from "vitest";
++import {
++  DASHBOARD_VALUE_STATES,
++  KPI_COMPARISON_NONE_REASONS,
++  VALUE_WITHHELD_REASONS,
++} from "@aivo/admin-contracts/dashboard";
++import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
++import { homeLabels } from "./labels";
++
++describe("shared console home copy", () => {
++  it.each(SUPPORTED_LOCALES)("covers every unreadable value and omitted comparison in %s", locale => {
++    const { states, labels, change } = homeLabels(locale);
++    for (const state of DASHBOARD_VALUE_STATES) {
++      if (state !== "ok" && state !== "withheld") expect(states[state].trim()).not.toBe("");
++    }
++    for (const reason of VALUE_WITHHELD_REASONS) {
++      expect(states[reason].trim()).not.toBe("");
++      expect(states[reason]).not.toMatch(/[0-9٠-٩]/);
++    }
++    expect(new Set(Object.values(change.omitted)).size).toBe(KPI_COMPARISON_NONE_REASONS.length);
++    for (const reason of KPI_COMPARISON_NONE_REASONS) {
++      expect(change.omitted[reason].trim()).not.toBe("");
++      if (locale !== "en") expect(change.omitted[reason]).not.toBe(homeLabels("en").change.omitted[reason]);
++    }
++    expect(labels.table).not.toBe(labels.chart);
++    expect(labels.tableOnly).not.toBe(labels.table);
++  });
++
++  it("normalizes regional tags and falls back to English for an unknown tag", () => {
++    expect(homeLabels("pt-BR")).toEqual(homeLabels("pt"));
++    expect(homeLabels("ar_EG")).toEqual(homeLabels("ar"));
++    expect(homeLabels("unknown")).toEqual(homeLabels("en"));
++  });
++});
+diff --git a/apps/web/src/components/admin/v3/home/labels.ts b/apps/web/src/components/admin/v3/home/labels.ts
+new file mode 100644
+index 0000000..d49006c
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/home/labels.ts
+@@ -0,0 +1,402 @@
++import type { ChangeLabels, ChartLabels, StateLabels } from "@aivo/admin-ui";
++import { coerceToSupported, type SupportedLocale } from "@aivo/i18n-contract";
++
++type HomeLabels = { states: StateLabels; labels: ChartLabels; change: ChangeLabels };
++
++// A sponsor's paired group can also be withheld. The label must never imply a group size.
++const copy: Record<SupportedLocale, HomeLabels> = {
++  en: {
++    states: {
++      partial: "Partial", estimated: "Estimate",
++      stale: "Saved snapshot", empty: "No data",
++      unavailable: "Unavailable", permission_limited: "Access restricted",
++      not_configured: "Not configured",
++      small_group: "Withheld to protect learner privacy",
++      protects_other_group: "Withheld so another group’s result cannot be inferred",
++      below_source_threshold: "Not reported in this range",
++    },
++    labels: {
++      chart: "Chart", table: "Table", tableOnly: "Table view only",
++      date: "Date", value: "Value", total: "Total",
++      category: "Category", empty: "No data for this period.",
++      tone: {
++        ok: "On track", warn: "Needs attention",
++        danger: "Action required", neutral: "For information",
++      },
++      direction: {
++        up_good: "Higher is better", down_good: "Lower is better",
++        neutral: "Depends on context",
++      },
++    },
++    change: {
++      up: "Increase", down: "Decrease", flat: "No change",
++      favorable: "Favorable", adverse: "Unfavorable", neutral: "Neutral",
++      omitted: {
++        no_historical_snapshot: "This value reflects a single point in time and has no history for comparison.",
++        earlier_window_not_read: "The source did not return the earlier period for comparison.",
++        missing_earlier_window: "No data was recorded for the earlier period.",
++        partial_earlier_window: "The earlier period is incomplete.",
++        definition_changed: "The definition of this measure changed between periods.",
++        stale_current_value: "The current figure comes from a saved snapshot.",
++        window_withheld: "One period is withheld to protect privacy.",
++        countdown_metric: "Countdowns cannot be compared across periods.",
++        source_unreadable: "The source could not be read.",
++      },
++    },
++  },
++  es: {
++    states: {
++      partial: "Parcial", estimated: "Estimación",
++      stale: "Datos guardados", empty: "Sin datos",
++      unavailable: "No disponible", permission_limited: "Acceso restringido",
++      not_configured: "Sin configurar",
++      small_group: "Se oculta para proteger la privacidad del alumnado",
++      protects_other_group: "Se oculta para evitar que se deduzca el resultado de otro grupo",
++      below_source_threshold: "No se informa en este intervalo",
++    },
++    labels: {
++      chart: "Gráfico", table: "Tabla", tableOnly: "Solo vista de tabla",
++      date: "Fecha", value: "Valor", total: "Total",
++      category: "Categoría", empty: "No hay datos para este periodo.",
++      tone: {
++        ok: "En buen camino", warn: "Requiere atención",
++        danger: "Se debe actuar", neutral: "Información",
++      },
++      direction: {
++        up_good: "Cuanto más alto, mejor", down_good: "Cuanto más bajo, mejor",
++        neutral: "Depende del contexto",
++      },
++    },
++    change: {
++      up: "Aumento", down: "Disminución", flat: "Sin cambios",
++      favorable: "Favorable", adverse: "Desfavorable", neutral: "Neutral",
++      omitted: {
++        no_historical_snapshot: "El valor corresponde a un solo momento y no tiene un historial para comparar.",
++        earlier_window_not_read: "La fuente no devolvió el periodo anterior para la comparación.",
++        missing_earlier_window: "No se registraron datos en el periodo anterior.",
++        partial_earlier_window: "El periodo anterior está incompleto.",
++        definition_changed: "La definición del indicador cambió entre los dos periodos.",
++        stale_current_value: "La cifra actual procede de una captura de datos guardada.",
++        window_withheld: "Los datos de uno de los periodos se ocultan por privacidad.",
++        countdown_metric: "Las cuentas regresivas no se comparan entre periodos.",
++        source_unreadable: "No se pudo consultar la fuente.",
++      },
++    },
++  },
++  fr: {
++    states: {
++      partial: "Partiel", estimated: "Estimation",
++      stale: "Données enregistrées", empty: "Aucune donnée",
++      unavailable: "Indisponible", permission_limited: "Accès restreint",
++      not_configured: "Non configuré",
++      small_group: "Donnée masquée pour protéger la vie privée des élèves",
++      protects_other_group: "Donnée masquée pour éviter de déduire le résultat d’un autre groupe",
++      below_source_threshold: "Aucun résultat publié dans cette plage",
++    },
++    labels: {
++      chart: "Graphique", table: "Tableau", tableOnly: "Tableau uniquement",
++      date: "Date", value: "Valeur", total: "Total",
++      category: "Catégorie", empty: "Aucune donnée pour cette période.",
++      tone: {
++        ok: "En bonne voie", warn: "À surveiller",
++        danger: "Action requise", neutral: "Pour information",
++      },
++      direction: {
++        up_good: "Une valeur élevée est préférable", down_good: "Une valeur basse est préférable",
++        neutral: "Selon le contexte",
++      },
++    },
++    change: {
++      up: "Hausse", down: "Baisse", flat: "Aucun changement",
++      favorable: "Favorable", adverse: "Défavorable", neutral: "Neutre",
++      omitted: {
++        no_historical_snapshot: "Cette valeur ponctuelle ne dispose d’aucun historique de comparaison.",
++        earlier_window_not_read: "La source n’a pas fourni la période précédente pour la comparaison.",
++        missing_earlier_window: "Aucune donnée n’a été enregistrée pour la période précédente.",
++        partial_earlier_window: "La période précédente est incomplète.",
++        definition_changed: "La définition de cet indicateur a changé entre les deux périodes.",
++        stale_current_value: "La valeur actuelle provient d’un instantané enregistré.",
++        window_withheld: "Les données d’une des périodes sont masquées par souci de confidentialité.",
++        countdown_metric: "Les comptes à rebours ne se comparent pas d’une période à l’autre.",
++        source_unreadable: "Impossible de consulter la source.",
++      },
++    },
++  },
++  de: {
++    states: {
++      partial: "Teilweise", estimated: "Schätzung",
++      stale: "Gespeicherter Stand", empty: "Keine Daten",
++      unavailable: "Nicht verfügbar", permission_limited: "Zugriff eingeschränkt",
++      not_configured: "Nicht eingerichtet",
++      small_group: "Zum Schutz der Privatsphäre der Lernenden ausgeblendet",
++      protects_other_group: "Ausgeblendet, damit sich das Ergebnis einer anderen Gruppe nicht ableiten lässt",
++      below_source_threshold: "Für diesen Bereich wird kein Wert angegeben",
++    },
++    labels: {
++      chart: "Diagramm", table: "Tabelle", tableOnly: "Nur Tabellenansicht",
++      date: "Datum", value: "Wert", total: "Gesamt",
++      category: "Kategorie", empty: "Keine Daten für diesen Zeitraum.",
++      tone: {
++        ok: "Im Plan", warn: "Aufmerksamkeit nötig",
++        danger: "Handlungsbedarf", neutral: "Zur Information",
++      },
++      direction: {
++        up_good: "Höher ist besser", down_good: "Niedriger ist besser",
++        neutral: "Kontextabhängig",
++      },
++    },
++    change: {
++      up: "Anstieg", down: "Rückgang", flat: "Unverändert",
++      favorable: "Günstig", adverse: "Ungünstig", neutral: "Neutral",
++      omitted: {
++        no_historical_snapshot: "Dieser Wert gilt für einen einzigen Zeitpunkt und hat keine Vergleichswerte.",
++        earlier_window_not_read: "Die Quelle hat den vorherigen Zeitraum für den Vergleich nicht geliefert.",
++        missing_earlier_window: "Für den vorherigen Zeitraum wurden keine Daten erfasst.",
++        partial_earlier_window: "Der vorherige Zeitraum ist unvollständig.",
++        definition_changed: "Die Definition der Kennzahl hat sich zwischen den Zeiträumen geändert.",
++        stale_current_value: "Der aktuelle Wert stammt aus einem gespeicherten Datenstand.",
++        window_withheld: "Die Daten eines Zeitraums sind aus Datenschutzgründen ausgeblendet.",
++        countdown_metric: "Verbleibende Zeiten lassen sich nicht über Zeiträume hinweg vergleichen.",
++        source_unreadable: "Die Quelle konnte nicht gelesen werden.",
++      },
++    },
++  },
++  pt: {
++    states: {
++      partial: "Parcial", estimated: "Estimativa",
++      stale: "Dados salvos", empty: "Sem dados",
++      unavailable: "Indisponível", permission_limited: "Acesso restrito",
++      not_configured: "Não configurado",
++      small_group: "Valor oculto para proteger a privacidade dos estudantes",
++      protects_other_group: "Valor oculto para impedir que se deduza o resultado de outro grupo",
++      below_source_threshold: "Sem resultado divulgado nesta faixa",
++    },
++    labels: {
++      chart: "Gráfico", table: "Tabela", tableOnly: "Apenas tabela",
++      date: "Data", value: "Valor", total: "Total",
++      category: "Categoria", empty: "Não há dados para este período.",
++      tone: {
++        ok: "No caminho certo", warn: "Requer atenção",
++        danger: "Ação necessária", neutral: "Para informação",
++      },
++      direction: {
++        up_good: "Quanto maior, melhor", down_good: "Quanto menor, melhor",
++        neutral: "Depende do contexto",
++      },
++    },
++    change: {
++      up: "Aumento", down: "Redução", flat: "Sem alteração",
++      favorable: "Favorável", adverse: "Desfavorável", neutral: "Neutro",
++      omitted: {
++        no_historical_snapshot: "Este valor registra um único momento e não tem histórico para comparação.",
++        earlier_window_not_read: "A fonte não retornou o período anterior para comparação.",
++        missing_earlier_window: "Nenhum dado foi registrado no período anterior.",
++        partial_earlier_window: "O período anterior está incompleto.",
++        definition_changed: "A definição do indicador mudou entre os períodos.",
++        stale_current_value: "O valor atual vem de um registro salvo anteriormente.",
++        window_withheld: "Os dados de um dos períodos estão ocultos por privacidade.",
++        countdown_metric: "Não se comparam contagens regressivas entre períodos.",
++        source_unreadable: "Não foi possível consultar a fonte.",
++      },
++    },
++  },
++  zh: {
++    states: {
++      partial: "部分数据", estimated: "估算值",
++      stale: "已保存的快照", empty: "暂无数据",
++      unavailable: "暂不可用", permission_limited: "访问受限",
++      not_configured: "尚未配置",
++      small_group: "为保护学生隐私，已隐藏此值",
++      protects_other_group: "为防止推算其他群组的结果，已隐藏此值",
++      below_source_threshold: "此范围内不公布结果",
++    },
++    labels: {
++      chart: "图表", table: "表格", tableOnly: "仅提供表格视图",
++      date: "日期", value: "数值", total: "合计",
++      category: "类别", empty: "此期间暂无数据。",
++      tone: {
++        ok: "进展正常", warn: "需要关注",
++        danger: "需要采取行动", neutral: "仅供参考",
++      },
++      direction: {
++        up_good: "越高越好", down_good: "越低越好",
++        neutral: "视具体情况而定",
++      },
++    },
++    change: {
++      up: "上升", down: "下降", flat: "无变化",
++      favorable: "有利", adverse: "不利", neutral: "中性",
++      omitted: {
++        no_historical_snapshot: "此数值仅反映某一时点，没有可供比较的历史记录。",
++        earlier_window_not_read: "数据源未返回上一期间的数据，因此无法比较。",
++        missing_earlier_window: "上一期间没有记录任何数据。",
++        partial_earlier_window: "上一期间的数据不完整。",
++        definition_changed: "两个期间的指标定义发生了变化。",
++        stale_current_value: "当前数值来自已保存的快照。",
++        window_withheld: "为保护隐私，已隐藏其中一个期间的数据。",
++        countdown_metric: "倒计时不适合跨期比较。",
++        source_unreadable: "无法读取数据源。",
++      },
++    },
++  },
++  ja: {
++    states: {
++      partial: "一部のデータ", estimated: "推定値",
++      stale: "保存済みの記録", empty: "データなし",
++      unavailable: "利用不可", permission_limited: "アクセス制限あり",
++      not_configured: "未設定",
++      small_group: "学習者のプライバシーを守るため非表示",
++      protects_other_group: "別のグループの結果を推測できないように非表示",
++      below_source_threshold: "この範囲では結果は非公表",
++    },
++    labels: {
++      chart: "グラフ", table: "表", tableOnly: "表のみ表示",
++      date: "日付", value: "値", total: "合計",
++      category: "分類", empty: "この期間のデータはありません。",
++      tone: {
++        ok: "順調", warn: "要確認",
++        danger: "要対応", neutral: "参考情報",
++      },
++      direction: {
++        up_good: "高いほど良い", down_good: "低いほど良い",
++        neutral: "状況による",
++      },
++    },
++    change: {
++      up: "増加", down: "減少", flat: "変化なし",
++      favorable: "好ましい変化", adverse: "好ましくない変化", neutral: "中立",
++      omitted: {
++        no_historical_snapshot: "この値は一時点のもので、比較できる履歴がありません。",
++        earlier_window_not_read: "データ提供元から比較対象の前の期間のデータが返されませんでした。",
++        missing_earlier_window: "前の期間にはデータが記録されていません。",
++        partial_earlier_window: "前の期間のデータがそろっていません。",
++        definition_changed: "期間の途中で指標の定義が変更されました。",
++        stale_current_value: "現在の値は保存済みのスナップショットに基づいています。",
++        window_withheld: "プライバシー保護のため、一方の期間のデータは非表示です。",
++        countdown_metric: "カウントダウンは期間をまたいで比較できません。",
++        source_unreadable: "データ提供元から読み込めませんでした。",
++      },
++    },
++  },
++  ko: {
++    states: {
++      partial: "일부 데이터", estimated: "추정치",
++      stale: "저장된 시점의 값", empty: "데이터 없음",
++      unavailable: "사용 불가", permission_limited: "접근 제한",
++      not_configured: "미설정",
++      small_group: "학습자 개인정보 보호를 위해 숨김",
++      protects_other_group: "다른 그룹의 결과를 추론할 수 없도록 숨김",
++      below_source_threshold: "이 범위에서는 결과를 공개하지 않음",
++    },
++    labels: {
++      chart: "차트", table: "표", tableOnly: "표로만 보기",
++      date: "날짜", value: "값", total: "합계",
++      category: "범주", empty: "이 기간에 데이터가 없습니다.",
++      tone: {
++        ok: "순조로움", warn: "주의 필요",
++        danger: "조치 필요", neutral: "참고 정보",
++      },
++      direction: {
++        up_good: "높을수록 좋음", down_good: "낮을수록 좋음",
++        neutral: "상황에 따라 다름",
++      },
++    },
++    change: {
++      up: "증가", down: "감소", flat: "변동 없음",
++      favorable: "긍정적", adverse: "부정적", neutral: "중립",
++      omitted: {
++        no_historical_snapshot: "특정 시점의 값으로 비교할 과거 기록이 없습니다.",
++        earlier_window_not_read: "데이터 출처에서 비교할 이전 기간의 데이터를 반환하지 않았습니다.",
++        missing_earlier_window: "이전 기간에 기록된 데이터가 없습니다.",
++        partial_earlier_window: "이전 기간의 데이터가 불완전합니다.",
++        definition_changed: "두 기간 사이에 지표의 정의가 변경되었습니다.",
++        stale_current_value: "현재 수치는 저장된 스냅샷에서 가져왔습니다.",
++        window_withheld: "개인정보 보호를 위해 한 기간의 데이터를 숨겼습니다.",
++        countdown_metric: "남은 시간은 기간별로 비교할 수 없습니다.",
++        source_unreadable: "출처에서 데이터를 읽을 수 없습니다.",
++      },
++    },
++  },
++  ar: {
++    states: {
++      partial: "بيانات جزئية", estimated: "تقدير",
++      stale: "لقطة محفوظة", empty: "لا توجد بيانات",
++      unavailable: "غير متاح", permission_limited: "الوصول مقيّد",
++      not_configured: "لم يتم الإعداد",
++      small_group: "حُجبت القيمة لحماية خصوصية المتعلمين",
++      protects_other_group: "حُجبت القيمة لمنع استنتاج نتيجة مجموعة أخرى",
++      below_source_threshold: "لا تُنشر نتائج ضمن هذا النطاق",
++    },
++    labels: {
++      chart: "رسم بياني", table: "جدول", tableOnly: "العرض في جدول فقط",
++      date: "التاريخ", value: "القيمة", total: "المجموع",
++      category: "الفئة", empty: "لا توجد بيانات لهذه الفترة.",
++      tone: {
++        ok: "على المسار الصحيح", warn: "يحتاج إلى انتباه",
++        danger: "يلزم اتخاذ إجراء", neutral: "للعلم",
++      },
++      direction: {
++        up_good: "القيمة الأعلى أفضل", down_good: "القيمة الأقل أفضل",
++        neutral: "يعتمد على السياق",
++      },
++    },
++    change: {
++      up: "ارتفاع", down: "انخفاض", flat: "لا تغيير",
++      favorable: "إيجابي", adverse: "سلبي", neutral: "محايد",
++      omitted: {
++        no_historical_snapshot: "تمثّل هذه القيمة لحظة واحدة ولا يتوفر سجل سابق للمقارنة.",
++        earlier_window_not_read: "لم يُرجع المصدر بيانات الفترة السابقة للمقارنة.",
++        missing_earlier_window: "لم تُسجّل بيانات في الفترة السابقة.",
++        partial_earlier_window: "بيانات الفترة السابقة غير مكتملة.",
++        definition_changed: "تغيّر تعريف المؤشر بين الفترتين.",
++        stale_current_value: "تأتي القيمة الحالية من لقطة محفوظة.",
++        window_withheld: "حُجبت بيانات إحدى الفترتين لحماية الخصوصية.",
++        countdown_metric: "لا تُقارن قيم العد التنازلي بين الفترات.",
++        source_unreadable: "تعذّرت قراءة المصدر.",
++      },
++    },
++  },
++  hi: {
++    states: {
++      partial: "आंशिक डेटा", estimated: "अनुमान",
++      stale: "सहेजा गया स्नैपशॉट", empty: "कोई डेटा नहीं",
++      unavailable: "उपलब्ध नहीं", permission_limited: "सीमित पहुँच",
++      not_configured: "सेट अप नहीं हुआ",
++      small_group: "विद्यार्थियों की गोपनीयता के लिए मान छिपाया गया है",
++      protects_other_group: "मान छिपाया गया है ताकि दूसरे समूह के परिणाम का अनुमान न लगाया जा सके",
++      below_source_threshold: "इस सीमा में परिणाम जारी नहीं किया जाता",
++    },
++    labels: {
++      chart: "चार्ट", table: "तालिका", tableOnly: "केवल तालिका में देखें",
++      date: "तारीख", value: "मान", total: "कुल",
++      category: "श्रेणी", empty: "इस अवधि का कोई डेटा नहीं है।",
++      tone: {
++        ok: "सही दिशा में", warn: "ध्यान देना ज़रूरी है",
++        danger: "कार्रवाई ज़रूरी है", neutral: "जानकारी के लिए",
++      },
++      direction: {
++        up_good: "अधिक मान बेहतर है", down_good: "कम मान बेहतर है",
++        neutral: "संदर्भ पर निर्भर",
++      },
++    },
++    change: {
++      up: "बढ़ोतरी", down: "गिरावट", flat: "कोई बदलाव नहीं",
++      favorable: "अनुकूल", adverse: "प्रतिकूल", neutral: "तटस्थ",
++      omitted: {
++        no_historical_snapshot: "यह मान एक समय का है और तुलना के लिए कोई पुराना रिकॉर्ड नहीं है।",
++        earlier_window_not_read: "स्रोत ने तुलना के लिए पिछली अवधि का डेटा नहीं भेजा।",
++        missing_earlier_window: "पिछली अवधि में कोई डेटा दर्ज नहीं हुआ।",
++        partial_earlier_window: "पिछली अवधि का डेटा अधूरा है।",
++        definition_changed: "दोनों अवधियों के बीच इस माप की परिभाषा बदल गई।",
++        stale_current_value: "मौजूदा मान सहेजे गए स्नैपशॉट से लिया गया है।",
++        window_withheld: "गोपनीयता के लिए एक अवधि का डेटा छिपाया गया है।",
++        countdown_metric: "अलग-अलग अवधियों की उलटी गिनती की तुलना नहीं की जाती।",
++        source_unreadable: "स्रोत से डेटा नहीं पढ़ा जा सका।",
++      },
++    },
++  },
++};
++
++export function homeLabels(locale: string): HomeLabels {
++  return copy[coerceToSupported(locale)];
++}
+diff --git a/apps/web/src/components/admin/v3/home/readHome.ts b/apps/web/src/components/admin/v3/home/readHome.ts
+new file mode 100644
+index 0000000..804cad6
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/home/readHome.ts
+@@ -0,0 +1,108 @@
++import "server-only";
++
++import type { AcademicPeriod, DashboardValue } from "@aivo/admin-contracts";
++import type { SessionData } from "@/lib/auth/session";
++import { resolveCustomerAdmin } from "@/lib/admin-dashboard/scope";
++import { sourcesForRoleAndScope, buildViewModel } from "@/lib/admin-dashboard/registry";
++import { readVerifiedTenantIdentity } from "@/lib/admin-dashboard/tenant-identity";
++import { readDistrictSources, type DistrictSourceKey } from "@/lib/admin-dashboard/sources/district";
++import { readSchoolSources, type SchoolSourceKey } from "@/lib/admin-dashboard/sources/school";
++import { readSpedSources, type SpedSourceKey } from "@/lib/admin-dashboard/sources/sped";
++import {
++  buildRebuiltDistrictHomeViewModel,
++  buildRebuiltSchoolHomeViewModel,
++  buildRebuiltSpedHomeViewModel,
++  type SchoolOverviewPreviousFields,
++} from "@/lib/admin-dashboard/rebuilt-homes";
++
++// Keep the existing scope intersection and reporting status. The source bags and
++// the old model (which includes named rows) never cross the client boundary.
++export async function readHome(session: SessionData, period: AcademicPeriod, requestedSchoolId: string | null) {
++  const resolved = resolveCustomerAdmin(session, { requestedSchoolId });
++  if (!resolved || resolved.campusDenial) return null;
++  const { scope, role } = resolved;
++  const keys = sourcesForRoleAndScope(role, scope);
++  if (!keys.length) return null;
++  const readAt = new Date().toISOString();
++  const identity = readVerifiedTenantIdentity(session, scope.tenantId);
++
++  if (role === "district_admin") {
++    const [bag, org] = await Promise.all([
++      readDistrictSources(session, scope.tenantId, keys as readonly DistrictSourceKey[], period),
++      identity,
++    ]);
++    const summary = org ?? bag.organizationSummary?.data;
++    const input = {
++      role,
++      period,
++      readAt,
++      bag,
++      scope: summary ? { ...scope, orgKind: summary.orgKind, displayName: summary.name } : scope,
++    };
++    return {
++      status: buildViewModel(input),
++      model: buildRebuiltDistrictHomeViewModel(input),
++      trendState: bag.participationTrend?.state,
++      rowsState: bag.learnersBySchool?.state,
++    };
++  }
++
++  const campus = scope.schoolId;
++  if (!campus) return null;
++  if (role === "school_admin") {
++    const [bag, org] = await Promise.all([
++      readSchoolSources(session, campus, keys as readonly SchoolSourceKey[], "school", period),
++      identity,
++    ]);
++    const input = {
++      role,
++      period,
++      readAt,
++      bag,
++      scope: { ...scope, displayName: bag.schoolSummary?.data?.name ?? org?.name ?? null },
++    };
++    const model = buildRebuiltSchoolHomeViewModel(input);
++    // This version of the reader returns sessions when distinct active learners
++    // are absent. A session count must never be labelled a learner count.
++    const activity = bag.lessonActivity?.data as SchoolOverviewPreviousFields | undefined;
++    const sessions = typeof activity?.activeLearnersInPeriod !== "number";
++    return {
++      status: buildViewModel(input),
++      model,
++      sessions,
++      trendState: bag.lessonActivity?.state,
++      rowsState: bag.classHealth?.state,
++      windows: !!bag.schoolIep?.data?.windows,
++      reviewDays: bag.schoolIep?.data?.upcomingReviews
++        ?.slice(0, model.planReviewsQueue.rows.length)
++        .map((row) => row.daysUntilReview),
++    };
++  }
++  const [bag, org] = await Promise.all([
++    readSpedSources(session, campus, keys as readonly SpedSourceKey[], period),
++    identity,
++  ]);
++  const input = {
++    role,
++    period,
++    readAt,
++    bag,
++    scope: { ...scope, displayName: bag.schoolSummary?.data?.name ?? org?.name ?? null },
++  };
++  const model = buildRebuiltSpedHomeViewModel(input);
++  const windows = bag.reviewDeadlines?.data?.windows;
++  // The inclusive 30-day count overlaps the 7-day count. Do not draw the
++  // distribution unless the builder supplies an exhaustive, disjoint mix.
++  const { total, segments } = model.reviewDeadlineMix;
++  const verified = (v: DashboardValue) => (v.state === "ok" ? v.value : NaN);
++  const completeMix = !!windows && verified(total) === segments.reduce((n, s) => n + verified(s.value), 0);
++  return {
++    status: buildViewModel(input),
++    model,
++    windows: !!windows,
++    completeMix,
++    reviewDays: bag.reviewDeadlines?.data?.upcomingReviews
++      ?.slice(0, model.planReviewsQueue.rows.length)
++      .map((row) => row.daysUntilReview),
++  };
++}
+diff --git a/apps/web/src/components/admin/v3/home/renderHome.tsx b/apps/web/src/components/admin/v3/home/renderHome.tsx
+new file mode 100644
+index 0000000..c2a3ce8
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/home/renderHome.tsx
+@@ -0,0 +1,98 @@
++import type { ReactNode } from "react";
++import { getLocale, getTranslations } from "next-intl/server";
++import { ACADEMIC_PERIODS, type AcademicPeriod } from "@aivo/admin-contracts";
++import type { SessionData } from "@/lib/auth/session";
++import { dashboardReturnPath } from "@/lib/admin-dashboard/navigation";
++import { DistrictFirstRunChecklist } from "@/components/admin/DistrictFirstRunChecklist";
++import { LaunchEntry } from "@/components/district-launch/LaunchEntry";
++import { AdminMethodologyDrawer } from "@/components/admin/dashboard/AdminMethodologyDrawer";
++import { AdminHomeViewed } from "@/components/admin/dashboard/AdminHomeViewed";
++import { AdminSessionGuard } from "@/components/admin/dashboard/AdminSessionGuard";
++import { AdminRefreshScope } from "@/components/admin/dashboard/AdminRefreshScope";
++import { AdminRefreshButton } from "@/components/admin/dashboard/AdminRefreshButton";
++import { AdminDataStatusIsland } from "@/components/admin/dashboard/AdminDataStatusIsland";
++import { readHome } from "./readHome";
++import { Overview } from "./Overview";
++import { homeCopy } from "./copy";
++import styles from "./Overview.module.css";
++
++export async function renderHome(
++  session: SessionData,
++  period: AcademicPeriod,
++  requestedSchoolId: string | null,
++  extra?: ReactNode,
++) {
++  const result = await readHome(session, period, requestedSchoolId);
++  if (!result) return null;
++  const { status: vm, model, ...availability } = result;
++  const [locale, t] = await Promise.all([getLocale(), getTranslations()]);
++  const copy = homeCopy(locale);
++  const calendar = period === "term" || period === "year";
++  const resolved = vm.periodResolution;
++  const periodName = vm.periodAware ? t(`admin.dashboard.period.option.${period}`) : copy.snapshot;
++  const windowLabel =
++    !vm.periodAware || !calendar
++      ? periodName
++      : resolved?.resolved && resolved.termStart && resolved.termEnd
++        ? t("admin.dashboard.period.resolvedWindow", { start: resolved.termStart, end: resolved.termEnd })
++        : resolved && !resolved.resolved
++          ? t(
++              resolved.reasonCode === "calendar_unreadable"
++                ? "admin.dashboard.period.calendarUnreadable"
++                : "admin.dashboard.period.noTermCalendar",
++              { days: resolved.windowDays },
++            )
++          : t("admin.dashboard.state.unavailable");
++
++  return (
++    <AdminRefreshScope>
++      <div className={styles.home} data-home={model.home}>
++        <AdminSessionGuard />
++        <AdminHomeViewed role={vm.role} />
++        <header className={styles.toolbar}>
++          <div>
++            <h1>{copy[model.home]}</h1>
++            {model.displayName && <bdi>{model.displayName}</bdi>}
++            {vm.readOnly && <span> · {t("admin.dashboard.header.readOnly")}</span>}
++          </div>
++          {vm.periodAware && (
++            <nav className={styles.periods} aria-label={copy.period}>
++              {ACADEMIC_PERIODS.map((p) => (
++                <a
++                  key={p}
++                  href={dashboardReturnPath(vm.scope, p)}
++                  aria-current={p === period ? "true" : undefined}
++                >
++                  {t(`admin.dashboard.period.option.${p}`)}
++                </a>
++              ))}
++            </nav>
++          )}
++          <AdminRefreshButton />
++        </header>
++        {vm.periodAware && calendar && <p role="status">{windowLabel}</p>}
++        <AdminDataStatusIsland
++          showCoverage
++          incidents={vm.incidents}
++          pageHealth={vm.pageHealth}
++          sectionsReporting={vm.sectionCensus.reporting}
++          sectionsCountable={vm.sectionCensus.countable}
++          showIepCurrentNote={vm.independentIepCurrent}
++          scopeKind={vm.scope.kind}
++        />
++        <Overview model={model} locale={locale} period={windowLabel} scope={vm.scope} {...availability} />
++        {vm.role === "district_admin" && (
++          <>
++            <DistrictFirstRunChecklist />
++            <LaunchEntry area="district" />
++            {extra}
++          </>
++        )}
++        {vm.role === "school_admin" && vm.scope.schoolId && (
++          <LaunchEntry area="school" school={vm.scope.schoolId} />
++        )}
++        {vm.complianceDetail && <AdminMethodologyDrawer compliance={vm.complianceDetail} />}
++      </div>
++    </AdminRefreshScope>
++  );
++}
+diff --git a/apps/web/src/components/admin/v3/planReviewPreview.ts b/apps/web/src/components/admin/v3/planReviewPreview.ts
+new file mode 100644
+index 0000000..5b441cc
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/planReviewPreview.ts
+@@ -0,0 +1,68 @@
++import { validSchoolData } from "@/lib/admin-dashboard/sources/overview-validation";
++import type { SchoolOverview, OverviewSourceEnvelope } from "@/lib/api";
++import type { SchoolCaseloadWire } from "@/lib/api/iepCanonical";
++import type { Result } from "@/lib/contracts/types";
++
++export type Review = NonNullable<SchoolOverview["upcomingIepReviews"]>[number];
++type Windows = NonNullable<SchoolOverview["iepWindows"]>;
++type Source = Pick<OverviewSourceEnvelope, "state" | "readAt" | "snapshotAt">;
++export type QueueData = {
++  rows: Review[];
++  windows: Pick<Windows, "reviewsOverdue" | "reviewsDue7" | "reviewsDue30" | "reviewsDue120">;
++  source: Source;
++  roster?: SchoolCaseloadWire;
++};
++
++export function failed(error?: Result<unknown>["error"]): Result<QueueData> {
++  return { status: "error", error };
++}
++
++// Both workspace versions use the same validation and disclosure boundary.
++// Preserve totals separately from the limited list and discard extra fields.
++export function projectReviewPreview(
++  source: Source,
++  activeIepGoals: SchoolOverview["activeIepGoals"],
++  windows: SchoolOverview["iepWindows"],
++  rows: SchoolOverview["upcomingIepReviews"],
++  roster?: SchoolCaseloadWire,
++): Result<QueueData> {
++  const { state, readAt, snapshotAt } = source;
++  if (state === "permission_limited" || state === "not_configured") {
++    return failed({ code: state, message: "" });
++  }
++  if (
++    state === "unavailable" ||
++    !rows ||
++    !windows ||
++    windows.windowDays !== 120 ||
++    !validSchoolData("schoolIep", { activeIepGoals, windows, upcomingReviews: rows }) ||
++    windows.reviewsDue7 > windows.reviewsDue30 ||
++    windows.reviewsDue30 > windows.reviewsDue120 ||
++    rows.length > windows.reviewsOverdue + windows.reviewsDue120 ||
++    (state === "empty" && (rows.length || windows.reviewsOverdue || windows.reviewsDue120)) ||
++    rows.some(
++      (r) =>
++        !r.learnerId ||
++        !r.learnerName.trim() ||
++        typeof r.reviewDate !== "string" ||
++        !Number.isFinite(Date.parse(r.reviewDate)),
++    )
++  )
++    return failed();
++  const { reviewsOverdue, reviewsDue7, reviewsDue30, reviewsDue120 } = windows;
++  return {
++    status: "success",
++    data: {
++      source: { state, readAt, snapshotAt },
++      rows: rows.map(({ learnerId, learnerName, reviewDate, daysUntilReview, overdue }) => ({
++        learnerId,
++        learnerName,
++        reviewDate,
++        daysUntilReview,
++        overdue,
++      })),
++      windows: { reviewsOverdue, reviewsDue7, reviewsDue30, reviewsDue120 },
++      roster,
++    },
++  };
++}
+diff --git a/apps/web/src/components/admin/v3/sponsor-words.json b/apps/web/src/components/admin/v3/sponsor-words.json
+new file mode 100644
+index 0000000..f140430
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/sponsor-words.json
+@@ -0,0 +1,452 @@
++{
++  "en": {
++    "loading": "Loading sponsor overview…",
++    "title": "Sponsor overview",
++    "refresh": "Refresh",
++    "retry": "Retry",
++    "summary": "Sponsorship",
++    "contract": "Contract",
++    "snapshot": "Current",
++    "window": "Last 30 days",
++    "pending": "Pending renewals",
++    "available": "Available seats",
++    "term": "Days left in term",
++    "ended": "Days since term ended",
++    "assigned": "Assigned seats",
++    "active": "Active learners",
++    "dormant": "Dormant seats",
++    "cost": "Cost per active learner",
++    "funded": "Funded seats",
++    "waiting": "Waitlisted",
++    "impact": "Impact report",
++    "attendance": "Attendance by cohort",
++    "minutes": "Learning minutes",
++    "learners": "Learners",
++    "rate": "Attendance",
++    "group": "Cohort",
++    "all": "All sponsored learners",
++    "export": "Export impact CSV",
++    "renew": "Request renewal",
++    "sent": "Renewal requested.",
++    "mix": "Voucher status",
++    "latest": "Latest {n} vouchers",
++    "history": "Vouchers issued",
++    "tier": "Plan",
++    "redeemed": "Redeemed",
++    "issued": "Available",
++    "expired": "Expired",
++    "revoked": "Inactive",
++    "showAll": "Show all",
++    "less": "Show less",
++    "issue": "Issue family vouchers",
++    "submit": "Issue vouchers",
++    "amount": "Number of vouchers",
++    "attest": "Require confirmation of eligibility",
++    "uncertain": "We could not confirm the result. Check the list before sending another request."
++  },
++  "es": {
++    "loading": "Cargando resumen del patrocinio…",
++    "title": "Resumen del patrocinio",
++    "refresh": "Actualizar",
++    "retry": "Reintentar",
++    "summary": "Patrocinio",
++    "contract": "Contrato",
++    "snapshot": "Actual",
++    "window": "Últimos 30 días",
++    "pending": "Renovaciones pendientes",
++    "available": "Plazas disponibles",
++    "term": "Días restantes del contrato",
++    "ended": "Días desde el fin del contrato",
++    "assigned": "Plazas asignadas",
++    "active": "Estudiantes activos",
++    "dormant": "Plazas inactivas",
++    "cost": "Costo por estudiante activo",
++    "funded": "Plazas financiadas",
++    "waiting": "En lista de espera",
++    "impact": "Informe de impacto",
++    "attendance": "Asistencia por grupo",
++    "minutes": "Minutos de aprendizaje",
++    "learners": "Estudiantes",
++    "rate": "Asistencia",
++    "group": "Grupo",
++    "all": "Estudiantes con patrocinio",
++    "export": "Exportar impacto en CSV",
++    "renew": "Solicitar renovación",
++    "sent": "Se solicitó la renovación.",
++    "mix": "Estado de los vales",
++    "latest": "Últimos {n} vales",
++    "history": "Vales emitidos",
++    "tier": "Plan",
++    "redeemed": "Canjeados",
++    "issued": "Disponibles",
++    "expired": "Vencidos",
++    "revoked": "Inactivos",
++    "showAll": "Mostrar todo",
++    "less": "Mostrar menos",
++    "issue": "Emitir vales familiares",
++    "submit": "Emitir vales",
++    "amount": "Número de vales",
++    "attest": "Exigir confirmación de elegibilidad",
++    "uncertain": "No pudimos confirmar el resultado. Revisa la lista antes de enviar otra solicitud."
++  },
++  "fr": {
++    "loading": "Chargement du tableau de bord du mécène…",
++    "title": "Aperçu du mécénat",
++    "refresh": "Actualiser",
++    "retry": "Réessayer",
++    "summary": "Mécénat",
++    "contract": "Contrat",
++    "snapshot": "Situation actuelle",
++    "window": "30 derniers jours",
++    "pending": "Renouvellements en attente",
++    "available": "Places disponibles",
++    "term": "Jours avant échéance",
++    "ended": "Jours depuis la fin du contrat",
++    "assigned": "Places attribuées",
++    "active": "Apprenants actifs",
++    "dormant": "Places inactives",
++    "cost": "Coût par apprenant actif",
++    "funded": "Places financées",
++    "waiting": "Sur liste d’attente",
++    "impact": "Rapport d’impact",
++    "attendance": "Présence par groupe",
++    "minutes": "Minutes d’apprentissage",
++    "learners": "Apprenants",
++    "rate": "Présence",
++    "group": "Groupe",
++    "all": "Tous les apprenants soutenus",
++    "export": "Exporter le rapport en CSV",
++    "renew": "Demander le renouvellement",
++    "sent": "Demande de renouvellement envoyée.",
++    "mix": "État des bons",
++    "latest": "{n} derniers bons",
++    "history": "Bons émis",
++    "tier": "Offre",
++    "redeemed": "Utilisés",
++    "issued": "Disponibles",
++    "expired": "Expirés",
++    "revoked": "Inactifs",
++    "showAll": "Tout afficher",
++    "less": "Réduire",
++    "issue": "Émettre des bons pour les familles",
++    "submit": "Émettre les bons",
++    "amount": "Nombre de bons",
++    "attest": "Exiger une attestation d’éligibilité",
++    "uncertain": "Résultat non confirmé. Vérifiez la liste avant toute nouvelle demande."
++  },
++  "de": {
++    "loading": "Förderübersicht wird geladen…",
++    "title": "Förderübersicht",
++    "refresh": "Aktualisieren",
++    "retry": "Erneut versuchen",
++    "summary": "Förderung",
++    "contract": "Vertrag",
++    "snapshot": "Aktuell",
++    "window": "Letzte 30 Tage",
++    "pending": "Offene Verlängerungen",
++    "available": "Freie Plätze",
++    "term": "Verbleibende Vertragstage",
++    "ended": "Tage seit Vertragsende",
++    "assigned": "Zugewiesene Plätze",
++    "active": "Aktive Lernende",
++    "dormant": "Inaktive Plätze",
++    "cost": "Kosten pro aktivem Lernenden",
++    "funded": "Finanzierte Plätze",
++    "waiting": "Warteliste",
++    "impact": "Wirkungsbericht",
++    "attendance": "Anwesenheit nach Gruppe",
++    "minutes": "Lernzeit in Minuten",
++    "learners": "Lernende",
++    "rate": "Anwesenheit",
++    "group": "Gruppe",
++    "all": "Alle geförderten Lernenden",
++    "export": "Bericht als CSV exportieren",
++    "renew": "Verlängerung beantragen",
++    "sent": "Verlängerung beantragt.",
++    "mix": "Gutscheinstatus",
++    "latest": "Letzte {n} Gutscheine",
++    "history": "Ausgestellte Gutscheine",
++    "tier": "Tarif",
++    "redeemed": "Eingelöst",
++    "issued": "Verfügbar",
++    "expired": "Abgelaufen",
++    "revoked": "Inaktiv",
++    "showAll": "Alle anzeigen",
++    "less": "Weniger anzeigen",
++    "issue": "Familiengutscheine ausstellen",
++    "submit": "Gutscheine ausstellen",
++    "amount": "Anzahl der Gutscheine",
++    "attest": "Bestätigung der Berechtigung verlangen",
++    "uncertain": "Ergebnis unbestätigt. Prüfen Sie die Liste vor einer neuen Anfrage."
++  },
++  "pt": {
++    "loading": "Carregando resumo do patrocínio…",
++    "title": "Resumo do patrocínio",
++    "refresh": "Atualizar",
++    "retry": "Tentar novamente",
++    "summary": "Patrocínio",
++    "contract": "Contrato",
++    "snapshot": "Atual",
++    "window": "Últimos 30 dias",
++    "pending": "Renovações pendentes",
++    "available": "Vagas disponíveis",
++    "term": "Dias restantes do contrato",
++    "ended": "Dias desde o fim do contrato",
++    "assigned": "Vagas atribuídas",
++    "active": "Estudantes ativos",
++    "dormant": "Vagas inativas",
++    "cost": "Custo por estudante ativo",
++    "funded": "Vagas financiadas",
++    "waiting": "Na lista de espera",
++    "impact": "Relatório de impacto",
++    "attendance": "Frequência por grupo",
++    "minutes": "Minutos de aprendizagem",
++    "learners": "Estudantes",
++    "rate": "Frequência",
++    "group": "Grupo",
++    "all": "Todos os estudantes patrocinados",
++    "export": "Exportar impacto em CSV",
++    "renew": "Solicitar renovação",
++    "sent": "Renovação solicitada.",
++    "mix": "Status dos vouchers",
++    "latest": "Últimos {n} vouchers",
++    "history": "Vouchers emitidos",
++    "tier": "Plano",
++    "redeemed": "Resgatados",
++    "issued": "Disponíveis",
++    "expired": "Expirados",
++    "revoked": "Inativos",
++    "showAll": "Mostrar todos",
++    "less": "Mostrar menos",
++    "issue": "Emitir vouchers para famílias",
++    "submit": "Emitir vouchers",
++    "amount": "Número de vouchers",
++    "attest": "Exigir confirmação de elegibilidade",
++    "uncertain": "Não foi possível confirmar o resultado. Confira a lista antes de enviar outro pedido."
++  },
++  "zh": {
++    "loading": "正在加载资助概览…",
++    "title": "资助概览",
++    "refresh": "刷新",
++    "retry": "重试",
++    "summary": "资助情况",
++    "contract": "合同",
++    "snapshot": "当前",
++    "window": "过去 30 天",
++    "pending": "待处理的续约",
++    "available": "可用名额",
++    "term": "合同剩余天数",
++    "ended": "合同到期天数",
++    "assigned": "已分配名额",
++    "active": "活跃学员",
++    "dormant": "闲置名额",
++    "cost": "每位活跃学员的成本",
++    "funded": "资助名额",
++    "waiting": "等候名单",
++    "impact": "成效报告",
++    "attendance": "各群组出勤率",
++    "minutes": "学习时长（分钟）",
++    "learners": "学员",
++    "rate": "出勤率",
++    "group": "群组",
++    "all": "所有受资助学员",
++    "export": "导出成效报告 CSV",
++    "renew": "申请续约",
++    "sent": "已提交续约申请。",
++    "mix": "兑换券状态",
++    "latest": "最近 {n} 张兑换券",
++    "history": "已发放的兑换券",
++    "tier": "方案",
++    "redeemed": "已兑换",
++    "issued": "可用",
++    "expired": "已过期",
++    "revoked": "已停用",
++    "showAll": "显示全部",
++    "less": "收起",
++    "issue": "发放家庭兑换券",
++    "submit": "发放兑换券",
++    "amount": "兑换券数量",
++    "attest": "要求确认资格",
++    "uncertain": "无法确认结果。再次提交申请前，请先查看列表。"
++  },
++  "ja": {
++    "loading": "支援状況を読み込んでいます…",
++    "title": "支援状況",
++    "refresh": "更新",
++    "retry": "再試行",
++    "summary": "支援の概要",
++    "contract": "契約",
++    "snapshot": "現在",
++    "window": "過去30日間",
++    "pending": "更新申請中",
++    "available": "利用可能な枠",
++    "term": "契約の残り日数",
++    "ended": "契約終了からの日数",
++    "assigned": "割り当て済みの枠",
++    "active": "利用中の学習者",
++    "dormant": "未利用の枠",
++    "cost": "利用中の学習者1人当たりの費用",
++    "funded": "支援対象の枠",
++    "waiting": "キャンセル待ち",
++    "impact": "成果報告",
++    "attendance": "グループ別出席率",
++    "minutes": "学習時間（分）",
++    "learners": "学習者",
++    "rate": "出席率",
++    "group": "グループ",
++    "all": "支援対象の学習者全体",
++    "export": "成果報告をCSVで出力",
++    "renew": "更新を申請",
++    "sent": "更新を申請しました。",
++    "mix": "引換券の状態",
++    "latest": "直近の引換券{n}枚",
++    "history": "発行済みの引換券",
++    "tier": "プラン",
++    "redeemed": "引き換え済み",
++    "issued": "利用可能",
++    "expired": "期限切れ",
++    "revoked": "無効",
++    "showAll": "すべて表示",
++    "less": "表示を減らす",
++    "issue": "家族用引換券を発行",
++    "submit": "引換券を発行",
++    "amount": "引換券の枚数",
++    "attest": "資格の確認を必須にする",
++    "uncertain": "結果を確認できませんでした。再申請の前に一覧を確認してください。"
++  },
++  "ko": {
++    "loading": "후원 현황을 불러오는 중…",
++    "title": "후원 현황",
++    "refresh": "새로 고침",
++    "retry": "다시 시도",
++    "summary": "후원",
++    "contract": "계약",
++    "snapshot": "현재",
++    "window": "최근 30일",
++    "pending": "갱신 대기",
++    "available": "사용 가능한 이용권",
++    "term": "계약 만료까지 남은 일수",
++    "ended": "계약 종료 후 경과 일수",
++    "assigned": "배정된 이용권",
++    "active": "활성 학습자",
++    "dormant": "미사용 이용권",
++    "cost": "활성 학습자당 비용",
++    "funded": "후원 이용권",
++    "waiting": "대기 명단",
++    "impact": "성과 보고서",
++    "attendance": "그룹별 출석률",
++    "minutes": "학습 시간(분)",
++    "learners": "학습자",
++    "rate": "출석률",
++    "group": "그룹",
++    "all": "전체 후원 학습자",
++    "export": "성과 보고서 CSV 내보내기",
++    "renew": "갱신 요청",
++    "sent": "갱신을 요청했습니다.",
++    "mix": "바우처 상태",
++    "latest": "최근 바우처 {n}개",
++    "history": "발급된 바우처",
++    "tier": "요금제",
++    "redeemed": "사용됨",
++    "issued": "사용 가능",
++    "expired": "만료됨",
++    "revoked": "비활성",
++    "showAll": "모두 보기",
++    "less": "접기",
++    "issue": "가족용 바우처 발급",
++    "submit": "바우처 발급",
++    "amount": "바우처 수",
++    "attest": "자격 확인 필수",
++    "uncertain": "결과를 확인하지 못했습니다. 다시 요청하기 전에 목록을 확인하세요."
++  },
++  "ar": {
++    "loading": "جارٍ تحميل ملخص الرعاية…",
++    "title": "ملخص الرعاية",
++    "refresh": "تحديث",
++    "retry": "إعادة المحاولة",
++    "summary": "الرعاية",
++    "contract": "العقد",
++    "snapshot": "الوضع الحالي",
++    "window": "آخر ٣٠ يومًا",
++    "pending": "طلبات تجديد معلّقة",
++    "available": "المقاعد المتاحة",
++    "term": "الأيام المتبقية من العقد",
++    "ended": "الأيام منذ انتهاء العقد",
++    "assigned": "المقاعد المخصصة",
++    "active": "المتعلمون النشطون",
++    "dormant": "المقاعد غير النشطة",
++    "cost": "التكلفة لكل متعلم نشط",
++    "funded": "المقاعد المموّلة",
++    "waiting": "قائمة الانتظار",
++    "impact": "تقرير الأثر",
++    "attendance": "الحضور حسب المجموعة",
++    "minutes": "دقائق التعلم",
++    "learners": "المتعلمون",
++    "rate": "الحضور",
++    "group": "المجموعة",
++    "all": "جميع المتعلمين المشمولين بالرعاية",
++    "export": "تصدير تقرير الأثر بصيغة CSV",
++    "renew": "طلب التجديد",
++    "sent": "تم إرسال طلب التجديد.",
++    "mix": "حالة القسائم",
++    "latest": "أحدث {n} قسيمة",
++    "history": "القسائم الصادرة",
++    "tier": "الخطة",
++    "redeemed": "مستخدمة",
++    "issued": "متاحة",
++    "expired": "منتهية الصلاحية",
++    "revoked": "غير مفعّلة",
++    "showAll": "عرض الكل",
++    "less": "عرض أقل",
++    "issue": "إصدار قسائم للأسر",
++    "submit": "إصدار القسائم",
++    "amount": "عدد القسائم",
++    "attest": "اشتراط إقرار بالأهلية",
++    "uncertain": "تعذّر تأكيد النتيجة. راجع القائمة قبل إرسال طلب آخر."
++  },
++  "hi": {
++    "loading": "प्रायोजन का सारांश लोड हो रहा है…",
++    "title": "प्रायोजन का सारांश",
++    "refresh": "रीफ़्रेश करें",
++    "retry": "फिर कोशिश करें",
++    "summary": "प्रायोजन",
++    "contract": "अनुबंध",
++    "snapshot": "वर्तमान",
++    "window": "पिछले 30 दिन",
++    "pending": "लंबित नवीनीकरण",
++    "available": "उपलब्ध सीटें",
++    "term": "अनुबंध के शेष दिन",
++    "ended": "अनुबंध समाप्त हुए दिन",
++    "assigned": "आवंटित सीटें",
++    "active": "सक्रिय शिक्षार्थी",
++    "dormant": "निष्क्रिय सीटें",
++    "cost": "प्रति सक्रिय शिक्षार्थी लागत",
++    "funded": "वित्तपोषित सीटें",
++    "waiting": "प्रतीक्षा सूची",
++    "impact": "प्रभाव रिपोर्ट",
++    "attendance": "समूहवार उपस्थिति",
++    "minutes": "सीखने के मिनट",
++    "learners": "शिक्षार्थी",
++    "rate": "उपस्थिति",
++    "group": "समूह",
++    "all": "सभी प्रायोजित शिक्षार्थी",
++    "export": "प्रभाव रिपोर्ट CSV में निर्यात करें",
++    "renew": "नवीनीकरण का अनुरोध करें",
++    "sent": "नवीनीकरण का अनुरोध भेजा गया।",
++    "mix": "वाउचर की स्थिति",
++    "latest": "नवीनतम {n} वाउचर",
++    "history": "जारी किए गए वाउचर",
++    "tier": "प्लान",
++    "redeemed": "भुनाए गए",
++    "issued": "उपलब्ध",
++    "expired": "समाप्त",
++    "revoked": "निष्क्रिय",
++    "showAll": "सभी दिखाएँ",
++    "less": "कम दिखाएँ",
++    "issue": "परिवारों को वाउचर जारी करें",
++    "submit": "वाउचर जारी करें",
++    "amount": "वाउचर की संख्या",
++    "attest": "पात्रता की पुष्टि आवश्यक है",
++    "uncertain": "परिणाम की पुष्टि नहीं हो सकी। दूसरा अनुरोध भेजने से पहले सूची जाँचें।"
++  }
++}
+diff --git a/apps/web/src/components/admin/v3/sponsor-words.ts b/apps/web/src/components/admin/v3/sponsor-words.ts
+new file mode 100644
+index 0000000..489a253
+--- /dev/null
++++ b/apps/web/src/components/admin/v3/sponsor-words.ts
+@@ -0,0 +1,9 @@
++import { coerceToSupported, type SupportedLocale } from "@aivo/i18n-contract";
++import copy from "./sponsor-words.json";
++
++export type SponsorWords = typeof copy.en;
++const catalog: Record<SupportedLocale, SponsorWords> = copy;
++
++export function sponsorWords(locale: string) {
++  return catalog[coerceToSupported(locale)];
++}
+diff --git a/apps/web/messages/ar.json b/apps/web/messages/ar.json
+index 5480a7f..0634d14 100644
+--- a/apps/web/messages/ar.json
++++ b/apps/web/messages/ar.json
+@@ -20064,6 +20064,11 @@
+         "spedReviewsOverdue": "متأخر بمقدار {days, plural, one {# يوم} other {# يوم}}",
+         "spedReviewsStatusCol": "الحالة",
+         "spedReviewsSub": "المراجعات السنوية المستحقة خلال الأشهر الأربعة القادمة أو المتأخرة بالفعل، الأقرب أولًا. عرض الخطة التعليمية الفردية (IEP) لكل متعلّم يتضمن الجدول الكامل.",
++        "reviewWindow": "تستحق خلال {days} يومًا",
++        "reviewSearch": "البحث باسم المتعلّم",
++        "reviewClear": "مسح عوامل التصفية",
++        "reviewPartial": "أرسلت المدرسة جزءًا من القائمة فقط. تشمل الأعداد والبحث المراجعات المعروضة فقط.",
++        "reviewNoMatch": "لا توجد مراجعات مطابقة في هذه القائمة.",
+         "spedReviewsTitle": "مراجعات الخطط التعليمية الفردية (IEP) القادمة",
+         "spedScopeViewing": "عرض",
+         "spedScopeYour": "مدرستك",
+diff --git a/apps/web/messages/de.json b/apps/web/messages/de.json
+index ca8f97d..c2aeb22 100644
+--- a/apps/web/messages/de.json
++++ b/apps/web/messages/de.json
+@@ -20064,6 +20064,11 @@
+         "spedReviewsOverdue": "Überfällig um {days, plural, one {# Tag} other {# Tage}}",
+         "spedReviewsStatusCol": "Status",
+         "spedReviewsSub": "Jährliche Überprüfungen, die in den nächsten 4 Monaten fällig oder bereits überfällig sind, früheste zuerst. Die IEP-Ansicht pro Lernende:r enthält den vollständigen Zeitplan.",
++        "reviewWindow": "Fällig in den nächsten {days} Tagen",
++        "reviewSearch": "Nach Lernenden suchen",
++        "reviewClear": "Filter löschen",
++        "reviewPartial": "Die Schule hat nur einen Teil der Liste übermittelt. Die Zahlen und die Suche beziehen sich auf die angezeigten Überprüfungen.",
++        "reviewNoMatch": "Keine passenden Überprüfungen in dieser Liste.",
+         "spedReviewsTitle": "Anstehende IEP-Überprüfungen",
+         "spedScopeViewing": "Angezeigt",
+         "spedScopeYour": "Ihre Schule",
+diff --git a/apps/web/messages/en.json b/apps/web/messages/en.json
+index 350b8da..4f8d050 100644
+--- a/apps/web/messages/en.json
++++ b/apps/web/messages/en.json
+@@ -14578,6 +14578,11 @@
+         "spedInterventionsLearnerCol": "Learner",
+         "spedInterventionsTypeCol": "Type",
+         "spedInterventionsStartCol": "Started",
++        "reviewWindow": "Due within {days} days",
++        "reviewSearch": "Search by learner",
++        "reviewClear": "Clear filters",
++        "reviewPartial": "The school returned only part of the list. Counts and search cover the reviews shown.",
++        "reviewNoMatch": "No matching reviews in this list.",
+         "spedReviewsTitle": "Upcoming IEP reviews",
+         "spedReviewsSub": "Annual reviews due in the next 4 months or already overdue, earliest first. The per-learner IEP view has the full schedule.",
+         "spedReviewsEmpty": "No reviews are coming due in the next 4 months.",
+diff --git a/apps/web/messages/es.json b/apps/web/messages/es.json
+index 4551afd..71bc124 100644
+--- a/apps/web/messages/es.json
++++ b/apps/web/messages/es.json
+@@ -20118,6 +20118,11 @@
+         "spedReviewsOverdue": "Vencida hace {days, plural, one {# día} other {# días}}",
+         "spedReviewsStatusCol": "Estado",
+         "spedReviewsSub": "Revisiones anuales que vencen en los próximos 4 meses o ya vencidas, las más próximas primero. La vista de IEP por estudiante tiene el calendario completo.",
++        "reviewWindow": "Vencen en los próximos {days} días",
++        "reviewSearch": "Buscar por estudiante",
++        "reviewClear": "Borrar filtros",
++        "reviewPartial": "La escuela solo envió parte de la lista. Los recuentos y la búsqueda se limitan a las revisiones visibles.",
++        "reviewNoMatch": "No hay revisiones que coincidan en esta lista.",
+         "spedReviewsTitle": "Próximas revisiones de IEP",
+         "spedScopeViewing": "Viendo",
+         "spedScopeYour": "Tu escuela",
+diff --git a/apps/web/messages/fr.json b/apps/web/messages/fr.json
+index 83ba578..4980b98 100644
+--- a/apps/web/messages/fr.json
++++ b/apps/web/messages/fr.json
+@@ -20064,6 +20064,11 @@
+         "spedReviewsOverdue": "En retard de {days, plural, one {# jour} other {# jours}}",
+         "spedReviewsStatusCol": "Statut",
+         "spedReviewsSub": "Révisions annuelles attendues dans les 4 prochains mois ou déjà en retard, les plus proches d’abord. La vue IEP par apprenant contient le calendrier complet.",
++        "reviewWindow": "Échéance sous {days} jours",
++        "reviewSearch": "Rechercher par élève",
++        "reviewClear": "Effacer les filtres",
++        "reviewPartial": "L’école a transmis une partie de la liste. Les nombres et la recherche concernent uniquement les révisions affichées.",
++        "reviewNoMatch": "Aucune révision correspondante dans cette liste.",
+         "spedReviewsTitle": "Prochaines révisions IEP",
+         "spedScopeViewing": "Affichage",
+         "spedScopeYour": "Votre école",
+diff --git a/apps/web/messages/hi.json b/apps/web/messages/hi.json
+index 39b2255..ae874a4 100644
+--- a/apps/web/messages/hi.json
++++ b/apps/web/messages/hi.json
+@@ -20064,6 +20064,11 @@
+         "spedReviewsOverdue": "{days, plural, one {# दिन} other {# दिनों}} से अतिदेय",
+         "spedReviewsStatusCol": "स्थिति",
+         "spedReviewsSub": "अगले 4 महीनों में नियत या पहले से अतिदेय वार्षिक समीक्षाएं, पहले सबसे जल्दी वाली। प्रति-शिक्षार्थी IEP दृश्य में पूरा शेड्यूल है।",
++        "reviewWindow": "अगले {days} दिनों में देय",
++        "reviewSearch": "विद्यार्थी के नाम से खोजें",
++        "reviewClear": "फ़िल्टर हटाएँ",
++        "reviewPartial": "स्कूल ने सूची का एक हिस्सा ही भेजा है। गिनती और खोज में केवल दिखाई गई समीक्षाएँ शामिल हैं।",
++        "reviewNoMatch": "इस सूची में कोई मेल खाती समीक्षा नहीं मिली।",
+         "spedReviewsTitle": "आगामी IEP समीक्षाएं",
+         "spedScopeViewing": "देखा जा रहा है",
+         "spedScopeYour": "आपका स्कूल",
+diff --git a/apps/web/messages/ja.json b/apps/web/messages/ja.json
+index 022d278..4d88079 100644
+--- a/apps/web/messages/ja.json
++++ b/apps/web/messages/ja.json
+@@ -20064,6 +20064,11 @@
+         "spedReviewsOverdue": "{days, plural, one {#日} other {#日}}超過",
+         "spedReviewsStatusCol": "ステータス",
+         "spedReviewsSub": "今後4か月以内に期限を迎えるか、すでに超過している年次レビューを、期限の早い順に表示しています。学習者ごとのIEP表示に全スケジュールがあります。",
++        "reviewWindow": "{days}日以内に期限",
++        "reviewSearch": "学習者名で検索",
++        "reviewClear": "絞り込みを解除",
++        "reviewPartial": "学校から届いた一覧は一部のみです。件数と検索の対象は表示中の見直しに限られます。",
++        "reviewNoMatch": "この一覧に該当する見直しはありません。",
+         "spedReviewsTitle": "今後のIEPレビュー",
+         "spedScopeViewing": "表示中",
+         "spedScopeYour": "あなたの学校",
+diff --git a/apps/web/messages/ko.json b/apps/web/messages/ko.json
+index 5a4ab2d..9d48844 100644
+--- a/apps/web/messages/ko.json
++++ b/apps/web/messages/ko.json
+@@ -20064,6 +20064,11 @@
+         "spedReviewsOverdue": "{days, plural, one {#일} other {#일}} 지연",
+         "spedReviewsStatusCol": "상태",
+         "spedReviewsSub": "향후 4개월 내에 마감되거나 이미 지연된 연례 검토를 가장 빠른 순으로 표시합니다. 학습자별 IEP 보기에 전체 일정이 있습니다.",
++        "reviewWindow": "{days}일 이내 기한",
++        "reviewSearch": "학습자 이름으로 검색",
++        "reviewClear": "필터 지우기",
++        "reviewPartial": "학교에서 목록의 일부만 보냈습니다. 표시된 검토 항목만 집계하고 검색합니다.",
++        "reviewNoMatch": "이 목록에 일치하는 검토 항목이 없습니다.",
+         "spedReviewsTitle": "예정된 IEP 검토",
+         "spedScopeViewing": "보는 중",
+         "spedScopeYour": "내 학교",
+diff --git a/apps/web/messages/pt.json b/apps/web/messages/pt.json
+index 1ed5ca8..c843c5b 100644
+--- a/apps/web/messages/pt.json
++++ b/apps/web/messages/pt.json
+@@ -20064,6 +20064,11 @@
+         "spedReviewsOverdue": "Atrasada em {days, plural, one {# dia} other {# dias}}",
+         "spedReviewsStatusCol": "Situação",
+         "spedReviewsSub": "Revisões anuais previstas para os próximos 4 meses ou já atrasadas, das mais próximas às mais distantes. A visão de IEP por aluno traz o cronograma completo.",
++        "reviewWindow": "Vencem nos próximos {days} dias",
++        "reviewSearch": "Buscar por estudante",
++        "reviewClear": "Limpar filtros",
++        "reviewPartial": "A escola enviou apenas parte da lista. As contagens e a busca abrangem apenas as revisões exibidas.",
++        "reviewNoMatch": "Nenhuma revisão correspondente nesta lista.",
+         "spedReviewsTitle": "Próximas revisões de IEP",
+         "spedScopeViewing": "Visualizando",
+         "spedScopeYour": "Sua escola",
+diff --git a/apps/web/messages/zh.json b/apps/web/messages/zh.json
+index df3569f..c89da4e 100644
+--- a/apps/web/messages/zh.json
++++ b/apps/web/messages/zh.json
+@@ -20064,6 +20064,11 @@
+         "spedReviewsOverdue": "已逾期 {days, plural, one {# 天} other {# 天}}",
+         "spedReviewsStatusCol": "状态",
+         "spedReviewsSub": "未来 4 个月内到期或已逾期的年度复评，最早的排在前面。按学习者的 IEP 视图含完整日程。",
++        "reviewWindow": "{days} 天内到期",
++        "reviewSearch": "按学生姓名搜索",
++        "reviewClear": "清除筛选条件",
++        "reviewPartial": "学校仅提供了部分列表。统计和搜索仅涵盖所显示的复审项目。",
++        "reviewNoMatch": "此列表中没有匹配的复审项目。",
+         "spedReviewsTitle": "即将到来的 IEP 复评",
+         "spedScopeViewing": "正在查看",
+         "spedScopeYour": "贵校",

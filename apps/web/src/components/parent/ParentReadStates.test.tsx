@@ -20,6 +20,11 @@ const api = vi.hoisted(() => ({
   getBrainProfile: vi.fn(), listHomework: vi.fn(), listReports: vi.fn(),
   listSessions: vi.fn(), listCalendarEvents: vi.fn(), getBaselineReadiness: vi.fn(),
 }));
+const tenantFlags = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/auth/session", () => ({
+  getSession: async () => ({ userId: "parent", role: "parent", tenantId: "family" }),
+}));
+vi.mock("@/server/services/tenant-flags", () => ({ resolveWebTenantFlags: tenantFlags }));
 vi.mock("@/lib/api", () => api);
 vi.mock("next/navigation", () => ({ useParams: () => ({ learnerId: "sample" }) }));
 
@@ -28,6 +33,9 @@ vi.mock("next/navigation", () => ({ useParams: () => ({ learnerId: "sample" }) }
 vi.mock("@/components/home/contract", () => ({ trackHomeEvent: vi.fn() }));
 vi.mock("./views/ProgressView", () => ({
   ParentProgressPanel: ({ learnerId }: { learnerId: string }) => <div data-testid="progress-panel">{learnerId}</div>,
+}));
+vi.mock("./views/FamilyProgress", () => ({
+  FamilyProgress: ({ learnerId }: { learnerId: string }) => <div data-testid="family-progress">{learnerId}</div>,
 }));
 vi.mock("./RecommendationApprovalsCard", () => ({ RecommendationApprovalsCard: () => null }));
 vi.mock("./AdaptationExplainabilityCard", () => ({ AdaptationExplainabilityCard: () => null }));
@@ -107,28 +115,61 @@ afterEach(() => {
 });
 
 describe("parent roster and progress reads", () => {
-  it("retries the roster without suggesting a new learner or mounting another learner's progress", async () => {
-    api.listLearnersForParent.mockResolvedValueOnce(outage);
-    mount(<ParentProgressPage />);
-    await screen.findByRole("alert");
-    expect(screen.queryByText(en.parent.progress.emptyTitle)).toBeNull();
-    expect(screen.queryByText(en.parent.progress.addLearner)).toBeNull();
-    expect(screen.queryByTestId("progress-panel")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: retry }));
-    expect((await screen.findByTestId("progress-panel")).textContent).toBe(learner.id);
-    expect(api.listLearnersForParent).toHaveBeenCalledTimes(2);
-  });
-
-  it.each([
-    ["progress", ParentProgressPage], ["reports", ReportsView], ["sessions", SessionsView],
-    ["team", TeamView], ["calendar", CalendarView], ["learners", LearnersView],
-  ] as const)("offers sign-in instead of retry on an expired %s roster", async (_view, View) => {
-    api.listLearnersForParent.mockResolvedValue({ status: "error", error: { code: "SVC_401" } });
-    mount(<View />);
+  async function expectSignIn() {
     const link = await screen.findByRole("link", { name: en.auth.password.cta });
     expect(link.getAttribute("href")).toBe("/signin");
     expect(screen.queryByRole("button", { name: retry })).toBeNull();
     expect(api.listLearnersForParent).toHaveBeenCalledTimes(1);
+  }
+
+  describe.each([false, true])("progress with family switch %s", (family) => {
+    async function showProgress() {
+      tenantFlags.mockResolvedValue({ oneProductFamily: family });
+      const page = await ParentProgressPage();
+      expect(tenantFlags).toHaveBeenCalledWith("family");
+      expect(page.props.rebuilt).toBe(family);
+      mount(page);
+    }
+
+    it("offers sign-in instead of retry on an expired progress roster", async () => {
+      api.listLearnersForParent.mockResolvedValue({ status: "error", error: { code: "SVC_401" } });
+      await showProgress();
+      await expectSignIn();
+      expect(screen.queryByText(en.parent.progress.addLearner)).toBeNull();
+    });
+
+    it("retries the roster without suggesting a new learner or mounting another learner's progress", async () => {
+      api.listLearnersForParent.mockResolvedValueOnce(outage);
+      await showProgress();
+      await screen.findByRole("alert");
+      expect(screen.queryByText(en.parent.progress.emptyTitle)).toBeNull();
+      expect(screen.queryByText(en.parent.progress.addLearner)).toBeNull();
+      expect(screen.queryByTestId("progress-panel")).toBeNull();
+      expect(screen.queryByTestId("family-progress")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: retry }));
+      const panel = await screen.findByTestId(family ? "family-progress" : "progress-panel");
+      expect(panel.textContent).toBe(learner.id);
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(api.listLearnersForParent).toHaveBeenCalledTimes(2);
+    });
+
+    it("still offers onboarding after a successful empty roster", async () => {
+      api.listLearnersForParent.mockResolvedValue(success([]));
+      await showProgress();
+      const add = await screen.findByRole("link", { name: en.parent.progress.addLearner });
+      expect(add.getAttribute("href")).toBe("/onboarding/learner/new");
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(api.listLearnersForParent).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it.each([
+    ["reports", ReportsView], ["sessions", SessionsView],
+    ["team", TeamView], ["calendar", CalendarView], ["learners", LearnersView],
+  ] as const)("offers sign-in instead of retry on an expired %s roster", async (_view, View) => {
+    api.listLearnersForParent.mockResolvedValue({ status: "error", error: { code: "SVC_401" } });
+    mount(<View />);
+    await expectSignIn();
   });
 
   it.each([401, 403])("handles a %i when loading family invitations without offering retry", async (status) => {
@@ -177,14 +218,6 @@ describe("parent roster and progress reads", () => {
     fireEvent.click(await screen.findByRole("button", { name: retry }));
     await waitFor(() => expect(api.getLearner).toHaveBeenCalledTimes(2));
     expect(api.listHomework).toHaveBeenCalledTimes(1);
-  });
-
-  it("still offers onboarding after a successful empty roster", async () => {
-    api.listLearnersForParent.mockResolvedValue(success([]));
-    mount(<ParentProgressPage />);
-    const add = await screen.findByRole("link", { name: en.parent.progress.addLearner });
-    expect(add.getAttribute("href")).toBe("/onboarding/learner/new");
-    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it.each([

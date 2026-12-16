@@ -271,6 +271,7 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
             <MathKeypad
               audience="learner"
               disabled={!work.enabled}
+              capabilities={{ fractions: false, parentheses: false }}
               actionIdPrefix="canvas-key"
               labels={keypadLabels}
               testId="spatial-math-keypad"

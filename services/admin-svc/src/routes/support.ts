@@ -39,6 +39,8 @@ import {
   users,
   tenants,
   learners,
+  webauthnCredentials,
+  mfaRecoveryCodes,
 } from "@aivo/db";
 import {
   hasPlatformCapability,
@@ -122,31 +124,54 @@ function mapHandoff(row: any) {
   };
 }
 
-async function sendCommsInternal(
+export async function sendCommsInternal(
   path: string,
   payload: Record<string, unknown>,
-): Promise<{ status: "queued" | "failed"; outboxId: string | null }> {
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ status: "queued" | "failed" | "unknown"; outboxId: string | null }> {
   const baseUrl = process.env.COMMS_SVC_URL?.trim();
   if (!baseUrl) return { status: "failed", outboxId: null };
   try {
-    const res = await fetch(`${baseUrl.replace(/\/$/, "")}${path}`, {
+    const res = await fetchImpl(`${baseUrl.replace(/\/$/, "")}${path}`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         ...(process.env.INTERNAL_SERVICE_TOKEN
           ? { "x-internal-key": process.env.INTERNAL_SERVICE_TOKEN }
           : {}),
+        ...(typeof payload.idempotencyKey === "string" && payload.idempotencyKey
+          ? { "idempotency-key": payload.idempotencyKey }
+          : {}),
       },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return { status: "failed", outboxId: null };
-    const json = (await res.json().catch(() => ({}))) as { outboxId?: string; messageId?: string };
+    const json = (await res.json().catch(() => ({}))) as {
+      outboxId?: string;
+      messageId?: string;
+      status?: string;
+      deliveryStatus?: string;
+      queued?: boolean;
+      provider?: string | null;
+    };
+    // Finding 6: never report "queued" when comms-svc had no mail provider or refused delivery.
+    if (
+      json.queued === false ||
+      json.status === "failed" ||
+      json.deliveryStatus === "failed" ||
+      json.provider === "none" ||
+      json.provider === "unconfigured"
+    ) {
+      return { status: "failed", outboxId: null };
+    }
     const candidate = json.outboxId ?? json.messageId ?? null;
     const outboxId = candidate && UUID_RE.test(candidate) ? candidate : null;
     return { status: "queued", outboxId };
   } catch {
-    return { status: "failed", outboxId: null };
+    // Finding 2: timeout/network drop is "unknown" (distinct from "failed"),
+    // because the request may have been accepted by comms-svc.
+    return { status: "unknown", outboxId: null };
   }
 }
 
@@ -419,11 +444,23 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         });
       }
 
-      const tenantId = body.tenantId ? String(body.tenantId).trim() : null;
-      if (tenantId && !UUID_RE.test(tenantId)) {
-        return reply.code(400).send({ error: "tenantId must be a UUID", code: "invalid_input" });
+      // S7: public help-center intake never trusts a caller-supplied tenantId
+      // (nor refuses free-text "Account or organization ID" with 400). Carry
+      // any visitor-typed reference as text on the case; tenantId stays null.
+      const isPublicHelpCenter = rawChannel === "help_center" || callerService === "help-center";
+      const rawTenantInput = body.tenantId ? String(body.tenantId).trim() : null;
+      let tenantId: string | null = null;
+      let visitorAccountRef: string | null = null;
+      if (isPublicHelpCenter) {
+        tenantId = null;
+        if (rawTenantInput) visitorAccountRef = rawTenantInput.slice(0, 200);
+      } else {
+        tenantId = rawTenantInput;
+        if (tenantId && !UUID_RE.test(tenantId)) {
+          return reply.code(400).send({ error: "tenantId must be a UUID", code: "invalid_input" });
+        }
       }
-      const userId = body.userId ? String(body.userId).trim() : null;
+      const userId = isPublicHelpCenter ? null : (body.userId ? String(body.userId).trim() : null);
       if (userId && !UUID_RE.test(userId)) {
         return reply.code(400).send({ error: "userId must be a UUID", code: "invalid_input" });
       }
@@ -437,7 +474,10 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
           ? String(body.sourceRequestId ?? body.requestId).trim()
           : null;
       const topic = body.topic ? String(body.topic).trim() : null;
-      const ticketBody = String(body.body ?? body.description ?? "");
+      const baseBody = String(body.body ?? body.description ?? "");
+      const ticketBody = visitorAccountRef
+        ? `${baseBody}\n\n[Visitor-supplied account/organization reference: ${visitorAccountRef}]`.trim()
+        : baseBody;
 
       if (sourceRequestId) {
         const [existing] = await db
@@ -1104,15 +1144,10 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
       }
 
-      let recipientEmail = ticket.requesterEmail?.trim() || null;
-      if (!recipientEmail && ticket.userId) {
-        const [u] = await db
-          .select({ email: users.email })
-          .from(users)
-          .where(eq(users.id, ticket.userId))
-          .limit(1);
-        recipientEmail = u?.email?.trim() || null;
-      }
+      // Approved recipient rule (proposal-d18-support-reply-handoff.md §4;
+      // DECISIONS.md:483): a case without its own requester_email answers 422;
+      // never fall back to the linked user's email.
+      const recipientEmail = ticket.requesterEmail?.trim() || null;
       if (!recipientEmail) {
         return reply.code(422).send({
           error: "case has no requester_email for outbound reply",
@@ -1120,6 +1155,25 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         });
       }
 
+      // Finding 2: persist the reply row BEFORE sending so an in-flight failure
+      // cannot lose the record, and derive a deterministic idempotencyKey from
+      // the inserted comment row ID.
+      const [pendingRow] = await db
+        .insert(supportTicketComments)
+        .values({
+          ticketId: id,
+          authorId: actor.impersonatedBy || actor.sub || null,
+          authorEmail: actor.email || "",
+          authorRole: actor.role || "",
+          body: text,
+          kind: "reply",
+          visibility: "customer",
+          deliveryStatus: "unknown",
+          commsOutboxId: null,
+        })
+        .returning();
+
+      const idempotencyKey = `support-reply:${pendingRow.id}`;
       const delivery = await sendCommsInternal("/api/comms/internal/support-case-reply", {
         to: recipientEmail,
         ticketId: ticket.id,
@@ -1127,22 +1181,17 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         subject: ticket.subject,
         body: text,
         actorEmail: actor.email ?? "",
+        idempotencyKey,
       });
 
       const created = await db.transaction(async (tx: any) => {
         const [row] = await tx
-          .insert(supportTicketComments)
-          .values({
-            ticketId: id,
-            authorId: actor.impersonatedBy || actor.sub || null,
-            authorEmail: actor.email || "",
-            authorRole: actor.role || "",
-            body: text,
-            kind: "reply",
-            visibility: "customer",
+          .update(supportTicketComments)
+          .set({
             deliveryStatus: delivery.status,
             commsOutboxId: delivery.outboxId,
           })
+          .where(eq(supportTicketComments.id, pendingRow.id))
           .returning();
 
         await tx
@@ -1157,7 +1206,12 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
           commentId: row.id,
           deliveryStatus: delivery.status,
           commsOutboxId: delivery.outboxId,
-          outcome: delivery.status === "queued" ? "ok" : "delivery_failed",
+          outcome:
+            delivery.status === "queued"
+              ? "ok"
+              : delivery.status === "unknown"
+                ? "delivery_unknown"
+                : "delivery_failed",
         });
         return row;
       });
@@ -1186,8 +1240,25 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     } else {
       const lookupEmail = (requestedEmail ?? ticket.requesterEmail ?? "").trim().toLowerCase();
       if (lookupEmail) {
-        const [u] = await db.select().from(users).where(ilike(users.email, lookupEmail)).limit(1);
-        user = u ?? null;
+        // L3: exact case-insensitive match (never unescaped ilike) and strictly
+        // tenant-scoped; refuse email lookup on tenantless cases so we never scan platform-wide.
+        if (!ticket.tenantId) {
+          return {
+            refused: 422,
+            code: "case_tenant_required",
+            error: "case has no tenant; bind a tenant before resolving target account by email",
+          };
+        }
+        const matches = await db
+          .select()
+          .from(users)
+          .where(and(eq(users.tenantId, ticket.tenantId), eq(sql`lower(${users.email})`, lookupEmail)))
+          .orderBy(asc(users.id))
+          .limit(2);
+        if (matches.length > 1) {
+          return { refused: 409, code: "ambiguous_target_user", error: "multiple accounts match email in tenant" };
+        }
+        user = matches[0] ?? null;
       }
     }
     if (user && ticket.tenantId && user.tenantId && user.tenantId !== ticket.tenantId) {
@@ -1364,11 +1435,14 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       }
 
       const reason = String(req.body?.reason ?? "Support reset customer MFA").trim();
+      // L2: clear mfaMethod, WebAuthn credentials, and MFA recovery codes alongside TOTP secret.
       await db.transaction(async (tx: any) => {
         await tx
           .update(users)
-          .set({ mfaEnabled: false, totpSecretEncrypted: null })
+          .set({ mfaEnabled: false, mfaMethod: null, totpSecretEncrypted: null })
           .where(eq(users.id, resolved.user.id));
+        await tx.delete(webauthnCredentials).where(eq(webauthnCredentials.userId, resolved.user.id));
+        await tx.delete(mfaRecoveryCodes).where(eq(mfaRecoveryCodes.userId, resolved.user.id));
 
         await timelineEvent(
           tx,
@@ -1528,10 +1602,16 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     },
   );
 
-  // ── Resolve / update a hand-off (owning target team or PLATFORM_ADMIN) ───
+      // ── Resolve / update a hand-off (owning target team or PLATFORM_ADMIN) ───
   app.patch<{
     Params: { handoffId: string };
-    Body: { status?: string; resolutionNote?: string; linkedRecordType?: string; linkedRecordId?: string };
+    Body: {
+      status?: string;
+      expectedStatus?: string;
+      resolutionNote?: string;
+      linkedRecordType?: string;
+      linkedRecordId?: string;
+    };
   }>(
     "/api/admin-svc/support/handoffs/:handoffId",
     {
@@ -1583,6 +1663,26 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         });
       }
 
+      // Finding 4: enforce hand-off state preconditions and return 409 on conflict.
+      const expectedStatus =
+        typeof req.body?.expectedStatus === "string" && req.body.expectedStatus.trim()
+          ? req.body.expectedStatus.trim()
+          : null;
+      if (expectedStatus && existing.status !== expectedStatus) {
+        return reply.code(409).send({
+          error: "handoff state changed before update",
+          code: "handoff_state_conflict",
+          currentStatus: existing.status,
+        });
+      }
+      if (existing.status === "resolved" || existing.status === "declined") {
+        return reply.code(409).send({
+          error: "handoff is already in a terminal state",
+          code: "handoff_state_conflict",
+          currentStatus: existing.status,
+        });
+      }
+
       const isTerminal = nextStatus === "resolved" || nextStatus === "declined";
       const resolutionNote =
         req.body?.resolutionNote !== undefined ? String(req.body.resolutionNote).trim() : existing.resolutionNote;
@@ -1598,8 +1698,10 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
             resolvedBy: isTerminal ? (actor.impersonatedBy || actor.sub) : existing.resolvedBy,
             resolvedAt: isTerminal ? new Date() : existing.resolvedAt,
           })
-          .where(eq(supportCaseHandoffs.id, handoffId))
+          .where(and(eq(supportCaseHandoffs.id, handoffId), eq(supportCaseHandoffs.status, existing.status)))
           .returning();
+
+        if (!row) return null;
 
         if (ticket) {
           await timelineEvent(
@@ -1618,6 +1720,13 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         }
         return row;
       });
+
+      if (!updated) {
+        return reply.code(409).send({
+          error: "handoff state changed concurrently",
+          code: "handoff_state_conflict",
+        });
+      }
 
       return reply.code(200).send({ handoff: mapHandoff(updated) });
     },
@@ -1674,7 +1783,8 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
           .from(supportTickets)
           .where(eq(supportTickets.id, caseIdParam))
           .limit(1);
-        if (ticket && canAccessTicket(actor, ticket) && !isTerminalSupportStatus(ticket.status)) {
+        // Finding 5: pass ticket.tenantId (not the ticket row object) to canAccessTicket.
+        if (ticket && canAccessTicket(actor, ticket.tenantId ?? null) && !isTerminalSupportStatus(ticket.status)) {
           openCaseBound = true;
         }
       }
@@ -1718,10 +1828,11 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
           .from(tenants)
           .where(and(...conds))
           .limit(25);
+        // Finding 3: mask tenant name whenever `masked` is true (`!unmasked`).
         results = rows.map((r: any) => ({
           id: r.id,
-          name: r.name,
-          masked: isCare,
+          name: unmasked ? r.name : maskName(r.name),
+          masked: !unmasked,
         }));
       } else {
         const conds = [ilike(learners.name, pattern)];
@@ -1802,7 +1913,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         .from(supportTickets)
         .where(eq(supportTickets.id, caseId))
         .limit(1);
-      if (!ticket || !canAccessTicket(actor, ticket)) {
+      if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
         return reply.code(404).send({ error: "ticket_not_found" });
       }
       if (isTerminalSupportStatus(ticket.status)) {
@@ -1813,9 +1924,14 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       }
 
       const isCare = actor.role === "CUSTOMER_CARE";
+      // S8 + O4: a case with no requester account (`!ticket.userId`) returns NO learners.
+      // L4: when `ticket.userId` is present and `ticket.tenantId` is set, also constrain
+      // `learners.tenantId = ticket.tenantId`.
       const learnerConds = [];
-      if (ticket.userId) learnerConds.push(eq(learners.parentId, ticket.userId));
-      else if (ticket.tenantId) learnerConds.push(eq(learners.tenantId, ticket.tenantId));
+      if (ticket.userId) {
+        learnerConds.push(eq(learners.parentId, ticket.userId));
+        if (ticket.tenantId) learnerConds.push(eq(learners.tenantId, ticket.tenantId));
+      }
 
       const learnerRows = learnerConds.length
         ? await db
@@ -1872,12 +1988,13 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         });
       }
 
+      // F3: use the registered step-up scope `user:impersonate` (not unregistered `impersonation:start`).
       const stepUpToken = req.headers["x-step-up-token"];
-      if (!stepUpToken || !(await verifyStepUpViaIdentity(req, "impersonation:start"))) {
+      if (!stepUpToken || !(await verifyStepUpViaIdentity(req, "user:impersonate"))) {
         return reply.code(401).send({
           error: "step_up_required",
           code: "step_up_required",
-          scope: "impersonation:start",
+          scope: "user:impersonate",
         });
       }
 
@@ -1903,7 +2020,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         .from(supportTickets)
         .where(eq(supportTickets.id, caseId))
         .limit(1);
-      if (!ticket || !canAccessTicket(actor, ticket)) {
+      if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
         return reply.code(404).send({ error: "ticket_not_found" });
       }
       if (isTerminalSupportStatus(ticket.status)) {

@@ -57,6 +57,7 @@ import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C, colorWithAlpha } from "@mobile/theme";
 import { StageShowMeTrace } from "./StageShowMeTrace.native";
+import { hasUnfilledMathSlot, type MathKeypadCapabilities } from "@aivo/learner-ui/math-keypad";
 import { MathKeypadNative } from "../MathKeypadNative";
 import type { ShowMePlan } from "@aivo/stage-engine/scene-engine";
 
@@ -724,35 +725,47 @@ export function StageSceneNative({ step, revision, scene, learnerAgeBand, tutor,
       ) : null}
 
       {/* answer dock */}
-      {showPad ? (
-        <View style={n.dock}>
-          <View style={n.dockHeader}>
-            <Text style={n.dockLabel}>{t("stage.myAnswer")}</Text>
-            <Text style={n.dockEntry} accessibilityLiveRegion="polite">
-              {state.entry === "" ? "—" : state.entry}
-            </Text>
+      {showPad ? (() => {
+        const isRange = scene.answer.kind === "range";
+        const allowFraction = scene.answer.kind === "range" && Boolean(scene.answer.numericGrammar?.fraction);
+        const mathCapabilities: MathKeypadCapabilities = {
+          fractions: allowFraction,
+          decimals: isRange,
+          negatives: isRange,
+          parentheses: false,
+        };
+        const checkBlocked = awaitingNext || state.entry === "" || hasUnfilledMathSlot(state.entry);
+        return (
+          <View style={n.dock}>
+            <View style={n.dockHeader}>
+              <Text style={n.dockLabel}>{t("stage.myAnswer")}</Text>
+              <Text style={n.dockEntry} accessibilityLiveRegion="polite">
+                {state.entry === "" ? "—" : state.entry}
+              </Text>
+            </View>
+            <MathKeypadNative
+              audience="learner"
+              register={reg.register}
+              disabled={awaitingNext}
+              capabilities={mathCapabilities}
+              labels={{ backspace: t("stage.a11yDelete") }}
+              testIdPrefix="stage-pad-key"
+              testID="stage-math-keypad-native"
+              onKey={(key) => setState((s) => padInput(s, key))}
+            />
+            <ScanTarget onActivate={runCheck} label={t("stage.check")} enabled={!checkBlocked} radius={999}>
+              <Pressable
+                onPress={runCheck}
+                disabled={checkBlocked}
+                accessibilityRole="button"
+                style={[n.checkBtn, checkBlocked && { opacity: 0.55 }]}
+              >
+                <Text style={n.checkBtnText}>{t("stage.check")}</Text>
+              </Pressable>
+            </ScanTarget>
           </View>
-          <MathKeypadNative
-            audience="learner"
-            register={reg.register}
-            disabled={awaitingNext}
-            labels={{ backspace: t("stage.a11yDelete") }}
-            testIdPrefix="stage-pad-key"
-            testID="stage-math-keypad-native"
-            onKey={(key) => setState((s) => padInput(s, key))}
-          />
-          <ScanTarget onActivate={runCheck} label={t("stage.check")} enabled={!awaitingNext && state.entry !== ""} radius={999}>
-            <Pressable
-              onPress={runCheck}
-              disabled={awaitingNext || state.entry === ""}
-              accessibilityRole="button"
-              style={[n.checkBtn, (awaitingNext || state.entry === "") && { opacity: 0.55 }]}
-            >
-              <Text style={n.checkBtnText}>{t("stage.check")}</Text>
-            </Pressable>
-          </ScanTarget>
-        </View>
-      ) : null}
+        );
+      })() : null}
       {state.phase === "working" && scene.answer.kind === "placement" ? (
         <ScanTarget onActivate={runCheck} label={t("stage.check")} enabled={!awaitingNext} radius={999}>
           <Pressable onPress={runCheck} disabled={awaitingNext} accessibilityRole="button" style={[n.checkBtn, awaitingNext && { opacity: 0.55 }]}>

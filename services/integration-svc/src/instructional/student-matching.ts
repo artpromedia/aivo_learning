@@ -75,12 +75,14 @@ export async function matchExternalStudents(
     userId: string;
     externalId: string | null;
     email: string | null;
+    emailVerified: boolean | null;
   }> = await db
     .select({
       learnerId: learners.id,
       userId: users.id,
       externalId: users.externalId,
       email: users.email,
+      emailVerified: users.emailVerified,
     })
     .from(learners)
     .innerJoin(
@@ -96,7 +98,8 @@ export async function matchExternalStudents(
       const k = r.externalId.trim();
       bySis.set(k, [...(bySis.get(k) ?? []), r.learnerId]);
     }
-    if (r.email && r.email.trim()) {
+    // B4.2: auto-match by email ONLY when the Aivo user's email is verified.
+    if (r.emailVerified === true && r.email && r.email.trim()) {
       const k = r.email.trim().toLowerCase();
       byEmail.set(k, [...(byEmail.get(k) ?? []), r.learnerId]);
     }
@@ -241,6 +244,8 @@ export async function resolveStudentMatchQueueItem(
     actorUserId: string;
     action: "match" | "dismiss";
     learnerId?: string;
+    /** When set (e.g. SCHOOL_ADMIN), restrict resolution to queue items in these schools. */
+    allowedSchoolIds?: readonly string[];
   },
 ): Promise<{ ok: true; status: "matched" | "dismissed" } | { ok: false; error: string }> {
   const [item] = await db
@@ -255,6 +260,12 @@ export async function resolveStudentMatchQueueItem(
     .limit(1);
 
   if (!item) return { ok: false, error: "queue_item_not_found" };
+  if (
+    params.allowedSchoolIds !== undefined &&
+    (!item.schoolId || !params.allowedSchoolIds.includes(item.schoolId))
+  ) {
+    return { ok: false, error: "queue_item_not_found" };
+  }
 
   const now = new Date();
   if (params.action === "dismiss") {
@@ -273,11 +284,21 @@ export async function resolveStudentMatchQueueItem(
   if (!params.learnerId) return { ok: false, error: "learner_id_required" };
   // Enforce strict tenant isolation on target learner
   const [lr] = await db
-    .select({ id: learners.id })
+    .select({ id: learners.id, schoolId: learners.schoolId })
     .from(learners)
     .where(and(eq(learners.id, params.learnerId), eq(learners.tenantId, params.tenantId)))
     .limit(1);
   if (!lr) return { ok: false, error: "learner_not_in_tenant" };
+  // A school-scoped resolver (SCHOOL_ADMIN) may only map a roster entry to a
+  // learner in one of its own schools. A learner elsewhere in the tenant, or
+  // with no school, answers exactly like an unknown learner and nothing is
+  // written, so the refusal does not reveal that the learner exists.
+  if (
+    params.allowedSchoolIds !== undefined &&
+    (!lr.schoolId || !params.allowedSchoolIds.includes(lr.schoolId))
+  ) {
+    return { ok: false, error: "learner_not_in_tenant" };
+  }
 
   await upsertStudentRosterMapping(db, item.connectionId, item.externalStudentId, lr.id);
   await db

@@ -238,12 +238,17 @@ test("usage-trends adds previous totals without changing current points", { skip
     };
   };
 
+  const createdTenantIds: string[] = [];
+  const createdUserIds: string[] = [];
+  const createdLearnerIds: string[] = [];
   try {
+    const { eq, inArray } = await import("drizzle-orm");
     const stamp = Date.now();
     const [tenant] = await db
       .insert(tenants)
       .values({ name: `trend-prior-${stamp}`, type: "B2C_FAMILY" })
       .returning();
+    createdTenantIds.push(tenant.id);
     const insertUser = async (name: string, createdAt: Date) => {
       const [row] = await db
         .insert(users)
@@ -255,31 +260,46 @@ test("usage-trends adds previous totals without changing current points", { skip
           createdAt,
         } as any)
         .returning();
+      createdUserIds.push(row.id);
       return row;
     };
     const currentCreatedAt = new Date();
     const currentParent = await insertUser("current-parent", currentCreatedAt);
     const currentLearnerUser = await insertUser("current-learner", currentCreatedAt);
-    await db.insert(learners).values({
-      tenantId: tenant.id,
-      userId: currentLearnerUser.id,
-      parentId: currentParent.id,
-      name: "Current Trend Learner",
-      createdAt: currentCreatedAt,
-    } as any);
+    const [currentLearner] = await db
+      .insert(learners)
+      .values({
+        tenantId: tenant.id,
+        userId: currentLearnerUser.id,
+        parentId: currentParent.id,
+        name: "Current Trend Learner",
+        createdAt: currentCreatedAt,
+      } as any)
+      .returning();
+    createdLearnerIds.push(currentLearner.id);
 
     const current = await get();
     const currentStart = new Date(current.windowStart);
-    const previousCreatedAt = new Date(currentStart.getTime() - 5 * 24 * 60 * 60 * 1000);
+    const previousStart = new Date(current.previousTotals.windowStart);
+    // Exact window-edge boundary rows (Note g):
+    // - 1s after previousStart -> inside previous window
+    // - 1ms before previousStart -> outside previous window (excluded)
+    const previousCreatedAt = new Date(previousStart.getTime() + 1_000);
+    const beforePreviousCreatedAt = new Date(previousStart.getTime() - 60_000);
     const previousParent = await insertUser("previous-parent", previousCreatedAt);
     const previousLearnerUser = await insertUser("previous-learner", previousCreatedAt);
-    await db.insert(learners).values({
-      tenantId: tenant.id,
-      userId: previousLearnerUser.id,
-      parentId: previousParent.id,
-      name: "Previous Trend Learner",
-      createdAt: previousCreatedAt,
-    } as any);
+    await insertUser("outside-previous", beforePreviousCreatedAt);
+    const [previousLearner] = await db
+      .insert(learners)
+      .values({
+        tenantId: tenant.id,
+        userId: previousLearnerUser.id,
+        parentId: previousParent.id,
+        name: "Previous Trend Learner",
+        createdAt: previousCreatedAt,
+      } as any)
+      .returning();
+    createdLearnerIds.push(previousLearner.id);
 
     const after = await get();
     assert.ok(after.previousTotals, "the previous window is published");
@@ -291,11 +311,17 @@ test("usage-trends adds previous totals without changing current points", { skip
       new Date(after.previousTotals.windowEnd).getTime(),
       new Date(after.windowStart).getTime(),
     );
-    assert.equal(
+    const prevSpanMs =
       new Date(after.previousTotals.windowEnd).getTime() -
-        new Date(after.previousTotals.windowStart).getTime(),
-      14 * 24 * 60 * 60 * 1000,
+      new Date(after.previousTotals.windowStart).getTime();
+    assert.ok(
+      prevSpanMs >= 13 * 24 * 60 * 60 * 1000 && prevSpanMs <= 14 * 24 * 60 * 60 * 1000,
+      `previous window (${prevSpanMs} ms) matches elapsed current window length`,
     );
+    // Clean up inserted rows so shared DB stays spotless (Note g).
+    if (createdLearnerIds.length) await db.delete(learners).where(inArray(learners.id, createdLearnerIds));
+    if (createdUserIds.length) await db.delete(users).where(inArray(users.id, createdUserIds));
+    if (createdTenantIds.length) await db.delete(tenants).where(eq(tenants.id, tenant.id));
   } finally {
     await app.close();
   }

@@ -22,6 +22,11 @@ envFrom:
       optional: false
 
 env:
+  # The new design, on for the staging review (owner, 16 Dec 2026), with the
+  # web value in infra/k8s/web/overlays/staging/kustomization.yaml. learning-svc and the web lesson-shell routes project the same lesson, so both carry one value.
+  # This env entry overrides aivo-enterprise-flags ("false", shared with
+  # production) for staging only.
+  AIVO_FEATURE_LEARNER_EXPERIENCE_V2: "true"
   NODE_OPTIONS: "--max-old-space-size=1024"
   # staging: platform works (INFRA-0 / Prompt T0) — bridge tenants generate via
   # ai-svc, falling back to the learner's reserve of generated lessons, then to

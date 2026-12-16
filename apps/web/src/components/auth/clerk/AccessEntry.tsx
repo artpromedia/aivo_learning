@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
-import { useTranslations } from "next-intl";
+import { accessFrameLabels } from "@/components/auth/access-frame";
+import { useLocale, useTranslations } from "next-intl";
 import { GraduationCap, LockKeyhole, Mail, MailOpen, UserRoundPlus, UsersRound } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
 import { Input, Label } from "@/components/primitives/Input";
@@ -33,23 +34,33 @@ type Step = "identifier" | "password" | "code" | "reset";
 type Purpose = "signin" | "signup" | "reset";
 type Verification = { status: string | null; createdSessionId: string | null };
 
+/** Keep the original and invited flows independent of the switched labels. */
+function EntryLabel({ name }: { name: "welcome" | "hint" | "privacy" }) {
+  return accessFrameLabels(useLocale())[name];
+}
+
 export function AccessEntry({
   capabilities,
   family = false,
+  oneProduct = false,
   invitedEmail,
   inviteSetup = false,
   plan,
   initialRecovery = false,
+  sessionExpired = false,
 }: {
   capabilities: AuthCapabilities;
   family?: boolean;
+  oneProduct?: boolean;
   invitedEmail?: string;
   inviteSetup?: boolean;
   plan?: string | null;
   initialRecovery?: boolean;
+  sessionExpired?: boolean;
 }) {
   const router = useRouter();
   const t = useTranslations("auth");
+  const tStates = useTranslations("common.states");
   const { isLoaded: authLoaded, isSignedIn } = useAuth();
   const { signIn, isLoaded: inLoaded, setActive } = useSignIn();
   const { signUp, isLoaded: upLoaded } = useSignUp();
@@ -59,7 +70,7 @@ export function AccessEntry({
   const [code, setCode] = React.useState("");
   const [purpose, setPurpose] = React.useState<Purpose>("signin");
   const [error, setError] = React.useState("");
-  const [notice, setNotice] = React.useState("");
+  const [notice, setNotice] = React.useState(sessionExpired ? tStates("sessionTimeoutBody") : "");
   const [busy, setBusy] = React.useState(false);
   const [exchange, setExchange] = React.useState(false);
   const busyRef = React.useRef(false);
@@ -300,7 +311,9 @@ export function AccessEntry({
         ? t("access.inviteSetup")
         : family
           ? t("access.family")
-          : t("access.signIn")
+          : oneProduct
+            ? <EntryLabel name="welcome" />
+            : t("access.signIn")
       : step === "password"
         ? t("access.password")
         : step === "reset"
@@ -315,13 +328,18 @@ export function AccessEntry({
   const errorDescription = error ? "aivo-entry-error" : undefined;
   return (
     <section data-testid="auth-entry-v2" aria-busy={busy} className="space-y-5">
-      <div className="space-y-3 text-center">
-        <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
-          <StepIcon className="size-8" />
-        </span>
+      <div className={oneProduct ? "space-y-2 text-start" : "space-y-3 text-center"}>
+        {!oneProduct && (
+          <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
+            <StepIcon className="size-8" />
+          </span>
+        )}
         <FocusHeading key={step} className="aivo-access-heading font-heading text-3xl font-bold text-ink">
           {invitedEmail && registering && step === "identifier" ? t("invite.title") : title}
         </FocusHeading>
+        {oneProduct && !registering && !invitedEmail && step === "identifier" && (
+          <p className="aivo-access-lede"><EntryLabel name="hint" /></p>
+        )}
         {family && step === "identifier" && (
           <p className="aivo-access-lede text-muted">{t("access.familyHint")}</p>
         )}
@@ -493,7 +511,7 @@ export function AccessEntry({
               {t("access.help")}
             </Link>
             <Link className={actionClass} href="/legal/privacy">
-              {t("access.privacy")}
+              {oneProduct ? <EntryLabel name="privacy" /> : t("access.privacy")}
             </Link>
           </div>
         </>

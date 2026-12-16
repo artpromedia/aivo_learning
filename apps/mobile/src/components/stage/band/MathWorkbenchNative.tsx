@@ -76,6 +76,7 @@ export function MathWorkbenchNative({activity,register,prompt,locked = false,sta
           register={register}
           disabled={locked}
           decimalGlyph={decimalGlyph}
+          capabilities={{ fractions: false, parentheses: false }}
           testIdPrefix="math-workbench-key"
           testID="math-workbench-keypad-native"
           onKey={(key)=>setAnswer((prev)=>applyMathKeypadKey(prev,key,{decimalSeparator:decimalGlyph}))}

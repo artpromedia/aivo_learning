@@ -150,3 +150,12 @@ it.each(["extraWaitTime", "extended_time"])("removes timed policy from the visib
   }));
   expect(candidate.steps[0].timerPolicy).toEqual({ timed: true, seconds: 20 });
 });
+
+it("G6.4: StudioUI default native action targets meet >=64pt and body text meets >=18pt", () => {
+  const { ui } = require("../../../../../packages/studio-slices/src/native/StudioUI") as typeof import("../../../../../packages/studio-slices/src/native/StudioUI");
+  const actionStyle = ui.action as { minHeight?: number };
+  const bodyStyle = ui.body as { fontSize?: number; lineHeight?: number };
+  expect(actionStyle.minHeight).toBeGreaterThanOrEqual(64);
+  expect(bodyStyle.fontSize).toBeGreaterThanOrEqual(18);
+  expect(bodyStyle.lineHeight).toBeGreaterThanOrEqual(27);
+});

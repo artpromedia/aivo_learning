@@ -9,7 +9,7 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 import { registrationSignIn } from "./registrationLinks";
 
 type Verification = "success" | "invalid" | "network";
-type VerificationProps = { token: string | null; email: string | null; returnTo?: string | null };
+type VerificationProps = { oneProduct?: boolean; token: string | null; email: string | null; returnTo?: string | null };
 
 async function redeem(token: string): Promise<Verification> {
   try {
@@ -31,7 +31,7 @@ export function VerifyEmailView(props: VerificationProps) {
   return <Verification key={JSON.stringify([props.token, props.email])} {...props} />;
 }
 
-function Verification({ token, email, returnTo }: VerificationProps) {
+function Verification({ token, email, returnTo, oneProduct }: VerificationProps) {
   const t = useTranslations("auth.verify");
   const [stage, setStage] = React.useState<Verification | "idle" | "verifying">(token ? "verifying" : "idle");
   const pending = React.useRef<Promise<Verification> | null>(null);
@@ -91,9 +91,11 @@ function Verification({ token, email, returnTo }: VerificationProps) {
 
   return (
     <>
-      <div className="mb-5 flex justify-center">
-        <AivoLogo className="h-[46px] w-auto" />
-      </div>
+      {!oneProduct && (
+        <div className="mb-5 flex justify-center">
+          <AivoLogo className="h-[46px] w-auto" />
+        </div>
+      )}
 
       {stage === "idle" && (
         <div className="text-center">

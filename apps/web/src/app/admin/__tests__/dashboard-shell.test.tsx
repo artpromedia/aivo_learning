@@ -44,7 +44,7 @@ vi.mock("next-intl/server", () => ({
   getTranslations: (scope?: string) => (key: string) => [scope, key].filter(Boolean).join("."),
 }));
 vi.mock("@/components/admin/v2/shell/OrgShell", () => ({
-  OrgShell: ({ children }: { children: ReactNode }) => <div data-testid="org">{children}</div>,
+  OrgShell: ({ children }: { children: ReactNode }) => <div data-testid="org"><main id="main">{children}</main></div>,
   campusOptions: () => ({
     campuses: [{ id: "north", name: "North school" }, { id: "south", name: "South school" }],
     allowed: ["north", "south"],
@@ -52,7 +52,7 @@ vi.mock("@/components/admin/v2/shell/OrgShell", () => ({
   }),
 }));
 vi.mock("@/components/admin/shell/AdminConsoleShell", () => ({
-  AdminConsoleShell: ({ children }: { children: ReactNode }) => <div data-testid="classic">{children}</div>,
+  AdminConsoleShell: ({ children }: { children: ReactNode }) => <div data-testid="classic"><main id="main">{children}</main></div>,
 }));
 vi.mock("@/components/shell/RoleDenied", () => ({ RoleDenied: () => <p>Denied</p> }));
 vi.mock("@/components/shell/Topbar", () => ({ SkipLink: () => <a href="#main">Skip</a> }));
@@ -116,6 +116,7 @@ describe("admin layout boundary", () => {
     { session: null, to: "/signin" },
     { session: { role: "district_admin" }, to: "/admin" },
     { session: { role: "school_admin", tenantId: "tenant" }, to: "/admin" },
+    { session: { role: "platform_admin", tenantId: "tenant" }, to: "/admin" },
   ])("runs the sponsor page guard before checking the flag ($to)", async ({ session, to }) => {
     state.session.mockResolvedValue(session);
     await expect(SponsorPage()).rejects.toThrow(to);
@@ -261,15 +262,22 @@ describe("admin layout boundary", () => {
     }
   });
 
-  it.each(["en", "ar"] as const)("uses the district and school role words in %s", async locale => {
+  it.each([
+    ["district_admin", "en"],
+    ["district_admin", "ar"],
+    ["school_admin", "en"],
+    ["school_admin", "ar"],
+  ] as const)("shows and announces the role word for %s in %s", async (adminRole, locale) => {
     state.locale = locale;
-    const { roles } = shellMessages(locale).admin;
-    for (const adminRole of ["district_admin", "school_admin"] as const) {
-      role(adminRole);
-      const page = await show();
-      expect(screen.getByRole("banner").querySelector("small")?.textContent).toBe(roles[adminRole]);
-      page.unmount();
-    }
+    role(adminRole);
+    await show();
+
+    const roleWord = shellMessages(locale).admin.roles[adminRole];
+    const campus = adminRole === "school_admin" ? "North school" : null;
+    const name = ["Sample organization", roleWord, campus, labels[locale].scope].filter(Boolean).join(" · ");
+    expect(screen.getByRole("banner").querySelector("small")?.textContent).toBe(roleWord);
+    const trigger = within(screen.getByRole("banner")).getByRole("button", { name });
+    expect(within(trigger).getByText(roleWord)).toBeTruthy();
   });
 
   it.each(["en", "ar"] as const)("names the sponsor home and uses a neutral role for %s", async locale => {
@@ -369,5 +377,30 @@ describe("admin layout boundary", () => {
     expect(screen.getByRole("link", { current: "page" }).getAttribute("href")).toBe(path + "?school=north");
     await userEvent.setup().click(pinned.getByRole("button", { name: "Unpin Special education overview" }));
     expect(toggle).toHaveBeenCalledWith(path);
+  });
+
+  it("E5: restores popover focus to trigger on Escape or close button, never when dismissed by clicking elsewhere", async () => {
+    await show(<button type="button">Outside target</button>);
+    const helpTrigger = document.querySelector<HTMLButtonElement>('button[aria-controls="admin-dashboard-help"]')!;
+    const helpDialog = document.getElementById("admin-dashboard-help")!;
+    const outsideButton = screen.getByRole("button", { name: "Outside target" });
+
+    // Light dismissal by clicking an outside control: focus moves to outsideButton and must stay there.
+    helpTrigger.focus();
+    outsideButton.focus();
+    const outsideClose = new Event("toggle");
+    Object.defineProperty(outsideClose, "newState", { value: "closed" });
+    act(() => {
+      helpDialog.dispatchEvent(outsideClose);
+    });
+    expect(document.activeElement).toBe(outsideButton);
+
+    // Dismissing with Escape inside the dialog restores focus to the trigger.
+    const closeBtn = within(helpDialog).getByRole("button", { name: en.common.actions.close, hidden: true });
+    closeBtn.focus();
+    act(() => {
+      helpDialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(document.activeElement).toBe(helpTrigger);
   });
 });

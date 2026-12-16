@@ -8,8 +8,30 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { learners, learnerTeachers, iepServices, iepProfiles } from "../db/schema";
+import { fetchCaseloadLearnerIds } from "../services/iep/canonical-caseload";
 import { type Actor, isReadScopedRole, isAdmin } from "./rbac";
 import type { TeacherScopeSyncOutcome } from "../services/family/teacher-scope-sync";
+
+/**
+ * A case manager's caseload as iep-svc reports it (`GET
+ * /api/iep/case-manager/caseload`: active case-manager memberships on open
+ * plans). The web app has its own database, which holds no
+ * `sped_team_memberships`, so it asks the service that owns the rule.
+ * Any failure (iep-svc unset, unreachable, an error answer) gives the empty
+ * set: the caller then has service lines only, never more (fail closed).
+ */
+async function caseManagerCaseload(actor: Actor): Promise<Set<string>> {
+  if (actor.role !== "case_manager") return new Set();
+  try {
+    return await fetchCaseloadLearnerIds(actor);
+  } catch (err) {
+    console.warn(
+      "[scope] case_manager_caseload_unavailable:",
+      err instanceof Error ? err.name : "unknown",
+    );
+    return new Set();
+  }
+}
 
 /**
  * Revalidate this teacher's mirrored links against the canonical family-svc
@@ -20,7 +42,7 @@ import type { TeacherScopeSyncOutcome } from "../services/family/teacher-scope-s
  * self-contained topology and unit tests.
  */
 async function syncTeacherLinks(db: Db, actor: Actor): Promise<TeacherScopeSyncOutcome> {
-  if (actor.role !== "teacher") return "skipped";
+  if (actor.role !== "teacher" && actor.role !== "paraprofessional") return "skipped";
   const { revalidateTeacherLinks } = await import("../services/family/teacher-scope-sync");
   return revalidateTeacherLinks(db, actor);
 }
@@ -54,7 +76,7 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
       .from(learners)
       .where(and(eq(learners.tenantId, actor.tenantId), eq(learners.id, learnerId)));
   let [learner] = await findLearner();
-  if (actor.role === "teacher") {
+  if (actor.role === "teacher" || actor.role === "paraprofessional") {
     // Microservices topology: family-svc is the authority on the teacher
     // relationship. Revalidate the mirror BEFORE trusting any local link — a
     // revoke in family-svc must reach this read even when an earlier visit
@@ -91,7 +113,8 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
     case "learner":
       // A learner sees only their own record (session userId === learnerId).
       return actor.id === learnerId;
-    case "teacher": {
+    case "teacher":
+    case "paraprofessional": {
       // The mirror was revalidated above; the local ACCEPTED link is now the
       // canonical answer (or the authoritative local one, self-contained).
       const [link] = await db
@@ -106,9 +129,13 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
         );
       return Boolean(link);
     }
-    case "therapist": {
-      // Therapist caseload = learners with an IEP service line delivered by this
-      // therapist. Join iep_services (provider) → iep_profiles (learner).
+    case "therapist":
+    case "case_manager":
+    case "counselor": {
+      // Therapists, counselors and case managers: an IEP service line this
+      // provider delivers. Case managers also: the learners iep-svc lists on
+      // their caseload (D15 choice 7; the same rule iep-svc enforces).
+      if ((await caseManagerCaseload(actor)).has(learnerId)) return true;
       const [link] = await db
         .select({ id: iepServices.id })
         .from(iepServices)
@@ -123,8 +150,8 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
       return Boolean(link);
     }
     default:
-      // Admin roles are tenant-scoped; learner exists in-tenant → allow.
-      return true;
+      // Admin roles are tenant-scoped; fail closed for any other role.
+      return isAdmin(actor.role);
   }
 }
 
@@ -197,7 +224,8 @@ export async function readableLearnerIds(
   switch (actor.role) {
     case "learner":
       return new Set([actor.id]);
-    case "teacher": {
+    case "teacher":
+    case "paraprofessional": {
       // Keep the local mirror fresh for list surfaces too (TTL-limited no-op
       // when family-svc is unconfigured or recently synced); an unreachable
       // authority closes the list (C01 fail-closed rule).
@@ -213,13 +241,17 @@ export async function readableLearnerIds(
         );
       return new Set(rows.map((r) => r.learnerId));
     }
-    case "therapist": {
-      const rows = await db
+    case "therapist":
+    case "case_manager":
+    case "counselor": {
+      const serviceRows = await db
         .select({ learnerId: iepProfiles.learnerId })
         .from(iepServices)
         .innerJoin(iepProfiles, eq(iepServices.profileId, iepProfiles.id))
         .where(and(eq(iepServices.tenantId, actor.tenantId), eq(iepServices.providerId, actor.id)));
-      return new Set(rows.map((r) => r.learnerId));
+      const ids = await caseManagerCaseload(actor);
+      for (const r of serviceRows) ids.add(r.learnerId);
+      return ids;
     }
     default:
       return new Set();

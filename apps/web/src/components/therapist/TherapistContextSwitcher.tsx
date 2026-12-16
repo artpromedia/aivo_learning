@@ -21,7 +21,7 @@ export function TherapistNameError() {
  * applicable). The active selection is mirrored in the URL via the
  * `?ctx=...` query param so deep links keep the workspace stable.
  */
-export function TherapistContextSwitcher({ onContextChange }: { onContextChange?: () => void }) {
+export function TherapistContextSwitcher({ onContextChange, workspaceLabel }: { onContextChange?: () => void; workspaceLabel?: string }) {
   const t = useTranslations("therapist");
   const { contexts, activeContextIdx, setActiveContextIdx, status, learners } = useTherapistScope();
   const emptyWorkspace = status === "ready" && learners.length === 0;
@@ -30,7 +30,7 @@ export function TherapistContextSwitcher({ onContextChange }: { onContextChange?
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-default bg-card px-3 py-2">
         <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
-          Workspace
+          {workspaceLabel ?? "Workspace"}
         </span>
         {contexts.map((c, i) => {
           const active = i === activeContextIdx;

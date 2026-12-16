@@ -16,7 +16,7 @@ type Destination =
   | { kind: 'unavailable'; reason: InviteReason }
   | { kind: 'retry' };
 
-export function ColdInvitation({ token, revision, session, homeHref, currentEmail, inviteEmail = null, allowTeamFallback = true }: {
+export function ColdInvitation({ token, revision, session, homeHref, currentEmail, inviteEmail = null, allowTeamFallback = true, offlineTitle }: {
   token: string; revision?: string; session: WebAdultSession; homeHref: string;
   currentEmail?: string | null;
   /**
@@ -27,6 +27,7 @@ export function ColdInvitation({ token, revision, session, homeHref, currentEmai
    */
   inviteEmail?: string | null;
   allowTeamFallback?: boolean;
+  offlineTitle?: string;
 }) {
   const t = useTranslations('mobile.pages.inviteGate');
   const actions = useTranslations('common.actions');
@@ -82,7 +83,7 @@ export function ColdInvitation({ token, revision, session, homeHref, currentEmai
     initial={{ screen: 'INV5', recordId: destination.id, ...(destination.revision ? { revision: destination.revision } : {}) }}
     session={destination.verifiedRecipient ? { ...session, emailVerified: true } : session}
     homeHref={homeHref} credential={token} resolvedId={destination.id}/>;
-  if (destination.kind === 'collaboration' && currentEmail) return <AcceptInviteClient token={token}
+  if (destination.kind === 'collaboration' && currentEmail) return <AcceptInviteClient offlineTitle={offlineTitle} token={token}
     inviteId={null} inviteEmail={inviteEmail} currentEmail={currentEmail} homeHref={homeHref}/>;
   return <InviteUnavailable reason={destination.kind === 'unavailable' ? destination.reason : 'unknown'} token={null}/>;
 }

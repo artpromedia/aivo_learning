@@ -19,6 +19,7 @@ import {
   DEFAULT_MATH_KEYPAD_LABELS,
   MathKeypad,
   applyMathKeypadKey,
+  hasUnfilledMathSlot,
   type MathKeypadLabels,
 } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
@@ -210,6 +211,9 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
     };
   }, [tStage]);
 
+  const trimmedValue = value.trim();
+  const canSubmit = !disabled && trimmedValue.length > 0 && !hasUnfilledMathSlot(trimmedValue);
+
   return (
     <SurfaceFrame beat={beat}>
       <form
@@ -217,7 +221,9 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
         onSubmit={(event) => {
           event.preventDefault();
           const trimmed = value.trim();
-          if (trimmed) onCapture({ kind: "math", value: trimmed });
+          if (trimmed && !hasUnfilledMathSlot(trimmed)) {
+            onCapture({ kind: "math", value: trimmed });
+          }
         }}
       >
         <label
@@ -237,7 +243,7 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
           className="h-12 min-w-0 flex-1 rounded-lg border border-primary/20 bg-surface px-4 font-heading text-lg font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
           placeholder="2/4"
         />
-        <SubmitButton disabled={disabled || !value.trim()} />
+        <SubmitButton disabled={!canSubmit} />
         <p id={hintId} className="w-full text-xs text-muted">
           {tStage("mathExpressionHint")}
         </p>

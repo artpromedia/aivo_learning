@@ -341,7 +341,7 @@ onFlowComplete:
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    id: "lesson-next"
+    id: "(lesson-next|stage-submit)"
 # QUEUED is the only honest phase here: the claim died on the network and
 # the durable outbox READ BACK the completion intent before it left.
 - extendedWaitUntil:
@@ -391,14 +391,29 @@ onFlowComplete:
 # ── 4. RECONCILIATION: connectivity returns, the server confirms ──────────
 # No tap: the outbox replay (screen tick / app interval) and the machine's
 # own reconnect resend deliver the claim by themselves. The celebration is
-# the server's summary, rendered only after it answered.
+# the server's summary, rendered only after it answered — MasteryCeremony
+# under Learner Stage V1 or CompleteCard on the legacy frame.
 - setAirplaneMode: disabled
 - extendedWaitUntil:
     visible:
       id: "lesson-root-completed"
     timeout: 120000
-- extendedWaitUntil:
-    visible: "You did it!.*"
-    timeout: 10000
+- runFlow:
+    when:
+      visible:
+        id: "mastery-ceremony"
+    commands:
+      - assertVisible:
+          id: "mastery-ceremony"
+      - assertVisible:
+          id: "ceremony-done"
+- runFlow:
+    when:
+      notVisible:
+        id: "mastery-ceremony"
+    commands:
+      - extendedWaitUntil:
+          visible: "You did it!.*"
+          timeout: 10000
 - assertNotVisible:
     id: "lesson-root-error-recoverable"

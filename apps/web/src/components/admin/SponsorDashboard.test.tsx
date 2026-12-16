@@ -200,4 +200,15 @@ describe("sponsor impact disclosure", () => {
       expect(screen.queryByRole("table")).toBeNull();
     },
   );
+
+  it("renders a top-level heading and retry control when the sponsor dashboard source is unavailable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 503 })),
+    );
+    render(<SponsorDashboard tenantId="sample" />);
+    expect(await screen.findByRole("heading", { level: 1 })).toBeTruthy();
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
+  });
 });

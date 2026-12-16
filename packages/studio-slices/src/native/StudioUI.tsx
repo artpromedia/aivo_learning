@@ -140,7 +140,7 @@ export const ui = StyleSheet.create({
   title: { fontSize: 32, fontWeight: '700', letterSpacing: -1.2, color: ink },
   h2: { fontSize: 22, fontWeight: '700', letterSpacing: -0.4, color: ink },
   label: { fontSize: 16, fontWeight: '700', color: ink },
-  body: { fontSize: 17, color: ink, lineHeight: 25 },
+  body: { fontSize: 18, color: ink, lineHeight: 27 },
   small: { fontSize: 14, color: muted, lineHeight: 21 },
   field: { gap: 6 },
   input: {
@@ -149,12 +149,12 @@ export const ui = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 11,
     minHeight: 82,
-    fontSize: 17,
+    fontSize: 18,
     padding: 12,
     color: ink,
   },
   action: {
-    minHeight: 44,
+    minHeight: 64,
     paddingHorizontal: 13,
     paddingVertical: 10,
     borderRadius: 11,

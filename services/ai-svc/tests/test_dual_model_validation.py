@@ -99,11 +99,144 @@ def test_fraction_statements_are_read_whole_on_both_sides():
 
 
 def test_a_mixed_number_is_never_read_as_its_whole_part():
-    """``1 1/2`` is one and a half. The grammar does not read mixed numbers,
-    so a statement with one is left unchecked, never misread as ``1``."""
+    """``1 1/2`` is one and a half. Mixed numbers are evaluated exactly, never
+    misread as their whole part or sliced after ``/``."""
     for text in ("So 3/2 = 1 1/2, the same amount.", "And 1 1/2 = 3/2, the same amount."):
         report = validate_output(text, ctx())
         assert verdicts(report)["deterministic_math"] == ("pass", "ok"), text
+
+
+def test_4_md_b_4_mixed_number_line_plot_drafts_evaluate_exact_and_catch_false_claims():
+    """D23 (staging runs 1300/1301): 4.MD.B.4 drafts with true mixed-number
+    measurement equations at steps[3].choices[0].t (before a unit word) and
+    steps[6].items[3].t (at end of string) were sliced after '/' and falsely
+    refused with arithmetic-statement-false (claim-fraction-before-word /
+    claim-fraction-before-end)."""
+    draft = {
+        "title": "Line plots with fractional inches",
+        "steps": [
+            {"id": "s1", "stage": "ready", "kind": "welcome", "prompt": "Let's read line plots.", "hints": []},
+            {
+                "id": "s2",
+                "stage": "ready",
+                "kind": "mcq",
+                "prompt": "Line plot of ribbon lengths (inches): 1/4 (1 X), 3/4 (2 Xs), 1 1/4 (1 X). Which is longest?",
+                "choices": [
+                    {"t": "1 1/4 inches", "correct": True},
+                    {"t": "3/4 inch"},
+                    {"t": "1/4 inch"},
+                ],
+                "reduced": [0, 1],
+                "hints": ["Look farthest right on the line plot."],
+            },
+            {
+                "id": "s3",
+                "stage": "learn",
+                "kind": "teach",
+                "prompt": (
+                    "Line plot of pencil lengths (inches): 3/4 (2 Xs), 1 1/4 (1 X). "
+                    "To find the difference, subtract: 1 1/4 - 3/4 = 2/4 inch."
+                ),
+                "hints": [],
+            },
+            {
+                "id": "s4",
+                "stage": "guided",
+                "kind": "guided",
+                "prompt": (
+                    "Line plot of ribbon lengths (inches): 3/4 (2 Xs), 1 1/4 (1 X). "
+                    "How much longer is the longest ribbon than the shortest?"
+                ),
+                "choices": [
+                    {"t": "1 1/4 - 3/4 = 2/4 inch", "correct": True},
+                    {"t": "1 1/4 - 3/4 = 3/4 inch"},
+                    {"t": "1 1/4 - 3/4 = 1/4 inch"},
+                ],
+                "reduced": [0, 1],
+                "hints": ["Rewrite 1 1/4 as 5/4.", "Subtract 3/4 from 5/4."],
+                "anotherWay": "Count up from 3/4 to 1 1/4 by fourths.",
+                "activity": {"template": "work-it-together@1"},
+            },
+            {
+                "id": "s5",
+                "stage": "practice",
+                "kind": "manipulate",
+                "prompt": "Sort the ribbon lengths from the line plot (inches: 1/4, 3/4, 1 1/4, 1 3/4).",
+                "hints": ["Compare each length to 1 inch."],
+            },
+            {
+                "id": "s6",
+                "stage": "practice",
+                "kind": "ink",
+                "prompt": "Draw a line plot for 1/2, 1/2, 1 1/4, 1 3/4.",
+                "hints": ["Mark equal fourths on the number line."],
+            },
+            {
+                "id": "s7",
+                "stage": "show",
+                "kind": "order",
+                "isCheck": True,
+                "prompt": (
+                    "Line plot of shell widths (inches): 5/8 (1 X), 1 3/8 (2 Xs). "
+                    "Put the steps to find the difference from first to last."
+                ),
+                "items": [
+                    {"t": "Find the shortest width: 5/8 inch"},
+                    {"t": "Rewrite 1 3/8 as 11/8"},
+                    {"t": "Find the widest shell: 1 3/8 inches"},
+                    {"t": "Subtract: 1 3/8 - 5/8 = 6/8"},
+                ],
+                "answer": [2, 0, 1, 3],
+                "hints": ["Read the two ends of the line plot first."],
+                "activity": {"template": "put-in-order@1"},
+            },
+            {
+                "id": "s8",
+                "stage": "reflect",
+                "kind": "reflect",
+                "prompt": "How do line plots feel now?",
+                "choices": [{"t": "Clear"}, {"t": "Need more practice"}],
+            },
+        ],
+    }
+
+    for build in (
+        lambda d: (json.dumps(d), ctx(task_type="lesson_delivery")),
+        lambda d: (json.dumps(d), _contract_ctx()),
+    ):
+        text, context = build(draft)
+        stage = _math(validate_output(text, context))
+        assert (stage.verdict, stage.code) == ("pass", "ok")
+
+        # True mixed-number equations with two mixed numbers also pass.
+        for good in (
+            "2 3/4 - 1 1/4 = 1 2/4 inches",
+            "1 1/2 - 3/4 = 3/4",
+            "1 1/4 + 2/4 = 7/4",
+            "1 1/4 \u2212 3/4 = 2/4 inch",
+        ):
+            assert verdicts(validate_output(good, ctx()))["deterministic_math"] == ("pass", "ok"), good
+
+        # False mixed-number equations in asserted fields MUST still fail.
+        bad_choice = copy.deepcopy(draft)
+        bad_choice["steps"][3]["choices"][0]["t"] = "1 1/4 - 3/4 = 3/4 inch"
+        t_bad, c_bad = build(bad_choice)
+        s_bad = _math(validate_output(t_bad, c_bad))
+        assert (s_bad.verdict, s_bad.code) == ("fail", "arithmetic-statement-false")
+        assert s_bad.evidence["path"] == "steps[3].choices[0].t"
+
+        bad_item = copy.deepcopy(draft)
+        bad_item["steps"][6]["items"][3]["t"] = "Subtract: 1 3/8 - 5/8 = 7/8"
+        t_item, c_item = build(bad_item)
+        s_item = _math(validate_output(t_item, c_item))
+        assert (s_item.verdict, s_item.code) == ("fail", "arithmetic-statement-false")
+        assert s_item.evidence["path"] == "steps[6].items[3].t"
+
+        for bad in ("2 3/4 - 1 1/4 = 1 3/4 inches", "1 1/2 = 5/2", "5/4 = 1 3/4"):
+            assert verdicts(validate_output(bad, ctx()))["deterministic_math"] == (
+                "fail",
+                "arithmetic-statement-false",
+            ), bad
 
 
 def test_caller_supplied_math_checks_are_evaluated():
@@ -728,3 +861,76 @@ def test_json_validator_tolerates_fences_but_not_contract_drift():
     assert errors == [] and parsed.reply == "hi"
     parsed, errors = validator('{"reply": ""}')
     assert parsed is None and errors and errors[0].startswith("contract:")
+
+
+def test_deterministic_math_review_forms():
+    """#607 review findings 4-5 & §1 follow-ups 1-2: exact evaluation without loosening."""
+    # §1.1: fraction divided by fraction (not left-to-right on '/')
+    assert verdicts(validate_output("1 1/2 \u00f7 1/2 = 3", ctx()))["deterministic_math"] == ("pass", "ok")
+    assert verdicts(validate_output("1 1/2 \u00f7 1/2 = 3/4", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+    assert verdicts(validate_output("3/4 \u00f7 1/2 = 3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+    assert verdicts(validate_output("3/4 \u00f7 1/2 = 3/8", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+
+    # §1.2: statement following a bare number and space
+    assert verdicts(validate_output("Step 2 1 1/4 - 2 = 0.5", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+
+    # Finding 4: no spaces around ÷, and Unicode minus first
+    assert verdicts(validate_output("1 1/2\u00f73 = 9", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+    assert verdicts(validate_output("\u22121 1/2 = -3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+
+    # Finding 5: negative right operand after x, false Unicode-minus mixed number, no-space ÷ before mixed
+    for false_stmt in (
+        "2 x -1 1/2 = -4",
+        "2 x -3 = -4",
+        "\u22121 1/2 = 3/2",
+        "3\u00f71 1/2 = 9",
+    ):
+        assert verdicts(validate_output(false_stmt, ctx()))["deterministic_math"] == (
+            "fail",
+            "arithmetic-statement-false",
+        ), f"expected false statement to be refused: {false_stmt!r}"
+
+    # Algebraic variable x must not be misread as multiplication (2x - 3 = 5 is an equation for x=4)
+    assert verdicts(validate_output("Solve 2x - 3 = 5.", ctx()))["deterministic_math"] == ("pass", "ok")
+
+
+def test_deterministic_math_a7_residues_and_true_counterparts():
+    """Close-out A7: spaced Unicode minus is a sign (never a bullet), hyphen+space bullet is pinned,
+    and true counterparts for no-space division, negative product, and bare-number prefix stay green."""
+    # Spaced Unicode minus (U+2212) is never a list bullet
+    assert verdicts(validate_output("\u2212 1 1/2 = 3/2", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+    assert verdicts(validate_output("\u2212 1 1/2 = -3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+    assert verdicts(validate_output("\u2212 1 1/2 = \u2212 3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+
+    # ASCII hyphen followed by space is pinned as a bullet/list mark rule
+    assert verdicts(validate_output("- 1 1/2 = 3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+    assert verdicts(validate_output("- 1 1/2 = -3/2", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+
+    # True counterparts for the A7 forms
+    for true_stmt in (
+        "1 1/2\u00f73 = 1/2",
+        "2 x -1 1/2 = -3",
+        "Step 2 1 1/4 - 2 = -3/4",
+    ):
+        assert verdicts(validate_output(true_stmt, ctx()))["deterministic_math"] == (
+            "pass",
+            "ok",
+        ), f"expected true statement to pass: {true_stmt!r}"

@@ -138,7 +138,7 @@
     "packages/stage-ui": 70,
     "packages/studio-slices": 351,
     "packages/ui-state-contracts": 1,
-    "services/comms-svc": 171,
+    "services/comms-svc": 166,
     "services/reports-svc": 5
   }
 }

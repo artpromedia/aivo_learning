@@ -1,4 +1,5 @@
 import { GuardianPinReset } from "@/components/auth/GuardianPinReset";
+import { oneProductFamilyEnabled } from "@/lib/one-product/area-flags";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { getTranslations } from "next-intl/server";
 import { AdultWorkspaceEntry } from "@/components/adult-workspace/Entry";
@@ -44,13 +45,12 @@ export default async function ParentHomePage({ searchParams }: { searchParams?: 
   if (session.role === "parent" && accessEntryEnabled() && (await searchParams)?.pinReset === "1") {
     return <GuardianPinReset />;
   }
-  const [firstName, tWorkspace] = await Promise.all([
+  const [firstName, tWorkspace, familyHome] = await Promise.all([
     resolveFirstName(session),
     getTranslations("adultWorkspace.entry"),
+    oneProductFamilyEnabled(),
   ]);
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-  // Role Home Framework (design_handoff_home_experience): the recomposed
-  // parent home is the only composition — the legacy KPI-grid home is gone.
   return (
     <>
       {/* One-shot arrival note after a last-learner restore (contract 05). */}
@@ -59,7 +59,7 @@ export default async function ParentHomePage({ searchParams }: { searchParams?: 
         {tWorkspace("chooseLearner")}
       </AdultWorkspaceEntry>
       <PreparationInvites />
-      <ParentHomeV2 parentName={firstName} learningExperienceFlags={flags} />
+      <ParentHomeV2 familyHome={familyHome} parentName={firstName} learningExperienceFlags={flags} />
     </>
   );
 }

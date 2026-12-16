@@ -416,6 +416,15 @@ jobs:
               tests/ui/district-failure-model.ui.spec.ts
           - id: admin-journeys
             specs: tests/ui/admin-journeys.ui.spec.ts
+          # Switch-on specs (D23 Part 3, lead item L2). Here they run with the
+          # switches off and assert the screens of today; switch-on.yml runs
+          # the same files with the switches on.
+          - id: admin-input
+            specs: >-
+              tests/ui/admin-input-shells.ui.spec.ts
+              tests/ui/admin-input-charts-and-boards.ui.spec.ts
+          - id: learner-stage-switch
+            specs: tests/ui/learner-stage-switch.ui.spec.ts
           - id: district-certification
             specs: tests/ui/district-certification.ui.spec.ts
           - id: learner-redesign-w1

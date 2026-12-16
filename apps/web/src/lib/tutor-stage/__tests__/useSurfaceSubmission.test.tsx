@@ -179,3 +179,88 @@ it.each([[409, "profile_authority_withdrawn", "profile_withdrawn", false], [503,
   expect(review.status).toBe(status); expect(review.canRecover).toBe(canRecover); expect(review.artifact?.answer).toBe("retained");
   expect(host.textContent).toContain("preserved");
 });
+it("R5: clears stored operation marker on acknowledged unreadable outcome and retries with a new operationId", async () => {
+  const storageKey = `aivo:surface-operation:${surfaceScopeKey(binding)}`;
+  fetchMock
+    .mockImplementationOnce((_url, init) => Promise.resolve(reply({
+      ...receipt,
+      mode: "exact",
+      receiptId: null,
+      correct: null,
+      verdict: "confirmed",
+      outcome: "unreadable",
+      feedback: "That math expression could not be read. Check it and try again.",
+      operationId: JSON.parse(init.body).operationId,
+    })))
+    .mockImplementationOnce((_url, init) => Promise.resolve(reply({
+      ...receipt,
+      mode: "exact",
+      receiptId: "receipt-2",
+      correct: true,
+      score: 1,
+      verdict: "confirmed",
+      outcome: "scored",
+      feedback: "Correct!",
+      operationId: JSON.parse(init.body).operationId,
+    })));
+  await mount({ ...binding, scoringMode: "exact" });
+  await act(async () => { await review.submit({ answer: "1//2" }); });
+  expect(review.status).toBe("receipt");
+  expect(review.receipt?.outcome).toBe("unreadable");
+  expect(review.receipt?.receiptId).toBeNull();
+  const firstOpId = JSON.parse(fetchMock.mock.calls[0][1].body).operationId;
+  expect(localStorage.getItem(storageKey)).toBeNull();
+
+  await act(async () => { await review.submit({ answer: "1/2" }); });
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  const secondOpId = JSON.parse(fetchMock.mock.calls[1][1].body).operationId;
+  expect(secondOpId).not.toBe(firstOpId);
+  expect(review.status).toBe("receipt");
+  expect(review.receipt?.receiptId).toBe("receipt-2");
+  expect(review.receipt?.correct).toBe(true);
+});
+it("R5: clears stored operation marker when GET recovery confirms an unreadable outcome", async () => {
+  const exactBinding: ServedSurface = { ...binding, scoringMode: "exact" };
+  const storageKey = `aivo:surface-operation:${surfaceScopeKey(exactBinding)}`;
+  fetchMock.mockRejectedValueOnce(new Error("lost"));
+  await mount(exactBinding);
+  await act(async () => { await review.submit({ answer: "1//2" }); });
+  const firstOpId = JSON.parse(fetchMock.mock.calls[0][1].body).operationId;
+  expect(localStorage.getItem(storageKey)).toContain(firstOpId);
+
+  fetchMock
+    .mockResolvedValueOnce(reply({
+      contractVersion: "surface-operation.v1",
+      operationId: firstOpId,
+      status: "confirmed",
+      receipt: {
+        ...receipt,
+        mode: "exact",
+        receiptId: null,
+        correct: null,
+        verdict: "confirmed",
+        outcome: "unreadable",
+        operationId: firstOpId,
+      },
+    }))
+    .mockImplementationOnce((_url, init) => Promise.resolve(reply({
+      ...receipt,
+      mode: "exact",
+      receiptId: "receipt-3",
+      correct: true,
+      score: 1,
+      verdict: "confirmed",
+      outcome: "scored",
+      operationId: JSON.parse(init.body).operationId,
+    })));
+  await act(async () => { await review.recover(); });
+  expect(review.receipt?.outcome).toBe("unreadable");
+  expect(review.receipt?.receiptId).toBeNull();
+  expect(localStorage.getItem(storageKey)).toBeNull();
+
+  await act(async () => { await review.submit({ answer: "1/2" }); });
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+  const secondOpId = JSON.parse(fetchMock.mock.calls[2][1].body).operationId;
+  expect(secondOpId).not.toBe(firstOpId);
+  expect(review.receipt?.receiptId).toBe("receipt-3");
+});

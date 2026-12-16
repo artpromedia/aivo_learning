@@ -39,6 +39,7 @@ import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Bird, Cat, Check, Cloud, Delete, Dog, Fish, Flower2, Moon, Plus, Rabbit, Snail, Star, Sun, Turtle, Volume2 } from "lucide-react";
 import { signInLearner, signInLearnerWithBadge } from "@/lib/auth/actions";
+import { resolveLearnerPictureKey, type LearnerPictureKey } from "@/lib/auth/learner-picture";
 import { Button } from "@/components/primitives/Button";
 import { cn } from "@/lib/cn";
 import { configureLearnerAnalytics, trackLearnerEvent } from "@/lib/learner-analytics";
@@ -46,7 +47,20 @@ import { configureLearnerAnalytics, trackLearnerEvent } from "@/lib/learner-anal
 /** Digits 1 to 9. Zero sits in the last row, between clear and delete. */
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 const PIN_LENGTH = 4;
-const PICTURE_CHOICES = [Cat, Dog, Bird, Fish, Turtle, Rabbit, Snail, Flower2, Star, Sun, Moon, Cloud];
+const PICTURE_ICON_BY_KEY: Record<LearnerPictureKey, typeof Cat> = {
+  cat: Cat,
+  dog: Dog,
+  bird: Bird,
+  fish: Fish,
+  turtle: Turtle,
+  rabbit: Rabbit,
+  snail: Snail,
+  flower: Flower2,
+  star: Star,
+  sun: Sun,
+  moon: Moon,
+  cloud: Cloud,
+};
 /**
  * Wrong tries before the screen offers a grown-up. Five is late enough that an
  * ordinary slip does not trigger it, and early enough that a learner who
@@ -88,9 +102,19 @@ export interface LearnerProfileSummary {
   name: string;
   avatarUrl?: string;
   initials?: string;
+  pictureKey?: LearnerPictureKey;
 }
 
-export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profiles?: readonly LearnerProfileSummary[]; accessV2?: boolean }) {
+export function LearnerProfileForm({
+  profiles = [],
+  accessV2 = false,
+  continueLabel,
+}: {
+  profiles?: readonly LearnerProfileSummary[];
+  accessV2?: boolean;
+  /** The one-product picker also lets a keyboard user continue from a roving selection. */
+  continueLabel?: string;
+}) {
   const access = useTranslations("auth.access");
   const [findExisting, setFindExisting] = React.useState(false);
   const [learnerId, setLearnerId] = React.useState("");
@@ -287,6 +311,9 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
   // help that was never offered.
   const showHelp = attempts >= HELP_AFTER_ATTEMPTS || pausedSeen;
   const chosen = profiles.find((item) => item.id === profile);
+  const SelectedPicture = continueLabel && chosen
+    ? PICTURE_ICON_BY_KEY[resolveLearnerPictureKey(chosen)]
+    : null;
   React.useEffect(() => {
     if (accessV2) titleRef.current?.focus();
   }, [accessV2, handoff]);
@@ -308,7 +335,10 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
   return (
     <LearnerEntrySupports enabled={accessV2}>
       {accessV2 && showPin && !findExisting && chosen && (
-        <p className="mb-2 text-center text-lg font-bold text-primary"><bdi>{chosen.name}</bdi></p>
+        <p className="mb-2 text-center text-lg font-bold text-primary" data-selected-picture={SelectedPicture ? true : undefined}>
+          {SelectedPicture && <SelectedPicture aria-hidden />}
+          <bdi>{chosen.name}</bdi>
+        </p>
       )}
       <h1 ref={titleRef} tabIndex={accessV2 ? -1 : undefined} id={headingId} className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {accessV2 ? (showPin ? t("enterPin") : access("who")) : t("title")}
@@ -326,7 +356,8 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
           >
             {profiles.map((u, i) => {
               const on = profile === u.id;
-              const Picture = PICTURE_CHOICES[i % PICTURE_CHOICES.length]!;
+              const pictureKey = resolveLearnerPictureKey(u);
+              const Picture = PICTURE_ICON_BY_KEY[pictureKey];
               return (
                 <button
                   key={u.id}
@@ -383,6 +414,18 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
               );
             })}
           </div>
+        )}
+        {accessV2 && continueLabel && chosen && (
+          <Button
+            type="button"
+            data-learner-continue
+            size="lg"
+            fullWidth
+            className="aivo-access-primary"
+            onClick={() => pickProfile(chosen.id)}
+          >
+            {continueLabel}
+          </Button>
         )}
         {/* Adding a profile is a PARENT flow (onboarding requires a parent
             session, so /onboarding/create-pin would just bounce to /signin).

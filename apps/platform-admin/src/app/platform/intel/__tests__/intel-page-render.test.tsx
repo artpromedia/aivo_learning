@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderServerMarkup } from "@/test-utils/render-server";
 import { describe, expect, it, vi } from "vitest";
 import { scopedClientMessages, type Messages } from "@/i18n/messages";
 
@@ -27,7 +27,10 @@ vi.mock("next-intl/server", async () => {
 });
 
 vi.mock("@/lib/auth/console", () => ({
-  requireConsole: async () => ({ role: "super", name: "Test operator", email: "operator@example.com", operatorId: "op-1" }),
+  // A full-access operator: with AIVO_PLATFORM_CONTROL_PLANE_V2 on, each intel
+  // page checks the operator's permissions and shows the restricted stage to
+  // one without them (pipeline-render.test.tsx covers that refusal).
+  requireConsole: async () => ({ role: "super", wireRole: "PLATFORM_ADMIN", permissions: ["*"], name: "Test operator", email: "operator@example.com", operatorId: "op-1" }),
   mayManage: () => true,
 }));
 
@@ -69,7 +72,7 @@ const messages = scopedClientMessages(catalog, [
   "intelRoles",
 ]) as ComponentProps<typeof NextIntlClientProvider>["messages"];
 const renderPage = (children: ReactNode) =>
-  renderToStaticMarkup(
+  renderServerMarkup(
     <NextIntlClientProvider locale="de" timeZone="UTC" messages={messages}>
       {children}
     </NextIntlClientProvider>,
@@ -77,19 +80,19 @@ const renderPage = (children: ReactNode) =>
 
 describe("Intel server page German copy", () => {
   it("renders the German evaluations heading", async () => {
-    const html = renderPage(await IntelEvalsPage());
+    const html = await renderPage(await IntelEvalsPage());
     expect(html).toContain("Evaluierungen");
     expect(html).not.toContain("Base-model evaluation (registry) and derivative candidate qualification");
   });
 
   it("renders the German licenses heading", async () => {
-    const html = renderPage(await IntelLicensesPage());
+    const html = await renderPage(await IntelLicensesPage());
     expect(html).toContain("Lizenzen");
     expect(html).not.toContain("Every source's rights grant");
   });
 
   it("renders the German sources heading", async () => {
-    const html = renderPage(await IntelSourcesPage());
+    const html = await renderPage(await IntelSourcesPage());
     expect(html).toContain("Lehrplanquellen");
     expect(html).not.toContain("The verified authority registry behind curriculum sync");
   });

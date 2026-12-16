@@ -96,8 +96,10 @@ tags:
 # press is swallowed and the lesson stays on screen.
 - pressKey: home
 - assertVisible: "Lesson Lock on"
-# The shell's compact stage header (ADR 0004 runtime — the beat runner is retired).
-- assertVisible: "Step .*"
+# The shell's semantic root proves the active lesson stayed on screen in both
+# the legacy header ("Step X of Y") and Learner Stage V1 ("X / Y").
+- assertVisible:
+    id: "lesson-root-(welcome|step)"
 # The teacher-unlock prompt exists but a wrong passcode is refused (server-
 # verified) — the lock survives.
 - tapOn:
@@ -131,7 +133,8 @@ tags:
     commands:
       - runFlow:
           when:
-            notVisible: "You did it!.*"
+            notVisible:
+              id: "lesson-root-completed"
           commands:
             # A TEACHING STUDIO OWNS THE STEP (exact-release 42955897983): while it
             # is up the shell offers none of the controls below, so drive it by
@@ -215,6 +218,11 @@ tags:
                 id: "lesson-next"
                 optional: true
                 retryTapIfNoChange: false
+            - tapOn:
+                id: "stage-submit"
+                enabled: true
+                optional: true
+                retryTapIfNoChange: false
             # iOS phones report a Teach advance clipped behind the docked
             # Support bar as visible; settle it above the bar before tapping.
             - runFlow:
@@ -227,6 +235,22 @@ tags:
                 id: "lesson-choice-0"
                 optional: true
                 retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "learner-stage-runtime"
+                commands:
+                  - tapOn:
+                      id: "stage-choice-.*"
+                      index: 0
+                      enabled: true
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "stage-submit"
+                      enabled: true
+                      optional: true
+                      retryTapIfNoChange: false
             - tapOn:
                 id: "lesson-speak-attest"
                 optional: true
@@ -274,9 +298,33 @@ tags:
                         - runFlow:
                             file: ../helpers/submit-lesson-band.yaml
 - extendedWaitUntil:
-    visible: "You did it!.*"
+    visible:
+      id: "lesson-root-completed"
     timeout: 60000
 # Completion released the lock: the pill is gone.
 - assertNotVisible: "Lesson Lock on"
-- tapOn:
-    id: "lesson-complete-done"
+- evalScript: '${output.lockCeremonyDone = false}'
+- runFlow:
+    when:
+      visible:
+        id: "mastery-ceremony"
+    commands:
+      - assertVisible:
+          id: "mastery-ceremony"
+      - scrollUntilVisible:
+          element:
+            id: "ceremony-done"
+          direction: DOWN
+          timeout: 10000
+      - tapOn:
+          id: "ceremony-done"
+      - evalScript: '${output.lockCeremonyDone = true}'
+- runFlow:
+    when:
+      true: '${output.lockCeremonyDone != true}'
+    commands:
+      - extendedWaitUntil:
+          visible: "You did it!.*"
+          timeout: 10000
+      - tapOn:
+          id: "lesson-complete-done"

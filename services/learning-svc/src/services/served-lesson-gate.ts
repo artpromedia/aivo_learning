@@ -525,6 +525,8 @@ export interface ServedLessonReviewInput {
   requestId?: string;
 }
 
+export type FixtureReviewFailureDetail = { dimension: string; quote: string };
+
 export interface ServedLessonGateTelemetry {
   lessonDigest: string | null;
   verdictSource: "certified" | "cache_hit" | "fresh_review" | "not_invoked";
@@ -837,7 +839,18 @@ function aacFirstLearner(input: ServedLessonGateInput): boolean {
 
 export type ServedLessonGateResult =
   | { ok: true; envelope: LessonEnvelope; participationAdvisory?: string; telemetry?: ServedLessonGateTelemetry }
-  | { ok: false; envelope: LessonEnvelope | null; failedGates: string[]; telemetry?: ServedLessonGateTelemetry };
+  | {
+      ok: false;
+      envelope: LessonEnvelope | null;
+      failedGates: string[];
+      telemetry?: ServedLessonGateTelemetry;
+      /**
+       * Bounded failed-rubric quotes (max 3, <= 200 chars each), kept strictly
+       * outside ServedLessonGateTelemetry so no log line ever carries lesson quotes.
+       * Read only by buildLessonGateRefusal when includeFixtureDiagnostics is true.
+       */
+      fixtureFailureDetails?: FixtureReviewFailureDetail[];
+    };
 
 // The binding of a served skill to its contract objective lives in its own
 // module so generation (lesson-script-generator) reads the same one.
@@ -849,6 +862,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
   let verdictSource: ServedLessonGateTelemetry["verdictSource"] = "not_invoked";
   let verdictOutcome: string | null = null;
   let verdictFailureReasons: string[] = [];
+  let verdictFailureDetails: Array<{ dimension: string; quote: string }> = [];
   let verdictId: string | null = null;
   let reviewErrorCode: string | null = null;
   let stageTimingsMs: ServedLessonGateTelemetry["stageTimingsMs"] = null;
@@ -935,6 +949,13 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     verdictSource = resolved.cacheHit ? "cache_hit" : "fresh_review";
     verdictOutcome = resolved.verdict.outcome;
     verdictFailureReasons = resolved.verdict.failureReasons.slice(0, 8);
+    verdictFailureDetails = (resolved.verdict.evidence ?? [])
+      .filter((e) => typeof e?.code === "string" && typeof e?.quote === "string" && e.quote.trim().length > 0)
+      .slice(0, 3)
+      .map((e) => ({
+        dimension: e.code.slice(0, 96),
+        quote: e.quote.replace(/[\x00-\x1f\x7f]+/g, " ").trim().slice(0, 200),
+      }));
     verdictId = resolved.verdict.verdictId;
     stageTimingsMs = {
       deterministic: resolved.verdict.stages.deterministic.durationMs,
@@ -985,7 +1006,13 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     const telemetry = buildTelemetry();
     return result.ok
       ? { ok: true, envelope: result.envelope, ...(advisory ? { participationAdvisory: advisory } : {}), telemetry }
-      : { ok: false, envelope: result.envelope, failedGates: result.failedGates, telemetry };
+      : {
+          ok: false,
+          envelope: result.envelope,
+          failedGates: result.failedGates,
+          telemetry,
+          ...(verdictFailureDetails.length ? { fixtureFailureDetails: verdictFailureDetails } : {}),
+        };
   } catch {
     return { ok: false, envelope: null, failedGates: ["envelope_projection"], telemetry: buildTelemetry() };
   }

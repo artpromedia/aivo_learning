@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+import { accessStatusLabels, AccessStatus, statusAction } from "@/components/auth/AccessStatus";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
+import { CourseRefusal } from "../CourseRefusal";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +14,9 @@ export default async function LtiLaunchHandoffPage() {
   const session = await getSession();
 
   if (!session) {
+    if (oneProductAccessEnabled()) {
+      return <CourseRefusal code="unauthenticated" testId="lti-launch-error" />;
+    }
     return (
       <main className="min-h-screen bg-surface px-4 py-8 sm:py-12">
         <div
@@ -35,6 +41,15 @@ export default async function LtiLaunchHandoffPage() {
 
   const ltiEnabled = await isWebTenantFlagEnabled(session.tenantId, "lti13");
   if (!ltiEnabled) {
+    if (oneProductAccessEnabled()) {
+      return (
+        <CourseRefusal
+          code="feature_disabled"
+          testId="lti-launch-error"
+          learner={session.role === "learner"}
+        />
+      );
+    }
     return (
       <main className="min-h-screen bg-surface px-4 py-8 sm:py-12">
         <div
@@ -64,6 +79,20 @@ export default async function LtiLaunchHandoffPage() {
   }
 
   const destination = roleHome(session.role);
+  if (oneProductAccessEnabled()) {
+    const text = await accessStatusLabels();
+    return (
+      <AccessStatus
+        kind="course"
+        title={text.course}
+        body={text.continueCourse}
+        testId="lti-launch-ready"
+        learner={session.role === "learner"}
+      >
+        <Link href={destination} className={statusAction}>{text.openWorkspace}</Link>
+      </AccessStatus>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-surface px-4 py-8 sm:py-12">

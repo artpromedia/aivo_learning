@@ -1,4 +1,5 @@
-import { controlPlaneEnabled } from "@/lib/control-plane";
+import { PlatformHome } from "@/components/dashboard/PlatformHome";
+import { controlPlaneEnabled, platformHomeV3Enabled } from "@/lib/control-plane";
 import { CommandHome } from "@/components/dashboard/CommandHome";
 import { readWorkforceSession } from "@/lib/auth/session";
 import { requireConsole } from "@/lib/auth/console";
@@ -45,8 +46,13 @@ export default async function PlatformOverviewPage({
   const team = t(`team.${session.role}`);
   // Server-side validation: anything but 24h/7d/30d/90d falls back to default.
   const period = parsePeriod((await searchParams).period);
-  if (controlPlaneEnabled()) return <CommandHome session={session} period={period} />;
+  // The home switch selects page content only. With both switches on
+  // the control plane keeps its shell and V3 supplies the home.
+  const rebuilt = platformHomeV3Enabled();
+  if (!rebuilt && controlPlaneEnabled()) return <CommandHome session={session} period={period} />;
   const vm = localizeDashboard(await buildDashboard(session, period), registryT);
+
+  if (rebuilt) return <PlatformHome vm={vm} team={team} />;
 
   return (
     <>

@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+import { AccessFrame } from "@/components/auth/AccessFrame";
+import { AuthRouteReentryGuard } from "@/components/auth/clerk/AuthRouteReentryGuard";
 import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { WelcomeScreen } from "@/components/auth/clerk/WelcomeScreen";
 import { maskEmail, emailDomainTail } from "@/components/auth/clerk/mask";
@@ -36,14 +39,21 @@ export default async function WelcomePage({
   // selection/checkout); the banner names it by its catalog display name.
   const carriedPlan = isSignupPlanId(plan) ? plan : null;
   const email = session.email ?? null;
+  const oneProduct = oneProductAccessEnabled();
+  const confirmation = (
+    <WelcomeScreen
+      oneProduct={oneProduct}
+      plan={carriedPlan ? PLAN_CATALOG[carriedPlan].displayName : null}
+      carriedPlan={carriedPlan}
+      maskedEmail={email ? maskEmail(email) : null}
+      srEmailTail={email ? emailDomainTail(email) : undefined}
+    />
+  );
+  if (!oneProduct) return <AuthScreenShell>{confirmation}</AuthScreenShell>;
   return (
-    <AuthScreenShell>
-      <WelcomeScreen
-        plan={carriedPlan ? PLAN_CATALOG[carriedPlan].displayName : null}
-        carriedPlan={carriedPlan}
-        maskedEmail={email ? maskEmail(email) : null}
-        srEmailTail={email ? emailDomainTail(email) : undefined}
-      />
-    </AuthScreenShell>
+    <AccessFrame>
+      <AuthRouteReentryGuard />
+      {confirmation}
+    </AccessFrame>
   );
 }

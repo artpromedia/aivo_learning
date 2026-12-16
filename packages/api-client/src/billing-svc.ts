@@ -4245,6 +4245,11 @@ export interface operations {
                         } & {
                             [key: string]: unknown;
                         });
+                        unappliedDiscount?: null | {
+                            code: string;
+                            /** @enum {string} */
+                            reason: "checkout_already_in_progress" | "inactive" | "not_active_yet" | "expired" | "exhausted" | "customer_restricted" | "plan_not_eligible" | "channel_not_eligible" | "per_user_limit_reached";
+                        };
                     } & {
                         [key: string]: unknown;
                     };

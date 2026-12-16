@@ -187,6 +187,25 @@ describe("D18 Proposal 2 (admin-svc): replies, API036/API037 actions, and hand-o
     assert.equal(r422.statusCode, 422);
     assert.equal(r422.json().code, "requester_email_missing");
 
+    // Ticket with a linked userId (who DOES have an email in users) but no
+    // requester_email on the case itself: must still answer 422 (no fallback).
+    const [linkedNoEmailTicket] = await db.insert(supportTickets).values({
+      subject: `Linked user no requester_email ${RUN}`,
+      body: "Console case with linked user but no requester_email",
+      tenantId: TENANT_A,
+      userId: CUSTOMER_A_ID,
+      requesterEmail: null,
+    }).returning();
+    createdTicketIds.push(linkedNoEmailTicket.id);
+    const r422Linked = await app.inject({
+      method: "POST",
+      url: `/api/admin-svc/support/tickets/${linkedNoEmailTicket.id}/replies`,
+      headers: { authorization: `Bearer ${supportJwt}` },
+      payload: { body: "Should refuse without requester_email" },
+    });
+    assert.equal(r422Linked.statusCode, 422);
+    assert.equal(r422Linked.json().code, "requester_email_missing");
+
     // Ticket with requester_email: failed delivery recorded honestly
     const [emailTicket] = await db.insert(supportTickets).values({
       subject: `Email case ${RUN}`,

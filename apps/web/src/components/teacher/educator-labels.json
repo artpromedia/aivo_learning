@@ -1,0 +1,82 @@
+{
+  "en": {
+    "today": "Today",
+    "myClass": "My class",
+    "classwork": "Classwork",
+    "review": "Review",
+    "goals": "Goals & data",
+    "record": "Learner record"
+  },
+  "es": {
+    "today": "Hoy",
+    "myClass": "Mi clase",
+    "classwork": "Tareas",
+    "review": "Revisar",
+    "goals": "Metas y datos",
+    "record": "Ficha del estudiante"
+  },
+  "fr": {
+    "today": "Aujourd’hui",
+    "myClass": "Ma classe",
+    "classwork": "Travaux",
+    "review": "Révision",
+    "goals": "Objectifs et données",
+    "record": "Dossier de l’élève"
+  },
+  "de": {
+    "today": "Heute",
+    "myClass": "Meine Klasse",
+    "classwork": "Aufgaben",
+    "review": "Prüfen",
+    "goals": "Ziele und Daten",
+    "record": "Lernakte"
+  },
+  "pt": {
+    "today": "Hoje",
+    "myClass": "Minha turma",
+    "classwork": "Atividades",
+    "review": "Revisão",
+    "goals": "Metas e dados",
+    "record": "Ficha do estudante"
+  },
+  "zh": {
+    "today": "今天",
+    "myClass": "我的班级",
+    "classwork": "课堂作业",
+    "review": "审核",
+    "goals": "目标与数据",
+    "record": "学习档案"
+  },
+  "ja": {
+    "today": "今日",
+    "myClass": "クラス",
+    "classwork": "課題",
+    "review": "確認",
+    "goals": "目標とデータ",
+    "record": "学習記録"
+  },
+  "ko": {
+    "today": "오늘",
+    "myClass": "내 학급",
+    "classwork": "과제",
+    "review": "검토",
+    "goals": "목표 및 데이터",
+    "record": "학습자 기록"
+  },
+  "ar": {
+    "today": "اليوم",
+    "myClass": "صفّي",
+    "classwork": "أعمال الصف",
+    "review": "المراجعة",
+    "goals": "الأهداف والبيانات",
+    "record": "سجل المتعلّم"
+  },
+  "hi": {
+    "today": "आज",
+    "myClass": "मेरी कक्षा",
+    "classwork": "कक्षा का काम",
+    "review": "समीक्षा",
+    "goals": "लक्ष्य और डेटा",
+    "record": "विद्यार्थी का रिकॉर्ड"
+  }
+}

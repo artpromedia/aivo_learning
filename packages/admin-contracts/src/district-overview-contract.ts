@@ -70,6 +70,39 @@ const countsSectionSchema = z
   .object({ total: z.number(), delta30d: z.number() })
   .passthrough();
 
+const learnersSectionSchema = z
+  .object({
+    total: z.number(),
+    delta30d: z.number(),
+    activeInPeriod: z.number().nullable().optional(),
+    previousActiveInPeriod: z.number().nullable().optional(),
+    newInPeriod: z.number().nullable().optional(),
+    previousNewInPeriod: z.number().nullable().optional(),
+    previousWindow: z
+      .object({ windowStart: z.string(), windowEnd: z.string() })
+      .passthrough()
+      .optional(),
+    activityState: z.enum(["ok", "unavailable"]).optional(),
+  })
+  .passthrough();
+
+const participationTrendSchema = z
+  .object({
+    previousWindow: z
+      .object({
+        windowStart: z.string(),
+        windowEnd: z.string(),
+        daysObserved: z.number(),
+        avgMastery: z.number().nullable(),
+        avgOnTrack: z.number().nullable(),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+    previousWindowState: z.enum(["ok", "unavailable"]).optional(),
+  })
+  .passthrough();
+
 const pilotsSectionSchema = z
   .object({
     activeTotal: z.number(),
@@ -198,7 +231,8 @@ export const districtOverviewSchema = z
     periodResolution: periodResolutionSchema.optional(),
     sources: z.record(overviewSourceEnvelopeSchema),
     schools: countsSectionSchema.nullable(),
-    learners: countsSectionSchema.nullable(),
+    learners: learnersSectionSchema.nullable(),
+    participationTrend: participationTrendSchema.optional(),
     pilots: pilotsSectionSchema.nullable(),
     compliance: complianceSectionSchema,
     setupSignals: setupSignalsSchema.nullable(),

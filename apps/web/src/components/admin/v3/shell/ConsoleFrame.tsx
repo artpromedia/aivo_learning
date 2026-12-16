@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams, useSelectedLayoutSegment } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -15,6 +15,7 @@ import { AdminNavDrawer } from "../../shell/AdminNavDrawer";
 import { commands, currentCampus, scopedHref, type Campus, type Section } from "../../v2/shell/navigation";
 import type labels from "../../v2/shell/labels.json";
 import { ConsoleNav } from "./ConsoleNav";
+import { useConsoleShellPreferences } from "./useConsoleShellPreferences";
 import styles from "./console.module.css";
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
   words: typeof labels.en & { home: string };
   sections: readonly Section[];
   orgName?: string;
+  personId?: string;
+  organizationId?: string | null;
   primary: string | null;
   allowed: readonly string[];
   campuses: readonly Campus[];
@@ -34,7 +37,8 @@ interface Props {
 }
 
 // Native named disclosures keep identity and language controls outside menu
-// semantics. The browser supplies the invoker relationship and light dismissal.
+// semantics. The browser supplies the invoker relationship and light dismissal;
+// we also restore focus to the invoker when dismissed via Escape or close.
 function Panel({ panel, label, trigger, children, className }: {
   panel: "organization" | "help" | "account";
   label: string;
@@ -46,17 +50,79 @@ function Panel({ panel, label, trigger, children, className }: {
   // independent of its position in the server and browser component trees.
   const id = `admin-dashboard-${panel}`;
   const close = useTranslations("common.actions");
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef(false);
   return (
     <>
-      <button type="button" className={className} aria-haspopup="dialog" aria-label={label}
-        popoverTarget={id} aria-controls={id}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={className}
+        aria-haspopup="dialog"
+        aria-label={label}
+        popoverTarget={id}
+        aria-controls={id}
+        onClick={() => {
+          const el = dialogRef.current;
+          if (el?.matches?.(":popover-open")) {
+            restoreFocusRef.current = true;
+          }
+        }}
+      >
         {trigger}
       </button>
-      <div popover="auto" id={id} role="dialog" aria-label={label} className={styles.panel}>
+      <div
+        ref={dialogRef}
+        popover="auto"
+        id={id}
+        role="dialog"
+        aria-label={label}
+        className={styles.panel}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            restoreFocusRef.current = true;
+            const el = dialogRef.current as (HTMLDivElement & { hidePopover?: () => void }) | null;
+            try {
+              el?.hidePopover?.();
+            } catch {
+              // Popover already closed or unsupported in jsdom.
+            }
+            triggerRef.current?.focus();
+          }
+        }}
+        onToggle={(event) => {
+          const nextState = (event as unknown as { newState?: string }).newState;
+          if (nextState === "open") {
+            restoreFocusRef.current = false;
+            return;
+          }
+          if (nextState === "closed") {
+            const shouldRestore =
+              restoreFocusRef.current ||
+              (document.activeElement !== null && dialogRef.current?.contains(document.activeElement) === true);
+            restoreFocusRef.current = false;
+            if (shouldRestore) {
+              triggerRef.current?.focus();
+            }
+          }
+        }}
+      >
         <div className={styles.panelHead}>
           <strong>{label}</strong>
-          <button type="button" popoverTarget={id} popoverTargetAction="hide"
-            className={styles.icon} aria-label={close("close")}><X size={20} aria-hidden /></button>
+          <button
+            type="button"
+            popoverTarget={id}
+            popoverTargetAction="hide"
+            className={styles.icon}
+            aria-label={close("close")}
+            onClick={() => {
+              restoreFocusRef.current = true;
+              triggerRef.current?.focus();
+            }}
+          >
+            <X size={20} aria-hidden />
+          </button>
         </div>
         {children}
       </div>
@@ -65,7 +131,7 @@ function Panel({ panel, label, trigger, children, className }: {
 }
 
 export function ConsoleFrame({
-  role, words, orgName, sections, name, primary, campuses, allowed, skipLink, avatar,
+  role, words, orgName, personId, organizationId, sections, name, primary, campuses, allowed, skipLink, avatar,
   account, children, fallback,
 }: Props) {
   const segment = useSelectedLayoutSegment();
@@ -75,7 +141,8 @@ export function ConsoleFrame({
   // This layout survives client navigation. A server header would go stale.
   // Neither the segment nor this selection grants access to a page.
   const sponsor = segment === "sponsor";
-  if (!sponsor && !orgName) return fallback;
+  const school = !sponsor && (role === "school_admin" || role === "sped_lead");
+  const consoleScope: "district" | "school" | "sponsor" = sponsor ? "sponsor" : school ? "school" : "district";
 
   const sponsorTitle = t("admin.consoleShell.sponsor");
   const home = sponsor ? "/admin/sponsor" : "/admin";
@@ -88,7 +155,18 @@ export function ConsoleFrame({
     ? [...sections, { id: "sponsor", href: "/admin/sponsor", label: sponsorTitle, items: [] }]
     : sections;
 
-  const school = !sponsor && (role === "school_admin" || role === "sped_lead");
+  const navigation = sponsor && orgName && role === "district_admin"
+    ? [...groups, { id: "district", href: "/admin", label: words.district, items: [] }]
+    : groups;
+  const navDestinations = commands(navigation);
+  const { pins, railOpen, setRailOpen, groups: groupCollapse } = useConsoleShellPreferences(
+    consoleScope,
+    navDestinations.map((d) => d.href),
+    { personId, organizationId },
+  );
+
+  if (!sponsor && !orgName) return fallback;
+
   const request = school ? params.get("school")?.trim() || null : null;
   const period = params.get("period");
   const campus = currentCampus(primary, allowed, request);
@@ -102,24 +180,23 @@ export function ConsoleFrame({
     : words.admin;
   const search = t("admin.consoleShell.search");
   const destinations = commands(groups);
-  // A return link belongs in both navigation layouts, outside the sponsor
-  // command palette, only when the server confirmed the district context.
-  const navigation = sponsor && orgName && role === "district_admin"
-    ? [...groups, { id: "district", href: "/admin", label: words.district, items: [] }]
-    : groups;
   const nav = (onNavigate?: () => void) => (
     <ConsoleNav groups={navigation} path={path} label={sponsor ? sponsorTitle : words.admin}
-      hrefFor={hrefFor} onNavigate={onNavigate} />
+      hrefFor={hrefFor} onNavigate={onNavigate} pins={pins} groupCollapse={groupCollapse} />
   );
 
   return (
     <div className={`theme-workspace ${styles.shell}`} data-aivo-workspace="admin"
-      data-admin-dashboard-v3={sponsor ? "sponsor" : school ? "school" : "district"}>
+      data-admin-dashboard-v3={consoleScope}>
       {skipLink}
       <header className={styles.topbar} data-e2e="admin-topbar">
         <AdminNavDrawer role={role} className={styles.drawer} navigation={nav} />
-        <details className={styles.railToggle} open>
-          <summary className={styles.icon} aria-controls="admin-dashboard-sidebar">
+        <details
+          className={styles.railToggle}
+          open={railOpen}
+          onToggle={(event) => setRailOpen((event.currentTarget as HTMLDetailsElement).open)}
+        >
+          <summary className={styles.icon} aria-controls="admin-dashboard-sidebar" aria-expanded={railOpen}>
             <span><PanelLeftClose size={22} aria-hidden /><span className="sr-only">{t("nav.collapseSidebar")}</span></span>
             <span><PanelLeftOpen size={22} aria-hidden /><span className="sr-only">{t("nav.expandSidebar")}</span></span>
           </summary>

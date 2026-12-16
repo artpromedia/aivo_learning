@@ -104,7 +104,7 @@ test("generic-api-key: real test sources and the named data directories are allo
 
 test("high-confidence rules are allowlisted for named files only, never for a test directory", () => {
   const highConfidence = [...new Set(ALLOWLISTS.flatMap((a) => a.targetRules))].filter((r) => r !== "generic-api-key");
-  assert.deepEqual(highConfidence.sort(), ["aws-access-token", "hashicorp-tf-password", "jwt", "private-key", "stripe-access-token"]);
+  assert.deepEqual(highConfidence.sort(), ["aws-access-token", "hashicorp-tf-password", "jwt", "private-key", "sentry-access-token", "stripe-access-token"]);
   for (const rule of highConfidence) {
     for (const a of forRule(rule)) {
       for (const p of a.paths ?? []) {

@@ -1,3 +1,4 @@
+import { oneProductIepEnabled } from "@/lib/one-product/area-flags";
 import { StaffIepAuthoring } from "@/components/staff-iep/author/StaffIepAuthoring";
 
 /**
@@ -8,5 +9,5 @@ import { StaffIepAuthoring } from "@/components/staff-iep/author/StaffIepAuthori
  */
 export default async function StaffIepEditPage({ params }: { params: Promise<{ learnerId: string }> }) {
   const { learnerId } = await params;
-  return <StaffIepAuthoring learnerId={learnerId} />;
+  return <StaffIepAuthoring learnerId={learnerId} checkVersions={await oneProductIepEnabled()} />;
 }

@@ -1,3 +1,5 @@
+import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
+import { renderHome } from "@/components/admin/v3/home/renderHome";
 import { orgAdminContext } from "@/lib/admin/org-admin-v2";
 import { OrgHome } from "@/components/admin/v2/home/Home";
 import { LaunchEntry } from "@/components/district-launch/LaunchEntry";
@@ -33,6 +35,7 @@ export default async function AdminOverviewPage({
 }) {
   const session = await getSession();
   if (!session) redirect("/signin");
+  if (session.role === "sponsor_admin") redirect("/admin/sponsor");
   // Platform roles are never served here (they live on the isolated control
   // plane and enter customer consoles only via audited impersonation, which
   // arrives holding a customer role) — same rule the layouts enforce.
@@ -42,6 +45,17 @@ export default async function AdminOverviewPage({
   // `?school=` is a campus PREFERENCE for multi-school admins — the resolver
   // validates it against the session's durable assignment set and fails
   // closed on anything unlisted (school-scope canonicalization).
+  if (session.role === "sped_lead" && await adminDashboardsV3Enabled()) {
+    const home = await renderHome(session, period, params.school ?? null);
+    return home ?? (
+      <PermissionChangedState
+        titleKey={session.tenantId ? "admin.deniedTitle" : "admin.dashboard.noTenant.title"}
+        bodyKey={session.tenantId ? "admin.deniedBody" : "admin.dashboard.noTenant.body"}
+        safeHref={session.tenantId ? "/admin" : "/signin"}
+        safeLabelKey={session.tenantId ? "admin.dashboard.header.fallbackWorkspace" : "admin.dashboard.noTenant.cta"}
+      />
+    );
+  }
   const vm = await buildCustomerAdminDashboard(session, period, {
     requestedSchoolId: params.school ?? null,
   });

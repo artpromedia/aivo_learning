@@ -3480,6 +3480,107 @@ export function generateTopicMathScene(spec: TeachingSpec, segmentId: string): T
       ...(scale !== 1 ? { scale } : {}), ...(claim ? { claim } : {}),
     });
     const demo = makeState(values);
+    if (spec.focus === "fraction_difference") {
+      const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+      const fractionLabel = (value: number): string => {
+        const sign = value < 0 ? "−" : "";
+        const eighths = Math.round(Math.abs(value) * 8);
+        if (eighths === 0) return "0";
+        const whole = Math.floor(eighths / 8);
+        const rem = eighths % 8;
+        if (rem === 0) return `${sign}${whole}`;
+        const d = gcd(rem, 8);
+        const frac = `${rem / d}/${8 / d}`;
+        return whole > 0 ? `${sign}${whole} ${frac}` : `${sign}${frac}`;
+      };
+      const fractionValues = (arr: number[]) => arr.map(fractionLabel).join(", ");
+      const fracChoices = (state: ReturnType<typeof makeState>, correctVal: number) => {
+        const hi = Math.max(...state.values);
+        const lo = Math.min(...state.values);
+        const raw = [correctVal, hi, lo, correctVal + 0.125, correctVal + 0.25, Math.max(0.125, correctVal - 0.125)];
+        const unique: number[] = [];
+        for (const c of raw) {
+          if (c > 0 && !unique.some((u) => Math.abs(u - c) < 1e-9)) unique.push(c);
+          if (unique.length === 3) break;
+        }
+        return unique.map((v) => ({ label: fractionLabel(v), state }));
+      };
+      const demoMin = Math.min(...values);
+      const demoMax = Math.max(...values);
+      const demoDiff = demoMax - demoMin;
+      const guidedVals = [0.125, 0.25, 0.5, 0.75, 0.875];
+      const freshVals = [0.125, 0.375, 0.5, 0.625, 0.875];
+      const guidedState = makeState(guidedVals);
+      const freshState = makeState(freshVals);
+      const guidedAns = dataDisplayAnswer(guidedState);
+      const freshAns = dataDisplayAnswer(freshState);
+      const guidedMin = Math.min(...guidedVals);
+      const guidedMax = Math.max(...guidedVals);
+      const freshMin = Math.min(...freshVals);
+      const freshMax = Math.max(...freshVals);
+      const fracMisconception = makeState([0.125, 0.25, 0.5, 0.75, 0.875], "compare-order");
+      const fracHints: [string, string] = [
+        "Find the longest and shortest measurements on the line plot.",
+        "Subtract the shortest measurement from the longest measurement using fractions.",
+      ];
+      return segment(segmentId, {
+        kind: spec.kind,
+        construct: "data_display",
+        beats: [
+          beat("data-display", `The line plot shows fractional measurements: ${fractionValues(values)}.`, demo),
+          beat(
+            "data-values",
+            `There are ${values.length} measurements on the line plot, from ${fractionLabel(demoMin)} to ${fractionLabel(demoMax)}.`,
+            { ...demo, showCounts: true },
+            "Read each mark on the line plot at its fraction tick mark.",
+          ),
+          beat(
+            "data-summary",
+            `The difference between the longest and shortest measurement is ${fractionLabel(demoMax)} − ${fractionLabel(demoMin)} = ${fractionLabel(demoDiff)}.`,
+            demo,
+            "Subtract the shortest measurement from the longest measurement.",
+          ),
+        ],
+        guided: task(
+          segmentId,
+          spec.kind,
+          "data-guided",
+          `What is the difference between the longest and shortest measurement on the line plot: ${fractionValues(guidedVals)}?`,
+          fracChoices(guidedState, guidedAns),
+          0,
+          `The difference is ${fractionLabel(guidedMax)} − ${fractionLabel(guidedMin)} = ${fractionLabel(guidedAns)}.`,
+          guidedState,
+          fracHints,
+        ),
+        misconception: {
+          id: "data-display-misread",
+          prompt: `On a line plot with measurements 1/8, 1/4, 1/2, 3/4, 7/8, is the difference between the longest and shortest measurement 7/8 + 1/8 = 1?`,
+          state: fracMisconception,
+          claimHolds: false,
+          feedbackYes: "Adding gives the sum, not the difference. Subtract the shortest measurement from the longest: 7/8 − 1/8 = 3/4.",
+          feedbackNo: "Right. To find the difference, subtract the shortest measurement from the longest: 7/8 − 1/8 = 3/4.",
+          reteach: [
+            beat(
+              "data-sort",
+              "Longest is 7/8 and shortest is 1/8. Subtract 7/8 − 1/8 = 6/8 = 3/4.",
+              fracMisconception,
+              "Difference means subtracting the shortest measurement from the longest.",
+            ),
+          ],
+          fresh: task(
+            segmentId,
+            spec.kind,
+            "data-fresh",
+            `What is the difference between the longest and shortest measurement on this line plot: ${fractionValues(freshVals)}?`,
+            fracChoices(freshState, freshAns),
+            0,
+            `The difference is ${fractionLabel(freshMax)} − ${fractionLabel(freshMin)} = ${fractionLabel(freshAns)}.`,
+            freshState,
+            fracHints,
+          ),
+        },
+      });
+    }
     const guidedValues = values.map((value) => value + 1);
     const freshValues = values.map((value) => value + 2);
     const guided = makeState(guidedValues, undefined, spec.other?.map((value) => value + 1));
@@ -4826,7 +4927,20 @@ export function topicModelAnswer(segment: TeachingSegment): string | null {
       const measurement = state as never as { tool?: string; value: number };
       return measurement.tool === "clock" ? clockLabel(measurement.value) : nlabel(measurementValue(state as never));
     }
-    case "data_display": return nlabel(dataDisplayAnswer(state as never));
+    case "data_display": {
+      const val = dataDisplayAnswer(state as never);
+      if ((state as { focus?: string }).focus === "fraction_difference") {
+        const eighths = Math.round(Math.abs(val) * 8);
+        const whole = Math.floor(eighths / 8);
+        const rem = eighths % 8;
+        if (rem === 0) return String(whole);
+        const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+        const d = gcd(rem, 8);
+        const frac = `${rem / d}/${8 / d}`;
+        return whole > 0 ? `${whole} ${frac}` : frac;
+      }
+      return nlabel(val);
+    }
     case "pattern": {
       const pattern = state as { view?: string; start?: number };
       return pattern.view === "odd_even" ? (Number(pattern.start) % 2 === 0 ? "even" : "odd") : String(patternAnswer(state as never));

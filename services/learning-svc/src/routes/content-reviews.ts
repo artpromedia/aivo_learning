@@ -499,12 +499,12 @@ export function registerContentReviewRoutes(
   // -------------------------------------------------------------------------
   // Review capacity (migration 0389): reviewer registry + leased queue
   // -------------------------------------------------------------------------
-  const operator = (request: any, reply: any, write: boolean) => {
+  const operator = (request: any, reply: any, write: boolean, allowContentRead = !write) => {
     const caller = callerOf(request);
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue"), null;
     if (write && caller.isService) return refuse(reply, 403, "human_operator_required", "review routing is done by an authenticated person"), null;
     if (write && isImpersonation(request)) return refuse(reply, 403, "support_read_only", "a support view session cannot change review routing"), null;
-    if (!(caller.role === "PLATFORM_ADMIN" || (!write && (hasContentRead(request) || (caller.isService && caller.serviceName))))) return refuse(reply, 403, "platform_admin_required", "review routing is an operator surface"), null;
+    if (!(caller.role === "PLATFORM_ADMIN" || (!write && ((allowContentRead && hasContentRead(request)) || (caller.isService && caller.serviceName))))) return refuse(reply, 403, "platform_admin_required", "review routing is an operator surface"), null;
     return caller;
   };
 
@@ -542,7 +542,7 @@ export function registerContentReviewRoutes(
   });
 
   app.get("/api/learning/content-reviewers", async (request, reply) => {
-    if (!operator(request, reply, false)) return;
+    if (!operator(request, reply, false, false)) return;
     return { contract: CONTRACT, reviewers: await db.select().from(contentReviewers) };
   });
 

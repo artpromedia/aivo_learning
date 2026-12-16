@@ -1449,6 +1449,10 @@
       "signOut": "サインアウト"
     },
     "bootstrap": {
+      "confirmationTitle": "保護者による確認",
+      "confirmationTerms": "利用規約",
+      "confirmationPrivacy": "プライバシーポリシー",
+      "confirmationChildData": "次に学習者についてお伺いします — その情報は Aivo Learning の中に安全に保管され、あなたのサインインプロフィールには入りません。",
       "newTab": "新しいタブで開きます",
       "title": "Aivo Learning へようこそ",
       "subtitle": "あと少しの入力で保護者アカウントが完成します。",
@@ -8556,6 +8560,16 @@
       "gentleNote": "このビューでは学習成績は要約されます — 気持ちの調整、自信、サポートはすべて表示されます。"
     },
     "progress": {
+      "bySubject": {
+        "heading": "教科別の進捗",
+        "subject": "教科",
+        "source": "レッスン記録",
+        "latest": "各スキルの最新結果",
+        "supportUnavailable": "支援の詳細を取得できません",
+        "resultsUnavailable": "教科別の結果を取得できません",
+        "notMeasured": "支援の程度は未測定です",
+        "dateUnavailable": "日付不明"
+      },
       "title": "進捗",
       "scopedTo": "{learner} の進捗を表示しています。",
       "openProfile": "プロフィール全体を開く",
@@ -10305,6 +10319,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "名前またはイニシャルで検索",
+      "focus": "重点分野",
+      "all": "すべての分野",
+      "reset": "リセット",
+      "noMatches": "一致する結果がありません。検索条件を消すかフィルターを変更してください。",
+      "saveDecision": "判断を保存",
+      "correct": "この回答を正解として記録します。",
+      "incorrect": "この回答を不正解として記録します。",
+      "reject": "採点せずにこの回答を却下します。"
+    },
     "reads": {
       "questions": "問題数",
       "submissions": "提出数",
@@ -18020,6 +18045,7 @@
         "learner": "{inviter} さんがあなたを Aivo の {learner} さんの学習に招待しました。",
         "school_admin": "{inviter} さんがあなたを Aivo の {learner} さんの学校アカウント管理に招待しました。",
         "district_admin": "{inviter} さんがあなたを Aivo の {learner} さんの学区アカウント管理に招待しました。",
+        "sponsor_admin": "{inviter} さんがあなたを Aivo Learning の {learner} さんのスポンサーアカウント管理に招待しました。",
         "sped_lead": "{inviter} さんがあなたを Aivo の {learner} さんの特別支援教育の担当に招待しました。",
         "platform_admin": "{inviter} さんがあなたを {learner} さんの組織の Aivo プラットフォーム管理者に招待しました。",
         "community_facilitator": "{inviter}さんが、担当するAivoコホートのコミュニティ・ファシリテーターとして{learner}さんの学習支援にあなたを招待しました — 請求・同意・IEP記録は非公開のままです。",
@@ -27748,6 +27774,12 @@
         "doneOpen": "IEPワークスペースを開く"
       },
       "edit": {
+        "versionCheck": {
+          "stale": "このセクションは開いた後に更新されました。入力内容はまだ残っています。最新版を読み込む前に、残したい内容をコピーしてください。",
+          "missing": "この項目のバージョン情報がありません。確認できるバージョンを読み込むまで変更を保存できません。",
+          "reload": "この項目の変更を破棄して最新版を読み込む",
+          "failed": "新しいバージョンを読み込めませんでした。入力内容はまだ残っています。"
+        },
         "loading": "作成ワークスペースを読み込んでいます…",
         "loadFailed": "作成用のドラフトを読み込めませんでした",
         "saveFailed": "保存が完了しませんでした。",
@@ -29571,6 +29603,23 @@
     }
   },
   "assessmentEcosystem": {
+    "adultFlow": {
+      "invitation": "アセスメントの依頼が届いています",
+      "description": "成人のコーディネーターが観察内容の共有を依頼しています。依頼を開いてアカウントを確認してください。このリンクは共有しないでください。",
+      "open": "非公開の依頼を開く",
+      "private": "非公開の招待",
+      "wrong": "招待を受けたアカウントを使用してください",
+      "verified": "アカウントを確認しました",
+      "verify": "アカウントを確認してください",
+      "wrongHint": "このアカウントでは依頼を表示できません。招待を受けたアカウントを使用してください。",
+      "verifiedHint": "このアカウントに招待が届いています。依頼に進めます。",
+      "verifyHint": "招待を受けたアカウントでログインするか、アカウントを作成して招待先のメールアドレスを確認してください。",
+      "switch": "アカウントを切り替える",
+      "continue": "このアカウントで続行",
+      "signIn": "ログイン",
+      "create": "アカウントを作成して確認",
+      "back": "メッセージに戻る"
+    },
     "nextSteps": {
       "title": "このあとの流れ",
       "loading": "たんけんの状況を確認しています…",
@@ -34991,6 +35040,22 @@
       "individualPlan": "学習者の個別サブスクリプション"
     },
     "checkout": {
+      "unapplied": {
+        "title": "割引は適用されていません",
+        "inProgress": "このコードはすでに別のお支払い手続きで使用中です。",
+        "inactive": "このコードは無効になりました。",
+        "notActiveYet": "このコードはまだ利用できる期間に入っていません。",
+        "expired": "このコードの有効期限が切れています。",
+        "exhausted": "このコードの利用回数が全体の上限に達しました。",
+        "customerRestricted": "このコードは別のメールアドレス宛てに発行されました。",
+        "planNotEligible": "選択したプランはこのコードの対象外です。",
+        "channelNotEligible": "このコードはウェブサイトでは使用できません。",
+        "perUserLimitReached": "このコードのご利用回数が、お一人あたりの上限に達しました。",
+        "other": "今回のお支払いにはこのコードを使用できません。",
+        "fullPrice": "このまま進むと、通常料金がかかります。",
+        "cancel": "プランに戻る",
+        "continue": "通常料金で続ける"
+      },
       "pending": {
         "title": "お支払いを確認しています",
         "body": "請求システムにまだお支払いが記録されていません。このページは自動で更新されます。再度お支払いはしないでください。"

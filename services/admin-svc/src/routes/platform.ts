@@ -564,12 +564,14 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       const since = new Date(Date.now() - DAY_MS);
       const aiPreviousWindowEnd = since;
       const aiPreviousWindowStart = new Date(since.getTime() - DAY_MS);
+      let aiPrevious24hState: "ok" | "unavailable" = "ok";
       const [
         tenantTypeRows,
         userTotal,
         learnerTotal,
         lessonStats,
         aiSummary,
+        aiPreviousSummary,
       ] = await Promise.all([
         read<Array<{ type: string | null; count: number | string | null }>>("tenants", [], () =>
           db.select({ type: tenants.type, count: count() }).from(tenants).groupBy(tenants.type),
@@ -602,32 +604,34 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           .where(gte(aiUsageLog.createdAt, since));
           return row ?? {};
         }),
+        // Earlier 24h AI window runs inside the same parallel batch (Note a);
+        // isolated catch so a failure degrades only aiPrevious24h without affecting coreSources 503.
+        (async (): Promise<Record<string, unknown> | null> => {
+          try {
+            const [row] = await db
+              .select({
+                requestCount: count(),
+                avgLatencyMs: sql<number>`coalesce(round(avg(${aiUsageLog.latencyMs})), 0)`,
+                estimatedCostUsd: sql<string>`coalesce(sum(${aiUsageLog.estimatedCostUsd}), 0)`,
+              })
+              .from(aiUsageLog)
+              .where(
+                and(
+                  gte(aiUsageLog.createdAt, aiPreviousWindowStart),
+                  lt(aiUsageLog.createdAt, aiPreviousWindowEnd),
+                ),
+              );
+            return row ?? {};
+          } catch (error) {
+            aiPrevious24hState = "unavailable";
+            logger.warn("system-health previous AI read unavailable", {
+              errorName: error instanceof Error ? error.name : "UnknownError",
+              errorCode: (error as any)?.code ?? (error as any)?.cause?.code ?? null,
+            });
+            return null;
+          }
+        })(),
       ]);
-
-      let aiPreviousSummary: Record<string, unknown> | null = null;
-      let aiPrevious24hState: "ok" | "unavailable" = "ok";
-      try {
-        const [row] = await db
-          .select({
-            requestCount: count(),
-            avgLatencyMs: sql<number>`coalesce(round(avg(${aiUsageLog.latencyMs})), 0)`,
-            estimatedCostUsd: sql<string>`coalesce(sum(${aiUsageLog.estimatedCostUsd}), 0)`,
-          })
-          .from(aiUsageLog)
-          .where(
-            and(
-              gte(aiUsageLog.createdAt, aiPreviousWindowStart),
-              lt(aiUsageLog.createdAt, aiPreviousWindowEnd),
-            ),
-          );
-        aiPreviousSummary = row ?? {};
-      } catch (error) {
-        aiPrevious24hState = "unavailable";
-        logger.warn("system-health previous AI read unavailable", {
-          errorName: error instanceof Error ? error.name : "UnknownError",
-          errorCode: (error as any)?.code ?? (error as any)?.cause?.code ?? null,
-        });
-      }
 
       const failed = new Set(issues.map((i) => i.source));
       const coreSources = ["tenants", "users", "learners", "lesson_runs", "ai_usage"];
@@ -749,7 +753,9 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       const days = clampTrendDays(daysStr ?? USAGE_TRENDS_DEFAULT_DAYS);
       const now = new Date();
       const since = trendWindowStart(days, now);
-      const previousSince = new Date(since.getTime() - days * DAY_MS);
+      // Equal elapsed duration to [since, now) so early-in-UTC-day comparisons never bias low (Note b).
+      const currentWindowMs = Math.max(1, now.getTime() - since.getTime());
+      const previousSince = new Date(since.getTime() - currentWindowMs);
 
       const userDay = sql<string>`to_char(date_trunc('day', ${users.createdAt}), 'YYYY-MM-DD')`;
       const learnerDay = sql<string>`to_char(date_trunc('day', ${learners.createdAt}), 'YYYY-MM-DD')`;
@@ -914,63 +920,66 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       }
 
       try {
-      const tenantRows = await db
-        .select({
-          id: tenants.id,
-          name: tenants.name,
-          type: tenants.type,
-        })
-        .from(tenants)
-        .orderBy(asc(tenants.name));
-
-      const aiCostRows = await db
-        .select({
-          tenantId: learners.tenantId,
-          requestCount: count(),
-          estimatedCostUsd: sql<string>`coalesce(sum(${aiUsageLog.estimatedCostUsd}), 0)`,
-          inputTokens: sql<string>`coalesce(sum(${aiUsageLog.inputTokens}), 0)`,
-          outputTokens: sql<string>`coalesce(sum(${aiUsageLog.outputTokens}), 0)`,
-          avgLatencyMs: sql<number>`coalesce(round(avg(${aiUsageLog.latencyMs})), 0)`,
-        })
-        .from(aiUsageLog)
-        .leftJoin(learners, eq(aiUsageLog.learnerId, learners.id))
-        .where(gte(aiUsageLog.createdAt, since))
-        .groupBy(learners.tenantId);
-
-      let previousCostByTenant: Map<string, number> | null = null;
       let previousCostState: "ok" | "unavailable" = "ok";
-      try {
-        const previousCostRows = await db
+      // Run tenant list, current 24h AI costs, and earlier 24h AI costs in parallel (Note a).
+      const [tenantRows, aiCostRows, previousCostByTenant] = await Promise.all([
+        db
+          .select({
+            id: tenants.id,
+            name: tenants.name,
+            type: tenants.type,
+          })
+          .from(tenants)
+          .orderBy(asc(tenants.name)),
+        db
           .select({
             tenantId: learners.tenantId,
+            requestCount: count(),
             estimatedCostUsd: sql<string>`coalesce(sum(${aiUsageLog.estimatedCostUsd}), 0)`,
+            inputTokens: sql<string>`coalesce(sum(${aiUsageLog.inputTokens}), 0)`,
+            outputTokens: sql<string>`coalesce(sum(${aiUsageLog.outputTokens}), 0)`,
+            avgLatencyMs: sql<number>`coalesce(round(avg(${aiUsageLog.latencyMs})), 0)`,
           })
           .from(aiUsageLog)
           .leftJoin(learners, eq(aiUsageLog.learnerId, learners.id))
-          .where(
-            and(
-              gte(aiUsageLog.createdAt, previousCostWindowStart),
-              lt(aiUsageLog.createdAt, previousCostWindowEnd),
-            ),
-          )
-          .groupBy(learners.tenantId);
-        previousCostByTenant = new Map(
-          (previousCostRows as Array<{ tenantId: string | null; estimatedCostUsd: string | number | null }>)
-            .map((row) => [
-              String(row.tenantId ?? "__unknown__"),
-              Number(row.estimatedCostUsd ?? 0),
-            ]),
-        );
-      } catch (error) {
-        previousCostState = "unavailable";
-        adminRouteLog.logger.error(
-          {
-            errorName: error instanceof Error ? error.name : "UnknownError",
-            errorCode: (error as any)?.code ?? (error as any)?.cause?.code ?? null,
-          },
-          "ai-costs previous-window read failed",
-        );
-      }
+          .where(gte(aiUsageLog.createdAt, since))
+          .groupBy(learners.tenantId),
+        (async (): Promise<Map<string, number> | null> => {
+          try {
+            const previousCostRows = await db
+              .select({
+                tenantId: learners.tenantId,
+                estimatedCostUsd: sql<string>`coalesce(sum(${aiUsageLog.estimatedCostUsd}), 0)`,
+              })
+              .from(aiUsageLog)
+              .leftJoin(learners, eq(aiUsageLog.learnerId, learners.id))
+              .where(
+                and(
+                  gte(aiUsageLog.createdAt, previousCostWindowStart),
+                  lt(aiUsageLog.createdAt, previousCostWindowEnd),
+                ),
+              )
+              .groupBy(learners.tenantId);
+            return new Map(
+              (previousCostRows as Array<{ tenantId: string | null; estimatedCostUsd: string | number | null }>)
+                .map((row) => [
+                  String(row.tenantId ?? "__unknown__"),
+                  Number(row.estimatedCostUsd ?? 0),
+                ]),
+            );
+          } catch (error) {
+            previousCostState = "unavailable";
+            adminRouteLog.logger.error(
+              {
+                errorName: error instanceof Error ? error.name : "UnknownError",
+                errorCode: (error as any)?.code ?? (error as any)?.cause?.code ?? null,
+              },
+              "ai-costs previous-window read failed",
+            );
+            return null;
+          }
+        })(),
+      ]);
 
       // Event list: keyset (created_at at ms precision, id) newest first.
       const createdMs = sql`date_trunc('milliseconds', ${aiUsageLog.createdAt})`;
@@ -1136,6 +1145,10 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         },
         spendByModelFamily,
         previousCostState,
+        previousCostWindow: {
+          windowStart: previousCostWindowStart.toISOString(),
+          windowEnd: previousCostWindowEnd.toISOString(),
+        },
         modelRegistry: {
           state: "not_owned_here",
           reason:

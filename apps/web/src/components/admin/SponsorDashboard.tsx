@@ -216,16 +216,33 @@ export function SponsorDashboard({ tenantId }: { tenantId: string }) {
   if (error && !dashboard) {
     return (
       <Card padding="lg">
-        <p role="alert" className="text-sm font-semibold text-error">
-          {error}
-        </p>
+        <div className="flex flex-col gap-3">
+          <h1 className="font-heading text-2xl font-bold text-ink">Sponsor Program</h1>
+          <p role="alert" className="text-sm font-semibold text-error">
+            {error}
+          </p>
+          <div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                void load();
+              }}
+            >
+              Retry
+            </Button>
+          </div>
+        </div>
       </Card>
     );
   }
   if (!dashboard) {
     return (
       <Card padding="lg">
-        <p className="text-sm text-muted">Loading sponsor dashboard…</p>
+        <div className="flex flex-col gap-2">
+          <h1 className="font-heading text-2xl font-bold text-ink">Sponsor Program</h1>
+          <p className="text-sm text-muted">Loading sponsor dashboard…</p>
+        </div>
       </Card>
     );
   }

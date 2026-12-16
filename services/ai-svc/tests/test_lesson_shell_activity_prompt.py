@@ -842,3 +842,50 @@ def test_route_without_a_plan_uses_the_band_default(monkeypatch):
     assert lsa.extract_lesson_example(captured["user"]) == lsa.lesson_example(
         lsa.default_activity_plan("7", "7")
     )
+
+
+def test_lesson_shell_contract_requires_self_contained_data_displays_and_unambiguous_order():
+    """D23 (4.MD.B.4): every band plan requires line plots / charts / tables to
+    state their full data set in words, and put-in-order@1 requires an explicit
+    unambiguous ordering rule even without accessibleActions."""
+    for grade in ("4", "7", "11"):
+        plan = lsa.default_activity_plan(grade, grade)
+        contract = lsa.build_lesson_shell_contract(plan)
+        assert "line plot" in contract
+        assert "complete data set in words" in contract
+    order_rules = " ".join(lsa.TEMPLATES["put-in-order@1"]["rules"])
+    assert "unambiguous" in order_rules
+    assert "zero-based" in order_rules
+
+
+def test_b69_fractional_line_plot_two_action_rule_and_math_validation_pass():
+    """B6.9 (4.MD.B.4): the prompt includes the two-action fractional line-plot
+    rule (1/2, 1/4, 1/8 tick-mark plotting + fraction add/sub), and a hand-built
+    K-5 fixture following the rule passes deterministic math validation cleanly."""
+    from ai_svc.routing.validation import ValidationContext, validate_output
+
+    plan = lsa.default_activity_plan("4", "4")
+    contract = lsa.build_lesson_shell_contract(plan)
+    assert "1/2, 1/4, 1/8" in contract
+    assert "sort-into-groups@1" in contract
+    assert "never rounded decimals or grade-6 terms like range, IQR, or median" in contract
+
+    fixture_text = "\n".join(
+        [
+            "Line plot (inches): 1/8 (1 X), 1/4 (2 Xs), 1/2 (2 Xs), 3/4 (1 X), 7/8 (1 X).",
+            "7/8 - 1/8 = 6/8 = 3/4.",
+            "7/8 - 1/4 = 5/8.",
+            "7/8 - 3/8 = 1/2.",
+        ]
+    )
+    report = validate_output(
+        fixture_text,
+        ValidationContext(
+            task_type="lesson_shell",
+            requirements={},
+            grade_band="3-5",
+            subject="math",
+        ),
+    )
+    assert report.verdict == "pass", report.stages
+

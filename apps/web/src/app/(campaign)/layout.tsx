@@ -1,3 +1,5 @@
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
+import { PublicSite } from "@/components/public-site/PublicSite";
 import brand from "@/components/gate3/Shell.module.css";
 import * as React from "react";
 import { ConsentBanner } from "@/components/marketing/ConsentBanner";
@@ -17,6 +19,15 @@ import { CampaignFooter } from "@/components/marketing/landing/CampaignFooter";
  * identically on both route groups.
  */
 export default function CampaignLayout({ children }: { children: React.ReactNode }) {
+  if (oneProductPublicSiteEnabled()) {
+    return (
+      <div style={{ paddingBottom: "var(--consent-bar-h, 0px)" }}>
+        <PublicSite campaign>{children}</PublicSite>
+        <ConsentBanner />
+        <MarketingAnalyticsProvider />
+      </div>
+    );
+  }
   return (
     <div className={brand.campaign}>
       <CampaignHeader />

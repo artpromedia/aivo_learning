@@ -7,7 +7,7 @@
     "hsMathCourseInventorySha256": "f2201fc1935329a4ba1e282ac8938b5af17a8ea442ceab58358c0d7b136a707e",
     "lessonCoverageRegisterSha256": "acf0148fb88d6a1d5e505c89f4aa524a27d78bc03e7e3c5978f9a0305cc99d74",
     "studioKindChecklistSha256": "127b4d9cf1c04957f31ca5f539d881e023461f7e78dd26e13833028fbff31746",
-    "adaptiveRuntimePolicySha256": "f7a73f27e4911b470d58db2969d6482dfd93e83680512fe31c16cff830aee49a"
+    "adaptiveRuntimePolicySha256": "823c5ed7762bb98660eeef4acded2591ffcc5b323d089d0c18ef8027f5a0c0b4"
   },
   "effectiveRuntimeConfiguration": {
     "locale": "en",
@@ -21,7 +21,7 @@
       "ios",
       "android"
     ],
-    "policyDigest": "f7a73f27e4911b47",
+    "policyDigest": "823c5ed7762bb986",
     "declaredRoutesCount": 4
   },
   "denominators": {

@@ -10,7 +10,7 @@
       "strict": false
     },
     "apps/web/src/app/onboarding": {
-      "count": 9,
+      "count": 8,
       "strict": false
     },
     "apps/web/src/components/onboarding": {
@@ -102,7 +102,7 @@
       "strict": false
     },
     "apps/web/src/components/iep-canonical": {
-      "count": 335,
+      "count": 320,
       "strict": false
     },
     "apps/web/src/app/assessment": {
@@ -122,7 +122,7 @@
       "strict": false
     },
     "apps/web/src/components/prelearner": {
-      "count": 117,
+      "count": 112,
       "strict": false
     },
     "apps/web/src/components/discovery": {
@@ -130,7 +130,7 @@
       "strict": false
     },
     "apps/web/src/components/gate3": {
-      "count": 185,
+      "count": 183,
       "strict": false
     }
   }

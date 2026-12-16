@@ -25,6 +25,7 @@ import { learners } from "@aivo/db";
 import { catalogForScope, getReport, scopeAllows } from "../registry/index.js";
 import { resolveCallerScope } from "../scope.js";
 import { prepareRun, executeRun } from "../runners/engine.js";
+import { reportLocaleFromAcceptLanguage } from "../runners/pdf.js";
 import {
   DAILY_QUOTA,
   quotaDay,
@@ -107,6 +108,8 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       callerScope: caller.scope,
       requestedBy: caller.actorId ?? "unknown",
       repo,
+      // F7: the reader's language (Accept-Language, forwarded by the web BFF).
+      locale: reportLocaleFromAcceptLanguage(request.headers["accept-language"]),
     };
 
     const prepared = prepareRun(input);
@@ -184,6 +187,8 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       callerScope: caller.scope,
       requestedBy: caller.actorId ?? "unknown",
       repo,
+      // F7: the reader's language (Accept-Language, forwarded by the web BFF).
+      locale: reportLocaleFromAcceptLanguage(request.headers["accept-language"]),
     };
 
     const prepared = prepareRun(input);
@@ -246,6 +251,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
         callerScope: caller.scope,
         requestedBy: caller.actorId ?? "unknown",
         repo,
+        locale: reportLocaleFromAcceptLanguage(request.headers["accept-language"]),
       };
       const prepared = prepareRun(input);
       if (!prepared.ok) continue;

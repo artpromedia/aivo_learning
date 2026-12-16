@@ -108,13 +108,14 @@ export function SpatialWorkspaceNative({ context, scene, preferences }: { contex
           <Text style={text}>{t("notes")}</Text><TextInput accessibilityLabel={t("notes")} style={{ ...text, ...card, minHeight: T.geometry.target }} multiline maxLength={2000} value={work.note} onChangeText={work.setNote} />
         </View>}
       </View>
-      <View accessibilityLabel={t("answer")} style={{ ...card, width: compact ? "100%" : 240, display: compact && view !== "answer" ? "none" : "flex", gap: T.geometry.gap }}>
+      <View accessibilityLabel={t("answer")} style={{ ...card, width: compact ? "100%" : 320, display: compact && view !== "answer" ? "none" : "flex", gap: T.geometry.gap }}>
         <Text accessibilityRole="header" style={text}>{t("answer")}</Text><Text style={text}>{t("separate")}</Text>
         {scene.answer && <><Text style={text}>{scene.answer.label}</Text><TextInput ref={answerInput} accessibilityLabel={scene.answer.label} inputMode={scene.answer.format === "number" ? "decimal" : "text"} maxLength={scene.answer.maxLength} value={work.entry} onChangeText={work.setEntry} editable={work.enabled} style={{ ...text, ...card, minHeight: T.geometry.target }} />
           {scene.answer.format === "number" && (
             <MathKeypadNative
               audience="learner"
               disabled={!work.enabled}
+              capabilities={{ fractions: false, parentheses: false }}
               testIdPrefix="canvas-key"
               testID="spatial-math-keypad-native"
               labels={{ keypadLabel: t("numberPad"), backspace: t("delete") }}

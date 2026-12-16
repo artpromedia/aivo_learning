@@ -243,6 +243,18 @@ jobs:
             "0502: the privacy-erasure fence on safety_record_subjects"
             "Regenerate the i18n key matrix for the merged AG19 catalogs"
             "0501: a family safety record outlives the learner row, keeping the child's name and date of birth"
+            # Platform red-team close-out (PR 607): eight subjects pushed to the
+            # integration branch with comma-joined scopes before the gate ran on
+            # it; rewriting a shared branch is not allowed. New commits use one
+            # scope, or slash-joined scopes such as fix(auth/admin).
+            "fix(support,integrations): Section C PR 604 support fixes + B4 audit/rbac"
+            "fix(lesson-shell,learning-svc): 4.MD.B.4 copy-lint wording and Part 4 staging diagnostic lines (7.0)"
+            "fix(e7,d14,d18): server paraprofessional gate, rebuilt-home fallbacks, support 422, B6.13 proposal"
+            "fix(lesson-shell,ai-svc,learning-svc): B6.9 4.MD.B.4 fractional line plots and lesson-shell/2.7.0 pin"
+            "fix(auth,teacher): narrow paraprofessional to read-only /teacher/students list (E7)"
+            "fix(auth,admin): restore sponsor RBAC, facilitators, nav, and operator impersonation (E6)"
+            "feat(iep,auth): implement D15 B3 section version check, stable learner picture, and choices 7/7b"
+            "feat(auth,billing): add sponsor_admin role and paired B2.1 sponsor admission guards"
             "fix(ci,i18n): clear the gates after the third special-needs merge"
             "Record DV19 home alert custody handoff"
             "Keep school custody for at-home alerts with class enrollment"

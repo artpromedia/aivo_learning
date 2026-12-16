@@ -433,7 +433,7 @@ test("Mobile E2E #1635: learner-lesson-complete scrolls complete-back-to-today c
   const flow = read("apps/mobile/.maestro/flows/learner-lesson-complete.yaml");
   assert.match(
     flow,
-    /- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "complete-back-to-today"\s*\n\s*direction: DOWN[\s\S]*?- scroll\s*\n(?:#[^\n]*\n)*- assertVisible:\s*\n\s*id: "complete-back-to-today"\s*\n- tapOn:\s*\n\s*id: "complete-back-to-today"/,
+    /- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "complete-back-to-today"\s*\n\s*direction: DOWN[\s\S]*?- scroll\s*\n(?:\s*#[^\n]*\n)*\s*- assertVisible:\s*\n\s*id: "complete-back-to-today"\s*\n\s*- tapOn:\s*\n\s*id: "complete-back-to-today"/,
     "complete-back-to-today must be scrolled clear of the absolute-positioned learner-tabbar before tapping",
   );
   const fast = read("apps/mobile/.maestro/helpers/walk-lesson-fast.yaml");
@@ -538,13 +538,13 @@ test("the happy lesson walk stops at the first recoverable error, before every s
   assert.equal(flow.match(guard)?.length, 2, "the error guard must open the loop body and follow the terminal wait");
   assert.match(
     flow,
-    /notVisible: "You did it!\.\*"\s*\n\s*commands:\s*\n\s*- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"/,
+    /notVisible:\s*\n\s*id: "lesson-root-completed"\s*\n\s*commands:\s*\n\s*- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"/,
     "the guard is the FIRST command of each iteration",
   );
   assert.match(
     flow,
-    /id: "lesson-root-\(completed\|error-recoverable\)"[\s\S]{0,80}timeout: 60000\s*\n- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"[\s\S]{0,60}\n- extendedWaitUntil:\s*\n\s*visible: "You did it!\.\*"/,
-    "the claim resolves to a terminal root, and the error one fails at once",
+    /id: "lesson-root-\(completed\|error-recoverable\)"[\s\S]{0,80}timeout: 60000\s*\n- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"[\s\S]{0,700}id: "mastery-ceremony"[\s\S]{0,700}visible: "You did it!\.\*"/,
+    "the claim resolves to a terminal root, and the error one fails at once before either completion surface",
   );
 });
 
@@ -568,7 +568,7 @@ test("the recovery walk stops BEFORE the claim, then drives loss → retry → r
   const order = [
     at('id: "lesson-finish-armed"\n    direction: DOWN'),
     at("- setAirplaneMode: enabled"),
-    at('- tapOn:\n    id: "lesson-next"'),
+    at('- tapOn:\n    id: "(lesson-next|stage-submit)"'),
     at('id: "lesson-complete-sync-queued"'),
     at('id: "lesson-complete-retry"'),
     at("- stopApp\n- launchApp"),

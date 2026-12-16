@@ -137,6 +137,33 @@ patches:
       # value, the Helm staging values, the fixture lane and the release
       # persona gate's default for S16 together.
       - { op: replace, path: /data/AIVO_FEATURE_FOCUS_SESSIONS, value: "true" }
+      # =========================================================================
+      # staging: the new design, every switch on for review (owner, 16 Dec 2026)
+      # =========================================================================
+      # The owner: "I want all switches turned on so we can view the new design
+      # ins staging" and "I want staging to run once so add it to 607". Staging
+      # only; base and production stay "false". This is a preview, not a proven
+      # switch-on: the staging journeys for these surfaces have not run with the
+      # switches on (they need the fixture register route, B6.5). The learner
+      # switches set aside, for staging only, the owner's B6.6 condition (no
+      # learner switch before B6.7 delivers the supports) and the open D7.
+      # The platform console's switches (AIVO_PLATFORM_HOME_V3 and
+      # AIVO_PLATFORM_CONTROL_PLANE_V2) are in the platform-admin staging overlay.
+      # Each switch below has a kill switch, AIVO_KILL_<name without
+      # AIVO_FEATURE_>, that turns it off without a deploy. The learner stage's
+      # value is decided by identity-svc
+      # (values-staging-identity-svc.yaml) and the lesson projection's by
+      # learning-svc as well (values-staging-learning-svc.yaml); both carry the
+      # same value as here.
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_ACCESS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_FAMILY, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_EDUCATOR, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_IEP, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ADMIN_DASHBOARDS_V3, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ADULT_EXPERIENCE_V2, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LEARNER_STAGE_V1, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LEARNER_EXPERIENCE_V2, value: "true" }
       # Marketing approval flags for STAGING — this environment's explicit
       # decision (today equal to the base FLAG_DEFAULTS). Flips need the flag
       # owner, and legal sign-off for trust.* / named partners; see

@@ -1,3 +1,4 @@
+import type { IepPresentation } from "@/app/(iep-workspace)/presentation";
 import * as React from "react";
 import { Archive, CalendarClock, CircleDot, Clock, PenLine } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -11,6 +12,7 @@ export interface VersionBannerProps {
   /** Required honesty rule: a historical/superseded version always names its successor. */
   supersededByVersionNumber?: number | null;
   className?: string;
+  presentation?: IepPresentation;
 }
 
 function isFutureIsoDate(isoDate?: string | null): boolean {
@@ -37,10 +39,14 @@ export function VersionBanner({
   effectiveEnd,
   supersededByVersionNumber,
   className,
+  presentation,
 }: VersionBannerProps) {
   const effectiveState =
     state === "active" && isFutureIsoDate(effectiveStart) ? "scheduled" : state;
   const meta = VERSION_BANNER_META[effectiveState] ?? VERSION_BANNER_META.historical;
+  const words = presentation?.words;
+  const label = words && (effectiveState === "active" || effectiveState === "draft" ||
+    effectiveState === "scheduled" || effectiveState === "lapsed") ? words[effectiveState] : meta.label;
   const isDraft = effectiveState === "draft";
   const isScheduled = effectiveState === "scheduled";
   const isLapsed = effectiveState === "lapsed";
@@ -76,12 +82,20 @@ export function VersionBanner({
       )}
       <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1">
         <BannerIcon className="size-4" aria-hidden />
-        <span className="text-sm font-extrabold tracking-wide">{meta.label}</span>
-        <span className="text-sm font-bold">— Version {versionNumber}</span>
+        <span className="text-sm font-extrabold tracking-wide">{label}</span>
+        <span className="text-sm font-bold">
+          {presentation
+            ? <>{presentation.words.version} {new Intl.NumberFormat(presentation.locale).format(versionNumber)}</>
+            : <>— Version {versionNumber}</>}
+        </span>
         {effectiveStart && (
           <span className="text-xs font-semibold">
-            {isScheduled ? "takes effect" : "effective"} {effectiveStart}
-            {effectiveEnd ? ` – ${effectiveEnd}` : ""}
+            {words ? (
+              <>{words.effective} <time dir="ltr" dateTime={effectiveStart}>{effectiveStart}</time>
+                {effectiveEnd && <> – <time dir="ltr" dateTime={effectiveEnd}>{effectiveEnd}</time></>}</>
+            ) : (
+              <>{isScheduled ? "takes effect" : "effective"} {effectiveStart}{effectiveEnd ? ` – ${effectiveEnd}` : ""}</>
+            )}
           </span>
         )}
       </div>

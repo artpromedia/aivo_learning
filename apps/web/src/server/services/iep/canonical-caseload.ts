@@ -26,7 +26,7 @@ export class CanonicalCaseloadUnavailableError extends Error {
   }
 }
 
-async function fetchCaseloadLearnerIds(actor: Actor): Promise<Set<string>> {
+export async function fetchCaseloadLearnerIds(actor: Actor): Promise<Set<string>> {
   const base = serviceBaseUrl("iepCanonical");
   if (!base) throw new CanonicalCaseloadUnavailableError("IEP_SVC_URL unset");
   const token = await mintServiceToken({ userId: actor.id, role: actor.role, tenantId: actor.tenantId } as Parameters<typeof mintServiceToken>[0]);

@@ -16,7 +16,8 @@ import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
-import { refreshDraftContentHash } from "../lib/draft-lock.js";
+import { holdDraftVersion, refreshDraftContentHash } from "../lib/draft-lock.js";
+import { checkSectionExpectedVersion, nextSectionUpdatedAt } from "../lib/section-version.js";
 import { findInvalidNewSkillRefs, type SkillRefInput } from "../lib/serving-skills.js";
 import {
   createIepGoalSchema,
@@ -224,19 +225,33 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
         });
       }
 
-      if (body.skillRefs !== undefined) {
-        const existingRefs = Array.isArray(goal.skillRefs) ? (goal.skillRefs as SkillRefInput[]) : [];
-        const invalidPatchSkills = findInvalidNewSkillRefs(body.skillRefs, existingRefs);
-        if (invalidPatchSkills.length > 0) {
-          return reply.status(400).send({
-            error: "One or more skill references do not name a serving lesson skill.",
-            code: "invalid_skill_refs",
-            invalidSkillRefs: invalidPatchSkills,
-          });
+      const outcome = await db.transaction(async (tx) => {
+        const [lockedVersion] = await tx
+          .select()
+          .from(spedIepVersions)
+          .where(eq(spedIepVersions.id, version.id))
+          .for("update");
+        if (!lockedVersion || lockedVersion.state !== "draft") {
+          return { kind: "not_draft" as const, state: lockedVersion?.state ?? "unknown" };
         }
-      }
+        const [lockedGoal] = await tx
+          .select()
+          .from(spedGoals)
+          .where(eq(spedGoals.id, goalId))
+          .for("update");
+        if (!lockedGoal) return { kind: "not_found" as const };
 
-      const updated = await db.transaction(async (tx) => {
+        const stale = checkSectionExpectedVersion(req, lockedGoal, lockedVersion.contentHash);
+        if (stale) return { kind: "stale" as const, stale };
+
+        if (body.skillRefs !== undefined) {
+          const existingRefs = Array.isArray(lockedGoal.skillRefs) ? (lockedGoal.skillRefs as SkillRefInput[]) : [];
+          const invalidPatchSkills = findInvalidNewSkillRefs(body.skillRefs, existingRefs);
+          if (invalidPatchSkills.length > 0) {
+            return { kind: "invalid_skills" as const, invalidSkillRefs: invalidPatchSkills };
+          }
+        }
+
         const [row] = await tx
           .update(spedGoals)
           .set({
@@ -249,13 +264,30 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
             ...(body.objectivesRequired !== undefined ? { objectivesRequired: body.objectivesRequired } : {}),
             ...(body.evidence !== undefined ? { evidence: body.evidence } : {}),
             updatedBy: claims.sub,
-            updatedAt: new Date(),
+            updatedAt: nextSectionUpdatedAt(lockedGoal.updatedAt),
           })
           .where(eq(spedGoals.id, goalId))
           .returning();
         await refreshContentHash(tx, version.id);
-        return row!;
+        return { kind: "ok" as const, row: row! };
       });
+
+      if (outcome.kind === "not_found") return reply.status(404).send({ error: "Not found" });
+      if (outcome.kind === "not_draft") {
+        return reply.status(409).send({
+          error: `Version is "${outcome.state}" — goals may only be edited on a draft version.`,
+          code: "version_not_draft",
+        });
+      }
+      if (outcome.kind === "stale") return reply.status(409).send(outcome.stale);
+      if (outcome.kind === "invalid_skills") {
+        return reply.status(400).send({
+          error: "One or more skill references do not name a serving lesson skill.",
+          code: "invalid_skill_refs",
+          invalidSkillRefs: outcome.invalidSkillRefs,
+        });
+      }
+      const updated = outcome.row;
 
       await emitIepAudit({
         db,
@@ -305,6 +337,11 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       }
 
       const objective = await db.transaction(async (tx) => {
+        // Version row first, then the goal row, as the goal PATCH does. Today
+        // the insert's foreign-key check on the version happens to block first;
+        // taking the lock explicitly keeps the order from resting on that
+        // (#607 review).
+        await holdDraftVersion(tx, version.id);
         const [row] = await tx
           .insert(spedObjectives)
           .values({
@@ -448,6 +485,11 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       }
 
       const plan = await db.transaction(async (tx) => {
+        // Version row first, then the goal row, as the goal PATCH does. Today
+        // the insert's foreign-key check on the version happens to block first;
+        // taking the lock explicitly keeps the order from resting on that
+        // (#607 review).
+        await holdDraftVersion(tx, version.id);
         const [row] = await tx
           .insert(spedMeasurementPlans)
           .values({

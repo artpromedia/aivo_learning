@@ -35,6 +35,7 @@ import {
   SessionExpired,
 } from "@/components/states";
 import LearningPatternsGallery from "./learning-patterns/LearningPatternsGallery";
+import { AdultPatternsGallery } from "./adult-patterns/AdultPatternsGallery";
 
 const BRAND_SWATCHES = [
   { name: "primary", cls: "bg-primary" },
@@ -392,6 +393,8 @@ export default function DesignSystemView() {
           </div>
         </div>
       </section>
+
+      <AdultPatternsGallery locale={locale} />
 
       <section id="learning-patterns" className="mb-8">
         <SectionHeading>{tPatterns("title")}</SectionHeading>

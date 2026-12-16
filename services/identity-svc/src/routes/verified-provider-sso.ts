@@ -43,6 +43,122 @@ function pkceChallenge(verifier: string): string {
   return crypto.createHash("sha256").update(verifier).digest("base64url");
 }
 
+/**
+ * Browser binding for an OAuth transaction.
+ *
+ * A single-use `state` held on the server says that a sign-in was started. It
+ * does not say WHERE. Without more, whoever presents an unused callback link is
+ * signed in: a person can start a sign-in, authenticate as themselves at the
+ * provider, and pass the callback link to someone else, whose browser then
+ * holds the first person's session.
+ *
+ * So the start route gives the browser a random value in an HttpOnly cookie,
+ * and the transaction is stored under the hash of state AND that value. The
+ * callback can only find the transaction with both. A browser without the
+ * cookie, or with another browser's, matches no row: it is refused, and the
+ * transaction stays unconsumed for the browser that started it.
+ *
+ * Each transaction has a cookie of its own, named after its state, so two
+ * sign-ins started at the same moment in one browser cannot overwrite each
+ * other's value. The value is never sent to the provider or returned in a
+ * response body, and the callback removes the cookie once the transaction is
+ * consumed.
+ */
+const BROWSER_BINDING_TTL_SECONDS = Math.floor(OAUTH_TX_TTL_MS / 1000);
+const BROWSER_BINDING_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+/**
+ * Unfinished sign-ins one browser may hold at a time. Each leaves a cookie
+ * that the browser sends with every request to this host until it expires, so
+ * a client that starts sign-ins in a loop could otherwise grow the Cookie
+ * header past what the ingress accepts and lock itself out of the host.
+ */
+const BROWSER_BINDING_MAX_PENDING = 8;
+
+function browserBindingIsSecure(): boolean {
+  return process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging";
+}
+
+/**
+ * `__Host-` makes the browser accept the cookie only from this host over
+ * HTTPS, so a sibling subdomain cannot plant a value of its own choosing. It
+ * needs Secure, so plain-HTTP development and tests use the bare name. The
+ * suffix is a prefix of the state's hash: it tells the callback which cookie
+ * belongs to the state it was handed, and says nothing about the value.
+ */
+function browserBindingCookieBase(): string {
+  return browserBindingIsSecure() ? "__Host-aivo_sso_b_" : "aivo_sso_b_";
+}
+
+function browserBindingCookieName(state: string): string {
+  return `${browserBindingCookieBase()}${sha256Hex(state).slice(0, 16)}`;
+}
+
+/** The binding cookies of unfinished sign-ins that this request carries. */
+function pendingBrowserBindingNames(req: any): string[] {
+  const base = browserBindingCookieBase();
+  return Object.keys(req.cookies ?? {}).filter(
+    (name) => name.startsWith(base) && /^[0-9a-f]{16}$/.test(name.slice(base.length)),
+  );
+}
+
+function browserBindingCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: browserBindingIsSecure(),
+    sameSite: "lax" as const,
+    path: "/",
+  };
+}
+
+function readBrowserBinding(req: any, state: string): string | null {
+  const raw = req.cookies?.[browserBindingCookieName(state)];
+  return typeof raw === "string" && BROWSER_BINDING_PATTERN.test(raw) ? raw : null;
+}
+
+/**
+ * What a start route will do to the browser's cookies, decided before the
+ * transaction is stored and carried out only after it is. A start that fails
+ * to store its transaction must leave the browser as it found it; otherwise a
+ * failed start could take away the cookies of sign-ins still in flight.
+ */
+interface BrowserBindingPlan {
+  binding: string;
+  evict: string[];
+}
+
+/**
+ * A browser already holding the most unfinished sign-ins allowed has those
+ * cookies removed: the sign-in being started is the one the person is waiting
+ * for, and refusing it would keep them out until the old cookies expire. The
+ * older transactions can then no longer be completed and must be started
+ * again. The limit is counted from the cookies this request carries, so starts
+ * that arrive before each other's cookies do can exceed it together.
+ */
+function planBrowserBinding(req: any): BrowserBindingPlan {
+  const pending = pendingBrowserBindingNames(req);
+  return {
+    binding: crypto.randomBytes(32).toString("base64url"),
+    evict: pending.length >= BROWSER_BINDING_MAX_PENDING ? pending : [],
+  };
+}
+
+/** Gives the stored transaction its cookie and removes the ones the plan names. */
+function applyBrowserBinding(reply: any, state: string, plan: BrowserBindingPlan): void {
+  for (const name of plan.evict) reply.clearCookie(name, browserBindingCookieOptions());
+  reply.setCookie(browserBindingCookieName(state), plan.binding, {
+    ...browserBindingCookieOptions(),
+    maxAge: BROWSER_BINDING_TTL_SECONDS,
+  });
+}
+
+function clearBrowserBinding(reply: any, state: string): void {
+  reply.clearCookie(browserBindingCookieName(state), browserBindingCookieOptions());
+}
+
+function boundStateHash(state: string, browserBinding: string): string {
+  return sha256Hex(`${state}.${browserBinding}`);
+}
+
 function clientIp(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
 }
@@ -144,7 +260,10 @@ export async function registerVerifiedProviderSsoRoutes(
 
   /**
    * GET /api/auth/sso/clever/start?tenantId=<uuid>
-   * Public: creates a single-use PKCE + state transaction and returns the Clever authorize URL.
+   * Public: creates a single-use PKCE + state transaction, bound to this browser by a
+   * cookie, and returns the Clever authorize URL. The browser itself must make this
+   * request (a redirect, or a fetch with credentials), or it never holds the cookie
+   * the callback needs.
    */
   app.get("/api/auth/sso/clever/start", async (req: any, reply: any) => {
     const env = getEnv();
@@ -167,6 +286,8 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
+    const browserBinding = planBrowserBinding(req);
+    const stateHash = boundStateHash(state, browserBinding.binding);
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.CLEVER_SSO_REDIRECT_URI?.trim() ||
@@ -175,11 +296,12 @@ export async function registerVerifiedProviderSsoRoutes(
     await db.insert(ssoOauthTransactions).values({
       tenantId: tenant.id,
       provider: "clever",
-      stateHash: sha256Hex(state),
+      stateHash,
       codeVerifier,
       redirectUri,
       expiresAt: new Date(Date.now() + OAUTH_TX_TTL_MS),
     });
+    applyBrowserBinding(reply, state, browserBinding);
 
     const authorizeUrl = new URL("https://clever.com/oauth/authorize");
     authorizeUrl.searchParams.set("response_type", "code");
@@ -194,7 +316,7 @@ export async function registerVerifiedProviderSsoRoutes(
       tenantId: tenant.id,
       action: "auth.sso.clever.started",
       entityType: "sso_oauth_transaction",
-      entityId: sha256Hex(state),
+      entityId: stateHash,
       ipAddress: clientIp(req),
       details: { provider: "clever" },
     });
@@ -210,7 +332,8 @@ export async function registerVerifiedProviderSsoRoutes(
 
   /**
    * GET /api/auth/sso/clever/callback?code=...&state=...
-   * Public: verifies state (single-use), exchanges code server-side at Clever,
+   * Public: verifies state (single-use, and only from the browser that started the
+   * sign-in), exchanges code server-side at Clever,
    * checks /v3.0/me, resolves existing bound user in `user_external_identities`
    * (never creates an account), enforces consent & suspension, and mints a session.
    */
@@ -229,6 +352,13 @@ export async function registerVerifiedProviderSsoRoutes(
       return reply.code(400).send({ error: "invalid_state" });
     }
 
+    // The browser that started the sign-in holds the other half of the key.
+    // Without it nothing is looked up and nothing is consumed.
+    const browserBinding = readBrowserBinding(req, state);
+    if (!browserBinding) {
+      return reply.code(403).send({ error: "invalid_state" });
+    }
+
     // Atomic single-use state consumption
     const now = new Date();
     const [tx] = await db
@@ -237,7 +367,7 @@ export async function registerVerifiedProviderSsoRoutes(
       .where(
         and(
           eq(ssoOauthTransactions.provider, "clever"),
-          eq(ssoOauthTransactions.stateHash, sha256Hex(state)),
+          eq(ssoOauthTransactions.stateHash, boundStateHash(state, browserBinding)),
           isNull(ssoOauthTransactions.consumedAt),
           gt(ssoOauthTransactions.expiresAt, now),
         ),
@@ -247,6 +377,7 @@ export async function registerVerifiedProviderSsoRoutes(
     if (!tx) {
       return reply.code(403).send({ error: "invalid_state" });
     }
+    clearBrowserBinding(reply, state);
 
     // Server-side OAuth code exchange
     const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
@@ -450,6 +581,8 @@ export async function registerVerifiedProviderSsoRoutes(
     }
 
     const state = crypto.randomBytes(24).toString("base64url");
+    const browserBinding = planBrowserBinding(req);
+    const stateHash = boundStateHash(state, browserBinding.binding);
     const codeVerifier = crypto.randomBytes(32).toString("base64url");
     const redirectUri =
       env.GOOGLE_STUDENT_SSO_REDIRECT_URI?.trim() ||
@@ -458,11 +591,12 @@ export async function registerVerifiedProviderSsoRoutes(
     await db.insert(ssoOauthTransactions).values({
       tenantId: tenant.id,
       provider: "google",
-      stateHash: sha256Hex(state),
+      stateHash,
       codeVerifier,
       redirectUri,
       expiresAt: new Date(Date.now() + OAUTH_TX_TTL_MS),
     });
+    applyBrowserBinding(reply, state, browserBinding);
 
     const authorizeUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authorizeUrl.searchParams.set("response_type", "code");
@@ -496,6 +630,11 @@ export async function registerVerifiedProviderSsoRoutes(
       return reply.code(400).send({ error: "invalid_state" });
     }
 
+    const browserBinding = readBrowserBinding(req, state);
+    if (!browserBinding) {
+      return reply.code(403).send({ error: "invalid_state" });
+    }
+
     const now = new Date();
     const [tx] = await db
       .update(ssoOauthTransactions)
@@ -503,7 +642,7 @@ export async function registerVerifiedProviderSsoRoutes(
       .where(
         and(
           eq(ssoOauthTransactions.provider, "google"),
-          eq(ssoOauthTransactions.stateHash, sha256Hex(state)),
+          eq(ssoOauthTransactions.stateHash, boundStateHash(state, browserBinding)),
           isNull(ssoOauthTransactions.consumedAt),
           gt(ssoOauthTransactions.expiresAt, now),
         ),
@@ -513,6 +652,7 @@ export async function registerVerifiedProviderSsoRoutes(
     if (!tx) {
       return reply.code(403).send({ error: "invalid_state" });
     }
+    clearBrowserBinding(reply, state);
 
     const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tx.tenantId)).limit(1);
     if (!(tenant?.settings as any)?.googleStudentSsoEnabled) {

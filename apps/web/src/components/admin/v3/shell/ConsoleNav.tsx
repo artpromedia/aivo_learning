@@ -31,13 +31,19 @@ export interface PinBinding {
   toggle: (href: string) => void;
 }
 
-export function ConsoleNav({ groups, path, label, hrefFor, onNavigate, pins }: {
+export interface NavGroupCollapseBinding {
+  openById: Readonly<Record<string, boolean>>;
+  setOpen: (groupId: string, open: boolean) => void;
+}
+
+export function ConsoleNav({ groups, path, label, hrefFor, onNavigate, pins, groupCollapse }: {
   groups: readonly Section[];
   path: string;
   label: string;
   hrefFor: (href: string) => string;
   onNavigate?: () => void;
   pins?: PinBinding;
+  groupCollapse?: NavGroupCollapseBinding;
 }) {
   const t = useTranslations();
   const destinations = commands(groups);
@@ -79,8 +85,17 @@ export function ConsoleNav({ groups, path, label, hrefFor, onNavigate, pins }: {
         if (!group.items.length) return link(group, group.id);
         const Icon = icons[group.id] ?? LayoutGrid;
         const selected = active(group) || group.items.some(active);
+        const isOpen = groupCollapse && group.id in groupCollapse.openById
+          ? groupCollapse.openById[group.id]
+          : selected;
         return (
-          <details key={group.id} aria-label={group.label} open={selected} data-current={selected || undefined}>
+          <details
+            key={group.id}
+            aria-label={group.label}
+            open={isOpen}
+            data-current={selected || undefined}
+            onToggle={(event) => groupCollapse?.setOpen(group.id, (event.currentTarget as HTMLDetailsElement).open)}
+          >
             <summary>
               <Icon size={20} aria-hidden /><span>{group.label}</span><ChevronDown size={16} aria-hidden />
             </summary>

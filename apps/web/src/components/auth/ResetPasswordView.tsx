@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AccessStep } from "./AccessStep";
 import { recoveryConfirmed } from "./recoveryReceipt";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,11 +14,13 @@ import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { PasswordInput } from "./PasswordInput";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
-export function ResetPasswordView({ token }: { token: string | null }) {
-  return <ResetForm key={token} token={token} />;
+type ResetProps = { token: string | null; oneProduct?: boolean };
+
+export function ResetPasswordView({ token, oneProduct }: ResetProps) {
+  return <ResetForm key={token} token={token} oneProduct={oneProduct} />;
 }
 
-function ResetForm({ token }: { token: string | null }) {
+function ResetForm({ token, oneProduct = false }: ResetProps) {
   const t = useTranslations("auth.reset");
   const access = useTranslations("auth.access");
   const tPolicy = useTranslations("auth.passwordPolicy");
@@ -35,12 +38,16 @@ function ResetForm({ token }: { token: string | null }) {
     return () => clearTimeout(timer);
   }, [done, router]);
 
+  const logo = !oneProduct && (
+    <div className="mb-5 flex justify-center">
+      <AivoLogo className="h-[46px] w-auto" />
+    </div>
+  );
+
   if (!token) {
     return (
       <div className="text-center">
-        <div className="mb-5 flex justify-center">
-          <AivoLogo className="h-[46px] w-auto" />
-        </div>
+        {logo}
         <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-amber-50">
           <AlertCircle className="size-7 text-amber-600" aria-hidden />
         </div>
@@ -95,9 +102,7 @@ function ResetForm({ token }: { token: string | null }) {
   if (done) {
     return (
       <div className="text-center">
-        <div className="mb-5 flex justify-center">
-          <AivoLogo className="h-[46px] w-auto" />
-        </div>
+        {logo}
         <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-teal-50">
           <Check className="size-7 text-teal-600" strokeWidth={2.4} aria-hidden />
         </div>
@@ -113,11 +118,9 @@ function ResetForm({ token }: { token: string | null }) {
     );
   }
 
-  return (
+  const form = (
     <>
-      <div className="mb-5 flex justify-center">
-        <AivoLogo className="h-[46px] w-auto" />
-      </div>
+      {logo}
       <h1 className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">{t("title")}</h1>
       <p className="aivo-access-lede mb-6 mt-1.5 text-center text-base leading-relaxed text-muted">{t("subtitle")}</p>
       <form onSubmit={submit} aria-busy={busy}>
@@ -166,4 +169,5 @@ function ResetForm({ token }: { token: string | null }) {
       </div>
     </>
   );
+  return oneProduct ? <AccessStep step="recovery">{form}</AccessStep> : form;
 }

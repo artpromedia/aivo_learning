@@ -27,26 +27,46 @@ async function buildApp(db: unknown) {
   return app;
 }
 
-function aiCostsStub(rowsFor: (table: unknown, readNumber: number) => unknown[]) {
-  const reads = new Map<unknown, number>();
+function sqlContainsLt(node: unknown): boolean {
+  if (!node || typeof node !== "object") return false;
+  const anyNode = node as { value?: unknown; queryChunks?: unknown[] };
+  if (Array.isArray(anyNode.value)) {
+    if (anyNode.value.some((v) => typeof v === "string" && v.includes("<") && !v.includes("<="))) {
+      return true;
+    }
+  }
+  if (Array.isArray(anyNode.queryChunks)) {
+    return anyNode.queryChunks.some((chunk) => sqlContainsLt(chunk));
+  }
+  return false;
+}
+
+interface StubQuery {
+  fields: Record<string, unknown>;
+  hasLtBound: boolean;
+}
+
+function aiCostsStub(rowsFor: (table: unknown, query: StubQuery) => unknown[]) {
   return {
-    select() {
+    select(fields?: Record<string, unknown>) {
       let table: unknown;
+      let hasLtBound = false;
       const chain: any = {
         from(value: unknown) {
           table = value;
           return chain;
         },
         leftJoin: () => chain,
-        where: () => chain,
+        where(clause: unknown) {
+          if (sqlContainsLt(clause)) hasLtBound = true;
+          return chain;
+        },
         groupBy: () => chain,
         orderBy: () => chain,
         limit: () => chain,
         then(onFulfilled: any, onRejected: any) {
-          const readNumber = (reads.get(table) ?? 0) + 1;
-          reads.set(table, readNumber);
           return Promise.resolve()
-            .then(() => rowsFor(table, readNumber))
+            .then(() => rowsFor(table, { fields: fields ?? {}, hasLtBound }))
             .then(onFulfilled, onRejected);
         },
       };
@@ -90,10 +110,10 @@ test("ai-costs: typed 403, 422s and fail-closed 503", async () => {
 
 test("ai-costs adds prior costs only to current tenant rows after a successful read", async () => {
   const { aiUsageLog, tenants } = await import("@aivo/db");
-  const db = aiCostsStub((table, readNumber) => {
+  const db = aiCostsStub((table, query) => {
     if (table === tenants) return [{ id: TENANT, name: "Current tenant", type: "B2B_DISTRICT" }];
     if (table === aiUsageLog) {
-      if (readNumber === 1) {
+      if (!query.hasLtBound && "requestCount" in query.fields) {
         return [{
           tenantId: TENANT,
           requestCount: 2,
@@ -103,7 +123,7 @@ test("ai-costs adds prior costs only to current tenant rows after a successful r
           avgLatencyMs: 12,
         }];
       }
-      if (readNumber === 2) {
+      if (query.hasLtBound && "estimatedCostUsd" in query.fields && !("requestCount" in query.fields)) {
         return [{ tenantId: EARLIER_ONLY_TENANT, estimatedCostUsd: "9.9" }];
       }
       return [];
@@ -133,10 +153,10 @@ test("ai-costs adds prior costs only to current tenant rows after a successful r
 
 test("ai-costs keeps current summaries and omits prior cost when the previous read fails", async () => {
   const { aiUsageLog, tenants } = await import("@aivo/db");
-  const db = aiCostsStub((table, readNumber) => {
+  const db = aiCostsStub((table, query) => {
     if (table === tenants) return [{ id: TENANT, name: "Current tenant", type: "B2B_DISTRICT" }];
     if (table === aiUsageLog) {
-      if (readNumber === 1) {
+      if (!query.hasLtBound && "requestCount" in query.fields) {
         return [{
           tenantId: TENANT,
           requestCount: 3,
@@ -146,7 +166,7 @@ test("ai-costs keeps current summaries and omits prior cost when the previous re
           avgLatencyMs: 24,
         }];
       }
-      if (readNumber === 2) {
+      if (query.hasLtBound && "estimatedCostUsd" in query.fields && !("requestCount" in query.fields)) {
         throw Object.assign(new Error("previous cost read unavailable"), { code: "08006" });
       }
       return [];

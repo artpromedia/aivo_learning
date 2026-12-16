@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame, useSetupPresentation } from "@/components/onboarding/SetupFrame";
+
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -27,6 +29,7 @@ import {
 import { getLearnerPlan } from "@/lib/api";
 import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
 import { isLivePaidCoverage, PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
+import { useCheckoutRedirect } from "@/components/parent/billing/useCheckoutRedirect";
 import { FamilyTrialButton } from "@/components/parent/FamilyTrialButton";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
@@ -56,6 +59,7 @@ type PaidError = null | "unavailable" | "generic";
  *   - Checkout unavailable (503) → honest error offering "Continue on Free".
  */
 export function PlanStep({ tenantId }: { tenantId?: string }) {
+  const switched = useSetupPresentation();
   const t = useTranslations("onboarding");
   const tp = useTranslations("onboarding.plan");
   // The "already on a plan" copy the activation flow ships in every locale.
@@ -79,6 +83,8 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
   const [phase, setPhase] = React.useState<Phase>("choose");
   const [consented, setConsented] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
+  const resetCheckout = React.useCallback(() => setBusy(false), []);
+  const checkoutRedirect = useCheckoutRedirect(learnerId, tenantId, resetCheckout, clearSignupPlan);
   const [freeError, setFreeError] = React.useState(false);
   const [paidError, setPaidError] = React.useState<PaidError>(null);
 
@@ -197,6 +203,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
     setPaidError(null);
     const origin = window.location.origin;
     const planQuery = `learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(learnerName)}`;
+    const finishCheckout = checkoutRedirect.begin();
     const res = await startSignupCheckout({
       tenantId,
       planId: selectedPlan.id,
@@ -206,9 +213,8 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
       cancelUrl: `${origin}/onboarding/plan?${planQuery}&plan=${selectedPlan.id}&checkout=cancelled`,
     });
     if (res.status === "success" && res.data?.checkoutUrl) {
-      clearSignupPlan();
-      window.location.assign(res.data.checkoutUrl);
-      return; // keep the button in its "redirecting" state during navigation
+      finishCheckout(res.data.checkoutUrl, res.data.unappliedDiscount);
+      return; // stay busy until navigation or dismissal
     }
     setBusy(false);
     setPaidError(isCheckoutUnavailable(res) ? "unavailable" : "generic");
@@ -226,25 +232,29 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
     { label: t("steps.ready"), state: "todo", num: "5" },
   ];
 
-  return (
+  const content = (
     <div
       className="theme-warm flex min-h-screen flex-col items-center px-5 text-ink"
-      style={{
+      style={switched ? undefined : {
         background:
           "radial-gradient(ellipse 100% 60% at 50% 0%, var(--brand-wash) 0%, transparent 55%), #FBF8F2",
       }}
     >
-      <header className="flex w-full max-w-[720px] items-center justify-between py-5">
-        <AivoLogo className="h-[30px] w-auto" />
-        <Link href="/parent/home" className="text-sm font-extrabold text-muted">
-          {t("maybeLater")}
-        </Link>
-      </header>
+      {!switched && (
+        <header className="flex w-full max-w-[720px] items-center justify-between py-5">
+          <AivoLogo className="h-[30px] w-auto" />
+          <Link href="/parent/home" className="text-sm font-extrabold text-muted">
+            {t("maybeLater")}
+          </Link>
+        </header>
+      )}
 
       <main className="flex w-full max-w-[720px] flex-1 flex-col justify-center pb-10">
-        <div className="mb-[22px]">
-          <StepperRow steps={steps} />
-        </div>
+        {!switched && (
+          <div className="mb-[22px]">
+            <StepperRow steps={steps} />
+          </div>
+        )}
 
         {phase === "covered" ? (
           <div
@@ -348,7 +358,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       plan={p}
                       selected={selected === p.id}
                       carried={carriedPlan === p.id && selected === p.id}
-                      disabled={catalogMismatch && p.id !== "free"}
+                      disabled={busy || (catalogMismatch && p.id !== "free")}
                       priceUnavailable={catalogMismatch && p.id !== "free"}
                       onSelect={() => pick(p.id as SignupPlanId)}
                     />
@@ -475,6 +485,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       <input
                         type="checkbox"
                         checked={consented}
+                        disabled={busy}
                         onChange={(e) => setConsented(e.target.checked)}
                         className="mt-0.5 size-4 shrink-0 accent-brand-600"
                       />
@@ -501,6 +512,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       {busy ? tp("paidRedirecting") : selectedPlan.trialDays === 0 ? "Continue to paid checkout" : tp("paidCta")}
                     </Button>
 
+                    {checkoutRedirect.dialog}
                     {paidError === "generic" && (
                       <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700">
                         {tp("checkoutErr")}
@@ -556,5 +568,11 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
         )}
       </main>
     </div>
+  );
+
+  return (
+    <SetupFrame progress={{ current: phase === "choose" ? "plan" : "assessment", planConfirmed: phase !== "choose" }}>
+      {content}
+    </SetupFrame>
   );
 }

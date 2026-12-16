@@ -14,6 +14,8 @@
  *   SERVER-HELD (stripped by `projectSceneForClient`, never on the wire)
  *     answer.correct          choice  — the keyed option
  *     answer.target           count   — the number the learner must count to
+ *     answer.numericGrammar   count   — count renderers use a whole-integer pad
+ *                                       only, so count grammar stays server-side
  *     answer.tolerance        range   — evaluation-only band around the target
  *     answer.expected         values  — the named values the interface is judged on
  *     answer.solution         values  — the P4 learner config used for authorized reveal
@@ -42,6 +44,12 @@
  *     answer.target           range   — "make a 90° angle": the instruction
  *                                       itself names the target; the server
  *                                       still decides within what tolerance
+ *     answer.numericGrammar   range   — input notation only (decimal/grouping
+ *                                       marks, fraction/percent/exponent flags,
+ *                                       unit labels; `.strict()` schema carries
+ *                                       no answer value) so range keypads offer
+ *                                       fraction keys only when the grader
+ *                                       accepts fractions
  *     sources / zones / manipulatives / container / pads / cards / code /
  *     bandActivity.given/points/…      — the manipulatives on the board
  *
@@ -49,6 +57,7 @@
  * COMPILE error, not a runtime `undefined`. A stored `SceneSpec` is
  * assignable to `ClientSceneSpec` (it has more), never the other way round.
  */
+import type { NumericGrammar } from "./numeric-interpretation.js";
 import type { SceneAnswer, SceneBandActivity, SceneScienceActivity, SceneSpec } from "./scene-spec.js";
 export * from "./p7-activities.js";
 
@@ -77,7 +86,7 @@ export type ClientSceneAnswer =
   | { kind: "count" }
   | { kind: "placement" }
   | { kind: "echo"; pattern: number[] }
-  | { kind: "range"; target: number }
+  | { kind: "range"; target: number; numericGrammar?: NumericGrammar }
   | { kind: "values" }
   | { kind: "sequence" }
   | { kind: "assignments" }
@@ -108,6 +117,14 @@ export type ClientSceneSpec = Omit<SceneSpec, "answer" | "bandActivity" | "scien
   scienceActivity?: SceneScienceActivity;
 };
 
+function cloneNumericGrammar(grammar?: NumericGrammar): NumericGrammar | undefined {
+  if (!grammar) return undefined;
+  return {
+    ...grammar,
+    ...(grammar.units ? { units: grammar.units.map((u) => ({ ...u })) } : {}),
+  };
+}
+
 /** The stripped scene answer (pure; the stored answer is never mutated). */
 export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProjectionOptions = {}): ClientSceneAnswer {
   switch (answer.kind) {
@@ -124,8 +141,10 @@ export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProj
       return { kind: "placement" };
     case "echo":
       return { kind: "echo", pattern: [...answer.pattern] };
-    case "range":
-      return { kind: "range", target: answer.target };
+    case "range": {
+      const numericGrammar = cloneNumericGrammar(answer.numericGrammar);
+      return numericGrammar ? { kind: "range", target: answer.target, numericGrammar } : { kind: "range", target: answer.target };
+    }
     case "values":
       return { kind: "values" };
     case "sequence":

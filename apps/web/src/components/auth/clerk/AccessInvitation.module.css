@@ -1,0 +1,52 @@
+.review dl {
+  background: var(--access-soft);
+  border: 1px solid var(--access-line);
+}
+.review dd {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.review :global([data-testid^="invite-unavailable-"]) > div:first-child {
+  margin-inline: 0;
+  border-radius: var(--access-card-radius);
+}
+/* A private invitation may open the adult workspace. Only its access cards
+   adopt the access palette. Leave the workspace's shell and palette intact. */
+.recipient:has(:global(.aivo-access-stage)) {
+  padding-block: 0;
+}
+.recipient:has(:global(.aivo-access-stage)) > div:first-child {
+  background: var(--card);
+  padding-block: 0.5rem 0;
+  padding-inline: clamp(1rem, 5.5vw, 5.625rem);
+}
+.recipient :global(.aivo-access-card) {
+  --action-bg: var(--access-adult-action);
+  --action-bg-rgb: var(--access-adult-action-rgb);
+  --aivo-primary: var(--access-adult-action);
+  --aivo-primary-rgb: var(--access-adult-action-rgb);
+  --focus-ring-color: var(--access-focus);
+  padding: clamp(1rem, 5vw, 2rem);
+  text-align: start;
+}
+.recipient :global(.aivo-access-card) :is(h1, p) {
+  text-align: start;
+  margin-inline: 0;
+}
+.recipient :global(.aivo-access-card) :is(p, a, button) {
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+  white-space: normal;
+}
+.recipient :global(.aivo-access-card) :is(a, button) {
+  min-block-size: var(--access-adult-target);
+}
+.recipient :global(.aivo-access-card) :is(a, button):focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 3px;
+}
+
+.recipient :global(.aivo-access-card) :global(.aivo-access-primary):enabled:hover {
+  background: var(--access-adult-action);
+  text-decoration: underline;
+}

@@ -115,6 +115,7 @@ vi.mock("./IdentityReview", () => ({
     React.createElement("div", { "data-testid": "identity-review-screen", "data-variant": variant }),
 }));
 
+import { AccessFrame } from "../AccessFrame";
 import { ExchangeRunner } from "./ExchangeRunner";
 
 const REF = "AIVO-K4F7";
@@ -148,12 +149,13 @@ let container: HTMLDivElement;
 let root: Root;
 let onLineSpy: ReturnType<typeof vi.spyOn> | null = null;
 
-async function renderRunner() {
+async function renderRunner(inAccessFrame = false) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root.render(React.createElement(ExchangeRunner, {}));
+    const runner = <ExchangeRunner />;
+    root.render(inAccessFrame ? <AccessFrame>{runner}</AccessFrame> : runner);
   });
 }
 
@@ -434,6 +436,18 @@ describe("never-stranded: every taxonomy row ends in navigation or an actionable
     // never signs out on its own.
     expect(signOut).not.toHaveBeenCalled();
   });
+
+  it.each(["account_deactivated", "tenant_suspended", "account_unavailable", "platform_surface_required"])(
+    "names Aivo Learning on the access card without retrying %s",
+    async (error) => {
+      respondWith([{ status: 403, body: { error, ref: REF, next: "https://admin.aivolearning.com/login" } }]);
+      await renderRunner(true);
+      expect(container.textContent).toContain("Aivo Learning");
+      expect(container.textContent).not.toMatch(/\bAivo\b(?! Learning)/);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(signOut).not.toHaveBeenCalled();
+    },
+  );
 
   it("401 refresh retry goes through the Clerk token, uncached, exactly once", async () => {
     respondWith([{ status: 401, body: { error: "unauthorized" } }]);

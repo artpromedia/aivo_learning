@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AccessStep } from "./AccessStep";
 import { recoveryConfirmed } from "./recoveryReceipt";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -9,7 +10,7 @@ import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
-export function ForgotForm() {
+export function ForgotForm({ oneProduct = false }: { oneProduct?: boolean } = {}) {
   const t = useTranslations("auth.forgot");
   const tEmail = useTranslations("auth.email");
   const [email, setEmail] = React.useState("");
@@ -44,11 +45,13 @@ export function ForgotForm() {
     }
   };
 
-  return (
+  const form = (
     <>
-      <div className="mb-5 flex justify-center">
-        <AivoLogo className="h-[46px] w-auto" />
-      </div>
+      {!oneProduct && (
+        <div className="mb-5 flex justify-center">
+          <AivoLogo className="h-[46px] w-auto" />
+        </div>
+      )}
 
       {sent ? (
         <div className="text-center" role="status">
@@ -104,4 +107,5 @@ export function ForgotForm() {
       </div>
     </>
   );
+  return oneProduct && !sent ? <AccessStep step="recovery">{form}</AccessStep> : form;
 }

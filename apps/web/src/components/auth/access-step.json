@@ -1,0 +1,62 @@
+{
+  "en": {
+    "choose": "Choose a workspace",
+    "options": "Select where you want to continue.",
+    "review": "Ask the support team to review your access. You can also try a different sign-in method.",
+    "received": "Your review request was received."
+  },
+  "ar": {
+    "choose": "اختر مساحة عمل",
+    "options": "اختر المكان الذي تريد المتابعة فيه.",
+    "review": "اطلب من فريق الدعم مراجعة صلاحية الوصول. يمكنك أيضًا تجربة طريقة أخرى لتسجيل الدخول.",
+    "received": "تم استلام طلب المراجعة."
+  },
+  "de": {
+    "choose": "Arbeitsbereich auswählen",
+    "options": "Wählen Sie aus, wo Sie fortfahren möchten.",
+    "review": "Bitten Sie den Support, Ihren Zugang zu prüfen. Sie können auch eine andere Anmeldemethode ausprobieren.",
+    "received": "Ihre Anfrage zur Prüfung ist eingegangen."
+  },
+  "es": {
+    "choose": "Elige un espacio de trabajo",
+    "options": "Selecciona dónde quieres continuar.",
+    "review": "Pide al equipo de soporte que revise tu acceso. También puedes probar otra forma de iniciar sesión.",
+    "received": "Recibimos tu solicitud de revisión."
+  },
+  "fr": {
+    "choose": "Choisissez un espace de travail",
+    "options": "Sélectionnez où vous souhaitez continuer.",
+    "review": "Demandez à l’équipe d’assistance de vérifier votre accès. Vous pouvez aussi essayer une autre méthode de connexion.",
+    "received": "Votre demande de vérification a bien été reçue."
+  },
+  "hi": {
+    "choose": "कार्यक्षेत्र चुनें",
+    "options": "चुनें कि आप कहाँ आगे बढ़ना चाहते हैं।",
+    "review": "सहायता टीम से अपने ऐक्सेस की समीक्षा करने को कहें। आप साइन इन करने का कोई दूसरा तरीका भी आज़मा सकते हैं।",
+    "received": "हमें आपका समीक्षा अनुरोध मिल गया है।"
+  },
+  "ja": {
+    "choose": "ワークスペースを選択",
+    "options": "続ける場所を選んでください。",
+    "review": "サポートチームにアクセス権の確認を依頼できます。別の方法でログインすることもできます。",
+    "received": "確認の依頼を受け付けました。"
+  },
+  "ko": {
+    "choose": "작업 공간 선택",
+    "options": "계속할 곳을 선택하세요.",
+    "review": "지원팀에 접근 권한 검토를 요청하세요. 다른 로그인 방법을 시도할 수도 있습니다.",
+    "received": "검토 요청이 접수되었습니다."
+  },
+  "pt": {
+    "choose": "Escolha um espaço de trabalho",
+    "options": "Selecione onde deseja continuar.",
+    "review": "Peça à equipe de suporte que analise seu acesso. Você também pode tentar outra forma de entrar.",
+    "received": "Recebemos sua solicitação de análise."
+  },
+  "zh": {
+    "choose": "选择工作区",
+    "options": "选择要进入的工作区。",
+    "review": "你可以请支持团队核查你的访问权限，也可以尝试其他登录方式。",
+    "received": "已收到你的核查请求。"
+  }
+}

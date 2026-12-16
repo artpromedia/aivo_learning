@@ -1,3 +1,4 @@
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { AccessInvitation } from "@/components/auth/clerk/AccessInvitation";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { serverAuthCapabilities } from "@/lib/auth/provider-mode";
@@ -23,8 +24,16 @@ export default async function AcceptInvitePage({
 }) {
   const { token } = await params;
   const { revision } = await searchParams;
-  if (accessEntryEnabled()) return <AccessInvitation token={token === "access" ? null : token}
-    revision={revision} capabilities={serverAuthCapabilities()} />;
+  if (accessEntryEnabled()) {
+    return (
+      <AccessInvitation
+        token={token === "access" ? null : token}
+        revision={revision}
+        capabilities={serverAuthCapabilities()}
+        oneProduct={oneProductAccessEnabled()}
+      />
+    );
+  }
   const session = await getSession();
 
   if (!session) {

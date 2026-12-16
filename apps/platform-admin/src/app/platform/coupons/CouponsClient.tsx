@@ -8,14 +8,13 @@ import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import {
-  createCoupon,
-  bulkGenerateCoupons,
   deactivateCoupon,
   getCouponRedemptions,
   type CouponInput,
 } from "@/lib/platform-api";
 import type { CouponRow, CouponRedemptionRow } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
+import { CouponApproval, CouponReceipt, type CouponAttempt, type Receipt, type CouponOperator } from "./CouponApproval";
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
@@ -202,169 +201,141 @@ function GrantFields({ f, set }: { f: GrantFormState; set: (patch: Partial<Grant
   );
 }
 
-function NewCouponDialog({ onCancel, onCreated }: { onCancel: () => void; onCreated: () => void }) {
+function CouponDialog({ bulk, operator, onCancel, onRefreshList }: {
+  bulk: boolean;
+  operator: CouponOperator;
+  onCancel: () => void;
+  onRefreshList: () => void;
+}) {
   const t = useTranslations("paA.coupons");
   const [code, setCode] = useState("");
   const [assignedEmail, setAssignedEmail] = useState("");
-  const [f, setF] = useState<GrantFormState>(initialGrantForm);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const set = (patch: Partial<GrantFormState>) => setF((prev) => ({ ...prev, ...patch }));
-
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" aria-label={t("newCoupon")} className="max-h-[90vh] w-[min(520px,100%)] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <DialogTrap onClose={onCancel} />
-        <h2 className="font-heading text-lg font-semibold text-ink">{t("newCoupon")}</h2>
-        <p className="mt-1.5 text-sm text-slate-500">{t("oneNamedCodePilotAccessCodesGrant")}</p>
-        <label className="mt-4 block text-xs font-bold text-slate-600">{t("code")}<input
-            autoFocus
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""))}
-
-            className={`${FIELD} font-mono`}
-          />
-        </label>
-        <GrantFields f={f} set={set} />
-        <label className="mt-3 block text-xs font-bold text-slate-600">{t("assignedEmailOptionalOnlyThisAccountCan")}<input value={assignedEmail} onChange={(e) => setAssignedEmail(e.target.value)}  className={FIELD} />
-        </label>
-        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div> : null}
-        <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onCancel}>{t("cancel")}</Button>
-          <Button
-            disabled={busy}
-            onClick={async () => {
-              if (!/^[A-Z0-9_-]{2,64}$/.test(code)) return setErr(t("invalidCode"));
-              if (assignedEmail && !/.+@.+\..+/.test(assignedEmail)) return setErr(t("invalidEmail"));
-              setBusy(true);
-              setErr(null);
-              const r = await createCoupon({
-                ...buildCouponInput(f),
-                code,
-                assignedEmail: assignedEmail.trim() || undefined,
-              });
-              setBusy(false);
-              if (r.status === "success") onCreated();
-              else setErr(mutationErrorText(r, t));
-            }}
-          >
-            {busy ? t("creating") : t("createCoupon")}
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BulkGenerateDialog({ onCancel, onCreated }: { onCancel: () => void; onCreated: () => void }) {
-  const t = useTranslations("paA.coupons");
   const [count, setCount] = useState("25");
   const [prefix, setPrefix] = useState("PILOT");
   const [emails, setEmails] = useState("");
-  const [f, setF] = useState<GrantFormState>({ ...initialGrantForm, maxRedemptions: "1" });
-  const [busy, setBusy] = useState(false);
+  const [f, setF] = useState<GrantFormState>(bulk ? { ...initialGrantForm, maxRedemptions: "1" } : initialGrantForm);
   const [err, setErr] = useState<string | null>(null);
-  const [generated, setGenerated] = useState<string[] | null>(null);
+  const [attempt, setAttempt] = useState<CouponAttempt | null>(null);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [confirmDismiss, setConfirmDismiss] = useState(false);
   const set = (patch: Partial<GrantFormState>) => setF((prev) => ({ ...prev, ...patch }));
 
-  // Result view: the ONE time the generated codes are shown.
-  if (generated) {
-    return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm">
-        <div role="dialog" aria-modal="true" aria-label={t("generatedCodes")} className="max-h-[90vh] w-[min(520px,100%)] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl">
-        <DialogTrap onClose={() => setConfirmDismiss(true)} />
-          <h2 className="font-heading text-lg font-semibold text-ink">{t("generatedCount", { count: generated.length })}</h2>
-          <p className="mt-1.5 text-sm text-slate-500">{t("copyOrDownloadThemNowThisIs")}</p>
-          <pre className="mt-4 max-h-64 overflow-y-auto rounded-xl border border-plane-200 bg-plane-50 p-3 font-mono text-xs leading-relaxed text-ink">
-            {generated.join("\n")}
-          </pre>
-          {/* Dismissing without saving loses the only combined view — warn first. */}
-          {confirmDismiss ? (
-            <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">{t("youHavenTDownloadedOrCopiedThis")}<span className="mt-2 flex justify-end gap-2">
-                <Button variant="ghost" onClick={() => setConfirmDismiss(false)}>{t("goBack")}</Button>
-                <Button onClick={onCreated}>{t("closeAnyway")}</Button>
-              </span>
-            </div>
-          ) : null}
-          <div className="mt-5 flex justify-end gap-2.5">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                const blob = new Blob([generated.join("\n") + "\n"], { type: "text/csv" });
-                const a = document.createElement("a");
-                a.href = URL.createObjectURL(blob);
-                a.download = `aivo-coupons-${prefix.toLowerCase()}.csv`;
-                a.click();
-                URL.revokeObjectURL(a.href);
-                setSaved(true);
-              }}
-            >{t("downloadCsv")}</Button>
-            <Button
-              variant="ghost"
-              onClick={async () => {
-                await navigator.clipboard.writeText(generated.join("\n"));
-                setCopied(true);
-                setSaved(true);
-              }}
-            >
-              {copied ? t("copied") : t("copyAll")}
-            </Button>
-            <Button onClick={() => (saved ? onCreated() : setConfirmDismiss(true))}>{t("done")}</Button>
-          </div>
-        </div>
-      </div>
-    );
+  function review() {
+    setErr(null);
+    if (!bulk) {
+      if (!/^[A-Z0-9_-]{2,64}$/.test(code)) return setErr(t("invalidCode"));
+      if (assignedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(assignedEmail.trim())) return setErr(t("invalidEmail"));
+      setAttempt({
+        key: crypto.randomUUID(),
+        input: { ...buildCouponInput(f), code, assignedEmail: assignedEmail.trim() || undefined },
+      });
+      return;
+    }
+    const n = Number(count);
+    if (!Number.isInteger(n) || n < 1 || n > 500) return setErr(t("invalidCount"));
+    const assignedEmails = emails.split(/[\n,;]+/).map((e) => e.trim()).filter(Boolean);
+    if (assignedEmails.length && assignedEmails.length !== n) {
+      return setErr(t("emailCount", { emails: assignedEmails.length, count: n }));
+    }
+    if (assignedEmails.some((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))) return setErr(t("invalidEmail"));
+    setAttempt({
+      key: crypto.randomUUID(),
+      input: { ...buildCouponInput(f), count: n, prefix: prefix || undefined, assignedEmails: assignedEmails.length ? assignedEmails : undefined },
+    });
   }
 
+  const generated = receipt?.codes;
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" aria-label={t("bulkGenerateCoupons")} className="max-h-[90vh] w-[min(520px,100%)] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <h2 className="font-heading text-lg font-semibold text-ink">{t("bulkGenerateCodes")}</h2>
-        <p className="mt-1.5 text-sm text-slate-500">{t("mintsUniqueHighEntropyCodesPrefixXxxxxxxxxx")}</p>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <label className="block text-xs font-bold text-slate-600">{t("howMany1500")}<input autoFocus value={count} onChange={(e) => setCount(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" className={FIELD} />
-          </label>
-          <label className="block text-xs font-bold text-slate-600">{t("prefix")}<input value={prefix} onChange={(e) => setPrefix(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""))} className={`${FIELD} font-mono`} />
-          </label>
-        </div>
-        <GrantFields f={f} set={set} />
-        <label className="mt-3 block text-xs font-bold text-slate-600">{t("assignToEmailsOptionalOnePerLine")}<textarea value={emails} onChange={(e) => setEmails(e.target.value)} rows={3}  className={FIELD} />
-        </label>
-        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div> : null}
-        <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onCancel}>{t("cancel")}</Button>
-          <Button
-            disabled={busy}
-            onClick={async () => {
-              const n = Number(count);
-              if (!Number.isInteger(n) || n < 1 || n > 500) return setErr(t("invalidCount"));
-              const emailList = emails
-                .split(/[\n,;]+/)
-                .map((e) => e.trim())
-                .filter(Boolean);
-              if (emailList.length > 0 && emailList.length !== n) {
-                return setErr(t("emailCount", { emails: emailList.length, count: n }));
-              }
-              if (emailList.some((e) => !/.+@.+\..+/.test(e))) return setErr(t("invalidEmail"));
-              setBusy(true);
-              setErr(null);
-              const r = await bulkGenerateCoupons({
-                ...buildCouponInput(f),
-                count: n,
-                prefix: prefix || undefined,
-                assignedEmails: emailList.length ? emailList : undefined,
-              });
-              setBusy(false);
-              if (r.status === "success" && Array.isArray(r.data.codes)) setGenerated(r.data.codes);
-              else setErr(mutationErrorText(r, t));
-            }}
-          >
-            {busy ? t("generating") : t("generate")}
-          </Button>
-        </div>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-3 sm:p-6"
+      onClick={!attempt ? onCancel : undefined}>
+      <div role="dialog" aria-modal="true" aria-label={t(bulk ? "bulkGenerateCoupons" : "newCoupon")}
+        className="max-h-[90vh] w-[min(520px,100%)] overflow-y-auto rounded-xl bg-white p-4 shadow-2xl sm:p-6"
+        onClick={(e) => e.stopPropagation()}>
+        {receipt ? (
+          <>
+            <DialogTrap onClose={() => generated && !saved ? setConfirmDismiss(true) : onRefreshList()} />
+            <CouponReceipt receipt={receipt} operator={operator} />
+            {generated ? <>
+                <p className="mt-1.5 text-sm text-slate-500">{t("copyOrDownloadThemNowThisIs")}</p>
+                <pre dir="ltr" tabIndex={0} className="mt-4 max-h-64 overflow-y-auto rounded-xl border border-plane-200 bg-plane-50 p-3 font-mono text-xs leading-relaxed text-ink">
+                  {generated.join("\n")}
+                </pre>
+                {/* Dismissing without saving loses the only combined view — warn first. */}
+                {confirmDismiss ? (
+                  <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">{t("youHavenTDownloadedOrCopiedThis")}<span className="mt-2 flex flex-wrap justify-end gap-2">
+                      <Button variant="ghost" onClick={() => setConfirmDismiss(false)}>{t("goBack")}</Button>
+                      <Button onClick={onRefreshList}>{t("closeAnyway")}</Button>
+                    </span>
+                  </div>
+                ) : null}
+                <div className="mt-5 flex flex-wrap justify-end gap-2.5">
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      const blob = new Blob([generated.join("\n") + "\n"], { type: "text/csv" });
+                      const a = document.createElement("a");
+                      a.href = URL.createObjectURL(blob);
+                      a.download = `aivo-coupons-${prefix.toLowerCase()}.csv`;
+                      a.click();
+                      URL.revokeObjectURL(a.href);
+                      setSaved(true);
+                    }}
+                  >{t("downloadCsv")}</Button>
+                  <Button
+                    variant="ghost"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(generated.join("\n"));
+                      setCopied(true);
+                      setSaved(true);
+                    }}
+                  >
+                    {copied ? t("copied") : t("copyAll")}
+                  </Button>
+                  <Button onClick={() => (saved ? onRefreshList() : setConfirmDismiss(true))}>{t("done")}</Button>
+                </div>
+            </> : <div className="mt-5 flex justify-end"><Button onClick={onRefreshList}>{t("done")}</Button></div>}
+          </>
+        ) : attempt ? (
+          <CouponApproval attempt={attempt} operator={operator} onEdit={() => setAttempt(null)}
+            onComplete={setReceipt} onCancel={onRefreshList} />
+        ) : (
+          <>
+            <DialogTrap onClose={onCancel} />
+            <h2 className="font-heading text-lg font-semibold text-ink">{t(bulk ? "bulkGenerateCodes" : "newCoupon")}</h2>
+            <p className="mt-1.5 text-sm text-slate-500">{t(bulk ? "mintsUniqueHighEntropyCodesPrefixXxxxxxxxxx" : "oneNamedCodePilotAccessCodesGrant")}</p>
+            {bulk ? (
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <label className="block text-xs font-bold text-slate-600">{t("howMany1500")}
+                  <input value={count} onChange={(e) => setCount(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" className={FIELD} />
+                </label>
+                <label className="block text-xs font-bold text-slate-600">{t("prefix")}
+                  <input value={prefix} onChange={(e) => setPrefix(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""))} className={`${FIELD} font-mono`} />
+                </label>
+              </div>
+            ) : (
+              <label className="mt-4 block text-xs font-bold text-slate-600">{t("code")}
+                <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""))} className={`${FIELD} font-mono`} />
+              </label>
+            )}
+            <GrantFields f={f} set={set} />
+            {bulk ? (
+              <label className="mt-3 block text-xs font-bold text-slate-600">{t("assignToEmailsOptionalOnePerLine")}
+                <textarea value={emails} onChange={(e) => setEmails(e.target.value)} rows={3} className={FIELD} />
+              </label>
+            ) : (
+              <label className="mt-3 block text-xs font-bold text-slate-600">{t("assignedEmailOptionalOnlyThisAccountCan")}
+                <input value={assignedEmail} onChange={(e) => setAssignedEmail(e.target.value)} className={FIELD} />
+              </label>
+            )}
+            {err && <div role="alert" className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div>}
+            <div className="mt-5 flex flex-wrap justify-end gap-2.5">
+              <Button variant="ghost" onClick={onCancel}>{t("cancel")}</Button>
+              <Button onClick={review}>{t("review")}</Button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -505,7 +476,7 @@ function CouponDrawer({
   );
 }
 
-export function CouponsClient({ canManage }: { canManage: boolean }) {
+export function CouponsClient({ canManage, operator }: { canManage: boolean; operator: CouponOperator }) {
   const t = useTranslations("paA.coupons");
   const router = useRouter();
   const [creating, setCreating] = useState(false);
@@ -581,19 +552,16 @@ export function CouponsClient({ canManage }: { canManage: boolean }) {
           }}
         />
       ) : null}
-      {creating ? (
-        <NewCouponDialog
-          onCancel={() => setCreating(false)}
-          onCreated={() => {
+      {canManage && (creating || bulk) ? (
+        <CouponDialog
+          bulk={bulk}
+          operator={operator}
+          onCancel={() => {
             setCreating(false);
-            mutated();
+            setBulk(false);
           }}
-        />
-      ) : null}
-      {bulk ? (
-        <BulkGenerateDialog
-          onCancel={() => setBulk(false)}
-          onCreated={() => {
+          onRefreshList={() => {
+            setCreating(false);
             setBulk(false);
             mutated();
           }}

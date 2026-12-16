@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
 import StaffPage from "@/app/(iep-workspace)/learners/[learnerId]/iep/page";
 import ParentPage from "@/app/parent/learners/[learnerId]/iep/page";
 import FamilyPage from "@/app/family/[learnerId]/iep/page";
@@ -10,6 +10,17 @@ import { LearnerOverviewCanonical } from "@/components/iep-canonical/LearnerOver
 import { LivingIEP } from "@/components/iep/LivingIEP";
 import { ParentIepReview } from "@/components/iep/parent/ParentIepReview";
 import { FamilyIepWorkspace } from "@/components/iep-canonical/FamilyIepWorkspace";
+
+// These tests describe the page with its switch off. Pin it, so a run with
+// the switches on (switch-on.yml) tests the same screen; the switch-on
+// screen has its own tests.
+beforeEach(() => {
+  vi.stubEnv("AIVO_FEATURE_ADMIN_DASHBOARDS_V3", "false");
+  vi.stubEnv("AIVO_FEATURE_ONE_PRODUCT_IEP", "false");
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 const { user, cutover } = vi.hoisted(() => ({ user: vi.fn(), cutover: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({ getSession: user, getCurrentUser: user }));

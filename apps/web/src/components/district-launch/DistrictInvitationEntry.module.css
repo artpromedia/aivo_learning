@@ -1,0 +1,63 @@
+.invitation {
+  margin-block-start: 1.25rem;
+}
+
+.invitation :is(section, form, :global(.actions), :global(.fields)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.invitation h2 {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.invitation dl {
+  border-radius: var(--access-field-radius);
+  padding-inline: 1rem;
+}
+
+.invitation dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.75rem;
+}
+
+.invitation dl > div + div {
+  border-block-start: 1px solid var(--access-line);
+}
+
+.invitation :is(dt, :global(.sub)) {
+  color: var(--fg-3);
+}
+
+.invitation :is(label, dd) {
+  font-weight: 700;
+}
+
+.invitation label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.invitation :is(input, button, a) {
+  inline-size: 100%;
+  padding: 0.75rem;
+}
+
+.invitation :is(button, a) {
+  justify-content: center;
+  text-align: center;
+}
+
+.invitation [role="alert"] {
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: 0.75rem;
+}
+
+.invitation button:disabled {
+  cursor: wait;
+}

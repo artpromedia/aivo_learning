@@ -51,7 +51,12 @@ async function bootstrap() {
   const db: any = {
     execute: async () => ({ rows: [{ code: "RBAC_TEST" }] }),
     select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }),
-    insert: () => ({ values: () => ({ onConflictDoUpdate: async () => undefined }) }),
+    insert: () => ({
+      values: () => ({
+        onConflictDoUpdate: async () => undefined,
+        onConflictDoNothing: () => ({ returning: async () => [{ key: "stub" }] }),
+      }),
+    }),
     transaction: async (fn: (tx: any) => Promise<void>) => fn(db),
   };
   const app = Fastify();

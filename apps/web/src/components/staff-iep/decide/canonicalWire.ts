@@ -35,7 +35,7 @@ const PROXY = "/api/iep-canonical";
 
 type Method = "GET" | "POST" | "PATCH" | "DELETE";
 
-async function callCanonical<T>(path: string, init?: { method?: Method; body?: unknown }): Promise<Result<T>> {
+async function callCanonical<T>(path: string, init?: { method?: Method; body?: unknown; ifMatch?: string }): Promise<Result<T>> {
   let res: Response;
   try {
     res = await fetch(apiUrl(`${PROXY}${path}`), {
@@ -44,6 +44,7 @@ async function callCanonical<T>(path: string, init?: { method?: Method; body?: u
         accept: "application/json",
         ...(init?.body !== undefined ? { "content-type": "application/json" } : {}),
         ...authHeaders(),
+        ...(init?.method === "PATCH" && init.ifMatch ? { "If-Match": `"${init.ifMatch}"` } : {}),
       },
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
     });
@@ -272,6 +273,7 @@ export function transitionPlan(planId: string, input: TransitionInput): Promise<
 
 /** Raw `sped_present_levels` row (`routes/version-sections.ts`). */
 export interface PresentLevelWire {
+  updatedAt?: string | null;
   id: string;
   versionId: string;
   learnerId: string;
@@ -300,8 +302,9 @@ export function createPresentLevel(
 export function updatePresentLevel(
   id: string,
   input: Partial<{ area: string; narrative: string }>,
+  ifMatch?: string,
 ): Promise<Result<PresentLevelWire>> {
-  return callCanonical(`/present-levels/${encodeURIComponent(id)}`, { method: "PATCH", body: input });
+  return callCanonical(`/present-levels/${encodeURIComponent(id)}`, { method: "PATCH", body: input, ifMatch });
 }
 
 /* -------------------------- Draft authoring: goals -------------------------- */
@@ -319,6 +322,7 @@ export interface GoalSkillRefWire {
 
 /** Raw `sped_goals` row as returned by the version-scoped list (`routes/goals.ts`). */
 export interface VersionGoalWire {
+  updatedAt?: string | null;
   id: string;
   versionId: string;
   learnerId: string;
@@ -357,14 +361,16 @@ export function createVersionGoal(
 export function updateVersionGoal(
   goalId: string,
   input: Partial<CreateVersionGoalInput>,
+  ifMatch?: string,
 ): Promise<Result<VersionGoalWire>> {
-  return callCanonical(`/goals/${encodeURIComponent(goalId)}`, { method: "PATCH", body: input });
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}`, { method: "PATCH", body: input, ifMatch });
 }
 
 /* --------------------- Draft authoring: accommodations ---------------------- */
 
 /** Raw `sped_accommodations` row (`routes/version-supports.ts`). */
 export interface AccommodationWire {
+  updatedAt?: string | null;
   id: string;
   versionId: string;
   learnerId: string;
@@ -406,8 +412,9 @@ export function createVersionAccommodation(
 export function updateAccommodation(
   id: string,
   input: Partial<AccommodationWriteInput>,
+  ifMatch?: string,
 ): Promise<Result<AccommodationWire>> {
-  return callCanonical(`/accommodations/${encodeURIComponent(id)}`, { method: "PATCH", body: input });
+  return callCanonical(`/accommodations/${encodeURIComponent(id)}`, { method: "PATCH", body: input, ifMatch });
 }
 
 export function deleteAccommodation(id: string): Promise<Result<{ deleted: boolean }>> {
@@ -503,6 +510,7 @@ export function updatePlacement(
 
 /** Raw `sped_transition_plans` row (`routes/version-supports.ts`, singleton per version). */
 export interface TransitionPlanRowWire {
+  updatedAt?: string | null;
   id: string;
   versionId: string;
   learnerId: string;
@@ -535,6 +543,7 @@ export function createVersionTransitionPlan(
 export function updateTransitionPlan(
   id: string,
   input: TransitionPlanWriteInput,
+  ifMatch?: string,
 ): Promise<Result<TransitionPlanRowWire>> {
-  return callCanonical(`/transition-plans/${encodeURIComponent(id)}`, { method: "PATCH", body: input });
+  return callCanonical(`/transition-plans/${encodeURIComponent(id)}`, { method: "PATCH", body: input, ifMatch });
 }

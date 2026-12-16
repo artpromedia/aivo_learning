@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { displayNameFor, initialsFrom } from "@aivo/identity-display";
 import type { Role, User } from "@/lib/contracts/types";
@@ -165,6 +165,27 @@ export interface SessionResolution {
   impersonationEnded: boolean;
 }
 
+/**
+ * B2.1 backward-compat for sessions already issued before `sponsor_admin`
+ * existed: a cookie carrying `role: "district_admin"` whose signed identity
+ * JWT claims `NONPROFIT_ADMIN` or `FOUNDATION_ADMIN` resolves as
+ * `"sponsor_admin"` so existing sponsor sessions keep working without re-login.
+ */
+export function normalizeLegacySponsorSession(session: SessionData): SessionData {
+  if (session.role !== "district_admin" || !session.accessToken) return session;
+  const parts = session.accessToken.split(".");
+  if (parts.length < 2) return session;
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1]!, "base64url").toString("utf8")) as { role?: unknown };
+    if (payload.role === "NONPROFIT_ADMIN" || payload.role === "FOUNDATION_ADMIN") {
+      return { ...session, role: "sponsor_admin" };
+    }
+  } catch {
+    // Malformed token payload: leave role unchanged so downstream verification decides.
+  }
+  return session;
+}
+
 export async function resolveSession(): Promise<SessionResolution> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
@@ -180,9 +201,9 @@ export async function resolveSession(): Promise<SessionResolution> {
       // cookie mutation is allowed so it stops riding every request
       // (red-team round 4, gap C). Null already fails closed either way.
       if (!verified) await clearStaleSessionCookie(store);
-      return { session: verified, impersonationEnded: false };
+      return { session: verified ? normalizeLegacySponsorSession(verified) : null, impersonationEnded: false };
     }
-    return { session: parsed, impersonationEnded: false };
+    return { session: normalizeLegacySponsorSession(parsed), impersonationEnded: false };
   }
   return { session: null, impersonationEnded: false };
 }
@@ -361,13 +382,37 @@ export async function getCurrentUser(): Promise<User | null> {
   };
 }
 
+import { sanitizeReturnTo } from "./return-to";
+export { sanitizeReturnTo };
+
 /**
- * Route guard. Redirects to /signin when unauthenticated; otherwise returns
- * the user and whether their role is permitted (the caller renders the
- * PermissionDenied state when `allowed` is false).
+ * AU-21: Build the /signin redirect URL for an ended or missing session,
+ * preserving a safe returnTo path and reason=expired for the status notice.
+ */
+export function buildExpiredSigninUrl(pathname: string | null | undefined): string {
+  const safe = sanitizeReturnTo(pathname);
+  const params = new URLSearchParams({ reason: "expired" });
+  if (safe) params.set("returnTo", safe);
+  return `/signin?${params.toString()}`;
+}
+
+/**
+ * Route guard. Redirects to /signin?reason=expired&returnTo=... when
+ * unauthenticated; otherwise returns the user and whether their role is
+ * permitted (the caller renders the PermissionDenied state when `allowed`
+ * is false).
  */
 export async function requireRole(allowed: Role[]): Promise<{ user: User; allowed: boolean }> {
   const user = await getCurrentUser();
-  if (!user) redirect("/signin");
+  if (!user) {
+    let currentPath: string | null = null;
+    try {
+      const h = await headers();
+      currentPath = h.get("x-aivo-pathname");
+    } catch {
+      // No request headers scope in unit tests; fall back to /signin?reason=expired.
+    }
+    redirect(buildExpiredSigninUrl(currentPath));
+  }
   return { user, allowed: allowed.includes(user.role) };
 }

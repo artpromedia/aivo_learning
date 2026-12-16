@@ -184,17 +184,38 @@ export interface CouponInput {
   grantsDurationDays?: number;
   assignedEmail?: string;
 }
-export const createCoupon = (input: CouponInput & { code: string }) =>
-  bffMutate<{ ok?: boolean; code?: string }>("POST", "billing/api/billing/admin/coupons", input);
+export const createCoupon = (
+  input: CouponInput & { code: string },
+  stepUpToken?: string,
+  idempotencyKey?: string,
+) =>
+  bffMutate<{ ok?: boolean; code?: string; auditDelivered?: boolean; replayed?: boolean }>(
+    "POST",
+    "billing/api/billing/admin/coupons",
+    input,
+    stepUpToken,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
 /** Mint `count` unique high-entropy codes; `assignedEmails` (one per code, CSV
  *  import path) email-binds the batch 1:1. */
 export const bulkGenerateCoupons = (
   input: CouponInput & { count: number; prefix?: string; assignedEmails?: string[] },
+  stepUpToken?: string,
+  idempotencyKey?: string,
 ) =>
-  bffMutate<{ ok?: boolean; count?: number; campaign?: string | null; codes?: string[] }>(
+  bffMutate<{
+    ok?: boolean;
+    count?: number;
+    campaign?: string | null;
+    codes?: string[];
+    auditDelivered?: boolean;
+    replayed?: boolean;
+  }>(
     "POST",
     "billing/api/billing/admin/coupons/bulk",
     input,
+    stepUpToken,
+    idempotencyKey ? { idempotencyKey } : undefined,
   );
 /** Soft-disable: blocks future validation/redemption, never deletes history. */
 export const deactivateCoupon = (code: string) =>

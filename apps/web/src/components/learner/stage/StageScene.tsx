@@ -25,7 +25,13 @@ import { CloudCoachStrip, type CloudCoachPose } from "@/components/primitives/Cl
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack/client";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { STAGE_MOTION } from "@aivo/brand";
-import { DEFAULT_MATH_KEYPAD_LABELS, MathKeypad, type MathKeypadLabels } from "@aivo/learner-ui";
+import {
+  DEFAULT_MATH_KEYPAD_LABELS,
+  hasUnfilledMathSlot,
+  MathKeypad,
+  type MathKeypadCapabilities,
+  type MathKeypadLabels,
+} from "@aivo/learner-ui";
 import { REGISTER_PROFILES, resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import {
   IdleTracker,
@@ -315,16 +321,48 @@ export function StageScene({
     return () => clearTimeout(timer);
   }, [state.soft]);
 
-  // Keyboard: digits / Backspace / Enter while working (prototype parity).
+  const mathKeypadCapabilities = React.useMemo<MathKeypadCapabilities>(() => {
+    const isRange = scene.answer.kind === "range";
+    const allowFraction = scene.answer.kind === "range" && Boolean(scene.answer.numericGrammar?.fraction);
+    return {
+      fractions: allowFraction,
+      decimals: isRange,
+      negatives: isRange,
+      parentheses: false,
+    };
+  }, [scene.answer]);
+
+  // Keyboard: digits, supported math operators, Backspace, and Enter while working (M7).
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (state.phase !== "working" || inkOn || awaitingNext) return;
-      if (/^[0-9]$/.test(event.key)) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+        return;
+      }
+      const interactiveControl = target?.closest?.(
+        'button, a[href], summary, [role="button"], [role="link"], [role="menuitem"], [role="radio"], [role="checkbox"], [role="tab"]',
+      );
+      const key = event.key;
+      if (interactiveControl) {
+        if (key === "Enter" || !interactiveControl.closest('[data-testid="stage-math-keypad"]')) {
+          return;
+        }
+      }
+      const isDigit = /^[0-9]$/.test(key);
+      const isAllowedMinus = (key === "-" || key === "−") && mathKeypadCapabilities.negatives !== false;
+      const isAllowedDecimal = key === "." && mathKeypadCapabilities.decimals !== false;
+      const isAllowedSlash = key === "/" && mathKeypadCapabilities.fractions !== false;
+      if (isDigit || isAllowedMinus || isAllowedDecimal || isAllowedSlash) {
+        event.preventDefault();
         sound.cue("tap");
-        setState((s) => padInput(s, event.key));
-      } else if (event.key === "Backspace") {
+        setState((s) => padInput(s, key));
+      } else if (key === "Backspace") {
+        event.preventDefault();
         setState((s) => padInput(s, "del"));
-      } else if (event.key === "Enter" && state.entry !== "") {
+      } else if (key === "Enter" && state.entry !== "" && !hasUnfilledMathSlot(state.entry)) {
+        event.preventDefault();
         runCheck();
       }
     };
@@ -680,7 +718,8 @@ export function StageScene({
     void requestHelp(rung);
   };
 
-  const checkDisabled = state.entry === "" && scene.answer.kind !== "placement";
+  const checkDisabled =
+    (state.entry === "" || hasUnfilledMathSlot(state.entry)) && scene.answer.kind !== "placement";
   // Choice answers render as option chips ("number pad or choice chips" —
   // scene-spec). REDUCED CHOICES RULE (design §5): with the reducedChoices
   // render flag on and the scene serving `answer.reduced`, only that
@@ -1034,6 +1073,7 @@ export function StageScene({
                   register={reg.register}
                   stageScale={scale}
                   disabled={awaitingNext}
+                  capabilities={mathKeypadCapabilities}
                   labels={mathKeypadLabels}
                   testId="stage-math-keypad"
                   onKey={(key) => {
@@ -1125,6 +1165,7 @@ export function StageScene({
                 <div className="mt-6 flex items-center justify-end">
                   <button
                     type="button"
+                    data-testid="stage-lets-go"
                     onClick={() => {
                       setState((s) => toWorking(s));
                       sound.cue("tap");
@@ -1221,6 +1262,7 @@ export function StageScene({
           <div className="mt-4 flex justify-end">
             <button
               type="button"
+              data-testid="stage-lets-go"
               onClick={() => {
                 setState((s) => toWorking(s));
                 sound.cue("tap");
@@ -1348,6 +1390,7 @@ export function StageScene({
                   audience="learner"
                   register={reg.register}
                   disabled={awaitingNext}
+                  capabilities={mathKeypadCapabilities}
                   labels={mathKeypadLabels}
                   testId="stage-math-keypad"
                   onKey={(key) => {

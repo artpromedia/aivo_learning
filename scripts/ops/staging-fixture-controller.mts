@@ -344,6 +344,8 @@ export interface PrepareRefusalDiagnosis {
   verdictOutcome: string | null;
   verdictSource: string | null;
   reviewFailureReasons: string[];
+  /** Bounded reviewer failure quotes from verified fixture diagnostics (max 3, <= 200 chars). */
+  reviewFailureDetails?: Array<{ dimension: string; quote: string }>;
   verdictId: string | null;
   lessonDigestPrefix: string | null;
   contentSource: string | null;
@@ -1184,13 +1186,31 @@ function safeRefusalCodes(raw: unknown): string[] {
  * free text, is dropped, so nothing the server echoes can carry lesson or
  * learner content into a log line.
  */
+function safeFailureDetails(raw: unknown): Array<{ dimension: string; quote: string }> {
+  if (!Array.isArray(raw)) return [];
+  const out: Array<{ dimension: string; quote: string }> = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const dim = safeRefusalCode(rec.dimension);
+    if (!dim || typeof rec.quote !== "string") continue;
+    const quote = rec.quote.replace(/[\x00-\x1f\x7f]+/g, " ").trim().slice(0, 200);
+    if (!quote) continue;
+    out.push({ dimension: dim, quote });
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+
 export function parsePrepareRefusal(body: unknown): PrepareRefusalDiagnosis {
   const j = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const details = safeFailureDetails(j.reviewFailureDetails);
   return {
     retryable: typeof j.retryable === "boolean" ? j.retryable : null,
     verdictOutcome: safeRefusalCode(j.verdictOutcome),
     verdictSource: safeRefusalCode(j.verdictSource),
     reviewFailureReasons: safeRefusalCodes(j.reviewFailureReasons),
+    ...(details.length ? { reviewFailureDetails: details } : {}),
     verdictId: typeof j.verdictId === "string" && /^rtv_[A-Za-z0-9_-]{8,64}$/.test(j.verdictId) ? j.verdictId : null,
     lessonDigestPrefix:
       typeof j.lessonDigestPrefix === "string" && /^[0-9a-f]{12}$/.test(j.lessonDigestPrefix) ? j.lessonDigestPrefix : null,

@@ -67,3 +67,29 @@ test("unknown Studio content keeps the supplied compatible player, without initi
   expect(result.queryByTestId("learner-stage-runtime")).toBeNull();
   expect(result.getByText("Compatible activity")).toBeTruthy();
 });
+
+test("G5.1: lesson-finish-armed wraps stage-submit only when advance && finishArmed without adding a screen-reader stop", () => {
+  const unarmed = authority();
+  const res1 = render(<LearnerStageHost authority={unarmed} preferences={preferences} slots={slots} onEvent={jest.fn()} />);
+  expect(res1.queryByTestId("lesson-finish-armed")).toBeNull();
+  expect(res1.getByTestId("stage-submit")).toBeTruthy();
+  res1.unmount();
+
+  const armed = authority() as unknown as Record<string, unknown>;
+  armed.finishArmed = true;
+  const pres = armed.stagePresentation as { state: Record<string, unknown> };
+  pres.state = { ...pres.state, outcome: { verdict: "correct", advance: true, attemptId: "a1" } };
+
+  const res2 = render(
+    <LearnerStageHost
+      authority={armed as unknown as ReturnType<typeof useLessonSession>}
+      preferences={preferences}
+      slots={slots}
+      onEvent={jest.fn()}
+    />,
+  );
+  const wrapper = res2.getByTestId("lesson-finish-armed");
+  expect(wrapper.props.accessible).not.toBe(true);
+  expect(wrapper.props.importantForAccessibility).toBe("no");
+  expect(res2.getByTestId("stage-submit")).toBeTruthy();
+});

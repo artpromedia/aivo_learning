@@ -8,6 +8,7 @@ import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
 import { districtInviteReturn } from "./district-invite-link";
 import { SESSION_COOKIE, getSession, writeSession } from "./session";
+import { sanitizeReturnTo } from "./return-to";
 import {
   loginWithIdentity,
   verifyMfa,
@@ -58,6 +59,7 @@ const VALID_ROLES = new Set<Role>([
   // with the typed 403 platform_surface_required contract. Platform
   // operators sign in on the isolated control plane only.
   "district_admin",
+  "sponsor_admin",
   "school_admin",
   "sped_lead",
 ]);
@@ -73,7 +75,7 @@ const VALID_ROLES = new Set<Role>([
  * it belongs to apps/platform-admin (WS-R1).
  */
 function loginSurfaceForRole(role: Role): LoginSurface {
-  if (role === "district_admin") return "district";
+  if (role === "district_admin" || role === "sponsor_admin") return "district";
   return "public";
 }
 
@@ -108,14 +110,12 @@ async function redirectToPlatformHandoff(): Promise<never> {
 }
 
 /**
- * Validate a post-login `returnTo`: only same-site absolute paths are allowed,
- * so a crafted invite/deep link can't turn the login redirect into an
- * open-redirect to an external origin.
+ * Validate a post-login `returnTo` using the shared strict same-site validator
+ * in `lib/auth/session.ts` (7.2 — blocks `/\evil.example`, `/%5C`, control/whitespace,
+ * external origins, and auth loops).
  */
 function safeReturnToRaw(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
-  return trimmed;
+  return sanitizeReturnTo(raw);
 }
 function safeReturnTo(formData: FormData): string | null {
   return safeReturnToRaw(String(formData.get("returnTo") ?? ""));

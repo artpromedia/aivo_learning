@@ -312,43 +312,55 @@ const MAX_PAD_ENTRY_LENGTH = 16;
 export function padInput(state: SceneEngineState, key: string): SceneEngineState {
   if (state.phase !== "working" || state.paused) return state;
   const cur = state.entry;
+  const openDenominatorSuffix = `/${FRACTION_SLOT}`;
   if (key === "del" || key === "backspace") {
     if (!cur) return state;
-    if (cur === `${FRACTION_SLOT}/${FRACTION_SLOT}`) return { ...state, entry: "" };
-    if (cur.endsWith(`/${FRACTION_SLOT}`)) return { ...state, entry: cur.slice(0, -2) };
+    if (cur === `${FRACTION_SLOT}${openDenominatorSuffix}`) return { ...state, entry: "" };
+    if (cur.endsWith(openDenominatorSuffix)) {
+      const numerator = cur.slice(0, -openDenominatorSuffix.length);
+      if (numerator.length <= 1) {
+        return { ...state, entry: `${FRACTION_SLOT}${openDenominatorSuffix}` };
+      }
+      return { ...state, entry: `${numerator.slice(0, -1)}${openDenominatorSuffix}` };
+    }
     if (cur.startsWith(`${FRACTION_SLOT}/`)) return { ...state, entry: cur.slice(2) };
     return { ...state, entry: cur.slice(0, -1) };
   }
   if (key === "fraction") {
     const trimmed = cur.trim();
-    if (!trimmed) return { ...state, entry: `${FRACTION_SLOT}/${FRACTION_SLOT}` };
-    if (trimmed.includes(FRACTION_SLOT)) return state;
-    if (/^-?\d+$/.test(trimmed) || /^\(-?\d+\)$/.test(trimmed)) {
-      if (trimmed.length + 2 <= MAX_PAD_ENTRY_LENGTH) {
-        return { ...state, entry: `${trimmed}/${FRACTION_SLOT}` };
-      }
-      if (trimmed.length + 1 <= MAX_PAD_ENTRY_LENGTH) {
-        return { ...state, entry: `${trimmed}/` };
+    if (!trimmed) return { ...state, entry: `${FRACTION_SLOT}${openDenominatorSuffix}` };
+    if (trimmed.endsWith(openDenominatorSuffix) && !trimmed.startsWith(FRACTION_SLOT)) {
+      const numerator = trimmed.slice(0, -openDenominatorSuffix.length);
+      if (/\d/.test(numerator)) {
+        return { ...state, entry: `${numerator}/` };
       }
       return state;
     }
-    if (!trimmed.includes("/") && trimmed.length + 1 <= MAX_PAD_ENTRY_LENGTH) {
+    if (trimmed.includes(FRACTION_SLOT)) return state;
+    if (!trimmed.includes("/") && /\d/.test(trimmed) && trimmed.length + 1 <= MAX_PAD_ENTRY_LENGTH) {
       return { ...state, entry: `${trimmed}/` };
     }
     return state;
   }
   if (key === "/") {
-    if (cur.endsWith(`/${FRACTION_SLOT}`) && !cur.startsWith(FRACTION_SLOT)) {
-      return { ...state, entry: cur.slice(0, -1) };
+    if (cur.startsWith(`${FRACTION_SLOT}/`)) return state;
+    if (cur.endsWith(openDenominatorSuffix)) {
+      const numerator = cur.slice(0, -openDenominatorSuffix.length);
+      if (!/\d/.test(numerator)) return state;
+      return { ...state, entry: `${numerator}/` };
     }
-    if (cur.endsWith("/") || cur.length >= MAX_PAD_ENTRY_LENGTH) return state;
+    if (cur.includes("/") || !/\d/.test(cur) || cur.length >= MAX_PAD_ENTRY_LENGTH) return state;
     return { ...state, entry: `${cur}/` };
   }
   const normalized = key === "−" ? "-" : key;
   if (!/^[0-9.\-()]$/.test(normalized)) return state;
-  const slotIdx = cur.indexOf(FRACTION_SLOT);
-  if (slotIdx >= 0) {
-    return { ...state, entry: cur.slice(0, slotIdx) + normalized + cur.slice(slotIdx + 1) };
+  if (cur.startsWith(`${FRACTION_SLOT}/`)) {
+    return { ...state, entry: normalized + cur.slice(1) };
+  }
+  if (cur.endsWith(openDenominatorSuffix)) {
+    if (cur.length + normalized.length > MAX_PAD_ENTRY_LENGTH) return state;
+    const numerator = cur.slice(0, -openDenominatorSuffix.length);
+    return { ...state, entry: `${numerator}${normalized}${openDenominatorSuffix}` };
   }
   if (cur.length >= MAX_PAD_ENTRY_LENGTH) return state;
   return { ...state, entry: cur + normalized };
@@ -436,13 +448,21 @@ export function resumeWorking(state: SceneEngineState): SceneEngineState {
   return state.phase === "awaiting" ? { ...state, phase: "working", unverified: null } : state;
 }
 
+function hasUnfinishedFraction(raw: string): boolean {
+  if (raw.includes(FRACTION_SLOT)) return true;
+  if (!raw.includes("/")) return false;
+  const slash = raw.indexOf("/");
+  if (slash !== raw.lastIndexOf("/")) return true;
+  return !/\d/.test(raw.slice(0, slash)) || !/\d/.test(raw.slice(slash + 1));
+}
+
 /** The raw snapshot of the board (what `snapshotAnswer` submits). */
 export function buildResponse(state: SceneEngineState): SceneResponse {
   const scene = state.scene;
   const placements = state.items.map((it) => it.zone);
   const raw = state.entry.trim();
   let value: number | string | undefined;
-  if (raw !== "" && !raw.includes(FRACTION_SLOT)) {
+  if (raw !== "" && !hasUnfinishedFraction(raw)) {
     value = /^-?\d+$/.test(raw) ? Number.parseInt(raw, 10) : raw;
   }
   if (scene.answer.kind === "placement") return { placements };

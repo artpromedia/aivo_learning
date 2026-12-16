@@ -1449,6 +1449,10 @@
       "signOut": "Se déconnecter"
     },
     "bootstrap": {
+      "confirmationTitle": "Confirmation du parent ou du tuteur légal",
+      "confirmationTerms": "Conditions d'utilisation",
+      "confirmationPrivacy": "Politique de confidentialité",
+      "confirmationChildData": "Nous vous poserons ensuite quelques questions sur votre apprenant — ses informations restent en sécurité dans Aivo Learning, jamais dans votre profil de connexion.",
       "newTab": "s’ouvre dans un nouvel onglet",
       "title": "Bienvenue sur Aivo Learning",
       "subtitle": "Quelques informations suffisent pour terminer votre compte parent ou tuteur.",
@@ -8556,6 +8560,16 @@
       "gentleNote": "Les résultats scolaires sont résumés dans cette vue — la régulation, la confiance et les soutiens sont affichés en entier."
     },
     "progress": {
+      "bySubject": {
+        "heading": "Progrès par matière",
+        "subject": "Matière",
+        "source": "Suivi des leçons",
+        "latest": "Dernier résultat pour chaque compétence",
+        "supportUnavailable": "Détails de l’aide indisponibles",
+        "resultsUnavailable": "Résultats par matière indisponibles",
+        "notMeasured": "Aide pas encore évaluée",
+        "dateUnavailable": "Date indisponible"
+      },
       "title": "Progression",
       "scopedTo": "Progression de {learner}.",
       "openProfile": "Ouvrir le profil complet",
@@ -10305,6 +10319,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "Rechercher par nom ou initiales",
+      "focus": "Domaine",
+      "all": "Tous les domaines",
+      "reset": "Réinitialiser",
+      "noMatches": "Aucun résultat. Effacez la recherche ou modifiez le filtre.",
+      "saveDecision": "Enregistrer la décision",
+      "correct": "Marquer cette réponse comme correcte.",
+      "incorrect": "Marquer cette réponse comme incorrecte.",
+      "reject": "Rejeter cette réponse sans la noter."
+    },
     "reads": {
       "questions": "Nombre de questions",
       "submissions": "Travaux remis",
@@ -18020,6 +18045,7 @@
         "learner": "{inviter} vous a invité à rejoindre l’apprentissage de {learner} sur Aivo.",
         "school_admin": "{inviter} vous a invité à administrer le compte scolaire de {learner} sur Aivo.",
         "district_admin": "{inviter} vous a invité à administrer le compte du district de {learner} sur Aivo.",
+        "sponsor_admin": "{inviter} vous a invité à administrer le compte de parrainage de {learner} sur Aivo Learning.",
         "sped_lead": "{inviter} vous a invité à piloter le soutien en éducation spécialisée de {learner} sur Aivo.",
         "platform_admin": "{inviter} vous a invité à un rôle d’administration de la plateforme Aivo pour l’organisation de {learner}.",
         "community_facilitator": "{inviter} vous a invité à accompagner {learner} en tant que facilitateur communautaire dans sa cohorte Aivo — la facturation, les consentements et les dossiers IEP restent privés.",
@@ -27748,6 +27774,12 @@
         "doneOpen": "Ouvrir l'espace de travail IEP"
       },
       "edit": {
+        "versionCheck": {
+          "stale": "Cette section a changé depuis son ouverture. Vos modifications sont toujours là. Copiez ce que vous souhaitez conserver avant de charger la dernière version.",
+          "missing": "La version de cette entrée est inconnue. Pour enregistrer vos modifications, chargez une version vérifiable.",
+          "reload": "Abandonner mes modifications de cette entrée et charger la dernière version",
+          "failed": "Impossible de charger une version plus récente. Vos modifications sont toujours là."
+        },
         "loading": "Chargement de l'espace de rédaction…",
         "loadFailed": "Impossible de charger le brouillon pour la rédaction",
         "saveFailed": "L'enregistrement n'a pas abouti.",
@@ -29571,6 +29603,23 @@
     }
   },
   "assessmentEcosystem": {
+    "adultFlow": {
+      "invitation": "Vous avez reçu une demande d’évaluation",
+      "description": "Un adulte chargé de la coordination vous demande vos observations. Ouvrez la demande pour vérifier votre compte. Gardez ce lien confidentiel.",
+      "open": "Ouvrir la demande privée",
+      "private": "Invitation privée",
+      "wrong": "Utilisez le compte invité",
+      "verified": "Votre compte est vérifié",
+      "verify": "Vérifiez votre compte",
+      "wrongHint": "Ce compte ne permet pas de consulter la demande. Utilisez le compte qui a reçu l’invitation.",
+      "verifiedHint": "Ce compte a reçu l’invitation. Vous pouvez accéder à la demande.",
+      "verifyHint": "Connectez-vous avec le compte invité ou créez un compte et vérifiez l’adresse qui a reçu l’invitation.",
+      "switch": "Changer de compte",
+      "continue": "Continuer avec mon compte",
+      "signIn": "Se connecter",
+      "create": "Créer et vérifier un compte",
+      "back": "Retour au message"
+    },
     "nextSteps": {
       "title": "Et maintenant ?",
       "loading": "Vérification de l’avancement de la Découverte…",
@@ -34991,6 +35040,22 @@
       "individualPlan": "Abonnement individuel de l’apprenant"
     },
     "checkout": {
+      "unapplied": {
+        "title": "Réduction non appliquée",
+        "inProgress": "Ce code est déjà utilisé pour un autre paiement en cours.",
+        "inactive": "Ce code n’est plus actif.",
+        "notActiveYet": "Ce code n’est pas encore actif.",
+        "expired": "Ce code a expiré.",
+        "exhausted": "La limite globale d’utilisation de ce code a été atteinte.",
+        "customerRestricted": "Ce code a été attribué à une autre adresse e-mail.",
+        "planNotEligible": "Ce code ne s’applique pas à l’offre que vous avez choisie.",
+        "channelNotEligible": "Vous ne pouvez pas utiliser ce code sur le site web.",
+        "perUserLimitReached": "Vous avez atteint votre limite personnelle d’utilisation de ce code.",
+        "other": "Ce code ne peut pas être utilisé pour cet achat.",
+        "fullPrice": "Si vous continuez, vous paierez le plein tarif.",
+        "cancel": "Retour aux offres",
+        "continue": "Continuer au plein tarif"
+      },
       "pending": {
         "title": "Nous confirmons votre paiement",
         "body": "La facturation n’a pas encore enregistré le paiement. Cette page se met à jour toute seule — merci de ne pas payer à nouveau."

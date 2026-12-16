@@ -1,3 +1,5 @@
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+import { AccessFrame } from "@/components/auth/AccessFrame";
 import { getTranslations } from "next-intl/server";
 import { AuthAside } from "@/components/auth/AuthShell";
 import { InnerAuthShell as AuthShell } from "@/components/auth/InnerAuthShell";
@@ -13,10 +15,13 @@ export default async function VerifyEmailPage({
 }) {
   const { token, email, returnTo } = await searchParams;
   const safeReturnTo = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : null;
+  const oneProduct = oneProductAccessEnabled();
+  const view = <VerifyEmailView oneProduct={oneProduct} token={token ?? null} email={email ?? null} returnTo={safeReturnTo} />;
+  if (oneProduct) return <AccessFrame>{view}</AccessFrame>;
   const t = await getTranslations("auth.adultPanel");
   return (
     <AuthShell aside={<AuthAside heading={t("heading")} body={t("body")} trust={t("trust")} />}>
-      <VerifyEmailView token={token ?? null} email={email ?? null} returnTo={safeReturnTo} />
+      {view}
     </AuthShell>
   );
 }

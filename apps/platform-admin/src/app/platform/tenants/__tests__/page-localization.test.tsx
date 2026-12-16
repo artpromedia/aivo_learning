@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderServerMarkup } from "@/test-utils/render-server";
 import { createTranslator, NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { scopedClientMessages } from "@/i18n/messages";
 import de from "../../../../../messages/de.json";
@@ -11,7 +11,7 @@ vi.mock("@/lib/auth/console", () => ({
 vi.mock("@/lib/platform-api/server", () => ({ readTenantsSource: mock.read }));
 vi.mock("../TenantsClient", () => ({ TenantsClient: () => null }));
 vi.mock("next-intl/server", () => ({
-  getTranslations: async () => createTranslator({ locale: "de", messages: de, namespace: "tenants" }),
+  getTranslations: async (namespace = "tenants") => createTranslator({ locale: "de", messages: de, namespace: namespace as "tenants" }),
 }));
 import TenantsPage from "../page";
 beforeEach(() => { mock.manage = true; });
@@ -20,7 +20,7 @@ async function render(data: unknown[] | null) {
     state: data == null ? "unavailable" : data.length ? "ok" : "empty",
     data, source: "admin-svc", readAt: "2026-01-01T00:00:00Z",
   });
-  return renderToStaticMarkup(
+  return renderServerMarkup(
     <NextIntlClientProvider locale="de" timeZone="UTC" messages={scopedClientMessages(de, []) as AbstractIntlMessages}>
       {await TenantsPage({})}
     </NextIntlClientProvider>,
@@ -48,5 +48,21 @@ describe("tenant server page", () => {
     const html = await render(null);
     expect(html).toContain(de.platformOverview.kpiUnavailable);
     expect(html).not.toContain(">0<");
+  });
+  // The control plane (AIVO_PLATFORM_CONTROL_PLANE_V2) adds the records link,
+  // an async server component; the page renders with it on and off.
+  describe("with the control plane", () => {
+    afterEach(() => vi.unstubAllEnvs());
+    it("on: links to the tenant records", async () => {
+      vi.stubEnv("AIVO_PLATFORM_CONTROL_PLANE_V2", "true");
+      const html = await render([{ status: "active" }]);
+      expect(html).toContain('href="/platform/tenants?records=1"');
+      expect(html).toContain(de.platformB.controlRecords.records);
+    });
+    it("off: no records link", async () => {
+      vi.stubEnv("AIVO_PLATFORM_CONTROL_PLANE_V2", "false");
+      const html = await render([{ status: "active" }]);
+      expect(html).not.toContain("?records=1");
+    });
   });
 });

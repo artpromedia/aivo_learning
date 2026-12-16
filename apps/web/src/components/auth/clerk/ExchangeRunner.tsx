@@ -30,6 +30,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { documentNavigation } from "@/lib/auth/document-navigation";
 import { useClerk } from "@clerk/nextjs";
+import { useAccessCard } from "../AccessCard";
 import { useTranslations } from "next-intl";
 // School (not Building2) for the tenant interstitials: Building2 is this
 // codebase's canonical SSO-button glyph and the rostering audit treats any
@@ -112,6 +113,12 @@ function restoredDestination(
 
 export function ExchangeRunner({ plan, familySignup = false, invitationDestination }: { plan?: string | null; familySignup?: boolean; invitationDestination?: string | null }) {
   const t = useTranslations("auth.exchange");
+  const inAccessCard = useAccessCard();
+  // These labels contain only static product prose, never account data.
+  function productText(key: "deactivatedBody" | "suspendedBody" | "unavailableBody" | "platformTitle" | "platformBody" | "platformCta") {
+    const label = t(key);
+    return inAccessCard ? label.replace(/\bAivo\b(?! Learning)/g, "Aivo Learning") : label;
+  }
   const tFault = useTranslations("auth.fault");
   const tLifecycle = useTranslations("auth.lifecycle");
   const tLearner = useTranslations("auth.learner");
@@ -373,7 +380,7 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
           announce="assertive"
           icon={<UserRoundX className="size-8" aria-hidden />}
           title={t("deactivatedTitle")}
-          body={t("deactivatedBody")}
+          body={productText("deactivatedBody")}
           primary={{ label: tReview("support"), onPress: () => router.push("/contact?topic=account-access") }}
         >
           <span data-testid="auth-lifecycle-deactivated" hidden />
@@ -395,7 +402,7 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
           announce="assertive"
           icon={<School className="size-8" aria-hidden />}
           title={t("suspendedTitle")}
-          body={t("suspendedBody")}
+          body={productText("suspendedBody")}
           primary={{
             label: tLifecycle("notifyAdmin"),
             onPress: () => window.location.assign("/contact?topic=workspace_paused"),
@@ -448,10 +455,10 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
             tone="info"
             announce="polite"
             icon={<ShieldCheck className="size-8" aria-hidden />}
-            title={t("platformTitle")}
-            body={t("platformBody")}
+            title={productText("platformTitle")}
+            body={productText("platformBody")}
             primary={{
-              label: t("platformCta"),
+              label: productText("platformCta"),
               onPress: () => window.location.assign(PLATFORM_LOGIN_URL),
             }}
             secondary={{ label: t("signOut"), onPress: signOutToStart }}
@@ -474,7 +481,7 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
           tone="warn"
           icon={<UserRoundX className="size-8" aria-hidden />}
           title={t("unavailableTitle")}
-          body={t("unavailableBody")}
+          body={productText("unavailableBody")}
           primary={{ label: tReview("support"), onPress: () => router.push("/contact?topic=account-access") }}
         >
           {retainedNote}
@@ -556,7 +563,7 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
             tone="info"
             icon={<ShieldAlert className="size-8" aria-hidden />}
             title={t("unavailableTitle")}
-            body={t("unavailableBody")}
+            body={productText("unavailableBody")}
             primary={{ label: t("backToSignin"), onPress: signOutToStart }}
           />,
         );

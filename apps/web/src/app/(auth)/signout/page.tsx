@@ -1,3 +1,4 @@
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { districtInviteReturn } from "@/lib/auth/district-invite-link";
 import { privateRequestReturn } from "@/lib/prelearner/request-link";
@@ -24,7 +25,7 @@ export default async function SignOutPage({
   if (!clerkWebEnabled())
     return <LegacyPreparationSignout signInHref={signInHref} />;
   return (
-    <AuthScreenShell>
+    <AuthScreenShell oneProduct={oneProductAccessEnabled()}>
       <SignOutScreen signInHref={signInHref} />
     </AuthScreenShell>
   );

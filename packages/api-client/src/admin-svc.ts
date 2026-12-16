@@ -5706,9 +5706,36 @@ export interface paths {
                             learners: null | ({
                                 total: number;
                                 delta30d: number;
+                                activeInPeriod?: null | number;
+                                previousActiveInPeriod?: null | number;
+                                newInPeriod?: null | number;
+                                previousNewInPeriod?: null | number;
+                                previousWindow?: {
+                                    windowStart: string;
+                                    windowEnd: string;
+                                } & {
+                                    [key: string]: unknown;
+                                };
+                                /** @enum {string} */
+                                activityState?: "ok" | "unavailable";
                             } & {
                                 [key: string]: unknown;
                             });
+                            participationTrend?: {
+                                previousWindow?: null | ({
+                                    windowStart: string;
+                                    windowEnd: string;
+                                    daysObserved: number;
+                                    avgMastery: null | number;
+                                    avgOnTrack: null | number;
+                                } & {
+                                    [key: string]: unknown;
+                                });
+                                /** @enum {string} */
+                                previousWindowState?: "ok" | "unavailable";
+                            } & {
+                                [key: string]: unknown;
+                            };
                             pilots: null | ({
                                 activeTotal: number;
                                 delta30d: number;

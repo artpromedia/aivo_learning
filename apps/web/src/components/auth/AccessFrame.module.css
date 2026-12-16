@@ -1,0 +1,89 @@
+.frame {
+  --access-target: var(--access-adult-target);
+  --action-bg: var(--access-adult-action);
+  --action-bg-rgb: var(--access-adult-action-rgb);
+  --aivo-primary: var(--access-adult-action);
+  --aivo-primary-rgb: var(--access-adult-action-rgb);
+  --aivo-surface: var(--access-soft);
+  --focus-ring-color: var(--access-focus);
+  inline-size: min(100%, var(--access-card-width));
+  margin-inline: auto;
+  color: var(--ink);
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.frame[data-access-frame="learner"] {
+  inline-size: min(100%, 35rem);
+  --access-target: var(--access-learner-target);
+}
+.card {
+  min-inline-size: 0;
+  background: var(--card);
+  padding: clamp(1rem, 5vw, 2rem);
+  border-radius: var(--access-card-radius);
+  border: 1px solid var(--access-line);
+  box-shadow: var(--access-shadow);
+}
+.frame :is(button, a, select, [role="button"], [role="radio"]) {
+  min-block-size: var(--access-target);
+}
+.frame a {
+  display: inline-flex;
+  align-items: center;
+}
+.frame[data-access-frame="learner"] :is(button, a, select, [role="button"], [role="radio"]) {
+  min-inline-size: var(--access-target);
+}
+.footer {
+  margin-block-start: 0.5rem;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  color: var(--fg-3);
+  font-size: max(0.875rem, 14px);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.frame .card :global(.aivo-access-primary):enabled:hover {
+  background: var(--access-adult-action);
+  text-decoration: underline;
+}
+.frame .card :global(.aivo-access-field) {
+  border-color: var(--access-control);
+}
+.frame .card :global(.aivo-access-field):has([aria-invalid="true"]) {
+  border-color: var(--access-danger);
+}
+:global([data-sensory="focus"]) .card {
+  box-shadow: none;
+}
+@media (forced-colors: active) {
+  .card {
+    border: 2px solid CanvasText;
+  }
+}
+.frame .card label[for^="aivo-entry-"],
+.frame .card :global(.aivo-access-code) label {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--access-adult-target);
+}
+
+.skip {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 1rem;
+  transform: translateY(-150%);
+  z-index: 60;
+  padding: 0.75rem;
+  border-radius: var(--access-field-radius);
+  color: var(--access-ink);
+  background: var(--access-surface);
+}
+.skip:focus {
+  transform: translateY(0.5rem);
+  outline: 3px solid var(--access-focus);
+  outline-offset: 2px;
+}
