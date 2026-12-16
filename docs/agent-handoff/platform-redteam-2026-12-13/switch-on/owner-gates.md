@@ -34,7 +34,8 @@ After the lead's review of the release path, the owner wrote **"all approved"**,
 | B6.2 | Nothing yet; it comes with Devin's proposal |
 | B6.5 | The written proposal is wanted, and is now `switch-on/proposal-fixture-register-route.md` (recommendation: approve). The route is not approved until you answer that proposal **Answered 16 Dec: approved as written** (owner: "all approved, use Aivo Learning"). |
 | **C2** | **Open:** the crisis resources list, for the clinical lead's review |
-| **D1.1, D1.2, D1.3** | **Open.** Each is your own act or had no recommendation: the Cloudflare Access check, `media-worker`, run 472 |
+| **D1.1, D1.3** | **Open.** Each is your own act or had no recommendation: the Cloudflare Access check, run 472 |
+| D1.2 | **Answered 16 Dec:** "keep media-worker held, record it as expected". Nothing is provisioned. The verdict still reports the hold until the owner answers B4a in `owner-decisions-2026-12-16.md` |
 | D2 | As recommended: required reviewers on the `production` environment. Yours to set |
 | **D3.1** | **Open.** No recommendation was on file |
 | D3.2 | The lease fix goes in its own narrow pull request from `main`, when you say the fixes are in |
