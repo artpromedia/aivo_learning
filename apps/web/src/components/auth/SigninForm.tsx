@@ -145,7 +145,7 @@ export function SigninForm({
         <PasswordInput containerClassName="aivo-access-field" showLabel={t("access.showPassword")} hideLabel={t("access.hidePassword")} id="signin-password" aria-describedby={errorCode ? "signin-error" : undefined} name="password" autoComplete="current-password" />
         <div className="mb-5 mt-2">
           <Link
-            href="/forgot-password"
+            href="/forgot-password?credential=identity"
             className="inline-flex min-h-[44px] items-center text-sm font-extrabold text-primary hover:underline"
           >
             {t("signin.forgot")}

@@ -40,6 +40,7 @@ export function AccessEntry({
   inviteSetup = false,
   plan,
   initialRecovery = false,
+  sessionExpired = false,
 }: {
   capabilities: AuthCapabilities;
   family?: boolean;
@@ -47,9 +48,11 @@ export function AccessEntry({
   inviteSetup?: boolean;
   plan?: string | null;
   initialRecovery?: boolean;
+  sessionExpired?: boolean;
 }) {
   const router = useRouter();
   const t = useTranslations("auth");
+  const tStates = useTranslations("common.states");
   const { isLoaded: authLoaded, isSignedIn } = useAuth();
   const { signIn, isLoaded: inLoaded, setActive } = useSignIn();
   const { signUp, isLoaded: upLoaded } = useSignUp();
@@ -59,7 +62,7 @@ export function AccessEntry({
   const [code, setCode] = React.useState("");
   const [purpose, setPurpose] = React.useState<Purpose>("signin");
   const [error, setError] = React.useState("");
-  const [notice, setNotice] = React.useState("");
+  const [notice, setNotice] = React.useState(sessionExpired ? tStates("sessionTimeoutBody") : "");
   const [busy, setBusy] = React.useState(false);
   const [exchange, setExchange] = React.useState(false);
   const busyRef = React.useRef(false);

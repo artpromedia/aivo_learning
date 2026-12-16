@@ -88,4 +88,18 @@ All Phase A deliverables are written and pushed:
 | `s7-district-signin-and-parent-security.test.ts` | **5/5 passed** |
 | `s5-accommodation-disable-reason.test.ts` + `authoring.test.ts` | **21/21 passed** |
 
-**Status:** Phase 0 and Phase A complete. Stopping here as instructed; Phase B waits for `lead-status.md` gate approval and owner answers to Gate B proposals.
+**Status:** Phase 0 and Phase A complete.
+
+---
+
+## 4. Phase B — Area 2 (Access) landed for Codex (2026-12-16)
+
+- **AU-21 (Session-ended returnTo & status notice):**
+  - Exported `sanitizeReturnTo` and `buildExpiredSigninUrl` in `apps/web/src/lib/auth/session.ts` and updated `requireRole()` to read `x-aivo-pathname` (forwarded by `middleware.ts`) and redirect unauthenticated/expired requests to `/signin?reason=expired&returnTo=<safePath>` (open redirects and auth-loop paths `/signin*`, `/signout*`, `/api/*` are stripped while keeping `reason=expired`).
+  - Updated `apps/web/src/app/(auth)/signin/page.tsx` so `?reason=expired` is treated as adult intent (never redirected to `/signin/learner`) and forwarded to `AccessEntry` as `sessionExpired={reason === "expired"}`; `AccessEntry` initializes its info `<Banner>` from `common.states.sessionTimeoutBody`.
+- **AU-3 (One recovery path per credential):**
+  - Updated `DistrictSigninForm.tsx` and `SigninForm.tsx` to link "Forgot password" to `/forgot-password?credential=identity`.
+  - Updated `apps/web/src/app/(auth)/forgot-password/page.tsx` so bare `/forgot-password` continues redirecting to Clerk V2 recovery (`/signin?adult=1&recovery=1`), while `?credential=identity` serves `ForgotForm` (`/api/auth/forgot-password` → `identity-svc`).
+  - Updated `apps/web/src/app/(auth)/reset-password/page.tsx` so `identity-svc` reset links with `?token=<non-empty>` render `ResetPasswordView` even in dual mode, while bare `/reset-password` redirects to Clerk V2 recovery.
+- **Role homes & sign-in per provisionable role:** Already covered by `s1-provisionable-roles.test.ts` (20/20), `b3-d15-picture-and-roles.test.ts` (4/4), and `e7-paraprofessional-readonly-list.test.ts` (4/4).
+- **Contract & tests for Codex:** `apps/web/src/lib/auth/__tests__/d15-area2-access-recovery-session.test.ts` (**7/7 PASS**); full `apps/web/src/lib/auth/__tests__/` (**346/346 PASS** across 31 files); `pnpm --filter ./apps/web run typecheck` **exit 0**. Codex's Area 2 access screens can now consume `?reason=expired&returnTo=...` and `/forgot-password?credential=identity`.
