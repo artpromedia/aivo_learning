@@ -400,4 +400,31 @@ describe("D11-R4 StageScene CloudCoachStrip and phone reflow", () => {
     const entryEl = container.querySelector("[aria-live='polite']");
     expect(entryEl?.textContent).not.toContain("/");
   });
+
+  it("E2: calls preventDefault on accepted physical math keys including / while ignoring unrelated keys", () => {
+    const fracRange = sampleScene({
+      sceneId: "nova-range-e2-prevent-default",
+      answer: {
+        kind: "range",
+        target: 0.75,
+        tolerance: 0.001,
+        numericGrammar: { version: "numeric/v1", decimal: ".", fraction: true },
+      },
+    });
+    mountWorking(fracRange);
+
+    const dispatchKey = (key: string) => {
+      const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      act(() => {
+        window.dispatchEvent(event);
+      });
+      return event.defaultPrevented;
+    };
+
+    expect(dispatchKey("3")).toBe(true);
+    expect(dispatchKey("/")).toBe(true);
+    expect(dispatchKey("4")).toBe(true);
+    expect(dispatchKey("Backspace")).toBe(true);
+    expect(dispatchKey("a")).toBe(false);
+  });
 });

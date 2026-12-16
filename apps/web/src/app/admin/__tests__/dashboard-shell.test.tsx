@@ -44,7 +44,7 @@ vi.mock("next-intl/server", () => ({
   getTranslations: (scope?: string) => (key: string) => [scope, key].filter(Boolean).join("."),
 }));
 vi.mock("@/components/admin/v2/shell/OrgShell", () => ({
-  OrgShell: ({ children }: { children: ReactNode }) => <div data-testid="org">{children}</div>,
+  OrgShell: ({ children }: { children: ReactNode }) => <div data-testid="org"><main id="main">{children}</main></div>,
   campusOptions: () => ({
     campuses: [{ id: "north", name: "North school" }, { id: "south", name: "South school" }],
     allowed: ["north", "south"],
@@ -52,7 +52,7 @@ vi.mock("@/components/admin/v2/shell/OrgShell", () => ({
   }),
 }));
 vi.mock("@/components/admin/shell/AdminConsoleShell", () => ({
-  AdminConsoleShell: ({ children }: { children: ReactNode }) => <div data-testid="classic">{children}</div>,
+  AdminConsoleShell: ({ children }: { children: ReactNode }) => <div data-testid="classic"><main id="main">{children}</main></div>,
 }));
 vi.mock("@/components/shell/RoleDenied", () => ({ RoleDenied: () => <p>Denied</p> }));
 vi.mock("@/components/shell/Topbar", () => ({ SkipLink: () => <a href="#main">Skip</a> }));

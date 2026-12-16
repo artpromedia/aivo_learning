@@ -167,5 +167,13 @@ describe("StageSceneNative learner register", () => {
 
     expect(screen.getByTestId("stage-pad-key-divide")).toBeTruthy();
     expect(screen.getByTestId("stage-pad-key-fraction")).toBeTruthy();
+
+    // E1: pressing minus then fraction must not insert a slash before a digit
+    fireEvent.press(screen.getByTestId("stage-pad-key-minus"));
+    fireEvent.press(screen.getByTestId("stage-pad-key-fraction"));
+    fireEvent.press(screen.getByTestId("stage-pad-key-3"));
+    fireEvent.press(screen.getByTestId("stage-pad-key-4"));
+    expect(screen.queryByText("-/34")).toBeNull();
+    expect(screen.getByText("-34")).toBeTruthy();
   });
 });

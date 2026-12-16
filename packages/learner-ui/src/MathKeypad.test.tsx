@@ -70,15 +70,27 @@ describe("mathKeypadModel (AG2-2 / S10 / M7)", () => {
     expect(typeKeys(["−", "0", ".", "7", "5"])).toBe("-0.75");
     expect(typeKeys(["(", "−", "3", ")", "/", "4"])).toBe("(-3)/4");
 
-    // Unfinished fractions are flagged by hasUnfilledMathSlot (M7)
+    // Unfinished fractions are flagged by hasUnfilledMathSlot (M7 / E1)
     expect(hasUnfilledMathSlot("□/□")).toBe(true);
     expect(hasUnfilledMathSlot("3/□")).toBe(true);
     expect(hasUnfilledMathSlot("12/□")).toBe(true);
     expect(hasUnfilledMathSlot("12/")).toBe(true);
     expect(hasUnfilledMathSlot("/5")).toBe(true);
+    expect(hasUnfilledMathSlot("-/34")).toBe(true);
+    expect(hasUnfilledMathSlot("./5")).toBe(true);
+    expect(hasUnfilledMathSlot("3/-")).toBe(true);
+    expect(hasUnfilledMathSlot("3/.")).toBe(true);
+    expect(hasUnfilledMathSlot("1/2/3")).toBe(true);
     expect(hasUnfilledMathSlot("12/5")).toBe(false);
     expect(hasUnfilledMathSlot("-3/4")).toBe(false);
     expect(hasUnfilledMathSlot("")).toBe(false);
+
+    // E1: fraction and "/" must not follow a bare sign or decimal point
+    expect(typeKeys(["−", "fraction", "3", "4"])).toBe("-34");
+    expect(typeKeys([".", "fraction", "5"])).toBe(".5");
+    expect(typeKeys(["−", ".", "fraction", "5"])).toBe("-.5");
+    expect(typeKeys(["−", "/", "3", "4"])).toBe("-34");
+    expect(typeKeys([".", "/", "5"])).toBe(".5");
   });
 
   it("omits unsupported fraction and bracket keys when capabilities restrict them (M7)", () => {

@@ -208,11 +208,15 @@ export function mathKeypadColumns(gridKeys: readonly MathKeypadKeySpec[]): numbe
 export function hasUnfilledMathSlot(entry: string): boolean {
   const trimmed = entry.trim();
   if (!trimmed) return false;
-  return (
-    trimmed.includes(MATH_FRACTION_SLOT) ||
-    trimmed.startsWith("/") ||
-    trimmed.endsWith("/")
-  );
+  if (trimmed.includes(MATH_FRACTION_SLOT)) return true;
+  if (trimmed.includes("/")) {
+    const slash = trimmed.indexOf("/");
+    if (slash !== trimmed.lastIndexOf("/")) return true;
+    const left = trimmed.slice(0, slash);
+    const right = trimmed.slice(slash + 1);
+    if (!/\d/.test(left) || !/\d/.test(right)) return true;
+  }
+  return false;
 }
 
 export interface ApplyMathKeypadOptions {
@@ -264,7 +268,7 @@ export function applyMathKeypadKey(
     }
     if (trimmed.endsWith(openDenominatorSuffix) && !trimmed.startsWith(MATH_FRACTION_SLOT)) {
       const numerator = trimmed.slice(0, -openDenominatorSuffix.length);
-      if (numerator !== "" && numerator !== "-") {
+      if (/\d/.test(numerator)) {
         return `${numerator}/`;
       }
       return current;
@@ -272,7 +276,7 @@ export function applyMathKeypadKey(
     if (trimmed.includes(MATH_FRACTION_SLOT)) {
       return current;
     }
-    if (!trimmed.includes("/") && trimmed.length + 1 <= maxLength) {
+    if (!trimmed.includes("/") && /\d/.test(trimmed) && trimmed.length + 1 <= maxLength) {
       return `${trimmed}/`;
     }
     return current;
@@ -284,12 +288,12 @@ export function applyMathKeypadKey(
     }
     if (current.endsWith(openDenominatorSuffix)) {
       const numerator = current.slice(0, -openDenominatorSuffix.length);
-      if (numerator === "" || numerator === "-") {
+      if (!/\d/.test(numerator)) {
         return current;
       }
       return `${numerator}/`;
     }
-    if (current.endsWith("/") || current.length >= maxLength) return current;
+    if (current.includes("/") || !/\d/.test(current) || current.length >= maxLength) return current;
     return `${current}/`;
   }
 
