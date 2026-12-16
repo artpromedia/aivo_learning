@@ -280,6 +280,15 @@ The typecheck passes. `@aivo/admin-contracts` passes 216 of 216, with a clean ty
   - `Execution Time: 1.132 ms`, `Planning Time: 0.381 ms`, `Buffers: shared hit=36`.
   - Plan: `Aggregate` → `Sort (quicksort, 71kB)` → `Hash Join (ls.learner_id = l.id)` joining `Bitmap Index Scan on idx_learners_tenant_unreleased` (50 rows, 10 buffers) with `Seq Scan on lesson_sessions` (1,000 rows matched, 14 filtered, 26 buffers) — confirming no `(tenant_id, started_at)` index exists on `lesson_sessions`, which is why the opt-in read stays off by default (`<= 8` core statements) and isolated on its own 1-connection pool + 1-permit gate + 1500ms timeout.
 
+### Close-out E4 — Rebuilt-home builder defects & 5 dead links
+- **SPED (`sped-home.ts`):** `Due in 8–30 days` now computes `reviewsDue30 - reviewsDue7` so `overdue + due7 + due8to30 + dueLater === totalObligations` under `basis: { kind: "complete" }`; removed all `0` and `upcomingReviews` preview-list fallbacks when `windows` is absent (emits `not_configured`); removed the 2 dead `/admin/school/sped/consent` links.
+- **Sponsor (`sponsor-home.ts`):** Aligned `SponsorDashboardPayload` to the real `billing-svc` `buildSponsorDashboard` + `SponsorImpactReport` responses (`seats.bought`, `seats.activitySuppressionReason`, `economics.costPerActiveLearnerCents`, `term.daysRemaining`, `SponsorCohortImpactRow`); mapped all 4 service suppression reasons (`small_cell_n_lt_5`, `complementary_region_lt_5`, `pair_lt_5`, `cohort_usage_withheld`) with distinct sentences in `SPONSOR_SUPPRESSION_REASON_COPY` (unknown reasons never default to `"small_group"`); fixed cohort `sharePct` to compute share of total assigned learners instead of active rate.
+- **District (`district-home.ts`):** Removed the mastery sparkline from `Active learners`; distinguished not-read (`not_configured`) from failed (`unavailable`); prevented `New learners` from falling back to `delta30d` on non-30d windows; replaced the 3 dead `/admin/district/billing` and `/admin/district/compliance` links with `/admin/compliance` or omitted `href`.
+- **School (`sources/school.ts` + `school-home.ts`):** Forwarded `activeLearnersInPeriod`, `previousActiveLearnersInPeriod`, `previousCompletionRate`, `previousSessionsInWindow`, `previousWindow`, and `previousWindowState` in `sources/school.ts`; stopped falling back `Active learners` to `sessionsInWindow` and `overdueReviewsVal` to `upcomingReviews`; labeled `term`/`year` accurately (`This term (...)` / `This school year (...)`) instead of `Last 90 days`; gated `completionSeries` sparkline on `comparison.kind === "real"`.
+- **Platform (`apps/platform-admin/src/lib/dashboard/rebuilt-home.ts`):** Consumes the real flat `system-health` fields (`aiRequests24h`, `aiEstimatedCostUsd24h`, `aiAvgLatencyMs24h`); gated sparklines on `comparison.kind === "real"`; included `nonprofit` + `foundation` + `unknown` in `tenantMix` so `basis: { kind: "complete" }` segments sum to `tenantsTotal`.
+- **Verification:** `rebuilt-homes.test.ts` **7/7 PASS**, `scripts/internal-navigation.test.ts` **1/1 PASS** (0 dead links), `apps/platform-admin` `rebuilt-home.test.ts` **2/2 PASS**.
+
+
 
 
 

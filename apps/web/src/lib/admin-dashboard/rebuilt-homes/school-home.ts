@@ -67,15 +67,37 @@ export function buildRebuiltSchoolHomeViewModel(params: {
 }): RebuiltSchoolHomeViewModel {
   const { bag, scope, period, readAt, previousWindow } = params;
   const asOf = formatUtcAsOf(readAt);
-  const days = period === "7d" ? 7 : period === "30d" ? 30 : 90;
-  const periodLabel = `Last ${days} days (UTC)`;
-  const prevPeriodLabel = `vs previous ${days} days (UTC)`;
+  const windowDays = bag.lessonActivity?.data?.windowDays;
+  // E4: label the actual measured window ("term" and "year" are NOT "Last 90 days").
+  const periodLabel =
+    period === "7d"
+      ? "Last 7 days (UTC)"
+      : period === "30d"
+        ? "Last 30 days (UTC)"
+        : period === "term"
+          ? typeof windowDays === "number" && windowDays > 0
+            ? `This term (${windowDays} days, UTC)`
+            : "This term (UTC)"
+          : period === "year"
+            ? typeof windowDays === "number" && windowDays > 0
+              ? `This school year (${windowDays} days, UTC)`
+              : "This school year (UTC)"
+            : `Last ${windowDays ?? 90} days (UTC)`;
+  const prevPeriodLabel =
+    period === "7d"
+      ? "vs previous 7 days (UTC)"
+      : period === "30d"
+        ? "vs previous 30 days (UTC)"
+        : typeof windowDays === "number" && windowDays > 0
+          ? `vs previous ${windowDays} days (UTC)`
+          : "vs previous equal window (UTC)";
 
   const prev = previousWindow ?? (bag.lessonActivity?.data as unknown as SchoolOverviewPreviousFields | undefined);
   const prevAvailable = prev?.previousWindowState === "ok";
 
   const learnersVal = toDashboardValue(bag.learners, (d) => d.total);
   const completionVal = toDashboardValue(bag.lessonActivity, (d) => d.completionRate, { emptyWhenNull: true });
+  // E4: Active learners must NEVER fall back to a count of sessions (`sessionsInWindow`).
   const activeLearnersVal: DashboardValue =
     typeof prev?.activeLearnersInPeriod === "number"
       ? bag.lessonActivity?.state === "stale"
@@ -85,12 +107,15 @@ export function buildRebuiltSchoolHomeViewModel(params: {
             snapshotAt: bag.lessonActivity.sourceAsOf ?? bag.lessonActivity.readAt,
           }
         : { state: "ok", value: prev.activeLearnersInPeriod }
-      : toDashboardValue(bag.lessonActivity, (d) => d.sessionsInWindow, { emptyWhenNull: true });
+      : bag.lessonActivity?.state === "unavailable" || bag.lessonActivity?.state === "permission_limited"
+        ? { state: bag.lessonActivity.state }
+        : { state: "not_configured" };
   const teachersVal = toDashboardValue(bag.staff, (d) => d.total);
-  const overdueReviewsVal = toDashboardValue(
-    bag.schoolIep,
-    (d) => d.windows?.reviewsOverdue ?? (d.upcomingReviews ?? []).filter((r) => r.overdue).length,
-  );
+  // E4: never fall back to the capped upcomingReviews preview list when windows are absent.
+  const overdueReviewsVal: DashboardValue =
+    bag.schoolIep?.state === "ok" && !bag.schoolIep.data?.windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.schoolIep, (d) => d.windows?.reviewsOverdue);
 
   const trendRows = bag.lessonActivity?.data?.termTrend ?? [];
   const completionSeries =
@@ -105,6 +130,16 @@ export function buildRebuiltSchoolHomeViewModel(params: {
           ),
         }
       : undefined;
+
+  const completionComparison = buildComparison({
+    current: completionVal,
+    previous: prev?.previousCompletionRate,
+    previousAvailable: prevAvailable,
+    periodLabel: prevPeriodLabel,
+    windowStart: prev?.previousWindow?.windowStart,
+    windowEnd: prev?.previousWindow?.windowEnd,
+    missingReason: prev?.previousWindowState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
+  });
 
   const kpis: RebuiltKpiCard<string>[] = [
     {
@@ -143,16 +178,9 @@ export function buildRebuiltSchoolHomeViewModel(params: {
       unit: "percent",
       figure: completionVal,
       direction: "up_good",
-      comparison: buildComparison({
-        current: completionVal,
-        previous: prev?.previousCompletionRate,
-        previousAvailable: prevAvailable,
-        periodLabel: prevPeriodLabel,
-        windowStart: prev?.previousWindow?.windowStart,
-        windowEnd: prev?.previousWindow?.windowEnd,
-        missingReason: prev?.previousWindowState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
-      }),
-      ...(completionSeries ? { series: completionSeries } : {}),
+      comparison: completionComparison,
+      // E4: sparkline appears only with its own series AND only where a real comparison exists.
+      ...(completionSeries && completionComparison.kind === "real" ? { series: completionSeries } : {}),
       periodLabel,
       asOf,
       href: "/admin/school/classes",

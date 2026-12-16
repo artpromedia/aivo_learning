@@ -68,6 +68,8 @@ export function buildRebuiltDistrictHomeViewModel(params: {
   const schoolsVal = toDashboardValue(bag.schools, (d) => d.total);
 
   const act = learnerActivity ?? (bag.learners?.data as unknown as DistrictOverviewOptionalFields | undefined);
+  // E4: distinguish "not read" (not_configured when includeActivity was not requested)
+  // from "failed" (unavailable when activityState === "unavailable" or source failed).
   const activeFigure: DashboardValue =
     act?.activityState === "unavailable"
       ? { state: "unavailable" }
@@ -77,14 +79,20 @@ export function buildRebuiltDistrictHomeViewModel(params: {
           : { state: "ok", value: act.activeInPeriod }
         : bag.learners?.state === "unavailable" || bag.learners?.state === "permission_limited"
           ? { state: bag.learners.state }
-          : { state: "unavailable" };
+          : { state: "not_configured" };
 
+  // E4: never show a 30-day delta under a 7- or 90-day label. Only fall back to
+  // delta30d when the measured window itself is 30 days; otherwise mark not read.
   const newLearnersFigure: DashboardValue =
     typeof act?.newInPeriod === "number"
       ? bag.learners?.state === "stale"
         ? { state: "stale", value: act.newInPeriod, snapshotAt: bag.learners.sourceAsOf ?? bag.learners.readAt }
         : { state: "ok", value: act.newInPeriod }
-      : toDashboardValue(bag.learners, (d) => d.delta30d);
+      : periodDays === 30
+        ? toDashboardValue(bag.learners, (d) => d.delta30d)
+        : bag.learners?.state === "unavailable" || bag.learners?.state === "permission_limited"
+          ? { state: bag.learners.state }
+          : { state: "not_configured" };
 
   const complianceFigure = toDashboardValue(bag.compliance, (d) => d.score, { emptyWhenNull: true });
   const seatLimitVal = toDashboardValue(bag.organizationSummary, (d) => d.seatLimit, { emptyWhenNull: true });
@@ -98,20 +106,7 @@ export function buildRebuiltDistrictHomeViewModel(params: {
           ? { state: "not_configured" }
           : { state: "unavailable" };
 
-  // Build trend sparkline series (gap-preserving DashboardValue[])
   const trendDays = bag.participationTrend?.data?.trendDays ?? [];
-  const masterySeries =
-    bag.participationTrend?.state === "ok" && trendDays.length > 0
-      ? {
-          granularity: "day" as const,
-          labels: trendDays.map((d) => d.day),
-          points: trendDays.map<DashboardValue>((d) =>
-            d.observed && typeof d.mastery === "number"
-              ? { state: "ok", value: d.mastery }
-              : { state: "empty" },
-          ),
-        }
-      : undefined;
 
   const kpis: RebuiltKpiCard<string>[] = [
     {
@@ -140,7 +135,8 @@ export function buildRebuiltDistrictHomeViewModel(params: {
         windowEnd: act?.previousWindow?.windowEnd,
         missingReason: act?.activityState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
       }),
-      ...(masterySeries ? { series: masterySeries } : {}),
+      // E4: no mastery sparkline on Active learners (sparklines appear only with
+      // their own series and only where a real comparison exists).
       periodLabel,
       asOf,
       href: "/admin/district/learners",
@@ -184,7 +180,6 @@ export function buildRebuiltDistrictHomeViewModel(params: {
       comparison: { kind: "none", reason: "no_historical_snapshot" },
       periodLabel: "Current snapshot (UTC)",
       asOf,
-      href: "/admin/district/billing",
     },
     {
       id: "compliance_score",
@@ -195,7 +190,7 @@ export function buildRebuiltDistrictHomeViewModel(params: {
       comparison: { kind: "none", reason: "no_historical_snapshot" },
       periodLabel: "Current snapshot (UTC)",
       asOf,
-      href: "/admin/district/compliance",
+      href: "/admin/compliance",
     },
   ];
 
@@ -281,7 +276,7 @@ export function buildRebuiltDistrictHomeViewModel(params: {
       severity: "notice",
       title: "Compliance controls not configured",
       detail: "Add district compliance evidence to enable readiness scoring",
-      href: "/admin/district/compliance",
+      href: "/admin/compliance",
     });
   }
 

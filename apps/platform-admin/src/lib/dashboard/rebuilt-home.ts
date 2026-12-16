@@ -18,6 +18,10 @@ import type {
   TrendPanelData,
 } from "@aivo/admin-contracts";
 
+/**
+ * Matches the real `GET /api/admin-svc/platform/system-health` response shape
+ * (`services/admin-svc/src/routes/platform.ts:716-741`, E4).
+ */
 export interface PlatformSystemHealthInput {
   state: "ok" | "unavailable" | "permission_limited";
   tenantsTotal?: number | null;
@@ -30,15 +34,13 @@ export interface PlatformSystemHealthInput {
     sponsor: number;
     unknown: number;
   } | null;
-  ai24h?: {
+  aiRequests24h?: number | null;
+  aiEstimatedCostUsd24h?: number | null;
+  aiAvgLatencyMs24h?: number | null;
+  aiPrevious24h?: {
     requestCount: number | null;
     estimatedCostUsd: number | null;
     avgLatencyMs: number | null;
-  } | null;
-  aiPrevious24h?: {
-    requestCount: number;
-    estimatedCostUsd: number;
-    avgLatencyMs: number;
     windowStart: string;
     windowEnd: string;
   } | null;
@@ -139,15 +141,15 @@ export function buildRebuiltPlatformHomeViewModel(params: {
   const aiReqVal: DashboardValue =
     health.state !== "ok"
       ? { state: health.state }
-      : typeof health.ai24h?.requestCount === "number"
-        ? { state: "ok", value: health.ai24h.requestCount }
+      : typeof health.aiRequests24h === "number"
+        ? { state: "ok", value: health.aiRequests24h }
         : { state: "unavailable" };
 
   const aiCostVal: DashboardValue =
     health.state !== "ok"
       ? { state: health.state }
-      : typeof health.ai24h?.estimatedCostUsd === "number"
-        ? { state: "ok", value: health.ai24h.estimatedCostUsd }
+      : typeof health.aiEstimatedCostUsd24h === "number"
+        ? { state: "ok", value: health.aiEstimatedCostUsd24h }
         : { state: "unavailable" };
 
   const newUsersTotal = trends.points.reduce((sum, p) => sum + p.newUsers, 0);
@@ -156,6 +158,25 @@ export function buildRebuiltPlatformHomeViewModel(params: {
     trends.state !== "ok" ? { state: trends.state } : { state: "ok", value: newUsersTotal };
   const newLearnersVal: DashboardValue =
     trends.state !== "ok" ? { state: trends.state } : { state: "ok", value: newLearnersTotal };
+
+  const newUsersComparison = compareValues({
+    current: newUsersVal,
+    previous: trends.previousTotals?.newUsers,
+    previousOk: trends.previousTotalsState === "ok",
+    periodLabel: `vs previous ${trends.days} days (UTC)`,
+    windowStart: trends.previousTotals?.windowStart,
+    windowEnd: trends.previousTotals?.windowEnd,
+    fallbackReason: trends.previousTotalsState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
+  });
+  const newLearnersComparison = compareValues({
+    current: newLearnersVal,
+    previous: trends.previousTotals?.newLearners,
+    previousOk: trends.previousTotalsState === "ok",
+    periodLabel: `vs previous ${trends.days} days (UTC)`,
+    windowStart: trends.previousTotals?.windowStart,
+    windowEnd: trends.previousTotals?.windowEnd,
+    fallbackReason: trends.previousTotalsState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
+  });
 
   const kpis: RebuiltPlatformKpi[] = [
     {
@@ -211,15 +232,9 @@ export function buildRebuiltPlatformHomeViewModel(params: {
       unit: "count",
       figure: newUsersVal,
       direction: "up_good",
-      comparison: compareValues({
-        current: newUsersVal,
-        previous: trends.previousTotals?.newUsers,
-        previousOk: trends.previousTotalsState === "ok",
-        periodLabel: `vs previous ${trends.days} days (UTC)`,
-        windowStart: trends.previousTotals?.windowStart,
-        windowEnd: trends.previousTotals?.windowEnd,
-      }),
-      ...(trends.state === "ok" && trends.points.length > 0
+      comparison: newUsersComparison,
+      // E4: sparkline appears only with its own series AND only when a comparison exists.
+      ...(trends.state === "ok" && trends.points.length > 0 && newUsersComparison.kind === "real"
         ? {
             series: {
               granularity: "day" as const,
@@ -238,15 +253,8 @@ export function buildRebuiltPlatformHomeViewModel(params: {
       unit: "count",
       figure: newLearnersVal,
       direction: "up_good",
-      comparison: compareValues({
-        current: newLearnersVal,
-        previous: trends.previousTotals?.newLearners,
-        previousOk: trends.previousTotalsState === "ok",
-        periodLabel: `vs previous ${trends.days} days (UTC)`,
-        windowStart: trends.previousTotals?.windowStart,
-        windowEnd: trends.previousTotals?.windowEnd,
-      }),
-      ...(trends.state === "ok" && trends.points.length > 0
+      comparison: newLearnersComparison,
+      ...(trends.state === "ok" && trends.points.length > 0 && newLearnersComparison.kind === "real"
         ? {
             series: {
               granularity: "day" as const,
@@ -261,7 +269,10 @@ export function buildRebuiltPlatformHomeViewModel(params: {
     },
   ];
 
+  // E4: under basis="complete", segments must sum to tenantsTotal (include
+  // nonprofit + foundation in Sponsors and unknown in Other when present).
   const tc = health.tenantCounts;
+  const sponsorTotal = tc ? tc.sponsor + tc.nonprofit + tc.foundation : 0;
   const tenantMix: StackedBarPanelData<string> = {
     kind: "stacked_bar",
     total: tenantsVal,
@@ -270,8 +281,11 @@ export function buildRebuiltPlatformHomeViewModel(params: {
       ? [
           { id: "district", label: "Districts", value: { state: "ok", value: tc.district }, tone: "ok" },
           { id: "school", label: "Schools", value: { state: "ok", value: tc.school }, tone: "neutral" },
-          { id: "sponsor", label: "Sponsors", value: { state: "ok", value: tc.sponsor }, tone: "ok" },
+          { id: "sponsor", label: "Sponsors", value: { state: "ok", value: sponsorTotal }, tone: "ok" },
           { id: "family", label: "Families", value: { state: "ok", value: tc.family }, tone: "neutral" },
+          ...(tc.unknown > 0
+            ? [{ id: "unknown", label: "Other", value: { state: "ok" as const, value: tc.unknown }, tone: "warn" as const }]
+            : []),
         ]
       : [],
   };
