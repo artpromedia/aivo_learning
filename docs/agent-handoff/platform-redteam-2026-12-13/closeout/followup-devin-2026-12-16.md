@@ -97,3 +97,29 @@ Codex also asks for the exact permission the incident screen needs. Name it in t
 - a change alters who can open a page and you have no test of today's sessions;
 - the lesson fix needs the floor, the math check or the reviewer changed;
 - a test can only pass by changing what it asserts about the product.
+
+## 7. Next, after your report of the afternoon list (added 16 Dec, evening)
+
+The lead has received `1a3094b7`, `15c2a0ea`, `f7a19878`, `6a485c25` and `43e88a51`. It is checking the builders for acceptance itself; you have nothing to do on them unless it writes back. Your next items, in order:
+
+### 7.1 Choice 7: the direction you asked for
+
+Your escalation was right to stop. The answer comes from the owner's choice as the gate page worded it: "Case managers and counselors land on **the case workspace they can already open**, as the samples draw it … **Only the paraprofessional part admits anyone new.**" That workspace is the `(staff)` group (`app/(staff)/layout.tsx` already admits `counselor` and `case_manager`; `/staff/me/caseload`, `/staff/caseload`, `/staff/iep/[learnerId]`). It is not the therapist shell.
+1. **Take `case_manager` and `counselor` out of `app/therapist/layout.tsx`.** It goes back to `therapist` only, and `roleHomeAdmitsRole` follows. Their `roleHome` becomes the staff caseload (`/staff/me/caseload`, unless the samples draw another `(staff)` page as their landing; name it in the report).
+2. **Scope their reads to their own caseload.** Do it from an assignment the platform already records, never tenant-wide. Candidates: the per-learner case-manager capability iep-svc already enforces; `iepServices.providerId`; a caseload assignment, if one exists. Use the same source in `assertCanReadLearner` and `readableLearnerIds`, so a single read and the list agree.
+   - Test, with today's session for each role: an assigned learner opens; an unassigned learner in the same tenant is refused; a learner in another tenant is refused.
+   - Keep `community_facilitator` refused as now.
+3. **If no existing record says which learners are a case manager's or a counselor's, stop.** A new table, migration, route or capability is a Gate B item for the owner. In that case leave both roles refused for single reads, and write the gap into the report in two lines.
+
+### 7.2 The sign-in return path accepts a link to another site
+
+Found on review of `f7a19878`. It is older than your commit: `safeReturnToRaw` in `lib/auth/actions.ts:116` has the same check. Both it and your new `sanitizeReturnTo` in `lib/auth/session.ts` accept any value that starts with `/` and not `//`. So `/signin?returnTo=/\evil.example` passes. Browsers read `/\` as `//`, so the redirect after sign-in (`actions.ts:270`) goes to another site. The same happens with a tab or newline after the first slash.
+- Replace both checks with one shared function. Resolve the value with `new URL(raw, "https://aivo.invalid")`, require that origin to stay the same, and reject backslashes and any control or whitespace character before parsing.
+- Return the path, search and hash only.
+- Add tests:
+  - `/\evil.example`, `/%5Cevil.example`, `/\tevil.example`, `//evil.example` and `https://evil.example` are refused;
+  - `/parent/home?tab=1#x` passes.
+
+### 7.3 Then section B4 (D20, the rows marked yours) and section C (the rest of PR 604) of `closeout/prompt-devin.md`, in that order
+
+The same rules and the same stop list apply. The test-only fixture route stays on `devin/fixture-register-route` until the lead opens its pull request.
