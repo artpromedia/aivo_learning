@@ -27,10 +27,17 @@ import type { Role } from "@/lib/contracts/types";
  */
 
 /** Every role this app's admin area serves. */
-export const ADMIN_ROLES: readonly Role[] = ["district_admin", "school_admin", "sped_lead"] as const;
+export const ADMIN_ROLES: readonly Role[] = ["district_admin", "sponsor_admin", "school_admin", "sped_lead"] as const;
 
-/** District / sponsor-organization console (`/admin/district/*`). */
+/** District console (`/admin/district/*`). */
 export const DISTRICT_CONSOLE_ROLES: readonly Role[] = ["district_admin"] as const;
+
+/**
+ * Sponsor console (`/admin/sponsor/*`, D14 B2.1).
+ * `district_admin` remains temporarily until the owner sees the D4.3
+ * read-only query confirming zero district tenants hold sponsor vouchers.
+ */
+export const SPONSOR_CONSOLE_ROLES: readonly Role[] = ["sponsor_admin", "district_admin"] as const;
 
 /**
  * School / program console (`/admin/school/*`). SPED leads share the route but
