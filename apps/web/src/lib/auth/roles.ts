@@ -75,13 +75,12 @@ export function isUnmappedProvisionableRole(rawRole: string | null | undefined):
 }
 
 /**
- * True when the layout at `roleHome(role)` currently admits `role` (D15 S1).
- * Support roles (`paraprofessional`, `counselor`, `case_manager`) have a
- * `roleHome` pointing at `/teacher` or `/therapist`, which admit only
- * `teacher` and `therapist` until BRIEF §8 item 7 is decided.
+ * True when the layout at `roleHome(role)` currently admits `role` (D15 S1 + B1.7).
+ * Under D15 Choice 7 (B1.7), `case_manager` and `counselor` are admitted by
+ * `/therapist` and `paraprofessional` is admitted by `/teacher`.
  */
-export function roleHomeAdmitsRole(role: Role): boolean {
-  return role !== "paraprofessional" && role !== "counselor" && role !== "case_manager";
+export function roleHomeAdmitsRole(_role: Role): boolean {
+  return true;
 }
 
 /** Catalogue key naming the workspace area at `roleHome(role)` for refusal copy. */

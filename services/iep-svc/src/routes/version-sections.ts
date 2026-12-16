@@ -16,6 +16,7 @@
  * special factors but are `required` severity (non-blocking); the route is
  * shipped anyway for the same draft-content symmetry.
  */
+import { checkSectionExpectedVersion } from "../lib/section-version.js";
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
@@ -178,6 +179,8 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
       if (!access) return;
       const version = await loadVersion(db, claims.tenantId ?? "", row.versionId);
       if (!version || version.state !== "draft") return reply.status(409).send(draftRequiredError(version?.state ?? "unknown", "present levels"));
+      const stale = checkSectionExpectedVersion(req, row, version.contentHash);
+      if (stale) return reply.status(409).send(stale);
 
       const updated = await db.transaction(async (tx) => {
         const [next] = await tx

@@ -17,6 +17,7 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { refreshDraftContentHash } from "../lib/draft-lock.js";
+import { checkSectionExpectedVersion } from "../lib/section-version.js";
 import { findInvalidNewSkillRefs, type SkillRefInput } from "../lib/serving-skills.js";
 import {
   createIepGoalSchema,
@@ -223,6 +224,8 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
           code: "version_not_draft",
         });
       }
+      const stale = checkSectionExpectedVersion(req, goal, version.contentHash);
+      if (stale) return reply.status(409).send(stale);
 
       if (body.skillRefs !== undefined) {
         const existingRefs = Array.isArray(goal.skillRefs) ? (goal.skillRefs as SkillRefInput[]) : [];

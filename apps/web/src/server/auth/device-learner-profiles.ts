@@ -14,6 +14,7 @@
  */
 import { SignJWT, jwtVerify } from "jose";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
+import { resolveLearnerPictureKey, type LearnerPictureKey } from "@/lib/auth/learner-picture";
 import { sessionSecret } from "@/lib/auth/cookie-crypto";
 import { and, inArray, isNotNull, or } from "drizzle-orm";
 import { cookies } from "next/headers";
@@ -31,6 +32,7 @@ export interface DeviceLearnerProfile {
   name: string;
   initials?: string;
   avatarColor?: string;
+  pictureKey: LearnerPictureKey;
 }
 
 /** Read + sanitize the device's stored learner ids from the httpOnly cookie. */
@@ -86,6 +88,7 @@ export async function resolveDeviceProfilesFrom(db: Db, ids: string[]): Promise<
       name: `${r.firstName}${r.lastName ? ` ${r.lastName.slice(0, 1)}.` : ""}`.trim(),
       initials: initialsOf(r.firstName, r.lastName),
       avatarColor: r.avatarColor,
+      pictureKey: resolveLearnerPictureKey({ id: r.id, avatarColor: r.avatarColor }),
     })),
     liveIds: ordered.map((r) => r.id),
   };
