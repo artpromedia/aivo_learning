@@ -242,5 +242,11 @@ The typecheck passes. `@aivo/admin-contracts` passes 216 of 216, with a clean ty
   - `apps/web`: `b2-sponsor-admission.test.ts` + `ws-data-a.test.ts` + `dashboard-shell.test.tsx` + `s1-provisionable-roles.test.ts` + `route-guard.test.ts` **71/71 PASS**; `tsc --noEmit` 0 errors in `lib/auth/`, `lib/admin/`, `app/admin/sponsor/`.
   - `services/billing-svc`: `b2-sponsor-admission.test.ts` **3/3 PASS** (proves direct `PLATFORM_ADMIN` 403, cross-tenant sponsor 403, own-tenant `FOUNDATION_ADMIN`/`NONPROFIT_ADMIN`/`DISTRICT_ADMIN` admitted); `tsc --noEmit` 0 errors.
 
+### Close-out E1 — Three `admin-svc` tests updated to the built rules + whole-suite Postgres run
+- `services/admin-svc/tests/overview-honesty.test.ts`: updated `"widened session read isolates current and previous windows"` to assert that `previousWindow` duration equals elapsed `now - termSince` (matching Note b equal-duration windows) instead of a fixed `7 * 86_400_000` ms.
+- `services/admin-svc/tests/ws2-ai-costs.test.ts`: updated `aiCostsStub` to key on the query (`hasLtBound` from Drizzle's `where` SQL tree + `select(fields)`) instead of `.then` call order, keeping both cases intact including 200 with `previousCostState: "unavailable"` when the earlier read fails.
+- **Whole-suite verification (`services/admin-svc`, fresh migrated Postgres 16):** `pnpm --filter @aivo/admin-svc test` → **551 passed, 0 failed, 2 skipped (553 total)** (`exit 0`).
+
+
 
 
