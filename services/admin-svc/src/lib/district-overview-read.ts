@@ -205,6 +205,13 @@ export interface DistrictOverviewReader {
 export interface CreateReaderOptions {
   /** Bounded pool (dedicated, statement_timeout set) or injected test db. */
   db: { execute: (q: any) => Promise<any> };
+  /**
+   * Dedicated 1-connection pool for the opt-in ?includeActivity=1 read
+   * (Finding 11 / E3). Falls back to `db` in unit tests that inject a stub.
+   */
+  activityDb?: { execute: (q: any) => Promise<any> };
+  /** Own timeout budget (ms) for the opt-in activity read (default 1500ms). */
+  activityTimeoutMs?: number;
   log: Logger;
   semaphore?: Semaphore;
   breaker?: CircuitBreaker;
@@ -626,6 +633,10 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
     };
   }
 
+  const activityDb = options.activityDb ?? db;
+  const activityTimeoutMs = options.activityTimeoutMs ?? 1_500;
+  let activityInFlight = false;
+
   return {
     snapshots,
     breaker,
@@ -637,10 +648,23 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
         windowStart: previousStart.toISOString(),
         windowEnd: currentStart.toISOString(),
       };
+      // E3 / Finding 11: 1-permit non-blocking gate. If an opt-in activity read
+      // is already in flight, fail fast rather than queuing behind or ahead of
+      // the 8 core overview reads.
+      if (activityInFlight) {
+        return {
+          state: "unavailable",
+          activeInPeriod: null,
+          previousActiveInPeriod: null,
+          previousWindow,
+        };
+      }
+      activityInFlight = true;
+      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        // Isolated from the 8 core reads' semaphore, breaker, and reuse cache (Finding 11).
+        // Isolated from the 8 core reads' semaphore, breaker, pool, and reuse cache.
         // Bounds cast to ::timestamp matching lesson_sessions.started_at.
-        const res: any = await db.execute(sql`
+        const queryPromise = activityDb.execute(sql`
           SELECT
             count(DISTINCT ls.learner_id) FILTER (
               WHERE ls.started_at >= ${currentStart.toISOString()}::timestamp
@@ -659,6 +683,14 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
             AND ls.started_at >= ${previousStart.toISOString()}::timestamp
             AND ls.started_at < ${now.toISOString()}::timestamp
         `);
+        queryPromise.catch(() => {});
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error("activity_read_timeout")),
+            activityTimeoutMs,
+          );
+        });
+        const res: any = await Promise.race([queryPromise, timeoutPromise]);
         const row = aggregateRow(res);
         return {
           state: "ok",
@@ -677,6 +709,9 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
           previousActiveInPeriod: null,
           previousWindow,
         };
+      } finally {
+        if (timer) clearTimeout(timer);
+        activityInFlight = false;
       }
     },
     async read(req) {

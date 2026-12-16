@@ -115,6 +115,11 @@ interface RegisterDistrictOverviewOptions {
    * can inject stubs.
    */
   overviewDb?: { execute: (q: any) => Promise<any> };
+  /**
+   * E3 / Finding 11: dedicated 1-connection pool for opt-in ?includeActivity=1
+   * reads so they can never contend with the 4-connection overviewDb pool.
+   */
+  activityDb?: { execute: (q: any) => Promise<any> };
   reader?: DistrictOverviewReader;
   auditQueue?: ReadAuditQueue;
 }
@@ -127,7 +132,11 @@ export function registerDistrictOverviewRoutes(
   const log = createLogger("admin-svc-district-overview");
   const reader =
     options.reader ??
-    createDistrictOverviewReader({ db: options.overviewDb ?? db, log });
+    createDistrictOverviewReader({
+      db: options.overviewDb ?? db,
+      activityDb: options.activityDb,
+      log,
+    });
   // Audit + snapshot writes go through the MAIN pool: they must not consume
   // the bounded read pool, and they run off the request path.
   const auditQueue = options.auditQueue ?? createReadAuditQueue({ db, log });
