@@ -1269,3 +1269,13 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - Learner ONE's effective curriculum sources came back degraded: `resolver_unavailable` for math, reading and science. That was not seen in the earlier runs. It is brain-svc or curriculum resolution, not a lead path. The other lead may want to look at it beside the open parent-curriculum-sources item.
 - **Workflows.** `636057c75` (the other lead) adds `.github/workflows/switch-on.yml` and edits `e2e.yml`; noted, not reviewed.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. Main is still `0345ef40`.
+
+### Claude Code, 2026-12-16 09:20 UTC, integration f54bd279: #607 is open again and carries the `owned_model_refused` label gap; nothing new in lead paths
+
+- **#607 reopened** (`integration/platform-redteam-2026-12-13` to `main`, head `f54bd279f`). It carries everything listed in the two entries before this one, including `d2f50f82c`. The label gap from the "2026-12-16 06:50 UTC" entry is **not fixed**: `classifyAiSvcFailure` still matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`). If #607 merges as it is, a test-bridge validation refusal stays `ai_unreachable` on main and still ends a reserve fill.
+- **Lead paths since 05:44.** One commit: `47158d024` (other lead) adds eight subjects to the grandfathered list in `.github/workflows/commitlint.yml`. Nothing in lesson-shell or learning-svc changed, so the 06:50 checks still stand.
+- **#607's Mobile E2E PR lane** has failed in `seed-preflight` on every head since 07:28. The PR lanes' own `parent.primary` cannot sign in on staging: register answers 410, then login answers 401. That is the other lead's recorded item (`lead-status.md`, "the pull request lanes' own fixture family cannot be created on staging"; `switch-on/proposal-fixture-register-route.md`). The fixture scripts differ from main only by Devin's diagnostics parsing. Main's scheduled Mobile E2E signed in as `parent.primary` at 03:42.
+- **Scheduled runs on main `0345ef40`.**
+  - E2E (API + UI journeys) 49729705009 failed at 05:52. The `admin-journeys` install hit `tsc: Text file busy` (exit 126), an install race on the runner, not a test failure; the API lanes passed.
+  - Database Migrations (cycle, a service container, not staging), Mobile, E2E real-infra and marketing smoke passed.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. Main is still `0345ef40`.
