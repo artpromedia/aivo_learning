@@ -331,13 +331,13 @@ export function padInput(state: SceneEngineState, key: string): SceneEngineState
     if (!trimmed) return { ...state, entry: `${FRACTION_SLOT}${openDenominatorSuffix}` };
     if (trimmed.endsWith(openDenominatorSuffix) && !trimmed.startsWith(FRACTION_SLOT)) {
       const numerator = trimmed.slice(0, -openDenominatorSuffix.length);
-      if (numerator !== "" && numerator !== "-") {
+      if (/\d/.test(numerator)) {
         return { ...state, entry: `${numerator}/` };
       }
       return state;
     }
     if (trimmed.includes(FRACTION_SLOT)) return state;
-    if (!trimmed.includes("/") && trimmed.length + 1 <= MAX_PAD_ENTRY_LENGTH) {
+    if (!trimmed.includes("/") && /\d/.test(trimmed) && trimmed.length + 1 <= MAX_PAD_ENTRY_LENGTH) {
       return { ...state, entry: `${trimmed}/` };
     }
     return state;
@@ -346,10 +346,10 @@ export function padInput(state: SceneEngineState, key: string): SceneEngineState
     if (cur.startsWith(`${FRACTION_SLOT}/`)) return state;
     if (cur.endsWith(openDenominatorSuffix)) {
       const numerator = cur.slice(0, -openDenominatorSuffix.length);
-      if (numerator === "" || numerator === "-") return state;
+      if (!/\d/.test(numerator)) return state;
       return { ...state, entry: `${numerator}/` };
     }
-    if (cur.endsWith("/") || cur.length >= MAX_PAD_ENTRY_LENGTH) return state;
+    if (cur.includes("/") || !/\d/.test(cur) || cur.length >= MAX_PAD_ENTRY_LENGTH) return state;
     return { ...state, entry: `${cur}/` };
   }
   const normalized = key === "−" ? "-" : key;
@@ -448,13 +448,21 @@ export function resumeWorking(state: SceneEngineState): SceneEngineState {
   return state.phase === "awaiting" ? { ...state, phase: "working", unverified: null } : state;
 }
 
+function hasUnfinishedFraction(raw: string): boolean {
+  if (raw.includes(FRACTION_SLOT)) return true;
+  if (!raw.includes("/")) return false;
+  const slash = raw.indexOf("/");
+  if (slash !== raw.lastIndexOf("/")) return true;
+  return !/\d/.test(raw.slice(0, slash)) || !/\d/.test(raw.slice(slash + 1));
+}
+
 /** The raw snapshot of the board (what `snapshotAnswer` submits). */
 export function buildResponse(state: SceneEngineState): SceneResponse {
   const scene = state.scene;
   const placements = state.items.map((it) => it.zone);
   const raw = state.entry.trim();
   let value: number | string | undefined;
-  if (raw !== "" && !raw.includes(FRACTION_SLOT) && !raw.startsWith("/") && !raw.endsWith("/")) {
+  if (raw !== "" && !hasUnfinishedFraction(raw)) {
     value = /^-?\d+$/.test(raw) ? Number.parseInt(raw, 10) : raw;
   }
   if (scene.answer.kind === "placement") return { placements };

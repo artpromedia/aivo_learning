@@ -419,5 +419,29 @@ describe("scene engine — widened math keypad input (AG2-2)", () => {
     state = padInput(padInput(state, "backspace"), "backspace");
     expect(state.entry).toBe("");
   });
+
+  it("refuses fraction and / after bare sign or decimal point and blocks any / without digits on both sides (E1)", () => {
+    const fracScene = rangeScene(0.75, true);
+    let negThenFrac = working(projectSceneForClient(fracScene));
+    for (const key of ["−", "fraction", "3", "4"]) negThenFrac = padInput(negThenFrac, key);
+    expect(negThenFrac.entry).toBe("-34");
+
+    let dotThenFrac = working(projectSceneForClient(fracScene));
+    for (const key of [".", "fraction", "5"]) dotThenFrac = padInput(dotThenFrac, key);
+    expect(dotThenFrac.entry).toBe(".5");
+
+    let negThenSlash = working(projectSceneForClient(fracScene));
+    for (const key of ["−", "/", "3", "4"]) negThenSlash = padInput(negThenSlash, key);
+    expect(negThenSlash.entry).toBe("-34");
+
+    let dotThenSlash = working(projectSceneForClient(fracScene));
+    for (const key of [".", "/", "5"]) dotThenSlash = padInput(dotThenSlash, key);
+    expect(dotThenSlash.entry).toBe(".5");
+
+    for (const malformed of ["-/34", "./5", "3/-", "3/.", "1/2/3"]) {
+      const base = { ...working(projectSceneForClient(fracScene)), entry: malformed };
+      expect(snapshotAnswer(base).kind, `snapshotAnswer must refuse "${malformed}"`).toBe("needs_input");
+    }
+  });
 });
 
