@@ -16,7 +16,7 @@
  * special factors but are `required` severity (non-blocking); the route is
  * shipped anyway for the same draft-content symmetry.
  */
-import { checkSectionExpectedVersion } from "../lib/section-version.js";
+import { checkSectionExpectedVersion, nextSectionUpdatedAt } from "../lib/section-version.js";
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
@@ -179,10 +179,26 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
       if (!access) return;
       const version = await loadVersion(db, claims.tenantId ?? "", row.versionId);
       if (!version || version.state !== "draft") return reply.status(409).send(draftRequiredError(version?.state ?? "unknown", "present levels"));
-      const stale = checkSectionExpectedVersion(req, row, version.contentHash);
-      if (stale) return reply.status(409).send(stale);
 
-      const updated = await db.transaction(async (tx) => {
+      const outcome = await db.transaction(async (tx) => {
+        const [lockedVersion] = await tx
+          .select()
+          .from(spedIepVersions)
+          .where(eq(spedIepVersions.id, version.id))
+          .for("update");
+        if (!lockedVersion || lockedVersion.state !== "draft") {
+          return { kind: "not_draft" as const, state: lockedVersion?.state ?? "unknown" };
+        }
+        const [lockedRow] = await tx
+          .select()
+          .from(spedPresentLevels)
+          .where(eq(spedPresentLevels.id, id))
+          .for("update");
+        if (!lockedRow) return { kind: "not_found" as const };
+
+        const stale = checkSectionExpectedVersion(req, lockedRow, lockedVersion.contentHash);
+        if (stale) return { kind: "stale" as const, stale };
+
         const [next] = await tx
           .update(spedPresentLevels)
           .set({
@@ -195,13 +211,18 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
             ...(body.learnerInput !== undefined ? { learnerInput: body.learnerInput } : {}),
             ...(body.evidence !== undefined ? { evidence: body.evidence } : {}),
             updatedBy: claims.sub,
-            updatedAt: new Date(),
+            updatedAt: nextSectionUpdatedAt(lockedRow.updatedAt),
           })
           .where(eq(spedPresentLevels.id, id))
           .returning();
         await refreshContentHash(tx, version.id);
-        return next!;
+        return { kind: "ok" as const, row: next! };
       });
+
+      if (outcome.kind === "not_found") return reply.status(404).send({ error: "Not found" });
+      if (outcome.kind === "not_draft") return reply.status(409).send(draftRequiredError(outcome.state, "present levels"));
+      if (outcome.kind === "stale") return reply.status(409).send(outcome.stale);
+      const updated = outcome.row;
 
       await emitIepAudit({ db, request: req, eventType: "IEP_PRESENT_LEVEL_UPDATED", tenantId: row.tenantId, learnerId: row.learnerId, resourceId: id, resourceType: "sped_present_level" });
       return reply.send(updated);

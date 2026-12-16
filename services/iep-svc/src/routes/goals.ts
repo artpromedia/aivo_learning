@@ -17,7 +17,7 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { refreshDraftContentHash } from "../lib/draft-lock.js";
-import { checkSectionExpectedVersion } from "../lib/section-version.js";
+import { checkSectionExpectedVersion, nextSectionUpdatedAt } from "../lib/section-version.js";
 import { findInvalidNewSkillRefs, type SkillRefInput } from "../lib/serving-skills.js";
 import {
   createIepGoalSchema,
@@ -224,22 +224,34 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
           code: "version_not_draft",
         });
       }
-      const stale = checkSectionExpectedVersion(req, goal, version.contentHash);
-      if (stale) return reply.status(409).send(stale);
 
-      if (body.skillRefs !== undefined) {
-        const existingRefs = Array.isArray(goal.skillRefs) ? (goal.skillRefs as SkillRefInput[]) : [];
-        const invalidPatchSkills = findInvalidNewSkillRefs(body.skillRefs, existingRefs);
-        if (invalidPatchSkills.length > 0) {
-          return reply.status(400).send({
-            error: "One or more skill references do not name a serving lesson skill.",
-            code: "invalid_skill_refs",
-            invalidSkillRefs: invalidPatchSkills,
-          });
+      const outcome = await db.transaction(async (tx) => {
+        const [lockedVersion] = await tx
+          .select()
+          .from(spedIepVersions)
+          .where(eq(spedIepVersions.id, version.id))
+          .for("update");
+        if (!lockedVersion || lockedVersion.state !== "draft") {
+          return { kind: "not_draft" as const, state: lockedVersion?.state ?? "unknown" };
         }
-      }
+        const [lockedGoal] = await tx
+          .select()
+          .from(spedGoals)
+          .where(eq(spedGoals.id, goalId))
+          .for("update");
+        if (!lockedGoal) return { kind: "not_found" as const };
 
-      const updated = await db.transaction(async (tx) => {
+        const stale = checkSectionExpectedVersion(req, lockedGoal, lockedVersion.contentHash);
+        if (stale) return { kind: "stale" as const, stale };
+
+        if (body.skillRefs !== undefined) {
+          const existingRefs = Array.isArray(lockedGoal.skillRefs) ? (lockedGoal.skillRefs as SkillRefInput[]) : [];
+          const invalidPatchSkills = findInvalidNewSkillRefs(body.skillRefs, existingRefs);
+          if (invalidPatchSkills.length > 0) {
+            return { kind: "invalid_skills" as const, invalidSkillRefs: invalidPatchSkills };
+          }
+        }
+
         const [row] = await tx
           .update(spedGoals)
           .set({
@@ -252,13 +264,30 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
             ...(body.objectivesRequired !== undefined ? { objectivesRequired: body.objectivesRequired } : {}),
             ...(body.evidence !== undefined ? { evidence: body.evidence } : {}),
             updatedBy: claims.sub,
-            updatedAt: new Date(),
+            updatedAt: nextSectionUpdatedAt(lockedGoal.updatedAt),
           })
           .where(eq(spedGoals.id, goalId))
           .returning();
         await refreshContentHash(tx, version.id);
-        return row!;
+        return { kind: "ok" as const, row: row! };
       });
+
+      if (outcome.kind === "not_found") return reply.status(404).send({ error: "Not found" });
+      if (outcome.kind === "not_draft") {
+        return reply.status(409).send({
+          error: `Version is "${outcome.state}" — goals may only be edited on a draft version.`,
+          code: "version_not_draft",
+        });
+      }
+      if (outcome.kind === "stale") return reply.status(409).send(outcome.stale);
+      if (outcome.kind === "invalid_skills") {
+        return reply.status(400).send({
+          error: "One or more skill references do not name a serving lesson skill.",
+          code: "invalid_skill_refs",
+          invalidSkillRefs: outcome.invalidSkillRefs,
+        });
+      }
+      const updated = outcome.row;
 
       await emitIepAudit({
         db,

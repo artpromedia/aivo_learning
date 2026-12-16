@@ -71,3 +71,14 @@ export function checkSectionExpectedVersion(
     updatedAt: currentIso,
   };
 }
+
+/**
+ * Returns a timestamp strictly newer than `previous` so two back-to-back
+ * serialized saves within the same millisecond never share the same
+ * `updatedAt` version token.
+ */
+export function nextSectionUpdatedAt(previous: Date | string): Date {
+  const prevMs = previous instanceof Date ? previous.getTime() : Date.parse(previous);
+  const nowMs = Date.now();
+  return new Date(Number.isFinite(prevMs) && nowMs <= prevMs ? prevMs + 1 : nowMs);
+}

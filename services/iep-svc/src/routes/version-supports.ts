@@ -19,7 +19,7 @@
  * pointing at content that is no longer on the version.
  */
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { checkSectionExpectedVersion } from "../lib/section-version.js";
+import { checkSectionExpectedVersion, nextSectionUpdatedAt } from "../lib/section-version.js";
 import type { FastifyInstance } from "fastify";
 import {
   spedAccommodations,
@@ -286,14 +286,44 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
         const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
         if (!access) return;
         if (version.state !== "draft") return reply.status(409).send(notDraft(version.state, kind.noun));
-        const stale = checkSectionExpectedVersion(req, row as { updatedAt: Date | string; updatedBy?: string | null }, version.contentHash);
-        if (stale) return reply.status(409).send(stale);
 
         const outcome = await db.transaction(async (tx) => {
-          const [updated] = await tx.update(t).set({ ...toSupportColumns(kind, req.body as Record<string, unknown>), updatedBy: claims.sub, updatedAt: new Date() }).where(eq(t.id, id)).returning();
+          const [lockedVersion] = await tx
+            .select()
+            .from(spedIepVersions)
+            .where(eq(spedIepVersions.id, version.id))
+            .for("update");
+          if (!lockedVersion || lockedVersion.state !== "draft") {
+            return { kind: "not_draft" as const, state: lockedVersion?.state ?? "unknown" };
+          }
+          const [lockedRow] = await tx
+            .select()
+            .from(t)
+            .where(eq(t.id, id))
+            .for("update");
+          if (!lockedRow) return { kind: "not_found" as const };
+
+          const typedLockedRow = lockedRow as { updatedAt: Date | string; updatedBy?: string | null };
+          const stale = checkSectionExpectedVersion(req, typedLockedRow, lockedVersion.contentHash);
+          if (stale) return { kind: "stale" as const, stale };
+
+          const [updated] = await tx
+            .update(t)
+            .set({
+              ...toSupportColumns(kind, req.body as Record<string, unknown>),
+              updatedBy: claims.sub,
+              updatedAt: nextSectionUpdatedAt(typedLockedRow.updatedAt),
+            })
+            .where(eq(t.id, id))
+            .returning();
           const contentHash = await refreshDraftContentHash(tx, version.id);
-          return { row: updated as Record<string, unknown>, contentHash };
+          return { kind: "ok" as const, row: updated as Record<string, unknown>, contentHash };
         });
+
+        if (outcome.kind === "not_found") return reply.status(404).send({ error: "Not found" });
+        if (outcome.kind === "not_draft") return reply.status(409).send(notDraft(outcome.state, kind.noun));
+        if (outcome.kind === "stale") return reply.status(409).send(outcome.stale);
+
         await emitIepAudit({ db, request: req, eventType: "IEP_SUPPORT_SECTION_UPDATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: id, resourceType: kind.path, details: { versionId: version.id, fields: Object.keys(req.body as object) } });
         reply.header("x-iep-content-hash", outcome.contentHash);
         return reply.send(outcome.row);

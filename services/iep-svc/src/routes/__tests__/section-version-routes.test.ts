@@ -60,7 +60,19 @@ async function seedDraftFixtures(stack: TestStack) {
   expect(plRes.statusCode, plRes.body).toBe(201);
   const presentLevel = plRes.json() as { id: string; updatedAt: string; narrative: string };
 
-  return { app, cm, planId, versionId, goal, presentLevel };
+  const accRes = await app.inject({
+    method: "POST",
+    url: `/api/iep/versions/${versionId}/accommodations`,
+    headers: cm,
+    payload: {
+      name: "Extended time",
+      description: "Original accommodation description",
+    },
+  });
+  expect(accRes.statusCode, accRes.body).toBe(201);
+  const accommodation = accRes.json() as { id: string; updatedAt: string; description: string };
+
+  return { app, cm, planId, versionId, goal, presentLevel, accommodation };
 }
 
 describe("F2: IEP section PATCH schemas preserve expectedVersion and reject stale body tokens", () => {
@@ -136,5 +148,132 @@ describe("F2: IEP section PATCH schemas preserve expectedVersion and reject stal
     });
     expect(okPl.statusCode, okPl.body).toBe(200);
     expect(okPl.json().narrative).toBe("Updated present level narrative");
+  });
+});
+
+describe("F3: concurrent IEP section PATCH saves with the same token serialize atomically", () => {
+  it("goals PATCH: two concurrent saves with the same token yield one 200 and one 409 STALE_VERSION, keeping the winner", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, cm, goal } = await seedDraftFixtures(stack);
+
+    const [resA, resB] = await Promise.all([
+      app.inject({
+        method: "PATCH",
+        url: `/api/iep/goals/${goal.id}`,
+        headers: cm,
+        payload: { statement: "Concurrent goal save A", expectedVersion: goal.updatedAt },
+      }),
+      app.inject({
+        method: "PATCH",
+        url: `/api/iep/goals/${goal.id}`,
+        headers: cm,
+        payload: { statement: "Concurrent goal save B", expectedVersion: goal.updatedAt },
+      }),
+    ]);
+
+    const statuses = [resA.statusCode, resB.statusCode].sort();
+    expect(statuses).toEqual([200, 409]);
+
+    const winner = resA.statusCode === 200 ? resA : resB;
+    const loser = resA.statusCode === 409 ? resA : resB;
+    const winnerStatement = winner === resA ? "Concurrent goal save A" : "Concurrent goal save B";
+
+    expect(loser.json()).toMatchObject({
+      code: "STALE_VERSION",
+      currentVersion: winner.json().updatedAt,
+      updatedAt: winner.json().updatedAt,
+    });
+
+    const persisted = await app.inject({
+      method: "GET",
+      url: `/api/iep/goals/${goal.id}`,
+      headers: cm,
+    });
+    expect(persisted.statusCode).toBe(200);
+    expect(persisted.json().statement).toBe(winnerStatement);
+  });
+
+  it("present-levels PATCH: two concurrent saves with the same token yield one 200 and one 409 STALE_VERSION, keeping the winner", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, cm, presentLevel, versionId } = await seedDraftFixtures(stack);
+
+    const [resA, resB] = await Promise.all([
+      app.inject({
+        method: "PATCH",
+        url: `/api/iep/present-levels/${presentLevel.id}`,
+        headers: cm,
+        payload: { narrative: "Concurrent PLAAFP save A", expectedVersion: presentLevel.updatedAt },
+      }),
+      app.inject({
+        method: "PATCH",
+        url: `/api/iep/present-levels/${presentLevel.id}`,
+        headers: cm,
+        payload: { narrative: "Concurrent PLAAFP save B", expectedVersion: presentLevel.updatedAt },
+      }),
+    ]);
+
+    const statuses = [resA.statusCode, resB.statusCode].sort();
+    expect(statuses).toEqual([200, 409]);
+
+    const winner = resA.statusCode === 200 ? resA : resB;
+    const loser = resA.statusCode === 409 ? resA : resB;
+    const winnerNarrative = winner === resA ? "Concurrent PLAAFP save A" : "Concurrent PLAAFP save B";
+
+    expect(loser.json()).toMatchObject({
+      code: "STALE_VERSION",
+      currentVersion: winner.json().updatedAt,
+      updatedAt: winner.json().updatedAt,
+    });
+
+    const listRes = await app.inject({
+      method: "GET",
+      url: `/api/iep/versions/${versionId}/present-levels`,
+      headers: cm,
+    });
+    expect(listRes.statusCode).toBe(200);
+    const persisted = (listRes.json() as Array<{ id: string; narrative: string }>).find((r) => r.id === presentLevel.id);
+    expect(persisted?.narrative).toBe(winnerNarrative);
+  });
+
+  it("support PATCH (accommodations): two concurrent saves with the same token yield one 200 and one 409 STALE_VERSION, keeping the winner", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, cm, accommodation, versionId } = await seedDraftFixtures(stack);
+
+    const [resA, resB] = await Promise.all([
+      app.inject({
+        method: "PATCH",
+        url: `/api/iep/accommodations/${accommodation.id}`,
+        headers: cm,
+        payload: { description: "Concurrent accommodation save A", expectedVersion: accommodation.updatedAt },
+      }),
+      app.inject({
+        method: "PATCH",
+        url: `/api/iep/accommodations/${accommodation.id}`,
+        headers: cm,
+        payload: { description: "Concurrent accommodation save B", expectedVersion: accommodation.updatedAt },
+      }),
+    ]);
+
+    const statuses = [resA.statusCode, resB.statusCode].sort();
+    expect(statuses).toEqual([200, 409]);
+
+    const winner = resA.statusCode === 200 ? resA : resB;
+    const loser = resA.statusCode === 409 ? resA : resB;
+    const winnerDescription = winner === resA ? "Concurrent accommodation save A" : "Concurrent accommodation save B";
+
+    expect(loser.json()).toMatchObject({
+      code: "STALE_VERSION",
+      currentVersion: winner.json().updatedAt,
+      updatedAt: winner.json().updatedAt,
+    });
+
+    const listRes = await app.inject({
+      method: "GET",
+      url: `/api/iep/versions/${versionId}/accommodations`,
+      headers: cm,
+    });
+    expect(listRes.statusCode).toBe(200);
+    const persisted = (listRes.json() as Array<{ id: string; description: string }>).find((r) => r.id === accommodation.id);
+    expect(persisted?.description).toBe(winnerDescription);
   });
 });
