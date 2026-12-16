@@ -21,15 +21,29 @@ export function useCheckoutRedirect(
   const t = useTranslations("billing.checkout.unapplied");
   const [review, setReview] = React.useState<Review | null>(null);
   const generation = React.useRef(0);
+  const opener = React.useRef<HTMLButtonElement | null>(null);
 
   // A response or an open decision belongs to just one learner and tenant.
   React.useEffect(() => {
     setReview(null);
     reset();
-    return () => { generation.current++; };
+    return () => {
+      generation.current++;
+      opener.current = null;
+    };
   }, [learnerId, tenantId, reset]);
 
+  // The busy button loses focus before Modal can remember it. Restore it
+  // after dismissal, once React has enabled it and removed inertness.
+  React.useEffect(() => {
+    if (!review && opener.current) {
+      if (document.activeElement === document.body) opener.current.focus();
+      opener.current = null;
+    }
+  }, [review]);
+
   function redirect(checkoutUrl: string) {
+    opener.current = null;
     setReview(null);
     beforeRedirect?.();
     window.location.assign(checkoutUrl);
@@ -37,10 +51,12 @@ export function useCheckoutRedirect(
 
   function begin() {
     const request = ++generation.current;
+    const trigger = document.activeElement;
     return (checkoutUrl: string, discount?: UnappliedDiscount) => {
       if (request !== generation.current) return;
-      if (discount) setReview({ checkoutUrl, discount });
-      else redirect(checkoutUrl);
+      if (!discount) return redirect(checkoutUrl);
+      opener.current = trigger instanceof HTMLButtonElement ? trigger : null;
+      setReview({ checkoutUrl, discount });
     };
   }
 
@@ -52,13 +68,16 @@ export function useCheckoutRedirect(
   const dialog = review && (
     <Modal
       role="alertdialog"
+      className="!max-w-md"
       open
       hideClose
       onClose={cancel}
       title={t("title")}
       description={
         <>
-          {review.discount.code && <bdi className="mb-2 block font-bold">{review.discount.code}</bdi>}
+          {review.discount.code && (
+            <span className="mb-2 block font-bold"><bdi>{review.discount.code}</bdi></span>
+          )}
           {review.discount.reason === "checkout_already_in_progress" ? t("inProgress") : t("other")}
           <strong className="mt-2 block">{t("fullPrice")}</strong>
         </>
