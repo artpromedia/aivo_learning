@@ -62,9 +62,10 @@ vi.mock("@/components/handoff/HandoffCompletion", () => ({
   HandoffCompletion: () => null,
 }));
 
-vi.mock("@/components/teacher/TeacherStudentsClient", () => ({
-  default: () => React.createElement("div", { "data-testid": "teacher-students-full" }, "Full Teacher Controls"),
-}));
+vi.mock("@/components/teacher/TeacherStudentsClient", () => {
+  const Full = () => React.createElement("div", { "data-testid": "teacher-students-full" }, "Full Teacher Controls");
+  return { default: Full, TeacherStudentsClient: Full };
+});
 
 vi.mock("@/components/teacher/TeacherListRead", () => ({
   useTeacherList: () => ({
