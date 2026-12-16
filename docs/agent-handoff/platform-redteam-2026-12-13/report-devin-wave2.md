@@ -424,3 +424,19 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - Before: `hinted` stayed `0` and `classifyMasteryOutcome` returned `mastered_independent`.
   - After: **2/2 passed** (`mastered_with_support` when hinted; `mastered_independent` when unhinted), **67/67** release audits, and DB certification manifest PASS.
 - **Not run:** full `learning-svc` DB certification suite.
+
+---
+
+## Close-out
+
+### A1 & A2 — Revised `switch-on/proposal-4-md-b-4-objective-coverage.md` and `PIPELINE_VERSION` (proposal only; nothing built)
+
+- **File:** `docs/agent-handoff/platform-redteam-2026-12-13/switch-on/proposal-4-md-b-4-objective-coverage.md`
+- **All four lead points answered:**
+  1. Replaced grade-6 `focus: "spread"` (which prints `"range"` / `"IQR"`) with a new grade-4 focus `focus: "fraction_difference"` for `data_display` (`teaching-segment.ts:463,882`, `teaching-generators.ts:59`, `teaching-topic-generators.ts:3490-3630`, `math-topic-map.ts:2017-2035`), with zero web or mobile renderer changes.
+  2. Added an exact-fraction formatter `fractionLabel()` for eighths/quarters/halves so no rounded decimals (`0.75`, `0.38`) from `nlabel` appear.
+  3. Proved from code that `step.teaching` is **not** in the red-team reviewer envelope (`shellLessonForRedteamReview` at `served-lesson-gate.ts:464-508` → `shellStepReviewMaterials` at `:361-409` → `buildIsolatedReviewerPayload` at `redteam-review-agent.ts:756-847`; zero references to `.teaching` in `served-lesson-gate.ts`). Therefore the `lesson_shell_activities.py` prompt rule carries the `objective_teaching_quality` verdict fix, while `math-topic-map.ts` + `teaching-topic-generators.ts` align the learner-facing teaching studio separately.
+  4. Added both stronger failing-first tests (rendered `4.MD.B.4` teaching segment in fractions with no `"range"`/`"IQR"`/`"median"`, plus a hand-built K–5 deterministic-gate fixture passing `lesson-script/1`, `realizeGeneratedLesson`, and `validation.py`, never written to a reserve) and both staging-run diagnostic lines (**Line A1-Diag-1**: bounded reviewer `evidenceQuote` details in `prepareTraces` for fixture learners only; **Line A1-Diag-2**: classify HTTP `503` `owned_model_refused` / `test_bridge_validation_failed` as `reason: "owned_model_refused"` instead of `ai_unreachable`, listing every `reason` consumer).
+- **A2 (`LESSON_PROMPT_VERSION` & `PIPELINE_VERSION`):** `lesson_shell_activities.py` stays untouched until A1 is approved, when `lesson-shell/2.6.0` moves once to `lesson-shell/2.7.0` with all bound files and a re-sealed scorecard. `PIPELINE_VERSION` (`aivo-validation/1.4.0`, `services/ai-svc/src/ai_svc/routing/validation.py:63`) is bound only to `ValidationResult.pipeline_version` (`validation.py:358`) for telemetry/audit provenance (no cache key, scorecard, or test pins it); moving it to `aivo-validation/1.5.0` with A7 is low-cost hygiene.
+- **Not run:** proposal-only revision; no code or tests changed.
+
