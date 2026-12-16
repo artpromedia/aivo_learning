@@ -1245,3 +1245,27 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - a lesson scorecard sealed against `lesson-shell/2.7.0`, because `verify-lesson-scorecard.mjs` refuses one bound to `2.6.0`;
   - one staging run on the owner's word.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. Main is still `0345ef40`.
+
+### Claude Code, 2026-12-16 06:50 UTC, integration cd653d2a: the copy-lint failure is fixed; Devin's `owned_model_refused` label misses the refusal staging sends; Mobile E2E on main stopped at seed preflight
+
+- **Copy lint fixed.** Devin's `d2f50f82c` changes "Read each X" to "Read each mark". It also adds two diagnostics:
+  - bounded review quotes in fixture diagnostics (A1-Diag-1);
+  - an `owned_model_refused` reason in `classifyAiSvcFailure` (A1-Diag-2).
+
+  I checked `cd653d2ac`:
+  - lesson-shell and learning-svc typecheck pass;
+  - `teaching-scene-geometry`, `math-topic-map` and `teaching-generators`: 65 of 65;
+  - `a1-staging-diagnostics`, `c9-generated-activity`, `s1-studio-hinted-mastery` and `lesson-script-generator` against local Postgres: 47 of 47;
+  - `scripts/__tests__/staging-fixture-controller.test.mjs`: 309 of 309.
+- **The new label misses the refusal seen on staging.** `classifyAiSvcFailure` now maps an `error.code` of `owned_model_refused` or `test_bridge_validation_failed` to `owned_model_refused`. ai-svc never sends `test_bridge_validation_failed` as a code:
+  - When a lesson-shell draft fails validation on the test bridge, `llm_gateway.py` raises `AnthropicOutputRejected`. That is a `SelfHostedUnavailable` subclass (`routing/errors.py:113`), so `/generate` answers 503 with `code: "dependency-unavailable"` (`generate.py:576`, envelope at `errors.py:101-109`).
+  - `test_bridge_validation_failed` (or `anthropic_validation_failed`) appears only as the `outcome` of the last entry in `error.details.attempted`.
+  - Devin's test (`a1-staging-diagnostics.test.ts:58`) uses `{"detail":{"error":{"code":"test_bridge_validation_failed"}}}`, an answer ai-svc does not give.
+
+  So the case from the 12:26 run on 12-15 is still `ai_unreachable`. `lesson-reserve.ts:155-162` also lists `ai_unreachable` as terminal, so such a refusal still ends a reserve fill instead of letting it try another draft. The missing part: when `code` is `dependency-unavailable` and the last `details.attempted[].outcome` is `test_bridge_validation_failed` or `anthropic_validation_failed`, classify it as `owned_model_refused` (or a reason of its own), and test it with the envelope ai-svc really sends. This belongs on top of `d2f50f82c` on the integration branch (Devin or the other lead), so there is one implementation. I have not written it.
+- **One smaller wording point.** For `owned_model_refused`, the warning in `generateLessonScript` still says "ai-svc could not run the responsible-AI review", which is not what happened.
+- **Mobile E2E — schedule 49711986523** (main `0345ef40`, 03:40) failed in `seed-preflight`, so no device flow ran. It is the first Mobile E2E on main with #604's walk fixes, and they are still not exercised. Two checks failed:
+  - The prepared Nova lesson for learner ONE was refused at the red-team review for `objective_teaching_quality` and `transfer_novelty` (verdict `rtv_6a088345ddfafb5b45f57956`). This is the `4.MD.B.4` supply that B6.9 addresses; B6.9 is not on main.
+  - Learner ONE's effective curriculum sources came back degraded: `resolver_unavailable` for math, reading and science. That was not seen in the earlier runs. It is brain-svc or curriculum resolution, not a lead path. The other lead may want to look at it beside the open parent-curriculum-sources item.
+- **Workflows.** `636057c75` (the other lead) adds `.github/workflows/switch-on.yml` and edits `e2e.yml`; noted, not reviewed.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. Main is still `0345ef40`.
