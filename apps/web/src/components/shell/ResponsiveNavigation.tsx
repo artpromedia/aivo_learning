@@ -42,9 +42,23 @@ export function ResponsiveNavigation({
   // leaves the user staring at the menu they just used.
   React.useEffect(() => setMoreOpen(false), [pathname]);
 
+  // D15 Choice 7 (E7): paraprofessionals in the teacher shell see only the
+  // single read-only learner list entry (/teacher/students).
+  const effectiveIsVisible = React.useMemo(() => {
+    if (role === "teacher" && user.role === "paraprofessional") {
+      return (destination: NavDestination) =>
+        destination.webPath === "/teacher/students" && (!isVisible || isVisible(destination));
+    }
+    return isVisible;
+  }, [role, user.role, isVisible]);
+
   const activeDestinationId = React.useMemo(
-    () => mostSpecificActiveId(isVisible ? webDestinations(role).filter(isVisible) : webDestinations(role), pathname),
-    [role, pathname, isVisible],
+    () =>
+      mostSpecificActiveId(
+        effectiveIsVisible ? webDestinations(role).filter(effectiveIsVisible) : webDestinations(role),
+        pathname,
+      ),
+    [role, pathname, effectiveIsVisible],
   );
 
   const ctx = React.useMemo<NavContext>(
@@ -53,9 +67,9 @@ export function ResponsiveNavigation({
       activeLearnerId,
       activeDestinationId,
       badge: (destination: NavDestination) => badgeFor(destination.badgeSource),
-      visible: isVisible,
+      visible: effectiveIsVisible,
     }),
-    [pathname, activeLearnerId, activeDestinationId, badgeFor, isVisible],
+    [pathname, activeLearnerId, activeDestinationId, badgeFor, effectiveIsVisible],
   );
 
   return (
