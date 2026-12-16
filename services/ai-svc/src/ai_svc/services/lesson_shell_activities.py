@@ -913,6 +913,13 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
         "1/4 (1 X), 1/2 (2 Xs), 3/4 (3 Xs), 1 1/4 (1 X)') so a learner or screen reader has every "
         "number needed without an undrawn image; never say 'look at the line plot below' without "
         "writing out all plotted values.",
+        "- when an objective names BOTH making or displaying a line plot of fractional measurements "
+        "(such as 1/2, 1/4, 1/8) AND solving addition or subtraction problems from that plot, "
+        "one scored step (using sort-into-groups@1) MUST have the learner place measurements onto "
+        "the plot's fractional tick-mark bins including every unit fraction named in the objective, "
+        "and another scored step plus the fresh independent check MUST solve an addition or "
+        "subtraction problem using the plotted fractions (express every measurement and answer "
+        "as a fraction, never rounded decimals or grade-6 terms like range, IQR, or median).",
         f"- the fresh independent check ({plan['checkSlotId']}) asks something NEW: not the prompt, the "
         'items or the passage of any earlier step. Only that step has "isCheck": true.',
         '- exactly one practice step is tagged "difficultyTier": "challenge" (the one the plan marks).',

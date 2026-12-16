@@ -634,6 +634,17 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - `services/billing-svc`: `tsc --noEmit` 0 errors; **whole `billing-svc` test suite on Postgres 16** (`tests/*.test.ts`): **exit 0 (0 failures)**, including `t1-checkout-stripe-body.test.ts` (**11/11 PASS**) and `coupon-hardening.test.ts` (**13/13 PASS**).
   - `apps/web`: `tsc --noEmit` reports **0 errors** in Devin files (only unrelated `StageScene.tsx:326`).
 
+### B6.9 + B6.12 — `ccss-math.4.MD.B.4` fix with `lesson-shell/2.7.0` pin & closed discount-reasons verification
+- **4.MD.B.4 prompt rule (`services/ai-svc/src/ai_svc/services/lesson_shell_activities.py`):** Added the two-action fractional measurement line-plot rule (scored `sort-into-groups@1` step plotting fractional measurements onto tick-mark bins including every named unit fraction `1/2, 1/4, 1/8`, plus another scored step and the fresh independent check solving addition/subtraction using exact fractions — never rounded decimals or grade-6 terms `range`/`IQR`/`median`). Bumped `content_generation` to `content-generation/2026-12-16.1` in `services/ai-svc/src/ai_svc/prompts/versions.py` and re-recorded the 3 `LESSON_SHELL_PINS` user hashes (system pins unchanged) in `services/ai-svc/tests/test_lesson_studio_v1.py`.
+- **4.MD.B.4 teaching segment (`packages/lesson-shell`):** Added `fraction_difference` focus to `teaching-segment.ts` (`dataDisplayStateSchema`, `dataDisplayAnswer`) and `teaching-generators.ts`, added exact fraction rendering (`fractionLabel`, zero decimals, zero `range`/`IQR`/`median`) and `topicModelAnswer` fraction output in `teaching-topic-generators.ts`, and updated `4.MD.B.4` in `math-topic-map.ts` to `values: [0.125, 0.25, 0.25, 0.375, 0.5, 0.5, 0.75, 0.875]`, `focus: "fraction_difference"`.
+- **Prompt pin (`lesson-shell/2.6.0` → `lesson-shell/2.7.0`):** Moved once in `services/learning-svc/src/services/lesson-script-versions.ts`, `services/learning-svc/tests/c9-generated-activity.test.ts`, and `docs/release/generated-lesson-candidate/candidate.synthetic.json` (no committed sealed scorecard in the repo; `lesson-eval.test.ts` + `generated-lesson-candidate.test.mjs` verify dynamic binding).
+- **B6.12 (Closed `unappliedDiscount.reason` list):** Verified intact on `integration/platform-redteam-2026-12-13` (all 9 closed values in `UNAPPLIED_DISCOUNT_REASONS` + `assertUnappliedDiscountReason` + committed OpenAPI/client); `pnpm --filter @aivo/api-client run api:check` PASS (`generated outputs match the committed files`).
+- **Verification:**
+  - `packages/lesson-shell`: `math-topic-map.test.ts` (**8/8 PASS**, including rendered `4.MD.B.4` segment check and hand-built K-5 two-action fixture passing `realizeGeneratedLesson`, test-only and never reserved), `math-topic-coverage.test.ts` (**549/549 PASS**), `teaching-generators.test.ts` (**48/48 PASS**), `tsc` build exit 0.
+  - `services/ai-svc`: `pytest` `test_lesson_shell_activity_prompt.py` + `test_dual_model_validation.py` + `test_lesson_studio_v1.py` (**352/352 PASS**, including B6.9 prompt-rule assertion and deterministic `validate_output` pass on the hand-built fixture).
+  - `services/learning-svc`: `c9-generated-activity.test.ts` + `evals/__tests__/lesson-eval.test.ts` (**23/23 PASS**), `tsc --noEmit` exit 0.
+  - `scripts/release/__tests__/generated-lesson-candidate.test.mjs`: **4/4 PASS**.
+
 
 
 
