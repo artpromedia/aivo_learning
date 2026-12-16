@@ -1069,6 +1069,158 @@ The original platform `tsc --noEmit` used a partial checkout and a source alias 
 
 ### Close-out
 
+#### 16 December follow-up, sections 1, 1b and 7
+
+**Complete checkout.** I started this follow-up at `ae997ed9` and merged integration through `63fa014c` before preparing the commits. The application checks include `74ec7ec8`. The next change was the lead's overnight note. I used the complete tracked tree, workspace packages and local builds of brand and lesson-shell. The earlier partial-checkout note below describes the previous delivery. The full web suite and web typecheck hit a memory limit. See C0 below.
+
+| Order | Commit | Result |
+| --- | --- | --- |
+| 1 | `1f5b159e` | FamilyWorkspace uses literal links to `/parent/messages` and `/parent/notifications`. The repository navigation check has no new exception. |
+| 1b | `5f05fefd` | The Focus layout receives a parent session and tenant flags. The progress tests await the server page and exercise both branches with the real roster provider. They check sign-in on expiry, retry into the correct learner and onboarding after a successful empty read. |
+| 7 / C8 | `5ece3909` | Only the special-education home and its review queue are mounted. The approved decision is one list on the existing deadlines tab. No second page. The district, school, sponsor and platform builder changes stay held, including after Devin's 7.4 update. |
+| C10, area 6 | `9b2d9c1a` | The public site uses the existing public switch and reads. The main pages, subject list, subject detail, trust, family experiences and lesson preview have switched bodies. Secondary pages use the public frame with their existing bodies. The campaign keeps a compact frame. |
+| C10, area 7 | `c49f8fbc` | [Document handoff and renderer checks](one-product/document-design-handoff.md). The web switch list has no document switch. Code in the mail and report services is Devin's. No delivery or export changed here. |
+| C2 inventory | `dc1e78cd` | Regenerated the three journey files. The only differences are the two already wired coupon controls (`createCoupon` and `bulkGenerateCoupons`) and their totals. |
+
+No new route, permission, contract, allowlist entry or flag value. Today's session and tenant assignment checks run before the new home reads. The deadlines tab keeps the legacy and canonical IEP paths separate. A canonical session gets no named preview in the server payload. Current staff admission, the platform console, the operator shell and the other four held homes are unchanged. The public `/platform` below is on the marketing host.
+
+**C8 checks.** The original ten-file selection included the unapplied sponsor-home spec. I left it with the held patch and included the existing special-education redirect test in its place. With the accepted `d2f50f82` builder, the same ten files went from **111 passed and 49 failed to 160 passed and none failed**. The overview went from 10/33 to 33/33 and the queue from 17/43 to 43/43. At `f16a4f6b`, Devin's acceptance file added five passing cases. Two further failing cases caught service diagnostics in client props, stale snapshot dates and the intervention drill-down. The final selection passed **167/167 across 11 files**. Another 27 IEP workspace and admission tests passed.
+
+The anonymous overview uses the full service windows, never the five preview rows for totals. For one overdue and cumulative 1/3/5 the segments are 1/1/2/2. Inconsistent windows suppress the chart and its review alerts. A missing or unconfigured source reads “Not read” and a failed read stays distinct. The overdue count and segment say 365 days. A date one minute before the read instant is late even when rounded days are zero. Each stale figure uses its own snapshot. The interventions count has no new link because canonical IEP ignores the legacy section. The other review links include the selected school and filter. The home contains neither learner names nor learner IDs, including accessible labels. The existing queue is where authorized staff see names.
+
+##### Screen evidence
+
+The family changes correct literal links and test coverage only. The rendered targets have the same href values. The family tests exercise `AIVO_FEATURE_ONE_PRODUCT_FAMILY` off and on at `/parent/focus` and `/parent/progress`. No new family screen or screenshot was produced for these test fixes.
+
+The two admin routes below use `AIVO_FEATURE_ADMIN_DASHBOARDS_V3`. All marketing rows use `AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE`. Each ZIP pairs the unchanged before/off image with the on image. The [admin manifest](closeout/evidence-codex/special-education/comparison.json) and [public manifest](closeout/evidence-codex/public-site/comparison.json) retain all three independent SHA-256 values. Counts below give failing cases on the old page and passing cases on the new one. Shared files are counted once in suite totals.
+
+| Route | Test and result | Captures |
+| --- | --- | --- |
+| `/admin`, assigned sped_lead | Overview, 23 failures initially, 35 passing finally | [Home](closeout/evidence-codex/special-education/sped-home.zip) |
+| `/admin/school/[schoolId]/sped?tab=deadlines` | plan-review-queue, 26 failures, 43 passing | [Reviews](closeout/evidence-codex/special-education/sped-reviews.zip) |
+| `/` and `/start` | PublicSite, 11 failures initially, 14 passing finally. The campaign's existing 10 tests also passed. | [Home](closeout/evidence-codex/public-site/home.zip), [campaign](closeout/evidence-codex/public-site/start.zip) |
+| `/tutors` and `/tutors/[slug]` | Subjects, 11 failures and 16 passing before the platform cases were added | [Subjects](closeout/evidence-codex/public-site/subjects.zip), [math detail](closeout/evidence-codex/public-site/math.zip) |
+| `/platform` | 10 failures, 11 passing, 27/27 with Subjects | [Overview](closeout/evidence-codex/public-site/platform.zip) |
+| `/platform/tour#preview` | Preview, 13 failures initially, 16 passing finally | [Lesson](closeout/evidence-codex/public-site/preview.zip) |
+| `/families` and `/families/pricing` | Families, 11 failures initially, 15 passing finally | [Families](closeout/evidence-codex/public-site/families.zip), [pricing](closeout/evidence-codex/public-site/pricing.zip) |
+| `/institutions/schools-districts` and `/institutions/special-education` | Schools, 5 failures, 9 passing. Two old preview destinations also failed before the new anchor. | [Schools](closeout/evidence-codex/public-site/schools.zip), [special education](closeout/evidence-codex/public-site/special.zip) |
+| `/trust` | Trust, 11 failures, 13 passing | [Trust](closeout/evidence-codex/public-site/trust.zip) |
+| `/family-experiences` | Experiences, 19 failures, 20 passing | [Pilot and accounts](closeout/evidence-codex/public-site/experiences.zip) |
+
+Local Chromium rendered the actual page components and CSS with fictional school and pricing data, stubbed service and framework dependencies and the legacy IEP read. The public baseline was `ae997ed9`. The admin comparison used the original routes at `74ec7ec8`. English and Arabic at 320, 390, 834, 1112 and 1440 px gave **20/20 admin and 120/120 public off pairs identical**. All 140 on views fit their widths, with one main and one h1. The existing English queue had 43 px of horizontal overflow at 320 px before and off. These are static render checks. They do not establish live service behavior, consent flow, hydration on every route, device performance or a screen-reader pass.
+
+**Public boundaries.** The original subject URLs stay in use. The lesson preview keeps the existing tour-open event and does not emit seven fictitious walkthrough steps, collect answers or award credit. It preserves the old practice and report anchors. A device without a local speech voice shows the text. Campaign signup, the consent controls and the legal publication check remain. The new pricing view uses served prices, trial conditions and signup links. It leaves out the English-only competitor comparison and old tutor-count promotion. Focus signup explains that the add-on comes later. Pilot source and disclosure text stay in approved English inside localized layouts. Registry changes and translation approvals belong with the lead. The Gate 3 hard-coded copy count fell from 185 to 183.
+
+##### C0 verification and reproduction
+
+Run the following from `apps/web`. For the red cases, use the new test files against the pre-change pages with the corresponding fixtures and component modules present. Repeat the same selection on the implementation. The initial family run at `ae997ed9` had **27 passed and 6 failed** (one navigation, two Focus, three progress). The expanded suite finished **38/38**. The combined early selection passed 611/611 in 43 files. After review the final three selections below passed **38/38, 167/167 and 124/124** respectively. Counts overlap with the earlier selection.
+
+```bash
+V=node_modules/.bin/vitest
+$V run scripts/internal-navigation.test.ts src/app/parent/focus/__tests__/focus-page-rollout.test.tsx src/components/parent/ParentReadStates.test.tsx --maxWorkers=1 --minWorkers=1
+$V run src/lib/auth/__tests__/b2-sponsor-admission.test.ts src/lib/admin/__tests__/sped-redirect.test.ts src/components/admin/SponsorDashboard.test.tsx src/lib/admin/admin-dashboards-v3.test.ts src/lib/admin-dashboard/rebuilt-homes/__tests__/ src/app/admin/__tests__/{dashboard-shell,plan-review-queue}.test.tsx src/components/admin/v3/home/ --maxWorkers=1 --minWorkers=1
+$V run src/components/public-site/ 'src/app/(campaign)/__tests__/start-page.test.tsx' --maxWorkers=1 --minWorkers=1
+$V run src/lib/iep/__tests__/workspace-cutover.test.tsx src/server/__tests__/{sped-workspace-seam,sped-lead-seam}.test.ts
+```
+
+The complete-checkout commands cover the combined delivery. I did not run a separate full suite after each individual commit.
+
+| Command from the repository root | Result |
+| --- | --- |
+| `(cd apps/web && node_modules/.bin/vitest run --maxWorkers=2 --minWorkers=1)` | **Incomplete, exit 137.** The full command and smaller sharded attempts were killed under memory pressure. No full pass count claimed. The navigation test passed separately. |
+| `pnpm --filter ./apps/web run typecheck` | **Incomplete, exit 137**, including a retry with the incremental cache. I also ran TypeScript syntactic and semantic diagnostics for every changed TS/TSX source using the project config. The first pass found five errors in the review fixture and optional timestamp. After fixing both, all 51 changed TS/TSX files were clean. |
+| `pnpm --filter ./apps/platform-admin run typecheck` | Both TypeScript projects passed. |
+| `pnpm --filter ./apps/platform-admin run test --maxWorkers=2 --minWorkers=1` | 1,821/1,821 in 208 files. |
+| `node scripts/run-all-audits.mjs` | 65/67 after the inventory and copy updates and Devin's B4 fixes. The two open findings are below. |
+| `node scripts/ci/check-design-ratchets.mjs` | Fails only on comms-svc, 180 raw colors against 171 recorded. I left the ledger intact. |
+| `node scripts/ci/check-official-logo.mjs`, `node scripts/check-language-surface-copy.mjs`, `node apps/web/scripts/extract-bff-calls.mjs --check` | Pass. The allowlists cover 891 web and 237 platform call sites. |
+
+<details><summary>Application paths under <code>apps/web/src</code></summary>
+
+| File | Change |
+| --- | --- |
+| `app/(approved-marketing)/family-experiences/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(approved-marketing)/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(campaign)/layout.tsx` | Choose the switched frame and retain the original branch. |
+| `app/(marketing)/families/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(marketing)/families/pricing/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(marketing)/institutions/schools-districts/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(marketing)/institutions/special-education/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(marketing)/layout.tsx` | Choose the switched frame and retain the original branch. |
+| `app/(marketing)/platform/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(marketing)/platform/tour/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(marketing)/trust/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(marketing)/tutors/[slug]/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/(marketing)/tutors/page.tsx` | Choose the switched page and retain the original branch. |
+| `app/admin/__tests__/plan-review-queue.test.tsx` | Check plan-review-queue behavior and regressions. |
+| `app/admin/page.tsx` | Select the assigned special-education home after admission. |
+| `app/admin/school/[schoolId]/sped/page.tsx` | Select the queue only for deadlines and keep the IEP cutover check. |
+| `app/admin/school/[schoolId]/sped/readLegacyPlanReviews.ts` | Validate the legacy server read before projecting the queue. |
+| `app/parent/focus/__tests__/focus-page-rollout.test.tsx` | Check focus-page-rollout behavior and regressions. |
+| `components/admin/v3/PlanReviewQueue.module.css` | Apply responsive PlanReviewQueue styles. |
+| `components/admin/v3/PlanReviewQueue.tsx` | Render the authorized list, date windows, filters and read states. |
+| `components/admin/v3/home/Overview.module.css` | Apply responsive Overview styles. |
+| `components/admin/v3/home/Overview.test.tsx` | Check Overview behavior and regressions. |
+| `components/admin/v3/home/Overview.tsx` | Render anonymous KPIs, disjoint deadlines, notices and preview. |
+| `components/admin/v3/home/copy.json` | Supply copy wording in ten locales. |
+| `components/admin/v3/home/copy.ts` | Choose the locale and fallback. |
+| `components/admin/v3/home/labels.test.ts` | Check labels behavior and regressions. |
+| `components/admin/v3/home/labels.ts` | Localize data states, comparisons and admin UI labels. |
+| `components/admin/v3/home/readHome.ts` | Keep campus validation, dates and service diagnostics on the server. |
+| `components/admin/v3/home/renderHome.tsx` | Compose refresh controls, data status and the overview. |
+| `components/admin/v3/planReviewPreview.ts` | Validate rows against service windows and keep totals separate. |
+| `components/family/FamilyWorkspace.tsx` | Make both inbox destinations statically discoverable. |
+| `components/gate3/ParentAccounts.tsx` | Use the published accounts and withdrawal policy in the switched presentation. |
+| `components/marketing/pricing/FamilyPlanCards.tsx` | Retain plan actions in the compact view. |
+| `components/marketing/pricing/FamilyPricingExperience.tsx` | Compose billing periods, trial, Focus and estimator controls. |
+| `components/parent/ParentReadStates.test.tsx` | Check ParentReadStates behavior and regressions. |
+| `components/public-site/Experiences.messages.json` | Supply Experiences wording in ten locales. |
+| `components/public-site/Experiences.module.css` | Apply responsive Experiences styles. |
+| `components/public-site/Experiences.test.tsx` | Check Experiences behavior and regressions. |
+| `components/public-site/Experiences.tsx` | Separate registry figures, modeled examples and approved accounts. |
+| `components/public-site/Families.messages.json` | Supply Families wording in ten locales. |
+| `components/public-site/Families.module.css` | Apply responsive Families styles. |
+| `components/public-site/Families.test.tsx` | Check Families behavior and regressions. |
+| `components/public-site/Families.tsx` | Compose the observation sample, family supports and pricing. |
+| `components/public-site/Home.messages.json` | Supply Home wording in ten locales. |
+| `components/public-site/Platform.messages.json` | Supply Platform wording in ten locales. |
+| `components/public-site/Platform.module.css` | Apply responsive Platform styles. |
+| `components/public-site/Platform.tsx` | Keep the five public product anchors and sample links. |
+| `components/public-site/Preview.messages.json` | Supply Preview wording in ten locales. |
+| `components/public-site/Preview.module.css` | Apply responsive Preview styles. |
+| `components/public-site/Preview.test.tsx` | Check Preview behavior and regressions. |
+| `components/public-site/Preview.tsx` | Run the local choice grid, supports, dialog and device speech. |
+| `components/public-site/PreviewPage.tsx` | Resolve lesson strings, metadata and Free plan availability. |
+| `components/public-site/PublicHome.tsx` | Offer a real lesson preview and paths for families and schools. |
+| `components/public-site/PublicNavigation.tsx` | Handle the compact public navigation. |
+| `components/public-site/PublicSite.module.css` | Apply responsive PublicSite styles. |
+| `components/public-site/PublicSite.test.tsx` | Check PublicSite behavior and regressions. |
+| `components/public-site/PublicSite.tsx` | Compose accessible landmarks, consent links, store links and compact campaign controls. |
+| `components/public-site/Schools.messages.json` | Supply Schools wording in ten locales. |
+| `components/public-site/Schools.module.css` | Apply responsive Schools styles. |
+| `components/public-site/Schools.test.tsx` | Check Schools behavior and regressions. |
+| `components/public-site/Schools.tsx` | Compose school and special-education pages using approved records. |
+| `components/public-site/SchoolsQuestions.tsx` | Expose school questions and answers. |
+| `components/public-site/Subjects.messages.json` | Supply Subjects wording in ten locales. |
+| `components/public-site/Subjects.module.css` | Apply responsive Subjects styles. |
+| `components/public-site/Subjects.test.tsx` | Check Subjects behavior and regressions. |
+| `components/public-site/Subjects.tsx` | Render readable subject names on the existing tutor paths. |
+| `components/public-site/Trust.messages.json` | Supply Trust wording in ten locales. |
+| `components/public-site/Trust.module.css` | Apply responsive Trust styles. |
+| `components/public-site/Trust.test.tsx` | Check Trust behavior and regressions. |
+| `components/public-site/Trust.tsx` | Retain disclosure sources, trust anchors and the legal publication hold. |
+
+</details>
+
+##### Requests for the lead
+
+- Repeat the full web run on a host with memory available for the suite. This workspace has about 9.7 GiB shared RAM and no swap. Exit 137 coincided with increments in the kernel OOM kill counter. Missing source files and unresolved packages did not cause these stops.
+- For L6, add the routes in the table. Include an unassigned school, canonical and legacy queues, names absent on the home, review filters, localized aliases, campaign CTA and trust disclosure, legal hold and degraded prices. The approved public header uses Sign in. Check the existing browser test that expects a primary signup CTA. Include the new public and admin component directories in the lead's design coverage.
+- For `mobile:parity:strict`, review mobile TeacherHome's `listTeacherRoster` against the web teacher read with the two owners. For `i18n:audit`, check `team.accept.blurb.sponsor_admin` in nine non-English catalogues with the separate area 2 delivery. The access screen work is not included in these commits. Ask Devin to resolve the mail-service color count, the seven English-fallback email languages and the report's HTML fallback with a PDF suffix.
+- Keep C4–C6, the other homes, D20 publication and the operator-shell switch held under the existing decisions. F05 follows the accepted homes and queue when its platform destination, read and permission are approved. This delivery did not change staging, production, values, workflows or pull requests. I did not exercise live payments, send mail or run native or signed-in end-to-end tests.
+
+#### Previous close-out through da91c96c
+
 **C0. I could not obtain a complete checkout.** Git transport required credentials unavailable here. I reconstructed the integration tree at `2ff256ca` using GitHub objects, verified the root tree `516f64d2` and checked the files I used against their Git blob IDs. I used the same branch for delivery. I merged concurrent work without rebasing. The latest implementation and evidence commits are listed below. The final checks below include the integration updates through `fcd24301`.
 
 I assembled all 734 tracked platform-admin files and built the eight workspace dependencies with the frozen lockfile. The web tree remains partial. The lead's [complete-checkout evidence](evidence/closeout-checks-2026-12-16.md) at `d218d501` and selected rows at `023b0418` includes 67 passing release audits and the E1 and E2 failures. Those audit results predate this series. The current platform recheck is below.
