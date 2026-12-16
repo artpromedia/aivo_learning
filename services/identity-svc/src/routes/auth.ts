@@ -141,8 +141,34 @@ import {
   INVITE_REQUEST_NEW_DAY_LIMIT,
 } from "../lib/invite-rate-limit.js";
 
-async function hashPassword(password: string): Promise<string> {
+/** The password hash register writes. Exported so the test-mode fixture
+ *  register route (test-helpers.ts) hashes with the very same function. */
+export async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
+}
+
+/**
+ * The tenant a self-serve registration provisions for its account: each
+ * persona gets its own fresh tenant so the new account is isolated and can be
+ * scoped/upgraded later (staff typically then join an existing org via the
+ * invite flow). Tenant type drives the licensing model downstream (see
+ * users.ts seat enforcement): B2C_FAMILY → parent-pay, B2B_* → seat-licensed.
+ * Shared with the test-mode fixture register route so both name it alike.
+ */
+export function selfServeTenantSpec(
+  role: string,
+  name: string,
+): { type: "B2C_FAMILY" | "B2B_SCHOOL" | "B2B_DISTRICT"; name: string } {
+  const TENANT_FOR_ROLE: Record<
+    string,
+    { type: "B2C_FAMILY" | "B2B_SCHOOL" | "B2B_DISTRICT"; name: string }
+  > = {
+    PARENT: { type: "B2C_FAMILY", name: `${name}'s Family` },
+    TEACHER: { type: "B2B_SCHOOL", name: `${name}'s School` },
+    SCHOOL_ADMIN: { type: "B2B_SCHOOL", name: `${name}'s School` },
+    DISTRICT_ADMIN: { type: "B2B_DISTRICT", name: `${name}'s District` },
+  };
+  return TENANT_FOR_ROLE[role] ?? TENANT_FOR_ROLE.PARENT;
 }
 
 /**
@@ -1040,21 +1066,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const newHash = await hashPassword(password);
       const started = performance.now();
 
-      // Each self-serve persona gets its own freshly-provisioned tenant so
-      // the new account is isolated and can be scoped/upgraded later (staff
-      // typically then join an existing org via the invite flow). Tenant
-      // type drives the licensing model downstream (see users.ts seat
-      // enforcement): B2C_FAMILY → parent-pay, B2B_* → seat-licensed.
-      const TENANT_FOR_ROLE: Record<
-        string,
-        { type: "B2C_FAMILY" | "B2B_SCHOOL" | "B2B_DISTRICT"; name: string }
-      > = {
-        PARENT: { type: "B2C_FAMILY", name: `${name}'s Family` },
-        TEACHER: { type: "B2B_SCHOOL", name: `${name}'s School` },
-        SCHOOL_ADMIN: { type: "B2B_SCHOOL", name: `${name}'s School` },
-        DISTRICT_ADMIN: { type: "B2B_DISTRICT", name: `${name}'s District` },
-      };
-      const tenantSpec = TENANT_FOR_ROLE[role] ?? TENANT_FOR_ROLE.PARENT;
+      // Each self-serve persona gets its own freshly-provisioned tenant
+      // (see selfServeTenantSpec).
+      const tenantSpec = selfServeTenantSpec(role, name);
 
       let created: Awaited<ReturnType<typeof queueEmailVerification>>;
       try {
