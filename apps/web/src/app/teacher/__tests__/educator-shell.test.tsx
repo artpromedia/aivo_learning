@@ -75,7 +75,9 @@ describe.each(["teacher", "therapist"] as const)("%s layout", area => {
     await show(area, true, "/" + area, "en", "learner", false);
     expect(state.guard).toHaveBeenCalledWith(area === "teacher"
       ? ["teacher", "paraprofessional"]
-      : ["therapist", "case_manager", "counselor"]);
+      // D15 choice 7 (7.1): /therapist is therapist-only; case managers and
+      // counselors land on /staff/me/caseload.
+      : ["therapist"]);
     expect(state.enabled).not.toHaveBeenCalled();
     expect(screen.getByText("Denied")).toBeTruthy();
     expect(screen.queryByText("Current page")).toBeNull();
@@ -129,8 +131,6 @@ describe.each(["teacher", "therapist"] as const)("%s layout", area => {
 
 it.each([
   ["teacher", "paraprofessional"],
-  ["therapist", "case_manager"],
-  ["therapist", "counselor"],
 ] as const)("preserves the admitted %s session for %s", async (area, role) => {
   await show(area, true, role === "paraprofessional" ? "/teacher/students" : "/" + area, "en", role);
   expect(within(screen.getByTestId(area)).getByText("Current page")).toBeTruthy();
