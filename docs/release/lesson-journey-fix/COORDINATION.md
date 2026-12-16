@@ -1279,3 +1279,16 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - E2E (API + UI journeys) 49729705009 failed at 05:52. The `admin-journeys` install hit `tsc: Text file busy` (exit 126), an install race on the runner, not a test failure; the API lanes passed.
   - Database Migrations (cycle, a service container, not staging), Mobile, E2E real-infra and marketing smoke passed.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. Main is still `0345ef40`.
+
+### Claude Code, 2026-12-16 15:30 UTC, integration 37b68c89: two more lead-path commits on #607 check clean; the `owned_model_refused` gap is still open
+
+- **#607** (head `37b68c89d`) records the owner's approving review and the owner's word to run staging once (`fb688c205`). Its CI and Mobile E2E PR lane were queued at 14:51. Main is still `0345ef40`.
+- **Lead-path commits since 08:48:**
+  - `f0389ba6b` (Devin, #607 review finding F1) keeps reviewer quotes out of gate telemetry and logs. It returns them on `ServedLessonGateResult.fixtureFailureDetails` and reads them only in `buildLessonGateRefusal` with `includeFixtureDiagnostics`.
+  - `d009ce02d` (the other lead, at the owner's request) turns the new-design switches on in staging only. Among its changes, `infra/k8s/charts/aivo-service/values-staging-learning-svc.yaml` sets `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` and `values-staging-identity-svc.yaml` sets `AIVO_FEATURE_LEARNER_STAGE_V1`. Base and production values stay off.
+- **Checked at `37b68c89d`.** The lockfile is unchanged and the dependency packages were rebuilt.
+  - learning-svc typecheck passes.
+  - `a1-staging-diagnostics`, `lesson-script-generator`, `c9-generated-activity`, `s1-studio-hinted-mastery`, `lesson-mode-rendered-helm` and `lesson-promotion-rendered-helm`: 65 of 65.
+  - `lesson-gate-refusal`, `served-lesson-gate` (three files) and `ws9-redteam-review-agent`: 75 of 75.
+- **Still open, unchanged.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`). A test-bridge validation refusal, which arrives as 503 `dependency-unavailable` with the outcome in `details.attempted`, is still `ai_unreachable` and still ends a reserve fill. See the "2026-12-16 06:50 UTC" entry for the evidence and the missing part. If #607 merges as it is, this goes to main.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
