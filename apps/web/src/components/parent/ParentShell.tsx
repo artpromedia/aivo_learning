@@ -28,7 +28,7 @@ export function ParentShell({ user, children, accessV2 = false }: { user: User; 
   return accessV2 ? <ParentAccessFrame shell={shell}>{children}</ParentAccessFrame> : shell;
 }
 
-function ParentAccessFrame({ shell, children }: { shell: React.ReactNode; children: React.ReactNode }) {
+export function ParentAccessFrame({ shell, children }: { shell: React.ReactNode; children: React.ReactNode }) {
   const path = usePathname();
   const query = useSearchParams();
   // ParentLayout still verifies the role. Keep the usual navigation, active
@@ -87,7 +87,7 @@ function ParentChrome({ user, children }: { user: User; children: React.ReactNod
  * learner; saying so is the point. Swapping which child's data is on screen
  * without a word is how a parent ends up reading the wrong report.
  */
-function RevokedNotice() {
+export function RevokedNotice() {
   const { notice, dismissNotice, activeLearner } = useParentLearners();
   if (notice !== "access.revoked") return null;
   return (

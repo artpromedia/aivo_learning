@@ -1,0 +1,149 @@
+.review {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 62rem;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: auto;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  background: var(--access-page);
+  color: var(--access-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.review > section,
+.title {
+  padding: clamp(1rem, 2.6vw, 1.5rem);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  background: var(--access-surface);
+}
+.title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.title h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.25;
+  margin-block: 0.75rem 0.35rem;
+}
+.title p span {
+  display: block;
+  font-weight: 500;
+  color: var(--access-muted);
+}
+.review h2 {
+  font-size: 1.18rem;
+  line-height: 1.35;
+}
+.review :is(h3, p, a, button, textarea, label) {
+  font-size: 1rem;
+}
+.review :is(a, button, input, select) {
+  min-block-size: 44px;
+}
+.review :is(a, button, textarea, input, select):focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+.review table {
+  table-layout: fixed;
+  text-align: start;
+  font-size: 1rem;
+}
+.review :is(th, td) {
+  text-align: start;
+  padding: 0.75rem 0.4rem;
+  vertical-align: top;
+}
+.review :is(th, td, li) span {
+  font-size: 0.875rem;
+}
+.review table thead {
+  font-size: 0.875rem;
+}
+.review table td span:last-child {
+  display: none;
+}
+.review td span:first-child {
+  font-size: 1rem;
+}
+.review li {
+  flex-wrap: wrap;
+}
+.choices {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  margin-block-start: 1rem;
+}
+.choices button,
+.actions button {
+  border: 1px solid var(--access-control);
+  background: var(--access-surface);
+  color: var(--access-ink);
+  padding: 0.65rem 1rem;
+  border-radius: var(--access-button-radius);
+}
+.choices button[aria-pressed="true"] {
+  color: var(--access-accent);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  background: var(--access-tint);
+}
+.effect {
+  padding: 1rem;
+  border-inline-start: 4px solid var(--access-ink);
+  background: var(--access-soft);
+}
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.actions button:first-child {
+  background: var(--access-ink);
+  color: var(--access-surface);
+}
+.review textarea {
+  background: var(--access-surface);
+  border: 1px solid var(--access-control);
+}
+.review :is(a, button):hover {
+  text-decoration: underline;
+}
+.review:dir(rtl) > div:first-child svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 38rem) {
+  .review table,
+  .review tbody,
+  .review tr,
+  .review td,
+  .review th {
+    display: block;
+  }
+  .review table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .review td {
+    display: flex;
+    flex-direction: column-reverse;
+    padding-block: 0.4rem;
+  }
+  .review table td span:last-child {
+    display: block;
+    margin: 0;
+  }
+  .review table td:last-child {
+    padding-block-end: 1rem;
+  }
+}

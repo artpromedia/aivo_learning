@@ -90,6 +90,7 @@ import {
   type MetricPillData,
   type ParentPrimaryKind,
 } from "@/components/home";
+import { FamilyHome } from "./FamilyHome";
 import { useParentLearners } from "./ParentLearnerContext";
 import { LearnerDetailsCard } from "./LearnerDetailsCard";
 import { DiscoveryResultsReadyCard } from "./DiscoveryResultsReadyCard";
@@ -101,9 +102,11 @@ const openBrainTasks = (tasks: BrainTask[] | null | undefined): BrainTask[] =>
 
 export function ParentHomeV2({
   parentName,
+  familyHome = false,
   learningExperienceFlags = DEFAULT_LEARNING_EXPERIENCE_FLAGS,
 }: {
   parentName: string | null;
+  familyHome?: boolean;
   learningExperienceFlags?: LearningExperienceFlags;
 }) {
   const t = useTranslations("parent.home");
@@ -160,6 +163,7 @@ export function ParentHomeV2({
         key={activeLearner.id}
         parentName={parentName ?? ""}
         learner={activeLearner}
+        familyHome={familyHome}
         learningExperienceFlags={learningExperienceFlags}
       />
     </>
@@ -194,10 +198,12 @@ function LearnerSwitchAnnouncer({ learnerId, name }: { learnerId: string; name: 
 function ParentHomeV2Content({
   parentName,
   learner,
+  familyHome,
   learningExperienceFlags,
 }: {
   parentName: string;
   learner: Learner;
+  familyHome: boolean;
   learningExperienceFlags: LearningExperienceFlags;
 }) {
   const t = useTranslations("parent.home");
@@ -212,9 +218,16 @@ function ParentHomeV2Content({
   const iep = useResult(() => api.getIEPForLearner(id), [id]);
   const brainTasks = useResult(() => api.listBrainTasks("active"), [id]);
   const recs = useResult(() => api.listRecommendations(id), [id]);
-  const sessions = useResult(() => api.listSessions(id), [id]);
+  // The existing strict read preserves outages instead of returning an empty calendar.
+  const sessions = useResult(
+    () => familyHome ? api.listSessions(id, undefined, { strict: true }) : api.listSessions(id),
+    [id, familyHome],
+  );
   const homework = useResult(() => api.listHomework(id), [id]);
-  const convos = useResult(() => api.listConversations(), [id]);
+  const convos = useResult(
+    () => familyHome ? api.listConversations(id) : api.listConversations(),
+    [id, familyHome],
+  );
   const insight = useResult(() => listAdaptationExplainability(id), [id]);
   const progress = useResult(() => getProgressToGradeLevel(id), [id]);
   const iepTeam = useResult(() => api.getIepTeam(id), [id]);
@@ -363,10 +376,15 @@ function ParentHomeV2Content({
   // with no learner attribution are account-level and stay).
   const openTasks = openBrainTasks(brainTasks.data?.tasks).filter((task) => {
     const owner = task.learnerId ?? task.deepLink?.learnerId ?? null;
+    if (familyHome && task.deepLink?.learnerId && task.deepLink.learnerId !== id) return false;
     return owner === null || owner === id;
   });
-  const pendingRecs = (recs.data ?? []).filter((r: Recommendation) => r.status === "pending");
-  const upcoming = nextUpcomingSession(sessions.data ?? []);
+  const pendingRecs = (recs.data ?? []).filter(
+    (r: Recommendation) => r.status === "pending" && (!familyHome || r.learnerId === id),
+  );
+  const upcoming = nextUpcomingSession(
+    familyHome ? (sessions.data ?? []).filter((row) => row.learnerId === id) : sessions.data ?? [],
+  );
   // Signatures still owed on the current IEP version, from the SERVER-computed
   // approval state (never derived client-side). NOT_FOUND is a real answer —
   // no IEP on file — not a failed source. Only PARENT-role rows drive this
@@ -400,7 +418,6 @@ function ParentHomeV2Content({
   const profileAckTask = openTasks.find((task) => task.kind === "profile_change");
 
   const primaryKind: ParentPrimaryKind = "seeProgress";
-  const primary = buildPrimaryCard({ t, learner });
 
   const inboxTasks = buildInboxTasks({
     t,
@@ -411,19 +428,69 @@ function ParentHomeV2Content({
     signaturesWaiting,
     assessmentFinding,
     upcoming,
-    unread: (convos.data ?? []).filter((c) => c.unread > 0 && !c.archived),
+    unread: (convos.data ?? []).filter(
+      (c) => c.unread > 0 && !c.archived && (!familyHome || c.learnerId === id),
+    ),
     locale,
   });
 
-  const metrics = todayMetrics({ t, engagement, degraded: dashDegraded });
   const activeRun = runs.find((r) => r.status === "in_progress");
   const hwCount = (homework.data ?? []).filter((h) => isOpenHomework(h.status)).length;
 
+  const utility = (
+    <>
+      <RoleQuickActions
+        actions={[
+          { id: "reports", label: t("qa.viewReports"), href: "/parent/reports", icon: <BarChart3 size={18} strokeWidth={1.75} aria-hidden /> },
+          { id: "calendar", label: t("qa.schedule"), href: "/parent/calendar", icon: <CalendarDays size={18} strokeWidth={1.75} aria-hidden /> },
+          { id: "messages", label: t("qa.messageTeam"), href: "/parent/messages", icon: <MessageCircle size={18} strokeWidth={1.75} aria-hidden /> },
+          { id: "careTeam", label: t("qa.careTeam"), href: `/parent/learners/${id}/team`, icon: <Users size={18} strokeWidth={1.75} aria-hidden /> },
+          { id: "resources", label: t("qa.resources"), href: "/parent/resources", icon: <Library size={18} strokeWidth={1.75} aria-hidden /> },
+        ]}
+      />
+      <CapabilityLinks learnerId={id} role="parent" flags={learningExperienceFlags} />
+      <ParentLiveLessonCard learnerId={id} enabled={learningExperienceFlags.coLearningCoach} />
+    </>
+  );
+
+  if (familyHome) {
+    const taskSources = [brainTasks, recs, sessions, convos, findings, iepTeam];
+    const incomplete = [brainTasks, recs, sessions, convos, findings].filter(
+      (source) => source.status === "success" && source.data == null,
+    );
+    return (
+      <FamilyHome
+        greeting={parentName ? t(greetingKey, { name: parentName }) : t(`${greetingKey}NoName`)}
+        parentName={parentName}
+        learner={learner}
+        tasks={inboxTasks}
+        tasksLoading={taskSources.some((source) => source.status === "loading")}
+        failedTasks={[...failedTaskSources, ...incomplete]}
+        dashboard={dash}
+        plan={iep}
+        progress={progress}
+        sessions={sessions}
+        insight={insight}
+        homeworkCount={hwCount}
+        activeSubject={activeRun?.subject}
+        reminders={
+          <>
+            <LearnerDetailsCard learnerId={id} name={learner.firstName} />
+            {discoveryResultsReady ? <DiscoveryResultsReadyCard learnerId={id} name={learner.firstName} /> : null}
+          </>
+        }
+        usage={<PlanUsagePanel learnerId={id} learnerName={learner.firstName} />}
+        utility={utility}
+      />
+    );
+  }
+
+  const metrics = todayMetrics({ t, engagement, degraded: dashDegraded });
   return (
     <RoleHomeShell
       role="parent"
       header={header}
-      primary={primary}
+      primary={buildPrimaryCard({ t, learner })}
       inbox={
         <PriorityInbox
           role="parent"
@@ -482,21 +549,7 @@ function ParentHomeV2Content({
           </section>
         </>
       }
-      utility={
-        <>
-          <RoleQuickActions
-            actions={[
-              { id: "reports", label: t("qa.viewReports"), href: "/parent/reports", icon: <BarChart3 size={18} strokeWidth={1.75} aria-hidden /> },
-              { id: "calendar", label: t("qa.schedule"), href: "/parent/calendar", icon: <CalendarDays size={18} strokeWidth={1.75} aria-hidden /> },
-              { id: "messages", label: t("qa.messageTeam"), href: "/parent/messages", icon: <MessageCircle size={18} strokeWidth={1.75} aria-hidden /> },
-              { id: "careTeam", label: t("qa.careTeam"), href: `/parent/learners/${id}/team`, icon: <Users size={18} strokeWidth={1.75} aria-hidden /> },
-              { id: "resources", label: t("qa.resources"), href: "/parent/resources", icon: <Library size={18} strokeWidth={1.75} aria-hidden /> },
-            ]}
-          />
-          <CapabilityLinks learnerId={id} role="parent" flags={learningExperienceFlags} />
-          <ParentLiveLessonCard learnerId={id} enabled={learningExperienceFlags.coLearningCoach} />
-        </>
-      }
+      utility={utility}
       rail={
         <>
           <LearnerContextCard learner={learner} />

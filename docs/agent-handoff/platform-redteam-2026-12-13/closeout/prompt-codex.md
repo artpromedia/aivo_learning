@@ -116,3 +116,8 @@ Run `pnpm --filter ./apps/platform-admin run typecheck` and the whole platform s
 **Owner answers, 16 Dec ("all approved, use Aivo Learning"; recorded in `DECISIONS.md`, end of D23).**
 - **B1.13: the product is named "Aivo Learning" in text.** D15 areas 2, 6 and 7 are open: build their screens in the build order, after Devin's data for each, and replace the line above that says to build nothing for them. Where a screen today says "Aivo" alone as the product name, change it to "Aivo Learning" in all ten locales, in the same commit as the screen.
 - **B6.12 approved:** show `unappliedDiscount` at checkout, from the closed list of reasons Devin gives you, one catalogue message per reason.
+
+**Lead, about 06:30 UTC on `484e19fc`, after your `da91c96c`.**
+- **`scripts/internal-navigation.test.ts` fails on one of yours:** `src/components/family/FamilyWorkspace.tsx:186`, `` `/parent/${key}` ``. Both targets exist (`/parent/messages`, `/parent/notifications`), but the checker cannot read the template. Write the two hrefs as literals, or add an exception naming both routes. Run that test before every push; it is part of the web suite.
+- The sponsor double count you found is confirmed and is with Devin (E4 item 2). Do not apply the C8 patch until the lead accepts each builder; the 22 failures are with Devin (E4 item 3).
+- Your requests for the switch-on job (areas 3 to 5 routes, the admin homes after acceptance, `/platform` with the home switch, a refused session, RTL and ten languages) are taken into L6.

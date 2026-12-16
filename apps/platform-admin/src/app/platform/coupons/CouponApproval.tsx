@@ -7,8 +7,7 @@ import { Button } from "@/components/primitives";
 import { StepUpDialog } from "@/components/auth/StepUpDialog";
 import type { Operator } from "@/components/auth/useStepUp";
 import type { PlatformRole } from "@/lib/rbac/roles";
-import type { CouponInput, Result } from "@/lib/platform-api";
-import { bffMutate } from "@/lib/platform-api/client";
+import { bulkGenerateCoupons, createCoupon, type CouponInput, type Result } from "@/lib/platform-api";
 
 export type CouponOperator = Operator & { role: PlatformRole; canReadAudit: boolean };
 export type CouponAttempt = {
@@ -18,14 +17,11 @@ export type CouponAttempt = {
 type Outcome = { ok?: boolean; count?: number; code?: string; codes?: string[]; replayed?: boolean; auditDelivered?: boolean };
 export type Receipt = Outcome & { key: string; receivedAt: number };
 
-// The two legacy coupon helpers omit both headers. Use the shared client with
-// its explicit proof and key options. No write is used to discover the scope.
 export async function submitCoupon({ key, input }: CouponAttempt, proof: string): Promise<Result<Outcome>> {
   if (!proof.trim() || !key) return { status: "error", error: "step_up_required" };
-  const options = { idempotencyKey: key };
-  const result = "count" in input
-    ? await bffMutate<Outcome>("POST", "billing/api/billing/admin/coupons/bulk", input, proof, options)
-    : await bffMutate<Outcome>("POST", "billing/api/billing/admin/coupons", input, proof, options);
+  const result: Result<Outcome> = "count" in input
+    ? await bulkGenerateCoupons(input, proof, key)
+    : await createCoupon(input, proof, key);
   if (result.status !== "success") return result;
   const data = result.data;
   const matches = data?.ok === true && ("count" in input
@@ -101,10 +97,11 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
   const [verifying, setVerifying] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [uncertain, setUncertain] = useState(false);
+  const [resolution, setResolution] = useState<"review" | "retry" | "checkList">("review");
+  const uncertain = resolution !== "review";
+  const checkList = resolution === "checkList";
   const [challenge, setChallenge] = useState(0);
   const firstSend = useRef<number | null>(null);
-  const [expired, setExpired] = useState(false);
   const activeChallenge = useRef(0);
   const confirm = useRef<HTMLButtonElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -113,13 +110,18 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
   const action = bulk ? t("generate") : t("createCoupon");
 
   useEffect(() => {
-    if (verifying) panel.current?.querySelector("button")?.focus();
+    if (verifying || checkList) panel.current?.querySelector("button")?.focus();
     else if (!busy) (confirm.current ?? panel.current?.querySelector("h2"))?.focus();
-  }, [verifying, busy]);
+  }, [verifying, busy, checkList]);
 
   function cancelChallenge() {
     activeChallenge.current = 0;
     setVerifying(false);
+  }
+
+  function returnToList() {
+    setResolution("checkList");
+    setError(t(bulk ? "bulkUnconfirmed" : "codeUnconfirmed"));
   }
 
   async function elevated(proof: string) {
@@ -128,12 +130,11 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
     activeChallenge.current = 0;
     setVerifying(false);
     // The billing replay record expires 24 hours after the first write.
-    // A tab left open beyond that window must not issue a second batch.
+    // Only a fixed, unique code can be retried within that window.
     const now = Date.now();
     firstSend.current ??= now;
     if (uncertain && now - firstSend.current >= 24 * 60 * 60 * 1000) {
-      setExpired(true);
-      setError(t("unconfirmed"));
+      returnToList();
       return;
     }
     setBusy(true);
@@ -143,14 +144,22 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
       return;
     }
     setBusy(false);
-    if (result.status === "error" && result.error === "step_up_required") {
+    // A named insert can commit before its replay record. A duplicate on
+    // retry does not confirm which request won, so reconcile via the list.
+    if (!bulk && uncertain && result.status === "error" && result.httpStatus === 409
+      && (result.code === "duplicate_code" || result.error === "duplicate_code")) {
+      returnToList();
+    } else if (result.status === "error" && result.error === "step_up_required"
+      && (result.httpStatus == null || result.httpStatus === 401 || result.httpStatus === 403)) {
       setError(other("operatorLifecycle.outcome.stepUpExpired"));
     } else if (result.status === "error" && result.httpStatus === 401) {
       setError(t("sessionExpired"));
     } else if (result.status === "error" && result.httpStatus && result.httpStatus < 500 && result.httpStatus !== 408) {
       setError(t("mutationFailed"));
+    } else if (bulk) {
+      returnToList();
     } else {
-      setUncertain(true);
+      setResolution("retry");
       setError(t("unconfirmed"));
     }
   }
@@ -190,14 +199,20 @@ export function CouponApproval({ attempt, operator, onEdit, onComplete, onCancel
         {error && <p role="alert" className="mt-3 font-bold text-internal">{error}</p>}
         {busy && <p role="status">{t(bulk ? "generating" : "creating")}</p>}
         <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <Button variant="ghost" disabled={busy} onClick={uncertain ? onCancel : onEdit}>{t(uncertain ? "close" : "goBack")}</Button>
-          <Button disabled={busy || expired} onClick={(event) => {
-            confirm.current = event.currentTarget;
-            activeChallenge.current = challenge + 1;
-            setChallenge(challenge + 1);
-            setError(undefined);
-            setVerifying(true);
-          }}>{uncertain ? t("verifyAndRetry") : t("verifyCreate")}</Button>
+          {checkList ? (
+            <Button onClick={onCancel}>{t("checkCodes")}</Button>
+          ) : (
+            <>
+              <Button variant="ghost" disabled={busy} onClick={uncertain ? onCancel : onEdit}>{t(uncertain ? "close" : "goBack")}</Button>
+              <Button disabled={busy} onClick={(event) => {
+                confirm.current = event.currentTarget;
+                activeChallenge.current = challenge + 1;
+                setChallenge(challenge + 1);
+                setError(undefined);
+                setVerifying(true);
+              }}>{uncertain ? t("verifyAndRetry") : t("verifyCreate")}</Button>
+            </>
+          )}
         </div>
       </div>
     </div>

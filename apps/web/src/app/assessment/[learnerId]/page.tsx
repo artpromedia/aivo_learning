@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { oneProductIepEnabled } from "@/lib/one-product/area-flags";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { AssessmentInvitee } from "./AssessmentInvitee";
@@ -28,8 +29,17 @@ export default async function InviteeAssessmentPage({
   if (!ASSESSOR_ROLES.has(session.role)) redirect(roleHome(session.role));
   const { learnerId } = await params;
   const sp = await searchParams;
-  const name = typeof sp.name === "string" && sp.name ? sp.name : "your learner";
   const role = session.role as AssessorRole;
 
-  return <AssessmentInvitee learnerId={learnerId} name={name} role={role} home={roleHome(session.role)} />;
+  const adultFlow = await oneProductIepEnabled();
+  const name = typeof sp.name === "string" && sp.name ? sp.name : adultFlow ? "" : "your learner";
+  return (
+    <AssessmentInvitee
+      learnerId={learnerId}
+      name={name}
+      role={role}
+      home={roleHome(session.role)}
+      adultFlow={adultFlow}
+    />
+  );
 }

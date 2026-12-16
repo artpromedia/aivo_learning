@@ -1,3 +1,5 @@
+**C0. The D23 checkout was incomplete.** I verified the full platform-admin package and a subset of the web repository. See [D23 close-out](#close-out) for checked revisions, remaining failures and the full-checkout request.
+
 # Wave 2 · Design foundation and learner experience
 
 ## Integration fixes and learner access · 13 December 2026
@@ -1028,6 +1030,8 @@ The web term checker found 2 accepted, 0 unexpected and 0 stale findings. The pn
 
 ## D23
 
+The initial review below records the first nine commits. [Close-out](#close-out) supersedes the status, requests and verification limits in that review.
+
 ### Platform home
 
 `b66157d29` adds the page choice in `apps/platform-admin/src/app/platform/page.tsx`, the composition in `components/dashboard/PlatformHome.tsx`, its scoped `PlatformHome.module.css`, and `app/platform/__tests__/home-v3.test.tsx`. The workforce exit and console admission still run first. The current authorized, localized dashboard builder supplies all values. The top four cards use the shared row and card styling. The remaining figures, queues, exact chart tables, audit activity and secondary signals stay available when supplied. The projection has formatted values without verified comparison windows. I display the period and source, without parsing formatted text into historical numbers. Free-text support subjects and incident titles stay off the new home.
@@ -1037,7 +1041,7 @@ The web term checker found 2 accepted, 0 unexpected and 0 stale findings. The pn
 | Off | Off | Existing overview in the current shell |
 | Off | On | Existing CommandHome in the control-plane shell |
 | On | Off | Rebuilt home in the current shell |
-| On | On | Rebuilt home in the control-plane shell, pending confirmation of precedence |
+| On | On | Rebuilt home in the control-plane shell, confirmed by the lead under D14 choice 4 |
 
 Neither switch enables the other. These are render choices only. The home tests failed 3 of 7 on the base and passed all 7 after the change. The suite exercises all four combinations, the workforce exit, an unavailable read, invalid period handling and a private case subject.
 
@@ -1053,12 +1057,467 @@ Step 6 for customer homes still waits for the new step 3 models. The existing di
 - [Top bar](evidence/d23-codex/topbar) records the 320 px regression and menu. [Coupons](evidence/d23-codex/coupons) covers review, verification and receipt. [Governance](evidence/d23-codex/governance) covers Marketing and an authorized operator. These are PR 604 corrections without a new flag.
 - [Held support](evidence/d23-codex/support) covers review, failed delivery and hand-off. [Held matching](evidence/d23-codex/matching) covers five widths in both directions. Ten before/after pairs matched with the switch off.
 
-The focused platform `tsc --noEmit` found 0 diagnostics with a direct source alias for the operator provisioning types. Shared admin UI Vitest passed 101 of 101. The paired sparse checks passed admin E2E wiring and the no-fixtures guard. The i18n call-site scan found 0 defects in 70 base and 72 final files. The design checker reported the same 119 ledger failures in both subsets. The surface-copy check reported 0 blocking strings and the same 24 incomplete folder counts on both. I did not lower a ledger against absent files. `node scripts/run-all-audits.mjs` reported 0 passed and 67 failed on both attempts in this partial workspace. The complete workspace build, full app suites, authenticated browser journeys, native devices, assistive technology, live payment and mail delivery, provider callbacks, staging and production remain unverified.
+The original platform `tsc --noEmit` used a partial checkout and a source alias for operator provisioning types. It missed two missing-operator errors. See E1–E5 below for the corrections and complete platform rerun. Shared admin UI Vitest passed 101 of 101. The paired sparse checks passed admin E2E wiring and the no-fixtures guard. The i18n call-site scan found 0 defects in 70 base and 72 final files. The design checker reported the same 119 ledger failures in both subsets. The surface-copy check reported 0 blocking strings and the same 24 incomplete folder counts on both. I did not lower a ledger against absent files. `node scripts/run-all-audits.mjs` reported 0 passed and 67 failed on both attempts in this partial workspace. The complete workspace build, full app suites, authenticated browser journeys, native devices, assistive technology, live payment and mail delivery, provider callbacks, staging and production remain unverified.
 
-### Requests for the lead
+### Initial requests for the lead (superseded)
 
 1. Add `/platform` to the switch-on job for all four combinations, including a restricted operator, workforce exit, Arabic and a failed source. Confirm precedence with the owner. Repeat the full checks in a complete checkout. If precedence is reversed, the both-on test should fail. A moderation request as Marketing or a missing costs grid would disprove the D22 fix.
 2. Ask Devin to complete the two coupon convenience wrappers and convert the two pinned contract cases to ordinary passing tests with all assertions intact. The live screen uses the shared transport directly. Confirm the existing content.manage contract with Devin. No new grants are needed.
 3. Keep support held for service review, especially the update precondition and 409 handling, uncertain sends and team enforcement. Confirm the visible requester address rule with Devin. Review the overlay-kit change with the input lane. Add the five previously listed admin forwarding patterns only with the approved patch.
 4. For D20, ask Devin to reconcile the route guard and actor source. The guard currently admits platform and district roles and populates req.user while the matching handlers expect school access and read req.auth. Verify school, learner, tenant, connection and pending status on the server, plus email verification. In the same commit as the first approved screen add integrations GET `/api/integrations/connectors/:id/student-match-queue` and POST `/api/integrations/connectors/:id/student-match-queue/:itemId/resolve`. Run `node apps/web/scripts/extract-bff-calls.mjs --check`. Keep provider routes closed pending confirmation of the same-browser return.
 5. Route the co-learning test proposal to the owning lane and notify design when each D14 builder lands. A home row or accessible name containing a learner's name blocks that home and the coupled queue.
+
+### Close-out
+
+**C0. I could not obtain a complete checkout.** Git transport required credentials unavailable here. I reconstructed the integration tree at `2ff256ca` using GitHub objects, verified the root tree `516f64d2` and checked the files I used against their Git blob IDs. I used the same branch for delivery. I merged concurrent work without rebasing. The latest implementation and evidence commits are listed below. The final checks below include the integration updates through `fcd24301`.
+
+I assembled all 734 tracked platform-admin files and built the eight workspace dependencies with the frozen lockfile. The web tree remains partial. The lead's [complete-checkout evidence](evidence/closeout-checks-2026-12-16.md) at `d218d501` and selected rows at `023b0418` includes 67 passing release audits and the E1 and E2 failures. Those audit results predate this series. The current platform recheck is below.
+
+The local exercises used fictional accounts and service fixtures. Web runners resolved workspace packages to their sources or local builds. There was no staging, production, native or signed-in end-to-end run. This lane made no role, allowlist, deployment, switch or workflow changes. No pull request, live payment or mail delivery was involved. The submitted tree includes the gated family, educator and IEP changes. It excludes the held admin homes and queue, support, student matching and access drafts.
+
+The starting revision was `2ff256ca0bfbdc2251ec75ba3d89755c4b88645d`. The last integration commit before this report is `7860720e8393ac8f8d0f291ddb091048ee951c41`. The [file index](#application-file-index) describes the 125 application paths changed against `fcd24301`. The archive manifest lists the evidence files separately.
+
+| Item | Status | Expected result at the next complete run |
+| --- | --- | --- |
+| C0, E5 | Partial checkout, report corrected | Full platform checks should stay green. The lead must establish the full web and release results. |
+| E1–E4, C1–C2 | Closed in the application | No missing operator errors or unauthorized moderation reads. An uncertain batch cannot post twice. A duplicate on single retry goes to the list. |
+| C3 | Closed in the application | One checkout request per attempt. A declined discount precedes any full-price redirect. A second POST or silent redirect is a failure. |
+| C4–C6 | Held | No new support write, matching action or public sign-in forwarding should be reachable. Verify permissions and service contracts first. |
+| C7 | Closed in tests | Repeated co-learning runs must wait for the chosen session. A premature assertion is a regression. |
+| C8 | Blocked on acceptance and compatibility | Existing homes remain. Do not enable the review patch. Its latest isolated results are red. |
+| C9 | Component evidence complete, L6 pending | The home switch chooses the content. A private case subject in the rebuilt home or an operator home on a workforce-only session is a failure. |
+| C10 | Partial | Family, educator and IEP changes follow their existing switches. Changing a flag must never grant access or show another learner's evidence. Access, public and document work is review only. |
+| C11 | English draft complete, screens pending | No public wording, provider disconnect or new deletion date appears until review and route verification. |
+| C12 | Requests recorded | No change to mobile code, release flags or workflow coverage. No Mobile E2E result is inferred. |
+
+#### E1 to E5. Corrections after the lead's review
+
+- **E1** `d21ccd95` supplies the required operator in both `batch-three.test.tsx` cases. The client prop remains required.
+- **E2** `df15ba2e` gives the authorized `batch-two.test.tsx` fixture incident access. A second case proves the cost request runs and neither the moderation request nor the incidents heading appears without that access.
+- **E3 and E4** `5c06e449` handles `409 duplicate_code` after a retry of an uncertain single write. The dialog sends the operator to the list because billing inserts the named code before the replay record (`coupons.ts:448–478`). An ordinary duplicate stays distinct. The component tests cover the uncertain state, the 24-hour boundary, cancellation before a late challenge answer and the duplicate. The list-only outcome is translated in ten catalogues.
+- **E5** corrects the earlier D23 typecheck claim in this report. The old source-alias check missed the two missing-operator errors. Only the rerun below covers the complete platform package.
+
+On the pre-fix files, `tsc --noEmit -p tsconfig.batches.json` reproduced TS2741 at lines 217 and 235. The same command passed after E1. From `apps/platform-admin`, `vitest run --config ../../batch.config.ts --minWorkers=1 --maxWorkers=2 src/components/platform-admin-a/__tests__/batch-two.test.tsx src/components/platform-admin-a/__tests__/batch-three.test.tsx` went from one failure and 36 passes to 38/38. `vitest run src/app/platform/coupons --maxWorkers=1 --minWorkers=1` went from 13 failures and 20 passes to 33/33 with E3 and E4.
+
+**Whole platform package.** I compared the 734 file hashes at `741f4da1` and `5c06e449`. I ran both commands below against both versions with pnpm 10.26.1. An initial setup omitted the external web extractor. I restored its tracked source and repeated the run. The baseline reproduced two type errors and one unit failure (1,813 passed). Both TypeScript projects then passed and **1,820/1,820 tests passed across 208 files**. The two additional render tests passed with an additive test configuration. The ten staff gateway cases passed with `pnpm --filter ./apps/platform-admin exec node --import tsx --test tests/staff-gateway.test.ts`. The full platform BFF check passed 237 call sites covering 272 requests on both versions.
+
+```sh
+pnpm --filter ./apps/platform-admin run typecheck
+pnpm --filter ./apps/platform-admin run test
+node apps/web/scripts/extract-bff-calls.mjs --check --target platform-admin
+```
+
+#### C1 and C2. Coupon confirmation
+
+| Item | Commit | Change and result |
+| --- | --- | --- |
+| C1 | `b9db1ffe` | `CouponApproval.tsx` removes the retry and edit controls after an uncertain bulk result. `CouponsClient.tsx` returns to the list, clears the attempt and refreshes the results. The ten platform catalogues explain that codes may already exist. The dialog and locale tests cover the message and the only available action. |
+| C2 | `99eb8416` | `submitCoupon` now calls `createCoupon` or `bulkGenerateCoupons` with the current proof and key. `CouponApproval.test.tsx` verifies the wrapper calls, alongside the existing transport assertions. |
+
+At the base, `services/billing-svc/src/routes/coupons.ts:556–605` inserted generated codes before recording the replay key. I confirmed the risk. The single handler at lines 344–366, 405–408 and 430–458 checks a fixed code and uses `ON CONFLICT (code) DO NOTHING` with a duplicate response. A repeat cannot insert a second code. The single-code retry keeps its original key and time limit. Devin subsequently added the transactional bulk write in `54baa7cb`. An uncertain bulk result still requires checking the list.
+
+From `apps/platform-admin` I ran `vitest run src/app/platform/coupons/__tests__ --maxWorkers=1 --minWorkers=1` before and after each change. C1 went from 11 passed and 15 failed to 26/26. Five of the failures were the uncertain bulk dialog. C2 went from 24 passed and two failed to 26/26. The broader `vitest run src/app/platform/coupons --maxWorkers=1 --minWorkers=1` passed 28/28. The isolated `tsc -p tsconfig.coupons.json --noEmit` and `tsc --noEmit -p tsconfig.tests.json --incremental false` passed on the retrieved dependencies.
+
+`node evidence/capture.cjs` exercised both outcomes after a simulated 503 in Chromium. The initial 20 layouts passed. After E3 and E4 I repeated the exercise across five states, including duplicate, expiry and a cancelled late response. All 50 layouts passed. Checking the bulk list issued one refresh and no second POST. These controls have no design switch. The existing billing paths are `POST /api/billing/admin/coupons` and `POST /api/billing/admin/coupons/bulk`.
+
+#### C3. Family checkout
+
+`750b3c59` adds the warning projection in `lib/api/wire/plan-checkout.ts` to the existing learner and signup readers in `lib/api/index.ts` and `lib/api/signupPlan.ts`. `PlanStep.tsx` and `LearnerPlanManager.tsx` both use `useCheckoutRedirect.tsx`. If `POST /api/billing/checkout/session` succeeds without the reserved discount, the family may return or continue at full price using the same session. `6da2bace` restores focus after Escape and limits the dialog width. After Devin closed A5 in `acbff3f8`, `ca991454` added all nine explanations and a general fallback in all ten web catalogues. `unapplied-discount.test.tsx` covers the two pages and the response mapping. The owner approved B6.12 in the D23 decision dated 16 December.
+
+From `apps/web` I ran the same five files with Vitest and the temporary source-resolution config. The four pre-existing files passed 22/22. The initial new file had one pass and 24 failures, then the combined set passed 47/47. The new A5 matrix then failed all 80 added cases against the previous fallback. The final set passed 127/127.
+
+```sh
+vitest run --config ../../test.config.ts --maxWorkers=2 --minWorkers=1 src/components/parent/__tests__/t1-discount-checkout.test.tsx src/components/parent/LearnerPlanManager.test.tsx src/components/onboarding/PlanStep.test.tsx src/lib/api/signup-checkout.test.ts src/components/parent/__tests__/unapplied-discount.test.tsx
+```
+
+The isolated `tsc --noEmit -p tsconfig.checkout.json` passed. `bash build.sh && TMPDIR=$PWD/.tmp XDG_CACHE_HOME=$PWD/.tmp node check-a5.cjs` passed 24 browser checks. The first browser run exposed a wide modal and lost focus after dismissing it. The final run verified 48 px controls, Escape focus return and exactly one POST before the choice. Some existing upgrade text remains English in Arabic. No payment provider or design switch was involved.
+
+#### C4. Held support proposal (efe747e2)
+
+I refreshed only `staff-journeys/support-ui-proposal-2.patch` against `2ff256ca`. I applied it in an isolated test tree. A clean `git apply --check`, a second application with byte comparison of all 22 files, `git apply --reverse --check` and `git diff --cached --check` passed. No support route, proxy permission, role or shared overlay change is live.
+
+The following lines refer to the applied patch. Paths are relative to `apps/platform-admin/src/app/platform/support` unless stated. The test references are to `__tests__/support-interactions.test.tsx`.
+
+| Review point | Evidence |
+| --- | --- |
+| 1 | `SupportClient.tsx:458,475–478,499` keeps the detail mounted through a refresh. Lines 542,596,745 reset lookup on closure or access restriction. `Reply.tsx:73–75` clears only queued drafts. Tests 132,190,206. |
+| 2 | `packages/overlay-kit/src/index.ts:145,224,250,258–260,276` assigns Escape, Tab and focus restoration to the newest active trap. `Reply.tsx:92` uses the shared trap. Test 121. |
+| 3 | `Reply.tsx:35–40` requests a new read on an unknown result and locks until that read succeeds. `SupportClient.tsx:477,597–599,629` advances the read counter and permits a read retry. Test 151. |
+| 4 | `Handoffs.tsx:17,134` excludes Engineering from both the picker and submission. Existing records remain readable. Test 220. |
+| 5 | `Handoffs.tsx:98–120,131,151–155,198–204,223–224` reloads only the signed-in team after PATCH 409. Success is announced after a valid response. An unavailable or out-of-scope read leaves edits locked and permits GET only. A refusal hides the details. The two messages are in all ten platform catalogues. Tests 285,304,326. No invented precondition field. |
+| 6 | `Handoffs.tsx:70–73,96,211` uses h2/h3 for the inbox and h3/h4 inside a case. Test 268. |
+| 7 | `Handoffs.tsx:169,198–204,259–270` keeps the review and draft mounted on failure and restores focus on step changes. Tests 220,255,268. |
+| 8 | `Handoffs.tsx:174` calls `SupportClient.tsx:676–677,597–599` after creation. `CaseHistory.tsx:47–49` renders the translated team and reason from the service line at `support.ts:1453`. Test 235. |
+| 9 | `SupportClient.tsx:593–595,666–667` requires the address shown on this case. `Reply.tsx:51` sends only the body. Tests 132,246. See the service difference below. |
+| 10 | Tests 69–72,121–337 exercise direct case reads with access, replies, handoffs, masked Care lookup, closed-case reset, self-assignment and receiving-team controls. `__tests__/proposal2-reply-visibility.test.tsx:154,192` are ordinary tests. The earlier diff's expected failures are deletion lines. Both original assertion sets remain. |
+
+**Requester address.** I followed Devin's proposal 2, `staff-journeys/proposal-d18-support-reply-handoff.md:24`, listed in `report-devin-staff-journeys.md:30` and approved in `DECISIONS.md:483`. The approved rule requires HTTP 422 for a case without its own requester email. The operator cannot send to an unseen linked account. The service at `services/admin-svc/src/routes/support.ts:1107–1120` still falls back to the linked user's email. I have no new confirmation from Devin and did not edit their report.
+
+**Overlay scope.** In the drawer flows inspected, the shared traps can overlap for support case → reply review, tenant → edit organisation or confirm impersonation/suspension (`TenantDrawer.tsx:65,81,90`, `TenantsClient.tsx:232–242`), and learner profile → approve/reject revision (`LearnerProfileRevisions.tsx:102–108`, `LearnersClient.tsx:101`). Coupon detail and corrections suspend the outer trap while confirming (`CouponsClient.tsx:432`, `CorrectionsClient.tsx:192`). The pilot reason precedes the drawer. Intel source and sync-run detail, team handoffs, methodology, goal bank, navigation and subject evidence drawers had no second active kit dialog in the inspected paths. Platform's separate auth step-up dialog does not use this kit.
+
+The same stack covers the following consumers when overlays overlap.
+
+- Platform admin uses Drawer, ConfirmDialog, IntelConfirmDialog, ExportWizard, TutorControlConfirm, CommandPalette, PlatformNavDrawer, PlaneFrame, operator reason, invite and lifecycle forms, pack import, curriculum mapping, coupon create, approval and results, pilot creation, seat cap, new security incident, API key, subscription provisioning, new case and tutor incident.
+- Web uses Modal, AdminConfirmDialog, StepUpDialog, admin jump and More menus, district policy creation and editing, export, SCIM token, adaptive baseline connection and break prompts, cancellation impact, interest controls, focus details, guard intercept, break offer and overlay, completion, early exit, idle check-in, response method, scratchpad and support tray.
+
+I used GitHub code search to discover consumers and verified source at the pinned integration revision, including named drawer/dialog files there. The search index covers the default branch. I cannot rule out additional integration-only indirect consumers. I did not run browser journeys for these surfaces.
+
+**Red and green.** I ran Vitest 2.1.9 with jsdom and mocked HTTP using the branch source and the retrieved package dependencies. Commands below use the local Vitest binary at `../../../node_modules/.bin/vitest` from each package.
+
+- In `apps/platform-admin`, `vitest run src/app/platform/support/__tests__/support-interactions.test.tsx` on the previous proposal with the new tests produced 4 conflict failures and 12 passes. `vitest run src/app/platform/support/__tests__/proposal2-reply-visibility.test.tsx` with the ordinary tests against the pre-patch case UI failed both cases. On the revised patch `vitest run src/app/platform/support/__tests__/support-interactions.test.tsx src/app/platform/support/__tests__/proposal2-reply-visibility.test.tsx` passed 18/18. The broader `vitest run src/app/platform/support/__tests__` passed 51/51 in six files, including those 18.
+- In `packages/overlay-kit`, `vitest run src/index.test.tsx` failed both stacked-dialog tests on the original engine, with 12 other passes. The same command on the patch passed 14/14. Lines 199 and 217 exercise sibling traps and a nested alert dialog using both APIs, including focus return and scroll lock. I repeated the same red and green results with the package’s own dependencies in isolation, using `npm test` with Vitest 4.1.12. Its `npm run typecheck` also passed.
+- A Node check parsed ten catalogues and verified both distinct conflict messages in each. I did not test a live service, real mail, the server precondition, end-to-end permissions or rendered translations. This is a held proposal with no switch or deployed UI change.
+
+**Requests for the lead.** Keep integration held for Devin's support findings 2–6, including the server-side transition check, and the owner's B6.13 team rule. Ask Devin to confirm the case-only recipient rule in their wave 2 report and reconcile the fallback. The lead owns the five permissions under `admin/api/admin-svc/support` at integration. The case page needs GET `lookup`, POST `tickets/:id/replies`, POST `tickets/:id/handoffs` and GET `handoffs?ticketId=…`. The platform inbox shares GET `handoffs?team=…` and needs PATCH `handoffs/:id`.
+
+#### C5 and C6. Student matching and school sign-in
+
+- **C5 held.** In the clean isolated tree `git apply --check --index --whitespace=error-all docs/agent-handoff/platform-redteam-2026-12-13/integrations/student-match-queue.patch` passed twice against the same 15 files, 629 additions and seven deletions. The patch is unchanged. B4.2 still needs the school guard, actor source and server-side school, tenant, learner and connection checks. The present guard populates `req.user` while the handler reads `req.auth`. The lead adds the two integration permissions only when applying the patch.
+- **C6 design only.** Devin answered A8.3 in `cd0b5ff4`. The public Clever and Google student start routes lack rate limits and expired transaction cleanup. Environment-specific callback configuration is outstanding. Keep forwarding closed. The reviewed browser binding alone does not clear those gaps.
+
+#### C7. Co-learning
+
+`07b9931c` applies `cutover/parent-colearning-resume.patch` to `ParentCoLearning.resume.test.tsx`. The test now releases the selected session read within `act` before inspecting its summary. A matching session is the positive control. No production component changed.
+
+In `apps/web`, `vitest run src/components/learning-experience/ParentCoLearning.resume.test.tsx` passed 2/2 on the original schedule. Running that command with `NODE_OPTIONS="--require=$PWD/../../logs/dispatch-delay.cjs"` delayed immediate dispatch by 30 ms in the isolated runner. The old test inspected the spy before the read and failed one of two. The same delayed run passed 3/3 with the change. I then ran the normal command in 20 separate consecutive processes. All 20 passed, 60/60 assertions at test-case level. No phone or live session was involved.
+
+#### C8. Held customer homes and plan reviews queue
+
+**Held at `c252331d`.** The lead now requires explicit acceptance of each corrected builder. No home has that acceptance. The running application retains the current pages. The work below is in [d14-homes-and-reviews.patch](closeout/d14-homes-and-reviews.patch), including the pages, switch tests and catalogues. The separate assertion about the role labels stays in the frame tests. The earlier implementation commits describe the review version only. I verified the patch from the repository root with `git apply --check --index --whitespace=error-all docs/agent-handoff/platform-redteam-2026-12-13/closeout/d14-homes-and-reviews.patch`. Recheck against each accepted builder before applying.
+
+Devin E4 covers incorrect district trends, counts and links, school sessions and comparison periods, overlapping or unavailable special education totals, and sponsor response units, fields and suppression reasons. The platform health builder contract is separate from the existing platform home. See section 2.2 of the [lead's review](evidence/closeout-checks-2026-12-16.md). The home captures reflect the pre-E4 design and contracts.
+
+**Do not apply the C8 patch at `fcd24301`.** The patch still applies mechanically. After Devin's E4 change I repeated the ten-file command below in a separate copy with the revised builders and source. **156 passed and 22 failed**. Twenty sponsor tests now fail because the draft adapter omits `dashboard.economics`, which the new consumer dereferences. Two overview tests reject an 8–30 day bucket. The revised builder converts the valid cumulative 1/3/5 fixture to non-overlapping 1/2/2 buckets. Once the builders are accepted, test that distribution and retain the rejection check with a genuinely inconsistent window. Keep unavailable active counts distinct from sessions. I made no change to either failing test or to Devin's builders. No home from the patch is mounted in this revision.
+
+**For the lead and Devin before acceptance.** At `fcd24301`, `services/admin-svc/src/routes/platform.ts:687–694` already includes nonprofit and foundation in the sponsor count. `apps/platform-admin/src/lib/dashboard/rebuilt-home.ts:275` adds both again. The fixture counts 10 districts, 12 schools, 15 families, three nonprofits and two foundations. The service total is 42. The builder test expects 47. The existing `app/platform/page.tsx` consumes `buildDashboard`, so that test does not describe the running home. Also check `sped-home.ts:57` for the active-goal fallback to an IEP count, `school-home.ts:260–262` for the upcoming list fallback to total obligations and `sources/district.ts:163` for the missing activity opt-in. The sponsor admission changes in `dfe9f147` and legacy token change in `7d951afd` are preserved. A district link must follow the admission decision. No production tenant query was run.
+
+`df63e28e` builds the district home at `/admin/district/overview` and the role-selected district, school and special education homes at `/admin`. I rebuilt the existing `/admin/school/[schoolId]/sped?tab=deadlines` tab as the single plan review queue. The old reviews URL remains a redirect. The same tenant decision selects both the unnamed home rows and the named queue. Only the selected, assigned campus reaches a school reader. The pages keep the admission checks and call `adminDashboardsV3Enabled()`. No child reads a flag.
+
+| File or component | Responsibility |
+| --- | --- |
+| `app/admin/page.tsx` and `app/admin/district/overview/page.tsx` | Choose the existing or rebuilt home after the session checks. Preserve the district-only certification card. |
+| `components/admin/v3/home/readHome.ts` | Select the existing role-specific sources, resolve identity and call the three builders. Keep source bags and the older named model on the server. |
+| `renderHome.tsx` | Keep session expiry, incident status, refresh, verified campus and period controls, first run, launch and the methodology drawer. |
+| `Overview.tsx` and `Overview.module.css` | A client wrapper takes values and locale and constructs `@aivo/admin-contracts` metric formatters locally for the shared KPI, trend, ranked bar, ring and deadline parts. No function crosses the server boundary. Review links contain only the verified campus and filter. |
+| `copy.json`, `copy.ts` and `labels.ts` | Supply ten sets of home, state, privacy, comparison and chart labels. |
+| `Overview.test.tsx`, `labels.test.ts` and `dashboard-shell.test.tsx` | Verify the two page paths, denial without a campus read, anonymous text and links, localized states, Arabic server/client text and both visible and spoken role words. |
+| `school/[schoolId]/sped/page.tsx`, `PlanReviewQueue.tsx`, `PlanReviewQueue.module.css` and `plan-review-queue.test.tsx` | Reuse the deadlines destination with the current tenant cutover, search, time windows and partial-list disclosure. Local search never places a learner name in browser history. Five queue strings were added per web catalogue. |
+
+In the proposed presentation I accounted for three data issues. The current school reader supplies sessions when distinct active learners are missing, so the card says learning sessions. The district builder attaches a mastery series to a learner count, so the home omits that sparkline. The special education builder includes the first seven days in its 30-day segment. When the segments overlap, the distribution is unavailable. The verified counts remain separate. The home does not link to the absent district billing or school consent destinations.
+
+`8bef70fc` adds the sponsor home alongside `SponsorDashboard.tsx`. `app/admin/sponsor/page.tsx` preserves the admission decision. `sponsor-read.ts` checks that the sealed session's token subject and tenant match, then uses the sponsor role only to select the presentation. Billing authorizes each read. Other admitted sessions retain today's content. `SponsorHome.tsx` and its CSS present aggregate figures, privacy states and the latest voucher rows. The `sponsor-words` module and JSON supply ten locales. The sponsor page tests cover the selection, withheld figures and actions. After `47e8ddbd`, the integration merge `741f4da1` preserves Devin's `sponsor_admin` admission and direct platform denial. The later E6 navigation and session changes remain in place on the branch. The patch does not grant any role.
+
+`5f7c021c` follows Devin's B1.5 read at `023b0418`. The legacy view uses `readLegacyPlanReviews.ts` and `planReviewPreview.ts` to keep validation and the source's time windows. The convenience reader loses the partial and stale indicators and uses different date boundaries. There is one capped preview of ten records, never a total inferred from rows. A complete queue requires a paginated, authorized read. The existing canonical path remains available.
+
+**C8 verification**
+
+| Local command, with the same file selection before and after | Before | After |
+| --- | --- | --- |
+| `vitest run src/components/admin/v3/home/Overview.test.tsx` | The first 16 tests had 10 failures. The expanded suite against the base page had 23 failures and six passes. | 29/29 including client hydration at 320 px |
+| `vitest run src/components/admin/v3/home/labels.test.ts` | No module to load | 11/11 |
+| `vitest run src/app/admin/__tests__/dashboard-shell.test.tsx` | 25/25, but a wrong accessible role passed. With stronger tests a swapped role failed two cases and a neutral visible or spoken word failed four. | 27/27 with the original assertion retained and original frame restored |
+| `vitest run src/app/admin/__tests__/plan-review-queue.test.tsx --maxWorkers=1 --minWorkers=1` | Seven passed, 27 failed against the old page | 34/34 at `df63e28e` |
+| `vitest run src/app/admin/sponsor/__tests__/sponsor-home.test.tsx src/components/admin/SponsorDashboard.test.tsx src/lib/admin/admin-dashboards-v3.test.ts src/lib/admin-dashboard/rebuilt-homes/__tests__/rebuilt-homes.test.ts --maxWorkers=1 --minWorkers=1` | 36 passed, 19 failed | 55/55 |
+
+The combined run of those eight files passed 156/156 before the B1.5 merge. The nine new queue cases failed first, then passed with the original 34 (43/43). The B2 role change initially failed two sponsor cases, then all 29 passed. The combined review version passed 176/176 across ten files before the E4 contract revision. I repeated this after E6 and before `fcd24301`. See the 22 later failures above. I repeated the queue and sponsor captures with these revisions.
+
+```sh
+vitest run --config ../../../all.config.mts src/lib/auth/__tests__/b2-sponsor-admission.test.ts src/app/admin/sponsor/__tests__/sponsor-home.test.tsx src/components/admin/SponsorDashboard.test.tsx src/lib/admin/admin-dashboards-v3.test.ts src/lib/admin-dashboard/rebuilt-homes/__tests__/ src/app/admin/__tests__/{dashboard-shell,plan-review-queue}.test.tsx src/components/admin/v3/home/
+```
+
+The E4 repeat used the same selection and the isolated `rehearsal.config.mts` resolver. The role and queue fixture typechecks reported unchanged transitive errors in the partial tree. Sponsor pages had missing imports elsewhere as well. No full typecheck result is claimed.
+
+
+#### C9. Platform home
+
+`798a6948` adds `apps/platform-admin/src/app/platform/__tests__/home-v3-states.test.tsx`. Six of the 12 new checks failed on the pre-rebuild page from `71dcb0fe` with base dependencies. All 12 now pass. From `apps/platform-admin`, `vitest run src/app/platform/__tests__/home-v3{,-states}.test.tsx src/components/__tests__/dashboard-render.test.tsx` passed 41/41. The existing dashboard render suite logs a time zone warning. The test typecheck across this separate partial fixture lacked transitive modules.
+
+The approved precedence in `b66157d2` stands. The control plane supplies the shell. The home flag selects the content. Neither enables the other. No additional both-on path was built. In the isolated workforce case the page exits to its parent, so a blank capture is expected. The fictional private subject was visible on the classic home, including accessible names, and absent on the rebuilt home. This is a residual issue on the original path, which the switch-off requirement preserves.
+
+#### C10. D15 shared patterns
+
+`0b717a14` adds the shared parts under `components/adult-workspace/patterns`. `WorkspaceParts.tsx` contains the identity, record, queue, status, notice, provenance, stepper and form sections. `Proposal.tsx` contains the decision group, proposal and AI marker. `SupportEvidence.tsx` supplies support-level entry, undo, chart and table. `patterns.module.css` uses the existing tokens. The existing private `DesignSystemView.tsx` mounts `adult-patterns/AdultPatternsGallery.tsx` with the ten-language `catalog.ts`. The gallery makes no production reads. No customer area changed admission or visibility.
+
+In `apps/web`, `vitest run src/app/design-system/__tests__/AdultPatternsGallery.test.tsx` failed 0/1 on the base gallery. `vitest run AdultPatternsGallery WorkspaceParts.test` passed 21/21 in three files, including `AdultPatternsGallery.render.test.tsx`. The scoped `tsc -p tsconfig.check.json` passed. Chromium verified chart, table and confirmation dialog states at six widths in English and Arabic, 36/36. All ten locales hydrated and activated the second tab at 320 px.
+
+Devin's `99bcdd99` landed the B3 picture key, conditional writes and role changes for the initial areas. The lead confirmed the stable picture and section version check. E7 is covered under area 4. The owner chose **Aivo Learning** under B1.13. The last instructions in `closeout/prompt-codex.md` and `closeout/prompt-devin.md` open access, public site and documents after the corresponding B3 data. I found no such delivery for these three areas through `fcd24301`. The materials for them below are for review.
+
+##### Area 2. Access review only
+
+`721a1ba7` contains [the access review patch](closeout/d15-access-review.patch) and comparisons. The patch combines the email-first page, learner picker and PIN, welcome and registration handoff, shared frame and language changes. It keeps the existing guard, device session, guardian recovery, enrollment and consent handlers. It uses Aivo Learning where it names the product. The sign-in provider, discovery, profiles and preferences were fixtures. No real verification or sign-in took place. The branch application has no new access caller.
+
+`git apply --check --whitespace=error-all docs/agent-handoff/platform-redteam-2026-12-13/closeout/d15-access-review.patch` passed for 27 paths. I ran the following commands in isolated review workspaces. Ten sign-in cases failed first, then 17/17 passed. Ten learner cases failed first, then 16/16 passed. Eleven welcome cases failed first, then the four files passed 36/36. Running the three new suites together initially stopped at imports missing from the partial checkout. After restoring the tracked files, the combined result was 46/46. The learner and welcome checks had no changed-file type errors. The entry check was incomplete due to missing dependencies.
+
+```sh
+vitest run 'src/app/(auth)/signin/__tests__/access.test.tsx' --maxWorkers=1 --minWorkers=1
+vitest run --config picker.config.mts --dir apps/web/src/components/auth learner-access.test.tsx
+vitest run --config ../../test.config.ts --maxWorkers=2 --minWorkers=1 src/components/auth/clerk/WelcomeScreen{.consent,.access,}.test.tsx 'src/app/(auth)/signup/__tests__/signup-clerk-redirect.test.tsx'
+vitest run --config vitest.focus.config.mts --maxWorkers=2 --minWorkers=1 'src/app/(auth)/signin/__tests__/access.test.tsx' src/components/auth/__tests__/learner-access.test.tsx src/components/auth/clerk/WelcomeScreen.access.test.tsx
+```
+
+##### Area 3. Family
+
+| Commit | Pages and data | Checks before and after |
+| --- | --- | --- |
+| `2a4387d0`, `e43cf843` | The parent, caregiver and `family/[learnerId]` layouts use `oneProductFamilyEnabled()`. `FamilyWorkspace` keeps the parent PIN, focus and consent paths. The family plan and actions stay in the shell. Messages and Notifications link to each other. The caregiver sees only applicable links for the active relationship. The plan link goes to advisory goals. | The new layout suite first failed 26 of 32, then two inbox checks and two resource and schedule cases failed before their respective fixes. Final 42/42 across ten locales. |
+| `0acb66f2` | `/parent/home` passes the choice to `ParentHomeV2` and `FamilyHome`. The page uses the existing dashboard, sessions, tasks, IEP and subject evidence. It scopes the inbox to `GET /api/comms/threads?learnerId=…`. The evidence time belongs to the subject, not to the displayed week. | Five failures first. One additional test caught an unscoped conversation read. Final 20/20 including the existing mastery tests. |
+| `306202b0` | `/parent/progress` chooses the original panel or `FamilyProgress`. It uses `GET /api/family/learners/:id/mastery` and `GET /api/learning/learners/:id/progress-to-grade-level`. Independent and supported skill counts are separate. Failed, empty and refused reads remain distinct. | Nine failed, five passed on the original page. Final 14/14. |
+
+The current sources do not give weekly support-level counts, a four-way support split or a classroom observer. The family home marks the weekly breakdown unavailable. The existing family consent, legal copy, caregiver rules and signature flow remain in place.
+
+##### Area 4. Educators and the learner record
+
+| Commit | Pages and data | Checks before and after |
+| --- | --- | --- |
+| `d92a1a2b` | Teacher and therapist layouts evaluate `oneProductEducatorEnabled()` after admission for the primary role only. `EducatorShell` presents current destinations and classwork tabs. The learner tabs open the same learner's existing adaptive and work or adaptive-care views. | 23 failures and seven passes on the base. Enabling the layout choice for the therapist's child views failed 11 more checks before wiring. Final 30/30. |
+| `9e557a4d` | `/teacher/students` filters the existing roster and opens its detail. `/teacher/gradebook` keeps subject, learner and average headers and distinguishes a measured zero from no observations. `/teacher/review-queue` groups by learner ID even with duplicate names. The shared decision dialog confirms the response before the existing write. Kindergarten retains its rubric. | Five failed and one passed on the original. All six passed after the change. The existing review queue suite also passed. |
+| `8259f371` | `/facilitator` selects the facilitator view after the role check. District users keep today's view. The roster and check-ins use the existing family facilitator workspace GET and check-ins POST. The summary supplies no aggregate timestamp or messages destination. | Existing baseline 1/1. Expanded suite had 12 failures, then passed 16/16. |
+| `f71ad5c8` | `/therapist/goals` uses the therapist layout choice, existing caseload and `GET /api/family/therapist/goals/:learnerId`. No new write. | Four failed and four passed on the old view. Final 19/19 including refusal, retry and locale parity. |
+
+**Role follow-up.** Devin's `39b8a286` split the read-only roster from the teacher's client. In `3fefb8b5` I kept `getCurrentUser`, the server dispatch and `TeacherRoleGate` and moved the switched table to `TeacherStudentsClient.tsx`. The first combined pass produced 13 failures and 53 passes. All 66 passed after wiring, including 33 shell and six classwork cases. The wider typecheck found ten errors in the new roster and navigation. In `6245b7c4` I used `destination.route`, removed the teacher badge read from the paraprofessional path, added real loading, failure, retry and empty states and removed the unprovided grade and fixed Grade 2 description. The tests distinguish missing mastery and a measured zero. Five of six new cases failed first. The repeat with three E7 cases passed 9/9.
+
+The read-only roster correction is independent of the educator switch and affects both states. Its previous empty state crashed. Its working state contained missing translations, an inaccurate grade and a table wider than its container on narrow screens. The corrected version deliberately differs on this path. I left the authorization logic intact. **Devin and the lead should check nested routes before closing E7.** `TeacherRoleGate` checks the first segment, `students`. That alone does not distinguish the roster from `students/[learnerId]/work`, `adaptive` or `corrections/[incidentId]`. I did not verify admission on those nested routes with an issued session.
+
+```sh
+vitest run --config vitest.focus.config.mts --maxWorkers=3 --minWorkers=1 src/app/teacher/__tests__/{classwork-choice,educator-shell}.test.tsx src/lib/auth/__tests__/{e7-paraprofessional-readonly-list,b3-d15-picture-and-roles,s1-provisionable-roles}.test.ts
+vitest run --config vitest.focus.config.mts src/components/teacher/__tests__/paraprofessional-list.test.tsx src/lib/auth/__tests__/e7-paraprofessional-readonly-list.test.ts --maxWorkers=2 --minWorkers=1
+```
+
+**Missing data for the lead and Devin.** A six-tab shared record still needs an authorized projection of the available tabs. The new destinations use only the scoped URLs that exist. Case managers and counselors still need scoped case destinations. Their existing screens are unchanged. The therapist client sends an empty contribution but `services/family-svc/src/routes/therapist.ts:1285–1330` requires content and declines the legacy route after canonical cutover. The switched screen exposes the unavailable state. Please supply the active-plane proposal adapter, observation history and authorized entry and undo operations. No support observations are inferred from session counts.
+
+##### Area 5. IEP and assessments
+
+| Commit | Pages and data | Checks before and after |
+| --- | --- | --- |
+| `38f612eb` | The staff overview and goal detail choose the IEP presentation at the page. `CaseFrame` exposes seven URL sections, tasks and proposals. The existing canonical reads supply plan state and evidence. The existing learner-name read follows a successful response. Evidence identifies the observer role available on the record. | 16 failures and two passes before. An Arabic version and status regression was reproduced and fixed. All 19 passed, then 25/25 with the shared pattern suite. |
+| `c9346867` | `/assessment/[learnerId]` and `/assessment-request/[token]` use `AssessmentFrame` for admitted adults with a tenant. The instrument, save path, legal content and private link controller remain. Anonymous, learner and tenantless recovery cases keep today's frame. | Five original tests passed. The new cases failed 13 of 16 initially. Final 24/24. Scoped TypeScript passed with declarations for the unavailable server dependency graph. |
+| `3e9c7843` | `/learners/[learnerId]/iep/recommendations/[id]` shows origin, proposed and current values, rationale and approval steps. Each of the four existing decisions keeps its reason, editor and confirmation. Reads and writes stay on the existing recommendation and decision paths. | 14 failures and 42 passes before. Final 56/56. |
+| `245e7425` | `/staff/iep/[learnerId]/edit` passes the choice into the draft editor. Present levels, goals, accommodations and transition plans send the row's quoted `updatedAt` as `If-Match` through the existing canonical proxy. Missing tokens block the edit. A stale response preserves draft text across section changes. Only an explicit discard and a fresh read of that row can replace it. | Six failed initially. One additional case failed when changing sections. Final 23/23 and scoped TypeScript passed. |
+
+**Service follow-up.** The version comparison occurs before the transaction in the inspected handlers. Devin should make the comparison and update atomic and exercise concurrent writers. Placement, DELETE and create operations have no new version protection. Existing rules for amendments and frozen plans are unchanged. The original legal wording, some service terms, validation text and deeper evidence or questionnaire content remain in their current language. The new labels cover all ten locales.
+
+##### Areas 6 and 7. Public home and document review
+
+`721a1ba7` includes the [public home review](closeout/C10-public-review.md) and [document design handoff](one-product/document-design-handoff.md). These describe the approved samples only. No new public reader, public subject URL, service renderer, email delivery or PDF export was introduced.
+
+- `node sample-review.cjs` checked the public sample at five widths in all ten locales. The 50 layouts fit and 30/30 compact menus restored focus on Escape. At 320 px the French and Spanish selectors measured 30 × 44 px. Only 48/50 views met the control-size check. The body has complete English and Arabic text only. The lead should confirm the claims register, pilot translations, subject destination and preview data before wiring the site.
+- `node verify-document-handoff.cjs`, `node preview.cjs` and `python check-prints.py` covered five English and Arabic email and print samples. All 50 layouts and 20 local A4/Letter previews passed, with ten sample links, 12 logo matches and four fonts checked. Production still needs a Unicode-capable renderer and a permitted evidence read. Choice 20 leaves the family's existing copy unchanged.
+
+##### Reproduction and review requests
+
+The same focused selections were run on the original page and the revised page. The paths below are relative to `apps/web` with the local workspace resolver. The supplemental configuration files and capture commands refer to the verification workspaces, not application dependencies.
+
+```sh
+vitest run src/app/parent/__tests__/family-workspace.test.tsx
+vitest run src/components/parent/ParentHomeV2.mastery.test.tsx src/app/parent/home/__tests__/family-home.test.tsx --maxWorkers=1 --minWorkers=1
+vitest run src/app/parent/progress/__tests__/family-progress.test.tsx
+vitest run src/app/teacher/__tests__/educator-shell.test.tsx
+vitest run src/app/teacher/__tests__/classwork-choice.test.tsx
+vitest run src/app/teacher/review-queue/__tests__/page.test.tsx
+vitest run src/components/facilitator/__tests__
+vitest run src/app/therapist/goals/__tests__/goals.test.tsx --maxWorkers=1 --minWorkers=1
+vitest run --config ../../iep.config.mts staff-presentation.test.tsx WorkspaceParts.test.tsx
+vitest run --config ../../test.config.ts --maxWorkers=2 --minWorkers=1 'src/app/assessment/[learnerId]/__tests__/role-guard.test.tsx' src/components/assessment/__tests__/RoleAssessmentRunner.test.tsx src/components/prelearner/__tests__/RequestAccess.test.tsx src/app/assessment/__tests__/adult-flow.test.tsx
+vitest run --config ../../proposal.config.mts --dir src/components/iep-canonical RecommendationReview.test.tsx recommendation-trend.test.tsx proposal-review.test.tsx patch-editors.test.ts
+vitest run --config ../../test.config.ts --maxWorkers=2 --minWorkers=1 src/components/staff-iep/author/{StaffIepAuthoring,StaffIepReadiness,StaffIepSkills,StaffIepVersion}.test.tsx
+```
+
+Please include the listed family, educator, therapist, facilitator, case, goal, recommendation, staff-edit and assessment routes in the switch-on job and add their converted folders to the design and logo checks. Test existing support-role sessions separately. Include declined caregiver access, disabled tenants, private request links and both IEP planes. No switch value has been changed.
+
+#### C11. Counsel text
+
+`c48176dd` updates the English privacy passage, district systems list and family source lines in `integrations/counsel-draft-privacy-and-subprocessors.md`. The five providers are contracted by the district. The draft covers immediate revocation, deletion within 30 days and earlier deletion on district request. No wording has been published or translated. The sibling regression file failed all seven cases on the old draft and passed 7/7 after revision with `node --test docs/agent-handoff/platform-redteam-2026-12-13/integrations/counsel-draft-privacy-and-subprocessors.test.mjs`.
+
+The disconnect action, receipt, verified deletion date and family notice screens await B4.3. Counsel must review the English before translation. Check the school retention and backup wording, guardian purge and both export/erasure handlers before setting a purge schedule. No provider action ran.
+
+#### C12. Requests for the lead
+
+- **D15.** Add the routes in areas 3–5 to the switch-on job, including both staff IEP presentations, scoped learner work, the gradebook, assessment request links and a refused session. Include ten-language labels, RTL, preserved access and the private-link fallback. Verify the remaining B3 reads for areas 2, 6 and 7 before activating those drafts.
+
+- **Switch-on coverage.** After acceptance of the held patch, add `/admin` for district, school and special education, `/admin/district/overview`, `/admin/school/[schoolId]/sped?tab=deadlines` with both current IEP paths, and `/admin/sponsor`. Include an unassigned school and a privacy-suppressed sponsor. Check `/platform` with the home flag under L6 with the operator plane spec. No promotion or switch line is requested here.
+- **Existing reads.** District uses identity `GET /api/auth/memberships`, admin `GET /admin/districts/:tenantId/overview?period=…` and the current IEP source, including `GET /api/iep/district/:tenantId/summary` where selected. School and special education use membership and the role-scoped `GET /admin/schools/:schoolId/overview`. The canonical queue retains `GET /api/iep/schools/:schoolId/sped/queues` and `GET /api/iep/schools/:schoolId/sped/caseload` before its school read. The existing escalation action remains on the original workspace path.
+- **Sponsor.** The read uses billing `GET /api/billing/sponsors/:tenantId/{dashboard,impact-report,vouchers}`. Existing proxy calls issue vouchers, submit a renewal request and export the impact report as CSV. No new proxy permission is needed. Ask Devin about the shortened window after a membership change. This source supplies the current 30-day report.
+- **F05.** Move evidence immediately after the homes and reviews queue, in the first platform page-pattern change once the lead has approved the destination, read and permissions. Move both entry links and update the wiring checks in the same series. Keep the current route reachable until then.
+- **C4 through C6.** Hold the support and matching patches for the service and team decisions above. Keep provider forwarding closed. Ask Devin to confirm the requester rule in their own report and the exact incident-screen permission. Their moderation confirmation does not independently settle the incident question. The native-language review of the eleven IEP strings stays with the owner.
+- **L3.** The complete-checkout report does not close the generated-ID question. Please repeat that comparison. Run both application typechecks and unit suites, design ratchets, BFF checks and `node scripts/run-all-audits.mjs` in the full checkout for these changes. The earlier complete-checkout run covers the original nine. Do not treat these focused results as release certification.
+
+
+#### Captures and limits
+
+The [review evidence](closeout/evidence-codex/) is in `ec0f303c`, `1c0454e7`, `3fefb8b5` and `721a1ba7`. Each archive includes English and Arabic. Download and extract the individual ZIPs to inspect the original widths. Run `sha256sum -c SHA256SUMS` inside that directory to verify all 67 archives. All passed the checksum, archive path and CRC checks. They contain 1,646 images of review fixtures. No release baselines changed.
+
+| Directory | Widths in px | Evidence |
+| --- | --- | --- |
+| [coupons](closeout/evidence-codex/coupons/) | 320, 390, 834, 1112, 1440 | 50 dialog captures covering bulk and single, duplicate, expiry and cancellation. |
+| [checkout](closeout/evidence-codex/checkout/) | 320, 390, 768, 834, 1112, 1440 | 24 plan captures, both entry points. The log records the reason, button sizes and POST count. |
+| [admin-off](closeout/evidence-codex/admin-off/) | 320, 390, 834, 1112, 1440 | 40/40 before and after pairs identical on the two district routes, school and special education. The current roster legend still exceeds its card at 320 px and launch links still include English in Arabic. |
+| [admin-on](closeout/evidence-codex/admin-on/) | Same five widths | 140 captures. Healthy, stale, empty and unavailable for three homes, plus two independent district failures. All 280 checks with and without console spacing fit. The separate server pass covered ten locales, 140/140. |
+| [queue](closeout/evidence-codex/queue/) | All six | Both current IEP paths. 24/24 original and revised off pairs matched, 24 on views passed with no overflow or sub-44 px controls. |
+| [sponsor](closeout/evidence-codex/sponsor/) | Same five as admin | 10/10 off pairs identical. 70/70 on layouts fit across ready, withheld, empty, partial, loading, failed and limited states. Some original off controls remain short. |
+| [platform](closeout/evidence-codex/platform/) | All six | Pre-V3, off and on across the five C9 states. 180 images with 60/60 off pairs identical and no horizontal overflow. |
+| [patterns](closeout/evidence-codex/patterns/) | All six | 12 gallery images with chart, table, dialog and hydration logs. The gallery is private and has no area switch. |
+| [family](closeout/evidence-codex/family/) | 320, 390, 834, 1112, 1440 | 150 layout captures across parent, caregiver, family plan and two inbox views, including 50 matched off pairs. The layout used a fixed loading slot. The home adds 40 captures with ten matched pairs and 20 ready or unavailable views. |
+| [family progress](closeout/evidence-codex/family-progress/) | Same five | 180 captures, 60 matched pairs and 60 switched states including empty and errors. |
+| [educator](closeout/evidence-codex/educator/) | Same five | 68 shell captures including 20 matched pairs after E7, 20 switched and eight additional views. The roster, gradebook and decisions add 90 captures with 30 matched pairs. Facilitator and therapist goals each add 40 captures with ten matched pairs and 20 switched views. |
+| [read-only roster](closeout/evidence-codex/educator/e7-roster.zip) | Same five | 40 earlier and 50 corrected renders. The original empty list crashed on all ten locale/width pairs. The archive records the omissions. All 50 corrected views fit. This component has no separate switch. |
+| [IEP](closeout/evidence-codex/iep/) | Same five | 60 case and goal captures and 60 assessment captures, each set with 20 matched off pairs and 20 switched views. Recommendation and draft conflict sets each have ten matched pairs and ten switched views. The old recommendation reaches 343 px in English and 342 px in Arabic at 320 px. |
+| [access review](closeout/evidence-codex/access-review/) | Same five | Sign-in 50, learner picker and PIN 60, welcome 30. All 40 before/off pairs matched. The 60 enabled fixtures cover email, failed password, code entry, both learner views and welcome. |
+| [public review](closeout/evidence-codex/public-review/) | Same five | Ten English and Arabic sample captures. No production switch comparison. |
+
+The switched family, educator and IEP views above account for **250 matching before/off pairs**. That excludes the independent E7 correction, the private gallery and all held work. The comparisons used fixed service responses. The teacher tables were rendered in jsdom and inspected in Chromium with synthetic rows and mocked auxiliary slots. The read-only roster and learner picker captures isolate their components from the full shell.
+
+My scratch harnesses used Chromium, actual components and fixture session, router and service boundaries. I ran `bash refresh.sh` for the original role homes, `bash run.sh` for the rebuilt home matrix, `node scratch/evidence.cjs` for the queue, `bash scratch/render.sh && node scratch/hydrate.cjs && node scratch/capture.cjs` for sponsor and `bash scratch/fixtures.sh && node scratch/c9.cjs && python scratch/pack.py` for platform. These commands describe isolated runners, not scripts installed in the project. The original home comparison used server rendering. The captures do not establish whole-shell hydration, live billing, live IEP reads or launch and methodology journeys. C4–C7 and C11 have no newly shipped screen to capture.
+
+For family layouts I used `node scratch/proof.cjs` and `node scratch/renew.cjs`. For family home, goals and email entry I ran `bash scratch/render.sh` and `node scratch/capture.cjs`. Progress used `bash scratch/fixtures.sh` and the capture script. The table checks used `bash render.sh` and `node caps.cjs`. Shell, facilitator, assessment, author and welcome used their respective `node check.cjs` harnesses. Case, recommendation and PIN checks used `node browser.cjs`. For the read-only roster I used `bash renders.sh`, `node scratch/capture.cjs` and `python scratch/pack.py`.
+
+#### Release checks and next run
+
+**Branch at `7860720e`, including Devin's `fcd24301`.** I repeated both platform commands from E1–E5 after checking all 734 files against this revision. Both TypeScript projects and **1,820/1,820 tests in 208 files** passed. The separate C8 compatibility failures above concern a patch stored under documentation. It is excluded from the running application.
+
+The first limited web run passed 94 tests but could not collect two suites because it lacked `ClassOversightExceptions` and Drizzle dependencies. I restored the matching source and installed the pinned workspace dependencies. The 20-file run at `c5b0eb4b` passed 393/393. The 25-file run at `6245b7c4` passed 532/532. At `7860720e` the same 25 files passed **534/534** with the two additional builder cases. No case was skipped. The smaller test selections above overlap these totals.
+
+The final source check matched 2,362 tracked files with zero differences. The focused TypeScript 5.9.3 run checked the 99 changed TS and TSX roots selected through `6245b7c4` plus the area flag tests. All 100 were clean. Three indirect imports from `content-pack/src/index.ts` were missing in this checkout (`seeds/prek-shared`, `seeds/index`, `seeds/superseded/index`). A broader attempt reached the memory limit. The focused run does not establish a full web typecheck. My isolated runner used pnpm 10.26.1, source aliases for workspace packages and these commands.
+
+```sh
+pnpm --filter '@aivo/web...' install --frozen-lockfile --ignore-scripts
+node --max-old-space-size=4608 diagnostic.cjs
+cd apps/web
+mapfile -t targets < <(node -p 'require("./tsconfig.scoped.json").include.filter(f=>f.includes(".test.")).join("\n")')
+node_modules/.bin/vitest run --config vitest.focus.config.mts --maxWorkers=4 --minWorkers=1 "${targets[@]}"
+```
+
+- `node apps/web/scripts/extract-bff-calls.mjs --check` passed in both matched source subsets. Web covered 671 call sites and 693 requests on both sides. Platform went from 127 sites and 152 requests to 125 sites and 150 requests as the wrappers replaced the duplicate calls. The complete platform package was checked separately above.
+- `node scripts/check-locale-single-registry.mjs` and `node scripts/check-language-surface-copy.mjs` returned zero blocking results on both sides. The latter counted 1,003 hard-coded strings before and 983 after across 33 folders. `c9346867` lowered the prelearner limit from 117 to 112 and `053c7bd2` lowered the canonical IEP limit from 335 to 320.
+- `node scripts/ci/check-design-ratchets.mjs` exited 1 on both sides. The same 69 findings appeared line for line because the partial folders yielded counts below the recorded totals. I left that ledger unchanged. `git diff --check` passed. The support, matching, home and access patches passed `git apply --check --whitespace=error-all` independently. Mechanical application does not establish compatibility.
+- **L3 remains open.** A full web suite and typecheck, design counts on the complete repository, current `node scripts/run-all-audits.mjs` totals, generated IDs and authenticated switch-on journeys still need the lead's complete checkout. I ran no native, staging, production, mail, payment, provider, promotion or workflow operation. No flag was turned on in a deployment.
+
+#### Application file index
+
+| Path | Change |
+| --- | --- |
+| `apps/platform-admin/messages/ar.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/messages/de.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/messages/en.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/messages/es.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/messages/fr.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/messages/hi.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/messages/ja.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/messages/ko.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/messages/pt.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/messages/zh.json` | Localize bulk uncertainty and single-code reconciliation |
+| `apps/platform-admin/src/app/platform/__tests__/home-v3-states.test.tsx` | Test the five narrow operator home states in both directions |
+| `apps/platform-admin/src/app/platform/coupons/CouponApproval.tsx` | Keep coupon retries on the single-code path and reconcile uncertain writes through the list |
+| `apps/platform-admin/src/app/platform/coupons/CouponsClient.tsx` | Clear the uncertain attempt and reload coupons |
+| `apps/platform-admin/src/app/platform/coupons/__tests__/CouponApproval.dialog.test.tsx` | Test uncertain writes, cancellation, expiry and conflicts |
+| `apps/platform-admin/src/app/platform/coupons/__tests__/CouponApproval.test.tsx` | Verify both step-up wrappers and their arguments |
+| `apps/platform-admin/src/components/platform-admin-a/__tests__/batch-three.test.tsx` | Supply the required operator fixture |
+| `apps/platform-admin/src/components/platform-admin-a/__tests__/batch-two.test.tsx` | Test moderation reads with and without incident permission |
+| `apps/web/messages/ar.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/messages/de.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/messages/en.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/messages/es.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/messages/fr.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/messages/hi.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/messages/ja.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/messages/ko.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/messages/pt.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/messages/zh.json` | Explain the unapplied discount and full-price choice |
+| `apps/web/src/app/(iep-workspace)/CaseFrame.tsx` | Render the IEP workspace frame and section navigation |
+| `apps/web/src/app/(iep-workspace)/__tests__/staff-presentation.test.tsx` | Test both case and goal presentations |
+| `apps/web/src/app/(iep-workspace)/case-copy.json` | Localize case headings, version and evidence labels |
+| `apps/web/src/app/(iep-workspace)/case.module.css` | Style case sections and adapt the layout to narrow screens |
+| `apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/goals/[goalId]/page.tsx` | Choose the goal detail presentation |
+| `apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/page.tsx` | Choose the learner IEP overview presentation |
+| `apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/recommendations/[id]/page.tsx` | Choose the recommendation presentation |
+| `apps/web/src/app/(iep-workspace)/presentation.ts` | Share the IEP presentation decision |
+| `apps/web/src/app/(staff)/staff/iep/[learnerId]/edit/page.tsx` | Pass the IEP choice to the staff draft editor |
+| `apps/web/src/app/admin/__tests__/dashboard-shell.test.tsx` | Check the role name in visible and accessible text |
+| `apps/web/src/app/assessment-request/[token]/page.tsx` | Preserve the private request controller when choosing the adult frame |
+| `apps/web/src/app/assessment/[learnerId]/AssessmentInvitee.tsx` | Carry the assessment presentation to the invitee |
+| `apps/web/src/app/assessment/[learnerId]/page.tsx` | Choose the admitted adult assessment experience |
+| `apps/web/src/app/assessment/__tests__/adult-flow.test.tsx` | Test admission and unchanged recovery and learner views |
+| `apps/web/src/app/caregiver/layout.tsx` | Keep provider and grant scope around the caregiver workspace |
+| `apps/web/src/app/design-system/DesignSystemView.tsx` | Mount the shared patterns in the private gallery |
+| `apps/web/src/app/design-system/__tests__/AdultPatternsGallery.render.test.tsx` | Test rendered patterns and controls |
+| `apps/web/src/app/design-system/__tests__/AdultPatternsGallery.test.tsx` | Test gallery registration |
+| `apps/web/src/app/design-system/adult-patterns/AdultPatternsGallery.tsx` | Demonstrate adult workspace parts without production reads |
+| `apps/web/src/app/design-system/adult-patterns/catalog.ts` | Translate the private gallery examples |
+| `apps/web/src/app/facilitator/page.tsx` | Choose the facilitator workspace after admission |
+| `apps/web/src/app/family/[learnerId]/layout.tsx` | Frame the existing learner-specific family routes |
+| `apps/web/src/app/parent/__tests__/family-workspace.test.tsx` | Verify family layouts, grants and inbox navigation |
+| `apps/web/src/app/parent/home/__tests__/family-home.test.tsx` | Check scoped conversations and evidence on the family home |
+| `apps/web/src/app/parent/home/page.tsx` | Choose the parent home presentation |
+| `apps/web/src/app/parent/layout.tsx` | Keep existing parent gates when selecting the family workspace |
+| `apps/web/src/app/parent/progress/ProgressRoute.tsx` | Delegate progress to the selected panel |
+| `apps/web/src/app/parent/progress/__tests__/family-progress.test.tsx` | Test progress sources, empty results and refusal |
+| `apps/web/src/app/parent/progress/page.tsx` | Read the family choice at the progress route |
+| `apps/web/src/app/teacher/__tests__/classwork-choice.test.tsx` | Check the roster, gradebook and review queue |
+| `apps/web/src/app/teacher/__tests__/educator-shell.test.tsx` | Verify the educator shell, tabs and authorized roles |
+| `apps/web/src/app/teacher/gradebook/page.tsx` | Render gradebook tables and distinguish missing measurements |
+| `apps/web/src/app/teacher/layout.tsx` | Keep the teacher role gate and choose the shell |
+| `apps/web/src/app/teacher/review-queue/page.tsx` | Group work by learner and confirm decisions |
+| `apps/web/src/app/therapist/goals/GoalsWorkspace.tsx` | Present the active caseload and goal evidence |
+| `apps/web/src/app/therapist/goals/__tests__/goals.test.tsx` | Exercise loading, refusal, retry, scope and translated labels |
+| `apps/web/src/app/therapist/goals/goals.json` | Translate goals and missing-data states |
+| `apps/web/src/app/therapist/goals/goals.module.css` | Fit therapist goals to the available width |
+| `apps/web/src/app/therapist/goals/page.tsx` | Use the educator choice in the therapist goal view |
+| `apps/web/src/app/therapist/layout.tsx` | Choose the therapist shell after admission |
+| `apps/web/src/components/adult-workspace/patterns/Proposal.tsx` | Render proposals, AI indicators and actions |
+| `apps/web/src/components/adult-workspace/patterns/SupportEvidence.tsx` | Provide support-level, evidence, table and undo patterns |
+| `apps/web/src/components/adult-workspace/patterns/WorkspaceParts.test.tsx` | Verify the shared controls |
+| `apps/web/src/components/adult-workspace/patterns/WorkspaceParts.tsx` | Share records, statuses, notices, queues and forms |
+| `apps/web/src/components/adult-workspace/patterns/patterns.module.css` | Apply existing tokens to the adult patterns |
+| `apps/web/src/components/assessment/AssessmentFrame.module.css` | Style the adult assessment frame |
+| `apps/web/src/components/assessment/AssessmentFrame.tsx` | Provide structure for the existing assessment runner |
+| `apps/web/src/components/assessment/RoleAssessmentRunner.tsx` | Preserve the instrument inside the selected frame |
+| `apps/web/src/components/facilitator/FacilitatorShell.module.css` | Style the facilitator roster and check-in panel |
+| `apps/web/src/components/facilitator/FacilitatorShell.tsx` | Render the facilitator view |
+| `apps/web/src/components/facilitator/FacilitatorWorkspace.tsx` | Share workspace reads and actions across both presentations |
+| `apps/web/src/components/facilitator/__tests__/FacilitatorShell.test.tsx` | Test facilitator and district behavior |
+| `apps/web/src/components/facilitator/facilitator-labels.json` | Translate roster and check-in headings |
+| `apps/web/src/components/family/FamilyWorkspace.module.css` | Size the family header, menus and narrow navigation |
+| `apps/web/src/components/family/FamilyWorkspace.tsx` | Expose family links scoped to the active relationship |
+| `apps/web/src/components/iep-canonical/GoalProgress.tsx` | Present goal evidence using the case design |
+| `apps/web/src/components/iep-canonical/GoalProgressDetail.tsx` | Show goal detail within the case layout |
+| `apps/web/src/components/iep-canonical/LearnerOverviewCanonical.tsx` | Organize the canonical overview by section |
+| `apps/web/src/components/iep-canonical/ProposalReview.module.css` | Style recommendation review and confirmation |
+| `apps/web/src/components/iep-canonical/RecommendationReview.tsx` | Present evidence and the existing four decisions |
+| `apps/web/src/components/iep-canonical/VersionBanner.tsx` | Retain version information within the case design |
+| `apps/web/src/components/iep-canonical/__tests__/proposal-review.test.tsx` | Verify the new recommendation view and decisions |
+| `apps/web/src/components/iep-canonical/proposal-copy.json` | Translate proposal details and actions |
+| `apps/web/src/components/learning-experience/ParentCoLearning.resume.test.tsx` | Synchronize the test with the selected-session response |
+| `apps/web/src/components/onboarding/PlanStep.tsx` | Check for an unapplied discount during signup |
+| `apps/web/src/components/parent/FamilyHome.module.css` | Style the parent dashboard and decisions |
+| `apps/web/src/components/parent/FamilyHome.tsx` | Present learner-scoped decisions and subject evidence |
+| `apps/web/src/components/parent/LearnerPlanManager.tsx` | Check for an unapplied discount in learner management |
+| `apps/web/src/components/parent/LevelVsGradeStrip.tsx` | Support the family progress presentation |
+| `apps/web/src/components/parent/ParentHomeV2.tsx` | Supply the selected learner and evidence to the new view |
+| `apps/web/src/components/parent/ParentShell.tsx` | Reuse the existing handoff and revoked-access controls |
+| `apps/web/src/components/parent/__tests__/unapplied-discount.test.tsx` | Test both checkout entry points and reason catalogues |
+| `apps/web/src/components/parent/billing/useCheckoutRedirect.tsx` | Explain full-price checkout and reuse the original session |
+| `apps/web/src/components/parent/family-home.json` | Translate family evidence and missing-data states |
+| `apps/web/src/components/parent/views/FamilyProgress.module.css` | Style subject progress and evidence |
+| `apps/web/src/components/parent/views/FamilyProgress.tsx` | Separate independent and supported progress |
+| `apps/web/src/components/prelearner/AccessAndLearner.tsx` | Preserve prelearner access in the new assessment layout |
+| `apps/web/src/components/prelearner/PreparationWorkspace.tsx` | Carry the frame choice through assessment preparation |
+| `apps/web/src/components/prelearner/UI.tsx` | Reuse the presentation in shared assessment controls |
+| `apps/web/src/components/shell/ResponsiveNavigation.tsx` | Use the destination route and suppress teacher badge reads for the read-only list |
+| `apps/web/src/components/staff-iep/author/DraftVersion.tsx` | Track stale rows and the discard decision |
+| `apps/web/src/components/staff-iep/author/StaffIepAuthoring.tsx` | Keep the draft and row version across section changes |
+| `apps/web/src/components/staff-iep/author/StaffIepDraftSections.tsx` | Pass the section version when editing existing rows |
+| `apps/web/src/components/staff-iep/author/StaffIepVersion.test.tsx` | Exercise stale writes, draft retention and explicit discard |
+| `apps/web/src/components/staff-iep/decide/canonicalWire.ts` | Send a quoted If-Match header on applicable PATCH requests |
+| `apps/web/src/components/teacher/ClassworkTable.module.css` | Style roster and gradebook tables |
+| `apps/web/src/components/teacher/EducatorChoice.tsx` | Provide the selected educator presentation to child components |
+| `apps/web/src/components/teacher/EducatorShell.module.css` | Style educator navigation and tabs |
+| `apps/web/src/components/teacher/EducatorShell.tsx` | Present existing destinations and scoped learner tabs |
+| `apps/web/src/components/teacher/ParaprofessionalStudentsList.tsx` | Handle loading, retry, refusal, empty and measured mastery correctly |
+| `apps/web/src/components/teacher/RosterTable.tsx` | Render the searchable teacher roster |
+| `apps/web/src/components/teacher/TeacherStudentsClient.tsx` | Select the table inside the teacher client |
+| `apps/web/src/components/teacher/__tests__/paraprofessional-list.test.tsx` | Test the read-only roster and navigation states |
+| `apps/web/src/components/teacher/educator-labels.json` | Translate the educator navigation and labels |
+| `apps/web/src/components/therapist/TherapistContextSwitcher.tsx` | Keep the learner context in the therapist shell |
+| `apps/web/src/lib/api/index.ts` | Read the learner checkout warning |
+| `apps/web/src/lib/api/signupPlan.ts` | Read the signup checkout warning |
+| `apps/web/src/lib/api/wire/plan-checkout.ts` | Project the unapplied discount code and reason |
+| `scripts/adult-surface-copy-ratchet.json` | Lower the two copy counts after translation |

@@ -17,6 +17,8 @@ import {
   useRequestedTherapistLearner,
   useTherapistExactRouteOverride,
 } from "@/components/therapist/TherapistScope";
+import { useEducatorChoice } from "@/components/teacher/EducatorChoice";
+import { GoalsWorkspace } from "./GoalsWorkspace";
 import { CarePage, CarePageHeader } from "@/components/care-workspace/CarePage";
 
 const AREA_COLOR: Record<string, { text: string; bg: string; bar: string }> = {
@@ -28,6 +30,7 @@ const areaColor = (a: string | null | undefined) =>
   (a ? AREA_COLOR[a] : undefined) ?? { text: "text-action", bg: "bg-surface", bar: "var(--action-bg)" };
 
 export default function TherapistGoalsPage() {
+  const educator = useEducatorChoice();
   const t = useTranslations("therapist.goals");
   const errorText = useErrorText();
   const tc = useTranslations("common");
@@ -58,6 +61,24 @@ export default function TherapistGoalsPage() {
   const scopeLoading = scope.status === "loading" || selectionLoading;
   const scopeError = scope.status === "error";
   const noClient = !scopeLoading && !scopeError && !clientId;
+
+  if (educator) {
+    return (
+      <GoalsWorkspace
+        onContextChange={exactRoute.clearExactRoute}
+        emptyWorkspace={scope.status === "ready" && scope.learners.length === 0 && !unavailable}
+        scopeLoading={scopeLoading}
+        scopeError={scopeError ? { code: scope.errorCode, retry: scope.reload } : undefined}
+        clientId={clientId}
+        name={displayName(profile?.name)}
+        requestedLearner={Boolean(requestedLearnerId)}
+        exact={hasExactQuery}
+        caseload={caseload}
+        goals={goals}
+        rows={exactGoals.filter((goal) => goal.learnerId === clientId)}
+      />
+    );
+  }
 
   if (scope.status === "ready" && scope.learners.length === 0 && !unavailable) {
     return (

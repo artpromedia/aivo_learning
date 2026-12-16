@@ -4924,6 +4924,16 @@
       "gentleNote": "Academic scores are summarized for this view — regulation, confidence, and supports are shown in full."
     },
     "progress": {
+      "bySubject": {
+        "heading": "Progress by subject",
+        "subject": "Subject",
+        "source": "Lesson records",
+        "latest": "Latest result for each skill",
+        "supportUnavailable": "Support details unavailable",
+        "resultsUnavailable": "Subject results unavailable",
+        "notMeasured": "Support not measured yet",
+        "dateUnavailable": "Date unavailable"
+      },
       "title": "Progress",
       "scopedTo": "Showing {learner}'s progress.",
       "openProfile": "Open full profile",
@@ -10915,6 +10925,17 @@
     }
   },
   "teacher": {
+    "classworkChoice": {
+      "search": "Search by name or initials",
+      "focus": "Focus",
+      "all": "All areas",
+      "reset": "Reset",
+      "noMatches": "No matches. Clear the search or change the filter.",
+      "saveDecision": "Save decision",
+      "correct": "Record this response as correct.",
+      "incorrect": "Record this response as incorrect.",
+      "reject": "Reject this response without giving a score."
+    },
     "reads": {
       "questions": "Questions",
       "submissions": "Submissions",
@@ -27716,6 +27737,12 @@
         "doneOpen": "Open the IEP workspace"
       },
       "edit": {
+        "versionCheck": {
+          "stale": "This section changed since you opened it. Your edits are still here. Copy anything you want to keep before loading the latest version.",
+          "missing": "The version of this entry is missing. You can’t save changes until you load a version we can verify.",
+          "reload": "Discard my edits to this entry and load the latest version",
+          "failed": "We couldn’t load a newer version. Your edits are still here."
+        },
         "loading": "Loading the authoring workspace…",
         "loadFailed": "Could not load the draft for authoring",
         "saveFailed": "The save did not go through.",
@@ -29646,6 +29673,23 @@
     }
   },
   "assessmentEcosystem": {
+    "adultFlow": {
+      "invitation": "You have an assessment request",
+      "description": "An adult coordinator has requested your observations. Open the request to check your account. Keep this link private.",
+      "open": "Open private request",
+      "private": "Private invitation",
+      "wrong": "Use the invited account",
+      "verified": "Your account is verified",
+      "verify": "Verify your account",
+      "wrongHint": "This account cannot view the request. Use the account that received the invitation.",
+      "verifiedHint": "This account received the invitation. Continue to your request.",
+      "verifyHint": "Sign in with the invited account or create an account and verify the invited address.",
+      "switch": "Switch account",
+      "continue": "Continue with my account",
+      "signIn": "Sign in",
+      "create": "Create and verify account",
+      "back": "Back to message"
+    },
     "nextSteps": {
       "title": "What happens next",
       "loading": "Checking where discovery stands…",
@@ -35044,6 +35088,22 @@
       "individualPlan": "Individual learner subscription"
     },
     "checkout": {
+      "unapplied": {
+        "title": "Discount not applied",
+        "inProgress": "This code is already in use in another checkout.",
+        "inactive": "This code is no longer active.",
+        "notActiveYet": "This code isn’t active yet.",
+        "expired": "This code has expired.",
+        "exhausted": "This code has reached its total usage limit.",
+        "customerRestricted": "This code was issued to a different email address.",
+        "planNotEligible": "This code doesn’t apply to the plan you selected.",
+        "channelNotEligible": "You can’t use this code on the website.",
+        "perUserLimitReached": "You’ve reached your personal limit for this code.",
+        "other": "You can’t use this code for this checkout.",
+        "fullPrice": "If you continue, you’ll pay the full price.",
+        "cancel": "Back to plans",
+        "continue": "Continue at full price"
+      },
       "pending": {
         "title": "We're confirming your payment",
         "body": "Billing hasn't recorded the payment yet. This page updates on its own — please don't pay again."

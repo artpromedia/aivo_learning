@@ -262,15 +262,22 @@ describe("admin layout boundary", () => {
     }
   });
 
-  it.each(["en", "ar"] as const)("uses the district and school role words in %s", async locale => {
+  it.each([
+    ["district_admin", "en"],
+    ["district_admin", "ar"],
+    ["school_admin", "en"],
+    ["school_admin", "ar"],
+  ] as const)("shows and announces the role word for %s in %s", async (adminRole, locale) => {
     state.locale = locale;
-    const { roles } = shellMessages(locale).admin;
-    for (const adminRole of ["district_admin", "school_admin"] as const) {
-      role(adminRole);
-      const page = await show();
-      expect(screen.getByRole("banner").querySelector("small")?.textContent).toBe(roles[adminRole]);
-      page.unmount();
-    }
+    role(adminRole);
+    await show();
+
+    const roleWord = shellMessages(locale).admin.roles[adminRole];
+    const campus = adminRole === "school_admin" ? "North school" : null;
+    const name = ["Sample organization", roleWord, campus, labels[locale].scope].filter(Boolean).join(" · ");
+    expect(screen.getByRole("banner").querySelector("small")?.textContent).toBe(roleWord);
+    const trigger = within(screen.getByRole("banner")).getByRole("button", { name });
+    expect(within(trigger).getByText(roleWord)).toBeTruthy();
   });
 
   it.each(["en", "ar"] as const)("names the sponsor home and uses a neutral role for %s", async locale => {

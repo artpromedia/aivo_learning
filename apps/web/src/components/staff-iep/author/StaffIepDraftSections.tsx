@@ -13,6 +13,7 @@
  *     (singleton per version; `learnerVoiceText` stays read-only verbatim).
  */
 import * as React from "react";
+import { useDraftVersion } from "./DraftVersion";
 import { useTranslations } from "next-intl";
 import {
   STAFF_INPUT,
@@ -31,6 +32,8 @@ import {
   createVersionServicePrescription,
   createVersionTransitionPlan,
   deleteAccommodation,
+  listVersionAccommodations,
+  listVersionTransitionPlans,
   updateAccommodation,
   updatePlacement,
   updateTransitionPlan,
@@ -52,6 +55,7 @@ export function AccommodationsSection({
   learnerId,
   planId,
   planType,
+  checkVersions = false,
   versionId,
   rows,
   readOnly,
@@ -61,12 +65,14 @@ export function AccommodationsSection({
   learnerId?: string;
   planId?: string;
   planType?: string;
+  checkVersions?: boolean;
   versionId: string;
   rows: AccommodationWire[];
   readOnly: boolean;
   runSave: RunSaveFn;
   onSaved: (next: AccommodationWire[]) => void;
 }) {
+  const version = useDraftVersion(checkVersions, versionId, listVersionAccommodations);
   const t = useTranslations("staffIep.author.edit.accommodations");
   type Draft = { name: string; description: string; frequency: string; contexts: string; settings: string };
   const [drafts, setDrafts] = React.useState<Record<string, Draft>>({});
@@ -132,13 +138,13 @@ export function AccommodationsSection({
     const d = draftFor(row);
     if (!d.name.trim() || !d.description.trim()) return;
     const updated = await runSave(() =>
-      updateAccommodation(row.id, {
+      version.patch(row, (...match) => updateAccommodation(row.id, {
         name: d.name.trim(),
         description: d.description.trim(),
         frequency: d.frequency.trim() || null,
         context: splitCsv(d.contexts),
         settings: splitCsv(d.settings),
-      }),
+      }, ...match)),
     );
     if (updated) {
       onSaved(rows.map((r) => (r.id === row.id ? (updated as AccommodationWire) : r)));
@@ -340,6 +346,14 @@ export function AccommodationsSection({
 
         return (
           <div key={row.id} className="rounded-lg border border-default bg-card p-4">
+            {!readOnly && version.notice(row, (fresh) => {
+              onSaved(rows.map((item) => item.id === fresh.id ? fresh : item));
+              setDrafts((prev) => {
+                const next = { ...prev };
+                delete next[fresh.id];
+                return next;
+              });
+            })}
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {renderMappingBadges(
@@ -412,7 +426,7 @@ export function AccommodationsSection({
             {!readOnly && (
               <button
                 type="button"
-                disabled={!dirty || !d.name.trim() || !d.description.trim()}
+                disabled={!dirty || version.blocked(row) || !d.name.trim() || !d.description.trim()}
                 onClick={() => void save(row)}
                 className={`${STAFF_PRIMARY_BUTTON} mt-2.5 text-xs`}
               >
@@ -981,18 +995,21 @@ export function PlacementSection({
 /* ------------------------------- Transition -------------------------------- */
 
 export function TransitionSection({
+  checkVersions = false,
   versionId,
   rows,
   readOnly,
   runSave,
   onSaved,
 }: {
+  checkVersions?: boolean;
   versionId: string;
   rows: TransitionPlanRowWire[];
   readOnly: boolean;
   runSave: RunSaveFn;
   onSaved: (next: TransitionPlanRowWire[]) => void;
 }) {
+  const version = useDraftVersion(checkVersions, versionId, listVersionTransitionPlans);
   const t = useTranslations("staffIep.author.edit.transition");
   const current = rows[0] ?? null;
 
@@ -1020,7 +1037,7 @@ export function TransitionSection({
         : "",
     );
     setAgeOfMajorityRequiredBy(current?.ageOfMajorityRequiredBy?.slice(0, 10) ?? "");
-  }, [current?.id]);
+  }, [current?.id, checkVersions ? current?.updatedAt : undefined]);
 
   const save = async () => {
     const payload = {
@@ -1033,7 +1050,7 @@ export function TransitionSection({
       ageOfMajorityRequiredBy: ageOfMajorityRequiredBy || null,
     };
     const saved = current
-      ? await runSave(() => updateTransitionPlan(current.id, payload))
+      ? await runSave(() => version.patch(current, (...match) => updateTransitionPlan(current.id, payload, ...match)))
       : await runSave(() => createVersionTransitionPlan(versionId, payload));
     if (saved) {
       onSaved([saved as TransitionPlanRowWire]);
@@ -1044,6 +1061,7 @@ export function TransitionSection({
     <div className="flex flex-col gap-3 rounded-lg border border-default bg-card p-4">
       <h2 className="text-sm font-extrabold text-ink">{t("title")}</h2>
 
+      {!readOnly && current && version.notice(current, (fresh) => onSaved([fresh]))}
       {current?.learnerVoiceText && (
         <blockquote className="rounded-md border-l-4 border-action bg-surface px-3.5 py-2.5 text-xs text-ink-2">
           <div className="mb-1 font-bold text-muted">{t("learnerVoiceLabel")}</div>
@@ -1196,7 +1214,7 @@ export function TransitionSection({
       </label>
 
       {!readOnly && (
-        <button type="button" onClick={() => void save()} className={`${STAFF_PRIMARY_BUTTON} w-fit text-xs`}>
+        <button type="button" disabled={!!current && version.blocked(current)} onClick={() => void save()} className={`${STAFF_PRIMARY_BUTTON} w-fit text-xs`}>
           {current ? t("save") : t("create")}
         </button>
       )}
