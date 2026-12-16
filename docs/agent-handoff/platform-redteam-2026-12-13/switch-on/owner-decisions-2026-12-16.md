@@ -81,12 +81,24 @@ Nothing reaches production from it.
 
 ### B4. Production run 126's gaps (D1)
 
-Each is your own act or had no recommendation:
-- **D1.1:** check the Cloudflare Access service token for `admin.aivolearning.com`.
-- **D1.2:** provision `media-worker` (secret `aivo-media-worker-auth`, configmap `aivo-media-worker-bundle`), or declare it held.
-- **D1.3:** cancel or delete run 472 from its page, or ask GitHub Support. Otherwise it ends on its own about 11 Jan 2027.
+- **D1.1:** check the Cloudflare Access service token for `admin.aivolearning.com`. This is your own act.
+- **D1.2: answered 16 Dec.** "keep media-worker held, record it as expected". Nothing is provisioned.
+- **D1.3:** cancel or delete run 472 from its page, or ask GitHub Support. Otherwise it ends on its own about 11 Jan 2027. This is your own act.
 
 The details are in `switch-on/owner-gates.md`, D1.
+
+### B4a. Let the production verdict accept the `media-worker` hold
+
+The post-rollout verdict still counts a held `media-worker` as a problem (`component-held`). It accepts a held component only when `scripts/ci/candidate-evidence-policy.json`, `heldComponentScopes`, maps it to a release scope that `scripts/ci/production-release-scope.json` declares not applicable. Today only `model-serving-svc` is mapped, to `model`.
+
+The `model` scope is already declared not applicable: ticket #593, expiring 2027-01-10. That waiver already caps every verdict at partial.
+
+| Option | What it means |
+| --- | --- |
+| a | Map `media-worker` to `model`, one line in the policy file, through a pull request. The hold is accepted only while the model waiver stands. When it expires on 10 Jan 2027, or once the model scope is required again, the hold counts as a problem again. The verdict stays capped at partial, as it already is |
+| b | Change nothing. The verdict keeps reporting the hold, and you read it as expected each time |
+
+**Answered 16 Dec: a, approved** ("approve the media-worker policy mapping"). Built in #607. The lead's recommendation was a. It is narrow and ends with the existing waiver. `media-worker` is a model-serving component, so the `model` scope is the right one. It changes a gate, so it needs your line; the lead has not made it.
 
 ### B5. Production reads (D4.2, D4.3)
 
