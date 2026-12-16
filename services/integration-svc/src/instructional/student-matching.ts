@@ -284,11 +284,21 @@ export async function resolveStudentMatchQueueItem(
   if (!params.learnerId) return { ok: false, error: "learner_id_required" };
   // Enforce strict tenant isolation on target learner
   const [lr] = await db
-    .select({ id: learners.id })
+    .select({ id: learners.id, schoolId: learners.schoolId })
     .from(learners)
     .where(and(eq(learners.id, params.learnerId), eq(learners.tenantId, params.tenantId)))
     .limit(1);
   if (!lr) return { ok: false, error: "learner_not_in_tenant" };
+  // A school-scoped resolver (SCHOOL_ADMIN) may only map a roster entry to a
+  // learner in one of its own schools. A learner elsewhere in the tenant, or
+  // with no school, answers exactly like an unknown learner and nothing is
+  // written, so the refusal does not reveal that the learner exists.
+  if (
+    params.allowedSchoolIds !== undefined &&
+    (!lr.schoolId || !params.allowedSchoolIds.includes(lr.schoolId))
+  ) {
+    return { ok: false, error: "learner_not_in_tenant" };
+  }
 
   await upsertStudentRosterMapping(db, item.connectionId, item.externalStudentId, lr.id);
   await db

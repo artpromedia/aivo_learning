@@ -205,11 +205,16 @@ async function requireStudentMatchQueueAdmin(req: any, reply: any) {
   }
 }
 
-function actorSchoolIds(user: any): string[] {
+export function actorSchoolIds(user: any): string[] {
   const out: string[] = [];
-  if (Array.isArray(user?.schoolIds)) {
-    for (const s of user.schoolIds) {
-      if (typeof s === "string" && s.trim()) out.push(s.trim());
+  // identity-svc issues a school admin's assigned schools as
+  // `availableSchoolIds` (ADMIN-SCOPE-001), with `schoolId` the primary one.
+  // `schoolIds` is read too for older tokens; the primary school is the
+  // fallback when neither list is present.
+  for (const list of [user?.availableSchoolIds, user?.schoolIds]) {
+    if (!Array.isArray(list)) continue;
+    for (const s of list) {
+      if (typeof s === "string" && s.trim() && !out.includes(s.trim())) out.push(s.trim());
     }
   }
   if (typeof user?.schoolId === "string" && user.schoolId.trim() && !out.includes(user.schoolId.trim())) {

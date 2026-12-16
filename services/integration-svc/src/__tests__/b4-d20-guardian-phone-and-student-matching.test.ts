@@ -7,6 +7,7 @@ import {
   matchExternalStudents,
   resolveStudentMatchQueueItem,
 } from "../instructional/student-matching.js";
+import { actorSchoolIds } from "../routes/connectors.js";
 
 describe("B4.1 (D20): guardian phone values are omitted and never persisted", () => {
   it("extractCleverGuardianContacts strips phone from both roles.contact.phone and top-level u.phone", () => {
@@ -187,5 +188,85 @@ describe("B4.2 (D20): student matching verified-email rule, existing-link fallba
       allowedSchoolIds: ["sch-a"],
     });
     expect(allowedOwnSchool).toEqual({ ok: true, status: "dismissed" });
+  });
+});
+
+describe("F4 (#607 review): a school admin matches only to a learner in one of its own schools", () => {
+  // select #1 is the queue item (school sch-a), #2 the target learner, #3 the
+  // existing roster mapping lookup. Every write is recorded.
+  const makeDb = (learner: { id: string; schoolId: string | null } | null) => {
+    const writes: string[] = [];
+    let selectIdx = 0;
+    const db: any = {
+      select: () => ({
+        from: () => ({
+          where: () => ({
+            limit: async () => {
+              selectIdx++;
+              if (selectIdx === 1) return [{ id: "q-1", tenantId: "t-1", connectionId: "conn-1", externalStudentId: "ext-1", schoolId: "sch-a" }];
+              if (selectIdx === 2) return learner ? [learner] : [];
+              return [];
+            },
+          }),
+        }),
+      }),
+      insert: () => ({ values: async () => { writes.push("insert"); } }),
+      update: () => ({ set: () => ({ where: async () => { writes.push("update"); } }) }),
+    };
+    return { db, writes };
+  };
+  const match = (db: any, allowedSchoolIds?: string[]) =>
+    resolveStudentMatchQueueItem(db, {
+      tenantId: "t-1",
+      queueItemId: "q-1",
+      actorUserId: "u-admin",
+      action: "match",
+      learnerId: "lr-1",
+      ...(allowedSchoolIds ? { allowedSchoolIds } : {}),
+    });
+
+  it("school admin: a learner in the admin's school is matched", async () => {
+    const { db, writes } = makeDb({ id: "lr-1", schoolId: "sch-a" });
+    expect(await match(db, ["sch-a"])).toEqual({ ok: true, status: "matched" });
+    expect(writes).toEqual(["insert", "update"]);
+  });
+
+  it("school admin: a learner in another school of the tenant is refused like an unknown one, and nothing is written", async () => {
+    const { db, writes } = makeDb({ id: "lr-1", schoolId: "sch-b" });
+    expect(await match(db, ["sch-a"])).toEqual({ ok: false, error: "learner_not_in_tenant" });
+    expect(writes).toEqual([]);
+  });
+
+  it("school admin: a learner with no school is refused, and nothing is written", async () => {
+    const { db, writes } = makeDb({ id: "lr-1", schoolId: null });
+    expect(await match(db, ["sch-a"])).toEqual({ ok: false, error: "learner_not_in_tenant" });
+    expect(writes).toEqual([]);
+  });
+
+  it("school admin with two schools: a learner in the second school is matched", async () => {
+    const { db } = makeDb({ id: "lr-1", schoolId: "sch-b" });
+    expect(await match(db, ["sch-a", "sch-b"])).toEqual({ ok: true, status: "matched" });
+  });
+
+  it("district admin (no school scope): a learner in any school of the tenant is still matched", async () => {
+    const { db } = makeDb({ id: "lr-1", schoolId: "sch-b" });
+    expect(await match(db)).toEqual({ ok: true, status: "matched" });
+  });
+});
+
+describe("F5 (#607 review): a school admin's schools come from the token identity-svc issues", () => {
+  it("reads availableSchoolIds, so an admin assigned to two schools reaches both", () => {
+    expect(actorSchoolIds({ role: "SCHOOL_ADMIN", schoolId: "sch-a", availableSchoolIds: ["sch-a", "sch-b"] })).toEqual(["sch-a", "sch-b"]);
+  });
+  it("keeps the primary school when it is missing from the list, and never adds a school the token does not name", () => {
+    expect(actorSchoolIds({ schoolId: "sch-a", availableSchoolIds: ["sch-b"] })).toEqual(["sch-b", "sch-a"]);
+  });
+  it("still reads a legacy token with only schoolId, or with schoolIds", () => {
+    expect(actorSchoolIds({ schoolId: "sch-a" })).toEqual(["sch-a"]);
+    expect(actorSchoolIds({ schoolId: "sch-a", schoolIds: ["sch-a", "sch-c"] })).toEqual(["sch-a", "sch-c"]);
+  });
+  it("ignores empty and non-string entries", () => {
+    expect(actorSchoolIds({ availableSchoolIds: ["", "  ", 7, null, " sch-a "] })).toEqual(["sch-a"]);
+    expect(actorSchoolIds({})).toEqual([]);
   });
 });
