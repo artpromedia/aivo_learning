@@ -14,6 +14,8 @@
  *   SERVER-HELD (stripped by `projectSceneForClient`, never on the wire)
  *     answer.correct          choice  — the keyed option
  *     answer.target           count   — the number the learner must count to
+ *     answer.numericGrammar   count   — count renderers use a whole-integer pad
+ *                                       only, so count grammar stays server-side
  *     answer.tolerance        range   — evaluation-only band around the target
  *     answer.expected         values  — the named values the interface is judged on
  *     answer.solution         values  — the P4 learner config used for authorized reveal
@@ -42,6 +44,12 @@
  *     answer.target           range   — "make a 90° angle": the instruction
  *                                       itself names the target; the server
  *                                       still decides within what tolerance
+ *     answer.numericGrammar   range   — input notation only (decimal/grouping
+ *                                       marks, fraction/percent/exponent flags,
+ *                                       unit labels; `.strict()` schema carries
+ *                                       no answer value) so range keypads offer
+ *                                       fraction keys only when the grader
+ *                                       accepts fractions
  *     sources / zones / manipulatives / container / pads / cards / code /
  *     bandActivity.given/points/…      — the manipulatives on the board
  *
@@ -75,7 +83,7 @@ export type ClientSceneAnswer =
       /** Option-index subset, present ONLY under the reducedChoices render flag (keeps the correct option — the server guarantees it, the client never learns which). */
       reduced?: number[];
     }
-  | { kind: "count"; numericGrammar?: NumericGrammar }
+  | { kind: "count" }
   | { kind: "placement" }
   | { kind: "echo"; pattern: number[] }
   | { kind: "range"; target: number; numericGrammar?: NumericGrammar }
@@ -127,10 +135,8 @@ export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProj
       const { correct: _correct, reduced, ...rest } = answer;
       return opts.reducedChoices && reduced ? { ...rest, reduced: [...reduced] } : rest;
     }
-    case "count": {
-      const numericGrammar = cloneNumericGrammar(answer.numericGrammar);
-      return numericGrammar ? { kind: "count", numericGrammar } : { kind: "count" };
-    }
+    case "count":
+      return { kind: "count" };
     case "placement":
       return { kind: "placement" };
     case "echo":
