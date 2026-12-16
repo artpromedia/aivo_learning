@@ -2698,7 +2698,9 @@ The owner sent the D23 lead prompt again with the close-out note. The lead did L
 4. **The keypad (`7b24f6c8`) still lets an unfinished fraction be submitted** when a minus comes before the fraction key (`-/34`), which costs the learner an attempt.
 5. **The console popover (`bd4b1b1b`) pulls focus back to its trigger** whenever it closes, including when the person clicked elsewhere.
 6. **Codex's single-coupon dialog** shows "nothing is confirmed; please retry" when a retry meets the code the first request already created.
-7. Sound on review: Codex's top bar and rebuilt platform home; Devin's O1 and O2, T14, R5 and S1; six of Antigravity's commits.
+7. **Devin's sponsor role (`47e8ddbd`, pushed during the check) breaks today's sponsor sessions:** after their cookie becomes `sponsor_admin` they lose the facilitators page and their navigation entries, the web typecheck fails on the permission map, and operators may have no way in once the platform admin's direct entry is gone. B2.1's first condition is not met. Back to Devin as E6; stop condition 1 of the D23 prompt, reported to the owner.
+8. **Devin's D15 B3 (`99bcdd99`):** the section version check, the stable picture and the 7b pause are as proposed; choice 7 is built wider than approved (paraprofessionals get the whole teacher area, not a read-only list). Back to Devin as E7.
+9. Sound on review: Codex's top bar and rebuilt platform home; Devin's O1 and O2, T14, R5 and S1; six of Antigravity's commits.
 
 **Received since and only partly checked:** Devin's `267e82ad` to `023b0418` (the B6.7 proposal and the caller audit, the bulk-coupon transaction, the closed reason list, the D4.4 and D4.6 queries, A7, A8 answers, the plan-reviews queue read). The billing suite and the math check pass on them; the rest is not reviewed. Antigravity reports more commits (three proposals, G3, G4, G5.1, a StudioUI size floor, a sponsor-page landmark fix, the three specs rewritten and run in Chrome) that have not reached the branch.
 
