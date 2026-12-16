@@ -4,6 +4,17 @@ The owner wants every new-design switch on and the old design removed (D21; the 
 
 The lead recorded its own table of the same switches at `f51ff16e7` (`lead-status.md`, "The owner asked for the new design to be turned on"). This file agrees with it and adds what blocks each switch, the owner gates and the release path. Where a fact comes from the lead's table, the row says so.
 
+## 0. Switch-on check results, 16 Dec (the lead, on the integration branch)
+
+Unit suites with the thirteen variables set to `true`, in a full local checkout (`evidence/closeout-checks-2026-12-16.md`, sections 1 and 3). No browser journey, phone build, staging or production was run.
+
+| Suite | Switches off | Every switch on | Every switch on but the control plane |
+| --- | --- | --- | --- |
+| Platform console (`apps/platform-admin`) | 1,794 of 1,795 | 1,786 of 1,795: 8 more failures, all in the access, intelligence and tenants pages under the control plane | 1,794 of 1,795 |
+| Web (`apps/web`) | 14,522 of 14,523 run (the five dead links) | 14,523 of 14,575 run; 4 failures: the dead links, the sponsor stand-in token (`47e8ddbd`, fails with the switches off too), and two Studio launch tests that fail only with `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO` on | not run separately |
+
+What this changes in section 1: the control plane stays held (D14 choice 4), and its eight failures confirm it. The Unified Learning Studio, on in staging already, has a served-launch test that only passes with it off (Antigravity E8). No other switch changes a unit result. The five D15 switches and the platform home switch still have nothing, or only rebuilt screens under review, behind them.
+
 ## 1. The switches on `main`
 
 "Callers" are source files outside the switch's own module and its tests. Every switch is off in production; staging turns on only the web Unified Learning Studio (`evidence/cutover-baseline.md`, section 4; the lead's note of 15 Dec that #604 turned nothing on).
