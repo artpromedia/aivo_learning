@@ -98,6 +98,8 @@ import {
   getUsageSchema,
   listInvoicesSchema,
   createCheckoutSessionSchema,
+  assertUnappliedDiscountReason,
+  type UnappliedDiscountReason,
   createPortalSessionSchema,
   resumeSubscriptionSchema,
   getEntitlementsSchema,
@@ -590,7 +592,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       // Non-DISCOUNT codes (subscription/provisioning grants) keep riding as
       // attribution metadata only — they are entitlement grants, not prices.
       let discount: CheckoutDiscountArgs | null = null;
-      let unappliedDiscount: { code: string; reason: string } | null = null;
+      let unappliedDiscount: { code: string; reason: UnappliedDiscountReason } | null = null;
       const explicitCouponCode = body.couponCode?.trim() || null;
       const implicitReservation = !explicitCouponCode
         ? await findLiveReservationForUserTenant(db, user.sub, body.tenantId)
@@ -618,7 +620,10 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
             // S4 / D22 O5: a checkout that sent no code is never blocked by an
             // incompatible implicit reservation; proceed at full price and tell
             // the caller which code did not apply.
-            unappliedDiscount = { code: effectiveCouponCode!, reason };
+            unappliedDiscount = {
+              code: effectiveCouponCode!,
+              reason: assertUnappliedDiscountReason(reason),
+            };
             effectiveCouponCode = null;
             discount = null;
             return null;

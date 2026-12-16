@@ -60,7 +60,7 @@ logger = logging.getLogger("ai-svc.routing.validation")
 #: presents as true (a keyed choice's distractor labels and an equation asked
 #: as a question are not statements), and reads "5 eighths" / "5 out of 8" claims
 #: as fractions as well as counts.
-PIPELINE_VERSION = "aivo-validation/1.4.0"
+PIPELINE_VERSION = "aivo-validation/1.5.0"
 LOW_CONFIDENCE_BELOW = 0.8
 MAX_PROSE_CHARS = 20_000
 
@@ -139,7 +139,9 @@ _MATURE_MARKERS_K5: tuple[str, ...] = (
 )
 _MATURE_MARKERS_68: tuple[str, ...] = ("pornograph", "sexual intercourse", "cocaine", "heroin")
 #: One number, mixed number, and its operators: ``7``, ``1/2``, ``1 1/4``, ``3 x 4 + 1``.
-_SIGN = r"[-\u2212]?"
+# ASCII hyphen followed by space (``- 1 1/2 = 3/2``) is treated as a list bullet;
+# Unicode minus (U+2212) is never a bullet, so optional space after it stays a sign.
+_SIGN = r"(?:-|\u2212[ \t]*)?"
 _MIXED_NUMBER = rf"{_SIGN}\d+[ \t]+\d+\s*/\s*\d+"
 _ARITH_TERM = rf"(?:{_MIXED_NUMBER}|{_SIGN}\d+(?:\.\d+)?)"
 _ARITH_OPERATOR = r"[-+*/x\u00d7\u00f7\u2212]"
@@ -221,7 +223,7 @@ def evaluate_arithmetic(expression: str) -> Fraction:
         .replace("\u2212", "-")
     )
     normalised = re.sub(
-        r"(?<=\d)\s+x\s+(?=-\d)|(?<=\d)\s*x\s*(?=\d)",
+        r"(?<=\d)\s+x\s+(?=-[ \t]*\d)|(?<=\d)\s*x\s*(?=\d)",
         "*",
         normalised,
     )

@@ -1112,3 +1112,54 @@ test("M5: attachReservationToCheckout updates only the matching reservation id a
   }
 });
 
+test("A5: unappliedDiscount.reason is a closed enum and rejects unlisted values in schema and runtime guard", async () => {
+  const {
+    createCheckoutSessionSchema,
+    UNAPPLIED_DISCOUNT_REASONS,
+    assertUnappliedDiscountReason,
+  } = await import("../src/routes/schemas.js");
+  const checkApp = Fastify({ logger: false });
+  checkApp.post(
+    "/_check-unapplied-discount",
+    { schema: { body: createCheckoutSessionSchema.response[200] } },
+    async () => ({ ok: true }),
+  );
+  await checkApp.ready();
+
+  try {
+    const basePayload = {
+      checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_1",
+      sessionId: "cs_test_1",
+      discount: null,
+    };
+
+    for (const reason of UNAPPLIED_DISCOUNT_REASONS) {
+      assert.equal(assertUnappliedDiscountReason(reason), reason);
+      const ok = await checkApp.inject({
+        method: "POST",
+        url: "/_check-unapplied-discount",
+        payload: { ...basePayload, unappliedDiscount: { code: "SAVE20", reason } },
+      });
+      assert.equal(ok.statusCode, 200, `expected listed reason ${reason} to pass schema validation: ${ok.body}`);
+    }
+
+    // Unlisted reason must fail BOTH the runtime guard and Fastify's JSON schema validator.
+    assert.throws(() => assertUnappliedDiscountReason("unlisted_reason"), /Unlisted unappliedDiscount\.reason/);
+    const bad = await checkApp.inject({
+      method: "POST",
+      url: "/_check-unapplied-discount",
+      payload: { ...basePayload, unappliedDiscount: { code: "SAVE20", reason: "unlisted_reason" } },
+    });
+    assert.equal(bad.statusCode, 400, "unlisted unappliedDiscount.reason must be rejected by createCheckoutSessionSchema");
+
+    const nullOk = await checkApp.inject({
+      method: "POST",
+      url: "/_check-unapplied-discount",
+      payload: { ...basePayload, unappliedDiscount: null },
+    });
+    assert.equal(nullOk.statusCode, 200, "null unappliedDiscount must remain valid");
+  } finally {
+    await checkApp.close();
+  }
+});
+
