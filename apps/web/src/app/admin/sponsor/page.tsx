@@ -1,10 +1,4 @@
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getLocale } from "next-intl/server";
-import { DashboardState } from "@aivo/admin-ui";
-import { SponsorHome } from "@/components/admin/v3/SponsorHome";
-import { sponsorWords } from "@/components/admin/v3/sponsor-words";
-import { presentationScope, readSponsorHome } from "./sponsor-read";
 import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
 import { SPONSOR_CONSOLE_ROLES } from "@/lib/admin/access";
 import { getSession } from "@/lib/auth/session";
@@ -34,22 +28,7 @@ export default async function AdminSponsorPage() {
     redirect("/admin");
   }
   // The rebuilt shell already supplies the page's main landmark.
-  const rebuilt = await adminDashboardsV3Enabled();
-  const scope = rebuilt ? presentationScope(session) : null;
-  if (scope) {
-    const locale = await getLocale();
-    const words = sponsorWords(locale);
-    return (
-      <Suspense fallback={<DashboardState state="loading" message={words.loading} />}>
-        {readSponsorHome(scope, session).then((data) => (
-          <SponsorHome key={scope.tenantId} data={data} locale={locale} words={words} />
-        ))}
-      </Suspense>
-    );
-  }
-  // Until the admission change lands, preserve the current dashboard for
-  // every other admitted session, including those without an identity token.
-  const Container = rebuilt ? "div" : "main";
+  const Container = (await adminDashboardsV3Enabled()) ? "div" : "main";
   return (
     <Container className="mx-auto max-w-6xl px-4 py-8">
       <SponsorDashboard tenantId={session.tenantId} />

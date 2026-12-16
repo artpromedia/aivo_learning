@@ -1,5 +1,3 @@
-import { adminDashboardsV3Enabled } from "@/lib/admin/admin-dashboards-v3";
-import { renderHome } from "@/components/admin/v3/home/renderHome";
 import { orgAdminContext } from "@/lib/admin/org-admin-v2";
 import { OrgHome } from "@/components/admin/v2/home/Home";
 import { LaunchEntry } from "@/components/district-launch/LaunchEntry";
@@ -29,12 +27,6 @@ export default async function DistrictOverviewPage({
   const session = await getSession();
   if (!session) redirect("/signin");
   const period = parseAcademicPeriod((await searchParams).period);
-  if (await adminDashboardsV3Enabled()) {
-    if (session.role !== "district_admin") redirect("/admin");
-    const home = await renderHome(session, period, null, <ContentCertificationCard />);
-    if (!home) redirect("/admin");
-    return home;
-  }
   const vm = await buildCustomerAdminDashboard(session, period);
   if (!vm) redirect("/admin");
   if (vm.role !== "district_admin") redirect("/admin");
