@@ -10,10 +10,10 @@ this contract — drift means an unreviewed surface shipped.
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
 | apps/web | 408 | 309 | 795 |
-| apps/platform-admin | 84 | 19 | 756 |
+| apps/platform-admin | 84 | 19 | 758 |
 | apps/help-center | 17 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 302 |
-| **Repo** | **509 + 119 screens** | **339** | **1923** |
+| **Repo** | **509 + 119 screens** | **339** | **1925** |
 
 ## apps/web
 
@@ -454,7 +454,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/continuity/transitions/[transitionId]` | operator | — |
 | `/platform/corrections` | operator | — |
 | `/platform/corrections/[incidentId]` | operator | runJob (bff-service → services/admin-svc) |
-| `/platform/coupons` | operator | deactivateCoupon (bff-service → services/billing-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getCouponRedemptions (bff-service → services/billing-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getSupportCases (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc)<br>readCouponAnalyticsSource (server-read → services/billing-svc)<br>readCouponsSource (server-read → services/billing-svc) |
+| `/platform/coupons` | operator | bulkGenerateCoupons (bff-service → services/billing-svc)<br>createCoupon (bff-service → services/billing-svc)<br>deactivateCoupon (bff-service → services/billing-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getCouponRedemptions (bff-service → services/billing-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getSupportCases (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc)<br>readCouponAnalyticsSource (server-read → services/billing-svc)<br>readCouponsSource (server-read → services/billing-svc) |
 | `/platform/coupons/campaigns` | operator | — |
 | `/platform/curriculum-mappings` | operator | createCurriculumMapping (bff-service → services/admin-svc)<br>deleteCurriculumMapping (bff-service → services/admin-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getSupportCases (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>previewJurisdiction (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc)<br>readCurriculumSource (server-read → services/admin-svc)<br>updateCurriculumMapping (bff-service → services/admin-svc) |
 | `/platform/curriculum-ops` | operator | — |

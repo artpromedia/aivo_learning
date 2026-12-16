@@ -31,7 +31,7 @@
       "platform-admin": {
         "routes": 84,
         "apis": 19,
-        "controls": 756
+        "controls": 758
       },
       "help-center": {
         "routes": 17,
@@ -48,7 +48,7 @@
       "routes": 509,
       "apis": 339,
       "screens": 119,
-      "controls": 1923
+      "controls": 1925
     }
   },
   "routes": [
@@ -9502,6 +9502,22 @@
         "file": "apps/platform-admin/src/app/platform/coupons/page.tsx",
         "persona": "operator",
         "controls": [
+          {
+            "name": "bulkGenerateCoupons",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "billing/api/billing/admin/coupons/bulk",
+            "store": "services/billing-svc"
+          },
+          {
+            "name": "createCoupon",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "billing/api/billing/admin/coupons",
+            "store": "services/billing-svc"
+          },
           {
             "name": "deactivateCoupon",
             "kind": "mutation",
