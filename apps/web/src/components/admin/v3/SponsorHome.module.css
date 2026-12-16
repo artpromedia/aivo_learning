@@ -1,0 +1,104 @@
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  color: var(--access-ink);
+  font-size: max(16px, 1rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  container: sponsor / inline-size;
+}
+.header,
+.controls,
+.controls label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.header {
+  justify-content: space-between;
+}
+.header p {
+  color: var(--access-muted);
+}
+.header h1 {
+  font-size: 1.625rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.controls :is(label, button, a),
+.panel :is(a, button) {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+}
+.controls input[type="number"] {
+  inline-size: 5rem;
+  border-radius: 0.625rem;
+  padding: 0.5rem;
+  border: 1px solid var(--access-control);
+  min-block-size: 44px;
+}
+.controls input[type="checkbox"] {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+.primary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  color: var(--access-surface);
+  background: var(--access-ink);
+  border: 1px solid var(--access-ink);
+  border-radius: 0.75rem;
+}
+.pair {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@container sponsor (min-width: 48rem) {
+  .pair {
+    grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr);
+  }
+}
+.panel {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  padding: clamp(0.875rem, 1.25vw, 1.125rem);
+  border-radius: 1rem;
+  scroll-margin-block-start: 6rem;
+}
+.panel h2 {
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+.panel a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--access-accent);
+  text-decoration: underline;
+}
+.scroll {
+  overflow-x: auto;
+}
+.scroll table {
+  min-inline-size: 36rem;
+}
+.panel table {
+  inline-size: 100%;
+}
+.panel :is(th, td) {
+  text-align: start;
+  padding: 0.75rem 0.375rem;
+  border-block-end: 1px solid var(--access-line);
+}
+.panel thead {
+  color: var(--access-muted);
+}
