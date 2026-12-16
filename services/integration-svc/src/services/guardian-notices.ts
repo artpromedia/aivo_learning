@@ -23,7 +23,6 @@ export interface ExtractedGuardianContact {
   externalStudentId: string;
   fullName: string;
   email: string | null;
-  phone: string | null;
   relationship: string | null;
 }
 
@@ -61,12 +60,6 @@ export function extractCleverGuardianContacts(
         .join(" ")
         .trim() || "Guardian";
     const email = typeof u.email === "string" && u.email.trim() ? u.email.trim().toLowerCase() : null;
-    const phone =
-      typeof contactRole.phone === "string" && contactRole.phone.trim()
-        ? contactRole.phone.trim()
-        : typeof u.phone === "string" && u.phone.trim()
-          ? u.phone.trim()
-          : null;
 
     for (const rel of rels) {
       const studentId = typeof rel?.student === "string" ? rel.student.trim() : "";
@@ -76,7 +69,6 @@ export function extractCleverGuardianContacts(
         externalStudentId: studentId,
         fullName,
         email,
-        phone,
         relationship:
           typeof rel.relationship === "string"
             ? rel.relationship
@@ -171,7 +163,7 @@ export async function syncGuardianContactsAndSendFamilyNotices(
         learnerId: verifiedLearnerId,
         fullName: c.fullName,
         email: c.email,
-        phone: c.phone,
+        phone: null,
         relationship: c.relationship,
         status: "active",
         lastSyncedAt: now,
@@ -188,7 +180,7 @@ export async function syncGuardianContactsAndSendFamilyNotices(
           learnerId: verifiedLearnerId,
           fullName: c.fullName,
           email: c.email,
-          phone: c.phone,
+          phone: null,
           relationship: c.relationship,
           status: "active",
           lastSyncedAt: now,

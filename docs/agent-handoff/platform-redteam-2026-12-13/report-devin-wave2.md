@@ -691,6 +691,18 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 - **Single shared validator (`apps/web/src/lib/auth/return-to.ts`):** Added `sanitizeReturnTo` (re-exported from `lib/auth/session.ts` and used by `safeReturnToRaw` in `lib/auth/actions.ts`, replacing both prior checks). Rejects backslashes (`\` and `%5C`/`%5c`) and any ASCII control or whitespace character before parsing, resolves via `new URL(raw, "https://aivo.invalid")`, requires `parsed.origin === "https://aivo.invalid"`, blocks auth loops, and returns `pathname + search + hash` only.
 - **Verification:** `apps/web/src/lib/auth/__tests__/` **31/31 files, 346/346 tests PASS** (explicitly asserting `/\evil.example`, `/%5Cevil.example`, `/\tevil.example`, `/\nevil.example`, `//evil.example`, `https://evil.example` refused and `/parent/home?tab=1#x` passes); `apps/web` typecheck **exit 0**.
 
+### Close-out B4 (D20 — Guardian phone omission, Student matching guard/handler/scoping, Disconnect contract)
+1. **B4.1 Guardian phone omitted (`services/integration-svc/src/services/guardian-notices.ts`):** Removed `phone` from `ExtractedGuardianContact` and `extractCleverGuardianContacts`, and always write `phone: null` on insert and `onConflictDoUpdate` in `syncGuardianContactsAndSendFamilyNotices` so guardian phone numbers are never extracted or persisted.
+2. **B4.2 Student matching (`services/integration-svc/src/routes/connectors.ts` + `services/integration-svc/src/instructional/student-matching.ts`):**
+   - **Guard/handler fix:** Added `requireStudentMatchQueueAdmin` admitting `SCHOOL_ADMIN`, `DISTRICT_ADMIN`, and `PLATFORM_ADMIN` and setting `req.user`, and switched both `GET /api/integrations/connectors/:id/student-match-queue` and `POST /api/integrations/connectors/:id/student-match-queue/:itemId/resolve` from `req.auth` to `req.user` (previously `requireAdmin` rejected `SCHOOL_ADMIN` and wrote `req.user` while handlers read `req.auth`).
+   - **School-admin scoping:** `SCHOOL_ADMIN` reads only `student_match_queue.school_id IN actorSchoolIds(req.user)` (fail-closed empty list on GET / `403` on POST when no school scope is present) and `resolveStudentMatchQueueItem` enforces `allowedSchoolIds` (returning `404 queue_item_not_found` for out-of-school items).
+   - **Verified email:** Enforced in `matchExternalStudents` (`student-matching.ts:102`) via `r.emailVerified === true` (`users.email_verified`) before adding a learner to `byEmail`; unverified emails never auto-match and go to the queue.
+   - **Existing-link fallback:** Reads `integration_roster_mappings` (`connectionId = params.connectionId AND externalType = 'student'`, restricted to `validLearnerIds` in `params.tenantId`) ONLY when neither SIS ID nor verified email matched or collided — preserving a prior confirmed/synced link across external identifier changes.
+3. **B4.3 Disconnect contract (`services/integration-svc/src/routes/connectors.ts:1243-1276`):**
+   - **Supported route:** `DELETE /api/integrations/disconnect/:connectionId` (`preHandler: requireAdmin`, audited `"integration.connector.disconnected"`).
+   - **Date source:** `integration_connections.disconnected_at` (`disconnectedAt: new Date()` written at `connectors.ts:1269`).
+- **Verification:** `@aivo/integration-svc` `tsc --noEmit` 0 errors; `b4-d20-guardian-phone-and-student-matching.test.ts` + `d20-proposal5-guardians-and-family-notice.test.ts` **5/5 PASS**.
+
 
 
 

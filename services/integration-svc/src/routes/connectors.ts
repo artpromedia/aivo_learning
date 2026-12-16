@@ -4,7 +4,7 @@ import { encryptConnectionCredentials, decryptConnectionCredentials } from "../l
 import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
 import { requireFeature, isFeatureEnabled } from "../lib/feature-gate.js";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, inArray } from "drizzle-orm";
 import { integrationConnections, integrationSyncLogs, integrationRosterMappings, integrationWaitlistEntries, studentMatchQueue } from "@aivo/db";
 import { resolveStudentMatchQueueItem } from "../instructional/student-matching.js";
 import { extractGoogleClassroom } from "../connectors/google_classroom/index.js";
@@ -186,6 +186,36 @@ async function requireAuth(req: any, reply: any) {
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
+}
+
+async function requireStudentMatchQueueAdmin(req: any, reply: any) {
+  const auth = req.headers.authorization;
+  if (!auth?.startsWith("Bearer ")) {
+    return reply.status(401).send({ error: "Missing authorization header" });
+  }
+  try {
+    const payload = await verifyJWT(auth.slice(7));
+    const role = String(payload.role ?? "").toUpperCase();
+    if (!["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
+      return reply.status(403).send({ error: "forbidden" });
+    }
+    req.user = payload;
+  } catch {
+    return reply.status(401).send({ error: "Invalid token" });
+  }
+}
+
+function actorSchoolIds(user: any): string[] {
+  const out: string[] = [];
+  if (Array.isArray(user?.schoolIds)) {
+    for (const s of user.schoolIds) {
+      if (typeof s === "string" && s.trim()) out.push(s.trim());
+    }
+  }
+  if (typeof user?.schoolId === "string" && user.schoolId.trim() && !out.includes(user.schoolId.trim())) {
+    out.push(user.schoolId.trim());
+  }
+  return out;
 }
 
 async function requireAdmin(req: any, reply: any) {
@@ -591,40 +621,51 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
   );
 
   /**
-   * D20 Phase B Proposal 3: School-admin / District-admin unmatched & ambiguous student queue.
-   * Refuses TEACHER / PARENT / LEARNER with 403; strictly tenant-scoped.
+   * D20 Phase B Proposal 3 (B4.2): School-admin / District-admin unmatched & ambiguous student queue.
+   * Refuses TEACHER / PARENT / LEARNER with 403; strictly tenant-scoped; SCHOOL_ADMIN sees only
+   * their assigned school(s) (fail-closed when no school scope is present on the token).
    */
   app.get(
     "/api/integrations/connectors/:id/student-match-queue",
-    { preHandler: requireAdmin },
+    { preHandler: requireStudentMatchQueueAdmin },
     async (req: any, reply: any) => {
-      const tenantId = req.auth?.tenantId;
-      const role = String(req.auth?.role ?? "").toUpperCase();
-      if (!["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
+      const user = req.user;
+      const tenantId = user?.tenantId;
+      const role = String(user?.role ?? "").toUpperCase();
+      if (!tenantId || !["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
         return reply.code(403).send({ error: "forbidden" });
       }
       const statusFilter = String(req.query?.status ?? "pending").trim();
+      const conditions = [
+        eq(studentMatchQueue.tenantId, tenantId),
+        eq(studentMatchQueue.connectionId, req.params.id),
+        eq(studentMatchQueue.status, statusFilter),
+      ];
+      if (role === "SCHOOL_ADMIN") {
+        const schools = actorSchoolIds(user);
+        if (schools.length === 0) return { items: [] };
+        conditions.push(inArray(studentMatchQueue.schoolId, schools));
+      }
       const items = await db
         .select()
         .from(studentMatchQueue)
-        .where(
-          and(
-            eq(studentMatchQueue.tenantId, tenantId),
-            eq(studentMatchQueue.connectionId, req.params.id),
-            eq(studentMatchQueue.status, statusFilter),
-          ),
-        );
+        .where(and(...conditions));
       return { items };
     },
   );
 
   app.post(
     "/api/integrations/connectors/:id/student-match-queue/:itemId/resolve",
-    { preHandler: requireAdmin },
+    { preHandler: requireStudentMatchQueueAdmin },
     async (req: any, reply: any) => {
-      const tenantId = req.auth?.tenantId;
-      const role = String(req.auth?.role ?? "").toUpperCase();
-      if (!["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
+      const user = req.user;
+      const tenantId = user?.tenantId;
+      const role = String(user?.role ?? "").toUpperCase();
+      if (!tenantId || !["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      const allowedSchoolIds = role === "SCHOOL_ADMIN" ? actorSchoolIds(user) : undefined;
+      if (role === "SCHOOL_ADMIN" && (!allowedSchoolIds || allowedSchoolIds.length === 0)) {
         return reply.code(403).send({ error: "forbidden" });
       }
       const body = (req.body ?? {}) as { action?: string; learnerId?: string };
@@ -632,9 +673,10 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       const res = await resolveStudentMatchQueueItem(db, {
         tenantId,
         queueItemId: req.params.itemId,
-        actorUserId: req.auth.sub,
+        actorUserId: user.sub,
         action,
         learnerId: body.learnerId,
+        allowedSchoolIds,
       });
       if (!res.ok) {
         return reply.code(res.error === "queue_item_not_found" ? 404 : 400).send({ error: res.error });
