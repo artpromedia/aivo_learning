@@ -1,6 +1,7 @@
 process.env.NODE_ENV = "test";
 
 import { beforeAll, describe, expect, it } from "vitest";
+import { sql } from "drizzle-orm";
 import { setupTestStack, seedIdentity, type TestStack } from "./helpers.js";
 
 let stack: TestStack | null = null;
@@ -275,5 +276,55 @@ describe("F3: concurrent IEP section PATCH saves with the same token serialize a
     expect(listRes.statusCode).toBe(200);
     const persisted = (listRes.json() as Array<{ id: string; description: string }>).find((r) => r.id === accommodation.id);
     expect(persisted?.description).toBe(winnerDescription);
+  });
+});
+
+// #607 review (after F3): the goal / present-level / support PATCH now locks
+// the version row, then the section row. Every other draft write that touches
+// one of those rows must take the locks in the same order, or a concurrent
+// PATCH and that write deadlock and Postgres aborts one of them. Each case
+// below forces the interleaving: a transaction standing in for the PATCH
+// holds the version lock while the other request starts, then locks the
+// section row. With the old order (section row first) this is a deadlock.
+describe("lock order: draft writes take the version lock before the section row", () => {
+  async function interleaveWithPatch(
+    stack: TestStack,
+    versionId: string,
+    sectionTable: "sped_accommodations" | "sped_goals",
+    sectionId: string,
+    request: () => Promise<{ statusCode: number; body: string }>,
+  ) {
+    let pending: Promise<{ statusCode: number; body: string }> | null = null;
+    await stack.db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT id FROM sped_iep_versions WHERE id = ${versionId} FOR UPDATE`);
+      pending = request();
+      // Give the request time to run up to its first lock.
+      await new Promise((r) => setTimeout(r, 400));
+      await tx.execute(sql`SELECT id FROM ${sql.identifier(sectionTable)} WHERE id = ${sectionId} FOR UPDATE`);
+    });
+    return pending!;
+  }
+
+  it("support DELETE waits for a PATCH holding the version instead of deadlocking with it", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, cm, versionId, accommodation } = await seedDraftFixtures(stack);
+    const res = await interleaveWithPatch(stack, versionId, "sped_accommodations", accommodation.id, () =>
+      app.inject({ method: "DELETE", url: `/api/iep/accommodations/${accommodation.id}`, headers: cm }),
+    );
+    expect(res.statusCode, res.body).toBe(200);
+  });
+
+  it("objective POST completes while a goal PATCH holds the version (guard; the old order was saved by its foreign-key check)", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, cm, versionId, goal } = await seedDraftFixtures(stack);
+    const res = await interleaveWithPatch(stack, versionId, "sped_goals", goal.id, () =>
+      app.inject({
+        method: "POST",
+        url: `/api/iep/goals/${goal.id}/objectives`,
+        headers: cm,
+        payload: { statement: "Objective during a goal edit", sequence: 1, criterion: "80%" },
+      }),
+    );
+    expect(res.statusCode, res.body).toBe(201);
   });
 });

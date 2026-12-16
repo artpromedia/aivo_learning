@@ -16,7 +16,7 @@ import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
-import { refreshDraftContentHash } from "../lib/draft-lock.js";
+import { holdDraftVersion, refreshDraftContentHash } from "../lib/draft-lock.js";
 import { checkSectionExpectedVersion, nextSectionUpdatedAt } from "../lib/section-version.js";
 import { findInvalidNewSkillRefs, type SkillRefInput } from "../lib/serving-skills.js";
 import {
@@ -337,6 +337,11 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       }
 
       const objective = await db.transaction(async (tx) => {
+        // Version row first, then the goal row, as the goal PATCH does. Today
+        // the insert's foreign-key check on the version happens to block first;
+        // taking the lock explicitly keeps the order from resting on that
+        // (#607 review).
+        await holdDraftVersion(tx, version.id);
         const [row] = await tx
           .insert(spedObjectives)
           .values({
@@ -480,6 +485,11 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       }
 
       const plan = await db.transaction(async (tx) => {
+        // Version row first, then the goal row, as the goal PATCH does. Today
+        // the insert's foreign-key check on the version happens to block first;
+        // taking the lock explicitly keeps the order from resting on that
+        // (#607 review).
+        await holdDraftVersion(tx, version.id);
         const [row] = await tx
           .insert(spedMeasurementPlans)
           .values({

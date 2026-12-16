@@ -39,7 +39,7 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
-import { refreshDraftContentHash } from "../lib/draft-lock.js";
+import { holdDraftVersion, refreshDraftContentHash } from "../lib/draft-lock.js";
 import { LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
 import { supportOperationIds, type IepSupportNoun } from "./schemas.js";
 
@@ -356,6 +356,11 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
         if (version.state !== "draft") return reply.status(409).send(notDraft(version.state, kind.noun));
 
         const outcome = await db.transaction(async (tx) => {
+          // Lock order: the version row, then the section row, as the PATCH
+          // above and the draft save do. Deleting the row first and locking the
+          // version afterwards (in refreshDraftContentHash) could deadlock with
+          // a concurrent PATCH of the same support (#607 review).
+          await holdDraftVersion(tx, version.id);
           let closed: { id: string; personId: string }[] = [];
           if (kind.subjectKind) {
             const now = new Date();
