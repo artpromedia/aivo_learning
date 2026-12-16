@@ -6,6 +6,7 @@ export type AdultRole = (typeof ADULT_ROLES)[number];
 export function isAdminRole(role: Role): boolean {
   return role === "platform_admin"
     || role === "district_admin"
+    || role === "sponsor_admin"
     || role === "school_admin"
     || role === "sped_lead";
 }
@@ -42,6 +43,8 @@ export function roleHome(role: Role): string {
       // path — ~30 call sites feed this into redirect()/router.replace and
       // the same-site validators.
       return "/platform-handoff";
+    case "sponsor_admin":
+      return "/admin/sponsor";
     case "district_admin":
     case "school_admin":
     case "sped_lead":

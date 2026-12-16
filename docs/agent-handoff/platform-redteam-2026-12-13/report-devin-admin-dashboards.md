@@ -221,4 +221,26 @@ The typecheck passes. `@aivo/admin-contracts` passes 216 of 216, with a clean ty
 - **B1.5 (Plan reviews queue read + tile-count-equals-rows invariant):** Added `apps/web/src/lib/admin-dashboard/rebuilt-homes/plan-reviews-queue.ts` (`readPlanReviewsQueue` calling `readSchoolSources(session, schoolId, ["schoolIep"], ...)` for per-request server authorization, plus `buildPlanReviewsQueueViewModel` and shared `matchesPlanReviewFilter` predicate) and `apps/web/src/lib/admin-dashboard/rebuilt-homes/__tests__/plan-reviews-queue.test.ts`.
 - **Verification:** `plan-reviews-queue.test.ts` + `rebuilt-homes.test.ts` **10/10 PASS** (proves every tile `all` / `overdue` / `due7` / `due30` count equals `rows.length` under the same filter with and without search, learner names appear on the authorized queue page while staying absent from School/SPED homes, and unavailable/denied states never fabricate `0`); `tsc --noEmit` 0 errors in `plan-reviews-queue.ts` and `plan-reviews-queue.test.ts`.
 
+### Close-out B2 — Sponsor roles and admission (B2.1, all three conditions)
+- **Web role & legacy-session compatibility (Condition 1):** Added `"sponsor_admin"` to `Role` (`apps/web/src/lib/contracts/types.ts`), mapped `NONPROFIT_ADMIN` and `FOUNDATION_ADMIN` → `"sponsor_admin"` (`apps/web/src/lib/auth/identity.ts:25-26`, `roleHome("sponsor_admin") = "/admin/sponsor"` in `apps/web/src/lib/auth/roles.ts`), and added `normalizeLegacySponsorSession()` in `apps/web/src/lib/auth/session.ts` so already-issued cookies (`role: "district_admin"` with a JWT claiming `NONPROFIT_ADMIN` or `FOUNDATION_ADMIN`) seamlessly resolve as `"sponsor_admin"` without forcing re-login.
+- **Paired web guard + service check in one release (Condition 2):**
+  - `apps/web/src/lib/admin/access.ts` + `apps/web/src/app/admin/sponsor/page.tsx`: admits `SPONSOR_CONSOLE_ROLES` (`sponsor_admin`, plus `district_admin` temporarily until D4.3 runs) and removes direct `platform_admin` entry (operators use audited impersonation).
+  - `services/billing-svc/src/routes/sponsor-vouchers.ts`: removes direct `PLATFORM_ADMIN` cross-tenant bypass from `SPONSOR_MANAGEMENT_ROLES` and `ensureSponsorAdmin`, requiring `SPONSOR_MANAGEMENT_ROLES.has(role) && user.tenantId === tenantId` (`DISTRICT_ADMIN` kept until D4.3 runs).
+- **Exact read-only production query (D4.3, Condition 3 — NOT RUN; `DISTRICT_ADMIN` NOT removed):**
+  ```sql
+  SELECT
+    COUNT(DISTINCT t.id)::int AS district_tenants_with_sponsor_vouchers,
+    COUNT(c.code)::int AS sponsor_voucher_rows_on_district_tenants
+  FROM tenants t
+  JOIN billing_coupons c
+    ON c.campaign = t.id::text
+   AND c.coupon_type = 'SPONSOR_VOUCHER'
+  WHERE t.type = 'B2B_DISTRICT';
+  ```
+  *(In `services/billing-svc/src/lib/sponsor-vouchers.ts:271,277`, sponsor vouchers store `coupon_type = 'SPONSOR_VOUCHER'` and `campaign = tenant.id`.)* Once the owner sees `0` from D4.3, remove `"district_admin"` from `SPONSOR_CONSOLE_ROLES` / `page.tsx` and `"DISTRICT_ADMIN"` from `SPONSOR_MANAGEMENT_ROLES` in one paired commit.
+- **Verification:**
+  - `apps/web`: `b2-sponsor-admission.test.ts` + `ws-data-a.test.ts` + `dashboard-shell.test.tsx` + `s1-provisionable-roles.test.ts` + `route-guard.test.ts` **71/71 PASS**; `tsc --noEmit` 0 errors in `lib/auth/`, `lib/admin/`, `app/admin/sponsor/`.
+  - `services/billing-svc`: `b2-sponsor-admission.test.ts` **3/3 PASS** (proves direct `PLATFORM_ADMIN` 403, cross-tenant sponsor 403, own-tenant `FOUNDATION_ADMIN`/`NONPROFIT_ADMIN`/`DISTRICT_ADMIN` admitted); `tsc --noEmit` 0 errors.
+
+
 
