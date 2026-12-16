@@ -1285,7 +1285,7 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **#607** (head `37b68c89d`) records the owner's approving review and the owner's word to run staging once (`fb688c205`). Its CI and Mobile E2E PR lane were queued at 14:51. Main is still `0345ef40`.
 - **Lead-path commits since 08:48:**
   - `f0389ba6b` (Devin, #607 review finding F1) keeps reviewer quotes out of gate telemetry and logs. It returns them on `ServedLessonGateResult.fixtureFailureDetails` and reads them only in `buildLessonGateRefusal` with `includeFixtureDiagnostics`.
-  - `d009ce02d` (the other lead, at the owner's request) turns the new-design switches on in staging only. Among its changes, `infra/k8s/charts/aivo-service/values-staging-learning-svc.yaml` sets `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` and `values-staging-identity-svc.yaml` sets `AIVO_FEATURE_LEARNER_STAGE_V1`. Base and production values stay off.
+  - `d009ce02d` (the other lead, at the owner's request) turns the new-design switches on in staging only. Among its changes, `infra/helm/aivo-service/values-staging-learning-svc.yaml` sets `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` and `values-staging-identity-svc.yaml` sets `AIVO_FEATURE_LEARNER_STAGE_V1`. Base and production values stay off.
 - **Checked at `37b68c89d`.** The lockfile is unchanged and the dependency packages were rebuilt.
   - learning-svc typecheck passes.
   - `a1-staging-diagnostics`, `lesson-script-generator`, `c9-generated-activity`, `s1-studio-hinted-mastery`, `lesson-mode-rendered-helm` and `lesson-promotion-rendered-helm`: 65 of 65.
