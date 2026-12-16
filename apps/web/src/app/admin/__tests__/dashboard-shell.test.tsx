@@ -378,4 +378,29 @@ describe("admin layout boundary", () => {
     await userEvent.setup().click(pinned.getByRole("button", { name: "Unpin Special education overview" }));
     expect(toggle).toHaveBeenCalledWith(path);
   });
+
+  it("E5: restores popover focus to trigger on Escape or close button, never when dismissed by clicking elsewhere", async () => {
+    await show(<button type="button">Outside target</button>);
+    const helpTrigger = document.querySelector<HTMLButtonElement>('button[aria-controls="admin-dashboard-help"]')!;
+    const helpDialog = document.getElementById("admin-dashboard-help")!;
+    const outsideButton = screen.getByRole("button", { name: "Outside target" });
+
+    // Light dismissal by clicking an outside control: focus moves to outsideButton and must stay there.
+    helpTrigger.focus();
+    outsideButton.focus();
+    const outsideClose = new Event("toggle");
+    Object.defineProperty(outsideClose, "newState", { value: "closed" });
+    act(() => {
+      helpDialog.dispatchEvent(outsideClose);
+    });
+    expect(document.activeElement).toBe(outsideButton);
+
+    // Dismissing with Escape inside the dialog restores focus to the trigger.
+    const closeBtn = within(helpDialog).getByRole("button", { name: en.common.actions.close, hidden: true });
+    closeBtn.focus();
+    act(() => {
+      helpDialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(document.activeElement).toBe(helpTrigger);
+  });
 });

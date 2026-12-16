@@ -52,10 +52,24 @@ function Panel({ panel, label, trigger, children, className }: {
   const close = useTranslations("common.actions");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef(false);
   return (
     <>
-      <button ref={triggerRef} type="button" className={className} aria-haspopup="dialog" aria-label={label}
-        popoverTarget={id} aria-controls={id}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={className}
+        aria-haspopup="dialog"
+        aria-label={label}
+        popoverTarget={id}
+        aria-controls={id}
+        onClick={() => {
+          const el = dialogRef.current;
+          if (el?.matches?.(":popover-open")) {
+            restoreFocusRef.current = true;
+          }
+        }}
+      >
         {trigger}
       </button>
       <div
@@ -67,6 +81,7 @@ function Panel({ panel, label, trigger, children, className }: {
         className={styles.panel}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
+            restoreFocusRef.current = true;
             const el = dialogRef.current as (HTMLDivElement & { hidePopover?: () => void }) | null;
             try {
               el?.hidePopover?.();
@@ -78,16 +93,36 @@ function Panel({ panel, label, trigger, children, className }: {
         }}
         onToggle={(event) => {
           const nextState = (event as unknown as { newState?: string }).newState;
+          if (nextState === "open") {
+            restoreFocusRef.current = false;
+            return;
+          }
           if (nextState === "closed") {
-            triggerRef.current?.focus();
+            const shouldRestore =
+              restoreFocusRef.current ||
+              (document.activeElement !== null && dialogRef.current?.contains(document.activeElement) === true);
+            restoreFocusRef.current = false;
+            if (shouldRestore) {
+              triggerRef.current?.focus();
+            }
           }
         }}
       >
         <div className={styles.panelHead}>
           <strong>{label}</strong>
-          <button type="button" popoverTarget={id} popoverTargetAction="hide"
-            className={styles.icon} aria-label={close("close")}
-            onClick={() => triggerRef.current?.focus()}><X size={20} aria-hidden /></button>
+          <button
+            type="button"
+            popoverTarget={id}
+            popoverTargetAction="hide"
+            className={styles.icon}
+            aria-label={close("close")}
+            onClick={() => {
+              restoreFocusRef.current = true;
+              triggerRef.current?.focus();
+            }}
+          >
+            <X size={20} aria-hidden />
+          </button>
         </div>
         {children}
       </div>
