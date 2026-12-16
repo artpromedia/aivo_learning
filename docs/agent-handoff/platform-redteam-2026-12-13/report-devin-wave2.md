@@ -567,6 +567,46 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
 - **Unchanged by design:** `Ribbon 3 1/2 + 1/2 = 1` (a label number followed by a fraction) stays refused as `arithmetic-statement-false`; that ambiguity pre-dates these edits and refusing it is the safe side.
 - **Not run:** rest of `services/ai-svc/tests/` beyond `test_dual_model_validation.py`.
 
+### A8 — Eight small answers for the lead
+
+1. **`support-tickets-case-number-migration.db.test.ts` CI job & manifest:** Runs with a real migrated Postgres in `.github/workflows/ci.yml:3609-3610` (`packages/db suite vs real Postgres`, `pnpm --filter @aivo/db test`, BLOCKING, using `AIVO_TEST_DATABASE_URL` which the test checks first — so it does not skip). It is absent from `scripts/ci/db-certification-manifest.json` because `db-certification.mjs` discovers service legs (`services/*` and `apps/web`), not `packages/db`.
+2. **Deploy risk 2 — Erasure planning after `0516` and `0518`:** `0521` (lead commit `343ea998c`) added the erasure fence triggers on `user_external_identities`, `roster_guardian_contacts`, and `integration_family_notices`, and both learner-keyed tables are marked `review_required` in the lifecycle inventory. However, `0516`/`0518` cascade children are not yet in the approved erasure manifest and their export/erase handlers are still open under D20; until those manifest entries and handlers land (with a DB test proving erasure/retention plans build without `409 privacy_cascade_policy_review_required`), erasure planning against a migrated DB can refuse.
+3. **Deploy risk 3 — Public SSO start routes (`GET /api/auth/sso/clever/start`, `GET /api/auth/sso/google/student/start`):**
+   - **Rate limit:** None on either route today (gap — needs per-IP + per-tenant rate limiting before enabling).
+   - **Expired row cleanup:** None removes expired rows from `sso_oauth_transactions` today (gap — needs a periodic sweep or opportunistic cleanup on start).
+   - **Redirect URI settings:** `CLEVER_SSO_REDIRECT_URI` and `GOOGLE_STUDENT_SSO_REDIRECT_URI` are set in no k8s/Helm manifest today and fall back to `https://api.aivolearning.com/api/auth/sso/{clever,google/student}/callback` (`verified-provider-sso.ts:293,588`); staging must set `https://api-staging.aivolearning.com/...` (and prod `https://api.aivolearning.com/...`) in `values-{staging,production}-identity-svc.yaml`.
+   - **Gateway/ingress exposure:** `infra/k8s/overlays/hetzner/web-ingress.yaml:107-112` notes `/api/auth/*` is fanned out to `identity-svc` on the live ingress (apart from the 3 Next.js overrides), so both start routes are reachable via `identity-svc` once deployed — keep the web forwarding entries held until rate-limiting, cleanup, and per-env redirect URIs are wired.
+4. **"ai-svc audit emit non-2xx" on staging:** Cannot verify staging DB directly from this VM. Because `emit_ai_audit` (`services/ai-svc/src/ai_svc/audit.py:74-90`) only logs `"ai-svc audit emit non-2xx"` when `audit-svc` returned HTTP `>= 400` (before `c7b35ed0c` fixed the `Authorization: Bearer` header, `audit-svc` answered 401), those pre-fix generation audit records were **not** stored. On staging, the lead should check `audit_events` for `action` matching the generation `event_type` around `2026-12-15 12:10–12:15 UTC` (expect 0 rows for the 401 calls) and confirm zero `"ai-svc audit emit non-2xx"` log lines after `c7b35ed0c` deploys.
+5. **Lead commit `57b50d7a8` (R1 browser-bound SSO state):** Read (`services/identity-svc/src/routes/verified-provider-sso.ts` + `d20-proposal1-verified-provider-sso.test.ts`). Sound and nothing wrong: hashing `(state, HttpOnly cookie)` into `state_hash` avoids a migration, uses `__Host-` on HTTPS, reuses the cookie across tabs, and fails closed with `403 invalid_state` without consuming the transaction. Only caller requirement to keep in mind: web/mobile clients must initiate `/start` from the browser itself (top-level redirect or credentialed fetch), never server-side.
+6. **`pr-604-devin.md` §3 & §4:**
+   - **§3 (all 12 lead changes in Devin's lane):** Read every item; all 12 are right and none needs reverting.
+   - **§4 Q1 (`GET /api/admin-svc/audio/pronunciation`, `owner-route-policy.ts:273`):** Intended as a sixth read to reconcile to `CONTENT_READ` (`content.read` / `content.manage`) under D18 choice 5 so Marketing can read the pronunciation list without writing; hold the policy change for a Gate B line before editing.
+   - **§4 Q2 (`services/assessment-svc/tests/prelearner-external-delivery.test.ts`):** Pure unit test (uses `node:test` + `fakeTx`, no DB) accidentally placed in `tests/` instead of `test/`; should be moved into `services/assessment-svc/test/` so CI runs it.
+7. **§2 — Discount codes with no price campaign (D4.6 read-only query, not run) & smallest options:**
+   - **Exact read-only production query (D4.6):**
+     ```sql
+     SELECT
+       COUNT(*)::int AS active_discount_codes_without_published_campaign
+     FROM billing_coupons c
+     LEFT JOIN billing_price_campaigns p
+       ON p.code = UPPER(TRIM(c.code))
+      AND p.lifecycle = 'published'
+     WHERE c.coupon_type = 'DISCOUNT'
+       AND c.active = true
+       AND (c.expires_at IS NULL OR c.expires_at > NOW())
+       AND p.code IS NULL;
+     ```
+   - **Smallest options:**
+     - *Console creating new `DISCOUNT` codes:* require/create a linked `billing_price_campaigns` row in the same request (or route `DISCOUNT` creation exclusively through the Price Campaigns console) so no un-applicable code can be minted; parent sees normal discount application.
+     - *Existing production codes:* if count is `0`, no action; if `> 0`, either (a) let legacy uncampaigned codes lapse (parent sees 422 `campaign.inactive` on explicit entry, or full price with `unappliedDiscount.reason = "inactive"` on omitted code), or (b) run a reviewed one-time backfill creating `published` `billing_price_campaigns` rows for approved live codes (parent sees normal discount application).
+8. **M1, M2, M4, M8 and minor lines under `b403801d6`, `8bbb4545d`, `839910b5d`:** All verified accurate and queued for their respective follow-up commits:
+   - **M1 (`mastery-signal-emitter.ts:324`):** pass lesson completion timestamp instead of emission `now()`.
+   - **M2 (`lesson-shell.ts:1385-1387`):** preserve confirmed supports on `none_on_file` in tutors hub readiness check so hub and `/prepare` agree.
+   - **M4 (`pilot-status.ts:174`):** align `'CANCELED'` → `'CANCELLED'` (and guard repeated `tab`/`q` query params).
+   - **M8 (`0513` / `support.ts`):** use `lpad` only up to 6 digits (`CASE WHEN n >= 1000000 THEN 'SUP-' || n::text ELSE 'SUP-' || lpad(n::text, 6, '0') END`), parse `oldestOpenAt` as UTC (`Z`), and run the real migration file (already done in `0f5bff737`).
+   - **`b403801d6` / `8bbb4545d` / `839910b5d` minor lines:** fix in Section C alongside Support findings 2–6 and S7–S8/L1–L4 (don't set `first_response_at` on failed delivery; lock consent decision against double-write and reject non-UUID `subjectUserId`; add erase/export handling for `support_tickets.requester_email`/`requester_name`).
+
+
 
 
 
