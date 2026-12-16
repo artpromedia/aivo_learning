@@ -29592,6 +29592,23 @@
     }
   },
   "assessmentEcosystem": {
+    "adultFlow": {
+      "invitation": "Sie haben eine Anfrage zur Einschätzung",
+      "description": "Eine erwachsene Person, die die Einschätzung koordiniert, bittet um Ihre Beobachtungen. Öffnen Sie die Anfrage, um Ihr Konto zu prüfen. Geben Sie den Link nicht weiter.",
+      "open": "Private Anfrage öffnen",
+      "private": "Private Einladung",
+      "wrong": "Eingeladenes Konto verwenden",
+      "verified": "Ihr Konto ist bestätigt",
+      "verify": "Konto bestätigen",
+      "wrongHint": "Mit diesem Konto können Sie die Anfrage nicht sehen. Nutzen Sie das Konto, an das die Einladung ging.",
+      "verifiedHint": "Dieses Konto hat die Einladung erhalten. Sie können die Anfrage jetzt öffnen.",
+      "verifyHint": "Melden Sie sich mit dem eingeladenen Konto an oder erstellen Sie ein Konto und bestätigen Sie die eingeladene E-Mail-Adresse.",
+      "switch": "Konto wechseln",
+      "continue": "Mit meinem Konto fortfahren",
+      "signIn": "Anmelden",
+      "create": "Konto erstellen und bestätigen",
+      "back": "Zurück zur Nachricht"
+    },
     "nextSteps": {
       "title": "Wie es weitergeht",
       "loading": "Stand der Entdeckung wird geprüft…",

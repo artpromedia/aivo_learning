@@ -29592,6 +29592,23 @@
     }
   },
   "assessmentEcosystem": {
+    "adultFlow": {
+      "invitation": "您收到了一份评估请求",
+      "description": "一位成年协调员想了解您的观察结果。请打开请求以核对您的账户。请勿分享此链接。",
+      "open": "打开私密请求",
+      "private": "私密邀请",
+      "wrong": "请使用受邀账户",
+      "verified": "您的账户已通过验证",
+      "verify": "验证您的账户",
+      "wrongHint": "此账户无法查看该请求。请使用收到邀请的账户。",
+      "verifiedHint": "此账户已收到邀请。您可以继续查看请求。",
+      "verifyHint": "请使用受邀账户登录，或创建账户并验证收到邀请的电子邮箱。",
+      "switch": "切换账户",
+      "continue": "使用我的账户继续",
+      "signIn": "登录",
+      "create": "创建并验证账户",
+      "back": "返回消息"
+    },
     "nextSteps": {
       "title": "接下来会怎样",
       "loading": "正在查看探索进度…",

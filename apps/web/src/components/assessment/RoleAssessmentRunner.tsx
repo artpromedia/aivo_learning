@@ -60,6 +60,7 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 import { ContributionNextSteps } from "@/components/assessment/ContributionNextSteps";
 
 export interface RoleAssessmentRunnerProps {
+  adultFlow?: boolean;
   learnerId: string;
   learnerName: string;
   role: AssessorRole;
@@ -103,6 +104,7 @@ export function RoleAssessmentRunner({
   saveExitHref,
   onDone,
   onContinue,
+  adultFlow = false,
 }: RoleAssessmentRunnerProps) {
   const t = useTranslations("assessmentEcosystem.roleRunner");
   const ti = useTranslations("assessmentEcosystem.instrument");
@@ -381,27 +383,35 @@ export function RoleAssessmentRunner({
   return (
     <div data-workspace-theme="warm" className={`${styles.surface} font-sans flex min-h-screen flex-col bg-canvas text-ink`}>
       {/* ── sticky header: wordmark · role badge · section dots · save & exit ── */}
-      <header className="sticky top-0 z-20 border-b border-subtle bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-6 sm:px-9">
-          <div className="flex items-center gap-3">
-            <AivoLogo className="h-[30px] w-auto" />
-            <span className={cn("rounded-sm px-3.5 py-1.5 text-sm font-bold", ROLE_BADGE_TINT[role])}>
-              {t(`provenance.${role}`)}
-            </span>
-          </div>
-          <div role="group" className="hidden items-center gap-3 sm:flex" aria-label={t("sectionProgress", { step, total: totalSteps })}>
-            <span className="text-sm font-semibold text-muted">{t("sectionProgress", { step, total: totalSteps })}</span>
-            <div className="flex gap-1" aria-hidden>
-            {Array.from({ length: totalSteps }).map((_, i) => (
-              <span key={i} className={cn("h-1.5 w-3 rounded-sm", i < step ? "bg-action" : "bg-surface-hover")} />
-            ))}
-            </div>
-          </div>
-          <Link href={saveExitHref} className="text-base font-bold text-muted">
-            {t("saveExit")}
-          </Link>
+      {adultFlow ? (
+        <div data-assessment-progress="">
+          <strong>{t(`provenance.${role}`)}</strong>
+          <span>{t("sectionProgress", { step, total: totalSteps })}</span>
+          <Link href={saveExitHref}>{t("saveExit")}</Link>
         </div>
-      </header>
+      ) : (
+        <header className="sticky top-0 z-20 border-b border-subtle bg-white/95 backdrop-blur">
+          <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-6 sm:px-9">
+            <div className="flex items-center gap-3">
+              <AivoLogo className="h-[30px] w-auto" />
+              <span className={cn("rounded-sm px-3.5 py-1.5 text-sm font-bold", ROLE_BADGE_TINT[role])}>
+                {t(`provenance.${role}`)}
+              </span>
+            </div>
+            <div role="group" className="hidden items-center gap-3 sm:flex" aria-label={t("sectionProgress", { step, total: totalSteps })}>
+              <span className="text-sm font-semibold text-muted">{t("sectionProgress", { step, total: totalSteps })}</span>
+              <div className="flex gap-1" aria-hidden>
+              {Array.from({ length: totalSteps }).map((_, i) => (
+                <span key={i} className={cn("h-1.5 w-3 rounded-sm", i < step ? "bg-action" : "bg-surface-hover")} />
+              ))}
+              </div>
+            </div>
+            <Link href={saveExitHref} className="text-base font-bold text-muted">
+              {t("saveExit")}
+            </Link>
+          </div>
+        </header>
+      )}
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-[130px] pt-10 sm:px-9">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,760px)_300px]">

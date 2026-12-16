@@ -29666,6 +29666,23 @@
     }
   },
   "assessmentEcosystem": {
+    "adultFlow": {
+      "invitation": "You have an assessment request",
+      "description": "An adult coordinator has requested your observations. Open the request to check your account. Keep this link private.",
+      "open": "Open private request",
+      "private": "Private invitation",
+      "wrong": "Use the invited account",
+      "verified": "Your account is verified",
+      "verify": "Verify your account",
+      "wrongHint": "This account cannot view the request. Use the account that received the invitation.",
+      "verifiedHint": "This account received the invitation. Continue to your request.",
+      "verifyHint": "Sign in with the invited account or create an account and verify the invited address.",
+      "switch": "Switch account",
+      "continue": "Continue with my account",
+      "signIn": "Sign in",
+      "create": "Create and verify account",
+      "back": "Back to message"
+    },
     "nextSteps": {
       "title": "What happens next",
       "loading": "Checking where discovery stands…",

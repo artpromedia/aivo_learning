@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Invitation } from "@/components/assessment/AssessmentFrame";
 import { Leaf } from "lucide-react";
 import { signOutAction } from "@/lib/auth/actions";
 import {
@@ -15,7 +16,9 @@ export function RequestAccess({
   flow,
   token,
   homeHref,
+  copy,
 }: {
+  copy?: (key: string) => string;
   flow: Pick<Flow, "screen" | "link" | "loading"> & {
     actions: Pick<Flow["actions"], "openLink" | "home">;
   };
@@ -27,6 +30,8 @@ export function RequestAccess({
     verified = flow.link?.status === "verified" || flow.link?.status === "used";
   const here = "/assessment-request/" + encodeURIComponent(token),
     after = "?returnTo=" + encodeURIComponent(here);
+  if (copy && flow.screen === "R0")
+    return <Invitation homeHref={homeHref} loading={flow.loading} onOpen={a.openLink} />;
   if (flow.screen === "R0")
     return (
       <>
@@ -56,16 +61,16 @@ export function RequestAccess({
   return (
     <>
       <Heading
-        eyebrow="Private invitation"
+        eyebrow={copy?.("private") ?? "Private invitation"}
         title={
-          wrong
+          copy ? copy(wrong ? "wrong" : verified ? "verified" : "verify") : wrong
             ? "Use the invited account"
             : verified
               ? "Your account is verified"
               : "Verify your account"
         }
         subtitle={
-          wrong
+          copy ? copy(wrong ? "wrongHint" : verified ? "verifiedHint" : "verifyHint") : wrong
             ? "The signed-in account cannot view this request. Open it with the account that received the invitation."
             : verified
               ? "This is the account that received the invitation. Continue to your request."
@@ -78,27 +83,27 @@ export function RequestAccess({
             <form action={signOutAction}>
               <input type="hidden" name="preparationReturn" value={here} />
               <button type="submit" className="btn primary">
-                Switch account
+                {copy?.("switch") ?? "Switch account"}
               </button>
             </form>
           ) : verified ? (
             <Button primary onClick={a.openLink}>
-              Continue with my account
+              {copy?.("continue") ?? "Continue with my account"}
             </Button>
           ) : (
             <>
               <a href={"/signin" + after} className="btn primary recovery-link">
-                Sign in
+                {copy?.("signIn") ?? "Sign in"}
               </a>
               <a
                 href={"/signup" + after}
                 className="btn secondary recovery-link"
               >
-                Create and verify account
+                {copy?.("create") ?? "Create and verify account"}
               </a>
             </>
           )}
-          <Button onClick={a.home}>Back to message</Button>
+          <Button onClick={a.home}>{copy?.("back") ?? "Back to message"}</Button>
         </Actions>
       </Card>
     </>

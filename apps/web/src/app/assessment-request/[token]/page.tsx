@@ -1,5 +1,6 @@
 import { privateRequestPath } from "@/lib/prelearner/request-link";
 import { notFound } from "next/navigation";
+import { oneProductIepEnabled } from "@/lib/one-product/area-flags";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import {
@@ -29,8 +30,11 @@ export default async function AssessmentRequestPage({
         homeHref: roleHome(session.role),
       }
     : null;
+  // Anonymous, learner and missing-workspace links retain their current surfaces.
+  const adultFlow = !!principal && principal.role !== "learner" && await oneProductIepEnabled();
   return (
     <PreparationWorkspace
+      adultFlow={adultFlow}
       entry={{ kind: "link", token }}
       principal={principal}
     />

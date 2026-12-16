@@ -29646,6 +29646,23 @@
     }
   },
   "assessmentEcosystem": {
+    "adultFlow": {
+      "invitation": "Tienes una solicitud de evaluación",
+      "description": "Una persona adulta que coordina la evaluación ha pedido tus observaciones. Abre la solicitud para verificar tu cuenta. No compartas este enlace.",
+      "open": "Abrir solicitud privada",
+      "private": "Invitación privada",
+      "wrong": "Usa la cuenta invitada",
+      "verified": "Tu cuenta está verificada",
+      "verify": "Verifica tu cuenta",
+      "wrongHint": "Esta cuenta no puede ver la solicitud. Usa la cuenta que recibió la invitación.",
+      "verifiedHint": "Esta cuenta recibió la invitación. Puedes continuar a la solicitud.",
+      "verifyHint": "Inicia sesión con la cuenta invitada o crea una cuenta y verifica la dirección que recibió la invitación.",
+      "switch": "Cambiar de cuenta",
+      "continue": "Continuar con mi cuenta",
+      "signIn": "Iniciar sesión",
+      "create": "Crear y verificar cuenta",
+      "back": "Volver al mensaje"
+    },
     "nextSteps": {
       "title": "Qué pasa ahora",
       "loading": "Comprobando cómo va el Descubrimiento…",
