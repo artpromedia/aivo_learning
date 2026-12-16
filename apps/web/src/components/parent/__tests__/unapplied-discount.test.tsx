@@ -95,6 +95,38 @@ for (const locale of locales) {
   );
 }
 
+// D22 A5 closes the eight remaining billing reasons. Each must have
+// distinct, translated copy in addition to the in-progress and fallback text.
+const additionalReasons = [
+  ["inactive", "inactive"],
+  ["not_active_yet", "notActiveYet"],
+  ["expired", "expired"],
+  ["exhausted", "exhausted"],
+  ["customer_restricted", "customerRestricted"],
+  ["plan_not_eligible", "planNotEligible"],
+  ["channel_not_eligible", "channelNotEligible"],
+  ["per_user_limit_reached", "perUserLimitReached"],
+] as const;
+
+for (const locale of locales) {
+  it.each(additionalReasons)(locale + " explains the specific reason %s and lets the parent cancel", async (reason, key) => {
+    const checkout = billing({ code: "SAVE20", reason });
+    const { copy } = await upgrade(locale);
+    const dialog = await screen.findByRole("alertdialog");
+    expect(assign).not.toHaveBeenCalled();
+    expect(dialog.textContent).not.toContain(copy.other);
+    expect(dialog.textContent).toContain(copy[key]);
+    expect(dialog.textContent).toContain(copy.fullPrice);
+    expect(dialog.textContent).toContain("SAVE20");
+    const messages = [copy.inProgress, copy.other, ...additionalReasons.map(([, field]) => copy[field])];
+    expect(messages.every((text) => typeof text === "string" && text.trim())).toBe(true);
+    expect(new Set(messages).size).toBe(10);
+    fireEvent.click(within(dialog).getByRole("button", { name: copy.cancel }));
+    expect(assign).not.toHaveBeenCalled();
+    expect(checkout).toHaveBeenCalledTimes(1);
+  });
+}
+
 it("keeps the family on the plan page if they decline the full price", async () => {
   const checkout = billing({ code: "SAVE20", reason: "checkout_already_in_progress" });
   const { copy } = await upgrade("en");

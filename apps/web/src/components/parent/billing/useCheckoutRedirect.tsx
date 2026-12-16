@@ -65,6 +65,23 @@ export function useCheckoutRedirect(
     reset();
   }
 
+  // Keep the nine reasons from billing-svc's UNAPPLIED_DISCOUNT_REASONS
+  // explicit. Never use an unrecognised wire value as copy or a message key.
+  function reasonText(reason: string) {
+    switch (reason) {
+      case "checkout_already_in_progress": return t("inProgress");
+      case "inactive": return t("inactive");
+      case "not_active_yet": return t("notActiveYet");
+      case "expired": return t("expired");
+      case "exhausted": return t("exhausted");
+      case "customer_restricted": return t("customerRestricted");
+      case "plan_not_eligible": return t("planNotEligible");
+      case "channel_not_eligible": return t("channelNotEligible");
+      case "per_user_limit_reached": return t("perUserLimitReached");
+      default: return t("other");
+    }
+  }
+
   const dialog = review && (
     <Modal
       role="alertdialog"
@@ -78,7 +95,7 @@ export function useCheckoutRedirect(
           {review.discount.code && (
             <span className="mb-2 block font-bold"><bdi>{review.discount.code}</bdi></span>
           )}
-          {review.discount.reason === "checkout_already_in_progress" ? t("inProgress") : t("other")}
+          {reasonText(review.discount.reason)}
           <strong className="mt-2 block">{t("fullPrice")}</strong>
         </>
       }
