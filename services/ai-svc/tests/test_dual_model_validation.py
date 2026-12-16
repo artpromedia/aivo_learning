@@ -904,3 +904,33 @@ def test_deterministic_math_review_forms():
 
     # Algebraic variable x must not be misread as multiplication (2x - 3 = 5 is an equation for x=4)
     assert verdicts(validate_output("Solve 2x - 3 = 5.", ctx()))["deterministic_math"] == ("pass", "ok")
+
+
+def test_deterministic_math_a7_residues_and_true_counterparts():
+    """Close-out A7: spaced Unicode minus is a sign (never a bullet), hyphen+space bullet is pinned,
+    and true counterparts for no-space division, negative product, and bare-number prefix stay green."""
+    # Spaced Unicode minus (U+2212) is never a list bullet
+    assert verdicts(validate_output("\u2212 1 1/2 = 3/2", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+    assert verdicts(validate_output("\u2212 1 1/2 = -3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+    assert verdicts(validate_output("\u2212 1 1/2 = \u2212 3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+
+    # ASCII hyphen followed by space is pinned as a bullet/list mark rule
+    assert verdicts(validate_output("- 1 1/2 = 3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+    assert verdicts(validate_output("- 1 1/2 = -3/2", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+
+    # True counterparts for the A7 forms
+    for true_stmt in (
+        "1 1/2\u00f73 = 1/2",
+        "2 x -1 1/2 = -3",
+        "Step 2 1 1/4 - 2 = -3/4",
+    ):
+        assert verdicts(validate_output(true_stmt, ctx()))["deterministic_math"] == (
+            "pass",
+            "ok",
+        ), f"expected true statement to pass: {true_stmt!r}"

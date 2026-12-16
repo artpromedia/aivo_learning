@@ -552,6 +552,22 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
     3. `lesson-context-internal.ts` computes independent completions live from `adaptive_mastery_evidence.outcome`, so no separate cache or rollup repair is needed.
 - **Not run:** read-only SQL provided only; nothing executed.
 
+### A7 — Math check residues (`validation.py`, `aivo-validation/1.5.0`)
+
+- **What changed (`services/ai-svc/src/ai_svc/routing/validation.py`):**
+  - Updated `_SIGN` from `r"[-\u2212]?"` to `r"(?:-|\u2212[ \t]*)?"` so a spaced Unicode minus (`− 1 1/2 = 3/2`) is read as a negative sign (refused as `arithmetic-statement-false`) while a spaced ASCII hyphen (`- 1 1/2 = 3/2`) remains a bullet/list mark. Extended the `x` → `*` normalization to allow horizontal space after `-` (`(?=-[ \t]*\d)`), keeping algebraic `2x - 3 = 5` untouched.
+  - Bumped `PIPELINE_VERSION` from `aivo-validation/1.4.0` to `aivo-validation/1.5.0` (telemetry/audit provenance only, per A2).
+- **Failing-before / passing-after test (`services/ai-svc/tests/test_dual_model_validation.py::test_deterministic_math_a7_residues_and_true_counterparts`):**
+  - **Before fix:** FAILED on `"\u2212 1 1/2 = 3/2"` (`assert ('pass', 'ok') == ('fail', 'arithmetic-statement-false')`).
+  - **After fix:**
+    ```bash
+    PYTHONPATH=src /home/ubuntu/.venvs/ai-svc/bin/pytest tests/test_dual_model_validation.py
+    ```
+    - Result: **33/33 passed** (pins hyphen bullet `- 1 1/2 = 3/2` pass / `- 1 1/2 = -3/2` fail, spaced Unicode minus `− 1 1/2 = 3/2` fail / `− 1 1/2 = -3/2` & `− 1 1/2 = − 3/2` pass, and true counterparts `1 1/2÷3 = 1/2`, `2 x -1 1/2 = -3`, `Step 2 1 1/4 - 2 = -3/4`).
+- **Unchanged by design:** `Ribbon 3 1/2 + 1/2 = 1` (a label number followed by a fraction) stays refused as `arithmetic-statement-false`; that ambiguity pre-dates these edits and refusing it is the safe side.
+- **Not run:** rest of `services/ai-svc/tests/` beyond `test_dual_model_validation.py`.
+
+
 
 
 
