@@ -6904,6 +6904,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               contentSource: provenance.contentSource,
               scriptRetired,
               fallbacksTried: [],
+              includeFixtureDiagnostics:
+                access.relationship === "service" && request.headers["x-fixture-diagnostics"] === "1",
             }),
           };
           return GATE_RECOVERY_RERUN;
@@ -6923,6 +6925,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentSource: provenance.contentSource,
             scriptRetired,
             fallbacksTried: gateFallback ? ["authored"] : [],
+            includeFixtureDiagnostics:
+              access.relationship === "service" && request.headers["x-fixture-diagnostics"] === "1",
             ...(await readyTutorsWire().catch(() => ({}))),
           }),
         );

@@ -530,6 +530,8 @@ export interface ServedLessonGateTelemetry {
   verdictSource: "certified" | "cache_hit" | "fresh_review" | "not_invoked";
   verdictOutcome: string | null;
   verdictFailureReasons: string[];
+  /** Bounded failed-rubric quotes (max 3, <= 200 chars each) for fixture diagnostics only. */
+  verdictFailureDetails?: Array<{ dimension: string; quote: string }>;
   /** The signed verdict's id, for looking the review up in logs. Null when no review ran. */
   verdictId: string | null;
   /** Why the review ended without a verdict (see servedReviewErrorCode). Null when it returned one. */
@@ -849,6 +851,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
   let verdictSource: ServedLessonGateTelemetry["verdictSource"] = "not_invoked";
   let verdictOutcome: string | null = null;
   let verdictFailureReasons: string[] = [];
+  let verdictFailureDetails: Array<{ dimension: string; quote: string }> = [];
   let verdictId: string | null = null;
   let reviewErrorCode: string | null = null;
   let stageTimingsMs: ServedLessonGateTelemetry["stageTimingsMs"] = null;
@@ -879,6 +882,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     verdictSource,
     verdictOutcome,
     verdictFailureReasons,
+    ...(verdictFailureDetails.length ? { verdictFailureDetails } : {}),
     verdictId,
     reviewErrorCode,
     objectiveDrift,
@@ -935,6 +939,13 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     verdictSource = resolved.cacheHit ? "cache_hit" : "fresh_review";
     verdictOutcome = resolved.verdict.outcome;
     verdictFailureReasons = resolved.verdict.failureReasons.slice(0, 8);
+    verdictFailureDetails = (resolved.verdict.evidence ?? [])
+      .filter((e) => typeof e?.code === "string" && typeof e?.quote === "string" && e.quote.trim().length > 0)
+      .slice(0, 3)
+      .map((e) => ({
+        dimension: e.code.slice(0, 96),
+        quote: e.quote.replace(/[\x00-\x1f\x7f]+/g, " ").trim().slice(0, 200),
+      }));
     verdictId = resolved.verdict.verdictId;
     stageTimingsMs = {
       deterministic: resolved.verdict.stages.deterministic.durationMs,

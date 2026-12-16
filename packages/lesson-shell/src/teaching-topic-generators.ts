@@ -3532,7 +3532,7 @@ export function generateTopicMathScene(spec: TeachingSpec, segmentId: string): T
             "data-values",
             `There are ${values.length} measurements on the line plot, from ${fractionLabel(demoMin)} to ${fractionLabel(demoMax)}.`,
             { ...demo, showCounts: true },
-            "Read each X on the line plot at its fraction tick mark.",
+            "Read each mark on the line plot at its fraction tick mark.",
           ),
           beat(
             "data-summary",

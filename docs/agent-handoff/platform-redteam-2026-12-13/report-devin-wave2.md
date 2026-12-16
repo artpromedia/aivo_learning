@@ -675,6 +675,12 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - **D4.5:** Documented above in A5 (`report-devin-wave2.md:478-527`): existing subscriptions stay untouched; repeat explicit redemption of an in-use `DISCOUNT` code with `max_redemptions_per_user IS NULL` gets `422 campaign.per_user_limit_reached`, and omitted code proceeds at full price with `unappliedDiscount.reason = "per_user_limit_reached"`.
   - **Answer for Codex (sponsor 30-day report window after membership change):** **No — it does not shorten.** `buildSponsorImpactReport` (`services/billing-svc/src/lib/sponsor-vouchers.ts:1021-1068`) computes `since = now - windowDays * 86400s` and sums `learning_usage_sessions.active_seconds` where `created_at >= since` for currently `status = "active"` seats; it never clamps `since` to seat/cohort join date.
 
+### Evening Follow-up — Section 7.0 (4.MD.B.4 copy-lint + Part 4 staging diagnostic lines)
+- **Copy-lint fix (`packages/lesson-shell/src/teaching-topic-generators.ts:3535`):** Reworded `"Read each X on the line plot at its fraction tick mark."` to `"Read each mark on the line plot at its fraction tick mark."` (lint untouched). Whole `@aivo/lesson-shell` suite: **283/283 files, 21,963/21,963 tests PASS**.
+- **Line A1-Diag-1 (`reviewFailureDetails` for fixture diagnostics only):** `ServedLessonGateTelemetry` (`served-lesson-gate.ts`) records bounded `verdictFailureDetails` (max 3 failed-rubric items, quotes <= 200 chars, control chars stripped); `buildLessonGateRefusal` (`lesson-gate-refusal.ts`) attaches `reviewFailureDetails` ONLY when `includeFixtureDiagnostics: true` (service-authenticated `x-fixture-diagnostics: 1` requests in `lesson-shell.ts`; omitted for all real learners); `parsePrepareRefusal` (`staging-fixture-controller.mts`) carries bounded `reviewFailureDetails` onto `prepareTraces`.
+- **Line A1-Diag-2 (`owned_model_refused` vs `ai_unreachable`):** `classifyAiSvcFailure` (`lesson-script-generator.ts`) maps HTTP `503` with `error.code` `"owned_model_refused"` or `"test_bridge_validation_failed"` (top-level or under FastAPI `detail`) to `reason: "owned_model_refused"`, leaving transport/timeout/generic 5xx as `"ai_unreachable"`.
+- **Verification:** `learning-svc` `tsc --noEmit` 0 errors, `a1-staging-diagnostics.test.ts` + `served-lesson-gate-ws9-fit.test.ts` + `c9-generated-activity.test.ts` **37/37 PASS**; `scripts/__tests__/staging-fixture-controller.test.mjs` **309/309 PASS**.
+
 
 
 
