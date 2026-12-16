@@ -104,6 +104,10 @@ const ROLE_PERMS: Record<Role, Permission[]> = {
   community_facilitator: [],
   platform_admin: ALL,
   district_admin: ALL,
+  // Sponsor org admins (NONPROFIT_ADMIN / FOUNDATION_ADMIN) manage sponsor
+  // vouchers, cohorts, facilitators, and audit within their own tenant.
+  // Backend services (billing-svc, family-svc) re-enforce tenant + role.
+  sponsor_admin: [P.BillingManage, P.AuditRead, P.AuditWrite],
   school_admin: ALL,
   sped_lead: [P.IepRead, P.IepWrite, P.ProgressRead, P.ProgressWrite, P.BrainRead, P.BrainWrite, P.AuditRead, P.AuditWrite],
 };
@@ -202,6 +206,7 @@ export function canWriteDistrictBrainReview(actor: Actor): boolean {
 export function isAdmin(role: Role): boolean {
   return role === "platform_admin"
     || role === "district_admin"
+    || role === "sponsor_admin"
     || role === "school_admin"
     || role === "sped_lead";
 }
