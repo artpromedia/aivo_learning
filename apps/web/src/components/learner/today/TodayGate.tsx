@@ -72,8 +72,11 @@ import type { TodayScope } from "@aivo/stage-runtime/learner/today";
 import { useLearnerStageFlag } from "@/hooks/useLearnerStageFlag";
 import { TodayTasksEntry } from "./TodayTasksEntry";
 
-export function TodayGate(props: Parameters<typeof LegacyTodayGate>[0] & { scope?: TodayScope }) {
-  const enabled = useLearnerStageFlag(false, JSON.stringify(props.scope ?? null));
+export function TodayGate({ initialStageEnabled = false, ...props }: Parameters<typeof LegacyTodayGate>[0] & {
+  scope?: TodayScope;
+  initialStageEnabled?: boolean;
+}) {
+  const enabled = useLearnerStageFlag(initialStageEnabled, JSON.stringify(props.scope ?? null));
   return enabled && props.scope ? <TodayTasksEntry {...props} scope={props.scope} /> : <LegacyTodayGate {...props} />;
 }
 

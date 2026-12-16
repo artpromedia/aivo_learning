@@ -22,6 +22,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import enMessages from "../../../../messages/en.json";
 import type { SourceEnvelope, TodayPlanVM } from "@aivo/adaptive-states";
 
@@ -165,6 +166,19 @@ async function render() {
 const has = (testId: string) => Boolean(document.body.querySelector(`[data-testid="${testId}"]`));
 
 describe("TodayGate — support presentation decides the composition", () => {
+  it("renders the enabled learner's Today tasks before the client flag refresh", () => {
+    const html = renderToStaticMarkup(
+      <TodayGate
+        userId="learner-1"
+        name="Maya"
+        scope={{ accountId: "learner-1", tenantId: "a", learnerId: "learner-1" }}
+        initialStageEnabled
+      />,
+    );
+    expect(html).toContain('data-testid="today-tasks"');
+    expect(html).not.toContain('data-testid="home-v2"');
+  });
+
   it("a text-capable learner with a servable plan gets Today", async () => {
     await render();
     expect(has("plan-list")).toBe(true);

@@ -1,32 +1,40 @@
-import { killSwitchEnvVar, readBooleanFromSource, resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
 import { HOMEWORK_CAPTURE_CLIENT_BUILD } from "@aivo/stage-runtime";
+import { isImpersonationSessionData } from "@/lib/auth/impersonation-policy";
+import type { SessionData } from "@/lib/auth/session";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+import { logEvent } from "@/server/core/observability";
 import { getDb } from "@/server/db/client";
 import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
 import { isApprovedWebCaptureBuild } from "@/server/services/stage-speech";
-import { resolveWebTenantFlags } from "@/server/services/tenant-flags";
+import { fetchIdentityTenantFlags, resolveWebTenantFlags } from "@/server/services/tenant-flags";
 
-export async function learnerStageEnabled(
-  actor: { role: string; tenantId?: string | null; accessToken?: string } | null,
-): Promise<boolean> {
-  if (!actor || actor.role !== "learner" || !actor.tenantId || !actor.accessToken) return false;
-  const token = actor.accessToken;
+export async function learnerStageEnabled(session: SessionData | null): Promise<boolean> {
+  if (!session?.userId || session.role !== "learner" || !session.tenantId) return false;
+  if (readBooleanFromSource(process.env, killSwitchEnvVar("learnerStageV1"), false)) return false;
   const base = serviceBaseUrl("identity");
   if (!base) return false;
   try {
+    // PIN sign-in creates a verified web session, not an identity bearer.
+    // Read identity's effective decision, never the web default or a client-supplied tenant.
+    if (!session.accessToken) {
+      if (session.provider === "clerk" || session.lti || isImpersonationSessionData(session)) return false;
+      const body = await fetchIdentityTenantFlags(session.tenantId);
+      return body?.tenantId === session.tenantId && body.flags?.learnerStageV1 === true;
+    }
     const response = await fetch(buildUpstreamUrl(base, ["api", "users", "me", "flags"], ""), {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${session.accessToken}` },
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return false;
+    if (!response.ok) {
+      logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", status: response.status });
+      return false;
+    }
     const body = (await response.json()) as { flags?: { learnerStageV1?: boolean } };
-    const flags = resolveEnterpriseFlags({
-      ...process.env,
-      AIVO_FEATURE_LEARNER_STAGE_V1: body.flags?.learnerStageV1 === true ? "true" : "false",
-    });
-    return flags.learnerStageV1;
-  } catch {
+    return body.flags?.learnerStageV1 === true;
+  } catch (error) {
+    logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", reason: error instanceof Error ? error.name : "unknown" });
     return false;
   }
 }

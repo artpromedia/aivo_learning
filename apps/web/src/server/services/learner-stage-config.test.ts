@@ -1,34 +1,80 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-vi.mock("@/lib/services/registry", () => ({ serviceBaseUrl: () => "http://identity.test", buildUpstreamUrl: () => "http://identity.test/api/users/me/flags" }));
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET } from "@/app/api/learner/stage-config/route";
+import { getServiceSession } from "@/lib/services/auth";
 import { learnerStageEnabled } from "./learner-stage-config";
+
+vi.mock("@/lib/services/auth", () => ({ getServiceSession: vi.fn() }));
+vi.mock("@aivo/security", async (original) => ({
+  ...await original<typeof import("@aivo/security")>(),
+  internalServiceToken: () => "test-internal",
+}));
+
+const learner = { userId: "learner-1", role: "learner", tenantId: "a" } as const;
+const bearer = { ...learner, accessToken: "verified-session-token" };
+beforeEach(() => {
+  vi.stubEnv("IDENTITY_SVC_URL", "http://identity.test");
+  vi.stubEnv("AIVO_KILL_LEARNER_STAGE_V1", "false");
+});
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 describe("server learner stage configuration", () => {
-  it("does not admit anonymous, adult or missing-token requests", async () => {
+  it("does not admit anonymous, adult or unscoped requests", async () => {
     vi.stubEnv("AIVO_FEATURE_LEARNER_STAGE_V1", "true");
     expect(await learnerStageEnabled(null)).toBe(false);
-    expect(await learnerStageEnabled({ role: "parent", tenantId: "a" })).toBe(false);
-    expect(await learnerStageEnabled({ role: "learner", tenantId: "a" })).toBe(false);
-    expect(await learnerStageEnabled({ role: "learner", accessToken: "token" })).toBe(false);
+    expect(await learnerStageEnabled({ ...learner, role: "parent" })).toBe(false);
+    expect(await learnerStageEnabled({ ...learner, userId: "" })).toBe(false);
+    expect(await learnerStageEnabled({ ...bearer, tenantId: undefined })).toBe(false);
+    expect(await learnerStageEnabled({ ...learner, impSessionId: "expired" })).toBe(false);
+    vi.mocked(getServiceSession).mockResolvedValueOnce(null);
+    expect((await GET()).status).toBe(401);
+  });
+  it("serves the effective identity decision on first render and refresh for a verified PIN session", async () => {
+    const fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ tenantId: "a", overrides: {}, flags: { learnerStageV1: true } }),
+    });
+    vi.stubGlobal("fetch", fetch);
+    vi.mocked(getServiceSession).mockResolvedValueOnce(learner);
+    expect(await learnerStageEnabled(learner)).toBe(true);
+    const response = await GET();
+    expect(await response.json()).toEqual({ learnerStageV1: true });
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(fetch).toHaveBeenCalledWith("http://identity.test/api/internal/tenants/a/flags",
+      expect.objectContaining({ headers: { "x-internal-key": "test-internal" } }));
+    vi.stubEnv("AIVO_KILL_LEARNER_STAGE_V1", "true");
+    expect(await learnerStageEnabled(learner)).toBe(false);
+  });
+  it("keeps PIN sessions on the safe fallback for a refused, mismatched or unavailable decision", async () => {
+    vi.stubEnv("AIVO_FEATURE_LEARNER_STAGE_V1", "true");
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ tenantId: "a", flags: { learnerStageV1: false } }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ tenantId: "b", flags: { learnerStageV1: true } }) })
+      .mockResolvedValueOnce({ ok: false, status: 503 });
+    vi.stubGlobal("fetch", fetch);
+    expect(await learnerStageEnabled(learner)).toBe(false);
+    expect(await learnerStageEnabled(learner)).toBe(false);
+    expect(await learnerStageEnabled(learner)).toBe(false);
   });
   it("uses tenant-resolved authority and never lets tenant true bypass the kill", async () => {
     const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ flags: { learnerStageV1: true } }) });
     vi.stubGlobal("fetch", fetch);
-    expect(await learnerStageEnabled({ role: "learner", tenantId: "a", accessToken: "verified-session-token" })).toBe(true);
+    expect(await learnerStageEnabled(bearer)).toBe(true);
+    expect(fetch).toHaveBeenCalledWith("http://identity.test/api/users/me/flags",
+      expect.objectContaining({ headers: { Authorization: `Bearer ${bearer.accessToken}` } }));
     vi.stubEnv("AIVO_KILL_LEARNER_STAGE_V1", "true");
-    expect(await learnerStageEnabled({ role: "learner", tenantId: "a", accessToken: "verified-session-token" })).toBe(false);
+    expect(await learnerStageEnabled(bearer)).toBe(false);
   });
   it("fails closed on unavailable identity and malformed flags", async () => {
     vi.stubEnv("AIVO_FEATURE_LEARNER_STAGE_V1", "true");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-    expect(await learnerStageEnabled({ role: "learner", tenantId: "a", accessToken: "token" })).toBe(false);
+    expect(await learnerStageEnabled(bearer)).toBe(false);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) }));
-    expect(await learnerStageEnabled({ role: "learner", tenantId: "a", accessToken: "token" })).toBe(false);
+    expect(await learnerStageEnabled(bearer)).toBe(false);
   });
   it("never lets the local default resurrect a tenant refusal or a non-OK identity response", async () => {
     vi.stubEnv("AIVO_FEATURE_LEARNER_STAGE_V1", "true");
     for (const response of [{ ok: true, json: async () => ({ flags: { learnerStageV1: false } }) }, { ok: false }]) {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
-      expect(await learnerStageEnabled({ role: "learner", tenantId: "a", accessToken: "token" })).toBe(false);
+      expect(await learnerStageEnabled(bearer)).toBe(false);
     }
   });
 });
