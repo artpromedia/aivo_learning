@@ -1,0 +1,160 @@
+.home {
+  container: family-home / inline-size;
+  min-inline-size: 0;
+  color: var(--access-ink);
+  font:
+    400 max(1rem, 16px) / 1.5 var(--font-body, Inter),
+    "Noto Sans Arabic",
+    sans-serif;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.home,
+.stack,
+.columns,
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-content: start;
+}
+.header,
+.card li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.header h1 {
+  margin-inline-end: auto;
+  font-size: clamp(1.5rem, 3.3vw, 2rem);
+  font-weight: 750;
+  line-height: 1.25;
+}
+.card {
+  padding: clamp(1rem, 2.25cqi, 1.75rem);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  box-shadow: var(--access-shadow);
+  background: var(--access-surface);
+  gap: 0.8rem;
+}
+.card h2 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  font-weight: 750;
+}
+.card h3,
+.card strong,
+.table caption {
+  font-weight: 700;
+}
+.card li {
+  justify-content: space-between;
+  padding-block: 0.875rem;
+  border-block-start: 1px solid var(--access-line);
+}
+.card li > div {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+.card p,
+.card time,
+.card small {
+  color: var(--access-muted);
+}
+.card small {
+  display: block;
+  font-size: max(0.875rem, 14px);
+  font-weight: 400;
+}
+.card .proposal {
+  color: var(--access-accent);
+  font-weight: 700;
+  margin-block-end: 0.25rem;
+}
+.home :is(a, button) {
+  min-block-size: max(44px, var(--access-adult-target));
+}
+.header a,
+.card a,
+.card button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  color: var(--access-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.card a.action {
+  color: var(--access-surface);
+  background: var(--access-adult-action);
+  border-radius: var(--access-button-radius);
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.home :is(a, button):hover {
+  text-decoration: underline;
+}
+.home :is(a, button):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.card :global([role="status"]) {
+  flex-wrap: wrap;
+  font-size: inherit;
+}
+.note {
+  padding: 0.75rem 1rem;
+  background: var(--access-soft);
+  border-radius: var(--access-field-radius);
+}
+.table {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.table caption,
+.table th,
+.table td {
+  text-align: start;
+  padding-block: 0.75rem;
+  border-block-end: 1px solid var(--access-line);
+  vertical-align: top;
+}
+.table :is(th, td):not(:first-child) {
+  padding-inline-start: 0.75rem;
+}
+.table th:first-child {
+  inline-size: 38%;
+}
+.track {
+  display: block;
+  block-size: 0.625rem;
+  margin-block-start: 0.3rem;
+  background: var(--access-soft);
+}
+.track span {
+  display: block;
+  block-size: 100%;
+  background: var(--access-ink);
+}
+.table td:last-child .track span {
+  background: repeating-linear-gradient(45deg, var(--access-accent) 0 3px, var(--access-surface) 3px 5px);
+}
+@container family-home (min-width:53rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1.7fr) minmax(19rem, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .track span {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .table td:last-child .track span {
+    background: repeating-linear-gradient(45deg, CanvasText 0 3px, Canvas 3px 5px);
+  }
+}

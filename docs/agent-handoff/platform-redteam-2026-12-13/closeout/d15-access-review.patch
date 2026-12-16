@@ -1,0 +1,1329 @@
+diff --git a/apps/web/messages/ar.json b/apps/web/messages/ar.json
+index 1c79673e3168a76ccee63769dddf6ff4579b529e..f9debb5572744a4650154e0034d0b581a03ca8ad 100644
+--- a/apps/web/messages/ar.json
++++ b/apps/web/messages/ar.json
+@@ -1449,6 +1449,11 @@
+       "signOut": "تسجيل الخروج"
+     },
+     "bootstrap": {
++      "confirmationTitle": "تأكيد الوالد أو الوصي",
++      "confirmationTerms": "شروط الاستخدام",
++      "confirmationPrivacy": "سياسة الخصوصية",
++      "confirmationGuardian": "أنا أحد الوالدين أو وصي قانوني، عمري 18 عامًا أو أكثر، وأجهّز Aivo Learning لعائلتي.",
++      "confirmationChildData": "سنسألك عن المتعلّم بعد قليل — تبقى بياناته محفوظة بأمان داخل Aivo Learning، ولا تدخل أبدًا في ملف تسجيل دخولك.",
+       "newTab": "يفتح في علامة تبويب جديدة",
+       "title": "مرحبًا بك في Aivo Learning",
+       "subtitle": "بعض التفاصيل القليلة تُكمل حسابك كوليّ أمر.",
+diff --git a/apps/web/messages/de.json b/apps/web/messages/de.json
+index c7e04d32182046b4656fe1281e40883fa07ff347..7b40392800b2e926d93181dccd518d7bcc55aab3 100644
+--- a/apps/web/messages/de.json
++++ b/apps/web/messages/de.json
+@@ -1449,6 +1449,11 @@
+       "signOut": "Abmelden"
+     },
+     "bootstrap": {
++      "confirmationTitle": "Bestätigung durch Eltern oder Erziehungsberechtigte",
++      "confirmationTerms": "Nutzungsbedingungen",
++      "confirmationPrivacy": "Datenschutzerklärung",
++      "confirmationGuardian": "Ich bin Elternteil oder Erziehungsberechtigte:r, mindestens 18 Jahre alt, und richte Aivo Learning für meine Familie ein.",
++      "confirmationChildData": "Als Nächstes fragen wir nach Ihrem Kind — seine Angaben bleiben sicher in Aivo Learning und landen nie in Ihrem Anmeldeprofil.",
+       "newTab": "öffnet in einem neuen Tab",
+       "title": "Willkommen bei Aivo Learning",
+       "subtitle": "Ein paar Angaben vervollständigen Ihr Konto als Elternteil oder Erziehungsberechtigte:r.",
+diff --git a/apps/web/messages/en.json b/apps/web/messages/en.json
+index 0502fc46c0d3bba91f80433ddf0bc85a45319908..dca1439c8e10bfc186243a343e9cbd3b7b74229f 100644
+--- a/apps/web/messages/en.json
++++ b/apps/web/messages/en.json
+@@ -1707,6 +1707,11 @@
+       "signOut": "Sign out"
+     },
+     "bootstrap": {
++      "confirmationTitle": "Parent or guardian confirmation",
++      "confirmationTerms": "Terms of Use",
++      "confirmationPrivacy": "Privacy Policy",
++      "confirmationGuardian": "I'm a parent or legal guardian, 18 or older, setting up Aivo Learning for my family.",
++      "confirmationChildData": "We'll ask about your learner next — their details stay safely in Aivo Learning, never in your sign-in profile.",
+       "newTab": "opens in a new tab",
+       "title": "Welcome to Aivo Learning",
+       "subtitle": "A few details finish your parent or guardian account.",
+diff --git a/apps/web/messages/es.json b/apps/web/messages/es.json
+index 6623e7064419a8a30275fed24e54598ef69a467f..35f5316f347c573f752bba38fcb394b30b83c630 100644
+--- a/apps/web/messages/es.json
++++ b/apps/web/messages/es.json
+@@ -1503,6 +1503,11 @@
+       "signOut": "Cerrar sesión"
+     },
+     "bootstrap": {
++      "confirmationTitle": "Confirmación del padre, la madre o el tutor legal",
++      "confirmationTerms": "Términos de uso",
++      "confirmationPrivacy": "Política de privacidad",
++      "confirmationGuardian": "Soy padre, madre o tutor legal, mayor de 18 años, y estoy configurando Aivo Learning para mi familia.",
++      "confirmationChildData": "Después te preguntaremos por tu estudiante — sus datos se quedan seguros en Aivo Learning, nunca en tu perfil de inicio de sesión.",
+       "newTab": "se abre en una pestaña nueva",
+       "title": "Te damos la bienvenida a Aivo Learning",
+       "subtitle": "Unos pocos datos completan tu cuenta de padre, madre o tutor legal.",
+diff --git a/apps/web/messages/fr.json b/apps/web/messages/fr.json
+index 171eb8d94e64d3edacd5b63f5745d0cca4ad7b61..d48e26ab40f445da4c6664828155aca91a13440a 100644
+--- a/apps/web/messages/fr.json
++++ b/apps/web/messages/fr.json
+@@ -1449,6 +1449,11 @@
+       "signOut": "Se déconnecter"
+     },
+     "bootstrap": {
++      "confirmationTitle": "Confirmation du parent ou du tuteur légal",
++      "confirmationTerms": "Conditions d'utilisation",
++      "confirmationPrivacy": "Politique de confidentialité",
++      "confirmationGuardian": "Je suis un parent ou un tuteur légal, âgé de 18 ans ou plus, et je configure Aivo Learning pour ma famille.",
++      "confirmationChildData": "Nous vous poserons ensuite quelques questions sur votre apprenant — ses informations restent en sécurité dans Aivo Learning, jamais dans votre profil de connexion.",
+       "newTab": "s’ouvre dans un nouvel onglet",
+       "title": "Bienvenue sur Aivo Learning",
+       "subtitle": "Quelques informations suffisent pour terminer votre compte parent ou tuteur.",
+diff --git a/apps/web/messages/hi.json b/apps/web/messages/hi.json
+index afc12325c36bce0713b1a39fc39ab475fdb04ec0..1ecf1c0e2dfaaba4801d6329d5d33faf9615214d 100644
+--- a/apps/web/messages/hi.json
++++ b/apps/web/messages/hi.json
+@@ -1449,6 +1449,11 @@
+       "signOut": "साइन आउट करें"
+     },
+     "bootstrap": {
++      "confirmationTitle": "माता-पिता या अभिभावक की पुष्टि",
++      "confirmationTerms": "उपयोग की शर्तों",
++      "confirmationPrivacy": "गोपनीयता नीति",
++      "confirmationGuardian": "मैं माता-पिता या कानूनी अभिभावक हूँ, 18 वर्ष या उससे अधिक का हूँ, और अपने परिवार के लिए Aivo Learning सेट कर रहा हूँ।",
++      "confirmationChildData": "इसके बाद हम आपके शिक्षार्थी के बारे में पूछेंगे — उनका विवरण Aivo Learning में सुरक्षित रहता है, आपकी साइन इन प्रोफ़ाइल में कभी नहीं।",
+       "newTab": "नए टैब में खुलेगा",
+       "title": "Aivo Learning में आपका स्वागत है",
+       "subtitle": "कुछ ही विवरणों से आपका अभिभावक खाता पूरा हो जाता है।",
+diff --git a/apps/web/messages/ja.json b/apps/web/messages/ja.json
+index d9c5eee87996cacc418428ff40dce33d37601160..f9475bf960d637cfa83648c93e8d604f85e5cfb2 100644
+--- a/apps/web/messages/ja.json
++++ b/apps/web/messages/ja.json
+@@ -1449,6 +1449,11 @@
+       "signOut": "サインアウト"
+     },
+     "bootstrap": {
++      "confirmationTitle": "保護者による確認",
++      "confirmationTerms": "利用規約",
++      "confirmationPrivacy": "プライバシーポリシー",
++      "confirmationGuardian": "私は 18 歳以上の親または法的保護者であり、家族のために Aivo Learning を設定しています。",
++      "confirmationChildData": "次に学習者についてお伺いします — その情報は Aivo Learning の中に安全に保管され、あなたのサインインプロフィールには入りません。",
+       "newTab": "新しいタブで開きます",
+       "title": "Aivo Learning へようこそ",
+       "subtitle": "あと少しの入力で保護者アカウントが完成します。",
+diff --git a/apps/web/messages/ko.json b/apps/web/messages/ko.json
+index d2c315c1ece133e6de7ef44cddad4f2da2223142..2fad0293f96afe045e07ef7ed708f7c7c82f3b6c 100644
+--- a/apps/web/messages/ko.json
++++ b/apps/web/messages/ko.json
+@@ -1449,6 +1449,11 @@
+       "signOut": "로그아웃"
+     },
+     "bootstrap": {
++      "confirmationTitle": "부모 또는 보호자 확인",
++      "confirmationTerms": "이용약관",
++      "confirmationPrivacy": "개인정보 처리방침",
++      "confirmationGuardian": "저는 만 18세 이상의 부모 또는 법적 보호자이며, 가족을 위해 Aivo Learning를 설정하고 있어요.",
++      "confirmationChildData": "다음으로 학습자에 대해 여쭤볼게요 — 학습자의 정보는 Aivo Learning 안에 안전하게 보관되고, 회원님의 로그인 프로필에는 절대 들어가지 않아요.",
+       "newTab": "새 탭에서 열림",
+       "title": "Aivo Learning에 오신 것을 환영해요",
+       "subtitle": "몇 가지 정보만 더 입력하면 부모 또는 보호자 계정이 완성돼요.",
+diff --git a/apps/web/messages/pt.json b/apps/web/messages/pt.json
+index 8853746b9cdc43ecafd58c56afd48fa35e8aeb8c..01fd9166a228afff88de2395c559f9062b6b1862 100644
+--- a/apps/web/messages/pt.json
++++ b/apps/web/messages/pt.json
+@@ -1449,6 +1449,11 @@
+       "signOut": "Sair"
+     },
+     "bootstrap": {
++      "confirmationTitle": "Confirmação do pai, da mãe ou do responsável legal",
++      "confirmationTerms": "Termos de Uso",
++      "confirmationPrivacy": "Política de Privacidade",
++      "confirmationGuardian": "Sou pai, mãe ou responsável legal, tenho 18 anos ou mais e estou configurando o Aivo Learning para minha família.",
++      "confirmationChildData": "Depois perguntaremos sobre seu aluno — os dados dele ficam seguros no Aivo Learning, nunca no seu perfil de login.",
+       "newTab": "abre em uma nova aba",
+       "title": "Boas-vindas ao Aivo Learning",
+       "subtitle": "Alguns detalhes concluem sua conta de pai, mãe ou responsável.",
+diff --git a/apps/web/messages/zh.json b/apps/web/messages/zh.json
+index 8b2820ef8146ef284b97a942a0112e86a5fb5720..bc55fb7d258642e6b5fbc5d8a636472e4aee1a9d 100644
+--- a/apps/web/messages/zh.json
++++ b/apps/web/messages/zh.json
+@@ -1449,6 +1449,11 @@
+       "signOut": "退出登录"
+     },
+     "bootstrap": {
++      "confirmationTitle": "家长或监护人确认",
++      "confirmationTerms": "使用条款",
++      "confirmationPrivacy": "隐私政策",
++      "confirmationGuardian": "我是家长或法定监护人，已年满 18 岁，正在为我的家庭设置 Aivo Learning。",
++      "confirmationChildData": "接下来我们会询问您的学习者的情况——这些信息会安全地保存在 Aivo Learning 中，绝不会进入您的登录资料。",
+       "newTab": "在新标签页中打开",
+       "title": "欢迎来到 Aivo Learning",
+       "subtitle": "再填几项信息，即可完成您的家长或监护人账户。",
+diff --git a/apps/web/src/app/(auth)/layout.tsx b/apps/web/src/app/(auth)/layout.tsx
+index 4b2f44ff0e39d9c3c544138348115913b3944986..113b0240a57ed645565dbf08cad600a568d7cc66 100644
+--- a/apps/web/src/app/(auth)/layout.tsx
++++ b/apps/web/src/app/(auth)/layout.tsx
+@@ -1,3 +1,5 @@
++import { accessEntryEnabled } from "@/lib/auth/access-entry";
++import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+ import { AivoLogo } from "@/components/brand/AivoLogo";
+ import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
+ import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
+@@ -23,7 +25,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode })
+         <AuthLanguageControl />
+       </header>
+       {children}
+-      <AuthAppPrompt />
++      <AuthAppPrompt oneProduct={accessEntryEnabled() && oneProductAccessEnabled()} />
+     </div>
+   );
+ }
+diff --git a/apps/web/src/app/(auth)/signin/__tests__/access.test.tsx b/apps/web/src/app/(auth)/signin/__tests__/access.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a108578fd2f04726c667633411e2c0c17cb0470
+--- /dev/null
++++ b/apps/web/src/app/(auth)/signin/__tests__/access.test.tsx
+@@ -0,0 +1,116 @@
++// @vitest-environment jsdom
++import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
++import { NextIntlClientProvider,createTranslator } from "next-intl";
++import { beforeEach,afterEach,it,describe,expect,vi } from "vitest";
++import { SUPPORTED_LOCALES, type SupportedLocale } from "@aivo/i18n-contract";
++import { loadCatalog } from "@/i18n/catalog";
++import { defaultAuthCapabilities } from "@/lib/auth/capabilities";
++import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
++import Page from "../page";
++import Layout from "../../layout";
++
++const stub=vi.hoisted(()=>({gate:vi.fn(), user:vi.fn(), capabilities:vi.fn(), entry:vi.fn(), cookies:vi.fn(), profiles:vi.fn(), fetch:vi.fn(), translate:vi.fn(), push:vi.fn(), authenticateWithRedirect:vi.fn(), create:vi.fn()}));
++vi.mock("next/navigation",()=>({redirect:(path:string)=>{throw new Error(path)},useRouter:()=>({push:stub.push}),usePathname:()=>"/signin"}));
++vi.mock("next-intl/server",()=>({getTranslations:stub.translate}));
++vi.mock("@/hooks/useLocalePreferences",()=>({useLocalePreferences:()=>({options:[]}),useLocaleErrorMessage:()=>vi.fn()}));
++vi.mock("@/lib/one-product/area-flags",()=>({oneProductAccessEnabled:stub.gate}));
++vi.mock("@/lib/auth/access-entry",()=>({accessEntryEnabled:stub.entry}));
++vi.mock("@/lib/auth/session",()=>({getCurrentUser:stub.user}));
++vi.mock("@/lib/auth/roles",()=>({roleHome:()=>"/parent"}));
++vi.mock("@/lib/auth/provider-mode",()=>({clerkWebEnabled:()=>true,serverAuthCapabilities:stub.capabilities}));
++vi.mock("@/server/auth/device-learner-profiles",()=>({readCookieIds:stub.cookies,resolveDeviceProfiles:stub.profiles}));
++vi.mock("@/server/db/client",()=>({getDb:async()=>({})}));
++vi.mock("@/lib/auth/analytics",()=>({trackAuthEvent:vi.fn()}));
++vi.mock("@clerk/nextjs",()=>({useAuth:()=>({isLoaded:true,isSignedIn:false})}));
++vi.mock("@clerk/nextjs/legacy",()=>({useSignIn:()=>({isLoaded:true,signIn:{create:stub.create,authenticateWithRedirect:stub.authenticateWithRedirect}}),useSignUp:()=>({isLoaded:true,signUp:{}})}));
++vi.mock("@/components/auth/clerk/ExchangeRunner",()=>({ExchangeRunner:()=>null}));
++vi.mock("@/components/auth/clerk/UnifiedStart",()=>({UnifiedStart:()=><p>Unified</p>}));
++vi.mock("@/components/auth/AuthAppPrompt",()=>({AuthAppPrompt:()=>null}));
++vi.mock("@/components/auth/SigninForm",()=>({SigninForm:()=>null}));
++vi.mock("@/components/auth/DistrictSigninForm",()=>({DistrictSigninForm:()=>null}));
++vi.mock("@/components/auth/AuthAdultLearnerToggle",()=>({AuthAdultLearnerToggle:()=>null}));
++vi.mock("@/components/i18n/FamilyCascadeDialog",()=>({FamilyCascadeDialog:()=>null}));
++
++beforeEach(()=>{
++ vi.clearAllMocks();
++ stub.user.mockResolvedValue(null);
++ stub.entry.mockReturnValue(true);
++ stub.cookies.mockResolvedValue([]);
++ stub.capabilities.mockReturnValue(defaultAuthCapabilities());
++ stub.fetch.mockResolvedValue(Response.json({mode:"password"}));
++ vi.stubGlobal("fetch",stub.fetch);
++});
++afterEach(()=>{cleanup();vi.unstubAllGlobals()});
++async function show(enabled:boolean,locale:SupportedLocale="en",query={}){
++ stub.gate.mockReturnValue(enabled);
++ const messages=await loadCatalog(locale);
++ stub.translate.mockImplementation(async(namespace:string)=>createTranslator({locale,messages,namespace}));
++ const page=await Page({searchParams:Promise.resolve(query)});
++ const content=await AuthScreenShell(page.props);
++ return render(<NextIntlClientProvider messages={messages} locale={locale} timeZone="UTC"><Layout>{content}</Layout></NextIntlClientProvider>);
++}
++function submit(){
++ const form=document.querySelector("form")!;
++ fireEvent.change(screen.getByRole("textbox"),{target:{value:"sample@example.invalid"}});
++ fireEvent.submit(form);
++}
++
++describe("email-first access",()=>{
++ it("reads no design choice before signed-in, invitation and remembered learner redirects",async()=>{
++   stub.user.mockResolvedValueOnce({role:"parent"});
++   await expect(Page({searchParams:Promise.resolve({})})).rejects.toThrow("/parent");
++   await expect(Page({searchParams:Promise.resolve({invite:"invite-id"})})).rejects.toThrow("/invite/invite-id");
++   stub.cookies.mockResolvedValueOnce(["fictional"]);
++   stub.profiles.mockResolvedValueOnce({profiles:[{}]});
++   await expect(Page({searchParams:Promise.resolve({})})).rejects.toThrow("/signin/learner");
++   expect(stub.gate).not.toHaveBeenCalled();
++ });
++ it("does not replace the existing provider flow outside V2",async()=>{
++   stub.entry.mockReturnValue(false);
++   await show(true);
++   expect(screen.getByText("Unified")).toBeTruthy();
++   expect(stub.gate).not.toHaveBeenCalled();
++ });
++ it("keeps today's heading and markup when the switch is off",async()=>{
++   const {container}=await show(false);
++   expect(screen.getByRole("heading",{name:"Sign in to Aivo"})).toBeTruthy();
++   expect(container.querySelector("[data-access-frame]")).toBeNull();
++   expect(container.querySelector(".aivo-access-grid")).toBeTruthy();
++ });
++ it.each(SUPPORTED_LOCALES)("uses one official logo, one main, and the full product name in %s",async locale=>{
++   const {container}=await show(true,locale);
++   expect(container.querySelectorAll('img[src*="aivo-logo"]')).toHaveLength(1);
++   expect(screen.getByRole("img",{name:"Aivo Learning"})).toBeTruthy();
++   expect(screen.getByRole("main").getAttribute("data-access-frame")).toBe("adult");
++   expect(container.querySelector('a[href="/legal/privacy"]')?.textContent).toContain("Aivo Learning");
++   expect(container.querySelector('a[href="/trust/privacy-child-data"]')).toBeTruthy();
++   expect(container.querySelectorAll('button[type="submit"]')).toHaveLength(1);
++   expect(container.querySelectorAll('input[type="password"]')).toHaveLength(0);
++ });
++ it.each([false,true])("retains email discovery, password failure and code selection (%s)",async enabled=>{
++   await show(enabled);
++   stub.create.mockRejectedValueOnce(new Error("invalid")).mockResolvedValueOnce({supportedFirstFactors:[]});
++   submit();
++   const password=await screen.findByLabelText("Password");
++   expect(stub.fetch).toHaveBeenCalledWith("/api/bff/identity/api/auth/discover",expect.objectContaining({method:"POST",cache:"no-store"}));
++   fireEvent.change(password,{target:{value:"fictional"}});
++   fireEvent.submit(password.closest("form")!);
++   expect(await screen.findByRole("alert")).toBeTruthy();
++   expect(stub.push).not.toHaveBeenCalled();
++   fireEvent.click(screen.getByText("Email me a code instead"));
++   await waitFor(()=>expect(document.querySelector('[autocomplete="one-time-code"]')).toBeTruthy());
++ });
++ it("keeps organization discovery on the configured provider path",async()=>{
++   await show(true);
++   stub.fetch.mockResolvedValueOnce(Response.json({mode:"sso",ssoLoginUrl:"/api/sso/oidc/school/login"}));
++   submit();
++   await waitFor(()=>expect(stub.authenticateWithRedirect).toHaveBeenCalledWith(expect.objectContaining({strategy:"enterprise_sso",identifier:"sample@example.invalid"})));
++ });
++ it("keeps invalid organization targets on this screen",async()=>{
++   await show(true);
++   stub.fetch.mockResolvedValueOnce(Response.json({mode:"sso",ssoLoginUrl:"https://example.invalid/login"}));
++   submit();
++   expect(await screen.findByRole("alert")).toBeTruthy();
++   expect(stub.authenticateWithRedirect).not.toHaveBeenCalled();
++ });
++});
+diff --git a/apps/web/src/app/(auth)/signin/learner/page.tsx b/apps/web/src/app/(auth)/signin/learner/page.tsx
+index 73c1f0e952e4ed8e11e2e169fd311c610123e02a..61b11f407070bf5b77a1c7cdac995f3f3a9a4c24 100644
+--- a/apps/web/src/app/(auth)/signin/learner/page.tsx
++++ b/apps/web/src/app/(auth)/signin/learner/page.tsx
+@@ -1,3 +1,6 @@
++import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
++import { AccessFrame } from "@/components/auth/AccessFrame";
++import styles from "@/components/auth/LearnerAccess.module.css";
+ import { accessEntryEnabled } from "@/lib/auth/access-entry";
+ import { signOutAction } from "@/lib/auth/actions";
+ import { Button } from "@/components/primitives/Button";
+@@ -27,14 +30,15 @@ export default async function LearnerSigninPage() {
+
+   if (user && accessEntryEnabled()) {
+     const t = await getTranslations("auth");
+-    return <AuthShell learner><div className="space-y-4">
++    const Frame = oneProductAccessEnabled() ? AccessFrame : AuthShell;
++    return <Frame learner><div className="space-y-4">
+       <h1 className="aivo-access-heading font-heading text-3xl font-bold">{t("access.deviceSignoutTitle")}</h1>
+       <p className="aivo-access-lede">{t("access.deviceSignoutHint")}</p>
+       <form action={signOutAction}><input type="hidden" name="learnerHandoff" value="1"/>
+         <Button type="submit" className="aivo-access-primary min-h-16" size="lg" fullWidth>{t("exchange.signOut")}</Button>
+       </form>
+       <Button className="aivo-access-secondary min-h-16" href={roleHome(user.role)} fullWidth variant="secondary">{t("access.stay")}</Button>
+-    </div></AuthShell>;
++    </div></Frame>;
+   }
+
+   const t = await getTranslations("auth.profile");
+@@ -43,6 +47,18 @@ export default async function LearnerSigninPage() {
+   // a returning learner can pick their tile. Adding happens at the end of onboarding's Create-PIN step.
+   const db = await getDb();
+   const { profiles: resolved } = await resolveDeviceProfiles(db);
++  if (oneProductAccessEnabled()) {
++    const start = await getTranslations("auth.start");
++    // Only the resolved symbol travels with a saved profile. No raw avatar field.
++    const tiles = resolved.map(({ id, name, pictureKey }) => ({ id, name, pictureKey }));
++    return (
++      <AccessFrame learner>
++        <div className={styles.picker} data-learner-access>
++          <LearnerProfileForm profiles={tiles} accessV2 continueLabel={start("continueEmail")} />
++        </div>
++      </AccessFrame>
++    );
++  }
+   const profiles: readonly LearnerProfileSummary[] = resolved.map((p) => ({
+     id: p.id,
+     name: p.name,
+diff --git a/apps/web/src/app/(auth)/signin/page.tsx b/apps/web/src/app/(auth)/signin/page.tsx
+index 94a6478729b79fd6044713efcbd832a22551ec48..c2e900a7db9a66d75885ea54f78274ff7a9f216c 100644
+--- a/apps/web/src/app/(auth)/signin/page.tsx
++++ b/apps/web/src/app/(auth)/signin/page.tsx
+@@ -1,3 +1,4 @@
++import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+ import { accessEntryEnabled } from "@/lib/auth/access-entry";
+ import { AccessEntry } from "@/components/auth/clerk/AccessEntry";
+ import { readCookieIds, resolveDeviceProfiles } from "@/server/auth/device-learner-profiles";
+@@ -48,7 +49,18 @@ export default async function SigninPage({
+       const { profiles } = await resolveDeviceProfiles(await getDb());
+       if (profiles.length) redirect("/signin/learner");
+     }
+-    return <AuthScreenShell><AccessEntry family={isFamily} plan={plan} initialRecovery={recovery === "1"} capabilities={serverAuthCapabilities()} /></AuthScreenShell>;
++    const oneProduct = oneProductAccessEnabled();
++    return (
++      <AuthScreenShell oneProduct={oneProduct}>
++        <AccessEntry
++          oneProduct={oneProduct}
++          family={isFamily}
++          plan={plan}
++          initialRecovery={recovery === "1"}
++          capabilities={serverAuthCapabilities()}
++        />
++      </AuthScreenShell>
++    );
+   }
+   if (!clerkWebEnabled() && safeReturnTo && knownDistrictReturn(safeReturnTo)) {
+     const t = await getTranslations("auth.district");
+diff --git a/apps/web/src/app/(auth)/welcome/page.tsx b/apps/web/src/app/(auth)/welcome/page.tsx
+index 97f57b1ef6e9bdab1c8654069438199878183b31..d328bb9352ee926d06e3a99b48f9fb33a7d99a0d 100644
+--- a/apps/web/src/app/(auth)/welcome/page.tsx
++++ b/apps/web/src/app/(auth)/welcome/page.tsx
+@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
+ import { getSession } from "@/lib/auth/session";
+ import { roleHome } from "@/lib/auth/roles";
+ import { clerkWebEnabled } from "@/lib/auth/provider-mode";
++import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
++import { AccessFrame } from "@/components/auth/AccessFrame";
++import { AuthRouteReentryGuard } from "@/components/auth/clerk/AuthRouteReentryGuard";
+ import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
+ import { WelcomeScreen } from "@/components/auth/clerk/WelcomeScreen";
+ import { maskEmail, emailDomainTail } from "@/components/auth/clerk/mask";
+@@ -36,14 +39,21 @@ export default async function WelcomePage({
+   // selection/checkout); the banner names it by its catalog display name.
+   const carriedPlan = isSignupPlanId(plan) ? plan : null;
+   const email = session.email ?? null;
++  const oneProduct = oneProductAccessEnabled();
++  const confirmation = (
++    <WelcomeScreen
++      oneProduct={oneProduct}
++      plan={carriedPlan ? PLAN_CATALOG[carriedPlan].displayName : null}
++      carriedPlan={carriedPlan}
++      maskedEmail={email ? maskEmail(email) : null}
++      srEmailTail={email ? emailDomainTail(email) : undefined}
++    />
++  );
++  if (!oneProduct) return <AuthScreenShell>{confirmation}</AuthScreenShell>;
+   return (
+-    <AuthScreenShell>
+-      <WelcomeScreen
+-        plan={carriedPlan ? PLAN_CATALOG[carriedPlan].displayName : null}
+-        carriedPlan={carriedPlan}
+-        maskedEmail={email ? maskEmail(email) : null}
+-        srEmailTail={email ? emailDomainTail(email) : undefined}
+-      />
+-    </AuthScreenShell>
++    <AccessFrame>
++      <AuthRouteReentryGuard />
++      {confirmation}
++    </AccessFrame>
+   );
+ }
+diff --git a/apps/web/src/components/auth/AccessFrame.module.css b/apps/web/src/components/auth/AccessFrame.module.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a28512f3cb4a48a1489a01b1ad7046bab9fea5d
+--- /dev/null
++++ b/apps/web/src/components/auth/AccessFrame.module.css
+@@ -0,0 +1,72 @@
++.frame {
++  --access-target: var(--access-adult-target);
++  --action-bg: var(--access-adult-action);
++  --action-bg-rgb: var(--access-adult-action-rgb);
++  --aivo-primary: var(--access-adult-action);
++  --aivo-primary-rgb: var(--access-adult-action-rgb);
++  --aivo-surface: var(--access-soft);
++  --focus-ring-color: var(--access-focus);
++  inline-size: min(100%, var(--access-card-width));
++  margin-inline: auto;
++  color: var(--ink);
++  font-size: max(1rem, 16px);
++  line-height: 1.5;
++  overflow-wrap: anywhere;
++  text-align: start;
++}
++.frame[data-access-frame="learner"] {
++  inline-size: min(100%, 35rem);
++  --access-target: var(--access-learner-target);
++}
++.card {
++  min-inline-size: 0;
++  background: var(--card);
++  padding: clamp(1rem, 5vw, 2rem);
++  border-radius: var(--access-card-radius);
++  border: 1px solid var(--access-line);
++  box-shadow: var(--access-shadow);
++}
++.frame :is(button, a, select, [role="button"], [role="radio"]) {
++  min-block-size: var(--access-target);
++}
++.frame a {
++  display: inline-flex;
++  align-items: center;
++}
++.frame[data-access-frame="learner"] :is(button, a, select, [role="button"], [role="radio"]) {
++  min-inline-size: var(--access-target);
++}
++.footer {
++  margin-block-start: 0.5rem;
++  display: flex;
++  justify-content: center;
++  text-align: center;
++  color: var(--fg-3);
++  font-size: max(0.875rem, 14px);
++  text-decoration: underline;
++  text-underline-offset: 0.18em;
++}
++.frame .card :global(.aivo-access-primary):enabled:hover {
++  background: var(--access-adult-action);
++  text-decoration: underline;
++}
++.frame .card :global(.aivo-access-field) {
++  border-color: var(--access-control);
++}
++.frame .card :global(.aivo-access-field):has([aria-invalid="true"]) {
++  border-color: var(--access-danger);
++}
++:global([data-sensory="focus"]) .card {
++  box-shadow: none;
++}
++@media (forced-colors: active) {
++  .card {
++    border: 2px solid CanvasText;
++  }
++}
++.frame .card label[for^="aivo-entry-"],
++.frame .card :global(.aivo-access-code) label {
++  display: flex;
++  align-items: center;
++  min-block-size: var(--access-adult-target);
++}
+diff --git a/apps/web/src/components/auth/AccessFrame.tsx b/apps/web/src/components/auth/AccessFrame.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..26c21300a209cc51ee8acd9f4bc5980904b4e84d
+--- /dev/null
++++ b/apps/web/src/components/auth/AccessFrame.tsx
+@@ -0,0 +1,21 @@
++import type { ReactNode } from "react";
++import styles from "./AccessFrame.module.css";
++
++/** The auth layout owns the single logo and language control. The caller
++ * retains the route's session checks and any back-forward cache guard. */
++export function AccessFrame({
++  children,
++  learner = false,
++  footer,
++}: {
++  children: ReactNode;
++  learner?: boolean;
++  footer?: ReactNode;
++}) {
++  return (
++    <main id="main-content" className={styles.frame} data-access-frame={learner ? "learner" : "adult"}>
++      <div className={styles.card}>{children}</div>
++      {footer && <footer className={styles.footer}>{footer}</footer>}
++    </main>
++  );
++}
+diff --git a/apps/web/src/components/auth/AuthAppPrompt.tsx b/apps/web/src/components/auth/AuthAppPrompt.tsx
+index e16a612dd9f32fbe53d16c2db38ad28aa5d7eb92..5d9bcec395712680a70dafa7319457f5cd353f0b 100644
+--- a/apps/web/src/components/auth/AuthAppPrompt.tsx
++++ b/apps/web/src/components/auth/AuthAppPrompt.tsx
+@@ -2,7 +2,8 @@ import * as React from "react";
+ import { cookies } from "next/headers";
+ import { AUTH_STATE_COOKIE, decodeAuthState } from "@/lib/auth/signed-return";
+ import { knownDistrictReturn } from "@/lib/auth/district-invite-link";
+-import { getTranslations } from "next-intl/server";
++import { accessFrameLabels } from "./access-frame";
++import { getLocale, getTranslations } from "next-intl/server";
+ import { resolveAppStoreLinks } from "@/lib/app-stores";
+ import { AuthAppDownloadPrompt } from "@/components/marketing/app-download/AuthAppDownloadPrompt";
+ import { appDownloadLabels } from "@/components/marketing/app-download/labels";
+@@ -19,16 +20,17 @@ import { AuthAppPromptGate } from "./AuthAppPromptGate";
+  * Clerk AuthScreenShell share the identical module. Returns null when no
+  * store is live, leaving the layout exactly as it was.
+  */
+-export async function AuthAppPrompt() {
++export async function AuthAppPrompt({ oneProduct = false }: { oneProduct?: boolean } = {}) {
+   const links = resolveAppStoreLinks();
+   if (links.length === 0) return null;
+   // Clerk verification pages may no longer carry the entry query after provider redirects.
+   const authState = await decodeAuthState((await cookies()).get(AUTH_STATE_COOKIE)?.value);
+   if (knownDistrictReturn(authState?.returnTo)) return null;
+   const [t, ta] = await Promise.all([getTranslations("auth.appPrompt"), getTranslations("marketing.appDownload")]);
++  const title = oneProduct ? accessFrameLabels(await getLocale()).app : t("title");
+   return (
+     <AuthAppPromptGate>
+-      <AuthAppDownloadPrompt links={links} title={t("title")} subtitle={t("subtitle")} labels={appDownloadLabels(ta)} />
++      <AuthAppDownloadPrompt links={links} title={title} subtitle={t("subtitle")} labels={appDownloadLabels(ta)} />
+     </AuthAppPromptGate>
+   );
+ }
+diff --git a/apps/web/src/components/auth/LearnerAccess.module.css b/apps/web/src/components/auth/LearnerAccess.module.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..4ec15eb95b47e33e1010cf67d3434ca2173f4b05
+--- /dev/null
++++ b/apps/web/src/components/auth/LearnerAccess.module.css
+@@ -0,0 +1,120 @@
++.picker {
++  font-size: max(1.125rem, 18px);
++  line-height: 1.45;
++  overflow-wrap: anywhere;
++}
++.picker :is(p, a, button, button > span, input) {
++  font-size: inherit;
++  overflow-wrap: anywhere;
++  max-inline-size: 100%;
++}
++.picker :is(a, button, input:not([type="hidden"])) {
++  min-block-size: var(--access-learner-target);
++  min-inline-size: var(--access-learner-target);
++  border-color: var(--access-control);
++  white-space: normal;
++}
++.picker :is(a, button, input):focus-visible {
++  outline: 3px solid var(--focus-ring-color);
++  outline-offset: 3px;
++  box-shadow: none;
++}
++/* Keep the learner target size while reserving violet for the selected picture. */
++.picker button[data-primitive="Button"][data-variant="primary"] {
++  --primitive-action: var(--access-adult-action);
++  background: var(--primitive-action);
++  border-color: var(--primitive-action);
++  color: var(--action-fg);
++}
++.picker [role="radiogroup"] {
++  grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
++  gap: 10px;
++}
++.picker button[role="radio"] {
++  flex-direction: row;
++  align-items: center;
++  min-block-size: 76px;
++  gap: 12px;
++  padding: 12px;
++  color: var(--ink);
++  border-color: var(--access-control);
++}
++.picker [role="radio"] > span:first-child {
++  flex-shrink: 0;
++}
++.picker [role="radio"] > span:first-child > span:first-child {
++  inline-size: 44px;
++  block-size: 44px;
++  background: var(--access-soft);
++  color: var(--ink);
++  outline: none;
++}
++.picker [role="radio"] > span:first-child > span:first-child svg {
++  inline-size: 32px;
++  block-size: 32px;
++}
++.picker button[role="radio"][aria-checked="true"] {
++  border-color: var(--access-accent);
++  box-shadow: inset 0 0 0 2px var(--access-accent);
++}
++.picker [role="radio"][aria-checked="true"] > span:first-child > span {
++  background: var(--access-accent);
++  color: var(--action-fg);
++}
++.picker [data-selected-picture] {
++  display: flex;
++  justify-content: center;
++  align-items: center;
++  gap: 0.625rem;
++  color: var(--access-accent);
++}
++.picker [data-selected-picture] svg {
++  flex-shrink: 0;
++  inline-size: 36px;
++  block-size: 36px;
++}
++.picker [role="group"] {
++  max-inline-size: 406px;
++  gap: 8px;
++}
++.picker [role="group"] button {
++  padding: 6px;
++  border: 1.5px solid var(--access-control);
++  border-radius: var(--access-button-radius);
++  background: var(--card);
++  color: var(--ink);
++  font-size: 1.375rem;
++  font-variant-numeric: tabular-nums;
++}
++.picker [role="group"] button:nth-child(10) {
++  font-size: 1.125rem;
++}
++.picker [role="group"] button:hover {
++  background: var(--access-soft);
++}
++.picker input[name="pin"] {
++  font-size: 1.375rem;
++}
++.picker nav {
++  gap: 0.5rem 1rem;
++}
++.picker nav :is(button, a) {
++  text-decoration: underline;
++  text-underline-offset: 0.2em;
++}
++@media (max-width: 380px) {
++  .picker [role="group"] {
++    gap: 6px;
++  }
++  .picker [role="group"] button {
++    padding: 4px;
++  }
++}
++@media (forced-colors: active) {
++  .picker button[role="radio"][aria-checked="true"] {
++    border: 3px solid Highlight;
++  }
++  .picker :is(a, button, input):focus-visible {
++    outline-color: Highlight;
++  }
++}
+diff --git a/apps/web/src/components/auth/LearnerProfileForm.tsx b/apps/web/src/components/auth/LearnerProfileForm.tsx
+index e427347b1e3f6bf820a262220e9471c5aa865947..13c59f749265702000e7811d65b2f6ebf33efe0d 100644
+--- a/apps/web/src/components/auth/LearnerProfileForm.tsx
++++ b/apps/web/src/components/auth/LearnerProfileForm.tsx
+@@ -102,9 +102,19 @@ export interface LearnerProfileSummary {
+   name: string;
+   avatarUrl?: string;
+   initials?: string;
++  pictureKey?: LearnerPictureKey;
+ }
+
+-export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profiles?: readonly LearnerProfileSummary[]; accessV2?: boolean }) {
++export function LearnerProfileForm({
++  profiles = [],
++  accessV2 = false,
++  continueLabel,
++}: {
++  profiles?: readonly LearnerProfileSummary[];
++  accessV2?: boolean;
++  /** The one-product picker also lets a keyboard user continue from a roving selection. */
++  continueLabel?: string;
++}) {
+   const access = useTranslations("auth.access");
+   const [findExisting, setFindExisting] = React.useState(false);
+   const [learnerId, setLearnerId] = React.useState("");
+@@ -301,6 +311,9 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
+   // help that was never offered.
+   const showHelp = attempts >= HELP_AFTER_ATTEMPTS || pausedSeen;
+   const chosen = profiles.find((item) => item.id === profile);
++  const SelectedPicture = continueLabel && chosen
++    ? PICTURE_ICON_BY_KEY[resolveLearnerPictureKey(chosen)]
++    : null;
+   React.useEffect(() => {
+     if (accessV2) titleRef.current?.focus();
+   }, [accessV2, handoff]);
+@@ -322,7 +335,10 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
+   return (
+     <LearnerEntrySupports enabled={accessV2}>
+       {accessV2 && showPin && !findExisting && chosen && (
+-        <p className="mb-2 text-center text-lg font-bold text-primary"><bdi>{chosen.name}</bdi></p>
++        <p className="mb-2 text-center text-lg font-bold text-primary" data-selected-picture={SelectedPicture ? true : undefined}>
++          {SelectedPicture && <SelectedPicture aria-hidden />}
++          <bdi>{chosen.name}</bdi>
++        </p>
+       )}
+       <h1 ref={titleRef} tabIndex={accessV2 ? -1 : undefined} id={headingId} className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
+         {accessV2 ? (showPin ? t("enterPin") : access("who")) : t("title")}
+@@ -399,6 +415,18 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
+             })}
+           </div>
+         )}
++        {accessV2 && continueLabel && chosen && (
++          <Button
++            type="button"
++            data-learner-continue
++            size="lg"
++            fullWidth
++            className="aivo-access-primary"
++            onClick={() => pickProfile(chosen.id)}
++          >
++            {continueLabel}
++          </Button>
++        )}
+         {/* Adding a profile is a PARENT flow (onboarding requires a parent
+             session, so /onboarding/create-pin would just bounce to /signin).
+             Send the grown-up to the parent sign-in, returning into the
+diff --git a/apps/web/src/components/auth/__tests__/learner-access.test.tsx b/apps/web/src/components/auth/__tests__/learner-access.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..8df3b520860bbd056d53ccf97f21a1e6b7d9a350
+--- /dev/null
++++ b/apps/web/src/components/auth/__tests__/learner-access.test.tsx
+@@ -0,0 +1,200 @@
++// @vitest-environment jsdom
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import {
++  cleanup,
++  fireEvent,
++  render,
++  screen,
++  within,
++  waitFor,
++} from "@testing-library/react";
++import { NextIntlClientProvider, createTranslator } from "next-intl";
++import { loadCatalog } from "@/i18n/catalog";
++import Page from "@/app/(auth)/signin/learner/page";
++const io = vi.hoisted(() => ({
++  user: vi.fn(),
++  flag: vi.fn(),
++  v2: vi.fn(),
++  read: vi.fn(),
++  sign: vi.fn(),
++  translations: vi.fn(),
++  bookmark: vi.fn(),
++}));
++vi.mock("next/navigation", () => ({
++  redirect: (dest: string) => {
++    throw new Error(dest);
++  },
++  unstable_rethrow: vi.fn(),
++}));
++vi.mock("next-intl/server", () => ({ getTranslations: io.translations }));
++vi.mock("@/lib/auth/session", () => ({ getCurrentUser: io.user }));
++vi.mock("@/lib/auth/roles", () => ({
++  roleHome: (role: string) => "/" + role + "/home",
++}));
++vi.mock("@/lib/auth/access-entry", () => ({ accessEntryEnabled: io.v2 }));
++vi.mock("@/lib/auth/actions", () => ({
++  signOutAction: vi.fn(),
++  signInLearner: io.sign,
++  signInLearnerWithBadge: vi.fn(),
++}));
++vi.mock("@/lib/one-product/area-flags", () => ({
++  oneProductAccessEnabled: io.flag,
++}));
++vi.mock("@/server/db/client", () => ({ getDb: vi.fn() }));
++vi.mock("@/server/auth/device-learner-profiles", () => ({
++  resolveDeviceProfiles: io.read,
++}));
++vi.mock("@/lib/learner-analytics", () => ({
++  configureLearnerAnalytics: vi.fn(),
++  trackLearnerEvent: vi.fn(),
++}));
++vi.mock("@/components/auth/learnerPinHandoff", () => ({
++  takePinSelection: vi.fn(),
++  rememberPinSelection: io.bookmark,
++}));
++vi.mock("@/components/auth/clerk/AuthRouteReentryGuard", () => ({
++  AuthRouteReentryGuard: () => null,
++}));
++vi.mock("@/components/brand/AivoLogo", () => ({ AivoLogo: () => null }));
++const profiles = [
++  {
++    id: "saved-one",
++    name: "Ari",
++    pictureKey: "turtle",
++    avatarColor: "hidden-field",
++  },
++  { id: "saved-two", name: "Noor", pictureKey: "dog" },
++];
++type Locale = Parameters<typeof loadCatalog>[0];
++async function show(locale: Locale = "en", page = Page) {
++  const messages = await loadCatalog(locale);
++  io.translations.mockImplementation(async (namespace: string) =>
++    createTranslator({ messages, locale, namespace }),
++  );
++  const view = await page();
++  return render(
++    <NextIntlClientProvider
++      messages={messages}
++      locale={locale}
++      timeZone="UTC"
++      onError={(e) => {
++        throw e;
++      }}
++    >
++      {view}
++    </NextIntlClientProvider>,
++  );
++}
++beforeEach(() => {
++  vi.resetAllMocks();
++  io.user.mockResolvedValue(null);
++  io.flag.mockReturnValue(true);
++  io.v2.mockReturnValue(true);
++  io.read.mockResolvedValue({ profiles });
++});
++afterEach(cleanup);
++describe("learner access composition", () => {
++  it("redirects an admitted learner before checking flags or reading device profiles", async () => {
++    io.user.mockResolvedValue({ role: "learner" });
++    await expect(Page()).rejects.toThrow("/learner/home");
++    expect(io.flag).not.toHaveBeenCalled();
++    expect(io.read).not.toHaveBeenCalled();
++  });
++  it("retains the adult sign-out handoff without loading names", async () => {
++    io.user.mockResolvedValue({ role: "parent" });
++    await show();
++    expect(
++      document
++        .querySelector('input[name="learnerHandoff"]')
++        ?.getAttribute("value"),
++    ).toBe("1");
++    expect(screen.getByRole("link").getAttribute("href")).toBe("/parent/home");
++    expect(io.read).not.toHaveBeenCalled();
++  });
++  it("keeps the original V2 picker and PIN with the area off", async () => {
++    io.flag.mockReturnValue(false);
++    await show();
++    expect(document.querySelector("[data-learner-access]")).toBeNull();
++    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
++    fireEvent.click(screen.getAllByRole("radio")[0]);
++    expect(
++      document.querySelector('input[name="pin"]')?.getAttribute("maxlength"),
++    ).toBe("6");
++  });
++  it.each([
++    "en",
++    "ar",
++    "de",
++    "es",
++    "fr",
++    "hi",
++    "ja",
++    "ko",
++    "pt",
++    "zh",
++  ] as const)(
++    "uses the same device picture in the picker and PIN for %s",
++    async (locale) => {
++      await show(locale);
++      expect(screen.getAllByRole("main")).toHaveLength(1);
++      const group = screen.getByRole("radiogroup");
++      expect(group.querySelector(".lucide-turtle")).toBeTruthy();
++      expect(document.body.innerHTML).not.toContain("hidden-field");
++      fireEvent.keyDown(group, { key: "End" });
++      const second = screen.getAllByRole("radio")[1];
++      expect(second.getAttribute("aria-checked")).toBe("true");
++      expect(document.activeElement).toBe(second);
++      fireEvent.click(
++        document.querySelector<HTMLButtonElement>("[data-learner-continue]")!,
++      );
++      expect(
++        screen.getByText("Noor").parentElement?.querySelector(".lucide-dog"),
++      ).toBeTruthy();
++      expect(
++        within(screen.getByRole("group")).getAllByRole("button"),
++      ).toHaveLength(12);
++      expect(screen.getByRole("group").getAttribute("dir")).toBe("ltr");
++      expect(io.read).toHaveBeenCalledTimes(1);
++      expect(io.sign).not.toHaveBeenCalled();
++    },
++  );
++  it("retains direct activation, PIN masking and the guardian handoff", async () => {
++    await show();
++    fireEvent.click(screen.getAllByRole("radio")[0]);
++    const pin = document.querySelector<HTMLInputElement>('input[name="pin"]')!;
++    expect(pin.type).toBe("password");
++    expect(pin.maxLength).toBe(6);
++    fireEvent.click(screen.getByRole("button", { name: "1" }));
++    expect(pin.value).toBe("1");
++    fireEvent.click(screen.getByRole("button", { name: "I forgot my PIN" }));
++    expect(screen.getByRole("heading", { level: 1 }).textContent).not.toContain(
++      "Ari",
++    );
++    expect(io.bookmark).not.toHaveBeenCalled();
++    expect(document.querySelector("input[name=pin]")).toBeNull();
++  });
++  it("never invents a saved learner for an empty device", async () => {
++    io.read.mockResolvedValue({ profiles: [] });
++    await show();
++    expect(screen.queryByRole("radio")).toBeNull();
++    expect(document.querySelector("[data-learner-continue]")).toBeNull();
++    fireEvent.click(screen.getByTestId("existing-learner-pin-toggle"));
++    expect(document.activeElement?.getAttribute("name")).toBe("learnerId");
++    expect(screen.queryByText("I forgot my PIN")).toBeNull();
++  });
++  it("keeps service errors distinct from bad PINs", async () => {
++    io.sign.mockResolvedValue({ ok: false, error: "unavailable" });
++    await show();
++    fireEvent.click(screen.getAllByRole("radio")[0]);
++    fireEvent.change(document.querySelector("input[name=pin]")!, {
++      target: { value: "1234" },
++    });
++    fireEvent.click(screen.getByRole("button", { name: "Done" }));
++    await waitFor(() =>
++      expect(screen.getByRole("alert").textContent).toContain(
++        "not about your PIN",
++      ),
++    );
++    expect(io.sign).toHaveBeenCalledTimes(1);
++  });
++});
+diff --git a/apps/web/src/components/auth/access-frame.json b/apps/web/src/components/auth/access-frame.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..99fb8f517896c9185b2904fe9c72dad7586bfc8b
+--- /dev/null
++++ b/apps/web/src/components/auth/access-frame.json
+@@ -0,0 +1,62 @@
++{
++  "en": {
++    "welcome": "Welcome back",
++    "hint": "Use your family, school or work email.",
++    "privacy": "Read how Aivo Learning uses your information.",
++    "app": "Prefer the Aivo Learning app?"
++  },
++  "ar": {
++    "welcome": "مرحبًا بعودتك",
++    "hint": "استخدم بريدك الإلكتروني الشخصي أو المدرسي أو بريد العمل.",
++    "privacy": "تعرّف إلى كيفية استخدام Aivo Learning لمعلوماتك.",
++    "app": "تفضّل تطبيق Aivo Learning؟"
++  },
++  "de": {
++    "welcome": "Willkommen zurück",
++    "hint": "Verwenden Sie Ihre private, schulische oder berufliche E-Mail-Adresse.",
++    "privacy": "Erfahren Sie, wie Aivo Learning Ihre Daten verwendet.",
++    "app": "Lieber die App von Aivo Learning?"
++  },
++  "es": {
++    "welcome": "Te damos la bienvenida",
++    "hint": "Usa tu correo familiar, escolar o de trabajo.",
++    "privacy": "Lee cómo usa Aivo Learning tu información.",
++    "app": "¿Prefieres la app de Aivo Learning?"
++  },
++  "fr": {
++    "welcome": "Bon retour",
++    "hint": "Utilisez votre adresse e-mail familiale, scolaire ou professionnelle.",
++    "privacy": "Découvrez comment Aivo Learning utilise vos informations.",
++    "app": "Vous préférez l’application Aivo Learning ?"
++  },
++  "hi": {
++    "welcome": "फिर से स्वागत है",
++    "hint": "अपने परिवार, स्कूल या कार्यस्थल का ईमेल इस्तेमाल करें।",
++    "privacy": "पढ़ें कि Aivo Learning आपकी जानकारी का उपयोग कैसे करता है।",
++    "app": "Aivo Learning ऐप पसंद है?"
++  },
++  "ja": {
++    "welcome": "おかえりなさい",
++    "hint": "ご家庭、学校、職場のメールアドレスをお使いください。",
++    "privacy": "Aivo Learning による情報の利用方法を確認する",
++    "app": "Aivo Learning アプリのほうがよいですか？"
++  },
++  "ko": {
++    "welcome": "다시 만나서 반가워요",
++    "hint": "가족, 학교 또는 직장 이메일을 사용하세요.",
++    "privacy": "Aivo Learning에서 회원님의 정보를 어떻게 사용하는지 알아보세요.",
++    "app": "Aivo Learning 앱이 더 편하신가요?"
++  },
++  "pt": {
++    "welcome": "Boas-vindas de volta",
++    "hint": "Use seu e-mail pessoal, escolar ou profissional.",
++    "privacy": "Saiba como o Aivo Learning usa suas informações.",
++    "app": "Prefere o app do Aivo Learning?"
++  },
++  "zh": {
++    "welcome": "欢迎回来",
++    "hint": "请使用家庭、学校或工作邮箱。",
++    "privacy": "了解 Aivo Learning 如何使用你的信息。",
++    "app": "更喜欢用 Aivo Learning 应用？"
++  }
++}
+diff --git a/apps/web/src/components/auth/access-frame.ts b/apps/web/src/components/auth/access-frame.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..45e90a9fb4c69d45499d8216930bd697ec8383bf
+--- /dev/null
++++ b/apps/web/src/components/auth/access-frame.ts
+@@ -0,0 +1,8 @@
++import { coerceToSupported, type SupportedLocale } from "@aivo/i18n-contract";
++import messages from "./access-frame.json";
++
++const labels: Record<SupportedLocale, typeof messages.en> = messages;
++
++export function accessFrameLabels(locale: string) {
++  return labels[coerceToSupported(locale)];
++}
+diff --git a/apps/web/src/components/auth/clerk/AccessEntry.tsx b/apps/web/src/components/auth/clerk/AccessEntry.tsx
+index 41381a5d2195ea334cdd6c2900034c1760b54791..8ef09e36dbb2998ebf11d6a036dfd457eadde9fa 100644
+--- a/apps/web/src/components/auth/clerk/AccessEntry.tsx
++++ b/apps/web/src/components/auth/clerk/AccessEntry.tsx
+@@ -5,7 +5,8 @@ import Link from "next/link";
+ import { useRouter } from "next/navigation";
+ import { useAuth } from "@clerk/nextjs";
+ import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
+-import { useTranslations } from "next-intl";
++import { accessFrameLabels } from "@/components/auth/access-frame";
++import { useLocale, useTranslations } from "next-intl";
+ import { GraduationCap, LockKeyhole, Mail, MailOpen, UserRoundPlus, UsersRound } from "lucide-react";
+ import { Button } from "@/components/primitives/Button";
+ import { Input, Label } from "@/components/primitives/Input";
+@@ -36,6 +37,7 @@ type Verification = { status: string | null; createdSessionId: string | null };
+ export function AccessEntry({
+   capabilities,
+   family = false,
++  oneProduct = false,
+   invitedEmail,
+   inviteSetup = false,
+   plan,
+@@ -43,6 +45,7 @@ export function AccessEntry({
+ }: {
+   capabilities: AuthCapabilities;
+   family?: boolean;
++  oneProduct?: boolean;
+   invitedEmail?: string;
+   inviteSetup?: boolean;
+   plan?: string | null;
+@@ -50,6 +53,7 @@ export function AccessEntry({
+ }) {
+   const router = useRouter();
+   const t = useTranslations("auth");
++  const labels = accessFrameLabels(useLocale());
+   const { isLoaded: authLoaded, isSignedIn } = useAuth();
+   const { signIn, isLoaded: inLoaded, setActive } = useSignIn();
+   const { signUp, isLoaded: upLoaded } = useSignUp();
+@@ -300,7 +304,9 @@ export function AccessEntry({
+         ? t("access.inviteSetup")
+         : family
+           ? t("access.family")
+-          : t("access.signIn")
++          : oneProduct
++            ? labels.welcome
++            : t("access.signIn")
+       : step === "password"
+         ? t("access.password")
+         : step === "reset"
+@@ -315,13 +321,18 @@ export function AccessEntry({
+   const errorDescription = error ? "aivo-entry-error" : undefined;
+   return (
+     <section data-testid="auth-entry-v2" aria-busy={busy} className="space-y-5">
+-      <div className="space-y-3 text-center">
+-        <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
+-          <StepIcon className="size-8" />
+-        </span>
++      <div className={oneProduct ? "space-y-2 text-start" : "space-y-3 text-center"}>
++        {!oneProduct && (
++          <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
++            <StepIcon className="size-8" />
++          </span>
++        )}
+         <FocusHeading key={step} className="aivo-access-heading font-heading text-3xl font-bold text-ink">
+           {invitedEmail && registering && step === "identifier" ? t("invite.title") : title}
+         </FocusHeading>
++        {oneProduct && !registering && !invitedEmail && step === "identifier" && (
++          <p className="aivo-access-lede">{labels.hint}</p>
++        )}
+         {family && step === "identifier" && (
+           <p className="aivo-access-lede text-muted">{t("access.familyHint")}</p>
+         )}
+@@ -493,7 +504,7 @@ export function AccessEntry({
+               {t("access.help")}
+             </Link>
+             <Link className={actionClass} href="/legal/privacy">
+-              {t("access.privacy")}
++              {oneProduct ? labels.privacy : t("access.privacy")}
+             </Link>
+           </div>
+         </>
+diff --git a/apps/web/src/components/auth/clerk/AuthScreenShell.tsx b/apps/web/src/components/auth/clerk/AuthScreenShell.tsx
+index a27bf7c7e2b0a9cb8fe15e9ba9b41a2d438b52ef..4616baf82e01315fb8bf1ffbb64e4ad13f279165 100644
+--- a/apps/web/src/components/auth/clerk/AuthScreenShell.tsx
++++ b/apps/web/src/components/auth/clerk/AuthScreenShell.tsx
+@@ -1,3 +1,5 @@
++import Link from "next/link";
++import { AccessFrame } from "@/components/auth/AccessFrame";
+ import * as React from "react";
+ import { getTranslations } from "next-intl/server";
+ import { AuthAside } from "@/components/auth/AuthShell";
+@@ -6,8 +8,18 @@ import { AuthCard } from "./AuthCard";
+ import { AuthRouteReentryGuard } from "./AuthRouteReentryGuard";
+
+ /** Keep the route guard and child form mounted independently of viewport size. */
+-export async function AuthScreenShell({ children }: { children: React.ReactNode }) {
++export async function AuthScreenShell({ children, oneProduct = false }: { children: React.ReactNode; oneProduct?: boolean }) {
+   const t = await getTranslations("auth.adultPanel");
++  if (oneProduct) {
++    return (
++      <>
++        <AuthRouteReentryGuard />
++        <AccessFrame footer={<Link href="/trust/privacy-child-data">{t("trust")}</Link>}>
++          {children}
++        </AccessFrame>
++      </>
++    );
++  }
+   return (
+     <div className="aivo-access-grid">
+       {/* BFCache re-entry guard (red-team §E): a restored auth document under
+diff --git a/apps/web/src/components/auth/clerk/WelcomeScreen.access.test.tsx b/apps/web/src/components/auth/clerk/WelcomeScreen.access.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..7dda0cbdf56bd74f815d182a579c5c59c9a1effe
+--- /dev/null
++++ b/apps/web/src/components/auth/clerk/WelcomeScreen.access.test.tsx
+@@ -0,0 +1,93 @@
++// @vitest-environment jsdom
++import { readFileSync } from "node:fs";
++import { resolve } from "node:path";
++import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++import { NextIntlClientProvider } from "next-intl";
++import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
++import WelcomePage from "@/app/(auth)/welcome/page";
++import { AccessFrame } from "../AccessFrame";
++import { InnerAuthScreenShell } from "../InnerAuthShell";
++import { GUARDIAN_ATTESTATION_DOCUMENT_VERSION, TERMS_DOCUMENT_VERSION } from "./WelcomeScreen";
++
++const api = vi.hoisted(() => ({
++  read: vi.fn(), session: vi.fn(), enabled: vi.fn(), record: vi.fn(), leave: vi.fn(),
++}));
++vi.mock("@/lib/auth/provider-mode", () => ({ clerkWebEnabled: api.enabled }));
++vi.mock("@/lib/auth/session", () => ({ getSession: api.session }));
++vi.mock("@/lib/one-product/area-flags", () => ({ oneProductAccessEnabled: api.read }));
++vi.mock("@/lib/auth/document-navigation", () => ({ documentNavigation: { replace: api.leave } }));
++vi.mock("@/lib/api", () => ({ recordOnboardingConfirmations: api.record }));
++vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw Error(url); } }));
++
++beforeEach(() => {
++  api.read.mockReturnValue(true);
++  api.enabled.mockReturnValue(true);
++  api.session.mockResolvedValue({ role: "parent", email: "parent@example.invalid" });
++  api.record.mockResolvedValue({ status: "success" });
++});
++afterEach(() => {
++  cleanup();
++  vi.clearAllMocks();
++  sessionStorage.clear();
++});
++
++const load = () => WelcomePage({ searchParams: Promise.resolve({ plan: "pro" }) });
++
++it("keeps the provider, session and role guards before the access choice", async () => {
++  api.enabled.mockReturnValueOnce(false);
++  await expect(load()).rejects.toThrow("/signin");
++  expect(api.session).not.toHaveBeenCalled();
++  api.session.mockResolvedValueOnce(null);
++  await expect(load()).rejects.toThrow("/signin");
++  api.session.mockResolvedValueOnce({ role: "teacher" });
++  await expect(load()).rejects.toThrow("/teacher");
++  expect(api.read).not.toHaveBeenCalled();
++});
++
++it.each([false, true])("selects the frame without changing confirmation records or plan handoff (%s)", async (on) => {
++  api.read.mockReturnValue(on);
++  const page = await load();
++  expect(page.type).toBe(on ? AccessFrame : InnerAuthScreenShell);
++  const { auth } = JSON.parse(readFileSync(resolve(__dirname, "../../../../messages/en.json"), "utf8"));
++  render(
++    <NextIntlClientProvider locale="en" timeZone="UTC" messages={{ auth }}>
++      {on ? page : page.props.children}
++    </NextIntlClientProvider>,
++  );
++  expect(screen.getByRole("heading").textContent).toBe(on ? auth.bootstrap.confirmationTitle : auth.bootstrap.title);
++  const boxes = screen.getAllByRole("checkbox");
++  const submit = screen.getByRole("button", { name: auth.bootstrap.cta });
++  fireEvent.click(boxes[0]!);
++  fireEvent.click(submit);
++  expect(api.record).not.toHaveBeenCalled();
++  fireEvent.click(boxes[1]!);
++  fireEvent.click(submit);
++  await waitFor(() => expect(api.leave).toHaveBeenCalledWith("/onboarding/learner/new?plan=pro"));
++  expect(api.record.mock.calls).toEqual([
++    [[{ kind: "terms", documentVersion: TERMS_DOCUMENT_VERSION }]],
++    [[{ kind: "guardian_attestation", documentVersion: GUARDIAN_ATTESTATION_DOCUMENT_VERSION }]],
++  ]);
++});
++
++it.each(SUPPORTED_LOCALES)("keeps the two legal links outside the checkboxes and the same consent in %s", async (locale) => {
++  const { auth } = JSON.parse(readFileSync(resolve(__dirname, "../../../../messages", locale + ".json"), "utf8"));
++  const page = await load();
++  expect(page.type).toBe(AccessFrame);
++  render(<NextIntlClientProvider locale={locale} timeZone="UTC" messages={{ auth }}>{page}</NextIntlClientProvider>);
++  const labels = screen.getAllByRole("checkbox").map((box) => box.closest("label")?.textContent);
++  expect(labels).toEqual([
++    auth.bootstrap.terms.replace(/<\/?(?:terms|privacy)Link>/g, ""),
++    auth.bootstrap.guardianAttest.replace("Aivo", "Aivo Learning"),
++  ]);
++  expect(screen.getByText(auth.bootstrap.childDataNote.replace("Aivo", "Aivo Learning"))).toBeTruthy();
++  expect(document.body.textContent).not.toContain("parent@example.invalid");
++  const links = screen.getAllByRole("link") as HTMLAnchorElement[];
++  expect(links.map((link) => link.pathname)).toEqual(["/legal/terms", "/legal/privacy"]);
++  for (const link of links) {
++    expect(link.closest("label")).toBeNull();
++    expect(link.target).toBe("_blank");
++    expect(link.relList.contains("noopener")).toBe(true);
++    expect(link.textContent).toContain(auth.bootstrap.newTab);
++  }
++});
+diff --git a/apps/web/src/components/auth/clerk/WelcomeScreen.tsx b/apps/web/src/components/auth/clerk/WelcomeScreen.tsx
+index 1e05a8ca056dfdbefa29c58049c4f07d24d00177..5b4884c30fe7ac57cfc30b12ff473225c6f6d284 100644
+--- a/apps/web/src/components/auth/clerk/WelcomeScreen.tsx
++++ b/apps/web/src/components/auth/clerk/WelcomeScreen.tsx
+@@ -43,11 +43,13 @@ export function welcomeContinueHref(carriedPlan: SignupPlanId | null | undefined
+ }
+
+ export function WelcomeScreen({
++  oneProduct = false,
+   plan,
+   carriedPlan = null,
+   maskedEmail,
+   srEmailTail,
+ }: {
++  oneProduct?: boolean;
+   /** Display name of the carried plan (banner only). */
+   plan?: string | null;
+   /** The validated plan id chosen before sign-up; carried into onboarding. */
+@@ -96,10 +98,12 @@ export function WelcomeScreen({
+
+   return (
+     <div data-testid="auth-welcome" aria-busy={pending}>
+-      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
+-        {t("title")}
++      <FocusHeading className={oneProduct
++        ? "aivo-access-heading text-start font-heading text-2xl font-bold leading-snug text-ink"
++        : "aivo-access-heading text-center font-heading text-3xl font-bold text-ink"}>
++        {t(oneProduct ? "confirmationTitle" : "title")}
+       </FocusHeading>
+-      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("subtitle")}</p>
++      {!oneProduct && <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("subtitle")}</p>}
+
+       <div className="mt-5 space-y-3">
+         {plan ? (
+@@ -140,7 +144,10 @@ export function WelcomeScreen({
+           }}
+           error={missing && !terms}
+         >
+-          {t.rich("terms", {
++          {oneProduct ? t.rich("terms", {
++            termsLink: (chunks) => chunks,
++            privacyLink: (chunks) => chunks,
++          }) : t.rich("terms", {
+             termsLink: (chunks) => (
+               <Link
+                 href="/legal/terms"
+@@ -171,12 +178,29 @@ export function WelcomeScreen({
+           }}
+           error={missing && !guardian}
+         >
+-          {t("guardianAttest")}
++          {t(oneProduct ? "confirmationGuardian" : "guardianAttest")}
+         </ConsentCheck>
+       </div>
+
++      {oneProduct && (
++        <div className="mt-3 flex flex-col items-start">
++          {(["terms", "privacy"] as const).map((document) => (
++            <Link
++              key={document}
++              href={`/legal/${document}`}
++              className="max-w-full flex-wrap gap-x-1 text-start font-bold text-ink underline underline-offset-4"
++              target="_blank"
++              rel="noopener noreferrer"
++            >
++              {t(document === "terms" ? "confirmationTerms" : "confirmationPrivacy")}{" "}
++              <span className="font-normal">({t("newTab")})</span>
++            </Link>
++          ))}
++        </div>
++      )}
++
+       <p className="mt-4 rounded-input bg-surface px-4 py-3 text-sm leading-snug text-muted">
+-        {t("childDataNote")}
++        {t(oneProduct ? "confirmationChildData" : "childDataNote")}
+       </p>
+
+       <div className="mt-6">

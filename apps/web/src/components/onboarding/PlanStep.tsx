@@ -27,6 +27,7 @@ import {
 import { getLearnerPlan } from "@/lib/api";
 import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
 import { isLivePaidCoverage, PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
+import { useCheckoutRedirect } from "@/components/parent/billing/useCheckoutRedirect";
 import { FamilyTrialButton } from "@/components/parent/FamilyTrialButton";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
@@ -79,6 +80,8 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
   const [phase, setPhase] = React.useState<Phase>("choose");
   const [consented, setConsented] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
+  const resetCheckout = React.useCallback(() => setBusy(false), []);
+  const checkoutRedirect = useCheckoutRedirect(learnerId, tenantId, resetCheckout, clearSignupPlan);
   const [freeError, setFreeError] = React.useState(false);
   const [paidError, setPaidError] = React.useState<PaidError>(null);
 
@@ -197,6 +200,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
     setPaidError(null);
     const origin = window.location.origin;
     const planQuery = `learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(learnerName)}`;
+    const finishCheckout = checkoutRedirect.begin();
     const res = await startSignupCheckout({
       tenantId,
       planId: selectedPlan.id,
@@ -206,9 +210,8 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
       cancelUrl: `${origin}/onboarding/plan?${planQuery}&plan=${selectedPlan.id}&checkout=cancelled`,
     });
     if (res.status === "success" && res.data?.checkoutUrl) {
-      clearSignupPlan();
-      window.location.assign(res.data.checkoutUrl);
-      return; // keep the button in its "redirecting" state during navigation
+      finishCheckout(res.data.checkoutUrl, res.data.unappliedDiscount);
+      return; // stay busy until navigation or dismissal
     }
     setBusy(false);
     setPaidError(isCheckoutUnavailable(res) ? "unavailable" : "generic");
@@ -348,7 +351,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       plan={p}
                       selected={selected === p.id}
                       carried={carriedPlan === p.id && selected === p.id}
-                      disabled={catalogMismatch && p.id !== "free"}
+                      disabled={busy || (catalogMismatch && p.id !== "free")}
                       priceUnavailable={catalogMismatch && p.id !== "free"}
                       onSelect={() => pick(p.id as SignupPlanId)}
                     />
@@ -475,6 +478,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       <input
                         type="checkbox"
                         checked={consented}
+                        disabled={busy}
                         onChange={(e) => setConsented(e.target.checked)}
                         className="mt-0.5 size-4 shrink-0 accent-brand-600"
                       />
@@ -501,6 +505,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       {busy ? tp("paidRedirecting") : selectedPlan.trialDays === 0 ? "Continue to paid checkout" : tp("paidCta")}
                     </Button>
 
+                    {checkoutRedirect.dialog}
                     {paidError === "generic" && (
                       <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700">
                         {tp("checkoutErr")}

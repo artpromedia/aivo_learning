@@ -17,7 +17,7 @@
  */
 import * as jose from "jose";
 import { headers } from "next/headers";
-import { getSession, type SessionData } from "@/lib/auth/session";
+import { getSession, normalizeLegacySponsorSession, type SessionData } from "@/lib/auth/session";
 import { mapIdentityRoleStrict } from "@/lib/auth/identity";
 import type { Role } from "@/lib/contracts/types";
 import { isImpersonationSessionData } from "@/lib/auth/impersonation-policy";
@@ -71,14 +71,15 @@ function sessionContextClaims(accessToken: string | undefined): Record<string, u
  * malformed, or its role does not map to `session.role`.
  */
 function identityRoleClaim(session: SessionData): string | null {
-  const accessToken = session.accessToken;
+  const effective = normalizeLegacySponsorSession(session);
+  const accessToken = effective.accessToken;
   if (!accessToken) return null;
   try {
     const parts = accessToken.split(".");
     if (parts.length < 2) return null;
     const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as { role?: unknown };
     if (typeof payload.role !== "string") return null;
-    return mapIdentityRoleStrict(payload.role) === session.role ? payload.role : null;
+    return mapIdentityRoleStrict(payload.role) === effective.role ? payload.role : null;
   } catch {
     return null;
   }

@@ -11,27 +11,36 @@ import * as React from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { LevelLabel, normalizeLevelBand } from "@aivo/learner-ui";
-import { useResult } from "@/lib/api/useResult";
-import { getProgressToGradeLevel } from "@/lib/api/adaptive-learning";
+import { useResult, type UseResultState } from "@/lib/api/useResult";
+import { getProgressToGradeLevel, type ProgressToGradeLevel } from "@/lib/api/adaptive-learning";
 import { listPendingProfileRecommendations } from "@/lib/api/recommendation-approvals";
 import { useLevelCopy } from "@/lib/levels/useLevelCopy";
 import { subjectDisplayName } from "@/lib/subjects/canonical";
 
-export function LevelVsGradeStrip({
-  learnerId,
-  name,
-  recommendationsHref,
-}: {
+type StripProps = {
   learnerId: string;
   name: string;
   /** Where the raise-delivery-level CTA points (the approvals card). */
   recommendationsHref?: string;
+};
+
+export function LevelVsGradeStrip(props: StripProps) {
+  const { learnerId } = props;
+  const levels = useResult(() => getProgressToGradeLevel(learnerId), [learnerId]);
+  return <LevelVsGradeDetails {...props} levels={levels} />;
+}
+
+/** The subject cards and grade details must describe the same read. */
+export function LevelVsGradeDetails({
+  learnerId, name, recommendationsHref, levels, subjectLabel,
+}: StripProps & {
+  levels: UseResultState<ProgressToGradeLevel | null>;
+  subjectLabel?: string;
 }) {
   const t = useTranslations("levels.strip");
   const tsn = useTranslations("subjectNames");
   const format = useFormatter();
   const levelCopy = useLevelCopy("parent");
-  const levels = useResult(() => getProgressToGradeLevel(learnerId), [learnerId]);
   const recs = useResult(() => listPendingProfileRecommendations(learnerId), [learnerId]);
 
   const pendingRaise =
@@ -63,7 +72,7 @@ export function LevelVsGradeStrip({
           <table className="w-full min-w-[320px] text-left text-xs">
             <thead>
               <tr className="text-xs font-bold uppercase tracking-wide text-muted-faint">
-                <th scope="col" className="py-1.5 pr-3">{t("tutor")}</th>
+                <th scope="col" className="py-1.5 pr-3">{subjectLabel ?? t("tutor")}</th>
                 <th scope="col" className="py-1.5 pr-3">{t("enrolled")}</th>
                 <th scope="col" className="py-1.5 pr-3">{t("current")}</th>
                 <th scope="col" className="hidden py-1.5 pr-3 sm:table-cell">{t("lastMovement")}</th>
@@ -123,7 +132,7 @@ export function LevelVsGradeStrip({
           <h2 id={`level-strip-${learnerId}`} className="font-heading text-base font-bold text-ink">
             {t("title")}
           </h2>
-          <p className="mt-0.5 text-xs text-muted">{t("sub", { name })}</p>
+          {!subjectLabel && <p className="mt-0.5 text-xs text-muted">{t("sub", { name })}</p>}
         </div>
         {pendingRaise && recommendationsHref && (
           <Link

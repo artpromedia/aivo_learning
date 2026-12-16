@@ -262,9 +262,24 @@ export async function buildApp(
           },
         })
       : undefined;
+    // E3 / Finding 11: dedicated 1-connection pool with its own tight
+    // statement_timeout for the opt-in ?includeActivity=1 lesson_sessions read,
+    // so a slow or bursting activity read can never hold connections from the
+    // 4-connection overviewDb pool or trip the core overview's breaker.
+    const activityDb = process.env.DATABASE_URL
+      ? createDb(process.env.DATABASE_URL, {
+          max: 1,
+          connection: {
+            statement_timeout: parseInt(
+              process.env.DISTRICT_OVERVIEW_ACTIVITY_TIMEOUT_MS || "1500",
+              10,
+            ),
+          },
+        })
+      : undefined;
     await ent.register(async (districtSuite) => {
       districtSuite.addHook("preHandler", districtGate);
-      registerDistrictOverviewRoutes(districtSuite, db, { overviewDb });
+      registerDistrictOverviewRoutes(districtSuite, db, { overviewDb, activityDb });
       registerDistrictComplianceRoutes(districtSuite, db);
       registerSchoolOverviewRoutes(districtSuite, db);
       registerDistrictAdaptiveRoutes(districtSuite, db);

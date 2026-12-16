@@ -140,6 +140,60 @@ test("item 1.1: default district overview stays <=8 statements; includeActivity=
     assert.equal(bodyFail.learners.activeInPeriod, null);
     assert.equal(bodyFail.sources.learners.state, "ok");
     assert.equal(bodyFail.learners.total, 1);
+
+    // 4. E3 slow-read & 1-permit isolation: a slow lesson_sessions read times out
+    //    on its own tight budget without holding up the 8 core reads, without
+    //    moving the shared circuit breaker, and a concurrent second includeActivity=1
+    //    call fails fast on the 1-permit gate instead of queuing.
+    let slowActivityCalls = 0;
+    const slowActivityDb = {
+      execute: async (_q: any) => {
+        slowActivityCalls += 1;
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        return [];
+      },
+    };
+    const slowReader = createDistrictOverviewReader({
+      db: instrumentedDb,
+      activityDb: slowActivityDb,
+      activityTimeoutMs: 120,
+      log: { warn() {}, error() {}, info() {}, debug() {} } as any,
+      freshWindowMs: 0,
+    });
+    const slowApp = Fastify({ logger: false });
+    registerDistrictOverviewRoutes(slowApp, db, { reader: slowReader });
+    await slowApp.ready();
+    try {
+      const started = Date.now();
+      const [r1, r2] = await Promise.all([
+        slowApp.inject({
+          method: "GET",
+          url: `/admin/districts/${tenant.id}/overview?period=30d&includeActivity=1`,
+          headers: { authorization: `Bearer ${token}` },
+        }),
+        slowApp.inject({
+          method: "GET",
+          url: `/admin/districts/${tenant.id}/overview?period=30d&includeActivity=1`,
+          headers: { authorization: `Bearer ${token}` },
+        }),
+      ]);
+      const elapsedMs = Date.now() - started;
+      assert.ok(elapsedMs < 450, `slow activity read must not wait 600ms (took ${elapsedMs}ms)`);
+      assert.equal(slowActivityCalls, 1, "1-permit gate must fail fast on the concurrent second call");
+      for (const res of [r1, r2]) {
+        assert.equal(res.statusCode, 200, res.body);
+        const b = res.json();
+        assert.equal(validateDistrictOverview(b).ok, true);
+        assert.equal(b.learners.activityState, "unavailable");
+        assert.equal(b.learners.activeInPeriod, null);
+        assert.equal(b.sources.learners.state, "ok");
+        assert.equal(b.learners.total, 1);
+      }
+      assert.equal(slowReader.breaker.state(), "closed");
+      assert.equal(slowReader.breaker.isOpen(), false);
+    } finally {
+      await slowApp.close();
+    }
   } finally {
     await app.close();
     await db.delete(lessonSessions).where(eq(lessonSessions.tenantId, tenant.id));
@@ -152,5 +206,6 @@ test("item 1.1: default district overview stays <=8 statements; includeActivity=
     } catch {
       // expected when append-only admin_audit_log recorded the read audit
     }
+    await (db as any).$client?.end?.();
   }
 });

@@ -38,6 +38,7 @@
  *     the wire carries them; there is no field-scoped evidence read.
  */
 import * as React from "react";
+import { useDraftVersion } from "./DraftVersion";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
@@ -149,7 +150,7 @@ const AUTHORING_REFUSAL_KEYS: Readonly<Record<string, string>> = {
   no_goals_on_504_plan: "refusal.noGoalsOn504",
 };
 
-export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
+export function StaffIepAuthoring({ learnerId, checkVersions = false }: { learnerId: string; checkVersions?: boolean }) {
   const t = useTranslations("staffIep.author.edit");
   const { state, reload } = usePlanVersions(learnerId);
 
@@ -166,6 +167,8 @@ export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
 
   return (
     <AuthoringBody
+      key={checkVersions ? version.id : undefined}
+      checkVersions={checkVersions}
       learnerId={learnerId}
       planId={state.plan.id}
       planType={planType}
@@ -178,7 +181,24 @@ export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
   );
 }
 
+// Keep visited draft forms in memory only for this version. Unvisited sections
+// must not mount or fetch their data early.
+function DraftPanel({ enabled, active, children }: {
+  enabled: boolean;
+  active: boolean;
+  children: React.ReactNode;
+}) {
+  const [visited, setVisited] = React.useState(active);
+  React.useEffect(() => {
+    if (enabled && active) setVisited(true);
+  }, [enabled, active]);
+  if (!enabled) return active ? children : null;
+  if (!visited && !active) return null;
+  return <div hidden={!active} className="[&_button]:min-h-[44px]">{children}</div>;
+}
+
 function AuthoringBody({
+  checkVersions,
   learnerId,
   planId,
   planType,
@@ -195,6 +215,7 @@ function AuthoringBody({
   versionId: string;
   versionNumber: number;
   versionState: string;
+  checkVersions: boolean;
   onPlanChanged: () => void;
 }) {
   const t = useTranslations("staffIep.author.edit");
@@ -262,6 +283,11 @@ function AuthoringBody({
         return (result.data as T) ?? null;
       }
       const code = result.error?.code;
+      if (checkVersions && code === "STALE_VERSION") {
+        // The affected row owns the alert and recovery action.
+        setChip({ state: "idle" });
+        return null;
+      }
       if (code === "version_not_draft") {
         // The version left draft while we were editing — flip to the real
         // read-only state and re-read.
@@ -272,7 +298,7 @@ function AuthoringBody({
       setChip({ state: "error", message: refusal ? t(refusal) : errorText(result.error, t("saveFailed")) });
       return null;
     },
-    [t, errorText],
+    [t, errorText, checkVersions],
   );
 
   if (loadState === "loading") return <StaffPage><StaffPageHeader title={t("title", { version: versionNumber })} /><StaffStateBlock kind="loading" title={t("loading")} /></StaffPage>;
@@ -348,7 +374,7 @@ function AuthoringBody({
                     type="button"
                     aria-current={current ? "step" : undefined}
                     onClick={() => setSection(s)}
-                    className={`flex w-full items-center gap-2 whitespace-nowrap rounded-input px-2.5 py-2 text-left text-xs ${STAFF_FOCUS} ${
+                    className={`${checkVersions ? "min-h-[44px] text-start" : "text-left"} flex w-full items-center gap-2 whitespace-nowrap rounded-input px-2.5 py-2 text-xs ${STAFF_FOCUS} ${
                       current ? "bg-action/10 font-bold text-action" : "font-semibold text-ink-2 hover:bg-surface"
                     }`}
                   >
@@ -375,17 +401,19 @@ function AuthoringBody({
           {section === "learnerTeam" && (
             <LearnerTeamSection learnerId={learnerId} planType={planType} lifecycleState={lifecycleState} />
           )}
-          {section === "presentLevels" && (
+          <DraftPanel enabled={checkVersions} active={section === "presentLevels"}>
             <PresentLevelsSection
+              checkVersions={checkVersions}
               versionId={versionId}
               rows={presentLevels}
               readOnly={readOnly}
               runSave={runSave}
               onSaved={(next) => setPresentLevels(next)}
             />
-          )}
-          {section === "goals" && (
+          </DraftPanel>
+          <DraftPanel enabled={checkVersions} active={section === "goals"}>
             <GoalsSection
+              checkVersions={checkVersions}
               key={`${planId}:${versionId}`}
               planId={planId}
               learnerId={learnerId}
@@ -396,9 +424,10 @@ function AuthoringBody({
               runSave={runSave}
               onSaved={(next) => setGoals(next)}
             />
-          )}
-          {section === "accommodations" && (
+          </DraftPanel>
+          <DraftPanel enabled={checkVersions} active={section === "accommodations"}>
             <AccommodationsSection
+              checkVersions={checkVersions}
               learnerId={learnerId}
               planId={planId}
               planType={planType}
@@ -408,7 +437,7 @@ function AuthoringBody({
               runSave={runSave}
               onSaved={(next) => setAccommodations(next)}
             />
-          )}
+          </DraftPanel>
           {section === "services" && (
             <ServicesSection
               versionId={versionId}
@@ -427,15 +456,16 @@ function AuthoringBody({
               onSaved={(next) => setPlacements(next)}
             />
           )}
-          {section === "transition" && (
+          <DraftPanel enabled={checkVersions} active={section === "transition"}>
             <TransitionSection
+              checkVersions={checkVersions}
               versionId={versionId}
               rows={transitionPlans}
               readOnly={readOnly}
               runSave={runSave}
               onSaved={(next) => setTransitionPlans(next)}
             />
-          )}
+          </DraftPanel>
           {section === "review" && (
             <ReviewSubmitSection
               planId={planId}
@@ -494,18 +524,21 @@ function LearnerTeamSection({
 /* ------------------------------ Present levels ----------------------------- */
 
 function PresentLevelsSection({
+  checkVersions = false,
   versionId,
   rows,
   readOnly,
   runSave,
   onSaved,
 }: {
+  checkVersions?: boolean;
   versionId: string;
   rows: PresentLevelWire[] | null;
   readOnly: boolean;
   runSave: <T,>(op: () => Promise<{ status: string; data?: T; error?: { code: string; message: string } }>) => Promise<T | null>;
   onSaved: (rows: PresentLevelWire[]) => void;
 }) {
+  const version = useDraftVersion(checkVersions, versionId, listVersionPresentLevels);
   const t = useTranslations("staffIep.author.edit.presentLevels");
   const [drafts, setDrafts] = React.useState<Record<string, { area: string; narrative: string }>>({});
   const [adding, setAdding] = React.useState(false);
@@ -520,7 +553,9 @@ function PresentLevelsSection({
 
   const save = async (row: PresentLevelWire) => {
     const draft = draftFor(row);
-    const updated = await runSave(() => updatePresentLevel(row.id, { area: draft.area, narrative: draft.narrative }));
+    const updated = await runSave(() => version.patch(row, (...match) =>
+      updatePresentLevel(row.id, { area: draft.area, narrative: draft.narrative }, ...match),
+    ));
     if (updated) {
       onSaved(rows.map((r) => (r.id === row.id ? (updated as PresentLevelWire) : r)));
       setDrafts((d) => {
@@ -550,6 +585,14 @@ function PresentLevelsSection({
         const dirty = draft.area !== row.area || draft.narrative !== row.narrative;
         return (
           <div key={row.id} className="rounded-lg border border-default bg-card p-4">
+            {!readOnly && version.notice(row, (fresh) => {
+              onSaved(rows.map((item) => item.id === fresh.id ? fresh : item));
+              setDrafts((prev) => {
+                const next = { ...prev };
+                delete next[fresh.id];
+                return next;
+              });
+            })}
             <label className="block">
               <span className="mb-1 block text-xs font-bold text-muted">{t("areaLabel")}</span>
               <input
@@ -572,7 +615,7 @@ function PresentLevelsSection({
             {!readOnly && (
               <button
                 type="button"
-                disabled={!dirty}
+                disabled={!dirty || version.blocked(row)}
                 onClick={() => void save(row)}
                 className={`${STAFF_PRIMARY_BUTTON} mt-2.5 text-xs`}
               >
@@ -630,6 +673,7 @@ function PresentLevelsSection({
 function GoalsSection({
   planId,
   learnerId,
+  checkVersions = false,
   versionId,
   planType,
   rows,
@@ -639,6 +683,7 @@ function GoalsSection({
 }: {
   planId: string;
   learnerId: string;
+  checkVersions?: boolean;
   versionId: string;
   planType: CanonicalPlanType;
   rows: VersionGoalWire[] | null;
@@ -646,6 +691,7 @@ function GoalsSection({
   runSave: <T,>(op: () => Promise<{ status: string; data?: T; error?: { code: string; message: string } }>) => Promise<T | null>;
   onSaved: (rows: VersionGoalWire[]) => void;
 }) {
+  const version = useDraftVersion(checkVersions, versionId, listVersionGoals);
   const t = useTranslations("staffIep.author.edit.goals");
   type GoalDraft = {
     statement: string;
@@ -759,7 +805,7 @@ function GoalsSection({
   const save = async (g: VersionGoalWire) => {
     const draft = draftFor(g);
     const updated = await saveWithSkills(g.id, () =>
-      updateVersionGoal(g.id, {
+      version.patch(g, (...match) => updateVersionGoal(g.id, {
         statement: draft.statement,
         domain: draft.domain,
         baselineStatement: draft.baselineStatement,
@@ -767,7 +813,7 @@ function GoalsSection({
         standardRefs: cleanStandards(draft.standardRefs),
         skillRefs: draft.skillRefs,
         objectivesRequired: draft.objectivesRequired,
-      }),
+      }, ...match)),
     );
     if (updated) {
       onSaved(rows.map((r) => (r.id === g.id ? (updated as VersionGoalWire) : r)));
@@ -950,6 +996,14 @@ function GoalsSection({
           JSON.stringify(draft.skillRefs) !== JSON.stringify(g.skillRefs ?? []);
         return (
           <div key={g.id} className="rounded-lg border border-default bg-card p-4">
+            {!readOnly && version.notice(g, (fresh) => {
+              onSaved(rows.map((item) => item.id === fresh.id ? fresh : item));
+              setDrafts((prev) => {
+                const next = { ...prev };
+                delete next[fresh.id];
+                return next;
+              });
+            })}
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-extrabold text-ink">{t("goalN", { n: i + 1 })}</h3>
               <div className="flex items-center gap-2">
@@ -970,7 +1024,7 @@ function GoalsSection({
             {!readOnly && (
               <button
                 type="button"
-                disabled={!dirty}
+                disabled={!dirty || version.blocked(g)}
                 onClick={() => void save(g)}
                 className={`${STAFF_PRIMARY_BUTTON} mt-2.5 text-xs`}
               >

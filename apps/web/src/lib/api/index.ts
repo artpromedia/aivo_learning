@@ -36,6 +36,7 @@ import type {
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit, PadRefundReceipt, LearnerRecordExport,
 } from "../contracts/types";
+import { discountWarning, type PlanCheckout } from "./wire/plan-checkout";
 import { mintOperationKey } from "./operation-key";
 import { checkedContinuity, completePreview, matchesTransition } from "./continuity-response";
 import { parseAccountDeletion } from "./account-deletion";
@@ -2718,7 +2719,7 @@ export const startLearnerCheckout = async (
     /** Optional reserved discount/promo code carried into checkout (D18 T1 / MK-1). */
     couponCode?: string | null;
   },
-): Promise<Result<{ checkoutUrl?: string }>> => {
+): Promise<Result<PlanCheckout>> => {
   const couponCode = args.couponCode?.trim() || undefined;
   const body = {
     tenantId,
@@ -2728,10 +2729,10 @@ export const startLearnerCheckout = async (
     termsAccepted: args.termsAccepted,
     ...(couponCode ? { couponCode } : {}),
   };
-  const viaBillingSvc = await viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
+  const viaBillingSvc = await viaServiceWrite<{ checkoutUrl?: string; unappliedDiscount?: unknown }, PlanCheckout>(
     "billing", `/api/billing/checkout/session`,
     { method: "POST", body },
-    (w) => ({ checkoutUrl: w.checkoutUrl }),
+    (w) => ({ checkoutUrl: w.checkoutUrl, ...discountWarning(w.unappliedDiscount) }),
     // Local fixture fallback is never a real checkout; defer to the loud BFF route.
     () => localBffCheckout(body));
 
@@ -2754,7 +2755,7 @@ async function localBffCheckout(body: {
   selectedSubjects: string[];
   termsAccepted: boolean;
   couponCode?: string;
-}): Promise<Result<{ checkoutUrl?: string }>> {
+}): Promise<Result<PlanCheckout>> {
   let res: Response;
   try {
     res = await fetch(apiUrl(`/api/billing/checkout/session`), {
@@ -2763,17 +2764,17 @@ async function localBffCheckout(body: {
       body: JSON.stringify(body),
     });
   } catch {
-    return unavailable<{ checkoutUrl?: string }>(
+    return unavailable<PlanCheckout>(
       "CHECKOUT_UNREACHABLE",
       "Could not reach the checkout service.",
       "AIVO-CHECKOUT-502",
     );
   }
   const payload = (await res.json().catch(() => null)) as
-    | { status?: string; data?: { checkoutUrl?: string; sessionId?: string }; error?: { code?: string; message?: string; ref?: string } }
+    | { status?: string; data?: { checkoutUrl?: string; unappliedDiscount?: unknown }; error?: { code?: string; message?: string; ref?: string } }
     | null;
   if (res.ok && payload?.status === "success" && payload.data?.checkoutUrl) {
-    return { status: "success", data: { checkoutUrl: payload.data.checkoutUrl } };
+    return { status: "success", data: { checkoutUrl: payload.data.checkoutUrl, ...discountWarning(payload.data.unappliedDiscount) } };
   }
   // Fail LOUD: surface the BFF route's actionable error (no fake success).
   return {

@@ -61,36 +61,81 @@ export function resolveSponsorScope(input: {
 
 export type SponsorDisclosureState = "ok" | "suppressed" | "unavailable" | "empty";
 
+/**
+ * Exact suppression reason strings emitted by `billing-svc` (`sponsor-vouchers.ts`).
+ */
+export type SponsorServiceSuppressionReason =
+  | `small_cell_n_lt_${number}`
+  | `small_cell_pair_lt_${number}`
+  | "complementary_region_lt_5"
+  | "pair_lt_5"
+  | "cohort_usage_withheld"
+  | null;
+
+/**
+ * Exact copy per billing-svc suppression reason (E4): each service reason has
+ * its own sentence, and unknown reasons never fall back to "small group".
+ */
+export const SPONSOR_SUPPRESSION_REASON_COPY: Record<
+  "small_cell_n_lt_5" | "complementary_region_lt_5" | "pair_lt_5" | "cohort_usage_withheld",
+  string
+> = {
+  small_cell_n_lt_5: "Withheld because fewer than five learners are in this group.",
+  complementary_region_lt_5: "Withheld so another region with fewer than five learners cannot be worked out.",
+  pair_lt_5: "Withheld because the active/dormant pair could reveal a group of fewer than five learners.",
+  cohort_usage_withheld: "Withheld because cohort usage is below the reporting threshold.",
+};
+
+/**
+ * Matches the real `buildSponsorDashboard` + `SponsorImpactReport` responses
+ * from `services/billing-svc/src/lib/sponsor-vouchers.ts` (E4).
+ */
 export interface SponsorDashboardPayload {
   seats: {
-    purchased: number;
+    bought: number;
     assigned: number;
     active: number | null;
     dormant: number | null;
+    available?: number;
+    waitlisted?: number;
     activityState: SponsorDisclosureState;
-    activityReason?: "small_group" | "protects_other_group" | "below_threshold" | null;
+    activitySuppressed?: boolean;
+    activitySuppressionReason?: SponsorServiceSuppressionReason;
   };
-  costPerActiveLearnerUsd: number | null;
-  vouchers: {
+  economics: {
+    currency?: string;
+    perSeatCents?: number;
+    totalContractCents?: number;
+    costPerActiveLearnerCents: number | null;
+    costPerActiveLearnerState?: SponsorDisclosureState;
+  };
+  term?: {
+    status?: string;
+    startsAt?: string | null;
+    endsAt?: string | null;
+    graceEndsAt?: string | null;
+    daysRemaining: number | null;
+  } | null;
+  vouchers?: {
     redeemed: number;
     issued: number;
     expired: number;
     revoked: number;
     /** True when the read returned only the latest 200 rows (Condition 9). */
     truncatedToLatest?: number | null;
-  };
-  cohortsState: SponsorDisclosureState;
-  cohorts: Array<{
-    id: string;
-    name: string;
+  } | null;
+  cohortsState?: SponsorDisclosureState;
+  cohorts?: Array<{
+    cohortId: string;
+    cohortName: string;
+    siteLabel?: string;
     learnerCount: number | null;
-    countState: SponsorDisclosureState;
-    countReason?: "small_group" | "protects_other_group" | null;
-    activeRatePct: number | null;
-    usageState: SponsorDisclosureState;
-    usageReason?: "small_group" | "protects_other_group" | null;
+    state: SponsorDisclosureState;
+    suppressionReason?: SponsorServiceSuppressionReason;
+    usageState?: SponsorDisclosureState;
+    usageSuppressionReason?: SponsorServiceSuppressionReason;
+    attendanceRatePct?: number | null;
   }>;
-  termDaysRemaining?: number | null;
 }
 
 export interface RebuiltSponsorHomeViewModel {
@@ -104,12 +149,22 @@ export interface RebuiltSponsorHomeViewModel {
   cohorts: RankedRowsPanelData<string>;
   attention: RebuiltAttentionStrip<string>;
   labels: RebuiltHostLabels;
+  suppressionReasonCopy: typeof SPONSOR_SUPPRESSION_REASON_COPY;
 }
 
-function mapWithheldReason(reason?: string | null): ValueWithheldReason {
-  if (reason === "protects_other_group") return "protects_other_group";
-  if (reason === "below_threshold") return "below_source_threshold";
-  return "small_group";
+export function mapSponsorSuppressionReason(reason?: string | null): ValueWithheldReason {
+  if (!reason) return "below_source_threshold";
+  if (reason.startsWith("small_cell_n_lt_")) return "small_group";
+  if (
+    reason === "complementary_region_lt_5" ||
+    reason === "pair_lt_5" ||
+    reason.startsWith("small_cell_pair_lt_")
+  ) {
+    return "protects_other_group";
+  }
+  if (reason === "cohort_usage_withheld") return "below_source_threshold";
+  // Never mislabel an unknown reason as "small_group".
+  return "below_source_threshold";
 }
 
 function sponsorValue(
@@ -118,7 +173,7 @@ function sponsorValue(
   reason?: string | null,
 ): DashboardValue {
   if (state === "suppressed") {
-    return { state: "withheld", reason: mapWithheldReason(reason) };
+    return { state: "withheld", reason: mapSponsorSuppressionReason(reason) };
   }
   if (state === "unavailable") {
     return { state: "unavailable" };
@@ -211,32 +266,38 @@ export function buildRebuiltSponsorHomeViewModel(params: {
       },
       attention: capAttention([], "/admin/sponsor"),
       labels: defaultRebuiltHostLabels(),
+      suppressionReasonCopy: SPONSOR_SUPPRESSION_REASON_COPY,
     };
   }
 
   const assignedVal: DashboardValue =
     dashboard.seats.assigned === 0 ? { state: "empty" } : { state: "ok", value: dashboard.seats.assigned };
-  const purchasedVal: DashboardValue =
-    dashboard.seats.purchased > 0 ? { state: "ok", value: dashboard.seats.purchased } : { state: "empty" };
+  const boughtVal: DashboardValue =
+    dashboard.seats.bought > 0 ? { state: "ok", value: dashboard.seats.bought } : { state: "empty" };
   const seatPctVal: DashboardValue =
-    dashboard.seats.purchased > 0
-      ? { state: "ok", value: Math.round((dashboard.seats.assigned / dashboard.seats.purchased) * 100) }
+    dashboard.seats.bought > 0
+      ? { state: "ok", value: Math.round((dashboard.seats.assigned / dashboard.seats.bought) * 100) }
       : { state: "empty" };
 
   const activeVal = sponsorValue(
     dashboard.seats.activityState,
     dashboard.seats.active,
-    dashboard.seats.activityReason,
+    dashboard.seats.activitySuppressionReason,
   );
   const dormantVal = sponsorValue(
     dashboard.seats.activityState,
     dashboard.seats.dormant,
-    dashboard.seats.activityReason,
+    dashboard.seats.activitySuppressionReason,
   );
+  const costState = dashboard.economics.costPerActiveLearnerState ?? dashboard.seats.activityState;
+  const costUsd =
+    typeof dashboard.economics.costPerActiveLearnerCents === "number"
+      ? Math.round(dashboard.economics.costPerActiveLearnerCents) / 100
+      : null;
   const costVal = sponsorValue(
-    dashboard.seats.activityState,
-    dashboard.costPerActiveLearnerUsd,
-    dashboard.seats.activityReason,
+    costState,
+    costUsd,
+    dashboard.seats.activitySuppressionReason,
   );
 
   const activityComparisonReason =
@@ -293,12 +354,13 @@ export function buildRebuiltSponsorHomeViewModel(params: {
     },
   ];
 
-  if (typeof dashboard.termDaysRemaining === "number") {
+  const termDaysRemaining = dashboard.term?.daysRemaining ?? null;
+  if (typeof termDaysRemaining === "number") {
     kpis.push({
       id: "sponsor_term_remaining",
       label: "Days left in sponsorship term",
       unit: "days",
-      figure: { state: "ok", value: dashboard.termDaysRemaining },
+      figure: { state: "ok", value: termDaysRemaining },
       direction: "neutral",
       comparison: { kind: "none", reason: "countdown_metric" },
       periodLabel: "Current snapshot (UTC)",
@@ -307,52 +369,78 @@ export function buildRebuiltSponsorHomeViewModel(params: {
     });
   }
 
-  const voucherTotal =
-    dashboard.vouchers.redeemed +
-    dashboard.vouchers.issued +
-    dashboard.vouchers.expired +
-    dashboard.vouchers.revoked;
+  const vouchers = dashboard.vouchers;
+  const voucherTotal = vouchers
+    ? vouchers.redeemed + vouchers.issued + vouchers.expired + vouchers.revoked
+    : 0;
 
-  const voucherMix: StackedBarPanelData<string> = {
-    kind: "stacked_bar",
-    total: voucherTotal > 0 ? { state: "ok", value: voucherTotal } : { state: "empty" },
-    basis:
-      typeof dashboard.vouchers.truncatedToLatest === "number" && dashboard.vouchers.truncatedToLatest > 0
-        ? { kind: "latest_rows", limit: dashboard.vouchers.truncatedToLatest }
-        : { kind: "complete" },
-    segments: [
-      { id: "redeemed", label: "Redeemed", value: { state: "ok", value: dashboard.vouchers.redeemed }, tone: "ok" },
-      { id: "issued", label: "Issued", value: { state: "ok", value: dashboard.vouchers.issued }, tone: "neutral" },
-      { id: "expired", label: "Expired", value: { state: "ok", value: dashboard.vouchers.expired }, tone: "warn" },
-      { id: "revoked", label: "Revoked", value: { state: "ok", value: dashboard.vouchers.revoked }, tone: "danger" },
-    ],
-  };
+  const voucherMix: StackedBarPanelData<string> = vouchers
+    ? {
+        kind: "stacked_bar",
+        total: voucherTotal > 0 ? { state: "ok", value: voucherTotal } : { state: "empty" },
+        basis:
+          typeof vouchers.truncatedToLatest === "number" && vouchers.truncatedToLatest > 0
+            ? { kind: "latest_rows", limit: vouchers.truncatedToLatest }
+            : { kind: "complete" },
+        segments: [
+          { id: "redeemed", label: "Redeemed", value: { state: "ok", value: vouchers.redeemed }, tone: "ok" },
+          { id: "issued", label: "Issued", value: { state: "ok", value: vouchers.issued }, tone: "neutral" },
+          { id: "expired", label: "Expired", value: { state: "ok", value: vouchers.expired }, tone: "warn" },
+          { id: "revoked", label: "Revoked", value: { state: "ok", value: vouchers.revoked }, tone: "danger" },
+        ],
+      }
+    : {
+        kind: "stacked_bar",
+        total: { state: "not_configured" },
+        basis: { kind: "complete" },
+        segments: [],
+      };
 
+  const cohortsState = dashboard.cohortsState ?? "empty";
+  const cohortRows = dashboard.cohorts ?? [];
+  const totalCohortLearners =
+    dashboard.seats.assigned > 0
+      ? dashboard.seats.assigned
+      : cohortRows.reduce((sum, c) => sum + (c.state === "ok" && typeof c.learnerCount === "number" ? c.learnerCount : 0), 0);
+
+  // E4: sharePct is each cohort's share of total learners, NOT an active rate.
   const cohorts: RankedRowsPanelData<string> = {
     kind: "ranked_rows",
     direction: "up_good",
+    total: dashboard.seats.assigned > 0 ? { state: "ok", value: dashboard.seats.assigned } : { state: "empty" },
     rows:
-      dashboard.cohortsState === "unavailable"
+      cohortsState === "unavailable"
         ? []
-        : dashboard.cohorts.map((c) => ({
-            id: c.id,
-            label: c.name,
-            value: sponsorValue(c.countState, c.learnerCount, c.countReason),
-            sharePct: sponsorValue(c.usageState, c.activeRatePct, c.usageReason),
-          })),
+        : cohortRows.map((c) => {
+            const countVal = sponsorValue(c.state, c.learnerCount, c.suppressionReason);
+            const sharePct: DashboardValue =
+              countVal.state === "ok" && totalCohortLearners > 0
+                ? { state: "ok", value: Math.round((countVal.value / totalCohortLearners) * 100) }
+                : countVal.state === "withheld"
+                  ? countVal
+                  : countVal.state === "unavailable"
+                    ? { state: "unavailable" }
+                    : { state: "empty" };
+            return {
+              id: c.cohortId,
+              label: c.cohortName,
+              value: countVal,
+              sharePct,
+            };
+          }),
   };
 
   const attentionItems: RebuiltAttentionItem<string>[] = [];
-  if (typeof dashboard.termDaysRemaining === "number" && dashboard.termDaysRemaining <= 30) {
+  if (typeof termDaysRemaining === "number" && termDaysRemaining <= 30) {
     attentionItems.push({
       id: "sponsor-term-renewal",
-      severity: dashboard.termDaysRemaining <= 7 ? "critical" : "warning",
+      severity: termDaysRemaining <= 7 ? "critical" : "warning",
       title: "Sponsorship term ending soon",
-      detail: `${dashboard.termDaysRemaining} days remaining before renewal`,
+      detail: `${termDaysRemaining} days remaining before renewal`,
       href: "/admin/sponsor",
     });
   }
-  if (dashboard.cohortsState === "unavailable") {
+  if (cohortsState === "unavailable") {
     attentionItems.push({
       id: "sponsor-cohorts-unavailable",
       severity: "notice",
@@ -371,13 +459,14 @@ export function buildRebuiltSponsorHomeViewModel(params: {
     seatRing: {
       kind: "ring",
       value: assignedVal,
-      total: purchasedVal,
+      total: boughtVal,
       pct: seatPctVal,
-      summary: `${dashboard.seats.assigned} of ${dashboard.seats.purchased} sponsored seats assigned`,
+      summary: `${dashboard.seats.assigned} of ${dashboard.seats.bought} sponsored seats assigned`,
     },
     voucherMix,
     cohorts,
     attention: capAttention(attentionItems, "/admin/sponsor"),
     labels: defaultRebuiltHostLabels(),
+    suppressionReasonCopy: SPONSOR_SUPPRESSION_REASON_COPY,
   };
 }

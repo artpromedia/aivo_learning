@@ -55,16 +55,16 @@ export function buildRebuiltSpedHomeViewModel(params: {
   const reviews = bag.reviewDeadlines?.data?.upcomingReviews ?? [];
 
   const activeIepsVal = toDashboardValue(bag.reviewDeadlines, (d) => d.windows?.activeIeps ?? d.activeIepGoals);
-  const overdueVal = toDashboardValue(
-    bag.reviewDeadlines,
-    (d) => d.windows?.reviewsOverdue ?? (d.upcomingReviews ?? []).filter((r) => r.overdue).length,
-  );
-  const due30Val = toDashboardValue(
-    bag.reviewDeadlines,
-    (d) =>
-      d.windows?.reviewsDue30 ??
-      (d.upcomingReviews ?? []).filter((r) => !r.overdue && r.daysUntilReview <= 30).length,
-  );
+  // E4: never fall back to 0 or to the capped upcomingReviews preview list when
+  // service windows are absent — return `not_configured` (not read) instead.
+  const overdueVal: DashboardValue =
+    bag.reviewDeadlines?.state === "ok" && !windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.reviewDeadlines, (d) => d.windows?.reviewsOverdue);
+  const due30Val: DashboardValue =
+    bag.reviewDeadlines?.state === "ok" && !windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.reviewDeadlines, (d) => d.windows?.reviewsDue30);
   const activeInterventionsVal = toDashboardValue(bag.interventions, (d) => d.activeTotal);
   const consentActiveVal = toDashboardValue(bag.consent, (d) => d.activeTotal);
 
@@ -122,17 +122,34 @@ export function buildRebuiltSpedHomeViewModel(params: {
       comparison: { kind: "none", reason: "no_historical_snapshot" },
       periodLabel,
       asOf,
-      href: "/admin/school/sped/consent",
     },
   ];
 
-  const totalObligations = toDashboardValue(bag.reviewDeadlines, (d) =>
-    d.windows ? d.windows.reviewsOverdue + d.windows.reviewsDue120 : (d.upcomingReviews ?? []).length,
-  );
-  const due7Val = toDashboardValue(bag.reviewDeadlines, (d) => d.windows?.reviewsDue7 ?? 0);
-  const dueLaterVal = toDashboardValue(bag.reviewDeadlines, (d) =>
-    d.windows ? Math.max(0, d.windows.reviewsDue120 - d.windows.reviewsDue30) : 0,
-  );
+  // E4: segments under basis="complete" must be disjoint and sum to total:
+  // reviewsOverdue + reviewsDue7 + (reviewsDue30 - reviewsDue7) + (reviewsDue120 - reviewsDue30)
+  // === reviewsOverdue + reviewsDue120. Never fall back to 0 or capped upcomingReviews.
+  const totalObligations: DashboardValue =
+    bag.reviewDeadlines?.state === "ok" && !windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.reviewDeadlines, (d) =>
+          d.windows ? d.windows.reviewsOverdue + d.windows.reviewsDue120 : null,
+        );
+  const due7Val: DashboardValue =
+    bag.reviewDeadlines?.state === "ok" && !windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.reviewDeadlines, (d) => d.windows?.reviewsDue7);
+  const due8to30Val: DashboardValue =
+    bag.reviewDeadlines?.state === "ok" && !windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.reviewDeadlines, (d) =>
+          d.windows ? Math.max(0, d.windows.reviewsDue30 - d.windows.reviewsDue7) : null,
+        );
+  const dueLaterVal: DashboardValue =
+    bag.reviewDeadlines?.state === "ok" && !windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.reviewDeadlines, (d) =>
+          d.windows ? Math.max(0, d.windows.reviewsDue120 - d.windows.reviewsDue30) : null,
+        );
 
   const reviewDeadlineMix: StackedBarPanelData<string> = {
     kind: "stacked_bar",
@@ -141,7 +158,7 @@ export function buildRebuiltSpedHomeViewModel(params: {
     segments: [
       { id: "overdue", label: "Overdue", value: overdueVal, tone: "danger" },
       { id: "due_7d", label: "Due in 7 days", value: due7Val, tone: "warn" },
-      { id: "due_30d", label: "Due in 8–30 days", value: due30Val, tone: "neutral" },
+      { id: "due_30d", label: "Due in 8–30 days", value: due8to30Val, tone: "neutral" },
       { id: "due_120d", label: "Due in 31–120 days", value: dueLaterVal, tone: "ok" },
     ],
   };
@@ -187,7 +204,6 @@ export function buildRebuiltSpedHomeViewModel(params: {
       title: "Parent consent gaps",
       detail: `${bag.consent.data.consentGapCount} learners need guardian consent recorded`,
       count: bag.consent.data.consentGapCount,
-      href: "/admin/school/sped/consent",
     });
   }
 
