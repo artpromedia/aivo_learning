@@ -85,3 +85,8 @@ C9, then C10 for each area as Devin's reads land, then C11 if counsel returns co
 - a change alters who can open a page;
 - a held patch no longer applies cleanly to an accepted builder;
 - a test can only pass by changing what it asserts about the product.
+
+## 7. The builders (added 16 Dec, evening)
+
+The lead's acceptance review is `evidence/builder-acceptance-2026-12-16.md`. **The special-education builder is accepted to build against.** Apply only that home's part of `closeout/d14-homes-and-reviews.patch` (the special-education home and the plan reviews queue) against `sped-home.ts` at `d2f50f82`. Run your set of tests and report the before and after counts. Devin owes two fixes there (not read vs failed, and the 12-month overdue label). They do not change the shape; show "not read" where the builder says `not_configured`.
+District, school, sponsor and platform are not accepted: hold their parts.

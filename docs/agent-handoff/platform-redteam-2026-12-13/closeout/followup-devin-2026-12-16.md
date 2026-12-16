@@ -135,3 +135,15 @@ Found on review of `f7a19878`. It is older than your commit: `safeReturnToRaw` i
 ### 7.3 Then section B4 (D20, the rows marked yours) and section C (the rest of PR 604) of `closeout/prompt-devin.md`, in that order
 
 The same rules and the same stop list apply. The test-only fixture route stays on `devin/fixture-register-route` until the lead opens its pull request.
+
+### 7.0b Diagnostics: one point (from the check of `d2f50f82`)
+
+Copy-lint now passes, and the diagnostics test passes 4 of 4. The reviewer quotes go out when the caller is a service and sends `x-fixture-diagnostics: 1`. The proposal says "set exclusively for verified fixture learners". Also require the learner to be a fixture learner, by whatever marker the fixture controller's learners carry. If no such marker exists, say so in the report and leave it as it is.
+
+### 7.4 The rebuilt home builders (added after the lead's acceptance review)
+
+The lead reviewed the five builders you sent: `evidence/builder-acceptance-2026-12-16.md`. **Special education is accepted** for Codex to build against, with two fixes that keep its shape. **District, school, sponsor and platform are not yet.** Fix every item in that file, each with a test that fails first. Then send each builder back as "ready for acceptance".
+- Do the shared not-read fix in `shared.ts` first; it touches all four.
+- The platform's input types must match the service's real responses, and the tests must use those responses.
+
+This goes after 7.0 to 7.2 and before 7.3.
