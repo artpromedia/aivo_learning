@@ -83,4 +83,50 @@ describe("D14 Step 3 rebuilt platform home builder", () => {
       reason: "source_unreadable",
     });
   });
+
+  it("7.4: accepts raw service responses without top-level state, uses live links, labels 'Tenants', includes unknown > 0, and handles degraded sources", () => {
+    // Raw GET /api/admin-svc/platform/system-health and /usage-trends shapes (no top-level `state`)
+    const vm = buildRebuiltPlatformHomeViewModel({
+      readAt: READ_AT,
+      health: {
+        tenantsTotal: 45,
+        tenantCounts: {
+          district: 10,
+          school: 12,
+          family: 15,
+          nonprofit: 3,
+          foundation: 2,
+          sponsor: 5,
+          unknown: 3,
+        },
+        aiRequests24h: 900,
+        aiEstimatedCostUsd24h: 30,
+        aiAvgLatencyMs24h: 210,
+        aiPrevious24h: null,
+        aiPrevious24hState: "unavailable",
+        degraded: true,
+      },
+      trends: {
+        days: 14,
+        points: [{ day: "2026-12-15", newUsers: 5, newLearners: 4 }],
+        previousTotals: null,
+        previousTotalsState: "unavailable",
+      },
+    });
+
+    expect(vm.kpis.find((k) => k.id === "platform_tenants")!.label).toBe("Tenants");
+    expect(vm.kpis.find((k) => k.id === "platform_tenants")!.figure).toEqual({ state: "ok", value: 45 });
+    expect(vm.kpis.find((k) => k.id === "platform_ai_requests_24h")!.figure).toEqual({ state: "ok", value: 900 });
+    expect(vm.kpis.find((k) => k.id === "platform_ai_requests_24h")!.comparison).toEqual({
+      kind: "none",
+      reason: "source_unreadable",
+    });
+    expect(vm.tenantMix.segments.find((s) => s.id === "unknown")?.value).toEqual({ state: "ok", value: 3 });
+
+    // Zero dead links: every href points to an existing /platform/* page
+    const hrefs = vm.kpis.map((k) => k.href);
+    expect(hrefs).not.toContain("/platform/ai-costs");
+    expect(hrefs).not.toContain("/platform/users");
+    expect(hrefs.every((h) => h === "/platform/tenants" || h === "/platform/ai-governance")).toBe(true);
+  });
 });

@@ -19,11 +19,16 @@ import type {
 } from "@aivo/admin-contracts";
 
 /**
- * Matches the real `GET /api/admin-svc/platform/system-health` response shape
- * (`services/admin-svc/src/routes/platform.ts:716-741`, E4).
+ * Matches the real `GET /api/admin-svc/platform/system-health` raw response shape
+ * (`services/admin-svc/src/routes/platform.ts:716-741`, 7.4).
+ * `state` is optional because the raw service response does not carry a top-level
+ * `state` field (callers may pass `state: "unavailable" | "permission_limited"`
+ * when the HTTP fetch failed or was denied).
  */
 export interface PlatformSystemHealthInput {
-  state: "ok" | "unavailable" | "permission_limited";
+  state?: "ok" | "unavailable" | "permission_limited";
+  degraded?: boolean;
+  sources?: Record<string, { state?: string; error?: string }>;
   tenantsTotal?: number | null;
   tenantCounts?: {
     district: number;
@@ -47,8 +52,12 @@ export interface PlatformSystemHealthInput {
   aiPrevious24hState?: "ok" | "unavailable";
 }
 
+/**
+ * Matches the real `GET /api/admin-svc/platform/usage-trends` raw response shape
+ * (`services/admin-svc/src/routes/platform.ts:816-824`, 7.4).
+ */
 export interface PlatformUsageTrendsInput {
-  state: "ok" | "unavailable" | "permission_limited";
+  state?: "ok" | "unavailable" | "permission_limited";
   days: number;
   points: Array<{ day: string; newUsers: number; newLearners: number }>;
   previousTotals?: {
@@ -130,24 +139,26 @@ export function buildRebuiltPlatformHomeViewModel(params: {
 }): RebuiltPlatformHomeViewModel {
   const { health, trends, readAt } = params;
   const asOf = utcAsOf(readAt);
+  const healthState = health.state ?? "ok";
+  const trendsState = trends.state ?? "ok";
 
   const tenantsVal: DashboardValue =
-    health.state !== "ok"
-      ? { state: health.state }
+    healthState !== "ok"
+      ? { state: healthState }
       : typeof health.tenantsTotal === "number"
         ? { state: "ok", value: health.tenantsTotal }
         : { state: "unavailable" };
 
   const aiReqVal: DashboardValue =
-    health.state !== "ok"
-      ? { state: health.state }
+    healthState !== "ok"
+      ? { state: healthState }
       : typeof health.aiRequests24h === "number"
         ? { state: "ok", value: health.aiRequests24h }
         : { state: "unavailable" };
 
   const aiCostVal: DashboardValue =
-    health.state !== "ok"
-      ? { state: health.state }
+    healthState !== "ok"
+      ? { state: healthState }
       : typeof health.aiEstimatedCostUsd24h === "number"
         ? { state: "ok", value: health.aiEstimatedCostUsd24h }
         : { state: "unavailable" };
@@ -155,9 +166,9 @@ export function buildRebuiltPlatformHomeViewModel(params: {
   const newUsersTotal = trends.points.reduce((sum, p) => sum + p.newUsers, 0);
   const newLearnersTotal = trends.points.reduce((sum, p) => sum + p.newLearners, 0);
   const newUsersVal: DashboardValue =
-    trends.state !== "ok" ? { state: trends.state } : { state: "ok", value: newUsersTotal };
+    trendsState !== "ok" ? { state: trendsState } : { state: "ok", value: newUsersTotal };
   const newLearnersVal: DashboardValue =
-    trends.state !== "ok" ? { state: trends.state } : { state: "ok", value: newLearnersTotal };
+    trendsState !== "ok" ? { state: trendsState } : { state: "ok", value: newLearnersTotal };
 
   const newUsersComparison = compareValues({
     current: newUsersVal,
@@ -181,7 +192,7 @@ export function buildRebuiltPlatformHomeViewModel(params: {
   const kpis: RebuiltPlatformKpi[] = [
     {
       id: "platform_tenants",
-      label: "Active tenants",
+      label: "Tenants",
       unit: "count",
       figure: tenantsVal,
       direction: "up_good",
@@ -206,7 +217,7 @@ export function buildRebuiltPlatformHomeViewModel(params: {
       }),
       periodLabel: "Last 24 hours (UTC)",
       asOf,
-      href: "/platform/ai-costs",
+      href: "/platform/ai-governance",
     },
     {
       id: "platform_ai_cost_24h",
@@ -224,7 +235,7 @@ export function buildRebuiltPlatformHomeViewModel(params: {
       }),
       periodLabel: "Last 24 hours (UTC)",
       asOf,
-      href: "/platform/ai-costs",
+      href: "/platform/ai-governance",
     },
     {
       id: "platform_new_users",
@@ -234,7 +245,7 @@ export function buildRebuiltPlatformHomeViewModel(params: {
       direction: "up_good",
       comparison: newUsersComparison,
       // E4: sparkline appears only with its own series AND only when a comparison exists.
-      ...(trends.state === "ok" && trends.points.length > 0 && newUsersComparison.kind === "real"
+      ...(trendsState === "ok" && trends.points.length > 0 && newUsersComparison.kind === "real"
         ? {
             series: {
               granularity: "day" as const,
@@ -245,7 +256,7 @@ export function buildRebuiltPlatformHomeViewModel(params: {
         : {}),
       periodLabel: `Last ${trends.days} days (UTC)`,
       asOf,
-      href: "/platform/users",
+      href: "/platform/tenants",
     },
     {
       id: "platform_new_learners",
@@ -254,7 +265,7 @@ export function buildRebuiltPlatformHomeViewModel(params: {
       figure: newLearnersVal,
       direction: "up_good",
       comparison: newLearnersComparison,
-      ...(trends.state === "ok" && trends.points.length > 0 && newLearnersComparison.kind === "real"
+      ...(trendsState === "ok" && trends.points.length > 0 && newLearnersComparison.kind === "real"
         ? {
             series: {
               granularity: "day" as const,

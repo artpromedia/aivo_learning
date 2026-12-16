@@ -121,13 +121,29 @@ export function formatUtcAsOf(iso: string): DashboardAsOf<string> {
   };
 }
 
+export interface PanelReadMeta {
+  sourceState: AdminReadState;
+  sourceReason?: string | null;
+}
+
+/** Extract the read state and reason from an `AdminSourceResult` for panel-level honesty. */
+export function panelReadMeta<T>(result: AdminSourceResult<T> | undefined): PanelReadMeta {
+  if (!result) return { sourceState: "not_configured", sourceReason: "not_requested" };
+  return {
+    sourceState: result.state,
+    sourceReason: result.reasonCode ?? null,
+  };
+}
+
 /** Map an `AdminSourceResult<T>` + extractor to a strict `DashboardValue`. */
 export function toDashboardValue<T>(
   result: AdminSourceResult<T> | undefined,
   extract: (data: T) => number | null | undefined,
   opts?: { emptyWhenNull?: boolean },
 ): DashboardValue {
-  if (!result) return { state: "unavailable" };
+  // E4 / 7.4: an unrequested source (undefined) is "not read" (`not_configured`),
+  // never "failed" (`unavailable`).
+  if (!result) return { state: "not_configured" };
   const state: AdminReadState = result.state;
   if (state === "unavailable" || state === "permission_limited" || state === "not_configured") {
     return { state };

@@ -13,7 +13,9 @@ import {
   capAttention,
   defaultRebuiltHostLabels,
   formatUtcAsOf,
+  panelReadMeta,
   toDashboardValue,
+  type PanelReadMeta,
   type RebuiltAttentionItem,
   type RebuiltAttentionStrip,
   type RebuiltHostLabels,
@@ -30,13 +32,13 @@ export interface RebuiltSpedHomeViewModel {
   periodLabel: string;
   asOf: ReturnType<typeof formatUtcAsOf>;
   kpis: RebuiltKpiCard<string>[];
-  reviewDeadlineMix: StackedBarPanelData<string>;
+  reviewDeadlineMix: StackedBarPanelData<string> & PanelReadMeta;
   /** Plan-review queue preview with NO learner names (Condition 8). */
   planReviewsQueue: {
     rows: RebuiltQueueRow<string>[];
     totalObligations: DashboardValue;
     queueHref: string;
-  };
+  } & PanelReadMeta;
   attention: RebuiltAttentionStrip<string>;
   labels: RebuiltHostLabels;
 }
@@ -87,7 +89,7 @@ export function buildRebuiltSpedHomeViewModel(params: {
     },
     {
       id: "sped_reviews_overdue",
-      label: "Overdue IEP reviews",
+      label: "Overdue IEP reviews (past 365 days)",
       unit: "count",
       figure: overdueVal,
       direction: "down_good",
@@ -170,43 +172,54 @@ export function buildRebuiltSpedHomeViewModel(params: {
           );
   const overdueSegVal: DashboardValue = inconsistentWindow ? { state: "unavailable" } : overdueVal;
 
-  const reviewDeadlineMix: StackedBarPanelData<string> = {
+  const reviewReadMeta = panelReadMeta(bag.reviewDeadlines);
+  const reviewDeadlineMix: StackedBarPanelData<string> & PanelReadMeta = {
     kind: "stacked_bar",
     total: totalObligations,
     basis: { kind: "complete" },
     segments: [
-      { id: "overdue", label: "Overdue", value: overdueSegVal, tone: "danger" },
+      { id: "overdue", label: "Overdue (past 365 days)", value: overdueSegVal, tone: "danger" },
       { id: "due_7d", label: "Due in 7 days", value: due7Val, tone: "warn" },
       { id: "due_30d", label: "Due in 8–30 days", value: due8to30Val, tone: "neutral" },
       { id: "due_120d", label: "Due in 31–120 days", value: dueLaterVal, tone: "ok" },
     ],
+    ...reviewReadMeta,
   };
 
   // Condition 8: NO learner name anywhere in the queue rows.
-  const queueRows: RebuiltQueueRow<string>[] = reviews.slice(0, 5).map((r, index) => ({
-    id: `sped-review-${index + 1}`,
-    obligation: "IEP review",
-    dueLabel: r.overdue
-      ? `Overdue by ${Math.abs(r.daysUntilReview)} days`
-      : `Due in ${r.daysUntilReview} days`,
-    tone: r.overdue ? "danger" : r.daysUntilReview <= 7 ? "warn" : "neutral",
-    href: r.overdue
-      ? "/admin/school/sped/reviews?filter=overdue"
-      : "/admin/school/sped/reviews",
-  }));
+  // 7.4: align row overdue/due-today boundary with KPI (never "Due in 0 days").
+  const queueRows: RebuiltQueueRow<string>[] = reviews.slice(0, 5).map((r, index) => {
+    const isOverdue = r.overdue || r.daysUntilReview < 0;
+    const dueLabel = isOverdue
+      ? r.daysUntilReview === 0
+        ? "Overdue (< 1 day)"
+        : `Overdue by ${Math.abs(r.daysUntilReview)} days`
+      : r.daysUntilReview === 0
+        ? "Due today"
+        : `Due in ${r.daysUntilReview} days`;
+    return {
+      id: `sped-review-${index + 1}`,
+      obligation: "IEP review",
+      dueLabel,
+      tone: isOverdue ? "danger" : r.daysUntilReview <= 7 ? "warn" : "neutral",
+      href: isOverdue
+        ? "/admin/school/sped/reviews?filter=overdue"
+        : "/admin/school/sped/reviews",
+    };
+  });
 
   const attentionItems: RebuiltAttentionItem<string>[] = [];
-  if (windows && windows.reviewsOverdue > 0) {
+  if (windows && !inconsistentWindow && windows.reviewsOverdue > 0) {
     attentionItems.push({
       id: "sped-overdue",
       severity: "critical",
-      title: "Overdue IEP reviews",
-      detail: `${windows.reviewsOverdue} annual reviews are overdue`,
+      title: "Overdue IEP reviews (past 365 days)",
+      detail: `${windows.reviewsOverdue} annual reviews are overdue within the past 365 days`,
       count: windows.reviewsOverdue,
       href: "/admin/school/sped/reviews?filter=overdue",
     });
   }
-  if (windows && windows.reviewsDue7 > 0) {
+  if (windows && !inconsistentWindow && windows.reviewsDue7 > 0) {
     attentionItems.push({
       id: "sped-due-7d",
       severity: "warning",
@@ -240,6 +253,7 @@ export function buildRebuiltSpedHomeViewModel(params: {
       rows: queueRows,
       totalObligations,
       queueHref: "/admin/school/sped/reviews",
+      ...reviewReadMeta,
     },
     attention: capAttention(attentionItems, "/admin/school/sped/reviews"),
     labels: defaultRebuiltHostLabels(),

@@ -430,6 +430,7 @@ describe("D14 Step 3 rebuilt home builders", () => {
       "complementary_region_lt_5",
       "pair_lt_5",
       "small_cell_n_lt_5",
+      "small_cell_pair_lt_5",
     ]);
 
     const unavailableVm = buildRebuiltSponsorHomeViewModel({ scope: scope!, dashboard: null, readAt: READ_AT });
