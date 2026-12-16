@@ -861,3 +861,46 @@ def test_json_validator_tolerates_fences_but_not_contract_drift():
     assert errors == [] and parsed.reply == "hi"
     parsed, errors = validator('{"reply": ""}')
     assert parsed is None and errors and errors[0].startswith("contract:")
+
+
+def test_deterministic_math_review_forms():
+    """#607 review findings 4-5 & §1 follow-ups 1-2: exact evaluation without loosening."""
+    # §1.1: fraction divided by fraction (not left-to-right on '/')
+    assert verdicts(validate_output("1 1/2 \u00f7 1/2 = 3", ctx()))["deterministic_math"] == ("pass", "ok")
+    assert verdicts(validate_output("1 1/2 \u00f7 1/2 = 3/4", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+    assert verdicts(validate_output("3/4 \u00f7 1/2 = 3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+    assert verdicts(validate_output("3/4 \u00f7 1/2 = 3/8", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+
+    # §1.2: statement following a bare number and space
+    assert verdicts(validate_output("Step 2 1 1/4 - 2 = 0.5", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+
+    # Finding 4: no spaces around ÷, and Unicode minus first
+    assert verdicts(validate_output("1 1/2\u00f73 = 9", ctx()))["deterministic_math"] == (
+        "fail",
+        "arithmetic-statement-false",
+    )
+    assert verdicts(validate_output("\u22121 1/2 = -3/2", ctx()))["deterministic_math"] == ("pass", "ok")
+
+    # Finding 5: negative right operand after x, false Unicode-minus mixed number, no-space ÷ before mixed
+    for false_stmt in (
+        "2 x -1 1/2 = -4",
+        "2 x -3 = -4",
+        "\u22121 1/2 = 3/2",
+        "3\u00f71 1/2 = 9",
+    ):
+        assert verdicts(validate_output(false_stmt, ctx()))["deterministic_math"] == (
+            "fail",
+            "arithmetic-statement-false",
+        ), f"expected false statement to be refused: {false_stmt!r}"
+
+    # Algebraic variable x must not be misread as multiplication (2x - 3 = 5 is an equation for x=4)
+    assert verdicts(validate_output("Solve 2x - 3 = 5.", ctx()))["deterministic_math"] == ("pass", "ok")

@@ -139,8 +139,9 @@ _MATURE_MARKERS_K5: tuple[str, ...] = (
 )
 _MATURE_MARKERS_68: tuple[str, ...] = ("pornograph", "sexual intercourse", "cocaine", "heroin")
 #: One number, mixed number, and its operators: ``7``, ``1/2``, ``1 1/4``, ``3 x 4 + 1``.
-_MIXED_NUMBER = r"-?\d+[ \t]+\d+\s*/\s*\d+"
-_ARITH_TERM = rf"(?:{_MIXED_NUMBER}|-?\d+(?:\.\d+)?)"
+_SIGN = r"[-\u2212]?"
+_MIXED_NUMBER = rf"{_SIGN}\d+[ \t]+\d+\s*/\s*\d+"
+_ARITH_TERM = rf"(?:{_MIXED_NUMBER}|{_SIGN}\d+(?:\.\d+)?)"
 _ARITH_OPERATOR = r"[-+*/x\u00d7\u00f7\u2212]"
 #: A stated equation ``<expression> = <claim>``: at least one operator or a
 #: mixed number on the left; the claim is a number, a mixed number, a fraction
@@ -150,10 +151,10 @@ _ARITH_OPERATOR = r"[-+*/x\u00d7\u00f7\u2212]"
 #: never cut short: it may not be followed by a word character, a decimal point
 #: followed by a digit, another operator and number, or a fraction part.
 _ARITH_STATEMENT_RE = re.compile(
-    rf"(?<![\w./])(?<!\d\s)({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})+|{_MIXED_NUMBER})"
+    rf"(?<![\w./])({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})+|{_MIXED_NUMBER})"
     rf"\s*=\s*"
     rf"({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})*)"
-    rf"(?!\w)(?!\.\d)(?!\s*{_ARITH_OPERATOR}\s*-?\d)(?!\s+\d+\s*/\s*\d)"
+    rf"(?!\w)(?!\.\d)(?!\s*{_ARITH_OPERATOR}\s*{_SIGN}\d)(?!\s+\d+\s*/\s*\d)"
 )
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 #: A whole-number claim followed by a fraction word or "out of" names unit
@@ -216,16 +217,28 @@ def evaluate_arithmetic(expression: str) -> Fraction:
     over rationals. Anything else — names, calls, attributes — is refused."""
     normalised = (
         expression.replace("\u00d7", "*")
-        .replace("\u00f7", "/")
         .replace("^", "**")
         .replace("\u2212", "-")
     )
-    normalised = re.sub(r"(?<=\d)\s*x\s*(?=\d)", "*", normalised)
+    normalised = re.sub(
+        r"(?<=\d)\s+x\s+(?=-\d)|(?<=\d)\s*x\s*(?=\d)",
+        "*",
+        normalised,
+    )
+    # Group mixed numbers and fraction literals BEFORE replacing ÷ with /,
+    # so `1 1/2÷3`, `3÷1 1/2`, and `1 1/2 ÷ 1/2` evaluate with exact fraction precedence.
     normalised = re.sub(
         r"(?<![\w./])(\d+)[ \t]+(\d+)\s*/\s*(\d+)(?![\w./])",
         r"(\1+(\2/\3))",
         normalised,
     )
+    if "\u00f7" in normalised:
+        normalised = re.sub(
+            r"(?<![\w./(])(\d+)\s*/\s*(\d+)(?![\w./)])",
+            r"(\1/\2)",
+            normalised,
+        )
+        normalised = normalised.replace("\u00f7", "/")
     if len(normalised) > 200:
         raise UnsafeExpression("expression-too-long")
     try:
