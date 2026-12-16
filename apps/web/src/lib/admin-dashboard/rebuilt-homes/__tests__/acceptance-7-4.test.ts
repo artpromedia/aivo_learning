@@ -46,7 +46,8 @@ describe("7.4 Special Education home owed fixes", () => {
         reviewDeadlines: ok({
           windows: { activeIeps: 12, reviewsOverdue: 2, reviewsDue7: 3, reviewsDue30: 5, reviewsDue120: 8 },
           upcomingReviews: [
-            { learnerName: "Secret Child", reviewDate: "2026-12-16", daysUntilReview: 0, overdue: false },
+            { learnerName: "Late Child", reviewDate: "2026-12-16T15:00:00.000Z", daysUntilReview: 0, overdue: false },
+            { learnerName: "Later Today Child", reviewDate: "2026-12-16T23:00:00.000Z", daysUntilReview: 0, overdue: false },
           ],
         }),
       } as any,
@@ -56,7 +57,9 @@ describe("7.4 Special Education home owed fixes", () => {
     expect(vm.kpis.find((k) => k.id === "sped_consent_active")?.figure).toEqual({ state: "not_configured" });
     expect(vm.kpis.find((k) => k.id === "sped_reviews_overdue")?.label).toContain("365 days");
     expect(vm.attention.items.find((a) => a.id === "sped-overdue")?.detail).toContain("365 days");
-    expect(vm.planReviewsQueue.rows[0]?.dueLabel).toBe("Due today");
+    // 6 hours before readAt => Overdue (< 1 day); 6 hours after readAt => Due today
+    expect(vm.planReviewsQueue.rows[0]?.dueLabel).toBe("Overdue (< 1 day)");
+    expect(vm.planReviewsQueue.rows[1]?.dueLabel).toBe("Due today");
     expect(vm.planReviewsQueue.sourceState).toBe("ok");
 
     const inconsistent = buildRebuiltSpedHomeViewModel({
@@ -109,7 +112,25 @@ describe("7.4 School home acceptance fixes", () => {
     });
 
     expect(vm.periodLabel).toBe("Last 30 days (UTC, no term calendar found)");
+    expect(vm.kpis.find((k) => k.id === "school_overdue_reviews")?.label).toContain("365 days");
     expect(vm.classHealth.rows[0]?.tone).toBe("neutral");
+
+    // 7.5.3: calendar_unreadable (failed read) must NOT print "no term calendar found"
+    const failedCalendarVm = buildRebuiltSchoolHomeViewModel({
+      scope: SCHOOL_SCOPE,
+      period: "term",
+      readAt: READ_AT,
+      bag: {
+        periodResolution: {
+          requested: "term",
+          resolved: false,
+          windowDays: 30,
+          source: "fixed",
+          reasonCode: "calendar_unreadable",
+        },
+      } as any,
+    });
+    expect(failedCalendarVm.periodLabel).toBe("Last 30 days (UTC, term calendar unavailable)");
     expect(vm.kpis.find((k) => k.id === "school_completion_rate")?.comparison).toEqual({
       kind: "none",
       reason: "missing_earlier_window",
@@ -157,13 +178,38 @@ describe("7.4 District home acceptance fixes", () => {
     expect(spedAttn?.detail).toContain("120 days");
     expect(vm.attention.items.find((a) => a.id === "district-compliance-setup")).toBeDefined();
     expect(vm.kpis.find((k) => k.id === "new_learners")?.comparison.kind).toBe("real");
+
+    // 7.5.3: period "term" without periodResolution must NOT claim "This term (90 days)"
+    const missingPrVm = buildRebuiltDistrictHomeViewModel({
+      scope: DISTRICT_SCOPE,
+      period: "term",
+      readAt: READ_AT,
+      bag: {} as any,
+    });
+    expect(missingPrVm.periodLabel).toBe("Current term (window unavailable)");
+
+    const yearUnresolvedVm = buildRebuiltDistrictHomeViewModel({
+      scope: DISTRICT_SCOPE,
+      period: "year",
+      readAt: READ_AT,
+      bag: {
+        periodResolution: {
+          requested: "year",
+          resolved: false,
+          windowDays: 30,
+          source: "fixed",
+          reasonCode: "calendar_unreadable",
+        },
+      } as any,
+    });
+    expect(yearUnresolvedVm.periodLabel).toBe("Last 30 days (UTC, school-year calendar unavailable)");
   });
 });
 
 describe("7.4 Sponsor home acceptance fixes (from real buildSponsorDashboard output)", () => {
   it("attaches small_cell_pair_lt_5 sentence directly to withheld figures, marks absent cohorts & vouchers not_configured, uses service 30d window, and shows ended term cleanly", () => {
     const scope = resolveSponsorScope({ tenantId: "t-sp", tokenRole: "NONPROFIT_ADMIN" })!;
-    // Real buildSponsorDashboard response shape: no `vouchers`, no `cohorts`, no `cohortsState`
+    // Real buildSponsorDashboard response shape: includes `economics`, no `vouchers`, no `cohorts`, no `cohortsState`
     const realDashboard: SponsorDashboardPayload = {
       seats: {
         bought: 50,
@@ -175,6 +221,13 @@ describe("7.4 Sponsor home acceptance fixes (from real buildSponsorDashboard out
         activityState: "suppressed",
         activitySuppressed: true,
         activitySuppressionReason: "small_cell_pair_lt_5",
+      },
+      economics: {
+        currency: "usd",
+        perSeatCents: 12000,
+        totalContractCents: 600000,
+        costPerActiveLearnerCents: null,
+        costPerActiveLearnerState: "suppressed",
       },
       term: {
         status: "expired",
@@ -195,9 +248,23 @@ describe("7.4 Sponsor home acceptance fixes (from real buildSponsorDashboard out
 
     const termKpi = vm.kpis.find((k) => k.id === "sponsor_term_remaining");
     expect(termKpi?.label).toBe("Sponsorship term ended");
-    expect(termKpi?.figure).toEqual({ state: "ok", value: 0 });
+    // 7.5.3: ended term shows no substitute 0 figure
+    expect(termKpi?.figure).toEqual({ state: "empty" });
     const termAttn = vm.attention.items.find((a) => a.id === "sponsor-term-ended");
     expect(termAttn?.detail).toBe("Sponsorship term ended 6 days ago");
     expect(JSON.stringify(vm)).not.toContain("-6 days");
+
+    // 7.5.3: single ended signal — status: expired with positive daysRemaining still shows ended in both KPI & attention
+    const expiredPositiveVm = buildRebuiltSponsorHomeViewModel({
+      scope,
+      dashboard: {
+        ...realDashboard,
+        term: { status: "expired", startsAt: null, endsAt: null, daysRemaining: 12 },
+      },
+      readAt: READ_AT,
+    });
+    expect(expiredPositiveVm.kpis.find((k) => k.id === "sponsor_term_remaining")?.label).toBe("Sponsorship term ended");
+    expect(expiredPositiveVm.attention.items.find((a) => a.id === "sponsor-term-ended")).toBeDefined();
+    expect(expiredPositiveVm.attention.items.find((a) => a.id === "sponsor-term-renewal")).toBeUndefined();
   });
 });

@@ -406,55 +406,34 @@ export function buildRebuiltSponsorHomeViewModel(params: {
   ];
 
   const termDaysRemaining = dashboard.term?.daysRemaining ?? null;
-  if (typeof termDaysRemaining === "number") {
-    // 7.4: an ended term (`daysRemaining < 0`) must show an ended state, never "-6 days remaining".
-    const termEnded = termDaysRemaining < 0 || dashboard.term?.status === "expired";
+  // 7.5.3: single ended signal shared by KPI and attention strip; never invent `{ state: "ok", value: 0 }`.
+  const isTermEnded =
+    dashboard.term?.status === "expired" ||
+    (typeof termDaysRemaining === "number" && termDaysRemaining < 0);
+  if (isTermEnded || typeof termDaysRemaining === "number") {
     kpis.push({
       id: "sponsor_term_remaining",
-      label: termEnded ? "Sponsorship term ended" : "Days left in sponsorship term",
+      label: isTermEnded ? "Sponsorship term ended" : "Days left in sponsorship term",
       unit: "days",
-      figure: termEnded ? { state: "ok", value: 0 } : { state: "ok", value: termDaysRemaining },
+      figure: isTermEnded ? { state: "empty" } : { state: "ok", value: termDaysRemaining as number },
       direction: "neutral",
       comparison: { kind: "none", reason: "countdown_metric" },
-      periodLabel: termEnded ? "Term ended (UTC)" : "Current snapshot (UTC)",
+      periodLabel: isTermEnded ? "Term ended (UTC)" : "Current snapshot (UTC)",
       asOf,
       href: "/admin/sponsor",
     });
   }
 
-  // 7.4: `buildSponsorDashboard` does not return a voucher mix; leave it
-  // `not_configured` until a dedicated read exists, and never mark a capped
-  // list (`truncatedToLatest`) as `basis: complete`.
-  const vouchers = dashboard.vouchers;
-  const voucherTotal = vouchers
-    ? vouchers.redeemed + vouchers.issued + vouchers.expired + vouchers.revoked
-    : 0;
-
-  const voucherMix: StackedBarPanelData<string> & PanelReadMeta = vouchers
-    ? {
-        kind: "stacked_bar",
-        total: voucherTotal > 0 ? { state: "ok", value: voucherTotal } : { state: "empty" },
-        basis:
-          typeof vouchers.truncatedToLatest === "number" && vouchers.truncatedToLatest > 0
-            ? { kind: "latest_rows", limit: vouchers.truncatedToLatest }
-            : { kind: "complete" },
-        segments: [
-          { id: "redeemed", label: "Redeemed", value: { state: "ok", value: vouchers.redeemed }, tone: "ok" },
-          { id: "issued", label: "Issued", value: { state: "ok", value: vouchers.issued }, tone: "neutral" },
-          { id: "expired", label: "Expired", value: { state: "ok", value: vouchers.expired }, tone: "warn" },
-          { id: "revoked", label: "Revoked", value: { state: "ok", value: vouchers.revoked }, tone: "danger" },
-        ],
-        sourceState: "ok",
-        sourceReason: null,
-      }
-    : {
-        kind: "stacked_bar",
-        total: { state: "not_configured" },
-        basis: { kind: "complete" },
-        segments: [],
-        sourceState: "not_configured",
-        sourceReason: "not_requested",
-      };
+  // 7.5.3: `buildSponsorDashboard` does not return a voucher mix; leave it
+  // `not_configured` (never `basis: complete`) until a real service read exists.
+  const voucherMix: StackedBarPanelData<string> & PanelReadMeta = {
+    kind: "stacked_bar",
+    total: { state: "not_configured" },
+    basis: { kind: "latest_rows", limit: 0 },
+    segments: [],
+    sourceState: "not_configured",
+    sourceReason: "not_requested",
+  };
 
   // 7.4: `buildSponsorDashboard` returns no `cohortsState` — default to
   // `not_configured` ("not read"), NEVER `"empty"` ("no cohorts").
@@ -507,6 +486,8 @@ export function buildRebuiltSponsorHomeViewModel(params: {
               ...(countVal.state === "withheld"
                 ? {
                     sublabel: describeSponsorSuppressionReason(c.suppressionReason),
+                    suppressionReason: c.suppressionReason ?? null,
+                    suppressionSentence: describeSponsorSuppressionReason(c.suppressionReason),
                   }
                 : {}),
             };
@@ -516,12 +497,15 @@ export function buildRebuiltSponsorHomeViewModel(params: {
   };
 
   const attentionItems: RebuiltAttentionItem<string>[] = [];
-  if (typeof termDaysRemaining === "number" && termDaysRemaining < 0) {
+  if (isTermEnded) {
     attentionItems.push({
       id: "sponsor-term-ended",
       severity: "critical",
       title: "Sponsorship term ended",
-      detail: `Sponsorship term ended ${Math.abs(termDaysRemaining)} days ago`,
+      detail:
+        typeof termDaysRemaining === "number" && termDaysRemaining < 0
+          ? `Sponsorship term ended ${Math.abs(termDaysRemaining)} days ago`
+          : "Sponsorship term has ended",
       href: "/admin/sponsor",
     });
   } else if (typeof termDaysRemaining === "number" && termDaysRemaining <= 30) {

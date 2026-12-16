@@ -733,6 +733,22 @@ All code changes in `services/admin-svc/src/routes/support.ts` (tested in `servi
   - **F5 + L1 (`support_consent_requests` vs `support_view_consent_requests` + FK delete rule):** Consolidating onto `support_view_consent_requests` and dropping `support_consent_requests` (which also eliminates the missing `ON DELETE` rule on `support_consent_requests.subject_user_id` in L1) requires a migration (Gate B); held pending owner approval.
   - **F1 (`team-invite` / `password-reset` recovery wiring):** Calls `comms-svc` without generating a real `identity-svc` invitation/reset token (`acceptUrl`/`resetUrl`); requires an internal `identity-svc` recovery endpoint contract (Gate B) rather than fabricating URLs in `admin-svc`.
 
+### Section 7.5 (Caseload via `sped_team_memberships`, matching DB test, second-review builders + Platform adapter, B4.3 disconnect note)
+1. **7.5.1 — Case manager & counselor caseload (`apps/web/src/server/core/scope.ts`, `apps/web/src/server/db/schema/iep.ts`):**
+   - Added a read-only Drizzle handle for the canonical `sped_team_memberships` table (zero migration) and updated both `assertCanReadLearner` and `readableLearnerIds` to match `iep-svc`'s `resolveIepLearnerAccess`: active, unexpired `sped_team_memberships` rows (`state = 'active'`, `expires_at IS NULL OR expires_at > now`, excluding family roles) **plus** `iep_services.provider_id` for providers delivering a service line.
+   - Tested in `apps/web/src/server/core/__tests__/choice7-caseload-scope.test.ts` (`4/4 PASS`, plus `ws-data-a.test.ts` `15/15 PASS`): active team membership with no service line (allowed), expired membership (refused), another school's learner (refused), and family-role row (refused).
+2. **7.5.2 — `integration-svc` matching test (`services/integration-svc/src/__tests__/d20-proposal3-student-matching.test.ts`):**
+   - Gave `uEmail` `emailVerified: true` and added an unverified-email learner (`uUnverifiedEmail`, `emailVerified: false`) asserting it does **not** match by email and stays queued.
+   - Whole `@aivo/integration-svc` suite on live Postgres: **884 passed, 0 failed** (103 passed test files, 4 skipped).
+3. **7.5.3 — Second-review builder fixes & Platform raw-response adapter:**
+   - **Special education (`sped-home.ts`):** Computes overdue boundary from `reviewDate` vs `readAt` via shared `formatReviewDueLabel` so a review 6 hours late shows `"Overdue (< 1 day)"` (matching the KPI count) and a later-today review shows `"Due today"`.
+   - **School (`school-home.ts`) & District (`district-home.ts`):** Shared `formatUnresolvedTermLabel` selects fallback copy by `periodResolution.reasonCode` (`calendar_unreadable` → `"term calendar unavailable"`, `no_term_calendar` → `"no term calendar found"`); missing `periodResolution` on `period: "term" | "year"` labels `"Current term (window unavailable)"` (never `"This term (90 days)"`); school queue rows use `formatReviewDueLabel` and overdue KPI states `(past 365 days)`.
+   - **Sponsor (`sponsor-home.ts`):** Ended term uses ONE signal (`status === "expired" || daysRemaining < 0`) across both KPI and attention strip and renders `{ state: "empty" }` (never substitute `{ state: "ok", value: 0 }`); cohort rows carry `suppressionReason` alongside `suppressionSentence`; voucher mix stays `not_configured` until a real read exists; replaced old impossible fixture with real `buildSponsorDashboard` output including `economics`.
+   - **Platform (`apps/platform-admin/src/lib/dashboard/rebuilt-home.ts`):** Added `adaptPlatformSystemHealthResponse` and `adaptPlatformUsageTrendsResponse` (zero demo fallback, preserves `nonprofit`, `foundation`, `sponsor`, `unknown`, `aiPrevious24h`, and raw string `sources`), typed `sources` to accept service strings, and guarded missing `points` on error bodies so `buildRebuiltPlatformHomeViewModel` never throws (`apps/web` rebuilt-homes **18/18 PASS**, `apps/platform-admin` dashboard **70/70 PASS**).
+4. **7.5.4 — B4.3 Disconnect route & date source:**
+   - **Supported disconnect route:** `DELETE /api/integrations/disconnect/:connectionId` (`services/integration-svc/src/routes/connectors.ts:1286`, audited as `integration.connector.disconnected`).
+   - **Disconnect date source:** `integration_connections.disconnected_at` (set on disconnect; no UI button wired until confirmed).
+
 
 
 

@@ -235,3 +235,52 @@ export function capAttention<TLabel = string>(
     ...(overflowCount > 0 && overflowHref ? { overflowHref } : {}),
   };
 }
+
+/**
+ * 7.5.3: choose unresolved-term fallback wording by `reasonCode` so a failed
+ * calendar read (`calendar_unreadable`) is never mislabelled "no term calendar found".
+ */
+export function formatUnresolvedTermLabel(
+  period: "term" | "year",
+  windowDays: number | undefined,
+  reasonCode?: string | null,
+): string {
+  const days = typeof windowDays === "number" && windowDays > 0 ? windowDays : 30;
+  const noun = period === "year" ? "school-year" : "term";
+  if (reasonCode === "no_term_calendar" || reasonCode === "no_active_term") {
+    return `Last ${days} days (UTC, no ${noun} calendar found)`;
+  }
+  if (reasonCode === "calendar_unreadable") {
+    return `Last ${days} days (UTC, ${noun} calendar unavailable)`;
+  }
+  return `Last ${days} days (UTC, ${noun} window unavailable)`;
+}
+
+/**
+ * 7.5.3: compute the overdue boundary from `reviewDate` against `readAt` so
+ * queue rows agree with the KPI count (`reviewDate < now`) — a review 6 hours
+ * late shows "Overdue (< 1 day)", never "Due today" or "Due in 0 days".
+ */
+export function formatReviewDueLabel(
+  reviewDate: string | null | undefined,
+  daysUntilReview: number,
+  readAt: string,
+): { isOverdue: boolean; dueLabel: string } {
+  const readAtMs = Date.parse(readAt);
+  const reviewMs = reviewDate ? Date.parse(reviewDate) : Number.NaN;
+  const isOverdue =
+    Number.isFinite(reviewMs) && Number.isFinite(readAtMs)
+      ? reviewMs < readAtMs
+      : daysUntilReview < 0;
+  if (isOverdue) {
+    const absDays = Math.abs(daysUntilReview);
+    return {
+      isOverdue: true,
+      dueLabel: absDays === 0 ? "Overdue (< 1 day)" : `Overdue by ${absDays} days`,
+    };
+  }
+  return {
+    isOverdue: false,
+    dueLabel: daysUntilReview === 0 ? "Due today" : `Due in ${daysUntilReview} days`,
+  };
+}

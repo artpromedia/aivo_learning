@@ -27,8 +27,10 @@ import type {
  */
 export interface PlatformSystemHealthInput {
   state?: "ok" | "unavailable" | "permission_limited";
+  error?: string;
   degraded?: boolean;
-  sources?: Record<string, { state?: string; error?: string }>;
+  /** Raw service sends string statuses ("ok" | "unavailable"); objects also accepted. */
+  sources?: Record<string, string | { state?: string; error?: string }>;
   tenantsTotal?: number | null;
   tenantCounts?: {
     district: number;
@@ -54,12 +56,13 @@ export interface PlatformSystemHealthInput {
 
 /**
  * Matches the real `GET /api/admin-svc/platform/usage-trends` raw response shape
- * (`services/admin-svc/src/routes/platform.ts:816-824`, 7.4).
+ * (`services/admin-svc/src/routes/platform.ts:816-824`, 7.4/7.5.3).
  */
 export interface PlatformUsageTrendsInput {
   state?: "ok" | "unavailable" | "permission_limited";
-  days: number;
-  points: Array<{ day: string; newUsers: number; newLearners: number }>;
+  error?: string;
+  days?: number;
+  points?: Array<{ day: string; newUsers: number; newLearners: number }>;
   previousTotals?: {
     newUsers: number;
     newLearners: number;
@@ -67,6 +70,111 @@ export interface PlatformUsageTrendsInput {
     windowEnd: string;
   } | null;
   previousTotalsState?: "ok" | "unavailable";
+}
+
+function asFiniteNumOrNull(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+function asFiniteNum(v: unknown): number {
+  return typeof v === "number" && Number.isFinite(v) ? v : 0;
+}
+
+/**
+ * 7.5.3: Raw-response adapter for `GET /api/admin-svc/platform/system-health`.
+ * Zero demo fallback; preserves every service field including `nonprofit`,
+ * `foundation`, `sponsor`, `unknown`, `aiPrevious24h`, and raw string `sources`.
+ */
+export function adaptPlatformSystemHealthResponse(raw: unknown): PlatformSystemHealthInput {
+  if (!raw || typeof raw !== "object") {
+    return { state: "unavailable" };
+  }
+  const w = raw as Record<string, unknown>;
+  if (w.state === "unavailable" || w.state === "permission_limited") {
+    return { state: w.state };
+  }
+  if (typeof w.error === "string" && w.sources === undefined && w.tenantsTotal === undefined && w.tenantCounts === undefined) {
+    return { state: "unavailable", error: w.error };
+  }
+  const tc = w.tenantCounts && typeof w.tenantCounts === "object" ? (w.tenantCounts as Record<string, unknown>) : null;
+  const prev = w.aiPrevious24h && typeof w.aiPrevious24h === "object" ? (w.aiPrevious24h as Record<string, unknown>) : null;
+  return {
+    state: "ok",
+    degraded: Boolean(w.degraded),
+    sources: w.sources && typeof w.sources === "object" ? (w.sources as Record<string, string | { state?: string; error?: string }>) : undefined,
+    tenantsTotal: asFiniteNumOrNull(w.tenantsTotal),
+    tenantCounts: tc
+      ? {
+          district: asFiniteNum(tc.district),
+          school: asFiniteNum(tc.school),
+          family: asFiniteNum(tc.family),
+          nonprofit: asFiniteNum(tc.nonprofit),
+          foundation: asFiniteNum(tc.foundation),
+          sponsor: asFiniteNum(tc.sponsor),
+          unknown: asFiniteNum(tc.unknown),
+        }
+      : null,
+    aiRequests24h: asFiniteNumOrNull(w.aiRequests24h),
+    aiEstimatedCostUsd24h: asFiniteNumOrNull(w.aiEstimatedCostUsd24h),
+    aiAvgLatencyMs24h: asFiniteNumOrNull(w.aiAvgLatencyMs24h),
+    aiPrevious24h: prev
+      ? {
+          requestCount: asFiniteNumOrNull(prev.requestCount),
+          estimatedCostUsd: asFiniteNumOrNull(prev.estimatedCostUsd),
+          avgLatencyMs: asFiniteNumOrNull(prev.avgLatencyMs),
+          windowStart: typeof prev.windowStart === "string" ? prev.windowStart : "",
+          windowEnd: typeof prev.windowEnd === "string" ? prev.windowEnd : "",
+        }
+      : null,
+    aiPrevious24hState:
+      w.aiPrevious24hState === "ok" || w.aiPrevious24hState === "unavailable"
+        ? w.aiPrevious24hState
+        : undefined,
+  };
+}
+
+/**
+ * 7.5.3: Raw-response adapter for `GET /api/admin-svc/platform/usage-trends`.
+ * Zero demo fallback; error bodies without `points` resolve to `state: "unavailable"`.
+ */
+export function adaptPlatformUsageTrendsResponse(raw: unknown): PlatformUsageTrendsInput {
+  if (!raw || typeof raw !== "object") {
+    return { state: "unavailable", days: 0, points: [] };
+  }
+  const w = raw as Record<string, unknown>;
+  if (w.state === "unavailable" || w.state === "permission_limited") {
+    return { state: w.state, days: asFiniteNum(w.days), points: [] };
+  }
+  if (!Array.isArray(w.points)) {
+    return {
+      state: "unavailable",
+      error: typeof w.error === "string" ? w.error : "missing_points",
+      days: asFiniteNum(w.days),
+      points: [],
+    };
+  }
+  const prev = w.previousTotals && typeof w.previousTotals === "object" ? (w.previousTotals as Record<string, unknown>) : null;
+  return {
+    state: "ok",
+    days: asFiniteNum(w.days) || w.points.length,
+    points: w.points.map((p: any) => ({
+      day: typeof p?.day === "string" ? p.day : "",
+      newUsers: asFiniteNum(p?.newUsers),
+      newLearners: asFiniteNum(p?.newLearners),
+    })),
+    previousTotals: prev
+      ? {
+          newUsers: asFiniteNum(prev.newUsers),
+          newLearners: asFiniteNum(prev.newLearners),
+          windowStart: typeof prev.windowStart === "string" ? prev.windowStart : "",
+          windowEnd: typeof prev.windowEnd === "string" ? prev.windowEnd : "",
+        }
+      : null,
+    previousTotalsState:
+      w.previousTotalsState === "ok" || w.previousTotalsState === "unavailable"
+        ? w.previousTotalsState
+        : undefined,
+  };
 }
 
 export interface RebuiltPlatformKpi extends SharedKpiFields<string> {
@@ -139,8 +247,17 @@ export function buildRebuiltPlatformHomeViewModel(params: {
 }): RebuiltPlatformHomeViewModel {
   const { health, trends, readAt } = params;
   const asOf = utcAsOf(readAt);
-  const healthState = health.state ?? "ok";
-  const trendsState = trends.state ?? "ok";
+  const healthIsErrorBody =
+    typeof health.error === "string" &&
+    health.sources === undefined &&
+    health.tenantsTotal === undefined &&
+    health.tenantCounts === undefined;
+  const healthState: "ok" | "unavailable" | "permission_limited" =
+    health.state ?? (healthIsErrorBody ? "unavailable" : "ok");
+  const trendPoints = Array.isArray(trends.points) ? trends.points : [];
+  const trendDays = typeof trends.days === "number" && trends.days > 0 ? trends.days : trendPoints.length;
+  const trendsState: "ok" | "unavailable" | "permission_limited" =
+    trends.state ?? (Array.isArray(trends.points) ? "ok" : "unavailable");
 
   const tenantsVal: DashboardValue =
     healthState !== "ok"
@@ -163,8 +280,8 @@ export function buildRebuiltPlatformHomeViewModel(params: {
         ? { state: "ok", value: health.aiEstimatedCostUsd24h }
         : { state: "unavailable" };
 
-  const newUsersTotal = trends.points.reduce((sum, p) => sum + p.newUsers, 0);
-  const newLearnersTotal = trends.points.reduce((sum, p) => sum + p.newLearners, 0);
+  const newUsersTotal = trendPoints.reduce((sum, p) => sum + p.newUsers, 0);
+  const newLearnersTotal = trendPoints.reduce((sum, p) => sum + p.newLearners, 0);
   const newUsersVal: DashboardValue =
     trendsState !== "ok" ? { state: trendsState } : { state: "ok", value: newUsersTotal };
   const newLearnersVal: DashboardValue =
@@ -174,7 +291,7 @@ export function buildRebuiltPlatformHomeViewModel(params: {
     current: newUsersVal,
     previous: trends.previousTotals?.newUsers,
     previousOk: trends.previousTotalsState === "ok",
-    periodLabel: `vs previous ${trends.days} days (UTC)`,
+    periodLabel: `vs previous ${trendDays} days (UTC)`,
     windowStart: trends.previousTotals?.windowStart,
     windowEnd: trends.previousTotals?.windowEnd,
     fallbackReason: trends.previousTotalsState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
@@ -183,7 +300,7 @@ export function buildRebuiltPlatformHomeViewModel(params: {
     current: newLearnersVal,
     previous: trends.previousTotals?.newLearners,
     previousOk: trends.previousTotalsState === "ok",
-    periodLabel: `vs previous ${trends.days} days (UTC)`,
+    periodLabel: `vs previous ${trendDays} days (UTC)`,
     windowStart: trends.previousTotals?.windowStart,
     windowEnd: trends.previousTotals?.windowEnd,
     fallbackReason: trends.previousTotalsState === "unavailable" ? "source_unreadable" : "earlier_window_not_read",
@@ -245,16 +362,16 @@ export function buildRebuiltPlatformHomeViewModel(params: {
       direction: "up_good",
       comparison: newUsersComparison,
       // E4: sparkline appears only with its own series AND only when a comparison exists.
-      ...(trendsState === "ok" && trends.points.length > 0 && newUsersComparison.kind === "real"
+      ...(trendsState === "ok" && trendPoints.length > 0 && newUsersComparison.kind === "real"
         ? {
             series: {
               granularity: "day" as const,
-              labels: trends.points.map((p) => p.day),
-              points: trends.points.map<DashboardValue>((p) => ({ state: "ok", value: p.newUsers })),
+              labels: trendPoints.map((p) => p.day),
+              points: trendPoints.map<DashboardValue>((p) => ({ state: "ok", value: p.newUsers })),
             },
           }
         : {}),
-      periodLabel: `Last ${trends.days} days (UTC)`,
+      periodLabel: `Last ${trendDays} days (UTC)`,
       asOf,
       href: "/platform/tenants",
     },
@@ -265,16 +382,16 @@ export function buildRebuiltPlatformHomeViewModel(params: {
       figure: newLearnersVal,
       direction: "up_good",
       comparison: newLearnersComparison,
-      ...(trendsState === "ok" && trends.points.length > 0 && newLearnersComparison.kind === "real"
+      ...(trendsState === "ok" && trendPoints.length > 0 && newLearnersComparison.kind === "real"
         ? {
             series: {
               granularity: "day" as const,
-              labels: trends.points.map((p) => p.day),
-              points: trends.points.map<DashboardValue>((p) => ({ state: "ok", value: p.newLearners })),
+              labels: trendPoints.map((p) => p.day),
+              points: trendPoints.map<DashboardValue>((p) => ({ state: "ok", value: p.newLearners })),
             },
           }
         : {}),
-      periodLabel: `Last ${trends.days} days (UTC)`,
+      periodLabel: `Last ${trendDays} days (UTC)`,
       asOf,
       href: "/platform/tenants",
     },
@@ -305,19 +422,19 @@ export function buildRebuiltPlatformHomeViewModel(params: {
     kind: "trend",
     variant: "area",
     granularity: "day",
-    labels: trends.points.map((p) => p.day),
+    labels: trendPoints.map((p) => p.day),
     series: [
       {
         id: "new_users",
         label: "New users",
         direction: "up_good",
-        points: trends.points.map<DashboardValue>((p) => ({ state: "ok", value: p.newUsers })),
+        points: trendPoints.map<DashboardValue>((p) => ({ state: "ok", value: p.newUsers })),
       },
       {
         id: "new_learners",
         label: "New learners",
         direction: "up_good",
-        points: trends.points.map<DashboardValue>((p) => ({ state: "ok", value: p.newLearners })),
+        points: trendPoints.map<DashboardValue>((p) => ({ state: "ok", value: p.newLearners })),
       },
     ],
   };

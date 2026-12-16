@@ -324,6 +324,12 @@ describe("D14 Step 3 rebuilt home builders", () => {
 
   it("E4: school home never falls back Active learners to sessionsInWindow and labels term/year accurately", () => {
     const baseBag: SchoolSourceBag = {
+      periodResolution: {
+        requested: "term",
+        resolved: true,
+        windowDays: 64,
+        source: "school_calendar_terms",
+      },
       schoolSummary: okEnvelope({ name: "Oakridge" }),
       learners: okEnvelope({ total: 100, new30d: 4, supportBreakdown: null }),
       lessonActivity: okEnvelope({
@@ -370,7 +376,7 @@ describe("D14 Step 3 rebuilt home builders", () => {
         waitlisted: 0,
         activityState: "suppressed",
         activitySuppressed: true,
-        activitySuppressionReason: "small_cell_n_lt_5",
+        activitySuppressionReason: "small_cell_pair_lt_5",
       },
       economics: {
         currency: "usd",
@@ -380,7 +386,6 @@ describe("D14 Step 3 rebuilt home builders", () => {
         costPerActiveLearnerState: "suppressed",
       },
       term: { status: "active", startsAt: null, endsAt: null, graceEndsAt: null, daysRemaining: 45 },
-      vouchers: { redeemed: 120, issued: 60, expired: 15, revoked: 5, truncatedToLatest: 200 },
       cohortsState: "ok",
       cohorts: [
         {
@@ -403,28 +408,18 @@ describe("D14 Step 3 rebuilt home builders", () => {
           usageSuppressionReason: "pair_lt_5",
           attendanceRatePct: null,
         },
-        {
-          cohortId: "c3",
-          cohortName: "West Cohort",
-          learnerCount: null,
-          state: "suppressed",
-          suppressionReason: "cohort_usage_withheld",
-          usageState: "suppressed",
-          usageSuppressionReason: "cohort_usage_withheld",
-          attendanceRatePct: null,
-        },
       ],
     };
 
     const vm = buildRebuiltSponsorHomeViewModel({ scope: scope!, dashboard: payload, readAt: READ_AT });
     const activeKpi = vm.kpis.find((k) => k.id === "sponsor_active_learners")!;
-    expect(activeKpi.figure).toEqual({ state: "withheld", reason: "small_group" });
+    expect(activeKpi.figure).toEqual({ state: "withheld", reason: "protects_other_group" });
     expect(activeKpi.comparison).toEqual({ kind: "none", reason: "window_withheld" });
-    expect(vm.voucherMix.basis).toEqual({ kind: "latest_rows", limit: 200 });
+    expect(vm.voucherMix.sourceState).toBe("not_configured");
     // sharePct is 10 / 40 = 25% of total assigned learners, NOT attendanceRatePct (92%)
     expect(vm.cohorts.rows[0]!.sharePct).toEqual({ state: "ok", value: 25 });
     expect(vm.cohorts.rows[1]!.value).toEqual({ state: "withheld", reason: "protects_other_group" });
-    expect(vm.cohorts.rows[2]!.value).toEqual({ state: "withheld", reason: "below_source_threshold" });
+    expect((vm.cohorts.rows[1] as any).suppressionReason).toBe("complementary_region_lt_5");
     expect(Object.keys(vm.suppressionReasonCopy).sort()).toEqual([
       "cohort_usage_withheld",
       "complementary_region_lt_5",

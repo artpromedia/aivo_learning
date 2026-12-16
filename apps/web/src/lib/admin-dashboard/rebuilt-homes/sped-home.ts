@@ -12,6 +12,7 @@ import type { CustomerAdminScope } from "../types";
 import {
   capAttention,
   defaultRebuiltHostLabels,
+  formatReviewDueLabel,
   formatUtcAsOf,
   panelReadMeta,
   toDashboardValue,
@@ -187,16 +188,9 @@ export function buildRebuiltSpedHomeViewModel(params: {
   };
 
   // Condition 8: NO learner name anywhere in the queue rows.
-  // 7.4: align row overdue/due-today boundary with KPI (never "Due in 0 days").
+  // 7.5.3: align overdue boundary with KPI (`reviewDate < readAt`) — never "Due today" for a late review.
   const queueRows: RebuiltQueueRow<string>[] = reviews.slice(0, 5).map((r, index) => {
-    const isOverdue = r.overdue || r.daysUntilReview < 0;
-    const dueLabel = isOverdue
-      ? r.daysUntilReview === 0
-        ? "Overdue (< 1 day)"
-        : `Overdue by ${Math.abs(r.daysUntilReview)} days`
-      : r.daysUntilReview === 0
-        ? "Due today"
-        : `Due in ${r.daysUntilReview} days`;
+    const { isOverdue, dueLabel } = formatReviewDueLabel(r.reviewDate, r.daysUntilReview, readAt);
     return {
       id: `sped-review-${index + 1}`,
       obligation: "IEP review",

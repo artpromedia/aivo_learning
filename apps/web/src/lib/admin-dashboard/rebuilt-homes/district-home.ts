@@ -18,6 +18,7 @@ import {
   buildComparison,
   capAttention,
   defaultRebuiltHostLabels,
+  formatUnresolvedTermLabel,
   formatUtcAsOf,
   panelReadMeta,
   toDashboardValue,
@@ -71,12 +72,16 @@ export function buildRebuiltDistrictHomeViewModel(params: {
   const periodLabel =
     period === "term"
       ? termUnresolved
-        ? `Last ${periodDays} days (UTC, no term calendar found)`
-        : `This term (${periodDays} days, UTC)`
+        ? formatUnresolvedTermLabel("term", pr.windowDays, pr.reasonCode)
+        : pr?.resolved && typeof pr.windowDays === "number" && pr.windowDays > 0
+          ? `This term (${pr.windowDays} days, UTC)`
+          : "Current term (window unavailable)"
       : period === "year"
         ? termUnresolved
-          ? `Last ${periodDays} days (UTC, no school-year calendar found)`
-          : `This school year (${periodDays} days, UTC)`
+          ? formatUnresolvedTermLabel("year", pr.windowDays, pr.reasonCode)
+          : pr?.resolved && typeof pr.windowDays === "number" && pr.windowDays > 0
+            ? `This school year (${pr.windowDays} days, UTC)`
+            : "Current school year (window unavailable)"
         : `Last ${periodDays} days (UTC)`;
   const prevPeriodLabel = `vs previous ${periodDays} days (UTC)`;
 

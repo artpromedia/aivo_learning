@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildRebuiltPlatformHomeViewModel } from "../rebuilt-home";
+import {
+  adaptPlatformSystemHealthResponse,
+  adaptPlatformUsageTrendsResponse,
+  buildRebuiltPlatformHomeViewModel,
+} from "../rebuilt-home";
 
 const READ_AT = "2026-12-16T00:00:00.000Z";
 
@@ -128,5 +132,55 @@ describe("D14 Step 3 rebuilt platform home builder", () => {
     expect(hrefs).not.toContain("/platform/ai-costs");
     expect(hrefs).not.toContain("/platform/users");
     expect(hrefs.every((h) => h === "/platform/tenants" || h === "/platform/ai-governance")).toBe(true);
+  });
+
+  it("7.5.3: raw adapters preserve nonprofit/foundation/sponsor/aiPrevious24h/string sources, handle degraded null figures, and never throw on error bodies without points", () => {
+    const rawHealth = {
+      degraded: true,
+      sources: { tenants: "ok", aiUsage: "unavailable" },
+      tenantsTotal: 25,
+      tenantCounts: {
+        district: 8,
+        school: 7,
+        family: 5,
+        nonprofit: 3,
+        foundation: 2,
+        sponsor: 5,
+        unknown: 0,
+      },
+      aiRequests24h: null,
+      aiEstimatedCostUsd24h: null,
+      aiAvgLatencyMs24h: null,
+      aiPrevious24h: {
+        requestCount: 100,
+        estimatedCostUsd: 4.5,
+        avgLatencyMs: 180,
+        windowStart: "2026-12-14T12:00:00.000Z",
+        windowEnd: "2026-12-15T12:00:00.000Z",
+      },
+      aiPrevious24hState: "ok",
+    };
+    const rawErrorTrends = { error: "usage_trends_unavailable" };
+
+    const adaptedHealth = adaptPlatformSystemHealthResponse(rawHealth);
+    const adaptedTrends = adaptPlatformUsageTrendsResponse(rawErrorTrends);
+
+    expect(adaptedHealth.tenantCounts?.nonprofit).toBe(3);
+    expect(adaptedHealth.tenantCounts?.foundation).toBe(2);
+    expect(adaptedHealth.tenantCounts?.sponsor).toBe(5);
+    expect(adaptedHealth.aiPrevious24h?.requestCount).toBe(100);
+    expect(adaptedHealth.sources?.aiUsage).toBe("unavailable");
+    expect(adaptedTrends.state).toBe("unavailable");
+
+    // Must not throw when trends is an error body without `points`
+    const vm = buildRebuiltPlatformHomeViewModel({
+      readAt: READ_AT,
+      health: adaptedHealth,
+      trends: adaptedTrends,
+    });
+    expect(vm.kpis.find((k) => k.id === "platform_tenants")!.figure).toEqual({ state: "ok", value: 25 });
+    expect(vm.kpis.find((k) => k.id === "platform_ai_requests_24h")!.figure).toEqual({ state: "unavailable" });
+    expect(vm.kpis.find((k) => k.id === "platform_new_users")!.figure).toEqual({ state: "unavailable" });
+    expect(vm.kpis.find((k) => k.id === "platform_new_learners")!.figure).toEqual({ state: "unavailable" });
   });
 });

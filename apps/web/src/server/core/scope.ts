@@ -7,9 +7,56 @@
  */
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/client";
-import { learners, learnerTeachers, iepServices, iepProfiles } from "../db/schema";
+import { learners, learnerTeachers, iepServices, iepProfiles, spedTeamMemberships } from "../db/schema";
 import { type Actor, isReadScopedRole, isAdmin } from "./rbac";
 import type { TeacherScopeSyncOutcome } from "../services/family/teacher-scope-sync";
+
+const FAMILY_TEAM_ROLES = new Set(["parent", "guardian", "student", "learner"]);
+
+function isActiveUnexpiredStaffMembership(
+  row: { role?: string | null; expiresAt?: Date | string | null },
+  nowMs: number,
+): boolean {
+  if (row.expiresAt && new Date(row.expiresAt).getTime() <= nowMs) return false;
+  if (row.role && FAMILY_TEAM_ROLES.has(row.role.toLowerCase())) return false;
+  return true;
+}
+
+function isMissingRelationError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { code?: string; cause?: { code?: string }; message?: string };
+  const code = e.code ?? e.cause?.code;
+  if (code === "42P01") return true;
+  return typeof e.message === "string" && e.message.includes("does not exist");
+}
+
+async function queryActiveStaffTeamMemberships(
+  db: Db,
+  tenantId: string,
+  personId: string,
+  learnerId?: string,
+): Promise<Array<{ learnerId: string; role: string; expiresAt: Date | string | null }>> {
+  try {
+    const conds = [
+      eq(spedTeamMemberships.tenantId, tenantId),
+      eq(spedTeamMemberships.personId, personId),
+      eq(spedTeamMemberships.state, "active"),
+    ];
+    if (learnerId) conds.push(eq(spedTeamMemberships.learnerId, learnerId));
+    return await db
+      .select({
+        learnerId: spedTeamMemberships.learnerId,
+        role: spedTeamMemberships.role,
+        expiresAt: spedTeamMemberships.expiresAt,
+      })
+      .from(spedTeamMemberships)
+      .where(and(...conds));
+  } catch (err) {
+    // Self-contained web PGlite schema may not include @aivo/db's sped_team_memberships.
+    if (isMissingRelationError(err)) return [];
+    throw err;
+  }
+}
 
 /**
  * Revalidate this teacher's mirrored links against the canonical family-svc
@@ -110,8 +157,14 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
     case "therapist":
     case "case_manager":
     case "counselor": {
-      // Caseload = learners with an IEP service line assigned to this provider
-      // in the same tenant. Join iep_services (provider) → iep_profiles (learner).
+      // Match iep-svc's `resolveIepLearnerAccess`: active, unexpired
+      // `sped_team_memberships` row (case_manager / team_member) PLUS
+      // `iep_services.providerId` for providers delivering a service line.
+      const nowMs = Date.now();
+      const teamRows = await queryActiveStaffTeamMemberships(db, actor.tenantId, actor.id, learnerId);
+      if (teamRows.some((r) => isActiveUnexpiredStaffMembership(r, nowMs))) {
+        return true;
+      }
       const [link] = await db
         .select({ id: iepServices.id })
         .from(iepServices)
@@ -220,12 +273,19 @@ export async function readableLearnerIds(
     case "therapist":
     case "case_manager":
     case "counselor": {
-      const rows = await db
+      const nowMs = Date.now();
+      const teamRows = await queryActiveStaffTeamMemberships(db, actor.tenantId, actor.id);
+      const serviceRows = await db
         .select({ learnerId: iepProfiles.learnerId })
         .from(iepServices)
         .innerJoin(iepProfiles, eq(iepServices.profileId, iepProfiles.id))
         .where(and(eq(iepServices.tenantId, actor.tenantId), eq(iepServices.providerId, actor.id)));
-      return new Set(rows.map((r) => r.learnerId));
+      const ids = new Set<string>();
+      for (const r of teamRows) {
+        if (isActiveUnexpiredStaffMembership(r, nowMs)) ids.add(r.learnerId);
+      }
+      for (const r of serviceRows) ids.add(r.learnerId);
+      return ids;
     }
     default:
       return new Set();

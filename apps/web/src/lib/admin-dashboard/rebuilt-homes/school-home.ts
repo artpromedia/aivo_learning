@@ -19,6 +19,8 @@ import {
   buildComparison,
   capAttention,
   defaultRebuiltHostLabels,
+  formatReviewDueLabel,
+  formatUnresolvedTermLabel,
   formatUtcAsOf,
   panelReadMeta,
   toDashboardValue,
@@ -82,16 +84,16 @@ export function buildRebuiltSchoolHomeViewModel(params: {
         ? "Last 30 days (UTC)"
         : period === "term"
           ? termUnresolved
-            ? `Last ${windowDays ?? 30} days (UTC, no term calendar found)`
-            : typeof windowDays === "number" && windowDays > 0
+            ? formatUnresolvedTermLabel("term", windowDays, pr.reasonCode)
+            : pr?.resolved && typeof windowDays === "number" && windowDays > 0
               ? `This term (${windowDays} days, UTC)`
-              : "This term (UTC)"
+              : "Current term (window unavailable)"
           : period === "year"
             ? termUnresolved
-              ? `Last ${windowDays ?? 30} days (UTC, no school-year calendar found)`
-              : typeof windowDays === "number" && windowDays > 0
+              ? formatUnresolvedTermLabel("year", windowDays, pr.reasonCode)
+              : pr?.resolved && typeof windowDays === "number" && windowDays > 0
                 ? `This school year (${windowDays} days, UTC)`
-                : "This school year (UTC)"
+                : "Current school year (window unavailable)"
             : `Last ${windowDays ?? 90} days (UTC)`;
   const prevPeriodLabel =
     period === "7d"
@@ -215,7 +217,7 @@ export function buildRebuiltSchoolHomeViewModel(params: {
     },
     {
       id: "school_overdue_reviews",
-      label: "Overdue IEP reviews",
+      label: "Overdue IEP reviews (past 365 days)",
       unit: "count",
       figure: overdueReviewsVal,
       direction: "down_good",
@@ -271,18 +273,20 @@ export function buildRebuiltSchoolHomeViewModel(params: {
   };
 
   // Condition 8: NO learner name anywhere in the queue rows.
+  // 7.5.3: align overdue boundary with KPI (`reviewDate < readAt`) — never "Due in 0 days".
   const upcomingReviews = bag.schoolIep?.data?.upcomingReviews ?? [];
-  const queueRows: RebuiltQueueRow<string>[] = upcomingReviews.slice(0, 5).map((r, index) => ({
-    id: `plan-review-${index + 1}`,
-    obligation: "IEP review",
-    dueLabel: r.overdue
-      ? `Overdue by ${Math.abs(r.daysUntilReview)} days`
-      : `Due in ${r.daysUntilReview} days`,
-    tone: r.overdue ? "danger" : r.daysUntilReview <= 7 ? "warn" : "neutral",
-    href: r.overdue
-      ? "/admin/school/sped/reviews?filter=overdue"
-      : "/admin/school/sped/reviews",
-  }));
+  const queueRows: RebuiltQueueRow<string>[] = upcomingReviews.slice(0, 5).map((r, index) => {
+    const { isOverdue, dueLabel } = formatReviewDueLabel(r.reviewDate, r.daysUntilReview, readAt);
+    return {
+      id: `plan-review-${index + 1}`,
+      obligation: "IEP review",
+      dueLabel,
+      tone: isOverdue ? "danger" : r.daysUntilReview <= 7 ? "warn" : "neutral",
+      href: isOverdue
+        ? "/admin/school/sped/reviews?filter=overdue"
+        : "/admin/school/sped/reviews",
+    };
+  });
 
   // Never fall back to the capped upcomingReviews preview list when service
   // windows are absent — return `not_configured` (not read) instead.
