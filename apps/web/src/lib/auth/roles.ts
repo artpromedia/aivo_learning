@@ -24,8 +24,9 @@ export function roleHome(role: Role): string {
     case "caregiver":
       return "/caregiver";
     case "teacher":
-    case "paraprofessional":
       return "/teacher";
+    case "paraprofessional":
+      return "/teacher/students";
     case "therapist":
     case "counselor":
     case "case_manager":
@@ -56,7 +57,7 @@ export function roleHome(role: Role): string {
 export function roleSettings(role: Role): string {
   if (isAdminRole(role)) return "/admin/settings";
   if (role === "community_facilitator") return "/facilitator";
-  if (role === "paraprofessional") return "/teacher/settings";
+  if (role === "paraprofessional") return "/teacher/students";
   if (role === "counselor" || role === "case_manager") return "/therapist/settings";
   return `/${role}/settings`;
 }
@@ -75,12 +76,28 @@ export function isUnmappedProvisionableRole(rawRole: string | null | undefined):
 }
 
 /**
- * True when the layout at `roleHome(role)` currently admits `role` (D15 S1 + B1.7).
- * Under D15 Choice 7 (B1.7), `case_manager` and `counselor` are admitted by
- * `/therapist` and `paraprofessional` is admitted by `/teacher`.
+ * True when the layout/page at `roleHome(role)` currently admits `role` (D15 S1 + B1.7/E7).
+ * Under D15 Choice 7, `case_manager` and `counselor` are admitted at `/therapist`
+ * and `paraprofessional` is admitted only at the read-only `/teacher/students` list.
  */
-export function roleHomeAdmitsRole(_role: Role): boolean {
-  return true;
+export function roleHomeAdmitsRole(role: Role): boolean {
+  switch (role) {
+    case "parent":
+    case "caregiver":
+    case "teacher":
+    case "paraprofessional":
+    case "therapist":
+    case "counselor":
+    case "case_manager":
+    case "community_facilitator":
+    case "learner":
+    case "platform_admin":
+    case "sponsor_admin":
+    case "district_admin":
+    case "school_admin":
+    case "sped_lead":
+      return true;
+  }
 }
 
 /** Catalogue key naming the workspace area at `roleHome(role)` for refusal copy. */

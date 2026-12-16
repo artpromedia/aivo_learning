@@ -39,13 +39,13 @@ describe("D15 B1.B2 (AU-10): stable learner sign-in picture", () => {
 });
 
 describe("D15 Choices 7 & 7b (B1.7, B1.7b): support role admission & paused provisioning", () => {
-  it("admits case_manager and counselor to /therapist and paraprofessional to /teacher while existing sessions keep working", () => {
+  it("admits case_manager and counselor to /therapist and paraprofessional to read-only /teacher/students while existing sessions keep working", () => {
     expect(mapIdentityRole("CASE_MANAGER")).toBe("case_manager");
     expect(mapIdentityRole("COUNSELOR")).toBe("counselor");
     expect(mapIdentityRole("PARAPROFESSIONAL")).toBe("paraprofessional");
     expect(roleHome("case_manager")).toBe("/therapist");
     expect(roleHome("counselor")).toBe("/therapist");
-    expect(roleHome("paraprofessional")).toBe("/teacher");
+    expect(roleHome("paraprofessional")).toBe("/teacher/students");
     expect(roleHomeAdmitsRole("case_manager")).toBe(true);
     expect(roleHomeAdmitsRole("counselor")).toBe(true);
     expect(roleHomeAdmitsRole("paraprofessional")).toBe(true);
