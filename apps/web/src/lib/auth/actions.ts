@@ -8,6 +8,7 @@ import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
 import { districtInviteReturn } from "./district-invite-link";
 import { SESSION_COOKIE, getSession, writeSession } from "./session";
+import { sanitizeReturnTo } from "./return-to";
 import {
   loginWithIdentity,
   verifyMfa,
@@ -109,14 +110,12 @@ async function redirectToPlatformHandoff(): Promise<never> {
 }
 
 /**
- * Validate a post-login `returnTo`: only same-site absolute paths are allowed,
- * so a crafted invite/deep link can't turn the login redirect into an
- * open-redirect to an external origin.
+ * Validate a post-login `returnTo` using the shared strict same-site validator
+ * in `lib/auth/session.ts` (7.2 — blocks `/\evil.example`, `/%5C`, control/whitespace,
+ * external origins, and auth loops).
  */
 function safeReturnToRaw(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
-  return trimmed;
+  return sanitizeReturnTo(raw);
 }
 function safeReturnTo(formData: FormData): string | null {
   return safeReturnToRaw(String(formData.get("returnTo") ?? ""));

@@ -11,7 +11,7 @@ import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
 import { createTestDb, shouldSeedDemo, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
-import { assertCanReadLearner } from "../core/scope";
+import { assertCanReadLearner, readableLearnerIds } from "../core/scope";
 import { createPost, listPublishedPosts, getPublishedPost } from "../services/blog/service";
 import { mapIdentityRole } from "@/lib/auth/identity";
 
@@ -133,13 +133,30 @@ describe("F-15 assertCanReadLearner enforces relationship scope", () => {
     expect(await assertCanReadLearner(db, alvarez, "liam")).toBe(false);
   });
 
-  it("E7: fail-closed default branch refuses counselor, case_manager, and community_facilitator", async () => {
-    const counselor: Actor = { id: "ppl-counselor", role: "counselor", tenantId: T };
-    const caseManager: Actor = { id: "ppl-case-mgr", role: "case_manager", tenantId: T };
-    const facilitator: Actor = { id: "ppl-facilitator", role: "community_facilitator", tenantId: T };
-    expect(await assertCanReadLearner(db, counselor, "liam")).toBe(false);
-    expect(await assertCanReadLearner(db, caseManager, "liam")).toBe(false);
+  it("Choice 7 (7.1): case_manager and counselor read only their assigned caseload; community_facilitator stays refused", async () => {
+    for (const role of ["case_manager", "counselor"] as const) {
+      // Assigned via existing iep_services.provider_id (ppl-reyes → liam only)
+      const assigned: Actor = { id: "ppl-reyes", role, tenantId: T };
+      expect(await assertCanReadLearner(db, assigned, "liam")).toBe(true);
+      expect(await assertCanReadLearner(db, assigned, "zoe")).toBe(false);
+      const ids = await readableLearnerIds(db, assigned);
+      expect(ids).toEqual(new Set(["liam"]));
+
+      // Unassigned actor in the same tenant is refused
+      const unassigned: Actor = { id: "ppl-unassigned", role, tenantId: T };
+      expect(await assertCanReadLearner(db, unassigned, "liam")).toBe(false);
+      expect(await readableLearnerIds(db, unassigned)).toEqual(new Set());
+
+      // Cross-tenant is refused even with the same providerId
+      const otherTenant: Actor = { id: "ppl-reyes", role, tenantId: "tenant-other" };
+      expect(await assertCanReadLearner(db, otherTenant, "liam")).toBe(false);
+      expect(await readableLearnerIds(db, otherTenant)).toEqual(new Set());
+    }
+
+    // community_facilitator stays refused
+    const facilitator: Actor = { id: "ppl-reyes", role: "community_facilitator", tenantId: T };
     expect(await assertCanReadLearner(db, facilitator, "liam")).toBe(false);
+    expect(await readableLearnerIds(db, facilitator)).toEqual(new Set());
   });
 });
 
