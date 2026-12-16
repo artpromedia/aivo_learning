@@ -354,18 +354,21 @@ def test_the_canonical_messages_pass_the_gateway_s_pre_egress_identifier_screen(
 #: template, and every system pin is unchanged. Re-recorded again for DV1-6b's
 #: false-equation rule; all LESSON_SHELL user pins change, and system pins
 #: remain unchanged.
+#: Re-recorded for B6.9 (4.MD.B.4 two-action fractional line-plot rule,
+#: lesson-shell/2.7.0); all LESSON_SHELL user pins change, and system pins
+#: remain unchanged.
 LESSON_SHELL_PINS = {
     "builder_default_plan": (
         "69c303be8fd7e54171abb63cbf89ed8bfed040ba6c889bb9aed2955770a37698",
-        "d43c379a6f3cbb264f688a0eb3a155b8bdac7e94366844b3a9658c6fd1032b61",
+        "4a0b532c368462c943e179bb92fefb483071cf7a46b61b56cfbcf72c5a65dd43",
     ),
     "route_default_plan": (
         "147619bb80f501cf990e19bff488c9b53415d88bc4c18c169226208c431d62ef",
-        "d30d9143e08ae10465b3bfd0eb065ad03aece4874bb7bcef966c79cc59ab46dd",
+        "ed288f802c822de4699d15120d83d7f03c5d04f028a170dc65c575565a25ebdf",
     ),
     "route_fixture_plan": (
         "34c276be7e6102cc77907e78b73b5de8f63101dcfc0cb66fa639103fca63e56f",
-        "ac3d0fa436933a972d126264e11a3914ec47bc5f8763f8244fa0b367c1fd6fbf",
+        "17556dadbad984164eb6c742407a084bdad8cdd0522bfeab977f2a20322d6526",
     ),
 }
 
