@@ -1,3 +1,6 @@
+import { getLocale } from "next-intl/server";
+import { oneProductIepEnabled } from "@/lib/one-product/area-flags";
+import { iepPresentation } from "@/app/(iep-workspace)/presentation";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { LivingIEP } from "@/components/iep/LivingIEP";
@@ -27,7 +30,7 @@ export default async function StaffIepPage({
   searchParams,
 }: {
   params: Promise<{ learnerId: string }>;
-  searchParams?: Promise<{ returnTo?: string }>;
+  searchParams?: Promise<{ returnTo?: string; tab?: string }>;
 }) {
   const { learnerId } = await params;
   const sp = searchParams ? await searchParams : undefined;
@@ -36,6 +39,10 @@ export default async function StaffIepPage({
   const { role } = user;
   if (await isIepCanonicalEnabledForTenant(user.tenantId)) {
     if (role === "parent") redirect(`/family/${encodeURIComponent(learnerId)}/iep`);
+    // Pick the staff view only after the existing cutover and family redirect.
+    if (await oneProductIepEnabled()) {
+      return <LearnerOverviewCanonical learnerId={learnerId} presentation={iepPresentation(await getLocale(), sp?.tab)} />;
+    }
     return <LearnerOverviewCanonical learnerId={learnerId} />;
   }
 
