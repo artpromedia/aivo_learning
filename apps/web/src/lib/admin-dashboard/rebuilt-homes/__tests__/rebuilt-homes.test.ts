@@ -78,7 +78,7 @@ describe("D14 Step 3 rebuilt home builders", () => {
         weights: {},
         missingEvidence: [],
         reasonCode: "ok",
-        remediationPath: "/admin/district/compliance",
+        remediationPath: "/admin/compliance",
       }),
       participationTrend: okEnvelope({
         windowDays: 30,
@@ -116,6 +116,8 @@ describe("D14 Step 3 rebuilt home builders", () => {
     expect(vm.asOf.label).toContain("UTC");
     const activeKpi = vm.kpis.find((k) => k.id === "active_learners")!;
     expect(activeKpi.figure).toEqual({ state: "ok", value: 300 });
+    // E4: Active learners must NOT carry the mastery series as a sparkline.
+    expect(activeKpi.series).toBeUndefined();
     expect(activeKpi.comparison.kind).toBe("real");
     if (activeKpi.comparison.kind === "real") {
       expect(activeKpi.comparison.deltaAbsolute).toBe(50);
@@ -123,6 +125,20 @@ describe("D14 Step 3 rebuilt home builders", () => {
     }
     // Unobserved day stays empty, never 0
     expect(vm.trend.series[0]!.points[1]).toEqual({ state: "empty" });
+
+    // E4: Without includeActivity, Active learners is "not read" (not_configured),
+    // distinct from a failed read ("unavailable"); New learners on 7d does NOT fall back to 30d delta.
+    const noAct7dVm = buildRebuiltDistrictHomeViewModel({
+      bag: {
+        ...bag,
+        participationTrend: okEnvelope({ windowDays: 7, hasTrend: false, observedTrendDays: 0, trendDays: [] }),
+      },
+      scope: DISTRICT_SCOPE,
+      period: "7d",
+      readAt: READ_AT,
+    });
+    expect(noAct7dVm.kpis.find((k) => k.id === "active_learners")!.figure).toEqual({ state: "not_configured" });
+    expect(noAct7dVm.kpis.find((k) => k.id === "new_learners")!.figure).toEqual({ state: "not_configured" });
 
     // Stale learners source must suppress comparison with stale_current_value
     const staleVm = buildRebuiltDistrictHomeViewModel({
@@ -254,36 +270,150 @@ describe("D14 Step 3 rebuilt home builders", () => {
     expect(spedVm.planReviewsQueue.queueHref).toBe("/admin/school/sped/reviews");
   });
 
-  it("sponsor home: resolves scope from token role, preserves suppressed/unavailable, and labels 200-row basis", () => {
+  it("E4: SPED bar segments sum to total under basis=complete and absent windows never fall back to 0 or preview list", () => {
+    const spedBag: SpedSourceBag = {
+      reviewDeadlines: okEnvelope({
+        activeIepGoals: 24,
+        upcomingReviews: [
+          { learnerId: "l1", learnerName: "Hidden", reviewDate: "2026-12-18", daysUntilReview: 2, overdue: false, lifecycleState: "ACTIVE" },
+        ],
+        windows: {
+          activeIeps: 24,
+          reviewsOverdue: 3,
+          reviewsDue7: 4,
+          reviewsDue30: 10, // includes the 4 due in 7d -> 8–30d must be 6, NOT 10
+          reviewsDue120: 17, // 31–120d must be 7
+          windowDays: 120,
+        },
+      }),
+    };
+    const vm = buildRebuiltSpedHomeViewModel({
+      bag: spedBag,
+      scope: SCHOOL_SCOPE,
+      period: "30d",
+      readAt: READ_AT,
+    });
+    expect(vm.reviewDeadlineMix.basis).toEqual({ kind: "complete" });
+    expect(vm.reviewDeadlineMix.total).toEqual({ state: "ok", value: 20 });
+    const due8to30 = vm.reviewDeadlineMix.segments.find((s) => s.id === "due_30d")!;
+    expect(due8to30.value).toEqual({ state: "ok", value: 6 });
+    const sum = vm.reviewDeadlineMix.segments.reduce(
+      (acc, s) => acc + (s.value.state === "ok" ? s.value.value : 0),
+      0,
+    );
+    expect(sum).toBe(20);
+
+    // Absent windows must NOT fabricate 0 or count from upcomingReviews preview list
+    const absentVm = buildRebuiltSpedHomeViewModel({
+      bag: {
+        reviewDeadlines: okEnvelope({
+          activeIepGoals: 24,
+          upcomingReviews: [
+            { learnerId: "l1", learnerName: "Hidden", reviewDate: "2026-12-10", daysUntilReview: -6, overdue: true, lifecycleState: "ACTIVE" },
+          ],
+          windows: null,
+        }),
+      },
+      scope: SCHOOL_SCOPE,
+      period: "30d",
+      readAt: READ_AT,
+    });
+    expect(absentVm.kpis.find((k) => k.id === "sped_reviews_overdue")!.figure).toEqual({ state: "not_configured" });
+    expect(absentVm.reviewDeadlineMix.total).toEqual({ state: "not_configured" });
+  });
+
+  it("E4: school home never falls back Active learners to sessionsInWindow and labels term/year accurately", () => {
+    const baseBag: SchoolSourceBag = {
+      schoolSummary: okEnvelope({ name: "Oakridge" }),
+      learners: okEnvelope({ total: 100, new30d: 4, supportBreakdown: null }),
+      lessonActivity: okEnvelope({
+        completionRate: 80,
+        hasLessonActivity: true,
+        sessionsInWindow: 310,
+        termTrend: [{ day: "2026-12-15", sessions: 20, completionRate: 80 }],
+        windowDays: 64,
+      }),
+    };
+    const termVm = buildRebuiltSchoolHomeViewModel({
+      bag: baseBag,
+      scope: SCHOOL_SCOPE,
+      period: "term",
+      readAt: READ_AT,
+    });
+    expect(termVm.periodLabel).toBe("This term (64 days, UTC)");
+    // Must NOT fall back to 310 sessionsInWindow
+    expect(termVm.kpis.find((k) => k.id === "school_active_learners")!.figure).toEqual({ state: "not_configured" });
+    // No comparison => no sparkline on completion rate
+    expect(termVm.kpis.find((k) => k.id === "school_completion_rate")!.series).toBeUndefined();
+
+    const yearVm = buildRebuiltSchoolHomeViewModel({
+      bag: baseBag,
+      scope: SCHOOL_SCOPE,
+      period: "year",
+      readAt: READ_AT,
+    });
+    expect(yearVm.periodLabel).toBe("This school year (64 days, UTC)");
+  });
+
+  it("sponsor home: consumes real buildSponsorDashboard shape, exact suppression reasons, cohort sharePct, and 200-row basis", () => {
     expect(resolveSponsorScope({ tenantId: "t1", tokenRole: "DISTRICT_ADMIN" })).toBeNull();
     const scope = resolveSponsorScope({ tenantId: "t-sponsor", tokenRole: "NONPROFIT_ADMIN", displayName: "Hope Foundation" });
     expect(scope).not.toBeNull();
 
     const payload: SponsorDashboardPayload = {
       seats: {
-        purchased: 100,
-        assigned: 8,
+        bought: 100,
+        assigned: 40,
         active: null,
         dormant: null,
+        available: 60,
+        waitlisted: 0,
         activityState: "suppressed",
-        activityReason: "small_group",
+        activitySuppressed: true,
+        activitySuppressionReason: "small_cell_n_lt_5",
       },
-      costPerActiveLearnerUsd: null,
+      economics: {
+        currency: "usd",
+        perSeatCents: 12000,
+        totalContractCents: 1200000,
+        costPerActiveLearnerCents: null,
+        costPerActiveLearnerState: "suppressed",
+      },
+      term: { status: "active", startsAt: null, endsAt: null, graceEndsAt: null, daysRemaining: 45 },
       vouchers: { redeemed: 120, issued: 60, expired: 15, revoked: 5, truncatedToLatest: 200 },
       cohortsState: "ok",
       cohorts: [
         {
-          id: "c1",
-          name: "North Cohort",
+          cohortId: "c1",
+          cohortName: "North Cohort",
+          learnerCount: 10,
+          state: "ok",
+          suppressionReason: null,
+          usageState: "ok",
+          usageSuppressionReason: null,
+          attendanceRatePct: 92,
+        },
+        {
+          cohortId: "c2",
+          cohortName: "East Cohort",
           learnerCount: null,
-          countState: "suppressed",
-          countReason: "protects_other_group",
-          activeRatePct: null,
+          state: "suppressed",
+          suppressionReason: "complementary_region_lt_5",
           usageState: "suppressed",
-          usageReason: "protects_other_group",
+          usageSuppressionReason: "pair_lt_5",
+          attendanceRatePct: null,
+        },
+        {
+          cohortId: "c3",
+          cohortName: "West Cohort",
+          learnerCount: null,
+          state: "suppressed",
+          suppressionReason: "cohort_usage_withheld",
+          usageState: "suppressed",
+          usageSuppressionReason: "cohort_usage_withheld",
+          attendanceRatePct: null,
         },
       ],
-      termDaysRemaining: 45,
     };
 
     const vm = buildRebuiltSponsorHomeViewModel({ scope: scope!, dashboard: payload, readAt: READ_AT });
@@ -291,7 +421,16 @@ describe("D14 Step 3 rebuilt home builders", () => {
     expect(activeKpi.figure).toEqual({ state: "withheld", reason: "small_group" });
     expect(activeKpi.comparison).toEqual({ kind: "none", reason: "window_withheld" });
     expect(vm.voucherMix.basis).toEqual({ kind: "latest_rows", limit: 200 });
-    expect(vm.cohorts.rows[0]!.value).toEqual({ state: "withheld", reason: "protects_other_group" });
+    // sharePct is 10 / 40 = 25% of total assigned learners, NOT attendanceRatePct (92%)
+    expect(vm.cohorts.rows[0]!.sharePct).toEqual({ state: "ok", value: 25 });
+    expect(vm.cohorts.rows[1]!.value).toEqual({ state: "withheld", reason: "protects_other_group" });
+    expect(vm.cohorts.rows[2]!.value).toEqual({ state: "withheld", reason: "below_source_threshold" });
+    expect(Object.keys(vm.suppressionReasonCopy).sort()).toEqual([
+      "cohort_usage_withheld",
+      "complementary_region_lt_5",
+      "pair_lt_5",
+      "small_cell_n_lt_5",
+    ]);
 
     const unavailableVm = buildRebuiltSponsorHomeViewModel({ scope: scope!, dashboard: null, readAt: READ_AT });
     expect(unavailableVm.kpis.every((k) => k.figure.state === "unavailable")).toBe(true);
