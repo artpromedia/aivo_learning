@@ -147,9 +147,11 @@ patches:
       # switches on (they need the fixture register route, B6.5). The learner
       # switches set aside, for staging only, the owner's B6.6 condition (no
       # learner switch before B6.7 delivers the supports) and the open D7.
-      # AIVO_PLATFORM_CONTROL_PLANE_V2 stays off (D14 choice 4). Each switch
-      # below has a kill switch, AIVO_KILL_<name without AIVO_FEATURE_>, that
-      # turns it off without a deploy. The learner stage's value is decided by identity-svc
+      # The platform console's switches (AIVO_PLATFORM_HOME_V3 and
+      # AIVO_PLATFORM_CONTROL_PLANE_V2) are in the platform-admin staging overlay.
+      # Each switch below has a kill switch, AIVO_KILL_<name without
+      # AIVO_FEATURE_>, that turns it off without a deploy. The learner stage's
+      # value is decided by identity-svc
       # (values-staging-identity-svc.yaml) and the lesson projection's by
       # learning-svc as well (values-staging-learning-svc.yaml); both carry the
       # same value as here.
