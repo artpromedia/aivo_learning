@@ -257,9 +257,14 @@ export function buildRebuiltSchoolHomeViewModel(params: {
       : "/admin/school/sped/reviews",
   }));
 
-  const totalObligations = toDashboardValue(bag.schoolIep, (d) =>
-    d.windows ? d.windows.reviewsOverdue + d.windows.reviewsDue120 : (d.upcomingReviews ?? []).length,
-  );
+  // Never fall back to the capped upcomingReviews preview list when service
+  // windows are absent — return `not_configured` (not read) instead.
+  const totalObligations: DashboardValue =
+    bag.schoolIep?.state === "ok" && !bag.schoolIep.data?.windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.schoolIep, (d) =>
+          d.windows ? d.windows.reviewsOverdue + d.windows.reviewsDue120 : undefined,
+        );
 
   const attentionItems: RebuiltAttentionItem<string>[] = [];
   if (overdueReviewsVal.state === "ok" && overdueReviewsVal.value > 0) {

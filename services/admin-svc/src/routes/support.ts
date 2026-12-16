@@ -1104,15 +1104,10 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
       }
 
-      let recipientEmail = ticket.requesterEmail?.trim() || null;
-      if (!recipientEmail && ticket.userId) {
-        const [u] = await db
-          .select({ email: users.email })
-          .from(users)
-          .where(eq(users.id, ticket.userId))
-          .limit(1);
-        recipientEmail = u?.email?.trim() || null;
-      }
+      // Approved recipient rule (proposal-d18-support-reply-handoff.md §4;
+      // DECISIONS.md:483): a case without its own requester_email answers 422;
+      // never fall back to the linked user's email.
+      const recipientEmail = ticket.requesterEmail?.trim() || null;
       if (!recipientEmail) {
         return reply.code(422).send({
           error: "case has no requester_email for outbound reply",

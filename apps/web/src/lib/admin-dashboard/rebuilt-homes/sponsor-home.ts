@@ -102,13 +102,13 @@ export interface SponsorDashboardPayload {
     activitySuppressed?: boolean;
     activitySuppressionReason?: SponsorServiceSuppressionReason;
   };
-  economics: {
+  economics?: {
     currency?: string;
     perSeatCents?: number;
     totalContractCents?: number;
-    costPerActiveLearnerCents: number | null;
+    costPerActiveLearnerCents?: number | null;
     costPerActiveLearnerState?: SponsorDisclosureState;
-  };
+  } | null;
   term?: {
     status?: string;
     startsAt?: string | null;
@@ -289,16 +289,15 @@ export function buildRebuiltSponsorHomeViewModel(params: {
     dashboard.seats.dormant,
     dashboard.seats.activitySuppressionReason,
   );
-  const costState = dashboard.economics.costPerActiveLearnerState ?? dashboard.seats.activityState;
-  const costUsd =
-    typeof dashboard.economics.costPerActiveLearnerCents === "number"
-      ? Math.round(dashboard.economics.costPerActiveLearnerCents) / 100
-      : null;
-  const costVal = sponsorValue(
-    costState,
-    costUsd,
-    dashboard.seats.activitySuppressionReason,
-  );
+  const costVal: DashboardValue = !dashboard.economics
+    ? { state: "not_configured" }
+    : sponsorValue(
+        dashboard.economics.costPerActiveLearnerState ?? dashboard.seats.activityState,
+        typeof dashboard.economics.costPerActiveLearnerCents === "number"
+          ? Math.round(dashboard.economics.costPerActiveLearnerCents) / 100
+          : null,
+        dashboard.seats.activitySuppressionReason,
+      );
 
   const activityComparisonReason =
     activeVal.state === "withheld"

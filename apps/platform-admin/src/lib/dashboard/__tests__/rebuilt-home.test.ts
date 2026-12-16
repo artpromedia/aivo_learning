@@ -9,7 +9,9 @@ describe("D14 Step 3 rebuilt platform home builder", () => {
       readAt: READ_AT,
       health: {
         state: "ok",
-        tenantsTotal: 47,
+        // platform.ts:687 already sets tenantCounts.sponsor = nonprofit + foundation (3 + 2 = 5).
+        // Total = district (10) + school (12) + sponsor (5) + family (15) = 42.
+        tenantsTotal: 42,
         tenantCounts: {
           district: 10,
           school: 12,
@@ -56,14 +58,15 @@ describe("D14 Step 3 rebuilt platform home builder", () => {
       expect(aiCost.comparison.deltaAbsolute).toBe(-5);
       expect(aiCost.comparison.deltaPct).toBe(-10);
     }
-    // E4: basis="complete" bar segments must sum to tenantsTotal (10 + 12 + (5+3+2) + 15 = 47)
+    // basis="complete" bar segments use tc.sponsor directly (nonprofit + foundation
+    // are already summed into tc.sponsor by platform.ts:687) -> 10 + 12 + 5 + 15 = 42.
     const sponsorSeg = vm.tenantMix.segments.find((s) => s.id === "sponsor")!;
-    expect(sponsorSeg.value).toEqual({ state: "ok", value: 10 });
+    expect(sponsorSeg.value).toEqual({ state: "ok", value: 5 });
     const barSum = vm.tenantMix.segments.reduce(
       (acc, s) => acc + (s.value.state === "ok" ? s.value.value : 0),
       0,
     );
-    expect(barSum).toBe(47);
+    expect(barSum).toBe(42);
   });
 
   it("propagates unavailable and permission_limited without fabricating zero", () => {

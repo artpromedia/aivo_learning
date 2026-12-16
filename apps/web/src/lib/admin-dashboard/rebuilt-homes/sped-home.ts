@@ -54,7 +54,12 @@ export function buildRebuiltSpedHomeViewModel(params: {
   const windows = bag.reviewDeadlines?.data?.windows;
   const reviews = bag.reviewDeadlines?.data?.upcomingReviews ?? [];
 
-  const activeIepsVal = toDashboardValue(bag.reviewDeadlines, (d) => d.windows?.activeIeps ?? d.activeIepGoals);
+  // Never fall back to activeIepGoals (a different figure) or 0 when service
+  // windows are absent — return `not_configured` (not read) instead.
+  const activeIepsVal: DashboardValue =
+    bag.reviewDeadlines?.state === "ok" && !windows
+      ? { state: "not_configured" }
+      : toDashboardValue(bag.reviewDeadlines, (d) => d.windows?.activeIeps);
   // E4: never fall back to 0 or to the capped upcomingReviews preview list when
   // service windows are absent — return `not_configured` (not read) instead.
   const overdueVal: DashboardValue =
@@ -125,38 +130,52 @@ export function buildRebuiltSpedHomeViewModel(params: {
     },
   ];
 
-  // E4: segments under basis="complete" must be disjoint and sum to total:
-  // reviewsOverdue + reviewsDue7 + (reviewsDue30 - reviewsDue7) + (reviewsDue120 - reviewsDue30)
-  // === reviewsOverdue + reviewsDue120. Never fall back to 0 or capped upcomingReviews.
+  // school-overview.ts:435-451 computes cumulative windows ([now, +7d), [now, +30d),
+  // [now, +120d)), so reviewsDue7 <= reviewsDue30 <= reviewsDue120 always holds on
+  // consistent service output. Reject an inconsistent window as `unavailable` rather
+  // than clamping negative bands to 0.
+  const inconsistentWindow =
+    Boolean(windows) &&
+    (windows!.reviewsDue30 < windows!.reviewsDue7 || windows!.reviewsDue120 < windows!.reviewsDue30);
+
   const totalObligations: DashboardValue =
     bag.reviewDeadlines?.state === "ok" && !windows
       ? { state: "not_configured" }
-      : toDashboardValue(bag.reviewDeadlines, (d) =>
-          d.windows ? d.windows.reviewsOverdue + d.windows.reviewsDue120 : null,
-        );
+      : inconsistentWindow
+        ? { state: "unavailable" }
+        : toDashboardValue(bag.reviewDeadlines, (d) =>
+            d.windows ? d.windows.reviewsOverdue + d.windows.reviewsDue120 : null,
+          );
   const due7Val: DashboardValue =
     bag.reviewDeadlines?.state === "ok" && !windows
       ? { state: "not_configured" }
-      : toDashboardValue(bag.reviewDeadlines, (d) => d.windows?.reviewsDue7);
+      : inconsistentWindow
+        ? { state: "unavailable" }
+        : toDashboardValue(bag.reviewDeadlines, (d) => d.windows?.reviewsDue7);
   const due8to30Val: DashboardValue =
     bag.reviewDeadlines?.state === "ok" && !windows
       ? { state: "not_configured" }
-      : toDashboardValue(bag.reviewDeadlines, (d) =>
-          d.windows ? Math.max(0, d.windows.reviewsDue30 - d.windows.reviewsDue7) : null,
-        );
+      : inconsistentWindow
+        ? { state: "unavailable" }
+        : toDashboardValue(bag.reviewDeadlines, (d) =>
+            d.windows ? d.windows.reviewsDue30 - d.windows.reviewsDue7 : null,
+          );
   const dueLaterVal: DashboardValue =
     bag.reviewDeadlines?.state === "ok" && !windows
       ? { state: "not_configured" }
-      : toDashboardValue(bag.reviewDeadlines, (d) =>
-          d.windows ? Math.max(0, d.windows.reviewsDue120 - d.windows.reviewsDue30) : null,
-        );
+      : inconsistentWindow
+        ? { state: "unavailable" }
+        : toDashboardValue(bag.reviewDeadlines, (d) =>
+            d.windows ? d.windows.reviewsDue120 - d.windows.reviewsDue30 : null,
+          );
+  const overdueSegVal: DashboardValue = inconsistentWindow ? { state: "unavailable" } : overdueVal;
 
   const reviewDeadlineMix: StackedBarPanelData<string> = {
     kind: "stacked_bar",
     total: totalObligations,
     basis: { kind: "complete" },
     segments: [
-      { id: "overdue", label: "Overdue", value: overdueVal, tone: "danger" },
+      { id: "overdue", label: "Overdue", value: overdueSegVal, tone: "danger" },
       { id: "due_7d", label: "Due in 7 days", value: due7Val, tone: "warn" },
       { id: "due_30d", label: "Due in 8–30 days", value: due8to30Val, tone: "neutral" },
       { id: "due_120d", label: "Due in 31–120 days", value: dueLaterVal, tone: "ok" },

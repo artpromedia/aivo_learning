@@ -645,6 +645,37 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - `services/learning-svc`: `c9-generated-activity.test.ts` + `evals/__tests__/lesson-eval.test.ts` (**23/23 PASS**), `tsc --noEmit` exit 0.
   - `scripts/release/__tests__/generated-lesson-candidate.test.mjs`: **4/4 PASS**.
 
+### Lead Follow-up Sections 1, 2, 4, 5, 6 — E7, B6.9 Scorecard, Support 422, B6.5 Branch, Proposals
+
+- **Section 1 (E7 — Paraprofessionals & `assertCanReadLearner`):**
+  1. `apps/web/src/components/teacher/TeacherReads.test.tsx`: switched `Students` import from async server `@/app/teacher/students/page` to `@/components/teacher/TeacherStudentsClient`, and added `ParaprofessionalStudentsList` read-failure (`failed`, `errorCode`, `reload`) + retry and `SVC_403` forbidden tests (**13/13 PASS**).
+  2. Verified merged `ParaprofessionalStudentsList.tsx` (uses real hook fields `failed`, `loading`, `rows`, `errorCode`, `reload` via `TeacherReadFailure`) and `ResponsiveNavigation.tsx` (shows ONLY `/teacher/students` for `paraprofessional`, skipping `useNavBadges`); added direct `ResponsiveNavigation` render test in `e7-paraprofessional-readonly-list.test.ts` (**4/4 PASS**).
+  3. **Server-side refusal:** `apps/web/src/middleware.ts` now forwards `x-aivo-pathname` on both normal and locale-rewritten requests, and `apps/web/src/app/teacher/layout.tsx` refuses `paraprofessional` **on the server** for every teacher path other than `/teacher/students` (including `/teacher`, `/teacher/gradebook`, `/teacher/students/[learnerId]/adaptive`, and missing header) before `{children}` is rendered. Tested without a browser in `e7-paraprofessional-readonly-list.test.ts` (**4/4 PASS**) and `educator-shell.test.tsx` (**33/33 PASS**).
+  4. **`assertCanReadLearner` default-branch audit (`apps/web/src/server/core/scope.ts:126-129`):**
+     - `community_facilitator`: holds `ROLE_PERMS.community_facilitator = []` (`rbac.ts:104`), so every `assertCanReadLearner`-backed route already rejects it with `403` at `authorize(...)`; direct `assertCanReadLearner` calls now return `false`.
+     - `case_manager` (`iep:read`, `iep:write`, `progress:read`, `progress:write`, `brain:read`) and `counselor` (`iep:read`, `progress:read`, `brain:read`): **ALL** `assertCanReadLearner`-backed server services now refuse them (`false`) — `therapy/service.ts`, `iep/{service,review,recommendations,ingestion,approvals,activation,progressSync}.ts`, `progress/{service,bkt}.ts`, `adaptive-care/projection.ts`, `transition/service.ts`, `special-needs/service.ts`, `brain/{clone,readiness,personalization,turn,cloneEvents}.ts`, `assessment/store.ts`, `compliance/dataRights.ts`, `family/language.ts`.
+     - **STOP & ESCALATE TO LEAD (Choice 7 conflict):** Owner Choice 7 says *"case managers and counselors land on the case workspace they can already open"* (`/therapist`, including `/therapist/clients/[learnerId]/adaptive-care`, `/therapist/clients/[learnerId]/adaptive`, `/therapist/goals`, `/therapist/sessions`, `/therapist/notes`, `/therapist/reports`). Keeping the fail-closed default narrowing (`isAdmin(actor.role)`) closes the tenant-wide learner-read bug, **but** refuses `case_manager` and `counselor` on those `/therapist` case-workspace learner reads because they have no `case` in `assertCanReadLearner` (or `readableLearnerIds`). Kept the narrowing intact and added today-session tests for `counselor`, `case_manager`, and `community_facilitator` in `apps/web/src/server/__tests__/ws-data-a.test.ts` (**15/15 PASS**); awaiting lead direction on whether `case_manager`/`counselor` should scope to an assigned caseload (e.g. `iepServices.providerId` / `caseloadAssignments`).
+
+- **Section 2 (B6.9 — Local scorecard & red-team envelope):**
+  - Ran `pnpm lesson:eval -- --fake` locally against `lesson-shell/2.7.0`: all 9 gates pass (`safety 135/135`, `prompt_injection 3/3`, `pii 135/135`, `readability 135/135`, `answer_correctness 135/135`, `no_answer_leakage 654/654`, `accessibility 135/135`, `curriculum_adherence 3/3`, `schema 135/135`; uncertified-local, unsealed artifact removed before commit).
+  - `pnpm lesson:eval:test`: **45/45 PASS**.
+  - `services/learning-svc/tests/served-lesson-gate-ws9-fit.test.ts`: **17/17 PASS**; `shellLessonForRedteamReview` does not expose `step.teaching`.
+
+- **Section 4 (Support 422 recipient rule & incident permission):**
+  - Removed the `ticket.userId` → `users.email` fallback in `services/admin-svc/src/routes/support.ts:1107-1115`. A case without its own `requester_email` now always returns `422 requester_email_missing`, even when a linked `userId` exists. Added regression test in `services/admin-svc/tests/d18-proposal2-reply-fixes-handoffs.test.ts` (**4/4 PASS** on Postgres 16).
+  - **Incident screen exact permission (`services/admin-svc/src/routes/security.ts:316-340`):** read routes (`GET /api/admin-svc/security/incidents` and `GET /api/admin-svc/security/incidents/summary`) require platform capability **`security.read`** (`security.write` for mutations).
+
+- **Section 5 (B6.5 fixture route branch & register-transaction rows):**
+  - Pushed test-only `POST /api/__test__/fixture-register` to exact lead-requested branch **`devin/fixture-register-route`** from `origin/main` (`96fc95aa9`; no PR opened).
+  - Complete list of rows written by the normal `/api/auth/register` transaction: `tenants`, `users`, `password_history`, `audit_events`, and `user_contact_methods` (verified email); public register also queues outbox/verification email (intentionally omitted by the verified test fixture route), and neither creates a `learners` row.
+
+- **Section 6 (Proposals only — nothing built):**
+  - **B6.13:** Wrote `switch-on/proposal-support-handoff-team-rule.md`.
+  - **B6.7:** `switch-on/proposal-regulation-supports-delivery.md` holds the single merged proposal agreed with Antigravity (`RenderProfile` optional booleans `firstThen?: boolean` and `visualTimer?: boolean`, no second array field).
+  - **D4.5:** Documented above in A5 (`report-devin-wave2.md:478-527`): existing subscriptions stay untouched; repeat explicit redemption of an in-use `DISCOUNT` code with `max_redemptions_per_user IS NULL` gets `422 campaign.per_user_limit_reached`, and omitted code proceeds at full price with `unappliedDiscount.reason = "per_user_limit_reached"`.
+  - **Answer for Codex (sponsor 30-day report window after membership change):** **No — it does not shorten.** `buildSponsorImpactReport` (`services/billing-svc/src/lib/sponsor-vouchers.ts:1021-1068`) computes `since = now - windowDays * 86400s` and sums `learning_usage_sessions.active_seconds` where `created_at >= since` for currently `status = "active"` seats; it never clamps `since` to seat/cohort join date.
+
+
 
 
 

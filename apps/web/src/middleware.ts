@@ -328,6 +328,7 @@ export function coreMiddleware(req: NextRequest): NextResponse {
 
     // Non-default locale: rewrite to the unprefixed route, carrying the locale forward.
     requestHeaders.set("x-aivo-locale", seg);
+    requestHeaders.set("x-aivo-pathname", rest);
     const url = req.nextUrl.clone();
     url.pathname = rest;
     const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
@@ -335,6 +336,7 @@ export function coreMiddleware(req: NextRequest): NextResponse {
     return withAuthNoStore(withSecurityHeaders(res, rest), rest);
   }
 
+  requestHeaders.set("x-aivo-pathname", pathname);
   return withAuthNoStore(
     withAdminNoindex(
       withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }), pathname),

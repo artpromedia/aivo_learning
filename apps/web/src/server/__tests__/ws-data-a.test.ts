@@ -132,6 +132,15 @@ describe("F-15 assertCanReadLearner enforces relationship scope", () => {
     const alvarez: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: "tenant-other" };
     expect(await assertCanReadLearner(db, alvarez, "liam")).toBe(false);
   });
+
+  it("E7: fail-closed default branch refuses counselor, case_manager, and community_facilitator", async () => {
+    const counselor: Actor = { id: "ppl-counselor", role: "counselor", tenantId: T };
+    const caseManager: Actor = { id: "ppl-case-mgr", role: "case_manager", tenantId: T };
+    const facilitator: Actor = { id: "ppl-facilitator", role: "community_facilitator", tenantId: T };
+    expect(await assertCanReadLearner(db, counselor, "liam")).toBe(false);
+    expect(await assertCanReadLearner(db, caseManager, "liam")).toBe(false);
+    expect(await assertCanReadLearner(db, facilitator, "liam")).toBe(false);
+  });
 });
 
 // ─────────────────── F-19 / B2.1: sponsor-admin login mapping ───────────────────

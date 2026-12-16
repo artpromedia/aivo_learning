@@ -269,10 +269,10 @@ export function buildRebuiltPlatformHomeViewModel(params: {
     },
   ];
 
-  // E4: under basis="complete", segments must sum to tenantsTotal (include
-  // nonprofit + foundation in Sponsors and unknown in Other when present).
+  // platform.ts:687 already sets tenantCounts.sponsor = nonprofit + foundation;
+  // use tc.sponsor directly so sponsor tenants are never double-counted.
   const tc = health.tenantCounts;
-  const sponsorTotal = tc ? tc.sponsor + tc.nonprofit + tc.foundation : 0;
+  const sponsorTotal = tc ? tc.sponsor : 0;
   const tenantMix: StackedBarPanelData<string> = {
     kind: "stacked_bar",
     total: tenantsVal,

@@ -12,6 +12,9 @@ import TherapistLayout from "../../therapist/layout";
 const state = vi.hoisted(() => ({ guard: vi.fn(), enabled: vi.fn(), path: "/teacher" }));
 vi.mock("@/lib/auth/session", () => ({ requireRole: state.guard }));
 vi.mock("@/lib/one-product/area-flags", () => ({ oneProductEducatorEnabled: state.enabled }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-aivo-pathname": state.path }),
+}));
 vi.mock("next/navigation", () => ({
   usePathname: () => state.path,
   useSelectedLayoutSegment: () => state.path.split("/teacher/")[1]?.split("/")[0] ?? null,
