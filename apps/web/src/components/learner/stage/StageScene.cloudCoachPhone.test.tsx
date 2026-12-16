@@ -427,4 +427,61 @@ describe("D11-R4 StageScene CloudCoachStrip and phone reflow", () => {
     expect(dispatchKey("Backspace")).toBe(true);
     expect(dispatchKey("a")).toBe(false);
   });
+
+  it("E2 follow-up: skips physical keyboard handler when focus is on a button or link so Enter presses that control instead of submitting", () => {
+    const onSubmit = vi.fn(async () => ({ ok: true }));
+    const fracRange = sampleScene({
+      sceneId: "nova-range-e2-focus-control",
+      answer: {
+        kind: "range",
+        target: 3,
+        tolerance: 0.001,
+        numericGrammar: { version: "numeric/v1", decimal: ".", fraction: true },
+      },
+    });
+    mountWorking(fracRange, { onSubmit });
+
+    // Type an answer first so check would otherwise be eligible on Enter
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "3", bubbles: true, cancelable: true }));
+    });
+
+    // Focus an interactive button (e.g. a help/break/coach button) and press Enter
+    const externalButton = document.createElement("button");
+    externalButton.type = "button";
+    externalButton.textContent = "Help";
+    container.appendChild(externalButton);
+    externalButton.focus();
+
+    const buttonEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    act(() => {
+      externalButton.dispatchEvent(buttonEnter);
+    });
+    expect(buttonEnter.defaultPrevented).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    // Focus an anchor link and press Enter
+    const externalLink = document.createElement("a");
+    externalLink.href = "#break";
+    externalLink.textContent = "Take a break";
+    container.appendChild(externalLink);
+    externalLink.focus();
+
+    const linkEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    act(() => {
+      externalLink.dispatchEvent(linkEnter);
+    });
+    expect(linkEnter.defaultPrevented).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    // Even when focus is on a keypad button itself, Enter must activate that button, not call runCheck
+    const padButton = container.querySelector<HTMLButtonElement>('[data-testid="stage-math-keypad"] button[data-key="1"]')!;
+    padButton.focus();
+    const padEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    act(() => {
+      padButton.dispatchEvent(padEnter);
+    });
+    expect(padEnter.defaultPrevented).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });

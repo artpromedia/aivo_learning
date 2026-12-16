@@ -341,7 +341,15 @@ export function StageScene({
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
         return;
       }
+      const interactiveControl = target?.closest?.(
+        'button, a[href], summary, [role="button"], [role="link"], [role="menuitem"], [role="radio"], [role="checkbox"], [role="tab"]',
+      );
       const key = event.key;
+      if (interactiveControl) {
+        if (key === "Enter" || !interactiveControl.closest('[data-testid="stage-math-keypad"]')) {
+          return;
+        }
+      }
       const isDigit = /^[0-9]$/.test(key);
       const isAllowedMinus = (key === "-" || key === "−") && mathKeypadCapabilities.negatives !== false;
       const isAllowedDecimal = key === "." && mathKeypadCapabilities.decimals !== false;
