@@ -93,7 +93,8 @@ import { RoleDenied } from "@/components/shell/RoleDenied";
  * case_manager + counselor admitted on /therapist; paraprofessional on /teacher).
  */
 const LAYOUT_ADMITS: Record<string, readonly Role[]> = {
-  "/teacher": ["teacher", "paraprofessional"],
+  "/teacher": ["teacher"],
+  "/teacher/students": ["teacher", "paraprofessional"],
   "/therapist": ["therapist", "case_manager", "counselor"],
   "/caregiver": ["caregiver"],
   "/parent/home": ["parent"],

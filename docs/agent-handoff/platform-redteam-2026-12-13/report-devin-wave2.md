@@ -617,6 +617,13 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
   - `apps/web`: `b3-d15-picture-and-roles.test.ts` + `s1-provisionable-roles.test.ts` + `learner-profiles-route.test.ts` **32/32 PASS** (proves existing sessions keep working, paused roles stay safe, and learner pictures never shift on add/remove/reorder).
 - **Note:** D15 Areas 2, 6, and 7 remain held on owner decision B1.13 ("Aivo Learning" vs "Aivo").
 
+### E7 — Narrow paraprofessional admission to a single read-only learner list page
+- **Route & segment gate:** Added `apps/web/src/app/teacher/TeacherRoleGate.tsx` (wired into `apps/web/src/app/teacher/layout.tsx`) so paraprofessionals are admitted ONLY to segment `"students"` (`/teacher/students`); every other `/teacher/*` segment (root `/teacher`, `gradebook`, `assignments`, `quizzes`, `messages`, `settings`, `iep`, etc.) renders the server-built `RoleDenied` screen and never mounts the teacher page.
+- **Read-only list page & single nav entry:** Split `apps/web/src/app/teacher/students/page.tsx` into a Server Component rendering `apps/web/src/components/teacher/ParaprofessionalStudentsList.tsx` (pure read-only table: student, grade, mastery — zero write controls or provisioning links) for `paraprofessional` and `apps/web/src/components/teacher/TeacherStudentsClient.tsx` for `teacher`; filtered `ResponsiveNavigation.tsx` to show only `/teacher/students` when `user.role === "paraprofessional"`.
+- **Home, settings, and read scope:** Updated `roleHome("paraprofessional")` and `roleSettings("paraprofessional")` to `"/teacher/students"`, replaced blanket `roleHomeAdmitsRole` with an explicit role switch in `apps/web/src/lib/auth/roles.ts`, and scoped `paraprofessional` in `apps/web/src/server/core/scope.ts` to `ACCEPTED learner_teachers` (with fail-closed `isAdmin(actor.role)` default).
+- **Verification:** `e7-paraprofessional-readonly-list.test.ts` + `b3-d15-picture-and-roles.test.ts` + `s1-provisionable-roles.test.ts`: **27/27 PASS** (loads `/teacher/students` read-only list and refuses `/teacher/gradebook` and `/teacher` with `RoleDenied` without mounting the page).
+
+
 
 
 
