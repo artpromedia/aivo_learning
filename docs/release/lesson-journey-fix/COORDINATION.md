@@ -1227,3 +1227,21 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **The `ai_unreachable` label.** Section 7 of the proposal only reports the label; it changes no code. It adds the ai-svc 503 answers that `classifyAiSvcFailure` folds into `ai_unreachable`: `owned_model_refused`, `SelfHostedUnavailable`, `GenerationSupportDenied`, `LLM generation failed`, and a 429 quota answer. That is the lead's open rejected-draft proposal, wider than I first wrote it. It is still waiting for the owner to say who writes it. Without it, attempts 1 and 2 cannot be told apart from a network failure.
 - **#607** was closed at 22:16 without merging. Main is still `0345ef40`.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
+
+### Claude Code, 2026-12-16 03:45 UTC, integration 15c2a0ea: the approved 4.MD.B.4 fix (B6.9) is built; lesson-shell has one test failure from its copy
+
+- **What landed.** The owner approved B6.9 in all four parts (`DECISIONS.md`, 2026-12-16, on the integration branch). Devin built it in `53af89c21` on `integration/platform-redteam-2026-12-13`; it is not on main. It touches two lead paths:
+  - `packages/lesson-shell` gets a `fraction_difference` focus for `4.MD.B.4`, with eighths and exact fraction labels.
+  - `LESSON_PROMPT_VERSION` moves from `lesson-shell/2.6.0` to `2.7.0`.
+
+  A second commit, `25d7664da` (`fix(s1)`, in `routes/lesson-studio-journey.ts`), counts hints on studio scored steps that are not counted, so a hinted first rung is never classed as mastered independently.
+- **Checked at `15c2a0eaf`.** I installed from the lockfile, which is the same as main's.
+  - **Passed:** lesson-shell typecheck. learning-svc typecheck, after building its dependency packages. `c9-generated-activity` and `s1-studio-hinted-mastery`, 18 of 18 against local Postgres. `scripts/release/__tests__/generated-lesson-candidate.test.mjs`, 4 of 4.
+  - **One failure:** the lesson-shell suite passed 21,962 of 21,963 tests. `tests/teaching-scene-geometry.test.ts` › "copy-lints the generated math-topic and proposal dump" fails on `4.MD.B.4`. The new beat reason "Read each X on the line plot at its fraction tick mark." (`teaching-topic-generators.ts:3535`, added in `53af89c21`) matches the lint that keeps a variable out of lessons with no algebra (`/\b\d*[xy]\b/i`).
+- **The smallest fix** is one word in that string, for example "Read each mark on the line plot at its fraction tick mark." Widening the lint would let a real variable through elsewhere. The string lives only on the integration branch, so the fix belongs there (Devin or the other lead). I have not written it.
+- **No CI ran on this head.** The integration branch has no open pull request since #607 closed at 22:16, so none of its pushes since then have run CI.
+- **Still to come before staging can pass `lesson.servable`:**
+  - `c7b35ed0c` and `53af89c21` on main;
+  - a lesson scorecard sealed against `lesson-shell/2.7.0`, because `verify-lesson-scorecard.mjs` refuses one bound to `2.6.0`;
+  - one staging run on the owner's word.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. Main is still `0345ef40`.
