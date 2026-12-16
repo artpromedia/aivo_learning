@@ -49,7 +49,7 @@ export async function AdminConsoleTopbar({ user, areaLabel }: { user: User; area
   return (
     <header
       data-e2e="admin-topbar"
-      className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-default bg-canvas px-3 md:gap-3 md:px-4"
+      className="group/topbar sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-default bg-canvas px-3 md:gap-3 md:px-4"
     >
       <AdminNavDrawer role={user.role} />
       <Link
@@ -59,20 +59,17 @@ export async function AdminConsoleTopbar({ user, areaLabel }: { user: User; area
       >
         <AivoLogo className="h-7 w-auto" />
       </Link>
-      {/* The area label gives way before the controls do: it truncates (its
-          full text stays in `title`), while a control pushed past the edge of a
-          320px screen cannot be reached. Without the weight, the tools on the
-          right take most of any shortfall, and the account button (48px since
-          the adult target size applied to it) left the viewport for the role
-          with the longest label. */}
+      {/* At 320px a single workspace leaves 56px for the area label.
+          A second membership adds a 48px control and a 4px gap. Hide
+          the chip only while that control is present and space is tight. */}
       <span
         title={areaLabel}
-        className="min-w-0 max-w-[8rem] shrink-[1000] truncate rounded-sm border border-default px-2 py-0.5 text-xs font-bold text-ink-2 md:max-w-[14rem]"
+        className="min-w-0 max-w-[8rem] shrink-[1000] truncate rounded-sm border border-default px-2 py-0.5 text-xs font-bold text-ink-2 max-[375px]:group-has-[[data-topbar-scope]]/topbar:hidden md:max-w-[14rem]"
       >
         {areaLabel}
       </span>
       <div className="ms-auto flex min-w-0 items-center gap-1 md:gap-2.5">
-        <AdminScopeSwitcher />
+        <AdminScopeSwitcher compactBelowMd />
         <AdminJumpPalette role={user.role} schoolId={paletteSchoolId} />
         <AdminNotificationsBell />
         <LanguageSwitcher variant="light" compact="belowLg" />

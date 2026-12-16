@@ -84,6 +84,10 @@ export async function POST(req: Request) {
       );
     }
     if (result.status === 403 && result.code === "role_not_enabled") {
+      // No `next` here. /signin/workspace-not-set-up explains itself only to a
+      // web session or to the sealed notice cookie, and a cookieless client has
+      // neither: following it would land on sign-in. The code and the message
+      // are what a native client shows.
       return NextResponse.json(
         {
           status: "error",
@@ -92,7 +96,6 @@ export async function POST(req: Request) {
             message: "This workspace is not set up for your role yet. Contact your school or district administrator for help.",
             ref: "AIVO-AUTH",
           },
-          next: "/signin/workspace-not-set-up",
         },
         { status: 403 },
       );

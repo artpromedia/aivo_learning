@@ -6,6 +6,7 @@ export type AdultRole = (typeof ADULT_ROLES)[number];
 export function isAdminRole(role: Role): boolean {
   return role === "platform_admin"
     || role === "district_admin"
+    || role === "sponsor_admin"
     || role === "school_admin"
     || role === "sped_lead";
 }
@@ -23,12 +24,14 @@ export function roleHome(role: Role): string {
     case "caregiver":
       return "/caregiver";
     case "teacher":
-    case "paraprofessional":
       return "/teacher";
+    case "paraprofessional":
+      return "/teacher/students";
     case "therapist":
+      return "/therapist";
     case "counselor":
     case "case_manager":
-      return "/therapist";
+      return "/staff/me/caseload";
     case "community_facilitator":
       return "/facilitator";
     case "learner":
@@ -42,6 +45,8 @@ export function roleHome(role: Role): string {
       // path — ~30 call sites feed this into redirect()/router.replace and
       // the same-site validators.
       return "/platform-handoff";
+    case "sponsor_admin":
+      return "/admin/sponsor";
     case "district_admin":
     case "school_admin":
     case "sped_lead":
@@ -53,8 +58,8 @@ export function roleHome(role: Role): string {
 export function roleSettings(role: Role): string {
   if (isAdminRole(role)) return "/admin/settings";
   if (role === "community_facilitator") return "/facilitator";
-  if (role === "paraprofessional") return "/teacher/settings";
-  if (role === "counselor" || role === "case_manager") return "/therapist/settings";
+  if (role === "paraprofessional") return "/teacher/students";
+  if (role === "counselor" || role === "case_manager") return "/staff/me/caseload";
   return `/${role}/settings`;
 }
 
@@ -72,13 +77,29 @@ export function isUnmappedProvisionableRole(rawRole: string | null | undefined):
 }
 
 /**
- * True when the layout at `roleHome(role)` currently admits `role` (D15 S1).
- * Support roles (`paraprofessional`, `counselor`, `case_manager`) have a
- * `roleHome` pointing at `/teacher` or `/therapist`, which admit only
- * `teacher` and `therapist` until BRIEF §8 item 7 is decided.
+ * True when the layout/page at `roleHome(role)` currently admits `role` (D15 S1 + Choice 7).
+ * Under D15 Choice 7, `case_manager` and `counselor` land on the `(staff)` case
+ * workspace (`/staff/me/caseload`, which already admits them), `/therapist` stays
+ * `therapist`-only, and `paraprofessional` is admitted only at `/teacher/students`.
  */
 export function roleHomeAdmitsRole(role: Role): boolean {
-  return role !== "paraprofessional" && role !== "counselor" && role !== "case_manager";
+  switch (role) {
+    case "parent":
+    case "caregiver":
+    case "teacher":
+    case "paraprofessional":
+    case "therapist":
+    case "counselor":
+    case "case_manager":
+    case "community_facilitator":
+    case "learner":
+    case "platform_admin":
+    case "sponsor_admin":
+    case "district_admin":
+    case "school_admin":
+    case "sped_lead":
+      return true;
+  }
 }
 
 /** Catalogue key naming the workspace area at `roleHome(role)` for refusal copy. */

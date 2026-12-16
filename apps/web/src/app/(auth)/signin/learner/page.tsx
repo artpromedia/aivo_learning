@@ -1,3 +1,6 @@
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+import { AccessFrame } from "@/components/auth/AccessFrame";
+import styles from "@/components/auth/LearnerAccess.module.css";
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { signOutAction } from "@/lib/auth/actions";
 import { Button } from "@/components/primitives/Button";
@@ -27,14 +30,15 @@ export default async function LearnerSigninPage() {
 
   if (user && accessEntryEnabled()) {
     const t = await getTranslations("auth");
-    return <AuthShell learner><div className="space-y-4">
+    const Frame = oneProductAccessEnabled() ? AccessFrame : AuthShell;
+    return <Frame learner><div className="space-y-4">
       <h1 className="aivo-access-heading font-heading text-3xl font-bold">{t("access.deviceSignoutTitle")}</h1>
       <p className="aivo-access-lede">{t("access.deviceSignoutHint")}</p>
       <form action={signOutAction}><input type="hidden" name="learnerHandoff" value="1"/>
         <Button type="submit" className="aivo-access-primary min-h-16" size="lg" fullWidth>{t("exchange.signOut")}</Button>
       </form>
       <Button className="aivo-access-secondary min-h-16" href={roleHome(user.role)} fullWidth variant="secondary">{t("access.stay")}</Button>
-    </div></AuthShell>;
+    </div></Frame>;
   }
 
   const t = await getTranslations("auth.profile");
@@ -43,6 +47,18 @@ export default async function LearnerSigninPage() {
   // a returning learner can pick their tile. Adding happens at the end of onboarding's Create-PIN step.
   const db = await getDb();
   const { profiles: resolved } = await resolveDeviceProfiles(db);
+  if (oneProductAccessEnabled()) {
+    const start = await getTranslations("auth.start");
+    // Only the resolved symbol travels with a saved profile. No raw avatar field.
+    const tiles = resolved.map(({ id, name, pictureKey }) => ({ id, name, pictureKey }));
+    return (
+      <AccessFrame learner>
+        <div className={styles.picker} data-learner-access>
+          <LearnerProfileForm profiles={tiles} accessV2 continueLabel={start("continueEmail")} />
+        </div>
+      </AccessFrame>
+    );
+  }
   const profiles: readonly LearnerProfileSummary[] = resolved.map((p) => ({
     id: p.id,
     name: p.name,

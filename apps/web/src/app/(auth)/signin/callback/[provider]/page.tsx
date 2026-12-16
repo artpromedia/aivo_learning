@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
-import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
+import { InnerAuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { CallbackScreen } from "@/components/auth/clerk/CallbackScreen";
 
 /**
@@ -21,9 +23,8 @@ export default async function SigninCallbackPage({
   // session yet, so the first pass renders normally.
   await redirectForwardIfSignedIn();
   const { provider } = await params;
-  return (
-    <AuthScreenShell>
-      <CallbackScreen provider={provider} />
-    </AuthScreenShell>
-  );
+  const content = <CallbackScreen provider={provider} />;
+  return oneProductAccessEnabled()
+    ? <AuthScreenShell oneProduct>{content}</AuthScreenShell>
+    : <InnerAuthScreenShell>{content}</InnerAuthScreenShell>;
 }

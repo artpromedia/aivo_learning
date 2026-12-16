@@ -63,12 +63,16 @@ export function cacheKeyOf(
   params: Record<string, unknown>,
   tenantId: string | null,
   format: ReportFormat,
+  /** F7: the rendered language, for formats whose bytes depend on it (PDF).
+   *  Left out of the key when absent, so CSV/JSON/Parquet keys are unchanged. */
+  locale?: string,
 ): string {
   const canonical = JSON.stringify({
     reportId,
     tenantId,
     format,
     params: sortedParams(params),
+    ...(locale === undefined ? {} : { locale }),
   });
   return createHash("sha256").update(canonical).digest("hex");
 }

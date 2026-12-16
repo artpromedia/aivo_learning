@@ -1,0 +1,125 @@
+.trust {
+  padding-block-start: clamp(1.5rem, 4.1vw, 3.625rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 3.8vw, 3.25rem);
+  overflow-wrap: anywhere;
+  color: var(--access-ink);
+}
+
+.intro, .panel, .directory {
+  width: min(1216px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.trust :is(h1, h2, h3) {
+  font-family: inherit;
+  color: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.research > section { margin-block: 0; }
+
+.intro strong { color: var(--access-accent); }
+
+.intro h1 {
+  font-size: clamp(2.15rem, 4.3vw, 3.9rem);
+  letter-spacing: -.05em;
+  margin-block-start: .875rem;
+}
+
+.trust h2 {
+  font-size: clamp(1.45rem, 2.35vw, 2rem);
+  letter-spacing: -.037em;
+}
+
+.trust h3 { font-size: 1.125rem; }
+
+.trust:is(:lang(ar), :lang(hi)) :is(h1, h2, h3) {
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+
+.intro p, .panel p {
+  max-inline-size: 80ch;
+  margin-block-start: 1rem;
+  line-height: 1.6;
+  color: var(--access-muted);
+}
+
+.intro p:not(.disclosure) {
+  max-inline-size: 72ch;
+  font-size: clamp(1.03rem, 1.45vw, 1.24rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .625rem 1.5rem;
+  margin-block-start: 1.75rem;
+}
+
+.trust a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  font-weight: 700;
+  color: inherit;
+  text-underline-offset: .25em;
+  text-decoration: underline;
+}
+
+.trust a:focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 4px;
+}
+
+.trust .primary {
+  padding: .75rem 1.5rem;
+  min-block-size: 54px;
+  border-radius: var(--access-field-radius);
+  background: var(--access-adult-action);
+  color: var(--access-surface);
+  text-decoration: none;
+}
+
+.panel {
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+  border-radius: 26px;
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  box-shadow: var(--access-shadow);
+}
+
+.contacts, .directory ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem 2rem;
+  margin-block-start: 1.5rem;
+}
+
+.contacts { margin-block-end: 1rem; }
+
+.directory ul {
+  list-style: none;
+  padding: 0;
+}
+
+.directory a {
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--access-control);
+  border-radius: var(--access-field-radius);
+  background: var(--access-surface);
+  text-decoration: none;
+}
+
+.directory svg { flex: none; }
+.trust[dir="rtl"] .directory svg { transform: scaleX(-1); }
+.trust a:hover { text-decoration: underline; text-decoration-thickness: 2px; }

@@ -11,11 +11,11 @@
  * is that the model matches a device; the device lanes do that.
  */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { parseAllDocuments } from "yaml";
 import { LessonScreen, type ModelOptions, type Step } from "./support/lesson-screen-model.ts";
 import { FlowFailed, MaestroSim } from "./support/maestro-sim.ts";
 
@@ -30,12 +30,11 @@ const FILES = [
   "helpers/submit-lesson-band.yaml",
   "helpers/reveal-lesson-start.yaml",
 ];
-const parsed: Record<string, unknown[]> = JSON.parse(
-  execFileSync(
-    "python3",
-    ["-c", "import json,sys,yaml;print(json.dumps({p.split('/')[-1]: list(yaml.safe_load_all(open(sys.argv[1]+'/'+p,encoding='utf-8'))) for p in sys.argv[2:]}))", maestro, ...FILES],
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  ),
+const parsed: Record<string, unknown[]> = Object.fromEntries(
+  FILES.map((rel) => [
+    rel.split("/").pop()!,
+    parseAllDocuments(readFileSync(path.join(maestro, rel), "utf8")).map((d) => d.toJS()),
+  ]),
 );
 type FlowCommand = {
   runFlow?: { file?: string; env?: Record<string, string> };
@@ -43,7 +42,7 @@ type FlowCommand = {
 };
 const flow = parsed["learner-lesson-complete.yaml"]!.at(-1) as FlowCommand[];
 const fastAt = flow.findIndex((c) => c.runFlow?.file === "../helpers/walk-lesson-fast.yaml");
-const loopAt = flow.findIndex((c) => c.repeat && JSON.stringify(c.repeat).includes("You did it"));
+const loopAt = flow.findIndex((c) => c.repeat && JSON.stringify(c.repeat).includes("lesson-root-completed"));
 
 type Mode = "loop" | "fast+loop" | "fast";
 function walk(model: ModelOptions, platform: "Android" | "iOS", mode: Mode) {
@@ -100,8 +99,8 @@ test("the flow runs the fast path first and keeps its own loop behind it", () =>
   assert.ok(fastAt >= 0 && loopAt === fastAt + 1, "walk-lesson-fast is called immediately before the advance loop");
   assert.equal(flow[fastAt].runFlow.env.LESSON_STOP_ID, "lesson-root-(completed|error-recoverable)");
   assert.equal(flow[loopAt].repeat.times, 40);
-  // Skipped when the fast path already finished the lesson.
-  assert.deepEqual(flow[loopAt].repeat.while, { notVisible: "You did it!.*" });
+  // Skipped when the fast path already finished the lesson (works in both legacy and Learner Stage V1 frames).
+  assert.deepEqual(flow[loopAt].repeat.while, { notVisible: { id: "lesson-root-completed" } });
 });
 
 test("the existing loop still completes every modelled lesson by itself", () => {

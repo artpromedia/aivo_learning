@@ -59,12 +59,15 @@ const adaptIncident = (wire: unknown): IncidentGridRow => {
  * Full tenant costs and the first moderation page. Neither endpoint speaks
  * the cursor grid query contract, so query controls are deliberately absent.
  */
-export function AiGovernanceClient() {
+export function AiGovernanceClient({ canReadIncidents = false }: { canReadIncidents?: boolean }) {
   const t = useTranslations("platformB.aiGovernance");
   const common = useTranslations("platformB.common");
   const locale = useLocale();
   const costFetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/platform/ai-costs", adaptCost), []);
-  const incidentFetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/moderation", adaptIncident), []);
+  const incidentFetcher = useMemo(
+    () => canReadIncidents ? cursorFetcher("admin/api/admin-svc/moderation", adaptIncident) : null,
+    [canReadIncidents],
+  );
 
   const tenantTypes: Record<string, string> = {
     district: t("tenantTypes.district"),
@@ -113,16 +116,18 @@ export function AiGovernanceClient() {
         emptyTitle={t("usageEmptyTitle")}
         emptyBody={t("usageEmptyBody")}
       />
-      <AdminDataGrid
-        sourceId={SOURCE_IDS.moderation}
-        heading={t("incidentsHeading")}
-        columns={incColumns}
-        fetcher={incidentFetcher}
-        rowName={(r) => r.category || t("flagFallback")}
-        queryControls={false}
-        emptyTitle={t("incidentsEmptyTitle")}
-        emptyBody={t("incidentsEmptyBody")}
-      />
+      {incidentFetcher && (
+        <AdminDataGrid
+          sourceId={SOURCE_IDS.moderation}
+          heading={t("incidentsHeading")}
+          columns={incColumns}
+          fetcher={incidentFetcher}
+          rowName={(r) => r.category || t("flagFallback")}
+          queryControls={false}
+          emptyTitle={t("incidentsEmptyTitle")}
+          emptyBody={t("incidentsEmptyBody")}
+        />
+      )}
     </div>
   );
 }

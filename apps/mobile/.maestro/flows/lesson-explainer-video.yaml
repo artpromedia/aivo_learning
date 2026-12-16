@@ -101,7 +101,11 @@ tags:
 - assertVisible: "Preview available anytime"
 - assertVisible: "Open preview"
 # ADR 0017 invariant: the lesson still starts after skipping.
+# Anchor on the shared semantic step root (`lesson-root-step`) so the check
+# holds under both the legacy header ("Step X of Y") and Learner Stage V1
+# ("X / Y").
 - tapOn: "Start lesson"
 - extendedWaitUntil:
-    visible: "Step .*"
+    visible:
+      id: "lesson-root-step"
     timeout: 30000

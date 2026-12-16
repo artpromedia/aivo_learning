@@ -16,7 +16,7 @@ import {
 } from "../scene-client.js";
 import { ALL_TUTORS_SCENES, BAND_SCENES, SEED_SCENES } from "../scenes/index.js";
 import type { SceneAnswer, SceneSpec } from "../scene-spec.js";
-import { validateSceneSpec } from "../scene-spec.js";
+import { numericGrammarSchema, validateSceneSpec } from "../scene-spec.js";
 
 const ALL_SCENES: SceneSpec[] = [...SEED_SCENES, ...ALL_TUTORS_SCENES, ...BAND_SCENES];
 const KINDS = Object.keys(SCENE_SERVER_HELD_ANSWER_FIELDS) as Array<SceneAnswer["kind"]>;
@@ -169,6 +169,59 @@ describe("a projected scene cannot be self-graded by a client", () => {
       { kind: "goal" },
       { kind: "none" },
     ]);
+  });
+
+  it("preserves full numericGrammar on projected range answers, omits it on count, and rejects answer fields in grammar", () => {
+    const fullGrammar = {
+      version: "numeric/v1" as const,
+      decimal: "." as const,
+      grouping: "," as const,
+      fraction: true,
+      exponent: true,
+      percent: true,
+      canonicalUnit: "cm",
+      units: [
+        { label: "cm", multiplier: 1 },
+        { label: "m", multiplier: 100 },
+      ],
+    };
+    const rangeWithFullGrammar: SceneAnswer = {
+      kind: "range",
+      target: 0.75,
+      tolerance: 0.01,
+      numericGrammar: fullGrammar,
+    };
+    const countWithGrammar: SceneAnswer = {
+      kind: "count",
+      target: 5,
+      numericGrammar: { version: "numeric/v1", decimal: ".", grouping: ",", canonicalUnit: "items" },
+    };
+    const projectedRange = projectSceneAnswerForClient(rangeWithFullGrammar);
+    const projectedCount = projectSceneAnswerForClient(countWithGrammar);
+
+    expect(projectedRange).toEqual({
+      kind: "range",
+      target: 0.75,
+      numericGrammar: fullGrammar,
+    });
+    expect("tolerance" in projectedRange).toBe(false);
+    // Count renderers never consume numericGrammar (whole-integer pad only), so it stays off the wire.
+    expect(projectedCount).toEqual({ kind: "count" });
+    expect("target" in projectedCount).toBe(false);
+    expect("numericGrammar" in projectedCount).toBe(false);
+    expect(sceneKeyPaths({ answer: projectedRange })).toEqual([]);
+    expect(sceneKeyPaths({ answer: projectedCount })).toEqual([]);
+
+    // Nothing in a NumericGrammar can carry a scoring key: strict schema rejects answer fields.
+    expect(numericGrammarSchema.safeParse(fullGrammar).success).toBe(true);
+    for (const forbidden of [
+      { ...fullGrammar, target: 0.75 },
+      { ...fullGrammar, tolerance: 0.01 },
+      { ...fullGrammar, expected: { x: 1 } },
+      { ...fullGrammar, correct: 1 },
+    ]) {
+      expect(numericGrammarSchema.safeParse(forbidden).success).toBe(false);
+    }
   });
 });
 

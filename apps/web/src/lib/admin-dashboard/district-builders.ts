@@ -85,7 +85,6 @@ export function buildDistrictViewModel(
       scope: scopeChip,
       period: SNAPSHOT_PERIOD,
       href: "/admin/district/learners",
-      ...(countOf(bag.learners, (d) => d.delta30d) ? { deltaPct: undefined } : {}),
     },
     (d) => d.total,
   );

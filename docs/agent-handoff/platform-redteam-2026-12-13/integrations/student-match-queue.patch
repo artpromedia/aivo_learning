@@ -1,0 +1,829 @@
+diff --git a/apps/web/messages/ar.json b/apps/web/messages/ar.json
+index af151f2..2a07c3d 100644
+--- a/apps/web/messages/ar.json
++++ b/apps/web/messages/ar.json
+@@ -19596,6 +19596,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "مطابقة سجلات الطلاب",
++        "hint": "قارن كل سجل بقائمة مدرستك. إذا لم تكن متأكدًا، فاتركه للمراجعة.",
++        "unmatched": "لم نجد سجلًا مطابقًا.",
++        "ambiguous_email": "تشترك عدة سجلات في عنوان البريد الإلكتروني هذا.",
++        "ambiguous_sis_id": "تشترك عدة سجلات في هذا المعرّف المدرسي.",
++        "review": "مراجعة",
++        "dismiss": "تجاهل",
++        "confirmMatch": "هل تريد ربط {name} بحساب {learner} في Aivo؟",
++        "confirmDismiss": "هل تريد تجاهل سجل {name} دون ربطه؟",
++        "matched": "تم ربط السجل.",
++        "dismissed": "تم تجاهل السجل.",
++        "unknown": "تعذّر تأكيد التغيير. راجع القائمة المحدّثة قبل المحاولة مرة أخرى.",
++        "failed": "تعذّر التحقق من قائمة هذه المدرسة. أعد تحميلها أو تواصل مع مسؤول المنطقة التعليمية.",
++        "empty": "لا توجد سجلات تحتاج إلى مراجعة."
++      },
+       "title": "مزامنة الفصل",
+       "subtitle": "ما تتم مزامنته من مزوّدي الفصول في مدرستك — المقررات والربط والأشخاص.",
+       "districtHint": "الاتصالات وسياسة المزامنة والسجل وحذف البيانات يديرها مكتب المنطقة التعليمية — لا شيء هنا يشارك أسرار المزوّد أو يغيّر سياسة المنطقة.",
+diff --git a/apps/web/messages/de.json b/apps/web/messages/de.json
+index 582895a..0b009db 100644
+--- a/apps/web/messages/de.json
++++ b/apps/web/messages/de.json
+@@ -19596,6 +19596,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "Schülerdaten abgleichen",
++        "hint": "Vergleichen Sie jeden Eintrag mit der Liste Ihrer Schule. Lassen Sie unklare Fälle offen.",
++        "unmatched": "Keine Übereinstimmung.",
++        "ambiguous_email": "Mehrere Einträge haben diese E-Mail-Adresse.",
++        "ambiguous_sis_id": "Mehrere Einträge haben diese Schulkennung.",
++        "review": "Prüfen",
++        "dismiss": "Verwerfen",
++        "confirmMatch": "{name} in Aivo mit {learner} verknüpfen?",
++        "confirmDismiss": "Den Eintrag für {name} ohne Verknüpfung verwerfen?",
++        "matched": "Eintrag verknüpft.",
++        "dismissed": "Eintrag verworfen.",
++        "unknown": "Die Änderung konnte nicht bestätigt werden. Prüfen Sie vor dem nächsten Versuch die aktualisierte Liste.",
++        "failed": "Die Schulliste konnte nicht geprüft werden. Laden Sie sie erneut oder kontaktieren Sie die Bezirksverwaltung.",
++        "empty": "Keine offenen Einträge."
++      },
+       "title": "Klassen-Sync",
+       "subtitle": "Was von den Klassenanbietern Ihrer Schule synchronisiert wird — Kurse, Zuordnungen und Personen.",
+       "districtHint": "Verbindungen, Sync-Richtlinie, Verlauf und Datenlöschung verwaltet Ihre Bezirksverwaltung — hier werden keine Anbieter-Geheimnisse geteilt und keine Bezirksrichtlinien geändert.",
+diff --git a/apps/web/messages/en.json b/apps/web/messages/en.json
+index aa1454e..d8544db 100644
+--- a/apps/web/messages/en.json
++++ b/apps/web/messages/en.json
+@@ -13776,6 +13776,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "Student matches",
++        "hint": "Compare each record with your school roster. If you are unsure, leave it for review.",
++        "unmatched": "No match found.",
++        "ambiguous_email": "Several records share this email address.",
++        "ambiguous_sis_id": "Several records share this school ID.",
++        "review": "Review",
++        "dismiss": "Dismiss",
++        "confirmMatch": "Link {name} to {learner} in Aivo?",
++        "confirmDismiss": "Dismiss {name} without linking this record?",
++        "matched": "Record linked.",
++        "dismissed": "Record dismissed.",
++        "unknown": "We couldn’t confirm the change. Check the refreshed list before trying again.",
++        "failed": "We couldn’t verify this school’s list. Reload it or contact your district administrator.",
++        "empty": "No records need review."
++      },
+       "title": "Classroom Sync",
+       "subtitle": "What's syncing from your school's classroom providers — courses, mappings, and people.",
+       "districtHint": "Connections, sync policy, history, and data deletion are managed by your district office — nothing here shares provider secrets or changes district policy.",
+diff --git a/apps/web/messages/es.json b/apps/web/messages/es.json
+index 7d95a6d..f02cb98 100644
+--- a/apps/web/messages/es.json
++++ b/apps/web/messages/es.json
+@@ -19650,6 +19650,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "Coincidencias de estudiantes",
++        "hint": "Compara cada registro con la lista de tu escuela. Si tienes dudas, déjalo pendiente.",
++        "unmatched": "No hay coincidencias.",
++        "ambiguous_email": "Varios registros tienen este correo electrónico.",
++        "ambiguous_sis_id": "Varios registros tienen este identificador escolar.",
++        "review": "Revisar",
++        "dismiss": "Descartar",
++        "confirmMatch": "¿Vincular a {name} con {learner} en Aivo?",
++        "confirmDismiss": "¿Descartar el registro de {name} sin vincularlo?",
++        "matched": "Registro vinculado.",
++        "dismissed": "Registro descartado.",
++        "unknown": "No pudimos confirmar el cambio. Revisa la lista actualizada antes de volver a intentarlo.",
++        "failed": "No pudimos verificar la lista de esta escuela. Vuelve a cargarla o contacta al administrador del distrito.",
++        "empty": "No hay registros por revisar."
++      },
+       "title": "Sincronización de aula",
+       "subtitle": "Qué se sincroniza desde los proveedores de aula de su escuela: cursos, asignaciones y personas.",
+       "districtHint": "Las conexiones, la política de sincronización, el historial y el borrado de datos se gestionan en la oficina del distrito; nada aquí comparte secretos del proveedor ni cambia la política del distrito.",
+diff --git a/apps/web/messages/fr.json b/apps/web/messages/fr.json
+index 7f1f09c..bb373fa 100644
+--- a/apps/web/messages/fr.json
++++ b/apps/web/messages/fr.json
+@@ -19596,6 +19596,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "Correspondances des élèves",
++        "hint": "Comparez chaque fiche à la liste de votre établissement. En cas de doute, laissez la fiche en attente.",
++        "unmatched": "Aucune correspondance.",
++        "ambiguous_email": "Plusieurs fiches ont cette adresse e-mail.",
++        "ambiguous_sis_id": "Plusieurs fiches ont cet identifiant scolaire.",
++        "review": "Examiner",
++        "dismiss": "Écarter",
++        "confirmMatch": "Associer {name} à {learner} dans Aivo ?",
++        "confirmDismiss": "Écarter la fiche de {name} sans l’associer ?",
++        "matched": "Fiche associée.",
++        "dismissed": "Fiche écartée.",
++        "unknown": "Impossible de confirmer la modification. Vérifiez la liste actualisée avant de réessayer.",
++        "failed": "Impossible de vérifier la liste de cet établissement. Rechargez-la ou contactez l’administration du district.",
++        "empty": "Aucune fiche à examiner."
++      },
+       "title": "Synchro classe",
+       "subtitle": "Ce qui se synchronise depuis les fournisseurs de classe de votre école : cours, associations et personnes.",
+       "districtHint": "Les connexions, la politique de synchro, l'historique et la suppression des données sont gérés par le bureau du district — rien ici ne partage de secrets du fournisseur ni ne modifie la politique du district.",
+diff --git a/apps/web/messages/hi.json b/apps/web/messages/hi.json
+index 9bea98f..9921092 100644
+--- a/apps/web/messages/hi.json
++++ b/apps/web/messages/hi.json
+@@ -19596,6 +19596,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "विद्यार्थियों के रिकॉर्ड का मिलान",
++        "hint": "हर रिकॉर्ड का मिलान अपने स्कूल की सूची से करें। संदेह हो तो उसे समीक्षा के लिए छोड़ दें।",
++        "unmatched": "कोई मिलान नहीं मिला।",
++        "ambiguous_email": "कई रिकॉर्ड में यह ईमेल पता है।",
++        "ambiguous_sis_id": "कई रिकॉर्ड में यह स्कूल आईडी है।",
++        "review": "समीक्षा करें",
++        "dismiss": "हटाएँ",
++        "confirmMatch": "क्या Aivo में {name} को {learner} से जोड़ें?",
++        "confirmDismiss": "क्या {name} का रिकॉर्ड बिना जोड़े समीक्षा सूची से हटाएँ?",
++        "matched": "रिकॉर्ड जोड़ दिया गया।",
++        "dismissed": "रिकॉर्ड समीक्षा सूची से हटा दिया गया।",
++        "unknown": "बदलाव की पुष्टि नहीं हुई। दोबारा कोशिश करने से पहले अपडेट की गई सूची देखें।",
++        "failed": "इस स्कूल की सूची की पुष्टि नहीं हुई। इसे फिर से लोड करें या अपने ज़िले के प्रशासक से संपर्क करें।",
++        "empty": "किसी रिकॉर्ड की समीक्षा बाकी नहीं है।"
++      },
+       "title": "क्लासरूम सिंक",
+       "subtitle": "आपके स्कूल के कक्षा प्रदाताओं से क्या सिंक हो रहा है — कोर्स, मैपिंग और लोग।",
+       "districtHint": "कनेक्शन, सिंक नीति, इतिहास और डेटा हटाना ज़िला कार्यालय संभालता है — यहाँ कुछ भी प्रदाता की गोपनीय जानकारी साझा नहीं करता और न ही ज़िले की नीति बदलता है।",
+diff --git a/apps/web/messages/ja.json b/apps/web/messages/ja.json
+index de211e9..4190f3f 100644
+--- a/apps/web/messages/ja.json
++++ b/apps/web/messages/ja.json
+@@ -19596,6 +19596,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "生徒の照合",
++        "hint": "各記録を学校の名簿と照合してください。判断できない場合は保留にしてください。",
++        "unmatched": "一致する記録がありません。",
++        "ambiguous_email": "複数の記録でこのメールアドレスが使われています。",
++        "ambiguous_sis_id": "複数の記録でこの学籍番号が使われています。",
++        "review": "確認する",
++        "dismiss": "対象から外す",
++        "confirmMatch": "{name} を Aivo の {learner} に紐づけますか？",
++        "confirmDismiss": "{name} の記録を紐づけずに対象から外しますか？",
++        "matched": "記録を紐づけました。",
++        "dismissed": "記録を対象から外しました。",
++        "unknown": "変更を確認できませんでした。更新された一覧を確認してから、もう一度お試しください。",
++        "failed": "この学校の一覧を確認できませんでした。再読み込みするか、学区の管理者にお問い合わせください。",
++        "empty": "確認が必要な記録はありません。"
++      },
+       "title": "クラス同期",
+       "subtitle": "学校のクラスプロバイダーから同期される内容 — コース、対応付け、人。",
+       "districtHint": "接続、同期ポリシー、履歴、データ削除は学区事務局が管理します — ここではプロバイダーの秘密情報の共有も学区ポリシーの変更もありません。",
+diff --git a/apps/web/messages/ko.json b/apps/web/messages/ko.json
+index 15aa5ab..c2d41b5 100644
+--- a/apps/web/messages/ko.json
++++ b/apps/web/messages/ko.json
+@@ -19596,6 +19596,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "학생 기록 대조",
++        "hint": "각 기록을 학교 명단과 대조하세요. 확실하지 않으면 검토 대기 상태로 두세요.",
++        "unmatched": "일치하는 기록이 없습니다.",
++        "ambiguous_email": "여러 기록에 이 이메일 주소가 있습니다.",
++        "ambiguous_sis_id": "여러 기록에 이 학번이 있습니다.",
++        "review": "검토",
++        "dismiss": "제외",
++        "confirmMatch": "{name}을(를) Aivo의 {learner}에 연결할까요?",
++        "confirmDismiss": "{name}의 기록을 연결하지 않고 제외할까요?",
++        "matched": "기록을 연결했습니다.",
++        "dismissed": "검토 대상에서 제외했습니다.",
++        "unknown": "변경 사항을 확인할 수 없습니다. 새로 고친 목록을 확인한 후 다시 시도하세요.",
++        "failed": "이 학교의 명단을 확인할 수 없습니다. 새로 고침하거나 교육구 관리자에게 문의하세요.",
++        "empty": "검토할 기록이 없습니다."
++      },
+       "title": "클래스 동기화",
+       "subtitle": "학교의 교실 서비스에서 동기화되는 내용 — 과목, 매핑, 사람.",
+       "districtHint": "연결, 동기화 정책, 기록, 데이터 삭제는 교육구 사무국이 관리합니다 — 여기서는 서비스 비밀 정보를 공유하거나 교육구 정책을 바꾸지 않습니다.",
+diff --git a/apps/web/messages/pt.json b/apps/web/messages/pt.json
+index d1a88cd..70439c8 100644
+--- a/apps/web/messages/pt.json
++++ b/apps/web/messages/pt.json
+@@ -19596,6 +19596,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "Correspondências de alunos",
++        "hint": "Compare cada registro com a lista da sua escola. Em caso de dúvida, deixe o registro pendente.",
++        "unmatched": "Nenhuma correspondência.",
++        "ambiguous_email": "Vários registros usam este e-mail.",
++        "ambiguous_sis_id": "Vários registros usam esta matrícula.",
++        "review": "Revisar",
++        "dismiss": "Dispensar",
++        "confirmMatch": "Vincular {name} a {learner} no Aivo?",
++        "confirmDismiss": "Dispensar o registro de {name} sem vinculá-lo?",
++        "matched": "Registro vinculado.",
++        "dismissed": "Registro dispensado.",
++        "unknown": "Não foi possível confirmar a alteração. Confira a lista atualizada antes de tentar novamente.",
++        "failed": "Não foi possível verificar a lista desta escola. Recarregue a lista ou contate a administração do distrito.",
++        "empty": "Nenhum registro para revisar."
++      },
+       "title": "Sincronização de turma",
+       "subtitle": "O que sincroniza dos provedores de turma da sua escola — cursos, mapeamentos e pessoas.",
+       "districtHint": "Conexões, política de sincronização, histórico e exclusão de dados são geridos pelo escritório do distrito — nada aqui compartilha segredos do provedor nem muda a política do distrito.",
+diff --git a/apps/web/messages/zh.json b/apps/web/messages/zh.json
+index 129aac9..0e020a4 100644
+--- a/apps/web/messages/zh.json
++++ b/apps/web/messages/zh.json
+@@ -19596,6 +19596,22 @@
+       }
+     },
+     "schoolIntegrations": {
++      "matches": {
++        "title": "学生匹配",
++        "hint": "请逐条核对学校名册。如有疑问，请保留记录以便复核。",
++        "unmatched": "未找到匹配项。",
++        "ambiguous_email": "多条记录使用相同的电子邮件地址。",
++        "ambiguous_sis_id": "多条记录使用相同的学号。",
++        "review": "复核",
++        "dismiss": "忽略",
++        "confirmMatch": "要将 {name} 与 Aivo 中的 {learner} 关联吗？",
++        "confirmDismiss": "要忽略 {name} 的记录而不关联吗？",
++        "matched": "已关联记录。",
++        "dismissed": "已忽略记录。",
++        "unknown": "无法确认更改。请先检查刷新后的列表，再重试。",
++        "failed": "无法核实此学校的名单。请重新加载或联系学区管理员。",
++        "empty": "没有需要复核的记录。"
++      },
+       "title": "课堂同步",
+       "subtitle": "来自学校课堂服务的同步内容 — 课程、映射和人员。",
+       "districtHint": "连接、同步策略、历史记录和数据删除由学区办公室管理 — 此处不会共享服务凭据，也不会更改学区策略。",
+diff --git a/apps/web/src/app/admin/school/integrations/SchoolIntegrationsClient.tsx b/apps/web/src/app/admin/school/integrations/SchoolIntegrationsClient.tsx
+index 046d9d6..a03204d 100644
+--- a/apps/web/src/app/admin/school/integrations/SchoolIntegrationsClient.tsx
++++ b/apps/web/src/app/admin/school/integrations/SchoolIntegrationsClient.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+
+ import * as React from "react";
++import { StudentMatchQueue } from "./StudentMatchQueue";
+ import { useTranslations } from "next-intl";
+ import {
+   AlertTriangle,
+@@ -67,12 +68,12 @@ import {
+  * deletion — the hint line says so instead of rendering dead buttons.
+  */
+
+-const TABS = ["overview", "courses", "people"] as const;
++const TABS = ["overview", "courses", "people", "matches"] as const;
+ type PageTab = (typeof TABS)[number];
+
+ type HealthEntry = { status: "loading" | "error" | "success"; data?: ConnectionHealth };
+
+-export function SchoolIntegrationsClient({ schoolId }: { schoolId: string | null }) {
++export function SchoolIntegrationsClient({ schoolId, matchTenant }: { schoolId: string | null; matchTenant?: string }) {
+   const t = useTranslations("admin.schoolIntegrations");
+   const [tab, setTab] = React.useState<PageTab>("overview");
+   const [featureDisabled, setFeatureDisabled] = React.useState(false);
+@@ -133,9 +134,16 @@ export function SchoolIntegrationsClient({ schoolId }: { schoolId: string | null
+     );
+   }
+
++  const matchConnections = matchTenant && schoolId
++    ? rows.filter((row) => row.connected && row.remoteConnectionId && row.provider &&
++        ["clever", "google_classroom", "canvas", "canvas_lms"].includes(row.provider))
++    : [];
++  const showMatches = matchConnections.length > 0 && !featureDisabled;
++  const activeTab = tab === "matches" && !showMatches ? "overview" : tab;
+   const tabs: Array<[PageTab, string]> = [
+     ["overview", t("tabOverview")], ["courses", t("tabCourses")], ["people", t("tabPeople")],
+   ];
++  if (showMatches) tabs.push(["matches", t("matches.title")]);
+
+   return (
+     <div>
+@@ -149,9 +157,9 @@ export function SchoolIntegrationsClient({ schoolId }: { schoolId: string | null
+
+       <div role="tablist" aria-label={t("title")} className="mt-4 flex flex-wrap gap-1 border-b border-default">
+         {tabs.map(([key, label]) => (
+-          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
++          <button key={key} role="tab" aria-selected={activeTab === key} onClick={() => setTab(key)}
+             className={cn("-mb-px border-b-2 px-3 py-2 text-sm font-extrabold",
+-              tab === key ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink-2")}>
++              activeTab === key ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink-2")}>
+             {label}
+           </button>
+         ))}
+@@ -162,12 +170,15 @@ export function SchoolIntegrationsClient({ schoolId }: { schoolId: string | null
+           <div className="max-w-xl">
+             <AdminEmptyPanel title={t("disabledTitle")} body={t("disabledBody")} />
+           </div>
+-        ) : tab === "overview" ? (
++        ) : activeTab === "overview" ? (
+           <OverviewTab t={t} classroomRows={classroomRows} health={health} onRetryHealth={loadHealth} />
+-        ) : tab === "courses" ? (
++        ) : activeTab === "courses" ? (
+           <CoursesTab t={t} schoolId={schoolId} connectedRows={connectedRows}
+             health={health} onHealthChanged={loadHealth}
+             onFeatureDisabled={markFeatureDisabled} />
++        ) : activeTab === "matches" && schoolId && matchTenant ? (
++          <StudentMatchQueue key={`${matchTenant}:${schoolId}`} schoolId={schoolId}
++            tenantId={matchTenant} connections={matchConnections} />
+         ) : (
+           <PeopleTab t={t} schoolId={schoolId}
+             onFeatureDisabled={markFeatureDisabled} />
+diff --git a/apps/web/src/app/admin/school/integrations/StudentMatchQueue.tsx b/apps/web/src/app/admin/school/integrations/StudentMatchQueue.tsx
+new file mode 100644
+index 0000000..af41a4b
+--- /dev/null
++++ b/apps/web/src/app/admin/school/integrations/StudentMatchQueue.tsx
+@@ -0,0 +1,245 @@
++"use client";
++
++import * as React from "react";
++import { useTranslations } from "next-intl";
++import { getSchoolClassroomRoster, listSchoolClassrooms } from "@/lib/api";
++import { useResult } from "@/lib/api/useResult";
++import { viaService, viaServiceWrite } from "@/lib/api/wire/transport";
++import type { Result, RosterConnection } from "@/lib/contracts/types";
++
++interface School {
++  schoolId: string;
++  tenantId: string;
++}
++
++interface Scope extends School {
++  connectionId: string;
++}
++
++interface QueueItem extends Scope {
++  id: string;
++  status: "pending";
++  displayName: string;
++  reason: "unmatched" | "ambiguous_email" | "ambiguous_sis_id";
++}
++
++type Decision = { action: "dismiss" } | { action: "match"; learnerId: string };
++type Receipt = { ok: true; status: "dismissed" | "matched" };
++
++const unavailable = async <T,>(): Promise<Result<T>> => ({ status: "error" });
++const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
++const secondary = "min-h-12 rounded-sm border border-default bg-card px-4 font-bold text-ink disabled:opacity-50";
++const primary = "min-h-12 rounded-sm bg-action px-4 font-bold text-action-fg hover:bg-action-hover disabled:opacity-50";
++const select = "block min-h-12 w-full rounded-sm border border-default bg-card px-2 text-ink";
++
++function readPending(scope: Scope, signal?: AbortSignal) {
++  return viaService<{ items: QueueItem[] }, QueueItem[]>(
++    "integrations",
++    `/api/integrations/connectors/${encodeURIComponent(scope.connectionId)}/student-match-queue`,
++    (wire) => {
++      // The service must enforce the scope. Reject a mixed or malformed
++      // response in full rather than presenting a misleading partial list.
++      const ids = new Set<string>();
++      if (!Array.isArray(wire?.items)) throw new Error("Invalid queue");
++      for (const row of wire.items) {
++        if (
++          !row || row.tenantId !== scope.tenantId || row.schoolId !== scope.schoolId ||
++          row.connectionId !== scope.connectionId || row.status !== "pending" ||
++          typeof row.id !== "string" || !uuid.test(row.id) || ids.has(row.id) ||
++          typeof row.displayName !== "string" || !row.displayName.trim() ||
++          !["unmatched", "ambiguous_sis_id", "ambiguous_email"].includes(row.reason)
++        ) throw new Error("Invalid queue item");
++        ids.add(row.id);
++      }
++      return wire.items;
++    },
++    unavailable,
++    { signal },
++  );
++}
++
++function resolve(item: QueueItem, decision: Decision) {
++  return viaServiceWrite<Receipt, Receipt>(
++    "integrations",
++    `/api/integrations/connectors/${encodeURIComponent(item.connectionId)}/student-match-queue/${encodeURIComponent(item.id)}/resolve`,
++    { method: "POST", body: decision },
++    (wire) => wire,
++    unavailable,
++  );
++}
++
++export function StudentMatchQueue({
++  connections, schoolId, tenantId,
++}: School & { connections: RosterConnection[] }) {
++  const t = useTranslations("admin.schoolIntegrations");
++  const [picked, setPicked] = React.useState("");
++  const available = connections.filter((row) => row.connected && uuid.test(row.remoteConnectionId ?? ""));
++  const connectionId = (available.find((row) => row.remoteConnectionId === picked) ?? available[0])?.remoteConnectionId;
++  if (!connectionId) return <p role="alert">{t("matches.failed")}</p>;
++
++  return (
++    <section className="max-w-3xl space-y-4">
++      <h2 className="text-xl font-bold text-ink">{t("matches.title")}</h2>
++      <label className="block max-w-sm font-bold text-ink">
++        {t("connectionPicker")}
++        <select className={select} value={connectionId} onChange={(e) => setPicked(e.target.value)}>
++          {available.map((row) => (
++            <option key={row.id} value={row.remoteConnectionId!}>{row.name}</option>
++          ))}
++        </select>
++      </label>
++      <Pending key={`${tenantId}:${schoolId}:${connectionId}`}
++        schoolId={schoolId} tenantId={tenantId} connectionId={connectionId} />
++    </section>
++  );
++}
++
++function Pending(scope: Scope) {
++  const t = useTranslations("admin.schoolIntegrations");
++  const queue = useResult((signal) => readPending(scope, signal), [scope.schoolId, scope.tenantId, scope.connectionId]);
++  const [current, setCurrent] = React.useState<string | null>(null);
++  const [receipt, setReceipt] = React.useState<"matched" | "dismissed" | "unknown" | null>(null);
++  const [saving, setSaving] = React.useState(false);
++  const pending = React.useRef(false);
++  const result = React.useRef<HTMLParagraphElement>(null);
++
++  async function save(row: QueueItem, decision: Decision) {
++    if (pending.current || queue.isFetching) return;
++    pending.current = true;
++    setSaving(true);
++    const expected = decision.action === "match" ? "matched" : "dismissed";
++    const response = await resolve(row, decision).catch(() => null);
++    setReceipt(response?.status === "success" && response.data?.ok === true &&
++      response.data.status === expected ? expected : "unknown");
++    setCurrent(null);
++    setSaving(false);
++    pending.current = false;
++    result.current?.focus();
++    // Reconcile even an interrupted write. This GET never retries a decision.
++    queue.reload();
++  }
++
++  return (
++    <div className="space-y-3">
++      <p ref={result} role="status" tabIndex={-1} className="text-ink">
++        {receipt ? t(`matches.${receipt}`) : t("matches.hint")}
++      </p>
++      {queue.isFetching ? (
++        <p role="status">{t("rosterLoading")}</p>
++      ) : queue.status !== "success" || !queue.data ? (
++        <div className="space-y-2">
++          <p role="alert">{t("matches.failed")}</p>
++          <button type="button" className={secondary} onClick={queue.reload}>{t("retry")}</button>
++        </div>
++      ) : queue.data.length === 0 ? (
++        <p role="status">{t("matches.empty")}</p>
++      ) : (
++        <ul className="space-y-3">
++          {queue.data.map((row) => (
++            <li className="space-y-3 rounded-card border border-default bg-card p-4" key={row.id}>
++              <div className="flex flex-wrap items-center justify-between gap-3">
++                <div className="min-w-0 flex-1 basis-48">
++                  <h3 className="break-words font-bold text-ink"><bdi>{row.displayName}</bdi></h3>
++                  <p className="text-muted">{t(`matches.${row.reason}`)}</p>
++                </div>
++                <button type="button" className={secondary} disabled={saving} aria-expanded={current === row.id}
++                  aria-controls={current === row.id ? `review-${row.id}` : undefined}
++                  onClick={() => { setReceipt(null); setCurrent(current === row.id ? null : row.id); }}>
++                  {t("matches.review")}<span className="sr-only"> {row.displayName}</span>
++                </button>
++              </div>
++              {current === row.id && (
++                <Review row={row} busy={saving} onSubmit={(decision) => void save(row, decision)} />
++              )}
++            </li>
++          ))}
++        </ul>
++      )}
++    </div>
++  );
++}
++
++function Review({ row, busy, onSubmit }: { row: QueueItem; busy: boolean; onSubmit: (choice: Decision) => void }) {
++  const t = useTranslations("admin.schoolIntegrations");
++  const common = useTranslations("common");
++  const [classId, setClassId] = React.useState("");
++  const [learnerId, setLearnerId] = React.useState("");
++  const [decision, setDecision] = React.useState<Decision | null>(null);
++  const classes = useResult(() => listSchoolClassrooms(row.schoolId), [row.schoolId]);
++  const roster = useResult(
++    () => getSchoolClassroomRoster(row.schoolId, classId),
++    [row.schoolId, classId],
++    { enabled: Boolean(classId) },
++  );
++  const options = classes.data?.filter((c) => c.schoolId === row.schoolId);
++  const learners = roster.data?.id === classId ? roster.data.learners.filter((l) => l.name?.trim()) : undefined;
++  const learner = learners?.find((l) => l.id === learnerId);
++  const confirm = React.useRef<HTMLDivElement>(null);
++  const lastButton = React.useRef<HTMLButtonElement>(null);
++  React.useEffect(() => {
++    if (decision) confirm.current?.focus();
++    else lastButton.current?.focus();
++  }, [decision]);
++
++  return (
++    <div id={`review-${row.id}`} className="space-y-3 rounded-card bg-surface p-3">
++      <fieldset className="space-y-3" disabled={busy || decision !== null}>
++        <legend className="font-bold text-ink">{t("linkStudentTitle")}</legend>
++        {classes.status === "loading" ? <p role="status">{t("rosterLoading")}</p>
++          : !options ? <p role="alert">{t("rosterFailed")}</p>
++          : !options.length ? <p>{t("noClassesHint")}</p>
++          : (
++            <label className="block">
++              {t("pickClassroom")}
++              <select className={select} value={classId}
++                onChange={(e) => { setClassId(e.target.value); setLearnerId(""); }}>
++                <option value="">{t("pickClassroom")}</option>
++                {options.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
++              </select>
++            </label>
++          )}
++        {classId && (roster.status === "loading" ? <p role="status">{t("rosterLoading")}</p>
++          : !learners ? <p role="alert">{t("rosterFailed")}</p>
++          : !learners.length ? <p>{t("rosterEmpty")}</p>
++          : (
++            <label className="block">
++              {t("pickLearner")}
++              <select className={select} value={learnerId} onChange={(e) => setLearnerId(e.target.value)}>
++                <option value="">{t("pickLearner")}</option>
++                {learners.map((l) => (
++                  <option key={l.id} value={l.id}>{l.name}{l.gradeLevel ? ` · ${l.gradeLevel}` : ""}</option>
++                ))}
++              </select>
++            </label>
++          ))}
++        <div className="flex flex-wrap gap-2">
++          <button type="button" className={primary} disabled={!learner}
++            onClick={(e) => {
++              lastButton.current = e.currentTarget;
++              setDecision({ action: "match", learnerId });
++            }}>{t("link")}</button>
++          <button type="button" className={secondary}
++            onClick={(e) => {
++              lastButton.current = e.currentTarget;
++              setDecision({ action: "dismiss" });
++            }}>{t("matches.dismiss")}</button>
++        </div>
++      </fieldset>
++      {decision && (
++        <div tabIndex={-1} ref={confirm} className="space-y-2">
++          <p className="break-words font-bold text-ink">
++            {decision.action === "dismiss"
++              ? t("matches.confirmDismiss", { name: row.displayName })
++              : t("matches.confirmMatch", { name: row.displayName, learner: learner?.name ?? "" })}
++          </p>
++          <div className="flex flex-wrap gap-2">
++            <button type="button" className={primary} disabled={busy}
++              onClick={() => onSubmit(decision)}>{t("confirm")}</button>
++            <button type="button" className={secondary} disabled={busy}
++              onClick={() => setDecision(null)}>{common("actions.cancel")}</button>
++          </div>
++        </div>
++      )}
++    </div>
++  );
++}
+diff --git a/apps/web/src/app/admin/school/integrations/__tests__/StudentMatchQueue.test.tsx b/apps/web/src/app/admin/school/integrations/__tests__/StudentMatchQueue.test.tsx
+new file mode 100644
+index 0000000..abee76c
+--- /dev/null
++++ b/apps/web/src/app/admin/school/integrations/__tests__/StudentMatchQueue.test.tsx
+@@ -0,0 +1,148 @@
++// @vitest-environment jsdom
++import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
++import { NextIntlClientProvider } from "next-intl";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import messages from "../../../../../../messages/en.json";
++import { StudentMatchQueue } from "../StudentMatchQueue";
++
++const { classrooms, roster } = vi.hoisted(() => ({ classrooms: vi.fn(), roster: vi.fn() }));
++vi.mock("@/lib/api", () => ({ listSchoolClassrooms: classrooms, getSchoolClassroomRoster: roster }));
++
++const connectionId = "10000000-0000-4000-8000-000000000001";
++const item = {
++  id: "10000000-0000-4000-8000-000000000002",
++  connectionId, schoolId: "campus", tenantId: "district", displayName: "Roster entry",
++  reason: "ambiguous_email", status: "pending", externalEmail: "private@example.invalid",
++  candidateLearnerIds: ["private-target"],
++};
++const connection = {
++  id: "local-row", remoteConnectionId: connectionId, name: "Clever", provider: "clever",
++  mark: "", brand: "", detail: "", connected: true,
++};
++const url = `/api/bff/integrations/api/integrations/connectors/${connectionId}/student-match-queue`;
++const transport = vi.fn();
++const renderQueue = (school = "campus") => (
++  <NextIntlClientProvider locale="en" messages={{ admin: { schoolIntegrations: messages.admin.schoolIntegrations }, common: { actions: { cancel: messages.common.actions.cancel } } }} timeZone="UTC">
++    <StudentMatchQueue schoolId={school} tenantId="district" connections={[connection]} />
++  </NextIntlClientProvider>
++);
++
++function openQueue() {
++  transport.mockResolvedValueOnce(Response.json({ items: [item] }));
++  render(renderQueue());
++}
++
++async function review() {
++  fireEvent.click(await screen.findByRole("button", { name: "Review Roster entry" }));
++  await screen.findByRole("option", { name: "First class" });
++}
++
++function click(name: string) {
++  fireEvent.click(screen.getByRole("button", { name }));
++}
++
++describe("pending school matches", () => {
++  beforeEach(() => {
++    transport.mockReset();
++    vi.stubGlobal("fetch", transport);
++    classrooms.mockResolvedValue({ status: "success", data: [
++      { schoolId: "campus", id: "one", name: "First class" },
++      { schoolId: "outside", id: "two", name: "Different school" },
++    ] });
++    roster.mockResolvedValue({ status: "success", data: {
++      id: "one", learners: [{ id: "selected", name: "Example learner" }],
++    } });
++  });
++
++  afterEach(() => {
++    cleanup();
++    vi.unstubAllGlobals();
++  });
++
++  it("does not suggest a winner or display the imported email and candidate IDs", async () => {
++    openQueue();
++    expect(await screen.findByText("Several records share this email address.")).toBeTruthy();
++    expect(transport.mock.calls[0][0]).toBe(url);
++    expect(document.body.textContent).not.toContain("private");
++    await review();
++    expect(screen.queryByText("Different school")).toBeNull();
++    expect((screen.getByRole("button", { name: "Link" }) as HTMLButtonElement).disabled).toBe(true);
++    expect(transport).toHaveBeenCalledTimes(1);
++  });
++
++  it("requires a school roster selection and an explicit confirmation before linking", async () => {
++    openQueue();
++    await review();
++    const classroom = screen.getByRole("combobox", { name: "Choose a classroom" });
++    fireEvent.change(classroom, { target: { value: "one" } });
++    const picker = await screen.findByRole("combobox", { name: "Choose a learner" });
++    expect(roster).toHaveBeenCalledWith("campus", "one");
++    fireEvent.change(picker, { target: { value: "selected" } });
++    click("Link");
++    expect(screen.getByText("Link Roster entry to Example learner in Aivo?")).toBeTruthy();
++    click("Cancel");
++    expect(transport).toHaveBeenCalledTimes(1);
++    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Link" }));
++    click("Link");
++    transport.mockResolvedValueOnce(Response.json({ ok: true, status: "matched" }))
++      .mockResolvedValueOnce(Response.json({ items: [] }));
++    click("Confirm");
++    expect(await screen.findByText("Record linked.")).toBeTruthy();
++    expect(await screen.findByText("No records need review.")).toBeTruthy();
++    expect(transport.mock.calls[1][0]).toBe(`${url}/${item.id}/resolve`);
++    expect(transport.mock.calls[1][1].method).toBe("POST");
++    expect(JSON.parse(transport.mock.calls[1][1].body)).toEqual({ action: "match", learnerId: "selected" });
++    expect(transport.mock.calls[2][0]).toBe(url);
++  });
++
++  it("dismisses only the reviewed item without linking or supplying a tenant", async () => {
++    openQueue();
++    await review();
++    click("Dismiss");
++    expect(transport).toHaveBeenCalledTimes(1);
++    transport.mockResolvedValueOnce(Response.json({ ok: true, status: "dismissed" }))
++      .mockResolvedValueOnce(Response.json({ items: [] }));
++    click("Confirm");
++    expect(await screen.findByText("Record dismissed.")).toBeTruthy();
++    expect(JSON.parse(transport.mock.calls[1][1].body)).toEqual({ action: "dismiss" });
++  });
++
++  it.each([
++    { schoolId: "outside" }, { schoolId: null }, { tenantId: "other" },
++    { connectionId: "other" }, { status: "dismissed" }, { id: ".." }, { reason: "unsupported" },
++  ])("rejects a mixed response in full %o", async (change) => {
++    transport.mockResolvedValueOnce(Response.json({ items: [item, {
++      ...item, id: "10000000-0000-4000-8000-000000000003", ...change,
++    }] }));
++    render(renderQueue());
++    expect(await screen.findByRole("alert")).toBeTruthy();
++    expect(screen.queryByText("Roster entry")).toBeNull();
++    expect(screen.queryByText("No records need review.")).toBeNull();
++  });
++
++  it("does not let an old campus answer appear after a change", async () => {
++    let complete!: (response: Response) => void;
++    transport.mockImplementationOnce(() => new Promise<Response>((resolve) => { complete = resolve; }))
++      .mockResolvedValueOnce(Response.json({ items: [] }));
++    const view = render(renderQueue());
++    view.rerender(renderQueue("second"));
++    expect(await screen.findByText("No records need review.")).toBeTruthy();
++    complete(Response.json({ items: [item] }));
++    await waitFor(() => expect(transport).toHaveBeenCalledTimes(2));
++    expect(screen.queryByText("Roster entry")).toBeNull();
++  });
++
++  it.each([403, 409, 500, 200])("checks a fresh list after an unconfirmed write (%i), never resends", async (status) => {
++    openQueue();
++    await review();
++    click("Dismiss");
++    transport.mockResolvedValueOnce(Response.json({ ok: true, status: "matched" }, { status }))
++      .mockResolvedValueOnce(Response.json({ items: [item] }));
++    click("Confirm");
++    expect(await screen.findByText(/couldn’t confirm the change/)).toBeTruthy();
++    expect(await screen.findByRole("heading", { name: "Roster entry", level: 3 })).toBeTruthy();
++    expect(screen.queryByText("Record dismissed.")).toBeNull();
++    expect(transport.mock.calls.filter(([, init]) => init.method === "POST")).toHaveLength(1);
++    expect(transport.mock.calls[2][0]).toBe(url);
++  });
++});
+diff --git a/apps/web/src/app/admin/school/integrations/__tests__/page.matching.test.tsx b/apps/web/src/app/admin/school/integrations/__tests__/page.matching.test.tsx
+new file mode 100644
+index 0000000..ce39740
+--- /dev/null
++++ b/apps/web/src/app/admin/school/integrations/__tests__/page.matching.test.tsx
+@@ -0,0 +1,49 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++import SchoolIntegrationsPage from "../page";
++
++const { scope, enabled } = vi.hoisted(() => ({ scope: vi.fn(), enabled: vi.fn() }));
++vi.mock("@/lib/admin/school-scope", () => ({ resolveSchoolPageScope: scope }));
++vi.mock("@/server/services/tenant-flags", () => ({ isWebTenantFlagEnabled: enabled }));
++vi.mock("../SchoolIntegrationsClient", () => ({ SchoolIntegrationsClient: () => null }));
++
++const verified = {
++  tenantId: "district",
++  schoolId: "campus",
++  schoolIdSource: "primary",
++  session: { role: "school_admin" },
++};
++
++describe("school integrations matching", () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    scope.mockResolvedValue(verified);
++    enabled.mockResolvedValue(true);
++  });
++
++  it("checks the verified tenant only after campus resolution", async () => {
++    const page = await SchoolIntegrationsPage({ searchParams: Promise.resolve({ school: "campus" }) });
++    expect(enabled).toHaveBeenCalledWith("district", "classroomSync");
++    expect(page.props.matchTenant).toBe("district");
++  });
++
++  it.each([
++    { schoolId: null },
++    { tenantId: null },
++    { schoolIdSource: "legacy_tenant_alias" },
++    { session: { role: "sped_lead" } },
++    { session: { role: "school_admin", impersonator: {} } },
++  ])("omits matching for unavailable scopes or other seats %o", async (change) => {
++    scope.mockResolvedValue({ ...verified, ...change });
++    const page = await SchoolIntegrationsPage({ searchParams: Promise.resolve({}) });
++    expect(enabled).not.toHaveBeenCalled();
++    expect(page.props.matchTenant).toBeFalsy();
++  });
++
++  it("keeps the existing client props with the switch off or unavailable", async () => {
++    enabled.mockResolvedValueOnce(false).mockRejectedValueOnce(new Error("unavailable"));
++    for (let run = 0; run < 2; run++) {
++      const page = await SchoolIntegrationsPage({ searchParams: Promise.resolve({}) });
++      expect(page.props).toStrictEqual({ schoolId: "campus" });
++    }
++  });
++});
+diff --git a/apps/web/src/app/admin/school/integrations/page.tsx b/apps/web/src/app/admin/school/integrations/page.tsx
+index 281b5d1..8518981 100644
+--- a/apps/web/src/app/admin/school/integrations/page.tsx
++++ b/apps/web/src/app/admin/school/integrations/page.tsx
+@@ -1,3 +1,4 @@
++import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
+ import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
+ import { SchoolIntegrationsClient } from "./SchoolIntegrationsClient";
+
+@@ -16,6 +17,14 @@ export default async function SchoolIntegrationsPage({
+ }: {
+   searchParams: Promise<Record<string, string | string[] | undefined>>;
+ }) {
+-  const { schoolId } = await resolveSchoolPageScope(searchParams);
++  const { schoolId, tenantId, schoolIdSource, session } = await resolveSchoolPageScope(searchParams);
++  // The queue compares canonical campus ids. A legacy tenant alias is not one.
++  if (
++    schoolId && tenantId && schoolIdSource && schoolIdSource !== "legacy_tenant_alias" &&
++    session?.role === "school_admin" && !session.impersonator &&
++    await isWebTenantFlagEnabled(tenantId, "classroomSync").catch(() => false)
++  ) {
++    return <SchoolIntegrationsClient schoolId={schoolId} matchTenant={tenantId} />;
++  }
+   return <SchoolIntegrationsClient schoolId={schoolId} />;
+ }

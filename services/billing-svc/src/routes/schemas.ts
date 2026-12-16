@@ -1123,6 +1123,33 @@ export const adminCreateSubscriptionSchema = {
 
 // ── checkout / portal / entitlements / resume ───────────────────────────────
 
+/**
+ * Closed list of `unappliedDiscount.reason` values produced by
+ * `POST /api/billing/plans/checkout` (`routes/plans.ts:601-689`).
+ */
+export const UNAPPLIED_DISCOUNT_REASONS = [
+  "checkout_already_in_progress",
+  "inactive",
+  "not_active_yet",
+  "expired",
+  "exhausted",
+  "customer_restricted",
+  "plan_not_eligible",
+  "channel_not_eligible",
+  "per_user_limit_reached",
+] as const;
+
+export type UnappliedDiscountReason = (typeof UNAPPLIED_DISCOUNT_REASONS)[number];
+
+const UNAPPLIED_DISCOUNT_REASON_SET: ReadonlySet<string> = new Set(UNAPPLIED_DISCOUNT_REASONS);
+
+export function assertUnappliedDiscountReason(reason: string): UnappliedDiscountReason {
+  if (!UNAPPLIED_DISCOUNT_REASON_SET.has(reason)) {
+    throw new Error(`Unlisted unappliedDiscount.reason: ${JSON.stringify(reason)}`);
+  }
+  return reason as UnappliedDiscountReason;
+}
+
 export const createCheckoutSessionSchema = {
   tags: ["Billing"],
   operationId: "createCheckoutSession",
@@ -1189,6 +1216,19 @@ export const createCheckoutSessionSchema = {
             code: { type: "string" },
             reservationId: { type: "string" },
             status: { type: "string" },
+          },
+        },
+        // S4 / D22 O5 & S5: when checkout omitted couponCode and a live
+        // reservation could not be applied (plan mismatch, inactive, or
+        // already bound to an open checkout), checkout proceeds at full price
+        // and reports which code did not apply and why.
+        unappliedDiscount: {
+          type: ["object", "null"],
+          required: ["code", "reason"],
+          additionalProperties: false,
+          properties: {
+            code: { type: "string" },
+            reason: { type: "string", enum: [...UNAPPLIED_DISCOUNT_REASONS] },
           },
         },
       },

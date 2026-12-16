@@ -33,6 +33,7 @@ module.exports = {
     "<rootDir>/src/__tests__/components/**/*.test.tsx",
     "<rootDir>/src/__tests__/screens/**/*.test.tsx",
     "<rootDir>/src/__tests__/App-shell.test.tsx",
+    "<rootDir>/src/components/stage/**/__tests__/**/*.test.tsx",
     "<rootDir>/src/components/teaching/**/__tests__/**/*.test.tsx",
     "<rootDir>/src/components/teaching/domains/**/*.test.tsx",
   ],

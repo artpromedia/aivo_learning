@@ -119,6 +119,13 @@ condition = "AND"
 paths = ['''(^|/)design_handoff_aivo_studio_v15/Integration/learner-integration\.csv$''']
 regexes = ['''^8771b9f1a2de0dd5bbf902fa3867b87250166149$''']
 
+[[allowlists]]
+description = "generic-api-key: SHA-256 digests of the source files a sign-in evidence capture was taken from (the changedInputsSha256 / inputsSha256 maps of the area 2 frame records; each digest was checked against the file at the commit that added the record). Flagged because the file names they are keyed by contain the word Access"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)docs/agent-handoff/platform-redteam-2026-12-13/closeout/evidence-codex/area2/[a-z-]+-frames\.json$''']
+regexes = ['''^[0-9a-f]{64}$''']
+
 # ── high-confidence rules: fabricated test values, file by file ──────────────
 # Each file below was read: the value is a placeholder shape (ascending
 # letters, a word, a short or truncated signature, a PEM header only) or a
@@ -166,3 +173,28 @@ targetRules = ["hashicorp-tf-password"]
 condition = "AND"
 paths = ['''(^|/)infra/terraform/modules/redis/main\.tf$''']
 regexes = ['''^"?redis-password"?$''']
+
+# ── sentry-access-token: a file digest, not a token ───────────────────────
+# The evidence records key each digest by file name, and AccessEntry.tsx
+# contains the word sentry. One reviewed file per entry, digest shape only.
+
+[[allowlists]]
+description = "sentry-access-token: the SHA-256 digest of apps/web/src/components/auth/clerk/AccessEntry.tsx in a sign-in evidence record, checked against the file at the commit that added the record"
+targetRules = ["sentry-access-token"]
+condition = "AND"
+paths = ['''(^|/)docs/agent-handoff/platform-redteam-2026-12-13/closeout/evidence-codex/area2/access-frames\.json$''']
+regexes = ['''^[0-9a-f]{64}$''']
+
+[[allowlists]]
+description = "sentry-access-token: the SHA-256 digest of apps/web/src/components/auth/clerk/AccessEntry.tsx in a sign-in evidence record, checked against the file at the commit that added the record"
+targetRules = ["sentry-access-token"]
+condition = "AND"
+paths = ['''(^|/)docs/agent-handoff/platform-redteam-2026-12-13/closeout/evidence-codex/area2/access-exchange-frames\.json$''']
+regexes = ['''^[0-9a-f]{64}$''']
+
+[[allowlists]]
+description = "sentry-access-token: the SHA-256 digest of apps/web/src/components/auth/clerk/AccessEntry.tsx in a sign-in evidence record, checked against the file at the commit that added the record"
+targetRules = ["sentry-access-token"]
+condition = "AND"
+paths = ['''(^|/)docs/agent-handoff/platform-redteam-2026-12-13/closeout/evidence-codex/area2/access-status-frames\.json$''']
+regexes = ['''^[0-9a-f]{64}$''']

@@ -57,4 +57,58 @@ describe("LessonRegulationSupportsNative (AG2-3)", () => {
     expect(ui.getByTestId("lesson-visual-timer-clock").props.children).toBe("0:00");
     expect(ui.getByTestId("lesson-visual-timer-no-rush")).toBeTruthy();
   });
+
+  it("preserves elapsed seconds across an unmount/remount break and resets on the next step (F6)", () => {
+    const elapsedByStepRef = { current: {} as Record<string, number> };
+    const ui = render(
+      <LessonRegulationSupportsNative
+        source={{ regulationSupports: ["first_then", "visual_timer"] }}
+        firstLabel="Practice"
+        thenLabel="Practice"
+        stepKey="sess-1:s2"
+        elapsedByStepRef={elapsedByStepRef}
+      />,
+    );
+
+    // Same-word First and Then must not duplicate
+    expect(ui.getByTestId("lesson-first-then-strip-first")).toBeTruthy();
+    expect(ui.getByText("Finish and celebrate")).toBeTruthy();
+
+    act(() => {
+      jest.advanceTimersByTime(4000);
+    });
+    expect(ui.getByTestId("lesson-visual-timer-clock").props.children).toBe("0:04");
+
+    // Simulate TutorStage taking the `onBreak` branch (unmounting the step body)
+    ui.unmount();
+
+    // Return from break on the same step: timer resumes from 0:04 instead of restarting at 0:00
+    const resumed = render(
+      <LessonRegulationSupportsNative
+        source={{ regulationSupports: ["first_then", "visual_timer"] }}
+        firstLabel="Practice"
+        thenLabel="Check in"
+        stepKey="sess-1:s2"
+        elapsedByStepRef={elapsedByStepRef}
+      />,
+    );
+    expect(resumed.getByTestId("lesson-visual-timer-clock").props.children).toBe("0:04");
+
+    act(() => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(resumed.getByTestId("lesson-visual-timer-clock").props.children).toBe("0:06");
+
+    // Advancing to a new step resets to 0:00
+    resumed.rerender(
+      <LessonRegulationSupportsNative
+        source={{ regulationSupports: ["first_then", "visual_timer"] }}
+        firstLabel="Check in"
+        thenLabel={null}
+        stepKey="sess-1:s3"
+        elapsedByStepRef={elapsedByStepRef}
+      />,
+    );
+    expect(resumed.getByTestId("lesson-visual-timer-clock").props.children).toBe("0:00");
+  });
 });

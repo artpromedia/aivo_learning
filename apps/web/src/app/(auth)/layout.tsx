@@ -1,3 +1,6 @@
+import { AccessSkipLink } from "@/components/auth/AccessFrame";
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
 import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
@@ -16,14 +19,16 @@ import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
  * transient callback/signout/processing routes, and never touches auth state.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
+  const oneProduct = accessEntryEnabled() && oneProductAccessEnabled();
   return (
     <div data-aivo-surface="auth" className="theme-warm aivo-access aivo-access-stage">
       <header className="aivo-access-header">
+        {oneProduct && <AccessSkipLink />}
         <AivoLogo className="h-auto min-w-0" />
         <AuthLanguageControl />
       </header>
       {children}
-      <AuthAppPrompt />
+      <AuthAppPrompt oneProduct={oneProduct} />
     </div>
   );
 }

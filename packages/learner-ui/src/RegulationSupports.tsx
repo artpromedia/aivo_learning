@@ -15,6 +15,8 @@ import { ACCENT, BG_SOFT, BORDER, FG1, FG3, SURFACE } from "./internal/styles.js
 export interface FirstThenStripProps {
   firstLabel: string;
   thenLabel?: string | null;
+  /** Optional explicit text direction so the forward arrow mirrors cleanly in RTL locales. */
+  dir?: "ltr" | "rtl";
   labels?: Partial<Pick<RegulationSupportLabels, "stripLabel" | "first" | "then" | "thenFinish">>;
   testId?: string;
 }
@@ -26,9 +28,25 @@ export interface FirstThenStripProps {
 export function FirstThenStrip({
   firstLabel,
   thenLabel,
+  dir,
   labels: labelOverrides,
   testId = "lesson-first-then-strip",
 }: FirstThenStripProps) {
+  const sectionRef = React.useRef<HTMLElement | null>(null);
+  const [domRtl, setDomRtl] = React.useState(false);
+
+  React.useEffect(() => {
+    if (dir) {
+      setDomRtl(dir === "rtl");
+      return;
+    }
+    const closestDir = sectionRef.current?.closest?.("[dir]")?.getAttribute("dir");
+    const docDir = typeof document !== "undefined" ? document.documentElement.dir : "";
+    setDomRtl((closestDir || docDir).toLowerCase() === "rtl");
+  }, [dir]);
+
+  const isRtl = dir ? dir === "rtl" : domRtl;
+
   const labels = {
     stripLabel: labelOverrides?.stripLabel ?? DEFAULT_REGULATION_SUPPORT_LABELS.stripLabel,
     first: labelOverrides?.first ?? DEFAULT_REGULATION_SUPPORT_LABELS.first,
@@ -43,6 +61,8 @@ export function FirstThenStrip({
 
   return (
     <section
+      ref={sectionRef}
+      dir={dir}
       aria-label={labels.stripLabel}
       data-testid={testId}
       style={{
@@ -82,8 +102,33 @@ export function FirstThenStrip({
         </span>
         <span style={{ fontSize: 15, fontWeight: 700 }}>{copy.first}</span>
       </div>
-      <span aria-hidden="true" style={{ fontSize: 18, fontWeight: 700, color: FG3 }}>
-        →
+      <span
+        aria-hidden="true"
+        data-testid={`${testId}-arrow`}
+        data-rtl-mirror="true"
+        className="rtl:-scale-x-100"
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: FG3,
+          transform: isRtl ? "scaleX(-1)" : undefined,
+        }}
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
       </span>
       <div
         data-testid={`${testId}-then`}
@@ -123,6 +168,8 @@ export interface VisualTimerProps {
   initialMode?: VisualTimerMode;
   /** Pauses ticking (e.g. while on a break). */
   paused?: boolean;
+  /** Optional parent-owned map preserving elapsed seconds per stepKey across unmount/remount breaks. */
+  elapsedByStepRef?: React.MutableRefObject<Record<string, number>>;
   /** Disables bar transition when learner prefers reduced motion. */
   reducedMotion?: boolean;
   labels?: Partial<
@@ -146,6 +193,7 @@ export function VisualTimer({
   plannedSeconds = null,
   initialMode = "elapsed",
   paused = false,
+  elapsedByStepRef,
   reducedMotion = false,
   labels: labelOverrides,
   testId = "lesson-visual-timer",
@@ -161,20 +209,28 @@ export function VisualTimer({
       labelOverrides?.switchToElapsed ?? DEFAULT_REGULATION_SUPPORT_LABELS.switchToElapsed,
   };
 
-  const [elapsedSeconds, setElapsedSeconds] = React.useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = React.useState(
+    () => elapsedByStepRef?.current[stepKey] ?? 0,
+  );
   const [mode, setMode] = React.useState<VisualTimerMode>(initialMode);
 
   React.useEffect(() => {
-    setElapsedSeconds(0);
-  }, [stepKey]);
+    setElapsedSeconds(elapsedByStepRef?.current[stepKey] ?? 0);
+  }, [stepKey, elapsedByStepRef]);
 
   React.useEffect(() => {
     if (paused) return;
     const handle = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
+      setElapsedSeconds((prev) => {
+        const next = prev + 1;
+        if (elapsedByStepRef) {
+          elapsedByStepRef.current[stepKey] = next;
+        }
+        return next;
+      });
     }, 1000);
     return () => clearInterval(handle);
-  }, [paused, stepKey]);
+  }, [paused, stepKey, elapsedByStepRef]);
 
   const state = computeVisualTimerState({
     elapsedSeconds,
@@ -286,6 +342,8 @@ export interface LessonRegulationSupportsProps {
   stepKey: string;
   plannedSeconds?: number | null;
   paused?: boolean;
+  elapsedByStepRef?: React.MutableRefObject<Record<string, number>>;
+  dir?: "ltr" | "rtl";
   reducedMotion?: boolean;
   labels?: Partial<RegulationSupportLabels>;
 }
@@ -301,6 +359,8 @@ export function LessonRegulationSupports({
   stepKey,
   plannedSeconds,
   paused,
+  elapsedByStepRef,
+  dir,
   reducedMotion,
   labels,
 }: LessonRegulationSupportsProps) {
@@ -313,13 +373,14 @@ export function LessonRegulationSupports({
       style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}
     >
       {showFirstThen && (
-        <FirstThenStrip firstLabel={firstLabel} thenLabel={thenLabel} labels={labels} />
+        <FirstThenStrip firstLabel={firstLabel} thenLabel={thenLabel} dir={dir} labels={labels} />
       )}
       {showVisualTimer && (
         <VisualTimer
           stepKey={stepKey}
           plannedSeconds={plannedSeconds}
           paused={paused}
+          elapsedByStepRef={elapsedByStepRef}
           reducedMotion={reducedMotion}
           labels={labels}
         />

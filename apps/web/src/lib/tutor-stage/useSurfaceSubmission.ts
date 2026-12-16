@@ -84,6 +84,15 @@ export function useSurfaceSubmission(rawBinding: unknown, scope?: SurfaceScope, 
       if (!active(guard)) { guard.busy = false; return; }
     }
     const outcome = await sendSurfaceOperation(op, recover).catch(() => ({ status: "unknown" as const }));
+    if (
+      active(guard) &&
+      outcome.status === "receipt" &&
+      outcome.receipt.outcome === "unreadable" &&
+      outcome.receipt.receiptId === null
+    ) {
+      guard.operation = null;
+      await metadataStore.removeItem(storageKey(guard)).catch(() => {});
+    }
     guard.busy = false;
     if (!active(guard)) return;
     const next = { ...previous, artifact: retained, ...outcome };

@@ -36,7 +36,7 @@ export function AdminNavDrawer({ role, className, navigation }: {
         aria-haspopup="dialog"
         aria-controls={open ? drawerId : undefined}
         onClick={() => setOpen(true)}
-        className="inline-flex size-10 items-center justify-center rounded-sm border border-default bg-canvas text-ink hover:bg-ws-pill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        className="inline-flex size-11 items-center justify-center rounded-sm border border-default bg-canvas text-ink hover:bg-ws-pill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         <Menu className="size-5" aria-hidden />
         <span className="sr-only">{t("menu")}</span>
@@ -51,7 +51,7 @@ export function AdminNavDrawer({ role, className, navigation }: {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="ms-auto inline-flex size-10 items-center justify-center rounded-sm text-ink hover:bg-ws-pill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                className="ms-auto inline-flex size-11 items-center justify-center rounded-sm text-ink hover:bg-ws-pill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               >
                 <X className="size-5" aria-hidden />
                 <span className="sr-only">{t("closeMenu")}</span>

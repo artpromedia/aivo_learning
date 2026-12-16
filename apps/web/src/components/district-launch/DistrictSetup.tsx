@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { localTimeZone } from "@/lib/notification-preferences-display";
+import type invitationText from "./district-invitation.json";
 import {
   districtLaunchHref,
   districtSetupGateway,
@@ -26,10 +28,13 @@ export type {
   DistrictSetupGateway,
 } from "./DistrictSetupContract";
 
+type InvitationLabels = typeof invitationText.en & { locale: string };
+
 interface Props {
   screen: SetupScreen;
   gateway?: DistrictSetupGateway;
   invite?: DistrictInviteView;
+  inviteLabels?: InvitationLabels;
   /** Existing Next server actions, supplied only by the public, server-verified invite route. */
   passwordAction?: PasswordAction;
   signOutAction?: (form: FormData) => Promise<void>;
@@ -100,7 +105,7 @@ function Panel<T>({
     </section>
   );
 }
-function useWrite(onCommitted?: (receipt: Receipt) => void) {
+function useWrite(onCommitted?: (receipt: Receipt) => void, errorText = message) {
   const busy = React.useRef(false);
   const mounted = React.useRef(true);
   const operation = React.useRef<{ draft: string; key: string } | null>(null);
@@ -138,7 +143,7 @@ function useWrite(onCommitted?: (receipt: Receipt) => void) {
         onCommitted?.(receipt);
       }
     } catch (error) {
-      if (mounted.current) setResult({ error: true, text: message(error) });
+      if (mounted.current) setResult({ error: true, text: errorText(error) });
     } finally {
       busy.current = false;
       if (mounted.current) setPending(false);
@@ -159,10 +164,38 @@ function useWrite(onCommitted?: (receipt: Receipt) => void) {
 }
 const externalSignIn = "/signin?returnTo=%2Fadmin%2Fdistrict%2Flaunch%2Fda2";
 
+// The first server render names UTC. Once hydrated, use the recipient’s device zone.
+const noZoneEvents = () => () => {};
+function InvitationExpiry({ value, locale }: { value: string; locale: string }) {
+  const timeZone = React.useSyncExternalStore(noZoneEvents, localTimeZone, () => "UTC");
+  const timestamp = Date.parse(value);
+  const text = Number.isFinite(timestamp)
+    ? new Intl.DateTimeFormat(locale, {
+        day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
+        timeZone, timeZoneName: "short",
+      }).format(timestamp)
+    : value;
+  return <time dateTime={value}>{text}</time>;
+}
+
+function inviteError(error: unknown, labels: InvitationLabels) {
+  if (!(error instanceof DistrictSetupError)) return labels.unverified;
+  switch (error.status) {
+    case 401: return labels.signIn;
+    case 403: return labels.denied;
+    case 409: return labels.changed;
+    case 410: return labels.inactive;
+    case 502: return labels.unverified;
+    default: return labels.failed;
+  }
+}
+
 function NewDistrictAccount({
+  labels,
   action,
   token,
 }: {
+  labels?: InvitationLabels;
   action: PasswordAction;
   token: string;
 }) {
@@ -171,8 +204,9 @@ function NewDistrictAccount({
     <form action={submit} className="fields">
       <input type="hidden" name="token" value={token} />
       <label className="field">
-        Create a password
+        {labels?.password ?? "Create a password"}
         <input
+          className={labels && "aivo-access-field"}
           type="password"
           name="password"
           autoComplete="new-password"
@@ -181,8 +215,9 @@ function NewDistrictAccount({
         />
       </label>
       <label className="field">
-        Confirm password
+        {labels?.confirm ?? "Confirm password"}
         <input
+          className={labels && "aivo-access-field"}
           type="password"
           name="confirm"
           autoComplete="new-password"
@@ -192,26 +227,33 @@ function NewDistrictAccount({
       </label>
       {state.error && (
         <p role="alert" className="notice warn">
-          {state.error}
+          {labels && state.error === "AIVO could not verify this invitation. Reopen the invitation to try again."
+            ? labels.reopen
+            : state.error}
         </p>
       )}
-      <button type="submit" className="primary" disabled={pending}>
-        {pending ? "Activating…" : "Create account and accept invitation"}
+      <button type="submit" className={labels ? "aivo-access-primary" : "primary"} disabled={pending}>
+        {pending
+          ? (labels?.activating ?? "Activating…")
+          : (labels?.activate ?? "Create account and accept invitation")}
       </button>
     </form>
   );
 }
 function InvitePanel({
   invite,
+  inviteLabels: labels,
   gateway,
   passwordAction,
   signOutAction,
   screenHref,
 }: Required<Pick<Props, "gateway" | "screenHref">> &
-  Pick<Props, "invite" | "passwordAction" | "signOutAction">) {
+  Pick<Props, "invite" | "inviteLabels" | "passwordAction" | "signOutAction">) {
   const [create, setCreate] = React.useState(false);
   const [receipt, setReceipt] = React.useState<Receipt | null>(null);
-  const write = useWrite();
+  const write = useWrite(undefined, labels ? (error) => inviteError(error, labels) : message);
+  const primary = labels ? "aivo-access-primary" : "primary";
+  const secondary = labels ? "aivo-access-secondary" : "secondary";
   const key = React.useId();
   if (!invite)
     return (
@@ -257,9 +299,20 @@ function InvitePanel({
     (!signedInEmail || signedInEmail !== invite.email.trim().toLowerCase())
   )
     return (
-      <section className="card">
-        <h2>Switch accounts to review this invitation</h2>
-        {signedInEmail ? (
+      <section className={labels ? undefined : "card"}>
+        <h2>{labels?.switchTitle ?? "Switch accounts to review this invitation"}</h2>
+        {labels ? (
+          <dl>
+            <div>
+              <dt>{labels.current}</dt>
+              <dd>{signedInEmail ? <bdi dir="ltr">{invite.sessionEmail}</bdi> : labels.unavailable}</dd>
+            </div>
+            <div>
+              <dt>{labels.email}</dt>
+              <dd><bdi dir="ltr">{invite.email}</bdi></dd>
+            </div>
+          </dl>
+        ) : signedInEmail ? (
           <p>
             Signed in as <strong>{invite.sessionEmail}</strong>. This invitation
             was sent to <strong>{invite.email}</strong>.
@@ -270,10 +323,7 @@ function InvitePanel({
             invitation was sent to <strong>{invite.email}</strong>.
           </p>
         )}
-        <p>
-          Sign out to return to the invitation and continue with the invited
-          account.
-        </p>
+        <p>{labels?.switchInfo ?? "Sign out to return to the invitation and continue with the invited account."}</p>
         {signOutAction && (
           <form action={signOutAction}>
             <input
@@ -281,8 +331,8 @@ function InvitePanel({
               name="districtInviteReturn"
               value={returnPath}
             />
-            <button type="submit" className="primary">
-              Sign out of this account
+            <button type="submit" className={primary}>
+              {labels?.signOut ?? "Sign out of this account"}
             </button>
           </form>
         )}
@@ -290,12 +340,17 @@ function InvitePanel({
     );
   if (receipt)
     return (
-      <section className="card">
-        <h2>Invitation decision recorded</h2>
+      <section className={labels ? undefined : "card"}>
+        <h2>{labels?.recorded ?? "Invitation decision recorded"}</h2>
         <p role="status">
-          {receipt.state} · receipt {receipt.id}
+          {labels ? (
+            <>
+              {receipt.state === "accepted" ? labels.accepted : receipt.state === "declined" ? labels.declined : receipt.state}
+              {" · "}{labels.receipt} <bdi>{receipt.id}</bdi>
+            </>
+          ) : <>{receipt.state} · receipt {receipt.id}</>}
         </p>
-        <a href={externalSignIn}>Continue to district sign-in</a>
+        <a className={labels && primary} href={externalSignIn}>{labels?.continue ?? "Continue to district sign-in"}</a>
       </section>
     );
   const decide = (decision: "accept" | "decline") => {
@@ -310,71 +365,97 @@ function InvitePanel({
     });
   };
   return (
-    <section className="card">
-      <h2>Review the invitation</h2>
-      <p>
-        <strong>{invite.email}</strong>
-        <br />
-        District administrator
-        {invite.districtName ? " · " + invite.districtName : ""}
-      </p>
-      <p className="sub">
-        Use the latest email. This single-use invitation expires{" "}
-        <time dateTime={invite.expiresAt}>{invite.expiresAt}</time>.
-      </p>
+    <section className={labels ? undefined : "card"}>
+      {labels ? (
+        <>
+          <dl>
+            <div>
+              <dt>{labels.email}</dt>
+              <dd><bdi dir="ltr">{invite.email}</bdi></dd>
+            </div>
+            <div>
+              <dt>{labels.role}</dt>
+              <dd>{labels.districtAdmin}</dd>
+            </div>
+            {invite.districtName && (
+              <div>
+                <dt>{labels.district}</dt>
+                <dd><bdi>{invite.districtName}</bdi></dd>
+              </div>
+            )}
+            <div>
+              <dt>{labels.expires}</dt>
+              <dd><InvitationExpiry value={invite.expiresAt} locale={labels.locale} /></dd>
+            </div>
+          </dl>
+          <p>{labels.once}</p>
+        </>
+      ) : (
+        <>
+          <h2>Review the invitation</h2>
+          <p>
+            <strong>{invite.email}</strong>
+            <br />
+            District administrator
+            {invite.districtName ? " · " + invite.districtName : ""}
+          </p>
+          <p className="sub">
+            Use the latest email. This single-use invitation expires{" "}
+            <time dateTime={invite.expiresAt}>{invite.expiresAt}</time>.
+          </p>
+        </>
+      )}
       {invite.sessionEmail ? (
         <>
-          <p>Signed in with the invited email.</p>
+          <p>{labels?.matched ?? "Signed in with the invited email."}</p>
           {gateway.decideInvite ? (
             <div className="actions">
               <button
-                className="primary"
+                className={primary}
                 disabled={write.pending}
                 onClick={() => decide("accept")}
               >
-                Accept invitation
+                {labels?.accept ?? "Accept invitation"}
               </button>
               <button
-                className="secondary"
+                className={secondary}
                 disabled={write.pending}
                 onClick={() => decide("decline")}
               >
-                Decline invitation
+                {labels?.decline ?? "Decline invitation"}
               </button>
             </div>
           ) : (
             <p className="notice warn">
-              This invitation needs an administrator to link your existing
-              account to this district. Contact the sender to review your
-              assignment.
+              {labels?.unlinked ?? "This invitation needs an administrator to link your existing account to this district. Contact the sender to review your assignment."}
             </p>
           )}
         </>
       ) : (
         <>
           <div className="actions">
-            <a href={signInHref} className="primary">
-              Sign in with my district account
+            <a href={signInHref} className={primary}>
+              {labels?.signIn ?? "Sign in with my district account"}
             </a>
             {passwordAction && (
               <button
                 type="button"
-                className="secondary"
+                className={secondary}
                 aria-expanded={create}
                 aria-controls={key}
                 onClick={() => setCreate((v) => !v)}
               >
-                Create a new account
+                {labels?.create ?? "Create a new account"}
               </button>
             )}
           </div>
           <p className="sub">
-            Already use AIVO? Sign in with your district method and reopen this
-            invitation.
+            {labels?.existing ?? "Already use AIVO? Sign in with your district method and reopen this invitation."}
           </p>
           {create && passwordAction && (
             <div id={key}>
               <NewDistrictAccount
+                labels={labels}
                 action={passwordAction}
                 token={invite.token}
               />
@@ -892,6 +973,7 @@ export function DistrictSetup({
   screen,
   gateway = districtSetupGateway,
   invite,
+  inviteLabels,
   passwordAction,
   signOutAction,
   screenHref = districtLaunchHref,
@@ -902,6 +984,7 @@ export function DistrictSetup({
         <InvitePanel
           key={invite?.state === "pending" ? invite.token : invite?.state}
           invite={invite}
+          inviteLabels={inviteLabels}
           passwordAction={passwordAction}
           signOutAction={signOutAction}
           gateway={gateway}

@@ -43,11 +43,13 @@ export function welcomeContinueHref(carriedPlan: SignupPlanId | null | undefined
 }
 
 export function WelcomeScreen({
+  oneProduct = false,
   plan,
   carriedPlan = null,
   maskedEmail,
   srEmailTail,
 }: {
+  oneProduct?: boolean;
   /** Display name of the carried plan (banner only). */
   plan?: string | null;
   /** The validated plan id chosen before sign-up; carried into onboarding. */
@@ -96,10 +98,12 @@ export function WelcomeScreen({
 
   return (
     <div data-testid="auth-welcome" aria-busy={pending}>
-      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
-        {t("title")}
+      <FocusHeading className={oneProduct
+        ? "aivo-access-heading text-start font-heading text-2xl font-bold leading-snug text-ink"
+        : "aivo-access-heading text-center font-heading text-3xl font-bold text-ink"}>
+        {t(oneProduct ? "confirmationTitle" : "title")}
       </FocusHeading>
-      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("subtitle")}</p>
+      {!oneProduct && <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("subtitle")}</p>}
 
       <div className="mt-5 space-y-3">
         {plan ? (
@@ -140,7 +144,10 @@ export function WelcomeScreen({
           }}
           error={missing && !terms}
         >
-          {t.rich("terms", {
+          {oneProduct ? t.rich("terms", {
+            termsLink: (chunks) => chunks,
+            privacyLink: (chunks) => chunks,
+          }) : t.rich("terms", {
             termsLink: (chunks) => (
               <Link
                 href="/legal/terms"
@@ -175,8 +182,25 @@ export function WelcomeScreen({
         </ConsentCheck>
       </div>
 
+      {oneProduct && (
+        <div className="mt-3 flex flex-col items-start">
+          {(["terms", "privacy"] as const).map((document) => (
+            <Link
+              key={document}
+              href={document === "terms" ? "/legal/terms" : "/legal/privacy"}
+              className="max-w-full flex-wrap gap-x-1 text-start font-bold text-ink underline underline-offset-4"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t(document === "terms" ? "confirmationTerms" : "confirmationPrivacy")}{" "}
+              <span className="font-normal">({t("newTab")})</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
       <p className="mt-4 rounded-input bg-surface px-4 py-3 text-sm leading-snug text-muted">
-        {t("childDataNote")}
+        {t(oneProduct ? "confirmationChildData" : "childDataNote")}
       </p>
 
       <div className="mt-6">

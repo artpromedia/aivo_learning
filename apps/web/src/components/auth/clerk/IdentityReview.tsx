@@ -30,6 +30,7 @@ import { useTranslations } from "next-intl";
 import { ShieldCheck, Hourglass, Sparkles } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
 import { trackAuthEvent } from "@/lib/auth/analytics";
+import { AccessStepText } from "../AccessStepText";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
 import { clearSessionPendingLearnerCreate } from "@/lib/api/pending-learner-create";
@@ -51,7 +52,11 @@ async function requestReview(surface: string): Promise<string | null> {
   }
 }
 
-export function IdentityReview({ variant }: { variant: IdentityReviewVariant }) {
+export function IdentityReview({ variant, oneProduct = false }: {
+  variant: IdentityReviewVariant;
+  oneProduct?: boolean;
+}) {
+  const genericStep = oneProduct && variant === "generic";
   const t = useTranslations("auth.review");
   const tLearner = useTranslations("auth.learner");
   const clerk = useClerk();
@@ -86,22 +91,24 @@ export function IdentityReview({ variant }: { variant: IdentityReviewVariant }) 
 
   return (
     <div data-testid="auth-identity-review" className="text-center">
-      <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1.5 text-sm font-extrabold text-teal-700">
-          <ShieldCheck className="size-4" aria-hidden />
-          {t("badgeIdentity")}
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-extrabold text-amber-700">
-          <Hourglass className="size-4" aria-hidden />
-          {t("badgePending")}
-        </span>
-      </div>
+      {!genericStep && (
+        <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1.5 text-sm font-extrabold text-teal-700">
+            <ShieldCheck className="size-4" aria-hidden />
+            {t("badgeIdentity")}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-extrabold text-amber-700">
+            <Hourglass className="size-4" aria-hidden />
+            {t("badgePending")}
+          </span>
+        </div>
+      )}
 
       <FocusHeading className="aivo-access-heading font-heading text-2xl font-bold text-ink sm:text-3xl">
         {variant === "adopt" ? t("adoptTitle") : t("title")}
       </FocusHeading>
-      <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
-        {variant === "adopt" ? t("adoptBody") : t("body")}
+      <p className={genericStep ? "aivo-access-lede mt-3" : "mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted"}>
+        {genericStep ? <AccessStepText name="review" /> : variant === "adopt" ? t("adoptBody") : t("body")}
       </p>
 
       {variant === "adopt" && (
@@ -118,7 +125,7 @@ export function IdentityReview({ variant }: { variant: IdentityReviewVariant }) 
       <div className="mt-5 space-y-3">
         {phase === "sent" && (
           <Banner tone="success">
-            {t("requestSent")}
+            {genericStep ? <AccessStepText name="received" /> : t("requestSent")}
             {reference && (
               <span className="mt-1 block break-all font-mono text-sm">
                 {t("reference", { reference })}

@@ -5,10 +5,13 @@ import { gtmMetadata, GtmStructuredData } from "@/components/marketing/gtm/GtmSu
 import { InnerPage } from "@/components/marketing/inner/InnerPage";
 import { ProductTourSection } from "@/components/marketing/tour/ProductTourSection";
 import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
+import { previewMetadata, renderPreview } from "@/components/public-site/PreviewPage";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 
 const PATH = "/platform/tour";
 
-export const generateMetadata = (): Promise<Metadata> => gtmMetadata("tour", PATH);
+export const generateMetadata = (): Promise<Metadata> =>
+  oneProductPublicSiteEnabled() ? previewMetadata(PATH) : gtmMetadata("tour", PATH);
 
 /**
  * Product tour — a labeled synthetic walkthrough (D02): Free-plan start →
@@ -20,6 +23,7 @@ export const generateMetadata = (): Promise<Metadata> => gtmMetadata("tour", PAT
 export default async function TourPage() {
   const vm = await getFamilyPricingViewModel();
   const locale = await getLocale();
+  if (oneProductPublicSiteEnabled()) return renderPreview(PATH, locale, vm);
   if (locale === "en") return <><GtmStructuredData ns="tour" path={PATH} /><Platform path="/platform/tour" locale={locale} /><ProductTourSection vm={vm} /></>;
   return (
     <InnerPage ns="tour" path={PATH} audience="platform">

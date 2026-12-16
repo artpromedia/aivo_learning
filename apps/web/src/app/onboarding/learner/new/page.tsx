@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame, useSetupPresentation } from "@/components/onboarding/SetupFrame";
+
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -34,6 +36,7 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 const IEPS = ["yes", "no", "unsure"] as const;
 
 export default function AddLearnerPage() {
+  const switched = useSetupPresentation();
   const t = useTranslations("onboarding");
   const ta = useTranslations("onboarding.addLearner");
   const tc = useTranslations("common");
@@ -172,25 +175,29 @@ export default function AddLearnerPage() {
     { label: t("steps.ready"), state: "todo", num: "5" },
   ];
 
-  return (
+  const content = (
     <div
       className="theme-warm flex min-h-screen flex-col items-center px-5 text-ink"
-      style={{
+      style={switched ? undefined : {
         background:
           "radial-gradient(ellipse 100% 60% at 50% 0%, var(--brand-wash) 0%, transparent 55%), var(--canvas)",
       }}
     >
-      <header className="flex w-full max-w-[560px] items-center justify-between py-5">
-        <AivoLogo className="h-[30px] w-auto" />
-        <Link href="/parent/home" onClick={abandonDraft} className="text-sm font-extrabold text-muted">
-          {t("maybeLater")}
-        </Link>
-      </header>
+      {!switched && (
+        <header className="flex w-full max-w-[560px] items-center justify-between py-5">
+          <AivoLogo className="h-[30px] w-auto" />
+          <Link href="/parent/home" onClick={abandonDraft} className="text-sm font-extrabold text-muted">
+            {t("maybeLater")}
+          </Link>
+        </header>
+      )}
 
       <main className="flex w-full max-w-[560px] flex-1 flex-col justify-center pb-10">
-        <div className="mb-[22px]">
-          <StepperRow steps={steps} />
-        </div>
+        {!switched && (
+          <div className="mb-[22px]">
+            <StepperRow steps={steps} />
+          </div>
+        )}
 
         {phase === "form" ? (
           <div className="rounded-3xl border border-default bg-card p-8 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
@@ -512,5 +519,11 @@ export default function AddLearnerPage() {
         )}
       </main>
     </div>
+  );
+
+  return (
+    <SetupFrame progress={{ current: phase === "done" ? "plan" : "addLearner", learnerConfirmed: phase === "done" }} onExit={abandonDraft}>
+      {content}
+    </SetupFrame>
   );
 }

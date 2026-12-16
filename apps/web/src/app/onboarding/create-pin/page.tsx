@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame, useSetupPresentation } from "@/components/onboarding/SetupFrame";
+
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,6 +13,7 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
 export default function CreatePinPage() {
+  const switched = useSetupPresentation();
   const t = useTranslations("onboarding.createPin");
   const access = useTranslations("auth.access");
   const [visible, setVisible] = React.useState(false);
@@ -99,19 +102,21 @@ export default function CreatePinPage() {
     if (/^\d+$/.test(digits) && digits.length <= 4 - cur.length) press(digits);
   };
 
-  return (
+  const content = (
     <div className="aivo-access aivo-access-learner theme-cool font-rounded flex min-h-screen flex-col bg-canvas-cool text-ink">
-      <header className="border-b border-subtle bg-white">
-        <div className="mx-auto flex h-[68px] max-w-[1080px] items-center justify-between px-6 sm:px-9">
-          <div className="flex items-center gap-2.5">
-            <AivoLogo className="h-7 w-auto" />
-            <span className="font-bold text-muted">| {t("setup")}</span>
+      {!switched && (
+        <header className="border-b border-subtle bg-white">
+          <div className="mx-auto flex h-[68px] max-w-[1080px] items-center justify-between px-6 sm:px-9">
+            <div className="flex items-center gap-2.5">
+              <AivoLogo className="h-7 w-auto" />
+              <span className="font-bold text-muted">| {t("setup")}</span>
+            </div>
+            <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
+              <Lock className="size-4" aria-hidden /> {t("securePrivate")}
+            </span>
           </div>
-          <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
-            <Lock className="size-4" aria-hidden /> {t("securePrivate")}
-          </span>
-        </div>
-      </header>
+        </header>
+      )}
 
       <main className="grid flex-1 place-items-center px-3 pb-8 sm:px-6 pt-8">
         {stage !== "done" ? (
@@ -165,5 +170,11 @@ export default function CreatePinPage() {
         )}
       </main>
     </div>
+  );
+
+  return (
+    <SetupFrame progress={{ current: "ready" }} learner secure={t("securePrivate")}>
+      {content}
+    </SetupFrame>
   );
 }

@@ -243,6 +243,7 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { fixtureDiagnosticsAllowed } from "../lib/fixture-diagnostics.js";
 import { resolveSelfLearner } from "../lib/learning-experience.js";
 import { readTodayResumeSource } from "../services/today-resume.js";
 import { matchesInternalServiceToken } from "@aivo/security";
@@ -6904,6 +6905,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               contentSource: provenance.contentSource,
               scriptRetired,
               fallbacksTried: [],
+              includeFixtureDiagnostics:
+                fixtureDiagnosticsAllowed(access.relationship, request.headers),
+              fixtureFailureDetails: gate.fixtureFailureDetails,
             }),
           };
           return GATE_RECOVERY_RERUN;
@@ -6923,6 +6927,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentSource: provenance.contentSource,
             scriptRetired,
             fallbacksTried: gateFallback ? ["authored"] : [],
+            includeFixtureDiagnostics:
+              fixtureDiagnosticsAllowed(access.relationship, request.headers),
+            fixtureFailureDetails: gate.fixtureFailureDetails,
             ...(await readyTutorsWire().catch(() => ({}))),
           }),
         );

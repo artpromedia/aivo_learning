@@ -7,8 +7,9 @@
  * skill reference, the learner's latest BKT mastery estimate (`p_mastery` —
  * the same 0..1 probability DV2-1 emits on `brain.mastery.updated`), when it
  * was computed, the number of independent lesson completions in the last 30
- * days (`support_level = 0` and non-barrier/non-supported outcome, distinct
- * `lesson_session_id`), and the date of last practice.
+ * days (`outcome === 'mastered_independent'`, covering both rung 0 and rung 1
+ * as classified by `persistMasteryEvidence`, distinct `lesson_session_id`),
+ * and the date of last practice.
  *
  * Follows learning-svc's adult mastery read rules:
  * - learner must belong to `tenantId` (else 404);
@@ -33,12 +34,7 @@ export const LESSON_CONTEXT_INTERNAL_PATH = "/api/learning/internal/lesson-conte
 const INTERNAL_CALLERS = new Set(["iep-svc"]);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-const NON_INDEPENDENT_OUTCOMES = new Set([
-  "access_barrier",
-  "supported_mastery",
-  "supported_practice",
-  "participation_only",
-]);
+const INDEPENDENT_MASTERY_OUTCOME = "mastered_independent";
 
 interface ParsedRef {
   skillGraphId: string;
@@ -202,7 +198,7 @@ export function registerLessonContextInternalRoutes(app: FastifyInstance, db: Db
           for (const ev of matchingEvidence) {
             const ts = ev.createdAt ? new Date(ev.createdAt).getTime() : 0;
             if (ts > latestEvidenceMs) latestEvidenceMs = ts;
-            if (ev.supportLevel === 0 && !NON_INDEPENDENT_OUTCOMES.has(String(ev.outcome))) {
+            if (ev.outcome === INDEPENDENT_MASTERY_OUTCOME) {
               independentSessions.add(String(ev.lessonSessionId));
             }
           }

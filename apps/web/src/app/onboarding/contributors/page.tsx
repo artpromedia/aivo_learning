@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame } from "@/components/onboarding/SetupFrame";
+
 import styles from "@/components/assessment/FlowSurface.module.css";
 
 /**
@@ -60,6 +62,14 @@ type SendState =
   | { kind: "upgrade"; prompt: InviteUpgradePrompt; role: string };
 
 export default function ContributorsStepPage() {
+  return (
+    <SetupFrame main progress={{ current: "assessment" }}>
+      <ContributorsStepPageContent />
+    </SetupFrame>
+  );
+}
+
+function ContributorsStepPageContent() {
   const t = useTranslations("parent.careTeam.step");
   const tr = useTranslations("team.roles");
   const thub = useTranslations("team.hub");

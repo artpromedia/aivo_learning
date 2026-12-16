@@ -323,6 +323,12 @@ export type LessonGenerationFailureReason =
    */
   | "safety_denied"
   /**
+   * A1-Diag-2: ai-svc answered 503 `owned_model_refused` or
+   * `test_bridge_validation_failed` (validation refused THIS draft). Distinct
+   * from `ai_unreachable` transport outages.
+   */
+  | "owned_model_refused"
+  /**
    * ai-svc answered 503 `safety_unavailable`: the responsible-AI evaluator
    * could not be reached, so no draft can be checked. Terminal for a fill,
    * like `ai_unreachable`.
@@ -393,7 +399,7 @@ const AI_SVC_HTTP_ERROR_RE = /^ai-svc returned (\d{3}): ([\s\S]*)$/;
 
 /** How a thrown ai-svc generation call is classified (codes only, never content). */
 export interface AiSvcFailureClassification {
-  reason: "ai_unreachable" | "safety_denied" | "safety_unavailable";
+  reason: "ai_unreachable" | "safety_denied" | "safety_unavailable" | "owned_model_refused";
   /** HTTP status when the error was an ai-svc HTTP answer. */
   status: number | null;
   /** Validated violation codes, deduplicated, at most 8. */
@@ -434,7 +440,13 @@ export function classifyAiSvcFailure(err: unknown): AiSvcFailureClassification {
     errorOf(body) ??
     (body && typeof body === "object" ? errorOf((body as Record<string, unknown>).detail) : null);
   const code = error?.code;
-  if (code !== "safety_denied" && code !== "safety_unavailable") return { ...unreachable, status };
+  const normalizedReason: AiSvcFailureClassification["reason"] | null =
+    code === "safety_denied" || code === "safety_unavailable"
+      ? code
+      : code === "owned_model_refused" || code === "test_bridge_validation_failed"
+        ? "owned_model_refused"
+        : null;
+  if (!normalizedReason) return { ...unreachable, status };
   const violations: AiSvcFailureClassification["violations"] = [];
   const seen = new Set<string>();
   const rawViolations = Array.isArray(error?.violations) ? (error!.violations as unknown[]) : [];
@@ -447,7 +459,7 @@ export function classifyAiSvcFailure(err: unknown): AiSvcFailureClassification {
     const severity = typeof v.severity === "string" && SAFE_SEVERITY_RE.test(v.severity) ? v.severity : null;
     violations.push({ code: v.code, severity });
   }
-  return { reason: code, status, safety: violations.map((v) => v.code), violations };
+  return { reason: normalizedReason, status, safety: violations.map((v) => v.code), violations };
 }
 
 /**

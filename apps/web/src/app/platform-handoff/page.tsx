@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ShieldCheck } from "lucide-react";
+import { oneProductAccessEnabled } from "@/lib/one-product/area-flags";
+import { accessStatusLabels, AccessStatus, statusAction, statusLink } from "@/components/auth/AccessStatus";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { SignOutForm } from "@/components/auth/SignOutForm";
@@ -44,6 +46,17 @@ export default async function PlatformHandoffPage() {
     redirect(roleHome(session.role));
   }
   const t = await getTranslations("auth.platformHandoff");
+  if (oneProductAccessEnabled()) {
+    const text = await accessStatusLabels();
+    return (
+      <AccessStatus kind="handoff" testId="platform-handoff" title={text.handoff} body={text.staff}>
+        <a href={PLATFORM_LOGIN_URL} className={statusAction}>{text.continuePlatform}</a>
+        <SignOutForm>
+          <button type="submit" className={statusLink}>{t("signOut")}</button>
+        </SignOutForm>
+      </AccessStatus>
+    );
+  }
 
   return (
     <div className="auth-stage flex min-h-screen items-center justify-center p-6">

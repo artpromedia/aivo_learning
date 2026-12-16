@@ -144,13 +144,13 @@ function wireError(status: number) {
 let root: Root | null = null;
 let host: HTMLElement;
 
-async function mount(): Promise<HTMLElement> {
+async function mount(offlineTitle?: string): Promise<HTMLElement> {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
     root!.render(
-      <AcceptInviteClient token={TOKEN} inviteEmail={EMAIL} currentEmail={EMAIL} homeHref="/home" />,
+      <AcceptInviteClient token={TOKEN} offlineTitle={offlineTitle} inviteEmail={EMAIL} currentEmail={EMAIL} homeHref="/home" />,
     );
   });
   return host;
@@ -181,6 +181,19 @@ afterEach(async () => {
 });
 
 describe("AcceptInviteClient — accept waits for the exact-invitation resolution", () => {
+  it.each([undefined, "Can't reach Aivo Learning"])("preserves the retry when offline with title %s", async (offlineTitle) => {
+    const network = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    try {
+      resolveInvitationByToken.mockRejectedValueOnce(new Error("offline"));
+      await mount(offlineTitle);
+      expect(byTestId("invite-unavailable-offline")?.querySelector("h1")?.textContent).toBe(offlineTitle ?? "Can't reach Aivo");
+      expect(byTestId("invite-try-again")).toBeTruthy();
+      expect(acceptInvite).not.toHaveBeenCalled();
+    } finally {
+      network.mockRestore();
+    }
+  });
+
   it("keeps the accept action busy until the resolver answers, then accepts THIS invitation canonically", async () => {
     const resolution = deferred<ReturnType<typeof pendingInvitation>>();
     resolveInvitationByToken.mockReturnValue(resolution.promise);

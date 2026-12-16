@@ -99,6 +99,8 @@ export interface VisualTimerNativeProps {
   plannedSeconds?: number | null;
   initialMode?: VisualTimerMode;
   paused?: boolean;
+  /** Optional parent-owned map preserving elapsed seconds per stepKey across break unmount/remount. */
+  elapsedByStepRef?: React.MutableRefObject<Record<string, number>>;
   labels?: Partial<RegulationSupportLabels>;
   testID?: string;
 }
@@ -115,24 +117,33 @@ export function VisualTimerNative({
   plannedSeconds = null,
   initialMode = "elapsed",
   paused = false,
+  elapsedByStepRef,
   labels: labelOverrides,
   testID = "lesson-visual-timer",
 }: VisualTimerNativeProps) {
   const labels = useRegulationLabels(labelOverrides);
-  const [elapsedSeconds, setElapsedSeconds] = React.useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = React.useState(
+    () => elapsedByStepRef?.current[stepKey] ?? 0,
+  );
   const [mode, setMode] = React.useState<VisualTimerMode>(initialMode);
 
   React.useEffect(() => {
-    setElapsedSeconds(0);
-  }, [stepKey]);
+    setElapsedSeconds(elapsedByStepRef?.current[stepKey] ?? 0);
+  }, [stepKey, elapsedByStepRef]);
 
   React.useEffect(() => {
     if (paused) return;
     const handle = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
+      setElapsedSeconds((prev) => {
+        const next = prev + 1;
+        if (elapsedByStepRef) {
+          elapsedByStepRef.current[stepKey] = next;
+        }
+        return next;
+      });
     }, 1000);
     return () => clearInterval(handle);
-  }, [paused, stepKey]);
+  }, [paused, stepKey, elapsedByStepRef]);
 
   const state = computeVisualTimerState({
     elapsedSeconds,
@@ -197,6 +208,7 @@ export interface LessonRegulationSupportsNativeProps {
   stepKey: string;
   plannedSeconds?: number | null;
   paused?: boolean;
+  elapsedByStepRef?: React.MutableRefObject<Record<string, number>>;
   labels?: Partial<RegulationSupportLabels>;
 }
 
@@ -212,6 +224,7 @@ export function LessonRegulationSupportsNative({
   stepKey,
   plannedSeconds,
   paused,
+  elapsedByStepRef,
   labels,
 }: LessonRegulationSupportsNativeProps) {
   const { showFirstThen, showVisualTimer } = resolveRegulationSupports(source);
@@ -227,6 +240,7 @@ export function LessonRegulationSupportsNative({
           stepKey={stepKey}
           plannedSeconds={plannedSeconds}
           paused={paused}
+          elapsedByStepRef={elapsedByStepRef}
           labels={labels}
         />
       ) : null}

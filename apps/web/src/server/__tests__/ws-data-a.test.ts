@@ -11,7 +11,7 @@ import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
 import { createTestDb, shouldSeedDemo, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
-import { assertCanReadLearner } from "../core/scope";
+import { assertCanReadLearner, readableLearnerIds } from "../core/scope";
 import { createPost, listPublishedPosts, getPublishedPost } from "../services/blog/service";
 import { mapIdentityRole } from "@/lib/auth/identity";
 
@@ -132,12 +132,38 @@ describe("F-15 assertCanReadLearner enforces relationship scope", () => {
     const alvarez: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: "tenant-other" };
     expect(await assertCanReadLearner(db, alvarez, "liam")).toBe(false);
   });
+
+  it("Choice 7 (7.1): case_manager and counselor read only their assigned caseload; community_facilitator stays refused", async () => {
+    for (const role of ["case_manager", "counselor"] as const) {
+      // Assigned via existing iep_services.provider_id (ppl-reyes → liam only)
+      const assigned: Actor = { id: "ppl-reyes", role, tenantId: T };
+      expect(await assertCanReadLearner(db, assigned, "liam")).toBe(true);
+      expect(await assertCanReadLearner(db, assigned, "zoe")).toBe(false);
+      const ids = await readableLearnerIds(db, assigned);
+      expect(ids).toEqual(new Set(["liam"]));
+
+      // Unassigned actor in the same tenant is refused
+      const unassigned: Actor = { id: "ppl-unassigned", role, tenantId: T };
+      expect(await assertCanReadLearner(db, unassigned, "liam")).toBe(false);
+      expect(await readableLearnerIds(db, unassigned)).toEqual(new Set());
+
+      // Cross-tenant is refused even with the same providerId
+      const otherTenant: Actor = { id: "ppl-reyes", role, tenantId: "tenant-other" };
+      expect(await assertCanReadLearner(db, otherTenant, "liam")).toBe(false);
+      expect(await readableLearnerIds(db, otherTenant)).toEqual(new Set());
+    }
+
+    // community_facilitator stays refused
+    const facilitator: Actor = { id: "ppl-reyes", role: "community_facilitator", tenantId: T };
+    expect(await assertCanReadLearner(db, facilitator, "liam")).toBe(false);
+    expect(await readableLearnerIds(db, facilitator)).toEqual(new Set());
+  });
 });
 
-// ─────────────────── F-19: sponsor-admin login mapping ───────────────────
-describe("F-19 sponsor-org identity roles map to an admin web role", () => {
-  it("maps NONPROFIT_ADMIN / FOUNDATION_ADMIN to district_admin", () => {
-    expect(mapIdentityRole("NONPROFIT_ADMIN")).toBe("district_admin");
-    expect(mapIdentityRole("FOUNDATION_ADMIN")).toBe("district_admin");
+// ─────────────────── F-19 / B2.1: sponsor-admin login mapping ───────────────────
+describe("F-19 / B2.1 sponsor-org identity roles map to sponsor_admin web role", () => {
+  it("maps NONPROFIT_ADMIN / FOUNDATION_ADMIN to sponsor_admin", () => {
+    expect(mapIdentityRole("NONPROFIT_ADMIN")).toBe("sponsor_admin");
+    expect(mapIdentityRole("FOUNDATION_ADMIN")).toBe("sponsor_admin");
   });
 });

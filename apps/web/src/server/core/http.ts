@@ -9,6 +9,7 @@ import { type Actor, type Permission, can, canWriteDistrictBrainReview, isAdmin,
 import { verifyServiceToken } from "@/lib/services/auth";
 import { mapIdentityRoleStrict } from "@/lib/auth/identity";
 import { openSession } from "@/lib/auth/cookie-crypto";
+import { normalizeLegacySponsorSession, type SessionData } from "@/lib/auth/session";
 import { impersonationExpired, isImpersonationSessionData } from "@/lib/auth/impersonation-policy";
 import {
   checkRateLimitPolicy,
@@ -59,6 +60,11 @@ export async function getActor(): Promise<Actor | null> {
   // the subject nor silently as the admin. getSession restores the admin.
   if (parsed && isImpersonationSessionData(parsed) && impersonationExpired(parsed.accessToken)) return null;
   if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
+    // A sponsor cookie issued before sponsor_admin existed still says
+    // district_admin. getSession() resolves its pages as sponsor_admin, so the
+    // API actor must too, or role-default authorization would keep
+    // district-wide IEP/progress access (#607 review thread 4948358611).
+    const role = normalizeLegacySponsorSession(parsed as SessionData).role;
     const tenantId = resolveTenant(parsed.tenantId);
     if (tenantId) {
       const permissions = Array.isArray(parsed.permissions)
@@ -66,7 +72,7 @@ export async function getActor(): Promise<Actor | null> {
         : undefined;
       return {
         id: parsed.userId,
-        role: parsed.role,
+        role,
         tenantId,
         // Canonical policy (Phase 1): explicit empty bags survive decoding.
         ...(permissions != null ? { permissions } : {}),

@@ -74,7 +74,7 @@ async def emit_ai_audit(
         resp = await client.post(
             f"{_audit_base_url()}/api/audit-events",
             json=payload,
-            headers={"X-Service-Token": _service_token()},
+            headers={"Authorization": f"Bearer {_service_token()}"},
         )
         if resp.status_code >= 400:
             # CC-10: never echo the response body — it can quote the payload

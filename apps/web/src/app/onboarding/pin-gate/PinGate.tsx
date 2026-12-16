@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame, useSetupPresentation } from "@/components/onboarding/SetupFrame";
+
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -18,6 +20,7 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 type GateFailure = "badPin" | "locked" | "unavailable";
 
 export function PinGate({ accessV2 }: { accessV2: boolean }) {
+  const switched = useSetupPresentation();
   const t = useTranslations("onboarding.pinGate");
   // The locked and unavailable lines are the learner profile form's
   // (components/auth/LearnerProfileForm.tsx): the same two states of the same
@@ -103,23 +106,28 @@ export function PinGate({ accessV2 }: { accessV2: boolean }) {
   };
   const del = () => setPin((p) => p.slice(0, -1));
 
-  return (
-    <LearnerEntrySupports enabled={accessV2}>
+  const exitButton = (
+    <button
+      type="button"
+      onClick={askGrownup}
+      disabled={askingHelp}
+      className="flex min-h-16 items-center gap-1.5 rounded-full border border-subtle bg-white px-4 py-2.5 text-sm font-bold text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <ChevronLeft className="size-4" aria-hidden /> {t("exitToParent")}
+    </button>
+  );
+
+  const content = (
     <div className="aivo-access aivo-access-learner theme-cool font-rounded flex min-h-screen flex-col bg-canvas-cool text-ink">
-      <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-8">
-        <button
-          type="button"
-          onClick={askGrownup}
-          disabled={askingHelp}
-          className="flex min-h-16 items-center gap-1.5 rounded-full border border-subtle bg-white px-4 py-2.5 text-sm font-bold text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <ChevronLeft className="size-4" aria-hidden /> {t("exitToParent")}
-        </button>
-        <AivoLogo className="h-7 w-auto" />
-        <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
-          <Lock className="size-4" aria-hidden /> {t("kidSafe")}
-        </span>
-      </header>
+      {!switched && (
+        <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-8">
+          {exitButton}
+          <AivoLogo className="h-7 w-auto" />
+          <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
+            <Lock className="size-4" aria-hidden /> {t("kidSafe")}
+          </span>
+        </header>
+      )}
 
       <main className="grid flex-1 place-items-center px-3 pb-8 sm:px-6 pt-2">
         <div className="aivo-access-card w-full max-w-[420px] text-center"
@@ -184,6 +192,11 @@ export function PinGate({ accessV2 }: { accessV2: boolean }) {
         </div>
       </main>
     </div>
+  );
+
+  return (
+    <LearnerEntrySupports enabled={accessV2}>
+      <SetupFrame learner secure={t("kidSafe")} exit={exitButton}>{content}</SetupFrame>
     </LearnerEntrySupports>
   );
 }

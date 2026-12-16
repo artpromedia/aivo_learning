@@ -59,7 +59,11 @@ import { useLearnerPresentationResolution } from "@mobile/presentationResolution
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
 import { LessonRegulationSupportsNative } from "@mobile/components/RegulationSupportsNative";
-import type { RegulationSupportSource } from "@aivo/learner-ui/regulation-supports";
+import {
+  findNextDistinctStage,
+  normalizeLessonStage,
+  type RegulationSupportSource,
+} from "@aivo/learner-ui/regulation-supports";
 import {
   currentDurableAccount,
   flushOutbox,
@@ -510,6 +514,12 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const [scratchOpen, setScratchOpen] = React.useState(false);
   const stageHelpRef = React.useRef<View>(null);
   const [methodOpen, setMethodOpen] = React.useState(false);
+  // F6: keep elapsed visual-timer seconds per stepKey across break overlay
+  // unmount/remount so returning from a break resumes instead of restarting at 0:00.
+  const regulationElapsedRef = React.useRef<Record<string, number>>({});
+  React.useEffect(() => {
+    regulationElapsedRef.current = {};
+  }, [session.sessionId]);
   /**
    * Methods an adult configured in the learner's synced accessibility
    * profile (the mobile provider folds aacEnabled + a switch input method
@@ -1291,21 +1301,23 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         />
       ) : null;
     const explainerSlot = quickExplainerSlot || expandedSlot ? <>{quickExplainerSlot}{expandedSlot}</> : null;
-    const nextLessonStep = session.lesson.steps[session.stepIndex + 1];
+    const currentStage = normalizeLessonStage(step.stage);
+    const nextDistinctStage = findNextDistinctStage(
+      session.lesson.steps,
+      session.stepIndex,
+      currentStage,
+    );
     // Required supports stay visible on every step; an access-barrier answer is never a miss.
     const supportsStrip = (
       <>
         <LessonRegulationSupportsNative
           source={session.renderProfile as RegulationSupportSource | null}
-          firstLabel={t(`stages.${step.stage}`)}
-          thenLabel={nextLessonStep ? t(`stages.${nextLessonStep.stage}`) : null}
+          firstLabel={currentStage ? t(`stages.${currentStage}`) : ""}
+          thenLabel={nextDistinctStage ? t(`stages.${nextDistinctStage}`) : null}
           stepKey={`${session.sessionId ?? "local"}:${step.id}`}
-          plannedSeconds={
-            session.renderProfile?.extraWaitTime
-              ? null
-              : ((step as { estimatedSeconds?: number }).estimatedSeconds ?? null)
-          }
+          plannedSeconds={null}
           paused={session.onBreak}
+          elapsedByStepRef={regulationElapsedRef}
         />
         <RequiredSupportsStripNative
           supports={session.supports}

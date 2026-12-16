@@ -200,7 +200,7 @@ describe("AI source isolation", () => {
     const el = await mount(<>
       <StatStrip sourceId={SOURCE_IDS.aiCosts} provenance={provenance} items={[{ label: "Synthetic cost", value: "$3.00" }]} />
       <StatStrip sourceId={SOURCE_IDS.moderation} provenance={{ ...provenance, source: SOURCE_IDS.moderation }} items={[{ label: "Synthetic incidents", value: "7" }]} />
-      <AiGovernanceClient />
+      <AiGovernanceClient canReadIncidents />
     </>);
     expect(el.textContent).toContain("$3.00");
     const incidentTile = Array.from(el.querySelectorAll("span")).find((span) => span.textContent === "Synthetic incidents")!.closest(".rounded-md")!;
@@ -210,5 +210,17 @@ describe("AI source isolation", () => {
     expect(el.querySelector('[role="tablist"]')).toBeNull();
     expect(el.textContent).toContain("Synthetic tenant");
     expect(el.textContent).toContain("Unavailable");
+  });
+
+  it("loads AI costs without requesting moderation when incident access is absent", async () => {
+    const fetcher = vi.fn(async (_url: unknown) => response({ tenants: [] }));
+    vi.stubGlobal("fetch", fetcher);
+    const el = await mount(<AiGovernanceClient />);
+
+    const paths = fetcher.mock.calls.map(([url]) => String(url).split("?")[0]);
+    expect(paths).toContain("/api/bff/admin/api/admin-svc/platform/ai-costs");
+    expect(paths.some((path) => path.includes("/moderation"))).toBe(false);
+    expect(el.textContent).toContain(messages.platformB.aiGovernance.usageHeading);
+    expect(el.textContent).not.toContain(messages.platformB.aiGovernance.incidentsHeading);
   });
 });

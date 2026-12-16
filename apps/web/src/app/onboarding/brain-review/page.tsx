@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame, useSetupPresentation, AssessmentDetails } from "@/components/onboarding/SetupFrame";
+
 import { DiscoveryReview } from "@/components/discovery/player/DiscoveryReview";
 import styles from "@/components/assessment/FlowSurface.module.css";
 
@@ -26,8 +28,11 @@ import { AiUseDisclosure } from "@/components/consent/AiUseDisclosure";
 import { aiDisclosureEvidenceRef, ENROLLMENT_CONSENT_SCOPE } from "@/lib/consent/enrollment-ai-consent";
 
 function LegacyBrainReviewPage() {
+  const switched = useSetupPresentation();
+  const ReviewBody = switched ? "div" : "main";
   const t = useTranslations("onboarding.brainReview");
   const tRoot = useTranslations("onboarding");
+  const care = useTranslations("mobile.pages.careTeam");
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
@@ -166,20 +171,26 @@ function LegacyBrainReviewPage() {
 
   const Shell = ({ children }: { children: React.ReactNode }) => (
     <div data-workspace-theme="warm" className={`${styles.surface} font-sans min-h-screen bg-canvas text-ink`}>
-      <header className="border-b border-subtle bg-white">
-        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-6 sm:px-9">
-          <div className="flex items-center gap-2.5">
-            <AivoLogo className="h-7 w-auto" />
-            <span className="font-bold text-muted">| {t("setup")}</span>
+      {switched ? (
+        <AssessmentDetails states={stepStates} />
+      ) : (
+        <>
+          <header className="border-b border-subtle bg-white">
+            <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-6 sm:px-9">
+              <div className="flex items-center gap-2.5">
+                <AivoLogo className="h-7 w-auto" />
+                <span className="font-bold text-muted">| {t("setup")}</span>
+              </div>
+              <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
+                <Lock className="size-4" aria-hidden /> {t("securePrivate")}
+              </span>
+            </div>
+          </header>
+          <div className="mx-auto max-w-[1080px] px-6 pb-2 pt-8 sm:px-9">
+            <StepperLine steps={steps} />
           </div>
-          <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
-            <Lock className="size-4" aria-hidden /> {t("securePrivate")}
-          </span>
-        </div>
-      </header>
-      <div className="mx-auto max-w-[1080px] px-6 pb-2 pt-8 sm:px-9">
-        <StepperLine steps={steps} />
-      </div>
+        </>
+      )}
       {children}
     </div>
   );
@@ -219,7 +230,7 @@ function LegacyBrainReviewPage() {
       {label}
       <button
         type="button"
-        aria-label={`Remove ${label}`}
+        aria-label={switched ? care("removeA11y", { name: label }) : `Remove ${label}`}
         onClick={() => deny(label)}
         className="grid size-[18px] place-items-center  bg-black/10 text-current hover:bg-black/20"
       >
@@ -230,7 +241,7 @@ function LegacyBrainReviewPage() {
 
   return (
     <Shell>
-      <main className="mx-auto max-w-[1080px] px-6 pb-16 pt-8 sm:px-9">
+      <ReviewBody className="mx-auto max-w-[1080px] px-6 pb-16 pt-8 sm:px-9">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,380px)_1fr]">
           {/* left */}
           <div className="pt-2.5 text-center">
@@ -457,7 +468,7 @@ function LegacyBrainReviewPage() {
                   <AlertTriangle className="size-4" aria-hidden /> {t("approveError")}
                 </p>
               )}
-              <div className="flex items-center justify-between gap-3.5">
+              <div className={cn("flex items-center justify-between gap-3.5", switched && "flex-wrap")}>
                 {/* Back to the ADAPTIVE baseline — the forward flow (assessment page)
                     routes through /onboarding/baseline-adaptive, not the deprecated
                     fixed-question /onboarding/baseline. */}
@@ -482,16 +493,27 @@ function LegacyBrainReviewPage() {
             </div>
           </div>
         </div>
-      </main>
+      </ReviewBody>
     </Shell>
   );
 }
 
 export default function BrainReviewPage() {
+  const t = useTranslations("onboarding.brainReview");
+  return (
+    <SetupFrame main progress={{ current: "ready" }} secure={t("securePrivate")}>
+      <BrainReviewPageContent />
+    </SetupFrame>
+  );
+}
+
+function BrainReviewPageContent() {
+  const switched = useSetupPresentation();
+  const nav = useTranslations("nav");
   const params = useSearchParams();
   const learnerId = params.get("learnerId");
   const sessionId = params.get("sessionId") || undefined;
-  if(!learnerId) return <p role="status">Choose a learner to open their assessment results.</p>;
+  if(!learnerId) return <p role="status">{switched ? nav("needsLearner") : "Choose a learner to open their assessment results."}</p>;
   const reportId = params.get("reportId") || undefined;
   return <DiscoveryReview key={JSON.stringify([learnerId,sessionId,reportId])} reportId={reportId} learnerId={learnerId} sessionId={sessionId} assessmentHref={"/onboarding/baseline-adaptive?learnerId="+encodeURIComponent(learnerId)} approvedHref={"/onboarding/brain-build?learnerId="+encodeURIComponent(learnerId)+learnerNameParam(params.get("name"))} legacy={<LegacyBrainReviewPage/>}/>;
 }

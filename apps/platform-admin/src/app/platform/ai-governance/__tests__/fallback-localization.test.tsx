@@ -38,7 +38,7 @@ function render(rows: unknown[] = []) {
   mock.rows = rows;
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="de" timeZone="UTC" messages={scopedClientMessages(de, ["aiGovernance"]) as AbstractIntlMessages}>
-      <AiGovernanceClient />
+      <AiGovernanceClient canReadIncidents />
     </NextIntlClientProvider>,
   );
 }

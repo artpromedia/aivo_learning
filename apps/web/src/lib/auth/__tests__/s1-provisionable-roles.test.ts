@@ -14,7 +14,10 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import enMessages from "../../../../messages/en.json";
-import { DISTRICT_PROVISIONABLE_ROLES } from "../../../../../../services/identity-svc/src/lib/provisionable-roles";
+import {
+  DISTRICT_PROVISIONABLE_ROLES,
+  PAUSED_PROVISIONABLE_ROLES,
+} from "../../../../../../services/identity-svc/src/lib/provisionable-roles";
 import type { Role, User } from "@/lib/contracts/types";
 
 const redirectMock = vi.fn((url: string) => {
@@ -28,10 +31,13 @@ vi.mock("next/navigation", () => ({
 }));
 
 const cookieStore = new Map<string, string>();
+/** Set by a test that needs the cookie write to fail; reset after each test. */
+let cookieWriteFails = false;
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) => (cookieStore.has(name) ? { name, value: cookieStore.get(name)! } : undefined),
     set: (name: string, value: string) => {
+      if (cookieWriteFails) throw new Error("cookie store unavailable");
       cookieStore.set(name, value);
     },
     delete: (name: string) => {
@@ -83,14 +89,19 @@ import { signInWithRole } from "@/lib/auth/actions";
 import { RoleDenied } from "@/components/shell/RoleDenied";
 
 /**
- * Current layout admission rules (unchanged by S1 — admission is BRIEF §8 item 7).
+ * Current layout admission rules (updated under D15 Choice 7 / 7.1:
+ * case_manager + counselor land on /staff/me/caseload; /therapist stays
+ * therapist-only; paraprofessional stays read-only on /teacher/students).
  */
 const LAYOUT_ADMITS: Record<string, readonly Role[]> = {
   "/teacher": ["teacher"],
+  "/teacher/students": ["teacher", "paraprofessional"],
   "/therapist": ["therapist"],
+  "/staff/me/caseload": ["teacher", "therapist", "case_manager", "counselor"],
   "/caregiver": ["caregiver"],
   "/parent/home": ["parent"],
   "/admin": ["district_admin", "school_admin", "sped_lead"],
+  "/admin/sponsor": ["sponsor_admin", "district_admin"],
   "/facilitator": ["community_facilitator"],
   "/learner": ["learner"],
 };
@@ -126,12 +137,14 @@ describe("S1 (ED-1, ED-2): every identity-svc provisionable role lands safely wi
     globalThis.fetch = originalFetch;
   });
 
-  it("uses identity-svc's own DISTRICT_PROVISIONABLE_ROLES list (10 roles including INTERVENER and SCHOOL_NURSE)", () => {
+  it("uses identity-svc's own DISTRICT_PROVISIONABLE_ROLES list (Choice 7b: INTERVENER and SCHOOL_NURSE paused)", () => {
     expect(DISTRICT_PROVISIONABLE_ROLES).toContain("COUNSELOR");
     expect(DISTRICT_PROVISIONABLE_ROLES).toContain("PARAPROFESSIONAL");
     expect(DISTRICT_PROVISIONABLE_ROLES).toContain("CASE_MANAGER");
-    expect(DISTRICT_PROVISIONABLE_ROLES).toContain("INTERVENER");
-    expect(DISTRICT_PROVISIONABLE_ROLES).toContain("SCHOOL_NURSE");
+    expect(DISTRICT_PROVISIONABLE_ROLES).not.toContain("INTERVENER");
+    expect(DISTRICT_PROVISIONABLE_ROLES).not.toContain("SCHOOL_NURSE");
+    expect(PAUSED_PROVISIONABLE_ROLES).toContain("INTERVENER");
+    expect(PAUSED_PROVISIONABLE_ROLES).toContain("SCHOOL_NURSE");
   });
 
   it.each(DISTRICT_PROVISIONABLE_ROLES)(
@@ -213,6 +226,109 @@ describe("S1 (ED-1, ED-2): every identity-svc provisionable role lands safely wi
     },
   );
 
+  // The two JSON sign-in routes answer the same refusal for paused unmapped roles.
+  // The web one names the not-set-up page, so it must also leave the notice that
+  // page reads; the cookieless one must not name a page its caller cannot open.
+  const UNMAPPED = [...DISTRICT_PROVISIONABLE_ROLES, ...PAUSED_PROVISIONABLE_ROLES].filter(
+    (r) => mapIdentityRoleStrict(r) === null,
+  );
+
+  function identityAnswers(rawRole: string) {
+    globalThis.fetch = vi.fn().mockImplementation(async () =>
+      new Response(
+        JSON.stringify({
+          user: { id: `u-${rawRole}`, name: "Staff Member", role: rawRole, tenantId: "tenant-1" },
+          accessToken: "header.e30.sig",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+  }
+
+  function signInRequest(path: string, rawRole: string): Request {
+    return new Request(`http://localhost${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.90" },
+      body: JSON.stringify({ email: `${rawRole.toLowerCase()}@school.example`, password: "Password123!" }),
+    });
+  }
+
+  it("has unmapped provisionable roles to test with", () => {
+    expect(UNMAPPED).toContain("INTERVENER");
+    expect(UNMAPPED).toContain("SCHOOL_NURSE");
+  });
+
+  it.each(UNMAPPED)(
+    "POST /api/auth/login for %s leaves the notice the not-set-up page needs, and no session",
+    async (rawRole) => {
+      identityAnswers(rawRole);
+      const { POST } = await import("@/app/api/auth/login/route");
+      const { ROLE_NOT_SETUP_NOTICE_COOKIE, readRoleNotSetUpNotice } = await import("../role-not-setup-notice");
+
+      const res = await POST(signInRequest("/api/auth/login", rawRole));
+      expect(res.status).toBe(403);
+      const body = await res.json();
+      expect(body.error.code).toBe("ROLE_NOT_ENABLED");
+      expect(body.next).toBe("/signin/workspace-not-set-up");
+
+      // What the page reads on the next request: a sealed, fresh notice that
+      // names the role. Without it the page redirects to /signin.
+      expect(cookieStore.has(ROLE_NOT_SETUP_NOTICE_COOKIE)).toBe(true);
+      const notice = await readRoleNotSetUpNotice();
+      expect(notice).not.toBeNull();
+      expect(notice?.notice).toBe("role_not_enabled");
+      expect(notice?.rawRole).toBe(rawRole);
+      expect(writeSessionMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(UNMAPPED)(
+    "POST /api/auth/login for %s names no page when the notice could not be written, and keeps the code and message",
+    async (rawRole) => {
+      identityAnswers(rawRole);
+      const { POST } = await import("@/app/api/auth/login/route");
+      const { ROLE_NOT_SETUP_NOTICE_COOKIE } = await import("../role-not-setup-notice");
+
+      cookieWriteFails = true;
+      let res: Response;
+      try {
+        res = await POST(signInRequest("/api/auth/login", rawRole));
+      } finally {
+        cookieWriteFails = false;
+      }
+      // Without the notice the page behind `next` sends the person straight
+      // back to sign-in, so the answer must not point there.
+      expect(res.status).toBe(403);
+      const body = await res.json();
+      expect(body.error.code).toBe("ROLE_NOT_ENABLED");
+      expect(typeof body.error.message).toBe("string");
+      expect(body.error.message.length).toBeGreaterThan(0);
+      expect(body).not.toHaveProperty("next");
+      expect(cookieStore.has(ROLE_NOT_SETUP_NOTICE_COOKIE)).toBe(false);
+      expect(writeSessionMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(UNMAPPED)(
+    "POST /api/auth/token for %s names no page a cookieless client cannot open, and keeps the code and message",
+    async (rawRole) => {
+      identityAnswers(rawRole);
+      const { POST } = await import("@/app/api/auth/token/route");
+      const { ROLE_NOT_SETUP_NOTICE_COOKIE } = await import("../role-not-setup-notice");
+
+      const res = await POST(signInRequest("/api/auth/token", rawRole));
+      expect(res.status).toBe(403);
+      const body = await res.json();
+      expect(body.error.code).toBe("ROLE_NOT_ENABLED");
+      expect(typeof body.error.message).toBe("string");
+      expect(body.error.message.length).toBeGreaterThan(0);
+      expect(body).not.toHaveProperty("next");
+      expect(body).not.toHaveProperty("accessToken");
+      expect(cookieStore.has(ROLE_NOT_SETUP_NOTICE_COOKIE)).toBe(false);
+      expect(writeSessionMock).not.toHaveBeenCalled();
+    },
+  );
+
   it("still offers Go to my dashboard when a role whose home admits it visits a different area", async () => {
     const html = renderToStaticMarkup(await RoleDenied({ user: makeUser("teacher") }));
     expect(html).toContain('href="/teacher"');
@@ -224,9 +340,11 @@ describe("S1 (ED-1, ED-2): every identity-svc provisionable role lands safely wi
     expect(html).not.toContain("ring-primary");
   });
 
-  it("Finding 18: UNMAPPED_PROVISIONABLE_ROLES matches DISTRICT_PROVISIONABLE_ROLES minus mapIdentityRoleStrict", async () => {
+  it("Finding 18: UNMAPPED_PROVISIONABLE_ROLES matches active+paused provisionable roles minus mapIdentityRoleStrict", async () => {
     const { UNMAPPED_PROVISIONABLE_ROLES, isUnmappedProvisionableRole } = await import("../roles");
-    const derived = DISTRICT_PROVISIONABLE_ROLES.filter((r) => mapIdentityRoleStrict(r) === null);
+    const derived = [...DISTRICT_PROVISIONABLE_ROLES, ...PAUSED_PROVISIONABLE_ROLES].filter(
+      (r) => mapIdentityRoleStrict(r) === null,
+    );
     expect([...UNMAPPED_PROVISIONABLE_ROLES]).toEqual(derived);
     expect(isUnmappedProvisionableRole("INTERVENER")).toBe(true);
     expect(isUnmappedProvisionableRole("SCHOOL_NURSE")).toBe(true);

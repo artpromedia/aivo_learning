@@ -79,7 +79,7 @@ Write `cutover/completion-matrix.md`.
 - D0's production deploy has not happened.
 - D16 was recorded on 14 Dec as "on the branch and not open"; no lead session had its prompt.
 - D20 Phase B proposals 1 and 3 are on the branch, but the gate answer is not in `DECISIONS.md` D20. Find the owner's answer and record it. If there is none, stop that work and ask.
-- D2, D3, D4, D7 and D8 are open. So are the owner choices in D14 to D20, including the legal and clinical ones (D3, D4, the 10 legal or clinical D15 choices, D17 choice 10 and D20 choice 12).
+- D2, D3, D4, D7 and D8 are open. So are the owner choices in D14 to D20, including the legal and clinical ones (D3, D4, D17 choice 10 and D20 choice 12). The 10 legal or clinical D15 choices, 18 to 27, were answered "Keep as is" on 2026-12-14 and are not open (reconciled by the lead, 2026-12-15).
 
 **Design acceptance.** Ask Codex, through `lead-status.md`, to compare each rebuilt surface with its switch on against the samples the owner approved at each gate. Record Codex's verdict and your own check in the matrix.
 
@@ -190,7 +190,7 @@ The old D14 files are listed in the baseline (`OrgShell`, `OrgHome`, `components
 
 Stop and ask the owner if:
 
-- a surface in the cutover depends on an open legal or clinical item (D3, D4, the legal and clinical D15 choices, D17 choice 10, D20 choice 12);
+- a surface in the cutover depends on an open legal or clinical item (D3, D4, D17 choice 10, D20 choice 12, and D22 item 8; D15 choices 18 to 27 are answered and no longer count here);
 - production AI past 2026-12-27 has no plan (D2, or another reviewed extension);
 - a required check, a staging run or the candidate evidence is red for a reason you cannot fix in the code;
 - retiring an old surface would remove a route, permission or record that the new version lacks;

@@ -93,6 +93,7 @@ interface Learner {
   access?: GoverningProfileRevisionInput["accessProfile"];
   approved?: boolean;
   required?: Array<{ token: string; authority: string }>;
+  noneOnFileRequired?: Array<{ token: string; authority: string }>;
 }
 
 /** Resolve the v1 context exactly as a service loader would, then build. */
@@ -139,7 +140,7 @@ function build(
     ],
     plan: approved
       ? { status: "approved", revisionId: REVISION_ID, profileVersion: 4, required: learner.required ?? [] }
-      : { status: "none_on_file" },
+      : { status: "none_on_file", ...(learner.noneOnFileRequired ? { required: learner.noneOnFileRequired } : {}) },
     ...rest,
   });
 }
@@ -323,6 +324,47 @@ const CASES: Array<{ id: string; description: string; contract: TeachingContract
     description: "A policy-approved starting probe is served and never scored.",
     contract: ok(build({ storedGrade: "1" }, "math", { tutorKey: "nova", objective: { kind: "enrolled_curriculum", targetObjectiveId: "ccss-math.1.OA.C.6" }, startingProbe: true })),
   },
+  {
+    id: "none-on-file-confirmed-iep-switch",
+    description: "No approved profile on file, IEP-confirmed switch_access delivered on a compatible surface.",
+    contract: ok(
+      build(
+        { storedGrade: "5", approved: false, noneOnFileRequired: [{ token: "switch_access", authority: "iep" }] },
+        "math",
+        { tutorKey: "nova", offeredResponseModes: ["touch", "switch"] },
+      ),
+    ),
+  },
+  {
+    id: "none-on-file-confirmed-parent-aac",
+    description: "No approved profile on file, parent-confirmed AAC delivered on a compatible surface.",
+    contract: ok(
+      build(
+        { storedGrade: "4", approved: false, noneOnFileRequired: [{ token: "aac", authority: "parent" }] },
+        "reading",
+        { tutorKey: "sage", offeredResponseModes: ["touch", "aac"] },
+      ),
+    ),
+  },
+  {
+    id: "none-on-file-mixed-mapped-and-unmapped",
+    description: "No approved profile on file, confirmed mapped (read_aloud) and unmapped (visual_timer, first_then) supports carried together.",
+    contract: ok(
+      build(
+        {
+          storedGrade: "6",
+          approved: false,
+          noneOnFileRequired: [
+            { token: "read_aloud", authority: "iep" },
+            { token: "visual_timer", authority: "iep" },
+            { token: "first_then", authority: "parent" },
+          ],
+        },
+        "reading",
+        { tutorKey: "sage", offeredResponseModes: ["touch", "typing"] },
+      ),
+    ),
+  },
 ];
 
 const byId = (id: string) => CASES.find((c) => c.id === id)!.contract;
@@ -365,9 +407,9 @@ const REJECT_CASES: Array<{ id: string; description: string; rule: string; contr
   },
   {
     id: "required-support-with-no-plan",
-    description: "A required support on a contract with no approved plan to require it.",
+    description: "An unconfirmed (non-IEP/non-parent) required support on a contract with no approved plan to require it.",
     rule: "required_support_without_approved_plan",
-    contract: mutate(byId("unknown-age-no-plan"), (d) => void d.supports.required.push({ key: "read_aloud", authorities: ["iep"], enforcement: "client_acknowledged" })),
+    contract: mutate(byId("unknown-age-no-plan"), (d) => void d.supports.required.push({ key: "read_aloud", authorities: ["baseline"], enforcement: "client_acknowledged" })),
   },
   {
     id: "required-aac-with-typing-only",

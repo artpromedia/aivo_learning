@@ -230,9 +230,9 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       const activityWindowDays = periodResolution.windowDays;
       const termSince = new Date(now.getTime() - (activityWindowDays - 1) * DAY_MS);
       termSince.setUTCHours(0, 0, 0, 0);
-      const previousWindowStart = new Date(
-        termSince.getTime() - activityWindowDays * DAY_MS,
-      );
+      // Equal elapsed duration to [termSince, now) so early-in-UTC-day comparisons never bias low (Note b).
+      const currentWindowMs = Math.max(1, now.getTime() - termSince.getTime());
+      const previousWindowStart = new Date(termSince.getTime() - currentWindowMs);
       const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY_MS);
       const todayKey = utcDayKey(now);
       // Upcoming IEP review window: surface anything in the next 120 days
@@ -299,27 +299,35 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             .from(adminClassrooms)
             .where(campusKeyFilter(ctx, adminClassrooms.schoolId)),
         ),
-        attempt(() => {
-          const base = db
-            .select({
-              learnerId: lessonSessions.learnerId,
-              status: lessonSessions.status,
-              startedAt: lessonSessions.startedAt,
-            })
-            .from(lessonSessions);
-          // Sessions are tenant-keyed; they are narrowed to the campus's
-          // learners through learner membership — always, so a learner
-          // released from the district (round 2 / R) never counts, even on
-          // a single-campus tenant.
-          return base
-            .innerJoin(learners, eq(lessonSessions.learnerId, learners.id))
-            .where(
-              and(
-                eq(lessonSessions.tenantId, ctx.tenantId),
-                gte(lessonSessions.startedAt, previousWindowStart),
-                campusLearnerFilter(ctx),
-              ),
-            );
+        attempt(async () => {
+          const readSessionsSince = (start: Date) =>
+            db
+              .select({
+                learnerId: lessonSessions.learnerId,
+                status: lessonSessions.status,
+                startedAt: lessonSessions.startedAt,
+              })
+              .from(lessonSessions)
+              // Sessions are tenant-keyed; they are narrowed to the campus's
+              // learners through learner membership — always, so a learner
+              // released from the district (round 2 / R) never counts, even on
+              // a single-campus tenant.
+              .innerJoin(learners, eq(lessonSessions.learnerId, learners.id))
+              .where(
+                and(
+                  eq(lessonSessions.tenantId, ctx.tenantId),
+                  gte(lessonSessions.startedAt, start),
+                  campusLearnerFilter(ctx),
+                ),
+              );
+          // Fallback to current window only if the widened two-window read fails (Note e).
+          try {
+            const rows = await readSessionsSince(previousWindowStart);
+            return { rows, previousAvailable: true };
+          } catch {
+            const rows = await readSessionsSince(termSince);
+            return { rows, previousAvailable: false };
+          }
         }),
         attempt(() => {
           const base = db
@@ -695,16 +703,23 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             createdAt: Date | string;
           }>)
         : null;
-      const sessionRows = sessionsRead.ok
-        ? (sessionsRead.value as Array<{ learnerId: string; status: string | null; startedAt: Date | string }>)
+      const sessionsPayload = sessionsRead.ok
+        ? (sessionsRead.value as {
+            rows: Array<{ learnerId: string; status: string | null; startedAt: Date | string }>;
+            previousAvailable: boolean;
+          })
         : null;
+      const sessionRows = sessionsPayload?.rows ?? null;
+      const previousSessionsAvailable = sessionsPayload?.previousAvailable === true;
       const currentSessionRows = sessionRows?.filter(
         (session) => new Date(session.startedAt).getTime() >= termSince.getTime(),
       );
-      const previousSessionRows = sessionRows?.filter((session) => {
-        const startedAt = new Date(session.startedAt).getTime();
-        return startedAt >= previousWindowStart.getTime() && startedAt < termSince.getTime();
-      });
+      const previousSessionRows = previousSessionsAvailable
+        ? sessionRows?.filter((session) => {
+            const startedAt = new Date(session.startedAt).getTime();
+            return startedAt >= previousWindowStart.getTime() && startedAt < termSince.getTime();
+          })
+        : null;
       const gradebookRows = gradebookRead.ok
         ? (gradebookRead.value as Array<{ learnerId: string; masteryScore: number | null }>)
         : null;
@@ -760,17 +775,19 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             completionRate: bucket && bucket.t > 0 ? Math.round((bucket.c / bucket.t) * 100) : null,
           };
         });
-        previousSessionsInWindow = previousRows.length;
-        previousActiveLearnersInPeriod = new Set(
-          previousRows.map((session) => session.learnerId),
-        ).size;
-        const previousCompleted = previousRows.filter(
-          (session) => session.status === "COMPLETED",
-        ).length;
-        previousCompletionRate =
-          previousRows.length > 0
-            ? Math.round((previousCompleted / previousRows.length) * 100)
-            : null;
+        if (previousSessionRows) {
+          previousSessionsInWindow = previousSessionRows.length;
+          previousActiveLearnersInPeriod = new Set(
+            previousSessionRows.map((session) => session.learnerId),
+          ).size;
+          const previousCompleted = previousSessionRows.filter(
+            (session) => session.status === "COMPLETED",
+          ).length;
+          previousCompletionRate =
+            previousSessionRows.length > 0
+              ? Math.round((previousCompleted / previousSessionRows.length) * 100)
+              : null;
+        }
       }
 
       // Per-learner mastery (averaged across the learner's gradebook skills).
@@ -1358,7 +1375,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           windowStart: previousWindowStart.toISOString(),
           windowEnd: termSince.toISOString(),
         },
-        previousWindowState: sessionsRead.ok ? "ok" : "unavailable",
+        previousWindowState: previousSessionsAvailable ? "ok" : "unavailable",
         activeIepGoals: iep ? Number(iep.iepGoalRow?.count ?? 0) : null,
         // Real window COUNTs for the review-deadline KPIs (never derived
         // from the capped preview list below). Null when the read failed.

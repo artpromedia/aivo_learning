@@ -1,0 +1,154 @@
+.workspace,
+.stack,
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.workspace {
+  container: iep-record / inline-size;
+  inline-size: 100%;
+  max-inline-size: 78rem;
+  margin-inline: auto;
+  padding: clamp(0.75rem, 2.5vw, 2rem);
+  color: var(--access-ink);
+  font: 400 1rem/1.5 var(--font-body, Inter), "Noto Sans Arabic", sans-serif;
+}
+.panel,
+.scroll,
+.workspace > section {
+  padding: clamp(0.875rem, 2vw, 1.5rem);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  background: var(--access-surface);
+  box-shadow: var(--access-shadow);
+}
+.workspace h1 {
+  font-weight: 750;
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
+  line-height: 1.22;
+}
+.workspace h2 {
+  font-weight: 700;
+  line-height: 1.35;
+  font-size: 1.125rem;
+}
+.row,
+.sections {
+  display: flex;
+  gap: 0.625rem 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.row {
+  justify-content: space-between;
+}
+.row + .row {
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--access-line);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+@container iep-record (min-width: 54rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 27%);
+    gap: 1.5rem;
+  }
+}
+.workspace :is(a, button, input, select, textarea) {
+  min-block-size: 44px;
+  font-size: 0.9375rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.workspace a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 650;
+  color: var(--access-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.workspace :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.sections {
+  gap: 0.375rem;
+}
+.sections a,
+a.primary {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--access-field-radius);
+  text-decoration: none;
+}
+.sections a:hover {
+  background: var(--access-soft);
+}
+.sections a[aria-current],
+a.primary {
+  background: var(--access-ink);
+  color: var(--access-surface);
+}
+a.primary {
+  justify-content: center;
+}
+.identity,
+.workspace :where(div, p, h2, li, span) {
+  min-inline-size: 0;
+}
+.workspace :where(ul, ol, li, section) {
+  max-inline-size: 100%;
+}
+.scroll {
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.evidence {
+  inline-size: 100%;
+  text-align: start;
+  border-collapse: collapse;
+}
+.evidence caption {
+  padding: 1rem;
+  font-size: 1.125rem;
+  text-align: start;
+  font-weight: 700;
+}
+.evidence thead {
+  background: var(--access-soft);
+  color: var(--access-ink);
+  text-transform: none;
+}
+.evidence :is(td, th) {
+  padding: 0.75rem;
+  text-align: start;
+  font-size: 0.9375rem;
+  vertical-align: top;
+  min-inline-size: 8.25rem;
+  border-block-start: 1px solid var(--access-line);
+}
+.evidence td:last-child {
+  min-inline-size: 14rem;
+}
+.chevron {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.chevron:dir(rtl) {
+  transform: scaleX(-1);
+}
+@container iep-record (max-width: 34rem) {
+  .workspace :where(div, li) {
+    flex-wrap: wrap;
+  }
+}

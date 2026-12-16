@@ -96,16 +96,67 @@ export interface FirstThenCopy {
   then: string;
 }
 
+export const KNOWN_LESSON_STAGES = new Set([
+  "ready",
+  "learn",
+  "guided",
+  "practice",
+  "show",
+  "reflect",
+]);
+
+/**
+ * Safely validate a step's `stage` token against the known lesson stages before
+ * looking up a message key (`stages.<stage>`), protecting cached or legacy
+ * lessons whose steps may omit `stage`.
+ */
+export function normalizeLessonStage(stage: unknown): string | null {
+  return typeof stage === "string" && KNOWN_LESSON_STAGES.has(stage) ? stage : null;
+}
+
+/**
+ * Find the next subsequent step whose valid `stage` differs from the current
+ * step's stage, so consecutive steps in the same stage do not display
+ * identical First and Then words.
+ */
+export function findNextDistinctStage(
+  steps: ReadonlyArray<{ stage?: unknown }>,
+  currentIndex: number,
+  currentStage: string | null,
+): string | null {
+  for (let i = currentIndex + 1; i < steps.length; i += 1) {
+    const candidate = normalizeLessonStage(steps[i]?.stage);
+    if (candidate && candidate !== currentStage) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 /**
  * Derive calm "First / Then" labels for the current lesson step.
+ * Never displays the exact same word for both First and Then.
  */
 export function deriveFirstThenCopy(args: {
   currentLabel: string;
   nextLabel?: string | null;
+  fallbackFirstLabel?: string;
   fallbackThenLabel: string;
 }): FirstThenCopy {
-  const first = args.currentLabel.trim() || args.fallbackThenLabel;
-  const then = args.nextLabel?.trim() || args.fallbackThenLabel;
+  const trimmedFallbackThen = args.fallbackThenLabel.trim() || "Finish and celebrate";
+  const trimmedFallbackFirst = args.fallbackFirstLabel?.trim() || "This step";
+  const safeFirstFallback =
+    trimmedFallbackFirst.toLowerCase() !== trimmedFallbackThen.toLowerCase()
+      ? trimmedFallbackFirst
+      : "This step";
+  const first = args.currentLabel.trim() || safeFirstFallback;
+  const candidateThen = args.nextLabel?.trim() || "";
+  const then =
+    candidateThen && candidateThen.toLowerCase() !== first.toLowerCase()
+      ? candidateThen
+      : trimmedFallbackThen.toLowerCase() !== first.toLowerCase()
+        ? trimmedFallbackThen
+        : "All done";
   return { first, then };
 }
 

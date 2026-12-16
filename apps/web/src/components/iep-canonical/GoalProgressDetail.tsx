@@ -12,6 +12,9 @@
  * the table NEVER hides raw observations for insufficiency — only the
  * chart/trend claim is refused.
  */
+import { CaseIdentity } from "@/app/(iep-workspace)/CaseFrame";
+import type { IepPresentation } from "@/app/(iep-workspace)/presentation";
+import styles from "@/app/(iep-workspace)/case.module.css";
 import * as React from "react";
 import { LessonPracticeCard } from "./LessonPracticeCard";
 import Link from "next/link";
@@ -241,7 +244,11 @@ function ObservationChart({
   );
 }
 
-export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; goalId: string }) {
+export function GoalProgressDetail({ learnerId, goalId, presentation }: {
+  learnerId: string; goalId: string; presentation?: IepPresentation;
+}) {
+  const words = presentation?.words;
+  const [evidenceUnavailable, setEvidenceUnavailable] = React.useState(false);
   const [boot, setBoot] = React.useState<"loading" | "ready" | "not_enabled" | "error">("loading");
   const [bootError, setBootError] = React.useState<string | null>(null);
   const [goal, setGoal] = React.useState<GoalDetailWire | null>(null);
@@ -296,6 +303,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
       }
       const planList = plansResult.status === "success" ? (plansResult.data ?? []) : [];
       setPlan(planList[0] ?? null);
+      setEvidenceUnavailable(obsResult.status !== "success");
       setObservations(obsResult.status === "success" ? (obsResult.data ?? []) : []);
       setProgress(progressResult.status === "success" ? (progressResult.data ?? null) : null);
       setBoot("ready");
@@ -312,6 +320,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
       listGoalObservations(goalId, { includeExcluded: true }),
       getGoalProgress(goalId),
     ]);
+    setEvidenceUnavailable(obsResult.status !== "success");
     if (obsResult.status === "success") setObservations(obsResult.data ?? []);
     if (progressResult.status === "success") setProgress(progressResult.data ?? null);
   }
@@ -399,22 +408,35 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
   const missing = computeMissingPeriods(plan, observations);
   const choiceNeeded = extractDecisionRuleChoiceRequired(progress);
   const insufficient = !progress || progress.status === "insufficient_data";
+  const progressMeta = GOAL_PROGRESS_META[progress?.status ?? "insufficient_data"] ?? GOAL_PROGRESS_META.insufficient_data;
   const planInvalid = progress?.status === "measurement_plan_invalid";
   const sortedObs = [...observations].sort((a, b) => new Date(b.observedAt).getTime() - new Date(a.observedAt).getTime());
 
   return (
-    <div className="mx-auto flex max-w-[980px] flex-col gap-5 p-5">
+    <div data-iep-view={presentation ? "goal" : undefined} className={presentation ? styles.workspace : "mx-auto flex max-w-[980px] flex-col gap-5 p-5"}>
       <div className="flex items-center gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
           className="inline-flex items-center gap-1 text-xs font-bold text-muted hover:text-ink"
         >
-          <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
+          <ChevronLeft className={words ? styles.chevron : "size-4"} aria-hidden /> {words?.back ?? "Back to IEP overview"}
         </Link>
       </div>
 
-      <h1 className="font-heading text-xl font-bold text-ink">Goal progress</h1>
-      <VersionBanner state={versionState} versionNumber={versionNumber} />
+      {presentation ? (
+        <header className={styles.panel}>
+          <div className={styles.row}>
+            <h1>{presentation.words.goal}</h1>
+            <CaseIdentity learnerId={goal.learnerId} presentation={presentation} />
+          </div>
+          {versionNumber > 0 ? <VersionBanner presentation={presentation} state={versionState} versionNumber={versionNumber} /> : <p role="status">{presentation.words.empty}</p>}
+        </header>
+      ) : (
+        <>
+          <h1 className="font-heading text-xl font-bold text-ink">Goal progress</h1>
+          <VersionBanner state={versionState} versionNumber={versionNumber} />
+        </>
+      )}
 
       <section className="rounded-input border border-default bg-card p-4">
         <h2 className="text-xs font-bold uppercase tracking-wide text-muted">{goal.domain}</h2>
@@ -435,13 +457,13 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
           </div>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Pill visual={GOAL_PROGRESS_META[progress?.status ?? "insufficient_data"] ?? GOAL_PROGRESS_META.insufficient_data} />
+          <Pill visual={words && insufficient ? { ...progressMeta, label: words.insufficient } : progressMeta} />
           {!plan && (
             <Link
               href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
               className="text-xs font-bold text-ink-2 underline underline-offset-2"
             >
-              No measurement plan yet — author one
+              {words?.author ?? "No measurement plan yet — author one"}
             </Link>
           )}
           {plan && (
@@ -481,7 +503,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
 
       {mutationError && <FormErrorBanner title="Could not save">{mutationError}</FormErrorBanner>}
 
-      <div role="tablist" aria-label="Goal progress view" className="flex gap-1 rounded-input border border-default p-1 self-start">
+      <div role="tablist" aria-label={words?.goal ?? "Goal progress view"} className="flex gap-1 rounded-input border border-default p-1 self-start">
         <button
           type="button"
           role="tab"
@@ -489,7 +511,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
           className={`min-h-[36px] rounded-input px-3.5 text-xs font-bold ${view === "table" ? "bg-surface text-ink-2" : "text-muted"}`}
           onClick={() => setView("table")}
         >
-          Table (default)
+          {words?.table ?? "Table (default)"}
         </button>
         <button
           type="button"
@@ -498,11 +520,12 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
           className={`min-h-[36px] rounded-input px-3.5 text-xs font-bold ${view === "chart" ? "bg-surface text-ink-2" : "text-muted"}`}
           onClick={() => setView("chart")}
         >
-          Chart
+          {words?.chart ?? "Chart"}
         </button>
       </div>
 
-      {view === "chart" &&
+      {words && evidenceUnavailable && <p role="alert">{words.failed}</p>}
+      {!(words && evidenceUnavailable) && view === "chart" &&
         (planInvalid ? (
           <div
             role="note"
@@ -532,11 +555,15 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
           <EmptyState title="No measurement plan" body="A measurement plan is required before the chart can plot a real unit and target." variant="compact" />
         ))}
 
-      {view === "table" && (
-        <div className="overflow-x-auto rounded-input border border-default">
-          <table className="w-full min-w-[760px] text-left text-xs">
+      {!(words && evidenceUnavailable) && view === "table" && (
+        <div className={words ? styles.scroll : "overflow-x-auto rounded-input border border-default"}
+          role={words ? "region" : undefined} aria-label={words?.evidence} tabIndex={words ? 0 : undefined}>
+          <table className={words ? styles.evidence : "w-full min-w-[760px] text-left text-xs"}>
+            {words && <caption>{words.evidence}</caption>}
             <thead className="bg-surface text-xs font-bold uppercase tracking-wide text-muted">
               <tr>
+                {words ? (["observed", "observer", "setting", "support", "value", "quality", "source", "status", "actions"] as const)
+                  .map(key => <th scope="col" key={key}>{words[key]}</th>) : <>
                 <th className="px-3 py-2">Date</th>
                 <th className="px-3 py-2">Channel</th>
                 <th className="px-3 py-2">Value</th>
@@ -544,25 +571,33 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                 <th className="px-3 py-2">Source</th>
                 <th className="px-3 py-2">Status</th>
                 <th className="px-3 py-2">Actions</th>
+                </>}
               </tr>
             </thead>
             <tbody>
               {sortedObs.length === 0 && missing.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-6 text-center text-muted">
-                    No observations recorded yet.
+                  <td colSpan={words ? 9 : 7} className="px-3 py-6 text-center text-muted">
+                    {words?.empty ?? "No observations recorded yet."}
                   </td>
                 </tr>
               )}
               {sortedObs.map((o) => (
                 <tr key={o.id} className={`border-t border-default ${o.excludedAt ? "bg-red-50/40" : ""}`}>
-                  <td className="px-3 py-2 text-ink-2">{o.observedAt.slice(0, 10)}</td>
-                  <td className="px-3 py-2 text-ink-2">{o.channel}</td>
+                  {words ? <>
+                    <th scope="row"><time dir="ltr" dateTime={o.observedAt}>{o.observedAt.slice(0, 10)}</time></th>
+                    <td><bdi>{o.observerRole || words.unreported}</bdi></td>
+                    <td><bdi>{o.setting || words.unreported}</bdi></td>
+                    <td><bdi>{o.channel}</bdi>{o.supportDetail && <p dir="auto">{o.supportDetail}</p>}</td>
+                  </> : <>
+                    <td className="px-3 py-2 text-ink-2">{o.observedAt.slice(0, 10)}</td>
+                    <td className="px-3 py-2 text-ink-2">{o.channel}</td>
+                  </>}
                   <td className="px-3 py-2 font-bold text-ink">
                     {o.valueRaw === null ? (
                       // Explicit unknown (C7): the source reported no
                       // measurement — never rendered as 0 or left blank.
-                      <span className="font-semibold text-journey-status-decision-fg">not reported</span>
+                      <span className="font-semibold text-journey-status-decision-fg">{words?.unreported ?? "not reported"}</span>
                     ) : (
                       <>
                         {o.valueRaw}
@@ -574,13 +609,13 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                   <td className="px-3 py-2 text-muted">{o.sourceKind.replace(/_/g, " ")}</td>
                   <td className="px-3 py-2">
                     {o.excludedAt ? (
-                      <span className="font-semibold text-error">excluded — {o.excludedReason}</span>
+                      <span className="font-semibold text-error">{words?.excluded ?? "excluded"} — {o.excludedReason}</span>
                     ) : o.correctionOfId ? (
-                      <span className="font-semibold text-info">correction — {o.correctionReason}</span>
+                      <span className="font-semibold text-info">{words?.correction ?? "correction"} — {o.correctionReason}</span>
                     ) : o.supersededById ? (
-                      <span className="font-semibold text-muted">superseded by correction</span>
+                      <span className="font-semibold text-muted">{words?.superseded ?? "superseded by correction"}</span>
                     ) : (
-                      <span className="text-muted">included</span>
+                      <span className="text-muted">{words?.recorded ?? "included"}</span>
                     )}
                   </td>
                   <td className="px-3 py-2">
@@ -609,7 +644,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                                 className="rounded-input border border-default px-2 py-1 text-xs font-bold text-muted"
                                 onClick={() => setExcludingId(null)}
                               >
-                                Cancel
+                                {words?.cancel ?? "Cancel"}
                               </button>
                             </div>
                           </div>
@@ -644,7 +679,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                                 className="rounded-input border border-default px-2 py-1 text-xs font-bold text-muted"
                                 onClick={() => setCorrectingId(null)}
                               >
-                                Cancel
+                                {words?.cancel ?? "Cancel"}
                               </button>
                             </div>
                           </div>
@@ -659,7 +694,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                                 setExcludeReason("");
                               }}
                             >
-                              Exclude
+                              {words?.exclude ?? "Exclude"}
                             </button>
                             <button
                               type="button"
@@ -670,7 +705,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                                 setCorrectValue(o.valueRaw === null ? "" : String(o.valueRaw));
                               }}
                             >
-                              Correct
+                              {words?.correct ?? "Correct"}
                             </button>
                           </div>
                         )}
@@ -682,8 +717,8 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
               {missing.map((m, i) => (
                 <tr key={`missing-${i}`} className="border-t border-default bg-amber-50/40">
                   <td className="px-3 py-2 font-semibold text-amber-800">{m.periodStart}</td>
-                  <td colSpan={6} className="px-3 py-2 font-semibold text-amber-800">
-                    Missing period ({m.periodStart} – {m.periodEnd}) — no observation was recorded, computed from the plan&apos;s {plan?.cadencePeriod} cadence. This is a gap, not a zero.
+                  <td colSpan={words ? 8 : 6} className="px-3 py-2 font-semibold text-amber-800">
+                    {words ? <>{words.missing} ({m.periodStart} – {m.periodEnd})</> : <>Missing period ({m.periodStart} – {m.periodEnd}) — no observation was recorded, computed from the plan&apos;s {plan?.cadencePeriod} cadence. This is a gap, not a zero.</>}
                   </td>
                 </tr>
               ))}
@@ -694,13 +729,13 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
 
       <section className="rounded-input border border-default bg-card p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-ink">Log an observation</h2>
+          <h2 className="text-sm font-bold text-ink">{words?.next ?? "Log an observation"}</h2>
           <button
             type="button"
             className="min-h-[36px] rounded-input border border-default px-3 text-xs font-bold text-muted hover:bg-surface"
             onClick={() => setShowAddForm((v) => !v)}
           >
-            {showAddForm ? "Cancel" : "+ Add observation"}
+            {showAddForm ? words?.cancel ?? "Cancel" : words?.add ?? "+ Add observation"}
           </button>
         </div>
         {showAddForm && (

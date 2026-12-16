@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame, useSetupPresentation, AssessmentDetails } from "@/components/onboarding/SetupFrame";
+
 import styles from "@/components/assessment/FlowSurface.module.css";
 
 /**
@@ -29,6 +31,7 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
 export default function OnboardingBrainBuildPage() {
+  const switched = useSetupPresentation();
   const t = useTranslations("onboarding.brainReview");
   const tBuild = useTranslations("onboarding.brainBuild");
   const params = useSearchParams();
@@ -61,22 +64,28 @@ export default function OnboardingBrainBuildPage() {
     { label: t("stepper.ready"), state: stepStates.ready },
   ];
 
-  return (
+  const content = (
     <div data-workspace-theme="warm" className={`${styles.surface} font-sans min-h-screen bg-canvas text-ink`}>
-      <header className="border-b border-subtle bg-white">
-        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-6 sm:px-9">
-          <div className="flex items-center gap-2.5">
-            <AivoLogo className="h-7 w-auto" />
-            <span className="font-bold text-muted">| {t("setup")}</span>
+      {switched ? (
+        <AssessmentDetails states={stepStates} />
+      ) : (
+        <>
+          <header className="border-b border-subtle bg-white">
+            <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-6 sm:px-9">
+              <div className="flex items-center gap-2.5">
+                <AivoLogo className="h-7 w-auto" />
+                <span className="font-bold text-muted">| {t("setup")}</span>
+              </div>
+              <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
+                <Lock className="size-4" aria-hidden /> {t("securePrivate")}
+              </span>
+            </div>
+          </header>
+          <div className="mx-auto max-w-[1080px] px-6 pb-2 pt-8 sm:px-9">
+            <StepperLine steps={steps} />
           </div>
-          <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
-            <Lock className="size-4" aria-hidden /> {t("securePrivate")}
-          </span>
-        </div>
-      </header>
-      <div className="mx-auto max-w-[1080px] px-6 pb-2 pt-8 sm:px-9">
-        <StepperLine steps={steps} />
-      </div>
+        </>
+      )}
       <main className="mx-auto max-w-[1080px] px-6 pb-16 pt-4 sm:px-9">
         <BrainCloneWatch learnerId={learnerId} />
         <div className="mt-8 flex justify-end">
@@ -89,5 +98,11 @@ export default function OnboardingBrainBuildPage() {
         </div>
       </main>
     </div>
+  );
+
+  return (
+    <SetupFrame progress={{ current: "ready" }} secure={t("securePrivate")}>
+      {content}
+    </SetupFrame>
   );
 }

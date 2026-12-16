@@ -16,9 +16,10 @@ import { Building2, Check, ChevronDown } from "lucide-react";
 import * as api from "@/lib/api";
 import type { Workspace } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 
-export function AdminScopeSwitcher() {
+export function AdminScopeSwitcher({ compactBelowMd = false }: { compactBelowMd?: boolean }) {
   const t = useTranslations("admin.scopeSwitcher");
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
@@ -63,7 +64,10 @@ export function AdminScopeSwitcher() {
   };
 
   return (
-    <div ref={rootRef} className="relative">
+    // On phones the sticky header anchors the list. Aligning its end to
+    // the icon near the start of the row would put options off screen.
+    <div ref={rootRef} data-topbar-scope={compactBelowMd || undefined}
+      className={compactBelowMd ? "max-md:shrink-0 md:relative" : "relative"}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -71,17 +75,23 @@ export function AdminScopeSwitcher() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t("label")}
-        className="inline-flex max-w-[14rem] items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-2 text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+        className={cn(
+          "inline-flex max-w-[14rem] items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-2 text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60",
+          compactBelowMd && "max-md:size-12 max-md:justify-center max-md:p-0",
+        )}
       >
         <Building2 className="size-4 shrink-0" aria-hidden />
-        <span className="truncate">{current?.tenantName ?? t("label")}</span>
-        <ChevronDown className="size-3.5 shrink-0" aria-hidden />
+        <span className={cn("truncate", compactBelowMd && "max-md:hidden")}>{current?.tenantName ?? t("label")}</span>
+        <ChevronDown className={cn("size-3.5 shrink-0", compactBelowMd && "max-md:hidden")} aria-hidden />
       </button>
       {open ? (
         <ul
           role="listbox"
           aria-label={t("label")}
-          className="absolute end-0 top-11 z-[100] w-[min(92vw,18rem)] rounded-card border border-default bg-card p-1.5 shadow-card"
+          className={cn(
+            "absolute end-0 top-11 z-[100] w-[min(92vw,18rem)] rounded-card border border-default bg-card p-1.5 shadow-card",
+            compactBelowMd && "max-md:top-full max-md:end-3 max-md:max-h-[calc(100dvh-4rem)] max-md:overflow-y-auto",
+          )}
         >
           {workspaces.map((workspace) => (
             <li key={workspace.tenantId} role="option" aria-selected={workspace.current}>

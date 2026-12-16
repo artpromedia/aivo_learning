@@ -5,7 +5,8 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import en from "../../../messages/en.json";
 import Reports from "@/app/teacher/reports/page";
-import Students from "@/app/teacher/students/page";
+import Students from "@/components/teacher/TeacherStudentsClient";
+import { ParaprofessionalStudentsList } from "@/components/teacher/ParaprofessionalStudentsList";
 import Adaptive from "@/app/teacher/students/[learnerId]/adaptive/TeacherAdaptiveView";
 import Assignments from "@/app/teacher/assignments/page";
 import Quizzes from "@/app/teacher/quizzes/page";
@@ -209,5 +210,22 @@ describe("Teacher counts", () => {
     expect(screen.getByText("0 observations")).toBeTruthy();
     expect(screen.getByText("9 observations")).toBeTruthy();
     expect(screen.getAllByText("50%").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("retries the paraprofessional read-only learner list after a failure and renders rows", async () => {
+    api.listStudentsForTeacher.mockResolvedValueOnce(outage).mockResolvedValue(ok([student]));
+    show(<ParaprofessionalStudentsList />);
+    await screen.findByText(en.teacher.students.errorTitle);
+    expect(screen.queryByText(en.teacher.students.empty)).toBeNull();
+    fireEvent.click(await retry());
+    await screen.findByText(student.name);
+    expect(api.listStudentsForTeacher).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows a denied state without retry when the paraprofessional learner list is forbidden", async () => {
+    api.listStudentsForTeacher.mockResolvedValue({ status: "error", error: { code: "SVC_403" } });
+    show(<ParaprofessionalStudentsList />);
+    await screen.findByText(en.teacher.states.deniedTitle);
+    expect(screen.queryByRole("button", { name: en.common.actions.tryAgain })).toBeNull();
   });
 });

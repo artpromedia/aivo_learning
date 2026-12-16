@@ -58,6 +58,29 @@ import { occurrencePinOf } from "./lesson-studio.js";
 
 type JourneyOutcome = LessonJourneyDocument["outcome"];
 
+export function tallyStudioMasterySteps(scoredSteps: readonly StudioScoredStep[]): {
+  scored: number;
+  counted: number;
+  supported: number;
+  hinted: number;
+} {
+  let scored = 0;
+  let counted = 0;
+  let supported = 0;
+  let hinted = 0;
+  for (const step of scoredSteps) {
+    scored += 1;
+    // Any hint on a scored step marks the completion supported, even when that step
+    // did not count toward mastery (e.g. submitted / criteria_not_met after a hint).
+    if (step.hintUsed) hinted += 1;
+    if (step.counts) {
+      counted += 1;
+      if (step.status === "supported") supported += 1;
+    }
+  }
+  return { scored, counted, supported, hinted };
+}
+
 function factsFor(ctx: StudioStepContext, index: number): StudioStepFacts {
   return {
     delivery: (ctx.compiled?.steps[index] ?? { occurrenceId: ctx.occurrences[index]!, generationId: ctx.generation.generationId }) as StudioStepFacts["delivery"],
@@ -147,10 +170,6 @@ export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Pro
     const objective = ctx.assignment.objective as StudioObjective;
     const planRecord = ctx.assignment.plan as StudioPlanRecord;
     const skillId = (objective.graphSkillId ?? objective.id).slice(0, 128);
-    let scored = 0;
-    let counted = 0;
-    let supported = 0;
-    let hinted = 0;
     const perStep: Array<{ occurrenceId: string; status: string | null; counts: boolean; scorer: string | null }> = [];
     const scoredSteps: StudioScoredStep[] = [];
     for (const [index, occ] of ctx.occurrences.entries()) {
@@ -160,14 +179,9 @@ export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Pro
       perStep.push({ occurrenceId: occ, status: receipt?.status ?? null, counts: Boolean(receipt?.countsTowardMastery), scorer });
       if (!receipt || !scorer || (ctx.evidence[index] ?? "review") !== "review") continue;
       if (receipt.status !== "independent" && receipt.status !== "supported" && !(receipt.status === "submitted" && receipt.reasonCode === "criteria_not_met")) continue;
-      scored += 1;
       scoredSteps.push({ occurrenceId: occ, status: receipt.status, counts: Boolean(receipt.countsTowardMastery), hintUsed: Boolean(stepLedger.checked?.hintUsed) });
-      if (receipt.countsTowardMastery) {
-        counted += 1;
-        if (receipt.status === "supported") supported += 1;
-        if (stepLedger.checked?.hintUsed) hinted += 1;
-      }
     }
+    const { scored, counted, supported, hinted } = tallyStudioMasterySteps(scoredSteps);
     // CC4: the learning effects a Shell completion leaves (fold, signals,
     // observations, lesson-completed event, adult summary), from the same
     // scored steps. The record is persisted with the claim so the reconciler

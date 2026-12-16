@@ -260,11 +260,13 @@ tags:
 - repeat:
     times: 40
     while:
-      notVisible: "You did it!.*"
+      notVisible:
+        id: "lesson-root-completed"
     commands:
       - runFlow:
           when:
-            notVisible: "You did it!.*"
+            notVisible:
+              id: "lesson-root-completed"
           commands:
             - extendedWaitUntil:
                 notVisible:
@@ -479,75 +481,109 @@ tags:
     notVisible:
       id: "lesson-root-error-recoverable"
     timeout: 1000
-- extendedWaitUntil:
-    visible: "You did it!.*"
-    timeout: 60000
-# The summary is the durable one. The learner card no longer shows a mastery
-# number (an in-session estimate is not verified learning); a completed
-# summary renders the review-later line instead. Assert it before revealing
-# Done, which scrolls it off a small phone's viewport.
-- scrollUntilVisible:
-    element:
-      id: "complete-review-later"
-    direction: DOWN
-    timeout: 10000
-# Same offscreen class, one screen later: the completion card's Done control
-# is its bottom-most element and can sit past the fold when the card is tall
-# (or the column is still scrolled from the walk). Reveal it by contract id
-# first. No centerElement: as the card's LAST control it can never be centred
-# (the same Maestro 2.8.0 centring trap as lesson-next above). No optional:
-# if Done cannot be revealed, the tap below fails anyway; fail at the honest
-# step.
-- scrollUntilVisible:
-    element:
-      id: "lesson-complete-done"
-    direction: DOWN
-    timeout: 10000
-# Done is the last control; a full extra scroll clears the system navigation
-# bar overlap because PhoneLessonFrame supplies end padding.
-- scroll
-- tapOn:
-    id: "lesson-complete-done"
-# Session-complete summary. Run 33575397750 proved the walk reaches this
-# screen and dies on the OLD assert: "growth" is copy inside GrowthRing,
-# which Complete.tsx renders ONLY on the tablet form factor — the phone
-# lane (pixel_7) renders title + stars + recap + rewards with no "growth"
-# anywhere, so the text wait could never pass here. Anchor the lifecycle
-# wait on the screen's contract id (stamped on BOTH form-factor roots) and
-# keep a copy assert on the recap card, which both variants render.
-- extendedWaitUntil:
-    visible:
-      id: "learner-session-complete"
-    timeout: 15000
-# Exact catalog copy (ASCII apostrophe — run 33582196891 failed on a
-# typographic ’ the catalog does not contain; no .* suffix, so the flow
-# audit machine-checks this string against the catalog from now on).
-- scrollUntilVisible:
-    element:
-      text: "Here's what you worked through"
-    direction: DOWN
-    timeout: 20000
-- assertVisible: "Here's what you worked through"
-# RT-01: the celebration names the signed-in learner and never the old
-# placeholder child; RT-11: the primary exit is "Back to Today".
-- assertVisible: ".*${MAESTRO_LEARNER_NAME}.*"
-- assertNotVisible: ".*Jordan.*"
-# LearnerTabBar is position: absolute over the bottom of shell-body-learner
-# (~96 pt on iPhone 16 Pro Max). Mobile E2E #1635 (ios-shard2, attempt 2,
-# step-1052): Complete's two recap cards pushed complete-back-to-today behind
-# the tab bar; iOS XCTest still reported it visible, so tapOn landed on the
-# tab bar and learner-session-complete stayed on screen. Reveal it and scroll
-# once more so See my rewards, Take a calm break, and bottom padding lift
-# complete-back-to-today clear of the tab bar (no-op on tablet).
-- scrollUntilVisible:
-    element:
-      id: "complete-back-to-today"
-    direction: DOWN
-    timeout: 10000
-- scroll
-- assertVisible:
-    id: "complete-back-to-today"
-- tapOn:
-    id: "complete-back-to-today"
-- assertNotVisible:
-    id: "learner-session-complete"
+# Completion surface depends on AIVO_FEATURE_LEARNER_STAGE_V1:
+#   - Stage ON: TutorStage renders <CompletionCeremony> (`mastery-ceremony` +
+#     `ceremony-done`), and Done returns directly to `today-tasks` (`Complete.tsx`
+#     also redirects straight to home when stage is on).
+#   - Stage OFF: TutorStage renders <CompleteCard> ("You did it!",
+#     `complete-review-later`, `lesson-complete-done`), then `LegacyComplete`
+#     (`learner-session-complete` + `complete-back-to-today`).
+- runFlow:
+    when:
+      visible:
+        id: "mastery-ceremony"
+    commands:
+      - assertVisible:
+          id: "mastery-ceremony"
+      # E4 / RT-01: no placeholder name here (name/recap: report-antigravity-wave2.md).
+      - assertNotVisible: ".*Jordan.*"
+      - scrollUntilVisible:
+          element:
+            id: "ceremony-done"
+          direction: DOWN
+          timeout: 10000
+      - tapOn:
+          id: "ceremony-done"
+      - extendedWaitUntil:
+          visible:
+            id: "today-tasks"
+          timeout: 15000
+      - assertNotVisible:
+          id: "mastery-ceremony"
+- runFlow:
+    when:
+      notVisible:
+        id: "today-tasks"
+    commands:
+      - extendedWaitUntil:
+          visible: "You did it!.*"
+          timeout: 60000
+      # The summary is the durable one. The learner card no longer shows a mastery
+      # number (an in-session estimate is not verified learning); a completed
+      # summary renders the review-later line instead. Assert it before revealing
+      # Done, which scrolls it off a small phone's viewport.
+      - scrollUntilVisible:
+          element:
+            id: "complete-review-later"
+          direction: DOWN
+          timeout: 10000
+      # Same offscreen class, one screen later: the completion card's Done control
+      # is its bottom-most element and can sit past the fold when the card is tall
+      # (or the column is still scrolled from the walk). Reveal it by contract id
+      # first. No centerElement: as the card's LAST control it can never be centred
+      # (the same Maestro 2.8.0 centring trap as lesson-next above). No optional:
+      # if Done cannot be revealed, the tap below fails anyway; fail at the honest
+      # step.
+      - scrollUntilVisible:
+          element:
+            id: "lesson-complete-done"
+          direction: DOWN
+          timeout: 10000
+      # Done is the last control; a full extra scroll clears the system navigation
+      # bar overlap because PhoneLessonFrame supplies end padding.
+      - scroll
+      - tapOn:
+          id: "lesson-complete-done"
+      # Session-complete summary. Run 33575397750 proved the walk reaches this
+      # screen and dies on the OLD assert: "growth" is copy inside GrowthRing,
+      # which Complete.tsx renders ONLY on the tablet form factor — the phone
+      # lane (pixel_7) renders title + stars + recap + rewards with no "growth"
+      # anywhere, so the text wait could never pass here. Anchor the lifecycle
+      # wait on the screen's contract id (stamped on BOTH form-factor roots) and
+      # keep a copy assert on the recap card, which both variants render.
+      - extendedWaitUntil:
+          visible:
+            id: "learner-session-complete"
+          timeout: 15000
+      # Exact catalog copy (ASCII apostrophe — run 33582196891 failed on a
+      # typographic ’ the catalog does not contain; no .* suffix, so the flow
+      # audit machine-checks this string against the catalog from now on).
+      - scrollUntilVisible:
+          element:
+            text: "Here's what you worked through"
+          direction: DOWN
+          timeout: 20000
+      - assertVisible: "Here's what you worked through"
+      # RT-01: the celebration names the signed-in learner and never the old
+      # placeholder child; RT-11: the primary exit is "Back to Today".
+      - assertVisible: ".*${MAESTRO_LEARNER_NAME}.*"
+      - assertNotVisible: ".*Jordan.*"
+      # LearnerTabBar is position: absolute over the bottom of shell-body-learner
+      # (~96 pt on iPhone 16 Pro Max). Mobile E2E #1635 (ios-shard2, attempt 2,
+      # step-1052): Complete's two recap cards pushed complete-back-to-today behind
+      # the tab bar; iOS XCTest still reported it visible, so tapOn landed on the
+      # tab bar and learner-session-complete stayed on screen. Reveal it and scroll
+      # once more so See my rewards, Take a calm break, and bottom padding lift
+      # complete-back-to-today clear of the tab bar (no-op on tablet).
+      - scrollUntilVisible:
+          element:
+            id: "complete-back-to-today"
+          direction: DOWN
+          timeout: 10000
+      - scroll
+      - assertVisible:
+          id: "complete-back-to-today"
+      - tapOn:
+          id: "complete-back-to-today"
+      - assertNotVisible:
+          id: "learner-session-complete"

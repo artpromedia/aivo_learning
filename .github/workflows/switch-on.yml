@@ -1,0 +1,187 @@
+name: Switch-on (new design switches)
+
+# D23 Part 3 / lead item L6: before a new-design switch can be turned on in
+# staging, its screens must pass with the switch on. This workflow runs the
+# suites with the switches set to "true" on the runner only. It changes no
+# manifest, Helm value or deployed setting, and it never runs on a push: only
+# on a pull request to main and by hand. Whether it becomes a required check
+# on main (D6.1) is a ruleset change and the owner's own line.
+#
+# The switch set: every new-design switch except AIVO_PLATFORM_CONTROL_PLANE_V2,
+# which stays off by the owner's decision (D14 choice 4) until its service
+# work (B1 to B10) is merged. The control plane has its own platform row that
+# is allowed to fail, so its result is visible without blocking the job.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: switch-on-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# The switch values live in scripts/ci/switch-on/switches-on.env, one list
+# for this workflow and for local runs; each test step sources it.
+
+jobs:
+  web-unit:
+    name: web unit, switches on (shard ${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Web unit suite with the switches on
+        env:
+          SHARD: ${{ matrix.shard }}
+        # turbo runs tasks in strict env mode and caches on declared env only:
+        # loose mode passes the switch values through, --force skips any cached
+        # switches-off result.
+        run: |
+          set -euo pipefail
+          set -a; . scripts/ci/switch-on/switches-on.env; set +a
+          pnpm turbo test --filter=@aivo/web --env-mode=loose --force --log-order=stream -- --shard="${SHARD}/4"
+
+  platform-unit:
+    name: platform-admin unit, switches on (control plane ${{ matrix.control_plane }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The control-plane row reports but does not fail the job (D14 choice 4).
+    continue-on-error: ${{ matrix.control_plane == 'on' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        control_plane: ["off", "on"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Platform-admin unit suite with the switches on
+        env:
+          CONTROL_PLANE: ${{ matrix.control_plane }}
+        run: |
+          set -euo pipefail
+          set -a; . scripts/ci/switch-on/switches-on.env; set +a
+          if [ "${CONTROL_PLANE}" = "on" ]; then
+            export AIVO_PLATFORM_CONTROL_PLANE_V2=true
+          fi
+          pnpm turbo test --filter=@aivo/platform-admin --env-mode=loose --force --log-order=stream
+
+  browser:
+    name: browser specs, switches on (${{ matrix.id }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: learner-stage-switch
+            specs: tests/ui/learner-stage-switch.ui.spec.ts
+          - id: admin-input
+            specs: >-
+              tests/ui/admin-input-shells.ui.spec.ts
+              tests/ui/admin-input-charts-and-boards.ui.spec.ts
+    env:
+      # Local server under test only, as in e2e.yml (fixture-gate triple gate).
+      WEB_TEST_MODE: "1"
+      FIXTURE_AUTH_TOKEN: e2e-switch-on-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install root (lockfile-pinned, runs the BFF)
+        run: pnpm install --frozen-lockfile
+
+      - name: Install E2E deps (standalone package)
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        working-directory: e2e
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            echo "::warning::playwright install --with-deps attempt ${attempt} failed; retrying in 15 s"
+            sleep 15
+          done
+          npx playwright install chromium
+
+      - name: Ensure swap for the dev server
+        run: bash scripts/ci/ensure-swap.sh 6144
+
+      - name: Run the specs with the switches on
+        working-directory: e2e
+        env:
+          LANE_ID: ${{ matrix.id }}
+          LANE_SPECS: ${{ matrix.specs }}
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-switch-on-${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          [ -n "${LANE_SPECS:-}" ] || { echo "::error::lane ${LANE_ID} lists no spec files"; exit 1; }
+          set -a; . ../scripts/ci/switch-on/switches-on.env; set +a
+          # shellcheck disable=SC2086
+          npx playwright test ${LANE_SPECS} --project=ui-chromium
+
+      - name: Upload Playwright report (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-switch-on-${{ github.sha }}-${{ github.run_attempt }}-${{ matrix.id }}
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+            e2e/state-manifest
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # Delete only this run's PGlite namespaces, as e2e.yml does.
+      - name: Delete this run's PGlite namespaces (scoped cleanup)
+        if: always()
+        env:
+          NS_PREFIX: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: rm -rf "e2e/.aivo-e2e-runs/${NS_PREFIX}-"*

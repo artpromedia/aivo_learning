@@ -372,6 +372,368 @@ Note: Full `cd apps/mobile && npm run test:components` (410+ suites) exceeds the
 2. **Wire mobile render-matrix runner after D13-R3-1:** `apps/mobile/scripts/run-render-matrix.mjs` now reports undeclared style widths as `"not measured"` (never as `0` or a failure) and separates declared-height-under-floor controls; ready for lead wiring into `scripts/ci/render-matrix/matrix.json`, `render-matrix.mjs`, and `open-cells.json`.
 3. **DV2-4 shell projection:** `AG2-3` mounts strictly opt-in behind `resolveRegulationSupports(renderProfile)` and stays hidden until Devin's `DV2-4` projects `regulationSupports` (e.g., `["first_then", "visual_timer"]`) onto `renderProfile`.
 
+---
+
+## Pull request 604
+
+Date: 2026-12-15  
+Branch: `integration/platform-redteam-2026-12-13`  
+Starting SHA: `f57d95d5`  
+Last PR 604 code commit: `a17b7be1` (plus Devin's F7 follow-up `6c4e1d8b` converting M6 to positive passing assertions)
+
+### Commits (PR 604 items)
+- `7b24f6c8` — `fix(learner-ui): keep math keypad caret in numerator until slash and guard unfinished fractions` (S10 + M7)
+- `e72e80e4` — `fix(learner-ui): guard cached step stages and tighten regulation supports` (F6 + `TutorStage.tsx:1300-1301` guard)
+- `fddd7c5b` — `test(billing): enforce drizzle where conditions in checkout mock` (M5)
+- `a17b7be1` — `test(platform-admin): pass caller step-up args in coupon contract test` (M6; Devin then landed F7 in `6c4e1d8b` and converted both `it.fails` cases to ordinary passing `it(...)` assertions)
+
+### 1. iOS Focus plugin (`focus-compile-ios`)
+- Read and acknowledged the lead's fix `30a46b06f` (`addExtensionTargets` with target-folder paths and three regression tests in `apps/mobile/src/__tests__/aivo-focus-contract.test.ts`). Did not redo it. Standing by for any macOS `pod install` / `xcodebuild` failure once Actions resumes.
+
+### 2. Lead's five fixes in Antigravity's lane
+- Read and verified all five (`lesson-shell-w2.test.tsx` stage fields, raw-colour token migration in `packages/learner-ui`, `plane-shell`/`plane-support-care-journeys` copy-selector fixes, `clever-roster-row.test.tsx` cast, `objective-delivery-validation.generated.json` hash regeneration). None of the six pinned renderers was edited in this pass, and all ratchets (`check-raw-colours.mjs`, `check-design-ratchets.mjs`, `copy-selector-ratchet.test.mjs`) pass.
+
+### 3. Cached lesson `step.stage` check (`apps/mobile/src/screens/TutorStage.tsx:1300-1301`)
+- **Can it happen?** Yes. `lessonCache.put` stores lessons locally on device and `openOfflineMobileReserveEnvelope` (`apps/mobile/src/lib/offline.ts:341`) opens cached reserve envelopes without re-parsing every step through `lessonSchema`, so an older cached payload or fixture step without a valid stage can reach `TutorStage` and ask for `t("stages.undefined")`.
+- **Guard (`e72e80e4`):** Exported `KNOWN_LESSON_STAGES`, `normalizeLessonStage`, and `findNextDistinctStage` from `packages/learner-ui/src/regulationSupportsModel.ts` (re-exported via `@aivo/learner-ui`) and wired both `apps/mobile/src/screens/TutorStage.tsx` and `apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx` to normalize `step.stage` before translating stage labels. Unrecognized or missing stages yield `null` and fall back cleanly without throwing a missing-key error.
+
+### 4. S10 — Math keypad numerator/denominator caret rule (`7b24f6c8`)
+- Fixed `applyMathKeypadKey` (`packages/learner-ui/src/mathKeypadModel.ts`) and `padInput` (`packages/stage-engine/src/scene-engine.ts`) so pressing `fraction` inserts `□/□` and keeps the caret in the numerator until `/` (or a second `fraction` press) advances into the denominator:
+  - `fraction, 1, 2, 5` → `125/□` (was `1/25`)
+  - `fraction, 1, 2, /, 5` → `12/5`
+  - `fraction, -, 3, 4` → `-34/□` (was `-/34`)
+  - `fraction, -, 3, /, 4` → `-3/4`
+  - `1, 2, fraction, 5` → `12/5`
+- **Base failure proof (on `f57d95d5`):** `@aivo/learner-ui` `MathKeypad.test.tsx` 2 failed / 3 passed; `@aivo/stage-engine` `scene-engine.test.ts` 2 failed / 20 passed (`expected '1/25' to be '125/□'`, `expected 'submit' to be 'needs_input'`); `@aivo/web` `TutorSurfaceRenderer.mathInput.test.tsx` 1 failed / 2 passed (`expected '1/2' to be '12/□'`). After fix: `5/5`, `22/22`, and `3/3` passing.
+
+### 5. M7 — Unfinished fraction guard, physical keyboard, parser-matched keys, layout, Jest collection (`7b24f6c8`)
+- Widened `hasUnfilledMathSlot` to reject both `□` and leading/trailing `/` (`□/□`, `12/□`, `12/`, `/5`) and wired it to disable submit and block submission in `TutorSurfaceRenderer.tsx` (web + mobile), `StageScene.tsx`, `StageSceneNative.tsx`, and `scene-engine.ts` (`buildResponse`).
+- Widened the physical keyboard listener in `StageScene.tsx` to accept allowed `-`, `.`, and `/` keys and refuse `Enter` while `hasUnfilledMathSlot` is true.
+- Added `MathKeypadCapabilities`, `getMathKeypadGridKeys`, and `mathKeypadColumns` (3-column layout when fractions and parentheses are omitted) so every surface offers only keys its parser accepts:
+  - `SpatialWorkspace` (web + mobile) and `MathWorkbench` (web + mobile): `{ fractions: false, parentheses: false }`.
+  - `StageScene` (web + mobile): integer-only on `count` scenes; no parentheses on `range` scenes (defaulting fractions enabled when `projectSceneForClient` strips `numericGrammar`).
+- **Layout points:** Widened web `SpatialWorkspace.module.css` `.layout` answer column to `minmax(312px, 30%)` (preventing overflow across 761–1339 px) and mobile `SpatialWorkspaceNative.tsx` tablet answer card to `320 pt` (preventing key overlap on tablet). Verified via style calculation and RNTL/jsdom tests (`SpatialWorkspace.test.tsx` tablet spy at `1024x768`, 7/7 passed); **NOT** rendered in a live browser or physical/simulated tablet in this sandbox (see "What was NOT checked on a device" below).
+- **Jest collection:** Added `"<rootDir>/src/components/stage/**/__tests__/**/*.test.tsx"` to `apps/mobile/jest.config.cjs`; `npx jest --listTests | grep MathWorkbenchNative` matches and `MathWorkbenchNative.test.tsx` runs and passes.
+
+### 6. F6 — First-then strip and visual timer (`e72e80e4`)
+- **Producer identification & contract for Devin:** `handoff-devin.md` (**DV2-4 · Carry the dropped support fields**) assigns the server producer to **Devin**: `services/learning-svc/src/routes/lesson-shell.ts`, `packages/lesson-shell/src/adaptation.ts`, and `packages/lesson-shell/src/types.ts` should project `synthesisProfile.regulationSupports` (already defined in `LearnerSupportProfile.schema.json:388-389,650,656` and `services/iep-svc/src/lib/accommodation-token-seed.ts:34-35` with tokens `"first_then"` and `"visual_timer"`) onto `RenderProfile.regulationSupports?: string[]`, which `resolveRegulationSupports` already consumes. Those files sit in Devin's/lead's lane; the field agreement is listed under "Requests for the lead".
+- **All five minor fixes landed (`e72e80e4`):**
+  1. Removed dead `estimatedSeconds` casts on web (`LessonShellClient.tsx`) and mobile (`TutorStage.tsx`); `VisualTimer` receives `plannedSeconds={null}` (honest open-ended elapsed mode).
+  2. Added `elapsedByStepRef` persistence to `VisualTimer` / `LessonRegulationSupports` (web + mobile) and wired `regulationElapsedRef` (reset per `session.sessionId`) in `TutorStage.tsx` so elapsed seconds survive break unmount/remount (`RegulationSupportsNative.test.tsx` proves it).
+  3. Deduplicated identical `first`/`then` labels in `deriveFirstThenCopy` and advanced `then` to the next distinct stage via `findNextDistinctStage`.
+  4. Replaced literal `→` in web `FirstThenStrip` with an RTL-mirrored inline SVG (`data-rtl-mirror="true"`, `rtl:-scale-x-100`, `transform: scaleX(-1)` in RTL).
+  5. Strengthened `RegulationSupports.test.tsx` to assert actual clock reset (`0:10` remaining, no-rush cleared, `0:00` elapsed).
+- **Base failure proof (on `7b24f6c8`):** `@aivo/learner-ui` `RegulationSupports.test.tsx` 1 failed / 5 passed; `apps/mobile` `RegulationSupportsNative.test.tsx` 1 failed / 2 passed. After fix: `7/7` (`@aivo/learner-ui`), `64/64` (`RegulationSupportsNative.test.tsx` + `lesson-shell-w2.test.tsx`), and `8/8` (`StageKillSwitchDraftContinuity.test.tsx` + `StepPresentation.test.tsx`).
+
+### 7. M5 and M6 (`fddd7c5b`, `a17b7be1`)
+- **M5 (`fddd7c5b`):** Replaced the condition-ignoring reservation lookup and tail-mutating update in `services/billing-svc/tests/t1-checkout-stripe-body.test.ts` with a fail-closed `PgDialect().sqlToQuery()` WHERE and ORDER BY evaluator. Added two M5 regression tests proving cross-user, cross-tenant, non-reserved (`checkout_created`), and expired holds are ignored and `attachReservationToCheckout` updates only the matching `id` while leaving bystander rows untouched. Base failure proof: 3 passed, 2 failed on the old mock; 5/5 passed immediately after; **7/7 pass** on branch tip after Devin added S3 & S6 cases on top of the evaluator.
+- **M6 (`a17b7be1`):** Updated `apps/platform-admin/src/app/platform/coupons/__tests__/t14-coupon-console-contract.test.ts` to pass explicit caller `(stepUpToken, idempotencyKey)` arguments matching `apps/platform-admin/src/lib/platform-api/index.ts` conventions. When Devin subsequently landed F7 (`6c4e1d8b`), our updated assertions flipped red immediately and Devin converted both `it.fails` cases into ordinary passing positive `it(...)` tests (`2/2 passed`).
+
+---
+
+## D23
+
+Date: 2026-12-15  
+Branch: `integration/platform-redteam-2026-12-13`
+
+### Commits (D23 items)
+- `71377bed` — `test(mobile-e2e): support learner stage v1 across maestro flows`
+- `bd4b1b1b` — `feat(admin): persist console v3 pins and rail state and restore popover focus` (D14 step 7 shell behaviour)
+- `b652139d` — `test(e2e): add switch-on learner stage and admin console input specs` (D23 learner switch-on + D14 step 7 UI/plane specs)
+- `2c759c40` — `docs(focus): record clinical lead D17 choice 10 conditions in native safety spec` (Group C document-only update; Focus Phase B remains closed)
+- `5bcd0b66` — `test(mobile-e2e): align lesson-chrome P04 regexes with dual-state stage flows` *(E7 correction: supersedes non-existent SHA `53fb3958` cited in `ba6642b2`)*
+- `e0f4cd46` — `test(admin): widen scope union type in console preferences test` *(E7 correction: supersedes non-existent SHA `8bcdb690` cited in `ba6642b2`)*
+- `99a81a16` — `fix(learner-ui): project numericGrammar on range scenes and gate fraction keys` (#607 review finding 2)
+- `8c661331` — `test(mobile): verify R5 unreadable surface retry and SecureStore cleanup` (R5 on phone)
+- `a9ca0efb` — `fix(learner-ui): narrow range scene answer union before reading numericGrammar` (web + mobile strict typecheck)
+
+### 1. Mobile E2E flows rewritten for `AIVO_FEATURE_LEARNER_STAGE_V1` (`71377bed`, `5bcd0b66`)
+Audited all Maestro flows and helpers under `apps/mobile/.maestro/` against every UI change gated on `useLearnerStageFlag` / `getLearnerStageEnabled` (`TutorStage.tsx`, `LearnerStageFrame.native.tsx`, `LearnerStageHost.native.tsx`, `LearnerAppLayout.tsx`, `TodayTasks.tsx`, `MasteryCeremony.tsx`, `Complete.tsx`). Rewrote every affected flow and helper so each passes with `AIVO_FEATURE_LEARNER_STAGE_V1` **both ON and OFF** without deleting any flow or weakening any assertion:
+
+| File changed | What broke with stage ON | Dual-state rewrite |
+| --- | --- | --- |
+| `apps/mobile/.maestro/flows/deeplink-stage-homework-mode.yaml` | Waited for `lesson-exit` (`TutorStage.tsx:1901` hides top header under stage); checked only `today-plan-root` & `learner-home-root` | Waits for `(lesson-exit\|exit)` and asserts `today-plan-root`, `learner-home-root`, and `today-tasks` are all absent |
+| `apps/mobile/.maestro/flows/lesson-explainer-preview.yaml` | Waited for legacy-only `"Step .*"` after Start lesson (`LearnerStageFrame` renders `"2 / 8"`) | Waits for shared semantic root `lesson-root-step` (present in both states) |
+| `apps/mobile/.maestro/flows/lesson-explainer-video.yaml` | Waited for legacy-only `"Step .*"` after Start lesson | Waits for shared semantic root `lesson-root-step` |
+| `apps/mobile/.maestro/flows/learner-lesson-complete.yaml` | Loop checked `notVisible: "You did it!.*"`; completion asserted `CompleteCard` + `LegacyComplete` only (`stageEnabled` renders `MasteryCeremony` → `today-tasks`) | Loop stops on `lesson-root-completed`; branches on `mastery-ceremony` (`ceremony-done` → `today-tasks`) vs legacy (`You did it!`, `complete-review-later`, `lesson-complete-done`, `learner-session-complete`, `complete-back-to-today` kept intact) |
+| `apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml` | Tapped only `lesson-next` on armed finish and waited only for `"You did it!.*"` after reconnect | Taps `(lesson-next\|stage-submit)`; after `lesson-root-completed`, verifies `mastery-ceremony` + `ceremony-done` (stage ON) or `"You did it!.*"` (stage OFF); also wrapped `stage-submit` in `lesson-finish-armed` when `next && authority.finishArmed` (`LearnerStageHost.native.tsx:114`) |
+| `apps/mobile/.maestro/flows/learner-lesson-lock.yaml` | Asserted `"Step .*"`, looped on `"You did it!.*"`, waited only for `"You did it!.*"` + `lesson-complete-done` | Asserts `lesson-root-(welcome\|step)`, loops on `lesson-root-completed`, supports `stage-choice-*`/`stage-submit`, and branches completion on `mastery-ceremony` vs `"You did it!.*"` |
+| `apps/mobile/.maestro/flows/learner-focus-switch-guard.yaml` | Tapped `nav-tab-home` inside lesson (`LearnerAppLayout.tsx:41` hides tab bar when `stageOnly=true`) | Taps `nav-tab-home` when visible (stage OFF), otherwise triggers blocked navigation via `openLink: "aivo://learner"` (stage ON) |
+| `apps/mobile/.maestro/helpers/walk-lesson-fast.yaml` | Did not handle `LearnerStageWorkspace` `stage-choice-*` or `stage-submit` | Added `stage-submit` into Step-1 enabled union and folded `stage-choice-.*` into existing choice regex for **zero added lookup cost** when stage is off |
+
+- **Dual-state simulator proof (`apps/mobile/src/__tests__/stage-switch-maestro-flows.test.ts`):**
+  - **Before rewrite:** `0 passed, 7 failed` (all 7 passed stage OFF and failed stage ON with exact predicted errors: missing `lesson-exit`, `"Step .*"`, `"You did it!.*"`, `nav-tab-home`).
+  - **After rewrite:** `7 passed, 0 failed` across BOTH stage OFF and stage ON (including non-eligible and eligible `LearnerStageWorkspace` steps); `lesson-walk-sim.test.ts` `23/23` passed (all D19 Lever 1–5 budgets held); `e2e-flow-contracts.test.ts` `25/25` passed; `lesson-chrome.test.ts` **failed at `71377bed`** on its P04 regexes and reached `21/21` passed **only at `5bcd0b66`** (E7 correction); `LearnerStageHost.test.tsx` `9/9` passed; `npm run audit:e2e` and `node scripts/e2e-plan.mjs` pass.
+
+### 2. Switch-on UI specs & D14 step 7 (`bd4b1b1b`, `b652139d`, `e0f4cd46`)
+- **D14 step 7 shell behaviour (`bd4b1b1b`):** Added `apps/web/src/components/admin/v3/shell/useConsoleShellPreferences.ts` + wired into `ConsoleFrame.tsx` to persist per-console pinned destinations (filtered strictly against server-authorized hrefs), persist sidebar rail open/collapsed state across reloads, and restore focus to topbar popover invokers on Escape/close (condition 14). Unit verification: `dashboard-shell.test.tsx` (25/25) + `useConsoleShellPreferences.test.tsx` (2/2) = **27/27 passed**.
+- **Four new dual-state Playwright specs (`b652139d`, zero copy selectors):**
+  1. `e2e/tests/ui/learner-stage-switch.ui.spec.ts` — names `AIVO_FEATURE_LEARNER_STAGE_V1` & `AIVO_FEATURE_LEARNER_EXPERIENCE_V2`; covers bounded frame, mid-lesson kill switch back to legacy frame, D11 official logo & target geometry, and S10/M7 math input via pointer, touch, and physical keyboard in both switch states (3 tests).
+  2. `e2e/tests/ui/admin-input-shells.ui.spec.ts` — names `AIVO_FEATURE_ADMIN_DASHBOARDS_V3`; covers all four shells (district, school, SPED, and sponsor 4th shell) at 1440 px and 390 px, condition 14 (skip link, named icon buttons, drawer breakpoint, search/palette, rail & pin persistence, Escape focus return), and **fails if any learner name appears in a home's visible text or accessible names** (8 tests).
+  3. `e2e/tests/ui/admin-input-charts-and-boards.ui.spec.ts` — names `AIVO_FEATURE_ADMIN_DASHBOARDS_V3`; covers chart companion tables, keyboard arrow inspection, Escape tooltip dismissal, pipeline Move-to menu keyboard/Escape focus return, and count-tile toggling across all four homes (4 tests).
+  4. `e2e/tests/plane/plane-home-v3-input.plane.spec.ts` — names `AIVO_PLATFORM_HOME_V3`; tests Codex's rebuilt `PlatformHome` (`b66157d2`) inside today's `PlatformShell` for `PLATFORM_ADMIN` and `SUPPORT_AGENT` in both switch states, with provenance disclosure, chart table toggle, and home privacy gate (2 tests).
+- **D15 Phase B status (updated 2026-12-15):** The owner opened D15 Phase B areas 1, 3, 4, and 5 (`3ca546d3`; areas 2, 6, 7 still wait for choice 13, the name). As of `report-codex-wave2.md:1046`, Codex has not yet landed page/reader structures for areas 1, 3, 4, or 5. `e2e/tests/ui/adult-input-*.ui.spec.ts` and D15 mobile parity screens will be added as Codex and Devin deliver each area.
+
+### 3. Opened on 2026-12-15 — #607 review findings, R5 mobile, and D21 min-version gate proposal
+1. **#607 Review Finding 2 — `numericGrammar` omitted by client projection (`99a81a16`, `a9ca0efb`):**
+   - **Confirmed against code:** `packages/content-pack/src/scene-client.ts` returned `{ kind: "count" }` and `{ kind: "range", target }` without `numericGrammar`, while `StageScene.tsx:327` and `StageSceneNative.tsx:731` defaulted `allowFraction` to `true` when `numericGrammar` was absent — even though `interpretNumeric` (`DEFAULT_GRAMMAR = { version: "numeric/v1", decimal: "." }`) refuses fractions unless `numericGrammar.fraction === true`.
+   - **TDD red→green fix:** Wrote failing tests first in `packages/content-pack/src/__tests__/scene-client.test.ts` (1 failed / 10 passed), `apps/web/src/components/learner/stage/StageScene.cloudCoachPhone.test.tsx` (1 failed / 7 passed), and `apps/mobile/src/__tests__/components/StageSceneNative.register.test.tsx` (1 failed / 1 passed). Then updated `ClientSceneAnswer` and `projectSceneAnswerForClient` in `packages/content-pack/src/scene-client.ts` to preserve non-key `numericGrammar` on `count` and `range` (deep-cloning `units`, zero leakage of `tolerance` or `target`, byte-for-byte unchanged for scenes without `numericGrammar`), and updated `StageScene.tsx:326` and `StageSceneNative.tsx:730` to gate `allowFraction` strictly on `Boolean(scene.answer.numericGrammar?.fraction)`. All suites pass (`scene-client.test.ts` + `scene-answer.test.ts` 17/17, `StageScene.cloudCoachPhone.test.tsx` 8/8, `scene-engine.test.ts` 22/22, `StageSceneNative.register.test.tsx` + `MathKeypadNative.test.tsx` 6/6, `teaching-isolation.test.ts` 33/33, `learning-svc` `lesson-shell-answer-keys.test.ts` 2/2 non-DB).
+2. **#607 Review Finding 1 — regulation widgets hidden in served sessions (STOPPED & escalated to lead + Devin as Gate B):**
+   - **Confirmed end-to-end across every session producer:**
+     - Upstream producers (`services/assessment-svc/src/services/support-profile.ts:76-78`, `services/iep-svc/src/lib/accommodation-token-seed.ts:34-35`, migrations `0491`/`0495`, `LearnerSupportProfile.schema.json:388-389,650,656`) store `"first_then"` and `"visual_timer"`.
+     - `services/brain-svc/src/brain_svc/services/adaptation_profile.py:175-186` (`support_profile_accommodations`) and `packages/lesson-shell/src/adaptation.ts:121-131` read `profile.regulation.supports` and project ONLY `"movement_breaks"`, dropping `"first_then"` and `"visual_timer"`.
+     - `packages/pedagogy/src/adaptive/support-requirements.ts` (`SUPPORT_KEYS` / `SUPPORT_CATALOG`) has no entries for `"first_then"` or `"visual_timer"` (the exact same gap identified by the lead on R2 in `f0b58611`).
+     - `packages/lesson-shell/src/types.ts:800-851` (`renderProfileSchema`) and `services/learning-svc/src/services/support-delivery.ts` emit neither `firstThen`/`visualTimer` flags nor `first_then`/`visual_timer` tokens on `PrepareLessonResponse.renderProfile` or `PrepareLessonResponse.supports`.
+   - **Action per lead rule:** Stopped without modifying backend service contracts. Escalated to the lead and Devin under Requests for the lead (below) as a Gate B contract change aligned with Devin's R2 `SUPPORT_CATALOG` fix.
+3. **R5 on the phone (`8c661331`):**
+   - Verified `apps/mobile/src/components/TutorSurfaceRenderer.tsx:11` imports the shared `useSurfaceSubmission` hook (`@/lib/tutor-stage/useSurfaceSubmission`, containing Devin's `5b8e483ce` fix) backed by `secureKeyValueStore` (`apps/mobile/src/lib/secureStoreKey.ts`, which injectively encodes colon-containing `aivo:surface-operation:<scopeKey>` keys for `expo-secure-store`).
+   - Added mobile R5 regression tests in `apps/mobile/src/__tests__/components/surface-scoring.test.tsx` covering (a) direct `POST /api/tutor/surface-submit` returning HTTP 200 `{ outcome: "unreadable", receiptId: null, correct: null, verdict: "confirmed" }` on `TutorSurfaceRenderer` (`math_expression`, `scoring: { mode: "exact" }`), verifying `secureKeyValueStore.removeItem`, real `createSecureKeyValueStore` encoded-slot deletion, editable input retention, and retry under a fresh `operationId`; and (b) simulated app restart + `GET /api/tutor/surface-submissions/:operationId` recovery confirming `outcome === "unreadable"` with `receiptId === null`, dropping the durable operation marker and retrying under a new `operationId` (**17/17 passed**).
+4. **Proposal: D21 Mobile Minimum-Version Gate (`prompt-antigravity.md`, "Opened on 2026-12-15"):**
+   *Proposal only — requires a backend route/contract (Gate B for Devin) and is turned on only once the D19 store release is live, on the owner's line.*
+   - **Why a route/contract is needed:** `evidence/cutover-baseline.md:79` confirms no minimum-version or forced-update endpoint or client check exists today in `services/*/src` or `apps/mobile/src`.
+   - **Proposed backend contract (Devin, Gate B):** Add an unauthenticated public endpoint `GET /api/identity/mobile/version-policy` (or an unauthenticated `mobileClientPolicy` block on the public bootstrap route) returning:
+     ```json
+     {
+       "contractVersion": "mobile-version-policy/1",
+       "enforcement": "off",
+       "ios": { "minSupportedVersion": "1.0.0", "storeUrl": "https://apps.apple.com/..." },
+       "android": { "minSupportedVersion": "1.0.0", "storeUrl": "https://play.google.com/..." }
+     }
+     ```
+     Controlled strictly by server environment configuration (`enforcement`: `"off" | "warn" | "block"`, defaulting to `"off"` in every environment until the owner approves cutover after the D19 store release is live on both stores). Cacheable with short `Cache-Control: public, max-age=300`.
+   - **Proposed mobile client behavior (`apps/mobile`, Antigravity):**
+     - Read current installed version from existing `getBuildInfo().appVersion` (`apps/mobile/src/buildInfo.ts`, powered by already-installed `expo-application` — **zero native-config or binary changes**).
+     - Fetch `version-policy` on app launch and foreground resume (debounced); compare `appVersion` against platform `minSupportedVersion` using strict numeric SemVer `(major, minor, patch)`.
+     - **Fail-open on network error, 5xx, timeout, or `"unknown"` dev build version:** never lock out a learner because of a transient outage or local dev build.
+     - When `enforcement === "warn"` and `appVersion < minSupportedVersion`: render a calm, dismissible banner linking to `storeUrl`.
+     - When `enforcement === "block"` and `appVersion < minSupportedVersion`: render a full-screen accessible "Update Aivo to continue" gate above the root navigator (no old-design bypass, >= 48 pt primary button opening `storeUrl`, localized in all 10 mobile locales, accessible to VoiceOver/TalkBack and hardware keyboard).
+
+### 4. Proposal: How the phone app learns D15 switches (`prompt-antigravity.md` §3)
+*Proposal only — nothing built until the owner decides and Devin proposes any Gate B contract change.*
+
+| Approach | How it works | Pros | Costs & risks |
+| --- | --- | --- | --- |
+| **Option A — Build-time settings per store release** (like `accountEntry.ts` `EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2` & `eas.json` `EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO`) | Flag baked into the EAS build env at compile time; changing it requires shipping a new iOS/Android binary. | Zero network latency on cold start; works for signed-out pre-auth screens where no user/tenant exists; zero `identity-svc` contract change; no mid-session layout flicker. | Every enable or emergency rollback waits on Apple App Store + Google Play review (hours to days) and user update adoption; cannot enable per-tenant/staging cohort on one shared binary; requires maintaining parallel store/preview profiles in `eas.json`. |
+| **Option B — Runtime server flag read** (like `useLearnerStageFlag` → `/api/learner/stage-config` backed by `identity-svc`) | Authenticated app polls/reads per-tenant/user flags from `identity-svc` (cached locally in `SecureStore` keyed by `userId:tenantId`). | Instant staging-line activation on shared preview builds; per-tenant/per-area gradual rollout; instant emergency kill switch without a store release. | Cannot govern **signed-out pre-auth** screens (`access` / sign-in) before authentication without a separate public/anonymous config endpoint; requires a **Gate B** change by Devin if `identity-svc`'s flags response adds D15 area keys; requires careful offline caching (`SecureStore`) to avoid flash-of-old-UI on cold launch. |
+
+**Recommendation (Hybrid split):**
+1. Keep **build-time** (`EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2`) **only** for the signed-out pre-auth access/sign-in surface, where no authenticated tenant context exists on first paint.
+2. Use a **runtime server flag** (one versioned Gate B payload from `identity-svc` with per-area booleans + kill switches, cached per `userId:tenantId` in `SecureStore` for immediate offline first paint) for the post-auth D15 mobile areas (`family`, `educator`, `iep`, `assessment`), matching `useLearnerStageFlag` so staging validation and emergency rollback never block on a store release.
+
+### 5. Native configuration impact
+- **None.** Zero commits in this PR 604 + D23 pass modify `apps/mobile/app.json`, `app.config.*`, `eas.json`, `plugins/**`, `modules/**`, `ios/**`, or `android/**`. No new native binary build is required.
+
+### 6. What was NOT checked on a device, emulator, or live browser (`prompt-antigravity.md` §4)
+- **No physical device** (iOS Safari with VoiceOver, Android Chrome with TalkBack, or a tablet with a hardware keyboard) was used in this sandbox.
+- **No Android emulator or iOS simulator** ran the 7 rewritten Maestro flows against a live staging backend; they were verified hermetically via `MaestroSim` (`stage-switch-maestro-flows.test.ts` + `lesson-walk-sim.test.ts`), `e2e-flow-contracts.test.ts`, `audit:e2e`, and `e2e-plan.mjs`.
+- **No live Chromium browser / Next.js server** executed the 4 new Playwright specs in this sandbox (no Playwright browser binary installed in `~/.cache/ms-playwright`); they were verified by `tsc --noEmit`, `playwright test --list` (15 UI tests + 2 plane tests), and `copy-selector-ratchet.test.mjs` (2/2).
+- **M7 layout fixes** (`SpatialWorkspace.module.css` 761–1339 px web column and `SpatialWorkspaceNative.tsx` 320 pt tablet card) were verified from computed style geometry and RNTL/jsdom tests, not visually inspected on a live browser or tablet simulator.
+
+### 7. Verification commands (baseline vs final)
+
+| Command | Baseline (before fix) | Final |
+| --- | --- | --- |
+| `pnpm --filter @aivo/learner-ui exec vitest run src/MathKeypad.test.tsx` | 3 passed, 2 failed (`1/25`, `-/34`) | 5 passed, 0 failed |
+| `pnpm --filter @aivo/stage-engine exec vitest run src/__tests__/scene-engine.test.ts` | 20 passed, 2 failed | 22 passed, 0 failed |
+| `pnpm --filter @aivo/content-pack build && pnpm --filter @aivo/content-pack exec vitest run src/__tests__/scene-client.test.ts src/__tests__/scene-answer.test.ts` | `scene-client`: 10 passed, 1 failed (omitted `numericGrammar`) | 17 passed, 0 failed |
+| `pnpm --filter @aivo/lesson-shell exec vitest run tests/teaching-isolation.test.ts` | — | 33 passed, 0 failed |
+| `services/learning-svc`: `node --test --import tsx tests/lesson-shell-answer-keys.test.ts` | — | 2 passed, 0 failed (10 DB-gated skipped) |
+| `pnpm --filter @aivo/web exec vitest run src/components/learner/stage/StageScene.cloudCoachPhone.test.tsx` | 7 passed, 1 failed (plain range offered `/`) | 8 passed, 0 failed |
+| `pnpm --filter @aivo/web exec vitest run src/components/learner/TutorSurfaceRenderer.mathInput.test.tsx src/components/learner/stage/SpatialWorkspace.test.tsx src/components/learner/stage/band/MathWorkbench.test.tsx src/components/learner/stage/StageScene.cloudCoachPhone.test.tsx` | `TutorSurfaceRenderer.mathInput`: 2 passed, 1 failed | 31 passed, 0 failed |
+| `apps/mobile`: `npx jest --runInBand src/__tests__/components/StageSceneNative.register.test.tsx src/__tests__/components/MathKeypadNative.test.tsx` | `StageSceneNative.register`: 1 passed, 1 failed (plain range offered `fraction`) | 6 passed, 0 failed |
+| `apps/mobile`: `npx jest --runInBand src/__tests__/components/surface-scoring.test.tsx` | — | 17 passed, 0 failed (includes R5 direct POST, restart+GET recovery, and SecureStore key encoding) |
+| `apps/mobile`: `npx jest --config jest.config.cjs src/__tests__/components/MathKeypadNative.test.tsx src/components/stage/band/__tests__/MathWorkbenchNative.test.tsx src/__tests__/components/SpatialWorkspace.test.tsx --runInBand` | `MathWorkbenchNative` not collected | 3 suites passed (11+ tests, 0 failed) |
+| `pnpm --filter @aivo/learner-ui exec vitest run src/RegulationSupports.test.tsx` | 5 passed, 1 failed | 7 passed, 0 failed |
+| `apps/mobile`: `npx jest --config jest.config.cjs src/__tests__/components/RegulationSupportsNative.test.tsx src/__tests__/components/lesson-shell-w2.test.tsx --runInBand` | `RegulationSupportsNative`: 2 passed, 1 failed | 2 suites, 64 passed, 0 failed |
+| `pnpm --filter @aivo/web exec vitest run src/components/learner/lesson-shell/StageKillSwitchDraftContinuity.test.tsx src/components/learner/lesson-shell/StepPresentation.test.tsx` | — | 8 passed, 0 failed |
+| `services/billing-svc`: `node --test --import tsx tests/t1-checkout-stripe-body.test.ts` | 3 passed, 2 failed (old condition-ignoring mock) | 7 passed, 0 failed (includes Devin's S3/S6 tests) |
+| `pnpm --filter @aivo/platform-admin exec vitest run src/app/platform/coupons/__tests__/t14-coupon-console-contract.test.ts` | 2 `it.fails` (did not pass caller step-up args) | 2 passed positive assertions (after M6 `a17b7be1` + Devin F7 `6c4e1d8b`) |
+| `apps/mobile`: `node --experimental-strip-types --test src/__tests__/stage-switch-maestro-flows.test.ts src/__tests__/lesson-walk-sim.test.ts src/__tests__/e2e-flow-contracts.test.ts src/__tests__/lesson-chrome.test.ts` | `stage-switch-maestro-flows`: 0 passed, 7 failed; `lesson-chrome`: failed at `71377bed` | 76 passed, 0 failed at `5bcd0b66` (7 + 23 + 25 + 21; E7 correction) |
+| `apps/mobile`: `npx jest --config jest.config.cjs src/__tests__/components/LearnerStageHost.test.tsx --runInBand` | — | 9 passed, 0 failed |
+| `pnpm --filter @aivo/web exec vitest run src/components/admin/v3/shell/useConsoleShellPreferences.test.tsx src/app/admin/__tests__/dashboard-shell.test.tsx` | — | 27 passed, 0 failed |
+| `e2e`: `tsc --noEmit` on 4 new specs + `playwright test --list` (`ui-chromium` & `playwright.plane.config.ts`) | — | 0 type errors; 15 UI tests + 2 plane tests listed |
+| `node --test scripts/ci/__tests__/copy-selector-ratchet.test.mjs` | — | 2 passed, 0 failed |
+| `node packages/design-tokens/scripts/check-raw-colours.mjs && node scripts/ci/check-design-ratchets.mjs && node scripts/ci/check-official-logo.mjs && pnpm learner:safety && node scripts/i18n-audit.mjs --quiet` | — | All PASS (0 findings, 0 new raw colours, 0 learner safety findings) |
+| `apps/mobile`: `npm run audit:design && npm run audit:copy && npm run audit:e2e && npm test` | — | All PASS; **1,655+ passed, 0 failed** |
+| `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck && npm run lint` | — | **0 errors** (exit 0; 31 pre-existing hook warnings) |
+| `apps/web`: `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit` | — | **0 errors** (exit 0) |
+
+### 8. Requests for the lead
+1. **Gate B contract for F6 (`first_then` & `visual_timer` in served sessions — #607 review finding 1):** Stopped on service/contract changes per instruction. Joint Gate B proposal is now filed at `docs/agent-handoff/platform-redteam-2026-12-13/switch-on/proposal-regulation-supports-delivery.md` (B6.7; see `## Close-out` → G1).
+2. **Gate B contract for D21 Mobile Minimum-Version Gate:** Filed as standalone proposal `docs/agent-handoff/platform-redteam-2026-12-13/switch-on/proposal-mobile-version-policy.md` (B6.10; see `## Close-out` → G8).
+3. **Wire the four switch-on browser specs into `e2e.yml` and the switch-on CI job** (Antigravity did not edit workflows; all four specs have now run in headless Chrome both switch-OFF and switch-ON — see `## Close-out` → G2 & E6):
+   - `e2e/tests/ui/learner-stage-switch.ui.spec.ts` (`AIVO_FEATURE_LEARNER_STAGE_V1`, `AIVO_FEATURE_LEARNER_EXPERIENCE_V2`)
+   - `e2e/tests/ui/admin-input-shells.ui.spec.ts` (`AIVO_FEATURE_ADMIN_DASHBOARDS_V3`)
+   - `e2e/tests/ui/admin-input-charts-and-boards.ui.spec.ts` (`AIVO_FEATURE_ADMIN_DASHBOARDS_V3`)
+   - `e2e/tests/plane/plane-home-v3-input.plane.spec.ts` (`AIVO_PLATFORM_HOME_V3`)
+4. **Owner decision on D15 mobile switches:** Filed as standalone proposal `docs/agent-handoff/platform-redteam-2026-12-13/switch-on/proposal-mobile-d15-switches.md` (B6.11; see `## Close-out` → G8).
+5. **Device / emulator follow-up:** Run the 7 rewritten Maestro flows on an Android emulator and iOS simulator with `AIVO_FEATURE_LEARNER_STAGE_V1` both ON and OFF, and verify M7 web/tablet layout plus D14 console keyboard/screen-reader paths on the requested device lane once provisioned.
+
+---
+
+## Close-out
+
+*Reported against `docs/agent-handoff/platform-redteam-2026-12-13/closeout/prompt-antigravity.md` (including the 2026-12-16 review items E1–E8, the E2 Enter-key follow-up, the 16 Dec owner answers, and the 16 Dec evening note on held admin homes).*
+
+### Commits in this close-out pass (branch `integration/platform-redteam-2026-12-13`, non-rebase merges only)
+- `e99713a8` — `docs(switch-on): add Gate B proposals B6.7, B6.10, and B6.11` (G1, G8; folded into Devin's B6.7 file in merge `d1d89b16`)
+- `96189384` — `fix(content-pack): keep numericGrammar on range scenes only and document header` (G3)
+- `2f8e01c3` — `feat(admin): isolate console prefs per person and org, persist groups, and size drawer 44px` (G4)
+- `27c6a276` — `fix(mobile): hide lesson-finish-armed wrapper from accessibility tree and add test` (G5.1)
+- `9bc27fef` — `fix(studio-slices): raise native StudioUI action floor to 64pt and body to 18pt` (G6.4)
+- `e6443b03` — `fix(admin): remove duplicate nested main landmark on sponsor page` (G2 browser unblock)
+- `c006d3a4` — `fix(learner-ui): add stage-lets-go testid to StageScene instruction CTA` (G2 browser unblock)
+- `cd5a2974` — `fix(admin): render heading and Retry button in SponsorDashboard unavailable states` (G2 browser unblock)
+- `165bbfbf` — `fix(learner-ui): block fraction after bare sign or decimal and guard malformed slash` (E1)
+- `80a05788` — `fix(learner-ui): preventDefault on accepted physical math keys in StageScene` (E2)
+- `a760acb0` — `fix(learner-ui): skip StageScene physical keyboard handler on focused controls` (E2 Enter-key follow-up)
+- `333e6f7a` — `fix(learner-ui): prevent First-Then from repeating fallback text on unknown legacy stages` (E3)
+- `bdf0c584` — `test(mobile): retry second stage choice, keep placeholder check, and handle iOS focus-guard dialog` (E4)
+- `f56f7e40` — `fix(admin): return ConsoleFrame popover focus only on Escape, close button, or trigger` (E5)
+- `d3743829` — `test(studio): pin unified Studio switch and test served Today launch and retry with switch on` (E8)
+- `c4ff5620` — `test(e2e): harden switch-on learner, admin, and platform browser specs (G2, E6)` (G2, E6)
+- `d2f93563` — `docs(admin-dashboards): reconcile Phase A spec table with consolidated UI and plane specs (G2.4)` (G2.4)
+- `7ac48033` — `test(mobile): use client-submittable unreadable expression in R5 surface tests after E1` (caught during G6.2 full sharded Jest run)
+
+### E1–E8 Review Fixes (test-first)
+
+- **E1 (`165bbfbf`, plus `7ac48033`):**
+  - Refused `fraction` / `/` after a bare sign (`-`, `+`) or decimal point (`.`) and treated any `/` without digits on both sides (or multiple slashes such as `1//2`) as unfinished in both `packages/learner-ui/src/mathKeypadModel.ts` and `packages/stage-engine/src/scene-engine.ts`; rebuilt `@aivo/learner-ui` and `@aivo/stage-engine`.
+  - **Before → After:**
+    - `pnpm --filter @aivo/stage-engine exec vitest run src/__tests__/scene-engine.test.ts`: `22 passed, 1 failed` → **`23 passed, 0 failed`**.
+    - `pnpm --filter @aivo/learner-ui exec vitest run src/MathKeypad.test.tsx`: **`5 passed, 0 failed`**.
+    - `apps/mobile`: `npx jest --config jest.config.cjs --runInBand src/__tests__/components/StageSceneNative.register.test.tsx`: **`2 passed, 0 failed`**.
+  - **Follow-on caught by G6.2 (`7ac48033`):** Because `TutorSurfaceRenderer.tsx:178` gates `tutor-math-submit` on `!hasUnfilledMathSlot(trimmedValue)`, the two R5 mobile tests in `apps/mobile/src/__tests__/components/surface-scoring.test.tsx` that previously typed `"1//2"` were now rightly blocked client-side before POST. Updated those two tests to enter `"1 + ?"` (passes client unfilled-fraction check and reaches the server's `outcome: "unreadable"` response): `15 passed, 2 failed (timeout)` → **`17 passed, 0 failed`**.
+
+- **E2 (`80a05788`) and E2 Enter-key follow-up (`a760acb0`):**
+  - `80a05788`: Called `event.preventDefault()` on accepted physical keyboard math keys (including `/`, digits, Backspace, Enter) in `apps/web/src/components/learner/stage/StageScene.tsx` so Firefox Quick Find never opens on `/`. Before: `8 passed, 1 failed` → After: **`9 passed, 0 failed`**.
+  - `a760acb0`: Skipped the window `keydown` handler whenever focus is on a button, link, or other interactive control outside `[data-testid="stage-math-keypad"]`, and always skipped `Enter` on any focused interactive control (including keypad buttons) so pressing Enter on a hint/break/coach/keypad button activates that control instead of submitting the typed answer.
+  - **Before → After:** `pnpm --filter @aivo/web exec vitest run src/components/learner/stage/StageScene.cloudCoachPhone.test.tsx`: `9 passed, 1 failed` → **`10 passed, 0 failed`**.
+
+- **E3 (`333e6f7a`):**
+  - Fixed `deriveFirstThenCopy` in `packages/learner-ui/src/regulationSupportsModel.ts` to use a distinct `"This step"` fallback so an unknown or empty cached legacy stage never repeats `"Finish and celebrate"` in both First and Then slots; rebuilt `@aivo/learner-ui`.
+  - **Before → After:** `pnpm --filter @aivo/learner-ui exec vitest run src/RegulationSupports.test.tsx`: `7 passed, 1 failed` → **`8 passed, 0 failed`**.
+
+- **E4 (`bdf0c584`):**
+  - `apps/mobile/.maestro/helpers/walk-lesson-fast.yaml`: tracks retry on stage-on `stage-choice-.*` steps and taps `index: 1` (a different choice) instead of tapping `index: 0` again.
+  - `apps/mobile/.maestro/flows/learner-lesson-complete.yaml`: preserved `assertNotVisible: ".*Jordan.*"` on the stage-on completion branch. **Product question for the lead:** `apps/mobile/src/components/learner-stage/MasteryCeremony.tsx:65-91` currently renders neither `${MAESTRO_LEARNER_NAME}` nor `"Here's what you worked through"` (recap copy), so those two assertions cannot pass against today's `MasteryCeremony` component without a product change. Flagged here rather than silently dropped.
+  - `apps/mobile/.maestro/flows/learner-focus-switch-guard.yaml`: routed the stage-on deep link through `../helpers/certification-open-link.yaml` on iOS so the flow never hangs on an unanswered iOS SpringBoard "Open in Aivo?" system dialog.
+  - **Before → After:** `apps/mobile`: `node --experimental-strip-types --test src/__tests__/stage-switch-maestro-flows.test.ts`: `7 passed, 1 failed` (new wrong-first-choice + iOS dialog tests) → **`8 passed, 0 failed`** (`stage-switch-maestro-flows.test.ts` + `lesson-walk-sim.test.ts` + `e2e-flow-contracts.test.ts` + `lesson-chrome.test.ts`: **`77 passed, 0 failed`**).
+
+- **E5 (`f56f7e40`):**
+  - Tracked `restoreFocusRef` in `apps/web/src/components/admin/v3/shell/ConsoleFrame.tsx` (`Panel`) so closing a topbar popover by clicking elsewhere leaves focus on the clicked target, and focus returns to the trigger button only on Escape, the panel's close control, or clicking the trigger itself.
+  - **Before → After:** `pnpm --filter @aivo/web exec vitest run src/app/admin/__tests__/dashboard-shell.test.tsx`: `28 passed, 1 failed` → **`29 passed, 0 failed`**.
+
+- **E6 (`c4ff5620`):**
+  - Updated `e2e/tests/plane/plane-home-v3-input.plane.spec.ts` to assert minimum rendered counts (headings, cards, provenance disclosures, chart table toggles) before looping, fixed the invalid `"SUPPORT_AGENT"` role literal to canonical `"SUPPORT"`, and checked both `CommandChart`'s wide/compact toggle (`header button[aria-expanded]`) and its `<details><summary>` companion table. Verified in real headless Chrome in both switch states (**2/2 passed ON, 2/2 passed OFF**; see G2 below).
+
+- **E7 (this commit):**
+  - Corrected lines 444–445, 466, and 551 above: `5bcd0b66` and `e0f4cd46` are explicitly marked as superseding the non-existent commit SHAs (`53fb3958` and `8bcdb690`) cited in `ba6642b2`, and `lesson-chrome.test.ts` is explicitly marked as failing at `71377bed` and reaching `21/21` only at `5bcd0b66`.
+
+- **E8 (`d3743829`):**
+  - Pinned `unifiedStudioEnabled={false}` on the legacy cases in `apps/web/src/components/learner/studio/StudioSequenceClient.test.tsx` and added two served `aivo.lesson-envelope.v1` cases through `LearningStudioHost` with the unified Studio switch ON (Today occurrence launch and retry recovery).
+  - **Before → After:** `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO=true pnpm --filter @aivo/web exec vitest run src/components/learner/studio/StudioSequenceClient.test.tsx`: `4 passed, 2 failed` → **`8 passed, 0 failed`** with `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO=true` AND **`8 passed, 0 failed`** with `NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO=false`.
+
+### G1–G9 Close-out Status
+
+#### G1. Regulation supports delivery (B6.7)
+- **Done (proposal phase):** Wrote Antigravity's half of the joint Gate B proposal in `e99713a8` and merged it cleanly into Devin's `docs/agent-handoff/platform-redteam-2026-12-13/switch-on/proposal-regulation-supports-delivery.md` in non-rebase merge `d1d89b16`.
+- Agreed on **one field shape** with Devin (`regulationSupports` / `supports` projection from `SUPPORT_CATALOG`), documenting which web (`LessonShellClient.tsx`) and mobile (`TutorStage.tsx`) renderers read it, older-app backward compatibility (optional field ignored safely by older clients), and the session-to-widget end-to-end tests on both web and mobile.
+- **Per B6.6 and Gate B:** No product contract build started until the owner approves B6.7; no learner switch is enabled for any staging-representative run until B6.7 ships.
+
+#### G2. Four switch-on browser specs fixed and run in real headless Chrome (`c4ff5620`, `d2f93563`, `e6443b03`, `c006d3a4`, `cd5a2974`)
+- **Spec hardening (`c4ff5620`):**
+  1. `e2e/tests/ui/learner-stage-switch.ui.spec.ts`: asserts `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` wire projection + `POST /api/lesson-shell/prepare`, asserts live draft preservation (`"2/4"` survives 30s kill-switch flip from bounded frame ON back to legacy `ChoiceGrid`), documents explicitly in the file header what is mocked (`stage-config` & `prepare` for deterministic math keypad tests) and what that leaves unproven (full `identity-svc`/`learning-svc` live stack), and exercises 834×1112 & 1112×834 tablet viewports (G6.1).
+  2. `e2e/tests/ui/admin-input-shells.ui.spec.ts`: enforces `>= 44×44 px` touch targets at 390 px, actually opens the navigation drawer dialog and verifies Escape focus return, covers 1440 px, 1112 px, 834 px, 390 px, 320 px, 200% zoom, and Arabic (`dir="rtl"`), runs `@axe-core/playwright` WCAG 2.2 AA scans, and checks zero learner names in visible text or accessible names.
+  3. `e2e/tests/ui/admin-input-charts-and-boards.ui.spec.ts`: asserts non-zero fixture minimums before every loop and tests both switch-OFF and switch-ON states.
+  4. `docs/agent-handoff/platform-redteam-2026-12-13/admin-dashboards/interaction-spec.md` (`d2f93563`): reconciled the Phase A spec table so it lists the 3 consolidated specs (`admin-input-shells.ui.spec.ts`, `admin-input-charts-and-boards.ui.spec.ts`, `plane-home-v3-input.plane.spec.ts`) rather than separate `admin-input-patterns` / `admin-input-a11y` files whose assertions live inside the consolidated specs.
+- **Real headless Chrome runs (`/usr/bin/google-chrome`, v158, `E2E_CHROMIUM_PATH=/usr/bin/google-chrome`):**
+  - **Customer UI specs — Switches OFF** (`AIVO_FEATURE_LEARNER_STAGE_V1=false AIVO_FEATURE_LEARNER_EXPERIENCE_V2=false AIVO_FEATURE_ADMIN_DASHBOARDS_V3=false`, `E2E_PORT=3100`):
+    - Command: `E2E_CHROMIUM_PATH=/usr/bin/google-chrome E2E_PORT=3100 AIVO_FEATURE_LEARNER_STAGE_V1=false AIVO_FEATURE_LEARNER_EXPERIENCE_V2=false AIVO_FEATURE_ADMIN_DASHBOARDS_V3=false pnpm --filter @aivo/e2e exec playwright test --project=ui-chromium tests/ui/learner-stage-switch.ui.spec.ts tests/ui/admin-input-shells.ui.spec.ts tests/ui/admin-input-charts-and-boards.ui.spec.ts`
+    - Result: **`18 passed, 0 failed`** (9.5m).
+  - **Customer UI specs — Switches ON** (`AIVO_FEATURE_LEARNER_STAGE_V1=true AIVO_FEATURE_LEARNER_EXPERIENCE_V2=true AIVO_FEATURE_ADMIN_DASHBOARDS_V3=true`, `E2E_PORT=3101`):
+    - Command: `E2E_CHROMIUM_PATH=/usr/bin/google-chrome E2E_PORT=3101 AIVO_FEATURE_LEARNER_STAGE_V1=true AIVO_FEATURE_LEARNER_EXPERIENCE_V2=true AIVO_FEATURE_ADMIN_DASHBOARDS_V3=true pnpm --filter @aivo/e2e exec playwright test --project=ui-chromium tests/ui/learner-stage-switch.ui.spec.ts tests/ui/admin-input-shells.ui.spec.ts tests/ui/admin-input-charts-and-boards.ui.spec.ts`
+    - Result: **`18 passed, 0 failed`** (9.7m).
+  - **Platform Plane spec — Switch ON (`AIVO_PLATFORM_HOME_V3=true`):**
+    - Command: `E2E_CHROMIUM_PATH=/usr/bin/google-chrome AIVO_PLATFORM_HOME_V3=true pnpm --filter @aivo/e2e exec playwright test -c playwright.plane.config.ts tests/plane/plane-home-v3-input.plane.spec.ts`
+    - Result: **`2 passed, 0 failed`** (29.8s).
+  - **Platform Plane spec — Switch OFF (`AIVO_PLATFORM_HOME_V3=false`):**
+    - Command: `E2E_CHROMIUM_PATH=/usr/bin/google-chrome AIVO_PLATFORM_HOME_V3=false pnpm --filter @aivo/e2e exec playwright test -c playwright.plane.config.ts tests/plane/plane-home-v3-input.plane.spec.ts`
+    - Result: **`2 passed, 0 failed`** (26.5s).
+  - **Static gates:** `node --test scripts/ci/__tests__/copy-selector-ratchet.test.mjs` (`2 passed, 0 failed`), `pnpm --filter @aivo/e2e exec tsc --noEmit` (`0 errors`).
+  - **Honest scope note (standalone web server & held admin homes):**
+    - Standalone `apps/web` runs without `IDENTITY_SVC_URL` or `ADMIN_SVC_URL`. Without `IDENTITY_SVC_URL`, `learnerStageEnabled()` fails closed (`false` per `learner-stage-config.ts:14-15`); Test 14 explicitly verifies that fail-closed behavior plus `POST /api/lesson-shell/prepare` and V2 wire projection, while Test 15 proves live bounded-frame ON → `"2/4"` draft → 30s kill-switch flip OFF → `"2/4"` preserved in legacy `ChoiceGrid`.
+    - Without `ADMIN_SVC_URL`, District/School/SPED fall back to `AdminConsoleShell` (`orgAdminContext()` unverified), while `/admin/sponsor` mounts `[data-admin-dashboard-v3="sponsor"]` and exercises all V3 `ConsoleFrame` interactions (rail collapse persistence across reload, pin persistence across reload, 1112 px zero overflow, Help popover Escape focus return, Ctrl+K command palette, axe WCAG 2.2 AA).
+    - **Rebuilt admin homes are marked WAITING on acceptance** (per lead 16 Dec note and `evidence/builder-acceptance-2026-12-16.md`: only SPED is accepted for Codex to apply; District, School, Sponsor, and Platform builders returned to Devin). Codex's held patch was **not** applied.
+
+#### G3. `numericGrammar` loose ends (`96189384`; B6.8 approved by owner 16 Dec)
+1. Updated the kept/stripped field header in `packages/content-pack/src/scene-client.ts:14-50` to document `numericGrammar` explicitly as format-only metadata on `range` scenes.
+2. Expanded `packages/content-pack/src/__tests__/scene-client.test.ts` to cover all 8 grammar fields (`version`, `decimal`, `fraction`, `units`, `canonicalUnit`, `grouping`, `percent`, `exponent`) plus `.strict()` schema rejection of any injected answer-like field (`value`, `target`, `tolerance`).
+3. Stopped projecting `numericGrammar` on `count` scenes (range-only, matching the web and mobile renderers).
+- **Before → After:** `pnpm --filter @aivo/content-pack exec vitest run src/__tests__/scene-client.test.ts src/__tests__/scene-answer.test.ts`: `10 passed, 1 failed` (`scene-client`) → **`17 passed, 0 failed`**.
+
+#### G4. Console pins, rail state, group-collapse map, and drawer sizing (`2f8e01c3`)
+- Keyed browser storage per `(personId, organizationId, scope)` as `aivo.admin.nav.v3:${person}:${org}:${scope}` in `apps/web/src/components/admin/v3/shell/useConsoleShellPreferences.ts` (two admins on one browser and one admin across two organizations never share pins, rail state, or collapsed nav groups).
+- Added persisted nav-group collapse map in `ConsoleNav.tsx` and raised `AdminNavDrawer.tsx` close control to `size-11` (`44×44 px`).
+- **Before → After:** `pnpm --filter @aivo/web exec vitest run src/components/admin/v3/shell/useConsoleShellPreferences.test.tsx src/app/admin/__tests__/dashboard-shell.test.tsx`: new two-person / two-org isolation tests failed before → **`32 passed, 0 failed`** (`3` + `29` including E5).
+
+#### G5. Maestro rewrite follow-ups (`27c6a276`, `bdf0c584`)
+1. **`lesson-finish-armed` wrapper (`27c6a276`):** Added `importantForAccessibility="no"` on the wrapper `View` in `apps/mobile/src/components/learner-stage/LearnerStageHost.native.tsx:114`. Layout impact: none (no flex/padding/margin styles; inherits child button geometry). Accessibility tree impact: wrapper is non-accessible (`importantForAccessibility="no"`), so VoiceOver/TalkBack sees only the inner `stage-submit` button with zero extra focus stop. Component test in `apps/mobile/src/__tests__/components/LearnerStageHost.test.tsx`: `9 passed, 1 failed` → **`10 passed, 0 failed`**.
+2. **Stage-ON lane and fixture for L6:** No current CI lane enables `AIVO_FEATURE_LEARNER_STAGE_V1=true` (`learner-stage-v1.yaml` is tagged `flag-gated`, excluded by `FLAG_GATED_TAGS` in `apps/mobile/scripts/e2e-plan.mjs:64`). Once B6.7 ships and B6.6 permits turning the stage switch on in staging, wire a dedicated `mobile-e2e.yml` stage-on lane targeting a staging cohort tenant where `identity-svc` `/api/learner/stage-config` returns `enabled: true`, with `learner.alpha` seeded with a reviewed Nova lesson reserve in `4.NF.B.3d` and exact choice option IDs, running `deeplink-stage-homework-mode`, `learner-lesson-complete`, `learner-lesson-complete-recovery`, and `learner-stage-v1`.
+3. **URGENT — `known-failures.json` expiry on 2026-12-20:** `learner-lesson-complete` (Android + iOS) and `learner-lesson-complete-recovery` (Android) expire from `apps/mobile/.maestro/known-failures.json` on **2026-12-20**. **Our Maestro flow rewrite will NOT by itself make them pass on staging**: both entries fail at `lesson-root-welcome` because staging's Nova reserve for `learner.alpha` cell `4.NF.B.3d` was empty and generation was refused (run 1633, `owner: lead / Devin DV1-6b`). Replenishing the staging `4.NF.B.3d` reserve and re-running Android shard 1 + iOS shard 1 in `mobile-e2e.yml` is required before 2026-12-20.
+4. **Who runs the 4 non-default flows:**
+   - `learner-lesson-lock.yaml` (`aivo-pad`): **Nobody in CI emulators/simulators** (`DEVICE_OWNER_EXCLUDED_TAGS`, `e2e-plan.mjs:78`); reserved for an enrolled device-owner AIVO Pad in the physical device lab.
+   - `learner-focus-switch-guard.yaml` (`post-v1`): **Nobody** (`POST_V1_EXCLUDED_TAGS`, `e2e-plan.mjs:56`); Focus is excluded from v1 store builds and no switch-scanning-enabled fixture learner or Focus-enabled mobile lane exists yet.
+   - `lesson-explainer-preview.yaml` (`flag-gated`): **Nobody in default lanes** (`FLAG_GATED_TAGS`, `e2e-plan.mjs:64`); requires `AIVO_FEATURE_LESSON_EXPLAINERS=true` and explicit `--include-tags flag-gated` / direct `maestro test`.
+   - `lesson-explainer-video.yaml` (`flag-gated`): **Nobody in default lanes** (`FLAG_GATED_TAGS`, `e2e-plan.mjs:64`); requires `AIVO_FEATURE_LESSON_EXPLAINERS=true` plus a seeded `deterministic_video` (`mp4` + `captions`) rendition for `${MAESTRO_LESSON_TUTOR_SLUG}`.
+5. **Android emulator:** Not available in this remote Linux sandbox (no Android SDK/AVD, KVM/emulator binary, or macOS iOS Simulator). The 7 flows were verified hermetically via `MaestroSim` (`stage-switch-maestro-flows.test.ts` 8/8, `lesson-walk-sim.test.ts` 23/23, `e2e-flow-contracts.test.ts` 25/25, `lesson-chrome.test.ts` 21/21 = **77/77 passed**). Real emulator/simulator execution goes to the mobile CI lane when Actions resumes.
+
+#### G6. Things previously only described
+1. **G6.1 — M7 tablet layout verified in real Chromium (`c4ff5620`):** Rendered the math keypad at `1112×834` (landscape tablet) and `834×1112` (portrait tablet) in `/usr/bin/google-chrome` with stage both OFF and ON inside `learner-stage-switch.ui.spec.ts`. Observed: `documentElement.scrollWidth - clientWidth <= 2` (zero horizontal overflow), `>= 10` keypad buttons rendered, every measured key `>= 44×44 px`, fraction keys visible when `numericGrammar.fraction === true` and omitted when absent, and brackets never offered.
+2. **G6.2 — Whole-suite sharded mobile Jest count (4 shards, `apps/mobile`):**
+   - Command: `npx jest --config jest.config.cjs --shard=<1..4>/4 --maxWorkers=2` (run on `7ac48033`):
+     - Shard 1/4: `105/105` suites, `1,077/1,077` tests passed (`0` failed, `0` pending)
+     - Shard 2/4: `105/105` suites, `824/824` tests passed (`0` failed, `0` pending)
+     - Shard 3/4: `105/105` suites, `932/932` tests passed (`0` failed, `0` pending)
+     - Shard 4/4: `104/104` suites, `1,794/1,794` tests passed (`0` failed, `0` pending)
+   - **Whole-suite total across 4 shards:** **`419 / 419` unique suites passed, `4,627 / 4,627` tests passed, `0` failed, `0` pending.**
+3. **G6.3 — iOS Focus plugin:** Requires macOS (`pod install` + `xcodebuild`); waits for the lead's macOS lane when Actions resumes (L8).
+4. **G6.4 — Target-size fixes & ledger entries for L9 (`9bc27fef`):**
+   - **Fixed (`9bc27fef`):** `packages/studio-slices/src/native/StudioUI.tsx` raised from `44 pt` action / `17 pt` body to `minHeight: 64` / `fontSize: 18` (`studio-access.test.tsx`: `7 passed, 1 failed` → **`8 passed, 0 failed`**).
+   - **Recorded for lead `open-cells.json` ledger (L9) — remaining sub-64 pt mobile controls:**
+
+| Surface / File | Control(s) | Measured size | Target floor | Owner | Note / Blocker |
+| --- | --- | --- | --- | --- | --- |
+| `apps/mobile/src/components/lessonShellW2.tsx` | `exitBtn`, `readAloudBtn`, `supportLauncher` | `48 pt`, `44×44 pt`, `56 pt` | `64 pt` | `antigravity` | Verbatim regex-pinned by `apps/mobile/src/__tests__/lesson-chrome.test.ts:84-87`; lift together with `lesson-chrome.test.ts` |
+| `apps/mobile/src/components/lessonShell.tsx` | choice / hint / toggle / hearIt / `primaryBtnFill`; scratchpad / submit / offer | `48 pt`; `56 pt` | `64 pt` | `antigravity` | Legacy lesson chrome buttons |
+| `apps/mobile/src/components/stage/band/CodeGridNative.tsx:364` | grid cell / action button | `44 pt` | `64 pt` | `antigravity` | Stage band control |
+| `apps/mobile/src/components/stage/band/InkCanvasNative.tsx:261,264` | ink toolbar controls | `44 pt`, `48 pt` | `64 pt` | `antigravity` | Stage band control |
+| `apps/mobile/src/components/learner-stage/StageSceneNative.tsx:822` | `ladderChip` | `44 pt` | `64 pt` | `antigravity` | Stage ladder chip |
+| Mobile render matrix (`apps/mobile/scripts/run-render-matrix.mjs`) | 1,472 cells with declared sub-floor controls (`activity-exit`, `activity-mode-*`, `studio-hint`, `activity-skip`, `studio-symbol-*`, `studio-option-*`, `activity-choice-*`) | `44 pt` (and `64 pt` under `72 pt` in `prek2`) | `64 pt` / `72 pt` (`prek2`) | `antigravity` (controls) / `lead` (L9 `open-cells.json` wiring) | `renders`: 0 fail, `reachable-control`: 0 fail, `no-horizontal-scroll`: 0 fail |
+
+#### G7. D15 specs & mobile parity
+- **Status: Waiting on Codex/Devin.** Areas 1, 3, 4, 5 are open per the 15 Dec owner answers (and B1.13 set the product name to **"Aivo Learning"** on 16 Dec). `e2e/tests/ui/adult-input-*.ui.spec.ts` and D15 phone parity screens start as Codex lands each area's pages/screens (`C10`).
+
+#### G8. Standalone Gate B proposals (`e99713a8`)
+- `docs/agent-handoff/platform-redteam-2026-12-13/switch-on/proposal-mobile-version-policy.md` (**B6.10**): covers settings names, ownership & update workflow, full test plan (below/at/above minimum, network failure fail-open, unknown version), OTA update interaction, and shipping with `enforcement: "off"`.
+- `docs/agent-handoff/platform-redteam-2026-12-13/switch-on/proposal-mobile-d15-switches.md` (**B6.11**): covers build-time vs runtime split, conflict resolution when build-time and runtime disagree, and `/api/users/me/flags` coordination with Devin.
+
+#### G9. Rebuilt console homes
+- **Status: Waiting on acceptance** (per 16 Dec evening lead note and `evidence/builder-acceptance-2026-12-16.md`). Only the special-education builder is accepted (Codex applies SPED only in section 7); District, School, Sponsor, and Platform builders went back to Devin. Antigravity did **not** apply Codex's held patch and will add per-home tile/queue/empty-state/keyboard/name assertions as each accepted home lands on the branch.
+
+### Native configuration impact
+- **None.** No commit in this close-out pass touches `apps/mobile/app.json`, `app.config.*`, `eas.json`, `plugins/**`, `modules/**`, `ios/**`, or `android/**`.
+
+### What was NOT run and why
+- **No physical device** (iOS Safari with VoiceOver, Android Chrome with TalkBack, or tablet with hardware keyboard) — unavailable in this remote Linux sandbox.
+- **No Android emulator or iOS Simulator** — no Android SDK/AVD, KVM, or macOS/Xcode in this sandbox; Maestro flows ran via `MaestroSim` only (`77/77` passed).
+- **No macOS `pod install` / `xcodebuild`** for the iOS Focus plugin (G6.3 / L8) — requires macOS.
+- **No live multi-service backend stack (`identity-svc`, `admin-svc`, `learning-svc`)** during the local headless Chrome Playwright runs — standalone `apps/web` fails closed on `learnerStageEnabled()` without `IDENTITY_SVC_URL` and falls back to `AdminConsoleShell` on District/School/SPED without `ADMIN_SVC_URL` (Sponsor V3 shell and Platform V3 plane home ran live in Chrome; math keypad tests mock `stage-config` & `prepare` as documented in `learner-stage-switch.ui.spec.ts`).
+- **No rebuilt District/School/Sponsor/Platform/SPED home assertions** — held pending builder acceptance and Codex landing each accepted home (G9).
+- **No GitHub Actions workflows edited or triggered, no PR opened, no staging touched.**
+
+
+
 
 
 

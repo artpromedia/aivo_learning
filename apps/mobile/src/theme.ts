@@ -152,6 +152,9 @@ export const ROLE_BADGE: Record<Role, { bg: string; color: string }> = {
   counselor: T.roleBadge.therapist,
   paraprofessional: T.roleBadge.teacher,
   case_manager: T.roleBadge.sped_lead,
+  // Sponsor-org admins sign in as district_admin on mobile (clerk-auth), so
+  // a sponsor_admin session shows the same badge.
+  sponsor_admin: T.roleBadge.district_admin,
 };
 
 /** Avatar background per role. Initials come from the AUTHENTICATED user —

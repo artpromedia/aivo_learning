@@ -131,8 +131,9 @@ async function callRoute(state: MockState, path: string) {
   await app.ready();
   const token = await signJWT({
     sub: randomUUID(),
-    role: "PLATFORM_ADMIN",
-    availableRoles: ["PLATFORM_ADMIN"],
+    role: "FOUNDATION_ADMIN",
+    availableRoles: ["FOUNDATION_ADMIN"],
+    tenantId: state.tenantId,
   } as any);
   logLines.length = 0;
   try {

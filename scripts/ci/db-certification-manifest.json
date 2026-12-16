@@ -1072,6 +1072,10 @@
           "minCases": 1
         },
         {
+          "file": "src/routes/__tests__/section-version-routes.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "src/routes/__tests__/service-deliveries.test.ts",
           "minCases": 1
         },

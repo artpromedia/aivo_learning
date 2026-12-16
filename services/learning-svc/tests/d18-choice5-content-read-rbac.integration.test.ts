@@ -1,11 +1,14 @@
 /**
- * D18 Choice 5: Real-Postgres RBAC reconciliation for learning-svc content
- * consoles (`content-reviews.ts` and `corrections.ts`).
+ * D18 Choice 5 + D22 O1/O2: Real-Postgres RBAC reconciliation for learning-svc
+ * content consoles (`content-reviews.ts` and `corrections.ts`).
  *
  * Proves:
  *  - MARKETING (default and narrowed to `["content:read"]` alone) gets 200 on
- *    every content-review and correction-incident read, and 403 on every write;
- *  - `content:manage` implies `content:read` at the service read boundary.
+ *    content-review items/queue and correction incident summaries (with no
+ *    jobs), and 403 on reviewer registry (D22 O2), impact-records, receipts,
+ *    jobs (D22 O1), and every write;
+ *  - PLATFORM_ADMIN (`content:manage`) gets 200 on every read including
+ *    reviewer registry, impact-records, receipts, and jobs.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -24,6 +27,7 @@ let db: any;
 let closeDbFn: any;
 let app: any;
 let incidentId: string;
+let jobId: string;
 let marketingDefault: string;
 let marketingNarrowed: string;
 let managerNarrowed: string;
@@ -52,6 +56,19 @@ before(async () => {
     })
     .returning({ id: dbmod.learningCorrectionIncidents.id });
   incidentId = inc.id;
+
+  const [job] = await db
+    .insert(dbmod.learningCorrectionJobs)
+    .values({
+      incidentId,
+      kind: "recompute",
+      runNo: 1,
+      status: "pending",
+      batchSize: 50,
+      requestedBy: "00000000-0000-4000-8000-000000000001",
+    })
+    .returning({ id: dbmod.learningCorrectionJobs.id });
+  jobId = job.id;
 
   app = Fastify();
   app.addHook("preHandler", async (req: any) => {
@@ -86,6 +103,9 @@ before(async () => {
 after(async () => {
   if (SKIP) return;
   const dbmod = await import("@aivo/db");
+  if (jobId) {
+    await db.delete(dbmod.learningCorrectionJobs).where(eq(dbmod.learningCorrectionJobs.id, jobId));
+  }
   if (incidentId) {
     await db.delete(dbmod.learningCorrectionIncidents).where(eq(dbmod.learningCorrectionIncidents.id, incidentId));
   }
@@ -93,30 +113,53 @@ after(async () => {
   await closeDbFn?.();
 });
 
-test("D18 Choice 5 (learning-svc): MARKETING (default + narrowed content:read) and narrowed content:manage get 200 on every content-review and correction read", { skip: SKIP }, async () => {
-  const reads = [
+test("D18 Choice 5 + D22 O1/O2 (learning-svc): MARKETING reads incident summaries and review items/queue, is refused reviewer registry, impact-records, receipts, and jobs", { skip: SKIP }, async () => {
+  const summaryReads = [
     "/api/learning/content-reviews/items",
-    "/api/learning/content-reviewers",
     "/api/learning/content-reviews/queue",
     "/api/learning/corrections/incidents",
     `/api/learning/corrections/incidents/${incidentId}`,
+  ];
+  const operatorOnlyReads = [
+    "/api/learning/content-reviewers",
     `/api/learning/corrections/incidents/${incidentId}/impact-records`,
     `/api/learning/corrections/incidents/${incidentId}/receipts`,
+    `/api/learning/corrections/jobs/${jobId}`,
   ];
 
   for (const [label, tok] of [
     ["MARKETING default", marketingDefault],
     ["MARKETING narrowed [content:read]", marketingNarrowed],
-    ["PLATFORM_ADMIN narrowed [content:manage]", managerNarrowed],
   ] as const) {
-    for (const url of reads) {
+    for (const url of summaryReads) {
       const res = await app.inject({
         method: "GET",
         url,
         headers: { authorization: `Bearer ${tok}` },
       });
       assert.equal(res.statusCode, 200, `${label} GET ${url} expected 200, got ${res.statusCode}: ${res.body}`);
+      if (url === `/api/learning/corrections/incidents/${incidentId}`) {
+        const body = res.json();
+        assert.deepEqual(body.jobs, [], `${label} GET ${url} must not expose jobs`);
+      }
     }
+    for (const url of operatorOnlyReads) {
+      const res = await app.inject({
+        method: "GET",
+        url,
+        headers: { authorization: `Bearer ${tok}` },
+      });
+      assert.equal(res.statusCode, 403, `${label} GET ${url} expected 403 (D22 O1/O2), got ${res.statusCode}: ${res.body}`);
+    }
+  }
+
+  for (const url of [...summaryReads, ...operatorOnlyReads]) {
+    const res = await app.inject({
+      method: "GET",
+      url,
+      headers: { authorization: `Bearer ${managerNarrowed}` },
+    });
+    assert.equal(res.statusCode, 200, `PLATFORM_ADMIN narrowed [content:manage] GET ${url} expected 200, got ${res.statusCode}: ${res.body}`);
   }
 });
 

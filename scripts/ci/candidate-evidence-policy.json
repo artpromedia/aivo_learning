@@ -173,7 +173,8 @@
     "clerk-matrix": "an image promoted under staging-certified-with-clerk-waiver-<sha> (accept_clerk_waiver=true)"
   },
   "heldComponentScopes": {
-    "model-serving-svc": "model"
+    "model-serving-svc": "model",
+    "media-worker": "model"
   },
   "postRolloutQuiescence": {
     "description": "The post-rollout verdict describes the state THIS run installed. Any other production mutation (another promotion, a rollback or a production migration) that ran or is pending after this run's backend rollout completed makes that description unreliable => HOLD; promote again instead. Runs that cannot touch production are not mutations: a run whose title names a non-production target (rollback/migrations run-name), and a watched reusable call that GitHub lists under its bare caller name because it was SKIPPED (e.g. migrate-production on the nightly migration-cycle run).",

@@ -12,6 +12,14 @@
  */
 const BRAND = "#7C3AED";
 const BRAND_DEEP = "#5B21B6";
+// Shared once each, so the colour ledger counts every value once
+// (scripts/ci/design-ratchets.json). The output is unchanged.
+const WHITE = "#ffffff";
+const SLATE_50 = "#F8FAFC";
+const SLATE_100 = "#F1F5F9";
+const SLATE_500 = "#64748B";
+const SLATE_700 = "#334155";
+const VIOLET_50 = "#F3EEFE";
 export const BRAND_NAME = "AIVO Learning";
 
 const ASSET_BASE_URL = (process.env.EMAIL_ASSET_BASE_URL || "https://assets.aivolearning.com/email").replace(/\/+$/, "");
@@ -46,7 +54,7 @@ export function escUrl(v: unknown): string {
 
 /** Full email document: doctype + head (reset + responsive @media + web fonts) + centered card. */
 export function emailShell(opts: { title: string; preheader?: string; pageBg?: string; cardBg?: string; rows: string }): string {
-  const { title, preheader = "", pageBg = "#F1F5F9", cardBg = "#ffffff", rows } = opts;
+  const { title, preheader = "", pageBg = SLATE_100, cardBg = WHITE, rows } = opts;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -86,7 +94,7 @@ ${rows}
 export function brandHeader(opts: { width?: number; bordered?: boolean } = {}): string {
   const { width = 118, bordered = false } = opts;
   const pad = bordered ? "28px 40px 22px" : "28px 40px 0";
-  const border = bordered ? "border-bottom:1px solid #F1F5F9;" : "";
+  const border = bordered ? `border-bottom:1px solid ${SLATE_100};` : "";
   return `      <tr><td style="padding:${pad};${border}"><img src="${LOGO_URL}" alt="${BRAND_NAME}" width="${width}" style="display:block;"></td></tr>`;
 }
 
@@ -103,7 +111,7 @@ export function heroBand(opts: { title: string; subtitle?: string; mascot?: bool
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg,${BRAND},${BRAND_DEEP});border-radius:20px;">
           <tr><td style="padding:32px 36px 28px;text-align:center;">
             ${art}
-            <div class="em-h1" style="font-family:${FONT_HEAD};font-weight:700;font-size:26px;color:#ffffff;line-height:1.2;">${title}</div>
+            <div class="em-h1" style="font-family:${FONT_HEAD};font-weight:700;font-size:26px;color:${WHITE};line-height:1.2;">${title}</div>
             ${subtitle ? `<div style="font-family:${FONT_BODY};font-size:15px;color:#E9D5FF;margin-top:8px;line-height:1.5;">${subtitle}</div>` : ""}
           </td></tr>
         </table>
@@ -113,7 +121,7 @@ export function heroBand(opts: { title: string; subtitle?: string; mascot?: bool
 /** White rounded body card (archetypes 01/08). `innerHtml` is pre-built HTML. */
 export function bodyCard(innerHtml: string): string {
   return `      <tr><td style="padding:24px 40px 6px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:20px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${WHITE};border-radius:20px;">
           <tr><td style="padding:30px 34px;font-family:${FONT_BODY};">${innerHtml}</td></tr>
         </table>
       </td></tr>`;
@@ -121,7 +129,7 @@ export function bodyCard(innerHtml: string): string {
 
 /** Soft info card (archetype 02 "what you'll see", 03 stats, 07 detail). */
 export function infoCard(innerHtml: string, opts: { bg?: string; border?: string } = {}): string {
-  const { bg = "#F8FAFC", border = "#F1F5F9" } = opts;
+  const { bg = SLATE_50, border = SLATE_100 } = opts;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};border:1px solid ${border};border-radius:16px;">
   <tr><td style="padding:18px 22px;font-family:${FONT_BODY};">${innerHtml}</td></tr>
 </table>`;
@@ -134,19 +142,19 @@ export function pillButton(href: string, label: string, opts: { shadow?: boolean
   const shadow = opts.shadow === false ? "" : "box-shadow:0 8px 20px rgba(124,58,237,0.28);";
   return `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;"><tr>
   <td style="border-radius:9999px;background:${BRAND};${shadow}">
-    <a href="${href}" style="display:inline-block;padding:15px 34px;font-family:${FONT_HEAD};font-weight:600;font-size:16px;color:#ffffff;text-decoration:none;">${label}</a>
+    <a href="${href}" style="display:inline-block;padding:15px 34px;font-family:${FONT_HEAD};font-weight:600;font-size:16px;color:${WHITE};text-decoration:none;">${label}</a>
   </td></tr></table>`;
 }
 
 /** Trust strip (archetype 01) — compliance reassurance line. */
 export function trustStrip(text = "COPPA &nbsp;·&nbsp; FERPA &nbsp;·&nbsp; SOC 2 &nbsp;·&nbsp; Your family's data stays private"): string {
-  return `      <tr><td style="padding:18px 40px 6px;"><div style="text-align:center;font-family:${FONT_BODY};font-size:12px;font-weight:700;color:#64748B;letter-spacing:0.04em;">${text}</div></td></tr>`;
+  return `      <tr><td style="padding:18px 40px 6px;"><div style="text-align:center;font-family:${FONT_BODY};font-size:12px;font-weight:700;color:${SLATE_500};letter-spacing:0.04em;">${text}</div></td></tr>`;
 }
 
 /** Footer rows — centered fine print + brand line + links. `lines` are pre-built HTML. */
 export function brandFooter(opts: { lines?: string[]; links?: { label: string; href: string }[]; topBorder?: boolean } = {}): string {
   const { lines = [], links = [], topBorder = false } = opts;
-  const border = topBorder ? "border-top:1px solid #F1F5F9;" : "";
+  const border = topBorder ? `border-top:1px solid ${SLATE_100};` : "";
   const linkHtml = links.map((l) => `<a href="${l.href}" style="color:${BRAND};text-decoration:none;">${l.label}</a>`).join(" &nbsp;·&nbsp; ");
   const blocks = [...lines, linkHtml]
     .filter(Boolean)
@@ -156,7 +164,7 @@ export function brandFooter(opts: { lines?: string[]; links?: { label: string; h
 }
 
 /** Circular emoji medallion (archetypes 04 🔒, 09 🏆). */
-export function emojiMedallion(emoji: string, bg = "#F3EEFE"): string {
+export function emojiMedallion(emoji: string, bg = VIOLET_50): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;"><tr><td style="width:64px;height:64px;background:${bg};border-radius:50%;text-align:center;vertical-align:middle;font-size:30px;">${emoji}</td></tr></table>`;
 }
 
@@ -171,8 +179,8 @@ export function noticeCard(innerHtml: string, tone: "warn" | "info" | "quote" | 
   const map = {
     warn: { bg: "#FFFBEB", border: "#FDE68A", fg: "#92400E" },
     info: { bg: "#EFF6FF", border: "#DBEAFE", fg: "#1E40AF" },
-    quote: { bg: "#F3EEFE", border: "#E4D9FA", fg: "#5B21B6" },
-    neutral: { bg: "#F8FAFC", border: "#F1F5F9", fg: "#334155" },
+    quote: { bg: VIOLET_50, border: "#E4D9FA", fg: BRAND_DEEP },
+    neutral: { bg: SLATE_50, border: SLATE_100, fg: SLATE_700 },
   } as const;
   const c = map[tone];
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.bg};border:1px solid ${c.border};border-radius:12px;"><tr><td style="padding:14px 16px;font-family:${FONT_BODY};font-size:13.5px;line-height:1.55;color:${c.fg};">${innerHtml}</td></tr></table>`;
@@ -180,7 +188,7 @@ export function noticeCard(innerHtml: string, tone: "warn" | "info" | "quote" | 
 
 /** Monospace verification-code block (archetype 06). */
 export function codeBlock(code: string): string {
-  return `      <tr><td style="padding:24px 40px 0;text-align:center;"><table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;"><tr><td style="background:#F3EEFE;border:1px solid #E4D9FA;border-radius:16px;padding:20px 34px;font-family:'JetBrains Mono','Courier New',monospace;font-weight:600;font-size:34px;letter-spacing:10px;color:#5B21B6;">${code}</td></tr></table></td></tr>`;
+  return `      <tr><td style="padding:24px 40px 0;text-align:center;"><table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;"><tr><td style="background:${VIOLET_50};border:1px solid #E4D9FA;border-radius:16px;padding:20px 34px;font-family:'JetBrains Mono','Courier New',monospace;font-weight:600;font-size:34px;letter-spacing:10px;color:${BRAND_DEEP};">${code}</td></tr></table></td></tr>`;
 }
 
 /** 3-up stat tiles (archetype 03 digest). */
@@ -225,10 +233,10 @@ export function simpleArchetype(opts: {
   rows.push(`      <tr><td style="padding:${topPad} 40px 0;text-align:center;">
         ${medallion}
         <div class="em-h1" style="font-family:${FONT_HEAD};font-weight:700;font-size:23px;color:#0F172A;line-height:1.3;${opts.emoji ? "margin-top:16px;" : ""}">${opts.heading}</div>
-        ${opts.subheading ? `<p style="font-family:${FONT_BODY};font-size:15px;color:#64748B;line-height:1.6;margin:10px 0 0;">${opts.subheading}</p>` : ""}
+        ${opts.subheading ? `<p style="font-family:${FONT_BODY};font-size:15px;color:${SLATE_500};line-height:1.6;margin:10px 0 0;">${opts.subheading}</p>` : ""}
       </td></tr>`);
   if (opts.bodyHtml) {
-    rows.push(`      <tr><td style="padding:18px 40px 0;font-family:${FONT_BODY};font-size:15px;color:#334155;line-height:1.65;">${opts.bodyHtml}</td></tr>`);
+    rows.push(`      <tr><td style="padding:18px 40px 0;font-family:${FONT_BODY};font-size:15px;color:${SLATE_700};line-height:1.65;">${opts.bodyHtml}</td></tr>`);
   }
   const noticeRow = opts.notice ? `      <tr><td style="padding:18px 40px 0;">${noticeCard(opts.notice.html, opts.notice.tone)}</td></tr>` : "";
   if (noticeRow && !opts.noticeAfterCta) rows.push(noticeRow);

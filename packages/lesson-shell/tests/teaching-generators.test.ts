@@ -304,7 +304,11 @@ function expectEngineCorrectChoice(model: MathSceneModel | { kind: "fraction_are
         else expect(Number(choice.label)).toBe(Math.max(left, right));
       } else {
         const value = dataDisplayAnswer(state);
-        expect(Number(choice.label)).toBeCloseTo(value);
+        const fracMatch = choice.label.trim().match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/);
+        const parsed = fracMatch
+          ? Number(fracMatch[1] ?? 0) + Number(fracMatch[2]) / Number(fracMatch[3])
+          : Number(choice.label);
+        expect(parsed).toBeCloseTo(value);
       }
       break;
     }

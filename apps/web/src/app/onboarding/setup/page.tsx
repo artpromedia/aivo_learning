@@ -1,5 +1,7 @@
 "use client";
 
+import { SetupFrame } from "@/components/onboarding/SetupFrame";
+
 /**
  * Station 1A route — the family setup home.
  *
@@ -38,6 +40,14 @@ import {
 } from "@/components/journey";
 
 export default function SetupHomePage() {
+  return (
+    <SetupFrame main>
+      <SetupHomePageContent />
+    </SetupFrame>
+  );
+}
+
+function SetupHomePageContent() {
   const t = useTranslations("parent.journey");
   const router = useRouter();
   const params = useSearchParams();

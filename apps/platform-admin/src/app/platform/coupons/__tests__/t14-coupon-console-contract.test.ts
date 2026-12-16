@@ -7,12 +7,18 @@
  *   2. `x-step-up-token` header with scope `config:update` (401 `step_up_required`);
  *   3. Awaited `auditDelivered` boolean returned in the response payload.
  *
- * Pinned as expected-to-fail (`it.fails`, NEVER skipped) until Devin updates
- * `createCoupon` / `bulkGenerateCoupons` in `apps/platform-admin/src/lib/platform-api/index.ts:187-198`
- * and `CouponsClient.tsx` passes step-up + idempotency key and renders `auditDelivered`.
+ * Verifies that `createCoupon` and `bulkGenerateCoupons` in
+ * `apps/platform-admin/src/lib/platform-api/index.ts` forward caller
+ * `(stepUpToken, idempotencyKey)` headers and expose `auditDelivered`.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bulkGenerateCoupons, createCoupon } from "@/lib/platform-api";
+
+type StepUpCouponMutator<TInput, TResult> = (
+  input: TInput,
+  stepUpToken?: string,
+  idempotencyKey?: string,
+) => Promise<TResult>;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -20,8 +26,8 @@ afterEach(() => {
 });
 
 describe("D18 T14 (MK-4) — platform-admin coupon client matches billing-svc hardened contract", () => {
-  it.fails(
-    "createCoupon sends Idempotency-Key and x-step-up-token headers and exposes auditDelivered",
+  it(
+    "createCoupon forwards caller stepUpToken and idempotencyKey headers and exposes auditDelivered",
     async () => {
       const calls: Array<{ url: string; headers: Headers }> = [];
       vi.stubGlobal(
@@ -44,10 +50,18 @@ describe("D18 T14 (MK-4) — platform-admin coupon client matches billing-svc ha
         }),
       );
 
-      const res = await createCoupon({ code: "SPRING20", couponType: "DISCOUNT", discountPct: 20 });
+      const callCreate = createCoupon as StepUpCouponMutator<
+        Parameters<typeof createCoupon>[0],
+        Awaited<ReturnType<typeof createCoupon>>
+      >;
+      const res = await callCreate(
+        { code: "SPRING20", couponType: "DISCOUNT", discountPct: 20 },
+        "step-up-grant-test",
+        "idem-create-coupon-test",
+      );
       expect(calls).toHaveLength(1);
       expect(calls[0]!.headers.get("idempotency-key")).toBeTruthy();
-      expect(calls[0]!.headers.get("x-step-up-token")).toBeTruthy();
+      expect(calls[0]!.headers.get("x-step-up-token")).toBe("step-up-grant-test");
       expect(res.status).toBe("success");
       if (res.status === "success") {
         expect((res.data as { auditDelivered?: boolean }).auditDelivered).toBe(true);
@@ -55,8 +69,8 @@ describe("D18 T14 (MK-4) — platform-admin coupon client matches billing-svc ha
     },
   );
 
-  it.fails(
-    "bulkGenerateCoupons sends Idempotency-Key and x-step-up-token headers and exposes auditDelivered",
+  it(
+    "bulkGenerateCoupons forwards caller stepUpToken and idempotencyKey headers and exposes auditDelivered",
     async () => {
       const calls: Array<{ url: string; headers: Headers }> = [];
       vi.stubGlobal(
@@ -79,10 +93,18 @@ describe("D18 T14 (MK-4) — platform-admin coupon client matches billing-svc ha
         }),
       );
 
-      const res = await bulkGenerateCoupons({ count: 2, prefix: "PILOT", couponType: "PROVISIONING" });
+      const callBulk = bulkGenerateCoupons as StepUpCouponMutator<
+        Parameters<typeof bulkGenerateCoupons>[0],
+        Awaited<ReturnType<typeof bulkGenerateCoupons>>
+      >;
+      const res = await callBulk(
+        { count: 2, prefix: "PILOT", couponType: "PROVISIONING" },
+        "step-up-grant-test",
+        "idem-bulk-coupon-test",
+      );
       expect(calls).toHaveLength(1);
       expect(calls[0]!.headers.get("idempotency-key")).toBeTruthy();
-      expect(calls[0]!.headers.get("x-step-up-token")).toBeTruthy();
+      expect(calls[0]!.headers.get("x-step-up-token")).toBe("step-up-grant-test");
       expect(res.status).toBe("success");
       if (res.status === "success") {
         expect((res.data as { auditDelivered?: boolean }).auditDelivered).toBe(true);

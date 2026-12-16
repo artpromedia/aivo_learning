@@ -146,8 +146,77 @@ export function resolveMathKeypadLabel(
   return labels[spec.labelKey];
 }
 
+export interface MathKeypadCapabilities {
+  /** Allow `/` and `fraction` template keys (default `true`). */
+  fractions?: boolean;
+  /** Allow `(` and `)` keys (default `true`). */
+  parentheses?: boolean;
+  /** Allow `.` decimal key (default `true`). */
+  decimals?: boolean;
+  /** Allow `−` negative key (default `true`). */
+  negatives?: boolean;
+}
+
+const DECIMAL_3COL_ORDER: readonly MathKeypadKeyId[] = [
+  "1", "2", "3",
+  "4", "5", "6",
+  "7", "8", "9",
+  "−", "0", ".",
+];
+
+/**
+ * Filter the canonical keypad grid to keys accepted by the host surface's parser (M7).
+ * When no restrictions are supplied, returns the exact 16-key canonical 4×4 grid.
+ * When fractions and parentheses are omitted, returns a compact 3-column decimal/integer
+ * layout in row-major switch-scan order.
+ */
+export function getMathKeypadGridKeys(
+  capabilities?: MathKeypadCapabilities,
+): readonly MathKeypadKeySpec[] {
+  const allowFractions = capabilities?.fractions !== false;
+  const allowParens = capabilities?.parentheses !== false;
+  const allowDecimals = capabilities?.decimals !== false;
+  const allowNegatives = capabilities?.negatives !== false;
+
+  if (allowFractions && allowParens && allowDecimals && allowNegatives) {
+    return MATH_KEYPAD_GRID_KEYS;
+  }
+
+  const allowed = (id: MathKeypadKeyId): boolean => {
+    if (!allowFractions && (id === "/" || id === "fraction")) return false;
+    if (!allowParens && (id === "(" || id === ")")) return false;
+    if (!allowDecimals && id === ".") return false;
+    if (!allowNegatives && id === "−") return false;
+    return true;
+  };
+
+  const byId = new Map(MATH_KEYPAD_GRID_KEYS.map((spec) => [spec.id, spec] as const));
+  const sourceOrder =
+    !allowFractions && !allowParens
+      ? DECIMAL_3COL_ORDER.map((id) => byId.get(id)!).filter(Boolean)
+      : MATH_KEYPAD_GRID_KEYS;
+
+  return sourceOrder
+    .filter((spec) => allowed(spec.id))
+    .map((spec, idx) => ({ ...spec, scanOrder: idx }));
+}
+
+export function mathKeypadColumns(gridKeys: readonly MathKeypadKeySpec[]): number {
+  return gridKeys.length <= 12 ? 3 : 4;
+}
+
 export function hasUnfilledMathSlot(entry: string): boolean {
-  return entry.includes(MATH_FRACTION_SLOT);
+  const trimmed = entry.trim();
+  if (!trimmed) return false;
+  if (trimmed.includes(MATH_FRACTION_SLOT)) return true;
+  if (trimmed.includes("/")) {
+    const slash = trimmed.indexOf("/");
+    if (slash !== trimmed.lastIndexOf("/")) return true;
+    const left = trimmed.slice(0, slash);
+    const right = trimmed.slice(slash + 1);
+    if (!/\d/.test(left) || !/\d/.test(right)) return true;
+  }
+  return false;
 }
 
 export interface ApplyMathKeypadOptions {
@@ -160,7 +229,9 @@ const DEFAULT_MAX_LENGTH = 32;
 /**
  * Apply one MathKeypad key press to the current entry string.
  * Normalizes `−` to ASCII `-` so downstream numeric parsers and server graders
- * receive canonical input, and manages the `□/□` fraction template cleanly.
+ * receive canonical input, and keeps the caret in the numerator after pressing
+ * the fraction key until `/` (or a second `fraction` press) advances to the
+ * denominator (S10, matching `design/samples/2026-12-clean/math.js`).
  */
 export function applyMathKeypadKey(
   current: string,
@@ -172,11 +243,17 @@ export function applyMathKeypadKey(
     ? options.decimalSeparator
     : ".";
 
+  const openDenominatorSuffix = `/${MATH_FRACTION_SLOT}`;
+
   if (key === "backspace" || key === "del") {
     if (!current) return "";
-    if (current === `${MATH_FRACTION_SLOT}/${MATH_FRACTION_SLOT}`) return "";
-    if (current.endsWith(`/${MATH_FRACTION_SLOT}`)) {
-      return current.slice(0, -2);
+    if (current === `${MATH_FRACTION_SLOT}${openDenominatorSuffix}`) return "";
+    if (current.endsWith(openDenominatorSuffix)) {
+      const numerator = current.slice(0, -openDenominatorSuffix.length);
+      if (numerator.length <= 1) {
+        return `${MATH_FRACTION_SLOT}${openDenominatorSuffix}`;
+      }
+      return `${numerator.slice(0, -1)}${openDenominatorSuffix}`;
     }
     if (current.startsWith(`${MATH_FRACTION_SLOT}/`)) {
       return current.slice(2);
@@ -187,32 +264,36 @@ export function applyMathKeypadKey(
   if (key === "fraction") {
     const trimmed = current.trim();
     if (!trimmed) {
-      return maxLength >= 3 ? `${MATH_FRACTION_SLOT}/${MATH_FRACTION_SLOT}` : current;
+      return maxLength >= 3 ? `${MATH_FRACTION_SLOT}${openDenominatorSuffix}` : current;
+    }
+    if (trimmed.endsWith(openDenominatorSuffix) && !trimmed.startsWith(MATH_FRACTION_SLOT)) {
+      const numerator = trimmed.slice(0, -openDenominatorSuffix.length);
+      if (/\d/.test(numerator)) {
+        return `${numerator}/`;
+      }
+      return current;
     }
     if (trimmed.includes(MATH_FRACTION_SLOT)) {
       return current;
     }
-    if (/^-?\d+$/.test(trimmed) || /^\(-?\d+\)$/.test(trimmed)) {
-      if (trimmed.length + 2 <= maxLength) {
-        return `${trimmed}/${MATH_FRACTION_SLOT}`;
-      }
-      if (trimmed.length + 1 <= maxLength) {
-        return `${trimmed}/`;
-      }
-      return current;
-    }
-    if (!trimmed.includes("/") && trimmed.length + 1 <= maxLength) {
+    if (!trimmed.includes("/") && /\d/.test(trimmed) && trimmed.length + 1 <= maxLength) {
       return `${trimmed}/`;
     }
     return current;
   }
 
   if (key === "/") {
-    if (current.endsWith(`/${MATH_FRACTION_SLOT}`) && !current.startsWith(MATH_FRACTION_SLOT)) {
-      // Advance past the denominator placeholder so multi-digit denominators work cleanly.
-      return current.slice(0, -1);
+    if (current.startsWith(`${MATH_FRACTION_SLOT}/`)) {
+      return current;
     }
-    if (current.endsWith("/") || current.length >= maxLength) return current;
+    if (current.endsWith(openDenominatorSuffix)) {
+      const numerator = current.slice(0, -openDenominatorSuffix.length);
+      if (!/\d/.test(numerator)) {
+        return current;
+      }
+      return `${numerator}/`;
+    }
+    if (current.includes("/") || !/\d/.test(current) || current.length >= maxLength) return current;
     return `${current}/`;
   }
 
@@ -227,10 +308,18 @@ export function applyMathKeypadKey(
     return current;
   }
 
-  // If a fraction template slot is open, fill the first open slot in place.
-  const slotIdx = current.indexOf(MATH_FRACTION_SLOT);
-  if (slotIdx >= 0) {
-    return current.slice(0, slotIdx) + token + current.slice(slotIdx + 1);
+  // While the numerator slot is still empty ("□/□"), fill the numerator first
+  // and keep the denominator placeholder ("/□") until "/" advances to it.
+  if (current.startsWith(`${MATH_FRACTION_SLOT}/`)) {
+    return token + current.slice(1);
+  }
+
+  // While the denominator placeholder is still waiting ("12/□"), keep appending
+  // characters to the numerator so multi-digit / negative numerators stay intact.
+  if (current.endsWith(openDenominatorSuffix)) {
+    if (current.length + token.length > maxLength) return current;
+    const numerator = current.slice(0, -openDenominatorSuffix.length);
+    return `${numerator}${token}${openDenominatorSuffix}`;
   }
 
   if (current.length >= maxLength) return current;

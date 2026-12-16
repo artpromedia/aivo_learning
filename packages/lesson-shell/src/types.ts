@@ -1421,6 +1421,13 @@ export interface LessonGateRefusal {
    * `review_error:independence:same_model_family` or `review_error:verdict_cache_read:42501`.
    */
   reviewFailureReasons?: string[];
+  /**
+   * Bounded reviewer failure quotes (max 3 items, each quote <= 200 chars,
+   * control chars stripped). Populated ONLY when the caller explicitly requests
+   * fixture diagnostics on a service-authenticated fixture path; omitted for
+   * all real learners.
+   */
+  reviewFailureDetails?: Array<{ dimension: string; quote: string }>;
   /** The signed verdict's id, for finding the review in service logs. */
   verdictId?: string | null;
   /** First 12 hex characters of the reviewed content's digest. */

@@ -19,6 +19,7 @@
  * pointing at content that is no longer on the version.
  */
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { checkSectionExpectedVersion, nextSectionUpdatedAt } from "../lib/section-version.js";
 import type { FastifyInstance } from "fastify";
 import {
   spedAccommodations,
@@ -38,7 +39,7 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
-import { refreshDraftContentHash } from "../lib/draft-lock.js";
+import { holdDraftVersion, refreshDraftContentHash } from "../lib/draft-lock.js";
 import { LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
 import { supportOperationIds, type IepSupportNoun } from "./schemas.js";
 
@@ -262,7 +263,15 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
           summary: `Update ${kind.noun} on a DRAFT version`,
           security,
           params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
-          body: { type: "object", additionalProperties: false, minProperties: 1, properties: bodyProps },
+          body: {
+            type: "object",
+            additionalProperties: false,
+            minProperties: 1,
+            properties: {
+              ...bodyProps,
+              expectedVersion: { anyOf: [{ type: "string" }, { type: "number" }] },
+            },
+          },
           response: { 200: anyObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
         },
         preHandler: authenticate,
@@ -279,10 +288,42 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
         if (version.state !== "draft") return reply.status(409).send(notDraft(version.state, kind.noun));
 
         const outcome = await db.transaction(async (tx) => {
-          const [updated] = await tx.update(t).set({ ...toSupportColumns(kind, req.body as Record<string, unknown>), updatedBy: claims.sub, updatedAt: new Date() }).where(eq(t.id, id)).returning();
+          const [lockedVersion] = await tx
+            .select()
+            .from(spedIepVersions)
+            .where(eq(spedIepVersions.id, version.id))
+            .for("update");
+          if (!lockedVersion || lockedVersion.state !== "draft") {
+            return { kind: "not_draft" as const, state: lockedVersion?.state ?? "unknown" };
+          }
+          const [lockedRow] = await tx
+            .select()
+            .from(t)
+            .where(eq(t.id, id))
+            .for("update");
+          if (!lockedRow) return { kind: "not_found" as const };
+
+          const typedLockedRow = lockedRow as { updatedAt: Date | string; updatedBy?: string | null };
+          const stale = checkSectionExpectedVersion(req, typedLockedRow, lockedVersion.contentHash);
+          if (stale) return { kind: "stale" as const, stale };
+
+          const [updated] = await tx
+            .update(t)
+            .set({
+              ...toSupportColumns(kind, req.body as Record<string, unknown>),
+              updatedBy: claims.sub,
+              updatedAt: nextSectionUpdatedAt(typedLockedRow.updatedAt),
+            })
+            .where(eq(t.id, id))
+            .returning();
           const contentHash = await refreshDraftContentHash(tx, version.id);
-          return { row: updated as Record<string, unknown>, contentHash };
+          return { kind: "ok" as const, row: updated as Record<string, unknown>, contentHash };
         });
+
+        if (outcome.kind === "not_found") return reply.status(404).send({ error: "Not found" });
+        if (outcome.kind === "not_draft") return reply.status(409).send(notDraft(outcome.state, kind.noun));
+        if (outcome.kind === "stale") return reply.status(409).send(outcome.stale);
+
         await emitIepAudit({ db, request: req, eventType: "IEP_SUPPORT_SECTION_UPDATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: id, resourceType: kind.path, details: { versionId: version.id, fields: Object.keys(req.body as object) } });
         reply.header("x-iep-content-hash", outcome.contentHash);
         return reply.send(outcome.row);
@@ -315,6 +356,11 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
         if (version.state !== "draft") return reply.status(409).send(notDraft(version.state, kind.noun));
 
         const outcome = await db.transaction(async (tx) => {
+          // Lock order: the version row, then the section row, as the PATCH
+          // above and the draft save do. Deleting the row first and locking the
+          // version afterwards (in refreshDraftContentHash) could deadlock with
+          // a concurrent PATCH of the same support (#607 review).
+          await holdDraftVersion(tx, version.id);
           let closed: { id: string; personId: string }[] = [];
           if (kind.subjectKind) {
             const now = new Date();

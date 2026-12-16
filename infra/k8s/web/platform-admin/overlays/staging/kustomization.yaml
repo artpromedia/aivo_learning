@@ -25,6 +25,14 @@ patches:
       metadata:
         name: web-platform-admin-config
       data:
+        # The new design, on for the staging review (owner, 16 Dec 2026). Production
+        # stays off (base). AIVO_PLATFORM_HOME_V3 is the rebuilt platform home (D14).
+        # AIVO_PLATFORM_CONTROL_PLANE_V2 changes sign-in, the console shell and more
+        # than twenty pages; the owner turned it on here ("we need to turn the
+        # platform control plane all new designs turned on"), setting aside D14
+        # choice 4 for staging only. Only the exact value "true" enables either.
+        AIVO_PLATFORM_HOME_V3: "true"
+        AIVO_PLATFORM_CONTROL_PLANE_V2: "true"
         PLATFORM_ADMIN_ALLOWED_HOSTS: "staging-admin.aivolearning.com,admin-staging.aivolearning.com,web-platform-admin.aivo-staging.svc.cluster.local"
         # Staging has NO Cloudflare Access application, so CF_ACCESS_ENFORCE
         # stays "false" (base). Turning it on here would 404 every request.

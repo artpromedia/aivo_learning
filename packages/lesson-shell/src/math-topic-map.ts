@@ -2022,15 +2022,16 @@ export const MATH_TOPIC_MAP =   [
       "spec": {
         "view": "line_plot",
         "values": [
+          0.125,
           0.25,
+          0.25,
+          0.375,
           0.5,
           0.5,
           0.75,
-          0.75,
-          0.75,
-          1
+          0.875
         ],
-        "focus": "read"
+        "focus": "fraction_difference"
       }
     },
     {

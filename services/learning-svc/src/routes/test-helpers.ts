@@ -21,7 +21,6 @@
  * never logged anywhere).
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import crypto from "node:crypto";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { signJWT } from "@aivo/security";
 import {
@@ -39,6 +38,7 @@ import { RESERVE_FILL_SERVICE_NAME, withReserveTenantContext } from "../services
 import { expectedInternalServiceToken } from "../lib/tenant.js";
 import { buildStagePlan } from "../services/stageplan-builder.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { fixtureAuthHeaderOk, fixtureTestModeEnabled } from "../lib/fixture-diagnostics.js";
 
 type Db = ReturnType<typeof createDb>;
 
@@ -63,23 +63,12 @@ const FIXTURE_LESSON_CONTENT = [
 ].join("\n\n");
 
 function testModeEnabled(): boolean {
-  return (
-    process.env.LEARNING_TEST_MODE === "1" &&
-    process.env.NODE_ENV !== "production" &&
-    !!process.env.FIXTURE_AUTH_TOKEN
-  );
+  return fixtureTestModeEnabled();
 }
 
-/** Constant-time check of `x-fixture-auth` against FIXTURE_AUTH_TOKEN. */
+/** Constant-time check of `x-fixture-auth` against FIXTURE_AUTH_TOKEN (lib/fixture-diagnostics.ts). */
 function fixtureAuthOk(request: FastifyRequest): boolean {
-  const expected = process.env.FIXTURE_AUTH_TOKEN;
-  const presented = request.headers["x-fixture-auth"];
-  if (!expected || typeof presented !== "string" || presented.length === 0) return false;
-  // Hashing both sides first makes the buffers equal-length, so
-  // timingSafeEqual never throws and the comparison leaks nothing.
-  const presentedDigest = crypto.createHash("sha256").update(presented).digest();
-  const expectedDigest = crypto.createHash("sha256").update(expected).digest();
-  return crypto.timingSafeEqual(presentedDigest, expectedDigest);
+  return fixtureAuthHeaderOk(request.headers);
 }
 
 /** Per-request gate: env still enabled AND header matches, else a flat 404. */

@@ -108,3 +108,38 @@ def test_ai_internal_token_dev_default_stays_local(monkeypatch):
     monkeypatch.delenv("ENV", raising=False)
     monkeypatch.setenv("NODE_ENV", "development")
     assert auth._internal_service_token() == "dev-tutor-svc-internal"
+
+
+@pytest.mark.asyncio
+async def test_emit_ai_audit_sends_authorization_bearer_for_audit_svc(monkeypatch):
+    """D23 (staging run 1300): audit-svc verifies INTERNAL_SERVICE_TOKEN via
+    Authorization: Bearer, not X-Service-Token."""
+    from ai_svc import audit
+
+    captured: dict[str, object] = {}
+
+    class _FakeResp:
+        status_code = 201
+        text = "{}"
+
+    class _FakeClient:
+        async def post(self, url, *, json=None, headers=None):
+            captured["url"] = url
+            captured["headers"] = headers
+            captured["json"] = json
+            return _FakeResp()
+
+    async def _fake_client():
+        return _FakeClient()
+
+    monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", "synthetic-audit-bearer-token")
+    monkeypatch.setenv("AUDIT_SVC_URL", "http://audit-svc.internal:3050")
+    monkeypatch.setattr(audit, "_get_client", _fake_client)
+
+    await audit.emit_ai_audit(
+        event_type="ai.lesson.generated",
+        tenant_id="t-1",
+        learner_id="l-1",
+    )
+    assert captured["url"] == "http://audit-svc.internal:3050/api/audit-events"
+    assert captured["headers"] == {"Authorization": "Bearer synthetic-audit-bearer-token"}

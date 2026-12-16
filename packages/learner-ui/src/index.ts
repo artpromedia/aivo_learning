@@ -156,17 +156,20 @@ export type { MathKeypadProps } from "./MathKeypad.js";
 export {
   applyMathKeypadKey,
   DEFAULT_MATH_KEYPAD_LABELS,
+  getMathKeypadGridKeys,
   hasUnfilledMathSlot,
   MATH_FRACTION_SLOT,
   MATH_KEYPAD_BACKSPACE_KEY,
   MATH_KEYPAD_GRID_KEYS,
   MATH_KEYPAD_KEYS,
+  mathKeypadColumns,
   mathKeypadTargetPx,
   resolveMathKeypadLabel,
 } from "./mathKeypadModel.js";
 export type {
   ApplyMathKeypadOptions,
   MathKeypadAudience,
+  MathKeypadCapabilities,
   MathKeypadKeyId,
   MathKeypadKeySpec,
   MathKeypadLabels,
@@ -188,7 +191,10 @@ export {
   computeVisualTimerState,
   DEFAULT_REGULATION_SUPPORT_LABELS,
   deriveFirstThenCopy,
+  findNextDistinctStage,
   formatClockSeconds,
+  KNOWN_LESSON_STAGES,
+  normalizeLessonStage,
   resolveRegulationSupports,
 } from "./regulationSupportsModel.js";
 export type {

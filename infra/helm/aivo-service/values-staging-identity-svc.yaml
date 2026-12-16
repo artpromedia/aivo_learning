@@ -14,6 +14,11 @@ envFrom:
       optional: false
 
 env:
+  # The new design, on for the staging review (owner, 16 Dec 2026), with the
+  # web value in infra/k8s/web/overlays/staging/kustomization.yaml. identity-svc decides the learner stage (/api/users/me/flags); the web reads its answer.
+  # This env entry overrides aivo-enterprise-flags ("false", shared with
+  # production) for staging only.
+  AIVO_FEATURE_LEARNER_STAGE_V1: "true"
   WEB_APP_URL: "https://app.staging.aivolearning.com"
   # Staff workforce SSO is OFF: only the exact value "true" makes identity-svc
   # refuse staff password sign-in (admin-login, admin MFA, admin WebAuthn)

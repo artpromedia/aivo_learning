@@ -62,7 +62,10 @@
 // functioning-level label; support context carries the access facts.
 // (Written as 2.5.0 on the integration branch; renumbered when main's
 // label-cap 2.5.0 was merged in.)
-export const LESSON_PROMPT_VERSION = "lesson-shell/2.6.0";
+// B6.9 (2026-12-16) bumped 2.6.0 → 2.7.0: lesson_shell_activities.py added
+// self-contained data-display text and the two-action fractional measurement
+// line-plot rule (1/2, 1/4, 1/8 plotting + fraction addition/subtraction).
+export const LESSON_PROMPT_VERSION = "lesson-shell/2.7.0";
 
 /**
  * Version of the model policy (which model class/settings may write lesson

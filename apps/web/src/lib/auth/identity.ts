@@ -22,8 +22,8 @@ const ROLE_MAP: Record<string, Role> = {
   DISTRICT_ADMIN: "district_admin",
   SCHOOL_ADMIN: "school_admin",
   SPED_LEAD: "sped_lead",
-  NONPROFIT_ADMIN: "district_admin",
-  FOUNDATION_ADMIN: "district_admin",
+  NONPROFIT_ADMIN: "sponsor_admin",
+  FOUNDATION_ADMIN: "sponsor_admin",
   COMMUNITY_FACILITATOR: "community_facilitator",
 };
 

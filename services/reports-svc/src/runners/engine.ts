@@ -19,7 +19,7 @@ import { cacheKeyOf, runId as newRunId, type ReportRun } from "../domain.js";
 import type { ReportsRepository } from "../repository.js";
 import { putReportArtifact } from "../lib/report-artifact-store.js";
 import { encodeCsv, encodeJson, encodeParquet, FORMAT_META } from "./formats.js";
-import { renderReportPdf, type Branding } from "./pdf.js";
+import { renderReportPdf, resolveReportLocale, type Branding, type ReportLocale } from "./pdf.js";
 
 export interface ValidateResult {
   ok: boolean;
@@ -85,6 +85,9 @@ export interface RunInput {
   /** Persistence seam — Postgres-backed in production. */
   repo: ReportsRepository;
   branding?: Branding;
+  /** F7: the reader's language (validated by resolveReportLocale; anything
+   *  unsupported is English). Takes precedence over branding.locale. */
+  locale?: string;
   now?: () => number;
   /** Data source resolvers read from. Defaults to the process source
    *  (seed in dev/test, fail-closed service source in production). */
@@ -108,6 +111,7 @@ export function prepareRun(input: Omit<RunInput, "repo"> & Partial<Pick<RunInput
       format: ReportFormat;
       params: Record<string, unknown>;
       cacheKey: string;
+      locale: ReportLocale;
     } {
   const { def } = input;
 
@@ -135,14 +139,23 @@ export function prepareRun(input: Omit<RunInput, "repo"> & Partial<Pick<RunInput
     return { ok: false, status: 400, code: "INVALID_FORMAT" };
   }
 
-  const cacheKey = cacheKeyOf("tenant-scope.v2/" + def.id, validation.params, input.tenantId, format);
-  return { ok: true, format, params: validation.params, cacheKey };
+  // F7: a PDF's bytes depend on its language, so the language is part of its
+  // cache identity (an English PDF is never served to an Arabic request).
+  const locale = resolveReportLocale(input.locale ?? input.branding?.locale);
+  const cacheKey = cacheKeyOf(
+    "tenant-scope.v2/" + def.id,
+    validation.params,
+    input.tenantId,
+    format,
+    format === "pdf" ? locale : undefined,
+  );
+  return { ok: true, format, params: validation.params, cacheKey, locale };
 }
 
 /** Execute a fully-prepared run (resolve + encode + store artifact + persist). */
 export async function executeRun(
   input: RunInput,
-  prepared: { format: ReportFormat; params: Record<string, unknown>; cacheKey: string },
+  prepared: { format: ReportFormat; params: Record<string, unknown>; cacheKey: string; locale?: string },
 ): Promise<ReportRun> {
   const { repo, def } = input;
   const now = input.now ?? Date.now;
@@ -196,7 +209,10 @@ export async function executeRun(
       callerScope: input.callerScope,
       dataSource: input.dataSource ?? getReportDataSource(),
     });
-    const encoded = await encode(def, prepared.format, result.rows, input.branding);
+    const encoded = await encode(def, prepared.format, result.rows, {
+      ...input.branding,
+      locale: resolveReportLocale(prepared.locale ?? input.locale ?? input.branding?.locale),
+    });
     const stored = await putReportArtifact(
       `${def.id}/${run.id}.${encoded.extension}`,
       encoded.buffer,

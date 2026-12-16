@@ -13,7 +13,7 @@
  */
 import { OBJECTIVE_DRIFT_REASON } from "@aivo/aivo-intelligence-contracts";
 import type { LessonGateRefusal, ReadyTutorOffer } from "@aivo/lesson-shell";
-import type { ServedLessonGateTelemetry } from "./served-lesson-gate.js";
+import type { FixtureReviewFailureDetail, ServedLessonGateTelemetry } from "./served-lesson-gate.js";
 
 const REVIEW_GATE = "redteam-review";
 
@@ -117,6 +117,33 @@ export interface LessonGateRefusalInput extends ServedGateFailureInput {
   /** Other content tried through the same gate before refusing. */
   fallbacksTried: readonly string[];
   readyTutors?: readonly ReadyTutorOffer[];
+  /**
+   * Set true ONLY for verified fixture-diagnostic service requests (never real
+   * learners) to attach bounded `reviewFailureDetails` for staging triage.
+   */
+  includeFixtureDiagnostics?: boolean;
+  /**
+   * Bounded failed-rubric quotes carried separately from telemetry so logs
+   * never receive quotes; read ONLY when `includeFixtureDiagnostics` is true.
+   */
+  fixtureFailureDetails?: readonly FixtureReviewFailureDetail[];
+}
+
+function sanitizeFailureDetails(
+  raw: readonly FixtureReviewFailureDetail[] | undefined,
+): Array<{ dimension: string; quote: string }> {
+  if (!Array.isArray(raw)) return [];
+  const out: Array<{ dimension: string; quote: string }> = [];
+  for (const item of raw) {
+    if (!item || typeof item.dimension !== "string" || typeof item.quote !== "string") continue;
+    const dim = item.dimension.trim();
+    if (!SAFE_CODE_RE.test(dim)) continue;
+    const quote = item.quote.replace(/[\x00-\x1f\x7f]+/g, " ").trim().slice(0, 200);
+    if (!quote) continue;
+    out.push({ dimension: dim, quote });
+    if (out.length >= 3) break;
+  }
+  return out;
 }
 
 /** The 503 body for a refused serve. `retryable` is true only when an identical request can end differently. */
@@ -125,6 +152,9 @@ export function buildLessonGateRefusal(input: LessonGateRefusalInput): LessonGat
   const digest = input.telemetry?.lessonDigest ?? null;
   const outcome = input.telemetry?.verdictOutcome ?? null;
   const drift = objectiveDriftOfRefusal(input);
+  const fixtureDetails = input.includeFixtureDiagnostics
+    ? sanitizeFailureDetails(input.fixtureFailureDetails)
+    : [];
   return {
     error: "lesson_gate_failed",
     code: "lesson_gate_failed",
@@ -134,6 +164,7 @@ export function buildLessonGateRefusal(input: LessonGateRefusalInput): LessonGat
     verdictOutcome: outcome === "passed" || outcome === "rejected" || outcome === "unavailable_refused" ? outcome : null,
     verdictSource: input.telemetry?.verdictSource ?? "not_invoked",
     reviewFailureReasons: failure.reviewFailureReasons,
+    ...(fixtureDetails.length ? { reviewFailureDetails: fixtureDetails } : {}),
     verdictId: input.telemetry?.verdictId ?? null,
     lessonDigestPrefix: typeof digest === "string" && /^[0-9a-f]{12,}$/.test(digest) ? digest.slice(0, 12) : null,
     contentSource: input.contentSource,

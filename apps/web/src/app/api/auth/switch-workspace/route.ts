@@ -16,7 +16,7 @@
 import { NextResponse } from "next/server";
 import { serviceBaseUrl } from "@/lib/services/registry";
 import { getSession, writeSession } from "@/lib/auth/session";
-import { extractSchoolScopeClaims } from "@/lib/auth/identity";
+import { extractSchoolScopeClaims, mapIdentityRoleStrict } from "@/lib/auth/identity";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import type { Role } from "@/lib/contracts/types";
@@ -26,7 +26,8 @@ export const dynamic = "force-dynamic";
 
 const ROLES: readonly Role[] = [
   "learner", "parent", "caregiver", "teacher", "therapist",
-  "platform_admin", "district_admin", "school_admin", "sped_lead",
+  "counselor", "paraprofessional", "case_manager", "community_facilitator",
+  "platform_admin", "district_admin", "sponsor_admin", "school_admin", "sped_lead",
 ];
 
 /** Decode a JWT payload WITHOUT verifying — only to read display/role/tenant
@@ -43,6 +44,10 @@ function decodeClaims(token: string): Record<string, unknown> {
 }
 
 function mapRole(raw: unknown, fallback: Role): Role {
+  if (typeof raw === "string") {
+    const mapped = mapIdentityRoleStrict(raw);
+    if (mapped) return mapped;
+  }
   const r = String(raw ?? "").toLowerCase() as Role;
   return ROLES.includes(r) ? r : fallback;
 }

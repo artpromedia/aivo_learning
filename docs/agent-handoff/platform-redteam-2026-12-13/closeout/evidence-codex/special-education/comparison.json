@@ -1,0 +1,206 @@
+{
+  "switch": "AIVO_FEATURE_ADMIN_DASHBOARDS_V3",
+  "notes": "Chromium fixture captures at 320, 390, 834, 1112 and 1440 px. The before-and-off folder holds the common bytes from the two independent renders. SHA-256 for each capture follows. See the close-out report for scope.",
+  "cases": [
+    {
+      "file": "sped-home-ar-1112.webp",
+      "before": "bd5494bd1946984af7ca73d51c0c1381b6c79578b8c33787cfa605b67e61f341",
+      "beforeOverflowPx": 0,
+      "off": "bd5494bd1946984af7ca73d51c0c1381b6c79578b8c33787cfa605b67e61f341",
+      "offOverflowPx": 0,
+      "on": "e1e6745958d16ab35f9cfa11f01444e58c664f1b16b7339acae845a942f7df36",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-home-ar-1440.webp",
+      "before": "8d62bd627f93ba3170fcd607cabf6634b4edc821d915bf378858af9944a46a83",
+      "beforeOverflowPx": 0,
+      "off": "8d62bd627f93ba3170fcd607cabf6634b4edc821d915bf378858af9944a46a83",
+      "offOverflowPx": 0,
+      "on": "bd6466b6ccdc044d5385cd353ae325de4039607cb569f9fa28a5aa05adb3904e",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-home-ar-320.webp",
+      "before": "f711368e14a11b07384792ff129bfebcb72f5c59c5a07189bcbb352522ff1784",
+      "beforeOverflowPx": 0,
+      "off": "f711368e14a11b07384792ff129bfebcb72f5c59c5a07189bcbb352522ff1784",
+      "offOverflowPx": 0,
+      "on": "b42c2de77a272a680f17b6a70b5346cea606497378a1fc583ed3f07ad05246f2",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-home-ar-390.webp",
+      "before": "64c8d0bdb2efcbeb7702b415f363851b7b298321304be693f83c88d2a2e42f58",
+      "beforeOverflowPx": 0,
+      "off": "64c8d0bdb2efcbeb7702b415f363851b7b298321304be693f83c88d2a2e42f58",
+      "offOverflowPx": 0,
+      "on": "02d2284c836576af91ff3b0ce1ea6db79a2665847700d8a31b1e04a0c5524aaf",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-home-ar-834.webp",
+      "before": "b9c24f9cc1d20d79fa597040f8233cb6d28982ac2b3948224a96ca765ff6ce26",
+      "beforeOverflowPx": 0,
+      "off": "b9c24f9cc1d20d79fa597040f8233cb6d28982ac2b3948224a96ca765ff6ce26",
+      "offOverflowPx": 0,
+      "on": "9e13eae886c6d54f50d14759393b25b4aa9f0b4f3ad315dbd84f4a830f0480ea",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-home-en-1112.webp",
+      "before": "e5ca85fbb2b01ca08a9775e0024e148740aafe7706f18866894bb5f1b6889a8d",
+      "beforeOverflowPx": 0,
+      "off": "e5ca85fbb2b01ca08a9775e0024e148740aafe7706f18866894bb5f1b6889a8d",
+      "offOverflowPx": 0,
+      "on": "e481a3bc22e994d53bb599351eed0b054e4bb9431e7a49d7f321010c7af0e60e",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-home-en-1440.webp",
+      "before": "dc00abc6c6d51cca359ac4ed3e15d00db41837608aa91bd650db0e6ed9916d7b",
+      "beforeOverflowPx": 0,
+      "off": "dc00abc6c6d51cca359ac4ed3e15d00db41837608aa91bd650db0e6ed9916d7b",
+      "offOverflowPx": 0,
+      "on": "99907487ad05d0e89507b3ceca6ffba3d1f965fb0c34b73e1f9ade733298698b",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-home-en-320.webp",
+      "before": "084ace9e41207903e813296a14992df181f28529580bca430926f591c3052c2e",
+      "beforeOverflowPx": 0,
+      "off": "084ace9e41207903e813296a14992df181f28529580bca430926f591c3052c2e",
+      "offOverflowPx": 0,
+      "on": "cd389fe08c4ce89caa591dc5dc31a39ac85b8e5ee68879dc6539cbda7d4e2c58",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-home-en-390.webp",
+      "before": "1f07f4124037e0ba604da3348ea34bfe9643de3120eb076252f8e2f205877a17",
+      "beforeOverflowPx": 0,
+      "off": "1f07f4124037e0ba604da3348ea34bfe9643de3120eb076252f8e2f205877a17",
+      "offOverflowPx": 0,
+      "on": "ced3d73f6db91abf255c14efa74090f969abfa6d034b5d21eff7512596c2856a",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-home-en-834.webp",
+      "before": "3e53479b3852c10d48eace6b78b0471a0887a54e63e06c06eb394f4ad1d97c1b",
+      "beforeOverflowPx": 0,
+      "off": "3e53479b3852c10d48eace6b78b0471a0887a54e63e06c06eb394f4ad1d97c1b",
+      "offOverflowPx": 0,
+      "on": "38651a4544d5066f3973a84a045b4114c3b800e11ae80f59c305a0dd65d4aef1",
+      "onOverflowPx": 0,
+      "route": "/admin"
+    },
+    {
+      "file": "sped-reviews-ar-1112.webp",
+      "before": "c55f8ecf44eae67ca295083bfbbd638ae8a9141b4851ca625fc5790def9ae15c",
+      "beforeOverflowPx": 0,
+      "off": "c55f8ecf44eae67ca295083bfbbd638ae8a9141b4851ca625fc5790def9ae15c",
+      "offOverflowPx": 0,
+      "on": "64c73506a64183405d2661182c3491d891bff9fec9ccfd5a2c684e4faa515aac",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    },
+    {
+      "file": "sped-reviews-ar-1440.webp",
+      "before": "25d145f0ef4ec248846c59e61ccff5d9bdfc27f7329651733a46ad94a5255084",
+      "beforeOverflowPx": 0,
+      "off": "25d145f0ef4ec248846c59e61ccff5d9bdfc27f7329651733a46ad94a5255084",
+      "offOverflowPx": 0,
+      "on": "b3da5e6b9d99b500b8172ce3781730a45636a5d9a9f11e89a6e64c23474d0d61",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    },
+    {
+      "file": "sped-reviews-ar-320.webp",
+      "before": "8ee5bdd0aa50532ec756e78541a571b1652b79e6acfd78cf16cad97dd63f98a5",
+      "beforeOverflowPx": 0,
+      "off": "8ee5bdd0aa50532ec756e78541a571b1652b79e6acfd78cf16cad97dd63f98a5",
+      "offOverflowPx": 0,
+      "on": "2c033854fd20f9b20d95b48528f8c2b758760a0ba62a51623c48fb2ca2529907",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    },
+    {
+      "file": "sped-reviews-ar-390.webp",
+      "before": "b57784f03e97fff27d32ab0e1664d4ecfb54cdcf2961083a4499d1b9d6a38437",
+      "beforeOverflowPx": 0,
+      "off": "b57784f03e97fff27d32ab0e1664d4ecfb54cdcf2961083a4499d1b9d6a38437",
+      "offOverflowPx": 0,
+      "on": "e5c70ea94e6f567b0497e7c9c55039ac46df537fa0789321021c9512e297a9f8",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    },
+    {
+      "file": "sped-reviews-ar-834.webp",
+      "before": "974bbb5b3bff110468ccef0e90747fe63e995b094b3acecdc934fd6bd351ba98",
+      "beforeOverflowPx": 0,
+      "off": "974bbb5b3bff110468ccef0e90747fe63e995b094b3acecdc934fd6bd351ba98",
+      "offOverflowPx": 0,
+      "on": "7ad41515224278d47fb8713426fb611a326d3f2e7511a2a8f93f3fa43c6477e9",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    },
+    {
+      "file": "sped-reviews-en-1112.webp",
+      "before": "67d3c4cf2b0924511911a46d8f86e8a0995a80822354e5e9b3b5137110876e1e",
+      "beforeOverflowPx": 0,
+      "off": "67d3c4cf2b0924511911a46d8f86e8a0995a80822354e5e9b3b5137110876e1e",
+      "offOverflowPx": 0,
+      "on": "2a787452f291eae1d6c585fb54dc06fa05615ca8c05b33f0b3e799ff69b644ce",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    },
+    {
+      "file": "sped-reviews-en-1440.webp",
+      "before": "0c90cb1f6e12c88fcdef13e1ff356b16efe327fe9db4ffcd598f6f9aa3f4b9af",
+      "beforeOverflowPx": 0,
+      "off": "0c90cb1f6e12c88fcdef13e1ff356b16efe327fe9db4ffcd598f6f9aa3f4b9af",
+      "offOverflowPx": 0,
+      "on": "f4a8dd498844b1f97bc44c81c47a3c6e14fcc45d4b862b1f602c17bfe226b998",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    },
+    {
+      "file": "sped-reviews-en-320.webp",
+      "before": "88a1bd72ad81ef0ffd4f0296b4be863bc60ce1f4dd853b7bd87a3d94d44cd5f4",
+      "beforeOverflowPx": 43,
+      "off": "88a1bd72ad81ef0ffd4f0296b4be863bc60ce1f4dd853b7bd87a3d94d44cd5f4",
+      "offOverflowPx": 43,
+      "on": "22433d5d24093dca286be90960f8e1dc620ca31430bcccdea89334d92fb3b2cb",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    },
+    {
+      "file": "sped-reviews-en-390.webp",
+      "before": "346792f5a490b879eec1e6f4d5e9a739fd8eefa9f69508d309a6a55a821efb95",
+      "beforeOverflowPx": 0,
+      "off": "346792f5a490b879eec1e6f4d5e9a739fd8eefa9f69508d309a6a55a821efb95",
+      "offOverflowPx": 0,
+      "on": "c347e4343dab8d6ff1b499cf3e7621bea08966877a78328c1bf4813b028a31f7",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    },
+    {
+      "file": "sped-reviews-en-834.webp",
+      "before": "0be1061c7b7bd9e31e295e3550df4253c301be1977415878983ae58029e7852f",
+      "beforeOverflowPx": 0,
+      "off": "0be1061c7b7bd9e31e295e3550df4253c301be1977415878983ae58029e7852f",
+      "offOverflowPx": 0,
+      "on": "09122a74d44cb359721885745e6819e8b446f322055349dd96830792bcb17853",
+      "onOverflowPx": 0,
+      "route": "/admin/school/[schoolId]/sped?tab=deadlines"
+    }
+  ]
+}

@@ -9467,6 +9467,103 @@
                         },
                         "delta30d": {
                           "type": "number"
+                        },
+                        "activeInPeriod": {
+                          "type": [
+                            "null",
+                            "number"
+                          ]
+                        },
+                        "previousActiveInPeriod": {
+                          "type": [
+                            "null",
+                            "number"
+                          ]
+                        },
+                        "newInPeriod": {
+                          "type": [
+                            "null",
+                            "number"
+                          ]
+                        },
+                        "previousNewInPeriod": {
+                          "type": [
+                            "null",
+                            "number"
+                          ]
+                        },
+                        "previousWindow": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "required": [
+                            "windowStart",
+                            "windowEnd"
+                          ],
+                          "properties": {
+                            "windowStart": {
+                              "type": "string"
+                            },
+                            "windowEnd": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "activityState": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "unavailable"
+                          ]
+                        }
+                      }
+                    },
+                    "participationTrend": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "properties": {
+                        "previousWindow": {
+                          "type": [
+                            "null",
+                            "object"
+                          ],
+                          "additionalProperties": true,
+                          "required": [
+                            "windowStart",
+                            "windowEnd",
+                            "daysObserved",
+                            "avgMastery",
+                            "avgOnTrack"
+                          ],
+                          "properties": {
+                            "windowStart": {
+                              "type": "string"
+                            },
+                            "windowEnd": {
+                              "type": "string"
+                            },
+                            "daysObserved": {
+                              "type": "number"
+                            },
+                            "avgMastery": {
+                              "type": [
+                                "null",
+                                "number"
+                              ]
+                            },
+                            "avgOnTrack": {
+                              "type": [
+                                "null",
+                                "number"
+                              ]
+                            }
+                          }
+                        },
+                        "previousWindowState": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "unavailable"
+                          ]
                         }
                       }
                     },

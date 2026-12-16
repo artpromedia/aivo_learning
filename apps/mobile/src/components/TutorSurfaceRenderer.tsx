@@ -12,7 +12,7 @@ import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
 import { scoringTarget, stageResponseArtifact, type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
 import { SurfaceReceiptReview } from "./SurfaceReceiptReview";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
-import { applyMathKeypadKey } from "@aivo/learner-ui/math-keypad";
+import { applyMathKeypadKey, hasUnfilledMathSlot } from "@aivo/learner-ui/math-keypad";
 import { MathKeypadNative } from "./MathKeypadNative";
 
 export function TutorSurfaceRenderer(props: {
@@ -174,9 +174,11 @@ function MathExpressionNative({
   const t = useTranslations("mobile.components.tutorSurface");
   const tStage = useTranslations("learner.lesson.stage");
   const [value, setValue] = React.useState("");
+  const trimmedValue = value.trim();
+  const canSubmit = !disabled && trimmedValue.length > 0 && !hasUnfilledMathSlot(trimmedValue);
   const submit = () => {
     const trimmed = value.trim();
-    if (trimmed) onCapture(trimmed);
+    if (trimmed && !hasUnfilledMathSlot(trimmed)) onCapture(trimmed);
   };
   return (
     <SurfaceFrame beat={beat}>
@@ -199,11 +201,11 @@ function MathExpressionNative({
           />
           <Pressable
             testID="tutor-math-submit"
-            disabled={disabled || !value.trim()}
+            disabled={!canSubmit}
             accessibilityRole="button"
             accessibilityLabel={t("submit")}
             onPress={submit}
-            style={[s.circleBtn, (disabled || !value.trim()) && s.disabled]}
+            style={[s.circleBtn, !canSubmit && s.disabled]}
           >
             <Icon name="send" size={17} color={C.white} />
           </Pressable>

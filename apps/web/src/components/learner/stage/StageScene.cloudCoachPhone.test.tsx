@@ -320,4 +320,168 @@ describe("D11-R4 StageScene CloudCoachStrip and phone reflow", () => {
     });
     expect(container.querySelector('[data-stage-coach] img')?.getAttribute("src")).not.toBe("/assets/cloud-coach/well-done.svg");
   });
+
+  it("M7: accepts physical keyboard -, ., / on fraction range scenes, blocks Enter on unfinished fractions, and omits unsupported keys on count scenes", async () => {
+    const onSubmit = vi.fn(async (): Promise<SceneSubmitResult> => ({
+      result: "correct",
+      reveal: null,
+      feedback: "Great!",
+      revealHint: null,
+      revealAnotherWay: null,
+    }));
+    const fracRange = sampleScene({
+      sceneId: "nova-frac-range-m7",
+      answer: {
+        kind: "range",
+        target: -2.4,
+        tolerance: 0.001,
+        numericGrammar: { version: "numeric/v1", decimal: ".", fraction: true },
+      },
+    });
+    mountWorking(fracRange, { onSubmit });
+
+    // Brackets are never accepted by interpretNumeric and must not be offered
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="("]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key=")"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="/"]')).toBeTruthy();
+
+    // Type -12/ via physical keyboard; Enter on unfinished "-12/" must NOT submit
+    for (const key of ["-", "1", "2", "/"]) {
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      });
+    }
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    // Complete denominator and submit via Enter
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "5", bubbles: true }));
+    });
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ sceneResponse: expect.objectContaining({ value: "-12/5" }) }),
+      expect.anything(),
+    );
+  });
+
+  it("M7: omits unsupported fraction, decimal, negative, and bracket keys on count StageScenes", () => {
+    mountWorking(sampleScene({ sceneId: "nova-count-m7", answer: { kind: "count", target: 5 } }));
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="/"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="fraction"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="."]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="("]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="1"]')).toBeTruthy();
+  });
+
+  it("omits fraction keys and ignores physical / on range StageScenes when numericGrammar.fraction is not enabled", () => {
+    const plainRange = sampleScene({
+      sceneId: "nova-plain-range-no-frac",
+      answer: { kind: "range", target: 90, tolerance: 2 },
+    });
+    mountWorking(plainRange);
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="/"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="fraction"]')).toBeNull();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="."]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="stage-math-keypad"] button[data-key="−"]')).toBeTruthy();
+
+    for (const key of ["3", "/", "4"]) {
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      });
+    }
+    const entryEl = container.querySelector("[aria-live='polite']");
+    expect(entryEl?.textContent).not.toContain("/");
+  });
+
+  it("E2: calls preventDefault on accepted physical math keys including / while ignoring unrelated keys", () => {
+    const fracRange = sampleScene({
+      sceneId: "nova-range-e2-prevent-default",
+      answer: {
+        kind: "range",
+        target: 0.75,
+        tolerance: 0.001,
+        numericGrammar: { version: "numeric/v1", decimal: ".", fraction: true },
+      },
+    });
+    mountWorking(fracRange);
+
+    const dispatchKey = (key: string) => {
+      const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      act(() => {
+        window.dispatchEvent(event);
+      });
+      return event.defaultPrevented;
+    };
+
+    expect(dispatchKey("3")).toBe(true);
+    expect(dispatchKey("/")).toBe(true);
+    expect(dispatchKey("4")).toBe(true);
+    expect(dispatchKey("Backspace")).toBe(true);
+    expect(dispatchKey("a")).toBe(false);
+  });
+
+  it("E2 follow-up: skips physical keyboard handler when focus is on a button or link so Enter presses that control instead of submitting", () => {
+    const onSubmit = vi.fn(async (): Promise<SceneSubmitResult> => null);
+    const fracRange = sampleScene({
+      sceneId: "nova-range-e2-focus-control",
+      answer: {
+        kind: "range",
+        target: 3,
+        tolerance: 0.001,
+        numericGrammar: { version: "numeric/v1", decimal: ".", fraction: true },
+      },
+    });
+    mountWorking(fracRange, { onSubmit });
+
+    // Type an answer first so check would otherwise be eligible on Enter
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "3", bubbles: true, cancelable: true }));
+    });
+
+    // Focus an interactive button (e.g. a help/break/coach button) and press Enter
+    const externalButton = document.createElement("button");
+    externalButton.type = "button";
+    externalButton.textContent = "Help";
+    container.appendChild(externalButton);
+    externalButton.focus();
+
+    const buttonEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    act(() => {
+      externalButton.dispatchEvent(buttonEnter);
+    });
+    expect(buttonEnter.defaultPrevented).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    // Focus an anchor link and press Enter
+    const externalLink = document.createElement("a");
+    externalLink.href = "#break";
+    externalLink.textContent = "Take a break";
+    container.appendChild(externalLink);
+    externalLink.focus();
+
+    const linkEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    act(() => {
+      externalLink.dispatchEvent(linkEnter);
+    });
+    expect(linkEnter.defaultPrevented).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    // Even when focus is on a keypad button itself, Enter must activate that button, not call runCheck
+    const padButton = container.querySelector<HTMLButtonElement>('[data-testid="stage-math-keypad"] button[data-key="1"]')!;
+    padButton.focus();
+    const padEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    act(() => {
+      padButton.dispatchEvent(padEnter);
+    });
+    expect(padEnter.defaultPrevented).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });
