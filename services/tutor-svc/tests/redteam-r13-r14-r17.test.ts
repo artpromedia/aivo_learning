@@ -400,3 +400,93 @@ test("R2: none_on_file carries confirmed supports into contract.supports.require
   assert.equal(mixedTeaching.contract.supports.required[0].key, "read_aloud");
   assert.equal(mixedTeaching.contract.supports.unmappedRequired.length, 2);
 });
+
+test("A3 caller audit: resolveSessionTeaching (open + rebind) and refreshSessionTeaching (turn) mode declaration", async () => {
+  const noneOnFileSwitchLookup = {
+    status: "none_on_file" as const,
+    requiredAccommodations: ["switch_access"],
+    requiredAccommodationSources: [{ accommodation: "switch_access", authority: "iep" as const }],
+    confirmedSupports: ["switch_access"],
+  };
+
+  // Caller 1: agentSession.ts:1033 (session open) — omitting offeredResponseModes passes null -> refused.
+  const openOmitted = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-a3-1",
+    tutorKey: "sage",
+    subjectRequested: "reading",
+    lookup: noneOnFileSwitchLookup,
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    now: VERIFY_NOW,
+  });
+  assert.equal(openOmitted.status, "refused");
+  assert.equal((openOmitted as { code: string }).code, "required_support_unavailable");
+
+  // Caller 1 (declared): agentSession.ts:1033 with explicit compatible offeredResponseModes -> resolved.
+  const openDeclared = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-a3-1",
+    tutorKey: "sage",
+    subjectRequested: "reading",
+    lookup: noneOnFileSwitchLookup,
+    offeredResponseModes: ["touch", "switch"],
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    now: VERIFY_NOW,
+  });
+  assert.equal(openDeclared.status, "resolved");
+  const heldTeaching = (openDeclared as { status: "resolved"; teaching: SessionTeaching }).teaching;
+
+  // Caller 2: agentSession.ts:1159 (curriculum objective rebind) inherits held.offeredResponseModes.
+  const rebind = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-a3-1",
+    tutorKey: "sage",
+    subjectRequested: "reading",
+    lookup: noneOnFileSwitchLookup,
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    held: heldTeaching,
+    objective: {
+      kind: "enrolled_curriculum",
+      targetObjectiveId: "obj-a3",
+      standardCode: "RL.6.1",
+      framework: "CCSS",
+      subjectId: "reading",
+    },
+    now: VERIFY_NOW,
+  });
+  assert.equal(rebind.status, "resolved");
+
+  // Caller 3: agentSession.ts:662 -> refreshSessionTeaching -> resolveSessionTeaching (turn refresh)
+  // inherits held.offeredResponseModes when unchanged, and refuses if the turn surface explicitly drops "switch".
+  const turnInherited = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-a3-1",
+    tutorKey: "sage",
+    subjectRequested: heldTeaching.subjectRequested,
+    held: heldTeaching,
+    lookup: noneOnFileSwitchLookup,
+    offeredResponseModes: heldTeaching.offeredResponseModes,
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    now: VERIFY_NOW,
+  });
+  assert.equal(turnInherited.status, "resolved");
+
+  const turnDroppedSwitch = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-a3-1",
+    tutorKey: "sage",
+    subjectRequested: heldTeaching.subjectRequested,
+    held: heldTeaching,
+    lookup: noneOnFileSwitchLookup,
+    offeredResponseModes: ["touch"],
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    now: VERIFY_NOW,
+  });
+  assert.equal(turnDroppedSwitch.status, "refused");
+  assert.equal((turnDroppedSwitch as { code: string }).code, "required_support_unavailable");
+});
