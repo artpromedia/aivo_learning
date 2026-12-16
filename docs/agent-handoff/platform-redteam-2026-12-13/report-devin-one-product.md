@@ -114,3 +114,20 @@ All Phase A deliverables are written and pushed:
   - `readPublicPilotSummary({ now?, enforceReviewDate? })` reads Choice 15 `pilot-summary` verbatim with its 4-week series and mandatory non-independent caveats.
   - `readPublicFamilyExperiences(channel = "marketing_web")` enforces Choice 16 via `projectFamilyExperiences` + `assertPublicationSafety` (keeps unverified composite quotes unpublished with `parentAccounts: []` and `parentAccountsStatus.state = "awaiting_verified_records"`).
 - **Contract & tests for Codex:** `apps/web/src/lib/marketing/__tests__/d15-area6-public-site-reads.test.ts` (**5/5 PASS**); `pnpm --filter ./apps/web run typecheck` **exit 0**. Codex's Area 6 public-site screens can now import directly from `@/lib/marketing/public-site-reads`.
+
+---
+
+## 6. Phase B — Area 7 (Documents) landed for Codex (2026-12-16)
+
+- **Email documents (`services/comms-svc/src/lib/document-layout.ts`, MT-13, B1.13, B1.28):**
+  - Derived `DOCUMENT_TOKENS` from `packages/design-tokens/src/generated/tokens.css:5-24` (`#F9F8FE` page, `#FFFFFF` surface, `#F1F0F6` soft, `#E4E0EC` line, `#28233F` ink, `#5D5671` muted), brand name `"Aivo Learning"` (never `"AIVO"`), and all 10 locales in `DOCUMENT_LOCALE_SPECS` (Inter + Noto Sans SC/JP/KR/Arabic/Devanagari + `dir="rtl"` for `ar`).
+  - `renderSignInCodeDocument`: rejects missing/invalid 6-digit codes with `mfa_code_missing_or_invalid` (no `000000` fallback), groups `3 + 3` LTR, keeps the code out of `subject` and `preheader`, and preserves plain-text parity.
+  - `renderInvitationDocument`: keeps learner details out of subject/HTML/text, validates `https://` `acceptUrl`, explains opening grants no access, and uses ink CTA (`>= 44px`).
+  - `renderReportReadyDocument`: keeps learner names and results inside the signed-in workspace, preserves incomplete-evidence and practice-vs-school notes, and validates `https://` `reportUrl`.
+  - Existing `email-layout.ts` / `branded-templates.test.ts` left intact while the Area 7 switch is off.
+- **Progress report HTML/PDF (`services/reports-svc/src/runners/pdf.ts`, MT-15, FA-6, IA-28):**
+  - Updated `renderReportHtml` to default to `"Aivo Learning"` (never `"AIVO"`), D1 ink `#28233F`, Inter + Noto script font stacks, `lang`/`dir` (`rtl` for `ar`), and accessible logo `alt`.
+  - Exported `buildProgressReportFilename()` producing learner-name-free `progress-YYYY-MM-DD.pdf`.
+  - Kept HTML fallback explicitly typed as `text/html; charset=utf-8` (never labeled `application/pdf`).
+- **Family IEP copy (Choice 20):** Untouched — no route added and no delivery changed.
+- **Tests:** `services/comms-svc/tests/d15-area7-documents.test.ts` + `branded-templates.test.ts` (**10/10 PASS**, `tsc --noEmit` 0 errors); `services/reports-svc` (`d15-area7-documents.test.ts` + whole suite, `tsc --noEmit` 0 errors).
