@@ -18,18 +18,18 @@ import type { CustomerAdminScope } from "../../types";
 const READ_AT = "2026-12-16T00:00:00.000Z";
 
 const DISTRICT_SCOPE: CustomerAdminScope = {
+  kind: "organization",
   tenantId: "tenant-dist-1",
   orgKind: "district",
   displayName: "Lincoln Unified",
-  schoolSelection: { kind: "organization" },
 };
 
 const SCHOOL_SCOPE: CustomerAdminScope = {
+  kind: "school",
   tenantId: "tenant-dist-1",
   orgKind: "district",
   displayName: "Oakridge Elementary",
   schoolId: "school-1",
-  schoolSelection: { kind: "single", schoolId: "school-1" },
 };
 
 function okEnvelope<T>(data: T, source = "test") {
