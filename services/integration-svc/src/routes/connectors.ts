@@ -656,10 +656,16 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
 
   app.post(
     "/api/integrations/connectors/:id/student-match-queue/:itemId/resolve",
-    { preHandler: requireStudentMatchQueueAdmin },
+    {
+      preHandler: requireStudentMatchQueueAdmin,
+      ...audited("integration.student_match_queue.resolved", {
+        entityType: "student_match_queue",
+        entityId: (r) => (r.params as { itemId?: string })?.itemId ?? "",
+      }),
+    },
     async (req: any, reply: any) => {
       const user = req.user;
-      const tenantId = user?.tenantId;
+      const tenantId = req.user?.tenantId;
       const role = String(user?.role ?? "").toUpperCase();
       if (!tenantId || !["SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(role)) {
         return reply.code(403).send({ error: "forbidden" });
@@ -667,6 +673,19 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       const allowedSchoolIds = role === "SCHOOL_ADMIN" ? actorSchoolIds(user) : undefined;
       if (role === "SCHOOL_ADMIN" && (!allowedSchoolIds || allowedSchoolIds.length === 0)) {
         return reply.code(403).send({ error: "forbidden" });
+      }
+      const [conn] = await db
+        .select({ id: integrationConnections.id })
+        .from(integrationConnections)
+        .where(
+          and(
+            eq(integrationConnections.id, req.params.id),
+            eq(integrationConnections.tenantId, tenantId),
+          ),
+        )
+        .limit(1);
+      if (!conn) {
+        return reply.code(404).send({ error: "connection_not_found" });
       }
       const body = (req.body ?? {}) as { action?: string; learnerId?: string };
       const action = body.action === "dismiss" ? "dismiss" : "match";
