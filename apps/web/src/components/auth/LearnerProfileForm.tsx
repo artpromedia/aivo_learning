@@ -39,6 +39,7 @@ import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Bird, Cat, Check, Cloud, Delete, Dog, Fish, Flower2, Moon, Plus, Rabbit, Snail, Star, Sun, Turtle, Volume2 } from "lucide-react";
 import { signInLearner, signInLearnerWithBadge } from "@/lib/auth/actions";
+import { resolveLearnerPictureKey, type LearnerPictureKey } from "@/lib/auth/learner-picture";
 import { Button } from "@/components/primitives/Button";
 import { cn } from "@/lib/cn";
 import { configureLearnerAnalytics, trackLearnerEvent } from "@/lib/learner-analytics";
@@ -46,7 +47,20 @@ import { configureLearnerAnalytics, trackLearnerEvent } from "@/lib/learner-anal
 /** Digits 1 to 9. Zero sits in the last row, between clear and delete. */
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 const PIN_LENGTH = 4;
-const PICTURE_CHOICES = [Cat, Dog, Bird, Fish, Turtle, Rabbit, Snail, Flower2, Star, Sun, Moon, Cloud];
+const PICTURE_ICON_BY_KEY: Record<LearnerPictureKey, typeof Cat> = {
+  cat: Cat,
+  dog: Dog,
+  bird: Bird,
+  fish: Fish,
+  turtle: Turtle,
+  rabbit: Rabbit,
+  snail: Snail,
+  flower: Flower2,
+  star: Star,
+  sun: Sun,
+  moon: Moon,
+  cloud: Cloud,
+};
 /**
  * Wrong tries before the screen offers a grown-up. Five is late enough that an
  * ordinary slip does not trigger it, and early enough that a learner who
@@ -326,7 +340,8 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
           >
             {profiles.map((u, i) => {
               const on = profile === u.id;
-              const Picture = PICTURE_CHOICES[i % PICTURE_CHOICES.length]!;
+              const pictureKey = resolveLearnerPictureKey(u);
+              const Picture = PICTURE_ICON_BY_KEY[pictureKey];
               return (
                 <button
                   key={u.id}

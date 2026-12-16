@@ -606,6 +606,18 @@ These include the completion-signal and serving-graph tests; IEP linkage and evi
    - **M8 (`0513` / `support.ts`):** use `lpad` only up to 6 digits (`CASE WHEN n >= 1000000 THEN 'SUP-' || n::text ELSE 'SUP-' || lpad(n::text, 6, '0') END`), parse `oldestOpenAt` as UTC (`Z`), and run the real migration file (already done in `0f5bff737`).
    - **`b403801d6` / `8bbb4545d` / `839910b5d` minor lines:** fix in Section C alongside Support findings 2–6 and S7–S8/L1–L4 (don't set `first_response_at` on failed delivery; lock consent decision against double-write and reject non-UUID `subjectUserId`; add erase/export handling for `support_tickets.requester_email`/`requester_name`).
 
+### B3 — D15 Phase B data changes (B1.B1, B1.B2, Choices 7 & 7b)
+- **B1.B1 (`proposal-d15-iep-section-version.md`, zero migration):** Added `services/iep-svc/src/lib/section-version.ts` (`checkSectionExpectedVersion`) and wired it into `services/iep-svc/src/routes/version-sections.ts` (present levels `PATCH`), `services/iep-svc/src/routes/version-supports.ts` (all 8 draft support section `PATCH`es, allowing optional `expectedVersion` in schema), and `services/iep-svc/src/routes/goals.ts` (`PATCH /api/iep/goals/:goalId`). Accepts optional `expectedVersion` (body) or `If-Match` (header), returns HTTP `409 { code: "STALE_VERSION", currentVersion, updatedBy, updatedAt }` on conflict, and remains backward-compatible when omitted.
+- **B1.B2 (`proposal-d15-learner-picture.md`, zero migration):** Added `apps/web/src/lib/auth/learner-picture.ts` (`resolveLearnerPictureKey` reading stored `picture:<key>` with deterministic FNV-1a `learner.id` fallback — never list position `i`), added `pictureKey` to `DeviceLearnerProfile` in `apps/web/src/server/auth/device-learner-profiles.ts`, and updated `apps/web/src/components/auth/LearnerProfileForm.tsx` to render icons from `pictureKey` instead of `PICTURE_CHOICES[i % length]`.
+- **Choices 7 & 7b (`owner-gates.md:88-89`, with existing-session proof):**
+  - Choice 7: `apps/web/src/app/therapist/layout.tsx` now admits `["therapist", "case_manager", "counselor"]`; `apps/web/src/app/teacher/layout.tsx` now admits `["teacher", "paraprofessional"]`; updated `roleHomeAdmitsRole` in `apps/web/src/lib/auth/roles.ts`.
+  - Choice 7b: `services/identity-svc/src/lib/provisionable-roles.ts` pauses new provisioning of `INTERVENER` and `SCHOOL_NURSE` (`PAUSED_PROVISIONABLE_ROLES`, excluded from `DISTRICT_PROVISIONABLE_ROLES`) while leaving existing users/sessions untouched.
+- **Verification:**
+  - `services/iep-svc`: `src/lib/section-version.test.ts` **4/4 PASS**; `tsc --noEmit` 0 errors.
+  - `apps/web`: `b3-d15-picture-and-roles.test.ts` + `s1-provisionable-roles.test.ts` + `learner-profiles-route.test.ts` **32/32 PASS** (proves existing sessions keep working, paused roles stay safe, and learner pictures never shift on add/remove/reorder).
+- **Note:** D15 Areas 2, 6, and 7 remain held on owner decision B1.13 ("Aivo Learning" vs "Aivo").
+
+
 
 
 
