@@ -783,3 +783,9 @@ D23 asks the lead to put those gates to the owner in one message, and gives each
 - **A1 / D21 choice 7:** the owner gives the approving review, from the account `iamofemeofem`. #607 was approved at `47d910dc` (14:35 UTC). Every required check passed on that head; the three non-required failures are the fixture cause (B6.5) and the report-only control-plane-on job.
 - **Not decided by this:** the merge itself. Merging to `main` starts Build & Publish Artifacts, and Deploy — Staging follows it automatically (B2).
 
+**Answered by the owner, 2026-12-16 (staging review of the new design).** The owner wrote: "I want all switches turned on so we can view the new design ins staging", then, after the lead advised a separate pull request, "I want staging to run once so add it to 607".
+
+- Every new-design switch is on in **staging only**, in #607: the five one-product areas, `AIVO_FEATURE_ADMIN_DASHBOARDS_V3`, `AIVO_FEATURE_ADULT_EXPERIENCE_V2`, `AIVO_FEATURE_LEARNER_STAGE_V1` (with identity-svc), `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` (with learning-svc) and `AIVO_PLATFORM_HOME_V3`. Base and production stay off.
+- `AIVO_PLATFORM_CONTROL_PLANE_V2` stays off (D14 choice 4), as the lead recommended.
+- For staging only, this sets aside: the Part 3 rule that a switch's staging journeys pass before its staging line (they cannot run until B6.5); the owner's B6.6 condition for the learner switches; and the open D7. None of these is set aside for production. Each production line still needs its own approval after staging certifies the commit with the switch on.
+
