@@ -1,0 +1,9 @@
+# AIVO_FEATURE_LEARNER_EXPERIENCE_V2: false to true in staging
+
+- Changed in: infra/k8s/web/overlays/staging/kustomization.yaml (aivo-web-flags) and infra/helm/aivo-service/values-staging-learning-svc.yaml (learning-svc projects the same lesson). Base and production stay "false".
+- Owner decision: 16 Dec 2026, "I want all switches turned on so we can view the new design ins staging" and "I want staging to run once so add it to 607". For staging only, this sets aside the owner's B6.6 condition (no learner switch before B6.7 delivers the supports) and the open D7 (`docs/agent-handoff/platform-redteam-2026-12-13/DECISIONS.md`).
+- Run that walked the surface with the new value: https://github.com/artpromedia/aivo_learning/actions/runs/49808834258 (job "browser specs, switches on (learner-stage-switch)", workflow `switch-on.yml`)
+- Environment and build the run used: the switch-on workflow on #607 at commit `47d910dc0`, a local Next server on the runner with every new-design switch on (`scripts/ci/switch-on/switches-on.env`), Chromium. Not staging, and no image build.
+- Flows and specs in that run that cover the surface: `e2e/tests/ui/learner-stage-switch.ui.spec.ts`: "live stage frame matches AIVO_FEATURE_LEARNER_STAGE_V1 and real prepare honours AIVO_FEATURE_LEARNER_EXPERIENCE_V2"; "G3: plain range scene without numericGrammar.fraction omits fraction keys in browser".
+- Result: passed.
+- Not covered by the run: the flows the learner-surface gate lists for this flag. That means the Maestro flows (mobile), the staging journeys, and the browser end-to-end specs for this surface; none of them has run with the value on. Mobile is not changed by this record (`apps/mobile/eas.json` is untouched). The staging journeys need the fixture register route (B6.5) before they can run. Regulation supports (visual timer, first-then) do not render in a served session until B6.7.
