@@ -2673,6 +2673,37 @@ The owner asked: "pull the latest from devin and write up follow up prompts for 
 
 **Not checked in this review:** the lead read and did not run `25d7664d` (S1) and `84faa83b` (checkout); did not review Codex's nine commits or twelve of Antigravity's thirteen; did not run any browser spec, any mobile test or any full suite. The inventories' line references were spot-checked, not all verified.
 
+### Close-out checks in a complete checkout, and the review of every lane commit (2026-12-16)
+
+The owner sent the D23 lead prompt again with the close-out note. The lead did L1 and L3 of `closeout/prompt-claude-code.md` and the first switch-on run of Part 3, in a complete checkout (every dependency installed, 62 of 62 packages built, Postgres 16 and Redis 7 local). Commands and results are in `evidence/closeout-checks-2026-12-16.md`; three reviews by reading, one per lane, were checked by the lead where they carry weight. Nothing ran in Actions.
+
+| Check | Result |
+| --- | --- |
+| Release gate, 67 audits | 67 of 67 (with helm and kustomize on the path) |
+| Web typecheck | 2 errors, Devin's test (`rebuilt-homes.test.ts:24,32`) |
+| Platform console typecheck | 2 errors, Codex's test (`batch-three.test.tsx:217,235`) |
+| Web unit suite | 14,522 of 14,523; one failure, five links in Devin's builders to pages that do not exist |
+| Platform console unit suite | 1,794 of 1,795; one failure, Codex's test (`batch-two.test.tsx:207`) |
+| The same with every switch on except the control plane | 1,794 of 1,795, the same failure: the rebuilt platform home passes with its switch on |
+| The same with the control plane on too | 8 more failures, all on pages that change under the control plane, which stays off (D14 choice 4) |
+| Admin service on a database | 548 of 553; 3 tests left behind by Devin's `8d1a8df7` (no product regression) |
+| Billing service on a database, with Redis | 673 of 673 |
+| Math check after `2919fe98` | 33 pass; the residues of A7 are closed as asked |
+
+**What the review found that matters most.** The lane prompts each end with an "E" list.
+
+1. **Devin's console builders (`d21e979b`) are not ready for Codex to build on:** the special-education home counts reviews due within 7 days twice; the sponsor builder reads field names and reason words the billing service does not send, so a figure withheld to protect another group would be described as a small group; several figures fall back to zero or to a preview list; five links go nowhere. The name rule holds. Nothing is wired to a page.
+2. **District item 1.1 (`ebf4cbb8`) misses one of finding 11's conditions:** the opt-in activity read shares the overview's 4-connection pool with no bound, so a burst can starve the core reads and trip the shared breaker.
+3. **The checkout fix (`84faa83b`) refuses the discount, for 25 hours, to a parent who goes back from Stripe and checks out again for the same learner.** Before the fix they got it. The lead reads O6 as one discount per subscription, not per attempt; if the owner meant otherwise, the behaviour stays. Two smaller defects: two checkouts at once can share a hold and leave a redemption unrecorded; S3 still fails between a hold's expiry and the daily sweep.
+4. **The keypad (`7b24f6c8`) still lets an unfinished fraction be submitted** when a minus comes before the fraction key (`-/34`), which costs the learner an attempt.
+5. **The console popover (`bd4b1b1b`) pulls focus back to its trigger** whenever it closes, including when the person clicked elsewhere.
+6. **Codex's single-coupon dialog** shows "nothing is confirmed; please retry" when a retry meets the code the first request already created.
+7. Sound on review: Codex's top bar and rebuilt platform home; Devin's O1 and O2, T14, R5 and S1; six of Antigravity's commits.
+
+**Received since and only partly checked:** Devin's `267e82ad` to `023b0418` (the B6.7 proposal and the caller audit, the bulk-coupon transaction, the closed reason list, the D4.4 and D4.6 queries, A7, A8 answers, the plan-reviews queue read). The billing suite and the math check pass on them; the rest is not reviewed. Antigravity reports more commits (three proposals, G3, G4, G5.1, a StudioUI size floor, a sponsor-page landmark fix, the three specs rewritten and run in Chrome) that have not reached the branch.
+
+**Owner lines.** B6.9 (the 4.MD.B.4 fix) is now ready, with the lead's recommendation to approve. Devin's revision answers the four points; the lead checked that the reviewer never sees the teaching segment and that no app validates the new focus value.
+
 ### The switch table (2026-12-15, 22:00 UTC)
 
 One row of `evidence/switch-blockers.md`, section 1, has changed since it was written (the platform home, below). No switch was touched. In short:
@@ -2970,3 +3001,4 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-15 (fifth lead session, D23): Devin pushed the checkout fixes S3 to S6 (`84faa83b`; received, not reviewed) and asked what is next. The lead's order: S9 (approved), then the R2 defects, the math-check forms and the red-team refusal for 4.MD.B.4, then the D14 builders, then the PR 604 support items. `unappliedDiscount` has no reader in `apps/` yet; with Codex.
 - 2026-12-15 (fifth lead session, D23): **the red-team review's reason in run 1302 is `objective_teaching_quality`,** read from the run's artifact, not from staging's logs (the lead has no access to those). It matches Devin's finding, checked by the lead: the 4.MD.B.4 topic map entry only reads a plot in halves and quarters, while the objective asks to make one with eighths and to add and subtract from it. Two of the run's three attempts ended `ai_unreachable`. Devin writes the proposal for the entry and the prompt pin; it goes to the owner as a line.
 - 2026-12-16 (fifth lead session, D23): **close-out prompts written for all four lanes at `bd2f8999`** (`closeout/`), at the owner's request. Devin's S9 commit holds under the real migrator; the math-check forms are fixed; R2's tests pass, with a second validator rule changed without a line (B6.6) and the regulation supports still not delivered (B6.7). Devin's 4.MD.B.4 proposal is returned with four points (its focus prints grade 6 terms and rounded decimals). The branch fails the browser lane-coverage gate on three new specs. Lines B6.6 to B6.13 and D4.4 to D4.6 added for the owner. No pull request, run, switch line or setting.
+- 2026-12-16 (fifth lead session, D23): **L1 and L3 done in a complete checkout** (`evidence/closeout-checks-2026-12-16.md`). Audits 67 of 67; web suite 14,522 of 14,523; platform suite 1,794 of 1,795, the same with every switch on but the control plane; admin-svc 548 of 553; billing-svc 673 of 673; both app typechecks fail with 2 errors each, all in lane tests. The three lane reviews found defects in Devin's console builders, district item 1.1 and the checkout fix, Antigravity's keypad and console popover, and Codex's coupon dialog; each lane's close-out prompt gained an "E" list. B6.9 is ready for the owner. No pull request, run, switch line or setting.

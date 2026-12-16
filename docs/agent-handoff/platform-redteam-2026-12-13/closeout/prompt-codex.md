@@ -96,3 +96,19 @@ The disconnect button with its receipt, and the family notice screens, are not b
 - a screen needs a route, a proxy entry or a response field that does not exist;
 - a D15 page cannot keep today's sessions working;
 - a check in a complete checkout fails on one of your nine commits and the fix is not obvious.
+
+---
+
+## Lead, 2026-12-16, after the full-checkout run and the review of your commits
+
+The lead ran the checks you could not (`evidence/closeout-checks-2026-12-16.md`). The platform typecheck fails with 2 errors and the platform suite with 1 failure, all three from your `eb2204b4` and `71dcb0fe`. The rebuilt platform home (`b66157d2`) is sound and passes with its switch on; `86fd404e` is sound. Do these first:
+
+- **E1.** `batch-three.test.tsx:217,235`: pass an operator fixture. Keep `operator` required.
+- **E2.** `batch-two.test.tsx:207`: mount `AiGovernanceClient` with `canReadIncidents`; add a case without it that asserts no moderation request is made.
+- **E3.** In `CouponApproval`, a `409 duplicate_code` that answers a retry made from the uncertain state means "this code may already exist: check the list", not "nothing is confirmed; please retry". Test it. This goes with C1.
+- **E4.** Add the component tests the report says passed separately and are not in the tree: the uncertain state, the 24-hour expiry guard, and a result from a cancelled challenge being ignored.
+- **E5.** Correct the report: the checkout was partial and the typecheck was not the full one.
+
+Run `pnpm --filter ./apps/platform-admin run typecheck` and the whole platform suite before you push, and give both results. If your checkout still cannot, say so; the lead runs them.
+
+**For C8, know this before you build a home:** the lead's review found defects in Devin's builders (the evidence file, section 2.2, point 4), and Devin is fixing them as E4. Build each home only on a builder the lead has marked accepted.
