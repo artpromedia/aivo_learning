@@ -13,7 +13,7 @@
  */
 import { OBJECTIVE_DRIFT_REASON } from "@aivo/aivo-intelligence-contracts";
 import type { LessonGateRefusal, ReadyTutorOffer } from "@aivo/lesson-shell";
-import type { ServedLessonGateTelemetry } from "./served-lesson-gate.js";
+import type { FixtureReviewFailureDetail, ServedLessonGateTelemetry } from "./served-lesson-gate.js";
 
 const REVIEW_GATE = "redteam-review";
 
@@ -37,7 +37,7 @@ export interface ServedGateFailureInput {
   failedGates: readonly string[];
   telemetry:
     | (Pick<ServedLessonGateTelemetry, "verdictOutcome" | "verdictSource" | "verdictFailureReasons" | "verdictId" | "lessonDigest"> &
-        Partial<Pick<ServedLessonGateTelemetry, "reviewErrorCode" | "objectiveDriftFamilies" | "verdictFailureDetails">>)
+        Partial<Pick<ServedLessonGateTelemetry, "reviewErrorCode" | "objectiveDriftFamilies">>)
     | null;
 }
 
@@ -122,10 +122,15 @@ export interface LessonGateRefusalInput extends ServedGateFailureInput {
    * learners) to attach bounded `reviewFailureDetails` for staging triage.
    */
   includeFixtureDiagnostics?: boolean;
+  /**
+   * Bounded failed-rubric quotes carried separately from telemetry so logs
+   * never receive quotes; read ONLY when `includeFixtureDiagnostics` is true.
+   */
+  fixtureFailureDetails?: readonly FixtureReviewFailureDetail[];
 }
 
 function sanitizeFailureDetails(
-  raw: ServedLessonGateTelemetry["verdictFailureDetails"],
+  raw: readonly FixtureReviewFailureDetail[] | undefined,
 ): Array<{ dimension: string; quote: string }> {
   if (!Array.isArray(raw)) return [];
   const out: Array<{ dimension: string; quote: string }> = [];
@@ -148,7 +153,7 @@ export function buildLessonGateRefusal(input: LessonGateRefusalInput): LessonGat
   const outcome = input.telemetry?.verdictOutcome ?? null;
   const drift = objectiveDriftOfRefusal(input);
   const fixtureDetails = input.includeFixtureDiagnostics
-    ? sanitizeFailureDetails(input.telemetry?.verdictFailureDetails)
+    ? sanitizeFailureDetails(input.fixtureFailureDetails)
     : [];
   return {
     error: "lesson_gate_failed",

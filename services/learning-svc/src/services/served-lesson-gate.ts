@@ -525,13 +525,13 @@ export interface ServedLessonReviewInput {
   requestId?: string;
 }
 
+export type FixtureReviewFailureDetail = { dimension: string; quote: string };
+
 export interface ServedLessonGateTelemetry {
   lessonDigest: string | null;
   verdictSource: "certified" | "cache_hit" | "fresh_review" | "not_invoked";
   verdictOutcome: string | null;
   verdictFailureReasons: string[];
-  /** Bounded failed-rubric quotes (max 3, <= 200 chars each) for fixture diagnostics only. */
-  verdictFailureDetails?: Array<{ dimension: string; quote: string }>;
   /** The signed verdict's id, for looking the review up in logs. Null when no review ran. */
   verdictId: string | null;
   /** Why the review ended without a verdict (see servedReviewErrorCode). Null when it returned one. */
@@ -839,7 +839,18 @@ function aacFirstLearner(input: ServedLessonGateInput): boolean {
 
 export type ServedLessonGateResult =
   | { ok: true; envelope: LessonEnvelope; participationAdvisory?: string; telemetry?: ServedLessonGateTelemetry }
-  | { ok: false; envelope: LessonEnvelope | null; failedGates: string[]; telemetry?: ServedLessonGateTelemetry };
+  | {
+      ok: false;
+      envelope: LessonEnvelope | null;
+      failedGates: string[];
+      telemetry?: ServedLessonGateTelemetry;
+      /**
+       * Bounded failed-rubric quotes (max 3, <= 200 chars each), kept strictly
+       * outside ServedLessonGateTelemetry so no log line ever carries lesson quotes.
+       * Read only by buildLessonGateRefusal when includeFixtureDiagnostics is true.
+       */
+      fixtureFailureDetails?: FixtureReviewFailureDetail[];
+    };
 
 // The binding of a served skill to its contract objective lives in its own
 // module so generation (lesson-script-generator) reads the same one.
@@ -882,7 +893,6 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     verdictSource,
     verdictOutcome,
     verdictFailureReasons,
-    ...(verdictFailureDetails.length ? { verdictFailureDetails } : {}),
     verdictId,
     reviewErrorCode,
     objectiveDrift,
@@ -996,7 +1006,13 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     const telemetry = buildTelemetry();
     return result.ok
       ? { ok: true, envelope: result.envelope, ...(advisory ? { participationAdvisory: advisory } : {}), telemetry }
-      : { ok: false, envelope: result.envelope, failedGates: result.failedGates, telemetry };
+      : {
+          ok: false,
+          envelope: result.envelope,
+          failedGates: result.failedGates,
+          telemetry,
+          ...(verdictFailureDetails.length ? { fixtureFailureDetails: verdictFailureDetails } : {}),
+        };
   } catch {
     return { ok: false, envelope: null, failedGates: ["envelope_projection"], telemetry: buildTelemetry() };
   }
