@@ -247,6 +247,12 @@ The typecheck passes. `@aivo/admin-contracts` passes 216 of 216, with a clean ty
 - `services/admin-svc/tests/ws2-ai-costs.test.ts`: updated `aiCostsStub` to key on the query (`hasLtBound` from Drizzle's `where` SQL tree + `select(fields)`) instead of `.then` call order, keeping both cases intact including 200 with `previousCostState: "unavailable"` when the earlier read fails.
 - **Whole-suite verification (`services/admin-svc`, fresh migrated Postgres 16):** `pnpm --filter @aivo/admin-svc test` → **551 passed, 0 failed, 2 skipped (553 total)** (`exit 0`).
 
+### Close-out E2 — `rebuilt-homes.test.ts` scope fix + full `apps/web` typecheck
+- Fixed `DISTRICT_SCOPE` and `SCHOOL_SCOPE` in `apps/web/src/lib/admin-dashboard/rebuilt-homes/__tests__/rebuilt-homes.test.ts` to use `CustomerAdminScope`'s `kind` (`"organization"` / `"school"`) and `schoolId` instead of `schoolSelection`.
+- `rebuilt-homes.test.ts`: **5/5 PASS**.
+- Full `NODE_OPTIONS="--max-old-space-size=8192" pnpm --filter ./apps/web run typecheck`: `exit 2` with **0 errors** in `rebuilt-homes.test.ts` (only `src/server/core/rbac.ts:79` — tracked under **E6** — and `StageScene.tsx:326` from unbuilt stage package remain).
+
+
 
 
 
