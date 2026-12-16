@@ -147,3 +147,21 @@ The lead reviewed the five builders you sent: `evidence/builder-acceptance-2026-
 - The platform's input types must match the service's real responses, and the tests must use those responses.
 
 This goes after 7.0 to 7.2 and before 7.3.
+
+### 7.5 After the lead's check of `7ecde926`, `badbc357`, `d3d9fe87` and `f16a4f6b` (16 Dec, later)
+
+**Done and checked:**
+- **7.1:** `/therapist` is therapist-only again; case managers and counselors land on `/staff/me/caseload`.
+- **7.2:** one strict return-path check, used by both callers; it refuses backslashes, encoded backslashes, control characters and other origins.
+- **B4.1:** guardian phone omitted.
+- **B4.2:** a school administrator now sees only their own schools' queue.
+
+The web auth, scope and teacher tests pass, 587 of 587.
+
+Still owed, in this order:
+1. **Case managers' caseload comes from the wrong record.** You scoped `case_manager` and `counselor` by `iep_services.providerId`, the therapist's service line. iep-svc decides a case manager from an active, unexpired `sped_team_memberships` row (`services/iep-svc/src/lib/authz.ts:16,110,192`, role `case_manager` / `team_member`). A case manager who delivers no service line sees no learner at all. Use the same rule as iep-svc's `resolveIepLearnerAccess` (team membership, plus a service line for providers), in both `assertCanReadLearner` and `readableLearnerIds`. Test a case manager with a team membership and no service line (sees the learner), an expired membership (refused) and another school's learner (refused).
+2. **integration-svc fails one test after `d3d9fe87`** (883 of 884 on a database). `d20-proposal3-student-matching.test.ts:119` "matches by SIS ID, then email, then existing LTI link" expects one email match and gets 0. The new verified-email rule rejects the fixture's email. Requiring a verified email is right: give the fixture a verified email, and add the case that an unverified email does not match. Run the whole service suite before you push.
+3. **The builders** (`evidence/builder-acceptance-2026-12-16.md`, "Second review"):
+   - special education is accepted, with the overdue boundary owed;
+   - school, district, sponsor and platform are not yet. The defects your fix introduced come first: the ended term shown as 0 days, the two signals for "ended", and "no term calendar found" for a failed read. Then the platform adapter.
+4. B4.3 (disconnect): state the supported route and the date source in the report, as B4 asked. Then section C.

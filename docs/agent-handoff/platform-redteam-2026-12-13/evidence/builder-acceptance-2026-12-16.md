@@ -69,3 +69,15 @@ No fabricated zero was found.
 ## What this means for Codex
 
 Apply only the special-education part of the held homes patch, against `sped-home.ts` at `d2f50f82`; the two owed fixes do not change its shape. Hold district, school, sponsor and platform.
+
+## Second review, after `f16a4f6b` (16 Dec, later)
+
+Tests as written pass: web 18 of 18, platform 69 of 69. All links in all five builders now reach real pages. Nothing outside the tests calls any of the five builders yet.
+
+| Builder | Verdict | Still owed |
+| --- | --- | --- |
+| Special education | **Accepted** (unchanged) | The overdue boundary. The service flags a row overdue by `Math.round(days) < 0` (`school-overview.ts:964-970`), while the KPI counts `reviewDate < now`, so a review 6 hours late shows "Due today" and is counted overdue. Compute both from `reviewDate` against `readAt`. Remove the impossible fixtures: an ok envelope with `windows: null` (`rebuilt-homes.test.ts:314,458`), and a date that cannot be 0 days. |
+| School | Not yet | Most items fixed (term label, no-data tone, wording, empty earlier window). **New: the label prints "no term calendar found" for every unresolved reason** (`school-home.ts:85`), including `calendar_unreadable`, a failed read. Choose the words by `reasonCode`. Queue rows still say "Due in 0 days". The overdue KPI lacks the 12-month qualifier. Remove the impossible fixture (`:478`). |
+| District | Not yet | The window, the upcoming reviews and compliance are fixed. **New:** the same `reasonCode` wording, and with `period: "term"` and no `periodResolution` (a failed read) the label now claims "This term (90 days)" (`district-home.ts:66-75`). Add the year and unresolved-term tests. |
+| Sponsor | Not yet | Each withheld KPI now carries its reason word and sentence, absent cohorts read "not read", and the window is 30 days. **New: an ended term shows `{ok, 0} days`** (confirmed, `sponsor-home.ts:408-416`), a substitute figure. Show "ended" with no number. "Ended" also uses two signals, so `status: expired` with `daysRemaining: 12` shows ended in the KPI and "12 days remaining" in the attention strip: use one signal. Cohort rows carry the sentence but not the reason word. The made-up `vouchers` input can still give `basis: complete`: remove that path until a read exists. The fixture is still hand-built and leaves out `economics`, which the service always returns. Use a real `buildSponsorDashboard` output, and delete the old impossible fixture (`:366-413`). |
+| Platform | Not yet | Links and the "Tenants" label are fixed. **No adapter exists:** `adaptMetrics` (`platform-api/server.ts:301-324`) still drops `nonprofit`, `foundation`, `sponsor` and `aiPrevious24h`, and falls back to demo figures. A missing `state` now defaults to "ok". `sources` is typed as objects where the service sends strings. An error body from usage trends has no `points`, so `trends.points.reduce` throws (`rebuilt-home.ts:166`). Write the adapter (no demo fallback, keep every field), and test with raw responses, including a degraded source with a null figure and an error body. |
