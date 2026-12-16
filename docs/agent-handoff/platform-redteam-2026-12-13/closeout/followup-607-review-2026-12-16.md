@@ -24,6 +24,8 @@ From the lead. #607 is at `f54bd279`. Every required check passes. It cannot mer
 | F6 | `e2983ce8` (lead) | Client gate on the full normalized path; new server layout on `students/[learnerId]`. Today's sessions: a teacher opens everything as before; a paraprofessional opens the list only. 13 new tests; the six paraprofessional denials (client and soft navigation) fail on the old gate; web 15,437 passed |
 | F7 | `d30d8beb` (lead) | The request's language (Accept-Language, which the BFF forwards), checked against the PDF fonts, else English; the locale is in the PDF cache key. reports-svc has no account locale in its request context and reading one needs a new identity lookup, so the account locale is not used; scheduled runs stay English. 6/6. The 4 `role-exports.db` failures are the same before the change (that path renders `pdf-document.ts`) |
 
+| F3 follow-up | `6ca8b53f` (lead) | Two threads opened at 13:13 UTC on Devin's push (4946420610, 4946420685). The new DB suite was missing from the db-certification manifest (`check-manifest` failed locally with `manifest.unlisted-db-suite`; now registered, minCases 6). Support DELETE locked the row before the version, the reverse of F3's PATCH: a forced interleaving deadlocks on the old order (40P01, a 500) and waits on the new one. Objective and measurement-plan POSTs take the version lock first too. iep-svc 728/728 with Postgres |
+
 Also run: `node scripts/run-all-audits.mjs` 67/67 (with helm and kustomize on the path), web tsc, lint and internal-navigation.
 
 The lead answers and resolves each thread once the fix is pushed and checked. Hand each lane its prompt below as it is written.
