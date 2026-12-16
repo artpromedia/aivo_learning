@@ -1,3 +1,4 @@
+import { isPausedProvisionableRole } from "../lib/provisionable-roles.js";
 import { exchangeWorkforceSso } from "../lib/workforce-sso.js";
 import { WorkforceRefusal } from "../lib/workforce-claims.js";
 import { canonicalWebOrigin } from "../lib/auth-abuse.js";
@@ -3136,6 +3137,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const operatorInvite = isProvisionableOperatorRole(role);
       if (!operatorInvite && !(INVITE_ACCEPT_ROLES as readonly string[]).includes(role)) {
         return reply.status(400).send({ error: "This invitation has an unsupported role." });
+      }
+      // D15 Choice 7b: an invitation for a paused role (intervener, school
+      // nurse) creates no account until that role's screens exist. Existing
+      // users and their sessions are untouched; only acceptance is refused.
+      if (isPausedProvisionableRole(role)) {
+        return reply.status(400).send({
+          error: "This invitation can't be accepted yet. Ask the person who invited you to try again later.",
+          code: "invite_role_paused",
+        });
       }
 
       const email = invite.email.trim().toLowerCase();

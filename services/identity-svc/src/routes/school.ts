@@ -41,6 +41,7 @@ import {
   STAFF_DORMANT_THRESHOLD_DAYS,
 } from "../lib/read-state.js";
 import { eq, and, gt, isNull, inArray, ilike, exists, notExists, count, sql } from "drizzle-orm";
+import { isPausedProvisionableRole } from "../lib/provisionable-roles.js";
 import { ALREADY_REVOKED, inviteStateAfterMiss, markInviteRevokedOrThrow, runInviteRevoke } from "../lib/invite-revoke.js";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
@@ -485,10 +486,16 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         "COUNSELOR",
         "PARAPROFESSIONAL",
         "CASE_MANAGER",
-        "INTERVENER",
-        "SCHOOL_NURSE",
       ] as const;
       const inviteRole = requestedRole ? String(requestedRole).trim().toUpperCase() : "TEACHER";
+      // D15 Choice 7b: interveners and school nurses are paused from new
+      // provisioning until their screens exist, on every invite path.
+      if (isPausedProvisionableRole(inviteRole)) {
+        return reply.status(400).send({
+          error: "This role cannot be invited yet. Its workspace is not ready.",
+          code: "staff_role_paused",
+        });
+      }
       if (!SCHOOL_STAFF_ROLES.includes(inviteRole as (typeof SCHOOL_STAFF_ROLES)[number])) {
         return reply.status(400).send({
           error: `Invalid role. Allowed: ${SCHOOL_STAFF_ROLES.join(", ")}`,
