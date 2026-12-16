@@ -2,11 +2,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
+import * as platformApi from "@/lib/platform-api";
 import { clientMessages } from "@/i18n/messages";
 import messages from "../../../../../messages/en.json";
 import { CouponReceipt, submitCoupon, type CouponAttempt } from "../CouponApproval";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 const operator = { name: "Finance desk", email: "", initials: "FD", role: "finance" as const, canReadAudit: false };
 const single: CouponAttempt = {
@@ -22,6 +26,7 @@ describe("Coupon approval", () => {
   });
 
   it("keeps the request body and key across an uncertain write with a fresh proof", async () => {
+    const create = vi.spyOn(platformApi, "createCoupon");
     const send = vi.fn<typeof fetch>()
       .mockRejectedValueOnce(new TypeError("offline"))
       .mockResolvedValueOnce(Response.json({ ok: true, code: "TRIAL", replayed: true, auditDelivered: true }));
@@ -30,6 +35,8 @@ describe("Coupon approval", () => {
     expect(await submitCoupon(single, "fresh-proof")).toMatchObject({
       status: "success", data: { code: "TRIAL", auditDelivered: true, replayed: true },
     });
+    expect(create).toHaveBeenNthCalledWith(1, single.input, "first-proof", single.key);
+    expect(create).toHaveBeenNthCalledWith(2, single.input, "fresh-proof", single.key);
     expect(send).toHaveBeenCalledTimes(2);
     for (const [index, [url, init]] of send.mock.calls.entries()) {
       expect(url).toBe("/api/bff/billing/api/billing/admin/coupons");
@@ -44,9 +51,12 @@ describe("Coupon approval", () => {
   it("sends the proof and key on bulk and retains all codes even after a failed audit", async () => {
     const input = { couponType: "PROVISIONING" as const, count: 2, prefix: "PILOT" };
     const data = { ok: true, count: 2, codes: ["PILOT-ONE", "PILOT-TWO"], auditDelivered: false };
+    const generate = vi.spyOn(platformApi, "bulkGenerateCoupons");
     const send = vi.fn<typeof fetch>().mockResolvedValue(Response.json(data, { status: 201 }));
     vi.stubGlobal("fetch", send);
     expect(await submitCoupon({ key: "coupon-test-bulk", input }, "bulk-proof")).toMatchObject({ status: "success", data });
+    expect(generate).toHaveBeenCalledWith(input, "bulk-proof", "coupon-test-bulk");
+    expect(send).toHaveBeenCalledTimes(1);
     const [url, init] = send.mock.calls[0]!;
     expect(url).toBe("/api/bff/billing/api/billing/admin/coupons/bulk");
     expect(JSON.parse(String(init?.body))).toEqual(input);

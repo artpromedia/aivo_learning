@@ -7,8 +7,7 @@ import { Button } from "@/components/primitives";
 import { StepUpDialog } from "@/components/auth/StepUpDialog";
 import type { Operator } from "@/components/auth/useStepUp";
 import type { PlatformRole } from "@/lib/rbac/roles";
-import type { CouponInput, Result } from "@/lib/platform-api";
-import { bffMutate } from "@/lib/platform-api/client";
+import { bulkGenerateCoupons, createCoupon, type CouponInput, type Result } from "@/lib/platform-api";
 
 export type CouponOperator = Operator & { role: PlatformRole; canReadAudit: boolean };
 export type CouponAttempt = {
@@ -18,14 +17,11 @@ export type CouponAttempt = {
 type Outcome = { ok?: boolean; count?: number; code?: string; codes?: string[]; replayed?: boolean; auditDelivered?: boolean };
 export type Receipt = Outcome & { key: string; receivedAt: number };
 
-// The two legacy coupon helpers omit both headers. Use the shared client with
-// its explicit proof and key options. No write is used to discover the scope.
 export async function submitCoupon({ key, input }: CouponAttempt, proof: string): Promise<Result<Outcome>> {
   if (!proof.trim() || !key) return { status: "error", error: "step_up_required" };
-  const options = { idempotencyKey: key };
-  const result = "count" in input
-    ? await bffMutate<Outcome>("POST", "billing/api/billing/admin/coupons/bulk", input, proof, options)
-    : await bffMutate<Outcome>("POST", "billing/api/billing/admin/coupons", input, proof, options);
+  const result: Result<Outcome> = "count" in input
+    ? await bulkGenerateCoupons(input, proof, key)
+    : await createCoupon(input, proof, key);
   if (result.status !== "success") return result;
   const data = result.data;
   const matches = data?.ok === true && ("count" in input
