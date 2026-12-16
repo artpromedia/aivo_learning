@@ -39,20 +39,52 @@ vi.mock("@/lib/offline/reserveServiceWorker", async importOriginal => ({
   getCachedReserveEnvelopeFromWorker: cachedReserve,
 }));
 
+import { DEFAULT_LESSON_ENVELOPE_RENDER_PROFILE, type LessonEnvelope } from "@aivo/lesson-studio/client";
+
+function makeVerifiedEnvelope(title: string): LessonEnvelope {
+  return {
+    contract: "aivo.lesson-envelope.v1",
+    envelopeId: "studio-seq-fixture",
+    pipeline: "lesson_studio",
+    theme: "standard",
+    objective: { skillCode: "4.NF.B.3", title, targetGrade: "4" },
+    deliveryLevel: "4",
+    bridgeSkills: [],
+    media: [],
+    steps: [{ id: "step-1", stage: "practice", kind: "compose", prompt: "Show your thinking." }],
+    learnerContextDigest: "identity-digest",
+    renderProfile: { ...DEFAULT_LESSON_ENVELOPE_RENDER_PROFILE },
+    accommodationsApplied: [],
+    gateReceipts: {
+      runnerVersion: "test",
+      evaluatedAt: "2026-12-16T00:00:00Z",
+      allPassed: true,
+      checks: [{ gateId: "participation", status: "passed", note: "" }],
+      reviewVerdict: {
+        verdictId: "v-1",
+        reviewerModelId: "reviewer",
+        reviewerModelFamily: "independent",
+        generatorModelFamily: "generator",
+        passed: true,
+      },
+    },
+  };
+}
+
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe("web served Studio launch", () => {
   it("shows the Discovery hold screen instead of starting a blocked sequence", async () => {
     prepare.mockRejectedValue({ code: "discovery_review_required" });
-    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" unifiedStudioEnabled={false} />);
     expect(await screen.findByTestId("discovery-hold-screen")).toBeTruthy();
     expect(screen.queryByTestId("served-sequence")).toBeNull();
     expect(cachedReserve).not.toHaveBeenCalled();
   });
 
-  it("prepares the explicit Today occurrence using the authenticated learner input", async () => {
+  it("prepares the explicit Today occurrence using the authenticated learner input (switch off)", async () => {
     prepare.mockResolvedValue({ sequence: { title: "Served sequence", steps: [{}] } });
-    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" unifiedStudioEnabled={false} />);
     await waitFor(() => expect(prepare).toHaveBeenCalledWith(
       { learnerId: "authenticated-learner", taskOccurrenceId: "today-occurrence" },
       expect.any(AbortSignal),
@@ -60,27 +92,56 @@ describe("web served Studio launch", () => {
     expect((await screen.findByTestId("served-sequence")).textContent).toBe("Served sequence");
   });
 
+  it("prepares the explicit Today occurrence through LearningStudioHost when NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO is on (E8)", async () => {
+    prepare.mockResolvedValue({
+      sequence: { title: "Served sequence", steps: [{}] },
+      envelope: makeVerifiedEnvelope("Served sequence"),
+    });
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" unifiedStudioEnabled />);
+    await waitFor(() => expect(prepare).toHaveBeenCalledWith(
+      { learnerId: "authenticated-learner", taskOccurrenceId: "today-occurrence" },
+      expect.any(AbortSignal),
+    ));
+    expect(await screen.findByTestId("studio-envelope-host")).toBeTruthy();
+    expect((await screen.findByTestId("served-sequence")).textContent).toBe("Served sequence");
+  });
+
   it("includes the assignment launch pins when present", async () => {
     prepare.mockResolvedValue({ sequence: { title: "Assigned sequence", steps: [{}] } });
-    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="assignment-occurrence" assignmentId="assignment-id" expectedGenerationId="generation-held" />);
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="assignment-occurrence" assignmentId="assignment-id" expectedGenerationId="generation-held" unifiedStudioEnabled={false} />);
     await waitFor(() => expect(prepare).toHaveBeenCalledWith(
       { learnerId: "authenticated-learner", assignmentId: "assignment-id", occurrenceId: "assignment-occurrence", expectedGenerationId: "generation-held" },
       expect.any(AbortSignal),
     ));
   });
 
-  it("shows the exact recovery copy and offers retry only for retryable typed errors", async () => {
+  it("shows the exact recovery copy and offers retry only for retryable typed errors (switch off)", async () => {
     prepare.mockRejectedValueOnce({ state: { retryable: true } }).mockResolvedValueOnce({ sequence: { title: "Retry succeeded", steps: [{}] } });
-    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" unifiedStudioEnabled={false} />);
     expect(await screen.findByRole("heading", { name: "Let's get this ready" })).toBeTruthy();
     expect(screen.getByText("Your work is saved. Try again, or go back to Today.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect((await screen.findByTestId("served-sequence")).textContent).toBe("Retry succeeded");
   });
 
+  it("shows the exact recovery copy and retries through LearningStudioHost when NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO is on (E8)", async () => {
+    prepare
+      .mockRejectedValueOnce({ state: { retryable: true } })
+      .mockResolvedValueOnce({
+        sequence: { title: "Retry succeeded", steps: [{}] },
+        envelope: makeVerifiedEnvelope("Retry succeeded"),
+      });
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" unifiedStudioEnabled />);
+    expect(await screen.findByRole("heading", { name: "Let's get this ready" })).toBeTruthy();
+    expect(screen.getByText("Your work is saved. Try again, or go back to Today.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByTestId("studio-envelope-host")).toBeTruthy();
+    expect((await screen.findByTestId("served-sequence")).textContent).toBe("Retry succeeded");
+  });
+
   it("does not offer retry for a non-retryable contract error", async () => {
     prepare.mockRejectedValue({ state: { retryable: false } });
-    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" />);
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="today-occurrence" unifiedStudioEnabled={false} />);
     expect(await screen.findByRole("heading", { name: "Let's get this ready" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
@@ -94,7 +155,7 @@ describe("web served Studio launch", () => {
       accommodationsApplied: [], gateReceipts: { allPassed: true },
       createdAt: new Date().toISOString(),
     });
-    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="offline-reserve" />);
+    render(<StudioSequenceClient learnerId="authenticated-learner" tenantId="tenant" occurrenceId="offline-reserve" unifiedStudioEnabled={false} />);
     expect(await screen.findByTestId("studio-offline-reserve-banner")).toBeTruthy();
     expect(cachedReserve).toHaveBeenCalledWith({
       learnerId: "authenticated-learner", tenantId: "tenant", claimId: expect.any(String),
