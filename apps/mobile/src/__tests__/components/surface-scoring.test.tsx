@@ -255,7 +255,7 @@ test("R5: mobile TutorSurfaceRenderer clears stored operation marker on unreadab
   render(<TutorSurfaceRenderer beat={exactBeat as never} scope={scope} onCapture={onCapture} />);
   await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
 
-  fireEvent.changeText(screen.getByTestId("tutor-math-input"), "1//2");
+  fireEvent.changeText(screen.getByTestId("tutor-math-input"), "1 + ?");
   await act(async () => {
     fireEvent.press(screen.getByTestId("tutor-math-submit"));
   });
@@ -296,7 +296,7 @@ test("R5: mobile restart + GET recovery drops stored operation marker when unrea
   const first = render(<TutorSurfaceRenderer beat={exactBeat as never} scope={scope} onCapture={jest.fn()} />);
   await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
 
-  fireEvent.changeText(screen.getByTestId("tutor-math-input"), "1//2");
+  fireEvent.changeText(screen.getByTestId("tutor-math-input"), "1 + ?");
   await act(async () => {
     fireEvent.press(screen.getByTestId("tutor-math-submit"));
   });
