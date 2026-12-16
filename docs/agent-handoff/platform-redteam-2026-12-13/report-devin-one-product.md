@@ -103,3 +103,14 @@ All Phase A deliverables are written and pushed:
   - Updated `apps/web/src/app/(auth)/reset-password/page.tsx` so `identity-svc` reset links with `?token=<non-empty>` render `ResetPasswordView` even in dual mode, while bare `/reset-password` redirects to Clerk V2 recovery.
 - **Role homes & sign-in per provisionable role:** Already covered by `s1-provisionable-roles.test.ts` (20/20), `b3-d15-picture-and-roles.test.ts` (4/4), and `e7-paraprofessional-readonly-list.test.ts` (4/4).
 - **Contract & tests for Codex:** `apps/web/src/lib/auth/__tests__/d15-area2-access-recovery-session.test.ts` (**7/7 PASS**); full `apps/web/src/lib/auth/__tests__/` (**346/346 PASS** across 31 files); `pnpm --filter ./apps/web run typecheck` **exit 0**. Codex's Area 2 access screens can now consume `?reason=expired&returnTo=...` and `/forgot-password?credential=identity`.
+
+---
+
+## 5. Phase B — Area 6 (Public site) landed for Codex (2026-12-16)
+
+- **Governed public-site reads (`apps/web/src/lib/marketing/public-site-reads.ts`):**
+  - `PUBLIC_BRAND_NAME = "Aivo Learning"` (B1.13).
+  - `readGovernedPublicClaim(claimId, { now?, enforceReviewDate? })` reads `@aivo/public-claims-registry` verbatim through `mayRender()`, returning `{ status: "available", text, disclosure, figures, verifiedAt, nextReviewAt, pastReview }` or `{ status: "unavailable", reason: "missing" | "not_renderable" | "past_review" }` (never renders withdrawn `efficacy-metrics`/`testimonials`, and supports strict MT-5 `enforceReviewDate` exclusion).
+  - `readPublicPilotSummary({ now?, enforceReviewDate? })` reads Choice 15 `pilot-summary` verbatim with its 4-week series and mandatory non-independent caveats.
+  - `readPublicFamilyExperiences(channel = "marketing_web")` enforces Choice 16 via `projectFamilyExperiences` + `assertPublicationSafety` (keeps unverified composite quotes unpublished with `parentAccounts: []` and `parentAccountsStatus.state = "awaiting_verified_records"`).
+- **Contract & tests for Codex:** `apps/web/src/lib/marketing/__tests__/d15-area6-public-site-reads.test.ts` (**5/5 PASS**); `pnpm --filter ./apps/web run typecheck` **exit 0**. Codex's Area 6 public-site screens can now import directly from `@/lib/marketing/public-site-reads`.
