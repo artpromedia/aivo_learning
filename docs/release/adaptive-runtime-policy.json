@@ -96,7 +96,7 @@
     "value": "llm_test_bridge",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:54"
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:59"
    },
    "staging": {
     "value": "llm_test_bridge",
@@ -114,7 +114,7 @@
     "value": "true",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:56"
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:61"
    },
    "staging": {
     "value": "true",
@@ -126,13 +126,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:179",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:173",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:179",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:173",
      "value": "false"
     }
    ]
@@ -211,13 +211,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:147",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:141",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:147",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:141",
      "value": "false"
     }
    ]
@@ -242,13 +242,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:148",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:142",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:148",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:142",
      "value": "false"
     }
    ]
@@ -273,13 +273,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:149",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:143",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:149",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:143",
      "value": "false"
     }
    ]

@@ -20,7 +20,8 @@ export async function learnerStageEnabled(session: SessionData | null): Promise<
     if (!session.accessToken) {
       if (session.provider === "clerk" || session.lti || isImpersonationSessionData(session)) return false;
       const body = await fetchIdentityTenantFlags(session.tenantId);
-      return body?.tenantId === session.tenantId && body.flags?.learnerStageV1 === true;
+      const flags = body?.flags ?? {};
+      return body?.tenantId === session.tenantId && flags.learnerStageV1 === true;
     }
     const response = await fetch(buildUpstreamUrl(base, ["api", "users", "me", "flags"], ""), {
       headers: { Authorization: `Bearer ${session.accessToken}` },
@@ -32,7 +33,8 @@ export async function learnerStageEnabled(session: SessionData | null): Promise<
       return false;
     }
     const body = (await response.json()) as { flags?: { learnerStageV1?: boolean } };
-    return body.flags?.learnerStageV1 === true;
+    const flags = body.flags ?? {};
+    return flags.learnerStageV1 === true;
   } catch (error) {
     logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", reason: error instanceof Error ? error.name : "unknown" });
     return false;

@@ -506,10 +506,29 @@ describe("PR1 coverage: .jsx pages, comms-svc email routes and flag-backed claim
     assert.ok(report.findings.some((f) => f.file === route), JSON.stringify(report.findings));
   });
 
+  // The offline cases set the production learning-svc value themselves, so they
+  // test the gate and not whatever production carries today.
+  const LEARNING_VALUES = "infra/helm/aivo-service/values-production-learning-svc.yaml";
+  const withOfflinePackages = (value) => {
+    const flags = prodFlags();
+    const text = flags[LEARNING_VALUES];
+    const line = `  AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "${value}"`;
+    flags[LEARNING_VALUES] = /^\s+AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES:.*$/m.test(text)
+      ? text.replace(/^\s+AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES:.*$/m, line)
+      : text.replace(/^env:\s*$/m, `env:\n${line}`);
+    return flags;
+  };
+  const OFFLINE_CLAIM = "export const P = () => <p>Lessons work fully offline.</p>;\n";
+
   test("a reworded offline claim FAILS while offline packages are off in production", () => {
-    const { code, report } = runGate(fixtureRoot({ plant: { ...prodFlags(), [JSX_PAGE]: "export const P = () => <p>Lessons work fully offline.</p>;\n" } }));
+    const { code, report } = runGate(fixtureRoot({ plant: { ...withOfflinePackages("false"), [JSX_PAGE]: OFFLINE_CLAIM } }));
     assert.equal(code, 1);
     assert.ok(report.findings.some((f) => /offline-learning-packages/.test(f.message)), JSON.stringify(report.findings));
+  });
+
+  test("the same offline claim is not flagged once offline packages are on in production", () => {
+    const { report } = runGate(fixtureRoot({ plant: { ...withOfflinePackages("true"), [JSX_PAGE]: OFFLINE_CLAIM } }));
+    assert.ok(!report.findings.some((f) => /offline-learning-packages/.test(f.message)), JSON.stringify(report.findings));
   });
 
   test("an ungated 'Aivo Pad includes Focus' FAILS; the same copy on a listed gated surface passes", () => {
