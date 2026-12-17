@@ -107,10 +107,29 @@ spec:
           # Clerk browser bridge (2026-08-19): /api/auth/* is fanned out to
           # identity-svc on the live object, which shadowed this Next.js route
           # and 404'd every browser exchange. The bridge MUST stay on
-          # web-learner; /api/auth/clerk/{exchange,webhooks,accept-invite}
-          # remain identity-svc. Live object patched the same day — keep this
+          # web-learner; /api/auth/clerk/{exchange,webhooks} remain
+          # identity-svc. Live object patched the same day — keep this
           # path ahead of any /api/auth rule when reconciling drift.
           - path: /api/auth/clerk/session
+            pathType: Prefix
+            backend:
+              service:
+                name: web-learner
+                port:
+                  number: 3000
+          # Access-entry invitations (2026-12-17): the Next routes add the
+          # contextId and set/read the httpOnly aivo_access_invitation cookie,
+          # then forward to identity-svc with a server-minted Clerk bearer.
+          # Through the identity-svc fan-out the invite page got no contextId
+          # and every invitation showed "We couldn't open your invitation".
+          - path: /api/auth/invitations/context
+            pathType: Prefix
+            backend:
+              service:
+                name: web-learner
+                port:
+                  number: 3000
+          - path: /api/auth/clerk/accept-invite
             pathType: Prefix
             backend:
               service:
