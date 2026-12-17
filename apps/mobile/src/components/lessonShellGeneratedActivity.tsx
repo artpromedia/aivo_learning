@@ -507,7 +507,7 @@ function ActivityEditorNative(props: GeneratedWorkspaceProps) {
       <Action testID="activity-use-saved" onPress={useSaved}>{t("useSaved")}</Action>
     </View> : null}
     {saveFailed ? <Text accessibilityLiveRegion="polite">{t("saveFailed")}</Text> : null}
-    {binding.scoring === "unscored" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
+    {binding.scoring === "unscored" || (binding.scoring as string) === "keyed_no_mastery" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
     <Action testID="activity-send" primary label={t("send")} onPress={() => void submit()} disabled={busy || awaitingNext || draftConflict || !hasResponse}>{busy ? t("saving") : t("send")}</Action>
     {binding.skip ? <Action testID="activity-skip" onPress={() => void submit(true)} disabled={busy || awaitingNext}>{t("skip")}</Action> : null}
     <Action testID="activity-exit" onPress={onExit}>{t("exit")}</Action>

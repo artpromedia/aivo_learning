@@ -2,13 +2,16 @@ import type { ClientCapabilities } from "@aivo/lesson-shell/client";
 
 /**
  * Client capability bag including B6.7 regulation-support delivery keys
- * (`first_then`, `visual_timer`) so web and mobile advertise them cleanly on
- * prepare and reconcile both before and after `@aivo/pedagogy` adds them to
- * `CLIENT_CAPABILITIES`.
+ * (`first_then`, `visual_timer`) and D7 V2 renderer capability keys
+ * (`learner_experience_v2`, `supported_activity_contract`) so web and mobile
+ * advertise them cleanly on prepare and reconcile both before and after
+ * `@aivo/pedagogy` / `@aivo/lesson-shell` merge.
  */
 export type LessonClientCapabilities = ClientCapabilities & {
   first_then?: boolean;
   visual_timer?: boolean;
+  learner_experience_v2?: boolean;
+  supported_activity_contract?: "v1" | "v2";
 };
 
 /**

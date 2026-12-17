@@ -436,9 +436,23 @@ function legacyCapabilities(error: Result<PrepareLessonResponse>["error"], input
       !Array.isArray(issues[0].path) || issues[0].path.length !== 0) return null;
   const keys: unknown = issues[0].keys;
   if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length) return null;
-  const capabilities: ClientCapabilities & { generated_actions?: boolean } = { ...input };
+  const capabilities: ClientCapabilities & {
+    generated_actions?: boolean;
+    learner_experience_v2?: boolean;
+    supported_activity_contract?: "v1" | "v2";
+  } = { ...input };
   for (const key of keys as unknown[]) {
-    if ((key !== "evidence_form" && key !== "generated_actions") || capabilities[key] !== true) return null;
+    if (
+      (key !== "evidence_form" &&
+        key !== "generated_actions" &&
+        key !== "learner_experience_v2" &&
+        key !== "supported_activity_contract") ||
+      (key === "supported_activity_contract"
+        ? typeof capabilities[key] !== "string"
+        : capabilities[key] !== true)
+    ) {
+      return null;
+    }
     delete capabilities[key];
   }
   return capabilities;
@@ -683,7 +697,12 @@ export async function prepareLessonShell(input: {
   objectiveGraphSkillId?: string;
   /** IX01 §6: a learner-presented open topic; practice only, kill-switched server-side. */
   openTopic?: { subjectText: string };
-  clientCapabilities?: ClientCapabilities & { first_then?: boolean; visual_timer?: boolean };
+  clientCapabilities?: ClientCapabilities & {
+    first_then?: boolean;
+    visual_timer?: boolean;
+    learner_experience_v2?: boolean;
+    supported_activity_contract?: "v1" | "v2";
+  };
   /** Additive prepare statuses this client handles (`OPT_IN_PREPARE_STATUSES`); others fall back to `ready`. */
   acceptsStatuses?: PrepareAcceptStatus[];
 }, idempotencyKey?: string, opts?: PrepareLessonShellOptions): Promise<Result<PrepareLessonResponse>> {

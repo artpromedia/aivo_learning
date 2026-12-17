@@ -155,13 +155,23 @@ export function resolveMobileLearnerPresentation(args: {
 export function mobileLessonClientCapabilities(args?: {
   scanning?: boolean;
   aac?: boolean;
-}): ClientCapabilities & { first_then?: boolean; visual_timer?: boolean } {
+  experienceV2?: boolean;
+  mode?: "lesson" | "homework";
+}): ClientCapabilities & {
+  first_then?: boolean;
+  visual_timer?: boolean;
+  learner_experience_v2?: boolean;
+  supported_activity_contract?: "v1" | "v2";
+} {
   return {
     generated_actions: true,
     first_then: true,
     visual_timer: true,
     ...(args?.scanning ? { switch_scan: true } : {}),
     ...(args?.aac ? { aac: true } : {}),
+    ...(args?.experienceV2 === true && args?.mode !== "homework"
+      ? { learner_experience_v2: true, supported_activity_contract: "v2" as const }
+      : {}),
   };
 }
 

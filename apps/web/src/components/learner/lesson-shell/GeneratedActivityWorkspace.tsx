@@ -158,7 +158,13 @@ export function GeneratedActivityWorkspace(props: GeneratedActivityWorkspaceProp
     }
   };
   return (
-    <section {...generatedWorkspaceProps(props)} className="space-y-3" data-testid="generated-activity-workspace">
+    <section
+      {...generatedWorkspaceProps(props)}
+      className="space-y-3"
+      data-testid="generated-activity-workspace"
+      data-activity-contract={activity.contractVersion}
+      data-activity-template={activity.template ? `${activity.template.id}@${activity.template.version}` : undefined}
+    >
       <p>{props.step.prompt}</p>
       {equivalent.modes.includes(mode) && equivalent.prompt ? <p>{equivalent.prompt}</p> : null}
       <GeneratedControlScope disabled={blocked}>
@@ -211,7 +217,7 @@ export function GeneratedActivityWorkspace(props: GeneratedActivityWorkspaceProp
         ))}
         {!fields.length && !isBoard && !isOrder && !choice && <p>{t("starterUnsupported")}</p>}
       </GeneratedControlScope>
-      {binding.scoring === "unscored" ? <p>{t("savedWork")}. {t("noScore")}</p> : null}
+      {binding.scoring === "unscored" || (binding.scoring as string) === "keyed_no_mastery" ? <p>{t("savedWork")}. {t("noScore")}</p> : null}
       <GeneratedButton type="button" disabled={busy || props.awaitingNext || !meaningful} onClick={() => void submit()}>{t("send")}</GeneratedButton>
       {binding.skip ? <GeneratedButton type="button" disabled={busy || props.awaitingNext} onClick={() => void submit(true)}>{t("skip")}</GeneratedButton> : null}
       <GeneratedButton type="button" onClick={props.onExit}>{t("exit")}</GeneratedButton>

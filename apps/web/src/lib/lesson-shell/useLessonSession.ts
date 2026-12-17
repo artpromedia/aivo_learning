@@ -3564,9 +3564,13 @@ export function useLessonSession(options: {
     setStatus("error");
     return true;
   }, []);
+  const clientCapabilitiesRef = React.useRef(options.clientCapabilities);
+  clientCapabilitiesRef.current = options.clientCapabilities;
   const reconcileSupports = React.useCallback(async () => {
     if (!sessionId) return;
-    const res = await reconcileLessonSupports(sessionId, { clientCapabilities: { ...detectClientCapabilities(), ...options.clientCapabilities } });
+    const res = await reconcileLessonSupports(sessionId, {
+      clientCapabilities: { ...detectClientCapabilities(), ...clientCapabilitiesRef.current },
+    });
     const notice = reconcileNotice(res);
     setSupportsNotice(notice);
     if (!notice && res.status === "success" && res.data?.supports) setSupports(res.data.supports);

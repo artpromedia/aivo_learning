@@ -6,7 +6,8 @@ import { LearnerStageFrame } from "../stage/LearnerStageFrame";
 import { PreservedActivity } from "../stage/PreservedActivity";
 import { StageAction } from "../stage/StageAction";
 import { StagePhaseTrack } from "../stage/StagePhaseTrack";
-import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
+import * as learnerStageApi from "@/lib/api/learner-stage";
+import { learnerExperienceV2Capabilities } from "@/lib/lesson-shell/v2Experience";
 
 /**
  * LessonShellClient, the learner-facing Adaptive Lesson Shell (design
@@ -258,6 +259,8 @@ export interface LessonShellClientProps {
    */
   infrastructureDiagnostics?: boolean;
   classroomLiveSessions?: boolean;
+  /** D7-B1: server-resolved tenant eligibility for Learner Experience V2 (default false, fail-closed). */
+  learnerExperienceV2?: boolean;
 }
 
 export function LessonShellClient({
@@ -280,16 +283,46 @@ export function LessonShellClient({
   infrastructureDiagnostics = false,
   classroomLiveSessions = false,
   learnerStageV1 = false,
+  learnerExperienceV2 = false,
   useSession = useLessonSession,
   StageFrame = LearnerStageFrame,
 }: LessonShellClientProps) {
   const [stageEnabled, setStageEnabled] = React.useState(learnerStageV1);
+  const [experienceV2Enabled, setExperienceV2Enabled] = React.useState(learnerExperienceV2);
   React.useEffect(() => {
     setStageEnabled(learnerStageV1);
   }, [learnerStageV1]);
   React.useEffect(() => {
+    setExperienceV2Enabled(learnerExperienceV2);
+  }, [learnerExperienceV2]);
+  React.useEffect(() => {
     let live = true;
-    const refresh = () => { void getLearnerStageEnabled().then((enabled) => { if (live) setStageEnabled(enabled); }); };
+    const refresh = () => {
+      let loader: Promise<{ learnerStageV1: boolean; learnerExperienceV2: boolean }>;
+      try {
+        if (
+          Object.prototype.hasOwnProperty.call(learnerStageApi, "getLearnerStageConfig") &&
+          typeof learnerStageApi.getLearnerStageConfig === "function"
+        ) {
+          loader = learnerStageApi.getLearnerStageConfig();
+        } else {
+          loader = learnerStageApi.getLearnerStageEnabled().then((enabled) => ({
+            learnerStageV1: enabled,
+            learnerExperienceV2: false,
+          }));
+        }
+      } catch {
+        loader = learnerStageApi.getLearnerStageEnabled().then((enabled) => ({
+          learnerStageV1: enabled,
+          learnerExperienceV2: false,
+        }));
+      }
+      void loader.then((cfg) => {
+        if (!live) return;
+        setStageEnabled(cfg.learnerStageV1);
+        setExperienceV2Enabled(cfg.learnerExperienceV2);
+      });
+    };
     const timer = window.setInterval(refresh, 30_000);
     return () => { live = false; window.clearInterval(timer); };
   }, []);
@@ -327,7 +360,11 @@ export function LessonShellClient({
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
-  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId, onIdle: handleIdleTrigger });
+  const v2Capabilities = React.useMemo(
+    () => learnerExperienceV2Capabilities(experienceV2Enabled, mode),
+    [experienceV2Enabled, mode],
+  );
+  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, clientCapabilities: v2Capabilities, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId, onIdle: handleIdleTrigger });
   const engagementStatusKey = {
     idle: null,
     queued: "savedWillSync",

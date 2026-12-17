@@ -45,7 +45,7 @@ export function reportSupportDelivery(
 /** POST …/reconcile — safe-boundary profile reconciliation; work is preserved server-side. */
 export function reconcileLessonSupports(
   sessionId: string,
-  body: { clientCapabilities?: Record<string, boolean> } = {},
+  body: { clientCapabilities?: Record<string, boolean | string | undefined> } = {},
 ): Promise<Result<SupportReconcileResponse>> {
   // The renderer flag selects lesson content at prepare. Reconciliation only
   // reads support capabilities, and older servers reject renderer keys here.

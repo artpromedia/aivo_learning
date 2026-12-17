@@ -69,6 +69,7 @@ export default async function TutorStagePage({
   const lessonShell = (
     <LearnerStageHost
       learnerStageV1={await learnerStageEnabled(session)}
+      learnerExperienceV2={user.role === "learner" && flags.learnerExperienceV2 === true}
       learnerId={user.id}
       scoringActor={user.tenantId && session ? { actorId: session.impersonator?.userId ?? session.userId, actorRole: user.role, tenantId: user.tenantId } : undefined}
       tutorSlug={tutorId}

@@ -140,4 +140,33 @@ describe("prepare against different learning-service versions", () => {
     respond(200, { ...generated, contentSource: "authored", serveState: "authored" });
     expect((await prepareLessonShell({ ...input, mode: "homework" })).error?.details?.code).toBe("lesson_generation_paused");
   });
+
+  it("D7-B2: downgrades learner_experience_v2 and supported_activity_contract on an older service without dropping support capabilities", async () => {
+    const v2Input = {
+      ...input,
+      clientCapabilities: {
+        tts: true,
+        captions: true,
+        first_then: true,
+        visual_timer: true,
+        learner_experience_v2: true,
+        supported_activity_contract: "v2" as const,
+      },
+    };
+    respond(400, {
+      code: "invalid_client_capabilities",
+      error: "invalid_client_capabilities",
+      issues: [{ code: "unrecognized_keys", keys: ["learner_experience_v2", "supported_activity_contract"], path: [] }],
+    });
+    respond(200, generated);
+    expect((await prepareLessonShell(v2Input, "cmd-v2")).data).toEqual(generated);
+    expect(paths()).toEqual([primary, primary]);
+    expect(JSON.parse(String(fetchMock.mock.calls[1]![1]!.body)).clientCapabilities).toEqual({
+      tts: true,
+      captions: true,
+      first_then: true,
+      visual_timer: true,
+    });
+  });
 });
+

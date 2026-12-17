@@ -95,6 +95,10 @@ import * as StageCrypto from "expo-crypto";
 import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
 import { StagePhaseTrackNative } from "@mobile/components/learner-stage/StagePhaseTrack.native";
 import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
+import {
+  cachedMobileLearnerExperienceV2,
+  getMobileLearnerExperienceV2Enabled,
+} from "@mobile/lib/learnerExperienceFlags";
 import type { StagePreferences } from "../../../../packages/stage-ui/src/learner-stage-types";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
@@ -190,7 +194,7 @@ function newClientEventId(): string {
  * is; otherwise — and in homework mode or on any deep-linked entry — this
  * lesson shell renders unchanged.
  */
-function LessonTutorStage({ tutorId }: { tutorId?: string }) {
+function LessonTutorStage({ tutorId, learnerExperienceV2 }: { tutorId?: string; learnerExperienceV2?: boolean }) {
   const { setScreen, currentUser, authRole, stageTutor: storedTutor, navigate, registerNavGuard } = useApp();
   const stageTutor = tutorId ?? storedTutor;
   // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
@@ -223,13 +227,26 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const t = useTranslations("learner.lesson");
   const tFrame = useTranslations("learnerStage");
   const [stageEnabled, setStageEnabled] = React.useState(false);
+  const [experienceV2Enabled, setExperienceV2Enabled] = React.useState<boolean>(
+    () => learnerExperienceV2 ?? cachedMobileLearnerExperienceV2(currentUser?.userId),
+  );
+  React.useEffect(() => {
+    if (typeof learnerExperienceV2 === "boolean") setExperienceV2Enabled(learnerExperienceV2);
+  }, [learnerExperienceV2]);
   React.useEffect(() => {
     let live = true;
-    const refresh = () => { void getLearnerStageEnabled().then((enabled) => { if (live) setStageEnabled(enabled); }); };
+    const refresh = () => {
+      void getLearnerStageEnabled().then((enabled) => { if (live) setStageEnabled(enabled); });
+      if (typeof learnerExperienceV2 !== "boolean") {
+        void getMobileLearnerExperienceV2Enabled(currentUser?.userId).then((enabled) => {
+          if (live) setExperienceV2Enabled(enabled);
+        });
+      }
+    };
     refresh();
     const timer = setInterval(refresh, 30_000);
     return () => { live = false; clearInterval(timer); };
-  }, [currentUser?.userId]);
+  }, [currentUser?.userId, learnerExperienceV2]);
   const tTeachingRuntime = useTranslations("teachingRuntime");
   const td03 = useTranslations("redteamD03");
   const te = useTranslations("redteamD03Engagement");
@@ -315,11 +332,18 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const handleIdleTrigger = React.useCallback(() => {
     setIdleCheckInOpen(true);
   }, []);
-  // AG2-8: native mobile ordering, grouped placement, and symbol equivalents are
-  // switch-scan and dwell reachable, so declare `generated_actions: true` on prepare.
+  // AG2-8 / B6.7 / D7-B2: native mobile declares generated_actions, first_then,
+  // visual_timer, and (when server-resolved learnerExperienceV2 is on and not
+  // homework mode) learner_experience_v2 + supported_activity_contract: "v2".
   const lessonClientCapabilities = React.useMemo(
-    () => ({ ...mobileLessonClientCapabilities(), generated_actions: true as const }),
-    [],
+    () => ({
+      ...mobileLessonClientCapabilities({
+        experienceV2: experienceV2Enabled,
+        mode: sessionMode,
+      }),
+      generated_actions: true as const,
+    }),
+    [experienceV2Enabled, sessionMode],
   );
   const session = useLessonSession({
     presentationEnabled: stageEnabled,
@@ -2111,7 +2135,7 @@ const s = StyleSheet.create({
  * deep links keep the lesson shell; so does a failed eligibility read (the K
  * path is only ever taken on a positive server answer).
  */
-export function TutorStage({ tutorId }: { tutorId?: string }) {
+export function TutorStage({ tutorId, learnerExperienceV2 }: { tutorId?: string; learnerExperienceV2?: boolean }) {
   const { setScreen, currentUser, stageTutor: storedTutor } = useApp();
   const intent = useRouteIntent("stage");
   const stageTutor = tutorId ?? intent?.params?.tutorId ?? storedTutor;
@@ -2169,5 +2193,5 @@ export function TutorStage({ tutorId }: { tutorId?: string }) {
       </View>
     );
   }
-  return <LessonTutorStage tutorId={stageTutor} />;
+  return <LessonTutorStage tutorId={stageTutor} learnerExperienceV2={learnerExperienceV2} />;
 }

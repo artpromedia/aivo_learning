@@ -177,5 +177,32 @@ describe("lesson support reconciliation", () => {
       },
     });
   });
+
+  it("preserves D7 learner_experience_v2 and supported_activity_contract on reconcile", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(Response.json({ profileStatus: "approved" }));
+    vi.stubGlobal("fetch", fetch);
+
+    await reconcileLessonSupports("session-d7", {
+      clientCapabilities: {
+        tts: true,
+        evidence_form: true,
+        first_then: true,
+        visual_timer: true,
+        learner_experience_v2: true,
+        supported_activity_contract: "v2",
+      } as Record<string, boolean | string>,
+    });
+
+    expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body))).toEqual({
+      clientCapabilities: {
+        tts: true,
+        first_then: true,
+        visual_timer: true,
+        learner_experience_v2: true,
+        supported_activity_contract: "v2",
+      },
+    });
+  });
 });
+
 
