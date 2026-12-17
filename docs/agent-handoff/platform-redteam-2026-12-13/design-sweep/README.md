@@ -35,14 +35,16 @@ The sweep read the code on `claude/611-switch-on` and changed nothing. The publi
   - The mobile equivalent is `Tutors.tsx`.
   - Tutor names or art appear in 40+ places outside homework help, including the new Stage home and the in-lesson chat.
 
-## Prompt order
+## Who does what
 
-1. Public prompt 0 (one CSS change that removes the cream override under the new shell), learner P1 (a test that every value the server sends has a key in every locale) and P2 (projects page): the biggest visible wins, small and contained.
-2. Learner P4 (home), P6 (tutor names guard) and P3 (voice), then public prompts 1 to 6 and 8 (rebuild the page groups behind the flag).
-3. Learner P5 (Subjects Learn page), P7, and public prompt 7 (locale redirects): these wait on the owner's answers below.
-4. Public prompt 9 (guards in CI) is the lead's.
+The owner asked on 17 Dec for these fixed and added to #611 before its CI run, and for prompts to share with the other agents so the work goes in parallel. Each agent owns its own files (listed in its prompt), so the branches merge cleanly. The rules for all of them are in `RULES.md`.
 
-The prompts name an agent. Where a prompt names Codex, the owner earlier asked for Codex's work to be reassigned when it is slow; Devin can take any of them. Every prompt branches from `claude/611-switch-on`, pushes to the agent's own branch, opens no pull request, runs no Actions, changes no flag or copy, and reports to the lead.
+| Agent | Prompt file | Work |
+| --- | --- | --- |
+| Codex | `prompt-codex.md` | Public prompts 1, 2, 3 and 6: trust sub-pages and legal hub (ai-governance first), the trust statements, legal documents, family entry and `/start` |
+| Devin | `prompt-devin.md` | D7 to the approved lines first, then public prompts 7, 4 and 5: locale redirects, company, blog, contact, Aivo Pad, partners, institutions |
+| Antigravity | `prompt-antigravity.md` | Learner P4, P6, P5 and part of P7, web and mobile: the home, no tutors outside homework help, a Subjects Learn page, portfolio and downloads |
+| Lead (Claude Code) | this file | Public prompts 0 and 8: the CSS stop-gap and the shared leaks. Learner P1, P2 and P3, and P7 for projects and voice: a key for every server value in every locale, no key path ever printed, the projects page, voice. Then public prompt 9 (CI guards), the D7 client fallback, integration and local verification of every branch, and one push to #611 |
 
 ## Questions for the owner (recommendations from the lead)
 
