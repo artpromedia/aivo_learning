@@ -118,19 +118,31 @@ test("the shelf mounts tutors-root-ready and every card carries exactly one enti
   await page.getByTestId("tutors-root-ready").waitFor({ timeout: FIRST_PAINT_MS });
   await expect(page.getByTestId("tutors-root-ready")).toHaveAttribute("data-state", "ready");
 
-  for (const slug of ALL_SLUGS) {
-    const card = page.getByTestId(`tutors-card-${slug}`);
-    await expect(card, `card ${slug}`).toHaveCount(1);
-    const unlocked = await page.getByTestId(`tutors-card-${slug}-unlocked`).count();
-    const locked = await page.getByTestId(`tutors-card-${slug}-locked`).count();
-    expect(unlocked + locked, `${slug} must carry exactly one entitlement state`).toBe(1);
-  }
+  const subjectsMode = (await page.getByTestId("subjects-browser").count()) > 0;
+  if (subjectsMode) {
+    // Subjects page (AIVO_FEATURE_LEARNER_SUBJECTS_V1 on): only openable
+    // (entitled + available) subjects render. On Free plan (liam), nova (math)
+    // and sage (reading, writing) are unlocked; locked expansion subjects stay hidden.
+    await expect(page.getByTestId("subject-tile-math")).toHaveAttribute("data-entitlement", "unlocked");
+    await expect(page.getByTestId("subject-tile-reading")).toHaveAttribute("data-entitlement", "unlocked");
+    await expect(page.getByTestId("subject-tile-writing")).toHaveAttribute("data-entitlement", "unlocked");
+    await expect(page.getByTestId("subject-tile-science")).toHaveCount(0);
+    await expect(page.getByTestId("subject-tile-coding")).toHaveCount(0);
+  } else {
+    for (const slug of ALL_SLUGS) {
+      const card = page.getByTestId(`tutors-card-${slug}`);
+      await expect(card, `card ${slug}`).toHaveCount(1);
+      const unlocked = await page.getByTestId(`tutors-card-${slug}-unlocked`).count();
+      const locked = await page.getByTestId(`tutors-card-${slug}-locked`).count();
+      expect(unlocked + locked, `${slug} must carry exactly one entitlement state`).toBe(1);
+    }
 
-  // Free plan truth: the two core tutors are unlocked; at least one expansion
-  // tutor renders locked (fail-closed proof rides the preview test below).
-  await expect(page.getByTestId("tutors-card-nova-unlocked")).toHaveCount(1);
-  await expect(page.getByTestId("tutors-card-sage-unlocked")).toHaveCount(1);
-  expect(await page.locator('[data-testid$="-locked"][data-testid^="tutors-card-"]').count()).toBeGreaterThan(0);
+    // Free plan truth: the two core tutors are unlocked; at least one expansion
+    // tutor renders locked (fail-closed proof rides the preview test below).
+    await expect(page.getByTestId("tutors-card-nova-unlocked")).toHaveCount(1);
+    await expect(page.getByTestId("tutors-card-sage-unlocked")).toHaveCount(1);
+    expect(await page.locator('[data-testid$="-locked"][data-testid^="tutors-card-"]').count()).toBeGreaterThan(0);
+  }
 
   await context.close();
 });

@@ -53,24 +53,24 @@ tags:
 # SAME tutor discovery surface from BOTH compositions, by contract id.
 - tapOn:
     id: "nav-tab-tutors"
-# Discovery loaded: the screen title is always at the top of the viewport.
+# Discovery loaded: anchor on the shared contract root (works with subjects switch ON and OFF).
 - extendedWaitUntil:
-    visible: "Choose a subject"
+    visible:
+      id: "tutors-root"
     timeout: 20000
-# SCROLL to "All subjects", never a bare visibility wait: a learner with a
-# resumable session gets the Continue-with card stacked above Made-for-you,
-# Recently-visited and the want-to-do chips, which pushes "All subjects" below
-# the fold — off-screen means absent from the a11y tree (the same run-185
-# offscreen class the tutor-card scroll below already handles). Run
-# 33544063573 failed exactly here: the staging learner carried the session an
-# earlier timed-out walk abandoned, discovery grew the Continue-with card,
-# and the entry wait died at 20s while "All subjects" sat one screen down.
-- scrollUntilVisible:
-    element:
-      text: "All subjects"
-    direction: DOWN
-    timeout: 20000
-    centerElement: true
+# SCROLL to "All subjects" only on the legacy catalog (switch OFF); when
+# subjects-browser-native is mounted, the subject tiles sit directly in view.
+- runFlow:
+    when:
+      notVisible:
+        id: "subjects-browser-native"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "All subjects"
+          direction: DOWN
+          timeout: 20000
+          centerElement: true
 # THE EXACT MANIFEST TUTOR (WS2): the leased fixture manifest supplies the
 # lesson tutor slug and the preflight health gate has already proven it
 # UNLOCKED through the learner-facing entitlement endpoint. The old broad
@@ -114,6 +114,15 @@ tags:
     file: ../helpers/assert-lesson-tutor-unlocked.yaml
 - tapOn:
     id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+# When Subjects mode is ON, tapping the subject tile opens its topics view;
+# step into the subject overview so the preview assertions below hold in both modes.
+- runFlow:
+    when:
+      visible:
+        id: "subjects-topic-grid"
+    commands:
+      - tapOn:
+          id: "subject-overview-${MAESTRO_LESSON_TUTOR_SLUG}"
 # The preview proves it is for the manifest-selected tutor (per-tutor id on
 # the hero name), then the copy anchor keeps its one canary.
 - extendedWaitUntil:

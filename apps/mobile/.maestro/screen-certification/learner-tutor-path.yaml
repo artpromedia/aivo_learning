@@ -16,6 +16,13 @@ tags: [learner, screen-certification]
     centerElement: true
 - tapOn:
     id: tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}
+- runFlow:
+    when:
+      visible:
+        id: subjects-topic-grid
+    commands:
+      - tapOn:
+          id: subject-overview-${MAESTRO_LESSON_TUTOR_SLUG}
 - extendedWaitUntil:
     visible:
       id: tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}
