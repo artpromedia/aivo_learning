@@ -4197,7 +4197,19 @@
       "ink": "インク"
     },
     "getHint": "ヒントをもらう",
-    "noScore": "このステップは点数に関係ないよ"
+    "noScore": "このステップは点数に関係ないよ",
+    "v2Controls": {
+      "undo": "元に戻す",
+      "undoBeat": "最後の拍を元に戻す",
+      "replay": "もう一度再生",
+      "replayRhythm": "リズムをもう一度再生",
+      "run": "実行",
+      "runSteps": "手順を実行",
+      "programSteps": "プログラムの手順",
+      "replacementBlocks": "置き換えブロック",
+      "test": "テスト",
+      "testBuild": "作ったものをテスト"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {

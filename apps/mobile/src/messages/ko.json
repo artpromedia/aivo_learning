@@ -4197,7 +4197,19 @@
       "ink": "잉크"
     },
     "getHint": "힌트 받기",
-    "noScore": "이 단계는 점수에 영향을 주지 않아요"
+    "noScore": "이 단계는 점수에 영향을 주지 않아요",
+    "v2Controls": {
+      "undo": "실행 취소",
+      "undoBeat": "마지막 박자 취소",
+      "replay": "다시 재생",
+      "replayRhythm": "리듬 다시 재생",
+      "run": "실행",
+      "runSteps": "단계 실행",
+      "programSteps": "프로그램 단계",
+      "replacementBlocks": "교체 블록",
+      "test": "테스트",
+      "testBuild": "만든 것 테스트"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {

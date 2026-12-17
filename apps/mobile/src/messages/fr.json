@@ -4197,7 +4197,19 @@
       "ink": "Encre"
     },
     "getHint": "Obtenir un indice",
-    "noScore": "Cette étape ne change pas ton score"
+    "noScore": "Cette étape ne change pas ton score",
+    "v2Controls": {
+      "undo": "Annuler",
+      "undoBeat": "Annuler le dernier temps",
+      "replay": "Rejouer",
+      "replayRhythm": "Rejouer le rythme",
+      "run": "Exécuter",
+      "runSteps": "Exécuter les étapes",
+      "programSteps": "Étapes du programme",
+      "replacementBlocks": "Blocs de remplacement",
+      "test": "Tester",
+      "testBuild": "Tester la construction"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {

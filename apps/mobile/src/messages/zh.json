@@ -4197,7 +4197,19 @@
       "ink": "手写"
     },
     "getHint": "获取提示",
-    "noScore": "这一步不会改变你的分数"
+    "noScore": "这一步不会改变你的分数",
+    "v2Controls": {
+      "undo": "撤销",
+      "undoBeat": "撤销上一拍",
+      "replay": "重放",
+      "replayRhythm": "重放节奏",
+      "run": "运行",
+      "runSteps": "运行这些步骤",
+      "programSteps": "程序步骤",
+      "replacementBlocks": "替换积木",
+      "test": "测试",
+      "testBuild": "测试作品"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {

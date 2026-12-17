@@ -4225,7 +4225,19 @@
       "ink": "Ink"
     },
     "getHint": "Get a hint",
-    "noScore": "This step does not change your score"
+    "noScore": "This step does not change your score",
+    "v2Controls": {
+      "undo": "Undo",
+      "undoBeat": "Undo last beat",
+      "replay": "Replay",
+      "replayRhythm": "Replay rhythm",
+      "run": "Run",
+      "runSteps": "Run the steps",
+      "programSteps": "Program steps",
+      "replacementBlocks": "Replacement blocks",
+      "test": "Test",
+      "testBuild": "Test build"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {

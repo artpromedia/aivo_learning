@@ -4197,7 +4197,19 @@
       "ink": "Tinte"
     },
     "getHint": "Hinweis holen",
-    "noScore": "Dieser Schritt ändert deine Punktzahl nicht"
+    "noScore": "Dieser Schritt ändert deine Punktzahl nicht",
+    "v2Controls": {
+      "undo": "Rückgängig",
+      "undoBeat": "Letzten Schlag rückgängig machen",
+      "replay": "Wiederholen",
+      "replayRhythm": "Rhythmus wiederholen",
+      "run": "Ausführen",
+      "runSteps": "Schritte ausführen",
+      "programSteps": "Programmschritte",
+      "replacementBlocks": "Ersatzblöcke",
+      "test": "Testen",
+      "testBuild": "Bau testen"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {

@@ -4197,7 +4197,19 @@
       "ink": "Tinta"
     },
     "getHint": "Pedir uma dica",
-    "noScore": "Este passo não muda sua pontuação"
+    "noScore": "Este passo não muda sua pontuação",
+    "v2Controls": {
+      "undo": "Desfazer",
+      "undoBeat": "Desfazer a última batida",
+      "replay": "Repetir",
+      "replayRhythm": "Repetir o ritmo",
+      "run": "Executar",
+      "runSteps": "Executar os passos",
+      "programSteps": "Passos do programa",
+      "replacementBlocks": "Blocos de substituição",
+      "test": "Testar",
+      "testBuild": "Testar a construção"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {

@@ -4197,7 +4197,19 @@
       "ink": "स्याही"
     },
     "getHint": "संकेत लो",
-    "noScore": "इस कदम से तुम्हारा स्कोर नहीं बदलता"
+    "noScore": "इस कदम से तुम्हारा स्कोर नहीं बदलता",
+    "v2Controls": {
+      "undo": "पूर्ववत करें",
+      "undoBeat": "आख़िरी ताल पूर्ववत करें",
+      "replay": "फिर से चलाएँ",
+      "replayRhythm": "लय फिर से चलाएँ",
+      "run": "चलाएँ",
+      "runSteps": "चरण चलाएँ",
+      "programSteps": "प्रोग्राम के चरण",
+      "replacementBlocks": "बदलने वाले ब्लॉक",
+      "test": "जाँचें",
+      "testBuild": "बनाई चीज़ जाँचें"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {

@@ -4197,7 +4197,19 @@
       "ink": "حبر"
     },
     "getHint": "احصل على تلميح",
-    "noScore": "هذه الخطوة لا تغيّر درجتك"
+    "noScore": "هذه الخطوة لا تغيّر درجتك",
+    "v2Controls": {
+      "undo": "تراجع",
+      "undoBeat": "التراجع عن آخر نبضة",
+      "replay": "إعادة",
+      "replayRhythm": "إعادة الإيقاع",
+      "run": "تشغيل",
+      "runSteps": "تشغيل الخطوات",
+      "programSteps": "خطوات البرنامج",
+      "replacementBlocks": "كتل الاستبدال",
+      "test": "اختبار",
+      "testBuild": "اختبار البناء"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {

@@ -9,6 +9,7 @@ import {
   type LearnerWork,
 } from "@aivo/lesson-shell/client";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { useTranslations } from "@mobile/i18n";
 
 export interface NativeV2TemplateRendererEntry {
   kind: "native-widget" | "reused-surface";
@@ -284,6 +285,7 @@ export function EchoRhythmNative({
   disabled: boolean;
   onChange: (next: string[]) => void;
 }) {
+  const t = useTranslations("generatedLessonWorkspace.v2Controls");
   const [replayed, setReplayed] = React.useState(false);
   const append = (padId: string) => {
     if (sequence.length >= slots) return;
@@ -307,16 +309,16 @@ export function EchoRhythmNative({
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <NativeScanChip
           testID="v2-rhythm-undo"
-          label="Undo"
-          accessibilityLabel="Undo last beat"
+          label={t("undo")}
+          accessibilityLabel={t("undoBeat")}
           selected={false}
           disabled={disabled || sequence.length === 0}
           onPress={() => onChange(sequence.slice(0, -1))}
         />
         <NativeScanChip
           testID="v2-rhythm-replay"
-          label="Replay"
-          accessibilityLabel="Replay rhythm"
+          label={t("replay")}
+          accessibilityLabel={t("replayRhythm")}
           selected={replayed}
           disabled={disabled || sequence.length === 0}
           onPress={() => setReplayed((prev) => !prev)}
@@ -341,6 +343,7 @@ export function RunTheStepsNative({
   disabled: boolean;
   onChange: (next: string[]) => void;
 }) {
+  const t = useTranslations("generatedLessonWorkspace.v2Controls");
   const [ranCount, setRanCount] = React.useState(0);
   const toggleBlock = (id: string) => {
     const pos = orderedIds.indexOf(id);
@@ -368,8 +371,8 @@ export function RunTheStepsNative({
       </View>
       <NativeScanChip
         testID="v2-steps-run"
-        label="Run"
-        accessibilityLabel="Run the steps"
+        label={t("run")}
+        accessibilityLabel={t("runSteps")}
         selected={ranCount > 0}
         disabled={disabled || orderedIds.length === 0}
         onPress={() => setRanCount((c) => c + 1)}
@@ -399,9 +402,10 @@ export function FixTheBugNative({
   disabled: boolean;
   onChange: (next: { selectedIndex: number; replacementId: string | null }) => void;
 }) {
+  const t = useTranslations("generatedLessonWorkspace.v2Controls");
   return (
     <View testID="v2-widget-fix-the-bug" style={{ gap: 10 }}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Program steps" style={{ gap: 6 }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t("programSteps")} style={{ gap: 6 }}>
         {program.map((line, index) => (
           <NativeScanChip
             key={line.id}
@@ -415,7 +419,7 @@ export function FixTheBugNative({
           />
         ))}
       </View>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Replacement blocks" style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t("replacementBlocks")} style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {replacements.map((rep) => (
           <NativeScanChip
             key={rep.id}
@@ -447,6 +451,7 @@ export function TestAndImproveNative({
   disabled: boolean;
   onChange: (next: { fitted: Record<string, string>; testedCount: number }) => void;
 }) {
+  const t = useTranslations("generatedLessonWorkspace.v2Controls");
   const [testedCount, setTestedCount] = React.useState(0);
   return (
     <View testID="v2-widget-test-and-improve" style={{ gap: 10 }}>
@@ -479,8 +484,8 @@ export function TestAndImproveNative({
       ))}
       <NativeScanChip
         testID="v2-test-run"
-        label="Test"
-        accessibilityLabel="Test build"
+        label={t("test")}
+        accessibilityLabel={t("testBuild")}
         selected={testedCount > 0}
         disabled={disabled}
         onPress={() => {
