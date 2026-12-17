@@ -223,3 +223,21 @@ test("a failed roster read renders the truthful recovery card and Try again re-i
   await waitFor(() => expect(screen.getByTestId("tutors-card-nova")).toBeTruthy(), WAIT);
   expect(calls).toBe(2);
 });
+
+test("recCount 0 (Non-Verbal) shows no Made-for-you card even when runs are ready", async () => {
+  mockRuns = [run("r-a", "nova", "ready", "Equal shares"), run("r-b", "sage", "ready", "Story time")];
+  mockLearner = learnerAt(1);
+  const shown = render(<Tutors />);
+  // Control: the Standard profile does surface a ready run here.
+  await waitFor(() => expect(screen.getByTestId("tutors-made-nova")).toBeTruthy(), WAIT);
+  shown.unmount();
+
+  mockLearner = learnerAt(4);
+  render(<Tutors />);
+  await waitFor(
+    () => expect(screen.queryByTestId("tutors-show-all") ?? screen.queryByTestId("tutors-card-nova")).toBeTruthy(),
+    WAIT,
+  );
+  expect(screen.queryByTestId("tutors-made-nova")).toBeNull();
+  expect(screen.queryByTestId("tutors-made-sage")).toBeNull();
+});

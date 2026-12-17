@@ -194,6 +194,7 @@ function TutorsCatalog({ tablet }: { tablet?: boolean }) {
     const seenTitle = new Set<string>();
     const out: LessonRun[] = [];
     for (const r of lessonRuns) {
+      if (out.length >= p.recCount) break;
       if (r.status !== "ready" || r === inProgress) continue;
       const subjectId = subjectKeyForTutor(r.tutorId) ?? r.tutorId;
       const titleKey = (r.title ?? "").trim().toLowerCase();
@@ -201,7 +202,6 @@ function TutorsCatalog({ tablet }: { tablet?: boolean }) {
       seenSubject.add(subjectId);
       if (titleKey) seenTitle.add(titleKey);
       out.push(r);
-      if (out.length >= p.recCount) break;
     }
     return out;
   }, [resolution.state, lessonServingPaused, lessonRuns, inProgress, p.recCount]);
