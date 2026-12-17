@@ -345,7 +345,13 @@ async function acceptCollaboration(
   if (!hasVerifiedSecondFactor(token, 10 * 60_000) && await mfaRequiredFor(db, user)) {
     return refuse(reply, 403, { error: "mfa_required" }, "mfa_required");
   }
-  if (recipient.alreadyAccepted) return reply.send({ ok: true, alreadyAccepted: true, learnerId: recipient.learnerId });
+  // Every collaboration target (lockedTargets) is a family seat or a family
+  // access invitation, so the accepted grant's source is always "family".
+  // The web client needs it to open the shared learner instead of the
+  // recipient's own (empty) workspace.
+  if (recipient.alreadyAccepted) {
+    return reply.send({ ok: true, alreadyAccepted: true, learnerId: recipient.learnerId, source: "family" });
+  }
 
   const session = clerkSessionContext(token);
   // This bearer is for the family service. It is sent only to its configured
@@ -376,7 +382,7 @@ async function acceptCollaboration(
   recordInvitationAcceptance("accepted");
   const expiresIn = aivoTokenTtlSeconds();
   return reply.send({
-    ok: true, learnerId: recipient.learnerId, expiresIn,
+    ok: true, learnerId: recipient.learnerId, source: "family", expiresIn,
     accessToken: await mintAccessToken(db, user, `${expiresIn}s`, session),
     user: { id: user.id, email: user.email, name: user.name, role: user.role, tenantId: user.tenantId },
   });

@@ -200,7 +200,10 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
       }
       // Explicit invite acceptance supplies a verified learner receipt. The destination
       // checks the exact learner membership again before rendering any work.
-      if (invitationDestination?.startsWith("/adult-workspace?") && !next.startsWith("/account/security") && !next.startsWith("/welcome") && !next.startsWith("/platform")) {
+      if (
+        (invitationDestination?.startsWith("/adult-workspace?") || invitationDestination?.startsWith("/onboarding/assessment?")) &&
+        !next.startsWith("/account/security") && !next.startsWith("/welcome") && !next.startsWith("/platform")
+      ) {
         next = invitationDestination;
       }
       // Workstream 7: the exchange response (HTTP 200 from the bridge) is the

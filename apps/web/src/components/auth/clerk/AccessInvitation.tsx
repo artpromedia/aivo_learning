@@ -97,6 +97,8 @@ function InvitationFrame({ oneProduct, children }: { oneProduct: boolean; childr
   );
 }
 
+const FAMILY_PARENT_ROLES = new Set(["parent", "guardian", "second", "second_parent", "co_parent"]);
+
 export function AccessInvitation(props: InvitationProps) {
   // A response from an earlier link must never replace the next review.
   return <InvitationReview key={JSON.stringify([props.token, props.revision])} {...props} />;
@@ -236,9 +238,17 @@ function InvitationReview({
           typeof receipt?.learnerId === "string" &&
           /^[a-zA-Z0-9_-]{1,128}$/.test(receipt.learnerId)
         ) {
-          setResourcePath(
+          const workspace =
             "/adult-workspace?" +
-              new URLSearchParams({ screen, learnerId: receipt.learnerId, source: receipt.source }),
+            new URLSearchParams({ screen, learnerId: receipt.learnerId, source: receipt.source });
+          // A parent invited into a family is asked for their own parent
+          // assessment of the child first (the contributor invitation binds a
+          // required parent_assessment to their seat), then lands on the
+          // child's workspace.
+          setResourcePath(
+            receipt.source === "family" && FAMILY_PARENT_ROLES.has(invite.role.toLowerCase())
+              ? "/onboarding/assessment?" + new URLSearchParams({ learnerId: receipt.learnerId, returnTo: workspace })
+              : workspace,
           );
         }
         setAccepted(true);
