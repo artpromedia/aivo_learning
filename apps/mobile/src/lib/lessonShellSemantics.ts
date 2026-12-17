@@ -169,3 +169,20 @@ export function lessonShellCounterAllowed(s: LessonShellSemanticInput): boolean 
     state === "error-recoverable"
   );
 }
+
+/**
+ * Whether the current step owns its own submission surface (`StepActivity` via
+ * `session.answer`) rather than delegating to `LearnerStageWorkspace` /
+ * `stagePresentation.submit()`. When true, the shell's feedback banner and
+ * `lesson-next` advance control MUST render even when `stagePresentation` is
+ * eligible — otherwise a generated `studioTask` or `activity` step enters
+ * `lesson-root-feedback` with `stage-submit` permanently disabled and no way
+ * to advance (Mobile E2E run 49981263730).
+ */
+export function stepUsesShellFeedbackAndNext(
+  stagePresentationEligible: boolean,
+  step: { subjectResponseKind?: unknown; studioTask?: unknown; activity?: unknown } | null | undefined,
+): boolean {
+  if (!stagePresentationEligible) return true;
+  return Boolean(step?.subjectResponseKind || step?.studioTask || step?.activity);
+}
