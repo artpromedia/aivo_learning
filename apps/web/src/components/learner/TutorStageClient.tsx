@@ -204,9 +204,9 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
               )}
               {gate === "subscription" && (
                 <PermissionDenied
-                  title={msg("gates.subscriptionTitle", "This stage needs a grown-up to unlock it")}
-                  body={msg("gates.subscriptionBody", "This tutor isn't part of your plan yet. Ask your grown-up to add it — you can send them a note from your stages page.")}
-                  actionLabel={msg("gates.subscriptionAction", "Back to my stages")}
+                  title={msg("gates.subscriptionTitle", "This subject is waiting for you")}
+                  body={msg("gates.subscriptionBody", "This subject isn’t part of your plan yet. Ask your grown-up to add it from your subjects page.")}
+                  actionLabel={msg("gates.subscriptionAction", "Back to my subjects")}
                   actionHref="/learner/stages"
                 />
               )}
